@@ -30,6 +30,8 @@ resource "bunnynet_pullzone" "public" {
   cors_enabled                  = contains(["game", "public", "premium", "community"], each.key)
   cors_extensions               = contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "game" ? ["avif", "ogg", "png"] : []
   token_auth_enabled            = each.key == "premium"
+  token_auth_ip_validation      = false
+  block_root_path               = each.key == "premium"
 
   origin {
     type        = "StorageZone"

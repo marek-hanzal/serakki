@@ -402,7 +402,7 @@ Drafting references checked on 15 October 2026:
 
 Each root uses TanStack Start media hydration with automatic chunk extraction and
 no prefetch. Static HTML contains both compositions; only the matching root becomes
-interactive. `viewport/ui/useDesktopViewport.ts` also gates runtime mounting,
+interactive. [`useDesktopViewport`](../../src/ui/ui/useDesktopViewport.ts) also gates runtime mounting,
 because later parent updates can hydrate a deferred boundary early. Crossing the
 1280px boundary retires the old composition and its sessions and story state.
 

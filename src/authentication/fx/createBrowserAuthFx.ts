@@ -10,12 +10,14 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	fetchFn = fetch,
 	readUrlFn = () => window.location.href,
 	redirectFn = (url) => window.location.replace(url),
+	reloadFn = () => window.location.reload(),
 }: {
 	readonly apiUrl: string;
 	readonly myUrl: string;
 	readonly fetchFn?: typeof fetch;
 	readonly readUrlFn?: () => string;
 	readonly redirectFn?: (url: string) => void;
+	readonly reloadFn?: () => void;
 }) {
 	const controller = yield* Effect.acquireRelease(
 		Effect.sync(() => new AbortController()),
@@ -76,7 +78,17 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		Effect.sync(() => {
 			const recheckFn = () => {
 				if (!controller.signal.aborted)
-					void Effect.runPromise(checkFx).catch(() => undefined);
+					void Effect.runPromise(checkFx)
+						.then((current) => {
+							if (controller.signal.aborted || redirected) return;
+							if (current.id === user.id && current.email === user.email) return;
+							// Every product view belongs to its admitted identity. Retire requests
+							// before reload can acquire the account now represented by the cookies.
+							redirected = true;
+							controller.abort();
+							reloadFn();
+						})
+						.catch(() => undefined);
 			};
 			const restoreFn = (event: PageTransitionEvent) => {
 				if (event.persisted) recheckFn();

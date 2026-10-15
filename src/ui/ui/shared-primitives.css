@@ -225,3 +225,30 @@
 		background-color: var(--ak-secondary-selected);
 	}
 }
+
+.ak-workspace-tab {
+	transition: none;
+}
+
+.ak-workspace-tab[data-ui-current="true"] {
+	color: var(--ak-accent-contrast);
+	background-color: var(--ak-accent);
+	border-color: var(--ak-accent);
+}
+
+.ak-workspace-tab[data-ui-current="true"]:hover {
+	background-color: var(--ak-accent-hover);
+}
+
+.ak-workspace-tabs:has(.ak-workspace-tab[data-ui-transitioning="true"])
+	.ak-workspace-tab[data-ui-current="true"]:not([data-ui-transitioning="true"]) {
+	color: var(--ak-foreground);
+	background-color: transparent;
+	border-color: transparent;
+}
+
+.ak-workspace-tabs .ak-workspace-tab[data-ui-transitioning="true"] {
+	color: var(--ak-accent-contrast);
+	background-color: var(--ak-accent);
+	border-color: var(--ak-accent);
+}

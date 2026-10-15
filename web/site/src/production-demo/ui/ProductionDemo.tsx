@@ -1,4 +1,4 @@
-import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
+import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "../../viewport/ui/useNearViewportAdmission";
 import { lazy, Suspense } from "react";
 import type { useProductionDemoController } from "./useProductionDemoController";

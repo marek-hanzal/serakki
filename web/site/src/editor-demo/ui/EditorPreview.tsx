@@ -1,6 +1,6 @@
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
-import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { EditorDemo } from "./EditorDemo";
 
 export function EditorPreview() {

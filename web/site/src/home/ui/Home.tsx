@@ -1,7 +1,7 @@
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
 import { useEffect } from "react";
-import { desktopMediaQuery, mobileMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { desktopMediaQuery, mobileMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { DesktopHome } from "./DesktopHome";
 import { MobileHome } from "./MobileHome";
 

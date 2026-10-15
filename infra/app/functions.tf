@@ -20,19 +20,22 @@ resource "neon_function" "api" {
   zip_file_path    = var.api_archive
   source_code_hash = filebase64sha256(var.api_archive)
   environment_variables = {
-    APP_ENV               = terraform.workspace
-    NEON_AUTH_BASE_URL    = neon_branch_auth.app.base_url
-    SERAKKI_AUTH_SECRET   = random_password.auth_session.result
-    SERAKKI_API_ORIGIN    = "https://${local.hosts.api}"
-    SERAKKI_MY_ORIGIN     = "https://${local.hosts.my}"
-    SERAKKI_GAME_ORIGIN   = "https://${local.hosts.game}"
-    SERAKKI_PUBLIC_ORIGIN = "https://${local.hosts.public}"
-    SERAKKI_STUDIO_ORIGIN = "https://${local.hosts.studio}"
-    S3_ENDPOINT           = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
-    S3_REGION             = local.config.region
-    S3_BUCKET             = bunnynet_storage_zone.app["private"].name
-    S3_ACCESS_KEY_ID      = bunnynet_storage_zone.app["private"].name
-    S3_SECRET_ACCESS_KEY  = bunnynet_storage_zone.app["private"].password
+    APP_ENV                  = terraform.workspace
+    NEON_AUTH_BASE_URL       = neon_branch_auth.app.base_url
+    SERAKKI_AUTH_SECRET      = random_password.auth_session.result
+    SERAKKI_API_ORIGIN       = "https://${local.hosts.api}"
+    SERAKKI_MY_ORIGIN        = "https://${local.hosts.my}"
+    SERAKKI_GAME_ORIGIN      = "https://${local.hosts.game}"
+    SERAKKI_PUBLIC_ORIGIN    = "https://${local.hosts.public}"
+    SERAKKI_PREMIUM_ORIGIN   = "https://${local.hosts.premium}"
+    SERAKKI_COMMUNITY_ORIGIN = "https://${local.hosts.community}"
+    SERAKKI_PREMIUM_KEY      = bunnynet_pullzone.public["premium"].token_auth_key
+    SERAKKI_STUDIO_ORIGIN    = "https://${local.hosts.studio}"
+    S3_ENDPOINT              = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
+    S3_REGION                = local.config.region
+    S3_BUCKET                = bunnynet_storage_zone.app["private"].name
+    S3_ACCESS_KEY_ID         = bunnynet_storage_zone.app["private"].name
+    S3_SECRET_ACCESS_KEY     = bunnynet_storage_zone.app["private"].password
   }
   deployment_timeout = "10m"
 }

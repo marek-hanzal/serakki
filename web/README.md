@@ -10,7 +10,7 @@ Tests under `test/` may exercise their hosted target directly.
 | Target | Responsibility | Current state |
 | --- | --- | --- |
 | [`site`](site/README.md) | Public documents and temporary interactive examples | Existing website; published locally to Bunny with all hosted targets |
-| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Public registration/login; authenticated launcher/selector UI and finite catalogs |
+| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Public registration/login; verified Profile and prepared library/channel catalog |
 | [`studio`](studio/README.md) | One authoring project and its test Board | Canonical Editor with persisted projects, Items, config, Notes and Board |
 | [`game`](game/README.md) | One published game and its save/session | Canonical installed Game, Pixi, audio, introduction, menu and save slots |
 | [`api`](api/README.md) | Neon Hono/Effect backend | PostgreSQL projects, saves and preferences; private S3 resource locations |
@@ -20,12 +20,15 @@ independent package dependency trees. The repository keeps one package manifest,
 lockfile, toolchain, and canonical engine. Web-specific entrypoints, routing,
 layout, build configuration, and host composition belong to the target that uses
 them. Public landing documents and My's standalone registration page have
-independent mobile/desktop compositions. Product Game, Studio and the existing
-My launcher keep fixed desktop layouts. `src/serakki-brand` owns the palette and
+independent mobile/desktop compositions. Game and Studio keep fixed desktop layouts. My admits its fixed desktop
+dashboard at 1280px; narrower viewports see a public computer-required notice
+without acquiring authentication or the dashboard. `src/serakki-brand` owns the palette and
 type shared by the landing and public account pages.
 
-`my` can navigate to Studio/Game, and direct target URLs must also work. Merely
-opening the launcher must not acquire or retire either running product's session.
+My currently owns Profile and prepared My Games/catalog pages; game and project
+launching are deferred until those pages receive account-aware data. Direct
+Studio/Game URLs still work. Opening My never acquires or retires either running
+product's session.
 Studio and Game may run concurrently. Hosted client open/close requests are
 nonexclusive acknowledgements. The current composition shares persisted data:
 managed Auth gates product acquisition and API data, without user isolation or
@@ -119,10 +122,28 @@ community origins contain no premium files. Channel roots use the same
 project/media/release layout, without `/public` or `/protected` path prefixes.
 Terraform replaces the previous mixed `pack.*` infrastructure; content is rebuilt
 and uploaded, with no migration or compatibility aliases. Premium token issuance,
-license checks, catalog filtering and claims are the next access-flow change.
+license checks and claims are the next access-flow change.
 Premium is intentionally unavailable to players until that flow exists.
 Existing database projects/saves are retained, and uploads do not activate the
 candidate catalog or rewrite old active URLs.
+
+The prepared access contract requires a Premium pack's project ID to equal its
+license code: `serakki` authorizes only that project's `/serakki/` directory.
+The future API issuer must validate the live user assignment and its nullable
+`from`/`to`, then sign only the exact canonical project prefix with a trailing
+slash (`token_path=/serakki/`), never `/`, a caller-supplied prefix or a partial
+match such as `/serakki`. Tokens must expire no later than the assignment's `to`.
+`/serakki-mini/` and every other project remain outside that grant. The shared
+project stem encoder still owns exact filesystem/URL identity. Bunny's
+[directory tokens](https://bunny.net/blog/were-bringing-token-authentication-to-the-next-level/)
+carry this scope; Terraform does not evaluate licenses.
+
+The future catalog provider will combine Public, Premium and Community metadata
+and preserve each entry's channel independently of whether the player may open
+it. Missing licenses must block Premium admission, not hide catalog entries.
+Catalog metadata, its provider and player token issuance are not implemented in
+this infrastructure preparation. The existing API still reads its active database
+catalog; no new catalog is published or activated by this change.
 
 The [released Neon provider fork](https://github.com/marek-hanzal/terraform-provider-neon/releases) owns Function deployments, managed
 Better Auth and custom-domain registration. Terraform feeds its returned CNAME

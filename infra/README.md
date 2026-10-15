@@ -43,6 +43,18 @@ and license checks follow in a separate application change; origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
 its bindings, with no content migration or compatibility alias.
 
+Terraform passes all three channel origins and the sensitive Premium Pull Zone
+`token_auth_key` directly into the API as `SERAKKI_PUBLIC_ORIGIN`,
+`SERAKKI_PREMIUM_ORIGIN`, `SERAKKI_COMMUNITY_ORIGIN` and `SERAKKI_PREMIUM_KEY`.
+Bunny creates the key; there is no additional SOPS input or copied credential.
+The key stays in private Terraform state and the API runtime, never public
+outputs, builds, the publisher or Portless. Docker preview forwards it only to
+its API container. Premium also blocks its root path and leaves token IP binding
+disabled. Directory scope belongs to each signed token, not a Terraform resource
+per license; SQL remains authoritative for assignments and their time windows.
+The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
+already exposes the needed settings and sensitive key.
+
 ## Local setup and first bootstrap
 
 On a new checkout, install the pinned tools and project dependencies, then validate:

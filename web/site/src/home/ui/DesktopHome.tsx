@@ -6,7 +6,7 @@ import { HomeStory } from "./HomeStory";
 import { AgentInvitation } from "./AgentInvitation";
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
-import { desktopMediaQuery, useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
+import { desktopMediaQuery, useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { ProductionDemo } from "../../production-demo/ui/ProductionDemo";

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// The existing desktop composition needs 1280px; CSS and hydration share this boundary.
+// Public web compositions share this desktop boundary with CSS and hydration.
 export const desktopMediaQuery = "(min-width: 1280px)";
 export const mobileMediaQuery = "(max-width: 1279px)";
 

@@ -85,6 +85,42 @@ it("revalidates a restored document, redirects once on revocation and retires it
 	expect(fetchFn).toHaveBeenCalledTimes(3);
 });
 
+it("retires the admitted identity and reloads once when another tab changes the account", async () => {
+	const scope = Effect.runSync(Scope.make());
+	const reloadFn = vi.fn();
+	const fetchFn = vi
+		.fn<typeof fetch>()
+		.mockResolvedValueOnce(Response.json(user))
+		.mockImplementation(async () =>
+			Response.json({
+				id: "another-user",
+				email: "another@example.test",
+			}),
+		);
+	try {
+		const auth = await Effect.runPromise(
+			createBrowserAuthFx({
+				apiUrl,
+				myUrl,
+				fetchFn,
+				reloadFn,
+			}).pipe(Effect.provideService(Scope.Scope, scope)),
+		);
+		window.dispatchEvent(new Event("focus"));
+		await vi.waitFor(() => expect(reloadFn).toHaveBeenCalledTimes(1));
+		await expect(auth.fetchFn(`${apiUrl}/games/list`)).rejects.toThrow();
+		window.dispatchEvent(
+			new PageTransitionEvent("pageshow", {
+				persisted: true,
+			}),
+		);
+		expect(fetchFn).toHaveBeenCalledTimes(2);
+		expect(reloadFn).toHaveBeenCalledTimes(1);
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+	}
+});
+
 it("discards a pending admission without mounting after its late response", async () => {
 	const pending = Effect.runSync(Deferred.make<Response>());
 	const started = Effect.runSync(Deferred.make<void>());

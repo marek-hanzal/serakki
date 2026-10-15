@@ -3,7 +3,7 @@ mock_provider "bunnynet" {
     defaults = { id = 100 }
   }
   mock_resource "bunnynet_pullzone" {
-    defaults = { id = 200 }
+    defaults = { id = 200, token_auth_key = "fixture-other-zone-key" }
   }
 
   mock_data "bunnynet_dns_zone" {
@@ -51,6 +51,11 @@ override_resource {
 override_resource {
   target = bunnynet_storage_zone.app["community"]
   values = { id = 103 }
+}
+
+override_resource {
+  target = bunnynet_pullzone.public["premium"]
+  values = { id = 202, token_auth_key = "fixture-premium-key" }
 }
 
 run "initialize_mail_before_planning_returned_dns" {
@@ -109,7 +114,6 @@ run "wrong_account_dns_is_rejected" {
 run "distribution_channels_keep_premium_isolated" {
   command = apply
 
-
   assert {
     condition = bunnynet_pullzone.public["premium"].token_auth_enabled && alltrue([for key, zone in bunnynet_pullzone.public : key == "premium" || !zone.token_auth_enabled])
     error_message = "The whole premium zone requires tokens; public/community and documents stay anonymous."
@@ -123,6 +127,30 @@ run "distribution_channels_keep_premium_isolated" {
   assert {
     condition = length(toset([for channel in ["public", "premium", "community"] : bunnynet_storage_zone.app[channel].id])) == 3 && !contains(keys(bunnynet_storage_zone.app), "pack")
     error_message = "Distribution must have three independent origins and retire the mixed pack zone."
+  }
+}
+
+run "premium_signing_configuration_stays_in_the_api" {
+  command = apply
+
+  assert {
+    condition = bunnynet_pullzone.public["premium"].block_root_path && !bunnynet_pullzone.public["premium"].token_auth_ip_validation
+    error_message = "Premium closes the root path and accepts path-scoped tokens without IP binding."
+  }
+
+  assert {
+    condition = neon_function.api.environment_variables.SERAKKI_PREMIUM_KEY == bunnynet_pullzone.public["premium"].token_auth_key && neon_function.api.environment_variables.SERAKKI_PREMIUM_KEY == "fixture-premium-key" && issensitive(neon_function.api.environment_variables.SERAKKI_PREMIUM_KEY)
+    error_message = "Only the API runtime receives the exact sensitive signing key of this workspace's premium pull zone."
+  }
+
+  assert {
+    condition = alltrue([for channel in ["public", "premium", "community"] : neon_function.api.environment_variables["SERAKKI_${upper(channel)}_ORIGIN"] == "https://${local.hosts[channel]}"])
+    error_message = "The future catalog provider needs all three exact distribution origins from the same environment."
+  }
+
+  assert {
+    condition = !strcontains(jsonencode({ environment = output.environment, storage = output.storage, api = output.api }), "fixture-premium-key")
+    error_message = "Public infrastructure metadata must not expose the premium signing key."
   }
 }
 

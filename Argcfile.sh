@@ -935,6 +935,7 @@ package-linux-arm64() {
 
 # @cmd Validate the authored website project and prepare browser input/media
 website-prepare() {
+	unset SERAKKI_PREMIUM_KEY
 	tsx web/site/build/main.ts
 }
 
@@ -1142,7 +1143,7 @@ web-target-build() (
 	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local|preview> <my|game|studio|api>' >&2; return 2; fi
 	case "$target" in my | game | studio | api) ;; *) echo 'Expected my, game, studio or api.' >&2; return 2 ;; esac
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment/$target"
 	# My's public registration bundles a few current renditions from the shared web artwork source.
@@ -1185,7 +1186,7 @@ web-migration-build() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	_web_environment "$1" || return $?
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
@@ -1193,7 +1194,7 @@ web-migration-build() (
 preview-web-build() (
 	_infra_no_arguments preview-web-build "$@"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	_web_environment preview
 	local output="$PWD/.out/web/preview" target
 	rm -rf "$output"
@@ -1238,7 +1239,7 @@ preview-web() (
 	_infra_no_arguments preview-web "$@"
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	docker info --format '{{.ServerVersion}}' >/dev/null
 	portless --version >/dev/null
@@ -1253,6 +1254,7 @@ preview-web() (
 )
 
 _web_preview_cleanup() {
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	local route
 	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do portless alias --remove "$route" >/dev/null 2>&1 || true; done
 	docker compose -p serakki-preview -f infra/preview/compose.yaml down >/dev/null 2>&1 || true
@@ -1268,7 +1270,7 @@ _web_preview_run() (
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET; do
+	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN; do
 		value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"
 		export "$name=$value"
 	done
@@ -1279,7 +1281,7 @@ _web_preview_run() (
 	trap 'exit 143' TERM
 	docker compose -p serakki-preview -f infra/preview/compose.yaml up -d --wait
 	# The shared proxy outlives preview; it must never inherit cloud credentials.
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	frontend_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port frontends 8080)"
 	api_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port api 8080)"
 	# One Serakki preview owns these five names; unrelated Portless routes remain untouched.
@@ -1323,7 +1325,7 @@ web-publisher-build() (
 	local environment
 	_infra_target web-publisher-build "$@" || return $?
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	vite build --config src/application-build/config/WebPublisherViteConfig.ts --outDir "$PWD/.out/web/$environment/publisher" --emptyOutDir
 )
 
@@ -1333,7 +1335,7 @@ web-prepare() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-prepare <dev|prod|local>' >&2; return 2; fi
 	local environment="$1"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	_web_environment "$environment" || return $?
 	run_repo_utils web-publication --public-origin "$SERAKKI_PUBLIC_ORIGIN" --premium-origin "$SERAKKI_PREMIUM_ORIGIN" --output "$PWD/.out/web-data/$environment"
 )
@@ -1498,7 +1500,7 @@ _web_publish() (
 		--arg output "$output" --arg publication "$PWD/.out/web-data/$environment/publication.json" \
 		--argjson storage "$storage" \
 		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, storage: $storage}')"
-	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN
+	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN SERAKKI_PREMIUM_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	node "$output/publisher/publish.mjs" "$@"
 )
@@ -2181,7 +2183,7 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true

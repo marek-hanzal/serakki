@@ -10,7 +10,7 @@ import {
 	websitePlayground,
 } from "../../playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "../../playground/fn/readWebsiteBindingIssueFn";
-import { useDesktopViewport } from "../../viewport/ui/useDesktopViewport";
+import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { homeProductFacts } from "../config/homeProductFacts";
 import { MobileBear } from "./MobileBear";
 import { MobileExperienceCharacter } from "./MobileExperienceCharacter";

@@ -4,7 +4,7 @@ import { readWebsiteImageSourceFn } from "../../playground/config/websitePlaygro
 import { Hydrate } from "@tanstack/react-start";
 import { media } from "@tanstack/react-start/hydration";
 import { BoardDemo } from "../../board-demo/ui/BoardDemo";
-import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { homeProductFacts } from "../config/homeProductFacts";
 import { Cog } from "lucide-react";
 

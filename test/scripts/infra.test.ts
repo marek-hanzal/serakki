@@ -904,6 +904,22 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await readFile(join(root, "Argcfile.sh"), "utf8")).endsWith(tail)).toBe(true);
 	});
 
+	it("keeps the premium signing key out of direct website preparation and build processes", async () => {
+		await prepareDeployFn(root);
+		await runFn("website-build", [], {
+			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+		});
+		const builds = (await callsFn()).filter((call) =>
+			[
+				"tsx",
+				"vite",
+				"tsc",
+			].includes(call.args[0] ?? ""),
+		);
+		expect(builds).toHaveLength(5);
+		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
+	});
+
 	it("builds without decrypted credentials and passes exact Terraform metadata to one publisher", async () => {
 		await prepareDeployFn(root);
 		await runFn(
@@ -914,6 +930,7 @@ describe("Bunny infrastructure command admission", () => {
 			{
 				RESEND_API_KEY: "inherited-resend-key",
 				SERAKKI_AUTH_SECRET: "inherited-session-secret",
+				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
 				STRIPE_SECRET_KEY: "inherited-stripe-secret",
 				STRIPE_PUBLIC_KEY: "inherited-stripe-public",
 				STRIPE_API_KEY: "inherited-stripe-provider-key",
@@ -925,6 +942,7 @@ describe("Bunny infrastructure command admission", () => {
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_AUTH_SECRET === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
 		expect(
 			builds.every(
 				(call) =>

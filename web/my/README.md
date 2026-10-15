@@ -35,9 +35,11 @@ The page acquires no application runtime, catalog or game persistence.
 The public `/login/` document reuses this illustrated composition with an email-only
 form. It sends an existing account a native magic link, then returns to the exact
 configured product root/query/hash; unknown email receives the same inbox prompt.
-`src/authentication` gates the launcher, Game and Studio before runtime acquisition.
+`src/authentication` gates desktop My, Game and Studio before product acquisition.
 Credentialed API requests redirect expired/revoked sessions to Login, and restored
-or refocused documents recheck without polling. My provides explicit sign-out.
+or refocused documents recheck without polling. A changed account retires the old
+request capability and reloads the current document to admit the new identity.
+My provides explicit sign-out.
 User isolation and license/role enforcement remain future work.
 Legal links open the canonical public documents without replacing entered form data.
 
@@ -52,35 +54,32 @@ prepares the current artwork before building My. All three document entries are
 typechecked together. `argc web-target-preview my` serves `/register/` at
 `http://127.0.0.1:4174/register/`.
 
-My is the browser launcher: the native main menu, published-game catalog, and
-Editor-project catalog. Its desktop layout composes the canonical
-[`MainMenu`](../../src/launcher/ui/MainMenu.tsx),
-[`LauncherPageLayout`](../../src/launcher/ui/LauncherPageLayout.tsx),
-[`YourGamesList`](../../src/game-selector/ui/YourGamesList.tsx), and project-create
-dialog. [`src/launcher/ui/main.tsx`](src/launcher/ui/main.tsx) owns one document
-runtime and the canonical Atom registry. It mounts neither Game nor Editor.
+My is the player's account dashboard. Desktop composition reuses the Editor's
+[`WorkspaceNavigation`](../../src/ui/ui/WorkspaceNavigation.tsx), page headers and
+content primitives. The left rail opens Profile first, then My Games and Game
+catalog; Sign out stays at the bottom. Hash routes `#/`, `#/games` and `#/catalog`
+support direct entry, reload and browser history without a CDN SPA fallback.
+Profile displays the exact verified `BrowserAuth.user` email and player ID.
+My Games and the Public/Premium/Community catalog sections are explicitly marked
+as coming soon. They do not invent entitlements, fetch the old shared game catalog,
+load media, read saves or acquire Editor projects. Catalog discovery, account
+grants, claims and opening entitled games remain subsequent work.
 
-[`MyBackendLayer`](src/launcher/layer/MyBackendLayer.ts) selects the existing finite
-HTTP GameDirectoryStorage, GameSaveStorage, and ProjectRepository capabilities.
-Game and project reads settle independently. Refresh is explicit; there is no
-SSE or polling. The hosted API's client open/close acknowledgements do not claim
-or release another document's authority.
-
-Continue requires the default game's saved current slot. New Game retains the
-shared confirmation when a save exists. Game links use `/?packageId=<id>` and
-explicit reset uses `&newGame=true`; Studio links use `/?projectId=<id>`. Both query
-identities use the canonical `encodeRouteIdFn` before URLSearchParams so reserved
-and lone-surrogate IDs round-trip through the target's `decodeRouteIdFn`. A project
-is created only by submitting the shared dialog, through `createFreshProjectFx`;
-navigation follows the returned repository identity. Opening My never clears a
-save or creates a project. An unmounted My cannot redirect after late creation.
-The default game's Hero uses a resource grant held until document disposal;
-the bundled launcher Hero remains available if the catalog/media cannot load.
+[`MyDocument`](src/launcher/ui/MyDocument.tsx) uses the same shared 1280px
+[`viewport boundary`](../../src/ui/ui/useDesktopViewport.ts) as the landing and
+account-entry compositions. Below it, an independent public notice asks the
+visitor to use a computer, with no login request or hidden dashboard. Crossing
+into desktop starts canonical session admission; crossing back interrupts pending
+admission and closes the desktop view's Scope. Returning to desktop acquires a
+fresh verified identity and restores the current hash route. Document discard
+closes both roots; bfcache preserves the live admitted view. No gameplay/authoring
+runtime or backend layer is acquired by these prepared account pages.
 
 `VITE_SERAKKI_API_URL` selects the finite API base ending in `/api`;
-`VITE_SERAKKI_GAME_URL` and `VITE_SERAKKI_STUDIO_URL` select target origins.
-Repository commands provide dev, prod and local values. Run
-`argc web-target-build local my` for its build and typecheck. The hosted backend authenticates requests but currently shares projects/saves
-among authenticated accounts. Workspace tenancy remains separate work.
+`VITE_SERAKKI_MY_URL` owns account redirects. Repository commands provide dev,
+prod and local values. Run `argc web-target-build local my` for build/typecheck,
+or `argc web-target-preview my` for current-source preview on port 4174.
+The hosted backend still shares projects/saves among authenticated accounts;
+this UI does not introduce entitlement enforcement or workspace tenancy.
 
 See [`../README.md`](../README.md) for dependency direction and release commands.

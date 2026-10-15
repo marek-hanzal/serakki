@@ -269,11 +269,17 @@ application/domain behavior stays in root `src/`. Web targets may import those
 owners directly; application/tooling outside `web/` never imports web code or resources, including
 type-only edges. Dependency Cruiser enforces this terminal dependency direction.
 Tests may import the hosted boundary they exercise.
-`my` composes the shared launcher and selectors; `studio` mounts the canonical
-Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
+`my` composes the player Profile and prepared library/channel catalog in the
+Editor's shared navigation rail; `studio` mounts the canonical Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 `api` persists projects, Notes, saves and preferences in PostgreSQL, using S3 for
-private resource objects. Hosted My, Game and Studio acquire their document runtime only after a verified
-managed-Auth session. The API revalidates the current session before product data
+private resource objects. Desktop My, Game and Studio admit their product view
+only after a verified managed-Auth session. My uses the public web's shared 1280px
+viewport boundary before authentication: narrower viewports render only a
+computer-required notice. Resizing out of desktop retires pending admission and
+the admitted view; returning revalidates the identity. Profile renders that exact
+session identity; prepared My Games/catalog pages acquire no gameplay, authoring,
+media or backend runtime. A changed account on focus/restore retires the old
+request capability and reloads the product document. The API revalidates the current session before product data
 reads and writes. Authenticated users still share persisted data; licenses, roles
 and user isolation do not authorize these operations yet. Public/Community pack media and
 Editor media delivery remain anonymous. Document acquisition never replaces another
@@ -350,8 +356,12 @@ files. Config-only edits change the manifest URL, not every media URL. This host
 projection does not replace native portable directory or save formats. Official
 authoring projects remain local: publication contains completed-game metadata
 only and never seeds Studio projects. Existing hosted authoring data remains
-independent. License admission, catalog filtering and premium token issuance are
-separate future work; Premium remains closed until then. Terraform drops the old
+independent. Infrastructure supplies the API with all three channel origins and
+the private Premium signing key. Future player grants require exact license-code
+and project-ID equality and scope only that project's directory, including its
+trailing slash. Catalog discovery will retain all entries and their channel;
+license admission and Premium token issuance remain separate future work.
+Premium remains closed until then. Terraform drops the old
 mixed `pack.*` zones rather than migrating their content.
 
 ## Public website

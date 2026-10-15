@@ -89,6 +89,11 @@ composition. Node never proxies user media or performs image/audio conversion.
 Runtime configuration is `DATABASE_URL` plus `SERAKKI_MY_ORIGIN`,
 `SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN`, `SERAKKI_PUBLIC_ORIGIN` and
 `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+Terraform also prepares `SERAKKI_PREMIUM_ORIGIN`, `SERAKKI_COMMUNITY_ORIGIN` and
+server-only `SERAKKI_PREMIUM_KEY`, taken directly from the environment's Premium
+Pull Zone. Docker preview forwards the same runtime configuration only to its API.
+These values are not yet consumed by catalog aggregation or token issuance;
+[`../README.md`](../README.md) owns the exact license/project-prefix contract.
 Registration additionally uses `NEON_AUTH_BASE_URL`, the canonical
 `SERAKKI_API_ORIGIN` and server-only `SERAKKI_AUTH_SECRET` (at least 32 characters)
 for the official `@neondatabase/auth/server` toolkit. Terraform provisions the

@@ -7,7 +7,7 @@ import {
 	readWebsiteResourceUrlFn,
 } from "../../playground/config/websitePlayground";
 import { ScrollArtwork } from "../../scroll-artwork/ui/ScrollArtwork";
-import { desktopMediaQuery } from "../../viewport/ui/useDesktopViewport";
+import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { buildingVariants, companionVariants, cropVariants } from "../config/homeArtwork";
 import { SceneEdges } from "./SceneEdges";
 import { HomeStory } from "./HomeStory";

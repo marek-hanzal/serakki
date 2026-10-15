@@ -7,9 +7,7 @@ import { type EditorWorkspaceId } from "~/authoring-shell/ui/useEditorActiveWork
 import { Button, ButtonLink } from "~/ui/ui/Button";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
-
-const tabClassName =
-	"ak-editor-workspace-tab size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none transition-none hover:bg-surface-raised";
+import { WorkspaceNavigation, workspaceTabClassName } from "~/ui/ui/WorkspaceNavigation";
 
 interface EditorWorkspaceNavigationProps {
 	readonly activeWorkspace: EditorWorkspaceId | undefined;
@@ -40,73 +38,74 @@ export const EditorWorkspaceNavigation = ({
 	const translator = useTranslator();
 	const workspaces = useEditorAvailableWorkspaces();
 	return (
-		<aside
-			className="relative z-20 flex min-h-0 w-16 flex-col items-center gap-2 border-r border-line bg-[var(--ak-editor-background)] p-2"
-			data-ui="EditorNavigation"
+		<WorkspaceNavigation
+			dataUi="EditorNavigation"
 			style={{
 				viewTransitionName: "serakki-editor-navigation",
 			}}
-		>
-			<nav className="ak-editor-workspace-tabs flex min-h-0 flex-col items-center gap-1">
-				{workspaces.map((workspace) => {
-					const { icon: Icon, id, label, shortcut, to } = workspace;
-					return (
+			commands={
+				<>
+					{onRefreshFn === undefined ? null : (
 						<Tooltip
-							key={id}
-							content={`${translator.textFn(label)} · ${formatForDisplay(shortcut)}`}
+							content={refreshTooltip}
 							placement="right"
 						>
-							<ButtonLink
-								to={to}
-								params={{
-									projectId,
-								}}
-								className={tabClassName}
-								data-workspace-id={id}
-								{...readDataUiFn({
-									dataUi: "EditorWorkspaceTab",
-									state: {
-										current: activeWorkspace === id,
-										transitioning: transitioningWorkspace === id,
-									},
-								})}
+							<Button
+								className="size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
+								data-ui="EditorProjectRefresh"
+								disabled={refreshDisabled}
+								cursorIntent={refreshPending ? "progress" : undefined}
+								onClick={onRefreshFn}
 							>
-								<Icon className="size-5" />
-							</ButtonLink>
+								<RefreshCw className="size-5" />
+							</Button>
 						</Tooltip>
-					);
-				})}
-			</nav>
-			{onRefreshFn === undefined ? null : (
-				<Tooltip
-					content={refreshTooltip}
-					placement="right"
-				>
-					<Button
-						className="mt-auto size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
-						data-ui="EditorProjectRefresh"
-						disabled={refreshDisabled}
-						cursorIntent={refreshPending ? "progress" : undefined}
-						onClick={onRefreshFn}
+					)}
+					<Tooltip
+						content={translator.textFn("Exit")}
+						placement="right"
 					>
-						<RefreshCw className="size-5" />
-					</Button>
-				</Tooltip>
-			)}
-			<Tooltip
-				content={translator.textFn("Exit")}
-				placement="right"
-			>
-				<Button
-					className="size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
-					data-ui="EditorExit"
-					disabled={exitDisabled}
-					cursorIntent={exitPending ? "progress" : undefined}
-					onClick={onExitFn}
-				>
-					<LogOut className="size-5" />
-				</Button>
-			</Tooltip>
-		</aside>
+						<Button
+							className="size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
+							data-ui="EditorExit"
+							disabled={exitDisabled}
+							cursorIntent={exitPending ? "progress" : undefined}
+							onClick={onExitFn}
+						>
+							<LogOut className="size-5" />
+						</Button>
+					</Tooltip>
+				</>
+			}
+		>
+			{workspaces.map((workspace) => {
+				const { icon: Icon, id, label, shortcut, to } = workspace;
+				return (
+					<Tooltip
+						key={id}
+						content={`${translator.textFn(label)} · ${formatForDisplay(shortcut)}`}
+						placement="right"
+					>
+						<ButtonLink
+							to={to}
+							params={{
+								projectId,
+							}}
+							className={workspaceTabClassName}
+							data-workspace-id={id}
+							{...readDataUiFn({
+								dataUi: "EditorWorkspaceTab",
+								state: {
+									current: activeWorkspace === id,
+									transitioning: transitioningWorkspace === id,
+								},
+							})}
+						>
+							<Icon className="size-5" />
+						</ButtonLink>
+					</Tooltip>
+				);
+			})}
+		</WorkspaceNavigation>
 	);
 };

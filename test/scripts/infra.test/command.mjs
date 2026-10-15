@@ -75,6 +75,7 @@ const names = [
 	"RESEND_API_KEY",
 	"RESEND_BASE_URL",
 	"SERAKKI_AUTH_SECRET",
+	"SERAKKI_PREMIUM_KEY",
 	"STRIPE_SECRET_KEY",
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
@@ -178,6 +179,10 @@ if (tool === "terraform" && args.includes("show")) {
 									S3_SECRET_ACCESS_KEY: "s3-secret",
 									NEON_AUTH_BASE_URL: "https://auth.example.test",
 									SERAKKI_AUTH_SECRET: "fixture-session-secret",
+									SERAKKI_PREMIUM_KEY: "fixture-premium-key",
+									SERAKKI_PUBLIC_ORIGIN: "https://public.dev.example.test",
+									SERAKKI_PREMIUM_ORIGIN: "https://premium.dev.example.test",
+									SERAKKI_COMMUNITY_ORIGIN: "https://community.dev.example.test",
 								},
 							},
 						},
@@ -190,6 +195,7 @@ if (tool === "terraform" && args.includes("show")) {
 
 if (tool === "docker") {
 	if (args.includes("build") && process.env.FAIL_PREVIEW_BUILD === "1") process.exit(17);
+	if (args.includes("up") && process.env.FAIL_PREVIEW_UP === "1") process.exit(17);
 	if (args.includes("port"))
 		console.log(args.includes("frontends") ? "127.0.0.1:4567" : "127.0.0.1:4568");
 }
@@ -261,6 +267,7 @@ appendFileSync(join(root, "calls.jsonl"), JSON.stringify({
     NEON_API_KEY: process.env.NEON_API_KEY,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     SERAKKI_AUTH_SECRET: process.env.SERAKKI_AUTH_SECRET,
+    SERAKKI_PREMIUM_KEY: process.env.SERAKKI_PREMIUM_KEY,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_PUBLIC_KEY: process.env.STRIPE_PUBLIC_KEY,
     STRIPE_API_KEY: process.env.STRIPE_API_KEY,
