@@ -17,6 +17,16 @@ mock_provider "neon" {}
 
 mock_provider "stripe" {}
 
+override_resource {
+  target = stripe_product.license["serakki"]
+  values = { id = "prod_fixture_serakki" }
+}
+
+override_resource {
+  target = stripe_product.license["studio"]
+  values = { id = "prod_fixture_studio" }
+}
+
 mock_provider "random" {
   mock_resource "random_password" {
     defaults = { result = "fixture-auth-session-secret" }
@@ -102,6 +112,26 @@ run "migration_execution_is_mocked" {
   assert {
     condition     = toset(nonsensitive(keys(script_run.migration.environment))) == toset(["DATABASE_URL"])
     error_message = "Only the explicit database connection may enter the migration child environment."
+  }
+}
+
+run "stripe_products_preserve_license_identity_and_environment" {
+  command = apply
+
+  assert {
+    condition = output.stripe_products == {
+      serakki = "prod_fixture_serakki"
+      studio  = "prod_fixture_studio"
+    }
+    error_message = "The paid catalog must map only Serakki and Studio to their exact Stripe product IDs."
+  }
+
+  assert {
+    condition = alltrue([
+      for license, product in stripe_product.license :
+      product.metadata.license == license && product.metadata.environment == terraform.workspace
+    ])
+    error_message = "Every Stripe product must retain its exact application license identity and workspace."
   }
 }
 

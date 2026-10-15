@@ -235,8 +235,22 @@ the chosen key determines the Stripe account and mode. Inherited Stripe keys and
 connected-account overrides are cleared before SOPS loads the configured secrets.
 Hosted builds, the static publisher and Docker preview processes receive no Stripe keys.
 
-This foundation creates no Stripe resources. Products and prices require an
-agreed offer; webhook registration follows an implemented payment receiver.
+`stripe_product.license` manages two digital products per workspace:
+
+| License identity | Stripe product | Access |
+| --- | --- | --- |
+| `serakki` | Serakki | The full game |
+| `studio` | Serakki Studio | Creating and editing game projects |
+
+The keys match [`0002-license-seed.ts`](../src/database-migration/migration/0002-license-seed.ts).
+Product metadata records the raw `license` identity and `environment` workspace.
+Each workspace owns separate Stripe-generated product IDs, even when both use the
+same credential. The nonsecret `stripe_products` output maps license identities
+to those product IDs. `serakki-mini` remains outside the paid catalog.
+
+Products have no prices yet. Amounts, currencies, tax categories and access
+duration await the concrete offer; neither product implies a subscription or
+unlimited access. Webhook registration follows an implemented payment receiver.
 Checkout and license fulfillment remain application work. Managed Payments
 activation remains Stripe onboarding, and enabling it for purchases belongs to
 the Checkout API integration. The provider declaration alone does not activate it.
@@ -244,9 +258,9 @@ No separate Tax registrations or Invoicing resources are provisioned.
 
 The publishable key is not needed for redirecting to a hosted Checkout URL and is
 not injected into frontend builds. Stripe does not yet enter the API runtime.
-The encrypted Stripe entries are optional additions after bootstrap, so their
-absence does not block unrelated infrastructure operations. `infra-check` mocks
-Stripe and never uses cloud credentials.
+Add the encrypted Stripe entries after bootstrap. Complete application plan/apply
+now requires `STRIPE_SECRET_KEY` for the product resources; `STRIPE_PUBLIC_KEY`
+remains unused. `infra-check` mocks Stripe and never uses cloud credentials.
 
 ## Pinned local Neon provider
 
