@@ -69,7 +69,14 @@ cards and can be retried; refresh and unmount cancel earlier reads and discard l
 responses. Cards retain their source URL and exact project identity.
 [`pack-catalog`](../../src/pack-catalog/README.md) owns live storage discovery;
 there is no generated list of games, SQL catalog copy or index synchronization.
-License admission and opening/claiming games remain subsequent work.
+The same refresh generation separately reads the current account's `/api/licenses`.
+Official cards match exact project IDs to license codes and show licensed, scheduled,
+expired or missing assignment states; failed reads remain visibly unavailable.
+Every non-null `from` is shown. A non-null `to` appears only while it is still in
+the future and no more than 72 hours away. Browser-local date/time presentation
+updates each minute without polling the API; refresh reloads the authoritative grants.
+Community cards require no license. This is presentation only: license admission,
+opening/claiming games and Premium tokens remain subsequent work.
 
 [`MyDocument`](src/launcher/ui/MyDocument.tsx) uses the same shared 1280px
 [`viewport boundary`](../../src/ui/ui/useDesktopViewport.ts) as the landing and

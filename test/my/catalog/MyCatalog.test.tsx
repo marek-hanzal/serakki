@@ -21,7 +21,7 @@ const createCatalogFn = (
 			runtime: "game",
 			version: "1.0",
 			hash: "a".repeat(64),
-			packUrl: `${url}shared-game/releases/${"a".repeat(64)}/pack.json`,
+			packUrl: `${url}shared-game/pack.json`,
 		},
 	],
 });
@@ -42,6 +42,7 @@ it("groups actual source metadata independently of host names and preserves pack
 	const catalogUrls = catalogs.map((catalog) => catalog.url);
 	const fetchFn = vi.fn<typeof fetch>(async (input) => {
 		const target = new URL(String(input));
+		if (target.pathname === "/api/licenses") return Response.json([]);
 		expect(target.origin + target.pathname).toBe("https://api.example.test/api/catalog");
 		const catalog = catalogs.find((catalog) => catalog.url === target.searchParams.get("url"));
 		if (catalog === undefined) throw new Error("Unexpected catalog source.");
@@ -61,7 +62,7 @@ it("groups actual source metadata independently of host names and preserves pack
 			);
 			await flushFn();
 		});
-		expect(fetchFn).toHaveBeenCalledTimes(3);
+		expect(fetchFn).toHaveBeenCalledTimes(4);
 		const readCardFn = () => {
 			const card = element.querySelector('[data-ui="ArtworkCard"]');
 			if (card === null) throw new Error("Missing discovered game.");
@@ -76,7 +77,7 @@ it("groups actual source metadata independently of host names and preserves pack
 		await act(async () => clickFn(element, '[data-ui-channel="community"]'));
 		expect(readCardFn().textContent).toContain("Community world");
 		expect(readCardFn().getAttribute("data-ui-catalog-url")).toBe(catalogUrls[2]);
-		expect(fetchFn).toHaveBeenCalledTimes(3);
+		expect(fetchFn).toHaveBeenCalledTimes(4);
 	} finally {
 		await act(() => root.unmount());
 		element.remove();
@@ -95,6 +96,7 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 	}[] = [];
 	let calls = 0;
 	const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
+		if (new URL(String(input)).pathname === "/api/licenses") return Response.json([]);
 		calls += 1;
 		const url = new URL(String(input)).searchParams.get("url");
 		const signal = init?.signal;

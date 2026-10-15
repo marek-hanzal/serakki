@@ -296,8 +296,11 @@ both Auth configuration and SQL migrations.
 The prepared `license` catalog identifies resources; `user_license` gives each
 Auth user one individual nullable `from`/`to` window per resource. Managed Auth's
 UUID identity owns the foreign key, so migration execution follows Auth provisioning.
-[`license`](src/license/fx/readUserLicensesFx.ts) owns assignment and current-time
-access queries; no registration or API authorization consumes them yet.
+[`license`](src/license/fx/readUserLicenseGrantsFx.ts) owns assignment, fresh exact-user
+window reads and the shared inclusive-start/exclusive-end status policy.
+The authenticated `/api/licenses` endpoint supplies My's catalog presentation;
+current-time access queries reuse that reader/policy. Registration grants no licenses
+and product API authorization does not enforce them yet.
 The prepared `role`/`user_role` catalog and memberships follow the same Auth UUID
 ownership without time bounds. Seeds define `root` and `user` and assign neither;
 [`role`](src/role/fx/readUserRolesFx.ts) reads current explicit memberships and
@@ -384,7 +387,9 @@ and retired media are not retained. Landing packs live under reserved
 live in reserved `catalog/`; Premium delivery excludes only these AVIFs and its
 channel sidecar from token protection. My shows Premium/Free/Community tabs using
 Editor presentation primitives. License admission and Premium token issuance
-remain separate future work; gameplay bytes stay closed until then. Terraform drops the old
+remain separate future work. My separately overlays the signed-in user's license
+windows on exact official project identities; Community needs no license. This
+presentation grants no media access; gameplay bytes stay closed until then. Terraform drops the old
 mixed `pack.*` zones rather than migrating their content.
 
 ## Public website

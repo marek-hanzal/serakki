@@ -1,7 +1,9 @@
-import { Effect } from "effect";
+import { Clock, Effect, Schedule } from "effect";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
+import { readHttpUserLicensesFx } from "~/license/fx/readHttpUserLicensesFx";
+import type { UserLicenseSchema } from "~/license/schema/UserLicenseSchema";
 
 export namespace useMyCatalogController {
 	export interface Props {
@@ -29,6 +31,18 @@ export namespace useMyCatalogController {
 	export interface Output {
 		readonly channel: Channel;
 		readonly sources: readonly Source[];
+		readonly licenses:
+			| {
+					readonly status: "loading";
+			  }
+			| {
+					readonly status: "ready";
+					readonly grants: readonly UserLicenseSchema.Type[];
+			  }
+			| {
+					readonly status: "error";
+			  };
+		readonly now: number;
 		readonly onChannelChangeFn: (channel: Channel) => void;
 		readonly retryFn: () => void;
 	}
@@ -42,6 +56,10 @@ export const useMyCatalogController = ({
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const [channel, setChannel] = useState<useMyCatalogController.Channel>("premium");
 	const [sources, setSources] = useState<readonly useMyCatalogController.Source[]>([]);
+	const [licenses, setLicenses] = useState<useMyCatalogController.Output["licenses"]>({
+		status: "loading",
+	});
+	const [now, setNow] = useState(0);
 	const [attempt, setAttempt] = useState(0);
 	const active = useRef<AbortController | null>(null);
 	const retryFn = useCallback(() => {
@@ -51,6 +69,19 @@ export const useMyCatalogController = ({
 	useEffect(() => {
 		const controller = new AbortController();
 		active.current = controller;
+		setLicenses({
+			status: "loading",
+		});
+		// Time-only presentation updates share this generation's retirement, without polling the API.
+		void Effect.runPromise(
+			Clock.currentTimeMillis.pipe(
+				Effect.tap((time) => Effect.sync(() => setNow(time))),
+				Effect.repeat(Schedule.spaced("1 minute")),
+			),
+			{
+				signal: controller.signal,
+			},
+		).catch(() => undefined);
 		setSources(
 			catalogUrls.map((url) => ({
 				url,
@@ -97,6 +128,29 @@ export const useMyCatalogController = ({
 				},
 			);
 		}
+		void Effect.runPromise(
+			readHttpUserLicensesFx({
+				apiUrl,
+				fetchFn,
+			}),
+			{
+				signal: controller.signal,
+			},
+		).then(
+			(grants) => {
+				if (!controller.signal.aborted)
+					setLicenses({
+						status: "ready",
+						grants,
+					});
+			},
+			() => {
+				if (!controller.signal.aborted)
+					setLicenses({
+						status: "error",
+					});
+			},
+		);
 		return () => {
 			controller.abort();
 			if (active.current === controller) active.current = null;
@@ -110,6 +164,8 @@ export const useMyCatalogController = ({
 	return {
 		channel,
 		sources,
+		licenses,
+		now,
 		onChannelChangeFn: setChannel,
 		retryFn,
 	};

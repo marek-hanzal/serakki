@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { describe, expect } from "vitest";
 import { assignLicenseFx } from "~/license/fx/assignLicenseFx";
+import { readUserLicenseGrantsFx } from "~/license/fx/readUserLicenseGrantsFx";
 import { readUserLicensesFx } from "~/license/fx/readUserLicensesFx";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 
@@ -26,7 +27,7 @@ const createFixtureFx = Effect.gen(function* () {
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted license grants", () => {
 	it.effect(
-		"uses current grants, includes their start and excludes their end for the exact user",
+		"reads all exact-user windows while active access includes their start and excludes their end",
 		() =>
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -97,6 +98,33 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted license grants",
 						"until",
 					]);
 					yield* TestClock.setTime(1_000);
+					expect(
+						yield* readUserLicenseGrantsFx({
+							database,
+							user,
+						}),
+					).toEqual([
+						{
+							license: "later",
+							from: new Date(2_000),
+							to: null,
+						},
+						{
+							license: "permanent",
+							from: null,
+							to: null,
+						},
+						{
+							license: "until",
+							from: null,
+							to: new Date(1_000),
+						},
+						{
+							license: "window",
+							from: new Date(1_000),
+							to: new Date(2_000),
+						},
+					]);
 					expect(yield* readFx).toEqual([
 						"permanent",
 						"window",
@@ -156,6 +184,18 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted license grants",
 						from: new Date(1_000),
 						to: new Date(2_000),
 					});
+					expect(
+						yield* readUserLicenseGrantsFx({
+							database,
+							user,
+						}),
+					).toEqual([
+						{
+							license,
+							from: new Date(1_000),
+							to: new Date(2_000),
+						},
+					]);
 					const invalid = yield* assignLicenseFx({
 						database,
 						grant: {

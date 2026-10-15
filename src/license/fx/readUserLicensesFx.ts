@@ -1,43 +1,23 @@
 import { Clock, Effect } from "effect";
 import type { Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { LicenseError } from "../error/LicenseError";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+import { readLicenseStatusFn } from "../fn/readLicenseStatusFn";
+import { readUserLicenseGrantsFx } from "./readUserLicenseGrantsFx";
 
 /** PostgreSQL is authoritative; active grants include their start and exclude their end. */
 export const readUserLicensesFx = Effect.fn("readUserLicensesFx")(function* ({
 	database,
 	user,
 }: readUserLicensesFx.Props) {
-	const now = new Date(yield* Clock.currentTimeMillis);
-	return yield* Effect.tryPromise({
-		try: async () => {
-			const rows = await database
-				.selectFrom("user_license")
-				.select("license")
-				.where("user", "=", user)
-				.where((expressionFn) =>
-					expressionFn.or([
-						expressionFn("from", "is", null),
-						expressionFn("from", "<=", now),
-					]),
-				)
-				.where((expressionFn) =>
-					expressionFn.or([
-						expressionFn("to", "is", null),
-						expressionFn("to", ">", now),
-					]),
-				)
-				.orderBy("license")
-				.execute();
-			return rows.map((row) => IdSchema.parse(JSON.parse(row.license)));
-		},
-		catch: (cause) =>
-			new LicenseError({
-				message: "License read failed.",
-				cause,
-			}),
+	const grants = yield* readUserLicenseGrantsFx({
+		database,
+		user,
 	});
+	const now = yield* Clock.currentTimeMillis;
+	return grants
+		.filter((grant) => readLicenseStatusFn(grant, now) === "active")
+		.map((grant) => grant.license);
 });
 
 export namespace readUserLicensesFx {

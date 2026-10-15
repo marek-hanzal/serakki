@@ -32,6 +32,8 @@ import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createHostedAuthApiFx } from "~/authentication/http/createHostedAuthApiFx";
 import { createRegistrationApiFx } from "~/registration/http/createRegistrationApiFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
+import type { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
+import { readUserLicenseGrantsFx } from "~/license/fx/readUserLicenseGrantsFx";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
 
@@ -40,7 +42,9 @@ interface Environment {
 		GameApiEnvironment["Variables"] &
 		SaveApiEnvironment["Variables"] &
 		PreferenceApiEnvironment["Variables"] &
-		DiagnosticsApiEnvironment["Variables"];
+		DiagnosticsApiEnvironment["Variables"] & {
+			readonly user: AuthenticatedUserSchema.Type;
+		};
 }
 
 /** A hosted Fetch composition shares connection resources, while every accepted value lives in PostgreSQL/S3. */
@@ -275,10 +279,23 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			context.header("Set-Cookie", cookie, {
 				append: true,
 			});
+		context.set("user", admission.success.user);
 		await next();
 	});
 	app.post("/api/client/open", (context) => context.json(null));
 	app.post("/api/client/close", (context) => context.json(null));
+	app.get("/api/licenses", async (context) => {
+		const grants = await runPromiseFn(
+			readUserLicenseGrantsFx({
+				database,
+				user: context.get("user").id,
+			}),
+			{
+				signal: context.req.raw.signal,
+			},
+		);
+		return context.json(grants);
+	});
 	app.get(
 		"/api/catalog",
 		zValidator(

@@ -7,7 +7,7 @@ export namespace ArtworkCard {
 		readonly corner?: ReactNode;
 		readonly cornerEnd?: ReactNode;
 		readonly label: string;
-		readonly description?: string;
+		readonly description?: ReactNode;
 		readonly details?: ReactNode;
 	}
 }

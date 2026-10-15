@@ -19,8 +19,12 @@ sessions return 401; unavailable Auth returns 503 before product capabilities
 are acquired. Authenticated users still share persisted data; roles, licenses
 and tenancy do not authorize operations yet. Health, account entry and the existing
 Editor media redirect remain public alongside Public/Community pack assets.
-Premium uses an isolated token-protected CDN zone; license checks and token
-issuance are not implemented yet.
+Premium uses an isolated token-protected CDN zone; license enforcement and token
+issuance are not implemented yet. Authenticated `GET /api/licenses` reads only the
+verified caller's assignments from PostgreSQL, including future and expired windows.
+It returns exact license codes and nullable ISO `from`/`to`, with no-store responses.
+My uses these for display; the shared license reader/status policy also supplies
+active-license queries, without adding an authorization gate or accepting a caller ID.
 `/api/registration` is a separate managed-Auth entry before product capabilities:
 POST requests an email link after email/Terms validation, GET `/callback` exchanges
 the Neon verifier, and POST `/complete` verifies the live session and assigns
