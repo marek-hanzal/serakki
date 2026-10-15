@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Image as ImageIcon } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -20,15 +21,18 @@ export const EditorVisualCard = ({
 	readonly resource: ProjectResourceSchema.Type;
 	readonly unused: boolean;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const url = useResourceUrl(resource.uid);
 	return (
 		<ArtworkCardLink
+			from={studioEntry}
 			to={
 				type === "artwork"
-					? "/editor/$projectId/artwork/$resourceUid/detail/overview"
-					: "/editor/$projectId/images/$resourceUid/detail/overview"
+					? "./artwork/$resourceUid/detail/overview"
+					: "./images/$resourceUid/detail/overview"
 			}
 			params={{
 				projectId: project.projectId,

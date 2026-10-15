@@ -174,7 +174,7 @@ it.each([
 		const rootRoute = createRootRoute();
 		const editor = createRoute({
 			getParentRoute: () => rootRoute,
-			path: "/editor/$projectId",
+			path: "/desktop/studio/$projectId",
 			component: () => (
 				<EditorShell>
 					<Outlet />
@@ -204,7 +204,7 @@ it.each([
 			path: type,
 			component: () => <div>Library</div>,
 		});
-		const initialPath = `/editor/${state.projectId}/${type}/first/edit`;
+		const initialPath = `/desktop/studio/${state.projectId}/${type}/first/edit`;
 		const router = createRouter({
 			routeTree: rootRoute.addChildren([
 				editor.addChildren([
@@ -293,7 +293,7 @@ it.each([
 			let navigation: Promise<void> | undefined;
 			await act(async () => {
 				navigation = router.navigate({
-					to: `/editor/${state.projectId}/${type}/second/edit`,
+					to: `/desktop/studio/${state.projectId}/${type}/second/edit`,
 				});
 			});
 			await vi.waitFor(() =>
@@ -312,7 +312,7 @@ it.each([
 			});
 			await act(async () => {
 				navigation = router.navigate({
-					to: `/editor/${state.projectId}/${type}/second/edit`,
+					to: `/desktop/studio/${state.projectId}/${type}/second/edit`,
 				});
 			});
 			await vi.waitFor(() =>
@@ -326,7 +326,7 @@ it.each([
 			await act(async () => completeFirstFn());
 			await vi.waitFor(() => expect(RendererAtomRegistry.get(atom)?.revision).toBe(1));
 			expect(router.state.location.pathname).toBe(
-				`/editor/${state.projectId}/${type}/second/edit`,
+				`/desktop/studio/${state.projectId}/${type}/second/edit`,
 			);
 			expect(fieldFn().value).toBe("Second recording");
 			expect(audioConstructor).not.toHaveBeenCalled();
@@ -334,7 +334,7 @@ it.each([
 			await shortcutFn();
 			await vi.waitFor(() =>
 				expect(router.state.location.pathname).toBe(
-					`/editor/${state.projectId}/${type}/second/view`,
+					`/desktop/studio/${state.projectId}/${type}/second/view`,
 				),
 			);
 			expect(saveResourceMetadataFn).toHaveBeenLastCalledWith({
@@ -386,7 +386,7 @@ it.each([
 					);
 			});
 			expect(router.state.location.pathname).toBe(
-				`/editor/${state.projectId}/${type}/second/delete`,
+				`/desktop/studio/${state.projectId}/${type}/second/delete`,
 			);
 			expect(host.querySelector('[data-ui="EditorAudioDeleteDialog"]')).not.toBeNull();
 			expect(deleteResourceFn).not.toHaveBeenCalled();
@@ -396,7 +396,9 @@ it.each([
 					.click(),
 			);
 			await vi.waitFor(() =>
-				expect(router.state.location.pathname).toBe(`/editor/${state.projectId}/${type}`),
+				expect(router.state.location.pathname).toBe(
+					`/desktop/studio/${state.projectId}/${type}`,
+				),
 			);
 			await vi.waitFor(() =>
 				expect(

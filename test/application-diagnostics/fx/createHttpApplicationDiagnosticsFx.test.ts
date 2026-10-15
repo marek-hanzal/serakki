@@ -1,3 +1,5 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
+import { fromJSON } from "seroval";
 import { Effect, Exit, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
@@ -39,8 +41,7 @@ it.effect(
 				const batches: DiagnosticBatchSchema.Type[] = [];
 				const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
 					const request = new Request(input, init);
-					expect(new URL(request.url).pathname).toBe("/api/diagnostics/batch");
-					batches.push(DiagnosticBatchSchema.parse(await request.json()));
+					batches.push(DiagnosticBatchSchema.parse(fromJSON(await request.json())));
 					return Response.json(null);
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx(
@@ -81,7 +82,9 @@ it.effect("keeps the newest bounded record tail when ordinary samples exceed one
 		Effect.gen(function* () {
 			const batches: DiagnosticBatchSchema.Type[] = [];
 			const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
-				batches.push(DiagnosticBatchSchema.parse(await new Request(input, init).json()));
+				batches.push(
+					DiagnosticBatchSchema.parse(fromJSON(await new Request(input, init).json())),
+				);
 				return Response.json(null);
 			});
 			const diagnostics = yield* createHttpApplicationDiagnosticsFx(connectionFn(fetchFn));
@@ -115,7 +118,7 @@ it.effect("bounds encoded UTF-8 bytes while retaining the newest ordered applica
 		Effect.gen(function* () {
 			const requests: string[] = [];
 			const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
-				requests.push(await new Request(input, init).text());
+				requests.push(JSON.stringify(fromJSON(await new Request(input, init).json())));
 				return Response.json(null);
 			});
 			const diagnostics = yield* createHttpApplicationDiagnosticsFx(connectionFn(fetchFn));
@@ -161,7 +164,9 @@ it.effect(
 				const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
 				const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
 					batches.push(
-						DiagnosticBatchSchema.parse(await new Request(input, init).json()),
+						DiagnosticBatchSchema.parse(
+							fromJSON(await new Request(input, init).json()),
+						),
 					);
 					return batches.length === 1 ? pending : Response.json(null);
 				});

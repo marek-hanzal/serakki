@@ -2,8 +2,7 @@
 
 This is an on-demand navigation index, not another global semantic contract. Search for the exact domain, then open its local map or the smallest owning contract. The source graph and [`.dependency-cruiser.cjs`](.dependency-cruiser.cjs) remain the authority for exact imports.
 
-Hosted composition roots live under [`web/`](web/README.md); shared domain owners
-remain in root `src/`. [`infra/`](infra/README.md) owns Bunny provisioning and secrets.
+One root Start application composes public, cloud and desktop branches under [`src/@routes`](src/@routes). All semantic owners live in root `src/`; [`infra/`](infra/README.md) owns Bunny provisioning and secrets.
 
 ## How to read an edge
 
@@ -161,32 +160,33 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `translation-tooling` | Source discovery and offline catalog check/synchronization | [`src/translation-tooling/fx/syncTranslationCatalogsFx.ts`](src/translation-tooling/fx/syncTranslationCatalogsFx.ts) |
 | `application-build` | Validated distribution inputs, immutable compiled metadata and exact bundled game-directory staging | [`src/application-build/schema/SerakkiBuildEnvironmentSchema.ts`](src/application-build/schema/SerakkiBuildEnvironmentSchema.ts) |
 | `serakki-brand` | Immutable public Serakki palette and typography shared by landing and My account pages; no product layout or behavior | [`style/tokens.css`](src/serakki-brand/style/tokens.css) |
-| `hosted-publication` | Canonical Game media preparation, receipt admission and atomic hosted catalog activation | [`web/README.md`](web/README.md) |
+| `hosted-publication` | Canonical Game media preparation, receipt admission and atomic hosted catalog activation | [`prepareHostedPublicationFx`](src/hosted-publication/fx/prepareHostedPublicationFx.ts), [`activateHostedPublicationFx`](src/hosted-publication/fx/activateHostedPublicationFx.ts) |
 | `game-pack` | Immutable hosted project manifest and shared integrity-checked reader | [`GamePackSchema`](src/game-pack/schema/GamePackSchema.ts), [`readGamePackFx`](src/game-pack/fx/readGamePackFx.ts) |
 | `database` | Current hosted query shape and Effect-aware transaction lifecycle | [`Database`](src/database/type/Database.ts), [`withDatabaseTransactionFx`](src/database/fx/withDatabaseTransactionFx.ts) |
 | `database-migration` | Ordered immutable SQL migrations and standalone deployment runner | [`src/database-migration/README.md`](src/database-migration/README.md) |
 | `license` | Exact-user license windows and shared time status; My displays assignments, while registration and product authorization remain separate | [`LicenseGrantSchema`](src/license/schema/LicenseGrantSchema.ts), [`readUserLicenseGrantsFx`](src/license/fx/readUserLicenseGrantsFx.ts), [`readLicenseStatusFn`](src/license/fn/readLicenseStatusFn.ts), [`readUserLicensesFx`](src/license/fx/readUserLicensesFx.ts) |
 | `role` | Explicit application memberships without time bounds or implied licenses; registration grants `user`, product authorization remains separate | [`RoleGrantSchema`](src/role/schema/RoleGrantSchema.ts), [`assignRoleFx`](src/role/fx/assignRoleFx.ts), [`readUserRolesFx`](src/role/fx/readUserRolesFx.ts) |
-| `registration` | Hosted email-link entry, managed-Auth callback and live-session-bound `user` grant; product routes stay open | [`createRegistrationApiFx`](src/registration/http/createRegistrationApiFx.ts), [`RegistrationRequestSchema`](src/registration/schema/RegistrationRequestSchema.ts), [`RegistrationUserSchema`](src/registration/schema/RegistrationUserSchema.ts) |
+| `registration` | Public email-link entry and managed-Auth callback; native middleware admits the live session before its exact `user` grant | [`RegistrationServerFns`](src/registration/serverfn/RegistrationServerFns.ts), [`RegistrationRequestSchema`](src/registration/schema/RegistrationRequestSchema.ts), [`completeHostedRegistrationFx`](src/registration/fx/completeHostedRegistrationFx.ts) |
 | `web-deployment` | Repository-only file/pack admission and credential-free Terraform publication inputs; remote lifecycle belongs to infrastructure/providers | [`prepareWebDeploymentFx`](src/web-deployment/fx/prepareWebDeploymentFx.ts), [`WebDeploymentSchema`](src/web-deployment/schema/WebDeploymentSchema.ts) |
-| `web-preview` | Repository-only exact-host static preview, separate from the canonical API | [`createWebPreviewFx`](src/web-preview/fx/createWebPreviewFx.ts) |
+| `site-home` | Public landing composition and isolated demo frames | [`src/site-home/README.md`](src/site-home/README.md) |
+| `site-build` | Authored website preparation, metadata and media staging for the one root build | [`prepareWebsiteFx`](src/site-build/fx/prepareWebsiteFx.ts) |
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
 | `application-settings` | Accent, Cheat availability and Settings | [`src/application-settings/atom/SettingsCommandAtom.ts`](src/application-settings/atom/SettingsCommandAtom.ts) |
-| `application-shell` | Root context, fatal surface and route transitions | [`src/application-shell/ui/renderRendererFx.tsx`](src/application-shell/ui/renderRendererFx.tsx) |
-| `renderer-bootstrap` | Ordered renderer startup and React root composition | [`src/renderer-bootstrap/ui/bootstrapRendererFx.tsx`](src/renderer-bootstrap/ui/bootstrapRendererFx.tsx) |
+| `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`src/createSerakkiRouterFx.tsx`](src/createSerakkiRouterFx.tsx) |
+| `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/ui/bootstrapRendererFx.tsx`](src/renderer-bootstrap/ui/bootstrapRendererFx.tsx) |
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](src/launcher/ui/LauncherScene.tsx) |
 | `window-mode` | Saved window-mode preference and native synchronization | [`src/window-mode/fx/bootstrapWindowModeSyncFx.ts`](src/window-mode/fx/bootstrapWindowModeSyncFx.ts) |
 | `translation` | Locale catalogs, negotiation, translator and Markdown | [`src/translation/fx/bootstrapTranslationFx.ts`](src/translation/fx/bootstrapTranslationFx.ts) |
 | `fuzzy-search` | App-wide exact-first Fuse search over explicit domain terms | [`src/fuzzy-search/fn/createFuzzySearchFn.ts`](src/fuzzy-search/fn/createFuzzySearchFn.ts) |
 | `ui` | Cross-product presentation primitives only | [`src/ui/ui`](src/ui/ui) |
-| `application-backend` | Process-owned Hono HTTP/SSE API and connected-client generations | [`src/application-backend/fx/createApplicationApiFx.ts`](src/application-backend/fx/createApplicationApiFx.ts) |
+| `application-backend` | Process-selected Layers, native Start admission and connected-client generations | [`applicationRequestMiddleware`](src/application-backend/middleware/applicationRequestMiddleware.ts), [`LocalLayer`](src/application-backend/layer/LocalLayer.ts), [`CloudLayer`](src/application-backend/layer/CloudLayer.ts) |
 | `backend-connection` | Shared desktop/browser HTTP connection and scoped EventSource | [`src/backend-connection/fx/createBackendConnectionFx.ts`](src/backend-connection/fx/createBackendConnectionFx.ts) |
-| `resource-delivery` | HTTP streaming for admitted Game and versioned Editor media | [`src/resource-delivery/http/ResourceApi.ts`](src/resource-delivery/http/ResourceApi.ts) |
+| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Editor media | [`serveResourceFx`](src/resource-delivery/fx/serveResourceFx.ts), [`GameMediaHandler`](src/resource-delivery/server/GameMediaHandler.ts), [`EditorMediaHandler`](src/resource-delivery/server/EditorMediaHandler.ts) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](electron/contract/SerakkiElectronApi.ts) |
-| `electron/main` | Native window, local/headless backend composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
+| `electron/main` | Native window, local backend composition and privileged IPC authority | [`electron/main/electronMainFx.ts`](electron/main/electronMainFx.ts) |
 | `electron/preload` | Transport-only context bridge | [`electron/preload/index.ts`](electron/preload/index.ts) |
 | `electron/security` | Trusted URL, frame and renderer admission | [`electron/security`](electron/security) |
 | `shared` | Immutable cross-process metadata and hard limits | [`shared`](shared) |

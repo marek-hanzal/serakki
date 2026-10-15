@@ -133,7 +133,7 @@ const CatalogActionCard = ({
 export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => {
 	const matchRouteFn = useMatchRoute();
 	const openingProject = matchRouteFn({
-		to: "/editor/$projectId",
+		to: "/desktop/studio/$projectId",
 		pending: true,
 		fuzzy: true,
 		includeSearch: false,

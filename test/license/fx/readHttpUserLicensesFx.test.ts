@@ -2,83 +2,61 @@ import { Effect, Fiber } from "effect";
 import { expect, it, vi } from "vitest";
 import { readHttpUserLicensesFx } from "~/license/fx/readHttpUserLicensesFx";
 
-const apiUrl = "https://api.serakki.test/api/";
+const rpc = vi.hoisted(() => ({
+	readFn: vi.fn<
+		(input: { readonly fetch: typeof fetch; readonly signal: AbortSignal }) => Promise<unknown>
+	>(),
+}));
+vi.mock("~/license/serverfn/LicenseServerFns", () => ({
+	userLicensesFn: rpc.readFn,
+}));
 
-it("admits exact grant identities and ISO dates through the authenticated request capability", async () => {
-	const license = "pack\0\ud800";
-	const fetchFn = vi.fn<typeof fetch>(async () =>
-		Response.json([
-			{
-				license,
-				from: "2026-10-15T00:00:00.000Z",
-				to: null,
-			},
-		]),
-	);
-	expect(
-		await Effect.runPromise(
-			readHttpUserLicensesFx({
-				apiUrl,
-				fetchFn,
-			}),
-		),
-	).toEqual([
+it("retains native decoded grant dates and the exact authenticated fetch capability", async () => {
+	const fetchFn = vi.fn<typeof fetch>();
+	const grants = [
 		{
-			license,
+			license: "pack\0\ud800",
 			from: new Date("2026-10-15T00:00:00.000Z"),
 			to: null,
 		},
-	]);
-	expect(fetchFn).toHaveBeenCalledWith("https://api.serakki.test/api/licenses", {
-		signal: expect.any(AbortSignal),
-	});
-
-	// A changed API payload must fail admission instead of presenting an unvalidated grant.
-	fetchFn.mockResolvedValueOnce(
-		Response.json([
-			{
-				license,
-				from: "2026-10-16T00:00:00.000Z",
-				to: "2026-10-15T00:00:00.000Z",
-			},
-		]),
-	);
-	await expect(
-		Effect.runPromise(
+	];
+	rpc.readFn.mockResolvedValue(grants);
+	expect(
+		await Effect.runPromise(
 			readHttpUserLicensesFx({
-				apiUrl,
 				fetchFn,
 			}),
 		),
-	).rejects.toMatchObject({
-		_tag: "LicenseError",
+	).toBe(grants);
+	expect(rpc.readFn).toHaveBeenCalledExactlyOnceWith({
+		fetch: fetchFn,
+		signal: expect.any(AbortSignal),
 	});
 });
 
-it("cancels rejected response bodies and keeps transport failures typed", async () => {
+it("cancels native rejected response bodies and keeps transport failures typed", async () => {
 	const response = new Response("private error details", {
 		status: 403,
 	});
 	const cancelFn = vi.spyOn(response.body!, "cancel");
-	const fetchFn = vi.fn<typeof fetch>(async () => response);
+	rpc.readFn.mockResolvedValue(response);
 	await expect(
 		Effect.runPromise(
 			readHttpUserLicensesFx({
-				apiUrl,
-				fetchFn,
+				fetchFn: fetch,
 			}),
 		),
 	).rejects.toMatchObject({
 		_tag: "LicenseError",
 	});
-	expect(cancelFn).toHaveBeenCalledTimes(1);
+	expect(cancelFn).toHaveBeenCalledOnce();
 });
 
-it("aborts a pending license read when its document lifetime is interrupted", async () => {
-	let signal: AbortSignal | null | undefined;
-	const fetchFn = vi.fn<typeof fetch>(async (_input, init) => {
-		signal = init?.signal;
-		return new Promise<Response>((_resolve, rejectFn) => {
+it("aborts a pending native license read when its document lifetime is interrupted", async () => {
+	let signal: AbortSignal | undefined;
+	rpc.readFn.mockImplementation(async (input) => {
+		signal = input.signal;
+		return new Promise((_resolveFn, rejectFn) => {
 			signal?.addEventListener("abort", () => rejectFn(signal?.reason), {
 				once: true,
 			});
@@ -86,11 +64,10 @@ it("aborts a pending license read when its document lifetime is interrupted", as
 	});
 	const fiber = Effect.runFork(
 		readHttpUserLicensesFx({
-			apiUrl,
-			fetchFn,
+			fetchFn: fetch,
 		}),
 	);
-	await vi.waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(1));
+	await vi.waitFor(() => expect(rpc.readFn).toHaveBeenCalledOnce());
 	await Effect.runPromise(Fiber.interrupt(fiber));
 	expect(signal?.aborted).toBe(true);
 });

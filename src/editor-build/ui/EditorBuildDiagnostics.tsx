@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
@@ -199,6 +200,8 @@ const EditorDiagnosticLink = ({
 	readonly projectId: string;
 	readonly target: EditorDiagnosticTarget;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	return match(target)
 		.with(
 			{
@@ -207,8 +210,9 @@ const EditorDiagnosticLink = ({
 			(target) => {
 				return (
 					<ButtonLink
+						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+						to="./editor/items/$itemUid/form/$sectionId"
 						params={{
 							projectId,
 							itemUid: target.itemUid,
@@ -227,8 +231,9 @@ const EditorDiagnosticLink = ({
 			(target) => {
 				return target.resourceType === "artwork" ? (
 					<ButtonLink
+						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="/editor/$projectId/artwork/$resourceUid/detail/overview"
+						to="./artwork/$resourceUid/detail/overview"
 						params={{
 							projectId,
 							resourceUid: target.resourceUid,
@@ -238,8 +243,9 @@ const EditorDiagnosticLink = ({
 					</ButtonLink>
 				) : (
 					<ButtonLink
+						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="/editor/$projectId/project/detail/$sectionId"
+						to="./project/detail/$sectionId"
 						params={{
 							projectId,
 							sectionId: "images",
@@ -257,8 +263,9 @@ const EditorDiagnosticLink = ({
 			(target) => {
 				return (
 					<ButtonLink
+						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
-						to="/editor/$projectId/project/form/$sectionId"
+						to="./project/form/$sectionId"
 						params={{
 							projectId,
 							sectionId: target.sectionId,

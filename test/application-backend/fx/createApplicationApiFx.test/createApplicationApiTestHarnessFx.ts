@@ -2,15 +2,16 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Effect, Semaphore } from "effect";
 import { toFetchHandler } from "srvx/node";
-import { createApplicationApiFx } from "~/application-backend/fx/createApplicationApiFx";
+import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
+import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
 import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import type { EditorMcpApi } from "~/authoring-mcp/http/EditorMcpApi";
-import type { ProjectApi } from "~/project-authoring/http/ProjectApi";
+import type { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
+import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 
 /** Unused capabilities fail if a request escapes its tested backend boundary. */
 export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApiTestHarnessFx")(
@@ -20,10 +21,10 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 		provided: {
 			readonly clients?: BackendClients;
 			readonly localEvents?: boolean;
-			readonly mcpBackend?: Partial<EditorMcpApi.Backend>;
+			readonly mcpBackend?: Partial<EditorMcpBackend>;
 			readonly readGameFn?: (packageId: string, clientId: string | undefined) => void;
 			readonly saves?: GameSaveStorage;
-			readonly projectBackend?: Partial<ProjectApi.Backend>;
+			readonly projectBackend?: Partial<ProjectBackend>;
 			readonly releaseClientFn?: (id: string) => Promise<void>;
 		} = {},
 	) {
@@ -34,9 +35,11 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 			writeDiagnosticRecordFx: () => unusedFx,
 		});
 		const sourceTransfers = yield* Semaphore.make(1);
-		const runPromiseFn = <A, E>(operation: Effect.Effect<A, E, NodeServices.NodeServices>) =>
-			Effect.runPromise(operation.pipe(Effect.provide(NodeServices.layer)));
-		return yield* createApplicationApiFx({
+		const runPromiseFn = <A, E>(
+			operation: Effect.Effect<A, E, NodeServices.NodeServices>,
+			options?: Effect.RunOptions,
+		) => Effect.runPromise(operation.pipe(Effect.provide(NodeServices.layer)), options);
+		const local = yield* createLocalBackendFx({
 			clients,
 			editorProjects,
 			runPromiseFn,
@@ -95,7 +98,6 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				diagnostics: {
 					writeApplicationFx: () => unusedFx,
 				},
-				runPromiseFn,
 				sourceTransfers,
 				awaitIdleFx: unusedFx,
 				importResourcesFx: () => unusedFx,
@@ -103,24 +105,20 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				publishOptimizationProgressFn: () => {},
 				...provided.projectBackend,
 			},
-			localEditor:
-				provided.localEvents === false
-					? undefined
-					: {
-							mcpFetchFn: toFetchHandler(
-								(request: IncomingMessage, response: ServerResponse) => {
-									if (!ownership.handleRequestFn(request, response))
-										response.writeHead(404).end();
-								},
-							),
-							mcpBackend: {
-								ownership,
-								bridge,
-								setContextFn: () => {},
-								clearContextFn: () => {},
-								...provided.mcpBackend,
-							},
-						},
+			localEditor: {
+				mcpFetchFn: toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
+					if (!ownership.handleRequestFn(request, response))
+						response.writeHead(404).end();
+				}),
+				mcpBackend: {
+					ownership,
+					bridge,
+					setContextFn: () => {},
+					clearContextFn: () => {},
+					...provided.mcpBackend,
+				},
+			},
 		});
+		return createLocalTestApiFn(local);
 	},
 );

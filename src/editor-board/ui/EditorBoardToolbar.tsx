@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useAtomValue } from "@effect/atom-react";
 import { RotateCcw, StepForward } from "lucide-react";
@@ -136,29 +137,33 @@ export const EditorBoardToolbar = ({
 }: {
 	readonly game?: EditorBoardGame;
 	readonly project: ProjectPayloadSchema.Type;
-}) => (
-	<header
-		className="flex shrink-0 items-center gap-2"
-		data-ui="EditorBoardToolbar"
-	>
-		<EditorHistoryBackButton
-			params={{
-				projectId: project.projectId,
-			}}
-			to="/editor/$projectId/editor/items/list"
-		/>
-		<h1 className="min-w-0 flex-1 truncate text-xl font-semibold">
-			<Tx label="Board" />
-		</h1>
-		{game === undefined ? null : (
-			<BoardGameplayControls
-				game={game}
-				project={project}
+}) => {
+	const studioEntry = useStudioEntry();
+	return (
+		<header
+			className="flex shrink-0 items-center gap-2"
+			data-ui="EditorBoardToolbar"
+		>
+			<EditorHistoryBackButton
+				from={studioEntry}
+				params={{
+					projectId: project.projectId,
+				}}
+				to="./editor/items/list"
 			/>
-		)}
-		<EditorPageHelp
-			content={<Mx label="Editor Board help" />}
-			title={<Tx label="Editor Board" />}
-		/>
-	</header>
-);
+			<h1 className="min-w-0 flex-1 truncate text-xl font-semibold">
+				<Tx label="Board" />
+			</h1>
+			{game === undefined ? null : (
+				<BoardGameplayControls
+					game={game}
+					project={project}
+				/>
+			)}
+			<EditorPageHelp
+				content={<Mx label="Editor Board help" />}
+				title={<Tx label="Editor Board" />}
+			/>
+		</header>
+	);
+};

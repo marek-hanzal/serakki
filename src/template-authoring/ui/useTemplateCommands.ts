@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Cause, Exit, Option } from "effect";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
@@ -23,6 +24,8 @@ export namespace useTemplateCommands {
 export const useTemplateCommands = ({
 	project,
 }: useTemplateCommands.Props): useTemplateCommands.Output => {
+	const studioEntry = useStudioEntry();
+
 	const navigateFn = useNavigate();
 	const [pendingUid, setPendingUidFn] = useState<string>();
 	const [error, setErrorFn] = useState<string>();
@@ -71,7 +74,8 @@ export const useTemplateCommands = ({
 				if (!isCurrentFn()) return;
 				if (command === "copy" && exit.value !== undefined)
 					await navigateFn({
-						to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+						from: studioEntry,
+						to: "./templates/$templateUid/form/$sectionId",
 						params: {
 							projectId: project.projectId,
 							templateUid: exit.value,
@@ -80,7 +84,8 @@ export const useTemplateCommands = ({
 					});
 				else
 					await navigateFn({
-						to: "/editor/$projectId/templates",
+						from: studioEntry,
+						to: "./templates",
 						params: {
 							projectId: project.projectId,
 						},
@@ -95,6 +100,7 @@ export const useTemplateCommands = ({
 			}
 		},
 		[
+			studioEntry,
 			project,
 			navigateFn,
 		],

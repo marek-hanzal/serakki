@@ -28,7 +28,7 @@ import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/creat
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-import { Route as MainMenuRouteDefinition } from "~/@routes/_launcher/main-menu";
+import { Route as MainMenuRouteDefinition } from "~/@routes/desktop/_launcher/main-menu";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 
 // Feature lifecycle is registry-local here; process supervision has its owning regression suite.
@@ -225,7 +225,7 @@ describe("MainMenu", () => {
 				routeTree: rootRoute,
 				history: createMemoryHistory({
 					initialEntries: [
-						"/main-menu",
+						"/desktop/main-menu",
 					],
 				}),
 			});
@@ -245,7 +245,9 @@ describe("MainMenu", () => {
 			const play = Array.from(container.querySelectorAll("a")).find(
 				(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
 			);
-			expect(play?.getAttribute("href")).toContain("/action/load-game/selected-metadata-id");
+			expect(play?.getAttribute("href")).toContain(
+				"/desktop/action/load-game/selected-metadata-id",
+			);
 			if (saved) {
 				const newGame = Array.from(container.querySelectorAll("button")).find(
 					(button) => button.textContent === "New Game",
@@ -282,7 +284,7 @@ describe("MainMenu", () => {
 			const games = Array.from(container.querySelectorAll("a")).find(
 				(link) => link.textContent === "My Games",
 			);
-			expect(games?.getAttribute("href")).toBe("/games");
+			expect(games?.getAttribute("href")).toBe("/desktop/games");
 			expect(
 				Array.from(container.querySelectorAll("a")).some(
 					(link) => link.textContent?.trim() === (saved ? "Continue" : "New Game"),
@@ -299,9 +301,9 @@ describe("MainMenu", () => {
 				);
 			});
 			await vi.waitFor(() => {
-				expect(container.querySelector('a[href*="/action/load-game/"]')).toBeNull();
+				expect(container.querySelector('a[href*="/desktop/action/load-game/"]')).toBeNull();
 			});
-			expect(container.querySelector('a[href="/games"]')).not.toBeNull();
+			expect(container.querySelector('a[href="/desktop/games"]')).not.toBeNull();
 			const continueShortcut = new KeyboardEvent("keydown", {
 				key: "c",
 				cancelable: true,

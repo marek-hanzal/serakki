@@ -1,3 +1,5 @@
+import { authLoginFn } from "~/authentication/serverfn/AuthServerFns";
+import { registrationRequestFn } from "~/registration/serverfn/RegistrationServerFns";
 import { Effect } from "effect";
 import type { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
 import { HostedAuthError } from "../error/HostedAuthError";
@@ -5,11 +7,9 @@ import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
 
 /** Link requests settle at headers; account completion owns its separate body lifetime. */
 export const requestBrowserAccountLinkFx = Effect.fn("requestBrowserAccountLinkFx")(function* ({
-	apiUrl,
 	request,
 	fetchFn = fetch,
 }: {
-	readonly apiUrl: string | undefined;
 	readonly request:
 		| {
 				readonly type: "login";
@@ -24,19 +24,19 @@ export const requestBrowserAccountLinkFx = Effect.fn("requestBrowserAccountLinkF
 	const unavailable = new HostedAuthError({
 		reason: "unavailable",
 	});
-	if (!apiUrl) return yield* Effect.fail(unavailable);
-	const path = request.type === "login" ? "/auth/login" : "/registration";
 	return yield* Effect.tryPromise({
 		try: (signal) =>
-			fetchFn(`${apiUrl.replace(/\/$/, "")}${path}`, {
-				method: "POST",
-				credentials: "include",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(request.input),
-				signal,
-			}),
+			request.type === "login"
+				? authLoginFn({
+						data: request.input,
+						fetch: fetchFn,
+						signal,
+					})
+				: registrationRequestFn({
+						data: request.input,
+						fetch: fetchFn,
+						signal,
+					}),
 		catch: () => unavailable,
 	}).pipe(
 		Effect.timeoutOrElse({

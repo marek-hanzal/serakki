@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { match } from "ts-pattern";
 import "./BoardGrid.css";
 import { Plus } from "lucide-react";
@@ -188,6 +189,8 @@ const BoardGridSurface = ({
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly projectId?: string;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const [requestedOrigin, setRequestedOriginFn] = useState({
 		x: 0,
 		y: 0,
@@ -289,6 +292,7 @@ const BoardGridSurface = ({
 							item !== undefined &&
 							projectId !== undefined ? (
 							<ButtonLink
+								from={studioEntry}
 								className={`${className} hover:shadow-[inset_0_0_0_1px_var(--ak-accent)]`}
 								data-item-uid={item.uid}
 								{...readDataUiFn({
@@ -304,7 +308,7 @@ const BoardGridSurface = ({
 									sectionId: "identity",
 								}}
 								title={item.title || item.uid}
-								to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+								to="./editor/items/$itemUid/detail/$sectionId"
 							>
 								{content}
 							</ButtonLink>

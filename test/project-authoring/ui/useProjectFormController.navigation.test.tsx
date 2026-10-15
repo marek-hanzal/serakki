@@ -71,7 +71,7 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 	});
 	const formRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId/project/form",
+		path: "/desktop/studio/$projectId/project/form",
 		component: () => {
 			controller = useProjectFormController({
 				onInvalidDestinationFn: () => undefined,
@@ -89,7 +89,7 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 		path: "/",
 		beforeLoad: ({ params }) => {
 			throw redirect({
-				to: "/editor/$projectId/project/form/$sectionId",
+				to: "/desktop/studio/$projectId/project/form/$sectionId",
 				params: {
 					...params,
 					sectionId: "general",

@@ -97,8 +97,8 @@ describe("ProjectOverview", () => {
 			"artwork",
 		]);
 		expect(links.map((link) => link.dataset.to)).toEqual([
-			"/editor/$projectId/editor/items/list",
-			"/editor/$projectId/artwork",
+			"./editor/items/list",
+			"./artwork",
 		]);
 		for (const link of links)
 			expect(JSON.parse(link.dataset.params ?? "null")).toEqual({

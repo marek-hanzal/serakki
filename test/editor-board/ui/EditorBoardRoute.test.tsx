@@ -13,7 +13,7 @@ import { failedCreationProject as project } from "../fx/createEditorBoardGameRes
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => project,
 }));
-import { Route } from "~/@routes/editor/$projectId/board";
+import { StudioProjectIdBoardView } from "~/editor-entry/ui/StudioProjectIdBoardView";
 
 class FailureBoundary extends Component<
 	PropsWithChildren,
@@ -69,7 +69,7 @@ it("raises the Board owner's exact fatal Cause instead of rendering a synchroniz
 	const root = createRoot(container, {
 		onCaughtError: caughtFn,
 	});
-	const Board = Route.options.component;
+	const Board = StudioProjectIdBoardView.component;
 	if (Board === undefined) throw new Error("Missing Board route component.");
 	try {
 		await act(async () =>

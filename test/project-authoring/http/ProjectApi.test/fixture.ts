@@ -1,11 +1,10 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, Semaphore } from "effect";
-import { Hono } from "hono";
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { vi } from "vitest";
 
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
-import { ProjectApi } from "~/project-authoring/http/ProjectApi";
+import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import {
 	createEditorProjectIpcRepository,
 	editorProjectIpcProject,
@@ -14,7 +13,7 @@ import {
 export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 	const repository = createEditorProjectIpcRepository();
 	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
-	const backend: ProjectApi.Backend = {
+	const backend: ProjectBackend = {
 		ownership:
 			unavailableMessage === undefined
 				? {
@@ -28,8 +27,6 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 		diagnostics: {
 			writeApplicationFx: vi.fn(() => Effect.void),
 		},
-		runPromiseFn: (effect) =>
-			Effect.runPromise(effect.pipe(Effect.provide(NodeServices.layer))),
 		awaitIdleFx: Effect.void,
 		sourceTransfers: Effect.runSync(Semaphore.make(1)),
 		importResourcesFx: vi.fn(() =>
@@ -55,14 +52,10 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 				});
 		}),
 	};
-	const app = new Hono<ProjectApi.Env>()
-		.use("*", async (c, next) => {
-			c.set("projectBackend", backend);
-			c.set("clientId", "client-one");
-			c.set("clientGeneration", "generation-one");
-			await next();
-		})
-		.route("/api/projects", ProjectApi);
+	const app = createDataApiTestFn({
+		projectBackend: backend,
+		clientId: "client-one",
+	});
 	const connection: BackendConnection = {
 		baseUrl: "http://localhost/api",
 		clientId: "client-one",
@@ -80,6 +73,7 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 	};
 	return {
 		backend,
+		client: app.client,
 		connection,
 		events,
 		repository,

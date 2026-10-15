@@ -104,7 +104,7 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 	const rootRoute = createRootRoute();
 	const editorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId/project/detail/$sectionId",
+		path: "/desktop/studio/$projectId/project/detail/$sectionId",
 		component: Shell,
 		loader: async ({ params }) => {
 			if (params.projectId !== "project-two") return;
@@ -118,7 +118,7 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/editor/project-one/project/detail/general",
+				"/desktop/studio/project-one/project/detail/general",
 			],
 		}),
 	});

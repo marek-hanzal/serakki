@@ -1,7 +1,7 @@
 import { FileSystem } from "effect";
 import { Effect } from "effect";
 import { join } from "node:path";
-import { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
 import { readFilesystemPreferenceFx } from "~/application-settings/fx/readFilesystemPreferenceFx";
 import { writeFilesystemPreferenceFx } from "~/application-settings/fx/writeFilesystemPreferenceFx";
@@ -27,14 +27,14 @@ export const createFilesystemLauncherPreferencesFx = Effect.fn(
 		Effect.provideService(FileSystem.FileSystem, fileSystem),
 	);
 	const writeLastPackageIdFx = Effect.fn("FilesystemLauncherPreferences.writeLastPackageIdFx")(
-		(packageId: LastPackageIdSchema.Type) =>
+		(packageId: IdSchema.Type) =>
 			writeFilesystemPreferenceFx({
 				filesystemWrite,
 				lock: join(root, ".launcher-last-package.lock"),
 				target: currentPath,
 				value: packageId,
 				operation: "persist the last package preference",
-				serializeFn: (value) => JSON.stringify(LastPackageIdSchema.parse(value)),
+				serializeFn: (value) => JSON.stringify(IdSchema.parse(value)),
 			}),
 	);
 	return {
@@ -45,7 +45,7 @@ export const createFilesystemLauncherPreferencesFx = Effect.fn(
 			operation: "read the last package preference",
 			parseFn: (stored) => {
 				try {
-					return LastPackageIdSchema.safeParse(JSON.parse(stored)).data;
+					return IdSchema.safeParse(JSON.parse(stored)).data;
 				} catch {
 					return undefined;
 				}

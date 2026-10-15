@@ -23,7 +23,7 @@ import {
 describe("Settings mutation authority", () => {
 	it("publishes and persists application-wide sound levels", async () => {
 		const { container, registry, writeSound } = await renderSettings([
-			"/settings/sound",
+			"/desktop/settings/sound",
 		]);
 		const master = container.querySelector<HTMLButtonElement>(
 			'[data-ui="SoundLevelControl"][data-ui-label="Master"]',
@@ -57,7 +57,7 @@ describe("Settings mutation authority", () => {
 
 	it("toggles application-wide Cheat tools without an active Game", async () => {
 		const { container, writeCheatAvailability, registry } = await renderSettings([
-			"/settings/game",
+			"/desktop/settings/game",
 		]);
 		const toggle = container.querySelector<HTMLInputElement>(
 			'[data-ui="SettingsCheatAvailability"] input[type="checkbox"]',
@@ -70,7 +70,7 @@ describe("Settings mutation authority", () => {
 
 	it("applies Electron-confirmed window modes", async () => {
 		const { container, registry, writeWindowMode } = await renderSettings([
-			"/settings",
+			"/desktop/settings",
 		]);
 		const options = container.querySelector<HTMLElement>(
 			'[data-ui="SettingsWindowModeOptions"]',
@@ -103,7 +103,7 @@ describe("Settings mutation authority", () => {
 		const { container, deferred, writeWindowMode, writeCheatAvailability } =
 			await renderSettings(
 				[
-					"/settings",
+					"/desktop/settings",
 				],
 				{
 					deferWindowMode: true,
@@ -135,8 +135,8 @@ describe("Settings mutation authority", () => {
 	it("blocks same-tick Back admission until the settings mutation settles", async () => {
 		const { container, deferred, router, writeWindowMode } = await renderSettings(
 			[
-				"/main-menu",
-				"/settings",
+				"/desktop/main-menu",
+				"/desktop/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -155,18 +155,18 @@ describe("Settings mutation authority", () => {
 		});
 
 		expect(writeWindowMode).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe("/settings/common");
+		expect(router.state.location.pathname).toBe("/desktop/settings/common");
 
 		await act(async () => deferred.resolve());
 		await vi.waitFor(() => expect(back.disabled).toBe(false));
 		await act(async () => back.click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
 	});
 
 	it("releases the command authority after a failed write", async () => {
 		const { container, deferred, writeCheatAvailability } = await renderSettings(
 			[
-				"/settings",
+				"/desktop/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -203,8 +203,8 @@ describe("Settings mutation authority", () => {
 			writeCheatAvailability,
 		} = await renderSettings(
 			[
-				"/main-menu",
-				"/settings",
+				"/desktop/main-menu",
+				"/desktop/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -246,7 +246,7 @@ describe("Settings mutation authority", () => {
 			back.click();
 		});
 		expect(writeCheatAvailability).not.toHaveBeenCalled();
-		expect(router.state.location.pathname).toBe("/settings/game");
+		expect(router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(registry.get(WindowModeAtom)).toBe("default");
 
 		await act(async () => deferred.resolve());
@@ -260,7 +260,7 @@ describe("Settings mutation authority", () => {
 	it("allows registry disposal before React cleans up a pending settings command", async () => {
 		const { container, registry, root, writeWindowMode, deferred } = await renderSettings(
 			[
-				"/settings",
+				"/desktop/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -289,8 +289,8 @@ describe("Settings mutation authority", () => {
 	it("toggles application-wide Cheat tools without mutating the current Game", async () => {
 		const { container, game, writeCheatAvailability, registry } = await renderSettings(
 			[
-				"/game/package:settings/board",
-				"/settings/game",
+				"/desktop/game/package:settings/board",
+				"/desktop/settings/game",
 			],
 			{
 				activeGame: true,

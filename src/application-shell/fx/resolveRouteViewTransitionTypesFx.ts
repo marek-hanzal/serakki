@@ -17,22 +17,22 @@ const resolveVisualRouteIdFn = (
 	routeId: MakeRouteMatchUnion["routeId"],
 ): VisualRouteId | undefined =>
 	match(routeId)
-		.with("/", () => "startup" as const)
-		.with("/_launcher/main-menu", () => "main-menu" as const)
-		.with("/_launcher/settings", () => "settings" as const)
-		.with("/_launcher/about", () => "about" as const)
-		.with("/_launcher/games", "/editor", () => "games" as const)
-		.with("/editor/$projectId", () => "editor" as const)
-		.with("/game/$packageId/_scene/board", () => "board" as const)
-		.with("/game/$packageId/cheats", () => "cheats" as const)
+		.with("/desktop/", () => "startup" as const)
+		.with("/desktop/_launcher/main-menu", () => "main-menu" as const)
+		.with("/desktop/_launcher/settings", () => "settings" as const)
+		.with("/desktop/_launcher/about", () => "about" as const)
+		.with("/desktop/_launcher/games", "/desktop/studio", () => "games" as const)
+		.with("/desktop/studio/$projectId", () => "editor" as const)
+		.with("/desktop/game/$packageId/_scene/board", () => "board" as const)
+		.with("/desktop/game/$packageId/cheats", () => "cheats" as const)
 		.with(
-			"/action/discard-failed-game",
-			"/action/load-game/$packageId",
-			"/action/recover-game-save",
-			"/game/$packageId/action/exit",
-			"/game/$packageId/action/leave",
-			"/game/$packageId/action/load",
-			"/game/$packageId/action/reset",
+			"/desktop/action/discard-failed-game",
+			"/desktop/action/load-game/$packageId",
+			"/desktop/action/recover-game-save",
+			"/desktop/game/$packageId/action/exit",
+			"/desktop/game/$packageId/action/leave",
+			"/desktop/game/$packageId/action/load",
+			"/desktop/game/$packageId/action/reset",
 			() => "action" as const,
 		)
 		.otherwise(() => undefined);
@@ -50,14 +50,18 @@ const isSameEditorArtworkDetailTransitionFn = (
 	to: ReadonlyArray<MakeRouteMatchUnion>,
 ) => {
 	const fromDetail = from.find(
-		(route) => route.routeId === "/editor/$projectId/artwork/$resourceUid/detail",
+		(route) => route.routeId === "/desktop/studio/$projectId/artwork/$resourceUid/detail",
 	);
 	const toDetail = to.find(
-		(route) => route.routeId === "/editor/$projectId/artwork/$resourceUid/detail",
+		(route) => route.routeId === "/desktop/studio/$projectId/artwork/$resourceUid/detail",
 	);
 	return (
 		fromDetail !== undefined &&
 		toDetail !== undefined &&
+		"projectId" in fromDetail.params &&
+		"projectId" in toDetail.params &&
+		"resourceUid" in fromDetail.params &&
+		"resourceUid" in toDetail.params &&
 		fromDetail.params.projectId === toDetail.params.projectId &&
 		fromDetail.params.resourceUid === toDetail.params.resourceUid
 	);
@@ -83,7 +87,7 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 			const from = readVisualRouteIdFn(fromMatches);
 			const to = readVisualRouteIdFn(toMatches);
 			if (from === undefined || to === undefined) {
-				throw new Error("Missing View Transition classification for matched route.");
+				return false;
 			}
 			const sceneRelationship = match({
 				fromHero: isHeroRouteFn(from),

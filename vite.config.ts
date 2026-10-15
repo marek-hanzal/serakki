@@ -1,20 +1,49 @@
-import { createEditorRouteTreeGeneratorFn } from "./src/application-build/plugin/createEditorRouteTreeGeneratorFn.ts";
-import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { fileURLToPath } from "node:url";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
+import { termsVersionPluginFn } from "./src/application-build/plugin/termsVersionPluginFn.ts";
+import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
+import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
 
-const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
-	SERAKKI_MODE: process.env.SERAKKI_MODE,
-});
+const cloud = process.env.SERAKKI_HOST === "cloud";
+const environment = process.env.SERAKKI_WEB_ENVIRONMENT ?? "local";
+const output = fileURLToPath(
+	new URL(cloud ? `./.out/web-build/${environment}` : "./.output", import.meta.url),
+);
+const clientOutput = `${output}/${cloud ? "client" : "public"}`;
+const publication = process.env.SERAKKI_WEB_PUBLICATION
+	? readFileSync(process.env.SERAKKI_WEB_PUBLICATION, "utf8")
+	: JSON.stringify({
+			games: [],
+		});
 
 export default defineConfig({
+	base: process.env.SERAKKI_ASSET_ORIGIN ?? "/",
+	preview: {
+		host: "127.0.0.1",
+	},
+	publicDir: fileURLToPath(new URL("./.out/website-playground/public", import.meta.url)),
 	define: {
-		__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
+		__SERAKKI_BUILD__: JSON.stringify(
+			SerakkiBuildEnvironmentSchema.parse({
+				SERAKKI_MODE: process.env.SERAKKI_MODE,
+			}),
+		),
+		__WEBSITE_PLAYGROUND__: readFileSync(
+			new URL("./.out/website-playground/data.json", import.meta.url),
+			"utf8",
+		),
+		__SERAKKI_PUBLICATION_JSON__: JSON.stringify(publication),
+		__SERAKKI_PUBLICATION_HASH__: JSON.stringify(
+			createHash("sha256").update(publication).digest("hex"),
+		),
 	},
 	resolve: {
 		alias: {
@@ -24,31 +53,80 @@ export default defineConfig({
 		},
 	},
 	build: {
+		outDir: clientOutput,
 		rolldownOptions: {
-			// Serakki does not use module-level directives; dependency `use client` warnings bury useful build output.
 			checks: {
 				moduleLevelDirective: false,
 			},
 		},
 	},
+	environments: {
+		client: {
+			build: {
+				outDir: clientOutput,
+			},
+		},
+	},
 	plugins: [
 		viteYamlPluginFn(),
+		legalMarkdownPlugin,
+		registrationArtworkPlugin,
+		termsVersionPluginFn(),
 		tanstackStart({
+			serverFns: {
+				base: "/_server",
+			},
 			router: {
+				basepath: "/",
 				routesDirectory: "./@routes",
 				generatedRouteTree: "./_route.ts",
 				tmpDir: ".out/cache/tanstack-start",
 				quoteStyle: "double",
-				plugins: [
-					createEditorRouteTreeGeneratorFn(
-						fileURLToPath(new URL("./src/editor-entry/ui/_route.ts", import.meta.url)),
-					),
-				],
 			},
+			spa: {
+				enabled: true,
+				maskPath: "/my/dashboard",
+			},
+			sitemap: {
+				enabled: false,
+			},
+			prerender: {
+				enabled: cloud,
+				autoSubfolderIndex: true,
+				autoStaticPathsDiscovery: false,
+				crawlLinks: false,
+				failOnError: true,
+			},
+			pages: [
+				"/",
+				"/legal/license",
+				"/legal/terms",
+				"/legal/privacy",
+				"/login",
+				"/register",
+				"/board-demo",
+				"/editor-demo",
+				"/production-demo",
+			].map((path) => ({
+				path,
+			})),
 		}),
 		nitro({
-			preset: "node-middleware",
-			serveStatic: true,
+			preset: "standard",
+			node: true,
+			inlineDynamicImports: true,
+			noExternals: true,
+			serveStatic: !cloud,
+			output: {
+				dir: output,
+				serverDir: `${output}/server`,
+				publicDir: clientOutput,
+			},
+			rollupConfig: {
+				output: {
+					entryFileNames: "index.mjs",
+				},
+			},
 		}),
 		tailwindcss(),
 		viteReact(),

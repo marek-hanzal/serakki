@@ -27,9 +27,4 @@ export const PostgresProjectStateSchema = z
 export type PostgresProjectStateSchema = typeof PostgresProjectStateSchema;
 export namespace PostgresProjectStateSchema {
 	export type Type = z.infer<PostgresProjectStateSchema>;
-	export interface Seed {
-		readonly project: ProjectPayloadSchema.Type;
-		readonly notes: readonly NoteSchema.Type[];
-		readonly resources: readonly PostgresProjectResourceLocationSchema.Type[];
-	}
 }

@@ -23,12 +23,12 @@ describe("game load action lifecycle", () => {
 	it("creates one stable Game before redirecting the explicit load action to Board", async () => {
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 
 		await loadRoute(router);
 
 		expect(createGameFxMock).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -39,12 +39,12 @@ describe("game load action lifecycle", () => {
 	it("repairs a direct Board entry through the same explicit load action", async () => {
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
-		const { rendererRuntime, router } = createHarness(`/game/${packageId}/board`);
+		const { rendererRuntime, router } = createHarness(`/desktop/game/${packageId}/board`);
 
 		await loadRoute(router);
 
 		expect(createGameFxMock).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -57,13 +57,13 @@ describe("game load action lifecycle", () => {
 		createGameFxMock.mockReturnValue(
 			Effect.never.pipe(Effect.onInterrupt(() => Effect.sync(interrupted))),
 		);
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 		const loading = router.load();
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
 
 		await act(async () => {
 			const navigation = router.navigate({
-				to: "/main-menu",
+				to: "/desktop/main-menu",
 				replace: true,
 			});
 			await Promise.resolve();
@@ -72,7 +72,7 @@ describe("game load action lifecycle", () => {
 		});
 		await loading;
 
-		expect(router.state.location.pathname).toBe("/main-menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 		await waitForEffectSettlement(() => expect(interrupted).toHaveBeenCalledOnce());
 		expect(
 			rendererRuntime.runSync(
@@ -90,7 +90,7 @@ describe("game load action lifecycle", () => {
 				}),
 			),
 		);
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 		const loading = router.load();
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
 		expect(
@@ -101,7 +101,7 @@ describe("game load action lifecycle", () => {
 
 		await act(async () => {
 			const navigation = router.navigate({
-				to: "/main-menu",
+				to: "/desktop/main-menu",
 				replace: true,
 			});
 			await Promise.resolve();
@@ -110,7 +110,7 @@ describe("game load action lifecycle", () => {
 		});
 		await loading;
 
-		expect(router.state.location.pathname).toBe("/main-menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 		await waitForEffectSettlement(() => expect(discard).toHaveBeenCalledOnce());
 		expect(
 			rendererRuntime.runSync(
@@ -128,13 +128,13 @@ describe("game load action lifecycle", () => {
 				}),
 			),
 		);
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 		const firstLoading = router.load();
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
 
 		await act(async () => {
 			const navigation = router.navigate({
-				to: "/action/load-game/$packageId",
+				to: "/desktop/action/load-game/$packageId",
 				params: {
 					packageId: nextPackageId,
 				},
@@ -148,7 +148,7 @@ describe("game load action lifecycle", () => {
 		await firstLoading;
 
 		expect(createGameFxMock).toHaveBeenCalledTimes(2);
-		expect(router.state.location.pathname).toBe(`/game/${nextPackageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${nextPackageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),

@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 

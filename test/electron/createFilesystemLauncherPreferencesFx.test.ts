@@ -29,10 +29,10 @@ afterEach(async () => {
 });
 
 describe("createFilesystemLauncherPreferencesFx", () => {
-	it("round-trips one normalized package identity atomically", async () => {
+	it("round-trips exact package identity including surrounding whitespace atomically", async () => {
 		const preferences = await createPreferences();
 		await Effect.runPromise(preferences.writeLastPackageIdFx("  package:test  "));
-		expect(await readFile(currentPath(), "utf8")).toBe('"package:test"');
-		expect(await Effect.runPromise(preferences.readLastPackageIdFx)).toBe("package:test");
+		expect(await readFile(currentPath(), "utf8")).toBe('"  package:test  "');
+		expect(await Effect.runPromise(preferences.readLastPackageIdFx)).toBe("  package:test  ");
 	});
 });

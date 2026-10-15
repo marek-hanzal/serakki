@@ -19,7 +19,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				title="Game failed to load"
 			>
 				<PrimaryButtonLink
-					to="/action/discard-failed-game"
+					to="/desktop/action/discard-failed-game"
 					search={{
 						packageId,
 					}}
@@ -39,7 +39,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 			title="Saved game could not be restored"
 		>
 			<DangerButtonLink
-				to="/action/recover-game-save"
+				to="/desktop/action/recover-game-save"
 				search={{
 					packageId: error.saveKey.packageId,
 				}}

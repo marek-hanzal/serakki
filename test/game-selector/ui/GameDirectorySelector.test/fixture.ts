@@ -35,8 +35,8 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { YourGames } from "~/game-selector/ui/YourGames";
-import { Route as EditorProjectRoute } from "~/@routes/editor/$projectId";
-import { Route as LoadGameRoute } from "~/@routes/action/load-game/$packageId";
+import { Route as EditorProjectRoute } from "~/@routes/desktop/studio/$projectId";
+import { Route as LoadGameRoute } from "~/@routes/desktop/action/load-game/$packageId";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -162,7 +162,7 @@ export const renderGameDirectorySelector = async ({
 	const rootRoute = createRootRoute();
 	const selectorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/games",
+		path: "/desktop/games",
 		loader: () => loadProjectsFn(),
 		component: () =>
 			createElement(
@@ -185,18 +185,21 @@ export const renderGameDirectorySelector = async ({
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/main-menu",
+		path: "/desktop/main-menu",
 		component: () => createElement("p", null, "Main menu destination"),
 	});
 	const loadRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/action/load-game/$packageId",
-		params: LoadGameRoute.options.params,
+		path: "/desktop/action/load-game/$packageId",
+		params: {
+			parse: (params) => LoadGameRoute.options.params?.parse?.(params) ?? params,
+			stringify: (params) => LoadGameRoute.options.params?.stringify?.(params) ?? params,
+		},
 		component: () => createElement("p", null, "Load destination"),
 	});
 	const editorParentRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor",
+		path: "/desktop/studio",
 	});
 	const editorProjectRoute = createRoute({
 		getParentRoute: () => editorParentRoute,
@@ -221,7 +224,7 @@ export const renderGameDirectorySelector = async ({
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/games",
+				"/desktop/games",
 			],
 		}),
 	});

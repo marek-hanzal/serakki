@@ -1,0 +1,75 @@
+import { Effect, Layer, Scope } from "effect";
+import type { AnyRouter } from "@tanstack/react-router";
+import type { RootContext } from "~/application-shell/context/RootContext";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { CloudAccount } from "~/cloud-runtime/service/CloudAccount";
+import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
+import { CloudRendererLayer } from "~/cloud-runtime/layer/CloudRendererLayer";
+import { bootstrapHostedGameFx } from "~/cloud-game/fx/bootstrapHostedGameFx";
+import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
+import { createEditorRouteSessionFx } from "~/editor-entry/ui/createEditorRouteSessionFx";
+
+/** Admission selects one document host; later cloud routes borrow the exact account and runtime. */
+export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(function* ({
+	context,
+	router,
+}: {
+	readonly context: RootContext;
+	readonly router: AnyRouter;
+}) {
+	if (RendererRuntime.isInstalledFn())
+		return {
+			cloudAuth: yield* Effect.promise(() => RendererRuntime.runPromise(CloudAccount)),
+			rendererRuntime: router.options.context.rendererRuntime,
+		};
+	const scope = yield* Scope.fork(context.documentScope);
+	const auth = yield* createBrowserAuthFx({
+		requestLoginFn: ({ returnToCurrent }) => {
+			if (!RendererRuntime.isInstalledFn()) return;
+			if (
+				!router
+					.getMatchedRoutes(router.state.location.pathname)[0]
+					.some((route) => route.id === "/my")
+			)
+				return;
+			void router.navigate({
+				to: "/login",
+				search: {
+					return: returnToCurrent ? router.state.location.href : undefined,
+				},
+				replace: true,
+				reloadDocument: true,
+			});
+		},
+		reloadFn: () => window.location.reload(),
+	}).pipe(Effect.provideService(Scope.Scope, scope));
+	yield* RendererRuntime.installFx(
+		CloudRendererLayer("/api", auth.fetchFn).pipe(
+			Layer.provideMerge(Layer.succeed(CloudAccount, auth)),
+		),
+	);
+	yield* Effect.promise((signal) =>
+		RendererRuntime.runPromise(
+			Effect.gen(function* () {
+				yield* bootstrapTranslationFx({
+					readPreferredLanguagesFn: async () => [
+						...navigator.languages,
+					],
+				});
+				yield* bootstrapHostedGameFx();
+			}),
+			{
+				signal,
+			},
+		),
+	);
+	const rendererRuntime = yield* createEditorRouteSessionFx({
+		context,
+		router,
+		retireCommandsFx: RendererRuntime.retireCommandsFx,
+	}).pipe(Effect.provideService(Scope.Scope, scope));
+	return {
+		cloudAuth: auth,
+		rendererRuntime,
+	};
+});

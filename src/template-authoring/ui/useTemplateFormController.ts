@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
@@ -50,6 +52,8 @@ export const useTemplateFormController = ({
 	template,
 	onSavedFn,
 }: useTemplateFormController.Props): useTemplateFormController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const [initial] = useState(() => ({
 		isNew: template === undefined,
@@ -248,13 +252,22 @@ export const useTemplateFormController = ({
 		isValidFn: () => session.canSave && validation.success,
 		ownsRouteFn: (location) =>
 			initial.isNew
-				? (location.routeId === "/editor/$projectId/templates/new" ||
-						location.routeId === "/editor/$projectId/templates/new/$sectionId") &&
-					location.params.projectId === project.projectId
-				: (location.routeId === "/editor/$projectId/templates/$templateUid/form" ||
+				? (location.routeId === resolvePath(studioEntry, "./templates/new", "preserve") ||
 						location.routeId ===
-							"/editor/$projectId/templates/$templateUid/form/$sectionId") &&
+							resolvePath(studioEntry, "./templates/new/$sectionId", "preserve")) &&
+					"projectId" in location.params &&
+					location.params.projectId === project.projectId
+				: (location.routeId ===
+						resolvePath(studioEntry, "./templates/$templateUid/form", "preserve") ||
+						location.routeId ===
+							resolvePath(
+								studioEntry,
+								"./templates/$templateUid/form/$sectionId",
+								"preserve",
+							)) &&
+					"projectId" in location.params &&
 					location.params.projectId === project.projectId &&
+					"templateUid" in location.params &&
 					location.params.templateUid === value.uid,
 		saveFn: saveDraftFn,
 	});

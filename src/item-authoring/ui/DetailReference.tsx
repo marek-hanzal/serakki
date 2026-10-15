@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ReactNode } from "react";
 import { ButtonLink } from "~/ui/ui/Button";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -24,6 +25,8 @@ export const DetailReference = ({
 	readonly sectionId?: SectionId;
 	readonly stretched?: boolean;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const item = project.config.itemById.get(itemUid);
 	if (item === undefined)
@@ -35,7 +38,8 @@ export const DetailReference = ({
 		);
 	return (
 		<ButtonLink
-			to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+			from={studioEntry}
+			to="./editor/items/$itemUid/detail/$sectionId"
 			params={{
 				itemUid: item.uid,
 				projectId: project.projectId,

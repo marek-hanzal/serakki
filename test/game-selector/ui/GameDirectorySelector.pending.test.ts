@@ -56,7 +56,7 @@ describe("GameDirectorySelector pending actions", () => {
 			'[data-ui="YourGamesRow"] button',
 		);
 		const playLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/action/load-game/package%3Alocal"]',
+			'a[href="/desktop/action/load-game/package%3Alocal"]',
 		);
 		const importButton = container.querySelector<HTMLButtonElement>(
 			'[data-ui="YourGamesGameDirectoryImport"]',
@@ -70,7 +70,7 @@ describe("GameDirectorySelector pending actions", () => {
 			await Promise.resolve();
 		});
 
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 		expect(removeFx).toHaveBeenCalledTimes(1);
 		expect(removeButton.disabled).toBe(true);
 		expect(playLink.getAttribute("data-ui-disabled")).toBe("true");
@@ -97,7 +97,7 @@ describe("GameDirectorySelector pending actions", () => {
 		});
 		expect(removeFx).toHaveBeenCalledTimes(1);
 		expect(importFileFx).not.toHaveBeenCalled();
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 
 		await act(async () => {
 			finishRemove();

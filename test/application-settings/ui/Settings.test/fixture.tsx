@@ -22,11 +22,11 @@ import type { InstallationStatus } from "~electron/contract/cli/InstallationStat
 import type { Game } from "~/installed-game/type/Game";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { Route as SettingsRouteDefinition } from "~/@routes/_launcher/settings";
-import { Route as CommonSettingsRouteDefinition } from "~/@routes/_launcher/settings/common";
-import { Route as DevSettingsRouteDefinition } from "~/@routes/_launcher/settings/dev";
-import { Route as GameSettingsRouteDefinition } from "~/@routes/_launcher/settings/game";
-import { Route as SoundSettingsRouteDefinition } from "~/@routes/_launcher/settings/sound";
+import { Route as SettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings";
+import { Route as CommonSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/common";
+import { Route as DevSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/dev";
+import { Route as GameSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/game";
+import { Route as SoundSettingsRouteDefinition } from "~/@routes/desktop/_launcher/settings/sound";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import {
@@ -252,7 +252,7 @@ export const renderSettings = async (
 	});
 	const settingsRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/settings",
+		path: "/desktop/settings",
 		component: () =>
 			createElement(
 				RegistryContext.Provider,
@@ -268,7 +268,7 @@ export const renderSettings = async (
 		path: "/",
 		beforeLoad: () => {
 			throw redirect({
-				to: "/settings/common",
+				to: "/desktop/settings/common",
 				replace: true,
 			});
 		},
@@ -295,12 +295,12 @@ export const renderSettings = async (
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/main-menu",
+		path: "/desktop/main-menu",
 		component: () => createElement("p", null, "Main menu destination"),
 	});
 	const gameRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/game/$packageId",
+		path: "/desktop/game/$packageId",
 		component: () => createElement("p", null, "Game destination"),
 	});
 	const router = createRouter({

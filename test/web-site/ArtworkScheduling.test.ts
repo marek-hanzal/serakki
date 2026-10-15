@@ -2,8 +2,8 @@ import { Clock, Effect, Fiber, Random } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
-import { watchCampLightingFx } from "../../web/site/src/home/fx/watchCampLightingFx";
-import { selectNextScrollArtworkFx } from "../../web/site/src/scroll-artwork/fx/selectNextScrollArtworkFx";
+import { watchCampLightingFx } from "~/site-home/fx/watchCampLightingFx";
+import { selectNextScrollArtworkFx } from "~/scroll-artwork/fx/selectNextScrollArtworkFx";
 
 it.effect("retired camp lighting stops its clock-driven minute updates", () =>
 	Effect.gen(function* () {

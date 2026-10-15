@@ -107,9 +107,7 @@ describe("MergesDetail", () => {
 		const link = container.querySelector<HTMLAnchorElement>(
 			'[data-ui="TemplateDetailReference"]',
 		);
-		expect(link?.dataset.to).toBe(
-			"/editor/$projectId/templates/$templateUid/detail/$sectionId",
-		);
+		expect(link?.dataset.to).toBe("./templates/$templateUid/detail/$sectionId");
 		expect(JSON.parse(link?.dataset.params ?? "null")).toEqual({
 			projectId: project.projectId,
 			templateUid: "initial",
@@ -155,9 +153,7 @@ describe("MergesDetail", () => {
 		);
 		expect(links).toHaveLength(1);
 		for (const [index, link] of links.entries()) {
-			expect(link.dataset.to).toBe(
-				"/editor/$projectId/editor/items/$itemUid/form/$sectionId",
-			);
+			expect(link.dataset.to).toBe("./editor/items/$itemUid/form/$sectionId");
 			expect(JSON.parse(link.dataset.params ?? "null")).toEqual({
 				itemUid: item.uid,
 				projectId: project.projectId,

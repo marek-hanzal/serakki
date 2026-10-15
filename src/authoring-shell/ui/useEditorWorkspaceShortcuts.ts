@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 
@@ -15,6 +16,7 @@ export const useEditorWorkspaceShortcuts = ({
 	enabled,
 	projectId,
 }: useEditorWorkspaceShortcuts.Props) => {
+	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const workspaces = useEditorAvailableWorkspaces();
 	useHotkeys(
@@ -23,6 +25,7 @@ export const useEditorWorkspaceShortcuts = ({
 			callback: (event) => {
 				if (event.repeat) return;
 				void router.navigate({
+					from: studioEntry,
 					to,
 					params: {
 						projectId,

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
@@ -22,13 +23,16 @@ export const useTemplateFormNavigation = ({
 	template,
 	section,
 }: useTemplateFormNavigation.Props): useTemplateFormNavigation.Output => {
+	const studioEntry = useStudioEntry();
+
 	const navigateFn = useNavigate();
 	const { projectId } = useEditorProject();
 	const unsavedChanges = useEditorUnsavedChangesOwner();
 	const onSavedFn = useCallback(
 		(templateUid: string) =>
 			navigateFn({
-				to: "/editor/$projectId/templates/$templateUid/detail/$sectionId",
+				from: studioEntry,
+				to: "./templates/$templateUid/detail/$sectionId",
 				params: {
 					projectId,
 					templateUid,
@@ -37,6 +41,7 @@ export const useTemplateFormNavigation = ({
 				replace: true,
 			}),
 		[
+			studioEntry,
 			navigateFn,
 			projectId,
 			section,
@@ -47,7 +52,8 @@ export const useTemplateFormNavigation = ({
 			if (!(await unsavedChanges.requestLeaveFn())) return;
 			if (template === undefined || missing) {
 				await navigateFn({
-					to: "/editor/$projectId/templates",
+					from: studioEntry,
+					to: "./templates",
 					params: {
 						projectId,
 					},
@@ -55,7 +61,8 @@ export const useTemplateFormNavigation = ({
 				});
 			} else {
 				await navigateFn({
-					to: "/editor/$projectId/templates/$templateUid/detail/$sectionId",
+					from: studioEntry,
+					to: "./templates/$templateUid/detail/$sectionId",
 					params: {
 						projectId,
 						templateUid: template.uid,
@@ -66,6 +73,7 @@ export const useTemplateFormNavigation = ({
 			}
 		},
 		[
+			studioEntry,
 			navigateFn,
 			projectId,
 			section,

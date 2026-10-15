@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
@@ -23,12 +24,15 @@ export const useProjectFormNavigation = ({
 	projectId,
 	sectionId,
 }: useProjectFormNavigation.Props): useProjectFormNavigation.Output => {
+	const studioEntry = useStudioEntry();
+
 	const navigateFn = useNavigate();
 	const unsavedChanges = useEditorUnsavedChangesOwner();
 	const onInvalidDestinationFn = useCallback(
 		({ avatar, sectionId: nextSectionId }: ProjectFormDestination) =>
 			navigateFn({
-				to: "/editor/$projectId/project/form/$sectionId",
+				from: studioEntry,
+				to: "./project/form/$sectionId",
 				params: {
 					projectId,
 					sectionId: nextSectionId,
@@ -41,13 +45,15 @@ export const useProjectFormNavigation = ({
 							},
 			}),
 		[
+			studioEntry,
 			navigateFn,
 			projectId,
 		],
 	);
 	const onSavedFn = useCallback(() => {
 		void navigateFn({
-			to: "/editor/$projectId/project/detail/$sectionId",
+			from: studioEntry,
+			to: "./project/detail/$sectionId",
 			params: {
 				projectId,
 				sectionId,
@@ -55,6 +61,7 @@ export const useProjectFormNavigation = ({
 			replace: true,
 		}).catch(() => undefined);
 	}, [
+		studioEntry,
 		navigateFn,
 		projectId,
 		sectionId,
@@ -62,7 +69,8 @@ export const useProjectFormNavigation = ({
 	const discardFn = useCallback(async () => {
 		if (!(await unsavedChanges.requestLeaveFn())) return;
 		await navigateFn({
-			to: "/editor/$projectId/project/detail/$sectionId",
+			from: studioEntry,
+			to: "./project/detail/$sectionId",
 			params: {
 				projectId,
 				sectionId,
@@ -70,6 +78,7 @@ export const useProjectFormNavigation = ({
 			replace: true,
 		});
 	}, [
+		studioEntry,
 		navigateFn,
 		projectId,
 		sectionId,

@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { EditorMcp } from "~/authoring-mcp/ui/EditorMcp";
-import { Route as BuildRoute } from "~/@routes/editor/$projectId/build";
+import { createStudioProjectIdBuildViewFn } from "~/editor-entry/ui/createStudioProjectIdBuildViewFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const admission = vi.hoisted(() => ({
@@ -42,7 +42,7 @@ afterEach(async () => {
 });
 
 it("rejects restored Build and MCP routes before required controllers mount", async () => {
-	const Build = BuildRoute.options.component;
+	const Build = createStudioProjectIdBuildViewFn("/desktop/studio/$projectId/build").component;
 	if (Build === undefined) throw new Error("Build route component missing.");
 	const root = createRoot(document.createElement("div"));
 	roots.push(root);

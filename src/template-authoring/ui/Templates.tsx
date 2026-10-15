@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useState } from "react";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import { Plus, PanelsTopLeft, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
@@ -34,6 +35,8 @@ const templateFilters = [
 ] as const;
 
 export const Templates = () => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const {
@@ -101,7 +104,8 @@ export const Templates = () => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<EditorHistoryBackButton
-						to="/editor/$projectId/editor/items/list"
+						from={studioEntry}
+						to="./editor/items/list"
 						params={{
 							projectId: project.projectId,
 						}}
@@ -115,8 +119,9 @@ export const Templates = () => {
 						placeholder={`${translator.textFn("Search templates...")} (${allTemplates.length})`}
 					/>
 					<PrimaryButtonLink
+						from={studioEntry}
 						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-						to="/editor/$projectId/templates/new/$sectionId"
+						to="./templates/new/$sectionId"
 						params={{
 							projectId: project.projectId,
 							sectionId: "general",
@@ -163,7 +168,8 @@ export const Templates = () => {
 						action={
 							emptyState.canCreate ? (
 								<PrimaryButtonLink
-									to="/editor/$projectId/templates/new/$sectionId"
+									from={studioEntry}
+									to="./templates/new/$sectionId"
 									params={{
 										projectId: project.projectId,
 										sectionId: "general",
@@ -188,8 +194,9 @@ export const Templates = () => {
 								<PanelsTopLeft className="size-6 text-accent" />
 								<span className="grid min-w-0 gap-1">
 									<ButtonLink
+										from={studioEntry}
 										className="min-h-0 w-fit max-w-full justify-start border-0 bg-transparent p-0 text-left shadow-none before:absolute before:inset-0 before:content-[''] hover:bg-transparent"
-										to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+										to="./templates/$templateUid/detail/$sectionId"
 										params={{
 											projectId: project.projectId,
 											templateUid: template.uid,

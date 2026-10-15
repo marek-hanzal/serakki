@@ -1,3 +1,4 @@
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -50,7 +51,12 @@ afterEach(async () => {
 	state.project = undefined;
 });
 
-const createFixture = async (itemUid: string) => {
+const createFixture = async (
+	itemUid: string,
+	studioEntry:
+		| "/desktop/studio/$projectId"
+		| "/my/studio/$projectId" = "/desktop/studio/$projectId",
+) => {
 	const original = editorTestConfig.items.water;
 	if (original === undefined) throw new Error("Missing synthetic Water item.");
 	const item = {
@@ -82,20 +88,25 @@ const createFixture = async (itemUid: string) => {
 	const Shell = () => {
 		const { promptOpen } = useEditorNavigationBlocker();
 		return (
-			<>
+			<StudioEntryProvider value={studioEntry}>
 				{promptOpen ? (
 					<button onClick={() => void owner.decideFn("cancel")}>Cancel</button>
 				) : null}
 				<Outlet />
-			</>
+			</StudioEntryProvider>
 		);
 	};
 	const rootRoute = createRootRoute({
 		component: Shell,
 	});
-	const formRoute = createRoute({
+	const studioRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId/editor/items/$itemUid/form",
+		path: studioEntry,
+		component: Outlet,
+	});
+	const formRoute = createRoute({
+		getParentRoute: () => studioRoute,
+		path: "editor/items/$itemUid/form",
 		component: () => {
 			controller = useFormController({
 				initialItem: item,
@@ -111,16 +122,18 @@ const createFixture = async (itemUid: string) => {
 		component: () => <span>{sectionRoute.useParams().sectionId}</span>,
 	});
 	const detailRoute = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+		getParentRoute: () => studioRoute,
+		path: "editor/items/$itemUid/detail/$sectionId",
 		component: () => null,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			formRoute.addChildren([
-				sectionRoute,
+			studioRoute.addChildren([
+				formRoute.addChildren([
+					sectionRoute,
+				]),
+				detailRoute,
 			]),
-			detailRoute,
 		]),
 		history: createMemoryHistory(),
 		defaultPendingMs: 60_000,
@@ -175,6 +188,26 @@ const createFixture = async (itemUid: string) => {
 };
 
 describe("Item form draft route ownership", () => {
+	it("retains the cloud Studio draft while navigating to another section in the selected branch", async () => {
+		const fixture = await createFixture("item:water", "/my/studio/$projectId");
+		const initialForm = fixture.readControllerFn().form;
+		await act(async () => {
+			await fixture.router.navigate({
+				to: fixture.sectionRoute.fullPath,
+				params: {
+					...fixture.params,
+					sectionId: "artwork",
+				},
+			});
+		});
+		expect(fixture.router.state.matches.at(-1)?.routeId).toBe(
+			"/my/studio/$projectId/editor/items/$itemUid/form/$sectionId",
+		);
+		expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
+		expect(fixture.readControllerFn().form).toBe(initialForm);
+		expect(initialForm.state.values.title).toBe("Local unsaved title");
+	});
+
 	it.each([
 		"water",
 		"item:water",

@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
@@ -88,6 +90,8 @@ export const useProjectFormController = ({
 	onInvalidDestinationFn,
 	onSavedFn,
 }: useProjectFormController.Props) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const canonicalValues = useMemo(
@@ -277,9 +281,11 @@ export const useProjectFormController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => schema.safeParse(form.state.values).success,
 		ownsRouteFn: (location) =>
-			(location.routeId === "/editor/$projectId/project/form" ||
-				location.routeId === "/editor/$projectId/project/form/" ||
-				location.routeId === "/editor/$projectId/project/form/$sectionId") &&
+			(location.routeId === resolvePath(studioEntry, "./project/form", "preserve") ||
+				location.routeId === resolvePath(studioEntry, "./project/form/", "preserve") ||
+				location.routeId ===
+					resolvePath(studioEntry, "./project/form/$sectionId", "preserve")) &&
+			"projectId" in location.params &&
 			location.params.projectId === project.projectId,
 		saveFn: saveDraftFn,
 	});

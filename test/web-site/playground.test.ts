@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { readWebsitePlaygroundFn } from "../../web/site/src/playground/fn/readWebsitePlaygroundFn";
-import { readWebsiteBindingIssueFn } from "../../web/site/src/playground/fn/readWebsiteBindingIssueFn";
-import { WebsiteImagesSchema } from "../../web/site/src/playground/schema/WebsiteImagesSchema";
-import { WebsitePlaygroundSchema } from "../../web/site/src/playground/schema/WebsitePlaygroundSchema";
+import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
+import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
+import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
+import { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
 
 const config = GameConfigSchema.parse({
 	meta: {

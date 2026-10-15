@@ -1,15 +1,14 @@
-const activeCodePattern = "^(?:src|electron|shared|web/[^/]+/(?:src|build))(?:/|$)";
-const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|web/[^/]+/(?:src|build))(?:/|$)";
+const activeCodePattern = "^(?:src|electron|shared)(?:/|$)";
+const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
 const repositoryToolingPattern =
-	"^(?:src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|web-preview|application-build/(?:plugin|config))|web/[^/]+/build)(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
+	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|site-build|application-build/(?:plugin|config))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
 const applicationEntrypointPattern =
-	"^(?:src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$|web/(?:site|my|game|studio)/src/(?:client|router)[.]tsx$|web/site/src/(?:board-demo|editor-demo)/(?:client|router)[.]tsx$)";
-const fnOperationPattern = "^(?:src|web/[^/]+/(?:src|build))/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
-const fxOperationPattern = "^(?:src|web/[^/]+/(?:src|build))/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
-const uiModulePattern = "^(?:src|web/[^/]+/src)/[^\\n]*/ui(?:/|$)";
-const routeModulePattern = "^(?:src|web/[^/]+/src(?:/(?:board-demo|editor-demo))?)/@routes(?:/|$)";
-const routeCompositionPattern =
-	"^(?:(?:src|web/[^/]+/src(?:/(?:board-demo|editor-demo))?)/@routes(?:/|$)|(?:src|web/[^/]+/src(?:/(?:board-demo|editor-demo))?)/_route[.]ts$|src/editor-entry/ui/_route[.]ts$)";
+	"^src/(?:client|router|server|start|createSerakkiRouterFx|_route)[.]tsx?$";
+const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
+const fxOperationPattern = "^src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
+const uiModulePattern = "^src/[^\\n]*/ui(?:/|$)";
+const routeModulePattern = "^src/@routes(?:/|$)";
+const routeCompositionPattern = "^src/(?:@routes(?:/|$)|_route[.]ts$)";
 const electronContractPattern = "^electron/contract(?:/|$)";
 const electronPreloadPattern = "^electron/preload(?:/|$)";
 const authoringMcpBackendPattern =
@@ -19,8 +18,6 @@ const filesystemWritePattern = "^src/filesystem-write(?:/|$)";
 const gameValuePattern = "^src/game-value(?:/|$)";
 const itemRevisionPattern = "^src/item-revision(?:/|$)";
 const rendererBootstrapPattern = "^src/renderer-bootstrap(?:/|$)";
-const websiteRouterRegistrationPattern =
-	"^web/(?:(?:site|my|game|studio)/src|site/src/(?:board-demo|editor-demo))/(?:_route[.]ts|router[.]tsx)$";
 
 /**
  * Dependency rules state the forbidden import directly: `from` must not import `to`.
@@ -33,18 +30,6 @@ const websiteRouterRegistrationPattern =
 module.exports = {
 	forbidden: [
 		{
-			name: "application-does-not-import-web",
-			comment:
-				"Hosted targets may reuse application owners; application and tooling never import web code or resources, including type-only imports. Tests may exercise their web owner.",
-			severity: "error",
-			from: {
-				pathNot: "^(?:web|test)(?:/|$)",
-			},
-			to: {
-				path: "^web(?:/|$)",
-			},
-		},
-		{
 			name: "no-orphans",
 			comment:
 				"Active modules participate in the graph unless they are explicit execution, worker, configuration, or declaration roots.",
@@ -53,25 +38,13 @@ module.exports = {
 				orphan: true,
 				pathNot: [
 					applicationEntrypointPattern,
-					"^web/(?:site|my|game|studio)/src/(?:router|client)[.]tsx$",
-					"^web/site/src/(?:board-demo|editor-demo)/(?:router|client)[.]tsx$",
-					"^web/site/src/editor-demo/ui/main[.]tsx$",
-					"^web/my/src/launcher/ui/main[.]tsx$",
-					"^web/my/src/registration/ui/main[.]tsx$",
-					"^web/my/src/login/ui/main[.]tsx$",
-					"^web/game/src/game-entry/ui/main[.]tsx$",
-					"^web/studio/src/studio-entry/ui/main[.]tsx$",
-					"^web/api/src/main[.]ts$",
-					"^web/[^/]+/build/main[.]ts$",
-					"^web/[^/]+/(?:(?:board-demo|editor-demo)[.])?vite[.]config[.]ts$",
 					"^src/serakki-cli/serakki[.]ts$",
 					"^electron/(?:main|preload)/index[.]ts$",
 					"^electron/builder/beforeBuild[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/database-migration/script/migrate[.]ts$",
-					"^src/web-preview/script/serve[.]ts$",
+					"^src/site-build/main[.]ts$",
 					"^src/application-build/config/MigrationViteConfig[.]ts$",
-					"^src/application-build/config/WebPreviewViteConfig[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:electron[.]vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",
@@ -84,21 +57,23 @@ module.exports = {
 			name: "no-circular",
 			comment: "Module cycles hide ownership and make change impact harder to reason about.",
 			severity: "error",
-			from: {
-				// Start generates a recursive router type registration between these two files.
-				pathNot: websiteRouterRegistrationPattern,
-			},
+			from: {},
 			to: {
 				circular: true,
+				// Start's generated tree imports getRouter only to register its inferred type.
+				// All other authored cycles remain forbidden, including mixed type/value cycles.
+				viaOnly: {
+					pathNot: "^src/router[.]tsx$",
+				},
 			},
 		},
 		{
-			name: "website-router-has-no-runtime-cycle",
+			name: "start-router-has-no-runtime-cycle",
 			comment:
-				"Only Start's two-file recursive type registration is exempt; runtime cycles and any cycle through another owner remain forbidden.",
+				"Start generated type registration may recurse through getRouter; every runtime cycle remains forbidden.",
 			severity: "error",
 			from: {
-				path: websiteRouterRegistrationPattern,
+				path: activeCodePattern,
 			},
 			to: {
 				circular: true,
@@ -372,7 +347,7 @@ module.exports = {
 				path: activeCodePattern,
 				pathNot: [
 					rendererBootstrapPattern,
-					"^src/main[.]tsx$",
+					"^src/createSerakkiRouterFx[.]tsx$",
 				],
 			},
 			to: {

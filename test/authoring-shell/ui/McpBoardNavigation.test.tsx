@@ -126,7 +126,7 @@ it("waits for a successful dirty-draft Save before opening Board and executing t
 			},
 		}),
 	);
-	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/board");
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/board");
 	expect(fixture.runCommandsFx).toHaveBeenCalledWith(savedProject, commands, "save");
 });
 
@@ -172,7 +172,7 @@ it("reports cancelled dirty navigation without running any Board command", async
 		}),
 	);
 	expect(fixture.runCommandsFx).not.toHaveBeenCalled();
-	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/draft");
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/draft");
 });
 
 it("rejects replacement-blocked navigation and skips navigation when Board is already open", async () => {
@@ -215,7 +215,7 @@ it("rejects replacement-blocked navigation and skips navigation when Board is al
 	}
 	await act(async () =>
 		fixture.router.navigate({
-			href: "/editor/project-one/board",
+			href: "/desktop/studio/project-one/board",
 		}),
 	);
 	const navigateFn = vi.spyOn(fixture.router, "navigate");

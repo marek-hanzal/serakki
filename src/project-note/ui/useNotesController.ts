@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useEffect, useState } from "react";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -64,6 +66,8 @@ export const useNotesController = ({
 	defaultResourceUids,
 	resourceType = "artwork",
 }: useNotesController.Props): useNotesController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const { loaded, loading, pending, runFn } = collection;
 	const error = collection.error;
@@ -261,22 +265,40 @@ export const useNotesController = ({
 			if (requiredCurrentItemUid !== undefined)
 				return (
 					location.routeId ===
-						"/editor/$projectId/editor/items/$itemUid/detail/$sectionId" &&
+						resolvePath(
+							studioEntry,
+							"./editor/items/$itemUid/detail/$sectionId",
+							"preserve",
+						) &&
+					"projectId" in location.params &&
 					location.params.projectId === project.projectId &&
+					"itemUid" in location.params &&
 					location.params.itemUid === requiredCurrentItemUid &&
+					"sectionId" in location.params &&
 					location.params.sectionId === "notes"
 				);
 			if (requiredCurrentResourceUid !== undefined)
 				return (
 					location.routeId ===
 						(resourceType === "image"
-							? "/editor/$projectId/images/$resourceUid/detail/notes"
-							: "/editor/$projectId/artwork/$resourceUid/detail/notes") &&
+							? resolvePath(
+									studioEntry,
+									"./images/$resourceUid/detail/notes",
+									"preserve",
+								)
+							: resolvePath(
+									studioEntry,
+									"./artwork/$resourceUid/detail/notes",
+									"preserve",
+								)) &&
+					"projectId" in location.params &&
 					location.params.projectId === project.projectId &&
+					"resourceUid" in location.params &&
 					location.params.resourceUid === requiredCurrentResourceUid
 				);
 			return (
-				location.routeId === "/editor/$projectId/notes" &&
+				location.routeId === resolvePath(studioEntry, "./notes", "preserve") &&
+				"projectId" in location.params &&
 				location.params.projectId === project.projectId
 			);
 		},

@@ -17,7 +17,7 @@ const resetButtonFn = (container: HTMLElement) => {
 describe("Settings hard reset admission", () => {
 	it("requires confirmation and admits only one reset while restarting", async () => {
 		const { container, hardReset } = await renderSettings([
-			"/settings/dev",
+			"/desktop/settings/dev",
 		]);
 		const button = resetButtonFn(container);
 		await act(async () => button.click());
@@ -34,7 +34,7 @@ describe("Settings hard reset admission", () => {
 
 	it("requires fresh confirmation after a rejected reset request", async () => {
 		const { container, hardReset } = await renderSettings([
-			"/settings/dev",
+			"/desktop/settings/dev",
 		]);
 		hardReset.mockRejectedValueOnce(new Error("Relaunch failed"));
 		const button = resetButtonFn(container);

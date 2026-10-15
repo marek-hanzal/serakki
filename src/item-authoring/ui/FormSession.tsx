@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
@@ -57,6 +58,8 @@ export const FormSession = ({
 	readonly resourceUid?: string;
 	readonly sectionId: SectionId;
 }>) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const project = useEditorProject();
 	useItemSectionShortcuts({
@@ -145,14 +148,16 @@ export const FormSession = ({
 					leading={
 						isNew ? (
 							<EditorHistoryBackButton
-								to="/editor/$projectId/editor/items/list"
+								from={studioEntry}
+								to="./editor/items/list"
 								params={{
 									projectId: params.projectId,
 								}}
 							/>
 						) : (
 							<EditorHistoryBackButton
-								to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+								from={studioEntry}
+								to="./editor/items/$itemUid/detail/$sectionId"
 								params={{
 									...params,
 									sectionId,

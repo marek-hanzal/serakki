@@ -1,3 +1,4 @@
+import { Context } from "effect";
 import type { Effect } from "effect";
 import type { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import type { PreferenceError } from "~/application-settings/error/PreferenceError";
@@ -9,3 +10,6 @@ export interface AppearancePreferences {
 		accent: AppearanceAccentSchema.Type,
 	) => Effect.Effect<void, PreferenceError, never>;
 }
+
+export const AppearancePreferences =
+	Context.Service<AppearancePreferences>("AppearancePreferences");

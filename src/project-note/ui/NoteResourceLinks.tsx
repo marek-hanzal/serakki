@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { match, P } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import { Trash2 } from "lucide-react";
@@ -28,6 +29,8 @@ export const NoteResourceLinks = ({
 	onChangeFn,
 	onUnlinkFn,
 }: NoteResourceLinksProps) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	if (resourceUids.length === 0) return null;
 	return (
@@ -74,7 +77,8 @@ export const NoteResourceLinks = ({
 									},
 									(resource) => (
 										<ButtonLink
-											to="/editor/$projectId/images/$resourceUid/detail/overview"
+											from={studioEntry}
+											to="./images/$resourceUid/detail/overview"
 											params={{
 												projectId: project.projectId,
 												resourceUid,
@@ -95,10 +99,11 @@ export const NoteResourceLinks = ({
 									},
 									(resource) => (
 										<ButtonLink
+											from={studioEntry}
 											to={
 												resource.type === "music"
-													? "/editor/$projectId/music/$resourceUid/$sectionId"
-													: "/editor/$projectId/sfx/$resourceUid/$sectionId"
+													? "./music/$resourceUid/$sectionId"
+													: "./sfx/$resourceUid/$sectionId"
 											}
 											params={{
 												projectId: project.projectId,

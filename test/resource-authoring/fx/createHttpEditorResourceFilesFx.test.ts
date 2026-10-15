@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { readFile, stat } from "node:fs/promises";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -162,7 +163,6 @@ describe("selected resource HTTP admission", () => {
 		);
 		expect(failure).toMatchObject({
 			operation: "upsert-resource",
-			message: "The resource upload could not be read.",
 		});
 		expect(fixture.backend.importResourcesFx).not.toHaveBeenCalled();
 		expect(

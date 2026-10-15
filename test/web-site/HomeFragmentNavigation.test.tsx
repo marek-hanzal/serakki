@@ -8,7 +8,7 @@ import {
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { Route as HomeRoute } from "../../web/site/src/@routes/index";
+import { HomePage } from "~/site-home/ui/HomePage";
 
 vi.mock("@tanstack/react-start", () => ({
 	Hydrate: ({ children }: { readonly children: ReactNode }) => children,
@@ -16,7 +16,10 @@ vi.mock("@tanstack/react-start", () => ({
 vi.mock("@tanstack/react-start/hydration", () => ({
 	media: () => undefined,
 }));
-vi.mock("../../web/site/src/home/ui/DesktopHome", () => ({
+vi.mock("~/site-shell/ui/SiteShell", () => ({
+	SiteShell: ({ children }: { readonly children: ReactNode }) => children,
+}));
+vi.mock("~/site-home/ui/DesktopHome", () => ({
 	DesktopHome: () => (
 		<>
 			<section id="game" />
@@ -24,7 +27,7 @@ vi.mock("../../web/site/src/home/ui/DesktopHome", () => ({
 		</>
 	),
 }));
-vi.mock("../../web/site/src/home/ui/MobileHome", () => ({
+vi.mock("~/site-home/ui/MobileHome", () => ({
 	MobileHome: () => (
 		<>
 			<section id="mobile-game" />
@@ -55,7 +58,7 @@ it("scrolls mobile sections from the actual Home route's hash, including router 
 		],
 	});
 	const routeTree = createRootRoute({
-		component: HomeRoute.options.component,
+		component: HomePage,
 	});
 	const router = createRouter({
 		routeTree,

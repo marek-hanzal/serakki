@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorMcp as EditorMcpCapability } from "~/authoring-mcp/service/EditorMcp";
@@ -29,6 +30,8 @@ import { useEditorMcpOverviewController } from "./useEditorMcpOverviewController
 import { useEditorMcpSettingsController } from "./useEditorMcpSettingsController";
 
 const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
@@ -36,7 +39,8 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 		options: EditorMcpSections,
 		onSelectFn: (candidate) => {
 			void navigateFn({
-				to: "/editor/$projectId/mcp/$sectionId",
+				from: studioEntry,
+				to: "./mcp/$sectionId",
 				params: {
 					projectId: project.projectId,
 					sectionId: candidate.id,
@@ -69,10 +73,11 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 					<EditorSectionNavigation
 						leading={
 							<EditorHistoryBackButton
+								from={studioEntry}
 								params={{
 									projectId: project.projectId,
 								}}
-								to="/editor/$projectId/editor/items/list"
+								to="./editor/items/list"
 							/>
 						}
 						title={<h1 className="text-xl font-semibold">MCP</h1>}
@@ -126,7 +131,8 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 								placement="bottom"
 							>
 								<LinkButtonLink
-									to="/editor/$projectId/mcp/$sectionId"
+									from={studioEntry}
+									to="./mcp/$sectionId"
 									params={{
 										projectId: project.projectId,
 										sectionId: candidate.id,

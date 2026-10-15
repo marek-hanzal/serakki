@@ -1,18 +1,16 @@
+import { editorMcpCommandFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+import { editorMcpConfigureFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+import { editorMcpOverviewFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+import { editorMcpContextClearFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+import { editorMcpContextSetFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
 import { Effect, Semaphore, FiberSet } from "effect";
-import { hc, parseResponse } from "hono/client";
-import type { EditorMcpApi } from "~/authoring-mcp/http/EditorMcpApi";
 import type { EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
-
 export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function* (
 	events: BackendConnection.LocalEvents,
 ) {
-	const connection = yield* BackendConnection;
-	const api = hc<EditorMcpApi>(`${connection.baseUrl}/editor-mcp`, {
-		fetch: events.fetchFn,
-	});
 	const writes = yield* Semaphore.make(1);
 	const runPromiseFn = yield* FiberSet.makeRuntimePromise<never>();
 	let desired: {
@@ -28,21 +26,19 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 						Effect.tryPromise(async () => {
 							if (desired !== intent) return;
 							if (intent.projectId !== undefined)
-								await parseResponse(
-									api.context.set.$post({
-										json: {
-											projectId: intent.projectId,
-										},
-									}),
-								);
+								await editorMcpContextSetFn({
+									fetch: events.fetchFn,
+									data: {
+										projectId: intent.projectId,
+									},
+								});
 							else if (clearedProjectId !== undefined)
-								await parseResponse(
-									api.context.clear.$post({
-										json: {
-											projectId: clearedProjectId,
-										},
-									}),
-								);
+								await editorMcpContextClearFn({
+									fetch: events.fetchFn,
+									data: {
+										projectId: clearedProjectId,
+									},
+								});
 						}),
 					),
 				),
@@ -70,7 +66,11 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 		readOverviewFx: events.readyFx.pipe(
 			Effect.andThen(
 				Effect.tryPromise(async () =>
-					EditorMcpOverviewSchema.parse(await parseResponse(api.overview.$get())),
+					EditorMcpOverviewSchema.parse(
+						await editorMcpOverviewFn({
+							fetch: events.fetchFn,
+						}),
+					),
 				),
 			),
 		),
@@ -79,11 +79,10 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 				Effect.andThen(
 					Effect.tryPromise(async () =>
 						EditorMcpOverviewSchema.parse(
-							await parseResponse(
-								api.configure.$post({
-									json: configuration,
-								}),
-							),
+							await editorMcpConfigureFn({
+								fetch: events.fetchFn,
+								data: configuration,
+							}),
 						),
 					),
 				),
@@ -93,11 +92,10 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 				Effect.andThen(
 					Effect.tryPromise(async () =>
 						EditorMcpCommandResultSchema.parse(
-							await parseResponse(
-								api.command.$post({
-									json: command,
-								}),
-							),
+							await editorMcpCommandFn({
+								fetch: events.fetchFn,
+								data: command,
+							}),
 						),
 					),
 				),

@@ -137,7 +137,7 @@ describe("ProjectNotesOverview", () => {
 		expect(container.querySelector("time")?.dateTime).toBe(new Date(2).toISOString());
 		expect(container.textContent).not.toContain("Older idea");
 		const notesLink = container.querySelector<HTMLAnchorElement>('[data-overview-id="notes"]');
-		expect(notesLink?.dataset.to).toBe("/editor/$projectId/notes");
+		expect(notesLink?.dataset.to).toBe("./notes");
 		expect(JSON.parse(notesLink?.dataset.params ?? "null")).toEqual({
 			projectId: "project-one",
 		});

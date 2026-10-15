@@ -26,18 +26,6 @@
 				"name": "dev",
 				"type": "PullZone"
 			},
-			"my": {
-				"name": "my.dev",
-				"type": "CNAME"
-			},
-			"studio": {
-				"name": "studio.dev",
-				"type": "CNAME"
-			},
-			"game": {
-				"name": "game.dev",
-				"type": "CNAME"
-			},
 			"public": {
 				"name": "public.dev",
 				"type": "CNAME"
@@ -52,6 +40,10 @@
 			},
 			"api": {
 				"name": "api.dev",
+				"type": "CNAME"
+			},
+			"cdn": {
+				"name": "cdn.dev",
 				"type": "CNAME"
 			}
 		}
@@ -83,18 +75,6 @@
 				"name": "",
 				"type": "PullZone"
 			},
-			"my": {
-				"name": "my",
-				"type": "CNAME"
-			},
-			"studio": {
-				"name": "studio",
-				"type": "CNAME"
-			},
-			"game": {
-				"name": "game",
-				"type": "CNAME"
-			},
 			"public": {
 				"name": "public",
 				"type": "CNAME"
@@ -109,6 +89,10 @@
 			},
 			"api": {
 				"name": "api",
+				"type": "CNAME"
+			},
+			"cdn": {
+				"name": "cdn",
 				"type": "CNAME"
 			}
 		}

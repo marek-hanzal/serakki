@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { PropsWithChildren } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -19,11 +20,14 @@ export const LineEditLink = ({
 	readonly lineUid: string;
 	readonly sectionId: SectionId;
 }>) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	return (
 		<ButtonLink
+			from={studioEntry}
 			disabled={disabled}
-			to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+			to="./editor/items/$itemUid/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				itemUid,

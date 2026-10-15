@@ -14,16 +14,16 @@ export const RoutedGameMenu = ({ game }: { readonly game: Game }) => {
 			navigation={{
 				settingsFn: () =>
 					navigateFn({
-						to: "/settings",
+						to: "/desktop/settings",
 					}),
 				cheatsFn: () =>
 					navigateFn({
-						to: "/game/$packageId/cheats",
+						to: "/desktop/game/$packageId/cheats",
 						params,
 					}),
 				mainMenuFn: () =>
 					navigateFn({
-						to: "/game/$packageId/action/leave",
+						to: "/desktop/game/$packageId/action/leave",
 						params,
 						search: {
 							destination: "main-menu",
@@ -31,7 +31,7 @@ export const RoutedGameMenu = ({ game }: { readonly game: Game }) => {
 					}),
 				loadFn: (slot) =>
 					navigateFn({
-						to: "/game/$packageId/action/load",
+						to: "/desktop/game/$packageId/action/load",
 						params,
 						search: {
 							slot,
@@ -39,7 +39,7 @@ export const RoutedGameMenu = ({ game }: { readonly game: Game }) => {
 					}),
 				hardResetFn: () =>
 					navigateFn({
-						to: "/game/$packageId/action/reset",
+						to: "/desktop/game/$packageId/action/reset",
 						params,
 					}),
 			}}

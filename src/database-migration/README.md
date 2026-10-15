@@ -91,8 +91,9 @@ A failed migration exits nonzero and stops dependent deployment.
 The runner uses one connection and always closes it. Runtime HTTP capabilities
 never migrate or create tables; missing tables produce an ordinary operation
 failure. Dependency Cruiser prevents shipped code from importing this migration
-domain. `argc web-api-preview` explicitly runs the built program before starting
-the local listener.
+domain. `argc app-preview` runs the built program before starting its listener when an
+explicit `DATABASE_URL` is supplied. Without it, public application startup needs
+no database. Docker preview runs the migration before starting its one Start server.
 
 Game media admission is separate from SQL schema history. Publication activation
 replaces only the completed-game catalog after its static readiness receipt exists;

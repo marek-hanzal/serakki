@@ -33,8 +33,8 @@ import { editorTestPayload } from "~test/project-authoring/support/editorTestPay
 
 const projectId = "project-one";
 const projectAtom = EditorProjectAtom(projectId);
-const itemPath = "/editor/project-one/editor/items/water/detail/delete";
-const listPath = "/editor/project-one/editor/items/list";
+const itemPath = "/desktop/studio/project-one/editor/items/water/detail/delete";
+const listPath = "/desktop/studio/project-one/editor/items/list";
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => {
@@ -152,17 +152,17 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 		routeTree: rootRoute.addChildren([
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/editor/$projectId/board",
+				path: "/desktop/studio/$projectId/board",
 				component: () => <div>Board</div>,
 			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+				path: "/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
 				component: DetailRoute,
 			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/editor/$projectId/editor/items/list",
+				path: "/desktop/studio/$projectId/editor/items/list",
 				loader: listLoader,
 				component: ListRoute,
 			}),
@@ -170,7 +170,7 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 		history: createMemoryHistory({
 			initialEntries: history
 				? [
-						"/editor/project-one/editor/items/water/detail/identity",
+						"/desktop/studio/project-one/editor/items/water/detail/identity",
 						itemPath,
 					]
 				: [
@@ -256,8 +256,8 @@ describe("DeleteSection", () => {
 			const fixture = await createFixture();
 			const successorPath =
 				destination === "board"
-					? "/editor/project-one/board"
-					: "/editor/project-one/editor/items/stone/detail/delete";
+					? "/desktop/studio/project-one/board"
+					: "/desktop/studio/project-one/editor/items/stone/detail/delete";
 			await act(async () => {
 				await fixture.router.navigate({
 					href: successorPath,

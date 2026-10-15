@@ -11,7 +11,7 @@ import { AppearanceAccentSchema } from "~/application-settings/schema/Appearance
 import { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
-import { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Independent scalar rows preserve partial preference writes across concurrent browser products. */
 export const createPostgresPreferencesFx = Effect.fn("createPostgresPreferencesFx")(function* (
@@ -85,9 +85,8 @@ export const createPostgresPreferencesFx = Effect.fn("createPostgresPreferencesF
 				writeFx(`sound.${channel}`, SoundVolumeSchema, volume),
 		},
 		launcherPreferences: {
-			readLastPackageIdFx: readFx("last-played", LastPackageIdSchema.nullable(), null),
-			writeLastPackageIdFx: (packageId) =>
-				writeFx("last-played", LastPackageIdSchema, packageId),
+			readLastPackageIdFx: readFx("last-played", IdSchema.nullable(), null),
+			writeLastPackageIdFx: (packageId) => writeFx("last-played", IdSchema, packageId),
 		},
 	} satisfies {
 		readonly appearancePreferences: AppearancePreferences;

@@ -59,26 +59,26 @@ describe("createSerakkiRouterFx", () => {
 	it("skips artwork section transitions only within the same resource", () => {
 		expect(
 			resolveTypes(
-				"/editor/project/artwork/first/detail/overview",
-				"/editor/project/artwork/first/detail/notes",
+				"/desktop/studio/project/artwork/first/detail/overview",
+				"/desktop/studio/project/artwork/first/detail/notes",
 			),
 		).toBe(false);
 		expect(
 			resolveTypes(
-				"/editor/project/artwork/first/detail/overview",
-				"/editor/project/artwork/second/detail/overview",
+				"/desktop/studio/project/artwork/first/detail/overview",
+				"/desktop/studio/project/artwork/second/detail/overview",
 			),
 		).not.toBe(false);
 		expect(
 			resolveTypes(
-				"/editor/project/artwork/first/detail/overview",
-				"/editor/other-project/artwork/first/detail/overview",
+				"/desktop/studio/project/artwork/first/detail/overview",
+				"/desktop/studio/other-project/artwork/first/detail/overview",
 			),
 		).not.toBe(false);
 		expect(
 			resolveTypes(
-				"/editor/project/artwork/fi%72st/detail/overview",
-				"/editor/project/artwork/first/detail/notes",
+				"/desktop/studio/project/artwork/fi%72st/detail/overview",
+				"/desktop/studio/project/artwork/first/detail/notes",
 			),
 		).toBe(false);
 	});

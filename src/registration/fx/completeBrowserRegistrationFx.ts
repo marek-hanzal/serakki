@@ -1,53 +1,39 @@
+import { registrationCompleteFn } from "~/registration/serverfn/RegistrationServerFns";
 import { Effect } from "effect";
 import { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
 import { RegistrationError } from "../error/RegistrationError";
 
 /** Only a decoded successful completion response admits the verified account into the page. */
 export const completeBrowserRegistrationFx = Effect.fn("completeBrowserRegistrationFx")(function* ({
-	apiUrl,
 	fetchFn = fetch,
 }: {
-	readonly apiUrl: string | undefined;
 	readonly fetchFn?: typeof fetch;
 }) {
 	const unavailable = new RegistrationError({
 		reason: "unavailable",
 	});
-	if (!apiUrl) return yield* Effect.fail(unavailable);
-	return yield* Effect.gen(function* () {
-		const response = yield* Effect.tryPromise({
-			// Fetch and body decoding share one signal until the complete transport settles.
-			try: async (signal) => {
-				const response = await fetchFn(
-					`${apiUrl.replace(/\/$/, "")}/registration/complete`,
-					{
-						method: "POST",
-						credentials: "include",
-						headers: {
-							"Content-Type": "application/json",
-						},
-						body: "{}",
-						signal,
-					},
-				);
-				return {
-					ok: response.ok,
-					status: response.status,
-					body: response.ok ? await response.json() : undefined,
-				};
-			},
-			catch: () => unavailable,
-		});
-		if (!response.ok)
-			return yield* Effect.fail(
-				new RegistrationError({
-					reason: response.status === 401 ? "session" : "unavailable",
-				}),
-			);
-
-		const parsed = AuthenticatedUserSchema.safeParse(response.body);
-		if (!parsed.success) return yield* Effect.fail(unavailable);
-		return parsed.data;
+	return yield* Effect.tryPromise({
+		try: async (signal) => {
+			const value = await registrationCompleteFn({
+				fetch: fetchFn,
+				signal,
+			});
+			if (value instanceof Response) {
+				await value.body?.cancel();
+				throw new RegistrationError({
+					reason: value.status === 401 ? "session" : "unavailable",
+				});
+			}
+			return AuthenticatedUserSchema.parse(value);
+		},
+		catch: (cause) => {
+			if (cause instanceof RegistrationError) return cause;
+			if (cause instanceof Response)
+				return new RegistrationError({
+					reason: cause.status === 401 ? "session" : "unavailable",
+				});
+			return unavailable;
+		},
 	}).pipe(
 		Effect.timeoutOrElse({
 			duration: 15_000,

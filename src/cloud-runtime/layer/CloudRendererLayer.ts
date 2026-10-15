@@ -1,0 +1,35 @@
+import { Effect, Layer } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
+import { Clipboard } from "~/clipboard/service/Clipboard";
+import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardFx";
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
+
+const BrowserHostLayer = Layer.mergeAll(
+	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
+	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx),
+	Layer.effect(Clipboard, createBrowserClipboardFx),
+	Layer.succeed(
+		TickClockFx,
+		Effect.sync(() => performance.now()),
+	),
+);
+/** The cloud document installs shared Game and Editor capabilities once; routes borrow child sessions. */
+export const CloudRendererLayer = (apiUrl: string, fetchFn: typeof fetch = fetch) =>
+	HttpBackendLayer.pipe(
+		Layer.provideMerge(
+			Layer.effect(
+				BackendConnection,
+				createBackendConnectionFx({
+					baseUrl: apiUrl,
+					fetchFn,
+				}).pipe(Effect.orDie),
+			),
+		),
+		Layer.provideMerge(BrowserHostLayer),
+	);

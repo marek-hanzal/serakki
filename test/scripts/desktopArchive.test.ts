@@ -37,15 +37,15 @@ describe("compiled desktop archive", () => {
 					Buffer.from("compiled preload"),
 				],
 				[
-					".out/desktop/build/renderer/index.html",
-					Buffer.from("compiled renderer"),
+					".output/public/_shell.html",
+					Buffer.from("compiled Start shell"),
 				],
 				[
 					".output/server/index.mjs",
 					Buffer.from("compiled server"),
 				],
 				[
-					".out/desktop/build/renderer/asset bytes.bin",
+					".output/public/asset bytes.bin",
 					Buffer.from([
 						0,
 						255,

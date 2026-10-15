@@ -1,5 +1,6 @@
-import { createRouter, type Router } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { createRouter, createMemoryHistory } from "@tanstack/react-router";
+import { Effect, Fiber, Scope } from "effect";
+import { disposeRendererDocumentFx } from "~/application-runtime/fx/disposeRendererDocumentFx";
 import { routeTree } from "~/_route";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
@@ -20,94 +21,166 @@ const observeSkippedViewTransitionFn = (transition: ViewTransition) => {
  * Creates the one process router around an explicit renderer-runtime context.
  * Routes may borrow that authority; router or React lifetime must not recreate it.
  */
-export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")((context: RootContext) =>
-	Effect.sync(() => {
-		const supportsTypedViewTransitions =
-			typeof window !== "undefined" &&
-			typeof window.CSS?.supports === "function" &&
-			window.CSS.supports("selector(:active-view-transition-type(serakki))");
-		const router = createRouter({
-			routeTree,
-			context,
-			defaultPreload: "intent",
-			defaultViewTransition: supportsTypedViewTransitions
-				? {
-						types: ({ fromLocation, toLocation, pathChanged }): Array<string> | false =>
-							Effect.runSync(
-								resolveRouteViewTransitionTypesFx({
-									fromMatches:
-										fromLocation === undefined
-											? undefined
-											: router.matchRoutes(
-													fromLocation.pathname,
-													fromLocation.search,
-												),
-									toMatches: router.matchRoutes(
-										toLocation.pathname,
-										toLocation.search,
-									),
-									pathChanged,
-								}),
+export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
+	(context: Pick<RootContext, "rendererRuntime"> & Partial<Pick<RootContext, "documentScope">>) =>
+		Effect.sync(() => {
+			const supportsTypedViewTransitions =
+				typeof window !== "undefined" &&
+				typeof window.CSS?.supports === "function" &&
+				window.CSS.supports("selector(:active-view-transition-type(serakki))");
+			const documentScope = context.documentScope ?? Scope.makeUnsafe();
+			const routeContext: RootContext = {
+				rendererRuntime: context.rendererRuntime,
+				documentScope,
+				documentRetirementFx: Effect.runSync(
+					Effect.cached(Effect.forkDetach(disposeRendererDocumentFx(documentScope))),
+				).pipe(Effect.flatMap(Fiber.join)),
+				cloudActivationFx: Effect.runSync(
+					Effect.cached(
+						Effect.forkIn(
+							Effect.promise(
+								() => import("~/renderer-bootstrap/ui/activateCloudDocumentFx"),
+							).pipe(
+								Effect.flatMap(({ activateCloudDocumentFx }) =>
+									activateCloudDocumentFx({
+										context: routeContext,
+										router,
+									}),
+								),
 							),
-					}
-				: false,
-			scrollRestoration: true,
-			scrollToTopSelectors: [
-				'[data-scroll-restoration-id="editor-artwork-list"]',
-				'[data-scroll-restoration-id="editor-item-list"]',
-				'[data-scroll-restoration-id="editor-item-type-picker"]',
-				'[data-scroll-restoration-id="editor-section-page"]',
-			],
-		});
-		const startRouterViewTransitionFn = router.startViewTransition.bind(router);
-		router.startViewTransition = (updateFn) => {
-			if (
-				typeof document === "undefined" ||
-				typeof document.startViewTransition !== "function"
-			) {
-				startRouterViewTransitionFn(updateFn);
-				return;
-			}
-			const startNativeViewTransitionFn = document.startViewTransition;
-			const ownStartViewTransition = Object.getOwnPropertyDescriptor(
-				document,
-				"startViewTransition",
-			);
-			const guardedStartViewTransitionFn: typeof document.startViewTransition = (
-				...args: Parameters<typeof document.startViewTransition>
-			) => {
-				const transition = Reflect.apply(startNativeViewTransitionFn, document, args);
-				observeSkippedViewTransitionFn(transition);
-				return transition;
+							documentScope,
+						),
+					),
+				).pipe(Effect.flatMap(Fiber.join)),
+				editorDemoActivationFx: Effect.runSync(
+					Effect.cached(
+						Effect.forkIn(
+							Effect.promise(
+								() =>
+									import("~/renderer-bootstrap/ui/activateEditorDemoDocumentFx"),
+							).pipe(
+								Effect.flatMap(({ activateEditorDemoDocumentFx }) =>
+									activateEditorDemoDocumentFx({
+										context: routeContext,
+										router,
+									}),
+								),
+							),
+							documentScope,
+						),
+					),
+				).pipe(Effect.flatMap(Fiber.join)),
+				desktopActivationFx: Effect.runSync(
+					Effect.cached(
+						Effect.forkIn(
+							Effect.promise(
+								() => import("~/renderer-bootstrap/ui/activateDesktopDocumentFx"),
+							).pipe(
+								Effect.flatMap(({ activateDesktopDocumentFx }) =>
+									activateDesktopDocumentFx({
+										context: routeContext,
+										router,
+									}),
+								),
+							),
+							documentScope,
+						),
+					),
+				).pipe(Effect.flatMap(Fiber.join)),
 			};
-			Object.defineProperty(document, "startViewTransition", {
-				configurable: true,
-				value: guardedStartViewTransitionFn,
+			const router = createRouter({
+				routeTree,
+				context: routeContext,
+				defaultPreload: "intent",
+				defaultViewTransition: supportsTypedViewTransitions
+					? {
+							types: ({
+								fromLocation,
+								toLocation,
+								pathChanged,
+							}): Array<string> | false =>
+								Effect.runSync(
+									resolveRouteViewTransitionTypesFx({
+										fromMatches:
+											fromLocation === undefined
+												? undefined
+												: router.matchRoutes(
+														fromLocation.pathname,
+														fromLocation.search,
+													),
+										toMatches: router.matchRoutes(
+											toLocation.pathname,
+											toLocation.search,
+										),
+										pathChanged,
+									}),
+								),
+						}
+					: false,
+				scrollRestoration: true,
+				scrollToTopSelectors: [
+					'[data-scroll-restoration-id="editor-artwork-list"]',
+					'[data-scroll-restoration-id="editor-item-list"]',
+					'[data-scroll-restoration-id="editor-item-type-picker"]',
+					'[data-scroll-restoration-id="editor-section-page"]',
+				],
 			});
-			try {
-				startRouterViewTransitionFn(updateFn);
-			} finally {
-				if (document.startViewTransition === guardedStartViewTransitionFn) {
-					if (ownStartViewTransition === undefined) {
-						Reflect.deleteProperty(document, "startViewTransition");
-					} else {
-						Object.defineProperty(
-							document,
-							"startViewTransition",
-							ownStartViewTransition,
-						);
+			if (
+				typeof window !== "undefined" &&
+				router
+					.getMatchedRoutes(window.location.pathname)[0]
+					.some((route) => route.id === "/editor-demo")
+			) {
+				router.update({
+					context: routeContext,
+					history: createMemoryHistory({
+						initialEntries: [
+							router.history.location.href,
+						],
+					}),
+				});
+			}
+			const startRouterViewTransitionFn = router.startViewTransition.bind(router);
+			router.startViewTransition = (updateFn) => {
+				if (
+					typeof document === "undefined" ||
+					typeof document.startViewTransition !== "function"
+				) {
+					startRouterViewTransitionFn(updateFn);
+					return;
+				}
+				const startNativeViewTransitionFn = document.startViewTransition;
+				const ownStartViewTransition = Object.getOwnPropertyDescriptor(
+					document,
+					"startViewTransition",
+				);
+				const guardedStartViewTransitionFn: typeof document.startViewTransition = (
+					...args: Parameters<typeof document.startViewTransition>
+				) => {
+					const transition = Reflect.apply(startNativeViewTransitionFn, document, args);
+					observeSkippedViewTransitionFn(transition);
+					return transition;
+				};
+				Object.defineProperty(document, "startViewTransition", {
+					configurable: true,
+					value: guardedStartViewTransitionFn,
+				});
+				try {
+					startRouterViewTransitionFn(updateFn);
+				} finally {
+					if (document.startViewTransition === guardedStartViewTransitionFn) {
+						if (ownStartViewTransition === undefined) {
+							Reflect.deleteProperty(document, "startViewTransition");
+						} else {
+							Object.defineProperty(
+								document,
+								"startViewTransition",
+								ownStartViewTransition,
+							);
+						}
 					}
 				}
-			}
-		};
-		return router;
-	}),
+			};
+			return router;
+		}),
 );
-
-export type SerakkiRouter = Router<typeof routeTree, "never", false>;
-
-declare module "@tanstack/react-router" {
-	interface Register {
-		router: SerakkiRouter;
-	}
-}

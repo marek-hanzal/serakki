@@ -1,4 +1,5 @@
-import { useRouter } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 
@@ -21,6 +22,7 @@ export namespace useEditorWorkspaceTransition {
 export const useEditorWorkspaceTransition = ({
 	projectId,
 }: useEditorWorkspaceTransition.Props): useEditorWorkspaceTransition.Output => {
+	const studioEntry = useStudioEntry();
 	const router = useRouter();
 	const [workspace, setWorkspaceFn] = useState<EditorWorkspaceId>();
 
@@ -32,7 +34,7 @@ export const useEditorWorkspaceTransition = ({
 				const destination = EditorWorkspaceRoutes.find(({ matchTo }) =>
 					matches.some(
 						(route) =>
-							route.routeId === matchTo &&
+							route.routeId === resolvePath(studioEntry, matchTo) &&
 							"projectId" in route.params &&
 							route.params.projectId === projectId,
 					),
@@ -48,6 +50,7 @@ export const useEditorWorkspaceTransition = ({
 			unsubscribeResolvedFn();
 		};
 	}, [
+		studioEntry,
 		projectId,
 		router,
 	]);

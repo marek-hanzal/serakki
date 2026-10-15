@@ -85,10 +85,9 @@ const names = [
 	"STRIPE_ACCOUNT",
 	...(tool === "vite"
 		? [
-				"VITE_SERAKKI_API_URL",
-				"VITE_SERAKKI_MY_URL",
-				"VITE_SERAKKI_GAME_URL",
-				"VITE_SERAKKI_STUDIO_URL",
+				"SERAKKI_APP_ORIGIN",
+				"SERAKKI_ASSET_ORIGIN",
+				"SERAKKI_HOST",
 				"VITE_SERAKKI_CATALOG_URLS",
 				"SERAKKI_PUBLIC_ORIGIN",
 				"SERAKKI_PREMIUM_ORIGIN",
@@ -217,8 +216,7 @@ if (tool === "terraform" && args.includes("show")) {
 if (tool === "docker") {
 	if (args.includes("build") && process.env.FAIL_PREVIEW_BUILD === "1") process.exit(17);
 	if (args.includes("up") && process.env.FAIL_PREVIEW_UP === "1") process.exit(17);
-	if (args.includes("port"))
-		console.log(args.includes("frontends") ? "127.0.0.1:4567" : "127.0.0.1:4568");
+	if (args.includes("port")) console.log("127.0.0.1:4567");
 }
 
 if (tool === "portless" && args[0] === "alias" && args[1] === process.env.FAIL_PREVIEW_ALIAS)
@@ -261,13 +259,17 @@ if (tool === "terraform" && args.includes("output")) {
 
 if (tool === "vite") {
 	const configIndex = args.indexOf("--config");
-	let target =
-		configIndex === -1 ? basename(process.cwd()) : basename(dirname(args[configIndex + 1]));
+	let target = configIndex === -1 ? "app" : basename(dirname(args[configIndex + 1]));
 	if (configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts"))
 		target = "migration";
 	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
 	const outIndex = args.indexOf("--outDir");
-	let output = join(root, ".out/website/client");
+	let output = join(
+		root,
+		".out/web-build",
+		process.env.SERAKKI_WEB_ENVIRONMENT ?? "local",
+		"client",
+	);
 	if (outIndex !== -1) output = args[outIndex + 1];
 	else if (process.env.SERAKKI_WEB_OUTPUT)
 		output = join(process.env.SERAKKI_WEB_OUTPUT, "client");
@@ -292,12 +294,19 @@ if (tool === "vite") {
 		writeFileSync(join(output, "index.html"), "<html></html>");
 		writeFileSync(join(output, "_shell.html"), "<html>shell</html>");
 		writeFileSync(join(output, "asset.js"), "console.log(1);");
-		if (target === "site") {
-			mkdirSync(join(root, ".out/website-playground/pack/website"), {
-				recursive: true,
-			});
-			writeFileSync(join(root, ".out/website-playground/pack/website/pack.json"), "{}");
-		}
+		const server = join(
+			root,
+			".out/web-build",
+			process.env.SERAKKI_WEB_ENVIRONMENT ?? "local",
+			"server",
+		);
+		mkdirSync(server, {
+			recursive: true,
+		});
+		writeFileSync(
+			join(server, "index.mjs"),
+			`export default { fetch: () => new Response('{"status":"ok"}') };`,
+		);
 	}
 }
 
@@ -344,9 +353,7 @@ if (tool === "tsx" && args.includes("web-deployment")) {
 	const files = {};
 	for (const target of [
 		"site",
-		"my",
-		"studio",
-		"game",
+		"cdn",
 		"public",
 		"premium",
 		"community",
@@ -409,4 +416,11 @@ if (tool === "curl") {
 	} else if (url.endsWith("/health") || url.endsWith("/health.json"))
 		console.log('{"status":"ok"}');
 	else console.log("<title>Serakki My Studio Game</title>");
+}
+
+if (tool === "tsx" && args.includes("src/site-build/main.ts")) {
+	mkdirSync(join(root, ".out/website-playground/pack/website"), {
+		recursive: true,
+	});
+	writeFileSync(join(root, ".out/website-playground/pack/website/pack.json"), "{}");
 }

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import {
@@ -39,6 +40,8 @@ export const List = ({
 	readonly view: selectItemCollectionFn.View;
 	readonly onViewChangeFn: (view: selectItemCollectionFn.View) => void;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const search = useEditorProjectSearch();
 	const exit = useEditorShellExit();
@@ -95,7 +98,8 @@ export const List = ({
 	const renderItemFn = useCallback(
 		(item: ItemSchema.Type) => (
 			<ArtworkCardLink
-				to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+				from={studioEntry}
+				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,
@@ -121,6 +125,7 @@ export const List = ({
 			/>
 		),
 		[
+			studioEntry,
 			project.projectId,
 			notedItemUids,
 			translator,

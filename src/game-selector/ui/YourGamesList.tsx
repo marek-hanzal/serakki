@@ -106,7 +106,7 @@ const CatalogOpenLink = ({
 	}
 	return kind === "game" ? (
 		<LinkButtonLink
-			to="/action/load-game/$packageId"
+			to="/desktop/action/load-game/$packageId"
 			params={{
 				packageId: id,
 			}}
@@ -119,7 +119,7 @@ const CatalogOpenLink = ({
 		</LinkButtonLink>
 	) : (
 		<LinkButtonLink
-			to="/editor/$projectId/editor/items/list"
+			to="/desktop/studio/$projectId/editor/items/list"
 			params={{
 				projectId: id,
 			}}

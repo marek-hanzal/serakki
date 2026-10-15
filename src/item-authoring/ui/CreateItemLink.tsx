@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { LinkButtonLink } from "~/ui/ui/LinkButton";
 import { createId } from "@paralleldrive/cuid2";
 import { forwardRef, useImperativeHandle, useRef, useState, type ReactNode } from "react";
@@ -30,6 +31,8 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 		},
 		forwardedRef,
 	) {
+		const studioEntry = useStudioEntry();
+
 		const [uid] = useState(createId);
 		const linkRef = useRef<HTMLAnchorElement>(null);
 		useImperativeHandle(forwardedRef, () => linkRef.current!);
@@ -51,8 +54,9 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 		}[variant];
 		return (
 			<Component
+				from={studioEntry}
 				ref={linkRef}
-				to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+				to="./editor/items/$itemUid/form/$sectionId"
 				params={{
 					projectId,
 					itemUid: uid,

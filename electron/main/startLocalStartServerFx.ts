@@ -1,3 +1,5 @@
+import { toNodeHandler } from "srvx/node";
+import { installLocalServerAdmissionFx } from "~/application-backend/service/LocalServerAdmission";
 import { createServer, type RequestListener } from "node:http";
 import { randomBytes } from "node:crypto";
 import { unlinkSync } from "node:fs";
@@ -25,7 +27,6 @@ export namespace startLocalStartServerFx {
 	export interface Props {
 		readonly argv: readonly string[];
 		readonly root: string;
-		readonly packaged: boolean;
 		readonly runtimeMetadataPath: string;
 		readonly cliImport?: {
 			readonly importFn: (
@@ -35,11 +36,10 @@ export namespace startLocalStartServerFx {
 	}
 }
 
-/** The packaged Nitro middleware shares Electron main's Node runtime and HTTP lifecycle. */
+/** The packaged standard Fetch entry shares Electron main's Node runtime and HTTP lifecycle. */
 export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(function* ({
 	argv,
 	root,
-	packaged,
 	runtimeMetadataPath,
 	cliImport,
 }: startLocalStartServerFx.Props) {
@@ -67,14 +67,29 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 			if (
 				typeof module !== "object" ||
 				module === null ||
-				!("middleware" in module) ||
-				typeof module.middleware !== "function"
+				!("default" in module) ||
+				typeof module.default !== "object" ||
+				module.default === null ||
+				!("fetch" in module.default) ||
+				typeof module.default.fetch !== "function"
 			)
-				throw new Error("The packaged server middleware is unavailable.");
-			const moduleMiddlewareFn = module.middleware;
-			const middleware: RequestListener = (request, response) => {
-				moduleMiddlewareFn(request, response);
-			};
+				throw new Error("The packaged Fetch entry is unavailable.");
+			const moduleFetchFn = module.default.fetch;
+			const nodeHandlerFn = toNodeHandler(async (request: Request) => {
+				const response: unknown = await moduleFetchFn(request);
+				if (!(response instanceof Response))
+					throw new Error("The packaged Fetch entry returned no Response.");
+				return response;
+			});
+			// srvx returns an HTTP1/HTTP2 handler union; this listener is an HTTP1 createServer.
+			// biome-ignore lint/nursery/noUnsafeTypeAssertion: concrete Node HTTP1 adapter boundary, never an HTTP2 listener
+			const middleware = nodeHandlerFn as RequestListener;
+			const uninstallAdmissionFn = Effect.runSync(
+				installLocalServerAdmissionFx({
+					token: apiToken,
+					importFn: cliImport?.importFn,
+				}),
+			);
 			const server = createServer((request, response) => {
 				let pathname: string;
 				try {
@@ -83,51 +98,10 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					response.writeHead(400).end();
 					return;
 				}
-				if (pathname === "/api/editor/cli-import") {
-					if (
-						cliImport === undefined ||
-						request.method !== "POST" ||
-						request.headers.origin !== undefined ||
-						request.headers.authorization !== `Bearer ${apiToken}`
-					) {
-						response.writeHead(404).end();
-						return;
-					}
-					// This authenticated native callback carries paths, never media bodies.
-					void (async () => {
-						const chunks: Buffer[] = [];
-						let size = 0;
-						for await (const chunk of request) {
-							const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
-							size += bytes.length;
-							if (size > 1024 * 1024) {
-								response.writeHead(413).end("Import request is too large.");
-								return;
-							}
-							chunks.push(bytes);
-						}
-						const parsed = EditorCliImportSchema.safeParse(
-							JSON.parse(Buffer.concat(chunks).toString("utf8")),
-						);
-						if (!parsed.success) {
-							response.writeHead(400).end("Invalid import request.");
-							return;
-						}
-						const result = await cliImport.importFn(parsed.data);
-						response
-							.writeHead(200, {
-								"content-type": "application/json",
-							})
-							.end(JSON.stringify(result));
-					})().catch((cause) => {
-						response
-							.writeHead(500)
-							.end(cause instanceof Error ? cause.message : "Editor import failed.");
-					});
-					return;
-				}
+
 				const publicApi =
 					pathname === "/api/health" ||
+					pathname === "/api/editor/cli-import" ||
 					pathname === "/api/mcp" ||
 					pathname === "/api/mcp/status" ||
 					/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||
@@ -141,12 +115,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				const localUi = request.headers.cookie
 					?.split(";")
 					.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
-				const browserNavigation =
-					request.method === "GET" &&
-					request.headers["sec-fetch-mode"] === "navigate" &&
-					request.headers["sec-fetch-dest"] === "document" &&
-					!pathname.startsWith("/api/") &&
-					request.headers.host === new URL(origin).host;
+
 				if (
 					!publicApi &&
 					!oauthMetadata &&
@@ -156,15 +125,11 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					response.writeHead(404).end();
 					return;
 				}
-				if (!publicApi && !oauthMetadata && !localUi && !browserNavigation) {
+				if (!publicApi && !oauthMetadata && !localUi) {
 					response.writeHead(404).end();
 					return;
 				}
-				if (browserNavigation && !localUi)
-					response.setHeader(
-						"Set-Cookie",
-						`${uiCookieName}=${uiToken}; Path=/; HttpOnly; SameSite=Strict`,
-					);
+
 				middleware(request, response);
 			});
 			try {
@@ -181,19 +146,20 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					});
 				});
 			} catch (cause) {
+				uninstallAdmissionFn();
 				server.close();
 				throw cause;
 			}
 			try {
-				if (packaged)
-					await session.defaultSession.cookies.set({
-						url: origin,
-						name: uiCookieName,
-						value: uiToken,
-						httpOnly: true,
-						sameSite: "strict",
-					});
+				await session.defaultSession.cookies.set({
+					url: origin,
+					name: uiCookieName,
+					value: uiToken,
+					httpOnly: true,
+					sameSite: "strict",
+				});
 			} catch (cause) {
+				uninstallAdmissionFn();
 				server.close();
 				throw cause;
 			}
@@ -221,6 +187,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				origin,
 				port,
 				closeFn: () => {
+					uninstallAdmissionFn();
 					server.closeAllConnections();
 					server.close();
 					if (!runtimeMetadataPublished) return;

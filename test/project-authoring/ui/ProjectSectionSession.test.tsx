@@ -180,7 +180,7 @@ vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 		),
 }));
 
-import { Route as EditorProjectFormRouteDefinition } from "~/@routes/editor/$projectId/project/form";
+import { StudioProjectIdProjectFormView } from "~/editor-entry/ui/StudioProjectIdProjectFormView";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
@@ -195,7 +195,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const EditorProjectForm = EditorProjectFormRouteDefinition.options.component;
+const EditorProjectForm = StudioProjectIdProjectFormView.component;
 if (EditorProjectForm === undefined)
 	throw new Error("Editor project form route component is missing.");
 
@@ -318,7 +318,8 @@ describe("project section form session", () => {
 			),
 		);
 		expect(state.navigate).toHaveBeenLastCalledWith({
-			to: "/editor/$projectId/project/form/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./project/form/$sectionId",
 			params: {
 				projectId: "project",
 				sectionId: "board",
@@ -403,7 +404,8 @@ describe("project section form session", () => {
 		});
 		expect(config.start).toEqual(project.config.start);
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/project/detail/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./project/detail/$sectionId",
 			params: {
 				projectId: project.projectId,
 				sectionId: "general",
@@ -615,7 +617,8 @@ describe("project section form session", () => {
 
 		expect(state.saveConfig).not.toHaveBeenCalled();
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/project/form/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./project/form/$sectionId",
 			params: {
 				projectId: project.projectId,
 				sectionId: "images",
@@ -679,7 +682,8 @@ describe("project section form session", () => {
 		expect(title.value).toBe(boardSpaceProject.config.meta.title);
 		expect(state.saveConfig).not.toHaveBeenCalled();
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/project/detail/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./project/detail/$sectionId",
 			params: {
 				projectId: boardSpaceProject.projectId,
 				sectionId: "general",

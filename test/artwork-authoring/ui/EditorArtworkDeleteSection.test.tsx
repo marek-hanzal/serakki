@@ -187,7 +187,8 @@ describe("EditorArtworkDeleteSection", () => {
 			onDeletedFn: expect.any(Function),
 		});
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/artwork",
+			from: "/desktop/studio/$projectId",
+			to: "./artwork",
 			params: {
 				projectId: "project/one",
 			},

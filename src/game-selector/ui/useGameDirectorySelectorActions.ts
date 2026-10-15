@@ -68,7 +68,7 @@ export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = 
 		void (async () => {
 			try {
 				await navigateFn({
-					to: "/main-menu",
+					to: "/desktop/main-menu",
 				});
 			} catch (error) {
 				if (mountedRef.current) setActionErrorFn(error);

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { match } from "ts-pattern";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { Pencil } from "lucide-react";
@@ -52,6 +53,8 @@ export const Detail = ({
 	readonly sectionId: SectionId;
 	readonly uid: string;
 }>) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const editActionRef = useEditorEditShortcut();
@@ -99,7 +102,8 @@ export const Detail = ({
 				<EditorSectionNavigation
 					leading={
 						<EditorHistoryBackButton
-							to="/editor/$projectId/editor/items/list"
+							from={studioEntry}
+							to="./editor/items/list"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -113,9 +117,10 @@ export const Detail = ({
 					}
 					action={
 						<PrimaryButtonLink
+							from={studioEntry}
 							ref={editActionRef}
 							disabled={canonicalItem === undefined}
-							to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+							to="./editor/items/$itemUid/form/$sectionId"
 							params={{
 								...params,
 								sectionId: editableSectionId,

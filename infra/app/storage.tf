@@ -6,8 +6,8 @@ resource "bunnynet_storage_zone" "app" {
   replication_regions  = []
   zone_tier            = "Standard"
   type                 = "S3"
-  custom_404_file_path = contains(["my", "game", "studio"], each.key) ? "/_shell.html" : null
-  rewrite_404_to_200   = contains(["my", "game", "studio"], each.key)
+  custom_404_file_path = each.key == "site" ? "/_shell.html" : null
+  rewrite_404_to_200   = each.key == "site"
 
   lifecycle {
     precondition {
@@ -21,16 +21,16 @@ resource "bunnynet_pullzone" "public" {
   for_each = local.public
 
   name                          = bunnynet_storage_zone.app[each.key].name
-  block_post_requests           = true
+  block_post_requests           = each.key != "site"
   block_no_referer              = false
   cache_enabled                 = true
   cache_expiration_time         = contains(local.distribution, each.key) ? 31536000 : 300
   cache_expiration_time_browser = contains(local.distribution, each.key) ? 31536000 : 60
   cache_errors                  = false
   log_anonymized                = true
-  strip_cookies                 = true
-  cors_enabled                  = contains(["game", "public", "premium", "community"], each.key)
-  cors_extensions               = contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "game" ? ["avif", "ogg", "png"] : []
+  strip_cookies                 = each.key != "site"
+  cors_enabled                  = contains(["cdn", "public", "premium", "community"], each.key)
+  cors_extensions               = contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["js", "mjs", "css", "woff", "woff2", "avif", "ogg", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
   token_auth_enabled            = each.key == "premium"
   token_auth_ip_validation      = false
   block_root_path               = each.key == "premium"
@@ -132,6 +132,38 @@ resource "bunnynet_pullzone_edgerule" "non_json" {
     type       = "UrlExtension"
     match_type = "MatchNone"
     patterns   = ["json"]
+    parameter1 = null
+    parameter2 = null
+  }]
+}
+
+# Dynamic requests never reach Storage's document fallback or a shared cache.
+resource "bunnynet_pullzone_edgerule" "start_server" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["site"].id
+  description = "Forward Start RPC and public protocols to the Node Function"
+  match_type  = "MatchAny"
+  priority    = 0
+
+  actions = [
+    { type = "OriginUrl", parameter1 = "https://${local.hosts.api}%%{Request.Path}", parameter2 = null, parameter3 = null },
+    { type = "OverrideCacheTime", parameter1 = "0", parameter2 = null, parameter3 = null },
+    { type = "OverrideBrowserCacheTime", parameter1 = "0", parameter2 = null, parameter3 = null },
+    { type = "SetRequestHeader", parameter1 = "Host", parameter2 = local.hosts.api, parameter3 = null },
+    { type = "SetRequestHeader", parameter1 = "X-Forwarded-Host", parameter2 = local.hosts.site, parameter3 = null },
+    { type = "SetRequestHeader", parameter1 = "X-Forwarded-Proto", parameter2 = "https", parameter3 = null },
+  ]
+
+  # Bunny accepts at most five patterns per trigger; each reserved root owns one OR branch.
+  triggers = [for patterns in [
+    ["*/_server", "*/_server?*", "*/_server/*"],
+    ["*/api", "*/api?*", "*/api/*"],
+    ["*/.well-known", "*/.well-known?*", "*/.well-known/*"],
+    ["*/health", "*/health?*"],
+    ] : {
+    type       = "Url"
+    match_type = "MatchAny"
+    patterns   = patterns
     parameter1 = null
     parameter2 = null
   }]

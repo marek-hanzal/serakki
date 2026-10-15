@@ -5,15 +5,16 @@ import { HostedAccountRouteDefinitions } from "~/account-navigation/config/Hoste
 const readSecureReturnFn = (
 	value: string | undefined,
 	origins: readonly string[],
+	fallback: string,
 ):
 	| {
 			readonly href: string;
 			readonly origin: string;
 	  }
 	| undefined => {
-	if (value === undefined) return undefined;
+	if (value === undefined || value.startsWith("//")) return undefined;
 	try {
-		const url = new URL(value);
+		const url = new URL(value, value.startsWith("/") ? fallback : undefined);
 		return origins.includes(url.origin) && !url.username && !url.password
 			? {
 					href: url.href,
@@ -35,9 +36,9 @@ export const resolveAuthReturnFx = Effect.fn("resolveAuthReturnFx")(
 		readonly value: string | undefined;
 		readonly origins: readonly string[];
 		readonly fallback: string;
-	}) =>
+	}): Effect.Effect<string> =>
 		Effect.sync(() => {
-			const secure = readSecureReturnFn(value, origins);
+			const secure = readSecureReturnFn(value, origins, fallback);
 			if (secure === undefined) return fallback;
 			// Account paths belong only to My; another product may use the same word as an exact identity.
 			if (secure.origin !== new URL(fallback).origin) return secure.href;

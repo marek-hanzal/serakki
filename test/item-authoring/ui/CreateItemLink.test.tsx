@@ -21,9 +21,13 @@ it.each([
 	"n",
 ])("opens the seeded item form with %s while leaving typing alone", async (shortcut) => {
 	const rootRoute = createRootRoute();
-	const source = createRoute({
+	const studio = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/artwork",
+		path: "/desktop/studio/$projectId",
+	});
+	const source = createRoute({
+		getParentRoute: () => studio,
+		path: "artwork",
 		component: () => (
 			<CreateItemLink
 				projectId="project-id"
@@ -36,18 +40,20 @@ it.each([
 		),
 	});
 	const form = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+		getParentRoute: () => studio,
+		path: "editor/items/$itemUid/form/$sectionId",
 		component: () => <div>Item form</div>,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			source,
-			form,
+			studio.addChildren([
+				source,
+				form,
+			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/artwork",
+				"/desktop/studio/project-id/artwork",
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -74,7 +80,7 @@ it.each([
 				}),
 			),
 		);
-		expect(router.state.location.pathname).toBe("/artwork");
+		expect(router.state.location.pathname).toBe("/desktop/studio/project-id/artwork");
 		await act(async () =>
 			document.dispatchEvent(
 				new KeyboardEvent("keydown", {
@@ -85,7 +91,7 @@ it.each([
 			),
 		);
 		expect(router.state.location.pathname).toMatch(
-			/^\/editor\/project-id\/editor\/items\/[^/]+\/form\/identity$/,
+			/^\/desktop\/studio\/project-id\/editor\/items\/[^/]+\/form\/identity$/,
 		);
 		expect(router.state.location.search).toEqual({
 			create: true,

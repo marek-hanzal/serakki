@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { readMyLicenseFn } from "../../../web/my/src/launcher/fn/readMyLicenseFn";
+import { readMyLicenseFn } from "../../../src/my/fn/readMyLicenseFn";
 
 const now = Date.parse("2026-10-15T12:00:00.000Z");
 const threeDays = 3 * 24 * 60 * 60 * 1000;

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
@@ -37,6 +38,8 @@ const TemplateDeleteBlockerLink = ({
 	readonly blocker: GameDiagnosticSchema.Type;
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const path = blocker.path;
 	const className =
@@ -46,7 +49,8 @@ const TemplateDeleteBlockerLink = ({
 		if (assignment !== undefined)
 			return (
 				<ButtonLink
-					to="/editor/$projectId/project/form/$sectionId"
+					from={studioEntry}
+					to="./project/form/$sectionId"
 					params={{
 						projectId: project.projectId,
 						sectionId: "board",
@@ -123,7 +127,8 @@ const TemplateDeleteBlockerLink = ({
 	];
 	return (
 		<ButtonLink
-			to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+			from={studioEntry}
+			to="./editor/items/$itemUid/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				itemUid: item.uid,
@@ -163,6 +168,8 @@ export const TemplateDetail = ({
 	readonly templateUid: string;
 	readonly section: "general" | "board" | "delete";
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
 	const translator = useTranslator();
@@ -204,7 +211,8 @@ export const TemplateDetail = ({
 				<EditorSectionNavigation
 					leading={
 						<EditorHistoryBackButton
-							to="/editor/$projectId/templates"
+							from={studioEntry}
+							to="./templates"
 							params={{
 								projectId: project.projectId,
 							}}
@@ -215,9 +223,10 @@ export const TemplateDetail = ({
 						section === "delete" ? undefined : (
 							<div className="flex gap-2">
 								<PrimaryButtonLink
+									from={studioEntry}
 									ref={editActionRef}
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-									to="/editor/$projectId/templates/$templateUid/form/$sectionId"
+									to="./templates/$templateUid/form/$sectionId"
 									params={{
 										projectId: project.projectId,
 										templateUid: template.uid,

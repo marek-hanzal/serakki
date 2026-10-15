@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -13,7 +14,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("serves finite Game and Editor data without registering local events, MCP or optimization", async () => {
+it("serves finite Game and Editor data independently of an SSE generation", async () => {
 	const { ownership, repository } = await createMcpHarness();
 	const clients = Effect.runSync(createBackendClientsFx());
 	const readGameFn = vi.fn();
@@ -27,7 +28,6 @@ it("serves finite Game and Editor data without registering local events, MCP or 
 			},
 			{
 				clients,
-				localEvents: false,
 				projectBackend: {
 					diagnostics: {
 						writeApplicationFx: () => Effect.void,
@@ -58,32 +58,7 @@ it("serves finite Game and Editor data without registering local events, MCP or 
 				})
 			).status,
 		).toBe(200);
-		for (const { path, method } of [
-			{
-				path: "/api/events",
-				method: "GET",
-			},
-			{
-				path: "/api/mcp",
-				method: "POST",
-			},
-			{
-				path: "/api/editor-mcp/overview",
-				method: "GET",
-			},
-			{
-				path: "/api/projects/resources/optimize",
-				method: "POST",
-			},
-		])
-			expect(
-				(
-					await api.request(path, {
-						method,
-						headers,
-					})
-				).status,
-			).toBe(404);
+
 		expect(
 			(
 				await api.request("/api/games/read", {

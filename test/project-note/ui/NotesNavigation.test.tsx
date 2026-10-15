@@ -15,19 +15,19 @@ it.each([
 	let navigation: Promise<void> | undefined;
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/editor/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/editor/items/list",
 			params: {
 				projectId: "project-one",
 			},
 		});
 	});
 	expect(fixture.owner.getSnapshotFn().promptOpen).toBe(true);
-	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/notes");
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/notes");
 	await act(async () => fixture.owner.decideFn("cancel"));
 	expect(fixture.fieldFn(mode).value).toBe("Unsaved important note");
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/editor/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/editor/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -37,7 +37,9 @@ it.each([
 	await act(async () => {
 		await navigation;
 	});
-	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/editor/items/list");
+	expect(fixture.router.state.location.pathname).toBe(
+		"/desktop/studio/project-one/editor/items/list",
+	);
 	expect(state.notes.map((note) => note.content)).toEqual([
 		"Existing note",
 	]);
@@ -59,7 +61,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	let navigation: Promise<void> | undefined;
 	await act(async () => {
 		navigation = fixture.router.navigate({
-			to: "/editor/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/editor/items/list",
 			params: {
 				projectId: "project-one",
 			},
@@ -68,7 +70,7 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	await act(async () => fixture.owner.decideFn("save"));
 	expect(fixture.owner.getSnapshotFn().error).toBeDefined();
 	expect(fixture.owner.getSnapshotFn().promptOpen).toBe(true);
-	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/notes");
+	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/notes");
 	expect(fixture.fieldFn("create").value).toBe("New draft");
 	expect(state.notes).toHaveLength(1);
 	expect(state.notes[0]).toMatchObject({
@@ -80,7 +82,9 @@ it("saves edited links and the composer in order, retaining the remaining draft 
 	await act(async () => {
 		await navigation;
 	});
-	expect(fixture.router.state.location.pathname).toBe("/editor/project-one/editor/items/list");
+	expect(fixture.router.state.location.pathname).toBe(
+		"/desktop/studio/project-one/editor/items/list",
+	);
 	expect(state.notes.map((note) => note.content)).toEqual([
 		"New draft",
 		"Existing note",

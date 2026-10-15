@@ -1,9 +1,9 @@
 import { Effect, Queue } from "effect";
-import { Hono } from "hono";
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { expect, it, vi } from "vitest";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
-import { EditorMcpApi } from "~/authoring-mcp/http/EditorMcpApi";
+import type { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
 import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
 
 it("rejects an old context body after reconnect without replacing or aborting the successor Board owner", async () => {
@@ -54,29 +54,22 @@ it("rejects an old context body after reconnect without replacing or aborting th
 			ownership.clearProjectContextFn(projectId);
 			bridge.clearOwnerFn(client, projectId);
 		},
-	} satisfies EditorMcpApi.Backend;
+	} satisfies EditorMcpBackend;
 	const setContext = vi.spyOn(backend, "setContextFn");
 	let enteredFn: (() => void) | undefined;
 	const entered = new Promise<void>((resolve) => {
 		enteredFn = resolve;
 	});
-	const app = new Hono<EditorMcpApi.Env>()
-		.use("*", async (c, next) => {
-			const client = clients.readFn(
-				c.req.header("x-client") ?? "",
-				c.req.header("x-generation"),
-			);
-			if (client === undefined) return c.json(null, 409);
-			c.set("runPromiseFn", Effect.runPromise);
-			c.set("mcpBackend", backend);
-			c.set("backendClient", client);
-			c.set("isClientActiveFn", () => clients.readFn(client.id) === client);
-			if (client === oldClient) enteredFn?.();
-			await next();
-		})
-		.route("/api/editor-mcp", EditorMcpApi);
+	const app = createDataApiTestFn({
+		clients,
+		mcpBackend: backend,
+		clientId: oldClient.id,
+	});
 	let releaseFn: (() => void) | undefined;
 	const body = new ReadableStream<Uint8Array>({
+		pull() {
+			enteredFn?.();
+		},
 		start(controller) {
 			releaseFn = () => {
 				controller.enqueue(new TextEncoder().encode('{"projectId":"A"}'));
@@ -89,8 +82,8 @@ it("rejects an old context body after reconnect without replacing or aborting th
 		method: "POST",
 		headers: {
 			"content-type": "application/json",
-			"x-client": oldClient.id,
-			"x-generation": oldClient.generation,
+			"x-serakki-client": oldClient.id,
+			"x-serakki-generation": oldClient.generation,
 		},
 		body,
 		duplex: "half",
@@ -105,8 +98,8 @@ it("rejects an old context body after reconnect without replacing or aborting th
 			method: "POST",
 			headers: {
 				"content-type": "application/json",
-				"x-client": successor.id,
-				"x-generation": successor.generation,
+				"x-serakki-client": successor.id,
+				"x-serakki-generation": successor.generation,
 			},
 			body: '{"projectId":"B"}',
 		});

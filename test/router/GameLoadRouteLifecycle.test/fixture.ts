@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -82,9 +83,9 @@ export const createHarness = (
 	const router = createRouter({
 		routeTree,
 		isServer: false,
-		context: {
+		context: createTestRootContextFn({
 			rendererRuntime,
-		},
+		}),
 		history: createMemoryHistory({
 			initialEntries: [
 				initialPath,

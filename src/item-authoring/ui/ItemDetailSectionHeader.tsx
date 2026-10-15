@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { ArrowRight, Pencil } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -22,6 +23,8 @@ export const ItemDetailSectionHeader = ({
 	readonly description?: ReactNode;
 	readonly filter?: ItemConnectionFilterSchema.Type;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	return (
@@ -32,6 +35,7 @@ export const ItemDetailSectionHeader = ({
 				action={
 					sectionId === undefined ? undefined : (
 						<LinkButtonLink
+							from={studioEntry}
 							className="inline-flex shrink-0 items-center gap-1.5 data-[ui-action=show-all]:opacity-75 data-[ui-action=show-all]:hover:opacity-100"
 							{...readDataUiFn({
 								dataUi: "EditorItemSectionAction",
@@ -41,8 +45,8 @@ export const ItemDetailSectionHeader = ({
 							})}
 							to={
 								sectionId === "identity"
-									? "/editor/$projectId/editor/items/$itemUid/form/$sectionId"
-									: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+									? "./editor/items/$itemUid/form/$sectionId"
+									: "./editor/items/$itemUid/detail/$sectionId"
 							}
 							search={
 								filter === undefined

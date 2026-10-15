@@ -100,7 +100,8 @@ describe("Item Detail section shortcuts", () => {
 			await act(async () => document.dispatchEvent(event));
 			expect(event.defaultPrevented).toBe(true);
 			expect(state.navigateFn).toHaveBeenLastCalledWith({
-				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+				from: "/desktop/studio/$projectId",
+				to: "./editor/items/$itemUid/detail/$sectionId",
 				params: {
 					itemUid: "item-uid",
 					projectId: "project-id",

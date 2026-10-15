@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback } from "react";
 
@@ -36,12 +37,15 @@ export const useItemFormNavigation = ({
 	create,
 	resourceUid,
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
+	const studioEntry = useStudioEntry();
+
 	const navigateFn = useNavigate();
 	const unsavedChanges = useEditorUnsavedChangesOwner();
 	const onInvalidSectionFn = useCallback(
 		(nextSectionId: SectionId, path: ReadonlyArray<PropertyKey>) =>
 			navigateFn({
-				to: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+				from: studioEntry,
+				to: "./editor/items/$itemUid/form/$sectionId",
 				params: {
 					projectId,
 					itemUid,
@@ -71,6 +75,7 @@ export const useItemFormNavigation = ({
 				},
 			}),
 		[
+			studioEntry,
 			defaultTitle,
 			itemUid,
 			create,
@@ -82,7 +87,8 @@ export const useItemFormNavigation = ({
 	const onSavedFn = useCallback(
 		(saved: ItemSchema.Type) => {
 			void navigateFn({
-				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+				from: studioEntry,
+				to: "./editor/items/$itemUid/detail/$sectionId",
 				params: {
 					projectId,
 					itemUid: saved.uid,
@@ -92,6 +98,7 @@ export const useItemFormNavigation = ({
 			}).catch(() => undefined);
 		},
 		[
+			studioEntry,
 			navigateFn,
 			projectId,
 			sectionId,
@@ -101,7 +108,8 @@ export const useItemFormNavigation = ({
 		if (!(await unsavedChanges.requestLeaveFn())) return;
 		if (isNew) {
 			await navigateFn({
-				to: "/editor/$projectId/editor/items/list",
+				from: studioEntry,
+				to: "./editor/items/list",
 				params: {
 					projectId,
 				},
@@ -110,7 +118,8 @@ export const useItemFormNavigation = ({
 			return;
 		}
 		await navigateFn({
-			to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+			from: studioEntry,
+			to: "./editor/items/$itemUid/detail/$sectionId",
 			params: {
 				projectId,
 				itemUid,
@@ -119,6 +128,7 @@ export const useItemFormNavigation = ({
 			replace: true,
 		});
 	}, [
+		studioEntry,
 		itemUid,
 		isNew,
 		navigateFn,

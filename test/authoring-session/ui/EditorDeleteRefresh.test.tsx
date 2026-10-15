@@ -136,7 +136,7 @@ it.each([
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () => (
 			<EditorProjectReplacementBoundary>
 				<EditorShell>
@@ -183,7 +183,7 @@ it.each([
 		path: "notes",
 		component: () => <div>Notes</div>,
 	});
-	const pathname = `/editor/${projectId}/${deletionPath}`;
+	const pathname = `/desktop/studio/${projectId}/${deletionPath}`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([
@@ -267,7 +267,7 @@ it.each([
 		// Release a blocked terminal navigation too, so a regression cannot retain its write lease.
 		await act(async () =>
 			router.navigate({
-				href: `/editor/${projectId}/notes`,
+				href: `/desktop/studio/${projectId}/notes`,
 				ignoreBlocker: true,
 			}),
 		);

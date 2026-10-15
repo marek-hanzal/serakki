@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
@@ -25,6 +26,8 @@ type TemplateSectionBarProps = {
 );
 
 export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
+	const studioEntry = useStudioEntry();
+
 	const { actions, projectId, destination } = props;
 	const translator = useTranslator();
 	const navigateFn = useNavigate();
@@ -52,7 +55,7 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 	const navigation =
 		props.destination === "new"
 			? {
-					to: "/editor/$projectId/templates/new/$sectionId" as const,
+					to: "./templates/new/$sectionId" as const,
 					params: {
 						projectId,
 					},
@@ -60,8 +63,8 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 			: {
 					to:
 						props.destination === "detail"
-							? ("/editor/$projectId/templates/$templateUid/detail/$sectionId" as const)
-							: ("/editor/$projectId/templates/$templateUid/form/$sectionId" as const),
+							? ("./templates/$templateUid/detail/$sectionId" as const)
+							: ("./templates/$templateUid/form/$sectionId" as const),
 					params: {
 						projectId,
 						templateUid: props.templateUid,
@@ -71,6 +74,7 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 		options,
 		onSelectFn: (option) => {
 			void navigateFn({
+				from: studioEntry,
 				to: navigation.to,
 				params: {
 					...navigation.params,
@@ -91,6 +95,7 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 		>
 			{options.map((option) => (
 				<LinkButtonLink
+					from={studioEntry}
 					key={option.value}
 					to={navigation.to}
 					params={{

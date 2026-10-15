@@ -8,7 +8,7 @@ import { Effect, Semaphore } from "effect";
 
 import type { CompletionShell, CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import { ElectronMainError } from "../ElectronMainError";
-import { createManagedFileFx } from "./createManagedFileFx";
+import { admitManagedFileReplacementFn, createManagedFileFx } from "./createManagedFileFx";
 
 const execFileAsyncFn = promisify(execFile);
 const managedCompletionPrefix = "# serakki-cli managed completion\n";
@@ -192,36 +192,11 @@ export const createCompletionFx = Effect.fn("createCompletionFx")(function* ({
 	);
 	const replaceFx = semaphore.withPermits(1)(
 		operationFx("replace CLI shell completion", async () => {
-			return match(await readStatusFn())
-				.returnType<CompletionStatus | Promise<CompletionStatus>>()
-				.with(
-					{
-						type: "installed",
-					},
-					(status) => status,
-				)
-				.with(
-					{
-						type: "unavailable",
-					},
-					{
-						type: "conflict",
-						replaceable: false,
-					},
-					(status) => {
-						throw new Error(status.message);
-					},
-				)
-				.with(
-					{
-						type: P.union("conflict", "repairable", "not-installed"),
-					},
-					async (status) => {
-						await requireManagedFileFn().publishFn(status.type !== "not-installed");
-						return readStatusFn();
-					},
-				)
-				.exhaustive();
+			const status = await readStatusFn();
+			const admission = admitManagedFileReplacementFn(status);
+			if (admission === "keep") return status;
+			await requireManagedFileFn().publishFn(admission === "replace");
+			return readStatusFn();
 		}),
 	);
 	const uninstallFx = semaphore.withPermits(1)(

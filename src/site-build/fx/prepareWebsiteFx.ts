@@ -1,0 +1,139 @@
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { resolve, join } from "node:path";
+import { Clock, Effect } from "effect";
+import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
+import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { writeHostedPackFx } from "~/hosted-publication/fx/writeHostedPackFx";
+import { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
+import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
+import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
+import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
+import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
+import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
+
+/** One admitted game directory supplies both SSR metadata and the common hosted pack. */
+export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
+	const started = yield* Clock.currentTimeMillis;
+	const projectRoot = resolve("game/serakki-web");
+	const outputRoot = resolve(".out/website-playground");
+	const publicRoot = join(outputRoot, "public");
+	const localPack =
+		process.env.SERAKKI_PUBLIC_ORIGIN === undefined ||
+		process.env.SERAKKI_WEB_ENVIRONMENT === "local" ||
+		process.env.SERAKKI_WEB_ENVIRONMENT === "preview";
+	const packBaseUrl = localPack
+		? new URL("/__packs", process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173").href
+		: process.env.SERAKKI_PUBLIC_ORIGIN;
+	const built = yield* buildGameDirectoryFx({
+		input: projectRoot,
+	});
+	const directory = yield* readGameDirectoryFx({
+		input: built.build,
+	});
+	const config = directory.config;
+	const compiled = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: validation ${compiled - started} ms.`);
+	yield* Effect.tryPromise({
+		try: async () => {
+			await rm(outputRoot, {
+				recursive: true,
+				force: true,
+			});
+			await mkdir(outputRoot, {
+				recursive: true,
+			});
+			await cp(resolve("public"), publicRoot, {
+				recursive: true,
+			});
+		},
+		catch: (cause) => cause,
+	});
+	yield* writeWebsiteAgentDocumentsFx(publicRoot);
+	const sourceResources = directory.resources.map((resource) => ({
+		...resource,
+		title: resource.metadata.title,
+	}));
+	const imageBindings: Record<string, string> = {};
+	for (const role of WebsiteImagesSchema.keyType.options) {
+		const matches = sourceResources.filter(
+			(resource) => resource.type === "image" && resource.title === role,
+		);
+		if (matches.length !== 1)
+			return yield* Effect.fail(
+				new Error(
+					`Website Image role "${role}": expected exactly one Image with this title, found ${matches.length}. Fix its Title in Serakki Web → Images.`,
+				),
+			);
+		imageBindings[role] = matches[0].uid;
+	}
+	const images = yield* Effect.try({
+		try: () => WebsiteImagesSchema.parse(imageBindings),
+		catch: (cause) => cause,
+	});
+	const mediaStarted = yield* Clock.currentTimeMillis;
+	const publication = yield* writeHostedPackFx({
+		directory,
+		baseUrl: `${packBaseUrl}/site`,
+		outputDirectory: join(outputRoot, "pack", "site"),
+	});
+	yield* writeWebsiteMediaFx({
+		config,
+		resources: sourceResources,
+		publicRoot,
+		images,
+	});
+	if (localPack) {
+		yield* Effect.tryPromise({
+			try: () =>
+				cp(join(outputRoot, "pack"), join(publicRoot, "__packs"), {
+					recursive: true,
+				}),
+			catch: (cause) => cause,
+		});
+	}
+	const mediaFinished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
+	const data = yield* Effect.try({
+		try: () =>
+			WebsitePlaygroundSchema.parse(
+				readWebsitePlaygroundFn({
+					pack: publication.pack,
+					images,
+					packUrl: publication.url,
+					packHash: publication.hash,
+				}),
+			),
+		catch: (cause) => cause,
+	});
+
+	for (const slot of websiteBoardSlots) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "board",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	const lineIssue = readWebsiteBindingIssueFn(data, {
+		kind: "lines",
+	});
+	if (lineIssue !== undefined) yield* Effect.logWarning(lineIssue);
+
+	for (const slot of websiteDiscoverySlots) {
+		const issue = readWebsiteBindingIssueFn(data, {
+			kind: "discovery",
+			slot,
+		});
+		if (issue !== undefined) yield* Effect.logWarning(issue);
+	}
+	yield* Effect.tryPromise({
+		try: () => writeFile(join(outputRoot, "data.json"), `${JSON.stringify(data)}\n`),
+		catch: (cause) => cause,
+	});
+	yield* Effect.log(
+		`Website playground: ${publication.pack.resources.length} pack resources, ${publication.pack.resources.reduce((total, resource) => total + resource.size, 0)} bytes.`,
+	);
+	const finished = yield* Clock.currentTimeMillis;
+	yield* Effect.log(`Website preparation: total ${finished - started} ms.`);
+});

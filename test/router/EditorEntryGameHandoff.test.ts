@@ -61,7 +61,7 @@ describe("Editor entry Game handoff", () => {
 			.mockReturnValueOnce(Effect.succeed(firstGame))
 			.mockReturnValueOnce(Effect.succeed(nextGame));
 		const editorApis = installEditorApis();
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 
 		try {
 			const initialLoad = router.load();
@@ -74,7 +74,7 @@ describe("Editor entry Game handoff", () => {
 			let staleEditorNavigation: ReturnType<typeof router.navigate>;
 			await act(async () => {
 				staleEditorNavigation = router.navigate({
-					to: "/editor",
+					to: "/desktop/studio",
 					replace: true,
 				});
 				await Promise.resolve();
@@ -83,7 +83,7 @@ describe("Editor entry Game handoff", () => {
 			await Effect.runPromise(Deferred.await(disposalStarted));
 
 			const freshPlayNavigation = router.navigate({
-				to: "/action/load-game/$packageId",
+				to: "/desktop/action/load-game/$packageId",
 				params: {
 					packageId: nextPackageId,
 				},
@@ -101,7 +101,7 @@ describe("Editor entry Game handoff", () => {
 
 			expect(editorApis.status).not.toHaveBeenCalled();
 			expect(editorApis.activateMcp).not.toHaveBeenCalled();
-			expect(router.state.location.pathname).toBe(`/game/${nextPackageId}/board`);
+			expect(router.state.location.pathname).toBe(`/desktop/game/${nextPackageId}/board`);
 			expect(
 				rendererRuntime.runSync(
 					GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -119,7 +119,7 @@ describe("Editor entry Game handoff", () => {
 		});
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
 		const editorApis = installEditorApis();
-		const { rendererRuntime, router } = createHarness("/main-menu");
+		const { rendererRuntime, router } = createHarness("/desktop/main-menu");
 		const scope = Effect.runSync(Scope.make());
 
 		try {
@@ -137,7 +137,7 @@ describe("Editor entry Game handoff", () => {
 			const lease = await leasePromise;
 
 			await router.preloadRoute({
-				to: "/editor",
+				to: "/desktop/studio",
 			});
 
 			expect(discard).not.toHaveBeenCalled();

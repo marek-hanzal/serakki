@@ -55,3 +55,31 @@ it("rejects foreign origins, URL credentials and Router-recognized account entry
 			),
 		).toBe(fallback);
 });
+
+it("binds relative Router return locations to the application origin without allowing entry loops", () => {
+	const location = "/my/game/example/settings?tab=sound#mix";
+	expect(
+		Effect.runSync(
+			resolveAuthReturnFx({
+				value: location,
+				origins,
+				fallback,
+			}),
+		),
+	).toBe(`https://my.serakki.test${location}`);
+	for (const value of [
+		"/login?return=/my/dashboard",
+		"/register?complete=1",
+		"//my.serakki.test/my/dashboard",
+	]) {
+		expect(
+			Effect.runSync(
+				resolveAuthReturnFx({
+					value,
+					origins,
+					fallback,
+				}),
+			),
+		).toBe(fallback);
+	}
+});

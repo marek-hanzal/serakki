@@ -1,63 +1,105 @@
-import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
 // @vitest-environment jsdom
-
-import { Effect } from "effect";
+import { Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
+import { beforeEach, expect, it, vi } from "vitest";
+import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererGraphicsUnavailableError } from "~/application-shell/error/RendererGraphicsUnavailableError";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
+import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 
-const { createRootFn, readGraphicsAvailabilityFn, bootstrapTranslationFn, bootstrapCatalogFn } =
-	vi.hoisted(() => ({
-		createRootFn: vi.fn(),
-		readGraphicsAvailabilityFn: vi.fn(),
-		bootstrapTranslationFn: vi.fn(),
-		bootstrapCatalogFn: vi.fn(),
-	}));
-
-vi.mock("react-dom/client", () => ({
-	createRoot: createRootFn,
+const probes = vi.hoisted(() => ({
+	graphicsFx: vi.fn(),
+	catalogFx: vi.fn(),
+	bridgeFx: vi.fn(),
+	shutdownFn: vi.fn(),
+}));
+vi.mock("~/site-playground/config/websitePlayground", () => ({
+	websitePlayground: {},
+	readWebsiteImageSourceFn: () => "",
+	readWebsiteResourceUrlFn: () => "",
+}));
+vi.mock("~/site-shell/ui/SiteShell", () => ({
+	SiteShell: () => null,
+}));
+vi.mock("~/site-home/ui/Home", () => ({
+	Home: () => null,
+}));
+vi.mock("~/registration/ui/Registration", () => ({
+	Registration: () => null,
 }));
 vi.mock("~/tile-rendering/fx/readGraphicsAvailabilityFx", () => ({
-	readGraphicsAvailabilityFx: readGraphicsAvailabilityFn,
-}));
-vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
-	bootstrapTranslationFx: bootstrapTranslationFn,
+	readGraphicsAvailabilityFx: probes.graphicsFx,
 }));
 vi.mock("~/game-catalog/fx/bootstrapGameDirectoryCatalogFx", () => ({
-	bootstrapGameDirectoryCatalogFx: bootstrapCatalogFn,
+	bootstrapGameDirectoryCatalogFx: probes.catalogFx,
+}));
+vi.mock("~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx", () => ({
+	createClientEditorMcpRequestBridgeFx: probes.bridgeFx,
+}));
+vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
+	bootstrapTranslationFx: () =>
+		Effect.succeed({
+			locale: "en",
+			translator: {},
+		}),
+}));
+vi.mock("~/launcher/fx/bootstrapLauncherFx", () => ({
+	bootstrapLauncherFx: () => Effect.void,
+}));
+vi.mock("~/application-runtime/fx/bootstrapRendererLifecycleFx", () => ({
+	bootstrapRendererLifecycleFx: () => Effect.void,
 }));
 
-const installLifecycleFn = (forceCloseFn: () => void) => {
+beforeEach(() => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
-		value: {
-			lifecycle: {
-				forceCloseFn,
-			},
-			localization: {
-				readPreferredLanguagesFn: vi.fn(),
-			},
-		},
+		value: undefined,
 	});
-};
+	probes.graphicsFx.mockReturnValue(Effect.succeed(true));
+	probes.catalogFx.mockReturnValue(Effect.void);
+	probes.bridgeFx.mockReturnValue(
+		Effect.succeed({
+			shutdownFx: Effect.sync(probes.shutdownFn),
+		}),
+	);
+});
 
-const runBootstrapFx = () =>
+const createOwnersFn = () => ({
+	board: Effect.runSync(
+		createEditorBoardGameResourceFx({
+			createResourceFx: () => Effect.die("Bootstrap proof creates no Board."),
+		}).pipe(
+			Effect.provideService(ApplicationDiagnostics, {
+				writeApplicationLogFx: () => Effect.void,
+				writeDiagnosticRecordFx: () => Effect.void,
+			}),
+			Effect.provideService(ProjectResourceUrls, {
+				openSessionFx: Effect.die("Bootstrap proof opens no resource session."),
+			}),
+		),
+	),
+	unsaved: Effect.runSync(createEditorUnsavedChangesOwnerFx()),
+	writeAdmission: Effect.runSync(createProjectWriteAdmissionFx),
+});
+const runBootstrapFn = (
+	owners: ReturnType<typeof createOwnersFn>,
+	localEvents?: BackendConnection.LocalEvents,
+) =>
 	Effect.runPromise(
 		bootstrapRendererFx(
 			Effect.runSync(
@@ -67,99 +109,67 @@ const runBootstrapFx = () =>
 			),
 		).pipe(
 			Effect.scoped,
+			Effect.provideService(EditorBoardGameResource, owners.board),
+			Effect.provideService(EditorUnsavedChanges, owners.unsaved),
+			Effect.provideService(ProjectWriteAdmission, owners.writeAdmission),
+			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
+			Effect.provideService(GameDirectoryCatalog, {
+				awaitIdleFx: Effect.void,
+				state: Effect.runSync(
+					SubscriptionRef.make<GameDirectoryCatalog.State>({
+						type: "loading",
+					}),
+				),
+				refreshFx: Effect.die("Catalog producer is isolated by this bootstrap proof."),
+				importFileFx: () => Effect.die("Bootstrap imports no Game."),
+				installFx: () => Effect.die("Bootstrap installs no Game."),
+				removeFx: () => Effect.die("Bootstrap removes no Game."),
+			}),
+			Effect.provideService(
+				RendererLifecycle,
+				Effect.runSync(createBrowserRendererLifecycleFx),
+			),
+			Effect.provideService(WindowModePreferences, {
+				readFx: Effect.succeed("default" as const),
+				writeFx: () => Effect.die("This browser bootstrap has no native window."),
+				subscribeFx: () => Effect.die("This browser bootstrap has no native window."),
+			}),
+			Effect.provideService(EditorProjectHost, {
+				readServiceStatusFx: Effect.succeed({
+					type: "ready" as const,
+				}),
+			}),
 			Effect.provideService(BackendConnection, {
-				baseUrl: "http://localhost/api",
-				clientId: crypto.randomUUID(),
+				baseUrl: "/api",
+				clientId: "exact-client",
 				fetchFn: fetch,
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => undefined,
+				localEvents,
 			}),
-			Effect.provideService(AtomRegistry.AtomRegistry, RendererAtomRegistry),
-			Effect.provideService(
-				RendererLifecycle,
-				Effect.runSync(createRendererLifecycleFx(() => readTestRendererApiFn().lifecycle)),
-			),
-			Effect.provideService(
-				WindowModePreferences,
-				Effect.runSync(
-					createElectronWindowModePreferencesFx(() => readTestRendererApiFn().window),
-				),
-			),
-			Effect.provideService(
-				GameDirectoryCatalog,
-				Effect.runSync(
-					createGameDirectoryCatalogFx({
-						listFx: Effect.die(
-							"Catalog reads must not precede the fatal renderer checks.",
-						),
-					}).pipe(
-						Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage),
-					),
-				),
-			),
-			Effect.provideService(
-				EditorProjectHost,
-				Effect.runSync(createTestEditorProjectHostFx(() => readTestRendererApiFn().editor)),
-			),
 		),
 	);
 
-beforeEach(() => {
-	document.body.replaceChildren();
-	createRootFn.mockReset();
-	readGraphicsAvailabilityFn.mockReset();
-	bootstrapTranslationFn.mockReset();
-	bootstrapCatalogFn.mockReset();
-	vi.spyOn(console, "error").mockImplementation(() => undefined);
+it("wires exact scoped Editor capabilities into the local MCP producer and retires that producer", async () => {
+	const owners = createOwnersFn();
+	await runBootstrapFn(owners, {
+		fetchFn: fetch,
+		readyFx: Effect.void,
+		subscribeFn: () => () => undefined,
+	});
+	expect(probes.bridgeFx).toHaveBeenCalledOnce();
+	const props = probes.bridgeFx.mock.calls[0]?.[0];
+	expect(props.owner).toBe(owners.board);
+	expect(props.unsavedChanges).toBe(owners.unsaved);
+	expect(props.writeAdmission).toBe(owners.writeAdmission);
+	expect(probes.shutdownFn).toHaveBeenCalledOnce();
 });
 
-describe("bootstrapRendererFx", () => {
-	it("closes the hidden window when the renderer root is missing", async () => {
-		const forceCloseFn = vi.fn();
-		installLifecycleFn(forceCloseFn);
-
-		await expect(runBootstrapFx()).rejects.toThrow("Serakki root element is missing.");
-
-		expect(createRootFn).not.toHaveBeenCalled();
-		expect(forceCloseFn).toHaveBeenCalledOnce();
-	});
-
-	it("closes the hidden window when React cannot create its root", async () => {
-		const forceCloseFn = vi.fn();
-		const failure = new Error("React root failed");
-		installLifecycleFn(forceCloseFn);
-		document.body.innerHTML = '<div id="root"></div>';
-		createRootFn.mockImplementation(() => {
-			throw failure;
-		});
-
-		await expect(runBootstrapFx()).rejects.toBe(failure);
-
-		expect(createRootFn).toHaveBeenCalledOnce();
-		expect(forceCloseFn).toHaveBeenCalledOnce();
-	});
-
-	it("shows a standalone alert before loading Launcher when no GPU renderer is available", async () => {
-		const forceCloseFn = vi.fn();
-		const renderFn = vi.fn();
-		installLifecycleFn(forceCloseFn);
-		document.body.innerHTML = '<div id="root"></div>';
-		createRootFn.mockReturnValue({
-			render: renderFn,
-		});
-		bootstrapTranslationFn.mockReturnValue(
-			Effect.succeed({
-				locale: "en",
-				translator: {},
-			}),
-		);
-		readGraphicsAvailabilityFn.mockReturnValue(Effect.succeed(false));
-
-		await runBootstrapFx();
-
-		expect(renderFn).toHaveBeenCalledOnce();
-		expect(renderFn.mock.calls[0]?.[0].type).toBe(GraphicsUnavailablePage);
-		expect(bootstrapCatalogFn).not.toHaveBeenCalled();
-		expect(forceCloseFn).not.toHaveBeenCalled();
-	});
+it("fails product graphics admission before catalog or Editor producers start", async () => {
+	probes.graphicsFx.mockReturnValue(Effect.succeed(false));
+	await expect(runBootstrapFn(createOwnersFn())).rejects.toBeInstanceOf(
+		RendererGraphicsUnavailableError,
+	);
+	expect(probes.catalogFx).not.toHaveBeenCalled();
+	expect(probes.bridgeFx).not.toHaveBeenCalled();
 });

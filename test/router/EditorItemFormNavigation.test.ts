@@ -4,7 +4,7 @@ vi.mock("~/item-authoring/ui/Form", () => ({
 	Form: () => null,
 }));
 
-import { Route } from "~/@routes/editor/$projectId/editor/items/$itemUid/form";
+import { Route } from "~/@routes/desktop/studio/$projectId/editor/items/$itemUid/form";
 
 // A merge link without output coordinates must not seed selectors with NaN.
 describe("item form deep-link admission", () => {

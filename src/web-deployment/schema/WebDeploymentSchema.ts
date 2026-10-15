@@ -16,9 +16,7 @@ export const WebDeploymentSchema = z.strictObject({
 	]),
 	files: z.strictObject({
 		site: filesSchema,
-		my: filesSchema,
-		studio: filesSchema,
-		game: filesSchema,
+		cdn: filesSchema,
 		public: filesSchema,
 		premium: filesSchema,
 		community: filesSchema,

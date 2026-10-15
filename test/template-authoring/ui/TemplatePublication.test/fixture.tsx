@@ -13,9 +13,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
-import { Route as TemplateFormRoute } from "~/@routes/editor/$projectId/templates/$templateUid/form";
-import { Route as NewTemplateRoute } from "~/@routes/editor/$projectId/templates/new";
-import { Route as NewTemplateSectionRoute } from "~/@routes/editor/$projectId/templates/new/$sectionId";
+import { createStudioProjectIdTemplatesTemplateUidFormViewFn } from "~/editor-entry/ui/createStudioProjectIdTemplatesTemplateUidFormViewFn";
+import { StudioProjectIdTemplatesNewView } from "~/editor-entry/ui/StudioProjectIdTemplatesNewView";
+import { StudioProjectIdTemplatesNewSectionIdView } from "~/editor-entry/ui/StudioProjectIdTemplatesNewSectionIdView";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -166,7 +166,7 @@ export const mountFormFn = async ({
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () => (
 			<EditorProjectProvider loaded={loaded}>
 				<EditorProjectReplacementBoundary>
@@ -178,7 +178,9 @@ export const mountFormFn = async ({
 	const form = createRoute({
 		getParentRoute: () => editor,
 		path: "templates/$templateUid/form",
-		component: TemplateFormRoute.options.component,
+		component: createStudioProjectIdTemplatesTemplateUidFormViewFn(
+			"/desktop/studio/$projectId/templates/$templateUid/form",
+		).component,
 	});
 	const section = createRoute({
 		getParentRoute: () => form,
@@ -187,12 +189,12 @@ export const mountFormFn = async ({
 	const newTemplate = createRoute({
 		getParentRoute: () => editor,
 		path: "templates/new",
-		component: NewTemplateRoute.options.component,
+		component: StudioProjectIdTemplatesNewView.component,
 	});
 	const newSection = createRoute({
 		getParentRoute: () => newTemplate,
 		path: "$sectionId",
-		component: NewTemplateSectionRoute.options.component,
+		component: StudioProjectIdTemplatesNewSectionIdView.component,
 	});
 	const detail = createRoute({
 		getParentRoute: () => editor,
@@ -219,7 +221,7 @@ export const mountFormFn = async ({
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/editor/${loaded.projectId}/templates/${templateUid}/form/general`,
+				`/desktop/studio/${loaded.projectId}/templates/${templateUid}/form/general`,
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -263,8 +265,8 @@ export const mountFormFn = async ({
 			await act(async () =>
 				router.navigate({
 					href: creating
-						? `/editor/${loaded.projectId}/templates/new/${sectionId}`
-						: `/editor/${loaded.projectId}/templates/${templateUid}/form/${sectionId}`,
+						? `/desktop/studio/${loaded.projectId}/templates/new/${sectionId}`
+						: `/desktop/studio/${loaded.projectId}/templates/${templateUid}/form/${sectionId}`,
 				}),
 			);
 		},

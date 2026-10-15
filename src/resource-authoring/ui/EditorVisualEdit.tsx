@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
@@ -26,6 +27,8 @@ export const EditorVisualEdit = ({
 	resourceUid,
 	type,
 }: useEditorVisualEditController.Props) => {
+	const studioEntry = useStudioEntry();
+
 	const artwork = type === "artwork";
 	const replacementCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorResourceFiles)),
@@ -44,6 +47,7 @@ export const EditorVisualEdit = ({
 					<EditorSectionNavigation
 						leading={
 							<EditorHistoryBackButton
+								from={studioEntry}
 								params={{
 									projectId: controller.projectId,
 								}}
@@ -51,11 +55,7 @@ export const EditorVisualEdit = ({
 									filter,
 									query,
 								}}
-								to={
-									artwork
-										? "/editor/$projectId/artwork"
-										: "/editor/$projectId/images"
-								}
+								to={artwork ? "./artwork" : "./images"}
 							/>
 						}
 						title={
@@ -102,10 +102,11 @@ export const EditorVisualEdit = ({
 			}
 			leading={
 				<EditorHistoryBackButton
+					from={studioEntry}
 					to={
 						artwork
-							? "/editor/$projectId/artwork/$resourceUid/detail/overview"
-							: "/editor/$projectId/images/$resourceUid/detail/overview"
+							? "./artwork/$resourceUid/detail/overview"
+							: "./images/$resourceUid/detail/overview"
 					}
 					params={{
 						projectId: controller.projectId,

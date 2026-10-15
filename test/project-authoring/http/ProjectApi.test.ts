@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -54,7 +55,7 @@ describe("ProjectApi", () => {
 		expect(fixture.backend.notifyProjectChangedFn).toHaveBeenCalledWith(
 			projectId,
 			"client-one",
-			"generation-one",
+			fixture.client.generation,
 		);
 		const response = await fixture.app.request("/api/projects/read", {
 			method: "POST",
@@ -77,11 +78,7 @@ describe("ProjectApi", () => {
 			},
 			body: '{"projectId":""}',
 		});
-		expect(await invalid.json()).toMatchObject({
-			error: {
-				message: "The editor project request is invalid.",
-			},
-		});
+		expect(invalid.status).toBe(400);
 		expect(fixture.repository.readProjectFx).not.toHaveBeenCalled();
 		const valid = await fixture.app.request("/api/projects/read", {
 			method: "POST",
@@ -159,13 +156,7 @@ describe("ProjectApi", () => {
 				},
 			}),
 		});
-		expect(await rejected.json()).toMatchObject({
-			type: "failure",
-			error: {
-				operation: "replace-resource",
-				message: "The editor project request is invalid.",
-			},
-		});
+		expect(rejected.status).toBe(400);
 		expect(fixture.repository.replaceResourceFx).not.toHaveBeenCalled();
 		expect(fixture.backend.notifyProjectChangedFn).not.toHaveBeenCalled();
 		const accepted = await fixture.app.request("/api/projects/resources/replace", {

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight } from "lucide-react";
 
@@ -9,6 +10,8 @@ import { LinkButtonLink } from "~/ui/ui/LinkButton";
 
 /** Presents project-wide content and artwork summaries. */
 export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadSchema.Type }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const items = Array.from(project.config.itemById.values());
 	const itemCount = items.length;
@@ -26,13 +29,14 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 					.replace("{count}", String(itemCount))}
 				action={
 					<LinkButtonLink
+						from={studioEntry}
 						className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 						data-overview-id="items"
 						data-ui="EditorProjectOverviewLink"
 						params={{
 							projectId: project.projectId,
 						}}
-						to="/editor/$projectId/editor/items/list"
+						to="./editor/items/list"
 					>
 						{translator.textFn("Open")}
 						<ArrowRight className="size-4" />
@@ -46,13 +50,14 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 					.replace("{count}", String(artworkCount))}
 				action={
 					<LinkButtonLink
+						from={studioEntry}
 						className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 						data-overview-id="artwork"
 						data-ui="EditorProjectOverviewLink"
 						params={{
 							projectId: project.projectId,
 						}}
-						to="/editor/$projectId/artwork"
+						to="./artwork"
 					>
 						{translator.textFn("Open")}
 						<ArrowRight className="size-4" />

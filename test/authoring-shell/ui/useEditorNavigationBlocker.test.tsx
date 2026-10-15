@@ -36,20 +36,24 @@ describe("useEditorNavigationBlocker", () => {
 			expect(fixture.unsaved.getSnapshotFn().hasDirtySession).toBe(false);
 			await act(async () => {
 				void fixture.router.navigate({
-					href: "/editor/project-two/draft",
+					href: "/desktop/studio/project-two/draft",
 				});
 				await Promise.resolve();
 			});
-			expect(fixture.router.state.location.pathname).toBe("/editor/project-one/draft");
+			expect(fixture.router.state.location.pathname).toBe(
+				"/desktop/studio/project-one/draft",
+			);
 			Effect.runSync(Deferred.succeed(fixture.releaseGate, undefined));
 			await Effect.runPromise(Deferred.await(fixture.writeStarted));
 			await act(async () => {
 				void fixture.router.navigate({
-					href: "/editor/project-two/draft",
+					href: "/desktop/studio/project-two/draft",
 				});
 				await Promise.resolve();
 			});
-			expect(fixture.router.state.location.pathname).toBe("/editor/project-one/draft");
+			expect(fixture.router.state.location.pathname).toBe(
+				"/desktop/studio/project-one/draft",
+			);
 			await act(async () => {
 				Effect.runSync(Deferred.succeed(fixture.writeGate, undefined));
 				await pending;
@@ -58,10 +62,12 @@ describe("useEditorNavigationBlocker", () => {
 			expect(fixture.syncFx).toHaveBeenCalledWith(fixture.project);
 			await act(async () =>
 				fixture.router.navigate({
-					href: "/editor/project-two/draft",
+					href: "/desktop/studio/project-two/draft",
 				}),
 			);
-			expect(fixture.router.state.location.pathname).toBe("/editor/project-two/draft");
+			expect(fixture.router.state.location.pathname).toBe(
+				"/desktop/studio/project-two/draft",
+			);
 		} finally {
 			Effect.runSync(Deferred.succeed(fixture.releaseGate, undefined));
 			Effect.runSync(Deferred.succeed(fixture.writeGate, undefined));
@@ -80,7 +86,7 @@ describe("useEditorNavigationBlocker", () => {
 		try {
 			await act(async () => {
 				navigation = fixture.router.navigate({
-					href: "/editor/project-two/draft",
+					href: "/desktop/studio/project-two/draft",
 				});
 			});
 			expect(fixture.router.state.status).toBe("pending");
@@ -114,7 +120,9 @@ describe("useEditorNavigationBlocker", () => {
 				Effect.runSync(Deferred.succeed(navigationGate, undefined));
 				await navigation;
 			});
-			expect(fixture.router.state.location.pathname).toBe("/editor/project-two/draft");
+			expect(fixture.router.state.location.pathname).toBe(
+				"/desktop/studio/project-two/draft",
+			);
 		} finally {
 			Effect.runSync(Deferred.succeed(navigationGate, undefined));
 			await navigation;
@@ -138,7 +146,7 @@ describe("useEditorNavigationBlocker", () => {
 		let navigation!: Promise<void>;
 		await act(async () => {
 			navigation = fixture.router.navigate({
-				href: "/editor/project-two/draft",
+				href: "/desktop/studio/project-two/draft",
 			});
 			await Promise.resolve();
 		});
@@ -151,16 +159,18 @@ describe("useEditorNavigationBlocker", () => {
 				await fixture.unsaved.decideFn("discard");
 				await Promise.resolve();
 			});
-			expect(fixture.router.state.location.pathname).toBe("/editor/project-one/draft");
+			expect(fixture.router.state.location.pathname).toBe(
+				"/desktop/studio/project-one/draft",
+			);
 		} finally {
 			Effect.runSync(releaseFx);
 		}
 		await act(async () =>
 			fixture.router.navigate({
-				href: "/editor/project-two/draft",
+				href: "/desktop/studio/project-two/draft",
 			}),
 		);
 		await navigation;
-		expect(fixture.router.state.location.pathname).toBe("/editor/project-two/draft");
+		expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-two/draft");
 	});
 });

@@ -81,7 +81,7 @@ describe("GameDirectorySelector import settlement", () => {
 			'[data-ui="YourGamesRow"] button',
 		);
 		const playLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/action/load-game/package%3Alocal"]',
+			'a[href="/desktop/action/load-game/package%3Alocal"]',
 		);
 		const importButton = container.querySelector<HTMLButtonElement>(
 			'[data-ui="YourGamesGameDirectoryImport"]',
@@ -121,7 +121,7 @@ describe("GameDirectorySelector import settlement", () => {
 		});
 		expect(importFileFx).toHaveBeenCalledTimes(1);
 		expect(removeFx).not.toHaveBeenCalled();
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 
 		await act(async () => {
 			await Effect.runPromise(
@@ -143,11 +143,11 @@ describe("GameDirectorySelector import settlement", () => {
 			await Promise.resolve();
 			await Promise.resolve();
 		});
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 		expect(container.querySelector('[data-ui="YourGamesImportPending"]')).toBeNull();
 		expect(container.querySelectorAll('[data-row-kind="directory"]')).toHaveLength(2);
 		const importedLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/action/load-game/package%3Aimported"]',
+			'a[href="/desktop/action/load-game/package%3Aimported"]',
 		);
 		if (importedLink === null) throw new Error("Missing imported game card.");
 		expect(importedLink.closest('[data-ui="YourGamesRow"]')).toBe(pendingCard);
@@ -171,15 +171,15 @@ describe("GameDirectorySelector import settlement", () => {
 			await reimporting;
 		});
 		const reimportedLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/action/load-game/package%3Aimported"]',
+			'a[href="/desktop/action/load-game/package%3Aimported"]',
 		);
 		if (reimportedLink === null) throw new Error("Missing reimported game card.");
 		expect(reimportedLink.closest('[data-ui="YourGamesRow"]')).toBe(secondPendingCard);
 		expect(container.querySelectorAll('[data-row-kind="directory"]')).toHaveLength(2);
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 		await act(async () => {
 			reimportedLink.click();
 		});
-		expect(router.state.location.pathname).toBe("/action/load-game/package%3Aimported");
+		expect(router.state.location.pathname).toBe("/desktop/action/load-game/package%3Aimported");
 	});
 });

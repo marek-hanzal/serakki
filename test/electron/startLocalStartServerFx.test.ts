@@ -1,16 +1,18 @@
 import { createServer } from "node:net";
 import { get } from "node:http";
 import { connect } from "node:net";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
 	startLocalStartServerFx,
 	type LocalStartServer,
 } from "~electron/main/startLocalStartServerFx";
 import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
+import { importLocalCliRequestFx } from "~/resource-authoring/fx/importLocalCliRequestFx";
+import { readLocalServerAdmissionFx } from "~/application-backend/service/LocalServerAdmission";
 import { EditorRuntimeMetadataSchema } from "~/application-runtime/schema/EditorRuntimeMetadataSchema";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import {
@@ -54,6 +56,8 @@ vi.mock("electron", () => ({
 let root: string | undefined;
 let server: LocalStartServer | undefined;
 let harness: ProjectTestHarness | undefined;
+const cliFetchKey = Symbol.for("serakki.test.cli-import-fetch");
+const requestFetchKey = Symbol.for("serakki.test.request-lifetime-fetch");
 
 const reservePort = () =>
 	new Promise<number>((resolveFn, rejectFn) => {
@@ -82,6 +86,8 @@ afterEach(async () => {
 	root = undefined;
 	electronState.cookie = undefined;
 	electronState.exit.mockClear();
+	Reflect.deleteProperty(globalThis, cliFetchKey);
+	Reflect.deleteProperty(globalThis, requestFetchKey);
 });
 
 describe("packaged local Start server", () => {
@@ -90,7 +96,7 @@ describe("packaged local Start server", () => {
 		await mkdir(join(root, "server"));
 		await writeFile(
 			join(root, "server/index.mjs"),
-			'export const middleware = (_request, response) => response.writeHead(200).end("ok");',
+			'export default { fetch: () => new Response("ok") };',
 		);
 		const blockedParent = join(root, "blocked-editor");
 		await writeFile(blockedParent, "not a directory");
@@ -103,7 +109,6 @@ describe("packaged local Start server", () => {
 						String(await reservePort()),
 					],
 					root,
-					packaged: false,
 					runtimeMetadataPath: join(blockedParent, "runtime.json"),
 				}),
 			);
@@ -123,9 +128,18 @@ describe("packaged local Start server", () => {
 		const project = await harness.createProject(repository);
 		root = harness.temporaryDirectory;
 		await mkdir(join(root, "server"));
+		Reflect.set(globalThis, cliFetchKey, async (request: Request) => {
+			try {
+				return await Effect.runPromise(importLocalCliRequestFx(request));
+			} catch (cause) {
+				return new Response(cause instanceof Error ? cause.message : String(cause), {
+					status: 500,
+				});
+			}
+		});
 		await writeFile(
 			join(root, "server/index.mjs"),
-			"export const middleware = (_request, response) => response.writeHead(404).end();",
+			'export default { fetch: (request) => globalThis[Symbol.for("serakki.test.cli-import-fetch")](request) };',
 		);
 		const source = join(root, "test-crystal.png");
 		await writeFile(source, createTestPngBytes());
@@ -153,7 +167,6 @@ describe("packaged local Start server", () => {
 					String(await reservePort()),
 				],
 				root,
-				packaged: false,
 				runtimeMetadataPath,
 				cliImport: {
 					importFn,
@@ -182,6 +195,11 @@ describe("packaged local Start server", () => {
 		const endpoint = EditorRuntimeMetadataSchema.parse(
 			JSON.parse(await readFile(runtimeMetadataPath, "utf8")),
 		);
+		expect(endpoint.port).toBe(server.port);
+		expect(endpoint.pid).toBe(process.pid);
+		expect(endpoint.token).not.toBe(electronState.cookie?.value);
+		if (process.platform !== "win32")
+			expect((await stat(runtimeMetadataPath)).mode & 0o777).toBe(0o600);
 		expect(
 			(
 				await fetch(url, {
@@ -194,6 +212,17 @@ describe("packaged local Start server", () => {
 				})
 			).status,
 		).toBe(404);
+		expect(
+			(
+				await fetch(url, {
+					method: "POST",
+					headers: {
+						authorization: `Bearer ${endpoint.token}`,
+					},
+					body: " ".repeat(1024 * 1024 + 1),
+				})
+			).status,
+		).toBe(413);
 		expect(importFn).not.toHaveBeenCalled();
 		const result = await Effect.runPromise(
 			requestEditorCliImportFx({
@@ -202,6 +231,7 @@ describe("packaged local Start server", () => {
 			}),
 		);
 		expect(result?.resources).toHaveLength(1);
+		expect(importFn).toHaveBeenCalledExactlyOnceWith(request);
 		const fresh = await Effect.runPromise(repository.readProjectFx(project.projectId));
 		expect(fresh?.revision).toBeGreaterThan(project.revision);
 		expect(fresh?.resources).toEqual(
@@ -221,10 +251,23 @@ describe("packaged local Start server", () => {
 					request,
 				}),
 			),
-		).rejects.toThrow("Uncertain settlement");
+		).rejects.toThrow();
+		expect(importFn).toHaveBeenCalledTimes(2);
+		expect(
+			(
+				await fetch(url, {
+					method: "POST",
+					headers: {
+						authorization: `Bearer ${endpoint.token}`,
+					},
+					body: "{",
+				})
+			).status,
+		).toBe(400);
 		expect(importFn).toHaveBeenCalledTimes(2);
 		server.closeFn();
 		server = undefined;
+		expect(Effect.runSync(readLocalServerAdmissionFx)).toBeUndefined();
 		expect(
 			await Effect.runPromise(
 				requestEditorCliImportFx({
@@ -235,12 +278,12 @@ describe("packaged local Start server", () => {
 		).toBeNull();
 	});
 
-	it("admits browser navigation, protects data/media by session and origin, and leaves MCP public", async () => {
+	it("admits only the Electron launch session, protects data/media by origin, and leaves MCP and OAuth public", async () => {
 		root = await mkdtemp(join(tmpdir(), "serakki-start-server-"));
 		await mkdir(join(root, "server"));
 		await writeFile(
 			join(root, "server/index.mjs"),
-			'export const middleware = (_request, response) => { response.writeHead(200).end("ok"); };',
+			'export default { fetch: () => new Response("ok") };',
 		);
 		const port = await reservePort();
 		server = await Effect.runPromise(
@@ -250,19 +293,19 @@ describe("packaged local Start server", () => {
 					String(port),
 				],
 				root,
-				packaged: true,
 				runtimeMetadataPath: join(root, "runtime.json"),
 			}),
 		);
 		expect(electronState.cookie).toMatchObject({
+			url: server.origin,
 			name: "serakki_local_ui",
 			httpOnly: true,
 			sameSite: "strict",
 		});
+		const cookie = `${electronState.cookie!.name}=${electronState.cookie!.value}`;
 		expect((await fetch(server.origin)).status).toBe(404);
 		for (const path of [
-			"/api/projects/list",
-			"/api/saves/read",
+			"/_server/regression-probe",
 			"/api/events",
 			"/api/media/game",
 		])
@@ -288,12 +331,11 @@ describe("packaged local Start server", () => {
 				},
 			).on("error", rejectFn);
 		});
-		expect(navigation.status).toBe(200);
-		const cookie = navigation.cookie?.split(";")[0];
-		expect(cookie).toBeDefined();
+		expect(navigation.status).toBe(404);
+		expect(navigation.cookie).toBeUndefined();
 		expect(
 			(
-				await fetch(`${server.origin}/api/projects/list`, {
+				await fetch(`${server.origin}/_server/regression-probe`, {
 					headers: {
 						Cookie: cookie ?? "",
 					},
@@ -302,7 +344,7 @@ describe("packaged local Start server", () => {
 		).toBe(200);
 		expect(
 			(
-				await fetch(`${server.origin}/api/projects/list`, {
+				await fetch(`${server.origin}/_server/regression-probe`, {
 					headers: {
 						Cookie: cookie ?? "",
 						Origin: "http://foreign.example",
@@ -312,6 +354,8 @@ describe("packaged local Start server", () => {
 		).toBe(404);
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
 		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(200);
+		expect((await fetch(`${server.origin}/api/mcp/status`)).status).toBe(200);
+		expect((await fetch(`${server.origin}/api/oauth/authorize`)).status).toBe(200);
 		expect(
 			(await fetch(`${server.origin}/.well-known/oauth-authorization-server/api/oauth`))
 				.status,
@@ -344,12 +388,36 @@ describe("packaged local Start server", () => {
 		expect(electronState.exit).not.toHaveBeenCalled();
 	});
 
-	it("serves Start API routes during development without an Electron UI cookie", async () => {
-		root = await mkdtemp(join(tmpdir(), "serakki-start-server-dev-"));
+	it("retires request-scoped Effect resources when an HTTP caller disconnects through the Fetch bridge", async () => {
+		root = await mkdtemp(join(tmpdir(), "serakki-start-fetch-lifetime-"));
 		await mkdir(join(root, "server"));
+		const started = Effect.runSync(Deferred.make<void>());
+		const released = Effect.runSync(Deferred.make<void>());
+		let requestSignal: AbortSignal | undefined;
+		Reflect.set(globalThis, requestFetchKey, async (request: Request) => {
+			requestSignal = request.signal;
+			try {
+				return await Effect.runPromise(
+					Effect.scoped(
+						Effect.gen(function* () {
+							yield* Effect.addFinalizer(() => Deferred.succeed(released, undefined));
+							yield* Deferred.succeed(started, undefined);
+							return yield* Effect.never;
+						}),
+					),
+					{
+						signal: request.signal,
+					},
+				);
+			} catch {
+				return new Response(null, {
+					status: 499,
+				});
+			}
+		});
 		await writeFile(
 			join(root, "server/index.mjs"),
-			'export const middleware = (_request, response) => { response.writeHead(200).end("ok"); };',
+			'export default { fetch: (request) => globalThis[Symbol.for("serakki.test.request-lifetime-fetch")](request) };',
 		);
 		server = await Effect.runPromise(
 			startLocalStartServerFx({
@@ -358,12 +426,29 @@ describe("packaged local Start server", () => {
 					String(await reservePort()),
 				],
 				root,
-				packaged: false,
 				runtimeMetadataPath: join(root, "runtime.json"),
 			}),
 		);
-		expect(electronState.cookie).toBeUndefined();
-		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(200);
-		expect((await fetch(`${server.origin}/main-menu`)).status).toBe(404);
+		const caller = new AbortController();
+		const pending = fetch(`${server.origin}/_server/cancellable-operation`, {
+			headers: {
+				Cookie: `${electronState.cookie!.name}=${electronState.cookie!.value}`,
+			},
+			signal: caller.signal,
+		});
+		const rejected = expect(pending).rejects.toMatchObject({
+			name: "AbortError",
+		});
+		try {
+			await Effect.runPromise(Deferred.await(started));
+			expect(requestSignal?.aborted).toBe(false);
+			caller.abort();
+			await rejected;
+			await Effect.runPromise(Deferred.await(released));
+			expect(requestSignal?.aborted).toBe(true);
+		} finally {
+			caller.abort();
+			await rejected;
+		}
 	});
 });

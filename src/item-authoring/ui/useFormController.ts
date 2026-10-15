@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
@@ -113,6 +115,8 @@ export const useFormController = ({
 	onInvalidSectionFn,
 	onSavedFn,
 }: useFormController.Props) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
 	const missingRef = useRef(missing);
@@ -388,9 +392,17 @@ export const useFormController = ({
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && schema.safeParse(form.state.values).success,
 		ownsRouteFn: (location) =>
-			(location.routeId === "/editor/$projectId/editor/items/$itemUid/form" ||
-				location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId") &&
+			(location.routeId ===
+				resolvePath(studioEntry, "./editor/items/$itemUid/form", "preserve") ||
+				location.routeId ===
+					resolvePath(
+						studioEntry,
+						"./editor/items/$itemUid/form/$sectionId",
+						"preserve",
+					)) &&
+			"projectId" in location.params &&
 			location.params.projectId === project.projectId &&
+			"itemUid" in location.params &&
 			location.params.itemUid === initialItem.uid,
 		saveFn: saveDraftFn,
 	});

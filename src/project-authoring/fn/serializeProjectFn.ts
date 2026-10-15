@@ -7,7 +7,10 @@ export const serializeProjectFn = <
 	Projection extends ProjectPayloadSchema.Type | ProjectCommitPayloadSchema.Type,
 >(
 	project: Projection,
-) => ({
-	...project,
-	config: serializeGameConfigFn(project.config),
-});
+) => {
+	const { config, ...metadata } = project;
+	return {
+		...metadata,
+		config: serializeGameConfigFn(config),
+	};
+};

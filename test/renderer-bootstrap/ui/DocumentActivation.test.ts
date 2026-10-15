@@ -1,0 +1,409 @@
+// @vitest-environment jsdom
+import { createMemoryHistory } from "@tanstack/react-router";
+import { Deferred, Effect, Exit, Layer, Scope } from "effect";
+import { beforeEach, expect, it, vi } from "vitest";
+import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import type { RootContext } from "~/application-shell/context/RootContext";
+import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+
+const probes = vi.hoisted<{
+	cloudFx?: RootContext["cloudActivationFx"];
+	desktopFx?: RootContext["desktopActivationFx"];
+	editorDemoFx?: RootContext["editorDemoActivationFx"];
+	installed: boolean;
+	authFx?: Effect.Effect<BrowserAuth, unknown>;
+	authCreateFn?: typeof import("~/authentication/fx/createBrowserAuthFx").createBrowserAuthFx;
+	requestLoginFn?: (props: { readonly returnToCurrent: boolean }) => void;
+	cloudFn: ReturnType<typeof vi.fn<() => void>>;
+	desktopFn: ReturnType<typeof vi.fn<() => void>>;
+	editorDemoFn: ReturnType<typeof vi.fn<() => void>>;
+	installFn: ReturnType<typeof vi.fn<() => void>>;
+}>(() => ({
+	installed: false,
+	cloudFn: vi.fn(),
+	desktopFn: vi.fn(),
+	editorDemoFn: vi.fn(),
+	installFn: vi.fn(),
+}));
+vi.mock("~/site-playground/config/websitePlayground", () => ({
+	websitePlayground: {},
+	readWebsiteImageSourceFn: () => "",
+	readWebsiteResourceUrlFn: () => "",
+}));
+vi.mock("~/site-shell/ui/SiteShell", () => ({
+	SiteShell: () => null,
+}));
+vi.mock("~/site-home/ui/Home", () => ({
+	Home: () => null,
+}));
+vi.mock("~/registration/ui/Registration", () => ({
+	Registration: () => null,
+}));
+vi.mock("~/renderer-bootstrap/ui/activateCloudDocumentFx", () => ({
+	activateCloudDocumentFx: () => {
+		probes.cloudFn();
+		return probes.cloudFx ?? Effect.die("Cloud activation fixture missing.");
+	},
+}));
+vi.mock("~/renderer-bootstrap/ui/activateDesktopDocumentFx", () => ({
+	activateDesktopDocumentFx: () => {
+		probes.desktopFn();
+		return probes.desktopFx ?? Effect.die("Desktop activation fixture missing.");
+	},
+}));
+vi.mock("~/renderer-bootstrap/ui/activateEditorDemoDocumentFx", () => ({
+	activateEditorDemoDocumentFx: () => {
+		probes.editorDemoFn();
+		return probes.editorDemoFx ?? Effect.die("Demo activation fixture missing.");
+	},
+}));
+vi.mock("~/cloud-game/fx/bootstrapHostedGameFx", () => ({
+	bootstrapHostedGameFx: () => Effect.void,
+}));
+vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+	authSessionFn: async ({ fetch: fetchFn }: { fetch: typeof fetch }) => {
+		const response = await fetchFn("/_serverFn/auth-session");
+		return response.ok ? response.json() : response;
+	},
+	authLogoutFn: async ({ fetch: fetchFn }: { fetch: typeof fetch }) =>
+		fetchFn("/_serverFn/auth-logout"),
+}));
+vi.mock("~/authentication/fx/createBrowserAuthFx", () => ({
+	createBrowserAuthFx: (
+		props: Parameters<
+			typeof import("~/authentication/fx/createBrowserAuthFx").createBrowserAuthFx
+		>[0],
+	) => {
+		probes.requestLoginFn = props.requestLoginFn;
+		return probes.authCreateFn?.(props) ?? probes.authFx ?? Effect.die("Auth fixture missing.");
+	},
+}));
+vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
+	CloudRendererLayer: () => Layer.empty,
+}));
+vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
+	bootstrapTranslationFx: () => Effect.void,
+}));
+vi.mock("~/editor-entry/ui/createEditorRouteSessionFx", () => ({
+	createEditorRouteSessionFx: ({ context }: { readonly context: RootContext }) =>
+		Effect.succeed(context.rendererRuntime),
+}));
+vi.mock("~/application-runtime/service/RendererRuntime", () => ({
+	RendererRuntime: {
+		isInstalledFn: () => probes.installed,
+		retireCommandsFx: Effect.void,
+		installFx: () => {
+			probes.installFn();
+			probes.installed = true;
+			return Effect.void;
+		},
+		runPromise: Effect.runPromise,
+		runSync: Effect.runSync,
+		runPromiseExit: Effect.runPromiseExit,
+	},
+}));
+
+const auth: BrowserAuth = {
+	user: {
+		id: "exact-user",
+		email: "player@example.test",
+	},
+	fetchFn: fetch,
+	isRevokedFn: () => false,
+	signOutFx: Effect.void,
+};
+beforeEach(() => {
+	probes.requestLoginFn = undefined;
+	probes.installed = false;
+	probes.authCreateFn = undefined;
+});
+
+it.each([
+	"cloud",
+	"desktop",
+	"editor-demo",
+] as const)(
+	"retains the document-owned %s activation when a route waiter aborts, then reentry joins the same host",
+	async (host) => {
+		const scope = Scope.makeUnsafe();
+		const started = Deferred.makeUnsafe<void>();
+		const ready = Deferred.makeUnsafe<void>();
+		const retiredFn = vi.fn();
+		const output = {
+			cloudAuth: auth,
+			demoProjectId: "cloud.project",
+			rendererRuntime: RendererRuntime,
+		};
+		const activationFx = Effect.acquireRelease(Effect.void, () => Effect.sync(retiredFn)).pipe(
+			Effect.andThen(Deferred.succeed(started, undefined)),
+			Effect.andThen(Deferred.await(ready)),
+			Effect.as(output),
+			Effect.provideService(Scope.Scope, scope),
+		);
+		probes.cloudFx = activationFx;
+		probes.desktopFx = activationFx;
+		probes.editorDemoFx = activationFx;
+		const router = Effect.runSync(
+			createSerakkiRouterFx({
+				rendererRuntime: RendererRuntime,
+				documentScope: scope,
+			}),
+		);
+		const operationFx = {
+			cloud: router.options.context.cloudActivationFx,
+			desktop: router.options.context.desktopActivationFx,
+			"editor-demo": router.options.context.editorDemoActivationFx,
+		}[host];
+		const controller = new AbortController();
+		try {
+			const first = Effect.runPromiseExit(operationFx, {
+				signal: controller.signal,
+			});
+			await Effect.runPromise(Deferred.await(started));
+			controller.abort();
+			expect(Exit.isFailure(await first)).toBe(true);
+			expect(retiredFn).not.toHaveBeenCalled();
+			const second = Effect.runPromise(operationFx);
+			Effect.runSync(Deferred.succeed(ready, undefined));
+			expect(await second).toBe(output);
+			expect(await Effect.runPromise(operationFx)).toBe(output);
+			expect(
+				{
+					cloud: probes.cloudFn,
+					desktop: probes.desktopFn,
+					"editor-demo": probes.editorDemoFn,
+				}[host],
+			).toHaveBeenCalledOnce();
+		} finally {
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+			router.history.destroy();
+		}
+		expect(retiredFn).toHaveBeenCalledOnce();
+	},
+);
+
+it("document retirement interrupts pending activation and never installs its late host", async () => {
+	const scope = Scope.makeUnsafe();
+	const started = Deferred.makeUnsafe<void>();
+	const interruptedFn = vi.fn();
+	const installFn = vi.fn();
+	let completeFn: (() => void) | undefined;
+	probes.cloudFx = Deferred.succeed(started, undefined).pipe(
+		Effect.andThen(
+			Effect.promise(
+				() =>
+					new Promise<void>((resolveFn) => {
+						completeFn = resolveFn;
+					}),
+			),
+		),
+		Effect.andThen(Effect.sync(installFn)),
+		Effect.as({
+			cloudAuth: auth,
+			rendererRuntime: RendererRuntime,
+		}),
+		Effect.onInterrupt(() => Effect.sync(interruptedFn)),
+	);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	const waiting = Effect.runPromiseExit(router.options.context.cloudActivationFx);
+	await Effect.runPromise(Deferred.await(started));
+	await Effect.runPromise(Scope.close(scope, Exit.void));
+	expect(Exit.isFailure(await waiting)).toBe(true);
+	completeFn?.();
+	await Promise.resolve();
+	expect(interruptedFn).toHaveBeenCalledOnce();
+	expect(installFn).not.toHaveBeenCalled();
+	router.history.destroy();
+});
+
+it("suppresses a late authentication redirect after the admitted cloud route has retired to a public page", async () => {
+	const scope = Scope.makeUnsafe();
+	const ready = Deferred.makeUnsafe<BrowserAuth>();
+	probes.authFx = Deferred.await(ready);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	const beforeLoadFn = router.routesById["/my"].options.beforeLoad;
+	router.routesById["/my"].options.beforeLoad = undefined;
+	router.update({
+		context: router.options.context,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/dashboard",
+			],
+		}),
+	});
+	await router.load();
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	const activation = Effect.runPromise(
+		activateCloudDocumentFx({
+			context: router.options.context,
+			router,
+		}),
+	);
+	try {
+		await vi.waitFor(() => expect(probes.requestLoginFn).toBeDefined());
+		await router.navigate({
+			to: "/legal/terms",
+		});
+		const navigateFn = vi.spyOn(router, "navigate");
+		probes.requestLoginFn?.({
+			returnToCurrent: true,
+		});
+		expect(navigateFn).not.toHaveBeenCalled();
+		Effect.runSync(Deferred.succeed(ready, auth));
+		await activation;
+	} finally {
+		Effect.runSync(Deferred.succeed(ready, auth));
+		await activation;
+		router.routesById["/my"].options.beforeLoad = beforeLoadFn;
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+	}
+});
+
+it("rejects an absent cloud session through the native parent redirect before any child or host admission", async () => {
+	const scope = Scope.makeUnsafe();
+	const { createBrowserAuthFx } = await vi.importActual<
+		typeof import("~/authentication/fx/createBrowserAuthFx")
+	>("~/authentication/fx/createBrowserAuthFx");
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	probes.authCreateFn = createBrowserAuthFx;
+	vi.stubGlobal(
+		"fetch",
+		vi.fn(
+			async () =>
+				new Response(null, {
+					status: 401,
+				}),
+		),
+	);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	probes.cloudFx = activateCloudDocumentFx({
+		context: router.options.context,
+		router,
+	});
+	const childFn = vi.fn();
+	const loader = router.routesById["/my/studio/$projectId"].options.loader;
+	router.routesById["/my/studio/$projectId"].options.loader = childFn;
+	router.update({
+		context: router.options.context,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/studio/cloud.project/notes",
+			],
+		}),
+	});
+	const navigateFn = vi.spyOn(router, "navigate").mockResolvedValue(undefined);
+	try {
+		await router.load();
+		expect(navigateFn).toHaveBeenCalledWith(
+			expect.objectContaining({
+				href: "/login?return=%2Fmy%2Fstudio%2Fcloud.project%2Fnotes",
+				reloadDocument: true,
+				replace: true,
+			}),
+		);
+		expect(childFn).not.toHaveBeenCalled();
+		expect(probes.installFn).not.toHaveBeenCalled();
+		expect(probes.desktopFn).not.toHaveBeenCalled();
+	} finally {
+		router.routesById["/my/studio/$projectId"].options.loader = loader;
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+		vi.unstubAllGlobals();
+	}
+});
+
+it("retains a public page after a late 401 and rejects cached cloud reentry with a document login redirect", async () => {
+	const scope = Scope.makeUnsafe();
+	const { createBrowserAuthFx } = await vi.importActual<
+		typeof import("~/authentication/fx/createBrowserAuthFx")
+	>("~/authentication/fx/createBrowserAuthFx");
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	probes.authCreateFn = createBrowserAuthFx;
+	let lateResponseFn: ((response: Response) => void) | undefined;
+	const fetchFn = vi.fn<typeof fetch>((input) =>
+		input === "/_serverFn/auth-session"
+			? Promise.resolve(Response.json(auth.user))
+			: new Promise((resolveFn) => {
+					lateResponseFn = resolveFn;
+				}),
+	);
+	vi.stubGlobal("fetch", fetchFn);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	probes.cloudFx = activateCloudDocumentFx({
+		context: router.options.context,
+		router,
+	});
+	router.update({
+		context: router.options.context,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/dashboard",
+			],
+		}),
+	});
+	try {
+		await router.load();
+		const admitted = await Effect.runPromise(router.options.context.cloudActivationFx);
+		const pending = admitted.cloudAuth.fetchFn("/_serverFn/late-product-request");
+		await router.navigate({
+			to: "/legal/terms",
+		});
+		const originalNavigateFn = router.navigate.bind(router);
+		const navigateFn = vi.spyOn(router, "navigate");
+		lateResponseFn?.(
+			new Response(null, {
+				status: 401,
+			}),
+		);
+		await pending;
+		expect(admitted.cloudAuth.isRevokedFn()).toBe(true);
+		expect(navigateFn).not.toHaveBeenCalled();
+		expect(router.state.location.pathname).toBe("/legal/terms");
+		navigateFn.mockImplementation((options) =>
+			options.reloadDocument ? Promise.resolve() : originalNavigateFn(options),
+		);
+		router.history.replace("/my/dashboard");
+		await router.load();
+		expect(navigateFn).toHaveBeenCalledWith(
+			expect.objectContaining({
+				href: "/login?return=%2Fmy%2Fdashboard",
+				reloadDocument: true,
+				replace: true,
+			}),
+		);
+		expect(probes.installFn).toHaveBeenCalledOnce();
+		expect(fetchFn).toHaveBeenCalledTimes(2);
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+		vi.unstubAllGlobals();
+	}
+});

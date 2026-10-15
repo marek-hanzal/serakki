@@ -1,3 +1,6 @@
+import { match, P } from "ts-pattern";
+import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
+import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import { constants } from "node:fs";
 import {
 	access,
@@ -40,6 +43,42 @@ export namespace createManagedFileFx {
 		readonly executable?: boolean;
 	}
 }
+
+/** Explicit replacement admits foreign files, while unavailable targets and directories stay protected. */
+export const admitManagedFileReplacementFn = (status: CompletionStatus | InstallationStatus) =>
+	match(status)
+		.returnType<"keep" | "create" | "replace">()
+		.with(
+			{
+				type: "installed",
+			},
+			() => "keep",
+		)
+		.with(
+			{
+				type: "unavailable",
+			},
+			{
+				type: "conflict",
+				replaceable: false,
+			},
+			(status) => {
+				throw new Error(status.message);
+			},
+		)
+		.with(
+			{
+				type: "not-installed",
+			},
+			() => "create",
+		)
+		.with(
+			{
+				type: P.union("conflict", "repairable"),
+			},
+			() => "replace",
+		)
+		.exhaustive();
 
 /** Owns the race-safe filesystem mechanics shared by Serakki-managed CLI artifacts. */
 export const createManagedFileFx = Effect.fn("createManagedFileFx")(function* ({

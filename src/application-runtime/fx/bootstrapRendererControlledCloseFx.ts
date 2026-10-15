@@ -12,7 +12,7 @@ interface ExitRouter {
 			readonly packageId: string;
 		};
 		readonly replace: true;
-		readonly to: "/game/$packageId/action/exit";
+		readonly to: "/desktop/game/$packageId/action/exit";
 	}) => Promise<unknown>;
 }
 
@@ -141,7 +141,7 @@ export const bootstrapRendererControlledCloseFx = Effect.fn("bootstrapRendererCo
 							exitPresentationRequired = true;
 							// Route ownership keeps finalization identical for UI-requested and native close.
 							await router.navigate({
-								to: "/game/$packageId/action/exit",
+								to: "/desktop/game/$packageId/action/exit",
 								params: {
 									packageId: resource.game.directory.packageId,
 								},

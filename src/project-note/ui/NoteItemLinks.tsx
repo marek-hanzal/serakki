@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Tx } from "~/translation/ui/Tx";
 import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";
@@ -22,6 +23,8 @@ export const NoteItemLinks = ({
 	onChangeFn,
 	onUnlinkFn,
 }: NoteItemLinksProps) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const items = Array.from(project.config.itemById.values());
 	if (itemUids.length === 0) return null;
@@ -50,9 +53,10 @@ export const NoteItemLinks = ({
 								</span>
 							) : (
 								<Link
+									from={studioEntry}
 									className="flex min-w-0 items-center gap-2 pr-2 text-sm hover:text-accent"
 									data-ui="EditorNoteItemLink"
-									to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+									to="./editor/items/$itemUid/detail/$sectionId"
 									params={{
 										projectId: project.projectId,
 										itemUid: item.uid,

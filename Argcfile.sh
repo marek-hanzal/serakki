@@ -68,7 +68,6 @@ clean_desktop() {
 build_desktop() {
 	start-build
 	electron-vite build
-	cp .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/renderer/index.html
 	node --check .out/desktop/build/main/index.js
 	mkdir -p .out/desktop/legal
 	cp EULA.md PRIVACY.md .out/desktop/legal/
@@ -131,7 +130,7 @@ lint_check() {
 
 dependency_check() {
 	depcruise \
-		src electron shared test web \
+		src electron shared test \
 		electron.vite.config.ts vite.config.ts vitest.config.ts \
 		--output-type err-long
 }
@@ -659,9 +658,14 @@ dev-control() {
 }
 
 # @cmd Build the embedded TanStack Start server and client
-start-build() {
+start-build() (
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
+	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
+	unset SERAKKI_ASSET_ORIGIN SERAKKI_WEB_PUBLICATION SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
+	website-prepare || return $?
 	vite build
-}
+)
 
 # @cmd Restore a Serakki Mini development Board snapshot through local MCP
 # @arg arguments~ Scenario name and explicit --reset, optionally --port or --report
@@ -696,9 +700,10 @@ desktop-smoke() {
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-const { middleware: middlewareFn } = await import(pathToFileURL(resolve(".output/server/index.mjs")).href);
-if (typeof middlewareFn !== "function") throw new Error("Compiled Start middleware is missing.");
-const server = createServer(middlewareFn);
+import { toNodeHandler } from "srvx/node";
+const { default: application } = await import(pathToFileURL(resolve(".output/server/index.mjs")).href);
+if (typeof application?.fetch !== "function") throw new Error("Compiled Start Fetch entry is missing.");
+const server = createServer(toNodeHandler(request=>application.fetch(request)));
 try {
 	await new Promise((resolveFn, rejectFn) => {
 		server.once("error", rejectFn);
@@ -707,7 +712,7 @@ try {
 	const address = server.address();
 	if (address === null || typeof address === "string") throw new Error("Missing smoke server port.");
 	const origin = `http://127.0.0.1:${address.port}`;
-	const page = await fetch(origin, { signal: AbortSignal.timeout(10000) });
+	const page = await fetch(new URL("/desktop", origin), { signal: AbortSignal.timeout(10000) });
 	if (page.status !== 200) throw new Error(`Compiled renderer returned HTTP ${page.status}.`);
 	const html = await page.text();
 	const entry = html.match(/<script\b[^>]*\bsrc="([^"]+)"/u)?.[1];
@@ -715,7 +720,7 @@ try {
 	const script = await fetch(new URL(entry, origin), { signal: AbortSignal.timeout(10000) });
 	if (script.status !== 200 || (await script.text()).length === 0)
 		throw new Error("Compiled renderer script is unavailable.");
-	console.log("Compiled Start middleware and renderer entry are available.");
+	console.log("Compiled Start Fetch handler and renderer entry are available.");
 } finally {
 	server.closeAllConnections();
 	await new Promise((resolveFn) => server.close(resolveFn));
@@ -794,7 +799,7 @@ build() (
 assert_desktop() {
 	local file actual_version
 	for file in .out/desktop/build/main/index.js .out/desktop/build/main/cli/serakki.js \
-		.out/desktop/build/preload/index.cjs .out/desktop/build/renderer/index.html \
+		.out/desktop/build/preload/index.cjs .output/public/_shell.html \
 		.out/desktop/legal/EULA.md .out/desktop/legal/PRIVACY.md .output/server/index.mjs; do
 		if [[ ! -f "$file" ]]; then
 			echo "Missing compiled desktop file: $file" >&2
@@ -820,7 +825,6 @@ prepare_package() {
 }
 
 # @cmd Open the unpacked macOS arm64 application
-# @flag --headless Serve the application without opening an Electron window
 # @flag --build Force a rebuild before opening the application
 # @option --install <DIR?> Replace Serakki Preview.app in this directory (defaults to /Applications) and open it; close the installed app first
 # @flag --skip-game Skip bundled game preparation and verification
@@ -871,16 +875,10 @@ preview-macos() (
 	elif [[ -n "${argc_mini:-}" ]]; then
 		launch_arguments+=(--serakki-parallel-preview)
 	fi
-	if [[ "${argc_headless:-0}" == 1 ]]; then
-		launch_arguments+=(--headless)
-	fi
 	if [[ ${#launch_arguments[@]} -gt 0 ]]; then
 		open -n "$application" --args "${launch_arguments[@]}"
 	else
 		open "$application"
-	fi
-	if [[ "${argc_headless:-0}" == 1 ]]; then
-		echo "Headless Serakki: http://127.0.0.1:${argc_port:-32310}/"
 	fi
 )
 
@@ -933,65 +931,10 @@ package-linux-arm64() {
 	package_linux_artifacts arm64
 }
 
-# @cmd Validate the authored website project and prepare browser input/media
+# @cmd Validate the authored landing project and prepare browser input/media
 website-prepare() {
 	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	tsx web/site/build/main.ts
-}
-
-# @cmd Develop the website from current source
-website-dev() {
-	export SERAKKI_WEBSITE_PREVIEW_PORT=4173
-	website-build
-	tsx src/web-preview/script/static.ts site .out/website/client 4173
-}
-
-build_website() {
-	website-prepare || return $?
-	(cd web/site && vite build)
-	(cd web/site && vite build --config board-demo.vite.config.ts)
-	(cd web/site && vite build --config editor-demo.vite.config.ts)
-	mkdir -p .out/website/client/board-demo .out/website/client/editor-demo
-	cp -R .out/website-board/client/. .out/website/client/board-demo/
-	cp -R .out/website-editor/client/. .out/website/client/editor-demo/
-}
-
-# @cmd Prerender and typecheck the static website
-website-build() {
-	build_website
-	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/site/tsconfig.demos.json --noEmit --noUnusedLocals --noUnusedParameters
-}
-
-# @cmd Check and build the static website
-website-check() {
-	biome format web/site
-	biome lint web/site
-	website-build
-	depcruise web/site/src web/site/build web/site/vite.config.ts web/site/board-demo.vite.config.ts web/site/editor-demo.vite.config.ts \
-		--ts-config "$PWD/web/site/tsconfig.json" --output-type err-long
-	command jscpd --config jscpd.json web/site/src web/site/build web/site/vite.config.ts web/site/board-demo.vite.config.ts web/site/editor-demo.vite.config.ts
-}
-
-# @cmd Format website source and build tooling
-website-format() {
-	biome format --write web/site
-}
-
-# @cmd Build current website source and serve the static documents
-# @option --port=4173 Static preview port
-website-preview() {
-	export SERAKKI_WEBSITE_PREVIEW_PORT="${argc_port:-4173}"
-	website-build
-	tsx src/web-preview/script/static.ts site .out/website/client "${argc_port:-4173}"
-}
-
-# @cmd Serve an existing frontend build with its production document fallback policy
-# @arg target! Hosted frontend: site, my, game or studio
-# @arg directory! Built client directory
-# @option --port=4173 Loopback HTTP port
-web-static-preview() {
-	tsx src/web-preview/script/static.ts "$argc_target" "$argc_directory" "${argc_port:-4173}"
+	tsx src/site-build/main.ts
 }
 
 # @cmd Format the repository, optionally filtered by paths
@@ -1020,14 +963,7 @@ typecheck() {
 	tsc -p tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.electron.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/site/tsconfig.demos.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/api/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/my/tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/game/tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
-	for target in my game studio; do
-		tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
-	done
+
 }
 
 # @cmd Validate the complete active dependency graph
@@ -1035,7 +971,7 @@ dc() {
 	dependency_check
 }
 
-# @cmd Check duplicate code across source and hosted targets
+# @cmd Check duplicate code across source, Electron and shared build contracts
 jscpd() {
 	command jscpd --config jscpd.json
 }
@@ -1091,7 +1027,7 @@ check() {
 	format_check
 	lint_check
 	infra-check
-	build_website
+	app-build local
 	translations-check
 	typecheck
 	build_desktop
@@ -1112,32 +1048,23 @@ check() {
 _web_environment() {
 	local environment="$1" domain target name origin source_environment="$1"
 	case "$environment" in dev | prod | local | preview) ;; *) echo 'Expected dev, prod, local or preview.' >&2; return 2 ;; esac
+	export SERAKKI_HOST=cloud SERAKKI_WEB_ENVIRONMENT="$environment"
 	if [[ "$environment" == preview ]]; then
-		export VITE_SERAKKI_API_URL=https://api.serakki.localhost:1355/api
-		export VITE_SERAKKI_MY_URL=https://my.serakki.localhost:1355
-		export VITE_SERAKKI_GAME_URL=https://game.serakki.localhost:1355
-		export VITE_SERAKKI_STUDIO_URL=https://studio.serakki.localhost:1355
+		export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
+		export SERAKKI_ASSET_ORIGIN=https://serakki.localhost:1355
 		source_environment=dev
 	elif [[ "$environment" == local ]]; then
-		export VITE_SERAKKI_API_URL=http://127.0.0.1:4177/api
-		export VITE_SERAKKI_MY_URL=http://127.0.0.1:4174
-		export VITE_SERAKKI_GAME_URL=http://127.0.0.1:4175
-		export VITE_SERAKKI_STUDIO_URL=http://127.0.0.1:4176
+		export SERAKKI_APP_ORIGIN=http://127.0.0.1:4173
+		unset SERAKKI_ASSET_ORIGIN
 		export SERAKKI_PUBLIC_ORIGIN=http://127.0.0.1:4178
 		export SERAKKI_PREMIUM_ORIGIN=http://127.0.0.1:4179
 		export SERAKKI_COMMUNITY_ORIGIN=http://127.0.0.1:4180
 	else
 		domain="$(jq -er --arg environment "$environment" '.[$environment].domain' infra/app.json)" || return $?
-		for target in api my game studio; do
-			name="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment].dns[$target].name' infra/app.json)" || return $?
-			origin="https://$name.$domain"
-			case "$target" in
-				api) export VITE_SERAKKI_API_URL="$origin/api" ;;
-				my) export VITE_SERAKKI_MY_URL="$origin" ;;
-				game) export VITE_SERAKKI_GAME_URL="$origin" ;;
-				studio) export VITE_SERAKKI_STUDIO_URL="$origin" ;;
-			esac
-		done
+		name="$(jq -er --arg environment "$environment" '.[$environment].dns.site.name' infra/app.json)" || return $?
+		export SERAKKI_APP_ORIGIN="https://${name:+$name.}$domain"
+		name="$(jq -er --arg environment "$environment" '.[$environment].dns.cdn.name' infra/app.json)" || return $?
+		export SERAKKI_ASSET_ORIGIN="https://$name.$domain"
 	fi
 	if [[ "$environment" != local ]]; then
 		domain="$(jq -er --arg environment "$source_environment" '.[$environment].domain' infra/app.json)" || return $?
@@ -1153,70 +1080,34 @@ _web_environment() {
 	fi
 	export VITE_SERAKKI_CATALOG_URLS
 	VITE_SERAKKI_CATALOG_URLS="$(jq -cn --arg public "$SERAKKI_PUBLIC_ORIGIN" --arg premium "$SERAKKI_PREMIUM_ORIGIN" --arg community "$SERAKKI_COMMUNITY_ORIGIN" '[$public, $premium, $community]')" || return $?
-	if [[ "$environment" == preview ]]; then
-		# Docker preview reads deployed CDN catalogs and never publishes its own candidate.
+	if [[ "$environment" == preview || ! -f "$PWD/.out/web-data/$environment/publication.json" ]]; then
 		unset SERAKKI_WEB_PUBLICATION
 	else
 		export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
 	fi
 }
 
-# @cmd Build and typecheck one hosted application without cloud credentials
+# @cmd Build the root Start client and Node Fetch server without cloud credentials
 # @arg environment! Target environment: dev, prod, local or preview
-# @arg target! Hosted application: my, game, studio or api
-web-target-build() (
-	local environment="${1:-}" target="${2:-}" output
-	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local|preview> <my|game|studio|api>' >&2; return 2; fi
-	case "$target" in my | game | studio | api) ;; *) echo 'Expected my, game, studio or api.' >&2; return 2 ;; esac
+app-build() (
+	if [[ "$#" != 1 ]]; then echo 'Usage: argc app-build <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	_web_environment "$environment" || return $?
-	output="$PWD/.out/web/$environment/$target"
-	# My's public registration bundles a few exact bodies from the common web project Build.
-	if [[ "$target" == my ]]; then website-prepare || return $?; fi
-	if [[ "$target" == api ]]; then
-		vite build --config "web/api/vite.config.ts" --outDir "$output" --emptyOutDir
-	else
-		export SERAKKI_WEB_OUTPUT="$PWD/.out/web-build/$environment/$target"
-		(cd "web/$target" && vite build)
-		rm -rf "$output"
-		mkdir -p "$output"
-		cp -R "$SERAKKI_WEB_OUTPUT/client/." "$output/"
-		if [[ ! -f "$output/_shell.html" ]]; then
-			echo "Start build is missing its required SPA shell: $output/_shell.html" >&2
-			return 1
-		fi
-		if [[ ! -f "$output/index.html" ]]; then cp "$output/_shell.html" "$output/index.html"; fi
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	_web_environment "$1" || return $?
+	website-prepare || return $?
+	vite build
+)
+
+# @cmd Build and serve the complete local cloud application
+app-preview() (
+	_infra_no_arguments app-preview "$@"
+	app-build local
+	if [[ -n "${DATABASE_URL:-}" ]]; then
+		web-migration-build local
+		node .out/web/local/migration/migrate.mjs
 	fi
-	tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
-)
-
-# @cmd Build and preview one hosted frontend against the local API
-# @arg target! Hosted frontend: my, game or studio
-web-target-preview() (
-	local target="${1:-}" port
-	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-target-preview <my|game|studio>' >&2; return 2; fi
-	case "$target" in my) port=4174 ;; game) port=4175 ;; studio) port=4176 ;; *) echo 'Expected my, game or studio.' >&2; return 2 ;; esac
-	web-target-build local "$target"
-	tsx src/web-preview/script/static.ts "$target" "$PWD/.out/web/local/$target" "$port"
-)
-
-# @cmd Build and serve the local hosted API using explicit DATABASE_URL and S3 environment
-web-api-preview() (
-	_infra_no_arguments web-api-preview "$@"
 	_web_environment local
-	export APP_ENV=local
-	export SERAKKI_MY_ORIGIN="$VITE_SERAKKI_MY_URL" SERAKKI_GAME_ORIGIN="$VITE_SERAKKI_GAME_URL" SERAKKI_STUDIO_ORIGIN="$VITE_SERAKKI_STUDIO_URL"
-	: "${DATABASE_URL:?An explicit direct DATABASE_URL is required for local API migrations}"
-	web-migration-build local
-	node "$PWD/.out/web/local/migration/migrate.mjs"
-	web-target-build local api
-	SERAKKI_API_BUNDLE="$PWD/.out/web/local/api/index.mjs" node --input-type=module <<'NODE'
-import { serve } from "@hono/node-server";
-import { pathToFileURL } from "node:url";
-const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
-serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4177 }, () => console.log("Serakki API: http://127.0.0.1:4177"));
-NODE
+	exec srvx --prod --host 127.0.0.1 --port 4173 --static "$PWD/.out/web-build/local/client" "$PWD/.out/web-build/local/server/index.mjs"
 )
 
 # @cmd Build the standalone SQL migration runner without cloud credentials
@@ -1229,48 +1120,19 @@ web-migration-build() (
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
-# @cmd Build the Docker preview artifacts without cloud credentials
+# @cmd Build the root application and migration for Docker preview without credentials
 preview-web-build() (
 	_infra_no_arguments preview-web-build "$@"
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	_web_environment preview
-	local output="$PWD/.out/web/preview" target
-	rm -rf "$output"
-	mkdir -p "$output/site"
-	(
-		export SERAKKI_PUBLIC_ORIGIN=https://serakki.localhost:1355/__packs
-		website-build
-	)
-	cp -R .out/website/client/. "$output/site/"
-	mkdir -p "$output/site/__packs"
-	cp -R .out/website-playground/pack/. "$output/site/__packs/"
-	for target in my game studio api; do web-target-build preview "$target"; done
+	app-build preview
 	web-migration-build preview
-	vite build --config src/application-build/config/WebPreviewViteConfig.ts --outDir "$output/server" --emptyOutDir
 )
 
-# @cmd Serve the built static preview documents inside Docker
-preview-web-frontends() (
-	_infra_no_arguments preview-web-frontends "$@"
-	exec node .out/web/preview/server/serve.mjs
-)
-
-# @cmd Migrate cloud dev and serve the built preview API inside Docker
-preview-web-api() (
-	_infra_no_arguments preview-web-api "$@"
+# @cmd Migrate cloud dev and serve one Start application inside Docker
+preview-web-app() (
+	_infra_no_arguments preview-web-app "$@"
 	_web_environment preview
-	export SERAKKI_MY_ORIGIN="$VITE_SERAKKI_MY_URL" SERAKKI_GAME_ORIGIN="$VITE_SERAKKI_GAME_URL" SERAKKI_STUDIO_ORIGIN="$VITE_SERAKKI_STUDIO_URL"
 	node .out/web/preview/migration/migrate.mjs
-	export SERAKKI_API_BUNDLE="$PWD/.out/web/preview/api/index.mjs"
-	exec node --input-type=module <<'NODE'
-import { serve } from "@hono/node-server";
-import { pathToFileURL } from "node:url";
-const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
-const server = serve({ fetch: app.fetch, hostname: "0.0.0.0", port: 8080 });
-process.on("SIGTERM", () => server.close(() => process.exit(0)));
-process.on("SIGINT", () => server.close(() => process.exit(0)));
-NODE
+	exec srvx --prod --host 0.0.0.0 --port 8080 --static "$PWD/.out/web-build/preview/client" "$PWD/.out/web-build/preview/server/index.mjs"
 )
 
 # @cmd Build and run local HTTPS applications/API in Docker against cloud dev
@@ -1295,14 +1157,14 @@ preview-web() (
 _web_preview_cleanup() {
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	local route
-	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do portless alias --remove "$route" >/dev/null 2>&1 || true; done
+	for route in serakki; do portless alias --remove "$route" >/dev/null 2>&1 || true; done
 	docker compose -p serakki-preview -f infra/preview/compose.yaml down >/dev/null 2>&1 || true
 }
 
 _web_preview_run() (
 	set -euo pipefail
 	set +x
-	local runtime name value frontend_port api_port route
+	local runtime name value app_port route
 	runtime="$(TF_WORKSPACE=dev terraform -chdir=infra/app show -json | jq -ce '
 		select(.values.outputs.environment.value.name == "dev") |
 		.values.root_module.resources |
@@ -1321,23 +1183,22 @@ _web_preview_run() (
 	docker compose -p serakki-preview -f infra/preview/compose.yaml up -d --wait
 	# The shared proxy outlives preview; it must never inherit cloud credentials.
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	frontend_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port frontends 8080)"
-	api_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port api 8080)"
-	# One Serakki preview owns these five names; unrelated Portless routes remain untouched.
+	app_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port app 8080)"
+	# One root application owns its preview name; unrelated Portless routes remain untouched.
 	portless proxy start --https --port 1355
 	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
 		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
 		return 1
 	fi
-	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do
-		if [[ "$route" == api.serakki ]]; then name="${api_port##*:}"; else name="${frontend_port##*:}"; fi
+	for route in serakki; do
+		name="${app_port##*:}"
 		portless alias "$route" "$name"
 	done
 	# Chrome resolves .localhost itself; Safari and Node use the macOS resolver.
 	if ! node --input-type=module <<'NODE'
 import { lookup } from "node:dns/promises";
 try {
-  for (const name of ["serakki", "my.serakki", "game.serakki", "studio.serakki", "api.serakki"]) {
+  for (const name of ["serakki"]) {
     const { address } = await lookup(`${name}.localhost`);
     if (address !== "127.0.0.1" && address !== "::1") process.exit(1);
   }
@@ -1353,7 +1214,7 @@ end run
 APPLESCRIPT
 	fi
 	printf '\nSerakki preview (cloud dev):\n'
-	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do printf '  https://%s.localhost:1355\n' "$route"; done
+	for route in serakki; do printf '  https://%s.localhost:1355\n' "$route"; done
 	printf '\nCtrl+C stops the preview and removes its routes.\n'
 	docker compose -p serakki-preview -f infra/preview/compose.yaml logs --follow
 )
@@ -1377,17 +1238,29 @@ web-pack-preview() (
 		return 1
 	fi
 	node --input-type=module <<'NODE'
-import { serve } from "@hono/node-server";
-import { serveStatic } from "@hono/node-server/serve-static";
-import { Hono } from "hono";
-import { cors } from "hono/cors";
+import { serve } from "srvx";
+import { staticMiddleware } from "srvx/static";
 for (const [channel, port] of [["public", 4178], ["premium", 4179], ["community", 4180]]) {
-	const app = new Hono();
-	app.use("*", cors());
-	// Catalog metadata/artwork are public; project and release paths still require admission.
-	if (channel === "premium") app.use("*", (context, next) => context.req.path === "/catalog.json" || /^\/catalog\/[a-f0-9]{64}\.avif$/.test(context.req.path) ? next() : context.body(null, 403));
-	app.use("*", serveStatic({ root: `.out/web-data/local/${channel}` }));
-	serve({ fetch: app.fetch, hostname: "127.0.0.1", port }, () => console.log(`${channel} packs: http://127.0.0.1:${port}`));
+	const staticFn = staticMiddleware({ dir: `.out/web-data/local/${channel}` });
+	serve({
+		hostname: "127.0.0.1",
+		port,
+		fetch: async (request) => {
+			const path = new URL(request.url).pathname;
+			// Catalog metadata/artwork are public; project and release paths still require admission.
+			const admitted = channel !== "premium" || path === "/catalog.json" || /^\/catalog\/[a-f0-9]{64}\.avif$/.test(path);
+			const response = request.method === "OPTIONS"
+				? new Response(null, { status: 204 })
+				: !admitted
+					? new Response(null, { status: 403 })
+					: await staticFn(request, () => new Response(null, { status: 404 }));
+			response.headers.set("Access-Control-Allow-Origin", "*");
+			response.headers.set("Access-Control-Allow-Methods", "GET,HEAD,PUT,POST,DELETE,PATCH");
+			const requestedHeaders = request.headers.get("Access-Control-Request-Headers");
+			if (requestedHeaders) response.headers.set("Access-Control-Allow-Headers", requestedHeaders);
+			return response;
+		},
+	});
 }
 NODE
 )
@@ -1422,26 +1295,34 @@ web-test-db-stop() (
 	"$bin/pg_ctl" -D "$data" -m fast -w stop
 )
 
-# @cmd Build all hosted applications and the bundled Neon API without cloud credentials
+# @cmd Build one root Start application, game packs and the Neon Function archive
 # @arg environment! Target environment: dev or prod
 web-build() (
-	local environment target output
+	local environment target output build
 	_infra_target web-build "$@" || return $?
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	for target in site my game studio; do
-		if [[ ! -f "web/$target/vite.config.ts" ]]; then
-			printf 'Web deployment is not ready: missing web/%s/vite.config.ts. No files were uploaded.\n' "$target" >&2
-			return 1
-		fi
-	done
+	if [[ ! -f vite.config.ts ]]; then echo "Web deployment is not ready: missing root vite.config.ts. No files were uploaded." >&2; return 1; fi
 	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment"
+	build="$PWD/.out/web-build/$environment"
 	rm -rf "$output"
-	mkdir -p "$output/site"
-	website-build
-	cp -R .out/website/client/. "$output/site/"
+	mkdir -p "$output/site" "$output/cdn" "$output/api"
 	web-prepare "$environment"
+	app-build "$environment"
+	SERAKKI_APP_CLIENT="$build/client" SERAKKI_APP_PUBLICATION="$output" node --input-type=module <<'NODE'
+import { cp, mkdir, readdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
+const source = process.env.SERAKKI_APP_CLIENT;
+const output = process.env.SERAKKI_APP_PUBLICATION;
+for (const file of await readdir(source, { recursive: true, withFileTypes: true })) {
+	if (!file.isFile()) continue;
+	const relative = join(file.parentPath.slice(source.length), file.name);
+	const destination = join(output, /\.(html|md|txt|xml)$/u.test(relative) ? "site" : "cdn", relative);
+	await mkdir(dirname(destination), { recursive: true });
+	await cp(join(file.parentPath, file.name), destination);
+}
+NODE
 	for target in public premium community; do
 		mkdir -p "$output/$target"
 		if [[ -d ".out/web-data/$environment/$target" ]]; then
@@ -1450,30 +1331,30 @@ web-build() (
 		printf '{"status":"ok"}\n' >"$output/$target/health.json"
 	done
 	cp -R .out/website-playground/pack/. "$output/public/"
-	for target in my studio game; do
-		web-target-build "$environment" "$target"
-	done
-	web-target-build "$environment" api
 	web-migration-build "$environment"
-	if [[ ! -f "$output/api/index.mjs" ]]; then
-		echo 'Missing bundled Neon API. No files were uploaded.' >&2
-		return 1
-	fi
+	cp "$build/server/index.mjs" "$output/api/index.mjs"
 	SERAKKI_API_BUNDLE="$output/api/index.mjs" node --input-type=module <<'NODE'
 import { pathToFileURL } from "node:url";
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { zipSync } from "fflate";
-const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
-const response = await app.fetch(new Request("https://api.example.test/health"));
-if (response.status !== 200 || (await response.json()).status !== "ok") {
-	throw new Error("Compiled Neon Fetch handler failed its health request.");
-}
-console.log("Compiled Neon Fetch handler is available.");
-const bundle = await readFile(process.env.SERAKKI_API_BUNDLE);
-const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }] });
-await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
+// Import outside the checkout: undeclared files/packages cannot accidentally satisfy the Function.
+const directory = await mkdtemp(join(tmpdir(), "serakki-function-smoke-"));
+try {
+	const bundle = await readFile(process.env.SERAKKI_API_BUNDLE);
+	const standalone = join(directory, "index.mjs");
+	await writeFile(standalone, bundle);
+	const { default: app } = await import(pathToFileURL(standalone).href);
+	const response = await app.fetch(new Request("https://serakki.example.test/health"));
+	if (response.status !== 200 || (await response.json()).status !== "ok")
+		throw new Error("Standalone Start Fetch handler failed its health request.");
+	console.log("Standalone Start Fetch handler is available without DATABASE_URL.");
+	const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }] });
+	if (archive.length > 32 * 1024 * 1024) throw new Error("Neon Function exceeds the 32 MiB compressed limit.");
+	await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
+} finally { await rm(directory, { recursive: true, force: true }); }
 NODE
-	dependency_check
 	_web_deployment_prepare "$environment"
 )
 
@@ -1502,21 +1383,15 @@ _web_deployment_prepare() (
 # @cmd Verify website/API HTTPS and isolated public/community/premium delivery
 # @arg environment! Target environment: dev or prod
 web-smoke() (
-	local environment target host title
+	local environment target host
 	_infra_target web-smoke "$@" || return $?
-	for target in site my studio game api; do
+	for target in site api; do
 		host="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment] | .domain as $domain | .dns[$target].name | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
 		if [[ "$target" == api ]]; then
 			curl --fail --silent --show-error --max-time 20 "https://$host/health" | jq -e '.status == "ok"' >/dev/null
 		elif [[ "$target" == site ]]; then
 			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg -i '<title>[^<]*Serakki' >/dev/null
-		else
-			case "$target" in
-			my) title=My ;;
-			studio) title=Studio ;;
-			game) title=Game ;;
-			esac
-			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg -i "<title>[^<]*Serakki[^<]*$title" >/dev/null
+
 		fi
 		printf 'HTTPS OK: %s\n' "$host"
 	done
@@ -2055,7 +1930,7 @@ body = root / "fixture.txt"
 body.write_text("fixture")
 entry = {"source": str(body), "sha256": hashlib.sha256(body.read_bytes()).hexdigest(), "content_type": "application/octet-stream"}
 receipt = "publication-receipts/" + "a" * 64 + ".json"
-files = {target: {"asset.js": entry, "index.html": entry, "_shell.html": entry} for target in ["site", "my", "studio", "game"]}
+files = {"site": {"index.html": entry, "_shell.html": entry}, "cdn": {"asset.js": entry}}
 for target in ["public", "premium", "community"]:
     files[target] = {"catalog.json": entry, "project/pack.json": entry, "project/assets/" + "b" * 64 + ".avif": entry}
 files["public"][receipt] = entry

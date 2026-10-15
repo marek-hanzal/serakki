@@ -3,14 +3,33 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { Deferred, Effect } from "effect";
-import { LoginForm as LoginFormView } from "../../../web/my/src/login/ui/LoginForm";
+import { LoginForm as LoginFormView } from "../../../src/authentication/ui/LoginForm";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRouter,
 	RouterContextProvider,
 } from "@tanstack/react-router";
-import type { useLoginController } from "../../../web/my/src/login/ui/useLoginController";
+import type { useLoginController } from "../../../src/authentication/ui/useLoginController";
+
+const rpc = vi.hoisted(() => ({
+	loginFn:
+		vi.fn<
+			(input: {
+				readonly data: {
+					readonly email: string;
+					readonly return?: string;
+				};
+				readonly signal?: AbortSignal;
+			}) => Promise<Response>
+		>(),
+}));
+vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+	authLoginFn: rpc.loginFn,
+}));
+vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+	registrationRequestFn: vi.fn(),
+}));
 
 const router = createRouter({
 	routeTree: createRootRoute(),
@@ -27,8 +46,7 @@ function LoginForm(props: useLoginController.Props) {
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 it("sends one pending login and retires detached requests before their late success", async () => {
 	const pending = Effect.runSync(Deferred.make<Response>());
-	const fetchFn = vi.fn<typeof fetch>(() => Effect.runPromise(Deferred.await(pending)));
-	vi.stubGlobal("fetch", fetchFn);
+	rpc.loginFn.mockImplementation(() => Effect.runPromise(Deferred.await(pending)));
 	const element = document.createElement("div");
 	document.body.append(element);
 	const root = createRoot(element);
@@ -36,9 +54,8 @@ it("sends one pending login and retires detached requests before their late succ
 		await act(() =>
 			root.render(
 				<LoginForm
-					apiUrl="https://api.serakki.test/api"
 					search={{
-						return: "https://studio.serakki.test/editor/example/editor/items/list/",
+						return: "/my/studio/example/editor/items/list",
 					}}
 				/>,
 			),
@@ -56,20 +73,13 @@ it("sends one pending login and retires detached requests before their late succ
 					}),
 				);
 		});
-		expect(fetchFn).toHaveBeenCalledTimes(1);
-		expect(JSON.parse(String(fetchFn.mock.calls[0]?.[1]?.body))).toEqual({
+		expect(rpc.loginFn).toHaveBeenCalledTimes(1);
+		expect(rpc.loginFn.mock.calls[0]?.[0]?.data).toEqual({
 			email: "player@example.test",
-			return: "https://studio.serakki.test/editor/example/editor/items/list/",
+			return: "/my/studio/example/editor/items/list",
 		});
-		const signal = fetchFn.mock.calls[0]?.[1]?.signal;
-		await act(() =>
-			root.render(
-				<LoginForm
-					key="replacement"
-					apiUrl="https://api.serakki.test/api"
-				/>,
-			),
-		);
+		const signal = rpc.loginFn.mock.calls[0]?.[0]?.signal;
+		await act(() => root.render(<LoginForm key="replacement" />));
 		expect(signal?.aborted).toBe(true);
 		await act(() => {
 			Effect.runSync(

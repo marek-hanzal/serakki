@@ -1,4 +1,4 @@
-/// <reference path="../../web/site/src/playground/type/generated.d.ts" />
+/// <reference path="../../src/site-playground/type/generated.d.ts" />
 import { createHash } from "node:crypto";
 import { Effect, Result } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,12 +12,12 @@ const playground = vi.hoisted(() => ({
 	packHash: "",
 }));
 
-vi.mock("../../web/site/src/playground/config/websitePlayground", () => ({
+vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: playground,
 }));
 
-import { createDemoGameFx } from "../../web/site/src/demo-game/fx/createDemoGameFx";
-import { createEditorDemoSeedFx } from "../../web/site/src/editor-demo/fx/createEditorDemoSeedFx";
+import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
+import { createEditorDemoSeedFx } from "~/editor-demo/fx/createEditorDemoSeedFx";
 
 const pack = GamePackSchema.parse({
 	projectId: playground.projectId,

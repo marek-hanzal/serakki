@@ -1,15 +1,13 @@
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import type { GameDirectoryStorage as GameDirectoryStorageService } from "~/game-catalog/service/GameDirectoryStorage";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
-import { Hono } from "hono";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { SaveApi, type SaveApiEnvironment } from "~/game-persistence/http/SaveApi";
 import { createHttpGameSaveStorageFx } from "~/game-persistence/fx/createHttpGameSaveStorageFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
-
 let root = "";
 beforeEach(async () => {
 	root = await mkdtemp(join(tmpdir(), "serakki-save-http-"));
@@ -20,20 +18,15 @@ afterEach(async () => {
 		force: true,
 	});
 });
-
 it("round-trips opaque save bytes and exact game identities without conflating missing and empty slots", async () => {
 	const saves = await Effect.runPromise(
 		createFilesystemGameSaveFilesFx({
 			root,
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
-	const app = new Hono<SaveApiEnvironment>()
-		.use("*", async (context, next) => {
-			context.set("runPromiseFn", Effect.runPromise);
-			context.set("saves", saves);
-			await next();
-		})
-		.route("/api", SaveApi);
+	const app = createDataApiTestFn({
+		saves: saves,
+	});
 	const storage = await Effect.runPromise(
 		createHttpGameSaveStorageFx({
 			baseUrl: "http://localhost/api",
@@ -69,7 +62,6 @@ it("round-trips opaque save bytes and exact game identities without conflating m
 	await Effect.runPromise(storage.clearFx(key));
 	expect(await Effect.runPromise(storage.readFx(key, "manual"))).toBeNull();
 });
-
 it("uses the same browser HTTP save client for game bootstrap, manual save and validated restore on an independent API origin", async () => {
 	const { createGameFx } = await import("~/installed-game/fx/createGameFx");
 	const { GameDirectoryStorage } = await import("~/game-catalog/service/GameDirectoryStorage");
@@ -88,13 +80,9 @@ it("uses the same browser HTTP save client for game bootstrap, manual save and v
 			root,
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
-	const app = new Hono<SaveApiEnvironment>()
-		.use("*", async (context, next) => {
-			context.set("saves", saves);
-			context.set("runPromiseFn", Effect.runPromise);
-			await next();
-		})
-		.route("/api", SaveApi);
+	const app = createDataApiTestFn({
+		saves: saves,
+	});
 	const storage = await Effect.runPromise(
 		createHttpGameSaveStorageFx({
 			baseUrl: "https://data.serakki.test/api",

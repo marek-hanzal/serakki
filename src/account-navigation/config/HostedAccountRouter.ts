@@ -16,8 +16,12 @@ const router = createRouter({
 			"/",
 		],
 	}),
-	trailingSlash: "always",
+	trailingSlash: "never",
 	routeTree: rootRoute.addChildren([
+		createRoute({
+			getParentRoute: () => rootRoute,
+			path: "/my/dashboard",
+		}),
 		createRoute({
 			getParentRoute: () => rootRoute,
 			path: "/",

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
@@ -22,6 +23,8 @@ export const ProjectDetail = ({
 }: PropsWithChildren<{
 	readonly sectionId: ProjectSectionId;
 }>) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const editActionRef = useEditorEditShortcut();
 	useProjectSectionShortcuts({
@@ -34,9 +37,10 @@ export const ProjectDetail = ({
 				<EditorSectionNavigation
 					action={
 						<PrimaryButtonLink
+							from={studioEntry}
 							ref={editActionRef}
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
-							to="/editor/$projectId/project/form/$sectionId"
+							to="./project/form/$sectionId"
 							params={{
 								projectId: project.projectId,
 								sectionId,
@@ -48,10 +52,11 @@ export const ProjectDetail = ({
 					}
 					leading={
 						<EditorHistoryBackButton
+							from={studioEntry}
 							params={{
 								projectId: project.projectId,
 							}}
-							to="/editor/$projectId/editor/items/list"
+							to="./editor/items/list"
 						/>
 					}
 					title={

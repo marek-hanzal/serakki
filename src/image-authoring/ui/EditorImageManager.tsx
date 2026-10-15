@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -106,6 +107,8 @@ const EditorImageGrid = memo(
 
 /** Standalone catalog for general Image resources, independent of their Project roles. */
 export const EditorImageManager = (props: EditorImageManagerProps) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const settledQuery = useDebouncedSearchQuery(props.query);
@@ -167,7 +170,8 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<EditorHistoryBackButton
-						to="/editor/$projectId/editor/items/list"
+						from={studioEntry}
+						to="./editor/items/list"
 						params={{
 							projectId: project.projectId,
 						}}

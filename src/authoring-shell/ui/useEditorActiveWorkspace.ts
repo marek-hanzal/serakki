@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useMatchRoute } from "@tanstack/react-router";
 import {
 	Boxes,
@@ -18,90 +19,90 @@ export const EditorWorkspaceRoutes = [
 		id: "project",
 		icon: FolderCog,
 		label: "Project",
-		matchTo: "/editor/$projectId/project",
+		matchTo: "./project",
 		shortcut: "Mod+Shift+P",
-		to: "/editor/$projectId/project",
+		to: "./project",
 	},
 	{
 		id: "items",
 		icon: Boxes,
 		label: "Items",
-		matchTo: "/editor/$projectId/editor",
+		matchTo: "./editor",
 		shortcut: "Mod+Shift+I",
-		to: "/editor/$projectId/editor/items/list",
+		to: "./editor/items/list",
 	},
 	{
 		id: "artwork",
 		icon: Images,
 		label: "Artwork",
-		matchTo: "/editor/$projectId/artwork",
+		matchTo: "./artwork",
 		shortcut: "Mod+Shift+A",
-		to: "/editor/$projectId/artwork",
+		to: "./artwork",
 	},
 	{
 		id: "images",
 		icon: Image,
 		label: "Images",
-		matchTo: "/editor/$projectId/images",
+		matchTo: "./images",
 		shortcut: "Mod+Shift+G",
-		to: "/editor/$projectId/images",
+		to: "./images",
 	},
 	{
 		id: "templates",
 		icon: PanelsTopLeft,
 		label: "Templates",
-		matchTo: "/editor/$projectId/templates",
+		matchTo: "./templates",
 		shortcut: "Mod+Shift+T",
-		to: "/editor/$projectId/templates",
+		to: "./templates",
 	},
 	{
 		id: "music",
 		icon: Music2,
 		label: "Music",
-		matchTo: "/editor/$projectId/music",
+		matchTo: "./music",
 		shortcut: "Mod+Shift+S",
-		to: "/editor/$projectId/music",
+		to: "./music",
 	},
 	{
 		id: "sfx",
 		icon: AudioLines,
 		label: "SFX",
-		matchTo: "/editor/$projectId/sfx",
+		matchTo: "./sfx",
 		shortcut: "Mod+Shift+F",
-		to: "/editor/$projectId/sfx",
+		to: "./sfx",
 	},
 	{
 		id: "board",
 		icon: LayoutGrid,
 		label: "Board",
-		matchTo: "/editor/$projectId/board",
+		matchTo: "./board",
 		shortcut: "Mod+Shift+B",
-		to: "/editor/$projectId/board",
+		to: "./board",
 	},
 
 	{
 		id: "mcp",
 		icon: RadioTower,
 		label: "MCP",
-		matchTo: "/editor/$projectId/mcp",
+		matchTo: "./mcp",
 		shortcut: "Mod+Shift+M",
-		to: "/editor/$projectId/mcp",
+		to: "./mcp",
 	},
 	{
 		id: "notes",
 		icon: NotebookPen,
 		label: "Notes",
-		matchTo: "/editor/$projectId/notes",
+		matchTo: "./notes",
 		shortcut: "Mod+Shift+N",
-		to: "/editor/$projectId/notes",
+		to: "./notes",
 	},
 	{
 		id: "build",
 		icon: PackageCheck,
 		label: "Build",
-		matchTo: "/editor/$projectId/build",
+		matchTo: "./build",
 		shortcut: "Mod+Shift+U",
-		to: "/editor/$projectId/build",
+		to: "./build",
 	},
 ] as const;
 
@@ -109,11 +110,14 @@ export type EditorWorkspaceId = (typeof EditorWorkspaceRoutes)[number]["id"];
 
 /** Projects accepted pending navigation over the currently committed editor workspace. */
 export const useEditorActiveWorkspace = (projectId: string): EditorWorkspaceId | undefined => {
+	const studioEntry = useStudioEntry();
+
 	const matchRouteFn = useMatchRoute();
 	const readWorkspaceFn = (pending: boolean) =>
 		EditorWorkspaceRoutes.find(
 			({ matchTo }) =>
 				matchRouteFn({
+					from: studioEntry,
 					fuzzy: true,
 					includeSearch: false,
 					params: {

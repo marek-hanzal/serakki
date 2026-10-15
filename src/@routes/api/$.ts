@@ -1,21 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { Effect } from "effect";
 
-import { readApplicationApiHandlerFx } from "~/application-backend/http/ApplicationApiHandler";
-
+/** Unknown protocol addresses terminate here instead of entering a product document. */
 export const Route = createFileRoute("/api/$")({
 	server: {
 		handlers: {
-			ANY: ({ request }) => {
-				const handler = Effect.runSync(readApplicationApiHandlerFx);
-				return (
-					handler?.fetchFn(request) ??
-					new Response("Not found", {
-						status: 404,
-					})
-				);
-			},
+			ANY: () =>
+				new Response(null, {
+					status: 404,
+				}),
 		},
 	},
 });

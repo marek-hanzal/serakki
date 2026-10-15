@@ -1,4 +1,3 @@
-import { createEditorRouteTreeGeneratorFn } from "~/application-build/plugin/createEditorRouteTreeGeneratorFn";
 import { Generator, getConfig } from "@tanstack/router-generator";
 import { Effect } from "effect";
 import { resolve } from "node:path";
@@ -22,11 +21,6 @@ export const generateRepositoryRoutesFx = Effect.fn("generateRepositoryRoutesFx"
 						tmpDir: resolve(root, ".out/cache/tanstack"),
 						autoCodeSplitting: false,
 						quoteStyle: "double",
-						plugins: [
-							createEditorRouteTreeGeneratorFn(
-								resolve(root, "src/editor-entry/ui/_route.ts"),
-							),
-						],
 					},
 					root,
 				);

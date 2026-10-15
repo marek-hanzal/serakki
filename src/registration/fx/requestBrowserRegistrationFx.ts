@@ -5,11 +5,9 @@ import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSch
 
 /** Sending a magic link is finite transport; account completion remains a separate operation. */
 export const requestBrowserRegistrationFx = Effect.fn("requestBrowserRegistrationFx")(function* ({
-	apiUrl,
 	input,
 	fetchFn,
 }: {
-	readonly apiUrl: string | undefined;
 	readonly input: RegistrationRequestSchema.Type;
 	readonly fetchFn?: typeof fetch;
 }) {
@@ -17,7 +15,6 @@ export const requestBrowserRegistrationFx = Effect.fn("requestBrowserRegistratio
 		reason: "unavailable",
 	});
 	const response = yield* requestBrowserAccountLinkFx({
-		apiUrl,
 		fetchFn,
 		request: {
 			type: "registration",

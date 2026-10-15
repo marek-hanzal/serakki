@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useEditorAvailableWorkspaces } from "~/authoring-shell/ui/useEditorAvailableWorkspaces";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -35,6 +36,7 @@ export const EditorWorkspaceNavigation = ({
 	refreshTooltip,
 	transitioningWorkspace,
 }: EditorWorkspaceNavigationProps) => {
+	const studioEntry = useStudioEntry();
 	const translator = useTranslator();
 	const workspaces = useEditorAvailableWorkspaces();
 	return (
@@ -87,6 +89,7 @@ export const EditorWorkspaceNavigation = ({
 						placement="right"
 					>
 						<ButtonLink
+							from={studioEntry}
 							to={to}
 							params={{
 								projectId,

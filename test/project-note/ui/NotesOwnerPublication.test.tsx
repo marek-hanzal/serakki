@@ -70,7 +70,7 @@ it.each([
 		expect(mounted.owner.getSnapshotFn().hasDirtySession).toBe(true);
 		await act(async () => {
 			void mounted.router.navigate({
-				to: "/editor/$projectId/editor/items/list",
+				to: "/desktop/studio/$projectId/editor/items/list",
 				params: {
 					projectId: "project-one",
 				},

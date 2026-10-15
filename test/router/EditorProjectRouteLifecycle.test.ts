@@ -23,19 +23,19 @@ describe("editor project route lifecycle", () => {
 			projectId,
 		});
 		await harness.router.navigate({
-			to: "/editor/$projectId",
+			to: "/desktop/studio/$projectId",
 			params: {
 				projectId,
 			},
 		});
 		expect(harness.router.state.matches.at(-1)).toMatchObject({
-			routeId: "/editor/$projectId/editor/items/list",
+			routeId: "/desktop/studio/$projectId/editor/items/list",
 			params: {
 				projectId,
 			},
 		});
 		const projectRoot = harness.router.buildLocation({
-			to: "/editor/$projectId",
+			to: "/desktop/studio/$projectId",
 			params: {
 				projectId,
 			},
@@ -46,7 +46,7 @@ describe("editor project route lifecycle", () => {
 		});
 		expect(harness.router.state.location.href).toBe(unknownHref);
 		expect(harness.router.state.matches.at(-1)?.routeId).not.toBe(
-			"/editor/$projectId/editor/items/list",
+			"/desktop/studio/$projectId/editor/items/list",
 		);
 	});
 
@@ -60,7 +60,7 @@ describe("editor project route lifecycle", () => {
 			]);
 
 		await harness.router.navigate({
-			to: "/editor/$projectId/board",
+			to: "/desktop/studio/$projectId/board",
 			params: {
 				projectId: "project-b",
 			},
@@ -85,7 +85,7 @@ describe("editor project route lifecycle", () => {
 		expect(switched.resource.game.projectId).toBe("project-b");
 
 		await harness.router.navigate({
-			to: "/games",
+			to: "/desktop/games",
 		});
 		await expect
 			.poll(() =>
@@ -115,7 +115,7 @@ describe("editor project route lifecycle", () => {
 			]);
 
 		await harness.router.navigate({
-			to: "/editor/$projectId/board",
+			to: "/desktop/studio/$projectId/board",
 			params: {
 				projectId: "missing",
 			},
@@ -134,7 +134,7 @@ describe("editor project route lifecycle", () => {
 		]);
 
 		await harness.router.navigate({
-			to: "/games",
+			to: "/desktop/games",
 		});
 		expect(
 			await harness.rendererRuntime.runPromise(SubscriptionRef.get(harness.owner.state)),
@@ -170,7 +170,7 @@ describe("editor project route lifecycle", () => {
 		expect(harness.events).toEqual(revisionTwoEvents);
 
 		await harness.router.navigate({
-			to: "/editor/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/editor/items/list",
 			params: {
 				projectId: "project-a",
 			},
@@ -191,7 +191,7 @@ describe("editor project route lifecycle", () => {
 		expect(state.resource.game.projectRevision).toBe(2);
 
 		await harness.router.navigate({
-			to: "/games",
+			to: "/desktop/games",
 		});
 		await expect
 			.poll(() =>

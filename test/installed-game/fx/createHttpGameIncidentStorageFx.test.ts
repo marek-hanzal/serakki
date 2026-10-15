@@ -1,3 +1,7 @@
+import { diagnosticsIncidentFn } from "~/application-backend/serverfn/DiagnosticsServerFns";
+vi.mock("~/application-backend/serverfn/DiagnosticsServerFns", () => ({
+	diagnosticsIncidentFn: vi.fn(),
+}));
 import { Cause, Effect, Exit, Option } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
@@ -19,14 +23,17 @@ const incident: GameIncidentWriteSchema.Type = {
 	},
 };
 
-it("sends opaque incident save bytes as a file and isolates a rejected HTTP request from the original product failure", async () => {
+it("preserves opaque incident bytes through native RPC and isolates its rejection from the original product failure", async () => {
 	const transportFailure = new Error("Remote incident storage unavailable");
 	const productFailure = new Error("Original product failure");
 	let rejectFn = (_cause: unknown) => {};
-	const pending = new Promise<Response>((_resolve, reject) => {
+	const pending = new Promise<void>((_resolve, reject) => {
 		rejectFn = reject;
 	});
-	const fetchFn = vi.fn<typeof fetch>(() => pending);
+	vi.mocked(diagnosticsIncidentFn).mockReturnValue(pending);
+	const fetchFn = vi.fn<typeof fetch>(() =>
+		Promise.reject(new Error("Unexpected request outside the mocked native function.")),
+	);
 	const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
 	const storage = Effect.runSync(
 		createHttpGameIncidentStorageFx({
@@ -43,16 +50,10 @@ it("sends opaque incident save bytes as a file and isolates a rejected HTTP requ
 	if (Exit.isSuccess(exit)) throw new Error("Expected product failure");
 	expect(Cause.hasDies(exit.cause)).toBe(false);
 	expect(Cause.findErrorOption(exit.cause)).toEqual(Option.some(productFailure));
-	expect(fetchFn).toHaveBeenCalledOnce();
-	const request = new Request(fetchFn.mock.calls[0]![0], fetchFn.mock.calls[0]![1]);
-	const form = await request.formData();
-	const save = form.get("save");
-	if (!(save instanceof File)) throw new Error("Missing incident save file");
-	expect(new Uint8Array(await save.arrayBuffer())).toEqual(incident.saveBytes);
-	expect(JSON.parse(String(form.get("metadata")))).toEqual({
-		gameJson: incident.gameJson,
-		text: incident.text,
-	});
+	expect(diagnosticsIncidentFn).toHaveBeenCalledOnce();
+	const sent = vi.mocked(diagnosticsIncidentFn).mock.calls[0]?.[0]?.data;
+	expect(sent).toEqual(incident);
+	expect(sent?.saveBytes).not.toBe(incident.saveBytes);
 	rejectFn(transportFailure);
 	await vi.waitFor(() =>
 		expect(warning).toHaveBeenCalledWith(

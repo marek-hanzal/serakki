@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
@@ -25,6 +26,8 @@ export const EditorResourceUsageRow = ({
 	readonly trailing?: ReactNode;
 	readonly usage: readGameResourceUsagesFn.Usage;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const content = (
 		<>
 			{leading}
@@ -45,7 +48,8 @@ export const EditorResourceUsageRow = ({
 	if (usage.owner === "item")
 		return (
 			<ButtonLink
-				to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+				from={studioEntry}
+				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{
 					itemUid: usage.ownerUid,
 					projectId: project.projectId,
@@ -62,7 +66,8 @@ export const EditorResourceUsageRow = ({
 	const roleIndex = ProjectAvatarKeys.findIndex((key) => key === role);
 	return (
 		<ButtonLink
-			to="/editor/$projectId/project/form/$sectionId"
+			from={studioEntry}
+			to="./project/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				sectionId: role === "icon" ? "general" : "images",

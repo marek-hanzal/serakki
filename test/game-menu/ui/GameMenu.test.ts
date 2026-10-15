@@ -290,7 +290,7 @@ const renderMenu = async ({
 	});
 	const gameRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/game/$packageId",
+		path: "/desktop/game/$packageId",
 		component: Outlet,
 	});
 	const boardRoute = createRoute({
@@ -322,12 +322,12 @@ const renderMenu = async ({
 	});
 	const settingsRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/settings",
+		path: "/desktop/settings",
 		component: () => createElement("div", null, "Settings"),
 	});
 	const mainMenuRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/main-menu",
+		path: "/desktop/main-menu",
 		component: () => createElement("div", null, "Main menu"),
 	});
 	const router = createRouter({
@@ -345,7 +345,7 @@ const renderMenu = async ({
 		defaultViewTransition: true,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/game/package:menu/board",
+				"/desktop/game/package:menu/board",
 			],
 		}),
 	});
@@ -478,7 +478,7 @@ describe("GameMenu", () => {
 		});
 		expect(manual).toHaveBeenCalledOnce();
 		expect(flush).not.toHaveBeenCalled();
-		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		await act(async () => {
 			gate.resolve();
@@ -510,7 +510,7 @@ describe("GameMenu", () => {
 			);
 		});
 		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/game/package%3Amenu/action/load"),
+			expect(router.state.location.pathname).toBe("/desktop/game/package%3Amenu/action/load"),
 		);
 		expect(router.state.location.search).toEqual({
 			slot: "manual",
@@ -539,7 +539,7 @@ describe("GameMenu", () => {
 		expect(container.querySelector('[data-ui="GameSaveNotice"]')?.textContent).toContain(
 			"Manual save is unavailable.",
 		);
-		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
@@ -563,7 +563,7 @@ describe("GameMenu", () => {
 		);
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
-		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
 	});
 
@@ -601,7 +601,7 @@ describe("GameMenu", () => {
 			expect(caughtFn).toHaveBeenCalledOnce();
 			expect(caughtFn.mock.calls[0][0]).toBe(cause);
 			expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
-			expect(router.state.location.pathname).toBe("/game/package:menu/board");
+			expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 			const exit = await Effect.runPromiseExit(game.runFx(Effect.succeed("running")));
 			expect(Exit.isFailure(exit)).toBe(true);
 		},
@@ -627,7 +627,7 @@ describe("GameMenu", () => {
 		expect(failStopFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
-		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 	});
 
 	it("keeps a sole typed lookup failure recoverable in the mounted save picker", async () => {
@@ -772,7 +772,7 @@ describe("GameMenu", () => {
 			gate.resolve();
 			await gate.promise;
 		});
-		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 		expect(router.state.location.search).toEqual({});
 	});
 
@@ -807,7 +807,7 @@ describe("GameMenu", () => {
 		viewTransitionStartPhases.splice(0);
 
 		await act(async () => buttonByText(container, "Settings").click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/settings"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/settings"));
 		expect(router.state.location.search).toEqual({});
 		expect(viewTransitionStartPhases).toEqual([
 			"open",
@@ -839,7 +839,9 @@ describe("GameMenu", () => {
 		await openMenu(enabled.container);
 		await act(async () => buttonByText(enabled.container, "Cheats").click());
 		await vi.waitFor(() =>
-			expect(enabled.router.state.location.pathname).toBe("/game/package%3Amenu/cheats"),
+			expect(enabled.router.state.location.pathname).toBe(
+				"/desktop/game/package%3Amenu/cheats",
+			),
 		);
 	});
 
@@ -877,7 +879,7 @@ describe("GameMenu", () => {
 		).toBe(true);
 		await act(async () => buttons()[0]!.click());
 		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/game/package%3Amenu/action/load"),
+			expect(router.state.location.pathname).toBe("/desktop/game/package%3Amenu/action/load"),
 		);
 		expect(router.state.location.search).toEqual({
 			slot: "manual",
@@ -954,7 +956,7 @@ describe("GameMenu", () => {
 				"Save and exit failed: Renderer lifecycle failed during request-close: disk full",
 			),
 		);
-		expect(router.state.location.pathname).toBe("/game/package:menu/board");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 	});
 
 	it("uses the explicit reset action leaf after destructive confirmation", async () => {
@@ -964,7 +966,9 @@ describe("GameMenu", () => {
 		await act(async () => buttonByText(container, "Start over").click());
 		await act(async () => buttonByText(container, "Start over").click());
 		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/game/package%3Amenu/action/reset"),
+			expect(router.state.location.pathname).toBe(
+				"/desktop/game/package%3Amenu/action/reset",
+			),
 		);
 	});
 

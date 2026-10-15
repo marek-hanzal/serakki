@@ -88,9 +88,7 @@ describe("BoardGrid", () => {
 		const itemLink = container.querySelector<HTMLAnchorElement>(
 			'a[data-ui="EditorBoardGridSlot"]',
 		);
-		expect(itemLink?.dataset.to).toBe(
-			"/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
-		);
+		expect(itemLink?.dataset.to).toBe("./editor/items/$itemUid/detail/$sectionId");
 		expect(JSON.parse(itemLink?.dataset.params ?? "null")).toEqual({
 			itemUid: boardSpaceProject.config.itemById.get("water")?.uid,
 			projectId: boardSpaceProject.projectId,

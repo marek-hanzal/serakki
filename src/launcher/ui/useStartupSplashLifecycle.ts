@@ -99,7 +99,7 @@ export const useStartupSplashLifecycle = () => {
 		navigationStartedRef.current = true;
 		setNavigationErrorFn(null);
 		void navigateFn({
-			to: "/main-menu",
+			to: "/desktop/main-menu",
 			replace: true,
 		})
 			.then(() => {

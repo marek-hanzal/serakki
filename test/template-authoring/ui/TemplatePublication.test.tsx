@@ -127,8 +127,8 @@ it("retains dirty values and route ownership after an external delete, rejects s
 	// The retained session must still own both section leaves under the existing UID.
 	expect(
 		await fixture.owner.requestLeaveFn({
-			routeId: "/editor/$projectId/templates/$templateUid/form/$sectionId",
-			fullPath: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+			routeId: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
+			fullPath: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
 			params: {
 				projectId: "template-publication",
 				templateUid: "template",
@@ -159,7 +159,9 @@ it("retains dirty values and route ownership after an external delete, rejects s
 		await leaving;
 	});
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	expect(fixture.router.state.location.pathname).toBe("/editor/template-publication/templates");
+	expect(fixture.router.state.location.pathname).toBe(
+		"/desktop/studio/template-publication/templates",
+	);
 });
 
 it("retains a dirty same-UID draft and its original revision when an external update is published", async () => {
@@ -203,7 +205,7 @@ it("lets a pristine deleted template disappear and never seeds an unknown existi
 	]) {
 		await act(async () =>
 			fixture?.router.navigate({
-				href: `/editor/template-publication/templates/${templateUid}/form/general`,
+				href: `/desktop/studio/template-publication/templates/${templateUid}/form/general`,
 			}),
 		);
 		expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).toBeNull();
@@ -350,7 +352,7 @@ it("edits and saves an accepted 43-column board through its existing template fo
 		}),
 	);
 	expect(fixture.router.state.location.pathname).toBe(
-		"/editor/template-publication/templates/template/detail/board",
+		"/desktop/studio/template-publication/templates/template/detail/board",
 	);
 });
 
@@ -377,24 +379,24 @@ it("edits UID new separately from creation and retains a fresh draft across its 
 		edited,
 	]);
 	expect(fixture.router.state.location.pathname).toBe(
-		"/editor/template-publication/templates/new/detail/general",
+		"/desktop/studio/template-publication/templates/new/detail/general",
 	);
 	await act(async () =>
 		fixture?.router.navigate({
-			href: "/editor/template-publication/templates/new/general",
+			href: "/desktop/studio/template-publication/templates/new/general",
 		}),
 	);
 	expect(controls.title?.value).toBe("");
 	await editDraftFn();
 	expect(
 		await fixture.owner.requestLeaveFn({
-			routeId: "/editor/$projectId/templates/new/$sectionId",
-			fullPath: "/editor/$projectId/templates/new/$sectionId",
+			routeId: "/desktop/studio/$projectId/templates/new/$sectionId",
+			fullPath: "/desktop/studio/$projectId/templates/new/$sectionId",
 			params: {
 				projectId: "template-publication",
 				sectionId: "general",
 			},
-			pathname: "/editor/template-publication/templates/new/general",
+			pathname: "/desktop/studio/template-publication/templates/new/general",
 			search: {},
 		}),
 	).toBe(true);
@@ -416,7 +418,7 @@ it("edits UID new separately from creation and retains a fresh draft across its 
 	});
 	expect(created.uid).not.toBe("new");
 	expect(fixture.router.state.location.pathname).toBe(
-		`/editor/template-publication/templates/${created.uid}/detail/general`,
+		`/desktop/studio/template-publication/templates/${created.uid}/detail/general`,
 	);
 });
 

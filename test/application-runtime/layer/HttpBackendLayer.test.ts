@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect, Layer, ManagedRuntime, Option } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";
@@ -29,7 +30,9 @@ it("shares one HTTP connection and write authority while resolving media against
 	);
 	try {
 		const repository = runtime.runSync(ProjectRepository);
-		const builds = runtime.runSync(EditorBuildRepository);
+		expect(Option.isNone(runtime.runSync(Effect.serviceOption(EditorBuildRepository)))).toBe(
+			true,
+		);
 		const admission = runtime.runSync(ProjectWriteAdmission);
 		const release = await runtime.runPromise(
 			admission.acquireReplacementFx("refresh-project", () => false),
@@ -38,15 +41,8 @@ it("shares one HTTP connection and write authority while resolving media against
 			const deleted = await runtime.runPromise(
 				Effect.flip(repository.deleteProjectFx("project-one")),
 			);
-			const built = await runtime.runPromise(
-				Effect.flip(
-					builds.buildProjectFx({
-						projectId: "project-one",
-					}),
-				),
-			);
+
 			expect(deleted.operation).toBe("delete-project");
-			expect(built.operation).toBe("build-project");
 			expect(fixture.connection.fetchFn).not.toHaveBeenCalled();
 		} finally {
 			await runtime.runPromise(release);

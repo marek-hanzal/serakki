@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -134,6 +135,8 @@ const EditorArtworkGrid = memo(({ filter, query, resources }: EditorArtworkGridP
 });
 
 export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const settledQuery = useDebouncedSearchQuery(props.query);
@@ -177,10 +180,11 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 			header={
 				<header className="flex min-w-0 flex-wrap items-center gap-2">
 					<EditorHistoryBackButton
+						from={studioEntry}
 						params={{
 							projectId: project.projectId,
 						}}
-						to="/editor/$projectId/editor/items/list"
+						to="./editor/items/list"
 					/>
 					<input
 						ref={controller.filesInputRef}

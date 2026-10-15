@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
 
@@ -15,6 +16,8 @@ const dateFormatter = new Intl.DateTimeFormat(undefined, {
 
 /** Presents the newest project Note as a bounded Markdown preview. */
 export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const notes = useProjectNotes(projectId);
 	const latest = notes.notes[0];
@@ -55,13 +58,14 @@ export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string
 			dataUi="EditorProjectNotesOverview"
 			action={
 				<LinkButtonLink
+					from={studioEntry}
 					className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 					data-overview-id="notes"
 					data-ui="EditorProjectOverviewLink"
 					params={{
 						projectId,
 					}}
-					to="/editor/$projectId/notes"
+					to="./notes"
 				>
 					<Tx label="Open" />
 					<ArrowRight className="size-4" />

@@ -1,0 +1,41 @@
+import { Effect, Scope } from "effect";
+import { ElectronRendererLayer } from "~/application-runtime/layer/ElectronRendererLayer";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
+import { createEditorRouteSessionFx } from "~/editor-entry/ui/createEditorRouteSessionFx";
+import type { SerakkiRouter } from "~/application-shell/type/SerakkiRouter";
+import type { RootContext } from "~/application-shell/context/RootContext";
+/** Native admission is selected by Electron, never by a URL choosing filesystem capabilities. */
+export const activateDesktopDocumentFx = Effect.fn("activateDesktopDocumentFx")(function* ({
+	context,
+	router,
+}: {
+	readonly context: RootContext;
+	readonly router: SerakkiRouter;
+}) {
+	if (window.serakki === undefined)
+		return yield* Effect.die(new Error("The desktop branch requires Electron."));
+	if (RendererRuntime.isInstalledFn())
+		return {
+			rendererRuntime: router.options.context.rendererRuntime,
+		};
+	yield* RendererRuntime.installFx(ElectronRendererLayer("/api"));
+	const rendererRuntime = yield* createEditorRouteSessionFx({
+		context,
+		router,
+		retireCommandsFx: RendererRuntime.retireCommandsFx,
+	}).pipe(Effect.provideService(Scope.Scope, context.documentScope));
+	yield* Effect.promise((signal) =>
+		RendererRuntime.runPromise(
+			bootstrapRendererFx(router).pipe(
+				Effect.provideService(Scope.Scope, context.documentScope),
+			),
+			{
+				signal,
+			},
+		),
+	);
+	return {
+		rendererRuntime,
+	};
+});

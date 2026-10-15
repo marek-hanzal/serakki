@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -83,6 +84,8 @@ export namespace useDeleteController {
 export const useDeleteController = ({
 	item,
 }: useDeleteController.Props): useDeleteController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
 	const sessionGeneration = useRef(0);
@@ -153,7 +156,8 @@ export const useDeleteController = ({
 					// The admitted deletion still publishes after its original route has left.
 					if (sessionGeneration.current !== submittedSession) return;
 					await navigateFn({
-						to: "/editor/$projectId/editor/items/list",
+						from: studioEntry,
+						to: "./editor/items/list",
 						params: {
 							projectId: project.projectId,
 						},
@@ -165,6 +169,7 @@ export const useDeleteController = ({
 			// The settled command error remains visible in the confirmation dialog.
 		}
 	}, [
+		studioEntry,
 		blockers.length,
 		confirming,
 		item.uid,

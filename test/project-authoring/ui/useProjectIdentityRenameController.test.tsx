@@ -21,11 +21,11 @@ describe("useProjectIdentityRenameController", () => {
 			expect(fixture.admission.isNavigationBlockedFn()).toBe(true);
 			await act(async () => {
 				void fixture.router.navigate({
-					href: "/editor/project-three/project/detail/general",
+					href: "/desktop/studio/project-three/project/detail/general",
 				});
 			});
 			expect(fixture.router.state.location.pathname).toBe(
-				"/editor/project-one/project/detail/general",
+				"/desktop/studio/project-one/project/detail/general",
 			);
 			await expect(
 				Effect.runPromise(
@@ -45,7 +45,7 @@ describe("useProjectIdentityRenameController", () => {
 				await rename;
 			});
 			expect(fixture.router.state.location.pathname).toBe(
-				"/editor/project-two/project/detail/general",
+				"/desktop/studio/project-two/project/detail/general",
 			);
 			expect(fixture.admission.isNavigationBlockedFn()).toBe(false);
 		} finally {
@@ -75,11 +75,11 @@ describe("useProjectIdentityRenameController", () => {
 			expect(fixture.admission.isNavigationBlockedFn()).toBe(false);
 			await act(async () => {
 				await fixture.router.navigate({
-					href: "/editor/project-three/project/detail/general",
+					href: "/desktop/studio/project-three/project/detail/general",
 				});
 			});
 			expect(fixture.router.state.location.pathname).toBe(
-				"/editor/project-three/project/detail/general",
+				"/desktop/studio/project-three/project/detail/general",
 			);
 		} finally {
 			await act(async () => {
@@ -138,7 +138,7 @@ describe("useProjectIdentityRenameController", () => {
 			expect(fixture.readControllerFn().error).toBeInstanceOf(ProjectRepositoryError);
 			expect(fixture.readControllerFn().pending).toBe(false);
 			expect(fixture.router.state.location.pathname).toBe(
-				"/editor/project-one/project/detail/general",
+				"/desktop/studio/project-one/project/detail/general",
 			);
 		} finally {
 			if (releaseFx !== undefined) Effect.runSync(releaseFx);

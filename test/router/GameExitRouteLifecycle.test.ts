@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -21,6 +22,17 @@ import {
 } from "~test/support/createTestRendererRuntime";
 import { testGameRead } from "~test/support/testGameRead";
 import { testGameRuntime } from "~test/support/testGameRuntime";
+
+// This action proof supplies an admitted runtime; document startup is tested by its owning suite.
+vi.mock("~/launcher/ui/LauncherStartupHydrator", () => ({
+	LauncherStartupHydrator: () => null,
+}));
+
+// This domain lifecycle proof uses native routes; document head delivery has its own built smoke.
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@tanstack/react-router")>()),
+	HeadContent: () => null,
+}));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -84,12 +96,12 @@ const createHarness = async (game: Game) => {
 	const router = createRouter({
 		routeTree,
 		isServer: false,
-		context: {
+		context: createTestRootContextFn({
 			rendererRuntime,
-		},
+		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/game/${packageId}/action/exit`,
+				`/desktop/game/${packageId}/action/exit`,
 			],
 		}),
 	});
@@ -103,7 +115,7 @@ const createHarness = async (game: Game) => {
 const renderRouter = async (router: Awaited<ReturnType<typeof createHarness>>["router"]) => {
 	const container = document.createElement("div");
 	document.body.append(container);
-	const root = createRoot(container);
+	const root = createRoot(document);
 	roots.push(root);
 	await act(async () => {
 		root.render(
@@ -113,7 +125,7 @@ const renderRouter = async (router: Awaited<ReturnType<typeof createHarness>>["r
 		);
 		await vi.advanceTimersByTimeAsync(0);
 	});
-	return container;
+	return document.body;
 };
 
 beforeEach(() => {
@@ -166,7 +178,7 @@ describe("game exit action route", () => {
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
 			),
 		).toBeNull();
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/action/exit`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/action/exit`);
 		expect(container.querySelectorAll("button")).toHaveLength(0);
 	});
 
@@ -185,7 +197,9 @@ describe("game exit action route", () => {
 
 		expect(container.textContent).not.toContain("Retry");
 		expect(container.textContent).not.toContain("Force");
-		expect(console.error).toHaveBeenCalledOnce();
+		expect(vi.mocked(console.error).mock.calls.map((call) => call[0])).toEqual([
+			"Serakki controlled close finalization failed; closing anyway.",
+		]);
 		expect(vi.mocked(console.error).mock.calls[0]?.[0]).toBe(
 			"Serakki controlled close finalization failed; closing anyway.",
 		);
@@ -214,7 +228,7 @@ describe("game exit action route", () => {
 			}),
 		);
 		const { rendererRuntime, resource, router } = await createHarness(game);
-		router.history.replace(`/game/${packageId}/action/leave?destination=main-menu`);
+		router.history.replace(`/desktop/game/${packageId}/action/leave?destination=main-menu`);
 		const leaving = router.load();
 		await vi.advanceTimersByTimeAsync(0);
 		await vi.advanceTimersByTimeAsync(2_500);
@@ -228,7 +242,7 @@ describe("game exit action route", () => {
 		);
 
 		const exiting = router.navigate({
-			to: "/game/$packageId/action/exit",
+			to: "/desktop/game/$packageId/action/exit",
 			params: {
 				packageId,
 			},
@@ -245,6 +259,6 @@ describe("game exit action route", () => {
 			),
 		);
 		expect(terminalLifecycleFailure).toBe(firstLifecycleFailure);
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/action/exit`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/action/exit`);
 	});
 });

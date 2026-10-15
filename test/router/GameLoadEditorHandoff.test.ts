@@ -104,7 +104,7 @@ describe("game load editor handoff", () => {
 			),
 		);
 		const { rendererRuntime, router } = createHarness(
-			`/action/load-game/${packageId}`,
+			`/desktop/action/load-game/${packageId}`,
 			editorOwner,
 		);
 		await rendererRuntime.runPromise(editorOwner.syncFx(project));
@@ -128,7 +128,7 @@ describe("game load editor handoff", () => {
 		await vi.waitFor(() => expect(createGameFxMock).toHaveBeenCalledOnce());
 		await vi.advanceTimersByTimeAsync(2_500);
 		await loading;
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -158,7 +158,7 @@ describe("game load editor handoff", () => {
 			),
 		);
 		const { rendererRuntime, router } = createHarness(
-			`/action/load-game/${packageId}`,
+			`/desktop/action/load-game/${packageId}`,
 			editorOwner,
 		);
 
@@ -177,7 +177,7 @@ describe("game load editor handoff", () => {
 		await vi.advanceTimersByTimeAsync(2_500);
 		await loading;
 
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -197,7 +197,7 @@ describe("game load editor handoff", () => {
 			}),
 		);
 		const { rendererRuntime, router } = createHarness(
-			`/action/load-game/${packageId}`,
+			`/desktop/action/load-game/${packageId}`,
 			editorOwner,
 		);
 
@@ -216,11 +216,11 @@ describe("game load editor handoff", () => {
 
 		await act(async () => {
 			await router.navigate({
-				to: "/main-menu",
+				to: "/desktop/main-menu",
 				replace: true,
 			});
 			const retry = router.navigate({
-				to: "/action/load-game/$packageId",
+				to: "/desktop/action/load-game/$packageId",
 				params: {
 					packageId,
 				},
@@ -232,7 +232,7 @@ describe("game load editor handoff", () => {
 		});
 
 		expect(releaseAttempts).toBe(2);
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),

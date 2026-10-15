@@ -209,7 +209,7 @@ it.each([
 		const rootRoute = createRootRoute();
 		const route = createRoute({
 			getParentRoute: () => rootRoute,
-			path: "/editor/$projectId",
+			path: "/desktop/studio/$projectId",
 			component: () => (
 				<EditorProjectReplacementBoundary>
 					<Scene />
@@ -222,7 +222,7 @@ it.each([
 			]),
 			history: createMemoryHistory({
 				initialEntries: [
-					`/editor/${projectId}`,
+					`/desktop/studio/${projectId}`,
 				],
 			}),
 		});

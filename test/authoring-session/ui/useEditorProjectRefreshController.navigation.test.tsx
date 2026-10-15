@@ -80,7 +80,7 @@ it("replaces only the refreshed project identity and retains the exact nested ro
 	const rootRoute = createRootRoute();
 	const editorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () => {
 			const { projectId } = editorRoute.useParams();
 			const refresh = useEditorProjectRefreshController({

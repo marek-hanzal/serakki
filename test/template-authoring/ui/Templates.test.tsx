@@ -201,7 +201,8 @@ it("sorts templates by title, filters actual references, and copies without open
 	);
 	expect(saved.config.templates.at(-1)?.uid).not.toBe("alpha");
 	expect(state.navigate).toHaveBeenCalledExactlyOnceWith({
-		to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+		from: "/desktop/studio/$projectId",
+		to: "./templates/$templateUid/form/$sectionId",
 		params: {
 			projectId: "project",
 			templateUid: saved.config.templates.at(-1)?.uid,

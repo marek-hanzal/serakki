@@ -1,80 +1,171 @@
-import { Effect } from "effect";
-import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
-import type { Database } from "~/database/type/Database";
-import { createRegistrationApiFx } from "~/registration/http/createRegistrationApiFx";
+import {
+	appOrigin,
+	sessionCookie,
+	challengeCookie,
+	createCloudFixtureFn,
+} from "~test/authentication/http/CloudServerFns.test/fixture";
 
-const callback = vi.hoisted(() => ({
-	fail: false,
-	dispatches: new Array<Request>(),
-}));
-vi.mock("~/authentication/fx/createHostedAuthFx", async () => {
-	const { Effect } = await import("effect");
-	return {
-		createHostedAuthFx: () =>
-			Effect.succeed({
-				configured: true,
-				callbackFx: ({
-					successUrl,
-					errorUrl,
-				}: {
-					readonly successUrl: string;
-					readonly errorUrl: string;
-				}) => Effect.succeed(Response.redirect(callback.fail ? errorUrl : successUrl)),
-				proxyFx: (_path: string, request: Request) =>
-					Effect.sync(() => {
-						callback.dispatches.push(request);
-						return Response.json({
-							sent: true,
-						});
-					}),
-				readSessionFx: () => Effect.die("Unexpected registration completion"),
-			}),
-	};
+it("fixes all registration destinations server-side and preserves independent challenge and signed-acceptance cookies without a database", async () => {
+	const connectFn = vi.spyOn(Pool.prototype, "connect");
+	const fixture = await createCloudFixtureFn();
+	const sent = await fixture.invokeFn(fixture.registration.registrationRequestFn, {
+		email: "player@example.test",
+		terms: true,
+		version: "2026-10-15",
+	});
+	expect(sent.status).toBe(200);
+	expect(JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body))).toEqual({
+		email: "player@example.test",
+		callbackURL: `${appOrigin}/api/registration/callback`,
+		newUserCallbackURL: `${appOrigin}/api/registration/callback`,
+		errorCallbackURL: `${appOrigin}/register?error=link`,
+	});
+	const cookies = sent.headers.getSetCookie();
+	expect(cookies).toHaveLength(2);
+	expect(cookies[0]).toContain(challengeCookie);
+	expect(cookies[1]).toContain("__Secure-serakki.registration=");
+	for (const cookie of cookies) {
+		expect(cookie).toContain("SameSite=Lax");
+		expect(cookie).toContain("HttpOnly");
+		expect(cookie).not.toContain("Domain=");
+		expect(cookie).not.toContain("Partitioned");
+	}
+	expect(
+		(
+			await fixture.registrationCallbackFn(
+				new Request(`${appOrigin}/api/registration/callback`, {
+					headers: {
+						Cookie: sessionCookie,
+					},
+				}),
+			)
+		).headers.get("location"),
+	).toBe(`${appOrigin}/register?complete=1`);
+	expect(connectFn).not.toHaveBeenCalled();
 });
 
-it("uses canonical account route/search contracts for registration dispatch and callback destinations", async () => {
-	const database = new Kysely<Database>({
-		dialect: new PostgresDialect({
-			pool: new Pool(),
-		}),
-	});
-	await database.destroy();
-	const app = await Effect.runPromise(
-		createRegistrationApiFx({
-			database,
-			authBaseUrl: "https://auth.serakki.test",
-			cookieSecret: "registration-test-secret-at-least-32-characters",
-			myOrigin: "https://my.serakki.test",
-			apiOrigin: "https://api.serakki.test",
-			termsVersion: "2026-10-15",
-			runPromiseFn: (operation) => Effect.runPromise(operation),
-		}),
-	);
-	const sent = await app.request("/", {
-		method: "POST",
-		headers: {
-			Origin: "https://my.serakki.test",
-			"Content-Type": "application/json",
+it("rejects unchecked Terms and caller-supplied identity, roles or destinations before sending any email", async () => {
+	const fixture = await createCloudFixtureFn();
+	for (const body of [
+		{
+			email: "player@example.test",
+			terms: false,
+			version: "2026-10-15",
 		},
-		body: JSON.stringify({
+		{
 			email: "player@example.test",
 			terms: true,
 			version: "2026-10-15",
+			role: "root",
+		},
+		{
+			email: "player@example.test",
+			terms: true,
+			version: "2026-10-15",
+			user: "other",
+		},
+		{
+			email: "player@example.test",
+			terms: true,
+			version: "2026-10-15",
+			callbackURL: "https://foreign.test/",
+		},
+	])
+		expect(
+			(await fixture.invokeFn(fixture.registration.registrationRequestFn, body)).status,
+		).toBe(400);
+	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+});
+
+it("exchanges the Managed Auth verifier on the protocol route and rejects an invalid verifier despite another signed-in session", async () => {
+	const fixture = await createCloudFixtureFn();
+	const exchange = await fixture.registrationCallbackFn(
+		new Request(
+			`${appOrigin}/api/registration/callback?neon_auth_session_verifier=valid-verifier`,
+			{
+				headers: {
+					Cookie: challengeCookie,
+				},
+			},
+		),
+	);
+	expect(exchange.status).toBe(302);
+	expect(exchange.headers.get("location")).toBe(`${appOrigin}/api/registration/callback`);
+	expect(exchange.headers.getSetCookie()).toEqual([
+		expect.stringContaining(sessionCookie),
+		expect.any(String),
+	]);
+	expect(exchange.headers.getSetCookie().join(";")).not.toContain("Partitioned");
+	const callbackRequest = fixture.upstreamFn.mock.calls[0]?.[0];
+	expect(
+		new URL(
+			callbackRequest instanceof Request ? callbackRequest.url : String(callbackRequest),
+		).searchParams.get("neon_auth_session_verifier"),
+	).toBe("valid-verifier");
+	const invalid = await fixture.registrationCallbackFn(
+		new Request(`${appOrigin}/api/registration/callback?neon_auth_session_verifier=invalid`, {
+			headers: {
+				Cookie: sessionCookie,
+			},
 		}),
-	});
-	expect(sent.status).toBe(200);
-	expect(await callback.dispatches[0]?.json()).toMatchObject({
-		callbackURL: "https://api.serakki.test/api/registration/callback",
-		newUserCallbackURL: "https://api.serakki.test/api/registration/callback",
-		errorCallbackURL: "https://my.serakki.test/register/?error=link",
-	});
-	expect((await app.request("/callback")).headers.get("location")).toBe(
-		"https://my.serakki.test/register/?complete=1",
 	);
-	callback.fail = true;
-	expect((await app.request("/callback")).headers.get("location")).toBe(
-		"https://my.serakki.test/register/?error=link",
+	expect(invalid.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
+});
+
+it("reports unconfigured Auth after rejecting foreign-origin account requests", async () => {
+	const fixture = await createCloudFixtureFn({
+		authConfigured: false,
+	});
+	const input = {
+		email: "player@example.test",
+		terms: true,
+		version: "2026-10-15",
+	};
+	expect((await fixture.invokeFn(fixture.registration.registrationRequestFn, input)).status).toBe(
+		503,
 	);
+	expect(
+		(
+			await fixture.invokeFn(
+				fixture.registration.registrationRequestFn,
+				input,
+				fixture.requestFn("POST", "https://foreign.test"),
+			)
+		).status,
+	).toBe(403);
+	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+});
+
+it("rejects caller identity and role fields at the completion boundary before Auth or SQL", async () => {
+	const fixture = await createCloudFixtureFn({
+		connectionString: "postgresql://missing@127.0.0.1:1/missing",
+	});
+	const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn, {
+		user: "other",
+		role: "root",
+	});
+	expect(response.status).toBe(400);
+	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+});
+
+it("preserves managed session refresh cookies when a signed-in caller has no valid acceptance receipt", async () => {
+	const connectFn = vi.spyOn(Pool.prototype, "connect");
+	const fixture = await createCloudFixtureFn({
+		connectionString: "postgresql://missing@127.0.0.1:1/missing",
+		sessionCookies: [
+			`${sessionCookie}; Path=/; HttpOnly; Secure`,
+			`${challengeCookie}; Path=/; HttpOnly; Secure`,
+		],
+	});
+	const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn);
+	expect(response.status).toBe(401);
+	expect(response.headers.getSetCookie()).toEqual(
+		expect.arrayContaining([
+			expect.stringContaining(sessionCookie),
+			expect.stringContaining(challengeCookie),
+		]),
+	);
+	expect(connectFn).not.toHaveBeenCalled();
 });

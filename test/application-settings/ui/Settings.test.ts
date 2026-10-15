@@ -11,29 +11,29 @@ import { buttonByText, linkByText, renderSettings } from "./Settings.test/fixtur
 describe("Settings", () => {
 	it("routes section tabs without adding Settings pages to Back history", async () => {
 		const { container, router } = await renderSettings([
-			"/main-menu",
-			"/settings",
+			"/desktop/main-menu",
+			"/desktop/settings",
 		]);
 
-		expect(router.state.location.pathname).toBe("/settings/common");
+		expect(router.state.location.pathname).toBe("/desktop/settings/common");
 		expect(container.querySelector('[data-ui="SettingsCommon"]')).not.toBeNull();
 		await act(async () => linkByText(container, "Game").click());
-		expect(router.state.location.pathname).toBe("/settings/game");
+		expect(router.state.location.pathname).toBe("/desktop/settings/game");
 		expect(container.querySelector('[data-ui="SettingsGame"]')).not.toBeNull();
 		await act(async () => linkByText(container, "Sound").click());
-		expect(router.state.location.pathname).toBe("/settings/sound");
+		expect(router.state.location.pathname).toBe("/desktop/settings/sound");
 		expect(container.querySelector('[data-ui="SettingsSound"]')).not.toBeNull();
 		await act(async () => linkByText(container, "Dev").click());
-		expect(router.state.location.pathname).toBe("/settings/dev");
+		expect(router.state.location.pathname).toBe("/desktop/settings/dev");
 		expect(container.querySelector('[data-ui="SettingsDev"]')).not.toBeNull();
 
 		await act(async () => buttonByText(container, "Back").click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
 	});
 
 	it("loads developer capabilities only after the Dev section mounts", async () => {
 		const { container, readCliStatus, readCompletionStatus } = await renderSettings([
-			"/settings/common",
+			"/desktop/settings/common",
 		]);
 
 		await act(async () => Promise.resolve());
@@ -48,8 +48,8 @@ describe("Settings", () => {
 	it("changes the window mode, then returns through history with Escape", async () => {
 		const { container, deferred, router, writeWindowMode } = await renderSettings(
 			[
-				"/main-menu",
-				"/settings",
+				"/desktop/main-menu",
+				"/desktop/settings",
 			],
 			{
 				deferWindowMode: true,
@@ -84,31 +84,33 @@ describe("Settings", () => {
 			);
 			await Promise.resolve();
 		});
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
 	});
 
 	it("returns to the exact game route through the Back action", async () => {
 		const { container, router } = await renderSettings([
-			"/game/package:menu",
-			"/settings",
+			"/desktop/game/package:menu",
+			"/desktop/settings",
 		]);
 
 		await act(async () => buttonByText(container, "Back").click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/game/package:menu"));
+		await vi.waitFor(() =>
+			expect(router.state.location.pathname).toBe("/desktop/game/package:menu"),
+		);
 	});
 
 	it("falls back to the main menu when Settings was opened directly", async () => {
 		const { container, router } = await renderSettings([
-			"/settings",
+			"/desktop/settings",
 		]);
 
 		await act(async () => buttonByText(container, "Back").click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
 	});
 
 	it("deduplicates same-tick exits and releases the action after rejected navigation", async () => {
 		const { container, router } = await renderSettings([
-			"/settings",
+			"/desktop/settings",
 		]);
 		const navigate = vi
 			.spyOn(router, "navigate")
@@ -126,7 +128,7 @@ describe("Settings", () => {
 		expect(button.disabled).toBe(false);
 
 		await act(async () => button.click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
 		expect(navigate).toHaveBeenCalledTimes(2);
 	});
 });

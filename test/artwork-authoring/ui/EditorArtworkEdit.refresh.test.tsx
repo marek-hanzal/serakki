@@ -134,7 +134,7 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () =>
 			createElement(
 				EditorProjectReplacementBoundary,
@@ -161,7 +161,7 @@ it("drains admitted artwork commit and publication before hard Refresh", async (
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/editor/artwork-refresh-session/artwork/item-water/edit",
+				"/desktop/studio/artwork-refresh-session/artwork/item-water/edit",
 			],
 		}),
 		defaultPendingMs: 60000,

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
@@ -160,6 +161,8 @@ const EditorAudioResourceEdit = ({
 	readonly resource: ProjectResourceSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const controller = useEditorResourceMetadataEditController({
@@ -173,11 +176,8 @@ const EditorAudioResourceEdit = ({
 					<EditorSectionNavigation
 						leading={
 							<EditorHistoryBackButton
-								to={
-									type === "music"
-										? "/editor/$projectId/music"
-										: "/editor/$projectId/sfx"
-								}
+								from={studioEntry}
+								to={type === "music" ? "./music" : "./sfx"}
 								params={{
 									projectId: project.projectId,
 								}}
@@ -205,10 +205,11 @@ const EditorAudioResourceEdit = ({
 			title={<h1 className="truncate text-xl font-semibold">{resource.title}</h1>}
 			leading={
 				<EditorHistoryBackButton
+					from={studioEntry}
 					to={
 						type === "music"
-							? "/editor/$projectId/music/$resourceUid/$sectionId"
-							: "/editor/$projectId/sfx/$resourceUid/$sectionId"
+							? "./music/$resourceUid/$sectionId"
+							: "./sfx/$resourceUid/$sectionId"
 					}
 					params={{
 						projectId: project.projectId,
@@ -341,6 +342,8 @@ export const EditorAudioResourceDetail = ({
 	type,
 	section,
 }: EditorAudioResourceDetailProps) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const resource = project.resources.find(
 		(candidate) => candidate.uid === resourceUid && candidate.type === type,
@@ -352,15 +355,14 @@ export const EditorAudioResourceDetail = ({
 	const translator = useTranslator();
 	const editRef = useEditorEditShortcut();
 	const to =
-		type === "music"
-			? "/editor/$projectId/music/$resourceUid/$sectionId"
-			: "/editor/$projectId/sfx/$resourceUid/$sectionId";
+		type === "music" ? "./music/$resourceUid/$sectionId" : "./sfx/$resourceUid/$sectionId";
 	const navigateFn = useNavigate();
 	useSectionShortcuts({
 		enabled: resource !== undefined && section !== "edit",
 		options: AudioDetailSections,
 		onSelectFn: (tab) => {
 			void navigateFn({
+				from: studioEntry,
 				to,
 				params: {
 					projectId: project.projectId,
@@ -385,11 +387,8 @@ export const EditorAudioResourceDetail = ({
 				<EditorSectionNavigation
 					leading={
 						<EditorHistoryBackButton
-							to={
-								type === "music"
-									? "/editor/$projectId/music"
-									: "/editor/$projectId/sfx"
-							}
+							from={studioEntry}
+							to={type === "music" ? "./music" : "./sfx"}
 							params={{
 								projectId: project.projectId,
 							}}
@@ -406,6 +405,7 @@ export const EditorAudioResourceDetail = ({
 					action={
 						resource === undefined ? undefined : (
 							<PrimaryButtonLink
+								from={studioEntry}
 								ref={editRef}
 								to={to}
 								params={{
@@ -442,6 +442,7 @@ export const EditorAudioResourceDetail = ({
 								placement="bottom"
 							>
 								<LinkButtonLink
+									from={studioEntry}
 									to={to}
 									params={{
 										projectId: project.projectId,
@@ -521,6 +522,7 @@ export const EditorAudioResourceDetail = ({
 										)}
 										action={
 											<LinkButtonLink
+												from={studioEntry}
 												className="inline-flex items-center gap-1.5"
 												to={to}
 												params={{

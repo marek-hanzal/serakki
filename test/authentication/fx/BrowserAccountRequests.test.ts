@@ -8,7 +8,43 @@ import { completeBrowserRegistrationFx } from "~/registration/fx/completeBrowser
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { RegistrationError } from "~/registration/error/RegistrationError";
 
-const apiUrl = "https://api.serakki.test/api";
+vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+	authLoginFn: ({
+		fetch: fetchFn,
+		signal,
+	}: {
+		readonly fetch: typeof fetch;
+		readonly signal: AbortSignal;
+	}) =>
+		fetchFn("/_serverFn/auth-login", {
+			signal,
+		}),
+}));
+vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+	registrationRequestFn: ({
+		fetch: fetchFn,
+		signal,
+	}: {
+		readonly fetch: typeof fetch;
+		readonly signal: AbortSignal;
+	}) =>
+		fetchFn("/_serverFn/registration-request", {
+			signal,
+		}),
+	registrationCompleteFn: async ({
+		fetch: fetchFn,
+		signal,
+	}: {
+		readonly fetch: typeof fetch;
+		readonly signal: AbortSignal;
+	}) => {
+		const response = await fetchFn("/_serverFn/registration-complete", {
+			signal,
+		});
+		return response.ok ? response.json() : response;
+	},
+}));
+
 const requests: readonly {
 	readonly name: string;
 	readonly unavailable: HostedAuthError | RegistrationError;
@@ -23,7 +59,6 @@ const requests: readonly {
 		}),
 		requestFx: (fetchFn) =>
 			requestBrowserLoginFx({
-				apiUrl,
 				fetchFn,
 				input: {
 					email: "player@example.test",
@@ -37,7 +72,6 @@ const requests: readonly {
 		}),
 		requestFx: (fetchFn) =>
 			requestBrowserRegistrationFx({
-				apiUrl,
 				fetchFn,
 				input: {
 					email: "player@example.test",
@@ -53,7 +87,6 @@ const requests: readonly {
 		}),
 		requestFx: (fetchFn) =>
 			completeBrowserRegistrationFx({
-				apiUrl,
 				fetchFn,
 			}),
 	},
@@ -97,7 +130,7 @@ for (const { name, requestFx, unavailable } of requests) {
 	);
 }
 
-it.effect("registration HTTP conflict retains the terms failure after shared transport", () =>
+it.effect("registration server rejection retains the terms failure after shared transport", () =>
 	Effect.gen(function* () {
 		const fetchFn = vi.fn<typeof fetch>(
 			async () =>
@@ -106,7 +139,6 @@ it.effect("registration HTTP conflict retains the terms failure after shared tra
 				}),
 		);
 		const error = yield* requestBrowserRegistrationFx({
-			apiUrl,
 			fetchFn,
 			input: {
 				email: "player@example.test",
@@ -122,7 +154,7 @@ it.effect("registration HTTP conflict retains the terms failure after shared tra
 	}),
 );
 
-it.effect("completion body decoding retains the fetch cancellation signal after headers", () =>
+it.effect("completion RPC decoding retains the cancellation signal until its value settles", () =>
 	Effect.gen(function* () {
 		let signal: AbortSignal | null | undefined;
 		let resolveBodyFn: ((body: unknown) => void) | undefined;
@@ -142,7 +174,6 @@ it.effect("completion body decoding retains the fetch cancellation signal after 
 			return response;
 		});
 		const fiber = yield* completeBrowserRegistrationFx({
-			apiUrl,
 			fetchFn,
 		}).pipe(Effect.forkChild);
 		yield* Deferred.await(decoding);
@@ -158,7 +189,7 @@ it.effect("completion body decoding retains the fetch cancellation signal after 
 	}),
 );
 
-it.effect("completion body decoding shares the request timeout after headers", () =>
+it.effect("completion RPC decoding shares the request deadline after transport headers", () =>
 	Effect.gen(function* () {
 		let signal: AbortSignal | null | undefined;
 		const decoding = yield* Deferred.make<void>();
@@ -176,7 +207,6 @@ it.effect("completion body decoding shares the request timeout after headers", (
 			return response;
 		});
 		const fiber = yield* completeBrowserRegistrationFx({
-			apiUrl,
 			fetchFn,
 		}).pipe(Effect.exit, Effect.forkChild);
 		yield* Deferred.await(decoding);

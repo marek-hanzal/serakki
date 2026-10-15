@@ -137,7 +137,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: Shell,
 		loader: ({ params }) =>
 			params.projectId === "project-two" ? navigationLoader?.() : undefined,
@@ -157,7 +157,7 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/editor/project-one/draft",
+				"/desktop/studio/project-one/draft",
 			],
 		}),
 		defaultPendingMs: 60_000,

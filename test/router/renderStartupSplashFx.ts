@@ -21,7 +21,7 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
-import { Route as StartupRouteDefinition } from "~/@routes/index";
+import { Route as StartupRouteDefinition } from "~/@routes/desktop/index";
 import type { LauncherStartup } from "~/launcher/type/LauncherStartup";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
 import { LauncherVisualReadyAtom } from "~/launcher/atom/LauncherVisualReadyAtom";
@@ -97,7 +97,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			});
 			const indexRoute = createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/",
+				path: "/desktop",
 				component: StartupSplash,
 				...(onFailureFn === undefined
 					? {}
@@ -111,7 +111,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			});
 			const mainMenuRoute = createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/main-menu",
+				path: "/desktop/main-menu",
 				component: () => createElement("div", null, "Main menu route"),
 			});
 			const router = createRouter({
@@ -121,7 +121,7 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 				]),
 				history: createMemoryHistory({
 					initialEntries: [
-						"/",
+						"/desktop",
 					],
 				}),
 			});

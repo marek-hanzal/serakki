@@ -113,7 +113,7 @@ describe("StartupSplash", () => {
 
 		await act(async () => vi.advanceTimersByTime(10_000));
 		expect(harness.container.querySelector('[data-ui="StartupLoading"]')).not.toBeNull();
-		expect(harness.router.state.location.pathname).toBe("/");
+		expect(harness.router.state.location.pathname).toBe("/desktop");
 
 		await act(async () => resolveBootstrapFn(readyResult));
 		await vi.waitFor(() =>
@@ -123,10 +123,12 @@ describe("StartupSplash", () => {
 		expect(harness.container.querySelector('[data-ui="StartupSplashReveal"]')).not.toBeNull();
 		expect(harness.container.textContent).toContain("Press Esc to continue");
 		await act(async () => vi.advanceTimersByTime(4_000));
-		expect(harness.router.state.location.pathname).toBe("/");
+		expect(harness.router.state.location.pathname).toBe("/desktop");
 
 		await act(async () => vi.advanceTimersByTime(1_000));
-		await vi.waitFor(() => expect(harness.router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() =>
+			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
+		);
 	});
 
 	it("uses Escape to complete the splash before navigating", async () => {
@@ -155,7 +157,9 @@ describe("StartupSplash", () => {
 		await vi.waitFor(() =>
 			expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true),
 		);
-		await vi.waitFor(() => expect(harness.router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() =>
+			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
+		);
 	});
 
 	it("uses a splash click to continue without changing the Escape hint", async () => {
@@ -178,7 +182,9 @@ describe("StartupSplash", () => {
 		await vi.waitFor(() =>
 			expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true),
 		);
-		await vi.waitFor(() => expect(harness.router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() =>
+			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
+		);
 	});
 
 	it("completes automatically after the minimum visible duration", async () => {
@@ -197,7 +203,9 @@ describe("StartupSplash", () => {
 		await vi.waitFor(() =>
 			expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true),
 		);
-		await vi.waitFor(() => expect(harness.router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() =>
+			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
+		);
 	});
 
 	it("shows a rejected navigation and retries it without leaving the splash stuck", async () => {
@@ -218,7 +226,7 @@ describe("StartupSplash", () => {
 		await vi.waitFor(() =>
 			expect(harness.container.textContent).toContain(navigationFailure.message),
 		);
-		expect(harness.router.state.location.pathname).toBe("/");
+		expect(harness.router.state.location.pathname).toBe("/desktop");
 		expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(false);
 		const retry = Array.from(harness.container.querySelectorAll("button")).find(
 			(button) => button.textContent === "Retry",
@@ -226,7 +234,9 @@ describe("StartupSplash", () => {
 		if (!(retry instanceof HTMLButtonElement)) throw new Error("Retry button missing.");
 		await act(async () => retry.click());
 
-		await vi.waitFor(() => expect(harness.router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() =>
+			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
+		);
 		expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true);
 	});
 
@@ -248,7 +258,7 @@ describe("StartupSplash", () => {
 		await vi.waitFor(() => expect(harness.container.textContent).toContain("catalog failed"));
 		await act(async () => harness.resolveVisible(performance.now()));
 		await act(async () => vi.advanceTimersByTime(6_000));
-		expect(harness.router.state.location.pathname).toBe("/");
+		expect(harness.router.state.location.pathname).toBe("/desktop");
 		const retry = Array.from(harness.container.querySelectorAll("button")).find(
 			(button) => button.textContent === "Retry",
 		);
@@ -259,7 +269,9 @@ describe("StartupSplash", () => {
 			expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull(),
 		);
 		await act(async () => vi.advanceTimersByTime(5_000));
-		await vi.waitFor(() => expect(harness.router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() =>
+			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
+		);
 	});
 });
 

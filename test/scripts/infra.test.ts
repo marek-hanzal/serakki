@@ -141,9 +141,6 @@ describe("Bunny infrastructure command admission", () => {
 		const suffix = environment === "dev" ? ".dev.example.test" : ".example.test";
 		expect(requests.map((call) => call.args.at(-1))).toEqual([
 			environment === "dev" ? "https://dev.example.test/" : "https://example.test/",
-			`https://my${suffix}/`,
-			`https://studio${suffix}/`,
-			`https://game${suffix}/`,
 			`https://api${suffix}/health`,
 			`https://public${suffix}/catalog.json`,
 			`https://public${suffix}/health.json`,
@@ -860,20 +857,24 @@ describe("Bunny infrastructure command admission", () => {
 		expect(calls.at(-1)?.args).toContain("apply");
 	});
 
-	it("keeps the local listener behind successful migration execution", async () => {
-		await expect(
-			runFn("web-api-preview", [], {
-				DATABASE_URL: "postgres://fixture",
+	it("keeps the preview listener behind successful migration execution", async () => {
+		await runFn(
+			"web-migration-build",
+			[
+				"preview",
+			],
+			{
 				FAIL_LOCAL_MIGRATION: "1",
-			}),
-		).rejects.toThrow();
+			},
+		);
+		await expect(runFn("preview-web-app")).rejects.toThrow();
 		const builds = (await callsFn()).filter((call) => call.args[0] === "vite");
 		expect(builds).toHaveLength(1);
 		expect(builds[0]?.args).toContain("src/application-build/config/MigrationViteConfig.ts");
 	});
 
 	it.each([
-		"api",
+		"app",
 		"migration",
 	])("keeps failed %s builds ahead of every upload", async (target) => {
 		await prepareDeployFn(root);
@@ -938,12 +939,43 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await readFile(join(root, "Argcfile.sh"), "utf8")).endsWith(tail)).toBe(true);
 	});
 
+	it("builds the native Start host with current Site metadata and ignores inherited cloud selection", async () => {
+		await prepareDeployFn(root);
+		await runFn("start-build", [], {
+			SERAKKI_HOST: "cloud",
+			SERAKKI_ASSET_ORIGIN: "https://cdn.example.test",
+			SERAKKI_AUTH_SECRET: "inherited-session-secret",
+			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+		});
+		const calls = await callsFn();
+		expect(calls.map((call) => call.args[0])).toEqual([
+			"tsx",
+			"vite",
+		]);
+		expect(calls[0]?.args).toContain("src/site-build/main.ts");
+		expect(calls[1]?.env.SERAKKI_HOST).toBe("local");
+		expect(calls[1]?.env.SERAKKI_ASSET_ORIGIN).toBeUndefined();
+		expect(
+			calls.every(
+				(call) =>
+					call.env.SERAKKI_AUTH_SECRET === undefined &&
+					call.env.SERAKKI_PREMIUM_KEY === undefined,
+			),
+		).toBe(true);
+	});
+
 	it("keeps the premium signing key out of direct website preparation and build processes", async () => {
 		await prepareDeployFn(root);
-		await runFn("website-build", [], {
-			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
-			SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
-		});
+		await runFn(
+			"app-build",
+			[
+				"local",
+			],
+			{
+				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+				SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
+			},
+		);
 		const builds = (await callsFn()).filter((call) =>
 			[
 				"tsx",
@@ -951,7 +983,7 @@ describe("Bunny infrastructure command admission", () => {
 				"tsc",
 			].includes(call.args[0] ?? ""),
 		);
-		expect(builds).toHaveLength(6);
+		expect(builds).toHaveLength(2);
 		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
 	});
@@ -984,7 +1016,7 @@ describe("Bunny infrastructure command admission", () => {
 				"depcruise",
 			].includes(call.args[0] ?? ""),
 		);
-		expect(builds.filter((call) => call.args[0] === "vite")).toHaveLength(8);
+		expect(builds.filter((call) => call.args[0] === "vite")).toHaveLength(2);
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.S3SYNC_ACCESS_KEY === undefined)).toBe(true);
@@ -1052,10 +1084,10 @@ describe("Bunny infrastructure command admission", () => {
 			const build = (await callsFn()).find((call) => call.args[0] === "vite");
 			const suffix = environment === "dev" ? ".dev.example.test" : ".example.test";
 			expect(build?.env).toMatchObject({
-				VITE_SERAKKI_API_URL: `https://api${suffix}/api`,
-				VITE_SERAKKI_MY_URL: `https://my${suffix}`,
-				VITE_SERAKKI_GAME_URL: `https://game${suffix}`,
-				VITE_SERAKKI_STUDIO_URL: `https://studio${suffix}`,
+				SERAKKI_APP_ORIGIN:
+					environment === "dev" ? "https://dev.example.test" : "https://example.test",
+				SERAKKI_ASSET_ORIGIN: `https://cdn${suffix}`,
+				SERAKKI_HOST: "cloud",
 				SERAKKI_PUBLIC_ORIGIN: `https://public${suffix}`,
 				SERAKKI_PREMIUM_ORIGIN: `https://premium${suffix}`,
 				SERAKKI_COMMUNITY_ORIGIN: `https://community${suffix}`,
@@ -1103,9 +1135,8 @@ describe("Bunny infrastructure command admission", () => {
 		"preview",
 	])("selects %s catalog origins without obtaining cloud credentials", async (environment) => {
 		await prepareDeployFn(root);
-		await runFn("web-target-build", [
+		await runFn("app-build", [
 			environment,
-			"game",
 		]);
 		const build = (await callsFn()).find((call) => call.args[0] === "vite");
 		const origins =
@@ -1127,7 +1158,7 @@ describe("Bunny infrastructure command admission", () => {
 			VITE_SERAKKI_CATALOG_URLS: JSON.stringify(origins),
 		});
 		expect(
-			(await callsFn()).every((call) => call.args[0] === "vite" || call.args[0] === "tsc"),
+			(await callsFn()).every((call) => call.args[0] === "vite" || call.args[0] === "tsx"),
 		).toBe(true);
 	});
 });

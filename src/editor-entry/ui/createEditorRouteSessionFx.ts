@@ -14,7 +14,8 @@ export namespace createEditorRouteSessionFx {
 	export interface Props {
 		readonly context: RootContext;
 		readonly router: AnyRouter;
-		readonly projectRoute: AnyRoute;
+		readonly projectRoute?: AnyRoute;
+		readonly retireCommandsFx?: Effect.Effect<void>;
 	}
 }
 
@@ -23,6 +24,7 @@ export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx"
 	context,
 	router,
 	projectRoute,
+	retireCommandsFx = Effect.void,
 }: createEditorRouteSessionFx.Props) {
 	const owner = yield* Effect.promise(() =>
 		context.rendererRuntime.runPromise(
@@ -88,21 +90,22 @@ export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx"
 						}),
 					),
 	};
-	const onEnterFn = projectRoute.options.onEnter;
-	const onStayFn = projectRoute.options.onStay;
-	const onLeaveFn = projectRoute.options.onLeave;
-	projectRoute.update({
-		onEnter: (match) => {
-			if (!controller.signal.aborted) onEnterFn?.(match);
-		},
-		onStay: (match) => {
-			if (!controller.signal.aborted) onStayFn?.(match);
-		},
-		onLeave: (match) => {
-			if (!controller.signal.aborted) onLeaveFn?.(match);
-		},
-	});
-
+	if (projectRoute !== undefined) {
+		const onEnterFn = projectRoute.options.onEnter;
+		const onStayFn = projectRoute.options.onStay;
+		const onLeaveFn = projectRoute.options.onLeave;
+		projectRoute.update({
+			onEnter: (match) => {
+				if (!controller.signal.aborted) onEnterFn?.(match);
+			},
+			onStay: (match) => {
+				if (!controller.signal.aborted) onStayFn?.(match);
+			},
+			onLeave: (match) => {
+				if (!controller.signal.aborted) onLeaveFn?.(match);
+			},
+		});
+	}
 	router.update({
 		context: {
 			...router.options.context,
@@ -130,13 +133,18 @@ export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx"
 					...pending,
 				]),
 			);
-			yield* owner.releaseCurrentFx.pipe(
-				Effect.catchCause((cause) => {
-					const failure = readExactCauseFailureFn(cause);
-					// This Scope edge promotes an isolated rejection; every other Cause remains intact as the defect payload.
-					return Effect.die(Option.isSome(failure) ? failure.value : cause);
-				}),
+			yield* retireCommandsFx.pipe(
+				Effect.ensuring(
+					owner.releaseCurrentFx.pipe(
+						Effect.catchCause((cause) => {
+							const failure = readExactCauseFailureFn(cause);
+							// This Scope edge promotes an isolated rejection; every other Cause remains intact as the defect payload.
+							return Effect.die(Option.isSome(failure) ? failure.value : cause);
+						}),
+					),
+				),
 			);
 		}),
 	);
+	return execution;
 });

@@ -47,13 +47,8 @@ describe("Terraform publication admission", () => {
 				],
 			},
 		});
-		for (const target of [
-			"site",
-			"my",
-			"studio",
-			"game",
-		] as const)
-			expect(deployment.files[target]["index.html"]).toBeDefined();
+		expect(deployment.files.site["index.html"]).toBeDefined();
+		expect(deployment.files.cdn["assets/main.js"]).toBeDefined();
 		expect(deployment.files.community["catalog.json"]).toBeDefined();
 		await expect(readFile(`${destination}.pending`)).rejects.toMatchObject({
 			code: "ENOENT",
@@ -137,10 +132,23 @@ describe("Terraform publication admission", () => {
 
 	it("rejects a missing hosted SPA shell before admitting its HTML", async () => {
 		fixture = await createFixtureFn();
-		await rm(join(fixture.outputDirectory, "game", "_shell.html"));
+		await rm(join(fixture.outputDirectory, "site", "_shell.html"));
 		await expect(fixture.prepareFn()).rejects.toThrow(
-			"Missing game HTML entrypoint or SPA shell",
+			"Missing root HTML entrypoint or SPA shell",
 		);
+	});
+
+	it("rejects application documents in the asset CDN before granting publication authority", async () => {
+		fixture = await createFixtureFn();
+		await fixture.writeFn("cdn/index.html", "<html>misrouted document</html>");
+		await expect(fixture.prepareFn()).rejects.toThrow(
+			"Application CDN cannot publish documents",
+		);
+		await expect(
+			readFile(join(fixture.outputDirectory, "deployment.json")),
+		).rejects.toMatchObject({
+			code: "ENOENT",
+		});
 	});
 
 	it("retires the previous deployment admission when a rebuilt artifact fails validation", async () => {

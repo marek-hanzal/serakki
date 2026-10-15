@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { ArrowUpRight } from "lucide-react";
 import { match } from "ts-pattern";
 import type { GraphEdge, GraphOperation } from "~/graph/type/GraphFacts";
@@ -14,6 +15,8 @@ export const GraphOriginLink = ({
 	readonly edge: GraphEdge;
 	readonly operation?: GraphOperation;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const annotations = edge.annotations;
@@ -119,9 +122,10 @@ export const GraphOriginLink = ({
 			if (index !== undefined) location.push(`${translator.textFn(label)} ${index + 1}`);
 		return (
 			<ButtonLink
+				from={studioEntry}
 				className={className}
 				data-ui="EditorGraphOriginLink"
-				to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+				to="./editor/items/$itemUid/form/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: owner.uid,
@@ -150,9 +154,10 @@ export const GraphOriginLink = ({
 		if (template === undefined) return null;
 		return (
 			<ButtonLink
+				from={studioEntry}
 				className={className}
 				data-ui="EditorGraphOriginLink"
-				to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+				to="./templates/$templateUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					templateUid: template.uid,
@@ -172,9 +177,10 @@ export const GraphOriginLink = ({
 	if (edge.kind === "start-space" || edge.kind === "start-template")
 		return (
 			<ButtonLink
+				from={studioEntry}
 				className={className}
 				data-ui="EditorGraphOriginLink"
-				to="/editor/$projectId/project/form/$sectionId"
+				to="./project/form/$sectionId"
 				params={{
 					projectId: project.projectId,
 					sectionId: "board",

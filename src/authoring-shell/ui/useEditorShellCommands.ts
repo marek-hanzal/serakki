@@ -2,7 +2,7 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { useAtomSet } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
@@ -50,6 +50,18 @@ export const useEditorShellCommands = ({
 		mode: "promise",
 	});
 	const [exitPending, setExitPendingFn] = useState(false);
+	const lifetimeRef = useRef<AbortController | undefined>(undefined);
+	// Retirement revokes this shell's handoff without canceling the accepted writes it joins.
+	useLayoutEffect(() => {
+		const lifetime = new AbortController();
+		lifetimeRef.current = lifetime;
+		setExitPendingFn(false);
+		return () => lifetime.abort();
+	}, [
+		projectId,
+		owner,
+		hostNavigation,
+	]);
 	const refresh = useEditorProjectRefreshController({
 		blocked: exitPending,
 		projectId,
@@ -57,17 +69,27 @@ export const useEditorShellCommands = ({
 
 	const closeFn = useCallback(
 		async (reason: "exit" | "back") => {
+			const signal = lifetimeRef.current?.signal;
+			if (signal === undefined || signal.aborted) return;
 			if (exitPending || refresh.pending || writeAdmission.isNavigationBlockedFn()) return;
 			setExitPendingFn(true);
 			try {
-				if (!(await owner.requestLeaveFn())) return;
-				await waitForProjectWritesFn(undefined);
-				if (writeAdmission.isNavigationBlockedFn()) return;
-				await hostNavigation.leaveFn(reason);
+				if (!(await owner.requestLeaveFn()) || signal.aborted) return;
+				while (true) {
+					await waitForProjectWritesFn(undefined);
+					if (signal.aborted || writeAdmission.isNavigationBlockedFn()) return;
+					owner.refreshFn();
+					if (!owner.getSnapshotFn().hasDirtySession) {
+						await hostNavigation.leaveFn(reason, signal);
+						return;
+					}
+					// Save or Discard may admit more work; settle it before checking current drafts again.
+					if (!(await owner.requestLeaveFn()) || signal.aborted) return;
+				}
 			} catch {
 				// A failed write wait or host leave keeps the Editor available for another attempt.
 			} finally {
-				setExitPendingFn(false);
+				if (!signal.aborted) setExitPendingFn(false);
 			}
 		},
 		[

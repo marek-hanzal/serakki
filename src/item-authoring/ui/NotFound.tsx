@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useLocation } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -11,6 +12,8 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Presents one missing canonical item route without duplicating navigation chrome. */
 export const NotFound = ({ uid }: { readonly uid: string }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const pathname = useLocation({
@@ -45,7 +48,8 @@ export const NotFound = ({ uid }: { readonly uid: string }) => {
 				<EditorSectionNavigation
 					leading={
 						<EditorHistoryBackButton
-							to="/editor/$projectId/editor/items/list"
+							from={studioEntry}
+							to="./editor/items/list"
 							params={{
 								projectId: project.projectId,
 							}}

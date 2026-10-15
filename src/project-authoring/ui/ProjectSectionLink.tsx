@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 
@@ -16,14 +17,17 @@ export const ProjectSectionLink = ({
 	readonly projectId: string;
 	readonly section: ProjectSectionDescriptor;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const label = translator.textFn(section.label);
 	const link = (
 		<LinkButtonLink
+			from={studioEntry}
 			to={
 				destination === "detail"
-					? "/editor/$projectId/project/detail/$sectionId"
-					: "/editor/$projectId/project/form/$sectionId"
+					? "./project/detail/$sectionId"
+					: "./project/form/$sectionId"
 			}
 			params={{
 				projectId,

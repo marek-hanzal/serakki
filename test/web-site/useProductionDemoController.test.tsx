@@ -4,10 +4,10 @@ import { createRoot } from "react-dom/client";
 import { Cause, Effect, Layer } from "effect";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { useProductionDemoController } from "../../web/site/src/production-demo/ui/useProductionDemoController";
-import type { DemoGame } from "../../web/site/src/demo-game/fx/createDemoGameFx";
+import { useProductionDemoController } from "~/production-demo/ui/useProductionDemoController";
+import type { DemoGame } from "~/demo-game/fx/createDemoGameFx";
 
-vi.mock("../../web/site/src/playground/config/websitePlayground", () => ({
+vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {
 		production: {
 			boardUid: "board",
@@ -15,7 +15,7 @@ vi.mock("../../web/site/src/playground/config/websitePlayground", () => ({
 		},
 	},
 }));
-vi.mock("../../web/site/src/demo-game/fx/createDemoGameFx", () => ({
+vi.mock("~/demo-game/fx/createDemoGameFx", () => ({
 	createDemoGameFx: () => operationFx,
 }));
 let operationFx: Effect.Effect<DemoGame, Error>;

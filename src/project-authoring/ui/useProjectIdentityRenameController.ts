@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -67,6 +68,8 @@ export namespace useProjectIdentityRenameController {
 export const useProjectIdentityRenameController = ({
 	project,
 }: useProjectIdentityRenameController.Props): useProjectIdentityRenameController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const unsavedOwner = useEditorUnsavedChangesOwner();
@@ -98,7 +101,8 @@ export const useProjectIdentityRenameController = ({
 					isNavigationPendingFn: () => router.state.status === "pending",
 					onRenamedFn: (projectId) =>
 						navigateFn({
-							to: "/editor/$projectId/project/detail/$sectionId",
+							from: studioEntry,
+							to: "./project/detail/$sectionId",
 							params: {
 								projectId,
 								sectionId: "general",
@@ -112,6 +116,7 @@ export const useProjectIdentityRenameController = ({
 			}
 		},
 		[
+			studioEntry,
 			confirming,
 			navigateFn,
 			project.config,

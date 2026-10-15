@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanupMcpHarnesses } from "~test/authoring-mcp/http/support/createMcpHarness";

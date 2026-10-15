@@ -28,7 +28,7 @@ interface BoardRouter {
 		}>;
 	};
 	readonly navigate: (options: {
-		readonly to: "/editor/$projectId/board";
+		readonly to: "/desktop/studio/$projectId/board";
 		readonly ignoreBlocker: true;
 		readonly params: {
 			readonly projectId: string;
@@ -75,7 +75,7 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 			const ownsProjectFn = (state: BoardRouter["state"], projectId: string) =>
 				state.matches.some(
 					(match) =>
-						match.routeId === "/editor/$projectId" &&
+						match.routeId === "/desktop/studio/$projectId" &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId &&
 						match.status === "success",
@@ -83,7 +83,7 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 			const isBoardOpenFn = (state: BoardRouter["state"], projectId: string) =>
 				state.matches.some(
 					(match) =>
-						match.routeId === "/editor/$projectId/board" &&
+						match.routeId === "/desktop/studio/$projectId/board" &&
 						"projectId" in match.params &&
 						match.params.projectId === projectId &&
 						match.status === "success",
@@ -133,7 +133,7 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 				yield* Effect.tryPromise({
 					try: () =>
 						router.navigate({
-							to: "/editor/$projectId/board",
+							to: "/desktop/studio/$projectId/board",
 							params: {
 								projectId,
 							},

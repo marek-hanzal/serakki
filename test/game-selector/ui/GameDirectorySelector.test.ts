@@ -59,7 +59,7 @@ describe("GameDirectorySelector", () => {
 		expect(container.querySelector('[data-ui="YourGamesEditorStatus"]')).not.toBeNull();
 		expect(container.querySelector('[data-ui="YourGamesProjectCreateOpen"]')).toBeNull();
 		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBeNull();
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 		await act(async () => {
 			document.body.dispatchEvent(
 				new KeyboardEvent("keydown", {
@@ -109,16 +109,16 @@ describe("GameDirectorySelector", () => {
 			container.querySelectorAll<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]'),
 		);
 		expect(cards.map((card) => new URL(card.href).pathname)).toEqual([
-			"/action/load-game/z-mini",
-			"/action/load-game/a-full",
+			"/desktop/action/load-game/z-mini",
+			"/desktop/action/load-game/a-full",
 		]);
 		for (const card of cards.slice(1)) {
 			expect(card.dataset.uiDisabled).toBe("true");
 			await act(async () => card.click());
-			expect(router.state.location.pathname).toBe("/games");
+			expect(router.state.location.pathname).toBe("/desktop/games");
 		}
 		await act(async () => cards[0]?.click());
-		expect(router.state.location.pathname).toBe("/action/load-game/z-mini");
+		expect(router.state.location.pathname).toBe("/desktop/action/load-game/z-mini");
 	});
 
 	it("keeps Editor projects available when the GameDirectory catalog fails", async () => {
@@ -165,7 +165,9 @@ describe("GameDirectorySelector", () => {
 		const card = container.querySelector<HTMLAnchorElement>('[data-ui="YourGamesCardOpen"]');
 		if (card === null) throw new Error("Missing project card.");
 		await act(async () => card.click());
-		expect(router.state.location.pathname).toBe("/editor/game%3Aeditor-only/editor/items/list");
+		expect(router.state.location.pathname).toBe(
+			"/desktop/studio/game%3Aeditor-only/editor/items/list",
+		);
 	});
 
 	it("keeps a shared package and project independently reachable through their own panels", async () => {
@@ -244,7 +246,9 @@ describe("GameDirectorySelector", () => {
 		);
 		expect(packageRows).toHaveLength(2);
 		expect(packageRows.every((row) => row.dataset.rowKind === "directory")).toBe(true);
-		expect(container.querySelector('a[href="/action/load-game/game%3Ashared"]')).not.toBeNull();
+		expect(
+			container.querySelector('a[href="/desktop/action/load-game/game%3Ashared"]'),
+		).not.toBeNull();
 		expect(packageRows.map((row) => row.textContent).join(" ")).toContain("Packaged title");
 		await act(async () =>
 			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
@@ -256,18 +260,20 @@ describe("GameDirectorySelector", () => {
 		expect(projectRows.every((row) => row.dataset.rowKind === "project")).toBe(true);
 		expect(projectRows[0]?.textContent).toContain("Editor title");
 		expect(
-			container.querySelector('a[href="/editor/game%3Ashared/editor/items/list"]'),
+			container.querySelector('a[href="/desktop/studio/game%3Ashared/editor/items/list"]'),
 		).not.toBeNull();
-		expect(container.querySelector('a[href="/action/load-game/game%3Ashared"]')).toBeNull();
+		expect(
+			container.querySelector('a[href="/desktop/action/load-game/game%3Ashared"]'),
+		).toBeNull();
 		await act(async () =>
 			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click(),
 		);
 		const card = container.querySelector<HTMLAnchorElement>(
-			'a[href="/action/load-game/game%3Ashared"]',
+			'a[href="/desktop/action/load-game/game%3Ashared"]',
 		);
 		if (card === null) throw new Error("Missing package card.");
 		await act(async () => card.click());
-		expect(router.state.location.pathname).toBe("/action/load-game/game%3Ashared");
+		expect(router.state.location.pathname).toBe("/desktop/action/load-game/game%3Ashared");
 	});
 
 	it("returns from the catalog to the main menu", async () => {
@@ -292,6 +298,6 @@ describe("GameDirectorySelector", () => {
 		const returnButton = layout?.lastElementChild?.querySelector("button");
 
 		await act(async () => returnButton?.click());
-		expect(router.state.location.pathname).toBe("/main-menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 	});
 });

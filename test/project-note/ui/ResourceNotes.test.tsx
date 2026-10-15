@@ -1,3 +1,4 @@
+import { resolvePath } from "@tanstack/react-router";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -43,18 +44,20 @@ vi.mock("~/ui/ui/Button", async (importOriginalFn) => ({
 		params,
 		search,
 		to,
+		from,
 		...props
 	}: {
 		children: ReactNode;
 		params: unknown;
 		search: unknown;
 		to: string;
+		from?: string;
 	} & Record<string, unknown>) =>
 		createElement(
 			"a",
 			{
 				...props,
-				href: to
+				href: resolvePath(from ?? "/", to)
 					.replace("$projectId", routeParamFn(params, "projectId"))
 					.replace("$resourceUid", routeParamFn(params, "resourceUid")),
 				"data-search": JSON.stringify(search),
@@ -81,12 +84,17 @@ vi.mock("~/ui/ui/Tooltip", () => ({
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
-import { Route as ArtworkNotesRoute } from "~/@routes/editor/$projectId/artwork/$resourceUid/detail/notes";
-import { Route as GlobalNotesRoute } from "~/@routes/editor/$projectId/notes";
+import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
+import { createStudioProjectIdNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdNotesViewFn";
 import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
+	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
+);
+const GlobalNotesRoute = createStudioProjectIdNotesViewFn("/desktop/studio/$projectId/notes");
+
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
 
@@ -117,9 +125,7 @@ afterEach(async () => {
 });
 
 const renderNotes = async (global = false) => {
-	const component = global
-		? GlobalNotesRoute.options.component
-		: ArtworkNotesRoute.options.component;
+	const component = global ? GlobalNotesRoute.component : ArtworkNotesRoute.component;
 	if (component === undefined) throw new Error("Missing Notes route.");
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -224,7 +230,7 @@ describe("resource Notes", () => {
 			'[data-ui="EditorNote"] [data-ui="EditorNoteResourceLinks"] a',
 		);
 		expect(preview?.getAttribute("href")).toBe(
-			"/editor/project-one/artwork/asset-water/detail/overview",
+			"/desktop/studio/project-one/artwork/asset-water/detail/overview",
 		);
 		expect(JSON.parse(preview?.dataset.search ?? "null")).toEqual({
 			filter: "unused",

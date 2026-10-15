@@ -1,0 +1,110 @@
+import type { RootRouteOptions } from "@tanstack/react-router";
+import { createMemoryHistory, Outlet, RouterProvider, useParams } from "@tanstack/react-router";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, vi } from "vitest";
+import { getRouter } from "../../../../src/router";
+
+vi.mock("~/site-playground/config/websitePlayground", () => ({
+	websitePlayground: {},
+	readWebsiteImageSourceFn: () => "",
+	readWebsiteResourceUrlFn: () => "",
+}));
+vi.mock("~/site-shell/ui/SiteShell", () => ({
+	SiteShell: () => null,
+}));
+vi.mock("~/site-home/ui/Home", () => ({
+	Home: () => null,
+}));
+vi.mock("~/registration/ui/Registration", () => ({
+	Registration: () => null,
+}));
+import { useHostedGameController } from "../../../../src/cloud-game/ui/useHostedGameController";
+
+/** Real keyed package retirement and native navigation around the installed owner. */
+export const mountGameRouteFn = async (returnToMyFn: () => void = () => undefined) => {
+	const controllers = new Map<string, useHostedGameController.Output>();
+	const Session = ({ packageId }: { readonly packageId: string }) => {
+		const controller = useHostedGameController({
+			packageId,
+			returnToMyFn,
+		});
+		controllers.set(packageId, controller);
+		return null;
+	};
+	const Package = () => {
+		const { packageId } = useParams({
+			from: "/my/game/$packageId",
+		});
+		return (
+			<Session
+				key={packageId}
+				packageId={packageId}
+			/>
+		);
+	};
+	const router = getRouter();
+	router.routesById["/my"].options.beforeLoad = undefined;
+	router.routesById["/my"].update({
+		component: Outlet,
+	});
+	router.routesById["/my/game"].update({
+		component: Outlet,
+	});
+	const rootOptions = {
+		component: () => <Outlet />,
+		shellComponent: ({ children }) => children,
+	} satisfies RootRouteOptions;
+	router.routeTree.update(rootOptions);
+	router.routesById["/my/game/$packageId"].update({
+		component: Package,
+	});
+	const initial = router.buildLocation({
+		to: "/my/game/$packageId/board",
+		params: {
+			packageId: "A",
+		},
+		search: {},
+	});
+	router.update({
+		context: router.options.context,
+		history: createMemoryHistory({
+			initialEntries: [
+				initial.href,
+			],
+		}),
+	});
+	const root = createRoot(document.createElement("div"));
+	await act(async () => {
+		await router.load();
+		root.render(<RouterProvider router={router} />);
+	});
+	const readControllerFn = (packageId: string) => {
+		const controller = controllers.get(packageId);
+		if (controller === undefined) throw new Error(`Missing ${packageId} controller.`);
+		return controller;
+	};
+	const waitForPlayingFn = async (packageId: string) => {
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(readControllerFn(packageId).state.kind).toBe("playing");
+		});
+	};
+	await waitForPlayingFn("A");
+	return {
+		router,
+		readControllerFn,
+		waitForPlayingFn,
+		navigateToBFn: () =>
+			act(async () => {
+				await router.navigate({
+					to: "/my/game/$packageId/board",
+					params: {
+						packageId: "B",
+					},
+					search: {},
+				});
+			}),
+		unmountFn: () => act(async () => root.unmount()),
+	};
+};

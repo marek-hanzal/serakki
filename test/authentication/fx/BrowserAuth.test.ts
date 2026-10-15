@@ -3,7 +3,24 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 
-const apiUrl = "https://api.serakki.test/api";
+vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+	authSessionFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) => {
+		const response = await fetchFn("/_serverFn/auth-session");
+		return response.ok ? response.json() : response;
+	},
+	authLogoutFn: ({
+		fetch: fetchFn,
+		signal,
+	}: {
+		readonly fetch: typeof fetch;
+		readonly signal: AbortSignal;
+	}) =>
+		fetchFn("/_serverFn/auth-logout", {
+			method: "POST",
+			signal,
+		}),
+}));
+
 const user = {
 	id: "verified-user",
 	email: "player@example.test",
@@ -15,7 +32,6 @@ it("denies product acquisition and asks the host to retain its current route aft
 	const result = await Effect.runPromise(
 		Effect.scoped(
 			createBrowserAuthFx({
-				apiUrl,
 				fetchFn: vi.fn<typeof fetch>(
 					async () =>
 						new Response(null, {
@@ -30,7 +46,12 @@ it("denies product acquisition and asks the host to retain its current route aft
 			),
 		),
 	);
-	expect(result._tag).toBe("Failure");
+	expect(result).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			reason: "session",
+		},
+	});
 	expect(mountFn).not.toHaveBeenCalled();
 	expect(requestLoginFn).toHaveBeenCalledExactlyOnceWith({
 		returnToCurrent: true,
@@ -40,6 +61,7 @@ it("denies product acquisition and asks the host to retain its current route aft
 it("revalidates a restored document, redirects once on revocation and retires its listener ownership", async () => {
 	const scope = Effect.runSync(Scope.make());
 	const requestLoginFn = vi.fn();
+	const reloadFn = vi.fn();
 	const fetchFn = vi
 		.fn<typeof fetch>()
 		.mockResolvedValueOnce(Response.json(user))
@@ -52,10 +74,9 @@ it("revalidates a restored document, redirects once on revocation and retires it
 	try {
 		const auth = await Effect.runPromise(
 			createBrowserAuthFx({
-				apiUrl,
 				fetchFn,
 				requestLoginFn,
-				reloadFn: vi.fn(),
+				reloadFn,
 			}).pipe(Effect.provideService(Scope.Scope, scope)),
 		);
 		window.dispatchEvent(new Event("focus"));
@@ -65,7 +86,8 @@ it("revalidates a restored document, redirects once on revocation and retires it
 				persisted: true,
 			}),
 		);
-		await vi.waitFor(() => expect(fetchFn).toHaveBeenCalledTimes(3));
+		await vi.waitFor(() => expect(reloadFn).toHaveBeenCalledOnce());
+		expect(fetchFn).toHaveBeenCalledTimes(2);
 		expect(requestLoginFn).toHaveBeenCalledTimes(1);
 		expect(auth.user).toEqual(user);
 		expect(
@@ -77,7 +99,7 @@ it("revalidates a restored document, redirects once on revocation and retires it
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
 	window.dispatchEvent(new Event("focus"));
-	expect(fetchFn).toHaveBeenCalledTimes(3);
+	expect(fetchFn).toHaveBeenCalledTimes(2);
 });
 
 it("retires the admitted identity and reloads once when another tab changes the account", async () => {
@@ -95,7 +117,6 @@ it("retires the admitted identity and reloads once when another tab changes the 
 	try {
 		const auth = await Effect.runPromise(
 			createBrowserAuthFx({
-				apiUrl,
 				fetchFn,
 				reloadFn,
 				requestLoginFn: vi.fn(),
@@ -103,12 +124,8 @@ it("retires the admitted identity and reloads once when another tab changes the 
 		);
 		window.dispatchEvent(new Event("focus"));
 		await vi.waitFor(() => expect(reloadFn).toHaveBeenCalledTimes(1));
-		await expect(auth.fetchFn(`${apiUrl}/games/list`)).rejects.toThrow();
-		window.dispatchEvent(
-			new PageTransitionEvent("pageshow", {
-				persisted: true,
-			}),
-		);
+		await expect(auth.fetchFn("/_serverFn/game-list")).rejects.toThrow();
+		window.dispatchEvent(new Event("focus"));
 		expect(fetchFn).toHaveBeenCalledTimes(2);
 		expect(reloadFn).toHaveBeenCalledTimes(1);
 	} finally {
@@ -135,7 +152,6 @@ it("cancels a retired sign-out request and blocks redirect even if transport lat
 	try {
 		const auth = await Effect.runPromise(
 			createBrowserAuthFx({
-				apiUrl,
 				fetchFn,
 				requestLoginFn,
 				reloadFn: vi.fn(),
@@ -180,7 +196,6 @@ it("requests a fresh login only after sign-out settles, without returning to the
 	try {
 		const auth = await Effect.runPromise(
 			createBrowserAuthFx({
-				apiUrl,
 				fetchFn,
 				requestLoginFn,
 				reloadFn: vi.fn(),
@@ -201,6 +216,46 @@ it("requests a fresh login only after sign-out settles, without returning to the
 		expect(requestLoginFn).toHaveBeenCalledExactlyOnceWith({
 			returnToCurrent: false,
 		});
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+	}
+});
+
+it("keeps the admitted identity active when sign-out is rejected by a raw server response", async () => {
+	const scope = Scope.makeUnsafe();
+	const requestLoginFn = vi.fn();
+	const fetchFn = vi
+		.fn<typeof fetch>()
+		.mockResolvedValueOnce(Response.json(user))
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 503,
+			}),
+		)
+		.mockResolvedValueOnce(
+			new Response(null, {
+				status: 200,
+			}),
+		);
+	try {
+		const auth = await Effect.runPromise(
+			createBrowserAuthFx({
+				fetchFn,
+				requestLoginFn,
+				reloadFn: vi.fn(),
+			}).pipe(Effect.provideService(Scope.Scope, scope)),
+		);
+		expect(auth.isRevokedFn()).toBe(false);
+		const result = await Effect.runPromise(auth.signOutFx.pipe(Effect.result));
+		expect(result).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				reason: "unavailable",
+			},
+		});
+		expect(auth.isRevokedFn()).toBe(false);
+		expect(requestLoginFn).not.toHaveBeenCalled();
+		expect((await auth.fetchFn("/_serverFn/still-admitted")).ok).toBe(true);
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}

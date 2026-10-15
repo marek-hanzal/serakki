@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useCallback, useMemo } from "react";
 import { Pause, Play, Trash2 } from "lucide-react";
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
@@ -21,6 +22,8 @@ export const EditorMusicSelection = ({
 	readonly onChangeFn?: (resourceUid: string | undefined) => void;
 	readonly error?: string;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const search = useEditorProjectSearch();
 	const searchFn = useCallback(
@@ -84,7 +87,8 @@ export const EditorMusicSelection = ({
 								translator.textFn("Global playlist")
 							) : (
 								<LinkButtonLink
-									to="/editor/$projectId/music/$resourceUid/$sectionId"
+									from={studioEntry}
+									to="./music/$resourceUid/$sectionId"
 									params={{
 										projectId: project.projectId,
 										resourceUid: selected.uid,

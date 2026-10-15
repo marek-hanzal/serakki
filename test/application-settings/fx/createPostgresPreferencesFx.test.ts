@@ -17,7 +17,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL preferences"
 							second.soundPreferences.writeVolumeFx("sfx", 50),
 							first.appearancePreferences.writeAccentFx("rose"),
 							second.cheatPreferences.writeFx(true),
-							first.launcherPreferences.writeLastPackageIdFx("project"),
+							first.launcherPreferences.writeLastPackageIdFx("  project  "),
 						],
 						{
 							concurrency: "unbounded",
@@ -31,7 +31,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL preferences"
 					});
 					expect(yield* fresh.appearancePreferences.readAccentFx).toBe("rose");
 					expect(yield* fresh.cheatPreferences.readFx).toBe(true);
-					expect(yield* fresh.launcherPreferences.readLastPackageIdFx).toBe("project");
+					expect(yield* fresh.launcherPreferences.readLastPackageIdFx).toBe(
+						"  project  ",
+					);
 				}),
 			),
 		);

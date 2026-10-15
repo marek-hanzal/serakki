@@ -68,17 +68,9 @@ export async function createFixtureFn() {
 		});
 		await writeFile(destination, data);
 	};
-	for (const target of [
-		"site",
-		"my",
-		"studio",
-		"game",
-	] as const) {
-		await writeFn(`${target}/index.html`, `<html>${target}</html>`);
-		await writeFn(`${target}/assets/main.js`, `console.log('${target}');`);
-		if (target !== "site")
-			await writeFn(`${target}/_shell.html`, `<html>${target} shell</html>`);
-	}
+	await writeFn("site/index.html", "<html>Serakki</html>");
+	await writeFn("site/_shell.html", "<html>Serakki shell</html>");
+	await writeFn("cdn/assets/main.js", "console.log('Serakki');");
 	for (const channel of [
 		"public",
 		"premium",

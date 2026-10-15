@@ -1,3 +1,4 @@
+import { clientOpenFn, clientCloseFn } from "~/application-backend/serverfn/ClientServerFns";
 import { Deferred, Effect, Fiber } from "effect";
 import { EventSource } from "eventsource";
 import { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
@@ -65,7 +66,7 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 			throw new Error(
 				"The backend connection changed before this request settled. Reread current state before retrying.",
 			);
-		return new Response(
+		const settled = new Response(
 			[
 				204,
 				205,
@@ -79,6 +80,8 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 				headers: response.headers,
 			},
 		);
+		if (!settled.ok) throw settled;
+		return settled;
 	};
 	const eventRequestFn: typeof fetch = async (input, init) => {
 		const sentGeneration = generation;
@@ -102,9 +105,12 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		Effect.promise(async () => {
 			const closing = closed
 				? undefined
-				: requestFn(`${baseUrl}/client/close`, {
-						method: "POST",
-						keepalive: true,
+				: clientCloseFn({
+						fetch: (input, init) =>
+							requestFn(input, {
+								...init,
+								keepalive: true,
+							}),
 					}).catch(() => undefined);
 			closed = true;
 			generation = undefined;
@@ -120,11 +126,10 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	if (bindClientFn !== undefined) yield* Effect.tryPromise(() => bindClientFn(clientId));
 	// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
 	const opening = yield* Effect.tryPromise(async (signal) => {
-		const response = await requestFn(`${baseUrl}/client/open`, {
-			method: "POST",
+		await clientOpenFn({
+			fetch: requestFn,
 			signal,
 		});
-		if (!response.ok) throw new Error("The backend session could not be opened.");
 	}).pipe(Effect.forkScoped);
 	yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
 	if (localEvents)

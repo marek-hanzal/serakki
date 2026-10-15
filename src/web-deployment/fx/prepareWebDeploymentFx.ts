@@ -1,9 +1,8 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, relative, resolve, sep, extname } from "node:path";
 import { Effect } from "effect";
-import { getMimeType } from "hono/utils/mime";
 import { z } from "zod";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
@@ -11,11 +10,31 @@ import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
 import { WebDeploymentError } from "../error/WebDeploymentError";
 import { WebDeploymentSchema } from "../schema/WebDeploymentSchema";
 
+const contentTypes: Readonly<Record<string, string>> = {
+	".html": "text/html",
+	".js": "text/javascript",
+	".mjs": "text/javascript",
+	".css": "text/css",
+	".json": "application/json",
+	".map": "application/json",
+	".avif": "image/avif",
+	".ogg": "audio/ogg",
+	".png": "image/png",
+	".jpg": "image/jpeg",
+	".jpeg": "image/jpeg",
+	".svg": "image/svg+xml",
+	".webp": "image/webp",
+	".ico": "image/x-icon",
+	".woff": "font/woff",
+	".woff2": "font/woff2",
+	".txt": "text/plain",
+	".md": "text/markdown",
+	".xml": "application/xml",
+};
+
 const targets = [
 	"site",
-	"my",
-	"studio",
-	"game",
+	"cdn",
 	"public",
 	"premium",
 	"community",
@@ -75,9 +94,7 @@ const hashFileFx = (source: string) =>
 const readInventoryFx = Effect.fn("readInventoryFx")(function* (outputDirectory: string) {
 	const files: WebDeploymentSchema.Type["files"] = {
 		site: {},
-		my: {},
-		studio: {},
-		game: {},
+		cdn: {},
 		public: {},
 		premium: {},
 		community: {},
@@ -114,7 +131,7 @@ const readInventoryFx = Effect.fn("readInventoryFx")(function* (outputDirectory:
 				files[target][key] = {
 					source,
 					sha256: hashed.sha256,
-					content_type: getMimeType(key) ?? "application/octet-stream",
+					content_type: contentTypes[extname(key)] ?? "application/octet-stream",
 				};
 				sizes.set(`${target}/${key}`, hashed.size);
 			}
@@ -161,22 +178,18 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 			}),
 	});
 	const { files, sizes } = yield* readInventoryFx(outputDirectory);
-	for (const target of [
-		"site",
-		"my",
-		"studio",
-		"game",
-	] as const) {
-		if (
-			files[target]["index.html"] === undefined ||
-			(target !== "site" && files[target]["_shell.html"] === undefined)
-		)
-			return yield* Effect.fail(
-				new WebDeploymentError({
-					message: `Missing ${target} HTML entrypoint or SPA shell.`,
-				}),
-			);
-	}
+	if (files.site["index.html"] === undefined || files.site["_shell.html"] === undefined)
+		return yield* Effect.fail(
+			new WebDeploymentError({
+				message: "Missing root HTML entrypoint or SPA shell.",
+			}),
+		);
+	if (Object.keys(files.cdn).some((key) => key.endsWith(".html")))
+		return yield* Effect.fail(
+			new WebDeploymentError({
+				message: "Application CDN cannot publish documents.",
+			}),
+		);
 	const projects: WebDeploymentSchema.Type["projects"] = {};
 	for (const target of channels) {
 		const catalog = files[target]["catalog.json"];

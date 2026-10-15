@@ -53,7 +53,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 
 		await lifecycle.readBeforeClose()();
 		expect(router.navigate).toHaveBeenCalledWith({
-			to: "/game/$packageId/action/exit",
+			to: "/desktop/game/$packageId/action/exit",
 			params: {
 				packageId: "package:close",
 			},
@@ -178,7 +178,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		await close;
 		expect(closed).toBe(true);
 		expect(router.navigate).toHaveBeenCalledWith({
-			to: "/game/$packageId/action/exit",
+			to: "/desktop/game/$packageId/action/exit",
 			params: {
 				packageId: "package:editor-idle",
 			},
@@ -227,7 +227,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		await beforeClose;
 
 		expect(router.navigate).toHaveBeenCalledWith({
-			to: "/game/$packageId/action/exit",
+			to: "/desktop/game/$packageId/action/exit",
 			params: {
 				packageId: "package:pending",
 			},

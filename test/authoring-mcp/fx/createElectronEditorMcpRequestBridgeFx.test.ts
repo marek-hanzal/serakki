@@ -219,7 +219,7 @@ it("does not confirm cancellation while the inner Refresh still owns replacement
 					status: "idle",
 					matches: [
 						{
-							routeId: "/editor/$projectId",
+							routeId: "/desktop/studio/$projectId",
 							params: {
 								projectId: "project",
 							},

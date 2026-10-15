@@ -27,7 +27,7 @@ export const About = () => {
 		void (async () => {
 			try {
 				await navigateFn({
-					to: "/main-menu",
+					to: "/desktop/main-menu",
 				});
 			} catch (error) {
 				if (mountedRef.current) setNavigationErrorFn(error);

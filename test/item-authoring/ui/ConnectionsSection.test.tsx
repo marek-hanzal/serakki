@@ -711,9 +711,7 @@ it("links template occurrences to their Board and configured spaces to the reque
 	const origins = container.querySelectorAll<HTMLAnchorElement>(
 		'[data-ui="EditorGraphOriginLink"]',
 	);
-	expect(origins[0].dataset.to).toBe(
-		"/editor/$projectId/templates/$templateUid/detail/$sectionId",
-	);
+	expect(origins[0].dataset.to).toBe("./templates/$templateUid/detail/$sectionId");
 	expect(JSON.parse(origins[0].dataset.params ?? "null")).toEqual({
 		projectId: "project",
 		templateUid: "layout",
@@ -723,14 +721,12 @@ it("links template occurrences to their Board and configured spaces to the reque
 		projectId: "project",
 		sectionId: "board",
 	});
-	expect(origins[1].dataset.to).toBe("/editor/$projectId/project/form/$sectionId");
+	expect(origins[1].dataset.to).toBe("./project/form/$sectionId");
 	const spaceLink = container.querySelector<HTMLAnchorElement>(
-		'a[data-to="/editor/$projectId/project/detail/$sectionId"]',
+		'a[data-to="./project/detail/$sectionId"]',
 	);
 	expect(JSON.parse(spaceLink?.dataset.search ?? "null")).toEqual({
 		space: 3,
 	});
-	expect(
-		container.querySelectorAll('a[data-to="/editor/$projectId/project/detail/$sectionId"]'),
-	).toHaveLength(2);
+	expect(container.querySelectorAll('a[data-to="./project/detail/$sectionId"]')).toHaveLength(2);
 });

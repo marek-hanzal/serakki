@@ -127,10 +127,6 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 			.map((call) => call.args[3]),
 	).toEqual([
 		"serakki",
-		"my.serakki",
-		"game.serakki",
-		"studio.serakki",
-		"api.serakki",
 	]);
 	expect(calls.at(-1)?.args).toContain("down");
 	expect(
@@ -172,7 +168,7 @@ it("removes runtime credentials before cleanup when container startup fails", as
 	expect(calls[up]?.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
 	expect(calls[up]?.env.SERAKKI_CATALOG_STORAGE).toContain("fixture-premium-readonly-key");
 	const cleanup = calls.slice(up + 1);
-	expect(cleanup.filter((call) => call.args[0] === "portless")).toHaveLength(5);
+	expect(cleanup.filter((call) => call.args[0] === "portless")).toHaveLength(1);
 	for (const call of cleanup) {
 		expect(call.env.DATABASE_URL).toBeUndefined();
 		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
@@ -186,7 +182,7 @@ it("removes runtime credentials before cleanup when container startup fails", as
 it("cleans the single preview's routes and containers after partial startup failure", async () => {
 	await expect(
 		runFn({
-			FAIL_PREVIEW_ALIAS: "game.serakki",
+			FAIL_PREVIEW_ALIAS: "serakki",
 		}),
 	).rejects.toThrow();
 	const calls = await callsFn();
@@ -196,10 +192,6 @@ it("cleans the single preview's routes and containers after partial startup fail
 			.map((call) => call.args[3]),
 	).toEqual([
 		"serakki",
-		"my.serakki",
-		"game.serakki",
-		"studio.serakki",
-		"api.serakki",
 	]);
 	expect(calls.at(-1)?.args).toContain("down");
 });

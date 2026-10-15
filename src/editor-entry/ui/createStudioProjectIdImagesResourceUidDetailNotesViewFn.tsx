@@ -1,0 +1,32 @@
+import { getRouteApi } from "@tanstack/react-router";
+import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
+import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
+
+export const createStudioProjectIdImagesResourceUidDetailNotesViewFn = (
+	routeId:
+		| "/desktop/studio/$projectId/images/$resourceUid/detail/notes"
+		| "/my/studio/$projectId/images/$resourceUid/detail/notes"
+		| "/editor-demo/studio/$projectId/images/$resourceUid/detail/notes",
+) => {
+	return {
+		component: () => {
+			const { projectId, resourceUid } = getRouteApi(routeId).useParams();
+			const collection = useProjectNotes(projectId);
+			return (
+				<ProjectNotes
+					key={resourceUid}
+					collection={collection}
+					notes={collection.notes.filter((note) =>
+						note.resourceUids.includes(resourceUid),
+					)}
+					requiredCurrentResourceUid={resourceUid}
+					defaultResourceUids={[
+						resourceUid,
+					]}
+					defaultItemUids={[]}
+					resourceType="image"
+				/>
+			);
+		},
+	};
+};

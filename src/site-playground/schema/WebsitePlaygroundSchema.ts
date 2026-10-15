@@ -1,0 +1,39 @@
+import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
+import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
+import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
+import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+
+const itemPreviewSchema = z.strictObject({
+	description: DescriptionSchema.optional(),
+	artwork: ArtworkSchema.pick({
+		default: true,
+		scale: true,
+	}),
+});
+
+/** Build-derived page metadata; interactive surfaces fetch and admit the complete pack. */
+export const WebsitePlaygroundSchema = z.strictObject({
+	projectId: IdSchema,
+	images: WebsiteImagesSchema,
+	resources: z.record(IdSchema, z.url()),
+	boards: z.partialRecord(z.enum(websiteBoardSlots), IdSchema),
+	discoveries: z.partialRecord(z.enum(websiteDiscoverySlots), itemPreviewSchema),
+	production: z
+		.strictObject({
+			boardUid: IdSchema,
+			itemUid: IdSchema,
+			startLineUid: IdSchema,
+			item: itemPreviewSchema,
+		})
+		.optional(),
+	packUrl: z.url(),
+	packHash: z.string().regex(/^[a-f0-9]{64}$/),
+});
+
+export type WebsitePlaygroundSchema = typeof WebsitePlaygroundSchema;
+export namespace WebsitePlaygroundSchema {
+	export type Type = z.infer<WebsitePlaygroundSchema>;
+}

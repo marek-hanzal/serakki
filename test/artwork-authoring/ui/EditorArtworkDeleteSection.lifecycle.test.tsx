@@ -92,7 +92,7 @@ it.each([
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () => (
 			<EditorShell>
 				<Outlet />
@@ -137,7 +137,7 @@ it.each([
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/editor/artwork-delete-session/artwork/unused/detail/delete",
+				"/desktop/studio/artwork-delete-session/artwork/unused/detail/delete",
 			],
 		}),
 		defaultPendingMs: 60000,
@@ -193,7 +193,9 @@ it.each([
 				await Promise.resolve();
 			});
 			await vi.waitFor(() =>
-				expect(router.state.location.pathname).toBe("/editor/artwork-delete-session/notes"),
+				expect(router.state.location.pathname).toBe(
+					"/desktop/studio/artwork-delete-session/notes",
+				),
 			);
 			expect(host.querySelector('[data-ui="EditorArtworkDeleteDialog"]')).toBeNull();
 		}
@@ -214,7 +216,7 @@ it.each([
 			await Promise.resolve();
 		});
 		expect(router.state.location.pathname).toBe(
-			`/editor/artwork-delete-session/${departed ? "notes" : "artwork"}`,
+			`/desktop/studio/artwork-delete-session/${departed ? "notes" : "artwork"}`,
 		);
 	} finally {
 		finishFn({

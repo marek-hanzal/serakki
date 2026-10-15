@@ -118,7 +118,8 @@ const DirtyDraft = () => {
 		isDirtyFn: () => true,
 		isValidFn: () => true,
 		ownsRouteFn: (location) =>
-			location.routeId === "/editor/$projectId/editor/items/$itemUid/form/$sectionId" &&
+			location.routeId ===
+				"/desktop/studio/$projectId/editor/items/$itemUid/form/$sectionId" &&
 			location.params.projectId === "editor-test" &&
 			location.params.itemUid === "test",
 		saveFn: async () => true,
@@ -159,7 +160,7 @@ const createTestRouter = ({
 	const rootRoute = createRootRoute();
 	const editorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () =>
 			createElement(
 				EditorShell,
@@ -198,12 +199,12 @@ const createTestRouter = ({
 		routeTree: rootRoute.addChildren([
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/games",
+				path: "/desktop/games",
 				component: () => createElement("p", null, "Your games"),
 			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/main-menu",
+				path: "/desktop/main-menu",
 				component: () => createElement("p", null, "Main menu"),
 			}),
 			editorRoute.addChildren([
@@ -217,8 +218,8 @@ const createTestRouter = ({
 		history: createMemoryHistory({
 			initialEntries: [
 				dirty
-					? "/editor/editor-test/editor/items/test/form/identity"
-					: "/editor/editor-test/build",
+					? "/desktop/studio/editor-test/editor/items/test/form/identity"
+					: "/desktop/studio/editor-test/build",
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -253,7 +254,10 @@ const renderRouter = async (router: ReturnType<typeof createTestRouter>) => {
 							value: {
 								leaveFn: (reason) =>
 									router.navigate({
-										to: reason === "back" ? "/games" : "/main-menu",
+										to:
+											reason === "back"
+												? "/desktop/games"
+												: "/desktop/main-menu",
 									}),
 							},
 						},
@@ -304,10 +308,10 @@ describe("EditorShell", () => {
 		try {
 			await act(async () => back.click());
 			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
-			expect(router.state.location.pathname).toBe("/editor/editor-test/build");
+			expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/build");
 			expect(close.disabled).toBe(true);
 			await act(async () => writes.resolve());
-			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/games"));
+			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/games"));
 		} finally {
 			writes.resolve();
 		}
@@ -349,7 +353,7 @@ describe("EditorShell", () => {
 
 		await vi.waitFor(() =>
 			expect(router.state.location.pathname).toBe(
-				"/editor/editor-test/editor/items/item%3Abeta/detail/identity",
+				"/desktop/studio/editor-test/editor/items/item%3Abeta/detail/identity",
 			),
 		);
 		expect(container.querySelector('[data-ui="EditorItemSpotlight"]')).toBeNull();
@@ -367,7 +371,7 @@ describe("EditorShell", () => {
 		let projectNavigation!: Promise<void>;
 		await act(async () => {
 			projectNavigation = router.navigate({
-				to: "/editor/$projectId/project",
+				to: "/desktop/studio/$projectId/project",
 				params: {
 					projectId: "editor-test",
 				},
@@ -376,7 +380,7 @@ describe("EditorShell", () => {
 		let artworkNavigation!: Promise<void>;
 		await act(async () => {
 			artworkNavigation = router.navigate({
-				to: "/editor/$projectId/artwork",
+				to: "/desktop/studio/$projectId/artwork",
 				params: {
 					projectId: "editor-test",
 				},
@@ -390,7 +394,7 @@ describe("EditorShell", () => {
 			project.resolve();
 			await projectNavigation;
 		});
-		expect(router.state.location.pathname).toBe("/editor/editor-test/artwork");
+		expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/artwork");
 		expect(readActiveWorkspace(container)).toBe("artwork");
 	});
 
@@ -465,10 +469,12 @@ describe("EditorShell", () => {
 				replacement.resolve();
 				expect(Exit.isFailure(await pending)).toBe(true);
 			});
-			expect(router.state.location.pathname).toBe("/editor/editor-test/build");
+			expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/build");
 			expect(close.disabled).toBe(false);
 			await act(async () => close.click());
-			await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+			await vi.waitFor(() =>
+				expect(router.state.location.pathname).toBe("/desktop/main-menu"),
+			);
 		} finally {
 			exitIdle.resolve();
 			replacement.resolve();
@@ -489,7 +495,7 @@ describe("EditorShell", () => {
 		await act(async () => owner.decideFn("cancel"));
 
 		expect(router.state.location.pathname).toBe(
-			"/editor/editor-test/editor/items/test/form/identity",
+			"/desktop/studio/editor-test/editor/items/test/form/identity",
 		);
 		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
 		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
@@ -525,7 +531,7 @@ describe("EditorShell", () => {
 		});
 		expect(owner.getSnapshotFn().promptOpen).toBe(false);
 		expect(router.state.location.pathname).toBe(
-			"/editor/editor-test/editor/items/test/form/identity",
+			"/desktop/studio/editor-test/editor/items/test/form/identity",
 		);
 
 		await requestLeaveFn();
@@ -533,7 +539,7 @@ describe("EditorShell", () => {
 			expect(pressDialogShortcutFn("s").defaultPrevented).toBe(true);
 		});
 		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/editor/editor-test/project"),
+			expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/project"),
 		);
 	});
 });

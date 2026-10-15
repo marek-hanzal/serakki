@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { match, P } from "ts-pattern";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -13,6 +14,8 @@ export const GraphNodeReference = ({
 	readonly id: string;
 	readonly node?: GraphNode;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const item = id.startsWith("item:") ? project.config.itemById.get(id.slice(5)) : undefined;
@@ -28,8 +31,9 @@ export const GraphNodeReference = ({
 	if (item !== undefined)
 		return (
 			<ButtonLink
+				from={studioEntry}
 				className={className}
-				to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					itemUid: item.uid,
@@ -47,8 +51,9 @@ export const GraphNodeReference = ({
 	if (template !== undefined)
 		return (
 			<ButtonLink
+				from={studioEntry}
 				className={className}
-				to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+				to="./templates/$templateUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					templateUid: template.uid,
@@ -81,8 +86,9 @@ export const GraphNodeReference = ({
 	)
 		return (
 			<ButtonLink
+				from={studioEntry}
 				className={className}
-				to="/editor/$projectId/project/detail/$sectionId"
+				to="./project/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					sectionId: "board",

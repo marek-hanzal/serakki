@@ -7,6 +7,26 @@ import type { SoundChannelSchema } from "~/application-settings/schema/SoundChan
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 
+vi.mock("~/application-backend/serverfn/PreferenceServerFns", () => ({
+	preferencesSoundReadFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) =>
+		(await fetchFn("https://test.invalid/sound/read")).json(),
+	preferencesSoundWriteFn: async ({
+		fetch: fetchFn,
+		data,
+	}: {
+		readonly fetch: typeof fetch;
+		readonly data: {
+			readonly channel: SoundChannelSchema.Type;
+			readonly volume: number;
+		};
+	}) => {
+		await fetchFn("https://test.invalid/sound/write", {
+			method: "POST",
+			body: JSON.stringify(data),
+		});
+	},
+}));
+
 const createPreferencesFx = (
 	getApiFn: () => {
 		readFn: () => Promise<SoundSettings>;

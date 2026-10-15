@@ -1,8 +1,8 @@
 import { createContext, type PropsWithChildren, useContext } from "react";
 
-/** The outer host owns destinations; Editor owns the guarded decision to leave. */
+/** Editor owns leave admission and its lifetime; the host retains both through final navigation. */
 export interface EditorHostNavigation {
-	readonly leaveFn: (reason: "exit" | "back") => Promise<void>;
+	readonly leaveFn: (reason: "exit" | "back", signal: AbortSignal) => Promise<void>;
 }
 
 const EditorHostNavigationContext = createContext<EditorHostNavigation | undefined>(undefined);

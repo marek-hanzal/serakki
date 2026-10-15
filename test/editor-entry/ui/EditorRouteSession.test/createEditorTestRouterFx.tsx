@@ -1,14 +1,14 @@
-import {
-	createRootRouteWithContext,
-	createRouter,
-	Outlet,
-	type RouterHistory,
-} from "@tanstack/react-router";
+import { createRouter, Outlet, type RouterHistory } from "@tanstack/react-router";
 import { Effect } from "effect";
+import { routeTree } from "~/_route";
+import { Route as DesktopRoute } from "~/@routes/desktop";
+import { Route as StudioRoute } from "~/@routes/desktop/studio";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import type { EditorHostNavigation } from "~/authoring-shell/ui/EditorHostNavigation";
+import {
+	EditorHostNavigationProvider,
+	type EditorHostNavigation,
+} from "~/authoring-shell/ui/EditorHostNavigation";
 import { Canvas } from "~/ui/ui/Canvas";
-import { createEditorBranchFx } from "~/editor-entry/ui/createEditorBranchFx";
 import { createEditorRouteSessionFx } from "~/editor-entry/ui/createEditorRouteSessionFx";
 
 export namespace createEditorTestRouterFx {
@@ -19,24 +19,32 @@ export namespace createEditorTestRouterFx {
 	}
 }
 
-/** Mount fixture composes real canonical nodes and their production route-session owner. */
+/** Uses the canonical Start graph; this fixture supplies already-admitted document execution. */
 export const createEditorTestRouterFx = Effect.fn("createEditorTestRouterFx")(function* ({
 	context,
 	history,
 	navigation,
 }: createEditorTestRouterFx.Props) {
-	const rootRoute = createRootRouteWithContext<RootContext>()({
+	DesktopRoute.options.beforeLoad = async () => ({
+		rendererRuntime: router.options.context.rendererRuntime,
+	});
+	DesktopRoute.update({
 		component: () => (
 			<Canvas>
 				<Outlet />
 			</Canvas>
 		),
 	});
-	const { editorRoute, projectRoute } = yield* createEditorBranchFx(rootRoute, navigation);
+	StudioRoute.options.beforeLoad = async () => undefined;
+	StudioRoute.update({
+		component: () => (
+			<EditorHostNavigationProvider value={navigation}>
+				<Outlet />
+			</EditorHostNavigationProvider>
+		),
+	});
 	const router = createRouter({
-		routeTree: rootRoute.addChildren([
-			editorRoute,
-		]),
+		routeTree,
 		context,
 		history,
 		isServer: false,
@@ -45,7 +53,6 @@ export const createEditorTestRouterFx = Effect.fn("createEditorTestRouterFx")(fu
 	yield* createEditorRouteSessionFx({
 		context,
 		router,
-		projectRoute,
 	});
 	return router;
 });

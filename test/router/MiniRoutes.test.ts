@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 // @vitest-environment jsdom
 
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
@@ -61,16 +62,16 @@ it("admits the Mini catalog while rejecting deep Editor entry without authoring 
 	});
 	runtimes.push(runtime);
 	for (const path of [
-		"/editor",
-		"/editor/project-a/editor/items/list",
-		"/games",
+		"/desktop/studio",
+		"/desktop/studio/project-a/editor/items/list",
+		"/desktop/games",
 	]) {
 		const router = createRouter({
 			routeTree,
 			isServer: false,
-			context: {
+			context: createTestRootContextFn({
 				rendererRuntime: runtime.rendererRuntime,
-			},
+			}),
 			history: createMemoryHistory({
 				initialEntries: [
 					path,
@@ -78,7 +79,9 @@ it("admits the Mini catalog while rejecting deep Editor entry without authoring 
 			}),
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe(path === "/games" ? "/games" : "/main-menu");
+		expect(router.state.location.pathname).toBe(
+			path === "/desktop/games" ? "/desktop/games" : "/desktop/main-menu",
+		);
 		expect(router.state.matches.at(-1)?.status).toBe("success");
 	}
 	expect(authoringAccess).not.toHaveBeenCalled();
@@ -108,17 +111,17 @@ it("keeps a provisional Play lease intact when Mini rejects Editor entry", async
 		const router = createRouter({
 			routeTree,
 			isServer: false,
-			context: {
+			context: createTestRootContextFn({
 				rendererRuntime: runtime.rendererRuntime,
-			},
+			}),
 			history: createMemoryHistory({
 				initialEntries: [
-					"/editor",
+					"/desktop/studio",
 				],
 			}),
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe("/main-menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 		expect(discard).not.toHaveBeenCalled();
 		await expect(
 			runtime.rendererRuntime.runPromise(

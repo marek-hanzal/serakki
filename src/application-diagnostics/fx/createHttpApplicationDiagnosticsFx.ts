@@ -1,27 +1,21 @@
+import { diagnosticsBatchFn } from "~/application-backend/serverfn/DiagnosticsServerFns";
 import { Effect, Semaphore } from "effect";
-import { hc, parseResponse } from "hono/client";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { DiagnosticsApi } from "~/application-backend/http/DiagnosticsApi";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import {
 	type DiagnosticBatchSchema,
 	diagnosticBatchByteLimit,
 	diagnosticBatchRecordLimit,
 } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
-
 interface PendingRecord {
 	readonly value: DiagnosticBatchSchema.Type["records"][number];
 	readonly bytes: number;
 }
-
 /** One scoped sender batches a bounded diagnostic tail; lifecycle and fatal flushes share its write lock. */
 export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicationDiagnosticsFx")(
 	function* (connection: BackendConnection) {
 		const scope = yield* Effect.scope;
 		const writes = yield* Semaphore.make(1);
-		const client = hc<typeof DiagnosticsApi>(connection.baseUrl, {
-			fetch: connection.fetchFn,
-		});
 		const encoder = new TextEncoder();
 		const emptyBytes = encoder.encode(
 			JSON.stringify({
@@ -70,20 +64,13 @@ export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicati
 					Effect.andThen(
 						Effect.tryPromise({
 							try: async (signal) => {
-								await parseResponse(
-									client.diagnostics.batch.$post(
-										{
-											json: {
-												records,
-											},
-										},
-										{
-											init: {
-												signal,
-											},
-										},
-									),
-								);
+								await diagnosticsBatchFn({
+									fetch: connection.fetchFn,
+									signal,
+									data: {
+										records,
+									},
+								});
 							},
 							catch: (cause) => cause,
 						}),

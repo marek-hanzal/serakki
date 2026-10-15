@@ -5,7 +5,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { Route as CheatsRouteDefinition } from "~/@routes/game/$packageId/cheats";
+import { Route as CheatsRouteDefinition } from "~/@routes/desktop/game/$packageId/cheats";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -207,7 +207,7 @@ describe("CheatsScreen", () => {
 
 		expect(state.navigate).toHaveBeenCalledOnce();
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/game/$packageId/board",
+			to: "/desktop/game/$packageId/board",
 			params: {
 				packageId: "package:cheats",
 			},

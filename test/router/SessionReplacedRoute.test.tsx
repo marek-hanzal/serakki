@@ -30,7 +30,7 @@ it("reclaims the replaced session through a new document rather than its retired
 		if (continueButton === null) throw new Error("Missing terminal-session action.");
 		await act(async () => continueButton.click());
 		expect(navigateFn).toHaveBeenCalledExactlyOnceWith({
-			to: "/",
+			to: "/desktop",
 			reloadDocument: true,
 		});
 	} finally {

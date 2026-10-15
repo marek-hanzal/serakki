@@ -12,7 +12,7 @@ describe("Settings CLI integration", () => {
 	it("wires explicit replacement for a conflicting command", async () => {
 		const { container, replaceCli } = await renderSettings(
 			[
-				"/settings/dev",
+				"/desktop/settings/dev",
 			],
 			{
 				cliStatus: {
@@ -32,7 +32,7 @@ describe("Settings CLI integration", () => {
 	it("allows managed completion cleanup without the command shim", async () => {
 		const { container, uninstallCompletion } = await renderSettings(
 			[
-				"/settings/dev",
+				"/desktop/settings/dev",
 			],
 			{
 				cliStatus: {

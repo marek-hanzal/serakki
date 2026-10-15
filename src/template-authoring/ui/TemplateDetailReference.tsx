@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
@@ -12,13 +13,16 @@ export const TemplateDetailReference = ({
 	readonly children: ReactNode;
 	readonly templateUid: string;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
 	if (template === undefined) return <span>{children}</span>;
 
 	return (
 		<LinkButtonLink
-			to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+			from={studioEntry}
+			to="./templates/$templateUid/detail/$sectionId"
 			params={{
 				projectId: project.projectId,
 				templateUid,

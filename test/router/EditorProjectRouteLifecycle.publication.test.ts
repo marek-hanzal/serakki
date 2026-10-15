@@ -46,7 +46,7 @@ describe("editor project route publication", () => {
 		);
 
 		const switching = harness.router.navigate({
-			to: "/editor/$projectId/board",
+			to: "/desktop/studio/$projectId/board",
 			params: {
 				projectId: "project-b",
 			},
@@ -86,7 +86,7 @@ describe("editor project route publication", () => {
 		expect(harness.events).not.toContain("create-project-a-r2");
 
 		await harness.router.navigate({
-			to: "/games",
+			to: "/desktop/games",
 		});
 		await expect
 			.poll(() =>
@@ -152,7 +152,7 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 		},
 	});
 	await harness.router.navigate({
-		to: "/editor/$projectId/project/detail/$sectionId",
+		to: "/desktop/studio/$projectId/project/detail/$sectionId",
 		params: {
 			projectId: fresh.projectId,
 			sectionId: "general",
@@ -163,7 +163,7 @@ it("keeps the refreshed Board when cached route data has a higher revision", asy
 		refreshed,
 	);
 	await harness.router.navigate({
-		to: "/games",
+		to: "/desktop/games",
 	});
 	await expect
 		.poll(() => harness.rendererRuntime.runPromise(SubscriptionRef.get(harness.owner.state)))

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
@@ -84,6 +85,8 @@ export const useEditorArtworkDeleteController = ({
 	query,
 	resourceUid,
 }: useEditorArtworkDeleteController.Props): useEditorArtworkDeleteController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
 	const sessionGeneration = useRef(0);
@@ -134,7 +137,8 @@ export const useEditorArtworkDeleteController = ({
 					// Deletion still publishes after departure; only its original UI may navigate.
 					if (sessionGeneration.current !== submittedSession) return;
 					await navigateFn({
-						to: "/editor/$projectId/artwork",
+						from: studioEntry,
+						to: "./artwork",
 						params: {
 							projectId: project.projectId,
 						},
@@ -150,6 +154,7 @@ export const useEditorArtworkDeleteController = ({
 			// The settled command error remains visible in the confirmation dialog.
 		}
 	}, [
+		studioEntry,
 		blockers.length,
 		confirming,
 		filter,

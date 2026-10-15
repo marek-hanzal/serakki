@@ -5,7 +5,8 @@ variable "web_deployment" {
 
 locals {
   publication      = jsondecode(file(var.web_deployment))
-  frontend_targets = toset(["site", "my", "studio", "game"])
+  frontend_targets = toset(["site"])
+  app_targets      = toset(["site", "cdn"])
   publication_assets = { for target, files in local.publication.files : target => {
     for key, file in files : key => file
     if !endswith(key, ".html") && !(contains(local.distribution, target) && (key == "catalog.json" || endswith(key, "/pack.json"))) && !(target == "public" && startswith(key, "publication-receipts/"))
@@ -30,7 +31,7 @@ resource "terraform_data" "publication" {
       error_message = "Prepared publication must belong to the selected workspace."
     }
   }
-  depends_on = [neon_custom_branch_domain.api, bunnynet_dns_record.api, bunnynet_pullzone_hostname.public, bunnynet_pullzone_edgerule.premium_catalog, bunnynet_pullzone_edgerule.json, bunnynet_pullzone_edgerule.non_json, resend_domain_verification.mail, stripe_product.license]
+  depends_on = [neon_custom_branch_domain.api, bunnynet_dns_record.api, bunnynet_pullzone_hostname.public, bunnynet_pullzone_edgerule.premium_catalog, bunnynet_pullzone_edgerule.json, bunnynet_pullzone_edgerule.non_json, bunnynet_pullzone_edgerule.start_server, resend_domain_verification.mail, stripe_product.license]
 }
 
 provider "s3sync" {
@@ -49,47 +50,17 @@ resource "s3sync_files" "site_assets" {
 }
 
 provider "s3sync" {
-  alias      = "my"
-  endpoint   = "https://${bunnynet_storage_zone.app["my"].hostname_s3}"
+  alias      = "cdn"
+  endpoint   = "https://${bunnynet_storage_zone.app["cdn"].hostname_s3}"
   region     = local.config.region
-  access_key = bunnynet_storage_zone.app["my"].name
-  secret_key = bunnynet_storage_zone.app["my"].password
+  access_key = bunnynet_storage_zone.app["cdn"].name
+  secret_key = bunnynet_storage_zone.app["cdn"].password
 }
 
-resource "s3sync_files" "my_assets" {
-  provider   = s3sync.my
-  bucket     = bunnynet_storage_zone.app["my"].name
-  files      = local.publication_assets.my
-  depends_on = [terraform_data.publication]
-}
-
-provider "s3sync" {
-  alias      = "studio"
-  endpoint   = "https://${bunnynet_storage_zone.app["studio"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["studio"].name
-  secret_key = bunnynet_storage_zone.app["studio"].password
-}
-
-resource "s3sync_files" "studio_assets" {
-  provider   = s3sync.studio
-  bucket     = bunnynet_storage_zone.app["studio"].name
-  files      = local.publication_assets.studio
-  depends_on = [terraform_data.publication]
-}
-
-provider "s3sync" {
-  alias      = "game"
-  endpoint   = "https://${bunnynet_storage_zone.app["game"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["game"].name
-  secret_key = bunnynet_storage_zone.app["game"].password
-}
-
-resource "s3sync_files" "game_assets" {
-  provider   = s3sync.game
-  bucket     = bunnynet_storage_zone.app["game"].name
-  files      = local.publication_assets.game
+resource "s3sync_files" "cdn_assets" {
+  provider   = s3sync.cdn
+  bucket     = bunnynet_storage_zone.app["cdn"].name
+  files      = local.publication_assets.cdn
   depends_on = [terraform_data.publication]
 }
 
@@ -142,7 +113,7 @@ resource "s3sync_files" "receipt" {
   provider   = s3sync.public
   bucket     = bunnynet_storage_zone.app["public"].name
   files      = { (local.publication.receipt) = local.publication.files.public[local.publication.receipt] }
-  depends_on = [s3sync_files.site_assets, s3sync_files.my_assets, s3sync_files.studio_assets, s3sync_files.game_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets]
+  depends_on = [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets]
 }
 
 resource "s3sync_files" "public_discovery" {
@@ -173,29 +144,8 @@ resource "s3sync_files" "site_html" {
   depends_on = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery]
 }
 
-resource "s3sync_files" "my_html" {
-  provider   = s3sync.my
-  bucket     = bunnynet_storage_zone.app["my"].name
-  files      = local.publication_html.my
-  depends_on = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery]
-}
-
-resource "s3sync_files" "studio_html" {
-  provider   = s3sync.studio
-  bucket     = bunnynet_storage_zone.app["studio"].name
-  files      = local.publication_html.studio
-  depends_on = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery]
-}
-
-resource "s3sync_files" "game_html" {
-  provider   = s3sync.game
-  bucket     = bunnynet_storage_zone.app["game"].name
-  files      = local.publication_html.game
-  depends_on = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery]
-}
-
 action "bunnynet_pullzone_cache_purge" "frontend" {
-  for_each = local.frontend_targets
+  for_each = local.app_targets
   config { pullzone = bunnynet_pullzone.public[each.key].id }
 }
 
@@ -210,7 +160,7 @@ action "bunnynet_url_cache_purge" "discovery" {
 # Re-run on every apply, including recovery after a failed invalidation.
 # Bunny's URL action acknowledges an asynchronous purge; CDN propagation is eventual.
 resource "terraform_data" "frontend_purge" {
-  for_each         = local.frontend_targets
+  for_each         = local.app_targets
   triggers_replace = [timestamp()]
   lifecycle {
     action_trigger {
@@ -219,7 +169,7 @@ resource "terraform_data" "frontend_purge" {
       on_failure = taint
     }
   }
-  depends_on = [s3sync_files.site_html, s3sync_files.my_html, s3sync_files.studio_html, s3sync_files.game_html]
+  depends_on = [s3sync_files.site_html]
 }
 
 resource "terraform_data" "discovery_purge" {
@@ -232,7 +182,7 @@ resource "terraform_data" "discovery_purge" {
       on_failure = taint
     }
   }
-  depends_on = [s3sync_files.site_html, s3sync_files.my_html, s3sync_files.studio_html, s3sync_files.game_html]
+  depends_on = [s3sync_files.site_html]
 }
 
 resource "s3sync_prune" "public" {

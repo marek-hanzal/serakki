@@ -5,7 +5,8 @@
 	"mode": "mild",
 	"path": [
 		"src",
-		"web"
+		"electron",
+		"shared"
 	],
 	"ignore": [
 		"**/*.test.ts",

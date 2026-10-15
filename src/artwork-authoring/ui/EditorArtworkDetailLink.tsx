@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { PropsWithChildren } from "react";
 import { twMerge } from "tailwind-merge";
 
@@ -18,10 +19,13 @@ export const EditorArtworkDetailLink = ({
 	readonly filter?: ArtworkCatalogFilterSchema.Type;
 	readonly query?: string;
 }>) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	return (
 		<ButtonLink
-			to="/editor/$projectId/artwork/$resourceUid/detail/overview"
+			from={studioEntry}
+			to="./artwork/$resourceUid/detail/overview"
 			params={{
 				projectId: project.projectId,
 				resourceUid,

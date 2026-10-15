@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -8,6 +9,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { routeTree } from "~/_route";
 
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
@@ -24,6 +27,7 @@ import {
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
+const registries: AtomRegistry.AtomRegistry[] = [];
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 
 export const setUpEditorProjectRouteTest = () => {
@@ -49,6 +53,7 @@ export const setUpEditorProjectRouteTest = () => {
 
 export const tearDownEditorProjectRouteTest = async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
+	for (const registry of registries.splice(0)) registry.dispose();
 	Reflect.deleteProperty(window, "serakki");
 };
 
@@ -169,21 +174,24 @@ export const createEditorProjectRouteHarness = async () => {
 				syncRequests.push(`${project.projectId}-r${project.revision}`);
 			}).pipe(Effect.andThen(owner.syncFx(project))),
 	};
-	const { rendererRuntime } = createTestRendererRuntime({
+	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
 		createResourceFx: () => Effect.die("Unexpected package Game acquisition."),
 		editorProjectRepository: createRepository(projects),
 		editorBoardGameResource: trackedOwner,
 	});
 	runtimes.push(rendererRuntime);
+	registries.push(atomRegistry);
+	// Production EditorProjectProvider retains this projection across lazy tool navigation.
+	atomRegistry.mount(EditorProjectAtom(projectA.projectId));
 	const router = createRouter({
 		routeTree,
 		isServer: false,
-		context: {
+		context: createTestRootContextFn({
 			rendererRuntime,
-		},
+		}),
 		history: createMemoryHistory({
 			initialEntries: [
-				"/editor/project-a/board",
+				"/desktop/studio/project-a/board",
 			],
 		}),
 	});

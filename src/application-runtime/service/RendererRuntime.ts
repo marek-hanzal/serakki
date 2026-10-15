@@ -1,4 +1,14 @@
-import { Context, Deferred, Effect, Fiber, Layer, ManagedRuntime, Option, Scope } from "effect";
+import {
+	Context,
+	Deferred,
+	Effect,
+	Exit,
+	Fiber,
+	Layer,
+	ManagedRuntime,
+	Option,
+	Scope,
+} from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -7,6 +17,7 @@ import { RendererHostUnavailableError } from "~/application-runtime/error/Render
 
 let selectedRuntime: ManagedRuntime.ManagedRuntime<unknown, never> | undefined;
 let commandLeases: Scope.Closeable | undefined;
+let commandRetirementFiber: Fiber.Fiber<void, never> | undefined;
 let disposalFiber: Fiber.Fiber<void, never> | undefined;
 const readSelectedRuntimeFx = Effect.suspend(() =>
 	selectedRuntime === undefined
@@ -24,6 +35,23 @@ const disposeFx = readSelectedRuntimeFx.pipe(
 	),
 );
 
+// Document retirement joins commands before releasing a Board; ordinary host disposal
+// still interrupts its proxy fibers first, then closes this same child Scope.
+const retireCommandsFx = readSelectedRuntimeFx.pipe(
+	Effect.flatMap((runtime) => runtime.contextEffect),
+	Effect.flatMap(() =>
+		Effect.suspend(() => {
+			if (commandRetirementFiber === undefined) {
+				const leases = commandLeases;
+				if (leases === undefined)
+					return Effect.die(new Error("Renderer command Scope is unavailable."));
+				commandRetirementFiber = Effect.runFork(Scope.close(leases, Exit.void));
+			}
+			return Fiber.join(commandRetirementFiber);
+		}),
+	),
+);
+
 /**
  * Stable process execution boundary, with one host admitted by its entrypoint.
  * The host's available services are dynamic here; domain programs retain their
@@ -31,6 +59,7 @@ const disposeFx = readSelectedRuntimeFx.pipe(
  * Importing this boundary or its command bridge never selects a desktop host.
  */
 export const RendererRuntime = Object.freeze({
+	isInstalledFn: () => selectedRuntime !== undefined,
 	installFx: <Services>(hostLayer: Layer.Layer<Services, never, AtomRegistry.AtomRegistry>) =>
 		Effect.suspend(() => {
 			if (selectedRuntime !== undefined) {
@@ -80,7 +109,7 @@ export const RendererRuntime = Object.freeze({
 		Effect.uninterruptibleMask((restoreFx) =>
 			Effect.gen(function* () {
 				const runtime = yield* readSelectedRuntimeFx;
-				yield* restoreFx(runtime.contextEffect);
+				const hostContext = yield* restoreFx(runtime.contextEffect);
 				const leases = commandLeases;
 				if (
 					runtime.scope.state._tag === "Closed" ||
@@ -107,18 +136,24 @@ export const RendererRuntime = Object.freeze({
 						Effect.andThen(Scope.close(lease, exit)),
 					),
 				);
+				// Each sequential lease joins its delegate before closing borrowed Atom resources.
+				// The parent closes peer leases in parallel, preserving independent settlement.
 				// Atom's exact registry, scheduler and Scope override the host Context.
-				// The delegate is a peer of proxy-launched fibers, so shutdown joins all
-				// accepted work in parallel rather than imposing a dependency order.
-				const delegate = runtime.runFork(
-					Effect.provideContext(
-						Effect.suspend(() =>
-							runtime.scope.state._tag === "Closed"
-								? Effect.die(new Error("Renderer command host is disposed."))
-								: effect,
+				const delegate = yield* Effect.forkIn(
+					restoreFx(
+						Effect.provideContext(
+							Effect.suspend(() =>
+								leases.state._tag === "Closed"
+									? Effect.die(new Error("Renderer command host is disposed."))
+									: effect,
+							),
+							Context.merge(hostContext, context),
 						),
-						context,
 					),
+					lease,
+					{
+						startImmediately: true,
+					},
 				);
 				return yield* restoreFx(Fiber.join(delegate)).pipe(
 					Effect.onInterrupt(() => Fiber.interrupt(delegate)),
@@ -149,6 +184,7 @@ export const RendererRuntime = Object.freeze({
 		selectedRuntime === undefined
 			? Effect.runPromiseExit(Effect.die(new RendererHostUnavailableError()))
 			: selectedRuntime.runPromiseExit(effect, options),
+	retireCommandsFx,
 	disposeEffect: disposeFx,
 	dispose: async () => Effect.runPromise(disposeFx),
 });

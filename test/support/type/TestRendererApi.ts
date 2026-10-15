@@ -6,7 +6,7 @@ import type { AppearanceAccentSchema } from "~/application-settings/schema/Appea
 import type { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
-import type { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { readPreferredLanguagesFn } from "~electron/contract/localization/readPreferredLanguagesFn";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
@@ -113,8 +113,8 @@ export namespace TestRendererApi {
 			};
 		};
 		readonly launcher: {
-			readonly readLastPackageIdFn: () => Promise<LastPackageIdSchema.Type | null>;
-			readonly writeLastPackageIdFn: (packageId: LastPackageIdSchema.Type) => Promise<void>;
+			readonly readLastPackageIdFn: () => Promise<IdSchema.Type | null>;
+			readonly writeLastPackageIdFn: (packageId: IdSchema.Type) => Promise<void>;
 		};
 		readonly localization: {
 			readonly readPreferredLanguagesFn: readPreferredLanguagesFn;

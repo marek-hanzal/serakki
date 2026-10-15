@@ -12,7 +12,10 @@
 !electron
 !shared
 !public
-!web
+!vite.config.ts
+!biome.json
+!jscpd.json
+!dependency-cruiser.config.*
 !game
 game/*
 !game/serakki-web

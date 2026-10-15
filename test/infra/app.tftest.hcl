@@ -1,7 +1,5 @@
 mock_provider "s3sync" { alias = "site" }
-mock_provider "s3sync" { alias = "my" }
-mock_provider "s3sync" { alias = "studio" }
-mock_provider "s3sync" { alias = "game" }
+mock_provider "s3sync" { alias = "cdn" }
 mock_provider "s3sync" { alias = "public" }
 mock_provider "s3sync" { alias = "premium" }
 mock_provider "s3sync" { alias = "community" }
@@ -91,7 +89,7 @@ run "publication_keeps_discovery_and_receipt_out_of_ordinary_uploads" {
   command = apply
 
   assert {
-    condition = alltrue([for files in [s3sync_files.site_assets.files, s3sync_files.my_assets.files, s3sync_files.studio_assets.files, s3sync_files.game_assets.files, s3sync_files.public_assets.files, s3sync_files.premium_assets.files, s3sync_files.community_assets.files] : alltrue([for key in keys(files) : !endswith(key, ".html") && key != "catalog.json" && !endswith(key, "/pack.json") && !startswith(key, "publication-receipts/")])])
+    condition = alltrue([for files in [s3sync_files.site_assets.files, s3sync_files.cdn_assets.files, s3sync_files.public_assets.files, s3sync_files.premium_assets.files, s3sync_files.community_assets.files] : alltrue([for key in keys(files) : !endswith(key, ".html") && key != "catalog.json" && !endswith(key, "/pack.json") && !startswith(key, "publication-receipts/")])])
     error_message = "Ordinary uploads cannot expose HTML, mutable discovery or readiness receipts before their dependency barriers."
   }
 
@@ -101,7 +99,7 @@ run "publication_keeps_discovery_and_receipt_out_of_ordinary_uploads" {
   }
 
   assert {
-    condition = alltrue([for files in [s3sync_files.site_html.files, s3sync_files.my_html.files, s3sync_files.studio_html.files, s3sync_files.game_html.files] : toset(keys(files)) == toset(["index.html", "_shell.html"])])
+    condition = alltrue([for files in [s3sync_files.site_html.files] : toset(keys(files)) == toset(["index.html", "_shell.html"])])
     error_message = "Frontend entrypoints and SPA shells must stay in the final file-upload stage."
   }
 }
@@ -115,7 +113,7 @@ run "cleanup_is_scoped_to_admitted_project_media" {
   }
 
   assert {
-    condition = alltrue([for resource in [s3sync_files.site_assets, s3sync_files.my_assets, s3sync_files.studio_assets, s3sync_files.game_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets, s3sync_files.receipt, s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery, s3sync_files.site_html, s3sync_files.my_html, s3sync_files.studio_html, s3sync_files.game_html] : !resource.delete_on_destroy])
+    condition = alltrue([for resource in [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets, s3sync_files.receipt, s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery, s3sync_files.site_html] : !resource.delete_on_destroy])
     error_message = "Removing publication resources must retain files; deletion belongs only to explicit project cleanup."
   }
 }
@@ -125,7 +123,7 @@ run "spa_fallback_stays_with_start_application_shells" {
 
   assert {
     condition = alltrue([
-      for target in ["my", "game", "studio"] :
+      for target in ["site"] :
       bunnynet_storage_zone.app[target].custom_404_file_path == "/_shell.html" &&
       bunnynet_storage_zone.app[target].rewrite_404_to_200
     ])
@@ -134,11 +132,11 @@ run "spa_fallback_stays_with_start_application_shells" {
 
   assert {
     condition = alltrue([
-      for target in ["site", "private", "public", "premium", "community"] :
+      for target in ["cdn", "private", "public", "premium", "community"] :
       bunnynet_storage_zone.app[target].custom_404_file_path == null &&
       !bunnynet_storage_zone.app[target].rewrite_404_to_200
     ])
-    error_message = "Public documents, private storage and distribution media must retain real 404 responses."
+    error_message = "Application assets, private storage and distribution media must retain real 404 responses."
   }
 }
 
@@ -146,7 +144,7 @@ run "static_domains_follow_their_exact_cdn_zones" {
   command = apply
 
   override_resource {
-    target = bunnynet_pullzone.public["my"]
+    target = bunnynet_pullzone.public["cdn"]
     values = { id = 201 }
   }
 
@@ -299,7 +297,7 @@ run "auth_settings_stay_in_the_requested_environment" {
   }
 
   assert {
-    condition = neon_branch_auth_config.app.trusted_domains == toset(terraform.workspace == "dev" ? ["https://my.dev.serakki.dev", "https://game.dev.serakki.dev", "https://studio.dev.serakki.dev", "https://api.dev.serakki.dev", "https://my.serakki.localhost:1355", "https://api.serakki.localhost:1355"] : ["https://my.serakki.dev", "https://game.serakki.dev", "https://studio.serakki.dev", "https://api.serakki.dev"]) && neon_branch_auth_config.app.allow_localhost == (terraform.workspace == "dev")
+    condition = neon_branch_auth_config.app.trusted_domains == toset(terraform.workspace == "dev" ? ["https://dev.serakki.dev", "https://api.dev.serakki.dev", "https://serakki.localhost:1355"] : ["https://serakki.dev", "https://api.serakki.dev"]) && neon_branch_auth_config.app.allow_localhost == (terraform.workspace == "dev")
     error_message = "Auth must trust only this environment's product origins, with localhost restricted to dev."
   }
 
@@ -314,7 +312,7 @@ run "auth_settings_stay_in_the_requested_environment" {
   }
 
   assert {
-    condition = neon_function.api.environment_variables.SERAKKI_AUTH_SECRET == random_password.auth_session.result && neon_function.api.environment_variables.SERAKKI_API_ORIGIN == "https://${local.hosts.api}" && !contains(keys(output.api), "SERAKKI_AUTH_SECRET")
+    condition = neon_function.api.environment_variables.SERAKKI_AUTH_SECRET == random_password.auth_session.result && neon_function.api.environment_variables.SERAKKI_APP_ORIGIN == "https://${local.hosts.site}" && !contains(keys(output.api), "SERAKKI_AUTH_SECRET")
     error_message = "Only the API runtime receives the private session signing secret."
   }
 }
@@ -353,7 +351,7 @@ run "distribution_defaults_keep_long_cache_and_frontends_short" {
 
   assert {
     condition = alltrue([
-      for target in ["site", "my", "studio", "game"] :
+      for target in ["site", "cdn"] :
       bunnynet_pullzone.public[target].cache_expiration_time == 300 &&
       bunnynet_pullzone.public[target].cache_expiration_time_browser == 60
     ]) && !contains(keys(bunnynet_pullzone.public), "private")
@@ -411,5 +409,18 @@ run "edge_conditions_stay_within_the_bunny_pattern_limit" {
       alltrue([for trigger in rule.triggers : length(trigger.patterns) <= 5])
     ])
     error_message = "Bunny accepts at most five pattern values in any condition, including the Premium catalog exception."
+  }
+}
+
+run "start_transport_keeps_same_origin_authority_outside_static_fallback" {
+  command = apply
+
+  assert {
+    condition = !bunnynet_pullzone.public["site"].block_post_requests && !bunnynet_pullzone.public["site"].strip_cookies && bunnynet_pullzone_edgerule.start_server.pullzone == bunnynet_pullzone.public["site"].id && bunnynet_pullzone_edgerule.start_server.priority == 0 && bunnynet_pullzone_edgerule.start_server.actions[0].type == "OriginUrl" && bunnynet_pullzone_edgerule.start_server.actions[0].parameter1 == "https://${local.hosts.api}%%{Request.Path}" && bunnynet_pullzone_edgerule.start_server.actions[1].type == "OverrideCacheTime" && bunnynet_pullzone_edgerule.start_server.actions[1].parameter1 == "0"
+    error_message = "Same-origin Start RPC/auth must preserve POST/cookies and route directly to an uncached dynamic origin."
+  }
+  assert {
+    condition = bunnynet_pullzone_edgerule.start_server.match_type == "MatchAny" && alltrue([for trigger in bunnynet_pullzone_edgerule.start_server.triggers : length(trigger.patterns) <= 5 && trigger.type == "Url" && trigger.match_type == "MatchAny"]) && toset(flatten([for trigger in bunnynet_pullzone_edgerule.start_server.triggers : trigger.patterns])) == toset(["*/_server", "*/_server?*", "*/_server/*", "*/api", "*/api?*", "*/api/*", "*/.well-known", "*/.well-known?*", "*/.well-known/*", "*/health", "*/health?*"]) && bunnynet_pullzone.public["cdn"].cors_enabled && !bunnynet_storage_zone.app["cdn"].rewrite_404_to_200
+    error_message = "RPC/protocol paths must bypass Storage fallback while app chunks receive CORS and real 404s."
   }
 }

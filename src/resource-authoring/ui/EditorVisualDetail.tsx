@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
@@ -54,6 +56,8 @@ export const EditorVisualDetail = ({
 	resourceUid,
 	type,
 }: PropsWithChildren<EditorVisualDetail.Props>) => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const router = useRouter();
@@ -73,8 +77,8 @@ export const EditorVisualDetail = ({
 		select: (state) =>
 			state.matches.at(-1)?.routeId ===
 			(type === "artwork"
-				? "/editor/$projectId/artwork/$resourceUid/detail/notes"
-				: "/editor/$projectId/images/$resourceUid/detail/notes"),
+				? resolvePath(studioEntry, "./artwork/$resourceUid/detail/notes", "preserve")
+				: resolvePath(studioEntry, "./images/$resourceUid/detail/notes", "preserve")),
 	});
 	// Retain the Notes shell, while its controller blocks writes to a deleted scope.
 	const resource = canonicalResource ?? (notesActive ? retainedResource : undefined);
@@ -85,6 +89,7 @@ export const EditorVisualDetail = ({
 		options: sections,
 		onSelectFn: (section) => {
 			void router.navigate({
+				from: studioEntry,
 				to: section.to,
 				params: {
 					projectId: project.projectId,
@@ -99,7 +104,8 @@ export const EditorVisualDetail = ({
 	});
 	const leading = (
 		<EditorHistoryBackButton
-			to={type === "artwork" ? "/editor/$projectId/artwork" : "/editor/$projectId/images"}
+			from={studioEntry}
+			to={type === "artwork" ? "./artwork" : "./images"}
 			params={{
 				projectId: project.projectId,
 			}}
@@ -153,12 +159,13 @@ export const EditorVisualDetail = ({
 					}
 					action={
 						<PrimaryButtonLink
+							from={studioEntry}
 							ref={editActionRef}
 							disabled={canonicalResource === undefined}
 							to={
 								type === "artwork"
-									? "/editor/$projectId/artwork/$resourceUid/edit"
-									: "/editor/$projectId/images/$resourceUid/edit"
+									? "./artwork/$resourceUid/edit"
+									: "./images/$resourceUid/edit"
 							}
 							params={{
 								projectId: project.projectId,
@@ -192,6 +199,7 @@ export const EditorVisualDetail = ({
 								placement="bottom"
 							>
 								<LinkButtonLink
+									from={studioEntry}
 									to={section.to}
 									params={{
 										projectId: project.projectId,

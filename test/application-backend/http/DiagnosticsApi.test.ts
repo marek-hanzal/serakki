@@ -1,12 +1,7 @@
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { Effect } from "effect";
-import { Hono } from "hono";
 import { expect, it, vi } from "vitest";
-import {
-	DiagnosticsApi,
-	type DiagnosticsApiEnvironment,
-} from "~/application-backend/http/DiagnosticsApi";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-
 const first = {
 	type: "diagnostic" as const,
 	record: {
@@ -26,7 +21,12 @@ const second = {
 		body: "Ordered",
 	},
 };
-const requestFn = (app: Hono<DiagnosticsApiEnvironment>, records: unknown[]) =>
+const requestFn = (
+	app: {
+		readonly request: (path: string, init?: RequestInit) => Promise<Response>;
+	},
+	records: unknown[],
+) =>
 	app.request("/api/diagnostics/batch", {
 		method: "POST",
 		headers: {
@@ -36,7 +36,6 @@ const requestFn = (app: Hono<DiagnosticsApiEnvironment>, records: unknown[]) =>
 			records,
 		}),
 	});
-
 it("settles ordered tagged records sequentially through the original diagnostic owners", async () => {
 	const events: string[] = [];
 	const sessionIds: (string | undefined)[] = [];
@@ -57,13 +56,9 @@ it("settles ordered tagged records sequentially through the original diagnostic 
 				events.push(record.message);
 			}),
 	};
-	const app = new Hono<DiagnosticsApiEnvironment>()
-		.use("*", async (c, next) => {
-			c.set("runPromiseFn", Effect.runPromise);
-			c.set("diagnostics", diagnostics);
-			await next();
-		})
-		.route("/api", DiagnosticsApi);
+	const app = createDataApiTestFn({
+		diagnostics: diagnostics,
+	});
 	const sending = requestFn(app, [
 		first,
 		second,
@@ -84,19 +79,14 @@ it("settles ordered tagged records sequentially through the original diagnostic 
 		first.record.sessionId,
 	]);
 });
-
 it("rejects an invalid batch before any earlier valid record can be persisted", async () => {
 	const diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx"> = {
 		writeFx: vi.fn(() => Effect.void),
 		writeApplicationFx: vi.fn(() => Effect.void),
 	};
-	const app = new Hono<DiagnosticsApiEnvironment>()
-		.use("*", async (c, next) => {
-			c.set("runPromiseFn", Effect.runPromise);
-			c.set("diagnostics", diagnostics);
-			await next();
-		})
-		.route("/api", DiagnosticsApi);
+	const app = createDataApiTestFn({
+		diagnostics: diagnostics,
+	});
 	const response = await requestFn(app, [
 		first,
 		{

@@ -1,13 +1,16 @@
-import { createServer } from "node:http";
-import { getRequestListener } from "@hono/node-server";
-import { Hono } from "hono";
-import { streamSSE, type SSEStreamingApi } from "hono/streaming";
+import { setClientTestBaseUrlFn } from "./createBackendConnectionFx.test/mockClientServerFunctions";
+import {
+	createSseResponseFn,
+	type TestSseStream,
+} from "./createBackendConnectionFx.test/createSseResponseFn";
+import { createServer, type RequestListener } from "node:http";
+import { toNodeHandler } from "srvx/node";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 
 it("keeps finite requests usable across SSE reconnect while rejecting obsolete live commands and disposed requests", async () => {
-	const streams: SSEStreamingApi[] = [];
+	const streams: TestSseStream[] = [];
 	const generations: string[] = [];
 	let releaseReconnectFn = () => {};
 	const reconnect = new Promise<void>((resolveFn) => {
@@ -16,47 +19,51 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 	let releaseResponseFn: (() => void) | undefined;
 	const mutationFn = vi.fn();
 	const openFn = vi.fn();
-	const app = new Hono()
-		.post("/api/client/open", (c) => {
-			openFn();
-			return c.json(null);
-		})
-		.get("/api/events", (c) =>
-			streamSSE(c, async (stream) => {
-				streams.push(stream);
-				if (streams.length > 1) await reconnect;
-				const generation = crypto.randomUUID();
-				generations.push(generation);
-				await stream.writeSSE({
-					retry: 1,
-					data: JSON.stringify({
-						type: "connected",
-						generation,
-					}),
+	const app = {
+		fetch: async (request: Request): Promise<Response> => {
+			const path = new URL(request.url).pathname;
+			if (path === "/api/client/open") {
+				openFn();
+				return Response.json(null);
+			}
+			if (path === "/api/events")
+				return createSseResponseFn(request, async (stream) => {
+					streams.push(stream);
+					if (streams.length > 1) await reconnect;
+					const generation = crypto.randomUUID();
+					generations.push(generation);
+					await stream.writeSSE({
+						retry: 1,
+						data: JSON.stringify({
+							type: "connected",
+							generation,
+						}),
+					});
+					await new Promise<void>((resolveFn) => stream.onAbort(resolveFn));
 				});
-				await new Promise<void>((resolveFn) => stream.onAbort(resolveFn));
-			}),
-		)
-		.get("/api/read", (c) =>
-			c.json({
-				generation: c.req.header("x-serakki-generation"),
-			}),
-		)
-		.post("/api/write", async (c) => {
-			mutationFn();
-			await new Promise<void>((resolveFn) => {
-				releaseResponseFn = resolveFn;
-			});
-			return c.json({
-				saved: true,
-			});
-		})
-		.post("/api/client/close", (c) => c.json(null));
-	const server = createServer(getRequestListener(app.fetch));
+			if (path === "/api/read")
+				return Response.json({
+					generation: request.headers.get("x-serakki-generation") ?? undefined,
+				});
+			if (path === "/api/write") {
+				mutationFn();
+				await new Promise<void>((resolveFn) => {
+					releaseResponseFn = resolveFn;
+				});
+				return Response.json({
+					saved: true,
+				});
+			}
+			return Response.json(null);
+		},
+	};
+	// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx exposes an HTTP1/HTTP2 handler union; this fixture creates only node:http HTTP1 requests and responses.
+	const server = createServer(toNodeHandler(app.fetch) as RequestListener);
 	await new Promise<void>((resolveFn) => server.listen(0, "127.0.0.1", resolveFn));
 	const address = server.address();
 	if (address === null || typeof address === "string") throw new Error("Missing TCP address");
 	const baseUrl = `http://127.0.0.1:${address.port}/api`;
+	setClientTestBaseUrlFn(baseUrl);
 	const scope = Effect.runSync(Scope.make());
 	try {
 		const connection = await Effect.runPromise(
@@ -120,6 +127,7 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 });
 
 it("fails only local event readiness for a rejected stream while finite HTTP remains ready", async () => {
+	setClientTestBaseUrlFn("https://data.serakki.test/api");
 	const scope = Effect.runSync(Scope.make());
 	try {
 		const connection = await Effect.runPromise(
@@ -148,51 +156,61 @@ it.each([
 ] as const)(
 	"terminally stops a replaced session from %s without reconnecting or reclaiming",
 	async (replacement) => {
-		let stream: SSEStreamingApi | undefined;
+		let stream: TestSseStream | undefined;
 		const openFn = vi.fn();
 		const eventFn = vi.fn();
 		const writeFn = vi.fn();
 		const closeFn = vi.fn();
-		const app = new Hono()
-			.post("/api/client/open", (c) => {
-				openFn();
-				return c.json(null);
-			})
-			.get("/api/events", (c) => {
-				eventFn();
-				return streamSSE(c, async (source) => {
-					stream = source;
-					await source.writeSSE({
-						retry: 1,
-						data: JSON.stringify({
-							type: "connected",
-							generation: crypto.randomUUID(),
-						}),
+		const app = {
+			fetch: async (request: Request): Promise<Response> => {
+				const path = new URL(request.url).pathname;
+				if (path === "/api/client/open") {
+					openFn();
+					return Response.json(null);
+				}
+				if (path === "/api/events") {
+					eventFn();
+					return createSseResponseFn(request, async (source) => {
+						stream = source;
+						await source.writeSSE({
+							retry: 1,
+							data: JSON.stringify({
+								type: "connected",
+								generation: crypto.randomUUID(),
+							}),
+						});
+						await new Promise<void>((resolveFn) => source.onAbort(resolveFn));
 					});
-					await new Promise<void>((resolveFn) => source.onAbort(resolveFn));
+				}
+				if (path === "/api/replaced")
+					return Response.json(
+						{
+							error: "This application session was replaced.",
+						},
+						{
+							status: 410,
+						},
+					);
+				if (path === "/api/write") {
+					writeFn();
+					return Response.json(null);
+				}
+				if (path === "/api/client/close") {
+					closeFn();
+					return Response.json(null);
+				}
+				return new Response(null, {
+					status: 404,
 				});
-			})
-			.get("/api/replaced", (c) =>
-				c.json(
-					{
-						error: "This application session was replaced.",
-					},
-					410,
-				),
-			)
-			.post("/api/write", (c) => {
-				writeFn();
-				return c.json(null);
-			})
-			.post("/api/client/close", (c) => {
-				closeFn();
-				return c.json(null);
-			});
-		const server = createServer(getRequestListener(app.fetch));
+			},
+		};
+		// biome-ignore lint/nursery/noUnsafeTypeAssertion: srvx exposes an HTTP1/HTTP2 handler union; this fixture creates only node:http HTTP1 requests and responses.
+		const server = createServer(toNodeHandler(app.fetch) as RequestListener);
 		await new Promise<void>((resolveFn) => server.listen(0, "127.0.0.1", resolveFn));
 		const address = server.address();
 		if (address === null || typeof address === "string") throw new Error("Missing TCP address");
 		const baseUrl = `http://127.0.0.1:${address.port}/api`;
+		setClientTestBaseUrlFn(baseUrl);
 		const scope = Effect.runSync(Scope.make());
 		try {
 			const connection = await Effect.runPromise(
@@ -247,6 +265,7 @@ it.each([
 );
 
 it("rejects a finite response body that completes after scope disposal without acquiring an event stream", async () => {
+	setClientTestBaseUrlFn("https://data.serakki.test/api");
 	const scope = Effect.runSync(Scope.make());
 	let finishFn = () => {};
 	let readingFn = () => {};

@@ -1,0 +1,79 @@
+import { Effect, Layer } from "effect";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { Clipboard } from "~/clipboard/service/Clipboard";
+import { createMemoryEditorLayerFx } from "~/editor-entry/fx/createMemoryEditorLayerFx";
+import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
+import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
+import { createEditorDemoSeedFx } from "~/editor-demo/fx/createEditorDemoSeedFx";
+
+const writeBrowserDiagnosticFx = (
+	record: ApplicationLogRecordSchema.Type | DiagnosticRecordSchema.Type,
+) =>
+	Effect.sync(() => {
+		if (record.level === "warning") console.warn(record);
+		else if (record.level === "error" || record.level === "fatal") console.error(record);
+	});
+
+export namespace createBrowserEditorHostFx {
+	export interface Host {
+		readonly projectId: string;
+		readonly translator: createTranslatorFn.Translator;
+	}
+}
+
+/** The dedicated document installs one host before its view; the same Scope retires the view first. */
+export const createBrowserEditorHostFx = Effect.fn("createBrowserEditorHostFx")(function* () {
+	const { translator } = yield* bootstrapTranslationFx({
+		readPreferredLanguagesFn: async () => [
+			"en",
+		],
+	});
+	const seed = yield* createEditorDemoSeedFx();
+	const project = seed.projects[0];
+	if (project === undefined) return yield* Effect.die("The Editor demo has no project.");
+	const layer = yield* createMemoryEditorLayerFx({
+		...seed,
+		createObjectUrlFn: ({ bytes, type }) =>
+			URL.createObjectURL(
+				new Blob(
+					[
+						new Uint8Array(bytes),
+					],
+					{
+						type: type === "artwork" || type === "image" ? "image/avif" : "audio/ogg",
+					},
+				),
+			),
+		revokeObjectUrlFn: (url) => URL.revokeObjectURL(url),
+	});
+	const diagnostics: ApplicationDiagnostics = {
+		writeApplicationLogFx: writeBrowserDiagnosticFx,
+		writeDiagnosticRecordFx: writeBrowserDiagnosticFx,
+	};
+	const clipboard: Clipboard = {
+		writeTextFx: (text) =>
+			Effect.tryPromise({
+				try: () => navigator.clipboard.writeText(text),
+				catch: (cause) => cause,
+			}),
+	};
+	yield* RendererRuntime.installFx(
+		layer.pipe(
+			Layer.provideMerge(
+				Layer.mergeAll(
+					Layer.succeed(ApplicationDiagnostics, diagnostics),
+					Layer.succeed(Clipboard, clipboard),
+				),
+			),
+		),
+	);
+	yield* RendererRuntime.contextEffect;
+	return {
+		projectId: project.projectId,
+		translator,
+	} satisfies createBrowserEditorHostFx.Host;
+});

@@ -1,9 +1,11 @@
 import { fileURLToPath } from "node:url";
+import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
 import { defineConfig } from "vitest/config";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 
 export default defineConfig({
 	plugins: [
+		legalMarkdownPlugin,
 		viteYamlPluginFn(),
 	],
 	resolve: {

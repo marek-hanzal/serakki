@@ -2,9 +2,9 @@ import { expect, it } from "vitest";
 import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
 import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
 
-it("carries the exact foreign product URL through the account route's typed search contract", () => {
+it("carries the exact product URL through the account route's typed search contract", () => {
 	const destination =
-		"https://studio.serakki.test/editor/~%22a%5Cu002eb%20%2F%20%3F%23%22/editor/items/list/?raw=a+b%20c#notes%2Fone";
+		"https://serakki.test/my/studio/~%22a%5Cu002eb%20%2F%20%3F%23%22/editor/items/list/?raw=a+b%20c#notes%2Fone";
 	const location = HostedAccountRouter.buildLocation({
 		to: HostedAccountRouteDefinitions.login.path,
 		search: {
@@ -12,10 +12,8 @@ it("carries the exact foreign product URL through the account route's typed sear
 			error: "link",
 		},
 	});
-	expect(new URL(location.href, "https://my.serakki.test").origin).toBe(
-		"https://my.serakki.test",
-	);
-	expect(location.pathname).toBe("/login/");
+	expect(new URL(location.href, "https://serakki.test").origin).toBe("https://serakki.test");
+	expect(location.pathname).toBe("/login");
 	expect(HostedAccountRouter.matchRoutes(location).at(-1)).toMatchObject({
 		routeId: "/login",
 		search: {
@@ -32,7 +30,7 @@ it("builds the same completion and sign-out destinations consumed by My's file r
 			complete: 1,
 		},
 	});
-	expect(completed.href).toBe("/register/?complete=1");
+	expect(completed.href).toBe("/register?complete=1");
 	expect(HostedAccountRouter.matchRoutes(completed).at(-1)).toMatchObject({
 		routeId: "/register",
 		search: {
@@ -43,7 +41,7 @@ it("builds the same completion and sign-out destinations consumed by My's file r
 		to: HostedAccountRouteDefinitions.login.path,
 		search: {},
 	});
-	expect(login.href).toBe("/login/");
+	expect(login.href).toBe("/login");
 	expect(
 		HostedAccountRouter.buildLocation({
 			to: "/",

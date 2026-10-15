@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -96,6 +98,8 @@ export const useEditorVisualEditController = ({
 	resourceUid,
 	type,
 }: useEditorVisualEditController.Props): useEditorVisualEditController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const resource = project.resources.find(
@@ -280,10 +284,11 @@ export const useEditorVisualEditController = ({
 		if (!(await persistFn()) || !isCurrentFn() || admission.isNavigationBlockedFn())
 			return false;
 		await navigateFn({
+			from: studioEntry,
 			to:
 				type === "artwork"
-					? "/editor/$projectId/artwork/$resourceUid/detail/overview"
-					: "/editor/$projectId/images/$resourceUid/detail/overview",
+					? "./artwork/$resourceUid/detail/overview"
+					: "./images/$resourceUid/detail/overview",
 			params: {
 				projectId: project.projectId,
 				resourceUid,
@@ -296,6 +301,7 @@ export const useEditorVisualEditController = ({
 		});
 		return true;
 	}, [
+		studioEntry,
 		admission,
 		captureFn,
 		filter,
@@ -321,7 +327,8 @@ export const useEditorVisualEditController = ({
 		resetDraftFn();
 		if (resource === undefined) {
 			await navigateFn({
-				to: type === "artwork" ? "/editor/$projectId/artwork" : "/editor/$projectId/images",
+				from: studioEntry,
+				to: type === "artwork" ? "./artwork" : "./images",
 				params: {
 					projectId: project.projectId,
 				},
@@ -334,10 +341,11 @@ export const useEditorVisualEditController = ({
 			return;
 		}
 		await navigateFn({
+			from: studioEntry,
 			to:
 				type === "artwork"
-					? "/editor/$projectId/artwork/$resourceUid/detail/overview"
-					: "/editor/$projectId/images/$resourceUid/detail/overview",
+					? "./artwork/$resourceUid/detail/overview"
+					: "./images/$resourceUid/detail/overview",
 			params: {
 				projectId: project.projectId,
 				resourceUid,
@@ -349,6 +357,7 @@ export const useEditorVisualEditController = ({
 			replace: true,
 		});
 	}, [
+		studioEntry,
 		filter,
 		navigateFn,
 		project.projectId,
@@ -376,9 +385,11 @@ export const useEditorVisualEditController = ({
 		ownsRouteFn: (location) =>
 			location.routeId ===
 				(type === "artwork"
-					? "/editor/$projectId/artwork/$resourceUid/edit"
-					: "/editor/$projectId/images/$resourceUid/edit") &&
+					? resolvePath(studioEntry, "./artwork/$resourceUid/edit", "preserve")
+					: resolvePath(studioEntry, "./images/$resourceUid/edit", "preserve")) &&
+			"projectId" in location.params &&
 			location.params.projectId === project.projectId &&
+			"resourceUid" in location.params &&
 			location.params.resourceUid === resourceUid,
 		saveFn: persistFn,
 	});

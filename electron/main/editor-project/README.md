@@ -7,7 +7,7 @@ One application backend or standalone Node CLI process owns the physical Project
 | Concern | Owner |
 | --- | --- |
 | Project operations, failures, and state | [ProjectRepository](../../../src/project-authoring/service/ProjectRepository.ts) |
-| HTTP API and serializable results | [ProjectApi](../../../src/project-authoring/http/ProjectApi.ts), [EditorProjectTransport](../../../src/project-authoring/type/EditorProjectTransport.ts) |
+| Typed Start operations and serializable results | [ProjectDataServerFns](../../../src/project-authoring/serverfn/ProjectDataServerFns.ts), [ProjectServerFns](../../../src/project-authoring/serverfn/ProjectServerFns.ts), [EditorProjectTransport](../../../src/project-authoring/type/EditorProjectTransport.ts) |
 | Client repository and payload admission | [createHttpProjectRepositoryFx](../../../src/project-authoring/fx/createHttpProjectRepositoryFx.ts), [ProjectPayloadSchema](../../../src/project-authoring/schema/ProjectPayloadSchema.ts) |
 | Shared Electron/browser data composition | [HttpBackendLayer](../../../src/application-runtime/layer/HttpBackendLayer.ts) |
 | Physical repository | [createFilesystemEditorProjectRepositoryFx](../../../src/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx.ts) |
@@ -17,16 +17,16 @@ One application backend or standalone Node CLI process owns the physical Project
 | Projection, drafts, and replacement | [refreshEditorProjectFx](../../../src/authoring-session/fx/refreshEditorProjectFx.ts), [useEditorDraftSession](../../../src/authoring-session/ui/useEditorDraftSession.ts) |
 | Snapshot-local search | [createEditorProjectSearchFx](../../../src/project-search/fx/createEditorProjectSearchFx.ts) |
 | Upload and binary replacement | [EditorResourceFiles](../../../src/resource-authoring/service/EditorResourceFiles.ts), [withEditorResourceUploadsFx](../../../src/resource-authoring/fx/withEditorResourceUploadsFx.ts) |
-| Versioned image/audio delivery | [ProjectResourceUrls](../../../src/project-resource/service/ProjectResourceUrls.ts), [ResourceApi](../../../src/resource-delivery/http/ResourceApi.ts) |
+| Versioned image/audio delivery | [ProjectResourceUrls](../../../src/project-resource/service/ProjectResourceUrls.ts), [EditorMediaHandler](../../../src/resource-delivery/server/EditorMediaHandler.ts) |
 | Native dialogs and local export | [registerEditorProjectIpcFx](ipc/registerEditorProjectIpcFx.ts), [EditorProjectTransfer](../../../src/project-authoring/service/EditorProjectTransfer.ts), [EditorProjectDirectoryHost](../../../src/project-authoring/service/EditorProjectDirectoryHost.ts), [EditorBuildExport](../../../src/editor-build/service/EditorBuildExport.ts) |
 
 These are behavior/lifecycle links. Prepared config and payload schemas are value contracts; HTTP types do not grant filesystem authority.
 
 ## Transport and ownership
 
-TSS owns one listener. HTTP handlers call the captured repository also used by MCP and supported live CLI imports. Requests create neither another store nor another write semaphore. Source compilation stays independent of repository mutation serialization.
+TSS owns one listener. Start server functions call the captured repository also used by MCP and supported live CLI imports. Requests create neither another store nor another write semaphore. Source compilation stays independent of repository mutation serialization.
 
-Desktop and browser share finite HTTP data capabilities for CRUD, Notes, Refresh, Build, uploads, and replacement. Desktop additionally selects a local event port, MCP and SFX optimization. Browser Studio omits those capabilities; the landing demo uses its temporary memory repository. Native dialogs, opening folders, and exporting into a selected local directory remain optional host capabilities. UI checks each method's availability. Absent integrations do not acquire listeners or silently install native defaults.
+Desktop and cloud share typed Start capabilities for CRUD, Notes and Refresh. LocalLayer additionally supplies native Build, uploads and replacement. Desktop additionally selects a local event port, MCP and SFX optimization. Browser Studio omits those capabilities; the landing demo uses its temporary memory repository. Native dialogs, opening folders, and exporting into a selected local directory remain optional host capabilities. UI checks each method's availability. Absent integrations do not acquire listeners or silently install native defaults.
 
 Native import and source/build export capture their original renderer binding at IPC entry. Dialog selection runs outside backend admission; the selected repository/output operation rechecks that exact binding and active application revision under the shared backend permit. Accepted work settles before takeover. Source export acquires the source-transfer permit inside this admission, after the dialog, preserving one lock order with HTTP operations.
 
@@ -56,7 +56,7 @@ Resources retain filename UIDs, semantic types, version tokens, and adjacent tit
 
 Browser Files use multipart uploads. The backend streams temporary files into existing preparation/commit operations and cleans them after settlement. Native paths do not cross data-client contracts. Ogg/Opus admission and bounded FFmpeg conversion retain their existing owners. Title-only edits change only the sidecar.
 
-The /api/media/editor route resolves exact JSON-encoded project/resource IDs and version. Stale versions reject before I/O. Hono streams the admitted contained regular file with semantic MIME, HEAD, and byte ranges. Replacement changes only that resource's URL; unrequested files stay unopened. Mounted presentation and Board retain separate resource URL sessions.
+The /api/media/editor route resolves exact JSON-encoded project/resource IDs and version. Stale versions reject before I/O. [serveResourceFx](../../../src/resource-delivery/fx/serveResourceFx.ts) streams the admitted contained regular file with semantic MIME, HEAD, and byte ranges. Replacement changes only that resource's URL; unrequested files stay unopened. Mounted presentation and Board retain separate resource URL sessions.
 
 Build saves the explicit output version without advancing authoring revision, compiles saved source, and writes pack.json and flat encoded-UID media into build/ incrementally. This compiled artifact is playable; the private Editor project is not. Resource title sidecars are embedded in the pack, and source fragments/schema/Notes are excluded. Oversized Artwork uses the source-hash-only cache. A failed Build retires its previous reusable descriptor. Reuse requires the exact accepted Project object; even same-revision Refresh invalidates it. Installation re-admits that object and verifies the built pack and media under serialization; export independently checks output revision/hash and copies only declared artifact files.
 
@@ -70,4 +70,4 @@ Likely affected: repository contracts, HTTP admission, invalidation/cancellation
 
 Explicit non-impact: engine rules, Tick, Graph meaning, Pixi, installed-game save format, and independent Game resource/session lifecycle.
 
-The standalone [Editor entry](../../../src/editor-entry/ui/mountEditorFx.tsx) uses the same project/tool routes and retires route work before Board release. The [memory repository](../../../src/project-authoring/fx/createMemoryProjectRepositoryFx.ts) and [memory Editor Layer](../../../src/editor-entry/fx/createMemoryEditorLayerFx.ts) remain host alternatives for embedded examples, reusing canonical authoring/lifecycle policies.
+The embedded [Editor route session](../../../src/editor-entry/ui/createEditorRouteSessionFx.ts) uses the same project/tool routes and retires route work before Board release. The [memory repository](../../../src/project-authoring/fx/createMemoryProjectRepositoryFx.ts) and [memory Editor Layer](../../../src/editor-entry/fx/createMemoryEditorLayerFx.ts) remain host alternatives for embedded examples, reusing canonical authoring/lifecycle policies.

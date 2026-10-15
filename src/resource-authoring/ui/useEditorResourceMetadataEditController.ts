@@ -1,3 +1,5 @@
+import { resolvePath } from "@tanstack/react-router";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { useNavigate } from "@tanstack/react-router";
@@ -38,6 +40,8 @@ export const useEditorResourceMetadataEditController = ({
 	resource,
 	type,
 }: useEditorResourceMetadataEditController.Props): useEditorResourceMetadataEditController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const project = useEditorProject();
 	const navigateFn = useNavigate();
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
@@ -170,7 +174,8 @@ export const useEditorResourceMetadataEditController = ({
 		if (admission.isNavigationBlockedFn()) return;
 		if (canonical === undefined) {
 			await navigateFn({
-				to: type === "music" ? "/editor/$projectId/music" : "/editor/$projectId/sfx",
+				from: studioEntry,
+				to: type === "music" ? "./music" : "./sfx",
 				params: {
 					projectId: project.projectId,
 				},
@@ -179,10 +184,11 @@ export const useEditorResourceMetadataEditController = ({
 			return;
 		}
 		await navigateFn({
+			from: studioEntry,
 			to:
 				type === "music"
-					? "/editor/$projectId/music/$resourceUid/$sectionId"
-					: "/editor/$projectId/sfx/$resourceUid/$sectionId",
+					? "./music/$resourceUid/$sectionId"
+					: "./sfx/$resourceUid/$sectionId",
 			params: {
 				projectId: project.projectId,
 				resourceUid: resource.uid,
@@ -191,6 +197,7 @@ export const useEditorResourceMetadataEditController = ({
 			replace: true,
 		});
 	}, [
+		studioEntry,
 		admission,
 		navigateFn,
 		project.projectId,
@@ -230,10 +237,13 @@ export const useEditorResourceMetadataEditController = ({
 		ownsRouteFn: (location) =>
 			location.routeId ===
 				(type === "music"
-					? "/editor/$projectId/music/$resourceUid/$sectionId"
-					: "/editor/$projectId/sfx/$resourceUid/$sectionId") &&
+					? resolvePath(studioEntry, "./music/$resourceUid/$sectionId", "preserve")
+					: resolvePath(studioEntry, "./sfx/$resourceUid/$sectionId", "preserve")) &&
+			"sectionId" in location.params &&
 			location.params.sectionId === "edit" &&
+			"projectId" in location.params &&
 			location.params.projectId === project.projectId &&
+			"resourceUid" in location.params &&
 			location.params.resourceUid === resource.uid,
 		saveFn: persistFn,
 	});

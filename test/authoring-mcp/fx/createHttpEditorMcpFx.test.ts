@@ -1,3 +1,14 @@
+import {
+	editorMcpContextSetFn,
+	editorMcpContextClearFn,
+} from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+vi.mock("~/authoring-mcp/serverfn/EditorMcpServerFns", () => ({
+	editorMcpContextSetFn: vi.fn(),
+	editorMcpContextClearFn: vi.fn(),
+	editorMcpOverviewFn: vi.fn(),
+	editorMcpCommandFn: vi.fn(),
+	editorMcpConfigureFn: vi.fn(),
+}));
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createHttpEditorMcpFx } from "~/authoring-mcp/fx/createHttpEditorMcpFx";
@@ -9,17 +20,18 @@ it("late set response cannot restore a cleared or subsequently opened project on
 	const listeners = new Set<(event: BackendEventSchema.Type) => void>();
 	let releaseFirstFn: (() => void) | undefined;
 	const projects: string[] = [];
-	const fetchFn: typeof fetch = async (input, init) => {
-		if (String(input).endsWith("/context/set")) {
-			const body = JSON.parse(String(init?.body));
-			projects.push(body.projectId);
-			if (projects.length === 1)
-				await new Promise<void>((resolveFn) => {
-					releaseFirstFn = resolveFn;
-				});
-		}
-		return Response.json(null);
-	};
+	const fetchFn = vi.fn<typeof fetch>(() =>
+		Promise.reject(new Error("Unexpected request outside the mocked native functions.")),
+	);
+	vi.mocked(editorMcpContextSetFn).mockImplementation(async ({ data }) => {
+		projects.push(data.projectId);
+		if (projects.length === 1)
+			await new Promise<void>((resolveFn) => {
+				releaseFirstFn = resolveFn;
+			});
+		return null;
+	});
+	vi.mocked(editorMcpContextClearFn).mockResolvedValue(null);
 	try {
 		const mcp = await Effect.runPromise(
 			createHttpEditorMcpFx({

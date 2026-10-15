@@ -1,11 +1,13 @@
 import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Deferred, Effect } from "effect";
-import { toNodeHandler } from "srvx/node";
+import { toFetchHandler } from "srvx/node";
 import { afterEach, expect, it, vi } from "vitest";
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
 import { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import { handleMcpRequestFn } from "~/authoring-mcp/server/handleMcpRequestFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import {
@@ -16,17 +18,33 @@ import {
 	registerMcpCleanup,
 	reserveReleasedPort,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
-import { createApplicationApiTestHarnessFx } from "~test/application-backend/fx/createApplicationApiFx.test/createApplicationApiTestHarnessFx";
+
+const mcpBackend = vi.hoisted(() => ({
+	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),
+}));
+
+vi.mock("~/application-backend/layer/LocalLayer", async () => ({
+	readLocalBackendFx: (await import("effect")).Effect.sync(() => ({
+		mcpFetchFn: mcpBackend.fetchFn,
+	})),
+}));
 
 vi.mock("electron", () => ({
 	app: {
 		exit: vi.fn(),
 	},
+	session: {
+		defaultSession: {
+			cookies: {
+				set: vi.fn(async () => {}),
+			},
+		},
+	},
 }));
 
 afterEach(cleanupMcpHarnesses);
 
-it("serves MCP-returned media URLs through the local listener and dispatcher with existing MCP authority", async () => {
+it("serves MCP-returned media URLs through the local listener and public Start handler with existing MCP authority", async () => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-mcp-dispatcher-"));
 	registerMcpCleanup(() =>
 		rm(root, {
@@ -107,25 +125,20 @@ it("serves MCP-returned media URLs through the local listener and dispatcher wit
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
 	ownership.setProjectContextFn(project.projectId);
 	await Effect.runPromise(ownership.startLocalFx);
-	const api = Effect.runSync(
-		createApplicationApiTestHarnessFx(ownership, {
-			type: "ready",
-			repository,
+	mcpBackend.fetchFn.mockImplementation(
+		toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
+			if (!ownership.handleRequestFn(request, response)) response.writeHead(404).end();
 		}),
 	);
-	const key = Symbol.for("serakki.test.mcp-listener-middleware");
-	Reflect.set(
-		globalThis,
-		key,
-		toNodeHandler((request) => api.fetch(request)),
-	);
+	const key = Symbol.for("serakki.test.mcp-listener-fetch");
+	Reflect.set(globalThis, key, (request: Request) => handleMcpRequestFn(request));
 	registerMcpCleanup(() => {
 		Reflect.deleteProperty(globalThis, key);
 	});
 	await mkdir(join(root, "server"));
 	await writeFile(
 		join(root, "server/index.mjs"),
-		'export const middleware = (...args) => globalThis[Symbol.for("serakki.test.mcp-listener-middleware")](...args);',
+		'export default { fetch: (request) => globalThis[Symbol.for("serakki.test.mcp-listener-fetch")](request) };',
 	);
 	const server = await Effect.runPromise(
 		startLocalStartServerFx({
@@ -134,7 +147,6 @@ it("serves MCP-returned media URLs through the local listener and dispatcher wit
 				String(port),
 			],
 			root,
-			packaged: false,
 			runtimeMetadataPath: join(root, "runtime.json"),
 		}),
 	);

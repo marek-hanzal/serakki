@@ -10,8 +10,7 @@ Neon PostgreSQL/Auth/Functions, Resend mail and Stripe products. The CLI only
 bootstraps the state bucket, prepares artifacts, admits credentials/workspaces
 and coordinates deployment. Application
 SQL and migration history belong to Kysely; the script provider gates Function
-deployment on successful execution. [`web/README.md`](../web/README.md) owns hosted
-application, Auth and Pack behavior; [`DEVELOPMENT.md`](../DEVELOPMENT.md) owns preview.
+deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns the root Start application, Auth and Pack behavior; [`DEVELOPMENT.md`](../DEVELOPMENT.md) owns preview.
 
 ## Configuration owners
 
@@ -50,19 +49,34 @@ and license checks follow in a separate application change; origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
 its bindings, with no content migration or compatibility alias.
 
-My, Game and Studio Storage Zones use the emitted `/_shell.html` with native
-`custom_404_file_path` and `rewrite_404_to_200`. Bunny limits that rewrite to URLs
-without extensions. The canonical route identity codec escapes periods in IDs,
-so application links preserve arbitrary identities without resembling assets.
-Actual prerendered HTML and existing assets win; missing JS/CSS/media remain 404.
-Site keeps ordinary Storage 404 behavior. Its isolated Editor Start document
-uses canonical TanStack memory history, so tool navigation leaves `/editor-demo/`
-and the landing's browser history unchanged. It needs no Site SPA shell, rewrite
-rule or extra origin fetch. Local static/Docker preview mirrors the same existing
-file first and extensionless application fallback policy. Mocked plans and local
-HTTP smoke do not prove live CDN configuration.
-Introducing shell settings before Terraform uploads HTML has
-the existing non-atomic deployment window; no cloud apply is part of local validation.
+The root Start app publishes documents on `serakki.dev` (`dev.serakki.dev` in dev)
+and its application assets on `cdn.serakki.dev` (`cdn.dev.serakki.dev` in dev).
+`site` and `cdn` replace the former My/Game/Studio deployment units. Game content
+stays in the independent Public/Premium/Community owners above.
+
+The `site` Storage Zone serves actual prerendered documents first, then its emitted
+`/_shell.html` through native `custom_404_file_path` and `rewrite_404_to_200` for
+missing extensionless paths. Missing assets retain real 404 responses. The CDN
+Storage Zone has no document fallback and enables CORS for JavaScript, CSS, fonts
+and shared application media. Vite emits direct CDN asset URLs; no Node redirect
+is involved in an asset request.
+
+Before Storage, the site's priority-zero `start_server` Edge Rule forwards
+`/_server`, `/api`, `/.well-known` (including descendants) and `/health`, with
+query strings admitted on every root, to the technical Neon Function
+origin using the native `OriginUrl` action and `%{Request.Path}` (including query).
+It disables edge/browser caching, sets the technical origin Host and supplies the
+public forwarded host/protocol. The site Pull Zone accepts POST and preserves
+Set-Cookie. Dynamic failures return the Function response and cannot become a SPA
+shell. Auth receives the same public origin through `SERAKKI_APP_ORIGIN`; the
+technical `api.serakki.dev` hostname does not become a browser RPC interface.
+
+These are supported by the pinned provider's
+[Edge Rule schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md),
+[Pull Zone schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
+and Bunny's [request variable expansion](https://docs.bunny.net/docs/edge-rules-variable-expansion).
+Terraform mock tests prove the declared graph and configuration, not live CDN
+behavior. Shell publication retains the existing non-atomic deployment window.
 
 Terraform passes all three channel origins and the sensitive Premium Pull Zone
 `token_auth_key` directly into the API as `SERAKKI_PUBLIC_ORIGIN`,
@@ -145,8 +159,8 @@ argc web-smoke dev
 argc api-smoke dev
 ```
 
-Use `prod` for production. Deploy builds all hosted targets, Pack content,
-API ZIP, migration program and credential-free publication inputs; a fresh
+Use `prod` for production. Deploy builds the root Start application, Pack content,
+Function ZIP, migration program and credential-free publication inputs; a fresh
 interactive Terraform apply then provisions resources and publishes static files.
 Builds receive no cloud credentials.
 There is no destroy command, auto-approve or `prevent_destroy` policy: inspect the
@@ -166,7 +180,7 @@ The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persist
 workspace signing secret reach only the API. Managed Auth enables account entry;
 the current data composition still shares persisted data among authenticated users.
 Auth settings and exact trusted origins come from the environment configuration
-and HCL. Dev additionally trusts the declared HTTPS preview My/API origins;
+and HCL. Dev additionally trusts the declared HTTPS root preview origin;
 production receives no local origins. Removing Auth configuration releases its
 management without resetting remote settings or deleting users; the separate
 Auth resource owns enablement.
@@ -271,16 +285,27 @@ success only after exit zero and discard child output; Read, plan and Delete
 never execute JavaScript, and Delete never rolls back data. Failure/cancellation
 may leave effects, so the program must be idempotent and safe to rerun.
 Successful migration and Auth configuration precede Function deployment. Identical
-API bytes retain their hash; code/environment changes update the Function in place.
+Function bytes retain their hash; code/environment changes update the Function in place.
+
+`app-build` uses the root Vite/Start build. Cloud Nitro's standard Fetch preset
+emits the Node entry; dependencies and dynamic imports are inlined into
+`index.mjs`. `web-build` copies that entry outside the checkout, imports it without
+repository packages, and fetches `/health` without a database before creating the
+fixed-timestamp root-entry ZIP. This checks the actual prebuilt Neon deployment
+shape locally; it does not prove a deployed Neon runtime. Neon never compiles the
+source or installs dependencies during deployment. The pinned provider also
+rejects archives above the API's 32 MiB compressed limit.
+See the current [Neon Function runtime contract](https://neon.com/blog/neon-functions-backend-logic-next-to-your-data)
+for its Fetch default export and Node.js 24 runtime.
 
 `web-build` prepares publication inputs; `infra-plan` and `infra-apply` repeat
 local admission before loading credentials. This `web-deployment` operation
-rehashes all seven static target manifests and validates their packs, resource bodies and exact
+rehashes all five static target manifests and validates their packs, resource bodies and exact
 current readiness receipt. Its credential-free `deployment.json` contains local
 paths, SHA-256 hashes, content types and cleanup ownership; it performs no remote
 I/O. Terraform owns publication in one dependency graph: ordinary assets across
-all seven targets → exact current readiness receipt → three channel catalogs and
-current pack documents → four frontend HTML sets → native Bunny purge actions →
+all five targets → exact current readiness receipt → three channel catalogs and
+current pack documents → the root frontend HTML set → native Bunny purge actions →
 cleanup. Failed prerequisites block all later publication steps.
 
 Each S3 Sync resource uses a bulk remote listing and its acknowledged Terraform
@@ -299,10 +324,10 @@ to `public, max-age=60` (`private` for Premium). This covers manifests, channel
 sidecars, health and readiness receipts without `immutable`. A complementary
 non-JSON header rule preserves one-year `public`/`private` caching with `immutable`;
 excluding JSON makes the rules independent of execution order. Cache rules never
-bypass token authentication. The four frontend zones retain 300/60-second defaults;
+bypass token authentication. The document and application asset zones retain 300/60-second defaults;
 private storage has no CDN.
 
-Every apply requests purges for the four frontend zones and exact mutable channel
+Every apply requests purges for the document and application asset zones and exact mutable channel
 `catalog.json`/`pack.json` URLs, including unchanged publication. Native Bunny URL
 purges use `async = true`: Terraform waits for request acceptance; CDN propagation
 is eventual. A rejected purge blocks cleanup, and the next apply requests purges

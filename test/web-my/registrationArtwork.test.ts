@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "vite";
 import { expect, it, vi } from "vitest";
-import { registrationArtworkPlugin } from "../../web/my/build/plugin/registrationArtworkPlugin";
-import { WebsiteImagesSchema } from "../../web/site/src/playground/schema/WebsiteImagesSchema";
-import { WebsitePlaygroundSchema } from "../../web/site/src/playground/schema/WebsitePlaygroundSchema";
+import { registrationArtworkPlugin } from "../../src/application-build/plugin/registrationArtworkPlugin";
+import { WebsiteImagesSchema } from "../../src/site-playground/schema/WebsiteImagesSchema";
+import { WebsitePlaygroundSchema } from "../../src/site-playground/schema/WebsitePlaygroundSchema";
 
 vi.mock("node:fs/promises", () => ({
 	readFile: vi.fn(),

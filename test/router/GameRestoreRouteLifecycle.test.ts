@@ -42,10 +42,10 @@ describe("selected save route lifecycle", () => {
 				return restored;
 			}),
 		);
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 		await loadRoute(router);
 		const navigation = router.navigate({
-			to: "/game/$packageId/action/load",
+			to: "/desktop/game/$packageId/action/load",
 			params: {
 				packageId,
 			},
@@ -62,7 +62,7 @@ describe("selected save route lifecycle", () => {
 			"promote",
 			"acquire",
 		]);
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(
 			rendererRuntime.runSync(
 				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
@@ -79,10 +79,10 @@ describe("selected save route lifecycle", () => {
 			prepareRestoreFx: () => Effect.fail(new Error("Invalid selected save")),
 		};
 		createGameFxMock.mockReturnValue(Effect.succeed(game));
-		const { rendererRuntime, router } = createHarness(`/action/load-game/${packageId}`);
+		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
 		await loadRoute(router);
 		const navigation = router.navigate({
-			to: "/game/$packageId/action/load",
+			to: "/desktop/game/$packageId/action/load",
 			params: {
 				packageId,
 			},
@@ -101,13 +101,13 @@ describe("selected save route lifecycle", () => {
 			)?.game.directory,
 		).toBe(game.directory);
 		await router.navigate({
-			to: "/game/$packageId/board",
+			to: "/desktop/game/$packageId/board",
 			params: {
 				packageId,
 			},
 			replace: true,
 		});
-		expect(router.state.location.pathname).toBe(`/game/${packageId}/board`);
+		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
 		expect(createGameFxMock).toHaveBeenCalledOnce();
 	});
 });

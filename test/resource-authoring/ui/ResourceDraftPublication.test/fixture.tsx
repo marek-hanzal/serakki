@@ -132,7 +132,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () => (
 			<EditorProjectProvider loaded={loaded}>
 				<Outlet />
@@ -173,7 +173,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/editor/${loaded.projectId}/${collection}/${resourceUid}/edit`,
+				`/desktop/studio/${loaded.projectId}/${collection}/${resourceUid}/edit`,
 			],
 		}),
 		defaultPendingMs: 60_000,
@@ -198,7 +198,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		owner,
 		router,
 		writeFn,
-		collectionPath: `/editor/${loaded.projectId}/${collection}`,
+		collectionPath: `/desktop/studio/${loaded.projectId}/${collection}`,
 		publishFn: async (title?: string) => {
 			current = {
 				...current,

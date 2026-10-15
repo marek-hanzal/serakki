@@ -1,3 +1,4 @@
+import { authSessionFn, authLogoutFn } from "~/authentication/serverfn/AuthServerFns";
 import { Effect } from "effect";
 import { HostedAuthError } from "../error/HostedAuthError";
 import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
@@ -5,12 +6,10 @@ import type { BrowserAuth } from "../type/BrowserAuth";
 
 /** Admission precedes product acquisition; cookies stay at the API and never enter application state. */
 export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
-	apiUrl,
 	fetchFn = fetch,
 	requestLoginFn,
 	reloadFn,
 }: {
-	readonly apiUrl: string;
 	readonly fetchFn?: typeof fetch;
 	readonly requestLoginFn: (props: { readonly returnToCurrent: boolean }) => void;
 	readonly reloadFn: () => void;
@@ -44,6 +43,7 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		controller.signal.throwIfAborted();
 		if (response.status === 401 && !redirected) {
 			redirected = true;
+			controller.abort();
 			requestLoginFn({
 				returnToCurrent: true,
 			});
@@ -52,20 +52,17 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	};
 	const checkFx = Effect.tryPromise({
 		try: async () => {
-			const response = await authenticatedFetchFn(
-				`${apiUrl.replace(/\/$/, "")}/auth/session`,
+			return AuthenticatedUserSchema.parse(
+				await authSessionFn({
+					fetch: authenticatedFetchFn,
+				}),
 			);
-			if (!response.ok)
-				throw new HostedAuthError({
-					reason: response.status === 401 ? "session" : "unavailable",
-				});
-			return AuthenticatedUserSchema.parse(await response.json());
 		},
 		catch: (cause) =>
 			cause instanceof HostedAuthError
 				? cause
 				: new HostedAuthError({
-						reason: "unavailable",
+						reason: redirected ? "session" : "unavailable",
 					}),
 	});
 	const user = yield* checkFx;
@@ -87,7 +84,9 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 						.catch(() => undefined);
 			};
 			const restoreFn = (event: PageTransitionEvent) => {
-				if (event.persisted) recheckFn();
+				if (!event.persisted) return;
+				if (controller.signal.aborted) reloadFn();
+				else recheckFn();
 			};
 			window.addEventListener("focus", recheckFn);
 			window.addEventListener("pageshow", restoreFn);
@@ -100,19 +99,14 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	);
 	const signOutFx = Effect.tryPromise({
 		try: async (signal) => {
-			const response = await authenticatedFetchFn(
-				`${apiUrl.replace(/\/$/, "")}/auth/logout`,
-				{
-					method: "POST",
-					signal,
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: "{}",
-				},
-			);
-			if (!response.ok) throw new Error("Sign out failed.");
+			const result: unknown = await authLogoutFn({
+				fetch: authenticatedFetchFn,
+				signal,
+			});
+			if (result instanceof Response && !result.ok) throw new Error("Sign out failed.");
 			signal.throwIfAborted();
+			redirected = true;
+			controller.abort();
 			requestLoginFn({
 				returnToCurrent: false,
 			});
@@ -125,6 +119,7 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	return {
 		user,
 		fetchFn: authenticatedFetchFn,
+		isRevokedFn: () => controller.signal.aborted,
 		signOutFx,
 	} satisfies BrowserAuth;
 });

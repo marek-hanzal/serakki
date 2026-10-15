@@ -1,0 +1,104 @@
+import { Cause, Effect, Exit, Option } from "effect";
+import { useEffect, useState } from "react";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { createDemoGameFx, type DemoGame } from "~/demo-game/fx/createDemoGameFx";
+import { websitePlayground } from "~/site-playground/config/websitePlayground";
+
+export namespace useProductionDemoController {
+	export interface Props {
+		readonly onStartFn?: () => void;
+	}
+	export interface Output {
+		readonly session?: DemoGame;
+		readonly ownerItemId?: string;
+		readonly failed: boolean;
+	}
+}
+
+/** Holds one in-memory production session; unmount disposes its command scope. */
+export const useProductionDemoController = ({
+	onStartFn,
+}: useProductionDemoController.Props): useProductionDemoController.Output => {
+	const [session, setSession] = useState<DemoGame>();
+	const [failed, setFailed] = useState(false);
+	const [cause, setCauseFn] = useState<Cause.Cause<unknown>>();
+	const binding = websitePlayground.production;
+	useEffect(() => {
+		if (binding === undefined) return;
+		const controller = new AbortController();
+		const failFn = () => {
+			if (!controller.signal.aborted) setFailed(true);
+		};
+		void RendererRuntime.runPromiseExit(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const created = yield* Effect.acquireRelease(
+						createDemoGameFx({
+							templateUid: binding.boardUid,
+							onFailureFn: failFn,
+						}),
+						(session) => session.closeFx,
+						{
+							interruptible: true,
+						},
+					);
+					setSession(created);
+					yield* Effect.never;
+				}),
+			),
+			{
+				signal: controller.signal,
+			},
+		).then((exit) => {
+			if (Exit.isSuccess(exit)) return;
+			if (controller.signal.aborted) {
+				if (!Cause.hasInterruptsOnly(exit.cause))
+					console.error("Production demo failed to close.", exit.cause);
+				return;
+			}
+			if (Option.isSome(readExactCauseFailureFn(exit.cause))) failFn();
+			else {
+				console.error("Production demo failed.", exit.cause);
+				setCauseFn(exit.cause);
+			}
+		});
+		return () => controller.abort();
+	}, [
+		binding?.boardUid,
+	]);
+	const ownerItemId = session?.game
+		.getSnapshotFn()
+		.items.find((item) => item.item.uid === binding?.itemUid)?.id;
+	useEffect(() => {
+		if (
+			binding?.startLineUid === undefined ||
+			session === undefined ||
+			ownerItemId === undefined
+		)
+			return;
+		return session.game.subscribeEventsFn(({ events }) => {
+			// A started job confirms the engine consumed the kit; rejected clicks cannot change the animal pose.
+			if (
+				events.some(
+					(event) =>
+						event.type === "job:started" &&
+						event.ownerItemId === ownerItemId &&
+						event.lineUid === binding?.startLineUid,
+				)
+			)
+				onStartFn?.();
+		});
+	}, [
+		binding?.startLineUid,
+		session,
+		ownerItemId,
+		onStartFn,
+	]);
+	if (cause !== undefined) throw cause;
+	return {
+		session,
+		ownerItemId,
+		failed,
+	};
+};

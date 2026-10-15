@@ -2,7 +2,7 @@ import { Clock, Effect } from "effect";
 import { parseSetCookies } from "@neondatabase/auth/server";
 import { describe, expect, it } from "vitest";
 import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
-import { createFixtureFx } from "./createRegistrationApiFx.test/fixture";
+import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 	"Registration acceptance settlement",
@@ -12,18 +12,19 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 				Effect.scoped(
 					Effect.gen(function* () {
 						const {
-							postFn,
+							requestRegistrationFn,
+							completeRegistrationFn,
 							database,
 							user,
 							state,
 							acceptance,
 							pool,
-							props,
+							termsVersion,
 							upstreamFn,
 						} = yield* createFixtureFx;
 						state.receipt = undefined;
 						const stale = yield* Effect.promise(async () =>
-							postFn("", {
+							requestRegistrationFn({
 								email: "player@example.test",
 								terms: true,
 								version: "2026-01-01",
@@ -32,10 +33,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						expect(stale.status).toBe(409);
 						expect(upstreamFn).not.toHaveBeenCalled();
 						const sent = yield* Effect.promise(async () =>
-							postFn("", {
+							requestRegistrationFn({
 								email: "player@example.test",
 								terms: true,
-								version: props.termsVersion,
+								version: termsVersion,
 							}),
 						);
 						state.receipt = sent.headers
@@ -55,14 +56,14 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							),
 						).toEqual([]);
 						expect(
-							(yield* Effect.promise(async () => postFn("/complete"))).status,
+							(yield* Effect.promise(async () => completeRegistrationFn())).status,
 						).toBe(200);
 						const clock = yield* Clock.Clock;
 						const later = Date.now() + 1000;
 						state.receipt = yield* acceptance
 							.issueFx({
 								email: "player@example.test",
-								version: props.termsVersion,
+								version: termsVersion,
 							})
 							.pipe(
 								Effect.provideService(Clock.Clock, {
@@ -71,7 +72,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 								}),
 							);
 						expect(
-							(yield* Effect.promise(async () => postFn("/complete"))).status,
+							(yield* Effect.promise(async () => completeRegistrationFn())).status,
 						).toBe(200);
 						expect(
 							yield* Effect.tryPromise(() =>
@@ -109,17 +110,23 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 			await Effect.runPromise(
 				Effect.scoped(
 					Effect.gen(function* () {
-						const { postFn, database, user, state, acceptance, props } =
-							yield* createFixtureFx;
+						const {
+							completeRegistrationFn,
+							database,
+							user,
+							state,
+							acceptance,
+							termsVersion,
+						} = yield* createFixtureFx;
 						const other = yield* acceptance.issueFx({
 							email: "other@example.test",
-							version: props.termsVersion,
+							version: termsVersion,
 						});
 						const clock = yield* Clock.Clock;
 						const expired = yield* acceptance
 							.issueFx({
 								email: "player@example.test",
-								version: props.termsVersion,
+								version: termsVersion,
 							})
 							.pipe(
 								Effect.provideService(Clock.Clock, {
@@ -135,7 +142,8 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						]) {
 							state.receipt = receipt;
 							expect(
-								(yield* Effect.promise(async () => postFn("/complete"))).status,
+								(yield* Effect.promise(async () => completeRegistrationFn()))
+									.status,
 							).toBe(401);
 						}
 						expect(

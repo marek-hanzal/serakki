@@ -1,3 +1,5 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
+import { setClientTestBaseUrlFn } from "./createBackendConnectionFx.test/mockClientServerFunctions";
 import { createServer, type RequestListener } from "node:http";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope } from "effect";
 import { toNodeHandler } from "srvx/node";
@@ -76,6 +78,7 @@ it.each([
 			if (isOpeningB) Effect.runSync(Deferred.succeed(settled, undefined));
 			return response;
 		});
+		setClientTestBaseUrlFn(server.baseUrl);
 		const scope = Effect.runSync(Scope.make());
 		try {
 			await fetch(`${server.baseUrl}/client/open`, {
@@ -156,6 +159,7 @@ it("releases an accepted opening when its acquisition is interrupted before the 
 			eventsB();
 		return response;
 	});
+	setClientTestBaseUrlFn(server.baseUrl);
 	const scope = Effect.runSync(Scope.make());
 	try {
 		await fetch(`${server.baseUrl}/client/open`, {

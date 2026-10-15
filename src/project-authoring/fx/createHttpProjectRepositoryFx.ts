@@ -1,7 +1,19 @@
+import { projectNotesUpdateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectItemsUpsertFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectResourcesReplaceFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectConfigFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectReadFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectNotesListFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectListFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectResourcesDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectResourcesMetadataFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectItemsDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectNotesDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectNotesCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectIdleFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
 import { Effect } from "effect";
-
-import { hc } from "hono/client";
-import type { ProjectApi } from "~/project-authoring/http/ProjectApi";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
@@ -17,13 +29,9 @@ import {
 } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
-
 /** Creates the HTTP project capability; availability remains a separate host query. */
 export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;
-	const client = hc<ProjectApi>(`${connection.baseUrl}/projects`, {
-		fetch: connection.fetchFn,
-	});
 	const callFx = <Value, Parsed>(
 		operation: ProjectRepositoryOperation,
 		callFn: () => Promise<EditorProjectTransport.Result<Value>>,
@@ -45,7 +53,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 	return {
 		awaitIdleFx: callFx(
 			"await-idle",
-			() => client.idle.$post().then((response) => response.json()),
+			() =>
+				projectIdleFn({
+					fetch: connection.fetchFn,
+				}),
 			() => undefined,
 		),
 		createProjectFx: (request) =>
@@ -54,13 +65,12 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"create-project",
 					() =>
-						client.create
-							.$post({
-								json: {
-									projectId: request.config.meta.id,
-								},
-							})
-							.then((response) => response.json()),
+						projectCreateFn({
+							fetch: connection.fetchFn,
+							data: {
+								projectId: request.config.meta.id,
+							},
+						}),
 					ProjectPayloadSchema.parse,
 				),
 			),
@@ -70,13 +80,12 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"delete-project",
 					() =>
-						client.delete
-							.$post({
-								json: {
-									projectId,
-								},
-							})
-							.then((response) => response.json()),
+						projectDeleteFn({
+							fetch: connection.fetchFn,
+							data: {
+								projectId,
+							},
+						}),
 					() => undefined,
 				),
 			),
@@ -86,19 +95,18 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"create-note",
 					() =>
-						client.notes.create
-							.$post({
-								json: {
-									...request,
-									itemUids: [
-										...request.itemUids,
-									],
-									resourceUids: [
-										...request.resourceUids,
-									],
-								},
-							})
-							.then((response) => response.json()),
+						projectNotesCreateFn({
+							fetch: connection.fetchFn,
+							data: {
+								...request,
+								itemUids: [
+									...request.itemUids,
+								],
+								resourceUids: [
+									...request.resourceUids,
+								],
+							},
+						}),
 					(value) => {
 						const note = NoteSchema.parse(value);
 						if (note.projectId !== request.projectId)
@@ -115,11 +123,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"delete-note",
 					() =>
-						client.notes.delete
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectNotesDeleteFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					() => undefined,
 				),
 			),
@@ -129,11 +136,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"delete-item",
 					() =>
-						client.items.delete
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectItemsDeleteFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					ProjectCommitPayloadSchema.parse,
 				),
 			),
@@ -143,11 +149,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"save-resource-metadata",
 					() =>
-						client.resources.metadata
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectResourcesMetadataFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					ProjectPayloadSchema.parse,
 				),
 			),
@@ -157,30 +162,31 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"delete-resource",
 					() =>
-						client.resources.delete
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectResourcesDeleteFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					ProjectPayloadSchema.parse,
 				),
 			),
 		listProjectsFx: callFx(
 			"list-projects",
-			() => client.list.$post().then((response) => response.json()),
+			() =>
+				projectListFn({
+					fetch: connection.fetchFn,
+				}),
 			(value) => ProjectCandidateSchema.array().parse(value),
 		),
 		listNotesFx: (projectId) =>
 			callFx(
 				"list-notes",
 				() =>
-					client.notes.list
-						.$post({
-							json: {
-								projectId,
-							},
-						})
-						.then((response) => response.json()),
+					projectNotesListFn({
+						fetch: connection.fetchFn,
+						data: {
+							projectId,
+						},
+					}),
 				(value) => {
 					const notes = NoteSchema.array().parse(value);
 					if (notes.some((note) => note.projectId !== projectId))
@@ -192,13 +198,12 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 			callFx(
 				"read-project",
 				() =>
-					client.read
-						.$post({
-							json: {
-								projectId,
-							},
-						})
-						.then((response) => response.json()),
+					projectReadFn({
+						fetch: connection.fetchFn,
+						data: {
+							projectId,
+						},
+					}),
 				(value) => (value === null ? null : ProjectPayloadSchema.parse(value)),
 			),
 		replaceConfigFx: (request) =>
@@ -207,11 +212,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"replace-config",
 					() =>
-						client.config
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectConfigFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					ProjectCommitPayloadSchema.parse,
 				),
 			),
@@ -221,11 +225,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"replace-resource",
 					() =>
-						client.resources.replace
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectResourcesReplaceFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					ProjectPayloadSchema.parse,
 				),
 			),
@@ -235,11 +238,10 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"upsert-item",
 					() =>
-						client.items.upsert
-							.$post({
-								json: request,
-							})
-							.then((response) => response.json()),
+						projectItemsUpsertFn({
+							fetch: connection.fetchFn,
+							data: request,
+						}),
 					ProjectCommitPayloadSchema.parse,
 				),
 			),
@@ -249,19 +251,18 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 				callFx(
 					"update-note",
 					() =>
-						client.notes.update
-							.$post({
-								json: {
-									...request,
-									itemUids: [
-										...request.itemUids,
-									],
-									resourceUids: [
-										...request.resourceUids,
-									],
-								},
-							})
-							.then((response) => response.json()),
+						projectNotesUpdateFn({
+							fetch: connection.fetchFn,
+							data: {
+								...request,
+								itemUids: [
+									...request.itemUids,
+								],
+								resourceUids: [
+									...request.resourceUids,
+								],
+							},
+						}),
 					(value) => {
 						const note = NoteSchema.parse(value);
 						if (note.projectId !== request.projectId || note.noteId !== request.noteId)

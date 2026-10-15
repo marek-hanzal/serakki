@@ -2,7 +2,7 @@ import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameIncidentFx";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import type { BackendClient } from "~/application-backend/service/BackendClients";
-import { createApplicationApiFx } from "~/application-backend/fx/createApplicationApiFx";
+import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
@@ -31,7 +31,7 @@ import { createWindowModeControllerOwnershipFx } from "./window/createWindowMode
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
-import { installApplicationApiHandlerFx } from "~/application-backend/http/ApplicationApiHandler";
+import { installLocalBackendFx } from "~/application-backend/layer/LocalLayer";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
 import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
@@ -241,7 +241,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		root: app.isPackaged
 			? join(process.resourcesPath, "start")
 			: resolve(process.cwd(), ".output"),
-		packaged: app.isPackaged,
 		runtimeMetadataPath: userDataPaths.editor.runtime,
 		cliImport:
 			editorProjectServiceOwnership.type === "ready"
@@ -319,7 +318,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const mcpFetchFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (!editorMcpOwnership.handleRequestFn(request, response)) response.writeHead(404).end();
 	});
-	const api = yield* createApplicationApiFx({
+	const backend = yield* createLocalBackendFx({
 		clients,
 		games,
 		saves,
@@ -343,7 +342,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		projectBackend: {
 			ownership: editorProjectServiceOwnership,
 			diagnostics,
-			runPromiseFn: runBackendPromiseFn,
 			sourceTransfers,
 			awaitIdleFx: sourceTransfers.withPermits(1)(
 				editorProjectServiceOwnership.type === "ready"
@@ -389,12 +387,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			},
 		},
 	});
-	const uninstallApplicationApiHandlerFn = yield* installApplicationApiHandlerFx({
-		fetchFn: (request) => api.fetch(request),
-	});
+	const uninstallLocalBackendFn = yield* installLocalBackendFx(backend);
 	yield* Effect.sync(() =>
 		app.once("will-quit", () => {
-			uninstallApplicationApiHandlerFn();
+			uninstallLocalBackendFn();
 			clients.closeFn();
 			mcpRequestBridge.closeFn();
 			editorMcpOwnership.closeSyncFn();
@@ -402,17 +398,14 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			void ElectronMainRuntime.runPromise(Scope.close(backendScope, Exit.void));
 		}),
 	);
-	if (process.argv.includes("--headless")) {
-		console.log(`Serakki is running at ${localServer.origin}/`);
-		return;
-	}
+
 	const windowModeControllerOwnership = yield* createWindowModeControllerOwnershipFx();
 	yield* Effect.sync(() => {
 		nativeTheme.themeSource = "dark";
 	});
 
 	const trustedRenderer = yield* createTrustedRendererFx({
-		rendererUrl: `${localServer.origin}/`,
+		rendererUrl: `${localServer.origin}/desktop`,
 	});
 	const packagedCliLauncherPath = join(dirname(process.execPath), "serakki-cli");
 	const transientMacAppPath =

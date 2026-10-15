@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { useNavigate } from "@tanstack/react-router";
 
@@ -27,16 +28,19 @@ export const useItemSectionShortcuts = ({
 	projectId,
 	sections,
 }: useItemSectionShortcuts.Props) => {
+	const studioEntry = useStudioEntry();
+
 	const navigateFn = useNavigate();
 	useSectionShortcuts({
 		enabled,
 		options: sections,
 		onSelectFn: (section) => {
 			void navigateFn({
+				from: studioEntry,
 				to:
 					destination === "detail"
-						? "/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
-						: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+						? "./editor/items/$itemUid/detail/$sectionId"
+						: "./editor/items/$itemUid/form/$sectionId",
 				params: {
 					itemUid,
 					projectId,

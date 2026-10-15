@@ -32,7 +32,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 	const original = await importOriginal<typeof import("@tanstack/react-router")>();
 	return {
 		...original,
-		useLocation: () => "/editor/editor-test/editor/items/item/detail/identity",
+		useLocation: () => "/desktop/studio/editor-test/editor/items/item/detail/identity",
 		useNavigate: () => state.navigate,
 	};
 });
@@ -566,7 +566,8 @@ describe("item section form session", () => {
 		});
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
-				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+				from: "/desktop/studio/$projectId",
+				to: "./editor/items/$itemUid/detail/$sectionId",
 				params: expect.objectContaining({
 					sectionId: "interval",
 				}),
@@ -873,7 +874,8 @@ describe("item section form session", () => {
 		expect(title.value).toBe("Water");
 		expect(state.saveItem).not.toHaveBeenCalled();
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./editor/items/$itemUid/detail/$sectionId",
 			params: {
 				projectId: "editor-test",
 				itemUid: item.uid,
@@ -956,7 +958,8 @@ describe("item section form session", () => {
 		});
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
-				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+				from: "/desktop/studio/$projectId",
+				to: "./editor/items/$itemUid/detail/$sectionId",
 			}),
 		);
 		expect(container.querySelector('[data-ui="EditorItemNotFound"]')).not.toBeNull();
@@ -981,7 +984,8 @@ describe("item section form session", () => {
 		);
 		expect(state.navigate).toHaveBeenLastCalledWith(
 			expect.objectContaining({
-				to: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+				from: "/desktop/studio/$projectId",
+				to: "./editor/items/$itemUid/form/$sectionId",
 				params: {
 					projectId: "editor-test",
 					itemUid: item.uid,
@@ -1053,7 +1057,8 @@ describe("item section form session", () => {
 
 		expect(state.saveItem).not.toHaveBeenCalled();
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./editor/items/$itemUid/form/$sectionId",
 			params: {
 				projectId: "editor-test",
 				itemUid: item.uid,

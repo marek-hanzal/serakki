@@ -1,3 +1,5 @@
+import { fromJSON } from "seroval";
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -56,7 +58,7 @@ describe("createHttpEditorProjectHostFx", () => {
 			message: "The editor project refresh response is invalid.",
 		});
 		const [input, init] = fetchFn.mock.calls[0]!;
-		expect(await new Request(input, init).json()).toEqual({
+		expect(fromJSON(await new Request(input, init).json())).toEqual({
 			projectId: "project-one",
 			allowProjectIdChange: false,
 		});

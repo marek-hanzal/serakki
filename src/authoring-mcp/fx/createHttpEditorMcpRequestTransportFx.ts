@@ -1,16 +1,10 @@
+import { editorMcpResultFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
 import { Effect } from "effect";
-import { hc, parseResponse } from "hono/client";
-import type { EditorMcpApi } from "~/authoring-mcp/http/EditorMcpApi";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-
 export const createHttpEditorMcpRequestTransportFx = Effect.fn(
 	"createHttpEditorMcpRequestTransportFx",
 )(function* (events: BackendConnection.LocalEvents) {
-	const connection = yield* BackendConnection;
-	const api = hc<EditorMcpApi>(`${connection.baseUrl}/editor-mcp`, {
-		fetch: events.fetchFn,
-	});
 	const activeIds = new Set<string>();
 	return {
 		onRequestFn: (listenerFn) =>
@@ -29,11 +23,10 @@ export const createHttpEditorMcpRequestTransportFx = Effect.fn(
 			}),
 		respondRequestFn: (response) => {
 			activeIds.delete(response.id);
-			void parseResponse(
-				api.result.$post({
-					json: response,
-				}),
-			).catch((cause) =>
+			void editorMcpResultFn({
+				fetch: events.fetchFn,
+				data: response,
+			}).catch((cause) =>
 				console.warn("Serakki could not report the Editor command result.", cause),
 			);
 		},

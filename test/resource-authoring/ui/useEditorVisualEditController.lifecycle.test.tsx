@@ -381,7 +381,8 @@ it("discards the artwork draft before navigating without persisting a rename or 
 	expect(sessionFn().isDirtyFn()).toBe(false);
 	expect(state.replaceResource).not.toHaveBeenCalled();
 	expect(state.navigate).toHaveBeenCalledWith({
-		to: "/editor/$projectId/artwork/$resourceUid/detail/overview",
+		from: "/desktop/studio/$projectId",
+		to: "./artwork/$resourceUid/detail/overview",
 		params: {
 			projectId: "project",
 			resourceUid: "item-water",

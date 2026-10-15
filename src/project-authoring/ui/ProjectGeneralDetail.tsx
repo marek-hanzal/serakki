@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ReactNode } from "react";
@@ -20,17 +21,21 @@ const ProjectSectionValueLink = ({
 	readonly children: ReactNode;
 	readonly projectId: string;
 	readonly sectionId: ProjectSectionId;
-}) => (
-	<LinkButtonLink
-		params={{
-			projectId,
-			sectionId,
-		}}
-		to="/editor/$projectId/project/detail/$sectionId"
-	>
-		{children}
-	</LinkButtonLink>
-);
+}) => {
+	const studioEntry = useStudioEntry();
+	return (
+		<LinkButtonLink
+			from={studioEntry}
+			params={{
+				projectId,
+				sectionId,
+			}}
+			to="./project/detail/$sectionId"
+		>
+			{children}
+		</LinkButtonLink>
+	);
+};
 
 export const ProjectGeneralDetail = ({
 	project,

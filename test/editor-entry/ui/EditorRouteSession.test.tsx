@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 
@@ -57,6 +58,12 @@ vi.mock("~/editor-board/fx/createEditorBoardGameResourceFx", async (importOrigin
 			),
 	};
 });
+
+// This domain lifecycle proof uses native routes; document head delivery has its own built smoke.
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@tanstack/react-router")>()),
+	HeadContent: () => null,
+}));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeEach(() =>
@@ -159,7 +166,6 @@ afterAll(async () => {
 });
 
 const mountEditorRouteSessionFx = Effect.fn("mountEditorRouteSessionFx")(function* ({
-	element,
 	history,
 	navigation,
 	translator,
@@ -170,14 +176,14 @@ const mountEditorRouteSessionFx = Effect.fn("mountEditorRouteSessionFx")(functio
 	readonly translator: bootstrapTranslationFx.Result["translator"];
 }) {
 	const router = yield* createEditorTestRouterFx({
-		context: {
+		context: createTestRootContextFn({
 			rendererRuntime: RendererRuntime,
-		},
+		}),
 		history,
 		navigation,
 	});
 	const root = yield* Effect.acquireRelease(
-		Effect.sync(() => createRoot(element)),
+		Effect.sync(() => createRoot(document)),
 		(root) => Effect.sync(() => root.unmount()),
 	);
 	yield* Effect.sync(() =>
@@ -239,7 +245,7 @@ it("cold mounts the real Item form through exact route identity before any deskt
 					element,
 					history: createMemoryHistory({
 						initialEntries: [
-							"/editor/independent%20project/editor/items/water/form/identity?query=water",
+							"/desktop/studio/independent%20project/editor/items/water/form/identity?query=water",
 						],
 					}),
 					navigation: {
@@ -267,7 +273,9 @@ it("cold mounts the real Item form through exact route identity before any deskt
 });
 
 it("cancels a pending successor load and joins the active Board before retiring the mounted entry", async () => {
-	const { router, scope } = await mountFn("/editor/independent%20project/editor/items/list");
+	const { router, scope } = await mountFn(
+		"/desktop/studio/independent%20project/editor/items/list",
+	);
 	await act(async () => {
 		await router.load();
 	});
@@ -285,7 +293,7 @@ it("cancels a pending successor load and joins the active Board before retiring 
 	let pending: Promise<void> | undefined;
 	await act(async () => {
 		pending = router.navigate({
-			to: "/editor/$projectId/editor/items/list",
+			to: "/desktop/studio/$projectId/editor/items/list",
 			params: {
 				projectId: "slow",
 			},
@@ -332,7 +340,7 @@ it.each([
 		window.history.replaceState(
 			null,
 			"",
-			`/editor/${encodedId}/editor/items/water/form/identity`,
+			`/desktop/studio/${encodedId}/editor/items/water/form/identity`,
 		);
 		const history = createBrowserHistory();
 		let reopenedHistory: RouterHistory | undefined;
@@ -347,7 +355,7 @@ it.each([
 			expect(readProjectFn).toHaveBeenLastCalledWith(targetProject.projectId);
 			await act(async () => {
 				await first.router.navigate({
-					to: "/editor/$projectId/images",
+					to: "/desktop/studio/$projectId/images",
 					params: {
 						projectId: targetProject.projectId,
 					},
@@ -366,10 +374,11 @@ it.each([
 			await vi.waitFor(() =>
 				expect(document.querySelector('[data-ui="EditorImageManager"]')).not.toBeNull(),
 			);
+			const params = reopened.router.state.matches.find(
+				(entry) => entry.routeId === "/desktop/studio/$projectId",
+			)?.params;
 			expect(
-				reopened.router.state.matches.find(
-					(entry) => entry.routeId === "/editor/$projectId",
-				)?.params.projectId,
+				params !== undefined && "projectId" in params ? params.projectId : undefined,
 			).toBe(targetProject.projectId);
 			expect(window.location.pathname).toBe(savedPath);
 			expect(window.location.hash).toBe("");
@@ -382,7 +391,9 @@ it.each([
 );
 
 it("retains the entire Board release Cause at the mounted Editor Scope boundary", async () => {
-	const { router, scope } = await mountFn("/editor/independent%20project/editor/items/list");
+	const { router, scope } = await mountFn(
+		"/desktop/studio/independent%20project/editor/items/list",
+	);
 	await act(async () => {
 		await router.load();
 	});
@@ -412,47 +423,8 @@ it("retains the entire Board release Cause at the mounted Editor Scope boundary"
 	}
 });
 
-it("keeps actual Editor navigation isolated after the desktop router initializes the shared file routes", async () => {
-	const { createSerakkiRouterFx } = await import("~/createSerakkiRouterFx");
-	const desktop = Effect.runSync(
-		createSerakkiRouterFx({
-			rendererRuntime: RendererRuntime,
-		}),
-	);
-	const nativeEditor = desktop.routesById["/editor"];
-	const desktopProject = desktop.routesById["/editor/$projectId"];
-	const nativeParent = desktopProject.options.getParentRoute?.();
-	const { router } = await mountFn(
-		"/editor/independent%20project/editor/items/water/form/identity",
-	);
-	await act(async () => {
-		await router.load();
-	});
-	await vi.waitFor(() =>
-		expect(document.querySelector('[data-ui="EditorItemForm"]')).not.toBeNull(),
-	);
-	await act(async () => {
-		await router.navigate({
-			to: "/editor/$projectId/images",
-			params: {
-				projectId: project.projectId,
-			},
-		});
-	});
-	expect(router.state.location.pathname).toBe("/editor/independent project/images");
-	expect(router.state.matches.map((match) => match.routeId)).toContain(
-		"/editor/$projectId/images/",
-	);
-	expect(desktopProject.options.getParentRoute?.()).toBe(nativeParent);
-	expect(nativeParent).toBe(nativeEditor);
-	expect(desktop.matchRoutes("/game/package/board").map((match) => match.routeId)).toContain(
-		"/game/$packageId/_scene/board",
-	);
-	expect(router.routesById["/editor/$projectId"]).not.toBe(desktopProject);
-});
-
 it("returns a failed project load through the selected host instead of a Launcher route", async () => {
-	const { router, leaveFn } = await mountFn("/editor/missing/editor/items/list");
+	const { router, leaveFn } = await mountFn("/desktop/studio/missing/editor/items/list");
 	await act(async () => {
 		await router.load();
 	});
@@ -466,13 +438,13 @@ it("returns a failed project load through the selected host instead of a Launche
 	await act(async () => {
 		back.click();
 	});
-	expect(leaveFn).toHaveBeenCalledExactlyOnceWith("back");
-	expect(router.state.location.pathname).toBe("/editor/missing/editor/items/list");
+	expect(leaveFn).toHaveBeenCalledExactlyOnceWith("back", expect.any(AbortSignal));
+	expect(router.state.location.pathname).toBe("/desktop/studio/missing/editor/items/list");
 });
 
 it("settles an already admitted React render acknowledgement when its Editor view is retired", async () => {
 	const { router, scope } = await mountFn(
-		"/editor/independent%20project/editor/items/water/form/identity",
+		"/desktop/studio/independent%20project/editor/items/water/form/identity",
 	);
 	await act(async () => {
 		await router.load();

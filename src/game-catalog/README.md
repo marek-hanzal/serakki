@@ -5,11 +5,11 @@ Game reads only compiled pack.json and its flat UID-named media; Editor projects
 | Owner | Responsibility |
 | --- | --- |
 | [createFilesystemGameDirectoryCatalogFx](filesystem/fx/createFilesystemGameDirectoryCatalogFx.ts) | Admits bundled/external roots, serializes registration/removal, and captures resource paths for each client load. |
-| [GameApi](http/GameApi.ts) | Exposes catalog operations over HTTP and rejects stale client acquisitions without releasing successor sessions. |
+| [GameServerFns](serverfn/GameServerFns.ts) | Exposes typed Start catalog operations and rejects stale client acquisitions without releasing successor sessions. |
 | [createHttpGameDirectoryStorageFx](fx/createHttpGameDirectoryStorageFx.ts) | Provides the same Effect capability to desktop and browser clients. |
 | [createGameDirectoryCatalogFx](fx/createGameDirectoryCatalogFx.ts) | Owns the client catalog projection and mutation settlement. |
 | [loadGameDirectoryFx](fx/loadGameDirectoryFx.ts) | Retains an admitted resource URL session in its consumer Scope. |
-| [ResourceApi](../resource-delivery/http/ResourceApi.ts) | Resolves admitted Game paths and versioned Editor paths, then delegates file delivery to Hono. |
+| [GameMediaHandler](../resource-delivery/server/GameMediaHandler.ts) | Resolves admitted Game paths and delegates streaming to [serveResourceFx](../resource-delivery/fx/serveResourceFx.ts). |
 | [GameDirectorySelection](service/GameDirectorySelection.ts) | Optional host directory picker, separate from catalog data transport. |
 
 These are behavior and lifecycle edges. Catalog descriptors are projections, not another source of filesystem identity.
@@ -22,12 +22,13 @@ External registration records only root paths in `game/games/directories.json`; 
 
 ## Resource lifetime
 
-The backend captures resource paths for each admitted load and returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. Hono serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
+The backend captures resource paths for each admitted load and returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
 
-The hosted API instead reads its activated PostgreSQL publication and returns
+CloudLayer instead reads its activated PostgreSQL publication and returns
 immutable Game CDN URLs. It creates no process-local media grants; each document
-still owns its client resource Scope. [`web/README.md`](../../web/README.md) owns
-publication admission and the shared sandbox boundary.
+still owns its client resource Scope. [ARCHITECTURE.md](../../ARCHITECTURE.md#cloud-distribution-and-publication) owns
+publication admission and the shared sandbox boundary. The explicit S3-only catalog path reads
+its immutable publication without acquiring a database connection.
 
 Each URL session belongs to one client and consumer Scope. Scope release and explicit client closure retire the captured paths. An acquisition that completes after its client generation becomes stale releases only its own returned sessions. Connection recovery rereads current state and never replays mutations.
 

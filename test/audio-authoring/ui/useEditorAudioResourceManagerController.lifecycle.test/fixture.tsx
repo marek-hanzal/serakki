@@ -135,7 +135,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 	const rootRoute = createRootRoute();
 	const projectRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: () => {
 			const { projectId } = projectRoute.useParams();
 			const project = projects.get(projectId);
@@ -168,7 +168,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
-				`/editor/audio-import-one/${type}`,
+				`/desktop/studio/audio-import-one/${type}`,
 			],
 		}),
 	});

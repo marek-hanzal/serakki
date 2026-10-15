@@ -1,3 +1,4 @@
+import { resolvePath } from "@tanstack/react-router";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -32,17 +33,19 @@ vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 		children,
 		params,
 		to,
+		from,
 		...props
 	}: {
 		children: ReactNode;
 		params: unknown;
 		to: string;
+		from?: string;
 	} & Record<string, unknown>) =>
 		createElement(
 			"a",
 			{
 				...props,
-				href: to
+				href: resolvePath(from ?? "/", to)
 					.replace("$projectId", routeParamFn(params, "projectId"))
 					.replace("$itemUid", routeParamFn(params, "itemUid"))
 					.replace("$sectionId", routeParamFn(params, "sectionId")),
@@ -77,7 +80,7 @@ vi.mock("~/ui/ui/Tooltip", () => ({
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
-import { Route as EditorNotesRouteDefinition } from "~/@routes/editor/$projectId/notes";
+import { createStudioProjectIdNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdNotesViewFn";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
@@ -87,7 +90,11 @@ import {
 } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-const EditorNotes = EditorNotesRouteDefinition.options.component;
+const EditorNotesRouteDefinition = createStudioProjectIdNotesViewFn(
+	"/desktop/studio/$projectId/notes",
+);
+
+const EditorNotes = EditorNotesRouteDefinition.component;
 if (EditorNotes === undefined) throw new Error("Editor Notes route component is missing.");
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -302,7 +309,7 @@ describe("EditorNotes", () => {
 		);
 		expect(preview?.textContent).toContain("Water");
 		expect(preview?.getAttribute("href")).toBe(
-			"/editor/project-one/editor/items/water/detail/notes",
+			"/desktop/studio/project-one/editor/items/water/detail/notes",
 		);
 	});
 

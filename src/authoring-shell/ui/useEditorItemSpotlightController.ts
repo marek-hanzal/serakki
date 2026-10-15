@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
@@ -27,6 +28,8 @@ export const useEditorItemSpotlightController = ({
 	enabled,
 	projectId,
 }: useEditorItemSpotlightController.Props): useEditorItemSpotlightController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const router = useRouter();
 	const { items, options, searchFn } = useEditorItemSearchOptions();
 	const [open, setOpenFn] = useState(false);
@@ -36,7 +39,8 @@ export const useEditorItemSpotlightController = ({
 		if (item === undefined) return;
 		closeFn();
 		void router.navigate({
-			to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+			from: studioEntry,
+			to: "./editor/items/$itemUid/detail/$sectionId",
 			params: {
 				projectId,
 				itemUid: item.uid,

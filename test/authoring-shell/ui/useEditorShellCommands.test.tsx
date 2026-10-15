@@ -1,150 +1,15 @@
 // @vitest-environment jsdom
 
-import { RegistryContext } from "@effect/atom-react";
+import { Effect } from "effect";
+import { act } from "react";
+import { describe, expect, it, vi } from "vitest";
 import {
-	createMemoryHistory,
-	createRootRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/react-router";
-import { Effect, Layer } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
-import { useEditorShellCommands } from "~/authoring-shell/ui/useEditorShellCommands";
-import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
-
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
-const registry = RendererAtomRegistry;
-const owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
-const admission = Effect.runSync(createProjectWriteAdmissionFx);
-let awaitIdleFn = vi.fn<() => Promise<void>>(async () => undefined);
-let root: ReturnType<typeof createRoot> | undefined;
-
-beforeAll(async () => {
-	Reflect.deleteProperty(window, "serakki");
-	registry.set(EditorUnsavedChangesOwnerAtom, owner);
-	await Effect.runPromise(
-		RendererRuntime.installFx(
-			Layer.mergeAll(
-				Layer.succeed(AtomRegistry.AtomRegistry, registry),
-				Layer.succeed(ProjectWriteAdmission, admission),
-				Layer.succeed(ProjectRepository, {
-					...UnavailableEditorProjectRepository,
-					awaitIdleFx: Effect.promise(() => awaitIdleFn()),
-				}),
-			),
-		),
-	);
-});
-
-beforeEach(() => {
-	awaitIdleFn = vi.fn<() => Promise<void>>(async () => undefined);
-});
-
-afterEach(async () => {
-	await act(async () => root?.unmount());
-	root = undefined;
-	document.body.replaceChildren();
-});
-
-afterAll(async () => {
-	await RendererRuntime.dispose();
-	registry.dispose();
-});
-
-const gateFn = () => {
-	let resolveFn: () => void = () => undefined;
-	const promise = new Promise<void>((resolve) => {
-		resolveFn = resolve;
-	});
-	return {
-		promise,
-		resolveFn,
-	};
-};
-
-const renderFn = async ({
-	dirty = false,
-	leaveFn,
-}: {
-	readonly dirty?: boolean;
-	readonly leaveFn: () => Promise<void>;
-}) => {
-	const Probe = () => {
-		useEditorUnsavedChangesRegistration({
-			id: "draft",
-			discardFn: () => undefined,
-			isDirtyFn: () => dirty,
-			isValidFn: () => true,
-			ownsRouteFn: () => false,
-			saveFn: async () => true,
-		});
-		const commands = useEditorShellCommands({
-			projectId: "project",
-		});
-		return createElement("button", {
-			"data-ui": "ExitProbe",
-			disabled: commands.exit.disabled,
-			onClick: commands.exit.closeFn,
-		});
-	};
-	const router = createRouter({
-		routeTree: createRootRoute({
-			component: Probe,
-		}),
-		history: createMemoryHistory({
-			initialEntries: [
-				"/",
-			],
-		}),
-	});
-	await router.load();
-	const container = document.createElement("div");
-	document.body.append(container);
-	root = createRoot(container);
-	await act(async () => {
-		root?.render(
-			createElement(
-				RegistryContext.Provider,
-				{
-					value: registry,
-				},
-				createElement(
-					TranslationTestProvider,
-					null,
-					createElement(
-						EditorHostNavigationProvider,
-						{
-							value: {
-								leaveFn,
-							},
-						},
-						createElement(RouterProvider, {
-							router,
-						}),
-					),
-				),
-			),
-		);
-	});
-	const button = container.querySelector<HTMLButtonElement>('[data-ui="ExitProbe"]');
-	if (button === null) throw new Error("Missing shell exit probe.");
-	return button;
-};
+	admission,
+	awaitIdleFn,
+	gateFn,
+	owner,
+	renderFn,
+} from "./useEditorShellCommands.test/fixture";
 
 describe("Editor shell host leave", () => {
 	it("holds the selected host leave until project writes settle without native services", async () => {
@@ -152,7 +17,7 @@ describe("Editor shell host leave", () => {
 		const host = gateFn();
 		awaitIdleFn.mockImplementationOnce(() => writes.promise);
 		const leaveFn = vi.fn(() => host.promise);
-		const button = await renderFn({
+		const { button } = await renderFn({
 			leaveFn,
 		});
 		await act(async () => button.click());
@@ -161,7 +26,7 @@ describe("Editor shell host leave", () => {
 		expect(button.disabled).toBe(true);
 		await act(async () => writes.resolveFn());
 		await vi.waitFor(() => expect(leaveFn).toHaveBeenCalledOnce());
-		expect(leaveFn).toHaveBeenCalledWith("exit");
+		expect(leaveFn).toHaveBeenCalledWith("exit", expect.any(AbortSignal));
 		expect(button.disabled).toBe(true);
 		await act(async () => host.resolveFn());
 		await vi.waitFor(() => expect(button.disabled).toBe(false));
@@ -169,7 +34,7 @@ describe("Editor shell host leave", () => {
 
 	it("keeps a canceled dirty draft in the Editor without calling the host", async () => {
 		const leaveFn = vi.fn(async () => undefined);
-		const button = await renderFn({
+		const { button } = await renderFn({
 			dirty: true,
 			leaveFn,
 		});
@@ -181,10 +46,106 @@ describe("Editor shell host leave", () => {
 		expect(button.disabled).toBe(false);
 	});
 
+	it("lets a draft edited during write settlement cancel the final host handoff", async () => {
+		const writes = gateFn();
+		awaitIdleFn.mockImplementationOnce(() => writes.promise);
+		const leaveFn = vi.fn(async () => undefined);
+		const { button, editFn } = await renderFn({
+			leaveFn,
+		});
+		await act(async () => button.click());
+		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+		editFn();
+		await act(async () => writes.resolveFn());
+		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+		expect(leaveFn).not.toHaveBeenCalled();
+		await act(async () => owner.decideFn("cancel"));
+		expect(owner.getSnapshotFn().hasDirtySession).toBe(true);
+		expect(leaveFn).not.toHaveBeenCalled();
+		expect(button.disabled).toBe(false);
+	});
+
+	it.each([
+		"save",
+		"discard",
+	] as const)(
+		"joins work admitted by a late %s decision and checks drafts again before leaving",
+		async (decision) => {
+			const firstIdle = gateFn();
+			const afterDecisionIdle = gateFn();
+			const acceptedWriteFn = vi.fn();
+			awaitIdleFn
+				.mockImplementationOnce(() => firstIdle.promise)
+				.mockImplementationOnce(() => afterDecisionIdle.promise);
+			const leaveFn = vi.fn(async () => undefined);
+			const { button, editFn, saveFn, discardFn } = await renderFn({
+				leaveFn,
+				onSaveFn: async () => {
+					acceptedWriteFn();
+				},
+				onDiscardFn: acceptedWriteFn,
+			});
+			await act(async () => button.click());
+			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+			editFn();
+			await act(async () => firstIdle.resolveFn());
+			await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+			await act(async () => owner.decideFn(decision));
+			await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledTimes(2));
+			expect(acceptedWriteFn).toHaveBeenCalledOnce();
+			expect(decision === "save" ? saveFn : discardFn).toHaveBeenCalledOnce();
+			expect(leaveFn).not.toHaveBeenCalled();
+			editFn();
+			await act(async () => afterDecisionIdle.resolveFn());
+			await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+			await act(async () => owner.decideFn("cancel"));
+			expect(leaveFn).not.toHaveBeenCalled();
+			expect(button.disabled).toBe(false);
+		},
+	);
+
+	it("settles accepted writes after unmount without handing off the retired shell", async () => {
+		const writes = gateFn();
+		awaitIdleFn.mockImplementationOnce(() => writes.promise);
+		const leaveFn = vi.fn(async () => undefined);
+		const { button, unmountFn } = await renderFn({
+			leaveFn,
+		});
+		await act(async () => button.click());
+		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+		await act(async () => unmountFn());
+		await act(async () => writes.resolveFn());
+		expect(leaveFn).not.toHaveBeenCalled();
+	});
+
+	it("retires an old project handoff while the successor owns a separate pending exit", async () => {
+		const oldWrites = gateFn();
+		const successorWrites = gateFn();
+		awaitIdleFn
+			.mockImplementationOnce(() => oldWrites.promise)
+			.mockImplementationOnce(() => successorWrites.promise);
+		const leaveFn = vi.fn(async () => undefined);
+		const { button, replaceProjectFn } = await renderFn({
+			leaveFn,
+		});
+		await act(async () => button.click());
+		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledOnce());
+		await act(async () => replaceProjectFn());
+		expect(button.disabled).toBe(false);
+		await act(async () => button.click());
+		await vi.waitFor(() => expect(awaitIdleFn).toHaveBeenCalledTimes(2));
+		await act(async () => oldWrites.resolveFn());
+		expect(leaveFn).not.toHaveBeenCalled();
+		expect(button.disabled).toBe(true);
+		await act(async () => successorWrites.resolveFn());
+		await vi.waitFor(() => expect(leaveFn).toHaveBeenCalledOnce());
+		expect(button.disabled).toBe(false);
+	});
+
 	it("allows another exit after the selected host rejects leaving", async () => {
 		const leaveFn = vi.fn(async () => undefined);
 		leaveFn.mockRejectedValueOnce(new Error("Host could not leave."));
-		const button = await renderFn({
+		const { button } = await renderFn({
 			leaveFn,
 		});
 		await act(async () => button.click());
@@ -199,7 +160,7 @@ describe("Editor shell host leave", () => {
 		const writes = gateFn();
 		awaitIdleFn.mockImplementationOnce(() => writes.promise);
 		const leaveFn = vi.fn(async () => undefined);
-		const button = await renderFn({
+		const { button } = await renderFn({
 			leaveFn,
 		});
 		await act(async () => button.click());

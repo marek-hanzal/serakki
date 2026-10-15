@@ -76,7 +76,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@tanstack/react-router")>()),
 	Outlet: () => <DetailProbe />,
 }));
-import { Route } from "~/@routes/editor/$projectId/board";
+import { StudioProjectIdBoardView } from "~/editor-entry/ui/StudioProjectIdBoardView";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -110,7 +110,7 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 	});
 	registry.set(EditorBoardGameResourceOwnerAtom, owner);
 	const root = createRoot(document.createElement("div"));
-	const Board = Route.options.component;
+	const Board = StudioProjectIdBoardView.component;
 	if (Board === undefined) throw new Error("Board route component is missing.");
 	try {
 		await act(async () =>

@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight, ShieldAlert, ShieldCheck } from "lucide-react";
 
@@ -20,6 +21,8 @@ const DeleteBlockerLink = ({
 	readonly blocker: readDeleteBlockersFn.Blocker;
 	readonly project: ProjectPayloadSchema.Type;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const owner =
 		blocker.path[0] === "items" && typeof blocker.path[1] === "string"
@@ -28,7 +31,8 @@ const DeleteBlockerLink = ({
 	if (owner !== undefined) {
 		return (
 			<ButtonLink
-				to="/editor/$projectId/editor/items/$itemUid/detail/$sectionId"
+				from={studioEntry}
+				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{
 					itemUid: owner.uid,
 					projectId: project.projectId,
@@ -60,7 +64,8 @@ const DeleteBlockerLink = ({
 	if (template !== undefined)
 		return (
 			<ButtonLink
-				to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+				from={studioEntry}
+				to="./templates/$templateUid/detail/$sectionId"
 				params={{
 					projectId: project.projectId,
 					templateUid: template.uid,
@@ -79,7 +84,8 @@ const DeleteBlockerLink = ({
 	const section = ProjectSections.find((candidate) => candidate.id === sectionId);
 	return (
 		<ButtonLink
-			to="/editor/$projectId/project/form/$sectionId"
+			from={studioEntry}
+			to="./project/form/$sectionId"
 			params={{
 				projectId: project.projectId,
 				sectionId,

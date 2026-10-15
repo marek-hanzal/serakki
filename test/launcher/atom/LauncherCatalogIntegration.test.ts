@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
 // @vitest-environment jsdom
@@ -227,24 +228,26 @@ describe("Launcher catalog integration", () => {
 		const router = createRouter({
 			routeTree,
 			isServer: false,
-			context: {
+			context: createTestRootContextFn({
 				rendererRuntime: runtime.rendererRuntime,
-			},
+			}),
 			history: createMemoryHistory({
 				initialEntries: [
-					"/main-menu",
+					"/desktop/main-menu",
 				],
 			}),
 		});
 		await router.load();
-		const menu = router.state.matches.find((route) => route.routeId === "/_launcher/main-menu");
+		const menu = router.state.matches.find(
+			(route) => route.routeId === "/desktop/_launcher/main-menu",
+		);
 		expect(menu?.status).toBe("success");
 		expect(menu?.loaderData).toEqual({
 			packageId: expectedId,
 			saves: [],
 		});
 		await router.navigate({
-			to: "/about",
+			to: "/desktop/about",
 		});
 		expect(
 			await Effect.runPromise(
@@ -260,7 +263,7 @@ describe("Launcher catalog integration", () => {
 					],
 		);
 		await router.navigate({
-			to: "/main-menu",
+			to: "/desktop/main-menu",
 		});
 		expect(list).toHaveBeenCalledOnce();
 		expect(packageLoad.mock.calls).toEqual(

@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -112,9 +113,9 @@ const createHarness = async ({
 	const router = createRouter({
 		routeTree,
 		isServer: false,
-		context: {
+		context: createTestRootContextFn({
 			rendererRuntime,
-		},
+		}),
 		history: createMemoryHistory({
 			initialEntries: [
 				initialPath,
@@ -172,7 +173,7 @@ describe("critical Game route lifecycle", () => {
 	it("ends the renderer after failed leave and never republishes the frozen Game", async () => {
 		const failure = new Error("disk full");
 		const { resource, router } = await createHarness({
-			initialPath: `/game/${packageId}/action/leave?destination=main-menu`,
+			initialPath: `/desktop/game/${packageId}/action/leave?destination=main-menu`,
 			game: createGame({
 				disposeFx: Effect.fail(failure),
 			}),
@@ -187,7 +188,7 @@ describe("critical Game route lifecycle", () => {
 
 		await act(async () => {
 			await router.navigate({
-				to: "/game/$packageId/board",
+				to: "/desktop/game/$packageId/board",
 				params: {
 					packageId,
 				},
@@ -202,7 +203,7 @@ describe("critical Game route lifecycle", () => {
 
 	it("ends the renderer when destructive reset disposal fails", async () => {
 		const { resource, router } = await createHarness({
-			initialPath: `/game/${packageId}/action/reset`,
+			initialPath: `/desktop/game/${packageId}/action/reset`,
 			game: createGame({
 				disposeWithoutSaveFx: Effect.fail(new Error("discard failed")),
 			}),
@@ -219,7 +220,7 @@ describe("critical Game route lifecycle", () => {
 		installElectronApi(() => Promise.reject(new Error("clear failed")));
 		const discard = vi.fn();
 		const { resource, router } = await createHarness({
-			initialPath: `/game/${packageId}/action/reset`,
+			initialPath: `/desktop/game/${packageId}/action/reset`,
 			game: createGame({
 				disposeWithoutSaveFx: Effect.sync(discard),
 			}),

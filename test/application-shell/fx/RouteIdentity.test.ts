@@ -32,7 +32,7 @@ describe("exact identity route transport", () => {
 	])("keeps nested identities %j intact through a real URL and route matching", (params) => {
 		const router = routerFn();
 		const location = router.buildLocation({
-			to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
+			to: "/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
 			params: {
 				...params,
 				sectionId: "identity",
@@ -57,8 +57,8 @@ describe("exact identity route transport", () => {
 	it("preserves sibling section parameters when decoding resource and Template identities", () => {
 		const router = routerFn();
 		for (const to of [
-			"/editor/$projectId/music/$resourceUid/$sectionId",
-			"/editor/$projectId/sfx/$resourceUid/$sectionId",
+			"/desktop/studio/$projectId/music/$resourceUid/$sectionId",
+			"/desktop/studio/$projectId/sfx/$resourceUid/$sectionId",
 		] as const) {
 			const params = {
 				projectId: "~project",
@@ -87,7 +87,7 @@ describe("exact identity route transport", () => {
 			sectionId: "board",
 		};
 		const location = router.buildLocation({
-			to: "/editor/$projectId/templates/$templateUid/detail/$sectionId",
+			to: "/desktop/studio/$projectId/templates/$templateUid/detail/$sectionId",
 			params,
 		});
 		expect(
@@ -111,11 +111,11 @@ describe("exact identity route transport", () => {
 			sectionId: "general",
 		};
 		const edit = router.buildLocation({
-			to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+			to: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
 			params,
 		});
 		const create = router.buildLocation({
-			to: "/editor/$projectId/templates/new/$sectionId",
+			to: "/desktop/studio/$projectId/templates/new/$sectionId",
 			params: {
 				projectId: params.projectId,
 				sectionId: params.sectionId,
@@ -132,7 +132,7 @@ describe("exact identity route transport", () => {
 				)
 				.at(-1),
 		).toMatchObject({
-			routeId: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+			routeId: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
 			params,
 		});
 		expect(
@@ -145,14 +145,14 @@ describe("exact identity route transport", () => {
 					},
 				)
 				.at(-1)?.routeId,
-		).toBe("/editor/$projectId/templates/new/$sectionId");
+		).toBe("/desktop/studio/$projectId/templates/new/$sectionId");
 	});
 
 	it("retains exact package identity across the load and Game routes", () => {
 		const router = routerFn();
 		for (const to of [
-			"/action/load-game/$packageId",
-			"/game/$packageId/board",
+			"/desktop/action/load-game/$packageId",
+			"/desktop/game/$packageId/board",
 		] as const) {
 			const location = router.buildLocation({
 				to,
@@ -182,7 +182,7 @@ describe("exact identity route transport", () => {
 		]) {
 			expect(() =>
 				router.matchRoutes(
-					`/editor/${encodeURIComponent(segment)}/editor/items/list`,
+					`/desktop/studio/${encodeURIComponent(segment)}/editor/items/list`,
 					{},
 					{
 						throwOnError: true,

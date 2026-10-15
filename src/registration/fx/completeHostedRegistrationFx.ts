@@ -11,21 +11,11 @@ import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 /** Only the current verified caller settles Terms and its fixed default role in one database transaction. */
 export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistrationFx")(function* ({
 	database,
-	auth,
+	session,
 	acceptance,
-	request,
 	receipt,
 }: completeHostedRegistrationFx.Props) {
-	const { user, cookies } = yield* auth.readSessionFx(request).pipe(
-		Effect.mapError(
-			(cause) =>
-				new RegistrationCompletionError({
-					reason: cause.reason,
-					cookies: [],
-					cause,
-				}),
-		),
-	);
+	const { user, cookies } = session;
 	yield* Effect.gen(function* () {
 		const agreed = yield* acceptance.readFx(receipt, user.email);
 		yield* withDatabaseTransactionFx({
@@ -80,9 +70,8 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 export namespace completeHostedRegistrationFx {
 	export interface Props {
 		readonly database: Kysely<Database>;
-		readonly auth: HostedAuth;
+		readonly session: HostedAuth.Session;
 		readonly acceptance: RegistrationAcceptance;
-		readonly request: Request;
 		readonly receipt: string | undefined;
 	}
 }

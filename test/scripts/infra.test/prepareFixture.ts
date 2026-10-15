@@ -24,16 +24,8 @@ const app = {
 				name: "dev",
 				type: "PullZone",
 			},
-			my: {
-				name: "my.dev",
-				type: "CNAME",
-			},
-			studio: {
-				name: "studio.dev",
-				type: "CNAME",
-			},
-			game: {
-				name: "game.dev",
+			cdn: {
+				name: "cdn.dev",
 				type: "CNAME",
 			},
 			public: {
@@ -63,16 +55,8 @@ const app = {
 				name: "",
 				type: "PullZone",
 			},
-			my: {
-				name: "my",
-				type: "CNAME",
-			},
-			studio: {
-				name: "studio",
-				type: "CNAME",
-			},
-			game: {
-				name: "game",
+			cdn: {
+				name: "cdn",
 				type: "CNAME",
 			},
 			public: {
@@ -95,18 +79,7 @@ const app = {
 	},
 };
 export const prepareDeployFn = async (root: string) => {
-	for (const target of [
-		"site",
-		"my",
-		"studio",
-		"game",
-		"api",
-	]) {
-		await mkdir(join(root, "web", target), {
-			recursive: true,
-		});
-		await writeFile(join(root, "web", target, "vite.config.ts"), "export default {};\n");
-	}
+	await writeFile(join(root, "vite.config.ts"), "export default {};\n");
 };
 
 export const prepareFixtureFn = async (root: string) => {

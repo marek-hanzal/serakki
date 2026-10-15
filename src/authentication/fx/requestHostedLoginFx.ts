@@ -42,7 +42,7 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 		origins,
 		fallback: new URL(
 			HostedAccountRouter.buildLocation({
-				to: "/",
+				to: "/my/dashboard",
 			}).href,
 			myOrigin,
 		).href,

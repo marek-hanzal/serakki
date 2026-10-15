@@ -1,14 +1,10 @@
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
-import { Hono } from "hono";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import {
-	PreferenceApi,
-	type PreferenceApiEnvironment,
-} from "~/application-backend/http/PreferenceApi";
 import { createFilesystemSoundPreferencesFx } from "~/application-settings/fx/createFilesystemSoundPreferencesFx";
 import { createFilesystemAppearancePreferencesFx } from "~/application-settings/fx/createFilesystemAppearancePreferencesFx";
 import { createFilesystemCheatPreferencesFx } from "~/application-settings/fx/createFilesystemCheatPreferencesFx";
@@ -17,7 +13,6 @@ import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHt
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { createHttpLastPlayedPackageFx } from "~/installed-game/fx/createHttpLastPlayedPackageFx";
-
 it("uses the same HTTP preference capabilities from an independent browser API origin and persists through the authoritative filesystem owners", async () => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-preference-api-"));
 	try {
@@ -37,16 +32,12 @@ it("uses the same HTTP preference capabilities from an independent browser API o
 				}),
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
-		const app = new Hono<PreferenceApiEnvironment>()
-			.use("*", async (context, next) => {
-				context.set("runPromiseFn", Effect.runPromise);
-				context.set("soundPreferences", services.soundPreferences);
-				context.set("appearancePreferences", services.appearancePreferences);
-				context.set("cheatPreferences", services.cheatPreferences);
-				context.set("launcherPreferences", services.launcherPreferences);
-				await next();
-			})
-			.route("/api", PreferenceApi);
+		const app = createDataApiTestFn({
+			soundPreferences: services.soundPreferences,
+			appearancePreferences: services.appearancePreferences,
+			cheatPreferences: services.cheatPreferences,
+			launcherPreferences: services.launcherPreferences,
+		});
 		const connection = {
 			baseUrl: "https://data.serakki.test/api",
 			clientId: "browser",
@@ -61,13 +52,13 @@ it("uses the same HTTP preference capabilities from an independent browser API o
 		const lastPlayed = Effect.runSync(createHttpLastPlayedPackageFx(connection));
 		await Effect.runPromise(sound.writeVolumeFx("music", 37));
 		await Effect.runPromise(cheats.writeFx(true));
-		await Effect.runPromise(lastPlayed.writeFx("game:\udc00"));
+		await Effect.runPromise(lastPlayed.writeFx("  game:\udc00  "));
 		expect(await Effect.runPromise(sound.readFx)).toEqual(
 			await Effect.runPromise(services.soundPreferences.readFx),
 		);
 		expect(await Effect.runPromise(cheats.readFx)).toBe(true);
 		expect(await Effect.runPromise(appearance.readFx)).toBe("rose");
-		expect(await Effect.runPromise(lastPlayed.readFx)).toBe("game:\udc00");
+		expect(await Effect.runPromise(lastPlayed.readFx)).toBe("  game:\udc00  ");
 	} finally {
 		await rm(root, {
 			recursive: true,

@@ -1,0 +1,34 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { activateWebsiteDocumentFx } from "~/website-runtime/fx/activateWebsiteDocumentFx";
+import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { lazy } from "react";
+const NativeBoard = lazy(() =>
+	import("~/board-demo/ui/NativeBoard").then((module) => ({
+		default: module.NativeBoard,
+	})),
+);
+import stylesheetUrl from "~/board-demo/style/board-demo.css?url";
+export const Route = createFileRoute("/board-demo")({
+	ssr: false,
+	preload: false,
+	head: () => ({
+		meta: [
+			{
+				name: "robots",
+				content: "noindex",
+			},
+		],
+		links: [
+			{
+				rel: "stylesheet",
+				href: stylesheetUrl,
+			},
+		],
+	}),
+	beforeLoad: () => Effect.runSync(activateWebsiteDocumentFx),
+	validateSearch: (search) => ({
+		board: websiteBoardSlots.find((slot) => slot === search.board) ?? "home-01",
+	}),
+	component: () => <NativeBoard demo={Route.useSearch().board} />,
+});

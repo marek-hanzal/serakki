@@ -71,6 +71,7 @@ if (process.argv.includes("--version")) {
 	await writeFn(
 		"bin/tsx",
 		`#!/usr/bin/env bash
+if [[ "$1" == src/site-build/main.ts ]]; then exit 0; fi
 if [[ "$1" == src/serakki-cli/serakki.ts ]]; then
   shift
   SERAKKI_TEST_CLI=source node bin/compiled-serakki.js "$@"
@@ -90,7 +91,7 @@ fi
 	);
 	await writeFn(
 		"bin/vite",
-		"#!/usr/bin/env bash\nmkdir -p .output/server\ntouch .output/server/index.mjs\n".replaceAll(
+		"#!/usr/bin/env bash\nmkdir -p .output/server .output/public\ntouch .output/server/index.mjs .output/public/_shell.html\n".replaceAll(
 			"\\n",
 			"\n",
 		),
@@ -101,9 +102,9 @@ fi
 		`#!/usr/bin/env bash
 if [[ "$1" == build ]]; then
   echo "$SERAKKI_MODE" > compiled-mode
-  mkdir -p .out/desktop/build/main/cli .out/desktop/build/renderer .out/desktop/build/preload
+  mkdir -p .out/desktop/build/main/cli .out/desktop/build/preload
   cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
-  touch .out/desktop/build/main/index.js .out/desktop/build/renderer/electron-renderer.html .out/desktop/build/preload/index.cjs
+  touch .out/desktop/build/main/index.js .out/desktop/build/preload/index.cjs
 elif [[ "$1" == dev ]]; then
   printf '%s' "$SERAKKI_DEV_CONTROL" > dev-control
 else exit 1; fi
@@ -133,7 +134,7 @@ if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/
 	);
 	await writeFn(".out/desktop/build/main/index.js", "");
 	await writeFn(".out/desktop/build/preload/index.cjs", "");
-	await writeFn(".out/desktop/build/renderer/index.html", "");
+	await writeFn(".output/public/_shell.html", "");
 	await writeFn(".out/desktop/legal/EULA.md", "license bytes");
 	await writeFn(".out/desktop/legal/PRIVACY.md", "privacy bytes");
 	await writeFn(".output/server/index.mjs", "");

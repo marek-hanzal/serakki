@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -53,6 +54,8 @@ export const EditorAudioResourceManager = ({
 	secondaryActions,
 	secondaryNavigation,
 }: EditorAudioResourceManagerProps) => {
+	const studioEntry = useStudioEntry();
+
 	const selectedRowRef = useRef<HTMLLIElement>(null);
 	useLayoutEffect(() => {
 		selectedRowRef.current?.scrollIntoView({
@@ -141,10 +144,11 @@ export const EditorAudioResourceManager = ({
 			header={
 				<header className="flex min-w-0 items-center gap-2">
 					<EditorHistoryBackButton
+						from={studioEntry}
 						params={{
 							projectId: project.projectId,
 						}}
-						to="/editor/$projectId/editor/items/list"
+						to="./editor/items/list"
 					/>
 					<SearchInput
 						value={controller.query}
@@ -298,13 +302,14 @@ export const EditorAudioResourceManager = ({
 										</div>
 										<div className="relative z-10 min-w-0">
 											<Link
+												from={studioEntry}
 												className="block w-fit max-w-full truncate font-semibold hover:underline"
 												data-ui={`${dataUiPrefix}DetailLink`}
 												draggable={false}
 												to={
 													music
-														? "/editor/$projectId/music/$resourceUid/$sectionId"
-														: "/editor/$projectId/sfx/$resourceUid/$sectionId"
+														? "./music/$resourceUid/$sectionId"
+														: "./sfx/$resourceUid/$sectionId"
 												}
 												params={{
 													projectId: project.projectId,
@@ -337,11 +342,12 @@ export const EditorAudioResourceManager = ({
 											</LinkButton>
 											{music ? null : (
 												<LinkButtonLink
+													from={studioEntry}
 													className="grid size-10 shrink-0 place-items-center"
 													data-ui="EditorSfxDeleteLink"
 													title={translator.textFn("Delete")}
 													draggable={false}
-													to="/editor/$projectId/sfx/$resourceUid/$sectionId"
+													to="./sfx/$resourceUid/$sectionId"
 													params={{
 														projectId: project.projectId,
 														resourceUid: resource.uid,

@@ -1,23 +1,14 @@
 services:
-  frontends:
+  app:
     image: serakki-preview
     build:
       context: ../..
       dockerfile: infra/preview/Dockerfile
-    command: [preview-web-frontends]
-    init: true
-    ports: ["127.0.0.1::8080"]
-    healthcheck:
-      test: [CMD, mise, exec, node, --, node, -e, "fetch('http://127.0.0.1:8080/__preview/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
-      interval: 2s
-      timeout: 5s
-      retries: 30
-  api:
-    image: serakki-preview
-    command: [preview-web-api]
+    command: [preview-web-app]
     init: true
     ports: ["127.0.0.1::8080"]
     environment:
+      SERAKKI_HOST: cloud
       APP_ENV: dev
       DATABASE_URL: ${DATABASE_URL:-}
       S3_ENDPOINT: ${S3_ENDPOINT:-}
@@ -32,7 +23,7 @@ services:
       SERAKKI_COMMUNITY_ORIGIN: ${SERAKKI_COMMUNITY_ORIGIN:-}
       SERAKKI_PREMIUM_KEY: ${SERAKKI_PREMIUM_KEY:-}
       SERAKKI_CATALOG_STORAGE: ${SERAKKI_CATALOG_STORAGE:-}
-      SERAKKI_API_ORIGIN: https://api.serakki.localhost:1355
+      SERAKKI_APP_ORIGIN: https://serakki.localhost:1355
     healthcheck:
       test: [CMD, mise, exec, node, --, node, -e, "fetch('http://127.0.0.1:8080/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 2s

@@ -18,8 +18,8 @@ resource "neon_branch_auth_config" "app" {
   allow_localhost  = try(local.auth.allow_localhost, null)
   magic_link       = try(local.auth.magic_link, null)
   trusted_domains = concat(
-    [for target in ["my", "game", "studio", "api"] : "https://${local.hosts[target]}"],
-    terraform.workspace == "dev" ? ["https://my.serakki.localhost:1355", "https://api.serakki.localhost:1355"] : [],
+    [for target in ["site", "api"] : "https://${local.hosts[target]}"],
+    terraform.workspace == "dev" ? ["https://serakki.localhost:1355"] : [],
   )
   email_provider = {
     type         = "standard"

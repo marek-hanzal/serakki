@@ -1,3 +1,4 @@
+import { resolvePath } from "@tanstack/react-router";
 import {
 	createSimpleItem,
 	createLine,
@@ -71,6 +72,7 @@ type MockButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 	readonly params: Record<string, string>;
 	readonly search?: Record<string, string>;
 	readonly to: string;
+	readonly from?: string;
 };
 
 vi.mock("effect/reactivity/Atom", async (importOriginal) => {
@@ -230,10 +232,17 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 }));
 
 vi.mock("~/ui/ui/Button", () => {
-	const MockButtonLink = ({ children, params, search, to, ...props }: MockButtonLinkProps) => {
+	const MockButtonLink = ({
+		children,
+		params,
+		search,
+		to,
+		from,
+		...props
+	}: MockButtonLinkProps) => {
 		const pathname = Object.entries(params).reduce(
 			(path, [key, value]) => path.replace(`$${key}`, value),
-			to,
+			resolvePath(from ?? "/", to),
 		);
 		const href =
 			search === undefined
@@ -260,14 +269,14 @@ vi.mock("~/ui/ui/Button", () => {
 	};
 });
 
-import { Route as EditorBuildRouteDefinition } from "~/@routes/editor/$projectId/build";
+import { createStudioProjectIdBuildViewFn } from "~/editor-entry/ui/createStudioProjectIdBuildViewFn";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 
-const EditorBuild = EditorBuildRouteDefinition.options.component;
+const EditorBuild = createStudioProjectIdBuildViewFn("/desktop/studio/$projectId/build").component;
 if (EditorBuild === undefined) throw new Error("Editor Build route component is missing.");
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -473,17 +482,17 @@ describe("EditorBuild", () => {
 		expect(container.textContent).toContain("Invalid input unit contract");
 		expect(
 			container.querySelector(
-				'a[href="/editor/editor-test/editor/items/academy-uid/form/interval"]',
+				'a[href="/desktop/studio/editor-test/editor/items/academy-uid/form/interval"]',
 			),
 		).not.toBeNull();
 		expect(
 			container.querySelector(
-				'a[href="/editor/editor-test/artwork/unused-asset/detail/overview"]',
+				'a[href="/desktop/studio/editor-test/artwork/unused-asset/detail/overview"]',
 			),
 		).not.toBeNull();
 		expect(
 			container.querySelector(
-				'a[href="/editor/editor-test/editor/items/library-uid/form/identity"]',
+				'a[href="/desktop/studio/editor-test/editor/items/library-uid/form/identity"]',
 			),
 		).not.toBeNull();
 	});

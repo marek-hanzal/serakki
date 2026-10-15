@@ -6,10 +6,10 @@ import { RegistryContext } from "@effect/atom-react";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { BrowserRendererLayer } from "~/application-runtime/layer/BrowserRendererLayer";
+import { CloudRendererLayer } from "~/cloud-runtime/layer/CloudRendererLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { Route } from "~/@routes/_launcher/settings/dev";
+import { Route } from "~/@routes/desktop/_launcher/settings/dev";
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 
 const requests = vi.hoisted(() =>
@@ -39,9 +39,7 @@ it("opens Dev on the real browser host without mounting unavailable native comma
 		configurable: true,
 		get: readNativeFn,
 	});
-	Effect.runSync(
-		RendererRuntime.installFx(BrowserRendererLayer("https://data.serakki.test/api")),
-	);
+	Effect.runSync(RendererRuntime.installFx(CloudRendererLayer("https://data.serakki.test/api")));
 	await RendererRuntime.runPromise(Effect.void);
 	const Dev = Route.options.component;
 	if (Dev === undefined) throw new Error("Missing Dev route component.");

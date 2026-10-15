@@ -119,7 +119,8 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			),
 	},
 }));
-vi.mock("@tanstack/react-router", () => ({
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@tanstack/react-router")>()),
 	useNavigate: () => state.navigate,
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({
@@ -310,7 +311,8 @@ describe("template draft and deletion settlement", () => {
 		expect(copy.board).toEqual(template.board);
 		expect(copy.board).not.toBe(template.board);
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./templates/$templateUid/form/$sectionId",
 			params: {
 				projectId: "project",
 				templateUid: copy.uid,
@@ -337,7 +339,8 @@ describe("template draft and deletion settlement", () => {
 		});
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
-				to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+				from: "/desktop/studio/$projectId",
+				to: "./templates/$templateUid/form/$sectionId",
 				params: {
 					projectId: "project",
 					templateUid: "template",
@@ -360,12 +363,13 @@ describe("template draft and deletion settlement", () => {
 		expect(state.owner.getSnapshotFn().promptOpen).toBe(false);
 		expect(state.navigate).toHaveBeenCalledWith(
 			expect.objectContaining({
+				from: "/desktop/studio/$projectId",
 				params: {
 					projectId: "project",
 					templateUid: "template",
 					sectionId: "board",
 				},
-				to: "/editor/$projectId/templates/$templateUid/detail/$sectionId",
+				to: "./templates/$templateUid/detail/$sectionId",
 			}),
 		);
 	});
@@ -383,14 +387,14 @@ describe("template draft and deletion settlement", () => {
 		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		expect(
 			await state.owner.requestLeaveFn({
-				routeId: "/editor/$projectId/templates/$templateUid/form/$sectionId",
-				fullPath: "/editor/$projectId/templates/$templateUid/form/$sectionId",
+				routeId: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
+				fullPath: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
 				params: {
 					projectId: "project",
 					templateUid: "template",
 					sectionId: "board",
 				},
-				pathname: "/editor/project/templates/template/form/board",
+				pathname: "/desktop/studio/project/templates/template/form/board",
 				search: {},
 			}),
 		).toBe(true);
@@ -536,7 +540,8 @@ describe("template draft and deletion settlement", () => {
 		expect(state.navigate).not.toHaveBeenCalled();
 		await act(async () => resolveFn());
 		expect(state.navigate).toHaveBeenCalledWith({
-			to: "/editor/$projectId/templates",
+			from: "/desktop/studio/$projectId",
+			to: "./templates",
 			params: {
 				projectId: "project",
 			},
@@ -606,7 +611,8 @@ it("blocks template deletion while an authored outcome references its UID", asyn
 	await act(async () => blockerLink!.click());
 	expect(state.navigate).toHaveBeenCalledWith(
 		expect.objectContaining({
-			to: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
+			from: "/desktop/studio/$projectId",
+			to: "./editor/items/$itemUid/form/$sectionId",
 			params: {
 				projectId: "project",
 				itemUid: "portal",

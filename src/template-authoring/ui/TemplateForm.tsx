@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
@@ -13,6 +14,8 @@ import { SizeSchema } from "~/item-location/schema/SizeSchema";
 interface TemplateFormProps extends useTemplateFormNavigation.Props {}
 
 export const TemplateForm = ({ template, section }: TemplateFormProps) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const { onSavedFn, discardFn } = useTemplateFormNavigation({
 		template,
@@ -51,14 +54,16 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 			leading={
 				template === undefined ? (
 					<EditorHistoryBackButton
-						to="/editor/$projectId/templates"
+						from={studioEntry}
+						to="./templates"
 						params={{
 							projectId: project.projectId,
 						}}
 					/>
 				) : (
 					<EditorHistoryBackButton
-						to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+						from={studioEntry}
+						to="./templates/$templateUid/detail/$sectionId"
 						params={{
 							projectId: project.projectId,
 							templateUid: template.uid,

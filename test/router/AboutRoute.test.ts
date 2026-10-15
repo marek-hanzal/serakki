@@ -10,7 +10,7 @@ import {
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Route as AboutRouteDefinition } from "~/@routes/_launcher/about";
+import { Route as AboutRouteDefinition } from "~/@routes/desktop/_launcher/about";
 
 const AboutScene = AboutRouteDefinition.options.component;
 if (AboutScene === undefined) throw new Error("About route component is missing.");
@@ -61,7 +61,7 @@ describe("About", () => {
 			routeTree: rootRoute,
 			history: createMemoryHistory({
 				initialEntries: [
-					"/about",
+					"/desktop/about",
 				],
 			}),
 		});
@@ -91,12 +91,12 @@ describe("About", () => {
 		const rootRoute = createRootRoute();
 		const aboutRoute = createRoute({
 			getParentRoute: () => rootRoute,
-			path: "/about",
+			path: "/desktop/about",
 			component: AboutScene,
 		});
 		const mainMenuRoute = createRoute({
 			getParentRoute: () => rootRoute,
-			path: "/main-menu",
+			path: "/desktop/main-menu",
 			component: () => createElement("p", null, "Main menu destination"),
 		});
 		const router = createRouter({
@@ -106,7 +106,7 @@ describe("About", () => {
 			]),
 			history: createMemoryHistory({
 				initialEntries: [
-					"/about",
+					"/desktop/about",
 				],
 			}),
 		});
@@ -139,7 +139,7 @@ describe("About", () => {
 		expect(button.disabled).toBe(false);
 
 		await act(async () => button.click());
-		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/main-menu"));
+		await vi.waitFor(() => expect(router.state.location.pathname).toBe("/desktop/main-menu"));
 		expect(navigate).toHaveBeenCalledTimes(2);
 	});
 });

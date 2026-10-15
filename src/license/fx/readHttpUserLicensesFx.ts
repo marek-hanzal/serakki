@@ -1,23 +1,24 @@
+import { userLicensesFn } from "~/license/serverfn/LicenseServerFns";
 import { Effect } from "effect";
 import { LicenseError } from "../error/LicenseError";
-import { UserLicenseSchema } from "../schema/UserLicenseSchema";
 
-/** The admitted fetch capability owns authentication; this boundary owns cancellation and wire admission. */
+/** The admitted fetch capability owns authentication; this boundary owns cancellation and raw failures. */
 export const readHttpUserLicensesFx = Effect.fn("readHttpUserLicensesFx")(
-	({ apiUrl, fetchFn }: readHttpUserLicensesFx.Props) =>
+	({ fetchFn }: readHttpUserLicensesFx.Props) =>
 		Effect.tryPromise({
 			try: async (signal) => {
-				const response = await fetchFn(`${apiUrl.replace(/\/$/, "")}/licenses`, {
+				const value = await userLicensesFn({
+					fetch: fetchFn,
 					signal: AbortSignal.any([
 						signal,
 						AbortSignal.timeout(10_000),
 					]),
 				});
-				if (!response.ok) {
-					await response.body?.cancel();
-					throw new Error(`Licenses are unavailable (HTTP ${response.status}).`);
+				if (value instanceof Response) {
+					await value.body?.cancel();
+					throw new Error(`The server operation failed (HTTP ${value.status}).`);
 				}
-				return UserLicenseSchema.array().parse(await response.json());
+				return value;
 			},
 			catch: (cause) =>
 				new LicenseError({
@@ -29,7 +30,6 @@ export const readHttpUserLicensesFx = Effect.fn("readHttpUserLicensesFx")(
 
 export namespace readHttpUserLicensesFx {
 	export interface Props {
-		readonly apiUrl: string;
 		readonly fetchFn: typeof fetch;
 	}
 }

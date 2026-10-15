@@ -1,6 +1,5 @@
 import type { PostgresProjectResourceLocationSchema } from "~/project-authoring/schema/PostgresProjectResourceLocationSchema";
 import { withPostgresProjectTransactionFx } from "~/project-authoring/fx/withPostgresProjectTransactionFx";
-import { seedPostgresProjectFx } from "~/project-authoring/fx/seedPostgresProjectFx";
 import { writePostgresProjectResourceUrlsFx } from "~/project-authoring/fx/writePostgresProjectResourceUrlsFx";
 import { PostgresProjectStateSchema } from "~/project-authoring/schema/PostgresProjectStateSchema";
 import { serializePostgresProjectStateFn } from "~/project-authoring/fn/serializePostgresProjectStateFn";
@@ -30,9 +29,6 @@ export namespace createPostgresProjectRepositoryFx {
 	export interface Repository
 		extends ProjectRepositoryService,
 			Pick<OwnedEditorProjectRepository, "refreshProjectFx"> {
-		readonly seedFx: (
-			seed: PostgresProjectStateSchema.Seed,
-		) => Effect.Effect<void, ProjectRepositoryError>;
 		readonly readResourceLocationFx: (props: {
 			readonly projectId: string;
 			readonly resourceUid: string;
@@ -183,10 +179,6 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 			);
 		const repository: createPostgresProjectRepositoryFx.Repository = {
 			awaitIdleFx: transactionFx("await-idle", () => Effect.void),
-			seedFx: (seed) =>
-				transactionFx("create-project", (transaction) =>
-					seedPostgresProjectFx(transaction, seed),
-				),
 			createProjectFx: (props) =>
 				transactionFx("create-project", (transaction) =>
 					Effect.gen(function* () {

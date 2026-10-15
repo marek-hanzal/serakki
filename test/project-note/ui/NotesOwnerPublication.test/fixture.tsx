@@ -14,12 +14,12 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, vi } from "vitest";
 
-import { Route as ItemDetailRoute } from "~/@routes/editor/$projectId/editor/items/$itemUid/detail";
-import { Route as ItemNotesRoute } from "~/@routes/editor/$projectId/editor/items/$itemUid/detail/$sectionId";
-import { Route as ArtworkDetailRoute } from "~/@routes/editor/$projectId/artwork/$resourceUid/detail";
-import { Route as ArtworkNotesRoute } from "~/@routes/editor/$projectId/artwork/$resourceUid/detail/notes";
-import { Route as ImageDetailRoute } from "~/@routes/editor/$projectId/images/$resourceUid/detail";
-import { Route as ImageNotesRoute } from "~/@routes/editor/$projectId/images/$resourceUid/detail/notes";
+import { createStudioProjectIdEditorItemsItemUidDetailViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailViewFn";
+import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
+import { createStudioProjectIdArtworkResourceUidDetailViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailViewFn";
+import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
+import { createStudioProjectIdImagesResourceUidDetailViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesResourceUidDetailViewFn";
+import { createStudioProjectIdImagesResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesResourceUidDetailNotesViewFn";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -37,6 +37,25 @@ import {
 } from "~test/project-note/support/EditorNotesFixture";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const ItemDetailRoute = createStudioProjectIdEditorItemsItemUidDetailViewFn(
+	"/desktop/studio/$projectId/editor/items/$itemUid/detail",
+);
+const ItemNotesRoute = createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn(
+	"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+);
+const ArtworkDetailRoute = createStudioProjectIdArtworkResourceUidDetailViewFn(
+	"/desktop/studio/$projectId/artwork/$resourceUid/detail",
+);
+const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
+	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
+);
+const ImageDetailRoute = createStudioProjectIdImagesResourceUidDetailViewFn(
+	"/desktop/studio/$projectId/images/$resourceUid/detail",
+);
+const ImageNotesRoute = createStudioProjectIdImagesResourceUidDetailNotesViewFn(
+	"/desktop/studio/$projectId/images/$resourceUid/detail/notes",
+);
 
 export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const resourceUid = scope === "image" ? "asset-image" : "asset-water";
@@ -115,18 +134,18 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: Shell,
 	});
 	const itemDetail = createRoute({
 		getParentRoute: () => editor,
 		path: "editor/items/$itemUid/detail",
-		component: ItemDetailRoute.options.component,
+		component: ItemDetailRoute.component,
 	});
 	const itemNotes = createRoute({
 		getParentRoute: () => itemDetail,
 		path: "$sectionId",
-		component: ItemNotesRoute.options.component,
+		component: ItemNotesRoute.component,
 	});
 	const artwork = createRoute({
 		getParentRoute: () => editor,
@@ -140,12 +159,12 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const artworkDetail = createRoute({
 		getParentRoute: () => artwork,
 		path: "$resourceUid/detail",
-		component: ArtworkDetailRoute.options.component,
+		component: ArtworkDetailRoute.component,
 	});
 	const artworkNotes = createRoute({
 		getParentRoute: () => artworkDetail,
 		path: "notes",
-		component: ArtworkNotesRoute.options.component,
+		component: ArtworkNotesRoute.component,
 	});
 	const images = createRoute({
 		getParentRoute: () => editor,
@@ -159,12 +178,12 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const imageDetail = createRoute({
 		getParentRoute: () => images,
 		path: "$resourceUid/detail",
-		component: ImageDetailRoute.options.component,
+		component: ImageDetailRoute.component,
 	});
 	const imageNotes = createRoute({
 		getParentRoute: () => imageDetail,
 		path: "notes",
-		component: ImageNotesRoute.options.component,
+		component: ImageNotesRoute.component,
 	});
 	const other = createRoute({
 		getParentRoute: () => editor,
@@ -173,8 +192,8 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	});
 	const path =
 		scope === "item"
-			? `/editor/${current.projectId}/editor/items/water/detail/notes`
-			: `/editor/${current.projectId}/${scope === "image" ? "images" : "artwork"}/${resourceUid}/detail/notes`;
+			? `/desktop/studio/${current.projectId}/editor/items/water/detail/notes`
+			: `/desktop/studio/${current.projectId}/${scope === "image" ? "images" : "artwork"}/${resourceUid}/detail/notes`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([

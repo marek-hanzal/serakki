@@ -1,3 +1,5 @@
+import { fromJSON } from "seroval";
+import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,11 +8,6 @@ import { TestClock } from "effect/testing";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
-import { Hono } from "hono";
-import {
-	DiagnosticsApi,
-	type DiagnosticsApiEnvironment,
-} from "~/application-backend/http/DiagnosticsApi";
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import {
@@ -23,7 +20,6 @@ import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnost
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
-
 vi.mock("electron", () => ({
 	app: {
 		isPackaged: false,
@@ -31,7 +27,6 @@ vi.mock("electron", () => ({
 	shell: {},
 }));
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-
 it.effect(
 	"sends the root fatal application record before the timer while disposal still drops ordinary queued logs",
 	() =>
@@ -39,7 +34,9 @@ it.effect(
 			const scope = yield* Scope.make();
 			const batches: DiagnosticBatchSchema.Type[] = [];
 			const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
-				batches.push(DiagnosticBatchSchema.parse(await new Request(input, init).json()));
+				batches.push(
+					DiagnosticBatchSchema.parse(fromJSON(await new Request(input, init).json())),
+				);
 				return Response.json(null);
 			});
 			const diagnostics = yield* createHttpApplicationDiagnosticsFx({
@@ -87,11 +84,10 @@ it.effect(
 				message: "Queued after fatal",
 			});
 			yield* Scope.close(scope, Exit.void);
-			yield* TestClock.adjust(300_000);
+			yield* TestClock.adjust(300000);
 			expect(fetchFn).toHaveBeenCalledOnce();
 		}),
 );
-
 it.effect(
 	"delivers a Board header before buffer pressure and flushes its failure into CLI-readable logs",
 	() =>
@@ -109,17 +105,15 @@ it.effect(
 				);
 				const log = yield* createDiagnosticLogFx(directory);
 				yield* Effect.addFinalizer(() => log.closeFx.pipe(Effect.orDie));
-				const app = new Hono<DiagnosticsApiEnvironment>()
-					.use("*", async (c, next) => {
-						c.set("runPromiseFn", Effect.runPromise);
-						c.set("diagnostics", log);
-						await next();
-					})
-					.route("/api", DiagnosticsApi);
+				const app = createDataApiTestFn({
+					diagnostics: log,
+				});
 				const batches: DiagnosticBatchSchema.Type[] = [];
 				const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
 					const request = new Request(input, init);
-					batches.push(DiagnosticBatchSchema.parse(await request.clone().json()));
+					batches.push(
+						DiagnosticBatchSchema.parse(fromJSON(await request.clone().json())),
+					);
 					return app.fetch(request);
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx({

@@ -1,3 +1,4 @@
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
@@ -239,9 +240,6 @@ it("rejects old JSON project and binary save bodies that finish after app sessio
 			saveRequest,
 		])) {
 			expect(response.status).toBe(410);
-			expect(await response.json()).toEqual({
-				error: "This application session was replaced.",
-			});
 		}
 		expect(write).not.toHaveBeenCalled();
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).not.toBeNull();

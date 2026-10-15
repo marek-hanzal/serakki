@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
@@ -26,6 +27,8 @@ export const MergeDetail = ({
 	readonly itemUid: string;
 	readonly merge: MergeSchema.Type;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const target = match(merge)
@@ -58,7 +61,8 @@ export const MergeDetail = ({
 		<EditorRootCard dataUi="EditorItemMergeDetailCard">
 			<h3 className="text-base font-semibold">
 				<ButtonLink
-					to="/editor/$projectId/editor/items/$itemUid/form/$sectionId"
+					from={studioEntry}
+					to="./editor/items/$itemUid/form/$sectionId"
 					params={{
 						projectId: project.projectId,
 						itemUid,

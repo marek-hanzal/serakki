@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useState } from "react";
@@ -15,6 +16,8 @@ export const ProjectBoardDetail = ({
 	readonly project: ProjectPayloadSchema.Type;
 	readonly initialSpace?: number;
 }) => {
+	const studioEntry = useStudioEntry();
+
 	const translator = useTranslator();
 	const spaces = [
 		...new Set([
@@ -63,7 +66,8 @@ export const ProjectBoardDetail = ({
 					) : (
 						<div className="flex min-h-[var(--ak-control-min-height)] items-center gap-3">
 							<LinkButtonLink
-								to="/editor/$projectId/templates/$templateUid/detail/$sectionId"
+								from={studioEntry}
+								to="./templates/$templateUid/detail/$sectionId"
 								params={{
 									projectId: project.projectId,
 									templateUid: template.uid,

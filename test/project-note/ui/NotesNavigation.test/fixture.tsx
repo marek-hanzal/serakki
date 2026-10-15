@@ -42,11 +42,19 @@ import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUn
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { EditorUnsavedChangesDialog } from "~/authoring-shell/ui/EditorUnsavedChangesDialog";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
-import { Route as ArtworkNotesRoute } from "~/@routes/editor/$projectId/artwork/$resourceUid/detail/notes";
-import { Route as ItemDetailRoute } from "~/@routes/editor/$projectId/editor/items/$itemUid/detail/$sectionId";
-import { Route as NotesRoute } from "~/@routes/editor/$projectId/notes";
+import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
+import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
+import { createStudioProjectIdNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdNotesViewFn";
 import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
+	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
+);
+const ItemDetailRoute = createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn(
+	"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+);
+const NotesRoute = createStudioProjectIdNotesViewFn("/desktop/studio/$projectId/notes");
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -104,23 +112,23 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	const rootRoute = createRootRoute();
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/editor/$projectId",
+		path: "/desktop/studio/$projectId",
 		component: Shell,
 	});
 	const notes = createRoute({
 		getParentRoute: () => editor,
 		path: "notes",
-		component: NotesRoute.options.component,
+		component: NotesRoute.component,
 	});
 	const resourceNotes = createRoute({
 		getParentRoute: () => editor,
 		path: "artwork/$resourceUid/detail/notes",
-		component: ArtworkNotesRoute.options.component,
+		component: ArtworkNotesRoute.component,
 	});
 	const itemNotes = createRoute({
 		getParentRoute: () => editor,
 		path: "editor/items/$itemUid/detail/$sectionId",
-		component: ItemDetailRoute.options.component,
+		component: ItemDetailRoute.component,
 	});
 	const other = createRoute({
 		getParentRoute: () => editor,
@@ -139,9 +147,9 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 		history: createMemoryHistory({
 			initialEntries: [
 				{
-					global: "/editor/project-one/notes",
-					item: "/editor/project-one/editor/items/water/detail/notes",
-					resource: "/editor/project-one/artwork/asset-water/detail/notes",
+					global: "/desktop/studio/project-one/notes",
+					item: "/desktop/studio/project-one/editor/items/water/detail/notes",
+					resource: "/desktop/studio/project-one/artwork/asset-water/detail/notes",
 				}[scope],
 			],
 		}),

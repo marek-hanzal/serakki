@@ -1,3 +1,4 @@
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Effect, Option } from "effect";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -46,6 +47,8 @@ export const useEditorProjectRefreshController = ({
 	blocked,
 	projectId,
 }: useEditorProjectRefreshController.Props): useEditorProjectRefreshController.Output => {
+	const studioEntry = useStudioEntry();
+
 	const refreshProjectFx = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorProjectHost)),
 	)?.refreshProjectFx;
@@ -69,7 +72,8 @@ export const useEditorProjectRefreshController = ({
 				if (
 					!router.matchRoute(
 						{
-							to: "/editor/$projectId",
+							from: studioEntry,
+							to: ".",
 							params: {
 								projectId,
 							},

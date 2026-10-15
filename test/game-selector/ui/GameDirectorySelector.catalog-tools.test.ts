@@ -137,13 +137,15 @@ describe("GameDirectorySelector catalog tools", () => {
 			expect(container.querySelector('[data-row-kind="project"]')).not.toBeNull();
 			expect(openFolder.disabled).toBe(false);
 		});
-		expect(router.state.location.pathname).toBe("/games");
+		expect(router.state.location.pathname).toBe("/desktop/games");
 		expect(container.querySelector('[data-ui="YourGamesOpenProjectFolder"]')).toBe(openFolder);
 		const projectLink = container.querySelector<HTMLAnchorElement>(
-			'a[href="/editor/project-existing/editor/items/list"]',
+			'a[href="/desktop/studio/project-existing/editor/items/list"]',
 		);
 		if (projectLink === null) throw new Error("Missing imported project.");
 		await act(async () => projectLink.click());
-		expect(router.state.location.pathname).toBe("/editor/project-existing/editor/items/list");
+		expect(router.state.location.pathname).toBe(
+			"/desktop/studio/project-existing/editor/items/list",
+		);
 	});
 });

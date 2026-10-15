@@ -303,51 +303,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 			),
 		);
 	});
-	it("keeps user edits and deletion tombstones when seed initialization runs again", async () => {
-		await Effect.runPromise(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const { database } = yield* createTestPostgresFx();
-					const repository = yield* createPostgresProjectRepositoryFx({
-						database,
-						publishResourceFx,
-					});
-					const project = yield* repository.createProjectFx(creation);
-					const seed = {
-						project,
-						notes: [],
-						resources: project.resources.map(({ uid, version }) => ({
-							uid,
-							version,
-							url: `https://seed.test/${uid}`,
-						})),
-					};
-					yield* repository.replaceConfigFx({
-						projectId: project.projectId,
-						expectedRevision: project.revision,
-						config: {
-							...serializeGameConfigFn(project.config),
-							meta: {
-								...project.config.meta,
-								title: "Authored edit",
-							},
-						},
-					});
-					yield* repository.seedFx(seed);
-					expect((yield* repository.readProjectFx(project.projectId))?.title).toBe(
-						"Authored edit",
-					);
-					yield* repository.deleteProjectFx(project.projectId);
-					const nextInstance = yield* createPostgresProjectRepositoryFx({
-						database,
-						publishResourceFx,
-					});
-					yield* nextInstance.seedFx(seed);
-					expect(yield* nextInstance.readProjectFx(project.projectId)).toBeNull();
-				}),
-			),
-		);
-	});
 	it("never publishes a project when generated-resource storage rejects creation", async () => {
 		await Effect.runPromise(
 			Effect.scoped(

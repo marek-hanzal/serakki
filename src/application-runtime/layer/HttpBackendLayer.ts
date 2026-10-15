@@ -38,7 +38,7 @@ import { AppearanceAccentPreferences } from "~/application-settings/service/Appe
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
-/** Desktop and browser share finite HTTP data capabilities; only a local event port enables desktop integrations. */
+/** Shared data capabilities serve both branches; local authoring integrations require the local event port. */
 export const HttpBackendLayer = Layer.unwrap(
 	Effect.gen(function* () {
 		const connection = yield* BackendConnection;
@@ -63,12 +63,15 @@ export const HttpBackendLayer = Layer.unwrap(
 		const editorLayer = Layer.mergeAll(
 			Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),
 			Layer.effect(EditorProjectHost, createHttpEditorProjectHostFx),
-			Layer.effect(EditorProjectDirectories, createHttpEditorProjectDirectoriesFx),
-			Layer.effect(EditorBuildRepository, createHttpEditorBuildRepositoryFx),
-			Layer.effect(EditorResourceFiles, createHttpEditorResourceFilesFx),
 			events === undefined
 				? Layer.empty
 				: Layer.mergeAll(
+						Layer.effect(
+							EditorProjectDirectories,
+							createHttpEditorProjectDirectoriesFx,
+						),
+						Layer.effect(EditorBuildRepository, createHttpEditorBuildRepositoryFx),
+						Layer.effect(EditorResourceFiles, createHttpEditorResourceFilesFx),
 						Layer.effect(
 							EditorResourceOptimization,
 							createHttpEditorResourceOptimizationFx(events),

@@ -1,3 +1,4 @@
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 // @vitest-environment jsdom
 
 import { createMemoryHistory, createRouter } from "@tanstack/react-router";
@@ -18,9 +19,9 @@ const loadRoute = async (path: string, splashCompleted = false) => {
 	const router = createRouter({
 		routeTree,
 		isServer: false,
-		context: {
+		context: createTestRootContextFn({
 			rendererRuntime: runtimeHarness.rendererRuntime,
-		},
+		}),
 		history: createMemoryHistory({
 			initialEntries: [
 				path,
@@ -40,25 +41,25 @@ afterEach(async () => {
 
 describe("launcher routes", () => {
 	it("redirects later renderer-session visits from root to the semantic main menu", async () => {
-		const router = await loadRoute("/main-menu", true);
+		const router = await loadRoute("/desktop/main-menu", true);
 		await router.navigate({
-			to: "/",
+			to: "/desktop",
 		});
 		await router.load();
-		expect(router.state.location.pathname).toBe("/main-menu");
+		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 	});
 
 	it("keeps launcher leaves as standalone top-level destinations", async () => {
-		const router = await loadRoute("/settings");
-		expect(router.state.location.pathname).toBe("/settings/common");
+		const router = await loadRoute("/desktop/settings");
+		expect(router.state.location.pathname).toBe("/desktop/settings/common");
 	});
 
 	it("loads every routed Settings section directly", async () => {
 		for (const pathname of [
-			"/settings/common",
-			"/settings/game",
-			"/settings/sound",
-			"/settings/dev",
+			"/desktop/settings/common",
+			"/desktop/settings/game",
+			"/desktop/settings/sound",
+			"/desktop/settings/dev",
 		]) {
 			const router = await loadRoute(pathname);
 			expect(router.state.location.pathname).toBe(pathname);
