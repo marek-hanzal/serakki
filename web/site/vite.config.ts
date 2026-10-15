@@ -5,8 +5,8 @@ import viteReact from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
-import { viteYamlPluginFn } from "../../src/application-build/plugin/viteYamlPluginFn";
-import { legalMarkdownPlugin } from "./build/plugin/legalMarkdownPlugin";
+import { viteYamlPluginFn } from "../../src/application-build/plugin/viteYamlPluginFn.ts";
+import { legalMarkdownPlugin } from "./build/plugin/legalMarkdownPlugin.ts";
 
 // Start owns public documents; this separate client entry must bypass its unknown-route handler in dev.
 const demoDocumentPlugin: Plugin = {

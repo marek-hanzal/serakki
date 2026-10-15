@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import type { Plugin } from "vite";
-import { readLegalMarkdownDocumentFx } from "../fx/readLegalMarkdownDocumentFx";
+import { readLegalMarkdownDocumentFx } from "../fx/readLegalMarkdownDocumentFx.ts";
 
 export const legalMarkdownPlugin: Plugin = {
 	name: "serakki:legal-markdown",

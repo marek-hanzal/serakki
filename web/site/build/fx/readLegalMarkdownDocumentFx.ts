@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
 import { parse } from "yaml";
 import { z } from "zod";
-import type { LegalDocumentContent } from "../../src/legal/type/LegalDocumentContent";
+import type { LegalDocumentContent } from "../../src/legal/type/LegalDocumentContent.ts";
 
 const LegalMetadataSchema = z.strictObject({
 	title: z.string().min(1),

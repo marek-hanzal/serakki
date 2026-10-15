@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
-import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl";
+import { RendererDevelopmentServer } from "./electron/security/RendererDevelopmentUrl.ts";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),

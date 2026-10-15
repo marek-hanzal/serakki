@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import { HostedBrowserViteConfig } from "../../src/application-build/config/HostedBrowserViteConfig";
-import { registrationArtworkPlugin } from "./build/plugin/registrationArtworkPlugin";
+import { HostedBrowserViteConfig } from "../../src/application-build/config/HostedBrowserViteConfig.ts";
+import { registrationArtworkPlugin } from "./build/plugin/registrationArtworkPlugin.ts";
 
 export default defineConfig({
 	...HostedBrowserViteConfig,

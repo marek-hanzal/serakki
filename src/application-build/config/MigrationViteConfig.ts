@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
-import { StandaloneNodeViteConfig } from "./StandaloneNodeViteConfig";
+import { StandaloneNodeViteConfig } from "./StandaloneNodeViteConfig.ts";
 
 /** A standalone Node runner is built with the API; only deployment receives its database URL. */
 export default defineConfig({

@@ -2,7 +2,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import { viteYamlPluginFn } from "../plugin/viteYamlPluginFn";
+import { viteYamlPluginFn } from "../plugin/viteYamlPluginFn.ts";
 
 /** Hosted application documents share the canonical browser transforms and source aliases. */
 export const HostedBrowserViteConfig = defineConfig({
