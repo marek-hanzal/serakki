@@ -61,8 +61,12 @@ export const prepareFixtureFn = async (root: string) => {
 			"script",
 			"script-provider.json",
 		],
+		[
+			"resend",
+			"resend-provider.json",
+		],
 	]) {
-		const checkout = name === "neon" ? "provider" : "script-provider";
+		const checkout = name === "neon" ? "provider" : `${name}-provider`;
 		await mkdir(join(root, checkout, ".git"), {
 			recursive: true,
 		});
@@ -114,6 +118,12 @@ export const prepareFixtureFn = async (root: string) => {
 		}),
 	);
 	await writeFile(
+		join(root, "infra/app.json"),
+		JSON.stringify({
+			dns_zone_id: 925582,
+		}),
+	);
+	await writeFile(
 		join(root, "infra/app/.terraform/terraform.tfstate"),
 		JSON.stringify({
 			backend,
@@ -124,6 +134,7 @@ export const prepareFixtureFn = async (root: string) => {
 		JSON.stringify({
 			BUNNYNET_API_KEY: "fixture-provider-key",
 			NEON_API_KEY: "fixture-neon-key",
+			RESEND_API_KEY: "fixture-resend-key",
 			AWS_ACCESS_KEY_ID: "fixture-state",
 			AWS_SECRET_ACCESS_KEY: "fixture-state-secret",
 			AWS_REGION: "de",
@@ -145,9 +156,103 @@ export const prepareFixtureFn = async (root: string) => {
 		"portless",
 		"uname",
 		"osascript",
+		"python3",
 	]) {
 		const destination = join(root, "bin", tool);
 		await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);
 		await chmod(destination, 0o755);
 	}
+};
+
+export const prepareMailCutoverFn = async (root: string) => {
+	const records = {
+		"101": {
+			Type: 2,
+			Name: "webmail",
+			Value: "old.example.test",
+		},
+		"102": {
+			Type: 4,
+			Name: "",
+			Value: "old-mx.example.test",
+		},
+		"103": {
+			Type: 3,
+			Name: "_dmarc",
+			Value: "v=DMARC1; p=none;",
+		},
+	};
+	const snapshot = {
+		domain: "serakki.dev",
+		zone: 925582,
+		incoming_mx_id: "102",
+		dmarc_id: "103",
+		records: Object.fromEntries(
+			Object.entries(records).map(([id, record]) => [
+				id,
+				{
+					...record,
+					Ttl: 3600,
+					Priority: 0,
+					Port: 0,
+					Weight: 0,
+					Accelerated: false,
+				},
+			]),
+		),
+	};
+	await writeFile(join(root, "infra/mail-cutover.json"), JSON.stringify(snapshot));
+	await writeFile(
+		join(root, "infra/app.json"),
+		JSON.stringify({
+			domain: "serakki.dev",
+			dns_zone_id: 925582,
+			dns: {
+				prod: {
+					site: "",
+				},
+			},
+		}),
+	);
+	await writeFile(
+		join(root, "resend-domain.json"),
+		JSON.stringify({
+			name: "serakki.dev",
+			status: "pending",
+			records: [
+				{
+					record: "Receiving",
+					type: "MX",
+					name: "serakki.dev",
+					value: "inbound.resend.example",
+				},
+			],
+		}),
+	);
+	await writeFile(
+		join(root, "dns-live.json"),
+		JSON.stringify([
+			...Object.entries(snapshot.records).map(([id, record]) => ({
+				Id: Number(id),
+				...record,
+			})),
+			{
+				Id: 104,
+				Type: 3,
+				Name: "",
+				Value: "google-site-verification=fixture",
+			},
+		]),
+	);
+	for (const environment of [
+		"dev",
+		"prod",
+	])
+		await writeFile(
+			join(root, `dns-state-${environment}.json`),
+			JSON.stringify({
+				resources: [],
+			}),
+		);
+	return snapshot;
 };

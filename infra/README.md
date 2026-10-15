@@ -1,7 +1,7 @@
-# Bunny infrastructure
+# Bunny, Neon and Resend infrastructure
 
 Terraform prepares Bunny static hosting, S3 storage and separate Neon PostgreSQL
-projects for `dev` and `prod` in Frankfurt. The public site, My, Game, Studio and API
+projects for `dev` and `prod` in Frankfurt, with Resend mail in Ireland. The public site, My, Game, Studio and API
 live under `web/`; their build/release contract is
 [`../web/README.md`](../web/README.md).
 
@@ -20,15 +20,17 @@ fallback is used.
 - [`app.json`](app.json) names environments, storage prefixes, the existing DNS
   zone, desired hostnames, and explicitly published domain bindings.
 - `bootstrap/` imports the private S3 state zone in workspace `default`.
-- `app/` owns storage/CDN, Neon projects/Auth/Functions and their DNS in `dev`/`prod`.
+- `app/` owns storage/CDN, Neon projects/Auth/Functions, Resend sending/receiving domains and their DNS in `dev`/`prod`.
 - [`provider.json`](provider.json) pins the Neon fork source, commit, version
   and six platform binary SHA256 digests; [`script-provider.json`](script-provider.json)
-  pins the separate local script provider in the same way.
+  pins the separate local script provider in the same way. [`resend-provider.json`](resend-provider.json)
+  pins the Resend fork and its six binaries.
 - Neon projects use `org-ancient-grass-37795644`, `aws-eu-central-1`, PostgreSQL 17,
   database/role `app`, and 0.25–1 CU autoscaling.
 - The existing `serakki.dev` DNS zone is data-only, pinned to ID `925582`.
-  Mail, verification records, and zone settings stay outside Terraform state.
-  Application workspaces own their published website/API records; production
+  Every live record must belong to an application workspace except existing
+  `google-site-verification=` TXT records. Zone settings remain data-only.
+  Application workspaces own their website/API and mail records; production
   owns the apex through an automatically flattened CNAME and has no `www` alias.
 
 DNS already uses Bunny's `kiki.bunny.net` and `coco.bunny.net` nameservers.
@@ -87,11 +89,90 @@ without Edge Scripting or Shield add-ons.
 before Function deployment. `app.json.auth` owns explicit dev/prod settings:
 Magic Links are enabled with a 15-minute expiration and new registration allowed;
 the application name is `Serakki Dev` or `Serakki`. Localhost is enabled only for
-dev. Trusted redirect origins are derived from that environment's exact My, Game
-and Studio hosts, without wildcards or cross-environment entries. Email/password
+dev. Trusted redirect origins are derived from that environment's exact My, Game,
+Studio and API hosts, without wildcards or cross-environment entries. Email/password
 settings remain unmanaged until explicitly selected. Config removal releases
 management without resetting remote settings or deleting users; Auth enablement
 remains owned by the separate `neon_branch_auth.app` resource.
+Dev additionally trusts the exact HTTPS preview My/API origins under
+`serakki.localhost:1355`; production never receives those local origins.
+
+The pinned `hashicorp/random` provider creates a persistent 64-character signing
+secret per workspace. `random_password.auth_session.result` enters only the API
+Function as `SERAKKI_AUTH_SECRET`, with no public output or frontend build input.
+`SERAKKI_API_ORIGIN` is the environment's fixed API origin for trusted callbacks.
+Cloud preview reads the dev secret from private state after its image build and
+passes it only to the API container; its callback origin is the local HTTPS API.
+
+## Mail
+
+Resend owns sending and catch-all receiving for `dev.serakki.dev` and
+`serakki.dev`; individual Inbox resources are unnecessary. All incoming messages
+are available through the Resend API and dashboard with its standard 30-day
+retention. There is no local email archive or inbound processing service.
+
+[`app/mail.tf`](app/mail.tf) publishes every DNS record returned by Resend,
+including variable numbers of DKIM CNAMEs, SPF/Return-Path and inbound MX records.
+Names are relative to the existing Bunny zone; dev records must remain under
+`dev`. No DKIM key, delivery hostname or record count is copied into configuration.
+`app.json.mail` owns the region and sender local part. The verification resource
+waits up to ten minutes for enabled sending/receiving records to verify, then
+Terraform publishes `p=reject` DMARC and configures Neon SMTP.
+DNS propagation can outlast that bound; a later apply retries the verification
+gate without replacing the domain, API key or Auth integration.
+
+Neon uses `smtp.resend.com:465`, username `resend`, the environment's generated
+domain-restricted sending key, and `auth@dev.serakki.dev` or `auth@serakki.dev`.
+The full-access account key stays in SOPS. Generated sending keys stay sensitive
+in private Terraform state and never enter application builds or the publisher.
+
+`argc infra-init <environment>` initializes the backend/providers and workspace,
+then applies only Resend domain/key resources with Terraform's interactive
+review. The API must register/update the domain before Terraform can know the
+number and identities of its DNS records. There is no separate mail preparation
+command. Follow init with the ordinary complete plan/apply. Repeat init when
+changing domain settings, correcting Console-side drift or replacing the domain.
+Routine deployments with unchanged domain settings use the complete plan directly.
+`argc infra-mail-info <environment>` reads public live domain/verification/DNS
+metadata without printing any key.
+
+The one-time `argc infra-mail-adopt` command imports the existing production DMARC
+and one apex MX into their new resources, plus 14 obsolete mail records into
+temporary resources. [`mail-cutover.json`](mail-cutover.json) owns the reviewed
+public snapshot and exact IDs. Before any import the command checks current DNS
+and both workspace owners; partial retries skip only matching ownership. It
+removes only its own temporary resource file, including on failure. It does not
+apply, delete or edit remote DNS. The next ordinary plan shows the 14 retirements,
+the reused MX update to Resend, the DMARC update and the new authentication DNS.
+Do not run another Terraform operation while adoption is in progress.
+
+Run these steps yourself to inspect each interactive plan. Build current artifacts
+before the complete plan, which also deploys the API and runs pending migrations:
+
+```sh
+argc infra-provider-install
+argc web-build dev
+argc infra-init dev
+argc infra-plan dev
+argc infra-apply dev
+
+argc web-build prod
+argc infra-init prod
+argc infra-mail-info prod
+argc infra-mail-adopt
+argc infra-plan prod
+argc infra-apply prod
+argc infra-dns-audit
+```
+
+The Resend phase inside init registers only domain/key resources; every apply
+remains interactive. Do not approve a production plan until it contains the expected
+Webglobe retirements and Resend replacement records. The lower-level
+`argc infra-dns-import <environment> <exact resource address> <record ID>` remains
+available for exact state-only adoption.
+Preserve Google verification TXT records. `argc infra-dns-audit` compares both
+workspace states with the live zone and fails for any other unmanaged record,
+missing record, drift or duplicate ownership. It exports only public DNS fields.
 
 ## Credentials
 
@@ -102,6 +183,7 @@ payload. `argc infra-secrets-init` builds it automatically:
 | --- | --- |
 | `BUNNYNET_API_KEY` | Your Bunny account API key, entered at a hidden local prompt |
 | `NEON_API_KEY` | API key for the confirmed Neon organization, entered at a hidden local prompt |
+| `RESEND_API_KEY` | Full-access Resend account API key, entered at a hidden local prompt; existing setups add it with `argc infra-secrets-edit` |
 | `AWS_ACCESS_KEY_ID` | State zone's S3 access key/bucket name, fetched from Bunny |
 | `AWS_SECRET_ACCESS_KEY` | State zone's S3 password, fetched from Bunny |
 | `AWS_REGION` | State zone's S3 region, fetched and checked against public configuration |
@@ -137,9 +219,9 @@ private S3 credentials; browser builds receive only public origins.
 
 ## Pinned local Neon provider
 
-The current fork is `marek-hanzal/neon` `0.17.0-serakki.3` at commit
-`753b9f6f0bdf0ee41b0ba7788e0dc56989508de8`, in sibling `../terraform-provider-neon`.
-The pinned commit is pushed to our GitHub fork. There is no registry release;
+The current fork is `marek-hanzal/neon` `0.17.0-serakki.4` at commit
+`b17bcbd83da56b3e3220ac48be91e0bec01276f1`, in sibling `../terraform-provider-neon`.
+The SMTP commit is published on the maintained branch. There is no registry release;
 installation builds the exact source and verifies all six binary digests.
 Do not change a binary under an already pinned version.
 
@@ -152,12 +234,24 @@ all six platforms. An existing checkout must already be clean at the pinned
 commit; installation never resets local changes or follows a moving branch HEAD.
 Deploy never fetches or selects a new pin. Every app operation checks
 all binary digests and writes `.out/terraform/provider.tfrc` with explicit local
-mirrors for Neon and the standalone script provider below. Other providers use the
+mirrors for Neon, Resend and the standalone script provider below. Other providers use the
 registry.
 After changing a pin, run `argc infra-init <environment>` to install the locked
 provider in that Terraform checkout before plan/apply.
 Inherited Terraform CLI configuration is cleared; global overrides are not used.
 The checkout's ignored build outputs are not part of its clean-source check.
+
+## Pinned local Resend provider
+
+[`marek-hanzal/terraform-provider-resend`](https://github.com/marek-hanzal/terraform-provider-resend)
+is maintained on `codex/serakki`, forked from `y0n0zawa/terraform-provider-resend`
+`v1.0.1`. [`resend-provider.json`](resend-provider.json) pins published commit
+`eb38d77516052ee3ff5faa4470ccad2cbfe06951`, version `1.0.1-serakki.1` and
+six binary digests in sibling `../terraform-provider-resend`. The fork adds typed
+sending/receiving settings and read-back, complete DNS values, bounded verified
+readiness, DNS-hash re-verification and truthful HTTP failure/key ownership.
+`argc infra-provider-install` builds and verifies this mirror alongside Neon and
+Script. No registry release or global Terraform override is required.
 
 ## Standalone script provider and migration gate
 
@@ -166,11 +260,11 @@ is a separate Go repository using the Terraform Plugin Framework, checked out in
 `../terraform-provider-script`. [`script-provider.json`](script-provider.json) pins
 its repository, clean source commit and six binary SHA256 digests for version
 `0.1.0`. There is no Terraform Registry release. `argc infra-provider-install`
-clones either provider when absent, checks out its exact commit and builds both
+clones each missing provider, checks out its exact commit and builds all three
 pinned repositories. Existing checkouts must be clean at their pinned commits;
-all app operations verify both mirrors. The public script provider source is
+all app operations verify the pinned mirrors. The public script provider source is
 cloned over HTTPS without GitHub authentication. Direct registry installation is
-excluded for both provider addresses.
+excluded for every local provider address.
 
 `script_run.migration` gets the prebuilt
 `.out/web/<environment>/migration/migrate.mjs`, its expected SHA-256, a bounded
@@ -197,7 +291,8 @@ needed during build. Plan/apply gets its
 absolute path via `TF_VAR_api_archive`. Rebuilding identical bytes preserves the
 hash; code/env changes deploy the same Function in place. Deploy waits for an
 active successful deployment before proceeding. Auth enablement is on database
-`app`; no Auth users or OAuth/email settings are created. API outputs contain
+`app`; no Auth users or OAuth credentials are created. Selected Auth settings and
+custom SMTP are managed by `neon_branch_auth_config.app`. API outputs contain
 public endpoints and identities; environment values remain sensitive in state.
 
 ## Bootstrap and environment preparation
@@ -214,7 +309,7 @@ argc infra-check
 # Creates only the private S3 state zone; safe to repeat if it already exists.
 argc infra-bootstrap-create
 
-# Enter Bunny and Neon organization API keys at hidden local prompts.
+# Enter Bunny, Neon and Resend account API keys at hidden local prompts.
 argc infra-secrets-init
 argc infra-bootstrap-init
 argc infra-bootstrap-plan
@@ -227,6 +322,7 @@ argc infra-apply dev
 
 argc web-build prod
 argc infra-init prod
+argc infra-mail-adopt
 argc infra-plan prod
 argc infra-apply prod
 ```
@@ -332,8 +428,10 @@ and CDN caching 300 seconds.
 and exact post-change comparison. The 2026-10-15 cutover snapshot and plan/apply
 evidence are under local `.out/infra/cutover/`. That cutover imports the eight
 previous website A/AAAA records and the old `www` CNAME, retires them through
-Terraform, and gives the apex a fresh CNAME with automatic flattening. Mail and verification
-records keep their existing identities and values. Future recovery changes must
+Terraform, and gives the apex a fresh CNAME with automatic flattening. That website
+cutover preserved the old mail records; the separate Resend cutover retires them
+and preserves only Google verification TXT records outside Terraform ownership.
+Future recovery changes must
 likewise be expressed in a reviewed Terraform plan; do not recreate the zone or
 blindly restore its complete old snapshot over newer records.
 
@@ -341,10 +439,12 @@ blindly restore its complete old snapshot over newer records.
 
 `argc infra-format` formats HCL. `argc infra-lock` refreshes the pinned provider
 checksums in isolated roots without accessing remote state; commit both lockfiles.
-Both local providers include all six macOS/Linux/Windows x64/arm64 packages.
+All three local providers include all six macOS/Linux/Windows x64/arm64 packages.
 `argc infra-check` validates isolated copies with backend initialization disabled,
-then runs mocked plan/apply regressions for both environments. The script provider
-is mocked too: validation never invokes the migration artifact or a database. It
+then runs plan/apply regressions for both environments. Bunny, Neon and Script
+are mocked; the real Resend provider talks only to a local in-memory HTTP fixture,
+which proves root HCL registration, returned DNS cardinality and identity wiring.
+Validation never invokes the migration artifact or a database. It
 needs no cloud secrets
 and never initializes or changes the real backend. The command regressions run via
 `argc test test/scripts/infra.test.ts`.

@@ -1128,7 +1128,7 @@ web-target-build() (
 	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local|preview> <my|game|studio|api>' >&2; return 2; fi
 	case "$target" in my | game | studio | api) ;; *) echo 'Expected my, game, studio or api.' >&2; return 2 ;; esac
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET
 	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment/$target"
 	# My's public registration bundles a few current renditions from the shared web artwork source.
@@ -1171,7 +1171,7 @@ web-migration-build() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	_web_environment "$1" || return $?
-	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
@@ -1179,7 +1179,7 @@ web-migration-build() (
 preview-web-build() (
 	_infra_no_arguments preview-web-build "$@"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET
 	_web_environment preview
 	local output="$PWD/.out/web/preview" target
 	rm -rf "$output"
@@ -1224,7 +1224,7 @@ preview-web() (
 	_infra_no_arguments preview-web "$@"
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL BUNNYNET_API_KEY NEON_API_KEY
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	docker info --format '{{.ServerVersion}}' >/dev/null
 	portless --version >/dev/null
 	_infra_prepare app
@@ -1252,17 +1252,17 @@ _web_preview_run() (
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL; do
+	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET; do
 		value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"
 		export "$name=$value"
 	done
-	unset runtime value BUNNYNET_API_KEY NEON_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 	trap _web_preview_cleanup EXIT
 	trap 'exit 130' INT
 	trap 'exit 143' TERM
 	docker compose -p serakki-preview -f infra/preview/compose.yaml up -d --wait
 	# The shared proxy outlives preview; it must never inherit cloud credentials.
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET
 	frontend_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port frontends 8080)"
 	api_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port api 8080)"
 	# One Serakki preview owns these five names; unrelated Portless routes remain untouched.
@@ -1306,7 +1306,7 @@ web-publisher-build() (
 	local environment
 	_infra_target web-publisher-build "$@" || return $?
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET
 	vite build --config src/application-build/config/WebPublisherViteConfig.ts --outDir "$PWD/.out/web/$environment/publisher" --emptyOutDir
 )
 
@@ -1316,7 +1316,7 @@ web-prepare() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-prepare <dev|prod|local>' >&2; return 2; fi
 	local environment="$1"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET
 	_web_environment "$environment" || return $?
 	run_repo_utils web-publication --pack-origin "$SERAKKI_PACK_ORIGIN" --output "$PWD/.out/web-data/$environment"
 )
@@ -1386,7 +1386,7 @@ web-build() (
 	local environment target output
 	_infra_target web-build "$@" || return $?
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	for target in my studio game; do
 		if [[ ! -f "web/$target/index.html" ]]; then
 			printf 'Web deployment is not ready: missing web/%s/index.html. No files were uploaded.\n' "$target" >&2
@@ -1487,7 +1487,7 @@ _web_publish() (
 		--arg output "$output" --arg publication "$PWD/.out/web-data/$environment/publication.json" \
 		--arg api "$api" --argjson storage "$storage" \
 		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, apiUrl: $api, storage: $storage}')"
-	unset NEON_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN
+	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN
 	node "$output/publisher/publish.mjs" "$@"
 )
 
@@ -1530,7 +1530,7 @@ infra-info() (
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app output -json" |
-		jq '{environment: .environment.value, storage: .storage.value, api: .api.value}'
+		jq '{environment: .environment.value, storage: .storage.value, api: .api.value, mail: .mail.value}'
 )
 
 # @cmd Verify native/custom Neon HTTPS and the public managed Auth JWKS endpoint
@@ -1568,6 +1568,184 @@ infra-dns-info() (
 	_infra_require_secrets || return $?
 	zone="$(jq -er '.dns_zone_id | select(type == "number" and . > 0)' infra/app.json)" || return $?
 	sops exec-env infra/secrets.enc.json "bunny dns records list $zone --output json" | jq 'sort_by(.Id)'
+)
+
+# @cmd Read the environment's live Resend domain and public DNS requirements
+# @arg environment! Target environment: dev or prod
+infra-mail-info() (
+	local environment domain arguments
+	_infra_target infra-mail-info "$@" || return $?
+	_infra_environment
+	_infra_require_secrets || return $?
+	domain="$(jq -er --arg environment "$environment" '.domain as $domain | .dns[$environment].site | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
+	arguments="$(printf '_infra_mail_info %q' "$domain")"
+	export -f _infra_mail_info
+	sops exec-env infra/secrets.enc.json "bash -c $(printf '%q' "$arguments")"
+)
+
+_infra_mail_info() {
+	python3 - "$1" <<'PYMAIL'
+import json, os, sys, urllib.error, urllib.parse, urllib.request
+key = os.environ.get("RESEND_API_KEY")
+if not key:
+    raise SystemExit("Add RESEND_API_KEY with Full access using argc infra-secrets-edit.")
+def get(path):
+    request = urllib.request.Request("https://api.resend.com" + path, headers={"Authorization": "Bearer " + key, "User-Agent": "Serakki-Infra/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"Resend inspection failed with HTTP {error.code}.") from None
+domain = sys.argv[1]
+path = "/domains?limit=100"
+while True:
+    page = get(path)
+    domains = page["data"]
+    found = next((entry for entry in domains if entry["name"] == domain), None)
+    if found:
+        detail = get("/domains/" + urllib.parse.quote(found["id"], safe=""))
+        print(json.dumps({field: detail.get(field) for field in ["id", "name", "region", "status", "capabilities", "records"]}, indent=2))
+        break
+    if not page.get("has_more"):
+        print(json.dumps({"name": domain, "status": "absent"}))
+        break
+    if not domains:
+        raise SystemExit("Resend returned an empty page with has_more=true.")
+    next_path = "/domains?limit=100&after=" + urllib.parse.quote(domains[-1]["id"], safe="")
+    if next_path == path:
+        raise SystemExit("Resend repeated its pagination cursor.")
+    path = next_path
+PYMAIL
+}
+
+# @cmd Adopt the exact existing production Webglobe DNS records without changing remote DNS
+infra-mail-adopt() (
+	_infra_no_arguments infra-mail-adopt "$@"
+	local environment=prod _infra_dir _infra_bucket _infra_region _infra_key
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	export -f _infra_mail_info _infra_mail_adopt
+	sops exec-env infra/secrets.enc.json 'bash -c _infra_mail_adopt'
+)
+
+_infra_mail_adopt() (
+	set -euo pipefail
+	set +x
+	local directory environment zone address identity config=infra/app/mail-cutover.tf.json
+	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-mail-adopt.XXXXXX")"
+	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
+	zone="$(jq -er '.dns_zone_id' infra/app.json)"
+	bunny dns records list "$zone" --output json >"$directory/live.json"
+	_infra_mail_info "$(jq -er '.domain' infra/app.json)" >"$directory/resend.json"
+	for environment in dev prod; do
+		TF_WORKSPACE="$environment" terraform -chdir=infra/app state pull |
+			jq '[.resources[] | select(.mode == "managed" and .type == "bunnynet_dns_record") | . as $resource | .instances[] | {address: ($resource.type + "." + $resource.name + (if has("index_key") then "[" + (.index_key | tojson) + "]" else "" end)), id: (.attributes.id | tostring), zone: .attributes.zone}]' >"$directory/$environment.json"
+	done
+	python3 - "$directory" <<'PYADOPT'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+snapshot = json.loads(pathlib.Path("infra/mail-cutover.json").read_text())
+app = json.loads(pathlib.Path("infra/app.json").read_text())
+domain = json.loads((root / "resend.json").read_text())
+if app["dns_zone_id"] != snapshot["zone"] or app["domain"] != snapshot["domain"] or app["dns"]["prod"]["site"] != "":
+    raise SystemExit("Webglobe adoption is only for the recorded production zone/domain.")
+if domain["name"] != snapshot["domain"] or domain.get("status") == "absent":
+    raise SystemExit("Run argc infra-init prod before adopting DNS.")
+incoming = [record for record in domain["records"] if record["record"] == "Receiving" and record["type"] == "MX" and record["name"].rstrip(".") in ["@", snapshot["domain"]]]
+if len(incoming) != 1:
+    raise SystemExit("Expected exactly one production incoming MX from Resend.")
+mx = incoming[0]
+mx_address = "bunnynet_dns_record.mail[" + json.dumps(":".join([mx["record"], mx["type"], mx["name"]])) + "]"
+live = {str(record["Id"]): record for record in json.loads((root / "live.json").read_text())}
+owners = []
+for environment in ["dev", "prod"]:
+    owners += [{**record, "environment": environment} for record in json.loads((root / (environment + ".json")).read_text())]
+retired, imports = {}, []
+for identity, expected in snapshot["records"].items():
+    address = mx_address if identity == snapshot["incoming_mx_id"] else "bunnynet_dns_record.mail_dmarc" if identity == snapshot["dmarc_id"] else "bunnynet_dns_record.retired_mail[" + json.dumps(identity) + "]"
+    matches = [owner for owner in owners if owner["id"].split("/")[-1] == identity or (owner["environment"] == "prod" and owner["address"] == address)]
+    if matches:
+        identities = [(owner["environment"], owner["address"], owner["zone"], owner["id"].split("/")[-1]) for owner in matches]
+        if identities != [("prod", address, snapshot["zone"], identity)]:
+            raise SystemExit("Conflicting Terraform DNS owner for " + identity)
+    else:
+        actual = live.get(identity)
+        if actual is None or any(actual.get(field) != value for field, value in expected.items()):
+            raise SystemExit("Live DNS differs from the reviewed Webglobe snapshot for " + identity)
+        imports.append(address + "\t" + identity)
+    if identity not in [snapshot["incoming_mx_id"], snapshot["dmarc_id"]]:
+        types = {0: "A", 2: "CNAME", 3: "TXT", 4: "MX", 8: "SRV"}
+        retired[identity] = {"name": expected["Name"], "type": types[expected["Type"]], "value": expected["Value"], "ttl": expected["Ttl"], "priority": expected["Priority"], "port": expected["Port"], "weight": expected["Weight"]}
+resource = {"for_each": "${terraform.workspace == \"prod\" ? local.retired_mail : {}}", "zone": snapshot["zone"], "accelerated": False, **{field: "${each.value." + field + "}" for field in ["name", "type", "value", "ttl", "priority", "port", "weight"]}}
+(root / "retired.tf.json").write_text(json.dumps({"locals": {"retired_mail": retired}, "resource": {"bunnynet_dns_record": {"retired_mail": resource}}}))
+(root / "imports.tsv").write_text("".join(entry + "\n" for entry in imports))
+PYADOPT
+	# Only this invocation's no-clobber file may be removed by its cleanup.
+	(set -C; cat "$directory/retired.tf.json" >"$config")
+	trap "$(printf 'rm -f -- %q; rm -rf -- %q' "$config" "$directory")" EXIT
+	terraform -chdir=infra/app workspace select prod
+	while IFS=$'\t' read -r address identity; do
+		TF_WORKSPACE=prod terraform -chdir=infra/app import "$address" "$zone/$identity"
+	done <"$directory/imports.tsv"
+	echo 'DNS adoption complete. Run argc infra-plan prod to review the Webglobe retirement and Resend cutover.'
+)
+
+# @cmd Verify every live DNS record is Terraform-owned, except Google verification TXT records
+infra-dns-audit() (
+	_infra_no_arguments infra-dns-audit "$@"
+	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	export -f _infra_dns_audit
+	sops exec-env infra/secrets.enc.json 'bash -c _infra_dns_audit'
+)
+
+_infra_dns_audit() (
+	set -euo pipefail
+	set +x
+	local directory environment zone
+	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-dns-audit.XXXXXX")"
+	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
+	zone="$(jq -er '.dns_zone_id' infra/app.json)"
+	bunny dns records list "$zone" --output json >"$directory/live.json"
+	for environment in dev prod; do
+		TF_WORKSPACE="$environment" terraform -chdir=infra/app state pull |
+			jq '[.resources[] | select(.mode == "managed" and .type == "bunnynet_dns_record") | . as $resource | .instances[] | {address: ($resource.type + "." + $resource.name + (if has("index_key") then "[" + (.index_key | tojson) + "]" else "" end)), id: (.attributes.id | tostring), zone: .attributes.zone, name: .attributes.name, type: .attributes.type, value: .attributes.value, ttl: .attributes.ttl, priority: .attributes.priority}]' >"$directory/$environment.json"
+	done
+	python3 - "$directory" "$zone" <<'PYAUDIT'
+import json, pathlib, sys
+root, zone = pathlib.Path(sys.argv[1]), str(sys.argv[2])
+live = {str(record["Id"]): record for record in json.loads((root / "live.json").read_text())}
+types = {"A": 0, "AAAA": 1, "CNAME": 2, "TXT": 3, "MX": 4, "SRV": 8}
+owners, duplicate, missing, drift = {}, [], [], []
+for environment in ["dev", "prod"]:
+    for record in json.loads((root / (environment + ".json")).read_text()):
+        identity = record["id"].split("/")[-1]
+        owner = environment + ":" + record["address"]
+        if str(record["zone"]) != zone:
+            raise SystemExit("Terraform DNS state points to another zone: " + owner)
+        if identity in owners:
+            duplicate.append({"id": identity, "owners": [owners[identity], owner]})
+        owners[identity] = owner
+        if identity not in live:
+            missing.append({"id": identity, "owner": owner})
+        elif types[record["type"]] != live[identity]["Type"] or any(record[field] != live[identity][remote] for field, remote in [("name", "Name"), ("value", "Value"), ("ttl", "Ttl"), ("priority", "Priority")]):
+            drift.append({"id": identity, "owner": owner})
+google, unmanaged = [], []
+for identity, record in live.items():
+    if identity in owners:
+        continue
+    public = {"id": identity, "name": record["Name"], "value": record["Value"]}
+    if record["Type"] == 3 and record["Value"].startswith("google-site-verification="):
+        google.append(public)
+    else:
+        unmanaged.append(public)
+report = {"managed": len(owners), "google_verification": google, "unmanaged": unmanaged, "missing": missing, "drift": drift, "duplicate_ownership": duplicate}
+print(json.dumps(report, indent=2))
+raise SystemExit(1 if unmanaged or missing or drift or duplicate else 0)
+PYAUDIT
 )
 
 _api_info() (
@@ -1641,6 +1819,10 @@ infra-secrets-init() (
 	printf '\n'
 	: "${NEON_API_KEY:?Neon organization API key is required}"
 	export NEON_API_KEY
+	read -rs -p 'Resend full-access API key: ' RESEND_API_KEY
+	printf '\n'
+	: "${RESEND_API_KEY:?Resend full-access API key is required}"
+	export RESEND_API_KEY
 	zone_id="$(_infra_state_zone_id)"
 	if [[ -z "$zone_id" ]]; then
 		echo 'State zone missing. Run argc infra-bootstrap-create first.' >&2
@@ -1664,6 +1846,7 @@ infra-secrets-init() (
 			{
 				BUNNYNET_API_KEY: env.BUNNYNET_API_KEY,
 				NEON_API_KEY: env.NEON_API_KEY,
+				RESEND_API_KEY: env.RESEND_API_KEY,
 				AWS_ACCESS_KEY_ID: .accessKeyId,
 				AWS_SECRET_ACCESS_KEY: .secretAccessKey,
 				AWS_REGION: .region,
@@ -1717,7 +1900,7 @@ infra-bootstrap-apply() (
 	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap apply'
 )
 
-# @cmd Initialize one environment's S3-backed Terraform workspace
+# @cmd Initialize one workspace and prepare Resend domain/key settings for DNS planning
 # @arg environment! Terraform workspace: dev or prod
 infra-init() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
@@ -1726,6 +1909,10 @@ infra-init() (
 	_infra_require_secrets || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=default terraform -chdir=infra/app init -backend-config=.backend.s3.tfbackend && terraform -chdir=infra/app workspace select -or-create $environment"
+	_infra_require_backend || return $?
+	# Resend owns DNS cardinality; register it before the first complete plan.
+	printf 'Preparing Resend domain and SMTP key for %s; Terraform will show its plan.\n' "$environment"
+	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app apply -target=resend_domain.mail -target=resend_api_key.auth"
 )
 
 # @cmd Preview Bunny storage/CDN and explicitly published domains for one environment
@@ -1738,6 +1925,26 @@ infra-plan() (
 	_infra_require_backend || return $?
 	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
 	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
+)
+
+# @cmd Adopt one existing Bunny DNS record into a configured Terraform resource
+# @arg environment! Target environment: dev or prod
+# @arg address! Exact bunnynet_dns_record resource address
+# @arg record_id! Existing Bunny record ID
+infra-dns-import() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment address record_id zone arguments
+	if [[ "$#" != 3 || "$2" != bunnynet_dns_record.* || ! "$3" =~ ^[1-9][0-9]*$ ]]; then
+		echo 'Usage: argc infra-dns-import <dev|prod> <bunnynet_dns_record address> <record ID>' >&2
+		return 2
+	fi
+	address="$2" record_id="$3"
+	_infra_target infra-dns-import "$1" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	zone="$(jq -er '.dns_zone_id' infra/app.json)" || return $?
+	arguments="$(printf '%q %q' "$address" "$zone/$record_id")"
+	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
 )
 
 # @cmd Apply one environment after Terraform's interactive plan review
@@ -1774,16 +1981,17 @@ infra-format() {
 	terraform fmt -recursive infra
 }
 
-# @cmd Build and verify the pinned Neon and standalone script providers in sibling checkouts
+# @cmd Build and verify the pinned Neon, Resend and standalone script providers
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	local config label checkout repository commit branch
 	local -a clone_arguments
-	for config in infra/provider.json infra/script-provider.json; do
+	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
 		label=Neon
 		if [[ "$config" == infra/script-provider.json ]]; then label=Script; fi
+		if [[ "$config" == infra/resend-provider.json ]]; then label=Resend; fi
 		checkout="$(jq -er '.checkout' "$config")" || return $?
 		commit="$(jq -er '.commit' "$config")" || return $?
 		branch="$(jq -r '.branch // empty' "$config")" || return $?
@@ -1809,12 +2017,12 @@ infra-provider-install() (
 	_infra_provider_config || return $?
 )
 
-# @cmd Refresh provider checksums, including both pinned local provider mirrors
+# @cmd Refresh provider checksums, including the pinned local provider mirrors
 infra-lock() (
 	_infra_no_arguments infra-lock "$@"
 	local directory root
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	_infra_provider_config || return $?
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
 	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
@@ -1833,6 +2041,12 @@ infra-lock() (
 	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_script_provider_mirror" \
 		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
 		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/script
+	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_resend_provider_mirror" \
+		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
+		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/resend
+	terraform -chdir="$directory/infra/app" providers lock \
+		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
+		-platform=windows_amd64 hashicorp/random
 	for root in bootstrap app; do
 		cp "$directory/infra/$root/.terraform.lock.hcl" "infra/$root/"
 	done
@@ -1841,9 +2055,9 @@ infra-lock() (
 # @cmd Validate Terraform in an isolated directory without cloud credentials or remote state
 infra-check() (
 	_infra_no_arguments infra-check "$@"
-	local directory root environment
+	local directory root environment mock_pid attempt
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	_infra_provider_config || return $?
 	bash -n "$0"
 	terraform fmt -check -recursive infra
@@ -1865,6 +2079,16 @@ with zipfile.ZipFile(sys.argv[1], "w") as archive:
     archive.writestr("index.mjs", "export default {fetch: () => new Response('hello')};")
 PY
 	mkdir -p "$directory/infra/app/tests"
+	node test/infra/mockResend.mjs "$directory/resend-url" &
+	mock_pid=$!
+	trap "$(printf 'kill %q 2>/dev/null || true; wait %q 2>/dev/null || true; rm -rf -- %q' "$mock_pid" "$mock_pid" "$directory")" EXIT
+	for attempt in {1..100}; do
+		if [[ -s "$directory/resend-url" ]]; then break; fi
+		kill -0 "$mock_pid" 2>/dev/null || return 1
+		sleep 0.05
+	done
+	if [[ ! -s "$directory/resend-url" ]]; then echo 'Resend test fixture did not start.' >&2; return 1; fi
+	export RESEND_BASE_URL="$(cat "$directory/resend-url")"
 	cp test/infra/*.tftest.hcl "$directory/infra/app/tests/"
 	for environment in dev prod; do
 		TF_WORKSPACE="$environment" terraform -chdir="$directory/infra/app" test
@@ -1901,14 +2125,16 @@ _infra_provider_checkout() {
 }
 
 _infra_provider_config() {
-	local checkout script_checkout
+	local checkout script_checkout resend_checkout
 	checkout="$(_infra_provider_checkout)" || return $?
 	script_checkout="$(_infra_provider_checkout infra/script-provider.json Script)" || return $?
+	resend_checkout="$(_infra_provider_checkout infra/resend-provider.json Resend)" || return $?
 	_infra_provider_mirror="$checkout/build/mirror"
 	_infra_script_provider_mirror="$script_checkout/build/mirror"
-	python3 - "$_infra_provider_mirror" "$_infra_script_provider_mirror" <<'PYPROVIDER' || return $?
+	_infra_resend_provider_mirror="$resend_checkout/build/mirror"
+	python3 - "$_infra_provider_mirror" "$_infra_script_provider_mirror" "$_infra_resend_provider_mirror" <<'PYPROVIDER' || return $?
 import hashlib, json, pathlib, sys
-for filename, mirror, label in zip(["infra/provider.json", "infra/script-provider.json"], sys.argv[1:], ["Neon", "Script"]):
+for filename, mirror, label in zip(["infra/provider.json", "infra/script-provider.json", "infra/resend-provider.json"], sys.argv[1:], ["Neon", "Script", "Resend"]):
     config = json.loads(pathlib.Path(filename).read_text())
     root = pathlib.Path(mirror) / "registry.terraform.io" / config["source"] / config["version"]
     name = config["source"].split("/")[-1]
@@ -1929,8 +2155,12 @@ provider_installation {
     path = $(printf '%s' "$_infra_script_provider_mirror" | jq -Rs .)
     include = ["registry.terraform.io/marek-hanzal/script"]
   }
+  filesystem_mirror {
+    path = $(printf '%s' "$_infra_resend_provider_mirror" | jq -Rs .)
+    include = ["registry.terraform.io/marek-hanzal/resend"]
+  }
   direct {
-    exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script"]
+    exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend"]
   }
 }
 EOF
@@ -1967,7 +2197,7 @@ _infra_require_secrets() {
 		return 1
 	fi
 	_infra_sops_identity || return $?
-	unset BUNNYNET_API_KEY NEON_API_KEY TF_VAR_state_zone_id
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY TF_VAR_state_zone_id
 }
 
 _infra_sops_identity() {
@@ -1981,7 +2211,7 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
 }

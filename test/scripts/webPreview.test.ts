@@ -54,6 +54,7 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 	const result = await runFn({
 		DATABASE_URL: "inherited-secret",
 		S3_SECRET_ACCESS_KEY: "inherited-s3-secret",
+		SERAKKI_AUTH_SECRET: "inherited-session-secret",
 	});
 	const calls = await callsFn();
 	const build = calls.findIndex(
@@ -64,16 +65,20 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 	expect(build).toBeLessThan(state);
 	expect(calls[build]?.env.DATABASE_URL).toBeUndefined();
 	expect(calls[build]?.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
+	expect(calls[build]?.env.SERAKKI_AUTH_SECRET).toBeUndefined();
 	expect(up?.env.DATABASE_URL).toBe("postgresql://fixture:database-secret@dev.example.test/app");
 	expect(up?.env.S3_SECRET_ACCESS_KEY).toBe("s3-secret");
+	expect(up?.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(up?.env.BUNNYNET_API_KEY).toBeUndefined();
 	expect(up?.env.NEON_API_KEY).toBeUndefined();
 	for (const call of calls.filter((call) => call.args[0] === "portless")) {
 		expect(call.env.DATABASE_URL).toBeUndefined();
 		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
+		expect(call.env.SERAKKI_AUTH_SECRET).toBeUndefined();
 	}
 	expect(result.stdout + result.stderr).not.toContain("database-secret");
 	expect(result.stdout + result.stderr).not.toContain("s3-secret");
+	expect(result.stdout + result.stderr).not.toContain("fixture-session-secret");
 	expect(
 		calls
 			.filter(

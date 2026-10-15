@@ -7,6 +7,10 @@
 		"org": "org-ancient-grass-37795644",
 		"region": "aws-eu-central-1"
 	},
+	"mail": {
+		"region": "eu-west-1",
+		"sender": "auth"
+	},
 	"auth": {
 		"dev": {
 			"application_name": "Serakki Dev",

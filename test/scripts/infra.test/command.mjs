@@ -2,11 +2,28 @@
 import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { basename, dirname, join } from "node:path";
+import { basename, delimiter, dirname, join } from "node:path";
 
 const tool = basename(process.argv[1]);
 const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
+
+if (tool === "python3") {
+	if (args.length === 2 && args[0] === "-" && args[1] === "serakki.dev") {
+		console.log(readFileSync(join(root, "resend-domain.json"), "utf8"));
+		process.exit(0);
+	}
+	const result = spawnSync("python3", args, {
+		stdio: "inherit",
+		env: {
+			...process.env,
+			PATH: process.env.PATH.split(delimiter)
+				.filter((path) => path !== join(root, "bin"))
+				.join(delimiter),
+		},
+	});
+	process.exit(result.status ?? 13);
+}
 
 if (tool === "uname") {
 	console.log("Darwin");
@@ -68,6 +85,9 @@ const names = [
 	"AWS_ENDPOINT_URL",
 	"AWS_ACCESS_KEY_ID",
 	"BUNNYNET_API_KEY",
+	"RESEND_API_KEY",
+	"RESEND_BASE_URL",
+	"SERAKKI_AUTH_SECRET",
 	...(tool === "docker" || tool === "portless"
 		? [
 				"NEON_API_KEY",
@@ -101,6 +121,44 @@ appendFileSync(
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
 	process.exit(17);
 
+if (tool === "terraform" && args.includes("init") && process.env.FAIL_TERRAFORM_INIT === "1")
+	process.exit(17);
+
+if (tool === "terraform" && args.includes("import") && process.env.MAIL_ADOPT_FIXTURE === "1") {
+	if (args.at(-1).endsWith("/" + process.env.FAIL_DNS_IMPORT_ID)) process.exit(17);
+	const file = join(root, "dns-state-prod.json");
+	const state = JSON.parse(readFileSync(file, "utf8"));
+	const address = args.at(-2).match(/^bunnynet_dns_record\.([^[]+)(?:\[(.+)\])?$/);
+	state.resources.push({
+		mode: "managed",
+		type: "bunnynet_dns_record",
+		name: address[1],
+		instances: [
+			{
+				...(address[2]
+					? {
+							index_key: JSON.parse(address[2]),
+						}
+					: {}),
+				attributes: {
+					zone: 925582,
+					id: args.at(-1),
+				},
+			},
+		],
+	});
+	writeFileSync(file, JSON.stringify(state));
+}
+
+if (tool === "terraform" && args.includes("pull")) {
+	console.log(readFileSync(join(root, `dns-state-${process.env.TF_WORKSPACE}.json`), "utf8"));
+	process.exit(0);
+}
+if (tool === "bunny" && args[0] === "dns" && args.includes("list")) {
+	console.log(readFileSync(join(root, "dns-live.json"), "utf8"));
+	process.exit(0);
+}
+
 if (tool === "terraform" && args.includes("show")) {
 	console.log(
 		JSON.stringify({
@@ -131,6 +189,7 @@ if (tool === "terraform" && args.includes("show")) {
 									S3_ACCESS_KEY_ID: "fixture-dev-private",
 									S3_SECRET_ACCESS_KEY: "s3-secret",
 									NEON_AUTH_BASE_URL: "https://auth.example.test",
+									SERAKKI_AUTH_SECRET: "fixture-session-secret",
 								},
 							},
 						},
@@ -210,6 +269,8 @@ appendFileSync(join(root, "calls.jsonl"), JSON.stringify({
   env: {
     BUNNYNET_API_KEY: process.env.BUNNYNET_API_KEY,
     NEON_API_KEY: process.env.NEON_API_KEY,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
+    SERAKKI_AUTH_SECRET: process.env.SERAKKI_AUTH_SECRET,
     AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
   },
 }) + "\\n");

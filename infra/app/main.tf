@@ -12,7 +12,15 @@ terraform {
     }
     neon = {
       source  = "marek-hanzal/neon"
-      version = "= 0.17.0-serakki.3"
+      version = "= 0.17.0-serakki.4"
+    }
+    resend = {
+      source  = "marek-hanzal/resend"
+      version = "= 1.0.1-serakki.1"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "= 3.9.0"
     }
   }
 
@@ -22,6 +30,7 @@ terraform {
 provider "bunnynet" {}
 provider "neon" {}
 provider "script" {}
+provider "resend" {}
 
 locals {
   config    = jsondecode(file("${path.module}/../app.json"))

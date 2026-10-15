@@ -15,8 +15,25 @@ mock_provider "bunnynet" {
 
 mock_provider "neon" {}
 
+mock_provider "random" {
+  mock_resource "random_password" {
+    defaults = { result = "fixture-auth-session-secret" }
+  }
+}
+
+provider "resend" {
+  api_key = "fixture-resend-key"
+}
+
 # Neither plan nor mocked apply is allowed to launch the migration program.
 mock_provider "script" {}
+
+run "initialize_mail_before_planning_returned_dns" {
+  command = apply
+  plan_options {
+    target = [resend_domain.mail, resend_api_key.auth]
+  }
+}
 
 run "private_storage_stays_private_and_s3_enabled" {
   command = plan
@@ -95,12 +112,36 @@ run "auth_settings_stay_in_the_requested_environment" {
   }
 
   assert {
-    condition = neon_branch_auth_config.app.trusted_domains == toset(terraform.workspace == "dev" ? ["https://my.dev.serakki.dev", "https://game.dev.serakki.dev", "https://studio.dev.serakki.dev"] : ["https://my.serakki.dev", "https://game.serakki.dev", "https://studio.serakki.dev"]) && neon_branch_auth_config.app.allow_localhost == (terraform.workspace == "dev")
+    condition = neon_branch_auth_config.app.trusted_domains == toset(terraform.workspace == "dev" ? ["https://my.dev.serakki.dev", "https://game.dev.serakki.dev", "https://studio.dev.serakki.dev", "https://api.dev.serakki.dev", "https://my.serakki.localhost:1355", "https://api.serakki.localhost:1355"] : ["https://my.serakki.dev", "https://game.serakki.dev", "https://studio.serakki.dev", "https://api.serakki.dev"]) && neon_branch_auth_config.app.allow_localhost == (terraform.workspace == "dev")
     error_message = "Auth must trust only this environment's product origins, with localhost restricted to dev."
   }
 
   assert {
     condition = neon_branch_auth_config.app.magic_link.enabled && neon_branch_auth_config.app.magic_link.expires_in_minutes == 15 && !neon_branch_auth_config.app.magic_link.disable_sign_up
     error_message = "Magic links must allow registration and expire after 15 minutes."
+  }
+
+  assert {
+    condition = neon_branch_auth_config.app.email_provider.sender_email == (terraform.workspace == "dev" ? "auth@dev.serakki.dev" : "auth@serakki.dev") && neon_branch_auth_config.app.email_provider.password == resend_api_key.auth.token && resend_api_key.auth.domain_id == resend_domain.mail.id && resend_api_key.auth.permission == "sending_access"
+    error_message = "Auth SMTP must use only its environment's sender and domain-restricted Resend key."
+  }
+
+  assert {
+    condition = neon_function.api.environment_variables.SERAKKI_AUTH_SECRET == random_password.auth_session.result && neon_function.api.environment_variables.SERAKKI_API_ORIGIN == "https://${local.hosts.api}" && !contains(keys(output.api), "SERAKKI_AUTH_SECRET")
+    error_message = "Only the API runtime receives the private session signing secret."
+  }
+}
+
+run "mail_dns_preserves_returned_type_value_and_priority" {
+  command = apply
+
+  assert {
+    condition = resend_domain.mail.name == (terraform.workspace == "dev" ? "dev.serakki.dev" : "serakki.dev") && resend_domain.mail.sending == "enabled" && resend_domain.mail.receiving == "enabled"
+    error_message = "Each environment must own its exact domain for sending and receiving."
+  }
+
+  assert {
+    condition = length(bunnynet_dns_record.mail) == length(resend_domain.mail.records) && length(bunnynet_dns_record.mail) == 6 && bunnynet_dns_record.mail["DKIM:CNAME:selector-a._domainkey.${local.mail_domain}"].name == (terraform.workspace == "dev" ? "selector-a._domainkey.dev" : "selector-a._domainkey") && bunnynet_dns_record.mail["DKIM:CNAME:selector-a._domainkey.${local.mail_domain}"].value == "a.dkim.resend.example" && bunnynet_dns_record.mail["SPF:MX:send.${local.mail_domain}"].priority == 10 && bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].name == local.dns.site && bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].priority == 10
+    error_message = "Bunny must publish actual Resend record types, values and MX priorities with names relative to the existing zone."
   }
 }

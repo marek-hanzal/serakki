@@ -5,7 +5,12 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { backend, prepareDeployFn, prepareFixtureFn } from "./infra.test/prepareFixture";
+import {
+	backend,
+	prepareDeployFn,
+	prepareFixtureFn,
+	prepareMailCutoverFn,
+} from "./infra.test/prepareFixture";
 
 const execFileFn = promisify(execFile);
 let root: string;
@@ -85,6 +90,8 @@ describe("Bunny infrastructure command admission", () => {
 				AWS_ENDPOINT_URL: "https://wrong.example",
 				AWS_ACCESS_KEY_ID: "wrong-key",
 				BUNNYNET_API_KEY: "wrong-provider",
+				RESEND_API_KEY: "wrong-resend-account",
+				RESEND_BASE_URL: "https://wrong-resend-endpoint.example",
 			},
 		);
 		expect(await callsFn()).toEqual([
@@ -98,6 +105,7 @@ describe("Bunny infrastructure command admission", () => {
 				env: {
 					AWS_ACCESS_KEY_ID: "fixture-state",
 					BUNNYNET_API_KEY: "fixture-provider-key",
+					RESEND_API_KEY: "fixture-resend-key",
 				},
 			},
 			{
@@ -109,9 +117,281 @@ describe("Bunny infrastructure command admission", () => {
 					TF_WORKSPACE: "prod",
 					AWS_ACCESS_KEY_ID: "fixture-state",
 					BUNNYNET_API_KEY: "fixture-provider-key",
+					RESEND_API_KEY: "fixture-resend-key",
 				},
 			},
 		]);
+	});
+
+	it("initializes the requested workspace and mail identity together without publishing DNS", async () => {
+		await runFn(
+			"infra-init",
+			[
+				"dev",
+			],
+			{
+				TF_WORKSPACE: "prod",
+				TF_CLI_ARGS_apply: "-auto-approve",
+			},
+		);
+		const calls = await callsFn();
+		expect(calls.map((call) => call.args)).toEqual([
+			[
+				"-chdir=infra/app",
+				"init",
+				"-backend-config=.backend.s3.tfbackend",
+			],
+			[
+				"-chdir=infra/app",
+				"workspace",
+				"select",
+				"-or-create",
+				"dev",
+			],
+			[
+				"-chdir=infra/app",
+				"apply",
+				"-target=resend_domain.mail",
+				"-target=resend_api_key.auth",
+			],
+		]);
+		expect(calls[0]?.env.TF_WORKSPACE).toBe("default");
+		expect(calls[2]?.env).toMatchObject({
+			TF_WORKSPACE: "dev",
+			RESEND_API_KEY: "fixture-resend-key",
+		});
+		expect(calls.every((call) => call.env.TF_CLI_ARGS_apply === undefined)).toBe(true);
+	});
+
+	it("does not register mail after a failed Terraform initialization", async () => {
+		await expect(
+			runFn(
+				"infra-init",
+				[
+					"prod",
+				],
+				{
+					FAIL_TERRAFORM_INIT: "1",
+				},
+			),
+		).rejects.toMatchObject({
+			code: 17,
+		});
+		expect((await callsFn()).some((call) => call.args.includes("apply"))).toBe(false);
+	});
+
+	it("imports the exact DNS identity without applying or losing quoted instance keys", async () => {
+		const address = 'bunnynet_dns_record.mail["Receiving:MX:example.test"]';
+		await runFn("infra-dns-import", [
+			"prod",
+			address,
+			"123",
+		]);
+		const calls = await callsFn();
+		expect(calls.at(-1)?.args).toEqual([
+			"-chdir=infra/app",
+			"import",
+			address,
+			"925582/123",
+		]);
+		expect(calls.at(-1)?.env.TF_WORKSPACE).toBe("prod");
+		expect(calls.some((call) => call.args.includes("apply"))).toBe(false);
+	});
+
+	it("resumes partial mail adoption without DNS writes and removes only its own temporary config", async () => {
+		await prepareMailCutoverFn(root);
+		await expect(
+			runFn("infra-mail-adopt", [], {
+				MAIL_ADOPT_FIXTURE: "1",
+				FAIL_DNS_IMPORT_ID: "102",
+			}),
+		).rejects.toMatchObject({
+			code: 17,
+		});
+		await expect(readFile(join(root, "infra/app/mail-cutover.tf.json"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		await runFn("infra-mail-adopt", [], {
+			MAIL_ADOPT_FIXTURE: "1",
+		});
+		const calls = await callsFn();
+		expect(
+			calls.filter((call) => call.args.includes("import")).map((call) => call.args.slice(-2)),
+		).toEqual([
+			[
+				'bunnynet_dns_record.retired_mail["101"]',
+				"925582/101",
+			],
+			[
+				'bunnynet_dns_record.mail["Receiving:MX:serakki.dev"]',
+				"925582/102",
+			],
+			[
+				'bunnynet_dns_record.mail["Receiving:MX:serakki.dev"]',
+				"925582/102",
+			],
+			[
+				"bunnynet_dns_record.mail_dmarc",
+				"925582/103",
+			],
+		]);
+		expect(
+			calls.some((call) => call.args.includes("apply") || call.args.includes("delete")),
+		).toBe(false);
+		await expect(readFile(join(root, "infra/app/mail-cutover.tf.json"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		await runFn("infra-mail-adopt", [], {
+			MAIL_ADOPT_FIXTURE: "1",
+		});
+		expect((await callsFn()).filter((call) => call.args.includes("import"))).toHaveLength(4);
+		await writeFile(join(root, "infra/app/mail-cutover.tf.json"), "existing owner");
+		await expect(
+			runFn("infra-mail-adopt", [], {
+				MAIL_ADOPT_FIXTURE: "1",
+			}),
+		).rejects.toThrow();
+		expect(await readFile(join(root, "infra/app/mail-cutover.tf.json"), "utf8")).toBe(
+			"existing owner",
+		);
+	});
+
+	it("refuses mail adoption when the live snapshot or existing workspace ownership conflicts", async () => {
+		await prepareMailCutoverFn(root);
+		await writeFile(join(root, "dns-live.json"), "[]");
+		await expect(
+			runFn("infra-mail-adopt", [], {
+				MAIL_ADOPT_FIXTURE: "1",
+			}),
+		).rejects.toThrow("Live DNS differs");
+		await prepareMailCutoverFn(root);
+		await writeFile(
+			join(root, "dns-state-dev.json"),
+			JSON.stringify({
+				resources: [
+					{
+						mode: "managed",
+						type: "bunnynet_dns_record",
+						name: "another_owner",
+						instances: [
+							{
+								attributes: {
+									zone: 925582,
+									id: "101",
+								},
+							},
+						],
+					},
+				],
+			}),
+		);
+		await expect(
+			runFn("infra-mail-adopt", [], {
+				MAIL_ADOPT_FIXTURE: "1",
+			}),
+		).rejects.toThrow("Conflicting Terraform DNS owner");
+		expect((await callsFn()).some((call) => call.args.includes("import"))).toBe(false);
+	});
+
+	it("rejects unmanaged DNS and type drift while preserving the Google verification exception", async () => {
+		const record = {
+			Id: 123,
+			Name: "",
+			Type: 2,
+			Value: "fixture.b-cdn.net",
+			Ttl: 300,
+			Priority: 0,
+		};
+		const google = {
+			Id: 124,
+			Name: "",
+			Type: 3,
+			Value: "google-site-verification=fixture",
+			Ttl: 3600,
+			Priority: 0,
+		};
+		await writeFile(
+			join(root, "dns-state-dev.json"),
+			JSON.stringify({
+				resources: [],
+			}),
+		);
+		await writeFile(
+			join(root, "dns-state-prod.json"),
+			JSON.stringify({
+				resources: [
+					{
+						mode: "managed",
+						type: "bunnynet_dns_record",
+						name: "public",
+						instances: [
+							{
+								index_key: "site",
+								attributes: {
+									id: 123,
+									zone: 925582,
+									name: "",
+									type: "CNAME",
+									value: record.Value,
+									ttl: 300,
+									priority: 0,
+								},
+							},
+						],
+					},
+				],
+			}),
+		);
+		await writeFile(
+			join(root, "dns-live.json"),
+			JSON.stringify([
+				record,
+				google,
+				{
+					...record,
+					Id: 125,
+					Name: "old",
+					Value: "old.webglobe.cz",
+				},
+			]),
+		);
+		await expect(runFn("infra-dns-audit")).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining('"unmanaged"'),
+		});
+		await writeFile(
+			join(root, "dns-live.json"),
+			JSON.stringify([
+				{
+					...record,
+					Type: 3,
+				},
+				google,
+			]),
+		);
+		await expect(runFn("infra-dns-audit")).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining('"drift"'),
+		});
+		await writeFile(
+			join(root, "dns-live.json"),
+			JSON.stringify([
+				record,
+				google,
+			]),
+		);
+		const result = await runFn("infra-dns-audit");
+		expect(JSON.parse(result.stdout)).toMatchObject({
+			managed: 1,
+			google_verification: [
+				{
+					id: "124",
+				},
+			],
+			unmanaged: [],
+			drift: [],
+		});
+		expect(result.stdout).not.toContain("fixture-resend-key");
 	});
 
 	it("rejects a backend with the right bucket/key but another S3 endpoint before Terraform runs", async () => {
@@ -231,7 +511,7 @@ describe("Bunny infrastructure command admission", () => {
 			(await callsFn()).filter(
 				(call) => call.args[0] === "mise" && call.args.includes("crossbuild"),
 			),
-		).toHaveLength(2);
+		).toHaveLength(3);
 	});
 
 	it("clones the maintained Neon branch and builds its exact pin instead of branch HEAD", async () => {
@@ -285,7 +565,7 @@ describe("Bunny infrastructure command admission", () => {
 			],
 		]);
 		expect((await callsFn()).filter((call) => call.args.includes("crossbuild"))).toHaveLength(
-			2,
+			3,
 		);
 	});
 
@@ -401,22 +681,37 @@ describe("Bunny infrastructure command admission", () => {
 				`\t\tappendFileSync(join(output, "publish.mjs"), ${JSON.stringify(`\n${appendTail}\n`)});\n\t} else if (target === "migration") {`,
 			),
 		);
-		await runFn("deploy", [
-			"dev",
-		]);
+		await runFn(
+			"deploy",
+			[
+				"dev",
+			],
+			{
+				RESEND_API_KEY: "inherited-resend-key",
+			},
+		);
 		expect((await callsFn()).some((call) => call.args[0] === "publisher")).toBe(true);
 		expect((await readFile(join(root, "Argcfile.sh"), "utf8")).endsWith(tail)).toBe(true);
 	});
 
 	it("builds without decrypted credentials and passes exact Terraform metadata to one publisher", async () => {
 		await prepareDeployFn(root);
-		await runFn("deploy", [
-			"dev",
-		]);
+		await runFn(
+			"deploy",
+			[
+				"dev",
+			],
+			{
+				RESEND_API_KEY: "inherited-resend-key",
+				SERAKKI_AUTH_SECRET: "inherited-session-secret",
+			},
+		);
 		const calls = await callsFn();
 		const builds = calls.filter((call) => call.args[0] === "vite");
 		expect(builds).toHaveLength(8);
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.SERAKKI_AUTH_SECRET === undefined)).toBe(true);
 		const publisher = calls.find((call) => call.args[0] === "publisher");
 		expect(publisher).toEqual({
 			args: [

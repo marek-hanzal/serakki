@@ -22,6 +22,8 @@ resource "neon_function" "api" {
   environment_variables = {
     APP_ENV               = terraform.workspace
     NEON_AUTH_BASE_URL    = neon_branch_auth.app.base_url
+    SERAKKI_AUTH_SECRET   = random_password.auth_session.result
+    SERAKKI_API_ORIGIN    = "https://${local.hosts.api}"
     SERAKKI_MY_ORIGIN     = "https://${local.hosts.my}"
     SERAKKI_GAME_ORIGIN   = "https://${local.hosts.game}"
     SERAKKI_PACK_ORIGIN   = "https://${local.hosts.pack}"
