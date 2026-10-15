@@ -4,6 +4,15 @@
 and `argc <command> --help` for current arguments. [`mise.toml`](mise.toml)
 pins the toolchain. There are no repository npm scripts.
 
+`mise install` runs `argc install` through its postinstall hook. That command
+installs the exact JavaScript dependencies and the pinned Terraform provider
+binaries on macOS arm64/amd64 and Linux amd64. Other hosts install JavaScript
+dependencies and report the unavailable provider distribution. No cloud
+credentials or infrastructure operations are involved. To repeat project
+installation directly, run `argc install`; mise reports failed hooks as warnings,
+while the direct command returns a failure. CI disables hooks during toolchain
+setup so its dependency cache is restored before installation.
+
 ## Web infrastructure and deployment
 
 [`infra/README.md`](infra/README.md) owns Terraform, Bunny S3/CDN/DNS, Neon projects,
@@ -22,9 +31,10 @@ directory metadata. `argc web-publish-plan dev|prod` compares an already prepare
 build with Bunny and reports upload/skip counts and bytes without publishing or
 applying Terraform. The three pinned host provider artifacts are verified before
 operations that load provider schemas or execute providers; state/output reads
-need no provider binaries. Run `argc infra-provider-install` to download their
-macOS arm64/amd64 GitHub Release binaries into the local mirror; no provider
-source checkouts or Go toolchain are required. `argc web-smoke
+need no provider binaries. `argc install` downloads their macOS arm64/amd64 or
+Linux amd64 GitHub Release binaries into the local mirror; no provider source
+checkouts or Go toolchain are required. `argc infra-provider-install` repeats only
+the provider installation when repairing or changing a pin. `argc web-smoke
 dev|prod` checks public HTTPS and anonymous Pack access/denial after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.

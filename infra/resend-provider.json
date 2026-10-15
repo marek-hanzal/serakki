@@ -3,8 +3,6 @@
 	"version": "1.0.1-serakki.1",
 	"commit": "eb38d77516052ee3ff5faa4470ccad2cbfe06951",
 	"repository": "https://github.com/marek-hanzal/terraform-provider-resend",
-	"checkout": "../terraform-provider-resend",
-	"branch": "codex/serakki",
 	"sha256": {
 		"darwin_amd64": "b820b16ccccb67d9deb28dd66624efb15caa368b2ef0c765c8c073d56d65aa91",
 		"darwin_arm64": "9a71a81d3084921911b8f963140e67967189b0db5896a576fb3299ccb1203fba",
@@ -12,5 +10,6 @@
 		"linux_arm64": "4cb305d900ad9f01404e757f5d1fb32dc458500732ac05dafd37b179f50df85e",
 		"windows_amd64": "8b85cc0031fe181cf5dcfbb91111de07310050202b08d8704627e80de6b18f72",
 		"windows_arm64": "aba869d7b8f993b27da4b5036e4246b1b0b7d50615b7dc3f499e880463426127"
-	}
+	},
+	"release": "v1.0.1-serakki.1"
 }

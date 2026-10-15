@@ -14,9 +14,11 @@ The [hosted My, Game and Studio applications](web/README.md) reuse that engine a
 
 ```bash
 mise install
-argc install
 argc dev
 ```
+
+The mise postinstall hook runs `argc install`, which installs JavaScript dependencies
+and the available host Terraform provider binaries. See [setup details](DEVELOPMENT.md).
 
 Run `argc --help` to discover commands and `argc check` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions.
 

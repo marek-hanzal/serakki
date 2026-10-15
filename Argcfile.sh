@@ -180,9 +180,14 @@ package_linux_artifacts() {
 	verify_packaged_games ".out/desktop/release/$unpacked/resources/game"
 }
 
-# @cmd Install exact JavaScript dependencies from the lockfile
+# @cmd Install exact JavaScript dependencies and available host provider releases
 install() {
-	npm ci
+	npm ci || return $?
+	if _infra_provider_platform >/dev/null 2>&1; then
+		infra-provider-install
+	else
+		echo 'JavaScript dependencies installed; Terraform provider releases support macOS arm64/amd64 and Linux amd64.'
+	fi
 }
 
 # @cmd Apply the pinned dependency patches and fail if a patch no longer applies
@@ -1235,6 +1240,7 @@ preview-web() (
 	docker info --format '{{.ServerVersion}}' >/dev/null
 	portless --version >/dev/null
 	_infra_prepare app
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets
 	_infra_require_backend
 	# Image build receives no provider, database or S3 credentials.
@@ -1445,6 +1451,7 @@ deploy() (
 	_infra_target deploy "$@" || return $?
 	web-build "$environment"
 	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	# SOPS launches only the publisher; build tools never receive decrypted credentials.
@@ -1625,6 +1632,7 @@ infra-mail-adopt() (
 	_infra_no_arguments infra-mail-adopt "$@"
 	local environment=prod _infra_dir _infra_bucket _infra_region _infra_key
 	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	export -f _infra_mail_info _infra_mail_adopt _infra_shared_dns_zone_id
@@ -1908,10 +1916,12 @@ infra-init() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
 	_infra_target infra-init "$@" || return $?
 	_infra_prepare app || return $?
+	_infra_provider_config || return $?
 	_infra_require_secrets || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=default terraform -chdir=infra/app init -backend-config=.backend.s3.tfbackend && terraform -chdir=infra/app workspace select -or-create $environment"
 	_infra_require_backend || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	# Resend owns DNS cardinality; register it before the first complete plan.
 	printf 'Preparing Resend domain and SMTP key for %s; Terraform will show its plan.\n' "$environment"
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app apply -target=resend_domain.mail -target=resend_api_key.auth"
@@ -1923,6 +1933,7 @@ infra-plan() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment plan
 	_infra_target infra-plan "$@" || return $?
 	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
@@ -1942,6 +1953,7 @@ infra-dns-import() (
 	address="$2" record_id="$3"
 	_infra_target infra-dns-import "$1" || return $?
 	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	zone="$(jq -er --arg environment "$environment" '.[$environment].dns_zone_id' infra/app.json)" || return $?
@@ -1955,6 +1967,7 @@ infra-apply() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
 	_infra_target infra-apply "$@" || return $?
 	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
@@ -1983,69 +1996,71 @@ infra-format() {
 	terraform fmt -recursive infra
 }
 
-# @cmd Build and verify the pinned Neon, Resend and standalone script providers
+# @cmd Download and verify the pinned host provider release binaries
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	local config label checkout repository commit branch
-	local -a clone_arguments
+	local config source version repository release platform expected binary asset download cache cache_stage
+	platform="$(_infra_provider_platform)" || return $?
+	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
 	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
-		label=Neon
-		if [[ "$config" == infra/script-provider.json ]]; then label=Script; fi
-		if [[ "$config" == infra/resend-provider.json ]]; then label=Resend; fi
-		checkout="$(jq -er '.checkout' "$config")" || return $?
-		commit="$(jq -er '.commit' "$config")" || return $?
-		branch="$(jq -r '.branch // empty' "$config")" || return $?
-		if [[ ! -e "$checkout" ]]; then
-			repository="$(jq -er '.repository' "$config")" || return $?
-			clone_arguments=(--no-checkout)
-			if [[ -n "$branch" ]]; then clone_arguments+=(--branch "$branch"); fi
-			git clone "${clone_arguments[@]}" "$repository" "$checkout"
-			git -C "$checkout" checkout --detach "$commit"
-		fi
-		checkout="$(_infra_provider_checkout "$config" "$label")" || return $?
-		if [[ -n "$branch" ]]; then
-			git -C "$checkout" fetch --no-tags origin "$branch"
-			if ! git -C "$checkout" merge-base --is-ancestor "$commit" FETCH_HEAD; then
-				printf 'The pinned %s provider commit is not on %s.\n' "$label" "$branch" >&2
-				return 1
-			fi
-		fi
-		mise trust "$checkout/mise.toml"
-		mise -C "$checkout" install
-		mise -C "$checkout" run crossbuild
+		source="$(jq -er '.source' "$config")" || return $?
+		version="$(jq -er '.version' "$config")" || return $?
+		repository="$(jq -er '.repository' "$config")" || return $?
+		release="$(jq -er '.release' "$config")" || return $?
+		expected="$(jq -er --arg platform "$platform" '.sha256[$platform]' "$config")" || return $?
+		asset="terraform-provider-${source##*/}_v$version"
+		binary="$PWD/.out/terraform/mirror/registry.terraform.io/$source/$version/$platform/$asset"
+		mkdir -p "$(dirname "$binary")"
+		download="$(mktemp "$(dirname "$binary")/.download.XXXXXX")"
+		printf 'Downloading %s %s for %s...\n' "$source" "$version" "$platform"
+		curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+			--output "$download" "$repository/releases/download/$release/${asset}_$platform" || return $?
+		chmod 755 "$download"
+		_infra_provider_verify "$download" "$expected" "$source" "$platform" || return $?
+		# Publish verified bytes on the same filesystem; failed downloads preserve the installed artifact.
+		mv -f -- "$download" "$binary"
 	done
 	_infra_provider_config || return $?
+	# Existing Terraform cache links otherwise retain the former sibling build dependency.
+	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
+		source="$(jq -er '.source' "$config")" || return $?
+		version="$(jq -er '.version' "$config")" || return $?
+		asset="terraform-provider-${source##*/}_v$version"
+		cache="$PWD/infra/app/.terraform/providers/registry.terraform.io/$source/$version/$platform"
+		if [[ -d "$cache" || -L "$cache" ]]; then
+			cache_stage="$(mktemp -d "$(dirname "$cache")/.install.XXXXXX")"
+			cp "$_infra_provider_mirror/registry.terraform.io/$source/$version/$platform/$asset" "$cache_stage/$asset"
+			rm -rf -- "$cache"
+			mv -- "$cache_stage" "$cache"
+		fi
+	done
 )
 
-# @cmd Refresh provider checksums, including the pinned local provider mirrors
+# @cmd Refresh registry checksums and preserve custom provider locks using the installed host binaries
 infra-lock() (
 	_infra_no_arguments infra-lock "$@"
-	local directory root
+	local directory root platform source
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	_infra_provider_config || return $?
+	platform="$(_infra_provider_platform)" || return $?
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
 	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
 	mkdir -p "$directory/infra/bootstrap" "$directory/infra/app"
 	cp infra/backend.json infra/app.json "$directory/infra/"
 	for root in bootstrap app; do
 		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
-		terraform -chdir="$directory/infra/$root" init -backend=false -upgrade -input=false
+		terraform -chdir="$directory/infra/$root" init -backend=false -input=false
 	done
 	for root in bootstrap app; do
 		terraform -chdir="$directory/infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64 BunnyWay/bunnynet
 	done
-	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_provider_mirror" \
-		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
-		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/neon
-	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_script_provider_mirror" \
-		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
-		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/script
-	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_resend_provider_mirror" \
-		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
-		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/resend
+	for source in marek-hanzal/neon marek-hanzal/script marek-hanzal/resend; do
+		terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_provider_mirror" \
+			-platform="$platform" "$source"
+	done
 	terraform -chdir="$directory/infra/app" providers lock \
 		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
 		-platform=windows_amd64 hashicorp/random
@@ -2108,61 +2123,57 @@ _infra_prepare() {
 	_infra_dir="$PWD/infra/$1"
 	_infra_key="$1/terraform.tfstate"
 	if [[ "$1" == app ]]; then
-		_infra_provider_config || return $?
 		export TF_VAR_api_archive="$PWD/.out/web/$environment/api.zip"
 	fi
 }
 
-_infra_provider_checkout() {
-	local checkout expected config="${1:-infra/provider.json}" label="${2:-Neon}"
-	checkout="$(jq -er '.checkout' "$config")" || return $?
-	if [[ ! -d "$checkout/.git" ]]; then
-		printf 'Missing %s provider checkout at %s. Run argc infra-provider-install.\n' "$label" "$checkout" >&2
-		return 1
-	fi
-	checkout="$(cd "$checkout" && pwd -P)"
-	expected="$(jq -er '.commit' "$config")" || return $?
-	if [[ "$(git -C "$checkout" rev-parse HEAD)" != "$expected" || -n "$(git -C "$checkout" status --porcelain)" ]]; then
-		printf 'The %s provider checkout must be clean at the pinned commit in %s.\n' "$label" "$config" >&2
-		return 1
-	fi
-	printf '%s' "$checkout"
+_infra_provider_platform() {
+	case "$(uname -s)_$(uname -m)" in
+		Darwin_arm64) printf darwin_arm64 ;;
+		Darwin_x86_64) printf darwin_amd64 ;;
+		Linux_x86_64) printf linux_amd64 ;;
+		*) echo 'Provider releases support macOS arm64/amd64 and Linux amd64 only.' >&2; return 1 ;;
+	esac
+}
+
+_infra_provider_verify() {
+	python3 - "$@" <<'PYPROVIDER'
+import hashlib, os, pathlib, sys
+binary, expected, source, platform = sys.argv[1:5]
+path = pathlib.Path(binary)
+if sys.argv[5:] and not any(path.resolve().is_relative_to(pathlib.Path(root)) for root in sys.argv[5:]):
+    raise SystemExit(f"{source} provider cache points outside the local mirror/cache; run argc infra-provider-install.")
+if not path.is_file() or not os.access(path, os.X_OK):
+    raise SystemExit(f"{source} provider binary missing or changed for {platform}; run argc infra-provider-install.")
+with path.open("rb") as stream:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+    actual = digest.hexdigest()
+if actual != expected:
+    raise SystemExit(f"{source} provider binary missing or changed for {platform}; run argc infra-provider-install.")
+PYPROVIDER
 }
 
 _infra_provider_config() {
-	local checkout script_checkout resend_checkout
-	checkout="$(_infra_provider_checkout)" || return $?
-	script_checkout="$(_infra_provider_checkout infra/script-provider.json Script)" || return $?
-	resend_checkout="$(_infra_provider_checkout infra/resend-provider.json Resend)" || return $?
-	_infra_provider_mirror="$checkout/build/mirror"
-	_infra_script_provider_mirror="$script_checkout/build/mirror"
-	_infra_resend_provider_mirror="$resend_checkout/build/mirror"
-	python3 - "$_infra_provider_mirror" "$_infra_script_provider_mirror" "$_infra_resend_provider_mirror" <<'PYPROVIDER' || return $?
-import hashlib, json, pathlib, sys
-for filename, mirror, label in zip(["infra/provider.json", "infra/script-provider.json", "infra/resend-provider.json"], sys.argv[1:], ["Neon", "Script", "Resend"]):
-    config = json.loads(pathlib.Path(filename).read_text())
-    root = pathlib.Path(mirror) / "registry.terraform.io" / config["source"] / config["version"]
-    name = config["source"].split("/")[-1]
-    for platform, expected in config["sha256"].items():
-        binary = root / platform / ("terraform-provider-" + name + "_v" + config["version"] + (".exe" if platform.startswith("windows_") else ""))
-        if not binary.is_file() or hashlib.sha256(binary.read_bytes()).hexdigest() != expected:
-            raise SystemExit(f"{label} provider binary missing or changed for {platform}; run argc infra-provider-install.")
-PYPROVIDER
+	local config source version platform expected binary root
+	platform="$(_infra_provider_platform)" || return $?
+	_infra_provider_mirror="$PWD/.out/terraform/mirror"
+	root="${1:-$_infra_provider_mirror}"
+	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
+		source="$(jq -er '.source' "$config")" || return $?
+		version="$(jq -er '.version' "$config")" || return $?
+		expected="$(jq -er --arg platform "$platform" '.sha256[$platform]' "$config")" || return $?
+		binary="$root/registry.terraform.io/$source/$version/$platform/terraform-provider-${source##*/}_v$version"
+		_infra_provider_verify "$binary" "$expected" "$source" "$platform" "$_infra_provider_mirror" "$root" || return $?
+	done
 	mkdir -p .out/terraform
 	export TF_CLI_CONFIG_FILE="$PWD/.out/terraform/provider.tfrc"
 	cat >"$TF_CLI_CONFIG_FILE" <<EOF
 provider_installation {
   filesystem_mirror {
     path = $(printf '%s' "$_infra_provider_mirror" | jq -Rs .)
-    include = ["registry.terraform.io/marek-hanzal/neon"]
-  }
-  filesystem_mirror {
-    path = $(printf '%s' "$_infra_script_provider_mirror" | jq -Rs .)
-    include = ["registry.terraform.io/marek-hanzal/script"]
-  }
-  filesystem_mirror {
-    path = $(printf '%s' "$_infra_resend_provider_mirror" | jq -Rs .)
-    include = ["registry.terraform.io/marek-hanzal/resend"]
+    include = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend"]
   }
   direct {
     exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend"]

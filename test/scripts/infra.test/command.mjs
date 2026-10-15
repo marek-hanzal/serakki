@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { basename, delimiter, dirname, join } from "node:path";
@@ -9,6 +9,10 @@ const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
 if (tool === "python3") {
+	if (args.length === 1 && args[0] === "-" && process.env.SERAKKI_API_METADATA) {
+		console.log('{"id":"fixture-api"}');
+		process.exit(0);
+	}
 	if (args.length === 2 && args[0] === "-" && args[1] === "serakki.dev") {
 		console.log(readFileSync(join(root, "resend-domain.json"), "utf8"));
 		process.exit(0);
@@ -26,7 +30,11 @@ if (tool === "python3") {
 }
 
 if (tool === "uname") {
-	console.log("Darwin");
+	console.log(
+		args[0] === "-m"
+			? (process.env.PROVIDER_HOST_ARCH ?? "arm64")
+			: (process.env.PROVIDER_HOST_OS ?? "Darwin"),
+	);
 	process.exit(0);
 }
 if (tool === "mise" && args.includes("which")) {
@@ -35,25 +43,8 @@ if (tool === "mise" && args.includes("which")) {
 }
 
 if (tool === "git") {
-	if (
-		args.some((arg) =>
-			[
-				"clone",
-				"checkout",
-				"fetch",
-				"merge-base",
-			].includes(arg),
-		)
-	)
-		appendFileSync(join(root, "git-calls.jsonl"), JSON.stringify(args) + "\n");
-	if (args.includes("merge-base") && process.env.FAIL_PROVIDER_BRANCH_CONTAINS_PIN === "1")
-		process.exit(1);
-	if (args[0] === "clone")
-		cpSync(args.at(-2), args.at(-1), {
-			recursive: true,
-		});
-	if (args.includes("rev-parse")) console.log("fixture-commit");
-	process.exit(0);
+	appendFileSync(join(root, "git-calls.jsonl"), JSON.stringify(args) + "\n");
+	process.exit(19);
 }
 
 if (tool === "sops") {
@@ -130,6 +121,8 @@ appendFileSync(
 		env,
 	}) + "\n",
 );
+
+if (tool === "npm" && process.env.FAIL_NPM_INSTALL === "1") process.exit(17);
 
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
 	process.exit(17);
@@ -338,6 +331,18 @@ if (tool === "tsx" && args.includes("web-publication")) {
 
 if (tool === "curl") {
 	const url = args.at(-1);
+	if (url.includes("/releases/download/")) {
+		const output = args[args.indexOf("--output") + 1];
+		if (process.env.FAIL_PROVIDER_DOWNLOAD === "missing") {
+			writeFileSync(output, "partial-download");
+			process.exit(22);
+		}
+		writeFileSync(
+			output,
+			process.env.FAIL_PROVIDER_DOWNLOAD === "corrupt" ? "corrupt" : "fixture-provider",
+		);
+		process.exit(0);
+	}
 	if (args.includes("--write-out")) console.log("403");
 	else if (url.endsWith("/health") || url.endsWith("/public/health.json"))
 		console.log('{"status":"ok"}');

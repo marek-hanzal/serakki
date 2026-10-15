@@ -113,33 +113,36 @@ export const prepareFixtureFn = async (root: string) => {
 			"resend-provider.json",
 		],
 	]) {
-		const checkout = name === "neon" ? "provider" : `${name}-provider`;
-		await mkdir(join(root, checkout, ".git"), {
-			recursive: true,
-		});
 		const binary = join(
 			root,
-			checkout,
-			`build/mirror/registry.terraform.io/marek-hanzal/${name}/1.0.0/linux_amd64/terraform-provider-${name}_v1.0.0`,
+			`.out/terraform/mirror/registry.terraform.io/marek-hanzal/${name}/1.0.0/darwin_arm64/terraform-provider-${name}_v1.0.0`,
 		);
 		await mkdir(join(binary, ".."), {
 			recursive: true,
 		});
 		await writeFile(binary, "fixture-provider");
+		await chmod(binary, 0o755);
+		const cached = join(
+			root,
+			`infra/app/.terraform/providers/registry.terraform.io/marek-hanzal/${name}/1.0.0/darwin_arm64/terraform-provider-${name}_v1.0.0`,
+		);
+		await mkdir(join(cached, ".."), {
+			recursive: true,
+		});
+		await copyFile(binary, cached);
 		await writeFile(
 			join(root, "infra", config),
 			JSON.stringify({
-				checkout,
 				commit: "fixture-commit",
-				...(name === "neon"
-					? {
-							branch: "codex/serakki",
-						}
-					: {}),
+				repository: `https://github.com/marek-hanzal/terraform-provider-${name}`,
+				release: "v1.0.0",
 				source: `marek-hanzal/${name}`,
 				version: "1.0.0",
 				sha256: {
+					darwin_arm64: createHash("sha256").update("fixture-provider").digest("hex"),
+					darwin_amd64: createHash("sha256").update("fixture-provider").digest("hex"),
 					linux_amd64: createHash("sha256").update("fixture-provider").digest("hex"),
+					windows_amd64: "unused-cross-platform-digest",
 				},
 			}),
 		);
@@ -186,6 +189,7 @@ export const prepareFixtureFn = async (root: string) => {
 		}),
 	);
 	for (const tool of [
+		"npm",
 		"sops",
 		"terraform",
 		"vite",

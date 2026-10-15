@@ -40,6 +40,11 @@ project or platform where relevant, and hashes of actual inputs. Artwork uses
 only source identity; website conversion and dependency caches retain their own policies.
 The exact formats live in the linked composite actions.
 
+Toolchain setup disables mise hooks so the local postinstall setup cannot run
+before dependency cache restore. Cache misses run `argc install`; the Linux App
+gate also installs provider releases explicitly because a `node_modules` cache
+hit does not restore the separate Terraform mirror.
+
 | Cache | Identity and invalidation | Restore and save policy |
 | --- | --- | --- |
 | [Installed dependencies](../actions/dependencies/action.yml) | `node-modules-<OS>-<arch>-<fingerprint>`. Fingerprint includes normalized manifest/lock, `mise.toml`, the setup action and [normalizer](../actions/dependencies/fingerprint.mjs). Only `package.json.version`, lock root version and lock root-package version are ignored. Dependency versions, install scripts/policy and sorted dependency patch paths/bytes remain inputs. | Exact restore only. Miss runs `argc install`. Warmers probe without downloading. Test shards and release jobs use `save: false`, avoiding duplicate dependency/toolchain uploads. |

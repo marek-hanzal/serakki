@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -59,6 +59,71 @@ afterEach(async () => {
 });
 
 describe("Bunny infrastructure command admission", () => {
+	it("installs project dependencies and pinned providers without credentials or a backend", async () => {
+		await rm(join(root, "infra/secrets.enc.json"));
+		await rm(join(root, "infra/app/.terraform/terraform.tfstate"));
+		await rm(join(root, ".out/terraform"), {
+			recursive: true,
+		});
+		await runFn("install");
+		const calls = await callsFn();
+		expect(calls[0]?.args).toEqual([
+			"npm",
+			"ci",
+		]);
+		expect(calls.filter((call) => call.args[0] === "curl")).toHaveLength(3);
+		expect(calls.every((call) => call.args[0] === "npm" || call.args[0] === "curl")).toBe(true);
+		expect(
+			await readFile(
+				join(
+					root,
+					".out/terraform/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/darwin_arm64/terraform-provider-script_v1.0.0",
+				),
+				"utf8",
+			),
+		).toBe("fixture-provider");
+	});
+
+	it("stops project installation before provider downloads when JavaScript installation fails", async () => {
+		await expect(
+			runFn("install", [], {
+				FAIL_NPM_INSTALL: "1",
+			}),
+		).rejects.toThrow();
+		expect((await callsFn()).map((call) => call.args)).toEqual([
+			[
+				"npm",
+				"ci",
+			],
+		]);
+	});
+
+	it("fails project installation when a provider release download fails", async () => {
+		await expect(
+			runFn("install", [], {
+				FAIL_PROVIDER_DOWNLOAD: "missing",
+			}),
+		).rejects.toThrow();
+		expect((await callsFn()).map((call) => call.args[0])).toEqual([
+			"npm",
+			"curl",
+		]);
+	});
+
+	it("keeps JavaScript setup available on hosts without provider releases", async () => {
+		const result = await runFn("install", [], {
+			PROVIDER_HOST_OS: "MINGW64_NT-10.0",
+			PROVIDER_HOST_ARCH: "x86_64",
+		});
+		expect(result.stdout).toContain("Terraform provider releases support");
+		expect((await callsFn()).map((call) => call.args)).toEqual([
+			[
+				"npm",
+				"ci",
+			],
+		]);
+	});
+
 	it.each([
 		"dev",
 		"prod",
@@ -513,7 +578,7 @@ describe("Bunny infrastructure command admission", () => {
 		await writeFile(
 			join(
 				root,
-				"provider/build/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/linux_amd64/terraform-provider-neon_v1.0.0",
+				"infra/app/.terraform/providers/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64/terraform-provider-neon_v1.0.0",
 			),
 			"modified-provider",
 		);
@@ -521,7 +586,7 @@ describe("Bunny infrastructure command admission", () => {
 			runFn("deploy", [
 				"dev",
 			]),
-		).rejects.toThrow("Neon provider binary missing or changed");
+		).rejects.toThrow("marek-hanzal/neon provider binary missing or changed");
 		expect(
 			(await callsFn()).some(
 				(call) => call.args[0] === "bunny" || call.args[0] === "-chdir=infra/app",
@@ -529,113 +594,223 @@ describe("Bunny infrastructure command admission", () => {
 		).toBe(false);
 	});
 
-	it("propagates provider admission failure through API smoke command substitution", async () => {
+	it.each([
+		"infra-info",
+		"api-info",
+		"infra-unlock",
+	])("reads state through %s without installed provider artifacts", async (command) => {
+		await rm(join(root, ".out/terraform/mirror"), {
+			recursive: true,
+		});
+		await rm(join(root, "infra/app/.terraform/providers"), {
+			recursive: true,
+		});
+		await runFn(
+			command,
+			command === "infra-unlock"
+				? [
+						"dev",
+						"00000000-0000-0000-0000-000000000001",
+					]
+				: [
+						"dev",
+					],
+		);
+		expect(
+			(await callsFn()).some(
+				(call) => call.args.includes("output") || call.args.includes("force-unlock"),
+			),
+		).toBe(true);
+	});
+
+	it("repairs only installed custom provider caches without Terraform or backend access", async () => {
+		const cache = join(
+			root,
+			"infra/app/.terraform/providers/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64/terraform-provider-neon_v1.0.0",
+		);
+		await writeFile(cache, "old-provider-cache");
+		await rm(join(root, "infra/secrets.enc.json"));
+		await rm(join(root, "infra/app/.terraform/terraform.tfstate"));
+		await runFn("infra-provider-install");
+		expect(await readFile(cache, "utf8")).toBe("fixture-provider");
+		expect((await callsFn()).every((call) => call.args[0] === "curl")).toBe(true);
+	});
+
+	it("uses admitted runtime cache bytes without requiring a mirror or source checkout", async () => {
+		await rm(join(root, ".out/terraform/mirror"), {
+			recursive: true,
+		});
+		await runFn("infra-plan", [
+			"dev",
+		]);
+		expect((await callsFn()).some((call) => call.args.includes("plan"))).toBe(true);
+	});
+
+	it("rechecks initialized cache before the targeted Resend apply", async () => {
 		await writeFile(
 			join(
 				root,
-				"provider/build/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/linux_amd64/terraform-provider-neon_v1.0.0",
+				"infra/app/.terraform/providers/registry.terraform.io/marek-hanzal/script/1.0.0/darwin_arm64/terraform-provider-script_v1.0.0",
 			),
-			"modified-provider",
+			"changed-cache",
 		);
+		await expect(
+			runFn("infra-init", [
+				"dev",
+			]),
+		).rejects.toThrow("marek-hanzal/script provider binary missing or changed");
+		expect((await callsFn()).some((call) => call.args.includes("init"))).toBe(true);
+		expect((await callsFn()).some((call) => call.args.includes("apply"))).toBe(false);
+	});
+
+	it("propagates backend admission failure through API smoke command substitution", async () => {
+		await rm(join(root, "infra/app/.terraform/terraform.tfstate"));
 		await expect(
 			runFn("api-smoke", [
 				"dev",
 			]),
-		).rejects.toThrow("Neon provider binary missing or changed");
+		).rejects.toThrow("Backend missing or mismatched");
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("restores missing pinned script source without replacing the existing Neon checkout", async () => {
-		await rename(join(root, "script-provider"), join(root, "script-provider-origin"));
-		const configPath = join(root, "infra/script-provider.json");
-		const config = JSON.parse(await readFile(configPath, "utf8"));
-		await writeFile(
-			configPath,
-			JSON.stringify({
-				...config,
-				repository: "script-provider-origin",
-			}),
-		);
-		await runFn("infra-provider-install");
-		const restored = await readFile(
-			join(
+	it.each([
+		[
+			"Darwin",
+			"arm64",
+			"darwin_arm64",
+		],
+		[
+			"Darwin",
+			"x86_64",
+			"darwin_amd64",
+		],
+		[
+			"Linux",
+			"x86_64",
+			"linux_amd64",
+		],
+	])(
+		"installs only pinned release bytes for %s %s without source checkouts",
+		async (os, arch, platform) => {
+			await rm(join(root, ".out/terraform/mirror"), {
+				recursive: true,
+			});
+			await runFn("infra-provider-install", [], {
+				PROVIDER_HOST_ARCH: arch,
+				PROVIDER_HOST_OS: os,
+			});
+			const downloads = (await callsFn()).filter((call) => call.args[0] === "curl");
+			expect(downloads.map((call) => call.args.at(-1))).toEqual(
+				[
+					"neon",
+					"script",
+					"resend",
+				].map(
+					(name) =>
+						`https://github.com/marek-hanzal/terraform-provider-${name}/releases/download/v1.0.0/terraform-provider-${name}_v1.0.0_${platform}`,
+				),
+			);
+			for (const name of [
+				"neon",
+				"script",
+				"resend",
+			]) {
+				const directory = join(
+					root,
+					`.out/terraform/mirror/registry.terraform.io/marek-hanzal/${name}/1.0.0`,
+				);
+				expect(await readdir(directory)).toEqual([
+					platform,
+				]);
+				expect(
+					await readFile(
+						join(directory, platform, `terraform-provider-${name}_v1.0.0`),
+						"utf8",
+					),
+				).toBe("fixture-provider");
+			}
+			const configText = await readFile(join(root, ".out/terraform/provider.tfrc"), "utf8");
+			expect(configText).toContain(`${await realpath(root)}/.out/terraform/mirror`);
+			expect(configText).toContain("registry.terraform.io/marek-hanzal/resend");
+			expect((await callsFn()).some((call) => call.args[0] === "mise")).toBe(false);
+			await expect(readFile(join(root, "git-calls.jsonl"))).rejects.toThrow();
+		},
+	);
+
+	it.each([
+		"corrupt",
+		"missing",
+	])(
+		"preserves an installed artifact and removes the temporary file after a %s download",
+		async (failure) => {
+			const directory = join(
 				root,
-				"script-provider/build/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/linux_amd64/terraform-provider-script_v1.0.0",
-			),
-			"utf8",
-		);
-		expect(restored).toBe("fixture-provider");
-		const configText = await readFile(join(root, ".out/terraform/provider.tfrc"), "utf8");
-		expect(configText).toContain("registry.terraform.io/marek-hanzal/script");
-		expect(
-			(await callsFn()).filter(
-				(call) => call.args[0] === "mise" && call.args.includes("crossbuild"),
-			),
-		).toHaveLength(3);
-	});
+				".out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64",
+			);
+			await expect(
+				runFn("infra-provider-install", [], {
+					FAIL_PROVIDER_DOWNLOAD: failure,
+				}),
+			).rejects.toThrow();
+			expect(await readdir(directory)).toEqual([
+				"terraform-provider-neon_v1.0.0",
+			]);
+			expect(await readFile(join(directory, "terraform-provider-neon_v1.0.0"), "utf8")).toBe(
+				"fixture-provider",
+			);
+			await expect(readFile(join(root, ".out/terraform/provider.tfrc"))).rejects.toThrow();
+		},
+	);
 
-	it("clones the maintained Neon branch and builds its exact pin instead of branch HEAD", async () => {
-		await rename(join(root, "provider"), join(root, "provider-origin"));
-		const configPath = join(root, "infra/provider.json");
-		const config = JSON.parse(await readFile(configPath, "utf8"));
-		await writeFile(
-			configPath,
-			JSON.stringify({
-				...config,
-				repository: "provider-origin",
-			}),
-		);
-		await runFn("infra-provider-install");
-		const providerCheckout = await realpath(join(root, "provider"));
-		const gitCalls = (await readFile(join(root, "git-calls.jsonl"), "utf8"))
-			.split("\n")
-			.filter(Boolean)
-			.map((line) => z.array(z.string()).parse(JSON.parse(line)));
-		expect(gitCalls).toEqual([
-			[
-				"clone",
-				"--no-checkout",
-				"--branch",
-				"codex/serakki",
-				"provider-origin",
-				"provider",
-			],
-			[
-				"-C",
-				"provider",
-				"checkout",
-				"--detach",
-				"fixture-commit",
-			],
-			[
-				"-C",
-				providerCheckout,
-				"fetch",
-				"--no-tags",
-				"origin",
-				"codex/serakki",
-			],
-			[
-				"-C",
-				providerCheckout,
-				"merge-base",
-				"--is-ancestor",
-				"fixture-commit",
-				"FETCH_HEAD",
-			],
-		]);
-		expect((await callsFn()).filter((call) => call.args.includes("crossbuild"))).toHaveLength(
-			3,
-		);
-	});
-
-	it("rejects a pin outside the maintained branch before building either provider", async () => {
+	it("does not install corrupt release bytes into an empty mirror", async () => {
+		await rm(join(root, ".out/terraform/mirror"), {
+			recursive: true,
+		});
 		await expect(
 			runFn("infra-provider-install", [], {
-				FAIL_PROVIDER_BRANCH_CONTAINS_PIN: "1",
+				FAIL_PROVIDER_DOWNLOAD: "corrupt",
 			}),
-		).rejects.toThrow("The pinned Neon provider commit is not on codex/serakki");
+		).rejects.toThrow("provider binary missing or changed");
+		expect(
+			await readdir(
+				join(
+					root,
+					".out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64",
+				),
+			),
+		).toEqual([]);
+	});
+
+	it("rejects unsupported installation hosts before downloading", async () => {
+		await expect(
+			runFn("infra-provider-install", [], {
+				PROVIDER_HOST_OS: "FreeBSD",
+			}),
+		).rejects.toThrow("macOS arm64/amd64 and Linux amd64 only");
 		expect(await callsFn()).toEqual([]);
+	});
+
+	it("locks custom providers for the installed host without requiring cross-platform binaries", async () => {
+		await writeFile(join(root, "infra/app/main.tf"), "");
+		await writeFile(join(root, "infra/app/.terraform.lock.hcl"), "fixture-lock");
+		await mkdir(join(root, "infra/bootstrap"));
+		await writeFile(join(root, "infra/bootstrap/main.tf"), "");
+		await writeFile(join(root, "infra/bootstrap/.terraform.lock.hcl"), "fixture-lock");
+		await runFn("infra-lock");
+		const locks = (await callsFn()).filter(
+			(call) =>
+				call.args.includes("lock") &&
+				call.args.some((arg) => arg.startsWith("-fs-mirror=")),
+		);
+		expect(locks.map((call) => call.args.at(-1))).toEqual([
+			"marek-hanzal/neon",
+			"marek-hanzal/script",
+			"marek-hanzal/resend",
+		]);
+		for (const lock of locks)
+			expect(lock.args.filter((arg) => arg.startsWith("-platform="))).toEqual([
+				"-platform=darwin_arm64",
+			]);
 	});
 
 	it("rejects a changed standalone provider before cloud access", async () => {
@@ -643,7 +818,7 @@ describe("Bunny infrastructure command admission", () => {
 		await writeFile(
 			join(
 				root,
-				"script-provider/build/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/linux_amd64/terraform-provider-script_v1.0.0",
+				"infra/app/.terraform/providers/registry.terraform.io/marek-hanzal/script/1.0.0/darwin_arm64/terraform-provider-script_v1.0.0",
 			),
 			"changed",
 		);
@@ -651,7 +826,7 @@ describe("Bunny infrastructure command admission", () => {
 			runFn("deploy", [
 				"dev",
 			]),
-		).rejects.toThrow("Script provider binary missing or changed");
+		).rejects.toThrow("marek-hanzal/script provider binary missing or changed");
 		expect(
 			(await callsFn()).some(
 				(call) => call.args[0] === "bunny" || call.args[0] === "-chdir=infra/app",

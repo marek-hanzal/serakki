@@ -2,7 +2,6 @@
 	"source": "marek-hanzal/script",
 	"version": "0.1.0",
 	"commit": "d73b410b0ab8319dabf397e6f4bf5d012433e799",
-	"checkout": "../terraform-provider-script",
 	"sha256": {
 		"darwin_amd64": "54e2ae1d1a032a998d4666d4fdc805e6f23c4e51dbcde606b41aa58371253698",
 		"darwin_arm64": "829c1c7740cc3b15812d31d729f602d2fa41225c8473d3fa9da75865011ab541",
@@ -11,5 +10,6 @@
 		"windows_amd64": "aec7bbc1e0fd8879203075e35cae00d8f2f77ec58661bef6b4d9f4e6e64a0e50",
 		"windows_arm64": "f84d559bc29b69e0e1b7845b609f93b727830a10902d1d06f76b75c3596f4be3"
 	},
-	"repository": "https://github.com/marek-hanzal/terraform-provider-script"
+	"repository": "https://github.com/marek-hanzal/terraform-provider-script",
+	"release": "v0.1.0"
 }
