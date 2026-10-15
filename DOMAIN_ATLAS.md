@@ -157,6 +157,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `serakki-utils` | Repository-only Effect CLI for build, authoring and maintenance utilities | [`src/serakki-utils/serakki-utils.ts`](src/serakki-utils/serakki-utils.ts) |
 | `translation-tooling` | Source discovery and offline catalog check/synchronization | [`src/translation-tooling/fx/syncTranslationCatalogsFx.ts`](src/translation-tooling/fx/syncTranslationCatalogsFx.ts) |
 | `application-build` | Validated distribution inputs, immutable compiled metadata and exact bundled game-directory staging | [`src/application-build/schema/SerakkiBuildEnvironmentSchema.ts`](src/application-build/schema/SerakkiBuildEnvironmentSchema.ts) |
+| `serakki-brand` | Immutable public Serakki palette and typography shared by landing and My account pages; no product layout or behavior | [`style/tokens.css`](src/serakki-brand/style/tokens.css) |
 | `hosted-publication` | Canonical Game media preparation, receipt admission and atomic hosted catalog activation | [`web/README.md`](web/README.md) |
 | `game-pack` | Immutable hosted project manifest and shared integrity-checked reader | [`GamePackSchema`](src/game-pack/schema/GamePackSchema.ts), [`readGamePackFx`](src/game-pack/fx/readGamePackFx.ts) |
 | `database` | Current hosted query shape and Effect-aware transaction lifecycle | [`Database`](src/database/type/Database.ts), [`withDatabaseTransactionFx`](src/database/fx/withDatabaseTransactionFx.ts) |

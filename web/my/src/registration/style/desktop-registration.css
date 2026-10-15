@@ -1,0 +1,128 @@
+.registration-desktop {
+	display: grid;
+	grid-template-columns: 650px 450px;
+	align-items: center;
+	gap: 65px;
+	width: 1200px;
+	min-height: calc(100svh - 155px);
+	margin-inline: auto;
+	padding: 15px 0 65px;
+}
+.registration-desktop-world {
+	position: relative;
+	isolation: isolate;
+	height: 650px;
+}
+.registration-desktop-world::before {
+	content: "";
+	position: absolute;
+	inset: 100px -100px 10px -100px;
+	z-index: -1;
+	background:
+		radial-gradient(
+			ellipse at 45% 50%,
+			color-mix(in srgb, var(--color-portal-glow) 12%, transparent),
+			transparent 60%
+		),
+		radial-gradient(
+			ellipse at 80% 60%,
+			color-mix(in srgb, var(--color-accent) 11%, transparent),
+			transparent 65%
+		);
+}
+.registration-desktop-world > .registration-eyebrow {
+	position: absolute;
+	top: 12px;
+	left: 28px;
+}
+.registration-desktop-world h1 {
+	position: relative;
+	z-index: 2;
+	padding: 46px 0 0 24px;
+	font-size: 87px;
+	transform: rotate(-4deg);
+	text-shadow: 2px 3px 0 var(--color-accent-paper);
+}
+.registration-desktop-world h1 em {
+	display: inline-block;
+	margin-left: 122px;
+	font-size: 104px;
+	text-shadow: 2px 3px 0 var(--color-ink);
+}
+.registration-desktop-scene {
+	position: absolute;
+	top: 68px;
+	left: 40px;
+	width: 580px;
+	height: 550px;
+}
+.registration-desktop-scene img {
+	position: absolute;
+	object-fit: contain;
+	pointer-events: none;
+}
+.registration-desktop-scene .registration-portal {
+	width: 520px;
+	height: 520px;
+	left: 35px;
+	top: 5px;
+	transform: rotate(-7deg);
+	filter: drop-shadow(0 25px 35px var(--color-media));
+}
+.registration-desktop-scene .registration-kit {
+	width: 155px;
+	height: 155px;
+	left: 4px;
+	bottom: 0;
+	transform: rotate(-9deg);
+	filter: drop-shadow(0 15px 20px var(--color-media));
+}
+.registration-desktop-scene .registration-companion {
+	width: 215px;
+	height: 215px;
+	right: -17px;
+	bottom: -6px;
+	transform: rotate(5deg);
+	filter: drop-shadow(0 20px 25px var(--color-media));
+}
+.registration-spark-one {
+	left: 15px;
+	top: 200px;
+	font-size: 34px;
+	transform: rotate(12deg);
+}
+.registration-spark-two {
+	right: 25px;
+	top: 208px;
+	font-size: 54px;
+	transform: rotate(-15deg);
+}
+.registration-world-note {
+	position: absolute;
+	left: 50px;
+	bottom: -4px;
+	font-size: 14px;
+	line-height: 1.65;
+	color: var(--color-muted);
+}
+.registration-desktop-panel {
+	position: relative;
+	isolation: isolate;
+	padding: 44px 43px 32px;
+	margin-top: 20px;
+	border-radius: 60px 14px 50px 14px;
+	background: var(--color-paper);
+	box-shadow: 0 15px 65px -25px color-mix(in srgb, var(--color-accent-paper) 65%, transparent);
+}
+.registration-lantern {
+	position: absolute;
+	z-index: -1;
+	top: -75px;
+	right: -54px;
+	width: 150px;
+	height: 150px;
+	object-fit: contain;
+	transform: rotate(17deg);
+	filter: drop-shadow(0 8px 20px var(--color-media));
+	pointer-events: none;
+}

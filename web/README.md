@@ -10,7 +10,7 @@ Tests under `test/` may exercise their hosted target directly.
 | Target | Responsibility | Current state |
 | --- | --- | --- |
 | [`site`](site/README.md) | Public documents and temporary interactive examples | Existing website; published locally to Bunny with all hosted targets |
-| [`my`](my/README.md) | Main menu, game/project selection and target navigation | Shared launcher/selector UI; finite catalog and project creation |
+| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Registration form preparation; shared launcher/selector UI and finite catalogs |
 | [`studio`](studio/README.md) | One authoring project and its test Board | Canonical Editor with persisted projects, Items, config, Notes and Board |
 | [`game`](game/README.md) | One published game and its save/session | Canonical installed Game, Pixi, audio, introduction, menu and save slots |
 | [`api`](api/README.md) | Neon Hono/Effect backend | PostgreSQL projects, saves and preferences; private S3 resource locations |
@@ -19,7 +19,10 @@ These are deployment boundaries, not copies of domain implementations or
 independent package dependency trees. The repository keeps one package manifest,
 lockfile, toolchain, and canonical engine. Web-specific entrypoints, routing,
 layout, build configuration, and host composition belong to the target that uses
-them. The public site's responsive layout stays confined to `site/`.
+them. Public landing documents and My's standalone registration page have
+independent mobile/desktop compositions. Product Game, Studio and the existing
+My launcher keep fixed desktop layouts. `src/serakki-brand` owns the palette and
+type shared by the landing and public account pages.
 
 `my` can navigate to Studio/Game, and direct target URLs must also work. Merely
 opening the launcher must not acquire or retire either running product's session.

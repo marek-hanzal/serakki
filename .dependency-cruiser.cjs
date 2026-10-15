@@ -54,6 +54,7 @@ module.exports = {
 					"^web/site/src/router[.]tsx$",
 					"^web/site/src/editor-demo/ui/main[.]tsx$",
 					"^web/my/src/launcher/ui/main[.]tsx$",
+					"^web/my/src/registration/ui/main[.]tsx$",
 					"^web/game/src/game-entry/ui/main[.]tsx$",
 					"^web/studio/src/studio-entry/ui/main[.]tsx$",
 					"^web/api/src/main[.]ts$",
@@ -137,6 +138,8 @@ module.exports = {
 			from: {},
 			to: {
 				couldNotResolve: true,
+				// Declared in My's artwork.d.ts and supplied by registrationArtworkPlugin.
+				pathNot: "^virtual:registration-artwork$",
 			},
 		},
 		{

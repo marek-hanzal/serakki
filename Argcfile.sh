@@ -1131,6 +1131,8 @@ web-target-build() (
 	unset BUNNYNET_API_KEY NEON_API_KEY
 	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment/$target"
+	# My's public registration bundles a few current renditions from the shared web artwork source.
+	if [[ "$target" == my ]]; then website-prepare || return $?; fi
 	vite build --config "web/$target/vite.config.ts" --outDir "$output" --emptyOutDir
 	tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
 )

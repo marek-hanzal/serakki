@@ -1,0 +1,111 @@
+.registration-mobile {
+	width: min(100%, 620px);
+	margin: 0 auto;
+	padding-bottom: 38px;
+}
+.registration-mobile-invitation {
+	position: relative;
+	isolation: isolate;
+	padding: 18px 24px 0;
+	text-align: center;
+}
+.registration-mobile-invitation h1 {
+	position: relative;
+	z-index: 1;
+	margin-top: 11px;
+	font-size: clamp(44px, 10.8vw, 64px);
+	line-height: 0.98;
+	transform: rotate(-3deg);
+}
+.registration-mobile-invitation h1 em {
+	display: block;
+	margin-left: 55px;
+}
+.registration-mobile-scene {
+	position: relative;
+	width: 280px;
+	height: 150px;
+	margin: -10px auto 0;
+}
+.registration-mobile-scene::before {
+	content: "";
+	position: absolute;
+	inset: -40px -50px -40px;
+	z-index: -1;
+	background: radial-gradient(
+		ellipse,
+		color-mix(in srgb, var(--color-portal-glow) 14%, transparent),
+		transparent 65%
+	);
+}
+.registration-mobile-scene img {
+	position: absolute;
+	object-fit: contain;
+	pointer-events: none;
+}
+.registration-mobile-scene .registration-portal {
+	width: 200px;
+	height: 200px;
+	left: 11px;
+	top: -20px;
+	transform: rotate(-6deg);
+}
+.registration-mobile-scene .registration-companion {
+	width: 105px;
+	height: 105px;
+	right: 1px;
+	bottom: -2px;
+	transform: rotate(6deg);
+}
+.registration-mobile-scene .registration-spark {
+	left: 3px;
+	top: 53px;
+	font-size: 29px;
+}
+.registration-mobile-panel {
+	position: relative;
+	width: min(100% - 32px, 460px);
+	margin: 0 auto;
+	padding: 26px 25px 25px;
+	border-radius: 42px 10px 34px 10px;
+	background: var(--color-paper);
+	box-shadow: 0 16px 45px -20px color-mix(in srgb, var(--color-accent-paper) 65%, transparent);
+}
+.registration-mobile-panel .registration-form h2 {
+	font-size: 36px;
+}
+.registration-mobile-panel .registration-form-eyebrow {
+	font-size: 9px;
+	margin-bottom: 13px;
+}
+.registration-mobile-panel .registration-form-intro {
+	margin: 16px 0 22px;
+	font-size: 13px;
+}
+.registration-mobile-panel .registration-acceptance {
+	margin-top: 21px;
+}
+
+@media (width < 1280px) {
+	.registration-header {
+		width: calc(100% - 40px);
+		padding-block: 24px 15px;
+	}
+	.registration-brand {
+		font-size: 27px;
+	}
+	.registration-back {
+		font-size: 11px;
+	}
+	.registration-footer {
+		width: calc(100% - 40px);
+		flex-direction: column;
+		gap: 12px;
+		padding-block: 24px;
+		text-align: center;
+	}
+	.registration-footer nav {
+		gap: 18px;
+		font-size: 10px;
+	}
+}

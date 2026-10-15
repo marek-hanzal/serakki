@@ -1,5 +1,31 @@
 # Serakki My
 
+My owns public account entry pages and the player dashboard/launcher. The public
+registration document at `/register/` has its own browser entry and independent
+desktop/mobile compositions in `src/registration/ui`, selected at 1280px. Its
+form and visual tokens are shared; the illustrated composition and styles are
+owned separately by `DesktopRegistration` and `MobileRegistration`. Only the
+matching composition mounts, and crossing the boundary starts a fresh form.
+This explicit mobile surface does not change the existing desktop product layout.
+
+Registration currently prepares an email/magic-link form with native validation,
+required Terms/EULA acceptance and a separate Privacy link. Submission reports
+unavailability; it never sends an email, creates an account, records acceptance
+or claims success. It acquires no backend connection, application runtime, catalog
+or persistence. Actual authentication and the login page are separate work.
+Legal links open the canonical public documents without replacing entered form data.
+
+`register/index.html` is a separate Vite input, so direct entry and reload work
+without a CDN SPA fallback. Its styles import the canonical
+[`Serakki brand tokens`](../../src/serakki-brand/style/tokens.css), also used by the
+public landing. `build/plugin/registrationArtworkPlugin.ts` selects four existing
+prepared AVIFs from Serakki Web and lets Vite bundle their exact bytes under My.
+There is no copied artwork source, second image conversion pipeline, site runtime
+import or runtime dependency on the landing/Pack host. `argc web-target-build`
+prepares the current artwork before building My. Both document entries are
+typechecked together. `argc web-target-preview my` serves `/register/` at
+`http://127.0.0.1:4174/register/`.
+
 My is the browser launcher: the native main menu, published-game catalog, and
 Editor-project catalog. Its desktop layout composes the canonical
 [`MainMenu`](../../src/launcher/ui/MainMenu.tsx),

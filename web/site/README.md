@@ -5,6 +5,11 @@ It shares the repository dependencies and lockfile. There is no production Node
 server, content API, analytics, remote font provider or external embed.
 [DEVELOPMENT.md](../../DEVELOPMENT.md#website) owns commands and publication.
 
+Account entry and the player dashboard belong to My. Its separate `/register/`
+document reuses the landing's palette/type from `src/serakki-brand` and four
+prepared Serakki Web illustrations, without importing website application code.
+Registration and login are not public-site routes.
+
 ## Documents and composition
 
 The public website has four native documents: `/`, `/license/`, `/terms/` and `/privacy/`.
