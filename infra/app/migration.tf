@@ -5,6 +5,8 @@ locals {
 # Kysely owns SQL and migration history. Terraform only gates the Function on a
 # successful JS invocation; destroying this resource never changes database data.
 resource "script_run" "migration" {
+  depends_on = [neon_branch_auth.app]
+
   script          = local.migration_program
   sha256          = try(filesha256(local.migration_program), "")
   timeout_seconds = 300

@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import type { Database } from "~/database/type/Database";
 import { migrateDatabaseFx } from "~/database-migration/fx/migrateDatabaseFx";
 
-/** Each integration test owns one disposable schema in the explicitly selected local PostgreSQL. */
+/** Database isolation lets each test own the cross-schema Neon Auth FK target too. */
 export const createTestPostgresFx = ({ migrate = true }: { readonly migrate?: boolean } = {}) =>
 	Effect.gen(function* () {
 		const configuredUrl = process.env.SERAKKI_TEST_DATABASE_URL;
@@ -28,16 +28,17 @@ export const createTestPostgresFx = ({ migrate = true }: { readonly migrate?: bo
 			),
 			(pool) => Effect.promise(() => pool.end()),
 		);
-		const schema = yield* Effect.sync(() => `serakki_test_${randomUUID().replaceAll("-", "")}`);
+		const name = yield* Effect.sync(() => `serakki_test_${randomUUID().replaceAll("-", "")}`);
 		yield* Effect.acquireRelease(
-			Effect.tryPromise(() => admin.query(`CREATE SCHEMA ${schema}`)),
+			Effect.tryPromise(() => admin.query(`CREATE DATABASE ${name} TEMPLATE template0`)),
 			() =>
 				Effect.promise(async () => {
-					await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+					await admin.query(`DROP DATABASE ${name} WITH (FORCE)`);
 				}),
 		);
 		const scopedUrl = new URL(configuredUrl);
-		scopedUrl.searchParams.set("options", `-c search_path=${schema}`);
+		scopedUrl.pathname = `/${name}`;
+		scopedUrl.searchParams.set("options", "-c search_path=public");
 		const connectionString = scopedUrl.toString();
 		const pool = new Pool({
 			connectionString,
@@ -54,11 +55,17 @@ export const createTestPostgresFx = ({ migrate = true }: { readonly migrate?: bo
 			),
 			(database) => Effect.promise(() => database.destroy()),
 		);
+		// Only the deployed UUID/FK contract is mirrored; this fixture does not run Better Auth.
+		yield* Effect.tryPromise(() =>
+			pool.query(
+				'CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY)',
+			),
+		);
 		if (migrate) yield* migrateDatabaseFx(database);
 		return {
 			pool,
 			database,
 			connectionString,
-			schema,
+			schema: "public",
 		};
 	});

@@ -1,7 +1,16 @@
 import type { ColumnType } from "kysely";
 
-/** JSON text preserves exact UTF-16 identifiers, including NUL and unpaired surrogates. */
+/** Application IDs preserve exact UTF-16 through JSON text; managed Auth references stay UUIDs. */
 export interface Database {
+	license: {
+		id: string;
+	};
+	user_license: {
+		user: string;
+		license: string;
+		from: ColumnType<Date | null, Date | null | undefined, Date | null>;
+		to: ColumnType<Date | null, Date | null | undefined, Date | null>;
+	};
 	project: {
 		id: string;
 		state: string;

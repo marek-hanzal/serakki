@@ -1366,6 +1366,9 @@ web-test-db-start() (
 	if [[ "$("$bin/psql" -h 127.0.0.1 -p 55433 -U serakki -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'serakki_web'")" != 1 ]]; then
 		"$bin/createdb" -h 127.0.0.1 -p 55433 -U serakki serakki_web
 	fi
+	# Local development mirrors only the managed Auth UUID/FK target, without an Auth service.
+	"$bin/psql" -h 127.0.0.1 -p 55433 -U serakki -d serakki_web -v ON_ERROR_STOP=1 \
+		-c 'SET client_min_messages = warning; CREATE SCHEMA IF NOT EXISTS neon_auth; CREATE TABLE IF NOT EXISTS neon_auth."user" (id uuid PRIMARY KEY)' >/dev/null
 	echo 'DATABASE_URL=postgresql://serakki@127.0.0.1:55433/serakki_web'
 )
 

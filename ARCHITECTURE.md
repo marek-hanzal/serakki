@@ -283,6 +283,11 @@ environment configuration owns Magic Links, application name and localhost,
 while exact frontend hosts own trusted redirect origins. These settings do not
 introduce application login or user isolation. Function deployment waits for
 both Auth configuration and SQL migrations.
+The prepared `license` catalog identifies resources; `user_license` gives each
+Auth user one individual nullable `from`/`to` window per resource. Managed Auth's
+UUID identity owns the foreign key, so migration execution follows Auth provisioning.
+[`license`](src/license/fx/readUserLicensesFx.ts) owns assignment and current-time
+access queries; no registration or API authorization consumes them yet.
 Kysely owns typed queries over the shared PostgreSQL Pool. Short singular tables
 use camelCase columns. [`database-migration`](src/database-migration/README.md)
 owns immutable ordered SQL migrations, with the same history mechanism for dev

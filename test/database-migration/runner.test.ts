@@ -46,7 +46,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 			});
 	});
 
-	it("admits one baseline under concurrent processes and preserves rows on repeat", async () => {
+	it("admits migrations under concurrent processes and preserves rows on repeat", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -88,7 +88,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(history.rows[0]?.count).toBe("1");
+					expect(history.rows[0]?.count).toBe("3");
 				}),
 			),
 		);

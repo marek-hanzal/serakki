@@ -56,8 +56,12 @@ infrastructure state/secrets. No application dependencies are installed on the h
 
 For fully local hosted development, run `argc web-prepare local` once. Start an isolated
 PostgreSQL 17 server with `argc web-test-db-start --bin <PostgreSQL bin directory>`;
-its printed DATABASE_URL points only at localhost port 55433. Stop it afterward
-with `argc web-test-db-stop --bin <directory>`. `argc web-api-preview` uses an
+its printed DATABASE_URL points only at localhost port 55433. This local database
+includes a minimal `neon_auth.user(id uuid)` fixture for migration foreign keys;
+it does not provide an Auth service or account creation. PostgreSQL regressions
+use separate disposable databases and require the local role to have `CREATEDB`.
+Stop it afterward
+with `argc web-test-db-stop --bin <directory>`. `argc preview-web-api` uses an
 explicit direct DATABASE_URL and S3 environment. It builds and runs the migration
 artifact before building the API and opening its listener on port 4177. Kysely
 owns migration history and SQL; there is no separate migration command.

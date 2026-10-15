@@ -68,7 +68,9 @@ credentialed HTTP client. Neon injects the database URL; Terraform supplies
 storage configuration. Secrets never enter frontend builds.
 
 PostgreSQL regression suites use `SERAKKI_TEST_DATABASE_URL` for the explicit
-local test cluster and create disposable, isolated schemas. They cover revision
+local test cluster and create disposable, isolated databases. A minimal local
+Auth ID table supplies the same UUID/FK target as Neon; it runs no Auth service.
+They cover revision
 contention, identity roundtrips, seed deletion markers, save settlement, and
 HTTP receipt admission with atomic publication/seed rollback.
 

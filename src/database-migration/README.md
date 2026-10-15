@@ -19,12 +19,34 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | `game`, `publication` | Activated immutable game snapshots and catalog metadata |
 | `save_package`, `save` | Per-package save admission and opaque slot bytes/timestamps |
 | `preference`, `incident` | Scalar preferences and latest troubleshooting snapshot |
+| `license`, `user_license` | Resource identities and individual users' access windows |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Identifiers and resource location strings cross PostgreSQL as JSON-encoded text,
 preserving NUL and unpaired UTF-16. Project/publication bodies remain validated
 JSON text; save bodies remain bytea. Query types do not replace canonical domain
 validation or introduce a second gameplay model.
+
+`0001-license` adds a minimal catalog: `license.id` is the exact resource identity,
+stored as JSON text. `user_license` contains only `user`, `license`, `from` and
+`to`; its primary key admits one assignment per user/resource. `user` is a native
+UUID referencing managed `neon_auth.user.id`, not a JSON-encoded application ID.
+Deleting an Auth user cascades only that user's assignments; a referenced catalog
+entry cannot be deleted. Terraform waits for Auth provisioning before migrations.
+
+`0002-license-seed` adds the resource identities `serakki`, `serakki-mini` and
+`studio` to the catalog. It creates no user assignments.
+
+[`LicenseGrantSchema`](../license/schema/LicenseGrantSchema.ts) owns the input
+window. Nullable `timestamptz` bounds are unbounded when null; `from` is inclusive
+and `to` exclusive. Both schema validation and a database constraint require
+`from < to` when both exist. The catalog has no seasons or time bounds.
+[`assignLicenseFx`](../license/fx/assignLicenseFx.ts) atomically replaces the entire
+window for a user/resource pair; it neither creates users nor invents catalog
+resources. [`readUserLicensesFx`](../license/fx/readUserLicensesFx.ts) reads current
+active assignments using the injected Clock, without a cached active flag or cron.
+These operations are preparation only: registration, API authorization, player
+isolation, automatic free grants and Pack protection are not connected to them yet.
 
 `argc web-build dev|prod` builds `migration/migrate.mjs` beside the API archive.
 `argc web-migration-build dev|prod|local` builds only this artifact, without
@@ -36,7 +58,7 @@ A failed migration exits nonzero and stops dependent deployment.
 The runner uses one connection and always closes it. Runtime HTTP capabilities
 never migrate or create tables; missing tables produce an ordinary operation
 failure. Dependency Cruiser prevents shipped code from importing this migration
-domain. `argc web-api-preview` explicitly runs the built program before starting
+domain. `argc preview-web-api` explicitly runs the built program before starting
 the local listener.
 
 Game media admission and initial project content are separate from SQL schema
@@ -44,7 +66,10 @@ history. Publication activation still inserts seeds atomically with the catalog,
 only after the static media readiness receipt exists. Deployment never overwrites
 authored changes or resurrects intentionally deleted seed projects.
 
-PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local schemas.
+PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
+The selected local role needs `CREATEDB`. Each fixture owns a minimal
+`neon_auth.user(id uuid)` target as well as its application tables; this checks the
+real cross-schema FK without sharing Auth rows or running an authentication service.
 The compiled-runner tests prove fresh/concurrent/repeated admission, retained
 rows, and rollback plus nonzero exit on DDL failure. Repository suites protect
 exact identities, canonical authoring, atomic projections and partial save-slot
