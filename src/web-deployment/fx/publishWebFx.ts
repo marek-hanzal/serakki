@@ -2,8 +2,9 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { Effect, Exit } from "effect";
+import { Clock, Effect, Exit, Fiber } from "effect";
 import { z } from "zod";
+import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { WebDeploymentError } from "../error/WebDeploymentError";
 import type { WebDeploymentSchema } from "../schema/WebDeploymentSchema";
 
@@ -52,6 +53,42 @@ interface Destination {
 interface Http {
 	readonly requestFn: typeof fetch;
 }
+
+// Feedback is scoped to the operation; a failed or interrupted phase cannot leave a timer alive.
+const withProgressFx = <A, E, R>(
+	description: string,
+	operationFx: Effect.Effect<A, E, R>,
+	logFn: (message: string) => void,
+	readDetailFn: () => string = () => "",
+) =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const started = yield* Clock.currentTimeMillis;
+			const reportProgressFx = (status: string) =>
+				Effect.gen(function* () {
+					const now = yield* Clock.currentTimeMillis;
+					yield* Effect.sync(() => {
+						const detail = readDetailFn();
+						logFn(
+							`${description}: ${status}${detail ? `; ${detail}` : ""} (${Math.floor((now - started) / 1_000)}s).`,
+						);
+					});
+				});
+			yield* reportProgressFx("starting");
+			const pulse = yield* Effect.sleep("2 seconds").pipe(
+				Effect.andThen(reportProgressFx("working")),
+				Effect.forever,
+				Effect.forkScoped,
+			);
+			return yield* operationFx.pipe(
+				Effect.onExit((exit) =>
+					Fiber.interrupt(pulse).pipe(
+						Effect.andThen(reportProgressFx(Exit.isSuccess(exit) ? "done" : "stopped")),
+					),
+				),
+			);
+		}),
+	);
 
 const readLocalFx = (path: string) =>
 	Effect.tryPromise({
@@ -126,7 +163,11 @@ const settleBatchFx = <A>(effects: readonly Effect.Effect<A, WebDeploymentError>
 			if (Exit.isFailure(exit)) return yield* Effect.failCause(exit.cause);
 	});
 
-const preflightTargetFx = (config: WebDeploymentSchema.Type, target: Target) =>
+const preflightTargetFx = (
+	config: WebDeploymentSchema.Type,
+	target: Target,
+	logFn: (message: string) => void,
+) =>
 	Effect.gen(function* () {
 		const storage = config.storage[target];
 		if (storage.bucket !== `${config.prefix}-${config.environment}-${target}`)
@@ -145,34 +186,42 @@ const preflightTargetFx = (config: WebDeploymentSchema.Type, target: Target) =>
 				}),
 			);
 		const files: File[] = [];
-		for (const path of paths) {
-			const within = relative(directory, path);
-			if (
-				!isAbsolute(path) ||
-				within === "" ||
-				within.startsWith(`..${sep}`) ||
-				within === ".." ||
-				isAbsolute(within)
-			)
-				return yield* Effect.fail(
-					new WebDeploymentError({
-						message: `Invalid ${target} file location.`,
-					}),
-				);
-			const hash = yield* hashFileFx(path);
-			files.push({
-				path,
-				remote: within.split(sep).join("/"),
-				...hash,
-			});
-		}
-		if (target !== "pack" && !files.some(({ remote }) => remote === "index.html"))
-			return yield* Effect.fail(
-				new WebDeploymentError({
-					message: `Missing ${target} HTML entrypoint.`,
-				}),
-			);
-		return files;
+		return yield* withProgressFx(
+			`Hashing ${target}`,
+			Effect.gen(function* () {
+				for (const path of paths) {
+					const within = relative(directory, path);
+					if (
+						!isAbsolute(path) ||
+						within === "" ||
+						within.startsWith(`..${sep}`) ||
+						within === ".." ||
+						isAbsolute(within)
+					)
+						return yield* Effect.fail(
+							new WebDeploymentError({
+								message: `Invalid ${target} file location.`,
+							}),
+						);
+					const hash = yield* hashFileFx(path);
+					files.push({
+						path,
+						remote: within.split(sep).join("/"),
+						...hash,
+					});
+				}
+				if (target !== "pack" && !files.some(({ remote }) => remote === "index.html"))
+					return yield* Effect.fail(
+						new WebDeploymentError({
+							message: `Missing ${target} HTML entrypoint.`,
+						}),
+					);
+				return files;
+			}),
+			logFn,
+			() =>
+				`${files.length}/${paths.length} files; ${formatByteSizeFn(files.reduce((sum, file) => sum + file.size, 0))} hashed`,
+		);
 	});
 
 const resolveDestinationFx = (
@@ -181,95 +230,114 @@ const resolveDestinationFx = (
 	apiKey: string,
 	target: Target,
 	files: readonly File[],
+	logFn: (message: string) => void,
 ) =>
 	Effect.gen(function* () {
-		const response = yield* requestFx(
-			http,
-			`https://api.bunny.net/storagezone/${config.storage[target].id}`,
-			{
-				headers: {
-					AccessKey: apiKey,
-					Accept: "application/json",
-				},
-			},
-			`Resolve ${target} storage`,
-		);
-		if (!response.ok)
-			return yield* Effect.fail(
-				new WebDeploymentError({
-					message: `Resolve ${target} storage failed (HTTP ${response.status}).`,
-				}),
-			);
-		const zone = zoneSchema.safeParse(yield* readJsonFx(response, `Resolve ${target} storage`));
-		if (!zone.success || zone.data.Name !== config.storage[target].bucket)
-			return yield* Effect.fail(
-				new WebDeploymentError({
-					message: `Invalid ${target} storage metadata.`,
-				}),
-			);
-		const destination: Destination = {
-			target,
-			files,
-			password: zone.data.Password,
-			baseUrl: `https://${zone.data.StorageHostname}/${encodeURIComponent(zone.data.Name)}/`,
-			missing: new Set<string>(),
-			uploaded: 0,
-			uploadedBytes: 0,
-		};
 		const directories = new Set(files.map(({ remote }) => dirname(remote).replace(/^\.$/, "")));
-		for (const directory of directories) {
-			const prefix = directory ? `${directory}/` : "";
-			const listing = yield* requestFx(
-				http,
-				objectUrlFn(destination, prefix),
-				{
-					headers: {
-						AccessKey: destination.password,
-						Accept: "application/json",
+		let compared = 0;
+		return yield* withProgressFx(
+			`Comparing Bunny ${target}`,
+			Effect.gen(function* () {
+				const response = yield* requestFx(
+					http,
+					`https://api.bunny.net/storagezone/${config.storage[target].id}`,
+					{
+						headers: {
+							AccessKey: apiKey,
+							Accept: "application/json",
+						},
 					},
-				},
-				`List ${target} storage`,
-			);
-			if (!listing.ok && listing.status !== 404)
-				return yield* Effect.fail(
-					new WebDeploymentError({
-						message: `List ${target} storage failed (HTTP ${listing.status}).`,
-					}),
+					`Resolve ${target} storage`,
 				);
-			const parsed = listingSchema.safeParse(
-				listing.status === 404 ? [] : yield* readJsonFx(listing, `List ${target} storage`),
-			);
-			if (!parsed.success)
-				return yield* Effect.fail(
-					new WebDeploymentError({
-						message: `Invalid ${target} storage listing.`,
-					}),
+				if (!response.ok)
+					return yield* Effect.fail(
+						new WebDeploymentError({
+							message: `Resolve ${target} storage failed (HTTP ${response.status}).`,
+						}),
+					);
+				const zone = zoneSchema.safeParse(
+					yield* readJsonFx(response, `Resolve ${target} storage`),
 				);
-			const remoteFiles = new Map(
-				parsed.data.map((entry) => [
-					entry.ObjectName,
-					entry,
-				]),
-			);
-			for (const file of files.filter(
-				({ remote }) => dirname(remote).replace(/^\.$/, "") === directory,
-			)) {
-				const remote = remoteFiles.get(file.remote.slice(prefix.length));
-				if (
-					!remote ||
-					remote.IsDirectory ||
-					remote.Length !== file.size ||
-					!remote.Checksum ||
-					!/^[a-f0-9]{64}$/i.test(remote.Checksum) ||
-					remote.Checksum.toUpperCase() !== file.checksum
-				)
-					destination.missing.add(file.remote);
-			}
-		}
-		return destination;
+				if (!zone.success || zone.data.Name !== config.storage[target].bucket)
+					return yield* Effect.fail(
+						new WebDeploymentError({
+							message: `Invalid ${target} storage metadata.`,
+						}),
+					);
+				const destination: Destination = {
+					target,
+					files,
+					password: zone.data.Password,
+					baseUrl: `https://${zone.data.StorageHostname}/${encodeURIComponent(zone.data.Name)}/`,
+					missing: new Set<string>(),
+					uploaded: 0,
+					uploadedBytes: 0,
+				};
+				for (const directory of directories) {
+					const prefix = directory ? `${directory}/` : "";
+					const listing = yield* requestFx(
+						http,
+						objectUrlFn(destination, prefix),
+						{
+							headers: {
+								AccessKey: destination.password,
+								Accept: "application/json",
+							},
+						},
+						`List ${target} storage`,
+					);
+					if (!listing.ok && listing.status !== 404)
+						return yield* Effect.fail(
+							new WebDeploymentError({
+								message: `List ${target} storage failed (HTTP ${listing.status}).`,
+							}),
+						);
+					const parsed = listingSchema.safeParse(
+						listing.status === 404
+							? []
+							: yield* readJsonFx(listing, `List ${target} storage`),
+					);
+					if (!parsed.success)
+						return yield* Effect.fail(
+							new WebDeploymentError({
+								message: `Invalid ${target} storage listing.`,
+							}),
+						);
+					const remoteFiles = new Map(
+						parsed.data.map((entry) => [
+							entry.ObjectName,
+							entry,
+						]),
+					);
+					for (const file of files.filter(
+						({ remote }) => dirname(remote).replace(/^\.$/, "") === directory,
+					)) {
+						const remote = remoteFiles.get(file.remote.slice(prefix.length));
+						if (
+							!remote ||
+							remote.IsDirectory ||
+							remote.Length !== file.size ||
+							!remote.Checksum ||
+							!/^[a-f0-9]{64}$/i.test(remote.Checksum) ||
+							remote.Checksum.toUpperCase() !== file.checksum
+						)
+							destination.missing.add(file.remote);
+					}
+					compared += 1;
+				}
+				return destination;
+			}),
+			logFn,
+			() => `${compared}/${directories.size} directories compared`,
+		);
 	});
 
-const uploadFileFx = (http: Http, destination: Destination, file: File) =>
+const uploadFileFx = (
+	http: Http,
+	destination: Destination,
+	file: File,
+	onChunkFn: (bytes: number) => void = () => {},
+) =>
 	Effect.acquireUseRelease(
 		Effect.sync(() => createReadStream(file.path)),
 		(stream) =>
@@ -279,7 +347,10 @@ const uploadFileFx = (http: Http, destination: Destination, file: File) =>
 					async pull(controller) {
 						const next = await chunks.next();
 						if (next.done) controller.close();
-						else controller.enqueue(next.value);
+						else {
+							controller.enqueue(next.value);
+							onChunkFn(next.value.byteLength);
+						}
 					},
 				});
 				const init = {
@@ -368,9 +439,14 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 	const http = {
 		requestFn,
 	};
+	yield* Effect.sync(() =>
+		logFn(
+			`${planOnly ? "Planning" : "Publishing"} ${config.environment}: checking prepared files before contacting Bunny.`,
+		),
+	);
 	const filesByTarget = new Map<Target, readonly File[]>();
 	for (const target of targets)
-		filesByTarget.set(target, yield* preflightTargetFx(config, target));
+		filesByTarget.set(target, yield* preflightTargetFx(config, target, logFn));
 	const publication = yield* hashFileFx(config.publicationFile);
 	const receiptPath = `public/publication-receipts/${publication.checksum.toLowerCase()}.json`;
 	const receipt = filesByTarget.get("pack")?.find(({ remote }) => remote === receiptPath);
@@ -403,10 +479,11 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 				apiKey,
 				target,
 				filesByTarget.get(target) ?? [],
+				logFn,
 			),
 		);
-	if (planOnly)
-		return yield* reportFx(destinations, receiptPath, config.environment, true, logFn);
+	yield* reportFx(destinations, receiptPath, config.environment, true, logFn);
+	if (planOnly) return;
 	for (const destination of destinations) {
 		const assets = destination.files.filter(
 			({ remote }) =>
@@ -417,10 +494,25 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 				) &&
 				destination.missing.has(remote),
 		);
-		for (let index = 0; index < assets.length; index += 4)
-			yield* settleBatchFx(
-				assets.slice(index, index + 4).map((file) => uploadFileFx(http, destination, file)),
-			);
+		const before = destination.uploaded;
+		const totalBytes = assets.reduce((sum, file) => sum + file.size, 0);
+		let streamedBytes = 0;
+		yield* withProgressFx(
+			`Uploading ${destination.target} assets`,
+			Effect.gen(function* () {
+				for (let index = 0; index < assets.length; index += 4)
+					yield* settleBatchFx(
+						assets.slice(index, index + 4).map((file) =>
+							uploadFileFx(http, destination, file, (bytes) => {
+								streamedBytes += bytes;
+							}),
+						),
+					);
+			}),
+			logFn,
+			() =>
+				`${destination.uploaded - before}/${assets.length} files confirmed; ${formatByteSizeFn(streamedBytes)}/${formatByteSizeFn(totalBytes)} streamed`,
+		);
 	}
 	const pack = destinations.find(({ target }) => target === "pack");
 	if (!pack)
@@ -430,62 +522,86 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 			}),
 		);
 	// Only completely settled assets admit this preflight-validated receipt to the API.
-	if (pack.missing.has(receipt.remote)) yield* uploadFileFx(http, pack, receipt);
-	const activation = yield* requestFx(
-		http,
-		new URL("/api/publication/activate", config.apiUrl).href,
-		{
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
-			body: JSON.stringify({
-				hash: parsedReceipt.data.hash,
-			}),
-		},
-		"Activate publication",
+	yield* withProgressFx(
+		"Publishing readiness receipt",
+		pack.missing.has(receipt.remote) ? uploadFileFx(http, pack, receipt) : Effect.void,
+		logFn,
 	);
-	if (!activation.ok)
-		return yield* Effect.fail(
-			new WebDeploymentError({
-				message: `Activate publication failed (HTTP ${activation.status}).`,
-			}),
-		);
-	const activated = receiptSchema.safeParse(
-		yield* readJsonFx(activation, "Activate publication"),
+	yield* withProgressFx(
+		"Activating API publication",
+		Effect.gen(function* () {
+			const activation = yield* requestFx(
+				http,
+				new URL("/api/publication/activate", config.apiUrl).href,
+				{
+					method: "POST",
+					headers: {
+						"Content-Type": "application/json",
+					},
+					body: JSON.stringify({
+						hash: parsedReceipt.data.hash,
+					}),
+				},
+				"Activate publication",
+			);
+			if (!activation.ok)
+				return yield* Effect.fail(
+					new WebDeploymentError({
+						message: `Activate publication failed (HTTP ${activation.status}).`,
+					}),
+				);
+			const activated = receiptSchema.safeParse(
+				yield* readJsonFx(activation, "Activate publication"),
+			);
+			if (!activated.success || activated.data.hash !== parsedReceipt.data.hash)
+				return yield* Effect.fail(
+					new WebDeploymentError({
+						message: "Activated publication does not match the build.",
+					}),
+				);
+		}),
+		logFn,
 	);
-	if (!activated.success || activated.data.hash !== parsedReceipt.data.hash)
-		return yield* Effect.fail(
-			new WebDeploymentError({
-				message: "Activated publication does not match the build.",
-			}),
-		);
 	for (const destination of destinations) {
 		if (destination.target === "pack") continue;
 		const html = destination.files.filter(
 			({ remote }) => remote.endsWith(".html") && destination.missing.has(remote),
 		);
-		for (const file of html) yield* uploadFileFx(http, destination, file);
+		const before = destination.uploaded;
+		yield* withProgressFx(
+			`Publishing ${destination.target} HTML`,
+			Effect.gen(function* () {
+				for (const file of html) yield* uploadFileFx(http, destination, file);
+			}),
+			logFn,
+			() => `${destination.uploaded - before}/${html.length} files confirmed`,
+		);
 	}
 	for (const destination of destinations) {
 		// Retrying an interrupted deploy must also recover a purge after already-uploaded bytes.
-		const purge = yield* requestFx(
-			http,
-			`https://api.bunny.net/pullzone/${config.storage[destination.target].pullzone}/purgeCache`,
-			{
-				method: "POST",
-				headers: {
-					AccessKey: apiKey,
-				},
-			},
-			`Purge ${destination.target} cache`,
+		yield* withProgressFx(
+			`Purging ${destination.target} CDN cache`,
+			Effect.gen(function* () {
+				const purge = yield* requestFx(
+					http,
+					`https://api.bunny.net/pullzone/${config.storage[destination.target].pullzone}/purgeCache`,
+					{
+						method: "POST",
+						headers: {
+							AccessKey: apiKey,
+						},
+					},
+					`Purge ${destination.target} cache`,
+				);
+				if (!purge.ok)
+					return yield* Effect.fail(
+						new WebDeploymentError({
+							message: `Purge ${destination.target} cache failed (HTTP ${purge.status}).`,
+						}),
+					);
+			}),
+			logFn,
 		);
-		if (!purge.ok)
-			return yield* Effect.fail(
-				new WebDeploymentError({
-					message: `Purge ${destination.target} cache failed (HTTP ${purge.status}).`,
-				}),
-			);
 	}
 	yield* reportFx(destinations, receiptPath, config.environment, false, logFn);
 });

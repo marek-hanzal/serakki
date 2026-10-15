@@ -301,6 +301,13 @@ Later pack-based deployments retain the previous active catalog on upload failur
 Moving existing content from Game storage to the new project-scoped Pack paths
 requires one initial upload; subsequent deployments reuse matching Pack objects.
 
+Publication reports hashing and remote comparison before showing the upload/skip
+plan. Each phase reports its start, completion and elapsed time, with an update
+every two seconds while work is pending. Upload feedback separates bytes streamed
+into requests from files confirmed by Bunny; it also names receipt publication,
+API activation, HTML publication and CDN purges. Feedback stops on success,
+failure or interruption, including while a server response is pending.
+
 After `argc web-build dev|prod`, run `argc web-publish-plan dev|prod` for a
 read-only comparison against the existing environment's Terraform outputs and
 live Bunny directory checksums. It reports upload/skip counts and bytes without

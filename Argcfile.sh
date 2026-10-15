@@ -1340,6 +1340,7 @@ _web_publish() (
 	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
 	output="$PWD/.out/web/$environment"
 	prefix="$(jq -er '.prefix' infra/app.json)"
+	printf 'Reading %s deployment metadata from Terraform...\n' "$environment"
 	storage="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json storage)"
 	api="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json api | jq -er '.custom_url')"
 	export SERAKKI_WEB_DEPLOYMENT
@@ -1889,4 +1890,5 @@ if [[ "$#" -eq 2 && "$1" == infra-* && ( "$2" == "--help" || "$2" == "-h" ) ]]; 
 	set -- help "$1"
 fi
 
-eval "$(argc --argc-eval "$0" "$@")"
+# Parse exit with dispatch so edits during a long command cannot make Bash read a new tail.
+eval "$(argc --argc-eval "$0" "$@")"; exit "$?"

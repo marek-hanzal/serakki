@@ -208,6 +208,16 @@ export async function createFixtureFn() {
 		}
 	};
 	await writeFilesFn();
+	const runFx = (planOnly = false) =>
+		publishWebFx({
+			config,
+			apiKey: "account-secret",
+			planOnly,
+			requestFn,
+			logFn: (message) => {
+				logs.push(message);
+			},
+		});
 	return {
 		config,
 		files,
@@ -220,18 +230,8 @@ export async function createFixtureFn() {
 		setPutHookFn: (hookFn: (path: string) => Promise<number>) => {
 			putHookFn = hookFn;
 		},
-		runFn: (planOnly = false) =>
-			Effect.runPromise(
-				publishWebFx({
-					config,
-					apiKey: "account-secret",
-					planOnly,
-					requestFn,
-					logFn: (message) => {
-						logs.push(message);
-					},
-				}),
-			),
+		runFx,
+		runFn: (planOnly = false) => Effect.runPromise(runFx(planOnly)),
 		prepopulateFn: () => {
 			for (const [target, entries] of files)
 				for (const [path, body] of entries)

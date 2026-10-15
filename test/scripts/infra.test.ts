@@ -387,6 +387,27 @@ describe("Bunny infrastructure command admission", () => {
 		expect(calls.some((call) => call.args[0] === "publisher")).toBe(true);
 	});
 
+	it("does not read a changed command file after a long deploy returns", async () => {
+		await prepareDeployFn(root);
+		const vitePath = join(root, "bin/vite");
+		const vite = await readFile(vitePath, "utf8");
+		// Another thread can grow Argcfile while Bash is waiting inside its final dispatch.
+		const tail = "\nprintf '%s\\n' \"$root\"\n";
+		const appendTail = `appendFileSync(join(root, "Argcfile.sh"), ${JSON.stringify(tail)});`;
+		await writeFile(
+			vitePath,
+			vite.replace(
+				'\t} else if (target === "migration") {',
+				`\t\tappendFileSync(join(output, "publish.mjs"), ${JSON.stringify(`\n${appendTail}\n`)});\n\t} else if (target === "migration") {`,
+			),
+		);
+		await runFn("deploy", [
+			"dev",
+		]);
+		expect((await callsFn()).some((call) => call.args[0] === "publisher")).toBe(true);
+		expect((await readFile(join(root, "Argcfile.sh"), "utf8")).endsWith(tail)).toBe(true);
+	});
+
 	it("builds without decrypted credentials and passes exact Terraform metadata to one publisher", async () => {
 		await prepareDeployFn(root);
 		await runFn("deploy", [
