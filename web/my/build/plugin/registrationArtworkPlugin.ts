@@ -12,14 +12,10 @@ const preparedRoot = fileURLToPath(
 	new URL("../../../../.out/website-playground/", import.meta.url),
 );
 
-// The prepared publication also contains unrelated gameplay and document metadata.
+// This partial reader keeps My independent of the landing's runtime metadata schema.
 const ArtworkPublicationSchema = z.looseObject({
 	images: z.record(z.string(), IdSchema),
-	resources: z.array(
-		z.looseObject({
-			uid: IdSchema,
-		}),
-	),
+	resources: z.record(IdSchema, z.url()),
 });
 
 const buildRoot = fileURLToPath(new URL("../../../../game/serakki-web/build/", import.meta.url));
@@ -47,10 +43,9 @@ export const registrationArtworkPlugin: Plugin = {
 		return Object.entries(roles)
 			.map(([name, role]) => {
 				const uid = publication.images[role];
-				const resource = publication.resources.find((entry) => entry.uid === uid);
-				if (resource === undefined)
+				if (uid === undefined || !Object.hasOwn(publication.resources, uid))
 					throw new Error(`Missing registration artwork: ${role}.`);
-				const path = join(buildRoot, `${encodeGameProjectFileStemFn(resource.uid)}.avif`);
+				const path = join(buildRoot, `${encodeGameProjectFileStemFn(uid)}.avif`);
 				return `export { default as ${name} } from ${JSON.stringify(`${path}?url`)};`;
 			})
 			.join("\n");
