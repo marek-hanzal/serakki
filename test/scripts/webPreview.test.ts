@@ -55,6 +55,10 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 		DATABASE_URL: "inherited-secret",
 		S3_SECRET_ACCESS_KEY: "inherited-s3-secret",
 		SERAKKI_AUTH_SECRET: "inherited-session-secret",
+		STRIPE_SECRET_KEY: "inherited-stripe-secret",
+		STRIPE_PUBLIC_KEY: "inherited-stripe-public",
+		STRIPE_API_KEY: "inherited-stripe-provider-key",
+		STRIPE_ACCOUNT: "inherited-stripe-account",
 	});
 	const calls = await callsFn();
 	const build = calls.findIndex(
@@ -71,6 +75,17 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 	expect(up?.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(up?.env.BUNNYNET_API_KEY).toBeUndefined();
 	expect(up?.env.NEON_API_KEY).toBeUndefined();
+	for (const call of calls.filter((call) =>
+		[
+			"docker",
+			"portless",
+		].includes(call.args[0] ?? ""),
+	)) {
+		expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
+		expect(call.env.STRIPE_PUBLIC_KEY).toBeUndefined();
+		expect(call.env.STRIPE_API_KEY).toBeUndefined();
+		expect(call.env.STRIPE_ACCOUNT).toBeUndefined();
+	}
 	for (const call of calls.filter((call) => call.args[0] === "portless")) {
 		expect(call.env.DATABASE_URL).toBeUndefined();
 		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();

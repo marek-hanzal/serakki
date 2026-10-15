@@ -88,6 +88,10 @@ const names = [
 	"RESEND_API_KEY",
 	"RESEND_BASE_URL",
 	"SERAKKI_AUTH_SECRET",
+	"STRIPE_SECRET_KEY",
+	"STRIPE_PUBLIC_KEY",
+	"STRIPE_API_KEY",
+	"STRIPE_ACCOUNT",
 	...(tool === "docker" || tool === "portless"
 		? [
 				"NEON_API_KEY",
@@ -271,6 +275,10 @@ appendFileSync(join(root, "calls.jsonl"), JSON.stringify({
     NEON_API_KEY: process.env.NEON_API_KEY,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     SERAKKI_AUTH_SECRET: process.env.SERAKKI_AUTH_SECRET,
+    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+    STRIPE_PUBLIC_KEY: process.env.STRIPE_PUBLIC_KEY,
+    STRIPE_API_KEY: process.env.STRIPE_API_KEY,
+    STRIPE_ACCOUNT: process.env.STRIPE_ACCOUNT,
     AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
   },
 }) + "\\n");

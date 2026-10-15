@@ -15,6 +15,8 @@ mock_provider "bunnynet" {
 
 mock_provider "neon" {}
 
+mock_provider "stripe" {}
+
 mock_provider "random" {
   mock_resource "random_password" {
     defaults = { result = "fixture-auth-session-secret" }

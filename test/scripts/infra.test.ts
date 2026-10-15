@@ -92,6 +92,8 @@ describe("Bunny infrastructure command admission", () => {
 				BUNNYNET_API_KEY: "wrong-provider",
 				RESEND_API_KEY: "wrong-resend-account",
 				RESEND_BASE_URL: "https://wrong-resend-endpoint.example",
+				STRIPE_API_KEY: "inherited-stripe-key",
+				STRIPE_ACCOUNT: "acct_inherited",
 			},
 		);
 		expect(await callsFn()).toEqual([
@@ -106,6 +108,7 @@ describe("Bunny infrastructure command admission", () => {
 					AWS_ACCESS_KEY_ID: "fixture-state",
 					BUNNYNET_API_KEY: "fixture-provider-key",
 					RESEND_API_KEY: "fixture-resend-key",
+					STRIPE_API_KEY: "fixture-stripe-secret",
 				},
 			},
 			{
@@ -118,9 +121,35 @@ describe("Bunny infrastructure command admission", () => {
 					AWS_ACCESS_KEY_ID: "fixture-state",
 					BUNNYNET_API_KEY: "fixture-provider-key",
 					RESEND_API_KEY: "fixture-resend-key",
+					STRIPE_API_KEY: "fixture-stripe-secret",
 				},
 			},
 		]);
+	});
+
+	it("maps the supplied Stripe key for dev plans without printing it or requiring a key prefix", async () => {
+		const result = await runFn(
+			"infra-plan",
+			[
+				"dev",
+			],
+			{
+				STRIPE_SECRET_KEY: "inherited-secret",
+				STRIPE_PUBLIC_KEY: "inherited-public",
+				STRIPE_API_KEY: "inherited-provider-key",
+				STRIPE_ACCOUNT: "acct_inherited",
+			},
+		);
+		const calls = await callsFn();
+		expect(calls.some((call) => call.args.includes("plan"))).toBe(true);
+		for (const call of calls) {
+			expect(call.env.STRIPE_API_KEY).toBe("fixture-stripe-secret");
+			expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
+			expect(call.env.STRIPE_PUBLIC_KEY).toBeUndefined();
+			expect(call.env.STRIPE_ACCOUNT).toBeUndefined();
+			expect(call.args.join(" ")).not.toContain("fixture-stripe-secret");
+		}
+		expect(result.stdout + result.stderr).not.toContain("fixture-stripe-secret");
 	});
 
 	it("initializes the requested workspace and mail identity together without publishing DNS", async () => {
@@ -704,6 +733,9 @@ describe("Bunny infrastructure command admission", () => {
 			{
 				RESEND_API_KEY: "inherited-resend-key",
 				SERAKKI_AUTH_SECRET: "inherited-session-secret",
+				STRIPE_SECRET_KEY: "inherited-stripe-secret",
+				STRIPE_PUBLIC_KEY: "inherited-stripe-public",
+				STRIPE_API_KEY: "inherited-stripe-provider-key",
 			},
 		);
 		const calls = await callsFn();
@@ -712,6 +744,14 @@ describe("Bunny infrastructure command admission", () => {
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_AUTH_SECRET === undefined)).toBe(true);
+		expect(
+			builds.every(
+				(call) =>
+					call.env.STRIPE_SECRET_KEY === undefined &&
+					call.env.STRIPE_PUBLIC_KEY === undefined &&
+					call.env.STRIPE_API_KEY === undefined,
+			),
+		).toBe(true);
 		const publisher = calls.find((call) => call.args[0] === "publisher");
 		expect(publisher).toEqual({
 			args: [

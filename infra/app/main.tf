@@ -22,6 +22,10 @@ terraform {
       source  = "hashicorp/random"
       version = "= 3.9.0"
     }
+    stripe = {
+      source  = "stripe/stripe"
+      version = "= 0.3.0"
+    }
   }
 
   backend "s3" {}

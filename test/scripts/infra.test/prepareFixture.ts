@@ -135,6 +135,8 @@ export const prepareFixtureFn = async (root: string) => {
 			BUNNYNET_API_KEY: "fixture-provider-key",
 			NEON_API_KEY: "fixture-neon-key",
 			RESEND_API_KEY: "fixture-resend-key",
+			STRIPE_SECRET_KEY: "fixture-stripe-secret",
+			STRIPE_PUBLIC_KEY: "fixture-stripe-public",
 			AWS_ACCESS_KEY_ID: "fixture-state",
 			AWS_SECRET_ACCESS_KEY: "fixture-state-secret",
 			AWS_REGION: "de",

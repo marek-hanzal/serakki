@@ -1225,6 +1225,7 @@ preview-web() (
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	docker info --format '{{.ServerVersion}}' >/dev/null
 	portless --version >/dev/null
 	_infra_prepare app
@@ -1257,6 +1258,7 @@ _web_preview_run() (
 		export "$name=$value"
 	done
 	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	trap _web_preview_cleanup EXIT
 	trap 'exit 130' INT
 	trap 'exit 143' TERM
@@ -1488,6 +1490,7 @@ _web_publish() (
 		--arg api "$api" --argjson storage "$storage" \
 		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, apiUrl: $api, storage: $storage}')"
 	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	node "$output/publisher/publish.mjs" "$@"
 )
 
@@ -1924,7 +1927,7 @@ infra-plan() (
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
 	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
-	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
+	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
 )
 
 # @cmd Adopt one existing Bunny DNS record into a configured Terraform resource
@@ -1955,7 +1958,7 @@ infra-apply() (
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
+	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
 )
 
 # @cmd Release an exact stale state lock after verifying that its operation has stopped
@@ -2047,6 +2050,9 @@ infra-lock() (
 	terraform -chdir="$directory/infra/app" providers lock \
 		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
 		-platform=windows_amd64 hashicorp/random
+	terraform -chdir="$directory/infra/app" providers lock \
+		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
+		-platform=windows_amd64 -platform=windows_arm64 stripe/stripe
 	for root in bootstrap app; do
 		cp "$directory/infra/$root/.terraform.lock.hcl" "infra/$root/"
 	done
@@ -2212,6 +2218,7 @@ _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
 	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
 }

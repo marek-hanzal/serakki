@@ -1,4 +1,4 @@
-# Bunny, Neon and Resend infrastructure
+# Bunny, Neon, Resend and Stripe infrastructure
 
 Terraform prepares Bunny static hosting, S3 storage and separate Neon PostgreSQL
 projects for `dev` and `prod` in Frankfurt, with Resend mail in Ireland. The public site, My, Game, Studio and API
@@ -184,6 +184,8 @@ payload. `argc infra-secrets-init` builds it automatically:
 | `BUNNYNET_API_KEY` | Your Bunny account API key, entered at a hidden local prompt |
 | `NEON_API_KEY` | API key for the confirmed Neon organization, entered at a hidden local prompt |
 | `RESEND_API_KEY` | Full-access Resend account API key, entered at a hidden local prompt; existing setups add it with `argc infra-secrets-edit` |
+| `STRIPE_SECRET_KEY` | Supplied Stripe API key, added with `argc infra-secrets-edit`; normal app plan/apply maps it to the provider's `STRIPE_API_KEY` environment variable |
+| `STRIPE_PUBLIC_KEY` | Stripe publishable key retained in SOPS for later application integration; currently unused |
 | `AWS_ACCESS_KEY_ID` | State zone's S3 access key/bucket name, fetched from Bunny |
 | `AWS_SECRET_ACCESS_KEY` | State zone's S3 password, fetched from Bunny |
 | `AWS_REGION` | State zone's S3 region, fetched and checked against public configuration |
@@ -216,6 +218,35 @@ optional `store_password = "no"` is rejected, so database credentials remain
 sensitive values in private Terraform state. No database password, OAuth client secret or S3 password belongs in
 a frontend build. The API uses Neon-injected `DATABASE_URL` and Terraform-provided
 private S3 credentials; browser builds receive only public origins.
+
+## Stripe foundation
+
+[`app/stripe.tf`](app/stripe.tf) configures the official
+[`stripe/stripe`](https://registry.terraform.io/providers/stripe/stripe/0.3.0/docs)
+provider, pinned to `0.3.0` in `app/main.tf` and the application lockfile.
+`argc infra-lock` records its checksums for all six supported desktop/server platforms.
+`argc infra-init <environment>` installs the pinned registry package.
+
+`argc infra-plan` and `argc infra-apply` map the SOPS `STRIPE_SECRET_KEY` to
+`STRIPE_API_KEY` inside the Terraform child environment, without a plaintext
+tfvars file or a key in command arguments. Both workspaces currently use that
+same supplied credential. There is no account-owner or test/live-prefix check;
+the chosen key determines the Stripe account and mode. Inherited Stripe keys and
+connected-account overrides are cleared before SOPS loads the configured secrets.
+Hosted builds, the static publisher and Docker preview processes receive no Stripe keys.
+
+This foundation creates no Stripe resources. Products and prices require an
+agreed offer; webhook registration follows an implemented payment receiver.
+Checkout and license fulfillment remain application work. Managed Payments
+activation remains Stripe onboarding, and enabling it for purchases belongs to
+the Checkout API integration. The provider declaration alone does not activate it.
+No separate Tax registrations or Invoicing resources are provisioned.
+
+The publishable key is not needed for redirecting to a hosted Checkout URL and is
+not injected into frontend builds. Stripe does not yet enter the API runtime.
+The encrypted Stripe entries are optional additions after bootstrap, so their
+absence does not block unrelated infrastructure operations. `infra-check` mocks
+Stripe and never uses cloud credentials.
 
 ## Pinned local Neon provider
 
