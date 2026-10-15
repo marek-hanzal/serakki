@@ -9,14 +9,14 @@ export const activateHostedPublicationFx = Effect.fn("activateHostedPublicationF
 	candidate,
 	expectedHash,
 	requestedHash,
-	packOrigin,
+	publicOrigin,
 	persistFx,
 	fetchFn = fetch,
 }: {
 	readonly candidate: unknown;
 	readonly expectedHash: string;
 	readonly requestedHash: string;
-	readonly packOrigin: string | undefined;
+	readonly publicOrigin: string | undefined;
 	readonly persistFx: (candidate: unknown, hash: string) => Effect.Effect<void, Failure>;
 	readonly fetchFn?: typeof fetch;
 }) {
@@ -29,9 +29,9 @@ export const activateHostedPublicationFx = Effect.fn("activateHostedPublicationF
 		);
 	yield* Effect.tryPromise({
 		try: async () => {
-			if (!packOrigin) throw new Error("The Pack origin is not configured.");
+			if (!publicOrigin) throw new Error("The public pack origin is not configured.");
 			const response = await fetchFn(
-				`${packOrigin}/public/publication-receipts/${expectedHash}.json`,
+				`${publicOrigin}/publication-receipts/${expectedHash}.json`,
 				{
 					cache: "no-store",
 					signal: AbortSignal.timeout(5000),

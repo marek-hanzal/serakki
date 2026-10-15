@@ -15,13 +15,13 @@ describe("Bunny incremental publication", () => {
 		await fixture.runFn();
 		const requests = startedFn(fixture.events);
 		expect(requests.filter(({ method }) => method === "PUT")).toEqual([]);
-		expect(requests.filter(({ path }) => path.startsWith("/storagezone/"))).toHaveLength(5);
-		expect(requests.filter(({ path }) => path.startsWith("/pullzone/"))).toHaveLength(5);
+		expect(requests.filter(({ path }) => path.startsWith("/storagezone/"))).toHaveLength(7);
+		expect(requests.filter(({ path }) => path.startsWith("/pullzone/"))).toHaveLength(7);
 		expect(requests.filter(({ path }) => path === "/api/publication/activate")).toHaveLength(0);
 		const lists = requests.filter(
 			({ method, path }) => method === "GET" && !path.startsWith("/storagezone/"),
 		);
-		expect(lists).toHaveLength(11);
+		expect(lists).toHaveLength(14);
 		expect(new Set(lists.map(({ path }) => path)).size).toBe(lists.length);
 		expect(fixture.logs.at(-1)).toContain("uploaded 0 bytes");
 	});
@@ -55,7 +55,7 @@ describe("Bunny incremental publication", () => {
 			),
 		);
 		expect(receipt).toBeGreaterThan(lastAsset);
-		expect(requests[receipt]?.path).toBe(`/serakki-dev-pack/${fixture.receipt}`);
+		expect(requests[receipt]?.path).toBe(`/serakki-dev-public/${fixture.receipt}`);
 		expect(
 			requests.filter(({ method, path }) => method === "PUT" && path.endsWith(".html")),
 		).toHaveLength(4);
@@ -81,7 +81,7 @@ describe("Bunny incremental publication", () => {
 		if (!corrupt || !unchecked) throw new Error("Missing fixture");
 		corrupt.checksum = "0".repeat(64);
 		unchecked.checksum = null;
-		fixture.remote.set("/serakki-dev-pack/public/project/media/old.avif", {
+		fixture.remote.set("/serakki-dev-public/project/media/old.avif", {
 			body: Buffer.from("old"),
 			checksum: null,
 		});
@@ -96,7 +96,7 @@ describe("Bunny incremental publication", () => {
 			"/serakki-dev-studio/assets/main.js",
 			"/serakki-dev-game/assets/main.js",
 		]);
-		expect(fixture.remote.has("/serakki-dev-pack/public/project/media/old.avif")).toBe(true);
+		expect(fixture.remote.has("/serakki-dev-public/project/media/old.avif")).toBe(true);
 	});
 
 	it("encodes special file and directory names while comparing decoded listing names", async () => {
@@ -117,10 +117,10 @@ describe("Bunny incremental publication", () => {
 
 	it("preflights every destination and local file before sending any body", async () => {
 		fixture = await createFixtureFn();
-		fixture.config.storage.pack.bucket = "serakki-prod-pack";
-		await expect(fixture.runFn()).rejects.toThrow("Invalid pack storage destination");
+		fixture.config.storage.premium.bucket = "serakki-prod-premium";
+		await expect(fixture.runFn()).rejects.toThrow("Invalid premium storage destination");
 		expect(fixture.events).toEqual([]);
-		fixture.config.storage.pack.bucket = "serakki-dev-pack";
+		fixture.config.storage.premium.bucket = "serakki-dev-premium";
 		fixture.config.storage.game.bucket = "serakki-prod-game";
 		await expect(fixture.runFn()).rejects.toThrow("Invalid game storage destination");
 		expect(startedFn(fixture.events).filter(({ method }) => method === "PUT")).toEqual([]);
@@ -144,7 +144,7 @@ describe("Bunny incremental publication", () => {
 
 	it("rejects a mismatched local receipt before any cloud request in plan and publish", async () => {
 		fixture = await createFixtureFn();
-		fixture.files.get("pack")?.set(
+		fixture.files.get("public")?.set(
 			fixture.receipt,
 			JSON.stringify({
 				hash: "wrong build",
@@ -158,6 +158,21 @@ describe("Bunny incremental publication", () => {
 			"Publication receipt does not match the build",
 		);
 		expect(fixture.events).toEqual([]);
+	});
+
+	it("does not publish the public receipt or documents when premium upload fails", async () => {
+		fixture = await createFixtureFn();
+		fixture.setPutHookFn(async (path) =>
+			path.startsWith("/serakki-dev-premium/") ? 500 : 201,
+		);
+		await expect(fixture.runFn()).rejects.toThrow("Upload premium file failed (HTTP 500)");
+		expect(fixture.remote.has(`/serakki-dev-public/${fixture.receipt}`)).toBe(false);
+		expect(
+			startedFn(fixture.events).filter(
+				({ method, path }) =>
+					method !== "GET" && (path.endsWith(".html") || path.startsWith("/pullzone/")),
+			),
+		).toEqual([]);
 	});
 
 	it("drains the failed asset batch before rejecting and never publishes receipt, activation, HTML or purge", async () => {

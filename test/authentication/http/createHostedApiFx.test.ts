@@ -78,7 +78,6 @@ const createApiFx = (connectionString = "postgresql://missing@127.0.0.1:1/missin
 		const app = yield* createHostedApiFx({
 			publication: {
 				games: [],
-				projects: [],
 			},
 			publicationHash: "a".repeat(64),
 			runPromiseFn: Effect.runPromise,

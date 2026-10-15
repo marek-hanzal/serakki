@@ -7,7 +7,7 @@ import {
 	type ProjectRepositoryOperation,
 } from "~/project-authoring/error/ProjectRepositoryError";
 
-/** Project writes, idle admission and publication seeding share one database-owned boundary. */
+/** Project writes and idle admission share one database-owned boundary. */
 export const withPostgresProjectTransactionFx = <A>({
 	database,
 	operation,

@@ -34,11 +34,14 @@ separate domain-publication switch. Import/reconcile pre-existing records before
 Terraform takes ownership; do not replace the DNS zone.
 
 Storage zones are Standard S3 with no replication; delivery uses European CDN
-routing. The private application zone and state bucket have no public CDN. Pack
-CDN requires tokens by default and exempts only `/public/*` on its exact custom
-and generated hosts. `/protected/` remains protected even when cached. Current
-Serakki/Mini/landing packs are public; protected publication needs application
-grants. Storage-origin credentials remain separate from CDN tokens.
+routing. The private application zone and state bucket have no public CDN.
+Completed packs use independent `public`, `premium` and `community` Storage/Pull
+Zones. Public holds Mini and landing packs; Community starts empty. Premium holds
+Serakki and requires tokens for every path on both custom and generated Bunny
+hosts. The anonymous zones cannot read Premium's storage origin. Token issuance
+and license checks follow in a separate application change; origin credentials
+remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
+its bindings, with no content migration or compatibility alias.
 
 ## Local setup and first bootstrap
 
@@ -215,12 +218,12 @@ then the immutable readiness receipt, then changed HTML and CDN purges. Matching
 length/SHA-256 skips upload; old objects remain for already-open tabs. Only the
 Bunny key reaches the publisher after public outputs are read. Failed media
 uploads prevent receipt/HTML publication; retries reuse matching remote bytes
-and successful runs purge all five zones, even with no uploads.
+and successful runs purge all seven zones, even with no uploads.
 
 Publication is coordinated across hosts, not atomic. It currently does **not**
 activate the candidate catalog in PostgreSQL; a separate activation mechanism is
-still missing. The database keeps its prior active publication. Seed projects
-are inserted once and deploy does not overwrite them. Do not treat a successful
+still missing. The database keeps its prior active publication. Completed-pack
+publication never seeds Studio projects or mutates existing authoring data. Do not treat a successful
 upload or readiness receipt as proof that a new catalog is available through API.
 
 ## Credentials, state and recovery
@@ -274,5 +277,5 @@ Offline checks prove configuration and process boundaries. Release downloads and
 checksum verification prove distribution/byte identity; only host runtime checks
 prove executable compatibility. Live provider acceptance, TLS, deployment and
 application behavior require separate authorized cloud operations. After deploy,
-HTTPS smoke checks include public Pack health and anonymous denial of protected
+HTTPS smoke checks include Public/Community health and anonymous denial of Premium
 health; also inspect deep links, MIME types, unknown-path 404 and HTTPS redirects.

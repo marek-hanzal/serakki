@@ -1,17 +1,16 @@
 import { Effect } from "effect";
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import { z } from "zod";
 import { HostedPublicationSchema } from "~/hosted-publication/schema/HostedPublicationSchema";
-import { seedPostgresProjectFx } from "~/project-authoring/postgres/fx/seedPostgresProjectFx";
-import { withPostgresProjectTransactionFx } from "~/project-authoring/postgres/fx/withPostgresProjectTransactionFx";
+import { withDatabaseTransactionFx } from "~/database/fx/withDatabaseTransactionFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 
 const gameSchema = HostedPublicationSchema.shape.games.element;
 const descriptorsSchema = gameSchema.shape.descriptor.array();
 
-/** Publication admission and initial project seeding settle together after all referenced assets exist. */
+/** Catalog activation settles atomically; authoring projects have an independent lifecycle. */
 export const createPostgresHostedPublicationFx = Effect.fn("createPostgresHostedPublicationFx")(
 	function* (database: Kysely<Database>, fetchFn: typeof fetch = fetch) {
 		return {
@@ -70,9 +69,8 @@ export const createPostgresHostedPublicationFx = Effect.fn("createPostgresHosted
 					];
 				}),
 			activateFx: (candidate: unknown, hash: string) =>
-				withPostgresProjectTransactionFx({
+				withDatabaseTransactionFx({
 					database,
-					operation: "create-project",
 					runFx: (transaction) =>
 						Effect.gen(function* () {
 							const admittedHash = yield* Effect.try(() =>
@@ -84,8 +82,10 @@ export const createPostgresHostedPublicationFx = Effect.fn("createPostgresHosted
 							const publication = yield* Effect.try(() =>
 								HostedPublicationSchema.parse(candidate),
 							);
-							for (const seed of publication.projects)
-								yield* seedPostgresProjectFx(transaction, seed);
+							// Concurrent catalog replacements must not interleave their game projections.
+							yield* Effect.tryPromise(() =>
+								sql`SELECT pg_advisory_xact_lock(721034862)`.execute(transaction),
+							);
 							yield* Effect.tryPromise(() =>
 								transaction.deleteFrom("game").execute(),
 							);
@@ -101,11 +101,10 @@ export const createPostgresHostedPublicationFx = Effect.fn("createPostgresHosted
 										)
 										.execute(),
 								);
-							// Persist validated wire input: parsed project configs contain Maps owned by the client domain.
 							const values = {
 								id: true,
 								hash: admittedHash,
-								payload: JSON.stringify(candidate),
+								payload: JSON.stringify(publication),
 								descriptors: JSON.stringify(
 									publication.games.map(({ descriptor }) => descriptor),
 								),

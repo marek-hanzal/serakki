@@ -91,13 +91,13 @@ A failed migration exits nonzero and stops dependent deployment.
 The runner uses one connection and always closes it. Runtime HTTP capabilities
 never migrate or create tables; missing tables produce an ordinary operation
 failure. Dependency Cruiser prevents shipped code from importing this migration
-domain. `argc preview-web-api` explicitly runs the built program before starting
+domain. `argc web-api-preview` explicitly runs the built program before starting
 the local listener.
 
-Game media admission and initial project content are separate from SQL schema
-history. Publication activation still inserts seeds atomically with the catalog,
-only after the static media readiness receipt exists. Deployment never overwrites
-authored changes or resurrects intentionally deleted seed projects.
+Game media admission is separate from SQL schema history. Publication activation
+replaces only the completed-game catalog after its static readiness receipt exists;
+it never creates or updates Editor projects. Authoring snapshots and insert-only
+seed markers belong to the project repository and keep their independent lifecycle.
 
 PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
 The selected local role needs `CREATEDB`. Each fixture owns a minimal

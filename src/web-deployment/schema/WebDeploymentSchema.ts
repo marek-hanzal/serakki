@@ -21,7 +21,9 @@ export const WebDeploymentSchema = z.strictObject({
 		my: storageSchema,
 		studio: storageSchema,
 		game: storageSchema,
-		pack: storageSchema,
+		public: storageSchema,
+		premium: storageSchema,
+		community: storageSchema,
 	}),
 });
 

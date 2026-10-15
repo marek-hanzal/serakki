@@ -40,6 +40,19 @@ provider "resend" {
 # Neither plan nor mocked apply is allowed to launch the migration program.
 mock_provider "script" {}
 
+override_resource {
+  target = bunnynet_storage_zone.app["public"]
+  values = { id = 101 }
+}
+override_resource {
+  target = bunnynet_storage_zone.app["premium"]
+  values = { id = 102 }
+}
+override_resource {
+  target = bunnynet_storage_zone.app["community"]
+  values = { id = 103 }
+}
+
 run "initialize_mail_before_planning_returned_dns" {
   command = apply
   plan_options {
@@ -93,30 +106,23 @@ run "wrong_account_dns_is_rejected" {
   expect_failures = [data.bunnynet_dns_zone.app]
 }
 
-run "pack_delivery_is_closed_except_its_exact_public_prefix" {
+run "distribution_channels_keep_premium_isolated" {
   command = apply
 
+
   assert {
-    condition     = bunnynet_pullzone.public["pack"].token_auth_enabled && bunnynet_pullzone.public["pack"].cors_enabled && contains(bunnynet_pullzone.public["pack"].cors_extensions, "json")
-    error_message = "Pack manifests/media require token protection by default and browser CORS."
+    condition = bunnynet_pullzone.public["premium"].token_auth_enabled && alltrue([for key, zone in bunnynet_pullzone.public : key == "premium" || !zone.token_auth_enabled])
+    error_message = "The whole premium zone requires tokens; public/community and documents stay anonymous."
   }
 
   assert {
-    condition     = bunnynet_pullzone_edgerule.public_packs.enabled && bunnynet_pullzone_edgerule.public_packs.action == "DisableTokenAuthentication" && bunnynet_pullzone_edgerule.public_packs.pullzone == bunnynet_pullzone.public["pack"].id
-    error_message = "The anonymous exception must belong only to the pack pull zone."
+    condition = alltrue([for channel in ["public", "premium", "community"] : bunnynet_pullzone.public[channel].cors_enabled && contains(bunnynet_pullzone.public[channel].cors_extensions, "json") && bunnynet_pullzone.public[channel].origin.storagezone == bunnynet_storage_zone.app[channel].id])
+    error_message = "Every distribution host must serve only its own storage origin with manifest/media CORS."
   }
 
   assert {
-    condition = length(bunnynet_pullzone_edgerule.public_packs.triggers) == 1 && bunnynet_pullzone_edgerule.public_packs.triggers[0].type == "Url" && bunnynet_pullzone_edgerule.public_packs.triggers[0].match_type == "MatchAny" && toset(bunnynet_pullzone_edgerule.public_packs.triggers[0].patterns) == toset([
-        "https://${local.hosts.pack}/public/*",
-        "https://${bunnynet_pullzone.public["pack"].name}.${bunnynet_pullzone.public["pack"].cdn_domain}/public/*",
-      ]) && bunnynet_pullzone_edgerule.public_packs.triggers[0].parameter1 == null && bunnynet_pullzone_edgerule.public_packs.triggers[0].parameter2 == null
-    error_message = "Anonymous delivery must match only /public/* on exact zone hosts, never a nested protected path."
-  }
-
-  assert {
-    condition     = alltrue([for key, zone in bunnynet_pullzone.public : key == "pack" || !zone.token_auth_enabled])
-    error_message = "Application documents must remain publicly readable."
+    condition = length(toset([for channel in ["public", "premium", "community"] : bunnynet_storage_zone.app[channel].id])) == 3 && !contains(keys(bunnynet_storage_zone.app), "pack")
+    error_message = "Distribution must have three independent origins and retire the mixed pack zone."
   }
 }
 

@@ -15,7 +15,9 @@ export const targets = [
 	"my",
 	"studio",
 	"game",
-	"pack",
+	"public",
+	"premium",
+	"community",
 ] as const;
 export type Target = (typeof targets)[number];
 
@@ -47,15 +49,37 @@ export async function createFixtureFn() {
 		]),
 	);
 	files.set(
-		"pack",
+		"public",
 		new Map([
 			[
-				"public/project/media/picture.avif",
+				"project/media/picture.avif",
 				"synthetic media",
 			],
 			[
-				"public/project/releases/build/pack.json",
+				"project/releases/build/pack.json",
 				'{"synthetic":"manifest"}',
+			],
+		]),
+	);
+	files.set(
+		"premium",
+		new Map([
+			[
+				"premium-project/media/secret.avif",
+				"premium media",
+			],
+			[
+				"premium-project/releases/build/pack.json",
+				'{"synthetic":"premium manifest"}',
+			],
+		]),
+	);
+	files.set(
+		"community",
+		new Map([
+			[
+				"health.json",
+				'{"status":"ok"}',
 			],
 		]),
 	);
@@ -160,8 +184,8 @@ export async function createFixtureFn() {
 	const publication = '{"build":1}';
 	await writeFile(publicationFile, publication);
 	const hash = checksumFn(publication);
-	const receipt = `public/publication-receipts/${hash}.json`;
-	files.get("pack")?.set(
+	const receipt = `publication-receipts/${hash}.json`;
+	files.get("public")?.set(
 		receipt,
 		JSON.stringify({
 			hash,

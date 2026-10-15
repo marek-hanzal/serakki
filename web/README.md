@@ -43,12 +43,11 @@ My links carry `encodeRouteIdFn` identities through URLSearchParams. Game accept
 entry and reload require no CDN SPA fallback. Leaving either product settles
 its existing save/draft navigation boundary before returning to My.
 
-Studio seeds are editable copies of the built Serakki/Mini Game directories,
-not the complete authoring source libraries: source Notes, unused Music and
-original oversized Artwork are not included. Seeds are inserted once; deployments
-do not overwrite edits or resurrect deleted seeds. Game publication remains the active database catalog; deploy uploads a new candidate
-without activating it. Cloud Build, file import/replace, MCP, Optimize
-and native directory capabilities are absent in this first hosted composition.
+Official authoring projects stay local. Publication distributes only completed
+packs and never creates Studio projects. Existing hosted projects and their edits
+have an independent lifecycle. Game publication remains the active database
+catalog; deploy uploads a new candidate without activating it. Cloud Build, file
+import/replace, MCP, Optimize and native directory capabilities are absent.
 
 ## Build and deployment
 
@@ -69,8 +68,8 @@ credentials enter build tools. `site` retains the existing `website-*` commands.
 [`prepareHostedPublicationFx`](../src/hosted-publication/fx/prepareHostedPublicationFx.ts)
 uses the same [`pack producer`](../src/hosted-publication/fx/writeHostedPackFx.ts)
 as the landing page. Game and Site ship clients; hosted gameplay media/manifests
-live separately in `.out/web/<environment>/pack`. Each public project has
-`public/<encoded-project-id>/media/<body-hash>.<extension>` and immutable
+live separately in `.out/web/<environment>/<channel>`. Each project has
+`<encoded-project-id>/media/<body-hash>.<extension>` and immutable
 `releases/<manifest-hash>/pack.json` beneath that same project prefix. Config
 changes create a new small manifest without changing media addresses. Identical
 media is deduplicated within a project, preserving future project access scopes.
@@ -79,7 +78,7 @@ and validates its exact manifest with the shared
 [`reader`](../src/game-pack/fx/readGamePackFx.ts). The landing uses that reader
 before its interactive Game/Editor admission; its prerendered copy and images
 use the same build-produced metadata. Landing packs are absent from the Game catalog.
-Initial Editor seeds remain metadata in the API build; media bytes go through Bunny.
+The API candidate contains only completed-game descriptors and manifest URLs.
 API-generated placeholder resources use private S3 and signed delivery URLs.
 
 `argc deploy dev|prod` is the common release entrypoint. It builds every target
@@ -100,20 +99,30 @@ Each failed batch is drained before publication stops; HTML and cache purge neve
 follow a failed asset upload. Old files remain available to open tabs. This is a coordinated command, not an
 atomic transaction across CDN hosts; HTML publication or purge failure can leave
 a partial release.
-Successful retries purge all five zones even when every file already matches,
+Successful retries purge all seven zones even when every file already matches,
 so an interrupted HTML publication or purge can recover.
 `argc web-publish-plan dev|prod` compares an already prepared build with live Bunny
 metadata and reports files/bytes to upload and skip. It performs no Terraform
 apply, uploads, activation or cache purge; run `argc web-build <environment>` first.
 
-`pack.dev.serakki.dev` and `pack.serakki.dev` share the delivery layout:
-`/public/` is anonymous; every other path requires a Bunny token. Terraform
-enables zone-wide protection with an exact `/public/*` Edge Rule exception.
-Serakki, Mini and the landing currently publish only public packs. `/protected/`
-has no games yet; resource grants and token renewal are future work.
-The first pre-pack catalog cutover cannot load obsolete database payloads until
-the new publication activates. Projects and saves are retained. Subsequent
-pack-based deployments preserve the previous active catalog on upload failure.
+Distribution has three independent Storage/Pull Zones in each environment:
+
+| Channel | Production hostname | Contents and admission |
+| --- | --- | --- |
+| Public | `public.serakki.dev` | Mini and landing packs, anonymously readable |
+| Premium | `premium.serakki.dev` | Serakki, tokens required across the entire zone |
+| Community | `community.serakki.dev` | Anonymous distribution, no packs yet |
+
+Dev inserts `.dev` before `.serakki.dev`. Every hostname serves only its own
+storage; the generated Bunny hostname has the same token policy. Public and
+community origins contain no premium files. Channel roots use the same
+project/media/release layout, without `/public` or `/protected` path prefixes.
+Terraform replaces the previous mixed `pack.*` infrastructure; content is rebuilt
+and uploaded, with no migration or compatibility aliases. Premium token issuance,
+license checks, catalog filtering and claims are the next access-flow change.
+Premium is intentionally unavailable to players until that flow exists.
+Existing database projects/saves are retained, and uploads do not activate the
+candidate catalog or rewrite old active URLs.
 
 The pinned fork in `../terraform-provider-neon` owns Function deployments, managed
 Better Auth and custom-domain registration. Terraform feeds its returned CNAME

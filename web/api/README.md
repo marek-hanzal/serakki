@@ -17,7 +17,9 @@ user/session IDs agree. Every request revalidates the session at Neon with
 sessions return 401; unavailable Auth returns 503 before product capabilities
 are acquired. Authenticated users still share persisted data; roles, licenses
 and tenancy do not authorize operations yet. Health, account entry and the existing
-Editor media redirect remain public alongside public Pack assets.
+Editor media redirect remain public alongside Public/Community pack assets.
+Premium uses an isolated token-protected CDN zone; license checks and token
+issuance are not implemented yet.
 `/api/registration` is a separate managed-Auth entry before product capabilities:
 POST requests an email link after email/Terms validation, GET `/callback` exchanges
 the Neon verifier, and POST `/complete` verifies the live session and assigns
@@ -65,17 +67,15 @@ and its SHA-256 of the exact file bytes. A newly deployed bundle is only a
 candidate. `/api/games/list` and `/read` always read the active database
 publication; before first activation the catalog is empty. Deploy no longer calls the activation endpoint. The retained authenticated
 `POST /api/publication/activate` with `{ "hash": "<candidate SHA-256>" }` verifies
-`SERAKKI_PACK_ORIGIN/public/publication-receipts/<hash>.json` using a bounded metadata
-GET, then atomically activates metadata and inserts initial Editor seeds.
-Missing receipts return 424; another candidate hash returns 409. Existing edits
-and durable deletion markers prevent later activation from replacing or
-resurrecting seeded projects.
-First insertion stamps seed creation/update time from the injected Clock.
+`SERAKKI_PUBLIC_ORIGIN/publication-receipts/<hash>.json` using a bounded metadata
+GET, then atomically replaces the active catalog and game projections. Activation
+never creates or updates Editor projects. Missing receipts return 424; another
+candidate hash returns 409. Deploy still does not call this endpoint.
 Catalog listing reads only persisted descriptors, and loading a game reads its
 immutable Pack manifest through the shared hash/project-checked reader. Database
 game rows retain descriptors and manifest URLs, without a second mutable config
-copy. Activation publishes those projections atomically with
-the canonical publication and initial project seeds.
+copy. Activation publishes those projections atomically with the canonical
+completed-game publication.
 
 Published media URLs point directly to project-scoped Pack CDN assets. `/api/media/editor`
 checks the exact resource/version and redirects to its CDN URL or a presigned
@@ -86,7 +86,7 @@ registration, Build, MCP and optimization are unavailable in this hosted
 composition. Node never proxies user media or performs image/audio conversion.
 
 Runtime configuration is `DATABASE_URL` plus `SERAKKI_MY_ORIGIN`,
-`SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN`, `SERAKKI_PACK_ORIGIN` and
+`SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN`, `SERAKKI_PUBLIC_ORIGIN` and
 `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
 Registration additionally uses `NEON_AUTH_BASE_URL`, the canonical
 `SERAKKI_API_ORIGIN` and server-only `SERAKKI_AUTH_SECRET` (at least 32 characters)
@@ -112,7 +112,7 @@ local test cluster and create disposable, isolated databases. A minimal local
 Auth ID table supplies the same UUID/FK target as Neon; it runs no Auth service.
 They cover revision
 contention, identity roundtrips, seed deletion markers, save settlement, and
-HTTP receipt admission with atomic publication/seed rollback.
+HTTP receipt admission with atomic catalog rollback and authoring independence.
 Registration tests run the real SDK against a synthetic upstream response fixture
 and real local PostgreSQL: they prove identity/cookie wiring and grant settlement,
 not live email delivery. After deploying Auth/SMTP and current application artifacts,

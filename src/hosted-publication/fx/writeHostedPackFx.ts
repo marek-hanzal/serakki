@@ -13,7 +13,7 @@ import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 export namespace writeHostedPackFx {
 	export interface Props {
 		readonly directory: GameDirectory;
-		/** A public HTTP base, optionally mounted below a local preview path. */
+		/** The channel HTTP base, optionally mounted below a local preview path. */
 		readonly baseUrl: string;
 		/** The pack storage root; this operation never removes existing releases. */
 		readonly outputDirectory: string;
@@ -75,7 +75,7 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 			new Error("Hosted visual quality must be an integer from 1 to 100."),
 		);
 	const output = path.resolve(outputDirectory);
-	const prefix = `public/${encodeGameProjectFileStemFn(directory.packageId)}`;
+	const prefix = encodeGameProjectFileStemFn(directory.packageId);
 	const version = yield* Effect.tryPromise(async () =>
 		createHash("sha256")
 			.update(await readFile("src/hosted-publication/fx/writeHostedPackFx.ts"))

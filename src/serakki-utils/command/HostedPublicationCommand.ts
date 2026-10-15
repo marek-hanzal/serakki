@@ -5,28 +5,32 @@ import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHoste
 export const HostedPublicationCommand = Command.make(
 	"web-publication",
 	{
-		packOrigin: Flag.String("pack-origin"),
+		publicOrigin: Flag.String("public-origin"),
+		premiumOrigin: Flag.String("premium-origin"),
 		outputDirectory: Flag.String("output"),
 	},
-	({ packOrigin, outputDirectory }) =>
+	({ publicOrigin, premiumOrigin, outputDirectory }) =>
 		prepareHostedPublicationFx({
-			packOrigin,
+			origins: {
+				public: publicOrigin,
+				premium: premiumOrigin,
+			},
 			outputDirectory,
 			sources: [
 				{
 					input: "game/serakki",
+					channel: "premium",
 					isDefault: true,
 				},
 				{
 					input: "game/serakki-mini",
+					channel: "public",
 					isDefault: false,
 				},
 			],
 		}).pipe(
 			Effect.flatMap((result) =>
-				Console.log(
-					`Prepared ${result.games} games and ${result.projects} Editor seeds in ${result.output}.`,
-				),
+				Console.log(`Prepared ${result.games} completed game packs in ${result.output}.`),
 			),
 		),
 ).pipe(

@@ -35,7 +35,7 @@ need no provider binaries. `argc install` downloads their macOS arm64/amd64 or
 Linux amd64 GitHub Release binaries into the local mirror; no provider source
 checkouts or Go toolchain are required. `argc infra-provider-install` repeats only
 the provider installation when repairing or changing a pin. `argc web-smoke
-dev|prod` checks public HTTPS and anonymous Pack access/denial after deployment.
+dev|prod` checks public HTTPS and anonymous channel access/denial after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.
 
@@ -80,7 +80,8 @@ owns migration history and SQL; there is no separate migration command.
 `argc web-target-preview my|game|studio` builds current source and serves ports
 4174/4175/4176 against that API, all at `http://127.0.0.1`.
 Run `argc web-pack-preview` in another terminal to serve prepared public packs
-with CORS on port 4178. Fully local previews have no Auth service: registration,
+with CORS on port 4178. Premium port 4179 returns 403 until access issuance
+is implemented. Fully local previews have no Auth service: registration,
 login and product data fail closed unless real managed-Auth configuration and
 trusted HTTPS origins are supplied. Prefer `argc preview-web` for the authenticated
 flow against cloud dev. The old anonymous `web-local-activate` command has been

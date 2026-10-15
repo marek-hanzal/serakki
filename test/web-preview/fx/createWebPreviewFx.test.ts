@@ -67,12 +67,12 @@ it("admits exact document hosts without leaking another product or an SPA fallba
 it("serves prerendered directories and local Pack bytes with their actual media types", async () => {
 	await mkdir(join(root, "site/license"));
 	await writeFile(join(root, "site/license/index.html"), "license");
-	await mkdir(join(root, "site/__packs/public/project"), {
+	await mkdir(join(root, "site/__packs/project"), {
 		recursive: true,
 	});
-	await writeFile(join(root, "site/__packs/public/project/pack.json"), '{"projectId":"project"}');
+	await writeFile(join(root, "site/__packs/project/pack.json"), '{"projectId":"project"}');
 	await writeFile(
-		join(root, "site/__packs/public/project/art.avif"),
+		join(root, "site/__packs/project/art.avif"),
 		new Uint8Array([
 			0,
 			1,
@@ -81,14 +81,12 @@ it("serves prerendered directories and local Pack bytes with their actual media 
 	);
 	const app = await Effect.runPromise(createWebPreviewFx(root));
 	expect(await (await app.request("https://serakki.localhost/license/")).text()).toBe("license");
-	const manifest = await app.request(
-		"https://serakki.localhost/__packs/public/project/pack.json",
-	);
+	const manifest = await app.request("https://serakki.localhost/__packs/project/pack.json");
 	expect(manifest.headers.get("content-type")).toContain("application/json");
 	expect(await manifest.json()).toEqual({
 		projectId: "project",
 	});
-	const artwork = await app.request("https://serakki.localhost/__packs/public/project/art.avif");
+	const artwork = await app.request("https://serakki.localhost/__packs/project/art.avif");
 	expect(artwork.headers.get("content-type")).toBe("image/avif");
 	expect(new Uint8Array(await artwork.arrayBuffer())).toEqual(
 		new Uint8Array([
@@ -98,6 +96,6 @@ it("serves prerendered directories and local Pack bytes with their actual media 
 		]),
 	);
 	expect(
-		(await app.request("https://my.serakki.localhost/__packs/public/project/art.avif")).status,
+		(await app.request("https://my.serakki.localhost/__packs/project/art.avif")).status,
 	).toBe(404);
 });

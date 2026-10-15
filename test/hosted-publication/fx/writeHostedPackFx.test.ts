@@ -103,7 +103,7 @@ describe("common hosted pack delivery", () => {
 				expect(published.version).toBe(createHash("sha256").update(bytes).digest("hex"));
 				expect(published.size).toBe(bytes.byteLength);
 				expect(yield* fs.readDirectory(outputDirectory)).toEqual([
-					"public",
+					"visual",
 				]);
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);

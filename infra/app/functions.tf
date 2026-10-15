@@ -26,7 +26,7 @@ resource "neon_function" "api" {
     SERAKKI_API_ORIGIN    = "https://${local.hosts.api}"
     SERAKKI_MY_ORIGIN     = "https://${local.hosts.my}"
     SERAKKI_GAME_ORIGIN   = "https://${local.hosts.game}"
-    SERAKKI_PACK_ORIGIN   = "https://${local.hosts.pack}"
+    SERAKKI_PUBLIC_ORIGIN = "https://${local.hosts.public}"
     SERAKKI_STUDIO_ORIGIN = "https://${local.hosts.studio}"
     S3_ENDPOINT           = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
     S3_REGION             = local.config.region

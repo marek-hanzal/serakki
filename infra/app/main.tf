@@ -40,7 +40,7 @@ locals {
   config  = jsondecode(file("${path.module}/../app.json"))[terraform.workspace]
   dns     = local.config.dns
   name    = "${local.config.prefix}-${terraform.workspace}"
-  public  = toset(["site", "my", "studio", "game", "pack"])
+  public  = toset(["site", "my", "studio", "game", "public", "premium", "community"])
   storage = setunion(local.public, toset(["private"]))
   hosts   = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
 }

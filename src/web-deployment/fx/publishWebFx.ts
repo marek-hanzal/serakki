@@ -13,7 +13,9 @@ const targets = [
 	"my",
 	"studio",
 	"game",
-	"pack",
+	"public",
+	"premium",
+	"community",
 ] as const;
 type Target = (typeof targets)[number];
 const zoneSchema = z.object({
@@ -210,7 +212,15 @@ const preflightTargetFx = (
 						...hash,
 					});
 				}
-				if (target !== "pack" && !files.some(({ remote }) => remote === "index.html"))
+				if (
+					[
+						"site",
+						"my",
+						"studio",
+						"game",
+					].includes(target) &&
+					!files.some(({ remote }) => remote === "index.html")
+				)
 					return yield* Effect.fail(
 						new WebDeploymentError({
 							message: `Missing ${target} HTML entrypoint.`,
@@ -399,8 +409,8 @@ const reportFx = (
 		for (const destination of destinations) {
 			const included = destination.files.filter(
 				({ remote }) =>
-					destination.target !== "pack" ||
-					!remote.startsWith("public/publication-receipts/") ||
+					destination.target !== "public" ||
+					!remote.startsWith("publication-receipts/") ||
 					remote === receiptPath,
 			);
 			const pending = included.filter(({ remote }) => destination.missing.has(remote));
@@ -448,8 +458,8 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 	for (const target of targets)
 		filesByTarget.set(target, yield* preflightTargetFx(config, target, logFn));
 	const publication = yield* hashFileFx(config.publicationFile);
-	const receiptPath = `public/publication-receipts/${publication.checksum.toLowerCase()}.json`;
-	const receipt = filesByTarget.get("pack")?.find(({ remote }) => remote === receiptPath);
+	const receiptPath = `publication-receipts/${publication.checksum.toLowerCase()}.json`;
+	const receipt = filesByTarget.get("public")?.find(({ remote }) => remote === receiptPath);
 	if (!receipt)
 		return yield* Effect.fail(
 			new WebDeploymentError({
@@ -488,10 +498,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 		const assets = destination.files.filter(
 			({ remote }) =>
 				!remote.endsWith(".html") &&
-				!(
-					destination.target === "pack" &&
-					remote.startsWith("public/publication-receipts/")
-				) &&
+				!(destination.target === "public" && remote.startsWith("publication-receipts/")) &&
 				destination.missing.has(remote),
 		);
 		const before = destination.uploaded;
@@ -514,22 +521,32 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 				`${destination.uploaded - before}/${assets.length} files confirmed; ${formatByteSizeFn(streamedBytes)}/${formatByteSizeFn(totalBytes)} streamed`,
 		);
 	}
-	const pack = destinations.find(({ target }) => target === "pack");
-	if (!pack)
+	const publicChannel = destinations.find(({ target }) => target === "public");
+	if (!publicChannel)
 		return yield* Effect.fail(
 			new WebDeploymentError({
-				message: "Missing Pack storage destination.",
+				message: "Missing public pack storage destination.",
 			}),
 		);
 	// Only completely settled assets admit this preflight-validated receipt to the API.
 	yield* withProgressFx(
 		"Publishing readiness receipt",
-		pack.missing.has(receipt.remote) ? uploadFileFx(http, pack, receipt) : Effect.void,
+		publicChannel.missing.has(receipt.remote)
+			? uploadFileFx(http, publicChannel, receipt)
+			: Effect.void,
 		logFn,
 	);
 
 	for (const destination of destinations) {
-		if (destination.target === "pack") continue;
+		if (
+			![
+				"site",
+				"my",
+				"studio",
+				"game",
+			].includes(destination.target)
+		)
+			continue;
 		const html = destination.files.filter(
 			({ remote }) => remote.endsWith(".html") && destination.missing.has(remote),
 		);

@@ -275,7 +275,7 @@ Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 private resource objects. Hosted My, Game and Studio acquire their document runtime only after a verified
 managed-Auth session. The API revalidates the current session before product data
 reads and writes. Authenticated users still share persisted data; licenses, roles
-and user isolation do not authorize these operations yet. Public Pack media and
+and user isolation do not authorize these operations yet. Public/Community pack media and
 Editor media delivery remain anonymous. Document acquisition never replaces another
 product. Studio uses query entry plus hash routes, Game uses query entry.
 Cloud Build, file import/replace, MCP and Optimize capabilities are absent. `infra/` owns Bunny resources and
@@ -322,9 +322,8 @@ Its read-only plan shares admission/comparison with publication and performs no 
 The API's embedded publication remains pending. After immutable media uploads
 succeed, the publisher uploads the readiness receipt, publishes HTML and purges
 the CDN. It makes no API activation request; PostgreSQL keeps its active catalog
-until a separate activation mechanism is introduced. The initial pre-pack database payload cutover is
-pre-stable: obsolete game payloads cannot load until the first new activation;
-projects and saves are retained. Built-game metadata/media are prepared locally; the
+until a separate activation mechanism is introduced. Built-game metadata/media
+are prepared locally; the
 API never converts or proxies their bytes. Infrastructure plan/apply requires
 the prebuilt API archive and migration program.
 
@@ -343,12 +342,17 @@ and immutable manifest URL from PostgreSQL, then validates its hash and exact
 project identity before returning loaded gameplay. Site uses the same producer
 and reader for its own project; prerendered HTML retains build-derived copy and
 image metadata. Four frontend zones contain application documents/assets;
-the separate Pack zone contains project-scoped hashed media and release manifests.
-Config-only edits change the manifest URL, not every media URL. This hosted
-projection does not replace native portable directory or save formats.
-Terraform protects the complete Pack zone with tokens and exempts only exact
-`/public/*` paths. Current packs are public; `/protected/` is reserved for access
-grants after application authentication. There is no separate `cdn.*` hostname.
+three independent distribution zones contain project-scoped hashed media and
+release manifests. Public distributes Mini and landing packs, Premium distributes
+Serakki with zone-wide token protection, and Community starts empty and anonymous.
+Each channel has its own Storage/Pull Zone; anonymous hosts cannot expose premium
+files. Config-only edits change the manifest URL, not every media URL. This hosted
+projection does not replace native portable directory or save formats. Official
+authoring projects remain local: publication contains completed-game metadata
+only and never seeds Studio projects. Existing hosted authoring data remains
+independent. License admission, catalog filtering and premium token issuance are
+separate future work; Premium remains closed until then. Terraform drops the old
+mixed `pack.*` zones rather than migrating their content.
 
 ## Public website
 

@@ -135,8 +135,9 @@ describe("Bunny infrastructure command admission", () => {
 			`https://studio${suffix}/`,
 			`https://game${suffix}/`,
 			`https://api${suffix}/health`,
-			`https://pack${suffix}/public/health.json`,
-			`https://pack${suffix}/protected/health.json`,
+			`https://public${suffix}/health.json`,
+			`https://community${suffix}/health.json`,
+			`https://premium${suffix}/health.json`,
 		]);
 	});
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
@@ -884,17 +885,23 @@ describe("Bunny infrastructure command admission", () => {
 					id: 101,
 					pullzone: 11,
 				},
-				pack: {
-					bucket: "fixture-dev-pack",
+				public: {
+					bucket: "fixture-dev-public",
 					id: 104,
 					pullzone: 14,
 				},
 			},
 		});
-		const packFiles = await readFile(join(root, ".out/web/dev/pack.files"), "utf8");
+		const packFiles = await readFile(join(root, ".out/web/dev/public.files"), "utf8");
 		expect(packFiles).toContain("public/publication-receipts/");
 		expect(packFiles).toContain("public/website/pack.json");
-		expect(packFiles).toContain("protected/health.json");
+		expect(packFiles).not.toContain("serakki/pack.json");
+		expect(await readFile(join(root, ".out/web/dev/premium.files"), "utf8")).toContain(
+			"premium/serakki/pack.json",
+		);
+		expect(await readFile(join(root, ".out/web/dev/community.files"), "utf8")).toContain(
+			"community/health.json",
+		);
 		expect(await readFile(join(root, ".out/web/dev/game.files"), "utf8")).not.toContain(
 			"/public/",
 		);
@@ -917,7 +924,8 @@ describe("Bunny infrastructure command admission", () => {
 				VITE_SERAKKI_MY_URL: `https://my${suffix}`,
 				VITE_SERAKKI_GAME_URL: `https://game${suffix}`,
 				VITE_SERAKKI_STUDIO_URL: `https://studio${suffix}`,
-				SERAKKI_PACK_ORIGIN: `https://pack${suffix}`,
+				SERAKKI_PUBLIC_ORIGIN: `https://public${suffix}`,
+				SERAKKI_PREMIUM_ORIGIN: `https://premium${suffix}`,
 			});
 			await writeFile(join(root, "calls.jsonl"), "");
 			await runFn("web-publish-plan", [

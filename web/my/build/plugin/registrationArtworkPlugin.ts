@@ -50,7 +50,7 @@ export const registrationArtworkPlugin: Plugin = {
 					throw new Error(`Missing registration artwork: ${role}.`);
 				const path = join(
 					preparedRoot,
-					"pack/public/serakki-web/media",
+					"pack/serakki-web/media",
 					`${resource.version}.avif`,
 				);
 				return `export { default as ${name} } from ${JSON.stringify(`${path}?url`)};`;

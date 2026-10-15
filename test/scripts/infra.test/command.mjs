@@ -85,7 +85,8 @@ const names = [
 				"VITE_SERAKKI_MY_URL",
 				"VITE_SERAKKI_GAME_URL",
 				"VITE_SERAKKI_STUDIO_URL",
-				"SERAKKI_PACK_ORIGIN",
+				"SERAKKI_PUBLIC_ORIGIN",
+				"SERAKKI_PREMIUM_ORIGIN",
 			]
 		: []),
 	...(tool === "docker" || tool === "portless"
@@ -204,7 +205,9 @@ if (tool === "terraform" && args.includes("output")) {
 					"my",
 					"studio",
 					"game",
-					"pack",
+					"public",
+					"premium",
+					"community",
 				].map((target, index) => [
 					target,
 					{
@@ -272,13 +275,10 @@ if (process.env.FAIL_WEB_PUBLISH === "1") process.exit(17);
 		writeFileSync(join(output, "index.html"), "<html></html>");
 		writeFileSync(join(output, "asset.js"), "console.log(1);");
 		if (target === "site") {
-			mkdirSync(join(root, ".out/website-playground/pack/public/website"), {
+			mkdirSync(join(root, ".out/website-playground/pack/website"), {
 				recursive: true,
 			});
-			writeFileSync(
-				join(root, ".out/website-playground/pack/public/website/pack.json"),
-				"{}",
-			);
+			writeFileSync(join(root, ".out/website-playground/pack/website/pack.json"), "{}");
 		}
 	}
 }
@@ -287,12 +287,16 @@ if (tool === "tsx" && args.includes("web-publication")) {
 	const output = args[args.indexOf("--output") + 1];
 	const content = "{}";
 	const hash = createHash("sha256").update(content).digest("hex");
-	mkdirSync(join(output, "pack/public/publication-receipts"), {
+	mkdirSync(join(output, "public/publication-receipts"), {
 		recursive: true,
 	});
+	mkdirSync(join(output, "premium/serakki"), {
+		recursive: true,
+	});
+	writeFileSync(join(output, "premium/serakki/pack.json"), "{}");
 	writeFileSync(join(output, "publication.json"), content);
 	writeFileSync(
-		join(output, "pack/public/publication-receipts", `${hash}.json`),
+		join(output, "public/publication-receipts", `${hash}.json`),
 		JSON.stringify({
 			hash,
 		}),
@@ -314,7 +318,7 @@ if (tool === "curl") {
 		process.exit(0);
 	}
 	if (args.includes("--write-out")) console.log("403");
-	else if (url.endsWith("/health") || url.endsWith("/public/health.json"))
+	else if (url.endsWith("/health") || url.endsWith("/health.json"))
 		console.log('{"status":"ok"}');
 	else console.log("<title>Serakki My Studio Game</title>");
 }

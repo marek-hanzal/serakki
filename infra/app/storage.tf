@@ -27,9 +27,9 @@ resource "bunnynet_pullzone" "public" {
   cache_errors                  = false
   log_anonymized                = true
   strip_cookies                 = true
-  cors_enabled                  = contains(["game", "pack"], each.key)
-  cors_extensions               = each.key == "pack" ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "game" ? ["avif", "ogg", "png"] : []
-  token_auth_enabled            = each.key == "pack"
+  cors_enabled                  = contains(["game", "public", "premium", "community"], each.key)
+  cors_extensions               = contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "game" ? ["avif", "ogg", "png"] : []
+  token_auth_enabled            = each.key == "premium"
 
   origin {
     type        = "StorageZone"
@@ -40,24 +40,4 @@ resource "bunnynet_pullzone" "public" {
     tier  = "Standard"
     zones = ["EU"]
   }
-}
-
-# Only the exact public prefix bypasses default token protection, on both hosts.
-resource "bunnynet_pullzone_edgerule" "public_packs" {
-  pullzone    = bunnynet_pullzone.public["pack"].id
-  enabled     = true
-  description = "Allow anonymous access only to public packs"
-  priority    = 0
-  action      = "DisableTokenAuthentication"
-  match_type  = "MatchAny"
-  triggers = [{
-    type       = "Url"
-    match_type = "MatchAny"
-    patterns = [
-      "https://${local.hosts.pack}/public/*",
-      "https://${bunnynet_pullzone.public["pack"].name}.${bunnynet_pullzone.public["pack"].cdn_domain}/public/*",
-    ]
-    parameter1 = null
-    parameter2 = null
-  }]
 }

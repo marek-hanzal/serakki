@@ -63,9 +63,13 @@ describe("hosted publication", () => {
 							{
 								input,
 								isDefault: true,
+								channel: "public" as const,
 							},
 						],
-						packOrigin: "https://pack.example.test",
+						origins: {
+							public: "https://public.example.test",
+							premium: "https://premium.example.test",
+						},
 						outputDirectory,
 					}),
 				);
@@ -88,9 +92,13 @@ describe("hosted publication", () => {
 						{
 							input,
 							isDefault: true,
+							channel: "public" as const,
 						},
 					],
-					packOrigin: "https://pack.example.test",
+					origins: {
+						public: "https://public.example.test",
+						premium: "https://premium.example.test",
+					},
 					outputDirectory: root,
 				}),
 			);
@@ -106,9 +114,13 @@ describe("hosted publication", () => {
 						{
 							input: pendingInput,
 							isDefault: true,
+							channel: "public" as const,
 						},
 					],
-					packOrigin: "https://pack.example.test",
+					origins: {
+						public: "https://public.example.test",
+						premium: "https://premium.example.test",
+					},
 					outputDirectory: path.join(root, "publication"),
 				}),
 			);
@@ -118,7 +130,7 @@ describe("hosted publication", () => {
 	);
 
 	it.effect(
-		"publishes exact media identities to resolvable immutable URLs for Game and Studio",
+		"publishes exact media identities to resolvable immutable URLs without authoring project seeds",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -131,9 +143,13 @@ describe("hosted publication", () => {
 						{
 							input,
 							isDefault: true,
+							channel: "public" as const,
 						},
 					],
-					packOrigin: "https://pack.example.test",
+					origins: {
+						public: "https://public.example.test",
+						premium: "https://premium.example.test",
+					},
 					outputDirectory,
 				};
 				yield* prepareHostedPublicationFx(props);
@@ -146,7 +162,7 @@ describe("hosted publication", () => {
 				const manifest = yield* fs.readFileString(
 					path.join(
 						outputDirectory,
-						"pack",
+						"public",
 						decodeURIComponent(new URL(game.packUrl).pathname.slice(1)),
 					),
 				);
@@ -158,15 +174,15 @@ describe("hosted publication", () => {
 				expect(resource?.uid).toBe("hero %A");
 				if (resource === undefined) throw new Error("Published media is missing.");
 				const url = new URL(resource.url);
-				expect(url.origin).toBe(props.packOrigin);
+				expect(url.origin).toBe(props.origins.public);
 				const bytes = yield* fs.readFile(
-					path.join(outputDirectory, "pack", decodeURIComponent(url.pathname.slice(1))),
+					path.join(outputDirectory, "public", decodeURIComponent(url.pathname.slice(1))),
 				);
 				expect(Buffer.from(bytes).toString()).toBe("opaque media");
-				expect(publication.projects[0]?.project.resources[0]?.version).toBe(
-					createHash("sha256").update(bytes).digest("hex"),
-				);
-				expect(publication.projects[0]?.resources[0]?.url).toBe(resource.url);
+				expect(resource.version).toBe(createHash("sha256").update(bytes).digest("hex"));
+				expect(Object.keys(JSON.parse(first))).toEqual([
+					"games",
+				]);
 				yield* prepareHostedPublicationFx(props);
 				expect(
 					yield* fs.readFileString(path.join(outputDirectory, "publication.json")),
@@ -175,7 +191,7 @@ describe("hosted publication", () => {
 	);
 
 	it.effect(
-		"keeps media identity across config-only releases while isolating exact project prefixes",
+		"isolates public and premium files and retains media identity across config-only releases",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -195,13 +211,18 @@ describe("hosted publication", () => {
 						{
 							input,
 							isDefault: true,
+							channel: "public" as const,
 						},
 						{
 							input: other,
 							isDefault: false,
+							channel: "premium" as const,
 						},
 					],
-					packOrigin: "https://pack.example.test",
+					origins: {
+						public: "https://public.example.test",
+						premium: "https://premium.example.test",
+					},
 					outputDirectory,
 				};
 				const readPublicationFx = () =>
@@ -215,7 +236,7 @@ describe("hosted publication", () => {
 						.readFileString(
 							path.join(
 								outputDirectory,
-								"pack",
+								new URL(url).origin === props.origins.public ? "public" : "premium",
 								decodeURIComponent(new URL(url).pathname.slice(1)),
 							),
 						)
@@ -227,6 +248,27 @@ describe("hosted publication", () => {
 				if (!firstGame || !otherGame) throw new Error("Expected both published games.");
 				const firstPack = yield* readPackFx(firstGame.packUrl);
 				const otherPack = yield* readPackFx(otherGame.packUrl);
+				expect(new URL(firstGame.packUrl).origin).toBe(props.origins.public);
+				expect(new URL(otherGame.packUrl).origin).toBe(props.origins.premium);
+				for (const [game, opposite] of [
+					[
+						firstGame,
+						"premium",
+					],
+					[
+						otherGame,
+						"public",
+					],
+				] as const)
+					expect(
+						yield* fs.exists(
+							path.join(
+								outputDirectory,
+								opposite,
+								decodeURIComponent(new URL(game.packUrl).pathname.slice(1)),
+							),
+						),
+					).toBe(false);
 				expect(firstPack.resources[0]?.version).toBe(otherPack.resources[0]?.version);
 				expect(firstPack.resources[0]?.url).not.toBe(otherPack.resources[0]?.url);
 				yield* writeTestGameDirectoryFx(input, {
@@ -255,7 +297,6 @@ describe("hosted publication", () => {
 						yield* fs.readFileString(
 							path.join(
 								outputDirectory,
-								"pack",
 								"public",
 								"publication-receipts",
 								`${publicationHash}.json`,
@@ -282,9 +323,13 @@ describe("hosted publication", () => {
 						{
 							input,
 							isDefault: true,
+							channel: "public" as const,
 						},
 					],
-					packOrigin: "https://pack.example.test",
+					origins: {
+						public: "https://public.example.test",
+						premium: "https://premium.example.test",
+					},
 					outputDirectory,
 				};
 				yield* prepareHostedPublicationFx(props);
@@ -299,6 +344,7 @@ describe("hosted publication", () => {
 							{
 								input,
 								isDefault: false,
+								channel: "premium" as const,
 							},
 						],
 					}),

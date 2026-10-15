@@ -1101,7 +1101,7 @@ _web_environment() {
 		export VITE_SERAKKI_MY_URL=https://my.serakki.localhost:1355
 		export VITE_SERAKKI_GAME_URL=https://game.serakki.localhost:1355
 		export VITE_SERAKKI_STUDIO_URL=https://studio.serakki.localhost:1355
-		export SERAKKI_PACK_ORIGIN="https://$(jq -er '.dev | .dns.pack.name + "." + .domain' infra/app.json)"
+		export SERAKKI_PUBLIC_ORIGIN="https://$(jq -er '.dev | .dns.public.name + "." + .domain' infra/app.json)"
 		# Preview reads the cloud's active publication; it never activates its own candidate.
 		unset SERAKKI_WEB_PUBLICATION
 		return
@@ -1110,7 +1110,8 @@ _web_environment() {
 		export VITE_SERAKKI_MY_URL=http://127.0.0.1:4174
 		export VITE_SERAKKI_GAME_URL=http://127.0.0.1:4175
 		export VITE_SERAKKI_STUDIO_URL=http://127.0.0.1:4176
-		export SERAKKI_PACK_ORIGIN=http://127.0.0.1:4178
+		export SERAKKI_PUBLIC_ORIGIN=http://127.0.0.1:4178
+		export SERAKKI_PREMIUM_ORIGIN=http://127.0.0.1:4179
 	else
 		domain="$(jq -er --arg environment "$environment" '.[$environment].domain' infra/app.json)" || return $?
 		for target in api my game studio; do
@@ -1125,8 +1126,10 @@ _web_environment() {
 		done
 	fi
 	if [[ "$environment" != local ]]; then
-		name="$(jq -er --arg environment "$environment" '.[$environment].dns.pack.name' infra/app.json)" || return $?
-		export SERAKKI_PACK_ORIGIN="https://$name.$domain"
+		name="$(jq -er --arg environment "$environment" '.[$environment].dns.public.name' infra/app.json)" || return $?
+		export SERAKKI_PUBLIC_ORIGIN="https://$name.$domain"
+		name="$(jq -er --arg environment "$environment" '.[$environment].dns.premium.name' infra/app.json)" || return $?
+		export SERAKKI_PREMIUM_ORIGIN="https://$name.$domain"
 	fi
 	export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
 }
@@ -1196,7 +1199,7 @@ preview-web-build() (
 	rm -rf "$output"
 	mkdir -p "$output/site"
 	(
-		export SERAKKI_PACK_ORIGIN=https://serakki.localhost:1355/__packs
+		export SERAKKI_PUBLIC_ORIGIN=https://serakki.localhost:1355/__packs
 		website-build
 	)
 	cp -R .out/website/client/. "$output/site/"
@@ -1324,7 +1327,7 @@ web-publisher-build() (
 	vite build --config src/application-build/config/WebPublisherViteConfig.ts --outDir "$PWD/.out/web/$environment/publisher" --emptyOutDir
 )
 
-# @cmd Prepare canonical hosted game and Editor publication inputs and media
+# @cmd Prepare completed official game packs and the candidate catalog
 # @arg environment! Target environment: dev, prod or local
 web-prepare() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-prepare <dev|prod|local>' >&2; return 2; fi
@@ -1332,13 +1335,13 @@ web-prepare() (
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET
 	_web_environment "$environment" || return $?
-	run_repo_utils web-publication --pack-origin "$SERAKKI_PACK_ORIGIN" --output "$PWD/.out/web-data/$environment"
+	run_repo_utils web-publication --public-origin "$SERAKKI_PUBLIC_ORIGIN" --premium-origin "$SERAKKI_PREMIUM_ORIGIN" --output "$PWD/.out/web-data/$environment"
 )
 
 # @cmd Serve prepared local game packs for all hosted previews
 web-pack-preview() (
 	_infra_no_arguments web-pack-preview "$@"
-	if [[ ! -d .out/web-data/local/pack ]]; then
+	if [[ ! -d .out/web-data/local/public ]]; then
 		echo 'Run argc web-prepare local first.' >&2
 		return 1
 	fi
@@ -1349,8 +1352,10 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 const app = new Hono();
 app.use("*", cors());
-app.use("*", serveStatic({ root: ".out/web-data/local/pack" }));
-serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4178 }, () => console.log("Serakki packs: http://127.0.0.1:4178"));
+app.use("*", serveStatic({ root: ".out/web-data/local/public" }));
+serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4178 }, () => console.log("Public packs: http://127.0.0.1:4178"));
+// Local preview keeps the premium boundary closed until access issuance exists.
+serve({ fetch: () => new Response(null, { status: 403 }), hostname: "127.0.0.1", port: 4179 }, () => console.log("Premium packs: http://127.0.0.1:4179 (access issuance pending)"));
 NODE
 )
 
@@ -1404,12 +1409,14 @@ web-build() (
 	website-build
 	cp -R .out/website/client/. "$output/site/"
 	web-prepare "$environment"
-	mkdir -p "$output/pack"
-	cp -R ".out/web-data/$environment/pack/." "$output/pack/"
-	cp -R .out/website-playground/pack/. "$output/pack/"
-	mkdir -p "$output/pack/public" "$output/pack/protected"
-	printf '{"status":"ok"}\n' >"$output/pack/public/health.json"
-	cp "$output/pack/public/health.json" "$output/pack/protected/health.json"
+	for target in public premium community; do
+		mkdir -p "$output/$target"
+		if [[ -d ".out/web-data/$environment/$target" ]]; then
+			cp -R ".out/web-data/$environment/$target/." "$output/$target/"
+		fi
+		printf '{"status":"ok"}\n' >"$output/$target/health.json"
+	done
+	cp -R .out/website-playground/pack/. "$output/public/"
 	for target in my studio game; do
 		web-target-build "$environment" "$target"
 	done
@@ -1435,8 +1442,8 @@ const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }]
 await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
 NODE
 	dependency_check
-	for target in site my studio game pack; do
-		if [[ "$target" != pack && ! -f "$output/$target/index.html" ]]; then
+	for target in site my studio game public premium community; do
+		if [[ "$target" =~ ^(site|my|studio|game)$ && ! -f "$output/$target/index.html" ]]; then
 			printf 'Missing %s/index.html. No files were uploaded.\n' "$target" >&2
 			return 1
 		fi
@@ -1496,7 +1503,7 @@ _web_publish() (
 	node "$output/publisher/publish.mjs" "$@"
 )
 
-# @cmd Verify website/API HTTPS and public/protected pack delivery after provisioning
+# @cmd Verify website/API HTTPS and isolated public/community/premium delivery
 # @arg environment! Target environment: dev or prod
 web-smoke() (
 	local environment target host title
@@ -1517,13 +1524,19 @@ web-smoke() (
 		fi
 		printf 'HTTPS OK: %s\n' "$host"
 	done
-	host="$(jq -er --arg environment "$environment" '.[$environment] | .domain as $domain | .dns.pack.name + "." + $domain' infra/app.json)"
-	curl --fail --silent --show-error --max-time 20 "https://$host/public/health.json" | jq -e '.status == "ok"' >/dev/null
-	if [[ "$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://$host/protected/health.json")" != 403 ]]; then
-		echo 'Protected pack delivery must reject unsigned requests with HTTP 403.' >&2
-		return 1
-	fi
-	printf 'HTTPS OK: %s (public available; protected requires a token)\n' "$host"
+	for target in public community premium; do
+		host="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment] | .domain as $domain | .dns[$target].name + "." + $domain' infra/app.json)"
+		if [[ "$target" == premium ]]; then
+			if [[ "$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://$host/health.json")" != 403 ]]; then
+				echo 'Premium delivery must reject unsigned requests with HTTP 403.' >&2
+				return 1
+			fi
+			printf 'HTTPS OK: %s (requires a token)\n' "$host"
+		else
+			curl --fail --silent --show-error --max-time 20 "https://$host/health.json" | jq -e '.status == "ok"' >/dev/null
+			printf 'HTTPS OK: %s\n' "$host"
+		fi
+	done
 )
 
 # @cmd Read public deployment metadata without exporting Terraform secrets

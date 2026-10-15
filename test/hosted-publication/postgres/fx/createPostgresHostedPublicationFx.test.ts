@@ -1,6 +1,6 @@
 import { createServer } from "node:http";
 import { createHash } from "node:crypto";
-import { Clock, Effect, Result } from "effect";
+import { Effect, Result } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { activateHostedPublicationFx } from "~/hosted-publication/fx/activateHostedPublicationFx";
 import { createPostgresHostedPublicationFx } from "~/hosted-publication/postgres/fx/createPostgresHostedPublicationFx";
@@ -61,17 +61,6 @@ const publicationFx = (id: string, hash: string) =>
 						projectRevision: project.revision,
 					},
 					packUrl,
-				},
-			],
-			projects: [
-				{
-					project: payload,
-					notes: [],
-					resources: project.resources.map(({ uid, version }) => ({
-						uid,
-						version,
-						url: `https://assets.test/${hash}/${uid}`,
-					})),
 				},
 			],
 		};
@@ -144,10 +133,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 								...first.games,
 								...exact.games,
 							],
-							projects: [
-								...first.projects,
-								...exact.projects,
-							],
 						},
 						"a".repeat(64),
 					);
@@ -181,26 +166,35 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 		);
 	});
 
-	it("keeps active A while candidate B has no HTTP receipt, then publishes B and initial seeds together without resurrecting deleted A", async () => {
+	it("keeps active A until B has its exact public receipt and never creates authoring projects", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
 					const { database } = yield* createTestPostgresFx();
 					const projects = yield* createPostgresProjectRepositoryFx({
 						database,
-						publishResourceFx: () => Effect.die("Unexpected generated resource upload"),
+						publishResourceFx: () =>
+							Effect.succeed("https://authoring.test/placeholder.avif"),
 					});
 					const storage = yield* createPostgresHostedPublicationFx(
 						database,
 						fetchManifestFn,
 					);
+					const authored = yield* projects.createProjectFx({
+						version: {
+							major: 1,
+							minor: 0,
+						},
+						config: editorTestPayload.config,
+						resources: editorTestPayload.resources,
+					});
 					const firstHash = "a".repeat(64);
 					const nextHash = "b".repeat(64);
 					const first = yield* publicationFx("first", firstHash);
 					const next = yield* publicationFx("next", nextHash);
 					let receiptHash = firstHash;
 					const server = createServer((request, response) => {
-						if (request.url !== `/public/publication-receipts/${receiptHash}.json`) {
+						if (request.url !== `/publication-receipts/${receiptHash}.json`) {
 							response.writeHead(404).end();
 							return;
 						}
@@ -236,60 +230,30 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 							candidate,
 							expectedHash: hash,
 							requestedHash: hash,
-							packOrigin: `http://127.0.0.1:${address.port}`,
+							publicOrigin: `http://127.0.0.1:${address.port}`,
 							persistFx: storage.activateFx,
 						});
 					expect(yield* storage.listGamesFx).toEqual([]);
-					const clock = yield* Clock.Clock;
-					const seededAt = 1_800_000_000_000;
-					yield* activateFx(first, firstHash).pipe(
-						Effect.provideService(Clock.Clock, {
-							monotonicTimeNanos: clock.monotonicTimeNanos,
-							monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
-							currentTimeNanos: clock.currentTimeNanos,
-							currentTimeNanosUnsafe: () => clock.currentTimeNanosUnsafe(),
-							sleep: (duration) => clock.sleep(duration),
-							currentTimeMillis: Effect.succeed(seededAt),
-							currentTimeMillisUnsafe: () => seededAt,
-						}),
-					);
-					const seeded = yield* projects.readProjectFx("first");
-					expect(seeded?.createdAtMs).toBe(seededAt);
-					expect(seeded?.updatedAtMs).toBe(seededAt);
-					expect((yield* projects.listProjectsFx)[0]).toMatchObject({
-						type: "valid",
-						project: {
-							createdAtMs: seededAt,
-							updatedAtMs: seededAt,
-						},
-					});
-					yield* projects.deleteProjectFx("first");
+					yield* activateFx(first, firstHash);
+					expect(yield* projects.readProjectFx(authored.projectId)).toEqual(authored);
+					expect(yield* projects.readProjectFx("first")).toBeNull();
+					expect(yield* projects.readProjectFx("next")).toBeNull();
 					const rejected = yield* activateFx(next, nextHash).pipe(Effect.result);
 					expect(Result.isFailure(rejected)).toBe(true);
 					expect((yield* storage.listGamesFx)[0]?.packageId).toBe("first");
 					expect(yield* projects.readProjectFx("next")).toBeNull();
 					receiptHash = nextHash;
-					yield* activateFx(
-						{
-							...next,
-							projects: [
-								...first.projects,
-								...next.projects,
-							],
-						},
-						nextHash,
-					);
+					yield* activateFx(next, nextHash);
 					expect((yield* storage.listGamesFx)[0]?.packageId).toBe("next");
-					expect(
-						(yield* projects.readProjectFx("next"))?.config.itemById.has("water"),
-					).toBe(true);
+					expect(yield* projects.readProjectFx(authored.projectId)).toEqual(authored);
 					expect(yield* projects.readProjectFx("first")).toBeNull();
+					expect(yield* projects.readProjectFx("next")).toBeNull();
 				}),
 			),
 		);
 	});
 
-	it("rolls back seed rows and seed markers when the active-publication write fails", async () => {
+	it("rolls back catalog replacement when the active-publication write fails", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -303,6 +267,8 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 						fetchManifestFn,
 					);
 					const hash = "c".repeat(64);
+					const first = yield* publicationFx("original", "a".repeat(64));
+					yield* storage.activateFx(first, "a".repeat(64));
 					const candidate = yield* publicationFx("atomic", hash);
 					yield* Effect.tryPromise(() =>
 						pool.query(
@@ -315,13 +281,15 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 						),
 					).toBe(true);
 					expect(yield* projects.readProjectFx("atomic")).toBeNull();
-					expect(yield* storage.listGamesFx).toEqual([]);
+					expect((yield* storage.listGamesFx)[0]?.packageId).toBe("original");
+					expect((yield* storage.readGameFx("original"))[0]?.packageId).toBe("original");
 					expect(yield* storage.readGameFx("atomic")).toEqual([]);
 					yield* Effect.tryPromise(() =>
 						pool.query("DROP TRIGGER reject_publication ON publication"),
 					);
 					yield* storage.activateFx(candidate, hash);
-					expect((yield* projects.readProjectFx("atomic"))?.projectId).toBe("atomic");
+					expect((yield* storage.listGamesFx)[0]?.packageId).toBe("atomic");
+					expect(yield* projects.listProjectsFx).toEqual([]);
 				}),
 			),
 		);

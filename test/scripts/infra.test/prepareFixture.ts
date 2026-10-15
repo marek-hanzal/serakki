@@ -36,8 +36,16 @@ const app = {
 				name: "game.dev",
 				type: "CNAME",
 			},
-			pack: {
-				name: "pack.dev",
+			public: {
+				name: "public.dev",
+				type: "CNAME",
+			},
+			premium: {
+				name: "premium.dev",
+				type: "CNAME",
+			},
+			community: {
+				name: "community.dev",
 				type: "CNAME",
 			},
 			api: {
@@ -67,8 +75,16 @@ const app = {
 				name: "game",
 				type: "CNAME",
 			},
-			pack: {
-				name: "pack",
+			public: {
+				name: "public",
+				type: "CNAME",
+			},
+			premium: {
+				name: "premium",
+				type: "CNAME",
+			},
+			community: {
+				name: "community",
 				type: "CNAME",
 			},
 			api: {

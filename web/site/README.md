@@ -461,8 +461,8 @@ Decorative props have no ambient movement. Footer lighting is static.
 [`game/serakki-web`](../../game/serakki-web/README.md) is the only authored game input.
 The website admits its source directory through `readGameDirectoryFx` and publishes
 it with the same `writeHostedPackFx` producer as hosted Game. Its immutable manifest
-lives under `pack.dev.serakki.dev/public/<project-id>/releases/<hash>/pack.json`
-for dev and `pack.serakki.dev` for prod; media lives under that project's
+lives under `public.dev.serakki.dev/<project-id>/releases/<hash>/pack.json`
+for dev and `public.serakki.dev` for prod; media lives under that project's
 `media/<hash>.<ext>` path. The compiled config, published
 resource catalog, exact release hash/URL and web bindings become
 `.out/website-playground/data.json`, injected into both browser builds for prerendered
@@ -590,9 +590,9 @@ leaves after the Board's 360ms transition. Game demos allow gameplay controls
 without starting audio playback. Each Board document and the Editor iframe own
 their own renderer host in separate documents.
 Prepared browser data and the independent pack tree live under
-`.out/website-playground`. Hosted builds set `SERAKKI_PACK_ORIGIN` and publish only
+`.out/website-playground`. Hosted builds set `SERAKKI_PUBLIC_ORIGIN` and publish only
 site-specific public files through Vite; pack bytes are staged separately for the
-pack zone. Standalone commands need no cloud: when that variable is absent,
+Public distribution zone. Standalone commands need no cloud: when that variable is absent,
 preparation uses `http://127.0.0.1:4173/__packs` (the preview command supplies its
 selected port) and copies the pack under the local public tree's `__packs` mount.
 `web/site/public` retains native documents and the local OpenAI

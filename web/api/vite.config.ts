@@ -8,7 +8,6 @@ const publication = process.env.SERAKKI_WEB_PUBLICATION
 	? readFileSync(process.env.SERAKKI_WEB_PUBLICATION, "utf8")
 	: JSON.stringify({
 			games: [],
-			projects: [],
 		});
 
 export default defineConfig({

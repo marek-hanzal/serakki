@@ -17,9 +17,9 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const projectRoot = resolve("game/serakki-web");
 	const outputRoot = resolve(".out/website-playground");
 	const publicRoot = join(outputRoot, "public");
-	const localPack = process.env.SERAKKI_PACK_ORIGIN === undefined;
+	const localPack = process.env.SERAKKI_PUBLIC_ORIGIN === undefined;
 	const packBaseUrl =
-		process.env.SERAKKI_PACK_ORIGIN ??
+		process.env.SERAKKI_PUBLIC_ORIGIN ??
 		`http://127.0.0.1:${process.env.SERAKKI_WEBSITE_PREVIEW_PORT ?? "4173"}/__packs`;
 	const directory = yield* readGameDirectoryFx({
 		input: projectRoot,

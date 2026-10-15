@@ -46,11 +46,11 @@ it.effect.each([
 					// The server received the body, but has not acknowledged it; progress must distinguish both.
 					expect(current.logs[0]).toContain("checking prepared files");
 					expect(
-						current.logs.some((message) => message.includes("Hashing pack: done")),
+						current.logs.some((message) => message.includes("Hashing community: done")),
 					).toBe(true);
 					expect(
 						current.logs.some((message) =>
-							message.includes("Comparing Bunny pack: done"),
+							message.includes("Comparing Bunny community: done"),
 						),
 					).toBe(true);
 					const beforePulse = current.logs.length;

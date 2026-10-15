@@ -2,11 +2,6 @@ import { createHash } from "node:crypto";
 import { Effect, FileSystem, Option, Path } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { VersionSchema } from "~/game-version/schema/VersionSchema";
-import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { Project } from "~/project-authoring/type/Project";
 import { HostedPublicationSchema } from "../schema/HostedPublicationSchema";
 import { writeHostedPackFx } from "./writeHostedPackFx";
 
@@ -15,8 +10,12 @@ export namespace prepareHostedPublicationFx {
 		readonly sources: readonly {
 			readonly input: string;
 			readonly isDefault: boolean;
+			readonly channel: "public" | "premium";
 		}[];
-		readonly packOrigin: string;
+		readonly origins: {
+			readonly public: string;
+			readonly premium: string;
+		};
 		readonly outputDirectory: string;
 	}
 }
@@ -75,23 +74,25 @@ const assertDisjointOutputFx = Effect.fn("assertDisjointOutputFx")(function* (
 /** Builds and admits portable games locally; only metadata and immutable media URLs enter the API. */
 export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx")(function* ({
 	sources,
-	packOrigin,
+	origins,
 	outputDirectory,
 }: prepareHostedPublicationFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
-	const origin = yield* Effect.try(() => {
-		const url = new URL(packOrigin);
-		if (
-			![
-				"http:",
-				"https:",
-			].includes(url.protocol) ||
-			url.origin !== packOrigin
-		)
-			throw new Error("Hosted pack origin must be an HTTP origin without a path.");
-		return url.origin;
-	});
+	for (const origin of Object.values(origins))
+		yield* Effect.try(() => {
+			const url = new URL(origin);
+			if (
+				![
+					"http:",
+					"https:",
+				].includes(url.protocol) ||
+				url.origin !== origin
+			)
+				throw new Error("Hosted pack channels require HTTP origins without paths.");
+		});
+	if (origins.public === origins.premium)
+		return yield* Effect.fail(new Error("Public and premium packs require separate origins."));
 	if (sources.filter(({ isDefault }) => isDefault).length !== 1)
 		return yield* Effect.fail(
 			new Error("Hosted publication requires exactly one default game."),
@@ -108,12 +109,11 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 		recursive: true,
 		force: true,
 	});
-	yield* fileSystem.makeDirectory(path.join(pending, "pack"), {
+	yield* fileSystem.makeDirectory(path.join(pending, "public"), {
 		recursive: true,
 	});
 	const games = [];
-	const projects = [];
-	for (const { input, isDefault } of sources) {
+	for (const { input, isDefault, channel } of sources) {
 		const built = yield* buildGameDirectoryFx({
 			input,
 		});
@@ -122,8 +122,8 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 		});
 		const { pack, hash, url } = yield* writeHostedPackFx({
 			directory,
-			baseUrl: origin,
-			outputDirectory: path.join(pending, "pack"),
+			baseUrl: origins[channel],
+			outputDirectory: path.join(pending, channel),
 		});
 		const resources = pack.resources;
 		const iconUrl = resources.find(
@@ -150,46 +150,19 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			},
 			packUrl: url,
 		});
-		const version = yield* Effect.try(() => VersionSchema.parse(directory.version));
-		const project: Project = {
-			projectId: directory.packageId,
-			title: directory.config.meta.title,
-			version: parseVersionFn(version),
-			createdAtMs: 0,
-			updatedAtMs: 0,
-			revision: directory.projectRevision,
-			config: prepareGameConfigFn(directory.config),
-			resources: resources.map(({ uid, type, title, size, version }) => ({
-				uid,
-				type,
-				title,
-				size,
-				version,
-			})),
-		};
-		projects.push({
-			project: serializeProjectFn(project),
-			notes: [],
-			resources: resources.map(({ uid, version, url }) => ({
-				uid,
-				version,
-				url,
-			})),
-		});
 	}
 	const publication = {
 		games,
-		projects,
 	};
 	yield* Effect.try(() => HostedPublicationSchema.parse(publication));
 	const serialized = JSON.stringify(publication);
 	const hash = createHash("sha256").update(serialized).digest("hex");
 	yield* fileSystem.writeFileString(path.join(pending, "publication.json"), serialized);
-	yield* fileSystem.makeDirectory(path.join(pending, "pack", "public", "publication-receipts"), {
+	yield* fileSystem.makeDirectory(path.join(pending, "public", "publication-receipts"), {
 		recursive: true,
 	});
 	yield* fileSystem.writeFileString(
-		path.join(pending, "pack", "public", "publication-receipts", `${hash}.json`),
+		path.join(pending, "public", "publication-receipts", `${hash}.json`),
 		JSON.stringify({
 			hash,
 		}),
@@ -201,7 +174,6 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 	yield* fileSystem.rename(pending, output);
 	return {
 		games: games.length,
-		projects: projects.length,
 		output,
 	};
 });
