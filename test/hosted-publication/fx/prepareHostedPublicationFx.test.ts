@@ -178,18 +178,6 @@ describe("hosted publication", () => {
 					yield* fs.readFileString(path.join(input, "build", "pack.json")),
 				);
 				const pack = GamePackSchema.parse(JSON.parse(manifest));
-				expect(
-					yield* fs.readFileString(
-						path.join(
-							outputDirectory,
-							"public",
-							decodeURIComponent(new URL(game.packUrl).pathname.slice(1)).split(
-								"/releases/",
-							)[0],
-							"pack.json",
-						),
-					),
-				).toBe(manifest);
 				for (const channel of [
 					"premium",
 					"public",
@@ -239,7 +227,7 @@ describe("hosted publication", () => {
 	);
 
 	it.effect(
-		"isolates public and premium files and retains media identity across config-only releases",
+		"isolates public and premium files and retains media identity across config-only publications",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -320,6 +308,14 @@ describe("hosted publication", () => {
 					).toBe(false);
 				expect(firstPack.resources[0]?.version).toBe(otherPack.resources[0]?.version);
 				expect(firstPack.resources).toEqual(otherPack.resources);
+				const firstResource = firstPack.resources[0];
+				const otherResource = otherPack.resources[0];
+				if (!firstResource || !otherResource)
+					throw new Error("Expected both resource inventories.");
+				const mediaUrl = readHostedResourceUrlFn(firstGame.packUrl, firstResource);
+				expect(mediaUrl).not.toBe(
+					readHostedResourceUrlFn(otherGame.packUrl, otherResource),
+				);
 				yield* writeTestGameProjectFx(input, {
 					...config,
 					meta: {
@@ -332,9 +328,10 @@ describe("hosted publication", () => {
 				const nextGame = next.games[0];
 				if (!nextGame) throw new Error("Expected updated game.");
 				const nextPack = yield* readPackFx(nextGame.packUrl);
-				expect(nextGame.packUrl).not.toBe(firstGame.packUrl);
+				expect(nextGame.packUrl).toBe(firstGame.packUrl);
 				expect(nextGame.descriptor.contentHash).not.toBe(firstGame.descriptor.contentHash);
 				expect(nextPack.resources).toEqual(firstPack.resources);
+				expect(readHostedResourceUrlFn(nextGame.packUrl, firstResource)).toBe(mediaUrl);
 				expect(next.games[1]).toEqual(otherGame);
 				const publicationHash = createHash("sha256")
 					.update(

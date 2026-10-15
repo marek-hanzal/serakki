@@ -252,15 +252,28 @@ Successful migration and Auth configuration precede Function deployment. Identic
 API bytes retain their hash; code/environment changes update the Function in place.
 
 After successful apply, the publisher uploads changed non-HTML assets/media,
-then the immutable readiness receipt, then changed HTML and CDN purges. Matching
-length/SHA-256 skips upload; old objects remain for already-open tabs. Only the
+then the immutable readiness receipt, current pack/channel documents, changed HTML
+and CDN invalidation. Matching length/SHA-256 skips upload. Comparison admits at
+most four zones at once; directory reads inside each zone stay serial. Asset
+uploads admit eight files per drained batch, one zone at a time. Every local file
+is still rehashed. Project media lives at
+`<project>/assets/<body-hash>.avif|ogg`, shared across resource UIDs and config changes
+only within that project. Hashed media and public covers have one-year edge/browser
+caching; current manifests retain short caching. Only the
 Bunny key reaches the publisher after public outputs are read. Failed media
 uploads prevent receipt/HTML publication; retries reuse matching remote bytes
-and successful runs purge all seven zones, even with no uploads.
+and successful runs purge the four frontend zones plus exact mutable channel
+metadata URLs, even with no uploads, without invalidating hashed media.
+After every upload and invalidation succeeds, the publisher removes obsolete
+hash-named AVIF/Ogg bodies only in the published projects' assets directories.
+No pack snapshots are retained; older clients may require a refresh. A read-only
+publication plan reports pending deletions too; failed cleanup is retryable.
 
 Publication is coordinated across hosts, not atomic. It currently does **not**
 activate the candidate catalog in PostgreSQL; a separate activation mechanism is
-still missing. The database keeps its prior active publication. Completed-pack
+still missing. The database keeps its prior active publication and expected pack
+hashes; replacing a current pack does not update those values. A client refresh
+cannot settle that deferred Game integration. Completed-pack
 publication never seeds Studio projects or mutates existing authoring data. Do not treat a successful
 upload or readiness receipt as proof that a new catalog is available through API.
 

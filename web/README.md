@@ -72,9 +72,11 @@ credentials enter build tools. `site` retains the existing `website-*` commands.
 uses the same [`pack producer`](../src/hosted-publication/fx/writeHostedPackFx.ts)
 as the landing page. Game and Site ship clients; hosted gameplay media/manifests
 live separately in `.out/web/<environment>/<channel>`. Each project has
-`<encoded-project-id>/releases/<pack-hash>/pack.json` and flat encoded-UID media
-beside it, exactly like a native build. Pack configuration and resource metadata
-contain no URLs. Delivery resolves known filenames against the pack directory.
+`<encoded-project-id>/pack.json` and `assets/<body-hash>.avif` or `.ogg`.
+The manifest is byte-identical to the native Build. Its existing UID/type/size/hash
+inventory owns delivery identity; no extra asset metadata or URLs enter config.
+Equal bodies inside a project share one URL, including across configuration changes.
+Changed media gets a new hashed URL while its UID stays unchanged.
 The API stores active catalog descriptors and pack URLs; reading a game fetches
 and validates its exact manifest with the shared
 [`reader`](../src/game-pack/fx/readGamePackFx.ts). The landing uses that reader
@@ -89,24 +91,32 @@ the API deployment), then compares local SHA-256 hashes and lengths with Bunny's
 directory listings. The standalone
 [`publisher`](../src/web-deployment/fx/publishWebFx.ts) uploads only missing or
 changed files; absent or invalid remote checksums require an upload. Comparison
-uses current remote metadata, without a local upload cache. Non-HTML uploads run
-in batches of four across all static targets. Current project manifests and channel
-sidecars publish only after all media, immutable releases and the readiness receipt
-succeed, then HTML publishes.
+uses current remote metadata, without a local upload cache. Storage comparisons
+run at most four targets at once, with serial directory reads inside each target. Non-HTML uploads run in drained batches of eight, one target
+at a time. Full local SHA-256 admission remains unchanged. Current project
+manifests and channel sidecars publish only after all media and the readiness
+receipt succeed, then HTML publishes.
 The new Function starts with a pending publication;
-API catalog reads retain the PostgreSQL active publication. Only after all assets
+The existing Game publication reads retain PostgreSQL's active publication. Only after all assets
 succeed does the publisher upload the immutable readiness receipt, publish HTML
-and purge the Bunny pull-zone caches. It makes no HTTP activation request;
+and invalidate CDN metadata. It makes no HTTP activation request;
 the active database catalog stays unchanged until a separate activation mechanism
-is introduced.
+is introduced. A stale DB-selected pack hash cannot be repaired by a browser
+refresh; that separate Game integration must follow the current storage truth.
 Each failed batch is drained before publication stops; HTML and cache purge never
-follow a failed asset upload. Old files remain available to open tabs. This is a coordinated command, not an
+follow a failed asset upload. This is a coordinated command, not an
 atomic transaction across CDN hosts; HTML publication or purge failure can leave
 a partial release.
-Successful retries purge all seven zones even when every file already matches,
-so an interrupted HTML publication or purge can recover.
+Successful retries purge the four frontend zones and the exact mutable channel
+`catalog.json`/`pack.json` URLs even when bytes already match. They preserve hashed
+media caches. Terraform caches channel assets and covers for one year at the CDN
+and browser, with `immutable` responses; manifests keep the short zone defaults.
+After all publication and invalidation succeeds, the publisher deletes retired
+hashed AVIF/Ogg bodies only in the assets directory of each published project.
+Other projects and old frontend bundles remain untouched. There is no pack archive,
+retention window or cross-project dedupe; an old client may require a refresh.
 `argc web-publish-plan dev|prod` compares an already prepared build with live Bunny
-metadata and reports files/bytes to upload and skip. It performs no Terraform
+metadata and reports files/bytes to upload and skip, plus project assets to remove. It performs no Terraform
 apply, uploads, activation or cache purge; run `argc web-build <environment>` first.
 
 Distribution has three independent Storage/Pull Zones in each environment:
@@ -120,7 +130,7 @@ Distribution has three independent Storage/Pull Zones in each environment:
 Dev inserts `.dev` before `.serakki.dev`. Every hostname serves only its own
 storage; the generated Bunny hostname has the same token policy. Public and
 community origins contain no premium files. Channel roots use the same
-project/release layout with flat UID media, without `/public` or `/protected` path prefixes.
+current `pack.json` plus content-addressed `assets/` layout, without `/public` or `/protected` path prefixes.
 Terraform replaces the previous mixed `pack.*` infrastructure; content is rebuilt
 and uploaded, with no migration or compatibility aliases. Premium token issuance,
 license checks and claims are the next access-flow change.
@@ -142,16 +152,15 @@ carry this scope; Terraform does not evaluate licenses.
 [`pack-catalog`](../src/pack-catalog/README.md) discovers games directly from each
 channel's live storage folders. Its root `catalog.json` contains only
 `{ serakki, channel }`; it never lists games. A game folder's current `pack.json`
-is the full canonical GamePack manifest. Immutable `releases/<hash>/pack.json`
-remain snapshots for acquired clients. Only game publication writes current
-manifests; the landing producer writes immutable packs without making a catalog
-entry. Deleting a current manifest removes that game from discovery even when
-older media/releases remain.
+is the full canonical GamePack manifest. Only one current pack is stored per
+project. The landing producer writes `site/<project>/pack.json` and assets under
+that reserved namespace without making a root game entry. Deleting a game's
+current manifest removes it from discovery.
 
 My reads `GET /api/catalog?url=<CDN-root>` through its authenticated request
 capability. The API accepts only configured CDN roots, lists their actual folders
 with the native S3 SDK and reads current manifests with private read-only keys.
-It derives card metadata and immutable release URLs from those bytes. The result
+It derives card metadata, current pack URLs and exact content hashes from those bytes. The result
 preserves source and channel independently of player admission; no SQL write or
 catalog activation runs. The existing Game load path still uses its previously
 activated database publication until the separate access-flow change.

@@ -71,8 +71,8 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const mediaStarted = yield* Clock.currentTimeMillis;
 	const publication = yield* writeHostedPackFx({
 		directory,
-		baseUrl: packBaseUrl,
-		outputDirectory: join(outputRoot, "pack"),
+		baseUrl: `${packBaseUrl}/site`,
+		outputDirectory: join(outputRoot, "pack", "site"),
 	});
 	yield* writeWebsiteMediaFx({
 		config,

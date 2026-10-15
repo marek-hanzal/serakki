@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { createFixtureFn, type Event } from "./publishWebFx.test/Fixture";
+import { checksumFn, manifestFn, createFixtureFn, type Event } from "./publishWebFx.test/Fixture";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
@@ -9,6 +9,24 @@ afterEach(async () => {
 const startedFn = (events: readonly Event[]) => events.filter(({ ended }) => !ended);
 
 describe("Bunny incremental publication", () => {
+	it("publishes a config-only update without uploading any of its existing project media again", async () => {
+		fixture = await createFixtureFn();
+		await fixture.runFn();
+		const files = fixture.files.get("public");
+		if (files === undefined) throw new Error("Expected public fixture files.");
+		const manifest = manifestFn("project", "synthetic media", "Changed title");
+		files.set("project/pack.json", manifest);
+		await fixture.writeFilesFn();
+		fixture.events.length = 0;
+		await fixture.runFn();
+		expect(
+			startedFn(fixture.events)
+				.filter(({ method }) => method === "PUT")
+				.map(({ path }) => path),
+		).toEqual([
+			"/serakki-dev-public/project/pack.json",
+		]);
+	});
 	it("reuses preexisting CLI SHA256 metadata, lists each local parent once and purges an unchanged build", async () => {
 		fixture = await createFixtureFn();
 		fixture.prepopulateFn();
@@ -16,12 +34,13 @@ describe("Bunny incremental publication", () => {
 		const requests = startedFn(fixture.events);
 		expect(requests.filter(({ method }) => method === "PUT")).toEqual([]);
 		expect(requests.filter(({ path }) => path.startsWith("/storagezone/"))).toHaveLength(7);
-		expect(requests.filter(({ path }) => path.startsWith("/pullzone/"))).toHaveLength(7);
+		expect(requests.filter(({ path }) => path.startsWith("/pullzone/"))).toHaveLength(4);
+		expect(requests.filter(({ path }) => path.startsWith("/purge?"))).toHaveLength(5);
 		expect(requests.filter(({ path }) => path === "/api/publication/activate")).toHaveLength(0);
 		const lists = requests.filter(
 			({ method, path }) => method === "GET" && !path.startsWith("/storagezone/"),
 		);
-		expect(lists).toHaveLength(18);
+		expect(lists).toHaveLength(16);
 		expect(new Set(lists.map(({ path }) => path)).size).toBe(lists.length);
 		expect(fixture.logs.at(-1)).toContain("uploaded 0 bytes");
 	});
@@ -83,7 +102,7 @@ describe("Bunny incremental publication", () => {
 		expect(fixture.logs.at(-1)).toContain("uploaded 0 bytes");
 	});
 
-	it("repairs same-size changes, missing bodies, corrupt checksums and unavailable checksums without deleting older assets", async () => {
+	it("repairs same-size changes, missing bodies, corrupt checksums and unavailable checksums without deleting unrelated web bundles", async () => {
 		fixture = await createFixtureFn();
 		fixture.prepopulateFn();
 		const original = fixture.files.get("site")?.get("assets/main.js") ?? "";
@@ -95,7 +114,7 @@ describe("Bunny incremental publication", () => {
 		if (!corrupt || !unchecked) throw new Error("Missing fixture");
 		corrupt.checksum = "0".repeat(64);
 		unchecked.checksum = null;
-		fixture.remote.set("/serakki-dev-public/project/media/old.avif", {
+		fixture.remote.set("/serakki-dev-site/assets/old.js", {
 			body: Buffer.from("old"),
 			checksum: null,
 		});
@@ -110,7 +129,7 @@ describe("Bunny incremental publication", () => {
 			"/serakki-dev-studio/assets/main.js",
 			"/serakki-dev-game/assets/main.js",
 		]);
-		expect(fixture.remote.has("/serakki-dev-public/project/media/old.avif")).toBe(true);
+		expect(fixture.remote.has("/serakki-dev-site/assets/old.js")).toBe(true);
 	});
 
 	it("encodes special file and directory names while comparing decoded listing names", async () => {
@@ -148,11 +167,11 @@ describe("Bunny incremental publication", () => {
 	it("aborts on non-404 listing errors and refuses foreign storage hosts", async () => {
 		fixture = await createFixtureFn();
 		fixture.faults.listStatus = 401;
-		await expect(fixture.runFn()).rejects.toThrow("List site storage failed (HTTP 401)");
+		await expect(fixture.runFn()).rejects.toThrow(/List .* storage failed \(HTTP 401\)/);
 		expect(startedFn(fixture.events).filter(({ method }) => method === "PUT")).toEqual([]);
 		fixture.faults.listStatus = 0;
 		fixture.faults.zoneHostname = "storage.bunnycdn.com.attacker.test";
-		await expect(fixture.runFn()).rejects.toThrow("Invalid site storage metadata");
+		await expect(fixture.runFn()).rejects.toThrow(/Invalid .* storage metadata/);
 		expect(startedFn(fixture.events).filter(({ method }) => method === "PUT")).toEqual([]);
 	});
 
@@ -190,13 +209,80 @@ describe("Bunny incremental publication", () => {
 			),
 		).toEqual([]);
 	});
-	it("rejects a current pack without its matching immutable snapshot before cloud I/O", async () => {
+	it("rejects a current pack with missing media before cloud I/O", async () => {
 		fixture = await createFixtureFn();
 		for (const key of fixture.files.get("premium")?.keys() ?? [])
-			if (key.includes("/releases/")) fixture.files.get("premium")?.delete(key);
+			if (key.includes("/assets/")) fixture.files.get("premium")?.delete(key);
 		await fixture.writeFilesFn();
-		await expect(fixture.runFn()).rejects.toThrow("Missing immutable release");
+		await expect(fixture.runFn()).rejects.toThrow("Invalid premium pack or assets");
 		expect(fixture.events).toEqual([]);
+	});
+
+	it("replaces one image under the same UID, retains reused hashes, and cleans only obsolete bodies in the published project after metadata invalidation", async () => {
+		fixture = await createFixtureFn();
+		fixture.prepopulateFn();
+		const old = `/serakki-dev-public/project/assets/${checksumFn("synthetic media")}.avif`;
+		const unrelated = `/serakki-dev-public/other/assets/${checksumFn("other media")}.avif`;
+		fixture.remote.set(unrelated, {
+			body: Buffer.from("other media"),
+			checksum: null,
+		});
+		const files = fixture.files.get("public");
+		if (!files) throw new Error("Missing fixture files");
+		files.delete(`project/assets/${checksumFn("synthetic media")}.avif`);
+		files.set(`project/assets/${checksumFn("new media")}.avif`, "new media");
+		files.set("project/pack.json", manifestFn("project", "new media"));
+		await fixture.writeFilesFn();
+		await fixture.runFn(true);
+		expect(fixture.remote.has(old)).toBe(true);
+		expect(startedFn(fixture.events).every(({ method }) => method === "GET")).toBe(true);
+		fixture.events.length = 0;
+		await fixture.runFn();
+		const requests = startedFn(fixture.events);
+		expect(
+			requests.filter(({ method }) => method === "DELETE").map(({ path }) => path),
+		).toEqual([
+			old,
+		]);
+		expect(fixture.remote.has(old)).toBe(false);
+		expect(fixture.remote.has(unrelated)).toBe(true);
+		const deletion = requests.findIndex(({ method }) => method === "DELETE");
+		expect(deletion).toBeGreaterThan(
+			requests.findIndex(({ path }) => path.startsWith("/purge?")),
+		);
+		expect(requests.filter(({ path }) => path.startsWith("/pullzone/"))).toHaveLength(4);
+		for (const { path } of requests.filter(({ path }) => path.startsWith("/purge?"))) {
+			const url = new URL(path, "https://api.bunny.net").searchParams.get("url");
+			expect(url?.endsWith("pack.json") || url?.endsWith("catalog.json")).toBe(true);
+		}
+	});
+
+	it("keeps old media when publication or purge fails, and retries a failed cleanup", async () => {
+		fixture = await createFixtureFn();
+		fixture.prepopulateFn();
+		const old = `/serakki-dev-public/project/assets/${checksumFn("obsolete")}.avif`;
+		fixture.remote.set(old, {
+			body: Buffer.from("obsolete"),
+			checksum: null,
+		});
+		fixture.files
+			.get("public")
+			?.set("project/pack.json", manifestFn("project", "synthetic media", "Changed"));
+		await fixture.writeFilesFn();
+		fixture.setPutHookFn(async (path) => (path.endsWith("/project/pack.json") ? 500 : 201));
+		await expect(fixture.runFn()).rejects.toThrow("Upload public file failed");
+		expect(fixture.remote.has(old)).toBe(true);
+		fixture.setPutHookFn(async () => 201);
+		fixture.faults.purgeStatus = 500;
+		await expect(fixture.runFn()).rejects.toThrow("Purge site cache failed");
+		expect(fixture.remote.has(old)).toBe(true);
+		fixture.faults.purgeStatus = 0;
+		fixture.faults.deleteStatus = 500;
+		await expect(fixture.runFn()).rejects.toThrow("Delete public obsolete asset failed");
+		expect(fixture.remote.has(old)).toBe(true);
+		fixture.faults.deleteStatus = 0;
+		await fixture.runFn();
+		expect(fixture.remote.has(old)).toBe(false);
 	});
 
 	it("drains the failed asset batch before rejecting and never publishes receipt, activation, HTML or purge", async () => {
@@ -205,6 +291,11 @@ describe("Bunny incremental publication", () => {
 			"b",
 			"c",
 			"d",
+			"e",
+			"f",
+			"g",
+			"h",
+			"unadmitted",
 		])
 			fixture.files.get("site")?.set(`assets/${name}.js`, name);
 		await fixture.writeFilesFn();
@@ -220,7 +311,7 @@ describe("Bunny incremental publication", () => {
 		fixture.setPutHookFn(async (path) => {
 			if (path.endsWith("main.js")) return 500;
 			pending += 1;
-			if (pending === 3) arriveFn();
+			if (pending === 7) arriveFn();
 			await gate;
 			return 201;
 		});
@@ -234,10 +325,10 @@ describe("Bunny incremental publication", () => {
 		releaseFn();
 		await rejection;
 		const requests = startedFn(fixture.events);
-		expect(requests.filter(({ method }) => method === "PUT")).toHaveLength(4);
+		expect(requests.filter(({ method }) => method === "PUT")).toHaveLength(8);
 		expect(
 			fixture.events.filter(({ method, ended }) => method === "PUT" && ended),
-		).toHaveLength(4);
+		).toHaveLength(8);
 		expect(
 			requests
 				.filter(({ method }) => method !== "GET")

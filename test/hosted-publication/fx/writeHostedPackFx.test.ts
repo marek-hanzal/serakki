@@ -10,7 +10,7 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 
 describe("exact Build publication", () => {
 	it.effect(
-		"copies the native pack and flat bodies unchanged, resolving exact UIDs below a preview path",
+		"preserves exact native bytes while deduplicating distinct resource UIDs inside one project",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -35,11 +35,11 @@ describe("exact Build publication", () => {
 					outputDirectory: path.join(root, "public"),
 				};
 				const result = yield* writeHostedPackFx(props);
-				const release = path.join(
+				const manifest = path.join(
 					props.outputDirectory,
 					decodeURIComponent(new URL(result.url).pathname.slice("/__packs/".length)),
 				);
-				expect(yield* fs.readFile(release)).toEqual(
+				expect(yield* fs.readFile(manifest)).toEqual(
 					yield* fs.readFile(path.join(input, "pack.json")),
 				);
 				expect(result.hash).toBe(directory.contentHash);
@@ -53,23 +53,40 @@ describe("exact Build publication", () => {
 						yield* fs.readFile(path.join(input, readGameResourcePathFn(resource))),
 					);
 				}
-				expect((yield* fs.readDirectory(path.dirname(release))).sort()).toEqual(
-					[
-						"pack.json",
-						...result.pack.resources.map(readGameResourcePathFn),
-					].sort(),
+				expect((yield* fs.readDirectory(path.dirname(manifest))).sort()).toEqual([
+					"assets",
+					"pack.json",
+				]);
+				const resource = result.pack.resources[0];
+				if (resource === undefined) throw new Error("Expected published media.");
+				const media = path.join(
+					props.outputDirectory,
+					decodeURIComponent(
+						new URL(readHostedResourceUrlFn(result.url, resource)).pathname.slice(
+							"/__packs/".length,
+						),
+					),
 				);
+				expect(result.pack.resources).toHaveLength(2);
+				expect(yield* fs.readDirectory(path.dirname(media))).toEqual([
+					`${resource.version}.avif`,
+				]);
 				expect(yield* writeHostedPackFx(props)).toEqual(result);
 				expect(
 					(yield* fs.readDirectory(props.outputDirectory)).some((entry) =>
 						entry.startsWith(".pending"),
 					),
 				).toBe(false);
+				yield* fs.writeFileString(manifest, "previous publication");
+				expect(yield* writeHostedPackFx(props)).toEqual(result);
+				expect(yield* fs.readFile(manifest)).toEqual(
+					yield* fs.readFile(path.join(input, "pack.json")),
+				);
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
 	it.effect(
-		"rejects changed Build bytes before publishing a release and removes its temporary copy",
+		"rejects changed Build bytes before publishing a pack and removes its temporary copy",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;

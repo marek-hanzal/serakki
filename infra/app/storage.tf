@@ -70,3 +70,48 @@ resource "bunnynet_pullzone_edgerule" "premium_catalog" {
     parameter2 = null
   }]
 }
+
+# Only content-addressed bodies get a long TTL. Mutable manifests keep the zone defaults.
+resource "bunnynet_pullzone_edgerule" "assets" {
+  for_each = toset(["public", "premium", "community"])
+
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public[each.key].id
+  description = "Cache immutable pack assets and catalog covers for one year"
+  match_type  = "MatchAll"
+
+  actions = [
+    {
+      type       = "OverrideCacheTime"
+      parameter1 = "31536000"
+      parameter2 = null
+      parameter3 = null
+    },
+    {
+      type       = "OverrideBrowserCacheTime"
+      parameter1 = "31536000"
+      parameter2 = null
+      parameter3 = null
+    },
+    {
+      type       = "SetResponseHeader"
+      parameter1 = "Cache-Control"
+      parameter2 = "${each.key == "premium" ? "private" : "public"}, max-age=31536000, immutable"
+      parameter3 = null
+    },
+  ]
+
+  triggers = [{
+    type       = "Url"
+    match_type = "MatchAny"
+    patterns = flatten([
+      for host in [local.hosts[each.key], "${bunnynet_pullzone.public[each.key].name}.${bunnynet_pullzone.public[each.key].cdn_domain}"] : [
+        "https://${host}/*/assets/*.avif",
+        "https://${host}/*/assets/*.ogg",
+        "https://${host}/catalog/*.avif",
+      ]
+    ])
+    parameter1 = null
+    parameter2 = null
+  }]
+}

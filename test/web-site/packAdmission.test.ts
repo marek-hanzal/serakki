@@ -8,7 +8,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const playground = vi.hoisted(() => ({
 	projectId: "website-fixture",
-	packUrl: "https://pack.example.test/public/website-fixture/releases/release/pack.json",
+	packUrl: "https://pack.example.test/public/website-fixture/pack.json",
 	packHash: "",
 }));
 
@@ -93,7 +93,7 @@ describe("website pack admission", () => {
 			expect(demo.game.config.meta.board.width).toBe(2);
 			expect(demo.game.config.start.spaces[0]?.templateUid).toBe("website-demo");
 			expect(demo.game.getResourceUrlFn("hero")).toBe(
-				"https://pack.example.test/public/website-fixture/releases/release/hero.avif",
+				`https://pack.example.test/public/website-fixture/assets/${"a".repeat(64)}.avif`,
 			);
 			expect(demo.game.resources).toEqual(pack.resources);
 			const seed = await Effect.runPromise(createEditorDemoSeedFx());
@@ -104,7 +104,7 @@ describe("website pack admission", () => {
 			});
 			expect(seed.projects[0]?.config.start.spaces[0]?.templateUid).toBe("authored-start");
 			expect(seed.resources[0]?.source).toEqual({
-				url: "https://pack.example.test/public/website-fixture/releases/release/hero.avif",
+				url: `https://pack.example.test/public/website-fixture/assets/${"a".repeat(64)}.avif`,
 			});
 			expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
 				playground.packUrl,

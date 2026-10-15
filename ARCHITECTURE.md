@@ -322,13 +322,19 @@ deploying the Function. Kysely retains migration history and database locks;
 script execution never owns another schema history or a gameplay data model.
 [`web-deployment`](src/web-deployment/fx/publishWebFx.ts) is repository tooling
 excluded from shipped imports. It compares local SHA-256/length with live Bunny
-directory metadata and streams only missing or changed files, retaining old
-objects. It owns publication sequencing without another local cache or manifest.
+directory metadata and streams only missing or changed files. It retains old
+web bundles but removes obsolete hashed bodies only inside published projects,
+after current manifests and cache invalidation succeed. It owns publication sequencing without another local cache or manifest.
 Its read-only plan shares admission/comparison with publication and performs no writes.
+Comparison runs at most four targets at once, each with serial directory requests.
+Uploads use drained batches of eight for one target at a time. Full local SHA-256
+admission is retained; no hash is trusted solely from a filename or mtime.
 The API's embedded publication remains pending. After immutable media uploads
-succeed, the publisher uploads the readiness receipt, publishes HTML and purges
-the CDN. It makes no API activation request; PostgreSQL keeps its active catalog
-until a separate activation mechanism is introduced. Built-game metadata/media
+succeed, the publisher uploads the readiness receipt, publishes current manifests
+and HTML, purges frontend zones and invalidates only mutable channel documents. It makes no API activation request; PostgreSQL keeps its active catalog
+until a separate activation mechanism is introduced. Its DB-selected expected
+hash does not follow a replaced current pack automatically; client refresh cannot
+settle that deferred Game integration. Built-game metadata/media
 are prepared locally; the
 API never converts or proxies their bytes. Infrastructure plan/apply requires
 the prebuilt API archive and migration program.
@@ -345,18 +351,22 @@ Container/alias cleanup belongs to the invoking command; the shared proxy remain
 [`game-pack`](src/game-pack/schema/GamePackSchema.ts) owns one native/hosted compiled
 configuration schema, shared semantic admission and its HTTP integrity-checked reader.
 Editor projects are private source inputs; Game only reads compiled pack.json.
-Native and hosted builds contain flat UID-named media beside the pack; delivery
-locations never enter configuration. Game API reads the active descriptor
-and immutable manifest URL from PostgreSQL, then validates its hash and exact
+Native builds contain flat UID-named media beside the pack. Hosted delivery keeps
+that exact manifest but resolves media to project-scoped `assets/<body-hash>.avif|ogg`;
+UIDs and body hashes already live in its resource inventory. Delivery locations
+never enter configuration. Game API reads the active descriptor
+and current manifest URL from PostgreSQL, then validates its hash and exact
 project identity before returning loaded gameplay. Site uses the same producer
 and reader for its own project; prerendered HTML retains build-derived copy and
 image metadata. Four frontend zones contain application documents/assets;
-three independent distribution zones contain project-scoped immutable release
-directories with the common pack and flat media. Public distributes Mini and landing packs, Premium distributes
+three independent distribution zones contain each project's current `pack.json`
+and content-addressed `assets/`, deduplicated only within that project. Public distributes Mini and landing packs, Premium distributes
 Serakki with zone-wide token protection, and Community starts empty and anonymous.
 Each channel has its own Storage/Pull Zone; anonymous hosts cannot expose premium
-files. Each release directory is addressed by the exact pack hash. Native and hosted
-readers share the build format; save formats remain independent. Official
+files. Asset bodies have one-year CDN/browser caching; changed bytes get a new URL
+while their resource UID stays unchanged. Current manifests keep short caching
+and are invalidated on publication. No release archive or assets sidecar exists.
+Native and hosted readers share the build format; save formats remain independent. Official
 authoring projects remain local: publication contains completed-game metadata
 only and never seeds Studio projects. Existing hosted authoring data remains
 independent. Infrastructure supplies the API with all three channel origins and
@@ -366,9 +376,10 @@ trailing slash. [`pack-catalog`](src/pack-catalog/README.md) reads live S3 folde
 full `pack.json`; its root sidecar describes only the channel, never a game list.
 My's authenticated catalog endpoint accepts only configured CDN roots and uses
 server-only read-only storage credentials; it neither writes SQL nor activates
-Game publication. Current manifests publish after all immutable assets and
-retain matching immutable release snapshots for acquired clients. Landing packs
-have no current game manifest and stay out of discovery. Public catalog previews
+Game publication. Current manifests publish after all immutable assets. A client
+with an older build may require a refresh after publication; old pack snapshots
+and retired media are not retained. Landing packs live under reserved
+`site/<project>/pack.json`, with no root game manifest, and stay out of discovery. Public catalog previews
 live in reserved `catalog/`; Premium delivery excludes only these AVIFs and its
 channel sidecar from token protection. My shows Premium/Free/Community tabs using
 Editor presentation primitives. License admission and Premium token issuance

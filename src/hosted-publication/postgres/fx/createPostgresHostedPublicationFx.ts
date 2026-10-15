@@ -55,7 +55,7 @@ export const createPostgresHostedPublicationFx = Effect.fn("createPostgresHosted
 						pack.projectRevision !== game.descriptor.projectRevision
 					)
 						return yield* Effect.fail(
-							new Error("Published game metadata differs from its immutable pack."),
+							new Error("Published game metadata differs from its pack."),
 						);
 					return [
 						{

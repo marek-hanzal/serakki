@@ -274,3 +274,31 @@ run "mail_dns_preserves_returned_type_value_and_priority" {
     error_message = "Bunny must publish actual Resend record types, values and MX priorities with names relative to the existing zone."
   }
 }
+
+run "immutable_assets_keep_long_cache_without_opening_premium" {
+  command = apply
+
+  assert {
+    condition = alltrue([
+      for key, rule in bunnynet_pullzone_edgerule.assets :
+      rule.enabled && rule.pullzone == bunnynet_pullzone.public[key].id && rule.match_type == "MatchAll" && length(rule.actions) == 3 &&
+      rule.actions[0].type == "OverrideCacheTime" && rule.actions[0].parameter1 == "31536000" &&
+      rule.actions[1].type == "OverrideBrowserCacheTime" && rule.actions[1].parameter1 == "31536000" &&
+      rule.actions[2].type == "SetResponseHeader" && rule.actions[2].parameter1 == "Cache-Control" && rule.actions[2].parameter2 == "${key == "premium" ? "private" : "public"}, max-age=31536000, immutable"
+    ])
+    error_message = "Hashed assets require one-year edge/browser caching without any authentication bypass action."
+  }
+
+  assert {
+    condition = alltrue([
+      for key, rule in bunnynet_pullzone_edgerule.assets :
+      length(rule.triggers) == 1 && rule.triggers[0].type == "Url" && rule.triggers[0].match_type == "MatchAny" &&
+      toset(rule.triggers[0].patterns) == toset(flatten([
+        for host in [local.hosts[key], "${bunnynet_pullzone.public[key].name}.${bunnynet_pullzone.public[key].cdn_domain}"] : [
+          "https://${host}/*/assets/*.avif", "https://${host}/*/assets/*.ogg", "https://${host}/catalog/*.avif"
+        ]
+      ])) && bunnynet_pullzone.public[key].cache_expiration_time == 300 && bunnynet_pullzone.public[key].cache_expiration_time_browser == 60
+    ])
+    error_message = "Long caching is restricted to project assets and catalog covers; mutable JSON must retain short caching."
+  }
+}

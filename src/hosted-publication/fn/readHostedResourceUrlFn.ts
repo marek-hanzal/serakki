@@ -1,9 +1,11 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 
-/** HTTP delivery resolves the same flat UID filename beside the admitted pack. */
+/** Packs share immutable bodies only inside their project's delivery prefix. */
 export const readHostedResourceUrlFn = (
 	packUrl: string,
-	resource: Pick<ProjectResourceSchema.Type, "type" | "uid">,
-) =>
-	`${packUrl.replace(/pack\.json(?:[?#].*)?$/, "")}${encodeURIComponent(readGameResourcePathFn(resource))}`;
+	resource: Pick<ProjectResourceSchema.Type, "type" | "version">,
+) => {
+	const project = packUrl.replace(/\/pack\.json(?:[?#].*)?$/, "/");
+	const extension = resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
+	return `${project}assets/${resource.version}.${extension}`;
+};

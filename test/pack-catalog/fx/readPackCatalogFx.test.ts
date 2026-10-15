@@ -74,9 +74,8 @@ it("discovers current manifests through real paginated S3 listing, takes channel
 		}),
 	);
 	fixture.files.set(`${stem}/pack.json`, body);
-	fixture.files.set(`${stem}/releases/${hash}/pack.json`, body);
 	fixture.files.set("catalog/a.avif", "public cover");
-	fixture.files.set("landing/releases/old/pack.json", "no current game");
+	fixture.files.set("site/landing/pack.json", "landing without a root game manifest");
 	fixture.files.set("publication-receipts/a.json", "not a game");
 	const catalog = await Effect.runPromise(catalogFx(fixture.endpoint));
 	const first = await Effect.runPromise(catalog.readFx("https://public.example.test"));
@@ -86,13 +85,13 @@ it("discovers current manifests through real paginated S3 listing, takes channel
 		projectId: id,
 		title: "First",
 		hash,
-		packUrl: `https://public.example.test/${encodeURIComponent(stem)}/releases/${hash}/pack.json`,
+		packUrl: `https://public.example.test/${encodeURIComponent(stem)}/pack.json`,
 		coverUrl: `https://public.example.test/catalog/${"a".repeat(64)}.avif`,
 	});
 	expect(fixture.requests.some((request) => request.includes("continuation-token="))).toBe(true);
 	expect(
 		fixture.requests.some(
-			(request) => request.includes("/releases/") || request.endsWith(".avif"),
+			(request) => request.includes("/site/landing/") || request.endsWith(".avif"),
 		),
 	).toBe(false);
 	fixture.files.set("new/pack.json", JSON.stringify(packFn("new", "Added live")));

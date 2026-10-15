@@ -43,7 +43,7 @@ const publicationFx = (id: string, hash: string) =>
 			resources,
 		});
 		const packHash = createHash("sha256").update(pack).digest("hex");
-		const packUrl = `https://assets.test/releases/${packHash}/pack.json?manifest=${encodeURIComponent(pack)}`;
+		const packUrl = `https://assets.test/${encodeURIComponent(id)}/pack.json?manifest=${encodeURIComponent(pack)}`;
 		return {
 			games: [
 				{

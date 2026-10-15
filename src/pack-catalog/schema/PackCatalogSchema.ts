@@ -14,8 +14,13 @@ export const PackCatalogSchema = z
 		games: z.array(
 			z.strictObject({
 				projectId: IdSchema.refine(
-					(id) => id !== "catalog",
-					"The catalog namespace is reserved for public discovery.",
+					(id) =>
+						![
+							"catalog",
+							"site",
+							"publication-receipts",
+						].includes(id),
+					"This namespace is reserved for channel metadata.",
 				),
 				title: z.string().min(1),
 				runtime: GameRuntimeEnumSchema,

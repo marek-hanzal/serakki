@@ -60,7 +60,7 @@ describe("immutable game pack admission", () => {
 	it("admits the exact manifest and rejects changed bytes or another project before game input escapes", async () => {
 		const fetchFn = vi.fn<typeof fetch>(async () => new Response(body));
 		const props = {
-			url: "https://pack.test/public/fixture/releases/release/pack.json",
+			url: "https://pack.test/public/fixture/pack.json",
 			expectedHash,
 			expectedProjectId: "fixture",
 			fetchFn,

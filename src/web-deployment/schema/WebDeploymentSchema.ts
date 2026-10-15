@@ -5,6 +5,9 @@ const storageSchema = z.object({
 	id: z.number().int().positive(),
 	bucket: z.string().min(1),
 	pullzone: z.number().int().positive(),
+	cdn: z.url({
+		protocol: /^https$/,
+	}),
 });
 
 export const WebDeploymentSchema = z.strictObject({

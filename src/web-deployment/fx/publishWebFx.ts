@@ -6,6 +6,8 @@ import { Clock, Effect, Exit, Fiber } from "effect";
 import { z } from "zod";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { WebDeploymentError } from "../error/WebDeploymentError";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
+import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
 import type { WebDeploymentSchema } from "../schema/WebDeploymentSchema";
 
@@ -19,13 +21,15 @@ const targets = [
 	"community",
 ] as const;
 type Target = (typeof targets)[number];
-const isDiscoveryFn = (target: Target, remote: string) =>
-	(remote === "catalog.json" || /^[^/]+\/pack\.json$/.test(remote)) &&
+const uploadConcurrency = 8;
+const isChannelFn = (target: Target) =>
 	[
 		"premium",
 		"public",
 		"community",
 	].includes(target);
+const isDiscoveryFn = (target: Target, remote: string) =>
+	isChannelFn(target) && (remote === "catalog.json" || remote.endsWith("/pack.json"));
 const zoneSchema = z.object({
 	Name: z.string(),
 	Password: z.string().min(1),
@@ -57,6 +61,7 @@ interface Destination {
 	readonly baseUrl: string;
 	readonly files: readonly File[];
 	readonly missing: Set<string>;
+	readonly obsolete: string[];
 	uploaded: number;
 	uploadedBytes: number;
 }
@@ -151,14 +156,41 @@ const requestFx = (http: Http, url: string, init: RequestInit, description: stri
 			}),
 	});
 
+// Response headers end requestFx's wait. The body needs its own cancellation
+// owner so another target's failure cannot leave a sibling transfer running.
 const readJsonFx = (response: Response, description: string) =>
-	Effect.tryPromise({
-		try: (): Promise<unknown> => response.json(),
-		catch: () =>
-			new WebDeploymentError({
-				message: `${description} returned invalid JSON.`,
+	Effect.acquireUseRelease(
+		Effect.try({
+			try: () => {
+				if (response.body === null) throw new Error("Missing response body.");
+				return response.body.getReader();
+			},
+			catch: () =>
+				new WebDeploymentError({
+					message: `${description} returned no readable JSON.`,
+				}),
+		}),
+		(reader) =>
+			Effect.tryPromise({
+				try: async (): Promise<unknown> => {
+					const decoder = new TextDecoder();
+					let text = "";
+					while (true) {
+						const chunk = await reader.read();
+						if (chunk.done) break;
+						text += decoder.decode(chunk.value, {
+							stream: true,
+						});
+					}
+					return JSON.parse(text + decoder.decode());
+				},
+				catch: () =>
+					new WebDeploymentError({
+						message: `${description} returned invalid JSON.`,
+					}),
 			}),
-	});
+		(reader) => Effect.tryPromise(() => reader.cancel()).pipe(Effect.ignore),
+	);
 
 const objectUrlFn = (destination: Destination, path: string) =>
 	`${destination.baseUrl}${path.split("/").map(encodeURIComponent).join("/")}`;
@@ -167,7 +199,7 @@ const objectUrlFn = (destination: Destination, path: string) =>
 const settleBatchFx = <A>(effects: readonly Effect.Effect<A, WebDeploymentError>[]) =>
 	Effect.gen(function* () {
 		const exits = yield* Effect.all(effects.map(Effect.exit), {
-			concurrency: 4,
+			concurrency: uploadConcurrency,
 		});
 		for (const exit of exits)
 			if (Exit.isFailure(exit)) return yield* Effect.failCause(exit.cause);
@@ -242,6 +274,61 @@ const preflightTargetFx = (
 		);
 	});
 
+// One admitted remote directory determines both upload reuse and narrowly scoped
+// cleanup. Transport errors never enter this plan as an apparently empty listing.
+const compareDirectoryFn = (
+	target: Target,
+	directory: string,
+	files: readonly File[],
+	entries: z.infer<typeof listingSchema>,
+) => {
+	const prefix = directory ? `${directory}/` : "";
+	const remoteFiles = new Map(
+		entries.map((entry) => [
+			entry.ObjectName,
+			entry,
+		]),
+	);
+	const missing: string[] = [];
+	for (const file of files.filter(
+		({ remote }) => dirname(remote).replace(/^\.$/, "") === directory,
+	)) {
+		const remote = remoteFiles.get(file.remote.slice(prefix.length));
+		if (
+			!remote ||
+			remote.IsDirectory ||
+			remote.Length !== file.size ||
+			!remote.Checksum ||
+			!/^[a-f0-9]{64}$/i.test(remote.Checksum) ||
+			remote.Checksum.toUpperCase() !== file.checksum
+		)
+			missing.push(file.remote);
+	}
+	const obsolete: string[] = [];
+	// Only a published project's current manifest grants ownership of its flat
+	// hash namespace. Other projects, web bundles and arbitrary files stay intact.
+	if (
+		isChannelFn(target) &&
+		directory.endsWith("/assets") &&
+		files.some(({ remote }) => remote === `${directory.slice(0, -"assets".length)}pack.json`)
+	) {
+		const current = new Set(files.map(({ remote }) => remote));
+		for (const entry of entries) {
+			const remote = `${prefix}${entry.ObjectName}`;
+			if (
+				!entry.IsDirectory &&
+				/^[a-f0-9]{64}\.(?:avif|ogg)$/.test(entry.ObjectName) &&
+				!current.has(remote)
+			)
+				obsolete.push(remote);
+		}
+	}
+	return {
+		missing,
+		obsolete,
+	};
+};
+
 const resolveDestinationFx = (
 	http: Http,
 	config: WebDeploymentSchema.Type,
@@ -252,6 +339,11 @@ const resolveDestinationFx = (
 ) =>
 	Effect.gen(function* () {
 		const directories = new Set(files.map(({ remote }) => dirname(remote).replace(/^\.$/, "")));
+		// Empty inventories still own an assets directory that may need cleanup.
+		if (isChannelFn(target))
+			for (const file of files)
+				if (file.remote.endsWith("/pack.json"))
+					directories.add(`${file.remote.slice(0, -"pack.json".length)}assets`);
 		let compared = 0;
 		return yield* withProgressFx(
 			`Comparing Bunny ${target}`,
@@ -288,6 +380,7 @@ const resolveDestinationFx = (
 					password: zone.data.Password,
 					baseUrl: `https://${zone.data.StorageHostname}/${encodeURIComponent(zone.data.Name)}/`,
 					missing: new Set<string>(),
+					obsolete: [],
 					uploaded: 0,
 					uploadedBytes: 0,
 				};
@@ -321,26 +414,10 @@ const resolveDestinationFx = (
 								message: `Invalid ${target} storage listing.`,
 							}),
 						);
-					const remoteFiles = new Map(
-						parsed.data.map((entry) => [
-							entry.ObjectName,
-							entry,
-						]),
-					);
-					for (const file of files.filter(
-						({ remote }) => dirname(remote).replace(/^\.$/, "") === directory,
-					)) {
-						const remote = remoteFiles.get(file.remote.slice(prefix.length));
-						if (
-							!remote ||
-							remote.IsDirectory ||
-							remote.Length !== file.size ||
-							!remote.Checksum ||
-							!/^[a-f0-9]{64}$/i.test(remote.Checksum) ||
-							remote.Checksum.toUpperCase() !== file.checksum
-						)
-							destination.missing.add(file.remote);
-					}
+					const plan = compareDirectoryFn(target, directory, files, parsed.data);
+					for (const remote of plan.missing) destination.missing.add(remote);
+					destination.obsolete.push(...plan.obsolete);
+
 					compared += 1;
 				}
 				return destination;
@@ -429,7 +506,7 @@ const reportFx = (
 			const totalBytes = included.reduce((sum, { size }) => sum + size, 0);
 			uploadedBytes += bytes;
 			logFn(
-				`${destination.target}: ${planOnly ? "would upload" : "uploaded"} ${count} files / ${bytes} bytes; skipped ${included.length - count} files / ${totalBytes - bytes} bytes.`,
+				`${destination.target}: ${planOnly ? "would upload" : "uploaded"} ${count} files / ${bytes} bytes; skipped ${included.length - count} files / ${totalBytes - bytes} bytes; ${planOnly ? "would remove" : "removed"} ${destination.obsolete.length} project assets.`,
 			);
 		}
 		logFn(
@@ -490,25 +567,38 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 				}),
 		});
 	}
-	for (const target of [
-		"premium",
-		"public",
-		"community",
-	] as const) {
+	// Admit every manifest and its complete hashed body set before any cloud I/O;
+	// cleanup can only follow a manifest whose references were verified locally.
+	for (const target of targets.filter(isChannelFn)) {
 		const files = filesByTarget.get(target) ?? [];
-		for (const file of files.filter(({ remote }) => /^[^/]+\/pack\.json$/.test(remote))) {
-			const release = `${file.remote.slice(0, -"pack.json".length)}releases/${file.checksum.toLowerCase()}/pack.json`;
-			if (
-				!files.some(
-					(candidate) =>
-						candidate.remote === release && candidate.checksum === file.checksum,
-				)
-			)
-				return yield* Effect.fail(
+		for (const file of files.filter(({ remote }) => remote.endsWith("/pack.json"))) {
+			const text = yield* readLocalFx(file.path);
+			yield* Effect.try({
+				try: () => {
+					const pack = GamePackSchema.parse(JSON.parse(text));
+					const prefix = file.remote.slice(0, -"pack.json".length);
+					if (prefix.split("/").at(-2) !== encodeGameProjectFileStemFn(pack.projectId))
+						throw new Error("Pack identity differs from its directory.");
+					for (const resource of pack.resources) {
+						const extension =
+							resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
+						const body = files.find(
+							({ remote }) =>
+								remote === `${prefix}assets/${resource.version}.${extension}`,
+						);
+						if (
+							body === undefined ||
+							body.size !== resource.size ||
+							body.checksum.toLowerCase() !== resource.version
+						)
+							throw new Error("Missing or changed pack asset.");
+					}
+				},
+				catch: () =>
 					new WebDeploymentError({
-						message: `Missing immutable release for ${target} current pack.`,
+						message: `Invalid ${target} pack or assets: ${file.remote}.`,
 					}),
-				);
+			});
 		}
 	}
 	const publication = yield* hashFileFx(config.publicationFile);
@@ -534,10 +624,12 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 				message: "Publication receipt does not match the build.",
 			}),
 		);
-	const destinations: Destination[] = [];
-	for (const target of targets)
-		destinations.push(
-			yield* resolveDestinationFx(
+	// Zones own serial directory reads. Only this outer limit admits comparisons,
+	// so target and directory concurrency cannot multiply into an unbounded burst.
+	const destinations = yield* Effect.forEach(
+		targets,
+		(target) =>
+			resolveDestinationFx(
 				http,
 				config,
 				apiKey,
@@ -545,7 +637,10 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 				filesByTarget.get(target) ?? [],
 				logFn,
 			),
-		);
+		{
+			concurrency: 4,
+		},
+	);
 	yield* reportFx(destinations, receiptPath, config.environment, true, logFn);
 	if (planOnly) return;
 	for (const destination of destinations) {
@@ -562,9 +657,9 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 		yield* withProgressFx(
 			`Uploading ${destination.target} assets`,
 			Effect.gen(function* () {
-				for (let index = 0; index < assets.length; index += 4)
+				for (let index = 0; index < assets.length; index += uploadConcurrency)
 					yield* settleBatchFx(
-						assets.slice(index, index + 4).map((file) =>
+						assets.slice(index, index + uploadConcurrency).map((file) =>
 							uploadFileFx(http, destination, file, (bytes) => {
 								streamedBytes += bytes;
 							}),
@@ -591,7 +686,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 			: Effect.void,
 		logFn,
 	);
-	// Mutable discovery pointers become visible only after every referenced release and cover settles.
+	// Current manifests become visible only after every referenced body and cover settles.
 	for (const destination of destinations) {
 		const current = destination.files.filter(
 			({ remote }) =>
@@ -631,31 +726,81 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 		);
 	}
 	for (const destination of destinations) {
-		// Retrying an interrupted deploy must also recover a purge after already-uploaded bytes.
-		yield* withProgressFx(
-			`Purging ${destination.target} CDN cache`,
-			Effect.gen(function* () {
-				const purge = yield* requestFx(
-					http,
+		// Retry invalidation even when bytes already match after an interrupted deploy.
+		// Channel purges name mutable documents only, preserving all hashed media cache.
+		const urls = isChannelFn(destination.target)
+			? destination.files
+					.filter(({ remote }) => isDiscoveryFn(destination.target, remote))
+					.map(
+						({ remote }) =>
+							`https://api.bunny.net/purge?${new URLSearchParams({
+								url: `${config.storage[destination.target].cdn}/${remote.split("/").map(encodeURIComponent).join("/")}`,
+								async: "false",
+							})}`,
+					)
+			: [
 					`https://api.bunny.net/pullzone/${config.storage[destination.target].pullzone}/purgeCache`,
-					{
-						method: "POST",
-						headers: {
-							AccessKey: apiKey,
+				];
+		yield* withProgressFx(
+			`Purging ${destination.target} CDN metadata`,
+			Effect.gen(function* () {
+				for (const url of urls) {
+					const purge = yield* requestFx(
+						http,
+						url,
+						{
+							method: "POST",
+							headers: {
+								AccessKey: apiKey,
+							},
 						},
-					},
-					`Purge ${destination.target} cache`,
-				);
-				if (!purge.ok)
-					return yield* Effect.fail(
-						new WebDeploymentError({
-							message: `Purge ${destination.target} cache failed (HTTP ${purge.status}).`,
-						}),
+						`Purge ${destination.target} cache`,
 					);
+					if (!purge.ok)
+						return yield* Effect.fail(
+							new WebDeploymentError({
+								message: `Purge ${destination.target} cache failed (HTTP ${purge.status}).`,
+							}),
+						);
+				}
 			}),
 			logFn,
 		);
 	}
+	// The new documents are visible before old project bodies are removed. Older
+	// clients may need a refresh; archives and retention windows are deliberately absent.
+	for (const destination of destinations) {
+		if (destination.obsolete.length === 0) continue;
+		let removed = 0;
+		yield* withProgressFx(
+			`Cleaning ${destination.target} project assets`,
+			Effect.gen(function* () {
+				for (const remote of destination.obsolete) {
+					const response = yield* requestFx(
+						http,
+						objectUrlFn(destination, remote),
+						{
+							method: "DELETE",
+							headers: {
+								AccessKey: destination.password,
+							},
+						},
+						`Delete ${destination.target} obsolete asset`,
+					);
+					if (!response.ok && response.status !== 404)
+						return yield* Effect.fail(
+							new WebDeploymentError({
+								message: `Delete ${destination.target} obsolete asset failed (HTTP ${response.status}).`,
+							}),
+						);
+					removed += 1;
+				}
+			}),
+			logFn,
+			() => `${removed}/${destination.obsolete.length} files removed`,
+		);
+	}
+
 	yield* reportFx(destinations, receiptPath, config.environment, false, logFn);
 });
 

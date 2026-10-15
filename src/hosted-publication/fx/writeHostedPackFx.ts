@@ -2,7 +2,6 @@ import { Effect, FileSystem, Path } from "effect";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import type { GameDirectory } from "~/game-directory/type/GameDirectory";
 import { copyGameDirectoryFx } from "~/game-directory/fx/copyGameDirectoryFx";
-import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 
 export namespace writeHostedPackFx {
@@ -19,7 +18,7 @@ export namespace writeHostedPackFx {
 	}
 }
 
-/** Publishes exact Build bytes; hosted delivery never compiles config or transforms media. */
+/** Publishes exact Build bytes, sharing content-addressed media only within one project. */
 export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 	directory,
 	baseUrl,
@@ -45,8 +44,9 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 		return `${url.href.replace(/\/+$/, "")}/`;
 	});
 	const hash = directory.contentHash;
-	const relative = `${encodeGameProjectFileStemFn(directory.packageId)}/releases/${hash}/pack.json`;
-	const release = path.dirname(path.join(outputDirectory, relative));
+	const prefix = encodeGameProjectFileStemFn(directory.packageId);
+	const relative = `${prefix}/pack.json`;
+	const project = path.dirname(path.join(outputDirectory, relative));
 	yield* fs.makeDirectory(outputDirectory, {
 		recursive: true,
 	});
@@ -63,19 +63,24 @@ export const writeHostedPackFx = Effect.fn("writeHostedPackFx")(function* ({
 				});
 				if (copied.contentHash !== hash)
 					return yield* Effect.fail(new Error("The Build changed before publication."));
-				if (yield* fs.exists(release)) {
-					if ((yield* hashGameDirectoryFx(release)) !== hash)
-						return yield* Effect.fail(
-							new Error("The existing release differs from its pack."),
-						);
-				} else {
-					yield* fs.makeDirectory(path.dirname(release), {
-						recursive: true,
-					});
-					yield* fs.rename(temporary, release);
-				}
-				const source = yield* fs.readFileString(path.join(release, "pack.json"));
+				const manifest = path.join(temporary, "pack.json");
+				const source = yield* fs.readFileString(manifest);
 				const pack = yield* Effect.try(() => GamePackSchema.parse(JSON.parse(source)));
+				const destination = path.join(project, "pack.json");
+				const assets = path.join(project, "assets");
+				yield* fs.makeDirectory(assets, {
+					recursive: true,
+				});
+				// The private copy has verified every body. Move those exact bytes before
+				// publishing the manifest; unchanged resources retain their URL across publications.
+				for (const resource of copied.resources) {
+					const source = path.join(temporary, path.basename(resource.path));
+					yield* fs.rename(
+						source,
+						path.join(assets, `${resource.version}${path.extname(resource.path)}`),
+					);
+				}
+				yield* fs.rename(manifest, destination);
 				const url = yield* Effect.try(
 					() => new URL(relative.split("/").map(encodeURIComponent).join("/"), base).href,
 				);

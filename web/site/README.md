@@ -461,10 +461,10 @@ Decorative props have no ambient movement. Footer lighting is static.
 [`game/serakki-web`](../../game/serakki-web/README.md) is the only authored game input.
 The website builds its private Editor project, admits the resulting compiled pack
 through `readGameDirectoryFx`, and publishes it with the same `writeHostedPackFx`
-producer as hosted Game. Its immutable manifest
-lives under `public.dev.serakki.dev/<project-id>/releases/<hash>/pack.json`
-for dev and `public.serakki.dev` for prod; media uses flat encoded-UID filenames beside that manifest. The compiled config, published
-resource catalog, exact release hash/URL and web bindings become
+producer as hosted Game. Its current manifest
+lives under `public.dev.serakki.dev/site/<project-id>/pack.json`
+for dev and `public.serakki.dev` for prod; media uses `assets/<body-hash>.avif|ogg` inside that project. The reserved `site/` namespace stays outside game discovery. The compiled config, published
+resource catalog, exact pack hash/URL and web bindings become
 `.out/website-playground/data.json`, injected into both browser builds for prerendered
 copy and native image URLs. Board, production and Editor acquisitions fetch that
 manifest through `readGamePackFx` and verify its exact bytes and project identity
@@ -484,7 +484,7 @@ Each role selects exactly one Image whose authored `Title` matches it, such as
 `hero`, `marek`, `animal`, `animal-corrupted` or `world-unicorn`. Build embeds these titles in the compiled resource inventory; the website reads
 that inventory. Only Images participate, so an Artwork with the same
 title cannot select a page illustration. Extra Images may remain unused.
-UIDs retain resource identity. The website owns layout; HTTP delivery resolves each flat UID filename beside the pack. `animal` and `animal-corrupted`
+UIDs retain resource identity. The website owns layout; HTTP delivery resolves each body hash into the project's assets directory. `animal` and `animal-corrupted`
 are interchangeable normal/corrupted poses.
 
 There are no authored UID maps for boards or lines. The website names its own slots:
@@ -524,7 +524,7 @@ Native Editor exit reloads only this frame; changes last for that document lifet
 Large illustrations are Images rather than Artwork so the packer's 512px limit does
 not resize them. The source project also owns the author portrait and Hero.
 `writeHostedPackFx` copies the completed Build pack and every declared AVIF/Ogg
-body unchanged into the release directory. There is no separate web media conversion. Board Artwork keeps its existing 512px
+body unchanged into the project's content-addressed assets directory. There is no separate web media conversion. Board Artwork keeps its existing 512px
 ceiling; Images keep their source dimensions. Landing illustrations, Boards and
 the browser Editor share the same published resource URL. There are no role-specific
 size variants, mobile candidates or `srcset`; CSS owns displayed dimensions.
@@ -537,12 +537,13 @@ Lazy decorative `ArtworkImage` instances default to low fetch priority; an expli
 priority still wins. Native image markup remains available without JavaScript.
 Both discovery compositions pass native lazy loading to the shared `ItemArtwork`,
 including composite layers, so SSR does not preload their below-the-fold images.
-Imported visuals and audio retain flat encoded resource-UID filenames. The pack
-records their final byte sizes and hashes without storing URLs. Delivery resolves
-known filenames relative to the immutable pack directory; both compositions and
-offscreen decoding use the same resolution. Changed media changes the pack hash
-and release directory while retaining its resource UID.
-Hosting owns cache headers. `build/fx/writeWebsiteMediaFx.ts` generates only the
+The pack records resource UIDs, final byte sizes and hashes without storing URLs.
+HTTP delivery resolves each body to `assets/<hash>.avif|ogg` inside the project;
+both compositions and offscreen decoding use the same URL. Equal bodies share
+that URL; a config-only change uploads no media again. Changed media creates a new
+URL while retaining its UID. Hosting gives hashed media a one-year immutable
+browser/CDN cache. There is one current `pack.json`; deployment removes retired
+project assets and old clients may need a refresh. `build/fx/writeWebsiteMediaFx.ts` generates only the
 site-specific Mini JPEG illustration, PNG icons and ICO from the Unicorn/Icon.
 The social Board screenshot is copied unchanged from `web/site/public`, without a
 game project or screenshot capture dependency during build. These presentation

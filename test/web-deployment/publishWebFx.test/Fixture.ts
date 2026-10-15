@@ -5,11 +5,50 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { once } from "node:events";
 import { Effect } from "effect";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { publishWebFx } from "~/web-deployment/fx/publishWebFx";
 import { WebDeploymentSchema } from "~/web-deployment/schema/WebDeploymentSchema";
 
 export const checksumFn = (data: Uint8Array | string) =>
 	createHash("sha256").update(data).digest("hex");
+export const manifestFn = (id: string, media: string, title = id) =>
+	JSON.stringify({
+		projectId: id,
+		version: "1.0",
+		serakki: SerakkiAppVersion,
+		projectRevision: 1,
+		config: GameConfigSchema.parse({
+			meta: {
+				id,
+				title,
+				runtime: "mini",
+				board: {
+					width: 1,
+					height: 1,
+				},
+			},
+			items: {},
+			resources: {
+				hero: "hero",
+			},
+			templates: [],
+			start: {
+				currentSpace: 0,
+				spaces: [],
+			},
+		}),
+		resources: [
+			{
+				uid: "hero",
+				title: "Hero",
+				type: "image",
+				size: Buffer.byteLength(media),
+				version: checksumFn(media),
+			},
+		],
+	});
+
 export const targets = [
 	"site",
 	"my",
@@ -52,12 +91,12 @@ export async function createFixtureFn() {
 		"public",
 		new Map([
 			[
-				"project/media/picture.avif",
+				`project/assets/${checksumFn("synthetic media")}.avif`,
 				"synthetic media",
 			],
 			[
-				`project/releases/${checksumFn('{"synthetic":"manifest"}')}/pack.json`,
-				'{"synthetic":"manifest"}',
+				"project/pack.json",
+				manifestFn("project", "synthetic media"),
 			],
 		]),
 	);
@@ -65,12 +104,12 @@ export async function createFixtureFn() {
 		"premium",
 		new Map([
 			[
-				"premium-project/media/secret.avif",
+				`premium-project/assets/${checksumFn("premium media")}.avif`,
 				"premium media",
 			],
 			[
-				`premium-project/releases/${checksumFn('{"synthetic":"premium manifest"}')}/pack.json`,
-				'{"synthetic":"premium manifest"}',
+				"premium-project/pack.json",
+				manifestFn("premium-project", "premium media"),
 			],
 		]),
 	);
@@ -96,8 +135,6 @@ export async function createFixtureFn() {
 			}),
 		);
 	}
-	files.get("public")?.set("project/pack.json", '{"synthetic":"manifest"}');
-	files.get("premium")?.set("premium-project/pack.json", '{"synthetic":"premium manifest"}');
 
 	const remote = new Map<string, RemoteFile>();
 	const events: Event[] = [];
@@ -105,6 +142,8 @@ export async function createFixtureFn() {
 	const faults = {
 		listStatus: 0,
 		zoneHostname: "storage.bunnycdn.com",
+		deleteStatus: 0,
+		purgeStatus: 0,
 	};
 	let putHookFn: ((path: string) => Promise<number>) | undefined;
 	const server = createServer(async (request, response) => {
@@ -135,8 +174,8 @@ export async function createFixtureFn() {
 			});
 			return;
 		}
-		if (path.startsWith("/pullzone/")) {
-			finishFn(200, {});
+		if (path.startsWith("/pullzone/") || path.startsWith("/purge?")) {
+			finishFn(faults.purgeStatus || 200, {});
 			return;
 		}
 
@@ -176,6 +215,11 @@ export async function createFixtureFn() {
 					checksum: checksumFn(body).toUpperCase(),
 				});
 			}
+			finishFn(status, {});
+			return;
+		}
+		if (method === "DELETE") {
+			const status = faults.deleteStatus || (remote.delete(decoded) ? 200 : 404);
 			finishFn(status, {});
 			return;
 		}
@@ -221,7 +265,7 @@ export async function createFixtureFn() {
 					pullzone: index + 101,
 					region: "DE",
 					endpoint: "ignored S3 URL",
-					cdn: null,
+					cdn: `https://serakki-dev-${target}.b-cdn.net`,
 				},
 			]),
 		),
@@ -253,6 +297,7 @@ export async function createFixtureFn() {
 		});
 	return {
 		config,
+		requestFn,
 		files,
 		remote,
 		events,

@@ -190,7 +190,7 @@ export const readPackCatalogFx = ({ url, s3, bucket }: readPackCatalogFx.Props) 
 						version: pack.version,
 						hash,
 						packUrl: new URL(
-							`${encodeURIComponent(prefix.slice(0, -1))}/releases/${hash}/pack.json`,
+							`${encodeURIComponent(prefix.slice(0, -1))}/pack.json`,
 							base,
 						).href,
 						...(cover === undefined

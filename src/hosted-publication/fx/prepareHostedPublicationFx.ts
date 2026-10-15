@@ -1,4 +1,3 @@
-import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { readHostedResourceUrlFn } from "../fn/readHostedResourceUrlFn";
 import { createHash } from "node:crypto";
 import { Effect, FileSystem, Option, Path } from "effect";
@@ -134,23 +133,23 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 		});
 		const resources = pack.resources;
 		const stem = encodeGameProjectFileStemFn(pack.projectId);
-		if (stem === "catalog")
+		if (
+			[
+				"catalog",
+				"site",
+				"publication-receipts",
+			].includes(stem)
+		)
 			return yield* Effect.fail(
-				new Error("The catalog namespace is reserved for public discovery."),
+				new Error("This namespace is reserved for channel metadata."),
 			);
-		// This full manifest is the folder's current pack, not an entry in a second game index.
-		// Immutable releases remain snapshots for already acquired clients.
-		yield* fileSystem.copyFile(
-			path.join(pending, channel, stem, "releases", hash, "pack.json"),
-			path.join(pending, channel, stem, "pack.json"),
-		);
 		const cover = readGamePackCoverFn(pack);
 		if (cover !== undefined) {
 			yield* fileSystem.makeDirectory(path.join(pending, channel, "catalog"), {
 				recursive: true,
 			});
 			yield* fileSystem.copyFile(
-				path.join(pending, channel, stem, "releases", hash, readGameResourcePathFn(cover)),
+				path.join(pending, channel, stem, "assets", `${cover.version}.avif`),
 				path.join(pending, channel, "catalog", `${cover.version}.avif`),
 			);
 		}
