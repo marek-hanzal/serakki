@@ -307,7 +307,7 @@ projects and saves are retained. Built-game metadata/media are prepared locally;
 API never converts or proxies their bytes. Infrastructure plan/apply requires
 the prebuilt API archive and migration program.
 
-`argc web-preview` builds inside Docker and composes the same API with local
+`argc preview-web` builds inside Docker and composes the same API with local
 HTTPS product origins through host Portless. Only its API container receives
 cloud dev database/S3 configuration after the build; its pre-listen migration
 uses the canonical runner. Preview does not apply infrastructure or activate

@@ -6,5 +6,5 @@ ENV SERAKKI_MISE_ACTIVE=1
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm mise exec node npm -- npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
-RUN mise exec node npm argc jq -- bash Argcfile.sh web-preview-build
+RUN mise exec node npm argc jq -- bash Argcfile.sh preview-web-build
 ENTRYPOINT ["mise", "exec", "node", "npm", "argc", "jq", "--", "bash", "Argcfile.sh"]

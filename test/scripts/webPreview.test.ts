@@ -28,7 +28,7 @@ const runFn = (env: NodeJS.ProcessEnv = {}) => {
 		"bash",
 		[
 			"Argcfile.sh",
-			"web-preview",
+			"preview-web",
 		],
 		{
 			cwd: root,

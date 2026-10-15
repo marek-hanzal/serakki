@@ -1176,8 +1176,8 @@ web-migration-build() (
 )
 
 # @cmd Build the Docker preview artifacts without cloud credentials
-web-preview-build() (
-	_infra_no_arguments web-preview-build "$@"
+preview-web-build() (
+	_infra_no_arguments preview-web-build "$@"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
 	_web_environment preview
@@ -1197,14 +1197,14 @@ web-preview-build() (
 )
 
 # @cmd Serve the built static preview documents inside Docker
-web-preview-frontends() (
-	_infra_no_arguments web-preview-frontends "$@"
+preview-web-frontends() (
+	_infra_no_arguments preview-web-frontends "$@"
 	exec node .out/web/preview/server/serve.mjs
 )
 
 # @cmd Migrate cloud dev and serve the built preview API inside Docker
-web-preview-api() (
-	_infra_no_arguments web-preview-api "$@"
+preview-web-api() (
+	_infra_no_arguments preview-web-api "$@"
 	_web_environment preview
 	export SERAKKI_MY_ORIGIN="$VITE_SERAKKI_MY_URL" SERAKKI_GAME_ORIGIN="$VITE_SERAKKI_GAME_URL" SERAKKI_STUDIO_ORIGIN="$VITE_SERAKKI_STUDIO_URL"
 	node .out/web/preview/migration/migrate.mjs
@@ -1220,9 +1220,9 @@ NODE
 )
 
 # @cmd Build and run local HTTPS applications/API in Docker against cloud dev
-web-preview() (
-	_infra_no_arguments web-preview "$@"
-	if [[ "$(uname -s)" != Darwin ]]; then echo 'web-preview supports macOS only.' >&2; return 1; fi
+preview-web() (
+	_infra_no_arguments preview-web "$@"
+	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL BUNNYNET_API_KEY NEON_API_KEY
 	docker info --format '{{.ServerVersion}}' >/dev/null

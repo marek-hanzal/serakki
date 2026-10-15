@@ -50,7 +50,7 @@ and native directory capabilities are absent in this first hosted composition.
 
 ## Build and deployment
 
-`argc web-preview` builds the current sources in Docker, serves local HTTPS
+`argc preview-web` builds the current sources in Docker, serves local HTTPS
 Site/My/Game/Studio documents and runs the same API bundle against cloud dev.
 Portless supplies the `.serakki.localhost:1355` product origins without manual
 DNS or port configuration. The API retains cloud dev's active catalog and media;

@@ -27,7 +27,7 @@ dev|prod` checks public HTTPS and anonymous Pack access/denial after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.
 
-`argc web-preview` builds the current checkout inside Docker and starts Site,
+`argc preview-web` builds the current checkout inside Docker and starts Site,
 My, Game, Studio and the canonical API against cloud **dev**. This preview is
 macOS-only. Docker Desktop (or another running Docker engine) and Portless
 must be available on the host.
