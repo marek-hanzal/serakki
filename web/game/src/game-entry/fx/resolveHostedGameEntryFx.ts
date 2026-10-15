@@ -1,0 +1,30 @@
+import { Effect } from "effect";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import type { GameEntrySchema } from "../schema/GameEntrySchema";
+
+/** Direct entry resolves the same explicit default as My without acquiring another product. */
+export const resolveHostedGameEntryFx = Effect.fn("resolveHostedGameEntryFx")(
+	(entry: GameEntrySchema.Type) =>
+		Effect.gen(function* () {
+			const storage = yield* GameDirectoryStorage;
+			const packages = yield* storage.listFx;
+			const selected =
+				entry.packageId === undefined
+					? packages.find((candidate) => candidate.isDefault)
+					: packages.find((candidate) => candidate.packageId === entry.packageId);
+			if (selected === undefined)
+				return yield* Effect.fail(new Error("The requested game is unavailable."));
+			const saves = yield* GameSaveStorage;
+			const slots = entry.newGame
+				? yield* saves.listFx({
+						packageId: selected.packageId,
+					})
+				: [];
+			return {
+				packageId: selected.packageId,
+				title: selected.title,
+				confirmNewGame: slots.some((slot) => slot.savedAt !== null),
+			};
+		}),
+);

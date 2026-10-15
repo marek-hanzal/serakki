@@ -1,16 +1,16 @@
 ---
 title: "Serakki Privacy Policy"
 version: "2026-10-15"
-description: "No tracking or telemetry. Local diagnostics and voluntary support explained."
+description: "No tracking. Desktop local diagnostics, hosted sandbox data and voluntary support explained."
 ---
 
-> The Serakki website does not track you, and Serakki Mini, the full game and the Editor do not send me telemetry or automatic crash reports. Hosting providers process requests to deliver the website and downloads. I receive personal data if you choose to contact me or send me files.
+> The Serakki website does not track you, and the desktop Serakki Mini, full game and Editor do not send me telemetry or automatic crash reports. The experimental hosted applications use the shared cloud sandbox described below. Hosting providers process requests to deliver the website and downloads. I receive personal data if you choose to contact me or send me files.
 
 ## 1. Who is responsible
 
 I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my business address at Mezirolí 309, 362 25 Nová Role, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
 
-I am the controller of personal data I receive and use for Serakki enquiries, support and legal obligations. This policy covers serakki.dev, Serakki Mini, the full Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
+I am the controller of personal data I receive and use for Serakki enquiries, support and legal obligations. This policy covers serakki.dev and its hosted applications, Serakki Mini, the full Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
 
 ## 2. Website: no tracking or cookies
 
@@ -22,7 +22,7 @@ Interactive previews run in your browser. Their temporary project and gameplay s
 
 The website at serakki.dev and its hosted development deployments are delivered through Bunny Storage and CDN. Bunny processes the technical request information needed to deliver them. CDN request logs are available to me with IP anonymisation enabled; they are used for delivery troubleshooting, not visitor profiling.
 
-The hosted API runs on Neon. Its current hello and health endpoints do not receive gameplay or project uploads or implement a user login flow. Bunny and Neon also process service information under their own notices.
+The experimental hosted My, Game and Studio applications use a shared sandbox through the Neon API. Project edits, Notes, saves and settings are stored in Neon. Hosted Game also sends bounded technical diagnostics and may store its latest failure snapshot, including game configuration and save state, for troubleshooting. Resource objects use Bunny Storage and signed delivery URLs. There is no login or user isolation in this prototype: sandbox project and game data can be read or changed by other visitors. These applications are separate from the temporary landing-page previews. Bunny and Neon also process service information under their own notices.
 
 Mini download links lead to GitHub Releases. Following them sends a request to GitHub, whose privacy notice applies to its delivery and logging. I do not maintain a visitor or download history identifying you.
 
@@ -32,7 +32,7 @@ Mini download links lead to GitHub Releases. Following them sends a request to G
 
 ## 4. Offline applications and local files
 
-Serakki Mini, the full game and the Editor do not automatically send me usage data, gameplay history, diagnostic reports or your files. Playing does not require a Serakki account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to a Serakki service.
+The desktop Serakki Mini, full game and Editor do not automatically send me usage data, gameplay history, diagnostic reports or your files. Playing does not require a Serakki account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to a Serakki service.
 
 The applications automatically write local technical logs for troubleshooting. A failed game session can also leave a local incident snapshot with game data. These files stay on your device unless you share them. Local logging is separate from the voluntary Export Diagnostics action described below.
 
@@ -68,7 +68,7 @@ Contact and diagnostic sharing are voluntary. You can browse and play without se
 
 ## 8. Purposes and legal grounds
 
-I use submitted information only as needed to answer enquiries, investigate technical problems, fix defects, handle complaints and privacy requests, or establish, exercise or defend legal claims. I do not sell personal data or use support correspondence for advertising. I do not make decisions about you through automated decision-making or profiling.
+Hosted sandbox content is used to provide its project, gameplay and settings functions and troubleshoot failures. I use support information only as needed to answer enquiries, investigate technical problems, fix defects, handle complaints and privacy requests, or establish, exercise or defend legal claims. I do not sell personal data or use support correspondence for advertising. I do not make decisions about you through automated decision-making or profiling.
 
 Under the GDPR, the legal grounds depend on the request: legitimate interests in responding to enquiries, troubleshooting and protecting legal claims (Article 6(1)(f)); performing a contract or taking steps you request before a contract (Article 6(1)(b)), where applicable; and complying with legal obligations (Article 6(1)(c)). Browsing, downloading or sending a message is not treated as blanket consent to personal-data processing.
 

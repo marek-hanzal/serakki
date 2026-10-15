@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { basename, join } from "node:path";
+import { createHash } from "node:crypto";
+import { basename, dirname, join } from "node:path";
 
 const tool = basename(process.argv[1]);
 const args = process.argv.slice(2);
@@ -65,6 +66,14 @@ appendFileSync(
 );
 
 if (tool === "terraform" && args.includes("output")) {
+	if (args.at(-1) === "api") {
+		console.log(
+			JSON.stringify({
+				custom_url: "https://api.dev.example.test",
+			}),
+		);
+		process.exit(0);
+	}
 	console.log(
 		JSON.stringify(
 			Object.fromEntries(
@@ -87,7 +96,9 @@ if (tool === "terraform" && args.includes("output")) {
 }
 
 if (tool === "vite") {
-	const target = basename(process.cwd());
+	const configIndex = args.indexOf("--config");
+	const target =
+		configIndex === -1 ? basename(process.cwd()) : basename(dirname(args[configIndex + 1]));
 	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
 	const outIndex = args.indexOf("--outDir");
 	const output = outIndex === -1 ? join(root, ".out/website/client") : args[outIndex + 1];
@@ -109,13 +120,29 @@ if (tool === "vite") {
 	}
 }
 
+if (tool === "tsx" && args.includes("web-publication")) {
+	const output = args[args.indexOf("--output") + 1];
+	const content = "{}";
+	const hash = createHash("sha256").update(content).digest("hex");
+	mkdirSync(join(output, "content/publication-receipts"), {
+		recursive: true,
+	});
+	writeFileSync(join(output, "publication.json"), content);
+	writeFileSync(
+		join(output, "content/publication-receipts", `${hash}.json`),
+		JSON.stringify({
+			hash,
+		}),
+	);
+}
+
 if (tool === "curl") {
 	const url = args.at(-1);
-	if (url.includes("api.dev")) console.log('{"status":"ok"}');
-	else
-		console.log(
-			"<title>Serakki</title>Hello from Serakki My Studio Game\nHello from Serakki Studio\nHello from Serakki Game",
-		);
+	if (url.endsWith("/publication/activate")) {
+		if (process.env.FAIL_WEB_ACTIVATION === "1") process.exit(22);
+		console.log(args[args.indexOf("-d") + 1]);
+	} else if (url.includes("api.dev")) console.log('{"status":"ok"}');
+	else console.log("<title>Serakki My Studio Game</title>");
 }
 
 if (tool === "bunny" && args.slice(0, 3).join(" ") === "storage files upload") {

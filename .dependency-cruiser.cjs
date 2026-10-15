@@ -1,7 +1,7 @@
 const activeCodePattern = "^(?:src|electron|shared|web/[^/]+/(?:src|build))(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|web/[^/]+/(?:src|build))(?:/|$)";
 const repositoryToolingPattern =
-	"^(?:src/(?:serakki-utils|translation-tooling|application-build/plugin)|web/[^/]+/build)(?:/|$)";
+	"^(?:src/(?:serakki-utils|translation-tooling|application-build/(?:plugin|config))|web/[^/]+/build)(?:/|$)";
 const applicationEntrypointPattern = "^src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$";
 const fnOperationPattern = "^(?:src|web/[^/]+/(?:src|build))/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
 const fxOperationPattern = "^(?:src|web/[^/]+/(?:src|build))/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
@@ -53,6 +53,9 @@ module.exports = {
 					applicationEntrypointPattern,
 					"^web/site/src/router[.]tsx$",
 					"^web/site/src/editor-demo/ui/main[.]tsx$",
+					"^web/my/src/launcher/ui/main[.]tsx$",
+					"^web/game/src/game-entry/ui/main[.]tsx$",
+					"^web/studio/src/studio-entry/ui/main[.]tsx$",
 					"^web/api/src/main[.]ts$",
 					"^web/[^/]+/build/main[.]ts$",
 					"^web/[^/]+/(?:vite|editor-demo[.]vite)[.]config[.]ts$",

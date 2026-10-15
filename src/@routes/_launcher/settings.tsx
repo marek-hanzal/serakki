@@ -1,15 +1,13 @@
+import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
 import { createFileRoute, Outlet, useNavigate, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useMemo } from "react";
-import { match } from "ts-pattern";
 
 import { BackButton } from "~/ui/ui/BackButton";
 import { ButtonLink } from "~/ui/ui/Button";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { ModelProvider } from "~/application-settings/ui/ModelContext";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
-
-const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const sections = [
 	{
@@ -108,66 +106,7 @@ export const Route = createFileRoute("/_launcher/settings")({
 							<Outlet />
 						</div>
 
-						<div
-							className="min-h-6 text-center text-sm"
-							data-ui="SettingsStatus"
-						>
-							{match(model.status)
-								.with(
-									{
-										kind: "pending",
-										action: "window-mode",
-									},
-									() => <p className="text-accent">Applying window mode…</p>,
-								)
-								.with(
-									{
-										kind: "navigation-error",
-									},
-									({ error }) => (
-										<p className="text-danger">
-											Navigation failed: {errorMessageFn(error)}
-										</p>
-									),
-								)
-								.with(
-									{
-										kind: "pending",
-										action: "cheat-tools",
-									},
-									() => <p className="text-accent">Saving Cheat tools…</p>,
-								)
-								.with(
-									{
-										kind: "pending",
-										action: "exit",
-									},
-									() => null,
-								)
-								.with(
-									{
-										kind: "save-error",
-									},
-									({ error, label }) => (
-										<p className="text-danger">
-											{label} update failed: {errorMessageFn(error)}
-										</p>
-									),
-								)
-								.with(
-									{
-										kind: "saved",
-									},
-									({ label }) => <p className="text-muted">{label} saved.</p>,
-								)
-								.with(
-									{
-										kind: "idle",
-									},
-									() => null,
-								)
-								.exhaustive()}
-						</div>
+						<SettingsStatus />
 
 						<BackButton
 							cursorIntent={model.blocked ? "progress" : undefined}

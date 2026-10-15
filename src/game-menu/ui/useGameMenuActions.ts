@@ -3,7 +3,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { useNavigate } from "@tanstack/react-router";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useRef, useState } from "react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -14,6 +13,7 @@ import type { GameMenuAction, GameMenuPhase } from "~/game-menu/type/GameMenuCon
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
+import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -25,8 +25,8 @@ export namespace useGameMenuActions {
 		readonly confirmingReset: boolean;
 		readonly setConfirmingResetFn: (value: boolean) => void;
 		readonly closeFn: () => void;
-		readonly requestSettingsFn: () => void;
-		readonly requestCheatsFn: () => void;
+		readonly requestSettingsFn?: () => void;
+		readonly requestCheatsFn?: () => void;
 		readonly requestMainMenuFn: () => void;
 		readonly requestSaveFn: () => void;
 		readonly requestLoadFn: (slot: GameSaveSlotSchema.Type) => void;
@@ -38,16 +38,18 @@ export namespace useGameMenuActions {
 /**
  * Orchestrates menu intent without taking Game lifecycle ownership. Local save
  * remains an exact-Game command; save-and-exit requests the application
- * close handshake; leave/reset delegate resource mutation to action-route
- * loaders; settings/cheats are navigation only. The action claim serializes
+ * close handshake; leave/reset delegate resource mutation to the selected host;
+ * settings/cheats are navigation only. The action claim serializes
  * these paths until their command or navigation request settles.
  */
 export const useGameMenuActions = ({
 	game,
 	phase,
+	navigation,
 }: {
 	readonly game: Game;
 	readonly phase: GameMenuPhase;
+	readonly navigation: GameMenuNavigation;
 }): useGameMenuActions.Output => {
 	const menu = useGameMenuControl();
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
@@ -60,7 +62,6 @@ export const useGameMenuActions = ({
 	}, [
 		game,
 	]);
-	const navigateFn = useNavigate();
 	const commandAtom = gameMenuCommandAtom(game);
 	const [commandResult, runCommandFn] = useAtom(commandAtom);
 	const [confirmingReset, setConfirmingResetFn] = useState(false);
@@ -134,35 +135,9 @@ export const useGameMenuActions = ({
 			});
 	};
 
-	const requestSettingsFn = () =>
-		requestNavigationFn("settings", () =>
-			navigateFn({
-				to: "/settings",
-			}),
-		);
-
-	const requestCheatsFn = () =>
-		requestNavigationFn("cheats", () =>
-			navigateFn({
-				to: "/game/$packageId/cheats",
-				params: {
-					packageId: game.directory.packageId,
-				},
-			}),
-		);
-
-	const requestMainMenuFn = () =>
-		requestNavigationFn("main-menu", () =>
-			navigateFn({
-				to: "/game/$packageId/action/leave",
-				params: {
-					packageId: game.directory.packageId,
-				},
-				search: {
-					destination: "main-menu",
-				},
-			}),
-		);
+	const settingsFn = navigation.settingsFn;
+	const cheatsFn = navigation.cheatsFn;
+	const requestMainMenuFn = () => requestNavigationFn("main-menu", navigation.mainMenuFn);
 
 	const requestLoadFn = (slot: GameSaveSlotSchema.Type) =>
 		requestNavigationFn("load", async () => {
@@ -189,15 +164,7 @@ export const useGameMenuActions = ({
 				);
 				return;
 			}
-			return navigateFn({
-				to: "/game/$packageId/action/load",
-				params: {
-					packageId: game.directory.packageId,
-				},
-				search: {
-					slot,
-				},
-			});
+			return navigation.loadFn(slot);
 		});
 
 	const requestSaveFn = () => {
@@ -210,15 +177,7 @@ export const useGameMenuActions = ({
 		runCommandFn("save-and-exit");
 	};
 
-	const requestHardResetFn = () =>
-		requestNavigationFn("hard-reset", () =>
-			navigateFn({
-				to: "/game/$packageId/action/reset",
-				params: {
-					packageId: game.directory.packageId,
-				},
-			}),
-		);
+	const requestHardResetFn = () => requestNavigationFn("hard-reset", navigation.hardResetFn);
 
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
@@ -302,8 +261,12 @@ export const useGameMenuActions = ({
 		confirmingReset,
 		setConfirmingResetFn,
 		closeFn: menu.closeFn,
-		requestSettingsFn,
-		requestCheatsFn,
+		requestSettingsFn:
+			settingsFn === undefined
+				? undefined
+				: () => requestNavigationFn("settings", settingsFn),
+		requestCheatsFn:
+			cheatsFn === undefined ? undefined : () => requestNavigationFn("cheats", cheatsFn),
 		requestMainMenuFn,
 		requestSaveFn,
 		requestLoadFn,

@@ -5,6 +5,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { isGameSaveCheckpointDueFn } from "~/game-persistence/fn/isGameSaveCheckpointDueFn";
 
 class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 	readonly operation: string;
@@ -32,11 +33,6 @@ export namespace FilesystemGameSaveFiles {
 		readonly bytes: Uint8Array;
 	}
 }
-const intervals = {
-	"5-min": 300_000,
-	"30-min": 1_800_000,
-	"4-hour": 14_400_000,
-} as const;
 
 /** All slots share one package lock; each timestamp is published atomically with its bytes. */
 export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSaveFilesFx")(
@@ -166,7 +162,13 @@ export const createFilesystemGameSaveFilesFx = Effect.fn("createFilesystemGameSa
 						"4-hour",
 					] as const) {
 						const savedAt = yield* timestampFx(directory, checkpoint);
-						if (savedAt === null || now - savedAt >= intervals[checkpoint])
+						if (
+							isGameSaveCheckpointDueFn({
+								slot: checkpoint,
+								savedAt,
+								nowMs: now,
+							})
+						)
 							yield* replaceFx(directory, checkpoint, bytes, now);
 					}
 				}),

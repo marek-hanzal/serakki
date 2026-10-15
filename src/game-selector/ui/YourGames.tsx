@@ -1,3 +1,4 @@
+import { useMatchRoute } from "@tanstack/react-router";
 import {
 	FileJson2,
 	FilePlus2,
@@ -130,6 +131,13 @@ const CatalogActionCard = ({
 
 /** Owns launcher actions around independent installed-game and Editor-project panels. */
 export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => {
+	const matchRouteFn = useMatchRoute();
+	const openingProject = matchRouteFn({
+		to: "/editor/$projectId",
+		pending: true,
+		fuzzy: true,
+		includeSearch: false,
+	});
 	const [collection, setCollectionFn] = useState<Collection>("games");
 	const [createOpen, setCreateOpenFn] = useState(false);
 	const [projectToDelete, setProjectToDeleteFn] = useState<Extract<
@@ -243,6 +251,7 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 					data-ui="YourGamesRowsScroll"
 				>
 					<YourGamesList
+						openingProjectId={openingProject ? openingProject.projectId : undefined}
 						collection={collection}
 						blocked={blocked}
 						projects={visibleProjects}

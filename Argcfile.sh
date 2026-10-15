@@ -1000,6 +1000,9 @@ typecheck() {
 	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p web/site/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p web/api/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	for target in my game studio; do
+		tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
+	done
 }
 
 # @cmd Validate the complete active dependency graph
@@ -1077,7 +1080,122 @@ check() {
 	fi
 }
 
-# @cmd Build the site, three hello pages and the bundled Neon API without cloud credentials
+_web_environment() {
+	local environment="$1" domain target name origin
+	case "$environment" in dev | prod | local) ;; *) echo 'Expected dev, prod or local.' >&2; return 2 ;; esac
+	if [[ "$environment" == local ]]; then
+		export VITE_SERAKKI_API_URL=http://127.0.0.1:4177/api
+		export VITE_SERAKKI_MY_URL=http://127.0.0.1:4174
+		export VITE_SERAKKI_GAME_URL=http://127.0.0.1:4175
+		export VITE_SERAKKI_STUDIO_URL=http://127.0.0.1:4176
+	else
+		domain="$(jq -er '.domain' infra/app.json)" || return $?
+		for target in api my game studio; do
+			name="$(jq -er --arg environment "$environment" --arg target "$target" '.dns[$environment][$target]' infra/app.json)" || return $?
+			origin="https://$name.$domain"
+			case "$target" in
+				api) export VITE_SERAKKI_API_URL="$origin/api" ;;
+				my) export VITE_SERAKKI_MY_URL="$origin" ;;
+				game) export VITE_SERAKKI_GAME_URL="$origin" ;;
+				studio) export VITE_SERAKKI_STUDIO_URL="$origin" ;;
+			esac
+		done
+	fi
+	export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
+}
+
+# @cmd Build and typecheck one hosted application without cloud credentials
+# @arg environment! Target environment: dev, prod or local
+# @arg target! Hosted application: my, game, studio or api
+web-target-build() (
+	local environment="${1:-}" target="${2:-}" output
+	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local> <my|game|studio|api>' >&2; return 2; fi
+	case "$target" in my | game | studio | api) ;; *) echo 'Expected my, game, studio or api.' >&2; return 2 ;; esac
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY
+	_web_environment "$environment" || return $?
+	output="$PWD/.out/web/$environment/$target"
+	vite build --config "web/$target/vite.config.ts" --outDir "$output" --emptyOutDir
+	tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
+	if [[ "$target" == game && -d ".out/web-data/$environment/content" ]]; then
+		cp -R ".out/web-data/$environment/content" "$output/content"
+	fi
+)
+
+# @cmd Build and preview one hosted frontend against the local API
+# @arg target! Hosted frontend: my, game or studio
+web-target-preview() (
+	local target="${1:-}" port
+	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-target-preview <my|game|studio>' >&2; return 2; fi
+	case "$target" in my) port=4174 ;; game) port=4175 ;; studio) port=4176 ;; *) echo 'Expected my, game or studio.' >&2; return 2 ;; esac
+	web-target-build local "$target"
+	vite preview --config "web/$target/vite.config.ts" --outDir "$PWD/.out/web/local/$target" --host 127.0.0.1 --port "$port" --strictPort
+)
+
+# @cmd Build and serve the local hosted API using explicit DATABASE_URL and S3 environment
+web-api-preview() (
+	_infra_no_arguments web-api-preview "$@"
+	_web_environment local
+	export APP_ENV=local
+	export SERAKKI_MY_ORIGIN="$VITE_SERAKKI_MY_URL" SERAKKI_GAME_ORIGIN="$VITE_SERAKKI_GAME_URL" SERAKKI_STUDIO_ORIGIN="$VITE_SERAKKI_STUDIO_URL"
+	web-target-build local api
+	SERAKKI_API_BUNDLE="$PWD/.out/web/local/api/index.mjs" node --input-type=module <<'NODE'
+import { serve } from "@hono/node-server";
+import { pathToFileURL } from "node:url";
+const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
+serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4177 }, () => console.log("Serakki API: http://127.0.0.1:4177"));
+NODE
+)
+
+# @cmd Prepare canonical hosted game and Editor publication inputs and media
+# @arg environment! Target environment: dev, prod or local
+web-prepare() (
+	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-prepare <dev|prod|local>' >&2; return 2; fi
+	local environment="$1"
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY
+	_web_environment "$environment" || return $?
+	run_repo_utils web-publication --game-origin "$VITE_SERAKKI_GAME_URL" --output "$PWD/.out/web-data/$environment"
+)
+
+# @cmd Activate prepared local publication after the Game and API previews are running
+web-local-activate() (
+	_infra_no_arguments web-local-activate "$@"
+	local hash response
+	hash="$(shasum -a 256 .out/web-data/local/publication.json | awk '{print $1}')"
+	response="$(curl --fail --silent --show-error --header 'Content-Type: application/json' --data "{\"hash\":\"$hash\"}" http://127.0.0.1:4177/api/publication/activate)"
+	jq -e --arg hash "$hash" '.hash == $hash' <<<"$response" >/dev/null
+	echo 'Local hosted publication activated.'
+)
+
+# @cmd Start an isolated local PostgreSQL cluster for hosted regression checks
+# @option --bin <PATH> Directory containing PostgreSQL server binaries (otherwise PATH)
+web-test-db-start() (
+	local bin="${argc_bin:-}" data="$PWD/.out/web-test-db"
+	if [[ -z "$bin" ]]; then bin="$(dirname "$(command -v postgres)")"; fi
+	if [[ ! -x "$bin/postgres" ]]; then echo 'PostgreSQL server is required; pass --bin <directory>.' >&2; return 1; fi
+	mkdir -p "$data"
+	if [[ ! -f "$data/PG_VERSION" ]]; then
+		"$bin/initdb" -D "$data" --username=serakki --auth=trust --no-locale >/dev/null
+	fi
+	if ! "$bin/pg_ctl" -D "$data" status >/dev/null 2>&1; then
+		"$bin/pg_ctl" -D "$data" -l "$data/server.log" -o '-h 127.0.0.1 -p 55433 -k /tmp' -w start
+	fi
+	if [[ "$("$bin/psql" -h 127.0.0.1 -p 55433 -U serakki -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'serakki_web'")" != 1 ]]; then
+		"$bin/createdb" -h 127.0.0.1 -p 55433 -U serakki serakki_web
+	fi
+	echo 'DATABASE_URL=postgresql://serakki@127.0.0.1:55433/serakki_web'
+)
+
+# @cmd Stop the isolated hosted-test PostgreSQL cluster
+# @option --bin <PATH> Directory containing PostgreSQL server binaries (otherwise PATH)
+web-test-db-stop() (
+	local bin="${argc_bin:-}" data="$PWD/.out/web-test-db"
+	if [[ -z "$bin" ]]; then bin="$(dirname "$(command -v postgres)")"; fi
+	"$bin/pg_ctl" -D "$data" -m fast -w stop
+)
+
+# @cmd Build all hosted applications and the bundled Neon API without cloud credentials
 # @arg environment! Target environment: dev or prod
 web-build() (
 	local environment target output
@@ -1095,12 +1213,11 @@ web-build() (
 	mkdir -p "$output/site"
 	website-build
 	cp -R .out/website/client/. "$output/site/"
+	web-prepare "$environment"
 	for target in my studio game; do
-		mkdir -p "$output/$target"
-		cp "web/$target/index.html" "$output/$target/"
+		web-target-build "$environment" "$target"
 	done
-	(cd web/api && vite build --outDir "$output/api" --emptyOutDir)
-	tsc -p web/api/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	web-target-build "$environment" api
 	if [[ ! -f "$output/api/index.mjs" ]]; then
 		echo 'Missing bundled Neon API. No files were uploaded.' >&2
 		return 1
@@ -1147,7 +1264,7 @@ deploy() (
 _web_publish() (
 	set -euo pipefail
 	set +x
-	local environment="$1" output target phase file relative storage prefix zone pullzone
+	local environment="$1" output target phase file relative storage prefix zone pullzone hash receipt api activation
 	local -a uploads
 	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
 	: "${NEON_API_KEY:?Missing Neon API key in encrypted secrets}"
@@ -1169,6 +1286,7 @@ _web_publish() (
 			while IFS= read -r -d '' file; do
 				if [[ "$phase" == assets && "$file" == *.html || "$phase" == html && "$file" != *.html ]]; then continue; fi
 				relative="${file#"$output/$target/"}"
+				if [[ "$target" == game && "$relative" == content/publication-receipts/* ]]; then continue; fi
 				if [[ "$phase" == html ]]; then
 					bunny storage files upload "$file" --zone "$zone" --to "$relative" --checksum --output json >/dev/null
 				else
@@ -1182,6 +1300,17 @@ _web_publish() (
 			done <"$output/$target.files"
 			if [[ "${#uploads[@]}" -gt 0 ]]; then _web_wait_uploads "${uploads[@]}" || return $?; fi
 		done
+		if [[ "$phase" == assets ]]; then
+			# Only a complete media upload may admit the API's pending build publication.
+			hash="$(shasum -a 256 ".out/web-data/$environment/publication.json" | awk '{print $1}')"
+			receipt="content/publication-receipts/$hash.json"
+			jq -e --arg hash "$hash" '.hash == $hash' "$output/game/$receipt" >/dev/null
+			zone="$(printf '%s' "$storage" | jq -er '.game.id')"
+			bunny storage files upload "$output/game/$receipt" --zone "$zone" --to "$receipt" --checksum --output json >/dev/null
+			api="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json api | jq -er '.custom_url')"
+			activation="$(curl --fail --silent --show-error --max-time 120 -H 'Content-Type: application/json' -d "{\"hash\":\"$hash\"}" "$api/api/publication/activate")" || return $?
+			printf '%s' "$activation" | jq -e --arg hash "$hash" '.hash == $hash' >/dev/null
+		fi
 	done
 	for target in site my studio game; do
 		pullzone="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].pullzone')"
@@ -1213,7 +1342,7 @@ web-smoke() (
 			studio) title=Studio ;;
 			game) title=Game ;;
 			esac
-			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg "Hello from Serakki $title" >/dev/null
+			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg -i "<title>[^<]*Serakki[^<]*$title" >/dev/null
 		fi
 		printf 'HTTPS OK: %s\n' "$host"
 	done

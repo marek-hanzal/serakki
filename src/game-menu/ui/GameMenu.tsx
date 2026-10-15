@@ -5,13 +5,21 @@ import { match } from "ts-pattern";
 import type { Game } from "~/installed-game/type/Game";
 import { GameMenuDialog } from "~/game-menu/ui/GameMenuDialog";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 
 /** Renders the active game overlay through one explicit enter/open/exit lifecycle. */
-export const GameMenu = ({ game }: { readonly game: Game }) => {
+export const GameMenu = ({
+	game,
+	navigation,
+}: {
+	readonly game: Game;
+	readonly navigation: GameMenuNavigation;
+}) => {
 	const { phase } = useGameMenuControl();
 	const actions = useGameMenuActions({
 		game,
 		phase,
+		navigation,
 	});
 	const [notice, setNoticeFn] = useState<string | null>(null);
 	useEffect(() => {

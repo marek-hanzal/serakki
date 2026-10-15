@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { Command } from "effect/cli";
 
 import { GameDirectoryCommand } from "~/serakki-utils/command/GameDirectoryCommand";
+import { HostedPublicationCommand } from "~/serakki-utils/command/HostedPublicationCommand";
 import { RepositoryCommand } from "~/serakki-utils/command/RepositoryCommand";
 import { TranslationsCommand } from "~/serakki-utils/command/TranslationsCommand";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -11,6 +12,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 const SerakkiUtilsCommand = Command.make("serakki-utils").pipe(
 	Command.withSubcommands([
 		GameDirectoryCommand,
+		HostedPublicationCommand,
 		TranslationsCommand,
 		RepositoryCommand,
 	]),

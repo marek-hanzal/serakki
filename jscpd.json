@@ -5,10 +5,7 @@
 	"mode": "mild",
 	"path": [
 		"src",
-		"web/site/src",
-		"web/site/build",
-		"web/site/vite.config.ts",
-		"web/site/editor-demo.vite.config.ts"
+		"web"
 	],
 	"ignore": [
 		"**/*.test.ts",

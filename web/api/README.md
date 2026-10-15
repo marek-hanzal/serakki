@@ -1,9 +1,9 @@
 # Serakki API
 
 `src/main.ts` exports a Hono Fetch handler for Neon Functions (Node.js 24).
-`/` and `/api` return hello; `/health` returns `{ "status": "ok" }`.
-`argc web-build dev|prod` bundles Hono into `index.mjs` with Vite's Node SSR build;
-no local HTTP listener or `node_modules` upload is required.
+`/health` returns `{ "status": "ok" }` without database credentials or queries.
+`argc web-target-build dev|prod|local api` bundles one standalone `index.mjs`;
+no local listener or `node_modules` upload is required by the Function.
 
 The pinned Neon Terraform provider fork in `../terraform-provider-neon` owns
 Function deployment, managed Better Auth and custom-domain registration. Its
@@ -11,10 +11,61 @@ computed CNAME feeds Bunny DNS in Terraform. `argc web-build` also writes a
 deterministic `api.zip`; code/hash and env changes deploy in place. There is no
 CLI infrastructure fallback.
 
-This smoke API has no database queries, credentials, authentication, tenancy or
-storage behavior. Future request operations compose exact root `src/` owners
-with Hono/Effect. Media bytes go directly through private S3 or public CDN;
-conversion/build jobs stay outside the request runtime.
+The current product is one shared development sandbox without authentication or
+tenancy. Hono composes canonical root `src/` HTTP and domain owners. PostgreSQL
+stores Editor projects, Notes, resource locations, opaque save slots, scalar
+preferences, the latest incident, and active publication metadata. Connection
+resources may be reused; no process owns a cached project, save or client session.
+The first data request initializes tables under database locks. Importing the
+bundle, health checks and stateless `/api/client/open`/`close` never initialize data.
+
+Project mutations reuse canonical repository operations on a detached transaction
+snapshot and commit through the database-owned write boundary. Revision conflicts,
+Note timestamps, reference checks, deletion reconciliation and identity renames
+retain their existing semantics. Save bytes remain opaque. A package lock orders
+all save operations; savepoints preserve successful slots when a later checkpoint
+fails. Exact IDs are JSON-encoded database keys, and authored payloads are JSON
+text, preserving NUL and unpaired UTF-16 without PostgreSQL JSONB normalization.
+Versioned resource URLs have an indexed read projection maintained in that same
+project transaction. Redirects read one URL row; ordinary Item and Note edits
+do not rewrite unchanged URL projections.
+Project catalog listing reads only stored descriptors, without loading project
+config, Notes or resource inventories.
+
+The build embeds the validated wire publication from `SERAKKI_WEB_PUBLICATION`
+and its SHA-256 of the exact file bytes. A newly deployed bundle is only a
+candidate. `/api/games/list` and `/read` always read the active database
+publication; before first activation the catalog is empty. After media upload,
+`POST /api/publication/activate` with `{ "hash": "<candidate SHA-256>" }` verifies
+`SERAKKI_GAME_ORIGIN/content/publication-receipts/<hash>.json` using a bounded metadata
+GET, then atomically activates metadata and inserts initial Editor seeds.
+Missing receipts return 424; another candidate hash returns 409. Existing edits
+and durable deletion markers prevent later activation from replacing or
+resurrecting seeded projects.
+First insertion stamps seed creation/update time from the injected Clock.
+Catalog listing reads only persisted descriptors, and loading a game reads its
+own admitted snapshot. Activation publishes those projections atomically with
+the canonical publication and initial project seeds.
+
+Published media URLs point directly to Game CDN assets. `/api/media/editor`
+checks the exact resource/version and redirects to its CDN URL or a presigned
+private S3 GET. Creating a fresh project publishes only its tiny canonical
+placeholder Hero through S3 with one attempt and a ten-second abort timeout.
+User media import/replacement, native directory
+registration, Build, MCP and optimization are unavailable in this hosted
+composition. Node never proxies user media or performs image/audio conversion.
+
+Runtime configuration is `DATABASE_URL` plus `SERAKKI_MY_ORIGIN`,
+`SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN` and
+`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+CORS permits only the three configured product origins and supports the existing
+credentialed HTTP client. Neon injects the database URL; Terraform supplies
+storage configuration. Secrets never enter frontend builds.
+
+PostgreSQL regression suites use `SERAKKI_TEST_DATABASE_URL` for the explicit
+local test cluster and create disposable, isolated schemas. They cover revision
+contention, identity roundtrips, seed deletion markers, save settlement, and
+HTTP receipt admission with atomic publication/seed rollback.
 
 See [`../README.md`](../README.md) and
 [`../../infra/README.md`](../../infra/README.md).

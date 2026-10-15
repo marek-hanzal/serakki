@@ -2,20 +2,20 @@ import { Tx } from "~/translation/ui/Tx";
 import { match } from "ts-pattern";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowRight, LoaderCircle } from "lucide-react";
-import { useEffect, useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import { useEffect } from "react";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useGames } from "~/game-selector/ui/useGames";
-import { Button, ButtonLink, PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
+import { Button, ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
+import { MainMenu } from "~/launcher/ui/MainMenu";
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
@@ -52,9 +52,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 		const canExportDiagnostics =
 			AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canExport;
 		const { packageId, saves } = Route.useLoaderData();
-		const hasSave = saves.some((save) => save.savedAt !== null);
 		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
-		const [confirmingNewGame, setConfirmingNewGameFn] = useState(false);
 		const { state: catalogState } = useGames();
 		const [exitState, requestExitFn] = useAtom(MainMenuExitCommandAtom);
 		const [diagnosticsExportState, exportDiagnosticsFn] = useAtom(ExportDiagnosticsAtom);
@@ -64,7 +62,6 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 			packageId !== null &&
 			catalogState.type === "ready" &&
 			catalogState.games.some((directory) => directory.packageId === packageId);
-		const playUnavailable = catalogState.type !== "loading";
 
 		useEffect(() => {
 			const onKeyDownFn = (event: KeyboardEvent) => {
@@ -169,106 +166,34 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 					</div>
 				}
 			>
-				<nav
-					className="grid w-full gap-4 [&_button]:border-line/30 [&_a]:border-line/30"
-					data-ui="MainMenu"
-				>
-					{defaultPackageAvailable && packageId !== null ? (
-						<>
-							{canContinue && (
-								<PrimaryButtonLink
-									to="/action/load-game/$packageId"
-									preload={false}
-									params={{
-										packageId,
-									}}
-									className="main-menu-continue rounded-xl"
-								>
-									Continue <ArrowRight className="ml-2.5 size-[1.5625rem]" />
-								</PrimaryButtonLink>
-							)}
-							{hasSave ? (
-								<section data-ui="MainMenuNewGameConfirmation">
-									{confirmingNewGame ? (
-										<ButtonLink
-											className="main-menu-tinted-action w-full rounded-xl"
-											to="/action/load-game/$packageId"
-											params={{
-												packageId,
-											}}
-											search={{
+				<MainMenu
+					gameAvailable={defaultPackageAvailable}
+					catalogPending={catalogState.type === "loading"}
+					saves={saves}
+					renderGameLinkFn={({ children, className, newGame, primary }) => {
+						if (packageId === null) return null;
+						const Link = primary ? PrimaryButtonLink : ButtonLink;
+						return (
+							<Link
+								to="/action/load-game/$packageId"
+								params={{
+									packageId,
+								}}
+								search={
+									newGame
+										? {
 												newGame: true,
-											}}
-											preload={false}
-										>
-											New Game
-										</ButtonLink>
-									) : (
-										<Button
-											className="main-menu-tinted-action w-full rounded-xl"
-											onClick={() => setConfirmingNewGameFn(true)}
-										>
-											New Game
-										</Button>
-									)}
-									<AnimatePresence initial={false}>
-										{confirmingNewGame && (
-											<motion.div
-												key="cancel"
-												initial={{
-													height: 0,
-													opacity: 0,
-												}}
-												animate={{
-													height: "auto",
-													opacity: 1,
-												}}
-												exit={{
-													height: 0,
-													opacity: 0,
-												}}
-												transition={{
-													duration: 0.18,
-													ease: "easeOut",
-												}}
-												className="overflow-hidden"
-											>
-												<div className="pt-3">
-													<Button
-														className="main-menu-tinted-action w-full rounded-xl"
-														onClick={() =>
-															setConfirmingNewGameFn(false)
-														}
-													>
-														Cancel
-													</Button>
-												</div>
-											</motion.div>
-										)}
-									</AnimatePresence>
-								</section>
-							) : (
-								<PrimaryButtonLink
-									to="/action/load-game/$packageId"
-									params={{
-										packageId,
-									}}
-									preload={false}
-									className="rounded-xl"
-								>
-									New Game
-								</PrimaryButtonLink>
-							)}
-						</>
-					) : (
-						<PrimaryButton
-							className="rounded-xl"
-							cursorIntent={playUnavailable ? "not-allowed" : "progress"}
-							disabled
-						>
-							{playUnavailable ? "Play unavailable" : "Preparing Play…"}
-						</PrimaryButton>
-					)}
+											}
+										: {}
+								}
+								preload={false}
+								className={className}
+							>
+								{children}
+							</Link>
+						);
+					}}
+				>
 					<ButtonLink
 						to="/games"
 						className="main-menu-tinted-action rounded-xl"
@@ -369,7 +294,7 @@ export const Route = createFileRoute("/_launcher/main-menu")({
 							() => <p className="text-center text-sm text-muted">Exit requested.</p>,
 						)
 						.otherwise(() => null)}
-				</nav>
+				</MainMenu>
 			</LauncherPageLayout>
 		);
 	},

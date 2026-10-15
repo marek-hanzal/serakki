@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
-import { useMatchRoute } from "@tanstack/react-router";
 import {
 	FolderKanban,
 	FolderOpen,
@@ -45,14 +44,23 @@ const ProjectUpdatedAt = ({ updatedAtMs }: { readonly updatedAtMs: number }) => 
 	);
 };
 
+export namespace YourGamesList {
+	export interface Navigation {
+		readonly gameHrefFn: (packageId: string) => string;
+		readonly projectHrefFn: (projectId: string) => string;
+	}
+}
+
 interface YourGamesListProps {
+	readonly navigation?: YourGamesList.Navigation;
+	readonly openingProjectId?: string;
 	readonly collection: "games" | "projects";
 	readonly actionCards: ReactNode;
 	readonly blocked: boolean;
 	readonly projects: ReadonlyArray<ProjectCandidate>;
 	readonly state: GameDirectoryCatalog.State;
 	readonly importCard: useGameDirectorySelectorActions.ImportCard;
-	readonly onDeleteProjectFn: (
+	readonly onDeleteProjectFn?: (
 		candidate: Extract<
 			ProjectCandidate,
 			{
@@ -62,8 +70,68 @@ interface YourGamesListProps {
 	) => void;
 	readonly onDismissInvalidProjectFn?: (root: string) => void;
 	readonly onOpenProjectFolderFn?: (root: string) => void;
-	readonly onRemoveGameDirectoryFn: (packageId: string) => void;
+	readonly onRemoveGameDirectoryFn?: (packageId: string) => void;
 }
+
+/** Hosts may navigate across documents without mounting the desktop route/session owners. */
+const CatalogOpenLink = ({
+	children,
+	blocked,
+	id,
+	kind,
+	navigation,
+}: {
+	readonly children: ReactNode;
+	readonly blocked: boolean;
+	readonly id: string;
+	readonly kind: "game" | "project";
+	readonly navigation?: YourGamesList.Navigation;
+}) => {
+	if (navigation !== undefined) {
+		const href = kind === "game" ? navigation.gameHrefFn(id) : navigation.projectHrefFn(id);
+		return (
+			<a
+				href={blocked ? undefined : href}
+				className="your-games-card-open cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
+				{...readDataUiFn({
+					dataUi: "YourGamesCardOpen",
+					state: {
+						disabled: blocked,
+					},
+				})}
+			>
+				{children}
+			</a>
+		);
+	}
+	return kind === "game" ? (
+		<LinkButtonLink
+			to="/action/load-game/$packageId"
+			params={{
+				packageId: id,
+			}}
+			preload={false}
+			disabled={blocked}
+			className="your-games-card-open"
+			data-ui="YourGamesCardOpen"
+		>
+			{children}
+		</LinkButtonLink>
+	) : (
+		<LinkButtonLink
+			to="/editor/$projectId/editor/items/list"
+			params={{
+				projectId: id,
+			}}
+			preload={false}
+			disabled={blocked}
+			className="your-games-card-open"
+			data-ui="YourGamesCardOpen"
+		>
+			{children}
+		</LinkButtonLink>
+	);
+};
 
 const GamePreview = ({
 	iconUrl,
@@ -117,22 +185,20 @@ const GameDirectoryCardContent = ({
 	blocked,
 	locked,
 	onRemoveFn,
+	navigation,
 }: {
 	readonly directory: GameDirectoryDescriptor;
 	readonly blocked: boolean;
 	readonly locked: boolean;
-	readonly onRemoveFn: (packageId: string) => void;
+	readonly onRemoveFn?: (packageId: string) => void;
+	readonly navigation?: YourGamesList.Navigation;
 }) => (
 	<>
-		<LinkButtonLink
-			to="/action/load-game/$packageId"
-			preload={false}
-			params={{
-				packageId: directory.packageId,
-			}}
-			disabled={blocked || locked}
-			className="your-games-card-open"
-			data-ui="YourGamesCardOpen"
+		<CatalogOpenLink
+			id={directory.packageId}
+			kind="game"
+			blocked={blocked || locked}
+			navigation={navigation}
 		>
 			<GamePreview
 				iconUrl={directory.iconUrl}
@@ -165,8 +231,8 @@ const GameDirectoryCardContent = ({
 					</p>
 				</div>
 			) : null}
-		</LinkButtonLink>
-		{directory.source === "user" ? (
+		</CatalogOpenLink>
+		{directory.source === "user" && onRemoveFn !== undefined ? (
 			<LinkButton
 				disabled={blocked}
 				className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
@@ -191,16 +257,11 @@ export const YourGamesList = ({
 	onDismissInvalidProjectFn,
 	onOpenProjectFolderFn,
 	onRemoveGameDirectoryFn,
+	navigation,
+	openingProjectId,
 }: YourGamesListProps) => {
 	const translator = useTranslator();
-	const matchRouteFn = useMatchRoute();
 	if (state.type === "fatal") throw state.cause;
-	const openingProject = matchRouteFn({
-		to: "/editor/$projectId",
-		pending: true,
-		fuzzy: true,
-		includeSearch: false,
-	});
 	const games =
 		state.type === "ready"
 			? [
@@ -344,6 +405,7 @@ export const YourGamesList = ({
 												blocked={blocked}
 												locked={locked}
 												onRemoveFn={onRemoveGameDirectoryFn}
+												navigation={navigation}
 											/>
 										</motion.div>
 									)}
@@ -400,24 +462,16 @@ export const YourGamesList = ({
 							data-ui="YourGamesRow"
 							data-row-kind="project"
 						>
-							<LinkButtonLink
-								to="/editor/$projectId/editor/items/list"
-								params={{
-									projectId: candidate.project.projectId,
-								}}
-								preload={false}
-								disabled={blocked}
-								className="your-games-card-open"
-								data-ui="YourGamesCardOpen"
+							<CatalogOpenLink
+								id={candidate.project.projectId}
+								kind="project"
+								blocked={blocked}
+								navigation={navigation}
 							>
 								<GamePreview
 									iconUrl={candidate.iconUrl}
 									kind="project"
-									pending={Boolean(
-										openingProject &&
-											openingProject.projectId ===
-												candidate.project.projectId,
-									)}
+									pending={openingProjectId === candidate.project.projectId}
 								/>
 								<div className="your-games-card-heading">
 									<h2
@@ -438,16 +492,18 @@ export const YourGamesList = ({
 											: translator.textFn("Custom")}
 									</p>
 								</div>
-							</LinkButtonLink>
-							<LinkButton
-								disabled={blocked}
-								className="your-games-card-remove"
-								data-ui="YourGamesProjectDelete"
-								title={translator.textFn("Remove project")}
-								onClick={() => onDeleteProjectFn(candidate)}
-							>
-								<Trash2 className="size-4" />
-							</LinkButton>
+							</CatalogOpenLink>
+							{onDeleteProjectFn === undefined ? null : (
+								<LinkButton
+									disabled={blocked}
+									className="your-games-card-remove"
+									data-ui="YourGamesProjectDelete"
+									title={translator.textFn("Remove project")}
+									onClick={() => onDeleteProjectFn(candidate)}
+								>
+									<Trash2 className="size-4" />
+								</LinkButton>
+							)}
 						</article>
 					),
 				)

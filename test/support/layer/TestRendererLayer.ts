@@ -1,3 +1,4 @@
+import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { createTestEditorResourceReplacementFx } from "~test/support/fx/createTestEditorResourceReplacementFx";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
@@ -15,14 +16,10 @@ import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceU
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
-import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
-import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
-import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { createTestEditorBuildRepositoryFx } from "~test/support/fx/createTestEditorBuildRepositoryFx";
 import { createTestProjectRepositoryFx } from "~test/support/fx/createTestProjectRepositoryFx";
-import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
@@ -193,30 +190,11 @@ const RendererPlatformCapabilitiesLayer = Layer.mergeAll(
 	),
 );
 
-const InstalledGameFactoryLayer = Layer.effect(
-	InstalledGameFactory,
-	createInstalledGameFactoryFx((effect) => RendererRuntime.runSync(effect)),
+const InstalledRendererGameLayer = InstalledGameLayer((effect) =>
+	RendererRuntime.runSync(effect),
 ).pipe(
 	Layer.provideMerge(Layer.mergeAll(InstalledStorageLayer, RendererPlatformCapabilitiesLayer)),
 );
-
-const InstalledGameLayer = Layer.unwrap(
-	Effect.gen(function* () {
-		const factory = yield* InstalledGameFactory;
-		const storage = yield* GameSaveStorage;
-		const lastPlayedPackage = yield* LastPlayedPackage;
-		return GameEngineResourceLayer({
-			clearSaveFx: storage.clearFx,
-			createResourceFx: Effect.fn("RendererRuntime.createResourceFx")((packageId: string) =>
-				acquireGameEngineResourceFx({
-					createGameFx: factory.createFx,
-					rememberPackageFx: lastPlayedPackage.writeFx,
-					packageId,
-				}),
-			),
-		});
-	}),
-).pipe(Layer.provideMerge(InstalledGameFactoryLayer));
 
 const RendererProcessCapabilitiesLayer = Layer.mergeAll(
 	Layer.effect(GameDirectoryCatalog, createGameDirectoryCatalogFx()),
@@ -266,5 +244,5 @@ export const TestRendererLayer = Layer.mergeAll(
 	RendererPlatformCapabilitiesLayer,
 	EditorDesktopLayer,
 	PreferencesLayer,
-	InstalledGameLayer,
+	InstalledRendererGameLayer,
 );

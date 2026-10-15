@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -247,6 +248,41 @@ describe("Bunny infrastructure command admission", () => {
 					(call.args.includes("index.html") || call.args[1] === "api"),
 			),
 		).toBe(false);
+		expect(
+			calls.some(
+				(call) =>
+					call.args[0] === "curl" && call.args.at(-1)?.endsWith("/publication/activate"),
+			),
+		).toBe(false);
+	});
+
+	it("keeps HTML unpublished when API publication activation fails after complete media upload", async () => {
+		await prepareDeployFn(root);
+		await expect(
+			runFn(
+				"deploy",
+				[
+					"dev",
+				],
+				{
+					FAIL_WEB_ACTIVATION: "1",
+				},
+			),
+		).rejects.toThrow();
+		const calls = await callsFn();
+		expect(
+			calls.some(
+				(call) =>
+					call.args[0] === "curl" && call.args.at(-1)?.endsWith("/publication/activate"),
+			),
+		).toBe(true);
+		expect(
+			calls.some(
+				(call) =>
+					call.args[0] === "bunny" &&
+					(call.args.includes("index.html") || call.args[1] === "api"),
+			),
+		).toBe(false);
 	});
 
 	it("builds without decrypted credentials and uploads all assets before HTML across all four sites", async () => {
@@ -256,13 +292,17 @@ describe("Bunny infrastructure command admission", () => {
 		]);
 		const calls = await callsFn();
 		const builds = calls.filter((call) => call.args[0] === "vite");
-		expect(builds).toHaveLength(3);
+		expect(builds).toHaveLength(6);
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
 		const uploads = calls.filter(
 			(call) => call.args[0] === "bunny" && call.args[1] === "storage",
 		);
 		expect(uploads.map((call) => call.args[call.args.indexOf("--to") + 1])).toEqual([
 			"asset.js",
+			"asset.js",
+			"asset.js",
+			"asset.js",
+			`content/publication-receipts/${createHash("sha256").update("{}").digest("hex")}.json`,
 			"index.html",
 			"index.html",
 			"index.html",
@@ -270,11 +310,29 @@ describe("Bunny infrastructure command admission", () => {
 		]);
 		expect(uploads.map((call) => call.args[call.args.indexOf("--zone") + 1])).toEqual([
 			"100",
+			"101",
+			"102",
+			"103",
+			"103",
 			"100",
 			"101",
 			"102",
 			"103",
 		]);
+		const activation = calls.findIndex(
+			(call) =>
+				call.args[0] === "curl" && call.args.at(-1)?.endsWith("/publication/activate"),
+		);
+		const receipt = calls.findIndex(
+			(call) =>
+				call.args.includes("upload") &&
+				call.args.some((value) => value.includes("content/publication-receipts/")),
+		);
+		const firstHtml = calls.findIndex(
+			(call) => call.args.includes("upload") && call.args.includes("index.html"),
+		);
+		expect(activation).toBeGreaterThan(receipt);
+		expect(firstHtml).toBeGreaterThan(activation);
 		expect(calls.slice(-4).map((call) => call.args[2])).toEqual([
 			"POST",
 			"POST",

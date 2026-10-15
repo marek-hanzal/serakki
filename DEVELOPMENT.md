@@ -11,14 +11,31 @@ SOPS credentials and the `dev`/`prod` Frankfurt environments. `argc infra-check`
 validates isolated configuration and mocked plans without cloud credentials.
 
 [`web/README.md`](web/README.md) maps `site`, `my`, `studio`, `game` and `api`.
-`argc web-build dev|prod` builds the real site, three static hello pages and the
-bundled Hono hello API. `argc deploy dev|prod` builds all targets before Terraform
+`argc web-build dev|prod` builds the site, My, Game, Studio and the bundled Neon
+API, including canonical Serakki/Mini static media and metadata. `argc deploy dev|prod` builds all targets before Terraform
 apply or uploads, then publishes all static targets together. The pinned local
 Neon provider mirror is verified before cloud operations; run
 `argc infra-provider-install` if its binaries are missing. `argc web-smoke
 dev|prod` checks public HTTPS after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.
+
+For local hosted development, run `argc web-prepare local` once. Start an isolated
+PostgreSQL 17 server with `argc web-test-db-start --bin <PostgreSQL bin directory>`;
+its printed DATABASE_URL points only at localhost port 55433. Stop it afterward
+with `argc web-test-db-stop --bin <directory>`. `argc web-api-preview` uses an
+explicit DATABASE_URL and S3 environment and serves the API on port 4177.
+`argc web-target-preview my|game|studio` builds current source and serves ports
+4174/4175/4176 against that API, all at `http://127.0.0.1`. Once Game and API are
+running, run `argc web-local-activate` to admit the prepared catalog and initial
+Editor projects into the local database. Repeat after preparing a new publication
+and rebuilding/restarting both previews. Generated private resources require a configured
+S3 endpoint; static built-game media are staged under the Game preview.
+`argc web-target-build dev|prod|local my|game|studio|api` is the focused build/typecheck
+command; `web-prepare` supplies the API publication input. These prepare/build/preview commands do not load provider credentials; `deploy`
+performs the remote infrastructure and publication operations. The current hosted prototype
+shares one sandbox without login; [`web/README.md`](web/README.md) owns its exact
+capability and data boundaries.
 
 ## Local development and CLI
 

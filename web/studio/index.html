@@ -2,11 +2,17 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="robots" content="noindex" />
 		<title>Serakki Studio</title>
 	</head>
 	<body>
-		<h1>Hello from Serakki Studio</h1>
-		<p>The editor will live here.</p>
+		<div id="root">
+			<main data-ui="StudioStatus">
+				<h1>Serakki Studio</h1>
+				<p>Opening your project…</p>
+			</main>
+		</div>
+		<script type="module" src="/src/studio-entry/ui/main.tsx"></script>
 	</body>
 </html>

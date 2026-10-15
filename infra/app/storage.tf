@@ -32,8 +32,8 @@ resource "bunnynet_pullzone" "public" {
   cache_errors                  = false
   log_anonymized                = true
   strip_cookies                 = true
-  cors_enabled                  = false
-  cors_extensions               = []
+  cors_enabled                  = each.key == "game"
+  cors_extensions               = each.key == "game" ? ["avif", "ogg", "png"] : []
 
   origin {
     type        = "StorageZone"

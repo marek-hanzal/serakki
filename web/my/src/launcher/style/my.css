@@ -1,0 +1,20 @@
+@import "../../../../../src/main.css";
+@import "../../../../../src/launcher/ui/launcher.css";
+@source "../../../../../src";
+
+html {
+	min-width: 960px;
+	min-height: 600px;
+}
+
+[data-ui="MyCatalogTabs"] {
+	display: flex;
+	gap: 0.75rem;
+	flex-shrink: 0;
+	margin-bottom: 1rem;
+}
+
+[data-ui="MyCatalogTabs"] button[data-ui-active="true"] {
+	background: var(--ak-accent);
+	color: var(--ak-accent-contrast);
+}

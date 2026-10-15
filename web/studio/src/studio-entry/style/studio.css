@@ -1,0 +1,23 @@
+@import "../../../../../src/main.css";
+@source "../../../../../src";
+
+[data-ui="StudioStatus"] {
+	display: flex;
+	height: 100%;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1rem;
+	padding: 3rem;
+	color: var(--ak-foreground);
+}
+
+[data-ui="StudioStatus"] h1 {
+	font-size: 2rem;
+	font-weight: 700;
+}
+
+[data-ui="StudioStatus"] a {
+	color: var(--ak-accent);
+	text-decoration: underline;
+}

@@ -12,6 +12,8 @@
 		"postinstall": "install-electron"
 	},
 	"dependencies": {
+		"@aws-sdk/client-s3": "3.1152.0",
+		"@aws-sdk/s3-request-presigner": "3.1152.0",
 		"@effect/atom-react": "4.0.2",
 		"@effect/platform-node": "4.0.2",
 		"@floating-ui/react": "^0.27.20",
@@ -43,6 +45,7 @@
 		"mcp-oauth-server": "1.0.0",
 		"motion": "13.4.4",
 		"nitro": "3.0.260903-beta",
+		"pg": "8.23.1",
 		"pixi.js": "8.21.0",
 		"proper-lockfile": "4.1.2",
 		"react": "19.2.8",
@@ -65,6 +68,7 @@
 		"@types/express": "5.0.6",
 		"@types/luxon": "3.7.5",
 		"@types/node": "24.19.0",
+		"@types/pg": "8.23.1",
 		"@types/proper-lockfile": "4.1.4",
 		"@types/react": "19.2.18",
 		"@types/react-dom": "19.2.4",

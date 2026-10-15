@@ -24,6 +24,11 @@ External registration records only root paths in `game/games/directories.json`; 
 
 The backend captures resource paths for each admitted load and returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. Hono serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
 
+The hosted API instead reads its activated PostgreSQL publication and returns
+immutable Game CDN URLs. It creates no process-local media grants; each document
+still owns its client resource Scope. [`web/README.md`](../../web/README.md) owns
+publication admission and the shared sandbox boundary.
+
 Each URL session belongs to one client and consumer Scope. Scope release and explicit client closure retire the captured paths. An acquisition that completes after its client generation becomes stale releases only its own returned sessions. Connection recovery rereads current state and never replays mutations.
 
 This lifetime owns URL grants only. It does not pin, copy, update, or delete directory files. Game captures config on load; external edits do not hot-reload it. Keep the directory available and unchanged while its media are used.

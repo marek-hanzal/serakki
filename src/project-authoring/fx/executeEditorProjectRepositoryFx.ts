@@ -8,10 +8,7 @@ import {
 } from "~/project-authoring/error/ProjectRepositoryError";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 
-import type {
-	EditorProjectServiceOwnership,
-	OwnedEditorProjectRepository,
-} from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 
 type EditorProjectOperationPhase =
 	| "request validation"
@@ -129,13 +126,26 @@ const reportSuccessFx = (
 };
 
 /** Admits and runs one editor-project operation, then exposes its stable transport envelope. */
-export const executeEditorProjectRepositoryFx = <Request, Value, Requirements>(
+export const executeEditorProjectRepositoryFx = <
+	Request,
+	Value,
+	Requirements,
+	Repository extends ProjectRepositoryService,
+>(
 	operation: ProjectRepositoryOperation,
-	ownership: EditorProjectServiceOwnership,
+	ownership:
+		| {
+				readonly type: "ready";
+				readonly repository: Repository;
+		  }
+		| {
+				readonly type: "unavailable";
+				readonly message: string;
+		  },
 	diagnostics: Pick<DiagnosticLog, "writeApplicationFx">,
 	requestFx: Effect.Effect<Request, ProjectRepositoryError, never>,
 	runFx: (
-		repository: OwnedEditorProjectRepository,
+		repository: Repository,
 		request: Request,
 	) => Effect.Effect<Value, ProjectRepositoryError, Requirements>,
 ): Effect.Effect<EditorProjectTransport.Result<Value>, never, Requirements> =>

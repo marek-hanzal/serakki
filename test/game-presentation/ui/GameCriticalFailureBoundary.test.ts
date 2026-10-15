@@ -15,36 +15,6 @@ type CriticalResource = Pick<
 	| "subscribeCriticalFailureFn"
 >;
 
-const routeMocks = vi.hoisted(
-	(): {
-		controlledClose: boolean;
-		resource: CriticalResource | null;
-	} => ({
-		controlledClose: false,
-		resource: null,
-	}),
-);
-
-vi.mock("@tanstack/react-router", () => ({
-	getRouteApi: () => ({
-		useRouteContext: ({
-			select,
-		}: {
-			readonly select: (context: {
-				readonly gameEngineResource: CriticalResource;
-			}) => CriticalResource;
-		}) => {
-			if (routeMocks.resource === null) throw new Error("Missing critical resource fixture.");
-			return select({
-				gameEngineResource: routeMocks.resource,
-			});
-		},
-	}),
-	useMatch: ({ select }: { readonly select: () => boolean }) => {
-		return routeMocks.controlledClose ? select() : undefined;
-	},
-}));
-
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -77,8 +47,6 @@ class TestErrorBoundary extends Component<
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
 beforeEach(() => {
-	routeMocks.controlledClose = false;
-	routeMocks.resource = null;
 	vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -94,7 +62,7 @@ describe("GameCriticalFailureBoundary", () => {
 	it("throws the mounted resource's first asynchronous critical failure", async () => {
 		let failure: CriticalGameLifecycleError | null = null;
 		const listeners = new Set<() => void>();
-		routeMocks.resource = {
+		const resource: CriticalResource = {
 			assertUsableFn: () => undefined,
 			getCriticalFailureFn: () => failure,
 			markCriticalFailureFn: (_operation, cause) => {
@@ -127,7 +95,9 @@ describe("GameCriticalFailureBoundary", () => {
 					null,
 					createElement(
 						GameCriticalFailureBoundary,
-						null,
+						{
+							resource,
+						},
 						createElement("div", {
 							"data-ui": "RunningGame",
 						}),
@@ -138,7 +108,7 @@ describe("GameCriticalFailureBoundary", () => {
 		expect(container.querySelector('[data-ui="RunningGame"]')).not.toBeNull();
 
 		await act(async () => {
-			routeMocks.resource?.markCriticalFailureFn(
+			resource.markCriticalFailureFn(
 				"game-runtime",
 				new Error("background runtime exploded"),
 			);
@@ -149,12 +119,11 @@ describe("GameCriticalFailureBoundary", () => {
 	});
 
 	it("does not interrupt the terminal controlled-close route", async () => {
-		routeMocks.controlledClose = true;
 		const failure = new CriticalGameLifecycleError({
 			operation: "game-save",
 			cause: new Error("best-effort final save failed"),
 		});
-		routeMocks.resource = {
+		const resource: CriticalResource = {
 			assertUsableFn: () => {
 				throw failure;
 			},
@@ -174,7 +143,10 @@ describe("GameCriticalFailureBoundary", () => {
 					null,
 					createElement(
 						GameCriticalFailureBoundary,
-						null,
+						{
+							resource,
+							controlledClose: true,
+						},
 						createElement("div", {
 							"data-ui": "ControlledClose",
 						}),

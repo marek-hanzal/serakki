@@ -51,7 +51,7 @@ export const createApplicationApiFx = Effect.fn("createApplicationApiFx")(functi
 	) => Promise<A>;
 	readonly preferences: Omit<PreferenceApiEnvironment["Variables"], "runPromiseFn">;
 	readonly diagnosticsBackend: Omit<DiagnosticsApiEnvironment["Variables"], "runPromiseFn">;
-	readonly games: GameApiEnvironment["Variables"]["games"];
+	readonly games: ResourceApiEnvironment["Variables"]["games"];
 	readonly saves: SaveApiEnvironment["Variables"]["saves"];
 	readonly editorProjects: GameApiEnvironment["Variables"]["editorProjects"];
 	readonly projectBackend: ProjectApi.Backend;

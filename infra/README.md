@@ -1,7 +1,7 @@
 # Bunny infrastructure
 
 Terraform prepares Bunny static hosting, S3 storage and separate Neon PostgreSQL
-projects for `dev` and `prod` in Frankfurt. The real public site and hello targets
+projects for `dev` and `prod` in Frankfurt. The public site, My, Game, Studio and API
 live under `web/`; their build/release contract is
 [`../web/README.md`](../web/README.md).
 
@@ -39,7 +39,7 @@ No registrar change or empty replacement DNS zone is needed.
 | `my` | Launcher and selectors | `my.dev.serakki.dev` | `my.serakki.dev` |
 | `studio` | Browser Editor | `studio.dev.serakki.dev` | `studio.serakki.dev` |
 | `game` | Browser Game | `game.dev.serakki.dev` | `game.serakki.dev` |
-| `private` | Private project files/uploads | No public CDN | No public CDN |
+| `private` | API-owned resource objects | No public CDN | No public CDN |
 
 Every storage zone is Standard tier, Frankfurt (`DE`), with S3 enabled at creation
 and no replication regions. Four public
@@ -56,11 +56,17 @@ existing website records before opting a previously hosted name into Terraform.
 
 The `api` names (`api.dev.serakki.dev`, `api.serakki.dev`) point directly to Neon.
 Their CNAME records are always managed with the Function/domain resources; the
-`published` switch controls only static CDN hostnames. The hello pages need only `/`; do not
-add SPA fallback until real application routing exists. Website directory indexing
+`published` switch controls only static CDN hostnames. My/Game query entry and
+Studio hash routing work at `/` without a CDN SPA fallback. Website directory indexing
 and cache behavior must be checked against the prerendered `/license/`, `/privacy/`,
 `/board-demo/` and `/editor-demo/` documents during cutover.
 Empty storage/CDN provisioning does not prove a working application or deep links.
+
+Neon injects DATABASE_URL for its branch. Terraform supplies the three explicit
+frontend origins and private S3 endpoint/bucket/credentials only to the Function;
+none enter frontend builds. Game CDN permits cross-origin AVIF/Ogg/PNG reads for
+Studio and My. Managed Auth remains provisioned but the current shared sandbox
+does not use it or isolate users.
 
 ## Credentials
 
@@ -101,7 +107,8 @@ Neon-managed auth/runtime endpoints come from provider outputs.
 The live Neon API currently requires its default stored-password mode; the
 optional `store_password = "no"` is rejected, so database credentials remain
 sensitive values in private Terraform state. No database password, OAuth client secret or S3 password belongs in
-a frontend build. The hello API currently needs no runtime secrets.
+a frontend build. The API uses Neon-injected `DATABASE_URL` and Terraform-provided
+private S3 credentials; browser builds receive only public origins.
 
 ## Pinned local Neon provider
 
@@ -206,6 +213,10 @@ state, plans, private keys, and encrypted temporary files are ignored.
 `argc deploy dev|prod` builds all five targets, displays a fresh interactive
 Terraform plan, applies it, uploads non-HTML files before HTML, then purges the
 four static pull zones. Old static files remain available to already-open tabs.
+The Function bundle's publication remains pending until all media upload batches
+settle, its immutable readiness receipt is uploaded, and the API atomically
+activates that candidate in PostgreSQL. Failed uploads never advance the active
+catalog or HTML. Seed projects are inserted once and are not overwritten by deploy.
 The release is coordinated rather than atomic across four hosts; inspect a failed
 HTML publication or purge before retrying.
 

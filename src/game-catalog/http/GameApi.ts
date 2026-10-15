@@ -2,18 +2,34 @@ import { zValidator } from "@hono/zod-validator";
 import { Effect } from "effect";
 import { Hono } from "hono";
 import { z } from "zod";
-import type { FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
+import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 
 export interface GameApiEnvironment {
 	readonly Variables: {
 		readonly runPromiseFn: <A, E>(operation: Effect.Effect<A, E, never>) => Promise<A>;
-		readonly games: FilesystemGameDirectoryCatalog;
+		readonly games: GameApi.Catalog;
 		readonly editorProjects: EditorProjectServiceOwnership;
 		readonly clientId: string;
 		readonly isClientActiveFn: (clientId: string) => boolean;
 	};
+}
+
+export namespace GameApi {
+	export interface Catalog {
+		readonly listFx: Effect.Effect<readonly GameDirectoryStorage.Candidate[], unknown>;
+		readonly readFx: (
+			packageId: string,
+			consumerId?: string,
+		) => Effect.Effect<readonly GameDirectoryStorage.LoadedFile[], unknown>;
+		readonly importFx: (root: string) => Effect.Effect<GameDirectoryStorage.Candidate, unknown>;
+		readonly removeFx: (packageId: string) => Effect.Effect<void, unknown>;
+		readonly releaseResourcesFx: (
+			consumerId: string,
+			ids: readonly string[],
+		) => Effect.Effect<void>;
+	}
 }
 
 const IdentitySchema = z

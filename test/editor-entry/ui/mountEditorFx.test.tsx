@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 
-import { createMemoryHistory } from "@tanstack/react-router";
-import { Cause, Deferred, Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
+import { createHashHistory, createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
+import { Cause, Deferred, Effect, Exit, Layer, Result, Scope, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
+import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -70,6 +72,10 @@ const project: Project = {
 	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
 };
+const browserProject = {
+	...project,
+	projectId: "~browser /?%# 🦄\ud800",
+};
 const enteredSlow = Effect.runSync(Deferred.make<void>());
 const releaseSlow = Effect.runSync(Deferred.make<void>());
 const readProjectFn = vi.fn((projectId: string) =>
@@ -82,7 +88,12 @@ const readProjectFn = vi.fn((projectId: string) =>
 					projectId,
 				};
 			})
-		: Effect.succeed(projectId === project.projectId ? project : null),
+		: Effect.succeed(
+				[
+					project,
+					browserProject,
+				].find((entry) => entry.projectId === projectId) ?? null,
+			),
 );
 let translator: bootstrapTranslationFx.Result["translator"];
 const scopes: Scope.Closeable[] = [];
@@ -137,7 +148,7 @@ afterAll(async () => {
 	RendererAtomRegistry.dispose();
 });
 
-const mountFn = async (path: string) => {
+const mountFn = async (path: string | RouterHistory) => {
 	const element = document.createElement("div");
 	document.body.append(element);
 	const scope = Effect.runSync(Scope.make());
@@ -148,11 +159,14 @@ const mountFn = async (path: string) => {
 		router = await Effect.runPromise(
 			mountEditorFx({
 				element,
-				history: createMemoryHistory({
-					initialEntries: [
-						path,
-					],
-				}),
+				history:
+					typeof path === "string"
+						? createMemoryHistory({
+								initialEntries: [
+									path,
+								],
+							})
+						: path,
 				navigation: {
 					leaveFn,
 				},
@@ -251,6 +265,76 @@ it("cancels a pending successor load and joins the active Board before retiring 
 		type: "idle",
 	});
 });
+
+it.each([
+	project,
+	browserProject,
+])(
+	"preserves the launcher query's project identity $projectId through browser hash history and restores its workspace after a new mount",
+	async (targetProject) => {
+		const originalUrl = window.location.href;
+		const entryUrl = new URL(
+			`/?${new URLSearchParams({
+				projectId: encodeRouteIdFn(targetProject.projectId),
+			})}`,
+			window.location.origin,
+		);
+		const queryId = Result.getOrThrowWith(
+			decodeRouteIdFn(entryUrl.searchParams.get("projectId") ?? ""),
+			(message) => new Error(message),
+		);
+		expect(queryId).toBe(targetProject.projectId);
+		const encodedId = encodeURIComponent(encodeRouteIdFn(queryId));
+		window.history.replaceState(
+			null,
+			"",
+			`/#/editor/${encodedId}/editor/items/water/form/identity`,
+		);
+		const history = createHashHistory();
+		let reopenedHistory: RouterHistory | undefined;
+		try {
+			const first = await mountFn(history);
+			await act(async () => {
+				await first.router.load();
+			});
+			await vi.waitFor(() =>
+				expect(document.querySelector('[data-ui="EditorItemForm"]')).not.toBeNull(),
+			);
+			expect(readProjectFn).toHaveBeenLastCalledWith(targetProject.projectId);
+			await act(async () => {
+				await first.router.navigate({
+					to: "/editor/$projectId/images",
+					params: {
+						projectId: targetProject.projectId,
+					},
+				});
+			});
+			const savedHash = window.location.hash;
+			await act(async () => {
+				await Effect.runPromise(Scope.close(first.scope, Exit.void));
+			});
+			history.destroy();
+			reopenedHistory = createHashHistory();
+			const reopened = await mountFn(reopenedHistory);
+			await act(async () => {
+				await reopened.router.load();
+			});
+			await vi.waitFor(() =>
+				expect(document.querySelector('[data-ui="EditorImageManager"]')).not.toBeNull(),
+			);
+			expect(
+				reopened.router.state.matches.find(
+					(entry) => entry.routeId === "/editor/$projectId",
+				)?.params.projectId,
+			).toBe(targetProject.projectId);
+			expect(window.location.hash).toBe(savedHash);
+		} finally {
+			history.destroy();
+			reopenedHistory?.destroy();
+			window.history.replaceState(null, "", originalUrl);
+		}
+	},
+);
 
 it("retains the entire Board release Cause at the mounted Editor Scope boundary", async () => {
 	const { router, scope } = await mountFn("/editor/independent%20project/editor/items/list");

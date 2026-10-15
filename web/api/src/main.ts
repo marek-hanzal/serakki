@@ -1,12 +1,15 @@
-import { Hono } from "hono";
+import { Layer, ManagedRuntime } from "effect";
+import { createHostedApiFx } from "./fx/createHostedApiFx";
 
-const app = new Hono();
+declare const __SERAKKI_PUBLICATION_JSON__: string;
+declare const __SERAKKI_PUBLICATION_HASH__: string;
 
-app.get("/", (context) => context.text("Hello from Serakki API"));
-app.get("/api", (context) => context.text("Hello from Serakki API"));
-app.get("/health", (context) =>
-	context.json({
-		status: "ok",
+const runtime = ManagedRuntime.make(Layer.empty);
+const app = runtime.runSync(
+	createHostedApiFx({
+		publication: JSON.parse(__SERAKKI_PUBLICATION_JSON__),
+		publicationHash: __SERAKKI_PUBLICATION_HASH__,
+		runPromiseFn: (operation) => runtime.runPromise(operation),
 	}),
 );
 

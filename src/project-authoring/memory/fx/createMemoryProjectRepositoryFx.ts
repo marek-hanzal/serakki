@@ -14,6 +14,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
+import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { readNextProjectRevisionFn } from "~/project-authoring/fn/readNextProjectRevisionFn";
 import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
@@ -835,15 +836,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						.map(({ project }) => ({
 							type: "valid" as const,
 							ownership: "managed" as const,
-							project: {
-								projectId: project.projectId,
-								title: project.title,
-								version: {
-									...project.version,
-								},
-								createdAtMs: project.createdAtMs,
-								updatedAtMs: project.updatedAtMs,
-							},
+							project: readProjectDescriptorFn(project),
 						}))
 						.sort(
 							(left, right) =>

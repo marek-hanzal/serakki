@@ -72,15 +72,17 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					>
 						Return to game
 					</PrimaryButton>
-					<Button
-						className="w-full shadow-none"
-						cursorIntent={actionCursorIntent}
-						disabled={actions.actionDisabled}
-						onClick={actions.requestSettingsFn}
-					>
-						Settings
-					</Button>
-					{cheatAvailability.available ? (
+					{actions.requestSettingsFn === undefined ? null : (
+						<Button
+							className="w-full shadow-none"
+							cursorIntent={actionCursorIntent}
+							disabled={actions.actionDisabled}
+							onClick={actions.requestSettingsFn}
+						>
+							Settings
+						</Button>
+					)}
+					{cheatAvailability.available && actions.requestCheatsFn !== undefined ? (
 						<Button
 							className="w-full shadow-none"
 							cursorIntent={actionCursorIntent}

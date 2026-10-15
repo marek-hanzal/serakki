@@ -1,3 +1,4 @@
+import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
@@ -35,10 +36,6 @@ import { CheatAvailabilityPreferences } from "~/application-settings/service/Che
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
-import { InstalledGameFactory } from "~/installed-game/service/InstalledGameFactory";
-import { createInstalledGameFactoryFx } from "~/installed-game/fx/createInstalledGameFactoryFx";
-import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
-import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 /** Desktop and browser share finite HTTP data capabilities; only a local event port enables desktop integrations. */
@@ -79,28 +76,9 @@ export const HttpBackendLayer = Layer.unwrap(
 						Layer.effect(EditorMcp, createHttpEditorMcpFx(events)),
 					),
 		).pipe(Layer.provideMerge(EditorLayer), Layer.provideMerge(dataLayer));
-		const installedFactoryLayer = Layer.effect(
-			InstalledGameFactory,
-			createInstalledGameFactoryFx((effect) => RendererRuntime.runSync(effect)),
-		).pipe(Layer.provideMerge(dataLayer));
-		const installedLayer = Layer.unwrap(
-			Effect.gen(function* () {
-				const factory = yield* InstalledGameFactory;
-				const storage = yield* GameSaveStorage;
-				const lastPlayed = yield* LastPlayedPackage;
-				return GameEngineResourceLayer({
-					clearSaveFx: storage.clearFx,
-					createResourceFx: Effect.fn("HttpBackendLayer.createResourceFx")(
-						(packageId: string) =>
-							acquireGameEngineResourceFx({
-								createGameFx: factory.createFx,
-								rememberPackageFx: lastPlayed.writeFx,
-								packageId,
-							}),
-					),
-				});
-			}),
-		).pipe(Layer.provideMerge(installedFactoryLayer));
+		const installedLayer = InstalledGameLayer((effect) => RendererRuntime.runSync(effect)).pipe(
+			Layer.provideMerge(dataLayer),
+		);
 		const catalogLayer = Layer.effect(
 			GameDirectoryCatalog,
 			createGameDirectoryCatalogFx(),

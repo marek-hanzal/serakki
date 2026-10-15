@@ -1,7 +1,7 @@
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-router";
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -59,9 +59,18 @@ export const Route = createFileRoute("/game/$packageId")({
 		};
 	},
 	component: () => {
-		const { gameEngine } = Route.useRouteContext();
+		const { gameEngine, gameEngineResource } = Route.useRouteContext();
+		const controlledClose =
+			useMatch({
+				from: "/game/$packageId/action/exit",
+				shouldThrow: false,
+				select: () => true,
+			}) ?? false;
 		return (
-			<GameCriticalFailureBoundary>
+			<GameCriticalFailureBoundary
+				resource={gameEngineResource}
+				controlledClose={controlledClose}
+			>
 				<PackageGameEngineProvider game={gameEngine}>
 					<Outlet />
 				</PackageGameEngineProvider>

@@ -22,7 +22,9 @@ import type { Game } from "~/installed-game/type/Game";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
-import { GameMenu } from "~/game-menu/ui/GameMenu";
+import { RoutedGameMenu as GameMenu } from "~/game-menu/ui/RoutedGameMenu";
+import { GameMenu as HostGameMenu } from "~/game-menu/ui/GameMenu";
+import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
@@ -197,10 +199,12 @@ const renderMenu = async ({
 	game = createGame(),
 	cheatsAvailable = false,
 	requestClose = vi.fn(() => new Promise<void>(() => undefined)),
+	navigation,
 }: {
 	readonly game?: Game;
 	readonly cheatsAvailable?: boolean;
 	readonly requestClose?: () => Promise<void>;
+	readonly navigation?: GameMenuNavigation;
 } = {}) => {
 	const container = document.createElement("div");
 	document.body.append(container);
@@ -250,9 +254,14 @@ const renderMenu = async ({
 			? createElement(
 					MenuFailureBoundary,
 					null,
-					createElement(GameMenu, {
-						game: snapshot.game,
-					}),
+					navigation === undefined
+						? createElement(GameMenu, {
+								game: snapshot.game,
+							})
+						: createElement(HostGameMenu, {
+								game: snapshot.game,
+								navigation,
+							}),
 				)
 			: null;
 	};
@@ -348,9 +357,11 @@ const renderMenu = async ({
 	roots.push(root);
 	await act(async () => {
 		root.render(
-			createElement(RouterProvider, {
-				router,
-			}),
+			navigation === undefined
+				? createElement(RouterProvider, {
+						router,
+					})
+				: createElement(GamePage),
 		);
 	});
 	return {
@@ -398,6 +409,34 @@ const buttonByText = (container: ParentNode, text: string) => {
 };
 
 describe("GameMenu", () => {
+	it("joins host navigation before admitting another menu action without a router", async () => {
+		const gate = deferred();
+		const mainMenuFn = vi.fn(() => gate.promise);
+		const saveFn = vi.fn();
+		const { container } = await renderMenu({
+			game: createGame(Effect.sync(saveFn)),
+			navigation: {
+				mainMenuFn,
+				loadFn: async () => undefined,
+				hardResetFn: async () => undefined,
+			},
+		});
+		await openMenu(container);
+		await act(async () => {
+			buttonByText(container, "Main Menu").click();
+			buttonByText(container, "Main Menu").click();
+			buttonByText(container, "Save").click();
+		});
+		expect(mainMenuFn).toHaveBeenCalledOnce();
+		expect(saveFn).not.toHaveBeenCalled();
+		expect(buttonByText(container, "Return to game").disabled).toBe(true);
+		await act(async () => {
+			gate.resolve();
+			await gate.promise;
+		});
+		expect(buttonByText(container, "Return to game").disabled).toBe(false);
+	});
+
 	it("quick-saves with the menu closed and blocks repeated shortcuts and load until saving settles", async () => {
 		const gate = deferred();
 		const manual = vi.fn(() => gate.promise);

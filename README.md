@@ -6,6 +6,8 @@
 
 Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable projects and test them on the same engine players use. Game opens those project directories directly; Build produces an optimized copy in the same layout.
 
+The [hosted My, Game and Studio prototype](web/README.md) reuses that engine and Editor with a shared PostgreSQL sandbox. [Development](DEVELOPMENT.md) owns local preview and deployment commands.
+
 ## Run locally
 
 [`mise.toml`](mise.toml) pins the toolchain. Install it, then run:
