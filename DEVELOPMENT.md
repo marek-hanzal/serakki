@@ -20,24 +20,27 @@ SOPS credentials and the `dev`/`prod` Frankfurt environments. `argc infra-check`
 validates isolated configuration and mocked plans without cloud credentials.
 
 [`web/README.md`](web/README.md) maps `site`, `my`, `studio`, `game` and `api`.
-`argc web-build dev|prod` builds the site, My, Game, Studio and the bundled Neon
-API, standalone migration artifact and static publisher, including canonical Serakki/Mini static
-media and metadata in a separate Pack output. Game/Site builds contain no hosted
-gameplay media. `argc deploy dev|prod` builds all targets before Terraform
-apply or uploads. Terraform runs the migration artifact through the standalone
-script provider before the Function deployment; successful apply then admits static
-publication of only missing/changed files, comparing SHA-256 with Bunny's current
-directory metadata. `argc web-publish-plan dev|prod` compares an already prepared
-build with Bunny and reports upload/skip counts and bytes without publishing or
-applying Terraform. The three pinned host provider artifacts are verified before
-operations that load provider schemas or execute providers; state/output reads
-need no provider binaries. `argc install` downloads their macOS arm64/amd64 or
-Linux amd64 GitHub Release binaries into the local mirror; no provider source
-checkouts or Go toolchain are required. `argc infra-provider-install` repeats only
-the provider installation when repairing or changing a pin. `argc web-smoke
-dev|prod` checks public HTTPS and anonymous channel access/denial after deployment.
-The public site keeps its `website-*` development commands. Deployment runs
-locally through `argc deploy`; GitHub Pages and its workflow are retired.
+`argc web-build dev|prod` builds the site, My, Game, Studio, bundled Neon API and
+standalone migration artifact, including canonical Serakki/Mini static media and
+metadata in separate Pack output. Game/Site builds contain no hosted gameplay
+media. Local publication admission hashes all seven target manifests, validates
+pack bodies and the exact readiness receipt, and writes credential-free
+`deployment.json`. `argc deploy dev|prod` builds all targets before Terraform
+apply. Terraform runs the migration before Function deployment and owns static
+file-set upload, readiness receipt, channel metadata, HTML, native Bunny purge
+requests and filtered project cleanup in its dependency graph.
+`argc web-publish-plan dev|prod` aliases the complete `infra-plan` for an already
+prepared build; it refreshes infrastructure/publication state without apply,
+upload or purge. There is no separate publisher build or publication command.
+The four pinned host provider artifacts are verified before schema/runtime
+operations; state/output reads need no provider binaries. `argc install` downloads
+their macOS arm64/amd64 or Linux amd64 GitHub Release binaries into the local
+mirror; no provider source checkout or Go toolchain is required.
+`argc infra-provider-install` repeats only provider installation when repairing
+or changing a pin. `argc web-smoke dev|prod` checks public HTTPS and anonymous
+channel access/denial after deployment. The public site keeps its `website-*`
+development commands. Deployment runs locally through `argc deploy`; GitHub Pages
+and its workflow are retired.
 
 `argc preview-web` builds the current checkout inside Docker and starts Site,
 My, Game, Studio and the canonical API against cloud **dev**. This preview is
@@ -365,9 +368,11 @@ Invalid Introduction JSON or missing Image resources stop the build. Missing Boa
 builds and the application do not depend on website content.
 
 Publish the current checkout locally with `argc deploy dev` or `argc deploy prod`.
-Each command builds `game/serakki-web` and all hosted targets, shows Terraform's
-interactive plan, applies it, uploads changed assets before changed HTML, then purges the four
-frontend and Pack pull zones. Keep one deployment running at a time across both environments.
+Each command builds `game/serakki-web` and all hosted targets, then shows
+Terraform's interactive plan and applies its infrastructure/publication graph.
+Assets precede receipt, channel metadata and HTML; native Bunny purge acceptance
+precedes filtered project cleanup. CDN propagation is eventual after accepted
+purge requests. Keep one deployment running at a time across both environments.
 Run `argc web-smoke <environment>` and `argc api-smoke <environment>` afterward.
 Local website builds reuse the project's ordinary `.serakki-cache/artwork`;
 there is no separate game-media rendition cache. Source pushes and game releases do not

@@ -43,6 +43,7 @@ jobs:
             /infra/provider/neon.json
             /infra/provider/resend.json
             /infra/provider/script.json
+            /infra/provider/s3sync.json
           sparse-checkout-cone-mode: false
       - name: Seed repository dependencies
         uses: ./.github/actions/dependencies

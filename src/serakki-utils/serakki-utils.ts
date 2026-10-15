@@ -7,12 +7,14 @@ import { GameDirectoryCommand } from "~/serakki-utils/command/GameDirectoryComma
 import { HostedPublicationCommand } from "~/serakki-utils/command/HostedPublicationCommand";
 import { RepositoryCommand } from "~/serakki-utils/command/RepositoryCommand";
 import { TranslationsCommand } from "~/serakki-utils/command/TranslationsCommand";
+import { WebDeploymentCommand } from "~/serakki-utils/command/WebDeploymentCommand";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const SerakkiUtilsCommand = Command.make("serakki-utils").pipe(
 	Command.withSubcommands([
 		GameDirectoryCommand,
 		HostedPublicationCommand,
+		WebDeploymentCommand,
 		TranslationsCommand,
 		RepositoryCommand,
 	]),

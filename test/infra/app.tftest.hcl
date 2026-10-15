@@ -1,3 +1,11 @@
+mock_provider "s3sync" { alias = "site" }
+mock_provider "s3sync" { alias = "my" }
+mock_provider "s3sync" { alias = "studio" }
+mock_provider "s3sync" { alias = "game" }
+mock_provider "s3sync" { alias = "public" }
+mock_provider "s3sync" { alias = "premium" }
+mock_provider "s3sync" { alias = "community" }
+
 mock_provider "bunnynet" {
   mock_resource "bunnynet_storage_zone" {
     defaults = { id = 100 }
@@ -76,6 +84,39 @@ run "private_storage_stays_private_and_s3_enabled" {
   assert {
     condition     = alltrue([for zone in bunnynet_storage_zone.app : zone.type == "S3"])
     error_message = "Every storage zone must support S3 from creation; it cannot be enabled later."
+  }
+}
+
+run "publication_keeps_discovery_and_receipt_out_of_ordinary_uploads" {
+  command = apply
+
+  assert {
+    condition = alltrue([for files in [s3sync_files.site_assets.files, s3sync_files.my_assets.files, s3sync_files.studio_assets.files, s3sync_files.game_assets.files, s3sync_files.public_assets.files, s3sync_files.premium_assets.files, s3sync_files.community_assets.files] : alltrue([for key in keys(files) : !endswith(key, ".html") && key != "catalog.json" && !endswith(key, "/pack.json") && !startswith(key, "publication-receipts/")])])
+    error_message = "Ordinary uploads cannot expose HTML, mutable discovery or readiness receipts before their dependency barriers."
+  }
+
+  assert {
+    condition = toset(keys(s3sync_files.receipt.files)) == toset([local.publication.receipt]) && alltrue([for files in [s3sync_files.public_discovery.files, s3sync_files.premium_discovery.files, s3sync_files.community_discovery.files] : toset(keys(files)) == toset(["catalog.json", "project/pack.json"])])
+    error_message = "The receipt stage publishes only this build's receipt; channel discovery owns only current catalogs and pack documents."
+  }
+
+  assert {
+    condition = alltrue([for files in [s3sync_files.site_html.files, s3sync_files.my_html.files, s3sync_files.studio_html.files, s3sync_files.game_html.files] : toset(keys(files)) == toset(["index.html", "_shell.html"])])
+    error_message = "Frontend entrypoints and SPA shells must stay in the final file-upload stage."
+  }
+}
+
+run "cleanup_is_scoped_to_admitted_project_media" {
+  command = apply
+
+  assert {
+    condition = alltrue([for resources in [s3sync_prune.public, s3sync_prune.premium, s3sync_prune.community] : length(resources) == 1 && alltrue([for key, resource in resources : resource.prefix == local.publication.projects[key].prefix && resource.keep == toset(local.publication.projects[key].keep) && resource.key_pattern == "^[a-f0-9]{64}\\.(avif|ogg)$"])])
+    error_message = "Cleanup authority is limited to current admitted project prefixes and flat lowercase hash-named AVIF/Ogg media."
+  }
+
+  assert {
+    condition = alltrue([for resource in [s3sync_files.site_assets, s3sync_files.my_assets, s3sync_files.studio_assets, s3sync_files.game_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets, s3sync_files.receipt, s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery, s3sync_files.site_html, s3sync_files.my_html, s3sync_files.studio_html, s3sync_files.game_html] : !resource.delete_on_destroy])
+    error_message = "Removing publication resources must retain files; deletion belongs only to explicit project cleanup."
   }
 }
 

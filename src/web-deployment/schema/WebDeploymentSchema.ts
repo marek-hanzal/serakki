@@ -1,33 +1,41 @@
 import { z } from "zod";
 
-// Terraform also returns S3/CDN metadata; this boundary owns only static publishing.
-const storageSchema = z.object({
-	id: z.number().int().positive(),
-	bucket: z.string().min(1),
-	pullzone: z.number().int().positive(),
-	cdn: z.url({
-		protocol: /^https$/,
+const filesSchema = z.record(
+	z.string().min(1),
+	z.strictObject({
+		source: z.string().min(1),
+		sha256: z.string().regex(/^[a-f0-9]{64}$/),
+		content_type: z.string().min(1),
 	}),
-});
+);
 
 export const WebDeploymentSchema = z.strictObject({
 	environment: z.enum([
 		"dev",
 		"prod",
 	]),
-	prefix: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
-	outputDirectory: z.string().min(1),
-	publicationFile: z.string().min(1),
-
-	storage: z.object({
-		site: storageSchema,
-		my: storageSchema,
-		studio: storageSchema,
-		game: storageSchema,
-		public: storageSchema,
-		premium: storageSchema,
-		community: storageSchema,
+	files: z.strictObject({
+		site: filesSchema,
+		my: filesSchema,
+		studio: filesSchema,
+		game: filesSchema,
+		public: filesSchema,
+		premium: filesSchema,
+		community: filesSchema,
 	}),
+	receipt: z.string().regex(/^publication-receipts\/[a-f0-9]{64}\.json$/),
+	projects: z.record(
+		z.string().min(1),
+		z.strictObject({
+			target: z.enum([
+				"public",
+				"premium",
+				"community",
+			]),
+			prefix: z.string().min(1),
+			keep: z.array(z.string()),
+		}),
+	),
 });
 
 export type WebDeploymentSchema = typeof WebDeploymentSchema;

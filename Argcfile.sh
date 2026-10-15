@@ -1358,16 +1358,6 @@ APPLESCRIPT
 	docker compose -p serakki-preview -f infra/preview/compose.yaml logs --follow
 )
 
-# @cmd Build the incremental static publisher without cloud credentials
-# @arg environment! Target environment: dev or prod
-web-publisher-build() (
-	local environment
-	_infra_target web-publisher-build "$@" || return $?
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	vite build --config src/application-build/config/WebPublisherViteConfig.ts --outDir "$PWD/.out/web/$environment/publisher" --emptyOutDir
-)
-
 # @cmd Prepare completed official game packs and the candidate catalog
 # @arg environment! Target environment: dev, prod or local
 web-prepare() (
@@ -1465,7 +1455,6 @@ web-build() (
 	done
 	web-target-build "$environment" api
 	web-migration-build "$environment"
-	web-publisher-build "$environment"
 	if [[ ! -f "$output/api/index.mjs" ]]; then
 		echo 'Missing bundled Neon API. No files were uploaded.' >&2
 		return 1
@@ -1485,65 +1474,29 @@ const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }]
 await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
 NODE
 	dependency_check
-	for target in site my studio game public premium community; do
-		if [[ "$target" =~ ^(site|my|studio|game)$ && ! -f "$output/$target/index.html" ]]; then
-			printf 'Missing %s/index.html. No files were uploaded.\n' "$target" >&2
-			return 1
-		fi
-		find "$output/$target" -type f -print0 >"$output/$target.files"
-	done
+	_web_deployment_prepare "$environment"
 )
 
-# @cmd Build every hosted target, apply its Terraform infrastructure and publish all four Bunny websites
+# @cmd Build hosted targets and publish through Terraform after interactive plan review
 # @arg environment! Target environment: dev or prod
 deploy() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	local environment
 	_infra_target deploy "$@" || return $?
 	web-build "$environment"
-	_infra_prepare app || return $?
-	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	# SOPS launches only the publisher; build tools never receive decrypted credentials.
 	infra-apply "$environment"
-	export -f _web_publish
-	sops exec-env infra/secrets.enc.json "bash -c '_web_publish $environment'"
 )
 
-# @cmd Compare a prepared web build with Bunny without applying or publishing
+# @cmd Plan infrastructure and file differences for an already prepared web build
 # @arg environment! Target environment: dev or prod
 web-publish-plan() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target web-publish-plan "$@" || return $?
-	if [[ ! -f ".out/web/$environment/publisher/publish.mjs" ]]; then
-		printf 'Missing prepared publisher. Run argc web-build %s first.\n' "$environment" >&2
-		return 1
-	fi
-	_infra_prepare app || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	export -f _web_publish
-	sops exec-env infra/secrets.enc.json "bash -c '_web_publish $environment --plan'"
+	infra-plan "$@"
 )
 
-_web_publish() (
-	set -euo pipefail
-	set +x
-	local environment="$1" output storage prefix
-	shift
-	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
-	output="$PWD/.out/web/$environment"
-	prefix="$(jq -er --arg environment "$environment" '.[$environment].prefix' infra/app.json)"
-	printf 'Reading %s deployment metadata from Terraform...\n' "$environment"
-	storage="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json storage)"
-	export SERAKKI_WEB_DEPLOYMENT
-	SERAKKI_WEB_DEPLOYMENT="$(jq -cn --arg environment "$environment" --arg prefix "$prefix" \
-		--arg output "$output" --arg publication "$PWD/.out/web-data/$environment/publication.json" \
-		--argjson storage "$storage" \
-		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, storage: $storage}')"
-	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
-	node "$output/publisher/publish.mjs" "$@"
+_web_deployment_prepare() (
+	local environment="$1"
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	run_repo_utils web-deployment --environment "$environment" --output "$PWD/.out/web/$environment" --publication "$PWD/.out/web-data/$environment/publication.json"
 )
 
 # @cmd Verify website/API HTTPS and isolated public/community/premium delivery
@@ -1919,6 +1872,7 @@ infra-plan() (
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
+	_web_deployment_prepare "$environment" || return $?
 	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
 	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
 )
@@ -1953,6 +1907,7 @@ infra-apply() (
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
+	_web_deployment_prepare "$environment" || return $?
 	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
 )
 
@@ -1983,11 +1938,11 @@ infra-format() {
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	local config source version repository release platform expected binary asset download cache cache_stage
 	platform="$(_infra_provider_platform)" || return $?
 	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
-	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json; do
+	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		repository="$(jq -er '.repository' "$config")" || return $?
@@ -2007,7 +1962,7 @@ infra-provider-install() (
 	done
 	_infra_provider_config || return $?
 	# Existing Terraform cache links otherwise retain the former sibling build dependency.
-	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json; do
+	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		asset="terraform-provider-${source##*/}_v$version"
@@ -2026,7 +1981,7 @@ infra-lock() (
 	_infra_no_arguments infra-lock "$@"
 	local directory root platform source
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	_infra_provider_config || return $?
 	platform="$(_infra_provider_platform)" || return $?
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
@@ -2038,7 +1993,7 @@ infra-lock() (
 	done
 	# Native lock selection retains old versions too. Release only the copied
 	# checksum entry for a changed custom pin; unchanged platform hashes stay valid.
-	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/neon.json infra/provider/script.json infra/provider/resend.json <<'PYLOCK'
+	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json <<'PYLOCK'
 import json, pathlib, re, sys
 path = pathlib.Path(sys.argv[1])
 lock = path.read_text()
@@ -2055,7 +2010,7 @@ PYLOCK
 	for root in bootstrap app; do
 		terraform -chdir="$directory/infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64 BunnyWay/bunnynet
 	done
-	for source in marek-hanzal/neon marek-hanzal/script marek-hanzal/resend; do
+	for source in marek-hanzal/neon marek-hanzal/script marek-hanzal/resend marek-hanzal/s3sync; do
 		terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_provider_mirror" \
 			-platform="$platform" "$source"
 	done
@@ -2075,7 +2030,7 @@ infra-check() (
 	_infra_no_arguments infra-check "$@"
 	local directory root environment mock_pid attempt
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	_infra_provider_config || return $?
 	bash -n "$0"
 	terraform fmt -check -recursive infra
@@ -2092,9 +2047,22 @@ infra-check() (
 	mkdir -p "$directory/migration"
 	printf 'throw new Error("infra-check must never execute JavaScript");\n' >"$directory/migration/migrate.mjs"
 	python3 - "$TF_VAR_api_archive" <<'PY'
-import sys, zipfile
+import hashlib, json, pathlib, sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as archive:
     archive.writestr("index.mjs", "export default {fetch: () => new Response('hello')};")
+root = pathlib.Path(sys.argv[1]).parent
+body = root / "fixture.txt"
+body.write_text("fixture")
+entry = {"source": str(body), "sha256": hashlib.sha256(body.read_bytes()).hexdigest(), "content_type": "application/octet-stream"}
+receipt = "publication-receipts/" + "a" * 64 + ".json"
+files = {target: {"asset.js": entry, "index.html": entry, "_shell.html": entry} for target in ["site", "my", "studio", "game"]}
+for target in ["public", "premium", "community"]:
+    files[target] = {"catalog.json": entry, "project/pack.json": entry, "project/assets/" + "b" * 64 + ".avif": entry}
+files["public"][receipt] = entry
+files["public"]["publication-receipts/" + "c" * 64 + ".json"] = entry
+projects = {target + "/project/": {"target": target, "prefix": "project/assets/", "keep": ["b" * 64 + ".avif"]} for target in ["public", "premium", "community"]}
+for environment in ["dev", "prod"]:
+    (root / ("deployment-" + environment + ".json")).write_text(json.dumps({"environment": environment, "files": files, "receipt": receipt, "projects": projects}))
 PY
 	mkdir -p "$directory/infra/app/tests"
 	node test/infra/mockResend.mjs "$directory/resend-url" &
@@ -2109,6 +2077,7 @@ PY
 	export RESEND_BASE_URL="$(cat "$directory/resend-url")"
 	cp test/infra/*.tftest.hcl "$directory/infra/app/tests/"
 	for environment in dev prod; do
+		export TF_VAR_web_deployment="$directory/deployment-$environment.json"
 		TF_WORKSPACE="$environment" terraform -chdir="$directory/infra/app" test
 	done
 )
@@ -2122,6 +2091,7 @@ _infra_prepare() {
 	_infra_key="$1/terraform.tfstate"
 	if [[ "$1" == app ]]; then
 		export TF_VAR_api_archive="$PWD/.out/web/$environment/api.zip"
+		export TF_VAR_web_deployment="$PWD/.out/web/$environment/deployment.json"
 	fi
 }
 
@@ -2158,7 +2128,7 @@ _infra_provider_config() {
 	platform="$(_infra_provider_platform)" || return $?
 	_infra_provider_mirror="$PWD/.out/terraform/mirror"
 	root="${1:-$_infra_provider_mirror}"
-	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json; do
+	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		expected="$(jq -er --arg platform "$platform" '.sha256[$platform]' "$config")" || return $?
@@ -2171,10 +2141,10 @@ _infra_provider_config() {
 provider_installation {
   filesystem_mirror {
     path = $(printf '%s' "$_infra_provider_mirror" | jq -Rs .)
-    include = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend"]
+    include = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend", "registry.terraform.io/marek-hanzal/s3sync"]
   }
   direct {
-    exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend"]
+    exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script", "registry.terraform.io/marek-hanzal/resend", "registry.terraform.io/marek-hanzal/s3sync"]
   }
 }
 EOF
@@ -2225,7 +2195,8 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive TF_VAR_web_deployment RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true

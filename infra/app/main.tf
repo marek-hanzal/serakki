@@ -6,6 +6,10 @@ terraform {
       source  = "BunnyWay/bunnynet"
       version = "= 0.19.1"
     }
+    s3sync = {
+      source  = "marek-hanzal/s3sync"
+      version = "= 0.1.2"
+    }
     script = {
       source  = "marek-hanzal/script"
       version = "= 0.1.0"

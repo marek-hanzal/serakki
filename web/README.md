@@ -74,7 +74,7 @@ listener opens. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) owns setup and lifecycl
 
 `argc web-build dev|prod` builds/typechecks all four frontends, prepares canonical
 Serakki/Mini publication metadata and media, bundles the Hono API and standalone
-SQL migration program and static publisher, and validates the
+SQL migration program and credential-free publication inputs, and validates the
 dependency graph. Outputs live in `.out/web/<environment>/<target>`. No provider
 credentials enter build tools. `site` retains the existing `website-*` commands.
 [`prepareHostedPublicationFx`](../src/hosted-publication/fx/prepareHostedPublicationFx.ts)
@@ -95,46 +95,50 @@ The API candidate contains only completed-game descriptors and manifest URLs.
 API-generated placeholder resources use private S3 and signed delivery URLs.
 
 `argc deploy dev|prod` is the common release entrypoint. It builds every target
-before changing cloud resources, applies the environment's Terraform (including
-the API deployment), then compares local SHA-256 hashes and lengths with Bunny's
-directory listings. The standalone
-[`publisher`](../src/web-deployment/fx/publishWebFx.ts) uploads only missing or
-changed files; absent or invalid remote checksums require an upload. Comparison
-uses current remote metadata, without a local upload cache. Storage comparisons
-run at most four targets at once, with serial directory reads inside each target. Non-HTML uploads run in drained batches of eight, one target
-at a time. Full local SHA-256 admission remains unchanged.
-Each request allows at most five attempts for transport failures, HTTP 408/429,
-and HTTP 500/502/503/504, with exponential backoff, jitter and `Retry-After`.
-JSON reads retry the complete response; malformed JSON and other permanent
-rejections stop immediately. Upload attempts reopen the file from its beginning
-and release their streams and unused responses before retrying. Logs identify
-the file, failure reason and next attempt; streamed bytes include retry traffic,
-while confirmed file/byte counts advance only once after success. Current project
-manifests and channel sidecars publish only after all media and the readiness
-receipt succeed, then HTML publishes.
-The new Function starts with a pending publication;
-The existing Game publication reads retain PostgreSQL's active publication. Only after all assets
-succeed does the publisher upload the immutable readiness receipt, publish HTML
-and invalidate CDN metadata. It makes no HTTP activation request;
-the active database catalog stays unchanged until a separate activation mechanism
-is introduced. A stale DB-selected pack hash cannot be repaired by a browser
-refresh; that separate Game integration must follow the current storage truth.
-Each failed batch is drained before publication stops; HTML and cache purge never
-follow a failed asset upload. This is a coordinated command, not an
-atomic transaction across CDN hosts; HTML publication or purge failure can leave
-a partial release.
-Successful retries purge the four frontend zones and the exact mutable channel
-`catalog.json`/`pack.json` URLs even when bytes already match. They preserve hashed
-media caches. Terraform defaults distribution CDN/browser caching to one year,
-with `immutable` non-JSON responses. JSON manifests, catalogs, health and receipts
-override that to five minutes at the CDN and one minute in browsers.
-After all publication and invalidation succeeds, the publisher deletes retired
-hashed AVIF/Ogg bodies only in the assets directory of each published project.
-Other projects and old frontend bundles remain untouched. There is no pack archive,
-retention window or cross-project dedupe; an old client may require a refresh.
-`argc web-publish-plan dev|prod` compares an already prepared build with live Bunny
-metadata and reports files/bytes to upload and skip, plus project assets to remove. It performs no Terraform
-apply, uploads, activation or cache purge; run `argc web-build <environment>` first.
+before changing cloud resources, then applies the environment's Terraform,
+including API deployment and all static publication. Repository-only
+[`web-deployment`](../src/web-deployment/fx/prepareWebDeploymentFx.ts) rehashes the
+seven target manifests, validates pack identity and resource bodies, and admits
+the exact current readiness receipt. It writes credential-free `deployment.json`
+with local source paths, SHA-256 hashes, content types and project cleanup sets;
+it performs no remote I/O. `infra-plan` and `infra-apply` repeat this admission
+before loading credentials.
+
+The pinned independent S3 Sync provider `0.1.2` owns bulk remote listing, file-set
+diff and upload. AWS SDK for Go v2 owns retry/backoff, cancellation and complete
+request-body replay, including short-lived `NoSuchBucket` after creating a zone.
+Terraform state holds acknowledged hashes and ETags; partial successful uploads
+survive failed updates without a local upload cache. Opaque ETags require one
+initial upload of unacknowledged existing files, then subsequent applies use diff.
+
+Terraform sequences ordinary assets from all seven targets, the exact current
+readiness receipt, three channel catalogs/current pack documents, and finally
+four frontend HTML sets. Failed assets block receipt, metadata and HTML; failed
+metadata or HTML blocks purge and cleanup. The new Function's embedded publication
+remains pending. No API activation request is made, so PostgreSQL retains its
+active catalog until the separate activation mechanism is introduced. Its expected
+pack hash does not follow a replaced current pack automatically; browser refresh
+cannot settle that deferred Game integration.
+
+Native Bunny actions request purges for the four frontend zones and exact mutable
+channel `catalog.json`/`pack.json` URLs on every apply, including unchanged files.
+URL purges use `async = true`; Terraform waits for request acceptance and CDN
+propagation remains eventual. Failed requests block cleanup and the next apply
+requests purges again. Acceptance does not establish complete edge visibility.
+Hashed media caches remain intact. Terraform defaults distribution CDN/browser
+caching to one year, with `immutable` non-JSON responses. JSON manifests, catalogs,
+health and receipts override that to five minutes at the CDN and one minute in
+browsers.
+
+After accepted purges, a separate filtered prune resource for each published
+project deletes retired flat lowercase 64-hex AVIF/Ogg bodies only in that
+project's assets directory. Arbitrary and nested files, other projects and old
+frontend bundles remain untouched. There is no pack archive, retention window or
+cross-project dedupe; an old client may require a refresh. Publication spans
+multiple hosts and may leave a partial release after failure.
+`argc web-publish-plan dev|prod` aliases the complete infrastructure/publication
+Terraform plan for an already prepared build. It performs no apply, upload,
+activation or purge; run `argc web-build <environment>` first.
 
 Distribution has three independent Storage/Pull Zones in each environment:
 

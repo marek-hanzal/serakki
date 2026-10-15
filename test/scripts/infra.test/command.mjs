@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { basename, delimiter, dirname, join } from "node:path";
@@ -74,6 +74,8 @@ const names = [
 	"BUNNYNET_API_KEY",
 	"RESEND_API_KEY",
 	"RESEND_BASE_URL",
+	"S3SYNC_ACCESS_KEY",
+	"S3SYNC_SECRET_KEY",
 	"SERAKKI_AUTH_SECRET",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
@@ -138,6 +140,9 @@ if (tool === "npm" && process.env.FAIL_NPM_INSTALL === "1") process.exit(17);
 
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
 	process.exit(17);
+
+if (tool === "terraform" && args.includes("apply") && process.env.APPLY_ARGC_APPEND)
+	appendFileSync(join(root, "Argcfile.sh"), process.env.APPLY_ARGC_APPEND);
 
 if (tool === "terraform" && args.includes("init") && process.env.FAIL_TERRAFORM_INIT === "1")
 	process.exit(17);
@@ -260,8 +265,6 @@ if (tool === "vite") {
 		configIndex === -1 ? basename(process.cwd()) : basename(dirname(args[configIndex + 1]));
 	if (configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts"))
 		target = "migration";
-	if (configIndex !== -1 && args[configIndex + 1].endsWith("WebPublisherViteConfig.ts"))
-		target = "publisher";
 	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
 	const outIndex = args.indexOf("--outDir");
 	let output = join(root, ".out/website/client");
@@ -275,35 +278,7 @@ if (tool === "vite") {
 	mkdirSync(output, {
 		recursive: true,
 	});
-	if (target === "publisher") {
-		writeFileSync(
-			join(output, "publish.mjs"),
-			`
-import { appendFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-const root = process.env.SERAKKI_INFRA_FIXTURE;
-const config = JSON.parse(process.env.SERAKKI_WEB_DEPLOYMENT);
-appendFileSync(join(root, "calls.jsonl"), JSON.stringify({
-  args: ["publisher", config.environment, ...process.argv.slice(2)],
-  env: {
-    BUNNYNET_API_KEY: process.env.BUNNYNET_API_KEY,
-    NEON_API_KEY: process.env.NEON_API_KEY,
-    RESEND_API_KEY: process.env.RESEND_API_KEY,
-    SERAKKI_AUTH_SECRET: process.env.SERAKKI_AUTH_SECRET,
-    SERAKKI_PREMIUM_KEY: process.env.SERAKKI_PREMIUM_KEY,
-    SERAKKI_CATALOG_STORAGE: process.env.SERAKKI_CATALOG_STORAGE,
-    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
-    STRIPE_PUBLIC_KEY: process.env.STRIPE_PUBLIC_KEY,
-    STRIPE_API_KEY: process.env.STRIPE_API_KEY,
-    STRIPE_ACCOUNT: process.env.STRIPE_ACCOUNT,
-    AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-  },
-}) + "\\n");
-writeFileSync(join(root, "publisher-config.json"), JSON.stringify(config));
-if (process.env.FAIL_WEB_PUBLISH === "1") process.exit(17);
-`,
-		);
-	} else if (target === "migration") {
+	if (target === "migration") {
 		writeFileSync(
 			join(output, "migrate.mjs"),
 			process.env.FAIL_LOCAL_MIGRATION === "1" ? "process.exit(17);" : "process.exit(0);",
@@ -358,6 +333,52 @@ if (tool === "tsx" && args.includes("web-publication")) {
 		join(output, "public/publication-receipts", `${hash}.json`),
 		JSON.stringify({
 			hash,
+		}),
+	);
+}
+
+if (tool === "tsx" && args.includes("web-deployment")) {
+	if (process.env.FAIL_WEB_PREPARE === "1") process.exit(17);
+	const output = args[args.indexOf("--output") + 1];
+	const environment = args[args.indexOf("--environment") + 1];
+	const files = {};
+	for (const target of [
+		"site",
+		"my",
+		"studio",
+		"game",
+		"public",
+		"premium",
+		"community",
+	]) {
+		files[target] = {};
+		const directory = join(output, target);
+		mkdirSync(directory, {
+			recursive: true,
+		});
+		for (const entry of readdirSync(directory, {
+			recursive: true,
+			withFileTypes: true,
+		})) {
+			if (!entry.isFile()) continue;
+			const source = join(entry.parentPath, entry.name);
+			const key = source.slice(directory.length + 1).replaceAll("\\", "/");
+			files[target][key] = {
+				source,
+				sha256: createHash("sha256").update(readFileSync(source)).digest("hex"),
+				content_type: "application/octet-stream",
+			};
+		}
+	}
+	writeFileSync(
+		join(output, "deployment.json"),
+		JSON.stringify({
+			environment,
+			files,
+			receipt: Object.keys(files.public).find((key) =>
+				key.startsWith("publication-receipts/"),
+			),
+			projects: {},
 		}),
 	);
 }

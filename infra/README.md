@@ -5,9 +5,10 @@ Run commands from the repository root through [`Argcfile.sh`](../Argcfile.sh).
 The provider distribution supports macOS arm64/amd64 and Linux amd64 for the
 existing hosted repository gate. Linux arm64 and Windows binaries are not distributed.
 
-Terraform owns Bunny hosting/storage/DNS, Neon PostgreSQL/Auth/Functions, Resend
-mail and Stripe products. The CLI only bootstraps the state bucket, prepares
-artifacts, admits credentials/workspaces and coordinates deployment. Application
+Terraform owns Bunny hosting/storage/DNS, static publication through S3 Sync,
+Neon PostgreSQL/Auth/Functions, Resend mail and Stripe products. The CLI only
+bootstraps the state bucket, prepares artifacts, admits credentials/workspaces
+and coordinates deployment. Application
 SQL and migration history belong to Kysely; the script provider gates Function
 deployment on successful execution. [`web/README.md`](../web/README.md) owns hosted
 application, Auth and Pack behavior; [`DEVELOPMENT.md`](../DEVELOPMENT.md) owns preview.
@@ -19,10 +20,11 @@ application, Auth and Pack behavior; [`DEVELOPMENT.md`](../DEVELOPMENT.md) owns 
 | [`backend.json`](backend.json), [`bootstrap/main.tf`](bootstrap/main.tf) | Private S3 state bucket/region; bootstrap imports that existing bucket in workspace `default` and reads the existing DNS zone. |
 | [`app.json`](app.json), [`app/main.tf`](app/main.tf) | Complete `dev`/`prod` settings and exact provider constraints; each consumer selects one environment. Bootstrap and zone-wide audit require the same DNS zone in both blocks. |
 | [`app/storage.tf`](app/storage.tf), [`app/dns.tf`](app/dns.tf) | Storage, CDN, hostnames and DNS; resource IDs/targets come from Terraform rather than copied credentials or CDN names. |
+| [`app/publication.tf`](app/publication.tf) | Admitted static file sets, receipt/metadata/HTML dependency barriers, native Bunny purge actions and filtered project cleanup. |
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Neon Auth/SMTP settings. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, managed Auth enablement, API deployment/domain and migration ordering. |
 | [`app/stripe.tf`](app/stripe.tf) | Workspace-specific digital products keyed by the application's `serakki`/`studio` license identities. |
-| [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
+| [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json), [`provider/s3sync.json`](provider/s3sync.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
 | [`secrets.example.json`](secrets.example.json), [`.sops.yaml`](../.sops.yaml) | Credential names and public age recipients; secret values belong only in SOPS ciphertext/private state. |
 
 Application workspaces own all website/API/mail DNS records except existing
@@ -59,7 +61,7 @@ and the landing's browser history unchanged. It needs no Site SPA shell, rewrite
 rule or extra origin fetch. Local static/Docker preview mirrors the same existing
 file first and extensionless application fallback policy. Mocked plans and local
 HTTP smoke do not prove live CDN configuration.
-Introducing shell settings before the publisher uploads HTML has
+Introducing shell settings before Terraform uploads HTML has
 the existing non-atomic deployment window; no cloud apply is part of local validation.
 
 Terraform passes all three channel origins and the sensitive Premium Pull Zone
@@ -67,8 +69,8 @@ Terraform passes all three channel origins and the sensitive Premium Pull Zone
 `SERAKKI_PREMIUM_ORIGIN`, `SERAKKI_COMMUNITY_ORIGIN` and `SERAKKI_PREMIUM_KEY`.
 Bunny creates the key; there is no additional SOPS input or copied credential.
 The key stays in private Terraform state and the API runtime, never public
-outputs, builds, the publisher or Portless. Docker preview forwards it only to
-its API container. Premium also blocks its root path and leaves token IP binding
+outputs, builds, local publication admission or Portless. Docker preview forwards
+it only to its API container. Premium also blocks its root path and leaves token IP binding
 disabled. Directory scope belongs to each signed token, not a Terraform resource
 per license; SQL remains authoritative for assignments and their time windows.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
@@ -90,8 +92,8 @@ read-only password. The API lists current project directories and reads canonica
 `<project>/pack.json` manifests through the native S3 SDK; it does not maintain a
 second catalog in SQL or sidecars. Read-only storage keys permit discovery without
 granting writes or issuing Premium delivery tokens. They stay in private state
-and the API container, never public outputs, builds, publisher or Portless;
-failed preview startup clears them before cleanup calls.
+and the API container, never public outputs, builds, local publication admission
+or Portless; failed preview startup clears them before cleanup calls.
 
 ## Local setup and first bootstrap
 
@@ -144,8 +146,9 @@ argc api-smoke dev
 ```
 
 Use `prod` for production. Deploy builds all hosted targets, Pack content,
-API ZIP, migration program and publisher; it then runs a fresh interactive
-Terraform apply before static publication. Builds receive no cloud credentials.
+API ZIP, migration program and credential-free publication inputs; a fresh
+interactive Terraform apply then provisions resources and publishes static files.
+Builds receive no cloud credentials.
 There is no destroy command, auto-approve or `prevent_destroy` policy: inspect the
 plan, including deliberate deletions, before confirming it.
 
@@ -155,8 +158,9 @@ For a change requiring separate inspection, prepare current artifacts with
 DOT graph under `.out/terraform/`; apply produces its own fresh interactive plan.
 Read deployment metadata with `argc infra-info <environment>` or whitelisted live
 Function metadata with `argc api-info <environment>`. These output readers need
-no installed provider binaries. `argc web-publish-plan <environment>` compares an
-already built publication against live storage without apply, upload or purge.
+no installed provider binaries. `argc web-publish-plan <environment>` aliases the
+complete `infra-plan` for an already prepared build. It refreshes infrastructure
+and publication state without apply, upload or purge.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
 workspace signing secret reach only the API. Managed Auth enables account entry;
@@ -172,14 +176,15 @@ its owner or test/live prefix. Plan/apply maps SOPS `STRIPE_SECRET_KEY` to the
 provider's `STRIPE_API_KEY` only in the Terraform child. The publishable key is
 currently unused. Each workspace has separate product IDs; prices, Checkout,
 fulfillment, webhooks and tax setup remain application/payment work. Builds,
-publisher and Docker preview receive no Stripe credentials.
+publication admission and Docker preview receive no Stripe credentials.
 
 ## Provider installation and pin changes
 
 Each custom provider publishes binaries in its own repository:
 [Neon](https://github.com/marek-hanzal/terraform-provider-neon/releases),
 [Resend](https://github.com/marek-hanzal/terraform-provider-resend/releases),
-[Script](https://github.com/marek-hanzal/terraform-provider-script/releases).
+[Script](https://github.com/marek-hanzal/terraform-provider-script/releases),
+[S3 Sync](https://github.com/marek-hanzal/terraform-provider-s3sync/releases).
 Exact tags, commits and digests live in the linked manifests. Releases contain
 macOS amd64/arm64 and Linux amd64 executables, `SHA256SUMS` and `provenance.json` recording source,
 Go toolchain, build flags, hashes and sizes. No Terraform Registry publication or
@@ -201,7 +206,7 @@ A fresh checkout remains mirror-only until init.
 
 Schema/runtime operations verify the actual initialized host cache artifacts
 under `.terraform/providers`, accept only the local cache/mirror, and write
-`.out/terraform/provider.tfrc`, excluding all three custom addresses from direct
+`.out/terraform/provider.tfrc`, excluding all four custom addresses from direct
 registry installation. Other providers use the registry. State/output readers,
 DNS audit and force-unlock retain backend/credential admission without provider
 admission. Inherited Terraform CLI configuration is cleared.
@@ -222,6 +227,9 @@ The Neon fork owns Functions, managed Auth configuration and custom domains;
 there is no CLI/local-exec infrastructure fallback. The Resend fork owns typed
 sending/receiving settings, complete returned DNS and bounded verification.
 The standalone Script provider executes prepared JavaScript as described below.
+S3 Sync `0.1.2` owns file-set diff, AWS SDK transport/retries, acknowledged
+inventory in Terraform state and explicitly filtered cleanup. There is no local
+upload cache or sibling provider source dependency.
 
 ## Mail
 
@@ -265,30 +273,47 @@ may leave effects, so the program must be idempotent and safe to rerun.
 Successful migration and Auth configuration precede Function deployment. Identical
 API bytes retain their hash; code/environment changes update the Function in place.
 
-After successful apply, the publisher uploads changed non-HTML assets/media,
-then the immutable readiness receipt, current pack/channel documents, changed HTML
-and CDN invalidation. Matching length/SHA-256 skips upload. Comparison admits at
-most four zones at once; directory reads inside each zone stay serial. Asset
-uploads admit eight files per drained batch, one zone at a time. Every local file
-is still rehashed. Project media lives at
-`<project>/assets/<body-hash>.avif|ogg`, shared across resource UIDs and config changes
-only within that project. Public/Premium/Community default to one-year edge/browser
-caching. One hostname-independent `UrlExtension = json` rule per channel explicitly
-overrides CDN TTL to 300 seconds (including with Smart Cache enabled), browser TTL
-to 60 seconds and `Cache-Control` to `public, max-age=60` (`private` for Premium).
-This covers manifests, channel sidecars, health and readiness receipts without
-`immutable`. A complementary non-JSON header rule preserves one-year
-`public`/`private` caching with `immutable`; excluding JSON makes the rules
-independent of execution order. Cache rules never bypass token authentication.
-The four frontend zones retain 300/60-second defaults; private storage has no CDN.
-Only the Bunny key reaches the publisher after public outputs are read. Failed media
-uploads prevent receipt/HTML publication; retries reuse matching remote bytes
-and successful runs purge the four frontend zones plus exact mutable channel
-metadata URLs, even with no uploads, without invalidating hashed media.
-After every upload and invalidation succeeds, the publisher removes obsolete
-hash-named AVIF/Ogg bodies only in the published projects' assets directories.
-No pack snapshots are retained; older clients may require a refresh. A read-only
-publication plan reports pending deletions too; failed cleanup is retryable.
+`web-build` prepares publication inputs; `infra-plan` and `infra-apply` repeat
+local admission before loading credentials. This `web-deployment` operation
+rehashes all seven static target manifests and validates their packs, resource bodies and exact
+current readiness receipt. Its credential-free `deployment.json` contains local
+paths, SHA-256 hashes, content types and cleanup ownership; it performs no remote
+I/O. Terraform owns publication in one dependency graph: ordinary assets across
+all seven targets → exact current readiness receipt → three channel catalogs and
+current pack documents → four frontend HTML sets → native Bunny purge actions →
+cleanup. Failed prerequisites block all later publication steps.
+
+Each S3 Sync resource uses a bulk remote listing and its acknowledged Terraform
+inventory to upload only changed or missing files. AWS SDK for Go v2 owns bounded
+retries and complete request-body replay, including short-lived `NoSuchBucket`
+after zone creation. Partial successful uploads persist in resource state for
+recovery. The portable opaque ETag mode uploads existing unacknowledged files once
+on adoption; later applies use the recorded hashes and Bunny ETags for diff.
+
+Project media lives at `<project>/assets/<body-hash>.avif|ogg`, shared across
+resource UIDs and config changes only within that project. Public/Premium/Community
+default to one-year edge/browser caching. One hostname-independent
+`UrlExtension = json` rule per channel explicitly overrides CDN TTL to 300 seconds
+(including with Smart Cache enabled), browser TTL to 60 seconds and `Cache-Control`
+to `public, max-age=60` (`private` for Premium). This covers manifests, channel
+sidecars, health and readiness receipts without `immutable`. A complementary
+non-JSON header rule preserves one-year `public`/`private` caching with `immutable`;
+excluding JSON makes the rules independent of execution order. Cache rules never
+bypass token authentication. The four frontend zones retain 300/60-second defaults;
+private storage has no CDN.
+
+Every apply requests purges for the four frontend zones and exact mutable channel
+`catalog.json`/`pack.json` URLs, including unchanged publication. Native Bunny URL
+purges use `async = true`: Terraform waits for request acceptance; CDN propagation
+is eventual. A rejected purge blocks cleanup, and the next apply requests purges
+again. Accepted requests do not prove that every edge already serves the new
+publication. Hashed media caches remain intact.
+
+After purge acceptance, a separate S3 Sync prune resource for each published
+project deletes only flat lowercase 64-hex `.avif`/`.ogg` filenames absent from
+its current keep set. Arbitrary files, nested keys, other projects and old frontend
+bundles are preserved. No pack snapshots are retained; older clients may require
+a refresh. Failed cleanup is retryable through the same Terraform graph.
 
 Publication is coordinated across hosts, not atomic. It currently does **not**
 activate the candidate catalog in PostgreSQL; a separate activation mechanism is
@@ -339,7 +364,7 @@ remain Terraform-owned.
 
 `argc infra-format` formats HCL. `argc infra-check` initializes isolated copies
 with the backend disabled, validates, and runs both environment suites without
-cloud credentials or real state. Bunny, Neon, Script and Stripe are mocked;
+cloud credentials or real state. Bunny, Neon, Script, S3 Sync and Stripe are mocked;
 Resend's real binary talks only to a local in-memory HTTP fixture. This protects
 HCL registration, returned DNS cardinality and identity wiring without executing
 migrations or touching a database. Command/install admission regressions run via

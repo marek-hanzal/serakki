@@ -131,6 +131,10 @@ export const prepareFixtureFn = async (root: string) => {
 			"resend",
 			"provider/resend.json",
 		],
+		[
+			"s3sync",
+			"provider/s3sync.json",
+		],
 	]) {
 		const binary = join(
 			root,

@@ -321,29 +321,44 @@ use camelCase columns. [`database-migration`](src/database-migration/README.md)
 owns immutable ordered SQL migrations, with the same history mechanism for dev
 and prod. API acquisition and HTTP requests perform no DDL; the migration domain
 is repository tooling excluded from shipped application imports.
-`argc deploy dev|prod` builds all targets, a deterministic API ZIP and standalone
-migration and static publication programs before Terraform apply. Terraform's
-script provider executes that program with a direct database connection before
-deploying the Function. Kysely retains migration history and database locks;
-script execution never owns another schema history or a gameplay data model.
-[`web-deployment`](src/web-deployment/fx/publishWebFx.ts) is repository tooling
-excluded from shipped imports. It compares local SHA-256/length with live Bunny
-directory metadata and streams only missing or changed files. It retains old
-web bundles but removes obsolete hashed bodies only inside published projects,
-after current manifests and cache invalidation succeed. It owns publication sequencing without another local cache or manifest.
-Its read-only plan shares admission/comparison with publication and performs no writes.
-Comparison runs at most four targets at once, each with serial directory requests.
-Uploads use drained batches of eight for one target at a time. Full local SHA-256
-admission is retained; no hash is trusted solely from a filename or mtime.
-The API's embedded publication remains pending. After immutable media uploads
-succeed, the publisher uploads the readiness receipt, publishes current manifests
-and HTML, purges frontend zones and invalidates only mutable channel documents. It makes no API activation request; PostgreSQL keeps its active catalog
-until a separate activation mechanism is introduced. Its DB-selected expected
-hash does not follow a replaced current pack automatically; client refresh cannot
-settle that deferred Game integration. Built-game metadata/media
-are prepared locally; the
-API never converts or proxies their bytes. Infrastructure plan/apply requires
-the prebuilt API archive and migration program.
+`argc deploy dev|prod` builds all targets, a deterministic API ZIP, standalone
+migration program and credential-free static publication inputs before Terraform
+apply. Terraform's Script provider executes the migration with a direct database
+connection before deploying the Function. Kysely retains migration history and
+database locks; script execution owns no additional schema history or gameplay
+model.
+[`web-deployment`](src/web-deployment/fx/prepareWebDeploymentFx.ts) is repository
+admission tooling excluded from shipped imports. It rehashes all seven target
+manifests and validates packs, their resource bodies and the exact current
+readiness receipt, then writes credential-free `deployment.json`. Local admission
+performs no remote I/O and repeats before plan/apply credentials are loaded.
+[`infra/app/publication.tf`](infra/app/publication.tf) composes the independent
+pinned S3 Sync provider, which owns remote bulk
+listing, AWS SDK retries, file-set diff and acknowledged inventory in Terraform
+state. Opaque ETags upload existing unacknowledged files once on adoption;
+subsequent applies reconcile only the diff, without a local upload cache.
+
+Terraform owns the complete publication graph: seven ordinary asset sets → exact
+current receipt → three channel catalogs/current pack documents → four frontend
+HTML sets → native Bunny purge actions → filtered per-project cleanup. Failed
+prerequisites block later steps; partial successful uploads remain acknowledged
+in Terraform state for retry. Every apply requests frontend-zone and exact mutable
+channel URL purges, even when uploaded bytes are unchanged. URL purges use
+`async = true`: Terraform waits for request acceptance, while CDN propagation is
+eventual. Failed requests block cleanup; accepted requests do not establish global
+edge visibility, and the next apply requests purges again. Cleanup deletes only
+retired flat lowercase 64-hex AVIF/Ogg files inside each published project's assets
+directory, preserving arbitrary and nested files, other projects and old frontend
+bundles. No pack snapshots are retained, and publication is not atomic across hosts.
+
+The API's embedded publication remains pending. No API activation request runs;
+PostgreSQL keeps its active catalog until a separate activation mechanism is
+introduced. Its expected hash does not follow a replaced current pack automatically;
+client refresh cannot settle that deferred Game integration. Built-game metadata
+and media are prepared locally; the API never converts or proxies their bytes.
+Infrastructure plan/apply requires the prebuilt API archive, migration program
+and admitted deployment inputs. `web-publish-plan` aliases the complete Terraform
+plan for that prepared build and performs no writes.
 
 `argc preview-web` builds inside Docker and composes the same API with local
 HTTPS product origins through host Portless. Only its API container receives
@@ -425,8 +440,8 @@ absent. The iframe isolates application styles and router execution from the
 public document. Its curated project and local resource URLs belong to the website.
 Only the static `.out/website/client` build is staged for publication. `web/site/assets` holds candidate media;
 `web/site/public` holds selected public resources.
-`argc deploy dev|prod` builds the current checkout, applies its Terraform resources,
-then publishes all four static targets through Bunny Storage/CDN. The production
+`argc deploy dev|prod` builds the current checkout, then Terraform provisions
+resources and publishes all four static targets through Bunny Storage/CDN. The production
 website uses only `serakki.dev`, without a `www` alias. The apex CNAME uses Bunny DNS automatic
 flattening so mail and verification records retain their independent ownership.
 GitHub Pages and its publication workflow are retired; web deployment currently
