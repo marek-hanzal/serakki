@@ -1,10 +1,11 @@
 import { createPostgresHostedPublicationFx } from "~/hosted-publication/postgres/fx/createPostgresHostedPublicationFx";
 import { activateHostedPublicationFx } from "~/hosted-publication/fx/activateHostedPublicationFx";
 import { HostedPublicationAdmissionError } from "~/hosted-publication/error/HostedPublicationAdmissionError";
-import { initializeHostedStorageFx } from "./initializeHostedStorageFx";
 import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { Pool } from "pg";
+import { Kysely, PostgresDialect } from "kysely";
+import type { Database } from "~/database/type/Database";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { zValidator } from "@hono/zod-validator";
@@ -73,6 +74,11 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 	pool.on("error", (error) =>
 		console.error("Serakki PostgreSQL connection failed.", error.message),
 	);
+	const database = new Kysely<Database>({
+		dialect: new PostgresDialect({
+			pool,
+		}),
+	});
 	const s3 = new S3Client({
 		endpoint: env.S3_ENDPOINT,
 		region: env.S3_REGION ?? "de",
@@ -133,15 +139,14 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 				new Error("DATABASE_URL is required for hosted persistence."),
 			);
 		const projects = yield* createPostgresProjectRepositoryFx({
-			pool,
+			database,
 			publishResourceFx,
 		});
 		const saves = yield* createPostgresGameSaveStorageFx({
-			pool,
+			database,
 		});
-		yield* initializeHostedStorageFx(pool);
-		const preferences = yield* createPostgresPreferencesFx(pool);
-		const activePublication = yield* createPostgresHostedPublicationFx(pool);
+		const preferences = yield* createPostgresPreferencesFx(database);
+		const activePublication = yield* createPostgresHostedPublicationFx(database);
 
 		return {
 			projects,
@@ -236,14 +241,16 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 		context.set("diagnostics", diagnostics);
 		context.set("writeIncidentFx", ({ saveBytes, ...metadata }) =>
 			Effect.tryPromise(async () => {
-				await pool.query(
-					"INSERT INTO serakki_incidents (package_id,metadata,save_bytes) VALUES ($1,$2,$3) ON CONFLICT (package_id) DO UPDATE SET metadata = EXCLUDED.metadata, save_bytes = EXCLUDED.save_bytes",
-					[
-						"latest",
-						JSON.stringify(metadata),
-						Buffer.from(saveBytes),
-					],
-				);
+				const values = {
+					id: "latest",
+					metadata: JSON.stringify(metadata),
+					bytes: Buffer.from(saveBytes),
+				};
+				await database
+					.insertInto("incident")
+					.values(values)
+					.onConflict((conflict) => conflict.column("id").doUpdateSet(values))
+					.execute();
 			}),
 		);
 		await next();

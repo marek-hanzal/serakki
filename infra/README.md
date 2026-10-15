@@ -21,8 +21,9 @@ fallback is used.
   zone, desired hostnames, and explicitly published domain bindings.
 - `bootstrap/` imports the private S3 state zone in workspace `default`.
 - `app/` owns storage/CDN, Neon projects/Auth/Functions and their DNS in `dev`/`prod`.
-- [`provider.json`](provider.json) pins the fork source, commit, version
-  and six platform binary SHA256 digests.
+- [`provider.json`](provider.json) pins the Neon fork source, commit, version
+  and six platform binary SHA256 digests; [`script-provider.json`](script-provider.json)
+  pins the separate local script provider in the same way.
 - Neon projects use `org-ancient-grass-37795644`, `aws-eu-central-1`, PostgreSQL 17,
   database/role `app`, and 0.25–1 CU autoscaling.
 - The existing `serakki.dev` DNS zone is data-only, pinned to ID `925582`.
@@ -65,8 +66,18 @@ Empty storage/CDN provisioning does not prove a working application or deep link
 Neon injects DATABASE_URL for its branch. Terraform supplies the three explicit
 frontend origins and private S3 endpoint/bucket/credentials only to the Function;
 none enter frontend builds. Game CDN permits cross-origin AVIF/Ogg/PNG reads for
-Studio and My. Managed Auth remains provisioned but the current shared sandbox
+Studio and My. Managed Auth remains provisioned but the current shared data composition
 does not use it or isolate users.
+
+`neon_branch_auth_config.app` configures the already-managed Auth integration
+before Function deployment. `app.json.auth` owns explicit dev/prod settings:
+Magic Links are enabled with a 15-minute expiration and new registration allowed;
+the application name is `Serakki Dev` or `Serakki`. Localhost is enabled only for
+dev. Trusted redirect origins are derived from that environment's exact My, Game
+and Studio hosts, without wildcards or cross-environment entries. Email/password
+settings remain unmanaged until explicitly selected. Config removal releases
+management without resetting remote settings or deleting users; Auth enablement
+remains owned by the separate `neon_branch_auth.app` resource.
 
 ## Credentials
 
@@ -112,23 +123,63 @@ private S3 credentials; browser builds receive only public origins.
 
 ## Pinned local Neon provider
 
-The current fork is `marek-hanzal/neon` `0.17.0-serakki.2` at commit
-`34c1d966651cd33c547c00cd193801f976bd3a50`, in sibling `../terraform-provider-neon`.
+The current fork is `marek-hanzal/neon` `0.17.0-serakki.3` at commit
+`753b9f6f0bdf0ee41b0ba7788e0dc56989508de8`, in sibling `../terraform-provider-neon`.
 The pinned commit is pushed to our GitHub fork. There is no registry release;
 installation builds the exact source and verifies all six binary digests.
 Do not change a binary under an already pinned version.
 
-`argc infra-provider-install` clones the fork into the configured sibling path
-when absent, checks out the exact commit, and uses its own mise toolchain to build
+`codex/serakki` is the maintained branch of our fork. The manifest records that
+branch together with an exact commit, version and six binary digests.
+`argc infra-provider-install` clones the fork's configured branch into the sibling
+path when absent, checks out the exact commit, and fetches the branch to verify
+that it still contains the pin. It uses the provider's mise toolchain to build
 all six platforms. An existing checkout must already be clean at the pinned
-commit; installation never resets local changes. Every app operation checks
-all binary digests, writes `.out/terraform/provider.tfrc`, and uses that local
-filesystem mirror only for the fork. Other providers still use the registry.
+commit; installation never resets local changes or follows a moving branch HEAD.
+Deploy never fetches or selects a new pin. Every app operation checks
+all binary digests and writes `.out/terraform/provider.tfrc` with explicit local
+mirrors for Neon and the standalone script provider below. Other providers use the
+registry.
+After changing a pin, run `argc infra-init <environment>` to install the locked
+provider in that Terraform checkout before plan/apply.
 Inherited Terraform CLI configuration is cleared; global overrides are not used.
 The checkout's ignored build outputs are not part of its clean-source check.
 
+## Standalone script provider and migration gate
+
+[`marek-hanzal/terraform-provider-script`](https://github.com/marek-hanzal/terraform-provider-script)
+is a separate Go repository using the Terraform Plugin Framework, checked out in
+`../terraform-provider-script`. [`script-provider.json`](script-provider.json) pins
+its repository, clean source commit and six binary SHA256 digests for version
+`0.1.0`. There is no Terraform Registry release. `argc infra-provider-install`
+clones either provider when absent, checks out its exact commit and builds both
+pinned repositories. Existing checkouts must be clean at their pinned commits;
+all app operations verify both mirrors. The public script provider source is
+cloned over HTTPS without GitHub authentication. Direct registry installation is
+excluded for both provider addresses.
+
+`script_run.migration` gets the prebuilt
+`.out/web/<environment>/migration/migrate.mjs`, its expected SHA-256, a bounded
+300-second timeout, and an explicit sensitive environment containing only
+`DATABASE_URL = neon_project.app.connection_uri`. It runs Node directly without a
+shell and inherits no Terraform/SOPS cloud environment. The provider is generic:
+`environment` can contain arbitrary string variables, and the JS entrypoint owns
+its idempotency, SQL and any multi-file ordering. Kysely owns Serakki migration
+history and transactional migration locking. The provider never queries history.
+
+Create/Update run the artifact when code or explicit input changes, record success
+only after exit zero, and discard child output to avoid credential leaks. Read,
+plan and Delete never execute JS; Delete does not roll back or remove data. The
+expected hash is checked before launch. Failure or cancellation can leave effects;
+a later apply may rerun, so the program must be idempotent. Environment values are
+sensitive configuration in private state; no output or credentials become computed
+state. The Function explicitly depends on successful script execution, and deploy
+publishes static files only after successful Terraform apply.
+
 The API bundle is packaged by `argc web-build dev|prod` into
-`.out/web/<environment>/api.zip`, using fixed ZIP metadata. Plan/apply gets its
+`.out/web/<environment>/api.zip`, using fixed ZIP metadata. The same build prepares
+the standalone migration artifact; no database credentials or SQL execution are
+needed during build. Plan/apply gets its
 absolute path via `TF_VAR_api_archive`. Rebuilding identical bytes preserves the
 hash; code/env changes deploy the same Function in place. Deploy waits for an
 active successful deployment before proceeding. Auth enablement is on database
@@ -210,8 +261,9 @@ state, plans, private keys, and encrypted temporary files are ignored.
 
 ## Local publication and recovery
 
-`argc deploy dev|prod` builds all five targets, displays a fresh interactive
-Terraform plan, applies it, uploads non-HTML files before HTML, then purges the
+`argc deploy dev|prod` builds all five targets and the migration artifact, displays
+a fresh interactive Terraform plan, runs migrations before the Function during
+apply, uploads non-HTML files before HTML, then purges the
 four static pull zones. Old static files remain available to already-open tabs.
 The Function bundle's publication remains pending until all media upload batches
 settle, its immutable readiness receipt is uploaded, and the API atomically
@@ -245,9 +297,11 @@ blindly restore its complete old snapshot over newer records.
 
 `argc infra-format` formats HCL. `argc infra-lock` refreshes the pinned provider
 checksums in isolated roots without accessing remote state; commit both lockfiles.
-The fork includes all six macOS/Linux/Windows x64/arm64 packages.
+Both local providers include all six macOS/Linux/Windows x64/arm64 packages.
 `argc infra-check` validates isolated copies with backend initialization disabled,
-then runs mocked plan regressions for both environments. It needs no cloud secrets
+then runs mocked plan/apply regressions for both environments. The script provider
+is mocked too: validation never invokes the migration artifact or a database. It
+needs no cloud secrets
 and never initializes or changes the real backend. The command regressions run via
 `argc test test/scripts/infra.test.ts`.
 

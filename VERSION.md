@@ -27,6 +27,11 @@ Until the product owner explicitly declares the stable shape baseline, Serakki m
 
 The first declared stable release establishes the durable baseline for data it supports. From that point, the minor guarantee applies to that baseline and later supported data; it is not retroactive to obsolete development shapes. Major-only version admission applies now. Public communication about discarded pre-stable data is a product decision, not a reason to preserve dead readers.
 
+Hosted SQL structure has an explicitly requested deployment migration history in
+[`database-migration`](src/database-migration/README.md), shared by dev and prod.
+Its ordered migration names do not select portable project/save readers or alter
+their major-only admission. Runtime requests never perform SQL schema evolution.
+
 ## Field ownership
 
 Serakki release version is the only application-format version. Do not add `format`, `formatVersion`, namespaces, duplicated path identities, or fixed-value metadata. `$schema` and schema `$id` are links/identity for JSON Schema, not format versions.

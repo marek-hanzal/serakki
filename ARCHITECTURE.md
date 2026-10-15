@@ -70,7 +70,7 @@ HTTP requests are ordinary finite JSON or opaque save bytes, without mutation re
 
 Within the active revision, local event reconnection invalidates current desktop Editor source, rebinds its latest MCP context and never replays commands. Ordinary data requests and their finite responses remain valid across this reconnect. Pending MCP requests lose authority on disconnect and settle as unknown; late results remain diagnostic evidence. Disconnect immediately revokes the local event generation, and correlated MCP/optimization responses from obsolete generations are rejected before publication. Native renderer destruction immediately revokes its stable HTTP admission, then releases client grants after accepted operations settle; browser close is best effort, and normal consumer Scope disposal releases loaded resources. Authenticated MCP repository operations retain their existing server-side revision guards and serialization; Board/Refresh commands belong to the current renderer connection. No WebSockets, event history or second repository exist.
 
-The local desktop/headless backend owns one process-wide active identity and admission semaphore. The hosted API instead acknowledges clients without exclusive session authority and uses PostgreSQL project/save transactions. My, Game and Studio can run concurrently. Its current sandbox has no authentication or user isolation; future account/workspace authority must be explicit and must not reuse the local singleton.
+The local desktop/headless backend owns one process-wide active identity and admission semaphore. The hosted API instead acknowledges clients without exclusive session authority and uses PostgreSQL project/save transactions. My, Game and Studio can run concurrently. Its current composition shares persisted data without authentication or user isolation; future account/workspace authority must be explicit and must not reuse the local singleton.
 
 Opening a session belongs to the renderer's acquisition Scope. Interruption or Scope close aborts the opening request; the backend checks request cancellation after waiting for admission, before replacing the active revision. Native termination also invalidates that identity's pending opening attempts before takeover, independently of HTTP disconnect timing. Attempts exist only while opening and are released on settlement or interruption. Partial acquisition cleanup closes any already accepted claim, even before its first SSE generation arrives. Cancellation does not interrupt previously admitted data writes.
 
@@ -124,7 +124,7 @@ The complete mutation, Tick and session navigation is in [`src/game-runtime/READ
 
 ## Session and installed Game
 
-The local desktop/headless backend admits one active application session; a new local Game or Editor tab replaces the previous session. Hosted My, Game and Studio have independent document lifetimes and share only persisted sandbox data. Game Session composes Runtime, Tick, save, command/listener scopes and first-failure publication. Playable Game adds resource URLs and presentation fail-stop without package identity. Game Incident records session transitions and failures for both Installed Game and Editor Board; only installed games produce captured-config incident snapshots. Installed Game adds directory/save bootstrap, scoped resource URLs and serialized package lifecycle.
+The local desktop/headless backend admits one active application session; a new local Game or Editor tab replaces the previous session. Hosted My, Game and Studio have independent document lifetimes and share persisted data. Game Session composes Runtime, Tick, save, command/listener scopes and first-failure publication. Playable Game adds resource URLs and presentation fail-stop without package identity. Game Incident records session transitions and failures for both Installed Game and Editor Board; only installed games produce captured-config incident snapshots. Installed Game adds directory/save bootstrap, scoped resource URLs and serialized package lifecycle.
 
 The renderer root selects one `GameDirectoryStorage` and one `GameSaveStorage`. Catalog operations retain that exact package storage; `InstalledGameFactory` captures those storage capabilities plus the host Clock, Tick Clock and Runtime Identity for later fresh Game creation. Each created Game owns its own session and Scope. Installed sessions start paused through load, restore and reset; only the mounted Board with a closed Game Menu admits automatic playback. Electron main owns one monotonic Tick clock that freezes on `powerMonitor` suspend or screen lock. It subtracts their overlapping span once, after both resume and unlock. Preload exposes an authorized clock read; every desktop Tick wake samples main before admitting elapsed simulation time, so renderer power-event ordering cannot create a sleep backlog. Only simulation uses this clock; diagnostics and persistence retain Effect Clock. Editor Manual pause remains session-owned. Installed Game shell subscribes to native pause notifications through `RendererLifecycle`, opens its menu and pauses the exact session loop until menu closure completes. Native resume/unlock never closes that menu. The playable route pauses its exact departing session on committed leave, so Settings, Cheats and other pages cannot resume it. The shell retires pending UI commands without resuming the departing session; mounting the returned Board with a closed menu resumes playback and rebases elapsed time. GameLoop keeps the latest pause/resume intent across pending Tick or clock-rebase work, independently of semaphore waiter order. Tick independently caps a single observed elapsed gap at 10 minutes and discards excess debt. The installed resource authority retains its existing session lifecycle lock and consumer scopes, and reset or failed-save recovery clears the same save storage used by creation, autosave, manual save and restore. Lower package and Game operations never select an Electron storage implementation themselves.
 
@@ -271,19 +271,33 @@ type-only edges. Dependency Cruiser enforces this terminal dependency direction.
 `my` composes the shared launcher and selectors; `studio` mounts the canonical
 Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 `api` persists projects, Notes, saves and preferences in PostgreSQL, using S3 for
-private resource objects. The first hosted version shares one sandbox without
+private resource objects. The current hosted composition shares persisted data without
 authentication or user isolation; document acquisition never replaces another
 product. Studio uses query entry plus hash routes, Game uses query entry.
 Cloud Build, file import/replace, MCP and Optimize capabilities are absent. `infra/` owns Bunny resources and
 Neon projects, Functions, managed Better Auth and custom domains through a pinned
 provider fork. The custom domain's returned CNAME feeds Bunny DNS directly.
-`argc deploy dev|prod` builds all targets and a deterministic API ZIP before
-Terraform apply and static publication. Its embedded publication is pending until
+Auth feature settings are a separate resource referencing that integration;
+environment configuration owns Magic Links, application name and localhost,
+while exact frontend hosts own trusted redirect origins. These settings do not
+introduce application login or user isolation. Function deployment waits for
+both Auth configuration and SQL migrations.
+Kysely owns typed queries over the shared PostgreSQL Pool. Short singular tables
+use camelCase columns. [`database-migration`](src/database-migration/README.md)
+owns immutable ordered SQL migrations, with the same history mechanism for dev
+and prod. API acquisition and HTTP requests perform no DDL; the migration domain
+is repository tooling excluded from shipped application imports.
+`argc deploy dev|prod` builds all targets, a deterministic API ZIP and a standalone
+migration program before Terraform apply and static publication. Terraform's
+script provider executes that program with a direct database connection before
+deploying the Function. Kysely retains migration history and database locks;
+script execution never owns another schema history or a gameplay data model.
+The API's embedded publication is pending until
 all immutable media upload successfully; a final readiness receipt admits atomic
 API catalog activation before HTML publication. PostgreSQL retains the previous
 active catalog on failure. Built-game metadata/media are prepared locally; the
 API never converts or proxies their bytes. Infrastructure plan/apply requires
-the prebuilt API archive.
+the prebuilt API archive and migration program.
 
 ## Public website
 

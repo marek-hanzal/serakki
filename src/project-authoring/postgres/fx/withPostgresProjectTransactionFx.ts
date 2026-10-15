@@ -1,5 +1,7 @@
+import { withDatabaseTransactionFx } from "~/database/fx/withDatabaseTransactionFx";
 import { Effect } from "effect";
-import type { Pool, PoolClient } from "pg";
+import { sql, type Kysely, type Transaction } from "kysely";
+import type { Database } from "~/database/type/Database";
 import {
 	ProjectRepositoryError,
 	type ProjectRepositoryOperation,
@@ -7,34 +9,24 @@ import {
 
 /** Project writes, idle admission and publication seeding share one database-owned boundary. */
 export const withPostgresProjectTransactionFx = <A>({
-	pool,
+	database,
 	operation,
 	runFx,
 }: {
-	readonly pool: Pool;
+	readonly database: Kysely<Database>;
 	readonly operation: ProjectRepositoryOperation;
-	readonly runFx: (client: PoolClient) => Effect.Effect<A, unknown>;
+	readonly runFx: (transaction: Transaction<Database>) => Effect.Effect<A, unknown>;
 }): Effect.Effect<A, ProjectRepositoryError> =>
-	Effect.uninterruptible(
-		Effect.acquireUseRelease(
-			Effect.tryPromise(() => pool.connect()),
-			(client) =>
-				Effect.gen(function* () {
-					yield* Effect.tryPromise(() => client.query("BEGIN"));
-					yield* Effect.tryPromise(() =>
-						client.query("SELECT pg_advisory_xact_lock(721034861)"),
-					);
-					const value = yield* runFx(client);
-					yield* Effect.tryPromise(() => client.query("COMMIT"));
-					return value;
-				}).pipe(
-					Effect.onError(() =>
-						Effect.tryPromise(() => client.query("ROLLBACK")).pipe(Effect.ignore),
-					),
-				),
-			(client) => Effect.sync(() => client.release()),
-		),
-	).pipe(
+	withDatabaseTransactionFx({
+		database,
+		runFx: (transaction) =>
+			Effect.gen(function* () {
+				yield* Effect.tryPromise(() =>
+					sql`SELECT pg_advisory_xact_lock(721034861)`.execute(transaction),
+				);
+				return yield* runFx(transaction);
+			}),
+	}).pipe(
 		Effect.mapError((cause) =>
 			cause instanceof ProjectRepositoryError
 				? cause

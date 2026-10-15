@@ -69,16 +69,49 @@ const publicationFx = (id: string, hash: string) =>
 	});
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admission", () => {
+	it("rejects an unmigrated database without creating tables during capability construction or reads", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { pool, database, schema } = yield* createTestPostgresFx({
+						migrate: false,
+					});
+					const projects = yield* createPostgresProjectRepositoryFx({
+						database,
+						publishResourceFx: () => Effect.succeed("https://example.test/media"),
+					});
+					const saves = yield* createPostgresGameSaveStorageFx({
+						database,
+					});
+					const publication = yield* createPostgresHostedPublicationFx(database);
+					const operations: readonly Effect.Effect<unknown, unknown>[] = [
+						projects.listProjectsFx,
+						saves.listFx({
+							packageId: "unmigrated",
+						}),
+						publication.listGamesFx,
+					];
+					for (const operation of operations) {
+						const result = yield* operation.pipe(Effect.result);
+						expect(result._tag).toBe("Failure");
+					}
+					const tables = yield* Effect.tryPromise(() =>
+						pool.query("SELECT tablename FROM pg_tables WHERE schemaname = $1", [
+							schema,
+						]),
+					);
+					expect(tables.rows).toEqual([]);
+				}),
+			),
+		);
+	});
+
 	it("reads only catalog descriptors or one exact game and replaces removed game projections on activation", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
-					yield* createPostgresProjectRepositoryFx({
-						pool,
-						publishResourceFx: () => Effect.die("Unexpected generated upload"),
-					});
-					const storage = yield* createPostgresHostedPublicationFx(pool);
+					const { pool, database } = yield* createTestPostgresFx();
+					const storage = yield* createPostgresHostedPublicationFx(database);
 					const first = yield* publicationFx("first", "a".repeat(64));
 					const exactId = "game/\u0000\uD800";
 					const exact = yield* publicationFx(exactId, "b".repeat(64));
@@ -106,7 +139,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 							descriptors: number;
 							publication: number;
 						}>(
-							"SELECT octet_length(descriptors) AS descriptors, octet_length(publication) AS publication FROM serakki_active_publication",
+							"SELECT octet_length(descriptors) AS descriptors, octet_length(payload) AS publication FROM publication",
 						),
 					);
 					expect(lengths.rows[0]?.descriptors).toBeLessThan(
@@ -126,12 +159,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const projects = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx: () => Effect.die("Unexpected generated resource upload"),
 					});
-					const storage = yield* createPostgresHostedPublicationFx(pool);
+					const storage = yield* createPostgresHostedPublicationFx(database);
 					const firstHash = "a".repeat(64);
 					const nextHash = "b".repeat(64);
 					const first = yield* publicationFx("first", firstHash);
@@ -231,17 +264,17 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { pool, database } = yield* createTestPostgresFx();
 					const projects = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx: () => Effect.die("Unexpected generated resource upload"),
 					});
-					const storage = yield* createPostgresHostedPublicationFx(pool);
+					const storage = yield* createPostgresHostedPublicationFx(database);
 					const hash = "c".repeat(64);
 					const candidate = yield* publicationFx("atomic", hash);
 					yield* Effect.tryPromise(() =>
 						pool.query(
-							"CREATE FUNCTION reject_publication() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'publication rejected'; END $$; CREATE TRIGGER reject_publication BEFORE INSERT OR UPDATE ON serakki_active_publication FOR EACH ROW EXECUTE FUNCTION reject_publication()",
+							"CREATE FUNCTION reject_publication() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'publication rejected'; END $$; CREATE TRIGGER reject_publication BEFORE INSERT OR UPDATE ON publication FOR EACH ROW EXECUTE FUNCTION reject_publication()",
 						),
 					);
 					expect(
@@ -253,7 +286,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 					expect(yield* storage.listGamesFx).toEqual([]);
 					expect(yield* storage.readGameFx("atomic")).toEqual([]);
 					yield* Effect.tryPromise(() =>
-						pool.query("DROP TRIGGER reject_publication ON serakki_active_publication"),
+						pool.query("DROP TRIGGER reject_publication ON publication"),
 					);
 					yield* storage.activateFx(candidate, hash);
 					expect((yield* projects.readProjectFx("atomic"))?.projectId).toBe("atomic");
@@ -262,3 +295,4 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 		);
 	});
 });
+import { createPostgresGameSaveStorageFx } from "~/game-persistence/postgres/fx/createPostgresGameSaveStorageFx";

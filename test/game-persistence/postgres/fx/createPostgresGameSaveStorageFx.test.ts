@@ -8,12 +8,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL opaque saves
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const first = yield* createPostgresGameSaveStorageFx({
-						pool,
+						database,
 					});
 					const second = yield* createPostgresGameSaveStorageFx({
-						pool,
+						database,
 					});
 					const exact = {
 						packageId: "save/\u0000\uD800",
@@ -59,12 +59,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL opaque saves
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const first = yield* createPostgresGameSaveStorageFx({
-						pool,
+						database,
 					});
 					const second = yield* createPostgresGameSaveStorageFx({
-						pool,
+						database,
 					});
 					const key = {
 						packageId: "exact / český Game",
@@ -160,9 +160,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL opaque saves
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { pool, database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresGameSaveStorageFx({
-						pool,
+						database,
 					});
 					const key = {
 						packageId: "rollback",
@@ -176,7 +176,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL opaque saves
 					const before = yield* repository.listFx(key);
 					yield* Effect.tryPromise(() =>
 						pool.query(
-							"UPDATE serakki_save_slots SET saved_at = 0 WHERE package_id = $1 AND slot = '5-min'",
+							'UPDATE save SET "savedAt" = 0 WHERE "packageId" = $1 AND slot = \'5-min\'',
 							[
 								JSON.stringify(key.packageId),
 							],
@@ -184,7 +184,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL opaque saves
 					);
 					yield* Effect.tryPromise(() =>
 						pool.query(
-							"CREATE FUNCTION reject_checkpoint() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.slot = '5-min' THEN RAISE EXCEPTION 'checkpoint rejected'; END IF; RETURN NEW; END $$; CREATE TRIGGER reject_checkpoint BEFORE INSERT OR UPDATE ON serakki_save_slots FOR EACH ROW EXECUTE FUNCTION reject_checkpoint()",
+							"CREATE FUNCTION reject_checkpoint() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.slot = '5-min' THEN RAISE EXCEPTION 'checkpoint rejected'; END IF; RETURN NEW; END $$; CREATE TRIGGER reject_checkpoint BEFORE INSERT OR UPDATE ON save FOR EACH ROW EXECUTE FUNCTION reject_checkpoint()",
 						),
 					);
 					const failed = yield* repository
@@ -213,7 +213,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL opaque saves
 						before.find(({ slot }) => slot === "current")?.savedAt ?? 0,
 					);
 					yield* Effect.tryPromise(() =>
-						pool.query("DROP TRIGGER reject_checkpoint ON serakki_save_slots"),
+						pool.query("DROP TRIGGER reject_checkpoint ON save"),
 					);
 					yield* repository.writeFx(
 						key,

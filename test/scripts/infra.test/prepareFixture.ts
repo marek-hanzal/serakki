@@ -51,29 +51,47 @@ export const prepareFixtureFn = async (root: string) => {
 		recursive: true,
 	});
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
-	await mkdir(join(root, "provider/.git"), {
-		recursive: true,
-	});
-	const binary = join(
-		root,
-		"provider/build/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/linux_amd64/terraform-provider-neon_v1.0.0",
-	);
-	await mkdir(join(binary, ".."), {
-		recursive: true,
-	});
-	await writeFile(binary, "fixture-provider");
-	await writeFile(
-		join(root, "infra/provider.json"),
-		JSON.stringify({
-			checkout: "provider",
-			commit: "fixture-commit",
-			source: "marek-hanzal/neon",
-			version: "1.0.0",
-			sha256: {
-				linux_amd64: createHash("sha256").update("fixture-provider").digest("hex"),
-			},
-		}),
-	);
+	for (const [name, config] of [
+		[
+			"neon",
+			"provider.json",
+		],
+		[
+			"script",
+			"script-provider.json",
+		],
+	]) {
+		const checkout = name === "neon" ? "provider" : "script-provider";
+		await mkdir(join(root, checkout, ".git"), {
+			recursive: true,
+		});
+		const binary = join(
+			root,
+			checkout,
+			`build/mirror/registry.terraform.io/marek-hanzal/${name}/1.0.0/linux_amd64/terraform-provider-${name}_v1.0.0`,
+		);
+		await mkdir(join(binary, ".."), {
+			recursive: true,
+		});
+		await writeFile(binary, "fixture-provider");
+		await writeFile(
+			join(root, "infra", config),
+			JSON.stringify({
+				checkout,
+				commit: "fixture-commit",
+				...(name === "neon"
+					? {
+							branch: "codex/serakki",
+						}
+					: {}),
+				source: `marek-hanzal/${name}`,
+				version: "1.0.0",
+				sha256: {
+					linux_amd64: createHash("sha256").update("fixture-provider").digest("hex"),
+				},
+			}),
+		);
+	}
 	await mkdir(join(root, "node_modules/fflate/esm"), {
 		recursive: true,
 	});
@@ -121,6 +139,7 @@ export const prepareFixtureFn = async (root: string) => {
 		"bunny",
 		"curl",
 		"git",
+		"mise",
 	]) {
 		const destination = join(root, "bin", tool);
 		await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);

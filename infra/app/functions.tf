@@ -11,6 +11,8 @@ resource "neon_branch_auth" "app" {
 }
 
 resource "neon_function" "api" {
+  depends_on = [script_run.migration, neon_branch_auth_config.app]
+
   project_id       = neon_project.app.id
   branch_id        = neon_project.app.default_branch_id
   slug             = "api"

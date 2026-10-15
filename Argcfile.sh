@@ -1138,6 +1138,9 @@ web-api-preview() (
 	_web_environment local
 	export APP_ENV=local
 	export SERAKKI_MY_ORIGIN="$VITE_SERAKKI_MY_URL" SERAKKI_GAME_ORIGIN="$VITE_SERAKKI_GAME_URL" SERAKKI_STUDIO_ORIGIN="$VITE_SERAKKI_STUDIO_URL"
+	: "${DATABASE_URL:?An explicit direct DATABASE_URL is required for local API migrations}"
+	web-migration-build local
+	node "$PWD/.out/web/local/migration/migrate.mjs"
 	web-target-build local api
 	SERAKKI_API_BUNDLE="$PWD/.out/web/local/api/index.mjs" node --input-type=module <<'NODE'
 import { serve } from "@hono/node-server";
@@ -1145,6 +1148,16 @@ import { pathToFileURL } from "node:url";
 const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
 serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4177 }, () => console.log("Serakki API: http://127.0.0.1:4177"));
 NODE
+)
+
+# @cmd Build the standalone SQL migration runner without cloud credentials
+# @arg environment! Target environment: dev, prod or local
+web-migration-build() (
+	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local>' >&2; return 2; fi
+	_infra_environment
+	_web_environment "$1" || return $?
+	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
+	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
 # @cmd Prepare canonical hosted game and Editor publication inputs and media
@@ -1218,6 +1231,7 @@ web-build() (
 		web-target-build "$environment" "$target"
 	done
 	web-target-build "$environment" api
+	web-migration-build "$environment"
 	if [[ ! -f "$output/api/index.mjs" ]]; then
 		echo 'Missing bundled Neon API. No files were uploaded.' >&2
 		return 1
@@ -1601,27 +1615,42 @@ infra-format() {
 	terraform fmt -recursive infra
 }
 
-# @cmd Fetch, build and verify the pinned Neon provider in its sibling checkout
+# @cmd Build and verify the pinned Neon and standalone script providers in sibling checkouts
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
-	local checkout repository commit
-	checkout="$(jq -er '.checkout' infra/provider.json)" || return $?
-	if [[ ! -e "$checkout" ]]; then
-		repository="$(jq -er '.repository' infra/provider.json)" || return $?
-		commit="$(jq -er '.commit' infra/provider.json)" || return $?
-		git clone --no-checkout "$repository" "$checkout"
-		git -C "$checkout" checkout --detach "$commit"
-	fi
-	checkout="$(_infra_provider_checkout)" || return $?
-	mise trust "$checkout/mise.toml"
-	mise -C "$checkout" install
-	mise -C "$checkout" run crossbuild
+	local config label checkout repository commit branch
+	local -a clone_arguments
+	for config in infra/provider.json infra/script-provider.json; do
+		label=Neon
+		if [[ "$config" == infra/script-provider.json ]]; then label=Script; fi
+		checkout="$(jq -er '.checkout' "$config")" || return $?
+		commit="$(jq -er '.commit' "$config")" || return $?
+		branch="$(jq -r '.branch // empty' "$config")" || return $?
+		if [[ ! -e "$checkout" ]]; then
+			repository="$(jq -er '.repository' "$config")" || return $?
+			clone_arguments=(--no-checkout)
+			if [[ -n "$branch" ]]; then clone_arguments+=(--branch "$branch"); fi
+			git clone "${clone_arguments[@]}" "$repository" "$checkout"
+			git -C "$checkout" checkout --detach "$commit"
+		fi
+		checkout="$(_infra_provider_checkout "$config" "$label")" || return $?
+		if [[ -n "$branch" ]]; then
+			git -C "$checkout" fetch --no-tags origin "$branch"
+			if ! git -C "$checkout" merge-base --is-ancestor "$commit" FETCH_HEAD; then
+				printf 'The pinned %s provider commit is not on %s.\n' "$label" "$branch" >&2
+				return 1
+			fi
+		fi
+		mise trust "$checkout/mise.toml"
+		mise -C "$checkout" install
+		mise -C "$checkout" run crossbuild
+	done
 	_infra_provider_config || return $?
 )
 
-# @cmd Refresh provider checksums, including the pinned local Neon mirror
+# @cmd Refresh provider checksums, including both pinned local provider mirrors
 infra-lock() (
 	_infra_no_arguments infra-lock "$@"
 	local directory root
@@ -1642,6 +1671,9 @@ infra-lock() (
 	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_provider_mirror" \
 		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
 		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/neon
+	terraform -chdir="$directory/infra/app" providers lock -fs-mirror="$_infra_script_provider_mirror" \
+		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
+		-platform=windows_amd64 -platform=windows_arm64 marek-hanzal/script
 	for root in bootstrap app; do
 		cp "$directory/infra/$root/.terraform.lock.hcl" "infra/$root/"
 	done
@@ -1666,6 +1698,8 @@ infra-check() (
 		TF_WORKSPACE=$(if [[ "$root" == app ]]; then printf dev; else printf default; fi) terraform -chdir="$directory/infra/$root" validate
 	done
 	export TF_VAR_api_archive="$directory/api.zip"
+	mkdir -p "$directory/migration"
+	printf 'throw new Error("infra-check must never execute JavaScript");\n' >"$directory/migration/migrate.mjs"
 	python3 - "$TF_VAR_api_archive" <<'PY'
 import sys, zipfile
 with zipfile.ZipFile(sys.argv[1], "w") as archive:
@@ -1692,34 +1726,38 @@ _infra_prepare() {
 }
 
 _infra_provider_checkout() {
-	local checkout expected
-	checkout="$(jq -er '.checkout' infra/provider.json)" || return $?
+	local checkout expected config="${1:-infra/provider.json}" label="${2:-Neon}"
+	checkout="$(jq -er '.checkout' "$config")" || return $?
 	if [[ ! -d "$checkout/.git" ]]; then
-		echo 'Missing Neon provider checkout. Run argc infra-provider-install.' >&2
+		printf 'Missing %s provider checkout at %s. Run argc infra-provider-install.\n' "$label" "$checkout" >&2
 		return 1
 	fi
 	checkout="$(cd "$checkout" && pwd -P)"
-	expected="$(jq -er '.commit' infra/provider.json)" || return $?
+	expected="$(jq -er '.commit' "$config")" || return $?
 	if [[ "$(git -C "$checkout" rev-parse HEAD)" != "$expected" || -n "$(git -C "$checkout" status --porcelain)" ]]; then
-		echo 'The Neon provider checkout must be clean at the pinned commit in infra/provider.json.' >&2
+		printf 'The %s provider checkout must be clean at the pinned commit in %s.\n' "$label" "$config" >&2
 		return 1
 	fi
 	printf '%s' "$checkout"
 }
 
 _infra_provider_config() {
-	local checkout
+	local checkout script_checkout
 	checkout="$(_infra_provider_checkout)" || return $?
+	script_checkout="$(_infra_provider_checkout infra/script-provider.json Script)" || return $?
 	_infra_provider_mirror="$checkout/build/mirror"
-	python3 - "$_infra_provider_mirror" <<'PY' || return $?
+	_infra_script_provider_mirror="$script_checkout/build/mirror"
+	python3 - "$_infra_provider_mirror" "$_infra_script_provider_mirror" <<'PYPROVIDER' || return $?
 import hashlib, json, pathlib, sys
-config = json.loads(pathlib.Path("infra/provider.json").read_text())
-root = pathlib.Path(sys.argv[1]) / "registry.terraform.io" / config["source"] / config["version"]
-for platform, expected in config["sha256"].items():
-    binary = root / platform / ("terraform-provider-neon_v" + config["version"] + (".exe" if platform.startswith("windows_") else ""))
-    if not binary.is_file() or hashlib.sha256(binary.read_bytes()).hexdigest() != expected:
-        raise SystemExit(f"Neon provider binary missing or changed for {platform}; run argc infra-provider-install.")
-PY
+for filename, mirror, label in zip(["infra/provider.json", "infra/script-provider.json"], sys.argv[1:], ["Neon", "Script"]):
+    config = json.loads(pathlib.Path(filename).read_text())
+    root = pathlib.Path(mirror) / "registry.terraform.io" / config["source"] / config["version"]
+    name = config["source"].split("/")[-1]
+    for platform, expected in config["sha256"].items():
+        binary = root / platform / ("terraform-provider-" + name + "_v" + config["version"] + (".exe" if platform.startswith("windows_") else ""))
+        if not binary.is_file() or hashlib.sha256(binary.read_bytes()).hexdigest() != expected:
+            raise SystemExit(f"{label} provider binary missing or changed for {platform}; run argc infra-provider-install.")
+PYPROVIDER
 	mkdir -p .out/terraform
 	export TF_CLI_CONFIG_FILE="$PWD/.out/terraform/provider.tfrc"
 	cat >"$TF_CLI_CONFIG_FILE" <<EOF
@@ -1728,8 +1766,12 @@ provider_installation {
     path = $(printf '%s' "$_infra_provider_mirror" | jq -Rs .)
     include = ["registry.terraform.io/marek-hanzal/neon"]
   }
+  filesystem_mirror {
+    path = $(printf '%s' "$_infra_script_provider_mirror" | jq -Rs .)
+    include = ["registry.terraform.io/marek-hanzal/script"]
+  }
   direct {
-    exclude = ["registry.terraform.io/marek-hanzal/neon"]
+    exclude = ["registry.terraform.io/marek-hanzal/neon", "registry.terraform.io/marek-hanzal/script"]
   }
 }
 EOF

@@ -1,5 +1,7 @@
+import { withDatabaseTransactionFx } from "~/database/fx/withDatabaseTransactionFx";
 import { Clock, Data, Effect, Result } from "effect";
-import type { Pool, PoolClient } from "pg";
+import { sql, type Kysely, type Transaction } from "kysely";
+import type { Database } from "~/database/type/Database";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -12,51 +14,38 @@ class PostgresGameSaveStorageError extends Data.TaggedError("PostgresGameSaveSto
 
 /** One package lock serializes slot settlement; a later checkpoint failure preserves earlier replacements. */
 export const createPostgresGameSaveStorageFx = Effect.fn("createPostgresGameSaveStorageFx")(
-	function* ({ pool }: { readonly pool: Pool }) {
-		const queryFx = <Row extends Record<string, unknown>>(
-			client: Pool | PoolClient,
-			sql: string,
-			values: unknown[] = [],
-		) => Effect.tryPromise(() => client.query<Row>(sql, values));
+	function* ({ database }: { readonly database: Kysely<Database> }) {
 		const transactionFx = <A>(
 			operation: string,
-			key: GameSaveStorage.Key | undefined,
-			runFx: (client: PoolClient) => Effect.Effect<A, unknown>,
+			key: GameSaveStorage.Key,
+			runFx: (transaction: Transaction<Database>) => Effect.Effect<A, unknown>,
 		) =>
-			Effect.uninterruptible(
-				Effect.acquireUseRelease(
-					Effect.tryPromise(() => pool.connect()),
-					(client) =>
-						Effect.gen(function* () {
-							yield* queryFx(client, "BEGIN");
-							if (key === undefined) {
-								yield* queryFx(client, "SELECT pg_advisory_xact_lock(721034862)");
-							} else {
-								yield* Effect.try(() => IdSchema.parse(key.packageId));
-								yield* queryFx(
-									client,
-									"INSERT INTO serakki_save_packages (package_id) VALUES ($1) ON CONFLICT DO NOTHING",
-									[
-										JSON.stringify(key.packageId),
-									],
-								);
-								yield* queryFx(
-									client,
-									"SELECT package_id FROM serakki_save_packages WHERE package_id = $1 FOR UPDATE",
-									[
-										JSON.stringify(key.packageId),
-									],
-								);
-							}
-							const result = yield* runFx(client).pipe(Effect.result);
-							yield* queryFx(client, "COMMIT");
-							return result;
-						}).pipe(
-							Effect.onError(() => queryFx(client, "ROLLBACK").pipe(Effect.ignore)),
-						),
-					(client) => Effect.sync(() => client.release()),
-				),
-			).pipe(
+			withDatabaseTransactionFx({
+				database,
+				runFx: (transaction) =>
+					Effect.gen(function* () {
+						yield* Effect.try(() => IdSchema.parse(key.packageId));
+						yield* Effect.tryPromise(() =>
+							transaction
+								.insertInto("save_package")
+								.values({
+									id: JSON.stringify(key.packageId),
+								})
+								.onConflict((conflict) => conflict.doNothing())
+								.execute(),
+						);
+						yield* Effect.tryPromise(() =>
+							transaction
+								.selectFrom("save_package")
+								.select("id")
+								.where("id", "=", JSON.stringify(key.packageId))
+								.forUpdate()
+								.executeTakeFirstOrThrow(),
+						);
+						// A typed slot failure commits accepted earlier slots; defects still abort the transaction.
+						return yield* runFx(transaction).pipe(Effect.result);
+					}),
+			}).pipe(
 				Effect.flatMap((result) =>
 					Result.isSuccess(result)
 						? Effect.succeed(result.success)
@@ -70,105 +59,113 @@ export const createPostgresGameSaveStorageFx = Effect.fn("createPostgresGameSave
 						}),
 				),
 			);
-		yield* transactionFx("initialize", undefined, (client) =>
-			queryFx(
-				client,
-				`
-		CREATE TABLE IF NOT EXISTS serakki_save_packages (package_id text PRIMARY KEY);
-		CREATE TABLE IF NOT EXISTS serakki_save_slots (package_id text NOT NULL REFERENCES serakki_save_packages(package_id), slot text NOT NULL, saved_at bigint NOT NULL, bytes bytea NOT NULL, PRIMARY KEY(package_id, slot));
-	`,
-			).pipe(Effect.asVoid),
-		);
-		const slotAttemptFx = <A>(client: PoolClient, operation: Effect.Effect<A, unknown>) =>
+		const slotAttemptFx = <A>(
+			transaction: Transaction<Database>,
+			operation: Effect.Effect<A, unknown>,
+		) =>
 			Effect.gen(function* () {
-				yield* queryFx(client, "SAVEPOINT save_slot");
+				yield* Effect.tryPromise(() => sql`SAVEPOINT save_slot`.execute(transaction));
 				const result = yield* operation.pipe(Effect.result);
 				if (Result.isFailure(result))
-					yield* queryFx(client, "ROLLBACK TO SAVEPOINT save_slot");
-				yield* queryFx(client, "RELEASE SAVEPOINT save_slot");
+					yield* Effect.tryPromise(() =>
+						sql`ROLLBACK TO SAVEPOINT save_slot`.execute(transaction),
+					);
+				yield* Effect.tryPromise(() =>
+					sql`RELEASE SAVEPOINT save_slot`.execute(transaction),
+				);
 				return yield* Result.isSuccess(result)
 					? Effect.succeed(result.success)
 					: Effect.fail(result.failure);
 			});
 
-		const listSlotsFx = (client: PoolClient, key: GameSaveStorage.Key) =>
+		const listSlotsFx = (transaction: Transaction<Database>, key: GameSaveStorage.Key) =>
 			slotAttemptFx(
-				client,
+				transaction,
 				Effect.gen(function* () {
-					const result = yield* queryFx<{
-						slot: string;
-						saved_at: string;
-					}>(
-						client,
-						"SELECT slot, saved_at FROM serakki_save_slots WHERE package_id = $1",
-						[
-							JSON.stringify(key.packageId),
-						],
+					const rows = yield* Effect.tryPromise(() =>
+						transaction
+							.selectFrom("save")
+							.select([
+								"slot",
+								"savedAt",
+							])
+							.where("packageId", "=", JSON.stringify(key.packageId))
+							.execute(),
 					);
-					return GameSaveSlotSchema.options.map((slot) => ({
-						slot,
-						savedAt:
-							result.rows.find((row) => row.slot === slot)?.saved_at === undefined
-								? null
-								: Number(result.rows.find((row) => row.slot === slot)?.saved_at),
-					}));
+					return GameSaveSlotSchema.options.map((slot) => {
+						const savedAt = rows.find((row) => row.slot === slot)?.savedAt;
+						return {
+							slot,
+							savedAt: savedAt === undefined ? null : Number(savedAt),
+						};
+					});
 				}),
 			);
 		const replaceFx = (
-			client: PoolClient,
+			transaction: Transaction<Database>,
 			key: GameSaveStorage.Key,
 			slot: GameSaveSlotSchema.Type,
 			bytes: Uint8Array,
 			nowMs: number,
 		) =>
 			slotAttemptFx(
-				client,
+				transaction,
 				Effect.gen(function* () {
 					yield* Effect.try(() => GameSaveSlotSchema.parse(slot));
 					if (!(bytes instanceof Uint8Array))
 						return yield* Effect.fail(new Error("Save content must be opaque bytes."));
-					yield* queryFx(
-						client,
-						"INSERT INTO serakki_save_slots (package_id, slot, saved_at, bytes) VALUES ($1,$2,$3,$4) ON CONFLICT (package_id,slot) DO UPDATE SET saved_at = EXCLUDED.saved_at, bytes = EXCLUDED.bytes",
-						[
-							JSON.stringify(key.packageId),
-							slot,
-							nowMs,
-							Buffer.from(bytes),
-						],
+					const content = Buffer.from(bytes);
+					yield* Effect.tryPromise(() =>
+						transaction
+							.insertInto("save")
+							.values({
+								packageId: JSON.stringify(key.packageId),
+								slot,
+								savedAt: nowMs,
+								bytes: content,
+							})
+							.onConflict((conflict) =>
+								conflict
+									.columns([
+										"packageId",
+										"slot",
+									])
+									.doUpdateSet({
+										savedAt: nowMs,
+										bytes: content,
+									}),
+							)
+							.execute(),
 					);
 				}),
 			);
 		return {
 			readFx: (key, slot = "current") =>
-				transactionFx("read", key, (client) =>
+				transactionFx("read", key, (transaction) =>
 					Effect.gen(function* () {
 						yield* Effect.try(() => GameSaveSlotSchema.parse(slot));
-						const result = yield* queryFx<{
-							bytes: Buffer;
-						}>(
-							client,
-							"SELECT bytes FROM serakki_save_slots WHERE package_id = $1 AND slot = $2",
-							[
-								JSON.stringify(key.packageId),
-								slot,
-							],
+						const row = yield* Effect.tryPromise(() =>
+							transaction
+								.selectFrom("save")
+								.select("bytes")
+								.where("packageId", "=", JSON.stringify(key.packageId))
+								.where("slot", "=", slot)
+								.executeTakeFirst(),
 						);
-						const row = result.rows[0];
 						return row === undefined ? null : Uint8Array.from(row.bytes);
 					}),
 				),
 			writeFx: (key, bytes, slot = "current") =>
-				transactionFx("write", key, (client) =>
+				transactionFx("write", key, (transaction) =>
 					Effect.gen(function* () {
 						if (slot !== "current" && slot !== "manual")
 							return yield* Effect.fail(
 								new Error("Only current and manual save slots accept writes."),
 							);
 						const nowMs = yield* Clock.currentTimeMillis;
-						yield* replaceFx(client, key, slot, bytes, nowMs);
+						yield* replaceFx(transaction, key, slot, bytes, nowMs);
 						if (slot === "manual") return;
-						const slots = yield* listSlotsFx(client, key);
+						const slots = yield* listSlotsFx(transaction, key);
 						for (const { slot: checkpoint, savedAt } of slots) {
 							if (
 								isGameSaveCheckpointDueFn({
@@ -177,23 +174,29 @@ export const createPostgresGameSaveStorageFx = Effect.fn("createPostgresGameSave
 									nowMs,
 								})
 							)
-								yield* replaceFx(client, key, checkpoint, bytes, nowMs);
+								yield* replaceFx(transaction, key, checkpoint, bytes, nowMs);
 						}
 					}),
 				),
 			restoreFx: (key, bytes) =>
-				transactionFx("restore", key, (client) =>
+				transactionFx("restore", key, (transaction) =>
 					Clock.currentTimeMillis.pipe(
-						Effect.flatMap((nowMs) => replaceFx(client, key, "current", bytes, nowMs)),
+						Effect.flatMap((nowMs) =>
+							replaceFx(transaction, key, "current", bytes, nowMs),
+						),
 					),
 				),
 			clearFx: (key) =>
-				transactionFx("clear", key, (client) =>
-					queryFx(client, "DELETE FROM serakki_save_slots WHERE package_id = $1", [
-						JSON.stringify(key.packageId),
-					]).pipe(Effect.asVoid),
+				transactionFx("clear", key, (transaction) =>
+					Effect.tryPromise(() =>
+						transaction
+							.deleteFrom("save")
+							.where("packageId", "=", JSON.stringify(key.packageId))
+							.execute(),
+					).pipe(Effect.asVoid),
 				),
-			listFx: (key) => transactionFx("list", key, (client) => listSlotsFx(client, key)),
+			listFx: (key) =>
+				transactionFx("list", key, (transaction) => listSlotsFx(transaction, key)),
 		} satisfies GameSaveStorage;
 	},
 );

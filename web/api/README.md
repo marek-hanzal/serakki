@@ -11,13 +11,16 @@ computed CNAME feeds Bunny DNS in Terraform. `argc web-build` also writes a
 deterministic `api.zip`; code/hash and env changes deploy in place. There is no
 CLI infrastructure fallback.
 
-The current product is one shared development sandbox without authentication or
-tenancy. Hono composes canonical root `src/` HTTP and domain owners. PostgreSQL
+The current composition shares persisted data without authentication or tenancy.
+Hono composes canonical root `src/` HTTP and domain owners. PostgreSQL
 stores Editor projects, Notes, resource locations, opaque save slots, scalar
 preferences, the latest incident, and active publication metadata. Connection
 resources may be reused; no process owns a cached project, save or client session.
-The first data request initializes tables under database locks. Importing the
-bundle, health checks and stateless `/api/client/open`/`close` never initialize data.
+Kysely supplies typed queries over the PostgreSQL Pool. Versioned
+[`SQL migrations`](../../src/database-migration/README.md) run during Terraform
+deployment before the Function. Neither capability construction nor HTTP
+requests execute DDL or migrations; an unmigrated database rejects data operations.
+Health checks and stateless `/api/client/open`/`close` remain database-free.
 
 Project mutations reuse canonical repository operations on a detached transaction
 snapshot and commit through the database-owned write boundary. Revision conflicts,

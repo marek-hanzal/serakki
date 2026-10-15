@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
@@ -9,6 +9,23 @@ const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
 if (tool === "git") {
+	if (
+		args.some((arg) =>
+			[
+				"clone",
+				"checkout",
+				"fetch",
+				"merge-base",
+			].includes(arg),
+		)
+	)
+		appendFileSync(join(root, "git-calls.jsonl"), JSON.stringify(args) + "\n");
+	if (args.includes("merge-base") && process.env.FAIL_PROVIDER_BRANCH_CONTAINS_PIN === "1")
+		process.exit(1);
+	if (args[0] === "clone")
+		cpSync(args.at(-2), args.at(-1), {
+			recursive: true,
+		});
 	if (args.includes("rev-parse")) console.log("fixture-commit");
 	process.exit(0);
 }
@@ -65,6 +82,9 @@ appendFileSync(
 	}) + "\n",
 );
 
+if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
+	process.exit(17);
+
 if (tool === "terraform" && args.includes("output")) {
 	if (args.at(-1) === "api") {
 		console.log(
@@ -97,15 +117,22 @@ if (tool === "terraform" && args.includes("output")) {
 
 if (tool === "vite") {
 	const configIndex = args.indexOf("--config");
-	const target =
+	let target =
 		configIndex === -1 ? basename(process.cwd()) : basename(dirname(args[configIndex + 1]));
+	if (configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts"))
+		target = "migration";
 	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
 	const outIndex = args.indexOf("--outDir");
 	const output = outIndex === -1 ? join(root, ".out/website/client") : args[outIndex + 1];
 	mkdirSync(output, {
 		recursive: true,
 	});
-	if (target === "api") {
+	if (target === "migration") {
+		writeFileSync(
+			join(output, "migrate.mjs"),
+			process.env.FAIL_LOCAL_MIGRATION === "1" ? "process.exit(17);" : "process.exit(0);",
+		);
+	} else if (target === "api") {
 		writeFileSync(
 			join(output, "index.mjs"),
 			'export default { fetch: () => new Response(\'{"status":"ok"}\') };',

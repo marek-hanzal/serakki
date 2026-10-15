@@ -1,5 +1,6 @@
 import { Effect } from "effect";
-import type { Pool } from "pg";
+import type { Kysely } from "kysely";
+import type { Database } from "~/database/type/Database";
 import type { z } from "zod";
 import type { PreferenceApiEnvironment } from "~/application-backend/http/PreferenceApi";
 import { PreferenceError } from "~/application-settings/error/PreferenceError";
@@ -11,7 +12,7 @@ import { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema
 
 /** Independent scalar rows preserve partial preference writes across concurrent browser products. */
 export const createPostgresPreferencesFx = Effect.fn("createPostgresPreferencesFx")(function* (
-	pool: Pool,
+	database: Kysely<Database>,
 ) {
 	const readFx = <Schema extends z.ZodType>(
 		key: string,
@@ -19,14 +20,12 @@ export const createPostgresPreferencesFx = Effect.fn("createPostgresPreferencesF
 		fallback: z.output<Schema>,
 	) =>
 		Effect.tryPromise(async () => {
-			const result = await pool.query<{
-				value: string;
-			}>("SELECT value FROM serakki_preferences WHERE key = $1", [
-				key,
-			]);
-			return result.rows[0] === undefined
-				? fallback
-				: schema.parse(JSON.parse(result.rows[0].value));
+			const row = await database
+				.selectFrom("preference")
+				.select("value")
+				.where("id", "=", key)
+				.executeTakeFirst();
+			return row === undefined ? fallback : schema.parse(JSON.parse(row.value));
 		}).pipe(
 			Effect.mapError(
 				(cause) =>
@@ -42,13 +41,19 @@ export const createPostgresPreferencesFx = Effect.fn("createPostgresPreferencesF
 		value: z.output<Schema>,
 	) =>
 		Effect.tryPromise(async () => {
-			await pool.query(
-				"INSERT INTO serakki_preferences (key,value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
-				[
-					key,
-					JSON.stringify(schema.parse(value)),
-				],
-			);
+			const encoded = JSON.stringify(schema.parse(value));
+			await database
+				.insertInto("preference")
+				.values({
+					id: key,
+					value: encoded,
+				})
+				.onConflict((conflict) =>
+					conflict.column("id").doUpdateSet({
+						value: encoded,
+					}),
+				)
+				.execute();
 		}).pipe(
 			Effect.mapError(
 				(cause) =>

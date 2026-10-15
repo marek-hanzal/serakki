@@ -1,16 +1,17 @@
 import { Effect } from "effect";
-import type { PoolClient } from "pg";
+import type { Transaction } from "kysely";
+import type { Database } from "~/database/type/Database";
 import type { PostgresProjectStateSchema } from "~/project-authoring/postgres/schema/PostgresProjectStateSchema";
 
 /** The owning project transaction publishes only changed URL projections; foreign keys own rename/deletion. */
 export const writePostgresProjectResourceUrlsFx = Effect.fn("writePostgresProjectResourceUrlsFx")(
 	function* ({
-		client,
+		transaction,
 		projectId,
 		locations,
 		previousLocations = [],
 	}: {
-		readonly client: PoolClient;
+		readonly transaction: Transaction<Database>;
 		readonly projectId: string;
 		readonly locations: readonly PostgresProjectStateSchema.Location[];
 		readonly previousLocations?: readonly PostgresProjectStateSchema.Location[];
@@ -29,25 +30,40 @@ export const writePostgresProjectResourceUrlsFx = Effect.fn("writePostgresProjec
 		});
 		if (removed.length > 0)
 			yield* Effect.tryPromise(() =>
-				client.query(
-					"DELETE FROM serakki_project_resource_urls WHERE project_id = $1 AND resource_uid = ANY($2::text[])",
-					[
-						JSON.stringify(projectId),
+				transaction
+					.deleteFrom("project_resource")
+					.where("projectId", "=", JSON.stringify(projectId))
+					.where(
+						"resourceId",
+						"in",
 						removed.map(({ uid }) => JSON.stringify(uid)),
-					],
-				),
+					)
+					.execute(),
 			);
 		if (changed.length > 0)
 			yield* Effect.tryPromise(() =>
-				client.query(
-					"INSERT INTO serakki_project_resource_urls (project_id,resource_uid,version,url) SELECT $1, resource_uid, version, url FROM unnest($2::text[],$3::text[],$4::text[]) AS resource(resource_uid,version,url) ON CONFLICT (project_id,resource_uid) DO UPDATE SET version = EXCLUDED.version, url = EXCLUDED.url",
-					[
-						JSON.stringify(projectId),
-						changed.map(({ uid }) => JSON.stringify(uid)),
-						changed.map(({ version }) => JSON.stringify(version)),
-						changed.map(({ url }) => JSON.stringify(url)),
-					],
-				),
+				transaction
+					.insertInto("project_resource")
+					.values(
+						changed.map(({ uid, version, url }) => ({
+							projectId: JSON.stringify(projectId),
+							resourceId: JSON.stringify(uid),
+							version: JSON.stringify(version),
+							url: JSON.stringify(url),
+						})),
+					)
+					.onConflict((conflict) =>
+						conflict
+							.columns([
+								"projectId",
+								"resourceId",
+							])
+							.doUpdateSet((expression) => ({
+								version: expression.ref("excluded.version"),
+								url: expression.ref("excluded.url"),
+							})),
+					)
+					.execute(),
 			);
 	},
 );

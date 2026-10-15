@@ -22,9 +22,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { pool, database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const source = creation.resources[0];
@@ -56,7 +56,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 					};
 					yield* Effect.tryPromise(() =>
 						pool.query(
-							"CREATE FUNCTION reject_resource_projection() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'projection rejected'; END $$; CREATE TRIGGER reject_resource_projection BEFORE INSERT OR UPDATE OR DELETE ON serakki_project_resource_urls FOR EACH ROW EXECUTE FUNCTION reject_resource_projection()",
+							"CREATE FUNCTION reject_resource_projection() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'projection rejected'; END $$; CREATE TRIGGER reject_resource_projection BEFORE INSERT OR UPDATE OR DELETE ON project_resource FOR EACH ROW EXECUTE FUNCTION reject_resource_projection()",
 						),
 					);
 					const updatedNote = yield* repository.updateNoteFx({
@@ -90,9 +90,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 						"https://example.test/spare",
 					);
 					yield* Effect.tryPromise(() =>
-						pool.query(
-							"DROP TRIGGER reject_resource_projection ON serakki_project_resource_urls",
-						),
+						pool.query("DROP TRIGGER reject_resource_projection ON project_resource"),
 					);
 					yield* repository.deleteResourceFx(deletion);
 					expect(yield* repository.readResourceLocationFx(identity)).toBeNull();
@@ -108,9 +106,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx: () => Effect.succeed("https://example.test/exact.avif"),
 					});
 					const projectId = "project/\u0000\uD800";
@@ -138,7 +136,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 						),
 					});
 					const nextInstance = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const restored = yield* nextInstance.readProjectFx(projectId);
@@ -182,13 +180,13 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const first = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const second = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const project = yield* first.createProjectFx(creation);
@@ -237,9 +235,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const project = yield* repository.createProjectFx(creation);
@@ -309,9 +307,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const project = yield* repository.createProjectFx(creation);
@@ -341,7 +339,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 					);
 					yield* repository.deleteProjectFx(project.projectId);
 					const nextInstance = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					yield* nextInstance.seedFx(seed);
@@ -354,9 +352,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx: () => Effect.fail(new Error("Storage rejected")),
 					});
 					expect(
@@ -373,9 +371,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL project pers
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const pool = yield* createTestPostgresFx;
+					const { database } = yield* createTestPostgresFx();
 					const repository = yield* createPostgresProjectRepositoryFx({
-						pool,
+						database,
 						publishResourceFx,
 					});
 					const project = yield* repository.createProjectFx(creation);

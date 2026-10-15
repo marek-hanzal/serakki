@@ -6,7 +6,8 @@ import { serializePostgresProjectStateFn } from "~/project-authoring/postgres/fn
 import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { Effect } from "effect";
-import type { Pool, PoolClient } from "pg";
+import type { Kysely, Transaction } from "kysely";
+import type { Database } from "~/database/type/Database";
 import { z } from "zod";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
 import {
@@ -20,7 +21,7 @@ import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchem
 
 export namespace createPostgresProjectRepositoryFx {
 	export interface Props {
-		readonly pool: Pool;
+		readonly database: Kysely<Database>;
 		readonly publishResourceFx: (
 			resource: ResourceSchema.Type,
 		) => Effect.Effect<string, unknown>;
@@ -48,32 +49,16 @@ const readFailureFn = (operation: ProjectRepositoryOperation, cause: unknown) =>
 
 /** PostgreSQL owns all accepted state; transaction-local canonical operations never escape as a store. */
 export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjectRepositoryFx")(
-	function* ({ pool, publishResourceFx }: createPostgresProjectRepositoryFx.Props) {
-		const queryFx = <Row extends Record<string, unknown>>(
-			client: Pool | PoolClient,
-			sql: string,
-			values: unknown[] = [],
-		) => Effect.tryPromise(() => client.query<Row>(sql, values));
+	function* ({ database, publishResourceFx }: createPostgresProjectRepositoryFx.Props) {
 		const transactionFx = <A>(
 			operation: ProjectRepositoryOperation,
-			runFx: (client: PoolClient) => Effect.Effect<A, unknown>,
+			runFx: (transaction: Transaction<Database>) => Effect.Effect<A, unknown>,
 		) =>
 			withPostgresProjectTransactionFx({
-				pool,
+				database,
 				operation,
 				runFx,
 			});
-
-		yield* transactionFx("await-idle", (client) =>
-			queryFx(
-				client,
-				`
-		CREATE TABLE IF NOT EXISTS serakki_projects (project_id text PRIMARY KEY, state text NOT NULL, descriptor text NOT NULL);
-		CREATE TABLE IF NOT EXISTS serakki_project_seeds (project_id text PRIMARY KEY);
-		CREATE TABLE IF NOT EXISTS serakki_project_resource_urls (project_id text NOT NULL REFERENCES serakki_projects(project_id) ON UPDATE CASCADE ON DELETE CASCADE, resource_uid text NOT NULL, version text NOT NULL, url text NOT NULL, PRIMARY KEY(project_id,resource_uid));
-	`,
-			).pipe(Effect.asVoid),
-		);
 
 		const parseStateFx = (value: unknown) =>
 			Effect.try(() => {
@@ -81,19 +66,16 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 					throw new Error("Stored project state must be JSON text.");
 				return PostgresProjectStateSchema.parse(JSON.parse(value));
 			});
-		const readStateFx = (client: Pool | PoolClient, projectId: string, lock = false) =>
+		const readStateFx = (connection: Kysely<Database>, projectId: string, lock = false) =>
 			Effect.gen(function* () {
 				yield* Effect.try(() => IdSchema.parse(projectId));
-				const result = yield* queryFx<{
-					state: unknown;
-				}>(
-					client,
-					`SELECT state FROM serakki_projects WHERE project_id = $1${lock ? " FOR UPDATE" : ""}`,
-					[
-						JSON.stringify(projectId),
-					],
-				);
-				const row = result.rows[0];
+				const row = yield* Effect.tryPromise(() => {
+					const query = connection
+						.selectFrom("project")
+						.select("state")
+						.where("id", "=", JSON.stringify(projectId));
+					return (lock ? query.forUpdate() : query).executeTakeFirst();
+				});
 				if (row === undefined) return null;
 				const state = yield* parseStateFx(row.state);
 				if (
@@ -106,24 +88,25 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 				return state;
 			});
 		const writeStateFx = (
-			client: PoolClient,
+			transaction: Transaction<Database>,
 			previousId: string,
 			state: PostgresProjectStateSchema.Type,
 			previousLocations: readonly PostgresProjectStateSchema.Location[],
 		) =>
 			Effect.gen(function* () {
-				yield* queryFx(
-					client,
-					"UPDATE serakki_projects SET project_id = $2, state = $3, descriptor = $4 WHERE project_id = $1",
-					[
-						JSON.stringify(previousId),
-						JSON.stringify(state.project.projectId),
-						JSON.stringify(serializePostgresProjectStateFn(state)),
-						JSON.stringify(readProjectDescriptorFn(state.project)),
-					],
+				yield* Effect.tryPromise(() =>
+					transaction
+						.updateTable("project")
+						.set({
+							id: JSON.stringify(state.project.projectId),
+							state: JSON.stringify(serializePostgresProjectStateFn(state)),
+							descriptor: JSON.stringify(readProjectDescriptorFn(state.project)),
+						})
+						.where("id", "=", JSON.stringify(previousId))
+						.execute(),
 				);
 				yield* writePostgresProjectResourceUrlsFx({
-					client,
+					transaction,
 					projectId: state.project.projectId,
 					locations: state.locations,
 					previousLocations,
@@ -153,9 +136,9 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 				repository: ProjectRepositoryService,
 			) => Effect.Effect<A, ProjectRepositoryError>,
 		) =>
-			transactionFx(operation, (client) =>
+			transactionFx(operation, (transaction) =>
 				Effect.gen(function* () {
-					const state = yield* readStateFx(client, projectId, true);
+					const state = yield* readStateFx(transaction, projectId, true);
 					if (state === null)
 						return yield* Effect.fail(
 							new ProjectRepositoryError({
@@ -183,7 +166,7 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 						project.resources.some((resource) => resource.uid === uid),
 					);
 					yield* writeStateFx(
-						client,
+						transaction,
 						projectId,
 						{
 							project,
@@ -198,9 +181,11 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 		const repository: createPostgresProjectRepositoryFx.Repository = {
 			awaitIdleFx: transactionFx("await-idle", () => Effect.void),
 			seedFx: (seed) =>
-				transactionFx("create-project", (client) => seedPostgresProjectFx(client, seed)),
+				transactionFx("create-project", (transaction) =>
+					seedPostgresProjectFx(transaction, seed),
+				),
 			createProjectFx: (props) =>
-				transactionFx("create-project", (client) =>
+				transactionFx("create-project", (transaction) =>
 					Effect.gen(function* () {
 						const scratch = yield* createMemoryProjectRepositoryFx({
 							projects: [],
@@ -223,23 +208,24 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 									};
 								}),
 						);
-						yield* queryFx(
-							client,
-							"INSERT INTO serakki_projects (project_id, state, descriptor) VALUES ($1, $2, $3)",
-							[
-								JSON.stringify(project.projectId),
-								JSON.stringify(
-									serializePostgresProjectStateFn({
-										project,
-										notes: [],
-										locations,
-									}),
-								),
-								JSON.stringify(readProjectDescriptorFn(project)),
-							],
+						yield* Effect.tryPromise(() =>
+							transaction
+								.insertInto("project")
+								.values({
+									id: JSON.stringify(project.projectId),
+									state: JSON.stringify(
+										serializePostgresProjectStateFn({
+											project,
+											notes: [],
+											locations,
+										}),
+									),
+									descriptor: JSON.stringify(readProjectDescriptorFn(project)),
+								})
+								.execute(),
 						);
 						yield* writePostgresProjectResourceUrlsFx({
-							client,
+							transaction,
 							projectId: project.projectId,
 							locations,
 						});
@@ -247,24 +233,30 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 					}),
 				),
 			deleteProjectFx: (projectId) =>
-				transactionFx("delete-project", (client) =>
+				transactionFx("delete-project", (transaction) =>
 					Effect.try(() => IdSchema.parse(projectId)).pipe(
 						Effect.flatMap((id) =>
-							queryFx(client, "DELETE FROM serakki_projects WHERE project_id = $1", [
-								JSON.stringify(id),
-							]),
+							Effect.tryPromise(() =>
+								transaction
+									.deleteFrom("project")
+									.where("id", "=", JSON.stringify(id))
+									.execute(),
+							),
 						),
 						Effect.asVoid,
 					),
 				),
 			listProjectsFx: Effect.tryPromise(async () => {
-				const rows = await pool.query<{
-					project_id: string;
-					descriptor: string;
-				}>("SELECT project_id, descriptor FROM serakki_projects");
-				const candidates = rows.rows.map((row) => {
+				const rows = await database
+					.selectFrom("project")
+					.select([
+						"id",
+						"descriptor",
+					])
+					.execute();
+				const candidates = rows.map((row) => {
 					const project = ProjectDescriptorSchema.parse(JSON.parse(row.descriptor));
-					if (JSON.stringify(project.projectId) !== row.project_id)
+					if (JSON.stringify(project.projectId) !== row.id)
 						throw new Error(
 							"Project descriptor identity differs from its database key.",
 						);
@@ -282,7 +274,7 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 			}).pipe(Effect.mapError((cause) => readFailureFn("list-projects", cause))),
 
 			readProjectFx: (projectId) =>
-				readStateFx(pool, projectId).pipe(
+				readStateFx(database, projectId).pipe(
 					Effect.map((state) => state?.project ?? null),
 					Effect.mapError((cause) => readFailureFn("read-project", cause)),
 				),
@@ -300,7 +292,7 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 					),
 				),
 			listNotesFx: (projectId) =>
-				readStateFx(pool, projectId).pipe(
+				readStateFx(database, projectId).pipe(
 					Effect.flatMap((state) =>
 						state === null
 							? Effect.fail(new Error(`Editor project ${projectId} does not exist.`))
@@ -341,18 +333,15 @@ export const createPostgresProjectRepositoryFx = Effect.fn("createPostgresProjec
 						IdSchema.parse(resourceUid);
 						z.string().min(1).parse(version);
 					});
-					const result = yield* queryFx<{
-						url: string;
-					}>(
-						pool,
-						"SELECT url FROM serakki_project_resource_urls WHERE project_id = $1 AND resource_uid = $2 AND version = $3",
-						[
-							JSON.stringify(projectId),
-							JSON.stringify(resourceUid),
-							JSON.stringify(version),
-						],
+					const row = yield* Effect.tryPromise(() =>
+						database
+							.selectFrom("project_resource")
+							.select("url")
+							.where("projectId", "=", JSON.stringify(projectId))
+							.where("resourceId", "=", JSON.stringify(resourceUid))
+							.where("version", "=", JSON.stringify(version))
+							.executeTakeFirst(),
 					);
-					const row = result.rows[0];
 					return row === undefined
 						? null
 						: yield* Effect.try(() => z.string().min(1).parse(JSON.parse(row.url)));

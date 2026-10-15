@@ -31,14 +31,27 @@ provider "registry.terraform.io/bunnyway/bunnynet" {
 }
 
 provider "registry.terraform.io/marek-hanzal/neon" {
-  version     = "0.17.0-serakki.2"
-  constraints = "0.17.0-serakki.2"
+  version     = "0.17.0-serakki.3"
+  constraints = "0.17.0-serakki.3"
   hashes = [
-    "h1:8HYXcnR7JagJr56HMpTmll+Ikx2mZXufpaAIxhEluBg=",
-    "h1:Gfp22g63M7rGLl+9abWWaRkXBnXbbkWyr2/uEgsykMk=",
-    "h1:LGndjsb1BbHLkhsWIBQmq/Jr7nSkfHLZJ/u6an2WHfs=",
-    "h1:R8/2DwRSY2tpTciAFNAGgxVCHZBcYHJmNzHhuLuUotQ=",
-    "h1:fAAPFhklj6UWgIfarEAtMzGF50E5Df9dGE3zxLd/+Vw=",
-    "h1:vUAopx3+etExlNB5dVY18wNJue3LeD3kLXSsVFj3g5s=",
+    "h1:3vke4rL3s2N45g0+vFvjq4Yx9TjVKb3ua4kJivD6XiM=",
+    "h1:JWGij3uWpV4RV1gat4fVE6m6SwnbZKoeaRWJVzVxr1A=",
+    "h1:PdbkEBlRLlxzFC78vL44pErIeVElrbUs03CyEyOSt3g=",
+    "h1:X2gmde2fE3gpyZxfgJsVsUA89/ReoUVbMXhz+NF+TxM=",
+    "h1:kchmutVDtpAjGFhEvZ6FwLeMOW8+C/Eeh8RS03OTaNs=",
+    "h1:m8cq0vQGNF6KztnFQP1bV0AotYjSFxKGWWkXzdrwB5E=",
+  ]
+}
+
+provider "registry.terraform.io/marek-hanzal/script" {
+  version     = "0.1.0"
+  constraints = "0.1.0"
+  hashes = [
+    "h1:62qGVh7UYa70CziLAekFqr3nj1aCWeIawEyobXd1ql8=",
+    "h1:C9dKrhmyEsPIakRMoD6Toa93c9DS9LN8iDDIAQAKrpo=",
+    "h1:Y9jqLhllP0/UDXE2WmekrafvoJvadly+gcXrTsXpy9k=",
+    "h1:jriZTeOzOpui6Zoub5ZV48yEeXjS6ocvKwWrmS9eKiE=",
+    "h1:pfTA8t03ojUrAH2O97PTrmbcXbvYpUfwhHNnQXewkoc=",
+    "h1:zryEO3I8VW6zrLBMLgC8qJGmPNLhrLackAW6DHRiLPo=",
   ]
 }

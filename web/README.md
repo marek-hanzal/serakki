@@ -23,9 +23,11 @@ them. The public site's responsive layout stays confined to `site/`.
 `my` can navigate to Studio/Game, and direct target URLs must also work. Merely
 opening the launcher must not acquire or retire either running product's session.
 Studio and Game may run concurrently. Hosted client open/close requests are
-nonexclusive acknowledgements. The current prototype has one shared sandbox:
+nonexclusive acknowledgements. The current composition shares persisted data:
 no authentication, accounts or user isolation. PostgreSQL transactions own
-project revisions, Note timestamps and per-package save writes. Browser documents
+project revisions, Note timestamps and per-package save writes through typed
+Kysely queries. Versioned SQL migrations run during Terraform deployment before
+the Function; HTTP requests never initialize or migrate tables. Browser documents
 own their separate live engines/drafts; the desktop backend's process-wide
 singleton is not used by this API.
 
@@ -45,7 +47,8 @@ and native directory capabilities are absent in this first hosted composition.
 ## Build and deployment
 
 `argc web-build dev|prod` builds/typechecks all four frontends, prepares canonical
-Serakki/Mini publication metadata and media, bundles the Hono API, and validates the
+Serakki/Mini publication metadata and media, bundles the Hono API and standalone
+SQL migration program, and validates the
 dependency graph. Outputs live in `.out/web/<environment>/<target>`. No provider
 credentials enter build tools. `site` retains the existing `website-*` commands.
 [`prepareHostedPublicationFx`](../src/hosted-publication/fx/prepareHostedPublicationFx.ts)
@@ -77,4 +80,4 @@ at its root, which must exist before infrastructure plan/apply.
 [`../infra/README.md`](../infra/README.md) owns secrets, Terraform, DNS activation
 and the existing website cutover. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) maps
 repository commands. Authentication and user isolation remain future work;
-this sandbox deliberately shares its persisted data among visitors.
+the current composition shares its persisted data among visitors.

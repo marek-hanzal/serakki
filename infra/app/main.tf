@@ -6,9 +6,13 @@ terraform {
       source  = "BunnyWay/bunnynet"
       version = "= 0.19.1"
     }
+    script = {
+      source  = "marek-hanzal/script"
+      version = "= 0.1.0"
+    }
     neon = {
       source  = "marek-hanzal/neon"
-      version = "= 0.17.0-serakki.2"
+      version = "= 0.17.0-serakki.3"
     }
   }
 
@@ -17,6 +21,7 @@ terraform {
 
 provider "bunnynet" {}
 provider "neon" {}
+provider "script" {}
 
 locals {
   config    = jsondecode(file("${path.module}/../app.json"))

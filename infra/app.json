@@ -7,6 +7,26 @@
 		"org": "org-ancient-grass-37795644",
 		"region": "aws-eu-central-1"
 	},
+	"auth": {
+		"dev": {
+			"application_name": "Serakki Dev",
+			"allow_localhost": true,
+			"magic_link": {
+				"enabled": true,
+				"expires_in_minutes": 15,
+				"disable_sign_up": false
+			}
+		},
+		"prod": {
+			"application_name": "Serakki",
+			"allow_localhost": false,
+			"magic_link": {
+				"enabled": true,
+				"expires_in_minutes": 15,
+				"disable_sign_up": false
+			}
+		}
+	},
 	"dns": {
 		"dev": {
 			"site": "dev",

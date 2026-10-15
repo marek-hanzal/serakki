@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -204,7 +204,121 @@ describe("Bunny infrastructure command admission", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("keeps failed builds ahead of every upload", async () => {
+	it("restores missing pinned script source without replacing the existing Neon checkout", async () => {
+		await rename(join(root, "script-provider"), join(root, "script-provider-origin"));
+		const configPath = join(root, "infra/script-provider.json");
+		const config = JSON.parse(await readFile(configPath, "utf8"));
+		await writeFile(
+			configPath,
+			JSON.stringify({
+				...config,
+				repository: "script-provider-origin",
+			}),
+		);
+		await runFn("infra-provider-install");
+		const restored = await readFile(
+			join(
+				root,
+				"script-provider/build/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/linux_amd64/terraform-provider-script_v1.0.0",
+			),
+			"utf8",
+		);
+		expect(restored).toBe("fixture-provider");
+		const configText = await readFile(join(root, ".out/terraform/provider.tfrc"), "utf8");
+		expect(configText).toContain("registry.terraform.io/marek-hanzal/script");
+		expect(
+			(await callsFn()).filter(
+				(call) => call.args[0] === "mise" && call.args.includes("crossbuild"),
+			),
+		).toHaveLength(2);
+	});
+
+	it("clones the maintained Neon branch and builds its exact pin instead of branch HEAD", async () => {
+		await rename(join(root, "provider"), join(root, "provider-origin"));
+		const configPath = join(root, "infra/provider.json");
+		const config = JSON.parse(await readFile(configPath, "utf8"));
+		await writeFile(
+			configPath,
+			JSON.stringify({
+				...config,
+				repository: "provider-origin",
+			}),
+		);
+		await runFn("infra-provider-install");
+		const providerCheckout = await realpath(join(root, "provider"));
+		const gitCalls = (await readFile(join(root, "git-calls.jsonl"), "utf8"))
+			.split("\n")
+			.filter(Boolean)
+			.map((line) => z.array(z.string()).parse(JSON.parse(line)));
+		expect(gitCalls).toEqual([
+			[
+				"clone",
+				"--no-checkout",
+				"--branch",
+				"codex/serakki",
+				"provider-origin",
+				"provider",
+			],
+			[
+				"-C",
+				"provider",
+				"checkout",
+				"--detach",
+				"fixture-commit",
+			],
+			[
+				"-C",
+				providerCheckout,
+				"fetch",
+				"--no-tags",
+				"origin",
+				"codex/serakki",
+			],
+			[
+				"-C",
+				providerCheckout,
+				"merge-base",
+				"--is-ancestor",
+				"fixture-commit",
+				"FETCH_HEAD",
+			],
+		]);
+		expect((await callsFn()).filter((call) => call.args.includes("crossbuild"))).toHaveLength(
+			2,
+		);
+	});
+
+	it("rejects a pin outside the maintained branch before building either provider", async () => {
+		await expect(
+			runFn("infra-provider-install", [], {
+				FAIL_PROVIDER_BRANCH_CONTAINS_PIN: "1",
+			}),
+		).rejects.toThrow("The pinned Neon provider commit is not on codex/serakki");
+		expect(await callsFn()).toEqual([]);
+	});
+
+	it("rejects a changed standalone provider before cloud access", async () => {
+		await prepareDeployFn(root);
+		await writeFile(
+			join(
+				root,
+				"script-provider/build/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/linux_amd64/terraform-provider-script_v1.0.0",
+			),
+			"changed",
+		);
+		await expect(
+			runFn("deploy", [
+				"dev",
+			]),
+		).rejects.toThrow("Script provider binary missing or changed");
+		expect(
+			(await callsFn()).some(
+				(call) => call.args[0] === "bunny" || call.args[0] === "-chdir=infra/app",
+			),
+		).toBe(false);
+	});
+
+	it("keeps static publication behind a successful Terraform apply", async () => {
 		await prepareDeployFn(root);
 		await expect(
 			runFn(
@@ -213,7 +327,42 @@ describe("Bunny infrastructure command admission", () => {
 					"dev",
 				],
 				{
-					FAIL_WEB_BUILD: "api",
+					FAIL_TERRAFORM_APPLY: "1",
+				},
+			),
+		).rejects.toThrow();
+		const calls = await callsFn();
+		expect(calls.some((call) => call.args.includes("apply"))).toBe(true);
+		expect(calls.some((call) => call.args[0] === "bunny" || call.args[0] === "curl")).toBe(
+			false,
+		);
+	});
+
+	it("keeps the local listener behind successful migration execution", async () => {
+		await expect(
+			runFn("web-api-preview", [], {
+				DATABASE_URL: "postgres://fixture",
+				FAIL_LOCAL_MIGRATION: "1",
+			}),
+		).rejects.toThrow();
+		const builds = (await callsFn()).filter((call) => call.args[0] === "vite");
+		expect(builds).toHaveLength(1);
+		expect(builds[0]?.args).toContain("src/application-build/config/MigrationViteConfig.ts");
+	});
+
+	it.each([
+		"api",
+		"migration",
+	])("keeps failed %s builds ahead of every upload", async (target) => {
+		await prepareDeployFn(root);
+		await expect(
+			runFn(
+				"deploy",
+				[
+					"dev",
+				],
+				{
+					FAIL_WEB_BUILD: target,
 				},
 			),
 		).rejects.toThrow();
@@ -292,7 +441,7 @@ describe("Bunny infrastructure command admission", () => {
 		]);
 		const calls = await callsFn();
 		const builds = calls.filter((call) => call.args[0] === "vite");
-		expect(builds).toHaveLength(6);
+		expect(builds).toHaveLength(7);
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
 		const uploads = calls.filter(
 			(call) => call.args[0] === "bunny" && call.args[1] === "storage",
