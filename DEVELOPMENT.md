@@ -46,6 +46,9 @@ capability and data boundaries.
 
 Start with the setup in [`README.md`](README.md). Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
 
+`argc dc` checks the dependency graph; `argc jscpd` checks duplicate
+code across `src/` and all hosted targets with the same rules used by `argc check`.
+
 ```bash
 argc preview-cli --build -- --help
 argc utils -- --help

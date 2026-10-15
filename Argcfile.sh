@@ -136,10 +136,6 @@ dependency_check() {
 		--output-type err-long
 }
 
-copy_paste_check() {
-	jscpd --config jscpd.json
-}
-
 package_macos_artifacts() {
 	local packaged_asar packaged_cli version
 	version=$(desktop_version)
@@ -957,7 +953,7 @@ website-check() {
 	website-build
 	depcruise web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts \
 		--ts-config "$PWD/web/site/tsconfig.json" --output-type err-long
-	jscpd --config jscpd.json web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts
+	command jscpd --config jscpd.json web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts
 }
 
 # @cmd Format website source and build tooling
@@ -1008,6 +1004,11 @@ typecheck() {
 # @cmd Validate the complete active dependency graph
 dc() {
 	dependency_check
+}
+
+# @cmd Check duplicate code across source and hosted targets
+jscpd() {
+	command jscpd --config jscpd.json
 }
 
 run_tests() {
@@ -1074,7 +1075,7 @@ check() {
 		stage_game_directories --with-mini
 	fi
 	dependency_check
-	copy_paste_check
+	jscpd
 	if [[ "${argc_skip_tests:-0}" != 1 ]]; then
 		test
 	fi
