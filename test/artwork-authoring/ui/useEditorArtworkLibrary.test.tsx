@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
@@ -13,10 +14,11 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import * as usageModule from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import * as searchModule from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { projectFn, resourceFn } from "./useEditorArtworkLibrary.test/fixtures";
-import type { Project } from "~/project-authoring/type/Project";
 
 const state = vi.hoisted(() => {
-	let project: Pick<Project, "projectId" | "revision" | "config" | "resources"> | undefined;
+	let project:
+		| Pick<ProjectPayloadSchema.Type, "projectId" | "revision" | "config" | "resources">
+		| undefined;
 	const notes: NoteSchema.Type[] = [];
 	return {
 		project,
@@ -101,7 +103,7 @@ it("filters by live resource note links rather than matching item links and pres
 			size: 0,
 			version: "1",
 		})),
-	} satisfies Pick<Project, "projectId" | "revision" | "config" | "resources">;
+	} satisfies Pick<ProjectPayloadSchema.Type, "projectId" | "revision" | "config" | "resources">;
 	state.notes = [];
 	state.loading = true;
 	const container = document.createElement("div");

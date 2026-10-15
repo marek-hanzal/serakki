@@ -1,6 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	ProjectAvatarKeys,
 	type ProjectFormSchema,
@@ -8,7 +9,7 @@ import {
 
 /** Projects the Editor's complete form values into one canonical project config. */
 export const createProjectConfigFn = (
-	project: Pick<Project, "config">,
+	project: Pick<ProjectPayloadSchema.Type, "config">,
 	value: ProjectFormSchema.Type,
 ): GameConfigSchema.Type => {
 	const avatarResources = Object.fromEntries(

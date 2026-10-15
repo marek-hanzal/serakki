@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Effect, Exit, Fiber, Option, Scope } from "effect";
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	createEditorGraphWorkerFx,
 	type EditorGraphWorker,
@@ -37,7 +38,7 @@ export const EditorGraphProvider = ({ children }: PropsWithChildren) => {
 	const [owner, setOwnerFn] = useState<EditorGraphWorker>();
 	const [failure, setFailureFn] = useState<FailedSession>();
 	const [published, setPublishedFn] = useState<{
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly owner: EditorGraphWorker;
 		readonly session: GraphSession | FailedSession;
 	}>();

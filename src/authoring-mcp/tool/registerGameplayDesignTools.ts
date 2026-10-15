@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { AudioCollectionInputSchema } from "./AudioCollectionInputSchema";
@@ -8,7 +9,6 @@ import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type {
 	ProjectRepository,
 	ProjectRepositoryService,
@@ -131,7 +131,7 @@ const RemoveStartSpaceInputSchema = z
 		description: "Remove one initial space assignment at an exact project revision.",
 	});
 
-const readProjectConfigTextFn = (project: Project) => {
+const readProjectConfigTextFn = (project: ProjectPayloadSchema.Type) => {
 	const { itemById: _items, $schema: _schema, ...config } = project.config;
 	return JSON.stringify({
 		projectId: project.projectId,
@@ -145,7 +145,7 @@ const formatListFn = (values: ReadonlyArray<string>) =>
 	values.length === 0 ? "none" : values.join(", ");
 
 const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(function* (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	itemUid: string,
 ) {
 	const { blockers, impact, item } = yield* readItemDeleteImpactFx(project, itemUid);
@@ -183,7 +183,11 @@ export const registerGameplayDesignToolsFn = ({
 	server,
 }: {
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
+	readonly readProjectFx: () => Effect.Effect<
+		ProjectPayloadSchema.Type,
+		unknown,
+		ProjectRepository
+	>;
 	readonly repository: ProjectRepositoryService;
 	readonly runToolFn: (
 		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,

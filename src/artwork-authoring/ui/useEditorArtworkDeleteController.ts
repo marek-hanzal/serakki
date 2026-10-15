@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -13,7 +14,6 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import type { Project } from "~/project-authoring/type/Project";
 
 interface DeleteEditorArtworkCommandProps {
 	readonly expectedRevision: number;
@@ -74,7 +74,7 @@ export namespace useEditorArtworkDeleteController {
 		readonly deleting: boolean;
 		readonly error: unknown;
 		readonly openFn: () => void;
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 	}
 }
 

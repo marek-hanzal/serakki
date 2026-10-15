@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { match } from "ts-pattern";
@@ -10,9 +11,9 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { ProjectState } from "../ProjectState";
 import { createProjectPathsFx } from "../createProjectPathsFx";
 import type { ProjectCatalog } from "./createProjectCatalogFx";
-import type { Project } from "~/project-authoring/type/Project";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
-import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
+
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
@@ -35,28 +36,28 @@ interface LifecycleOperations {
 
 	readonly createProjectFx: (
 		props: ProjectRepository.CreateProjectProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly deleteProjectFx: (
 		projectId: string,
 	) => Effect.Effect<void, ProjectRepositoryError, never>;
 	readonly listProjectsFx: Effect.Effect<
-		ReadonlyArray<ProjectCandidate>,
+		ReadonlyArray<ProjectCandidateSchema.Type>,
 		ProjectRepositoryError,
 		never
 	>;
 	readonly openProjectFx: (
 		props: ProjectRepository.OpenProjectProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly readProjectFx: (
 		projectId: string,
-	) => Effect.Effect<Project | null, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
 	readonly readProjectRootFx: (
 		projectId: string,
 	) => Effect.Effect<string | null, ProjectRepositoryError, never>;
 	readonly refreshProjectFx: (
 		projectId: string,
 		options?: ProjectRepository.RefreshProjectOptions,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 }
 
 const materializeDescriptorFn = ({
@@ -65,7 +66,7 @@ const materializeDescriptorFn = ({
 	version,
 	createdAtMs,
 	updatedAtMs,
-}: Project): ProjectDescriptor => ({
+}: ProjectPayloadSchema.Type): ProjectDescriptorSchema.Type => ({
 	projectId,
 	title,
 	version: {
@@ -227,7 +228,7 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 		};
 	});
 	const readCandidatesFx = Effect.gen(function* () {
-		const candidates: Array<ProjectCandidate> = [];
+		const candidates: Array<ProjectCandidateSchema.Type> = [];
 		const listedRoots = new Set<string>();
 		for (const entry of catalog.listFn()) {
 			if (entry.dismissed) continue;

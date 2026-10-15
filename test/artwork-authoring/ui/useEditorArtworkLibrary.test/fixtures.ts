@@ -1,12 +1,13 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
 export const resourceFn = (
 	uid: string,
 	title = uid,
-	type: Project.Resource["type"] = "artwork",
-): Project.Resource => ({
+	type: ProjectResourceSchema.Type["type"] = "artwork",
+): ProjectResourceSchema.Type => ({
 	uid,
 	title,
 	type,
@@ -14,7 +15,7 @@ export const resourceFn = (
 	version: "1",
 });
 
-export const projectFn = (): Project =>
+export const projectFn = (): ProjectPayloadSchema.Type =>
 	ProjectPayloadSchema.parse({
 		projectId: editorTestConfig.meta.id,
 		title: editorTestConfig.meta.title,

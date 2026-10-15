@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { ButtonLink } from "~/ui/ui/Button";
 
 /** Owns the common row behavior and destinations for one saved resource usage. */
@@ -19,7 +20,7 @@ export const EditorResourceUsageRow = ({
 	readonly dataUi: string;
 	readonly detail?: ReactNode;
 	readonly leading?: ReactNode;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly title?: ReactNode;
 	readonly trailing?: ReactNode;
 	readonly usage: readGameResourceUsagesFn.Usage;

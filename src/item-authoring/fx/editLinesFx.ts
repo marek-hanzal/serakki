@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
@@ -6,7 +8,7 @@ import { Effect } from "effect";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 
@@ -25,7 +27,7 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 	revision,
 	operations,
 }: {
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly revision: number;
 	readonly operations: ReadonlyArray<editLinesFx.Operation>;
 }): Effect.fn.Return<
@@ -198,7 +200,7 @@ export const editLinesFx = Effect.fn("editItemLinesFx")(function* ({
 
 export namespace editLinesFx {
 	export interface Output {
-		readonly commit: ProjectCommit;
+		readonly commit: ProjectCommitPayloadSchema.Type;
 		readonly operations: readonly AppliedOperation[];
 	}
 	export type AppliedOperation =

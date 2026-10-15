@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -18,7 +19,6 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -71,7 +71,7 @@ afterEach(async () => {
 	Reflect.deleteProperty(window, "serakki");
 });
 
-const createProject = (revision: number, projectId = "project"): Project => ({
+const createProject = (revision: number, projectId = "project"): ProjectPayloadSchema.Type => ({
 	projectId,
 	title: `Project ${revision}`,
 	version: {

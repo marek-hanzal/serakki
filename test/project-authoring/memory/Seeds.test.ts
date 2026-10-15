@@ -1,16 +1,17 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Clock, Effect, Random } from "effect";
 import { expect, it } from "vitest";
 
-import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import {
 	editorTestPayload,
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 
-const project: Project = {
+const project: ProjectPayloadSchema.Type = {
 	projectId: editorTestPayload.config.meta.id,
 	title: editorTestPayload.config.meta.title,
 	version: {

@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
@@ -12,7 +13,7 @@ import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import type { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { Link } from "@tanstack/react-router";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
@@ -31,9 +32,9 @@ interface EditorAudioResourceManagerProps {
 	};
 	readonly onResourceDragStartFn?: (event: DragEvent<HTMLLIElement>, resourceUid: string) => void;
 	readonly onResourceDragEndFn?: () => void;
-	readonly renderResourceActionFn?: (resource: Project.Resource) => ReactNode;
+	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
 	readonly resourceMutationBlocked?: boolean;
-	readonly resources: ReadonlyArray<Project.Resource>;
+	readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 	readonly secondaryActions?: ReactNode;
 	readonly secondaryNavigation: ReactNode;
 }

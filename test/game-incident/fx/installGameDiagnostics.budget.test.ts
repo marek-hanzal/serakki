@@ -2,10 +2,7 @@ import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import {
-	DiagnosticRecordSchema,
-	type DiagnosticRecord,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
@@ -54,8 +51,8 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 			],
 		}),
 	);
-	const accepted: DiagnosticRecord[] = [];
-	const rejected: DiagnosticRecord[] = [];
+	const accepted: DiagnosticRecordSchema.Type[] = [];
+	const rejected: DiagnosticRecordSchema.Type[] = [];
 	const api: TestRendererApi.Api["diagnostics"] = {
 		writeFn: (record) => {
 			const parsed = DiagnosticRecordSchema.safeParse(record);

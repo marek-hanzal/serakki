@@ -1,7 +1,7 @@
-import type { Project } from "../type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 /** Detaches the valid repository projection before handing it to a caller. */
-export const cloneProjectFn = (project: Project): Project => ({
+export const cloneProjectFn = (project: ProjectPayloadSchema.Type): ProjectPayloadSchema.Type => ({
 	...project,
 	config: structuredClone(project.config),
 	version: {

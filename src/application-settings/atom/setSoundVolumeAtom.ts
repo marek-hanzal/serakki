@@ -2,14 +2,14 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { SoundChannel } from "~/application-settings/type/SoundSettings";
+import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 import { SoundSettingsAtom } from "./SoundSettingsAtom";
 
 /** Persists one sound bus and publishes it to every live audio consumer. */
 export const setSoundVolumeAtom = RendererCommandRuntime.fn(
-	({ channel, volume }: { readonly channel: SoundChannel; readonly volume: number }) =>
+	({ channel, volume }: { readonly channel: SoundChannelSchema.Type; readonly volume: number }) =>
 		Effect.gen(function* () {
 			const parsed = SoundVolumeSchema.parse(volume);
 			const current = yield* Atom.get(SoundSettingsAtom);

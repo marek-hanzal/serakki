@@ -1,7 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight, ShieldAlert, ShieldCheck } from "lucide-react";
 
 import type { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { ButtonLink, DangerButton } from "~/ui/ui/Button";
 import { Status } from "~/ui/ui/Status";
 import { DeleteDialog } from "~/item-authoring/ui/DeleteDialog";
@@ -17,7 +18,7 @@ const DeleteBlockerLink = ({
 	project,
 }: {
 	readonly blocker: readDeleteBlockersFn.Blocker;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	const translator = useTranslator();
 	const owner =

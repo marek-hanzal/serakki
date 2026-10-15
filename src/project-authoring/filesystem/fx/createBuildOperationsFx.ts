@@ -1,10 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { basename, isAbsolute, relative } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { FileSystem, Path } from "effect";
 import { Data, Effect, type Semaphore } from "effect";
 
 import type { ProjectState } from "../ProjectState";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { EditorBuildRepositoryService } from "~/editor-build/service/EditorBuildRepository";
 import type { ReadEditorBuildProps } from "~/editor-build/service/EditorBuildRepository";
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
@@ -94,7 +95,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	// Native publication identity includes same-marker Refresh. Descriptors never become source truth.
-	const builtProjects = new WeakMap<Project, EditorProjectBuildSchema.Type>();
+	const builtProjects = new WeakMap<ProjectPayloadSchema.Type, EditorProjectBuildSchema.Type>();
 	const providePlatformFx = <Value, Failure, Requirements>(
 		effect: Effect.Effect<Value, Failure, Requirements>,
 	) =>

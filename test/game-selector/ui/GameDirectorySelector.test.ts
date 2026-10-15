@@ -3,7 +3,7 @@
 import { Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import {
@@ -169,7 +169,7 @@ describe("GameDirectorySelector", () => {
 	});
 
 	it("keeps a shared package and project independently reachable through their own panels", async () => {
-		const projects: ReadonlyArray<ProjectCandidate> = [
+		const projects: ReadonlyArray<ProjectCandidateSchema.Type> = [
 			{
 				type: "valid",
 				ownership: "managed",

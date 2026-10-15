@@ -1,4 +1,4 @@
-import type { Project } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 /** Native-only conditional read of an accepted repository publication; tokens never cross IPC. */
 export type ProjectSnapshotRead =
@@ -9,5 +9,5 @@ export type ProjectSnapshotRead =
 	| {
 			readonly status: "changed";
 			readonly token: symbol;
-			readonly project: Project;
+			readonly project: ProjectPayloadSchema.Type;
 	  };

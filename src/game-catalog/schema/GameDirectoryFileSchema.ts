@@ -1,0 +1,29 @@
+import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { VersionSchema } from "~/game-version/schema/VersionSchema";
+import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+
+/** One completed directory file's exact persisted and hosted publication descriptor. */
+export const GameDirectoryFileSchema = z.strictObject({
+	packageId: IdSchema,
+	filename: z.string(),
+	source: z.enum([
+		"bundled",
+		"user",
+	]),
+	/** Fixed bundled default directory slot, inherited by its user override. */
+	isDefault: z.boolean().optional(),
+	overridesBundled: z.boolean(),
+	contentHash: z.string().regex(/^[a-f0-9]{64}$/),
+	title: z.string(),
+	runtime: GameRuntimeEnumSchema,
+	iconUrl: z.url().optional(),
+	version: VersionSchema,
+	serakki: SerakkiVersionSchema,
+	projectRevision: z.number().int().nonnegative(),
+});
+export type GameDirectoryFileSchema = typeof GameDirectoryFileSchema;
+export namespace GameDirectoryFileSchema {
+	export type Type = z.infer<GameDirectoryFileSchema>;
+}

@@ -1,10 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Layer } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-import type { Project } from "~/project-authoring/type/Project";
 
-export const editorNotesTestProject: Project = {
+export const editorNotesTestProject: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
 	title: "Notes test",
 	version: {

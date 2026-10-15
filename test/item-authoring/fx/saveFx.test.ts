@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -13,7 +14,6 @@ import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorB
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import {
 	ProjectRepository,
@@ -27,13 +27,15 @@ import {
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
 const diagnostics = vi.hoisted<{
-	records: Array<import("~/application-diagnostics/schema/DiagnosticRecord").DiagnosticRecord>;
+	records: Array<
+		import("~/application-diagnostics/schema/DiagnosticRecordSchema").DiagnosticRecordSchema.Type
+	>;
 }>(() => ({
 	records: [],
 }));
 vi.mock("~/application-diagnostics/fx/writeDiagnosticRecordFx", () => ({
 	writeDiagnosticRecordFx: (
-		record: import("~/application-diagnostics/schema/DiagnosticRecord").DiagnosticRecord,
+		record: import("~/application-diagnostics/schema/DiagnosticRecordSchema").DiagnosticRecordSchema.Type,
 	) =>
 		Effect.sync(() => {
 			diagnostics.records.push(record);
@@ -42,7 +44,7 @@ vi.mock("~/application-diagnostics/fx/writeDiagnosticRecordFx", () => ({
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 
-const createProject = (revision = 0): Project => ({
+const createProject = (revision = 0): ProjectPayloadSchema.Type => ({
 	projectId: "project",
 	title: editorTestPayload.config.meta.title,
 	version: {

@@ -1,7 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { EditProjectInputSchema } from "./EditProjectInputSchema";
 import { commitProjectConfigFx } from "./commitProjectConfigFx";
@@ -15,7 +15,7 @@ export const editProjectFx = Effect.fn("editProjectFx")(function* ({
 }: {
 	readonly input: EditProjectInputSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepositoryService;
 }) {
 	const { music, sfx, ...patch } = input.patch;

@@ -1,6 +1,6 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
@@ -42,7 +42,7 @@ export interface EditorBoardGameResource {
 	readonly manualMode: SubscriptionRef.SubscriptionRef<boolean>;
 	readonly setModeFx: (mode: BoardCommandSchema.Mode) => Effect.Effect<void, unknown, never>;
 	readonly runCommandsFx: (
-		project: Project,
+		project: ProjectPayloadSchema.Type,
 		commands: BoardCommandSchema.Type["commands"],
 		requestId?: string,
 	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
@@ -53,16 +53,16 @@ export interface EditorBoardGameResource {
 	) => () => void;
 	/** Restarts only the exact routed game; stale or repeated requests cannot replace its successor. */
 	readonly resetFx: (
-		project: Project,
+		project: ProjectPayloadSchema.Type,
 		expectedGame: EditorBoardGame,
 	) => Effect.Effect<void, unknown, never>;
 	/** Claims the routed project before synchronizing its latest loaded revision. */
-	readonly syncFx: (project: Project) => Effect.Effect<void, unknown, never>;
+	readonly syncFx: (project: ProjectPayloadSchema.Type) => Effect.Effect<void, unknown, never>;
 	/** Synchronizes a committed revision only while its project still owns the route. */
-	readonly publishFx: (project: Project) => Effect.Effect<void, unknown, never>;
+	readonly publishFx: (project: ProjectPayloadSchema.Type) => Effect.Effect<void, unknown, never>;
 	/** Advances a non-gameplay authoring revision without replacing its game session. */
 	readonly advanceNoopFx: (
-		project: Project,
+		project: ProjectPayloadSchema.Type,
 		expectedPreviousRevision: number,
 	) => Effect.Effect<void, unknown, never>;
 	readonly releaseCurrentFx: Effect.Effect<void, unknown, never>;

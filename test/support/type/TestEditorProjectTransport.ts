@@ -1,4 +1,4 @@
-import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 
 /** Current payload fixtures used by isolated authoring and renderer lifecycle tests. */
 export namespace TestEditorProjectTransport {
@@ -26,7 +26,7 @@ export namespace TestEditorProjectTransport {
 		| {
 				readonly type: "valid";
 				readonly ownership: "external" | "managed";
-				readonly project: EditorProjectTransport.Descriptor;
+				readonly project: ProjectDescriptorSchema.Type;
 		  }
 		| {
 				readonly type: "invalid";
@@ -35,7 +35,7 @@ export namespace TestEditorProjectTransport {
 				readonly validationError: string;
 		  };
 
-	export interface Commit extends EditorProjectTransport.Descriptor {
+	export interface Commit extends ProjectDescriptorSchema.Type {
 		readonly previousRevision: number;
 		readonly revision: number;
 		readonly config: unknown;
@@ -49,7 +49,7 @@ export namespace TestEditorProjectTransport {
 		readonly version: string;
 	}
 
-	export interface Project extends EditorProjectTransport.Descriptor {
+	export interface Project extends ProjectDescriptorSchema.Type {
 		readonly revision: number;
 		readonly config: unknown;
 		readonly resources: ReadonlyArray<Resource>;

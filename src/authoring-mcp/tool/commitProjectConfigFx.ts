@@ -1,7 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectConfigFn";
@@ -17,7 +18,7 @@ export const commitProjectConfigFx = Effect.fn("commitProjectConfigFx")(function
 }: {
 	readonly config: GameConfigSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepositoryService;
 	readonly revision: number;
 }) {

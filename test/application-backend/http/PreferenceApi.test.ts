@@ -9,10 +9,10 @@ import {
 	PreferenceApi,
 	type PreferenceApiEnvironment,
 } from "~/application-backend/http/PreferenceApi";
-import { createFilesystemSoundPreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemSoundPreferencesFx";
-import { createFilesystemAppearancePreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemAppearancePreferencesFx";
-import { createFilesystemCheatPreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemCheatPreferencesFx";
-import { createFilesystemLauncherPreferencesFx } from "~/installed-game/filesystem/fx/createFilesystemLauncherPreferencesFx";
+import { createFilesystemSoundPreferencesFx } from "~/application-settings/fx/createFilesystemSoundPreferencesFx";
+import { createFilesystemAppearancePreferencesFx } from "~/application-settings/fx/createFilesystemAppearancePreferencesFx";
+import { createFilesystemCheatPreferencesFx } from "~/application-settings/fx/createFilesystemCheatPreferencesFx";
+import { createFilesystemLauncherPreferencesFx } from "~/installed-game/fx/createFilesystemLauncherPreferencesFx";
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";

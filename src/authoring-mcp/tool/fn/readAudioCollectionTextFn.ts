@@ -1,10 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { AudioCollectionInputSchema } from "../AudioCollectionInputSchema";
 
 /** Uses the audio library's UID/title search terms and canonical fuzzy ranking. */
 export const readAudioCollectionTextFn = (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	input: AudioCollectionInputSchema.Type,
 ): string => {
 	const { type } = input;

@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -14,7 +16,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
 	editorTestConfig,
@@ -37,7 +39,7 @@ export const createFixture = async () => {
 			},
 		],
 	});
-	let project: Project = {
+	let project: ProjectPayloadSchema.Type = {
 		projectId: "form-validation",
 		title: editorTestConfig.meta.title,
 		version: {
@@ -72,7 +74,7 @@ export const createFixture = async () => {
 			};
 		const saved = ItemSchema.parse(request.item);
 		const { resources: _resources, ...record } = project;
-		const commit: ProjectCommit = {
+		const commit: ProjectCommitPayloadSchema.Type = {
 			...record,
 			previousRevision: project.revision,
 			revision: project.revision + 1,
@@ -153,7 +155,7 @@ export const createFixture = async () => {
 			if (changeTitleFn === undefined) throw new Error("Title field did not register.");
 			await act(async () => changeTitleFn?.(value));
 		},
-		publishFn: async (next: Project) => {
+		publishFn: async (next: ProjectPayloadSchema.Type) => {
 			project = next;
 			await act(async () =>
 				RendererAtomRegistry.set(projectAtom, {

@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, SubscriptionRef } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -8,7 +10,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -16,7 +18,7 @@ import {
 
 const registries: AtomRegistry.AtomRegistry[] = [];
 
-const createProject = (revision: number): Project => ({
+const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	projectId: "project",
 	title: editorTestPayload.config.meta.title,
 	version: {
@@ -30,7 +32,10 @@ const createProject = (revision: number): Project => ({
 	resources: editorTestResources,
 });
 
-const createCommit = (previousRevision: number, revision: number): ProjectCommit => {
+const createCommit = (
+	previousRevision: number,
+	revision: number,
+): ProjectCommitPayloadSchema.Type => {
 	const { resources: _resources, ...project } = createProject(revision);
 	return {
 		...project,

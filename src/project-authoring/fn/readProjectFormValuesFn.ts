@@ -1,9 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
-import type { Project } from "~/project-authoring/type/Project";
 
 /** Detached authored values also define the baseline of one Project draft. */
 export const readProjectFormValuesFn = (
-	project: Pick<Project, "config">,
+	project: Pick<ProjectPayloadSchema.Type, "config">,
 ): ProjectFormSchema.Type => ({
 	title: project.config.meta.title,
 	runtime: project.config.meta.runtime,

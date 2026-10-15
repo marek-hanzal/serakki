@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 
 import { createHashHistory, createMemoryHistory, type RouterHistory } from "@tanstack/react-router";
@@ -23,7 +24,6 @@ import {
 	editorTestPayload,
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
-import type { Project } from "~/project-authoring/type/Project";
 
 const boardRelease = vi.hoisted(
 	(): {
@@ -59,7 +59,7 @@ beforeEach(() =>
 		},
 	),
 );
-const project: Project = {
+const project: ProjectPayloadSchema.Type = {
 	projectId: "independent project",
 	title: "Standalone authoring",
 	revision: 1,

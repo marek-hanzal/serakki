@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
@@ -7,7 +8,7 @@ import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type {
 	ProjectRepository,
 	ProjectRepositoryService,
@@ -63,7 +64,7 @@ const DeleteTemplateInputSchema = z
 	});
 
 const readTemplateFx = Effect.fn("readMcpTemplateFx")(function* (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	templateUid: string,
 ) {
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
@@ -77,7 +78,7 @@ const readTemplateFx = Effect.fn("readMcpTemplateFx")(function* (
 });
 
 const readCollectionTextFn = (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	input: z.infer<typeof TemplateCollectionInputSchema>,
 ) => {
 	const templates = project.config.templates ?? [];
@@ -114,7 +115,10 @@ const readPlacementSymbolFn = (index: number): string => {
 	return symbol;
 };
 
-const readBoardTextFn = (template: TemplateSchema.Type, project: Project): string[] => {
+const readBoardTextFn = (
+	template: TemplateSchema.Type,
+	project: ProjectPayloadSchema.Type,
+): string[] => {
 	const total = template.width * template.height;
 	// Templates and runtime placements occupy one cell per item; artwork scale is visual only.
 	const placements = template.board.map((cell, index) => ({
@@ -176,7 +180,7 @@ const readBoardTextFn = (template: TemplateSchema.Type, project: Project): strin
 };
 
 const readDetailTextFx = Effect.fn("readTemplateDetailTextFx")(function* (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	templateUid: string,
 ) {
 	const template = yield* readTemplateFx(project, templateUid);
@@ -201,7 +205,11 @@ export const registerTemplateToolsFn = ({
 	runToolFn,
 }: {
 	readonly server: McpServer;
-	readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
+	readonly readProjectFx: () => Effect.Effect<
+		ProjectPayloadSchema.Type,
+		unknown,
+		ProjectRepository
+	>;
 	readonly repository: ProjectRepositoryService;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 	readonly runToolFn: (

@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -11,7 +12,6 @@ import { describe, expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
 import { TestClock } from "effect/testing";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
@@ -26,7 +26,7 @@ import {
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const createProject = (revision: number): Project => ({
+const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	projectId: "editor-board",
 	title: editorTestPayload.config.meta.title,
 	version: {
@@ -59,7 +59,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		let sequence = 0;
 		const identityFx = Effect.sync(() => `board-host:${++sequence}`);
 		const tickClockFx = Effect.succeed(0);
-		const records: DiagnosticRecord[] = [];
+		const records: DiagnosticRecordSchema.Type[] = [];
 		const diagnostics: ApplicationDiagnostics = {
 			writeApplicationLogFx: () => Effect.die("Unused application log"),
 			writeDiagnosticRecordFx: (record) =>
@@ -699,7 +699,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const releaseGate = yield* Deferred.make<void>();
 			const releaseEntered = yield* Deferred.make<void>();
 			const events: string[] = [];
-			const createResourceFx = (project: Project) =>
+			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
 				Effect.gen(function* () {
 					events.push(`create-${project.revision}`);
 					const game = yield* createEditorBoardGameFx({
@@ -819,7 +819,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		Effect.gen(function* () {
 			const created: number[] = [];
 			const released: number[] = [];
-			const createResourceFx = (project: Project) =>
+			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
 				Effect.gen(function* () {
 					created.push(project.revision);
 					const game = yield* createEditorBoardGameFx({
@@ -923,7 +923,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		Effect.gen(function* () {
 			const created: number[] = [];
 			const released: number[] = [];
-			const createResourceFx = (project: Project) =>
+			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
 				Effect.gen(function* () {
 					created.push(project.revision);
 					const game = yield* createEditorBoardGameFx({
@@ -1009,7 +1009,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
 				const created: number[] = [];
 				let failFirstDisposal = true;
-				const createResourceFx = (project: Project) =>
+				const createResourceFx = (project: ProjectPayloadSchema.Type) =>
 					Effect.gen(function* () {
 						created.push(project.revision);
 						const game = yield* createEditorBoardGameFx({
@@ -1116,7 +1116,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 			const creationError = new Error("revision creation failed");
 			const created: number[] = [];
 			let failRevisionTwo = true;
-			const createResourceFx = (project: Project) =>
+			const createResourceFx = (project: ProjectPayloadSchema.Type) =>
 				Effect.gen(function* () {
 					created.push(project.revision);
 					if (project.revision === 2 && failRevisionTwo) {

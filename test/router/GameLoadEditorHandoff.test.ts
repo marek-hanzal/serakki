@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -11,7 +12,6 @@ import * as Atom from "effect/reactivity/Atom";
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
@@ -38,7 +38,7 @@ afterEach(tearDownGameLoadRouteTest);
 
 describe("game load editor handoff", () => {
 	it("rejects a delayed Editor publication after installed Play owns the process", async () => {
-		const project: Project = {
+		const project: ProjectPayloadSchema.Type = {
 			projectId: "delayed-editor-project",
 			title: editorTestPayload.config.meta.title,
 			version: {
@@ -53,7 +53,7 @@ describe("game load editor handoff", () => {
 		};
 		const installedGame = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(installedGame));
-		const createEditorResourceFx = vi.fn((candidate: Project) =>
+		const createEditorResourceFx = vi.fn((candidate: ProjectPayloadSchema.Type) =>
 			createEditorBoardGameFx({
 				project: candidate,
 			})

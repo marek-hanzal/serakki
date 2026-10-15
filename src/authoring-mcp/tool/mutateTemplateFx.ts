@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match, P } from "ts-pattern";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
 import type { CreateTemplateInputSchema } from "./CreateTemplateInputSchema";
@@ -37,7 +38,7 @@ export namespace mutateTemplateFx {
 const editCellsFx = Effect.fn("editTemplateCellsFx")(function* (
 	template: TemplateSchema.Type,
 	changes: EditTemplateCellsInputSchema.Type["changes"],
-	items: Project["config"]["itemById"],
+	items: ProjectPayloadSchema.Type["config"]["itemById"],
 ) {
 	const board = [
 		...template.board,
@@ -139,7 +140,7 @@ export const mutateTemplateFx = Effect.fn("mutateTemplateFx")(function* ({
 	notifyProjectChangedFn,
 }: {
 	readonly change: mutateTemplateFx.Change;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepositoryService;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
 }) {

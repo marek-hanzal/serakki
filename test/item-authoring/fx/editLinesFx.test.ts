@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	ProjectRepository,
 	type ProjectRepositoryService,
@@ -20,7 +21,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 		uid: "line:original",
 	});
 	const { uid: _uid, ...line } = original;
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId: "project",
 		title: "Project",
 		version: {

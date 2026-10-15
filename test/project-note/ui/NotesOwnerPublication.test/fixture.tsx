@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
@@ -29,7 +30,7 @@ import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorP
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorNotesTestProject,
 	editorNotesTestState as state,
@@ -39,7 +40,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	const resourceUid = scope === "image" ? "asset-image" : "asset-water";
-	let current: Project = {
+	let current: ProjectPayloadSchema.Type = {
 		...editorNotesTestProject,
 		title: editorTestConfig.meta.title,
 		resources: [

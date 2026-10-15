@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
@@ -22,7 +23,7 @@ import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -59,7 +60,7 @@ const EditorAudioPreview = ({
 	resource,
 	type,
 }: {
-	readonly resource: Project.Resource;
+	readonly resource: ProjectResourceSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
 	const resourceUids = useMemo(
@@ -156,7 +157,7 @@ const EditorAudioResourceEdit = ({
 	resource,
 	type,
 }: {
-	readonly resource: Project.Resource;
+	readonly resource: ProjectResourceSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useEditorProject();
@@ -238,7 +239,7 @@ const EditorAudioResourceDelete = ({
 	resource,
 	type,
 }: {
-	readonly resource: Project.Resource;
+	readonly resource: ProjectResourceSchema.Type;
 	readonly type: "music" | "sfx";
 }) => {
 	const project = useEditorProject();

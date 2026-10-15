@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useAtomValue } from "@effect/atom-react";
 import { RotateCcw, StepForward } from "lucide-react";
 import { Effect } from "effect";
@@ -6,7 +7,7 @@ import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSche
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { LinkButton } from "~/ui/ui/LinkButton";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
@@ -28,7 +29,7 @@ const BoardGameplayControls = ({
 	project,
 }: {
 	readonly game: EditorBoardGame;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	const owner = useAtomValue(EditorBoardGameResourceOwnerAtom);
 	const manual = useAtomValue(EditorBoardManualModeAtom);
@@ -134,7 +135,7 @@ export const EditorBoardToolbar = ({
 	project,
 }: {
 	readonly game?: EditorBoardGame;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => (
 	<header
 		className="flex shrink-0 items-center gap-2"

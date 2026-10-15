@@ -1,8 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
 import type { CreateItemLineInputSchema } from "./CreateItemLineInputSchema";
 import type { DeleteItemLineInputSchema } from "./DeleteItemLineInputSchema";
@@ -17,7 +17,7 @@ export const mutateItemLineFx = Effect.fn("mutateItemLineFx")(function* ({
 }: {
 	readonly input: mutateItemLineFx.Command;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) {
 	const previousDefaults =
 		input.operation === "create" && input.line.default

@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tx } from "~/translation/ui/Tx";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Scrollable } from "~/ui/ui/Scrollable";
 
@@ -10,7 +11,7 @@ import { EditorBuildDiagnostics } from "./EditorBuildDiagnostics";
 
 interface EditorBuildValidationProps {
 	readonly diagnostics: ReadonlyArray<GameDiagnosticSchema.Type>;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly version: string;
 	readonly onDismissFn: (() => void) | undefined;
 }

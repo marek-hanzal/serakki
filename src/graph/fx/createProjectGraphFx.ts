@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { encodeGameConfigJsonFn } from "~/game-config/fn/serializeGameConfigFn";
 import { compileGraphAuditFn } from "~/graph/fn/compileGraphAuditFn";
 import { queryGraphAuditFx } from "~/graph/fx/queryGraphAuditFx";
@@ -35,7 +36,6 @@ import type { GraphFacts, GraphOperation } from "~/graph/type/GraphFacts";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { ProjectGraphSnapshot } from "~/graph/type/ProjectGraphSnapshot";
 import type { ProjectGraph } from "~/graph/type/ProjectGraph";
-import type { Project } from "~/project-authoring/type/Project";
 
 const DirectionRules = {
 	out: '[[(adjacent ?e ?node ?next) [?e "edge/from" ?node] [?e "edge/to" ?next]]]',
@@ -308,7 +308,7 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			});
 		let sequence = 0;
 		let snapshot: Snapshot | undefined;
-		const captureSnapshotFx = (project: Project) =>
+		const captureSnapshotFx = (project: ProjectPayloadSchema.Type) =>
 			Effect.sync(() => {
 				// Admission, not each query, compares content: Refresh may keep the persisted marker.
 				// Never infer unchanged content from caller identity or revision alone.
@@ -1220,7 +1220,9 @@ export const createProjectGraphFx = Effect.fn("createProjectGraphFx")(
 			});
 		});
 
-		const publishFx = Effect.fn("ProjectGraph.publishFx")(function* (project: Project) {
+		const publishFx = Effect.fn("ProjectGraph.publishFx")(function* (
+			project: ProjectPayloadSchema.Type,
+		) {
 			const captured = yield* captureSnapshotFx(project);
 			return {
 				projectId: captured.projectId,

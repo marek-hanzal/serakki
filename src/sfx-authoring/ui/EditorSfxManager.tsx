@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
@@ -18,7 +19,7 @@ import {
 import { EditorAudioResourceManager } from "~/audio-authoring/ui/EditorAudioResourceManager";
 import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
 import { useEditorSfxManagerController } from "~/sfx-authoring/ui/useEditorSfxManagerController";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -64,7 +65,7 @@ export const EditorSfxManager = () => {
 		readonly shortcut: string;
 		readonly value: useEditorSfxManagerController.View;
 	}>;
-	const renderResourceActionFn = (resource: Project.Resource) => {
+	const renderResourceActionFn = (resource: ProjectResourceSchema.Type) => {
 		const assignedEvents = SfxEventPresentation.filter(
 			({ event }) => controller.resourceUidByEvent[event] === resource.uid,
 		);

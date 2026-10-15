@@ -1,6 +1,6 @@
 import { Effect, Layer } from "effect";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -18,7 +18,9 @@ import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHtt
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
 
-const writeStudioDiagnosticFx = (record: ApplicationLogRecordSchema.Type | DiagnosticRecord) =>
+const writeStudioDiagnosticFx = (
+	record: ApplicationLogRecordSchema.Type | DiagnosticRecordSchema.Type,
+) =>
 	Effect.sync(() => {
 		if (record.level === "warning") console.warn(record);
 		else if (record.level === "error" || record.level === "fatal") console.error(record);

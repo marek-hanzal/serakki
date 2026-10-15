@@ -11,7 +11,8 @@ import {
 	SettingsCommandAtom,
 	type SettingsCommandState,
 } from "~/application-settings/atom/SettingsCommandAtom";
-import type { SoundChannel, SoundSettings } from "~/application-settings/type/SoundSettings";
+import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
 
@@ -25,7 +26,7 @@ export namespace useSettingsModel {
 		readonly goBackFn: () => void;
 		readonly selectWindowModeFn?: (mode: WindowModeSchema.Type) => void;
 		readonly setCheatToolsAvailableFn: (available: boolean) => void;
-		readonly setSoundVolumeFn: (channel: SoundChannel, volume: number) => void;
+		readonly setSoundVolumeFn: (channel: SoundChannelSchema.Type, volume: number) => void;
 	}
 }
 

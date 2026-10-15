@@ -1,9 +1,6 @@
-import {
-	diagnosticRecordLengthLimit,
-	DiagnosticValueSchema,
-	type DiagnosticRecord,
-	type DiagnosticValue,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import { diagnosticRecordLengthLimit } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
+import { type DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
 
@@ -45,7 +42,7 @@ export namespace readGameDiagnosticRecordFn {
 		| {
 				readonly type: "fatal";
 				readonly failure: GameDiagnosticFailure;
-				readonly lastCommitted: DiagnosticValue;
+				readonly lastCommitted: DiagnosticValueSchema.Type;
 				readonly lastCommittedTruncated: boolean;
 		  }
 	);
@@ -54,7 +51,7 @@ export namespace readGameDiagnosticRecordFn {
 /** Projects known session structure within its complete transport budget without changing identities. */
 export const readGameDiagnosticRecordFn = (
 	props: readGameDiagnosticRecordFn.Props,
-): DiagnosticRecord => {
+): DiagnosticRecordSchema.Type => {
 	if (props.type === "fatal") {
 		const { failure } = props;
 		const relatedItems: GameDiagnosticFailure["relatedItems"][number][] = [];
@@ -77,7 +74,7 @@ export const readGameDiagnosticRecordFn = (
 			level: "fatal",
 			sessionId: props.sessionId,
 			data,
-		} satisfies DiagnosticRecord;
+		} satisfies DiagnosticRecordSchema.Type;
 		// Error and state already have their own budgets. Reserve the real envelope
 		// before admitting references, including JSON escaping and separators.
 		const budget = {
@@ -122,7 +119,7 @@ export const readGameDiagnosticRecordFn = (
 		level: "info",
 		sessionId: props.sessionId,
 		data,
-	} satisfies DiagnosticRecord;
+	} satisfies DiagnosticRecordSchema.Type;
 	// Reserve every required field and empty collection once, then account for
 	// complete members linearly. A true truncation flag is shorter than false.
 	const budget = {

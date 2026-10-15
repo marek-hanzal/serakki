@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import { type ChangeEventHandler, type RefObject, useMemo, useRef, useState } from "react";
@@ -6,7 +7,7 @@ import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPrevie
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
@@ -24,7 +25,7 @@ export namespace useEditorAudioResourceManagerController {
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
 		readonly query: string;
-		readonly resources: ReadonlyArray<Project.Resource>;
+		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly setQueryFn: (query: string) => void;
 		readonly totalResourceCount: number;
 		readonly type: ResourceType;

@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 // @vitest-environment jsdom
 
 import { act, createElement, useMemo, StrictMode } from "react";
@@ -13,13 +15,13 @@ import { Effect, Layer } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 
 const state = vi.hoisted(
 	(): {
 		projectId: string;
-		resources: Project["resources"];
+		resources: ProjectPayloadSchema.Type["resources"];
 	} => ({
 		projectId: "project-one",
 		resources: [],
@@ -113,7 +115,7 @@ const UrlMapProbe = ({ resourceUids }: { readonly resourceUids: ReadonlyArray<st
 	);
 };
 
-const resourceFn = (uid: string, version = "1"): Project.Resource => ({
+const resourceFn = (uid: string, version = "1"): ProjectResourceSchema.Type => ({
 	uid,
 	title: uid,
 	version,

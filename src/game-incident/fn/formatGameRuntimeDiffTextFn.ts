@@ -3,7 +3,7 @@ import {
 	formatGameDiagnosticItemReferenceTextFn,
 	formatGameDiagnosticValueTextFn,
 } from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
-import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
 
@@ -57,7 +57,7 @@ const formatCollectionDiffFn = <Value>({
 
 const formatBooleanFn = (value: boolean) => (value ? "yes" : "no");
 
-const formatInlineDiagnosticValueFn = (value: DiagnosticValue) =>
+const formatInlineDiagnosticValueFn = (value: DiagnosticValueSchema.Type) =>
 	formatGameDiagnosticValueTextFn(value).replaceAll("\n", " ");
 
 /** Renders every meaningful initial-to-final change in the diagnostic runtime projection. */

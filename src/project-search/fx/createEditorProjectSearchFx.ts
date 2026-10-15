@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect } from "effect";
 
 import {
@@ -6,7 +8,7 @@ import {
 } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { EditorProjectSearch } from "~/project-search/type/EditorProjectSearch";
 
 /** Empty queries need no index; the first real query acquires one for this catalog. */
@@ -29,7 +31,7 @@ const createCatalogSearchFx = <Value>(
 
 /** Owns only snapshot-local indexes; callers apply live Notes/identity filters to ranked results. */
 export const createEditorProjectSearchFx = Effect.fn("createEditorProjectSearchFx")(function* (
-	project: Pick<Project, "config" | "resources">,
+	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 ) {
 	const searchItemsFn = yield* createCatalogSearchFx(
 		() =>
@@ -47,7 +49,7 @@ export const createEditorProjectSearchFx = Effect.fn("createEditorProjectSearchF
 		music: project.resources.filter(({ type }) => type === "music"),
 		sfx: project.resources.filter(({ type }) => type === "sfx"),
 	};
-	const readReferenceCandidateFn = (resource: Project.Resource) => ({
+	const readReferenceCandidateFn = (resource: ProjectResourceSchema.Type) => ({
 		terms: [
 			resource.uid,
 			resource.title,

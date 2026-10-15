@@ -1,12 +1,13 @@
 import { zValidator } from "@hono/zod-validator";
 import { Effect } from "effect";
 import { Hono } from "hono";
-import { sql, type Kysely } from "kysely";
+import type { Kysely } from "kysely";
 import { z } from "zod";
 import type { Database } from "~/database/type/Database";
 import type { HostedAuth } from "../type/HostedAuth";
 import { LoginRequestSchema } from "../schema/LoginRequestSchema";
 import { resolveAuthReturnFn } from "../fn/resolveAuthReturnFn";
+import { requestHostedLoginFx } from "../fx/requestHostedLoginFx";
 
 /** Public auth entry is narrow; all account authority stays in the managed session. */
 export const createHostedAuthApiFx = Effect.fn("createHostedAuthApiFx")(
@@ -70,42 +71,21 @@ export const createHostedAuthApiFx = Effect.fn("createHostedAuthApiFx")(
 						},
 						403,
 					);
-				const input = context.req.valid("json");
-				// Login never silently registers another account; unknown addresses receive the same acknowledgement.
-				const result = await sql<{
-					found: boolean;
-				}>`SELECT EXISTS (SELECT 1 FROM neon_auth."user" WHERE lower(email) = ${input.email.toLowerCase()}) AS found`.execute(
-					database,
+				const response = await runPromiseFn(
+					requestHostedLoginFx({
+						auth,
+						database,
+						input: context.req.valid("json"),
+						myOrigin,
+						apiOrigin,
+						origins,
+						signal: context.req.raw.signal,
+					}),
 				);
-				if (!result.rows[0]?.found)
+				if (response === undefined)
 					return context.json({
 						sent: true,
 					});
-				const destination = resolveAuthReturnFn(
-					input.return,
-					origins,
-					new URL("/", myOrigin).href,
-				);
-				const callback = new URL("/api/auth/callback", apiOrigin);
-				callback.searchParams.set("return", destination);
-				const response = await runPromiseFn(
-					auth.proxyFx(
-						"sign-in/magic-link",
-						new Request(new URL("/api/auth/login", apiOrigin), {
-							method: "POST",
-							headers: {
-								"Content-Type": "application/json",
-								Origin: myOrigin ?? "",
-							},
-							body: JSON.stringify({
-								email: input.email,
-								callbackURL: callback.href,
-								errorCallbackURL: new URL("/login/?error=link", myOrigin).href,
-							}),
-							signal: context.req.raw.signal,
-						}),
-					),
-				);
 				for (const cookie of response.headers.getSetCookie())
 					context.header("Set-Cookie", cookie, {
 						append: true,

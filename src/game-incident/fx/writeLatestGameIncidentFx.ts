@@ -1,14 +1,14 @@
 import { Effect, FileSystem } from "effect";
 import { join } from "node:path";
 
-import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
+import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 
 export namespace writeLatestGameIncidentFx {
 	export interface Props {
 		readonly incidentsRoot: string;
-		readonly incident: GameIncidentWrite;
+		readonly incident: GameIncidentWriteSchema.Type;
 	}
 }
 

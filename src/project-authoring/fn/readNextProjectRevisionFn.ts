@@ -1,7 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Result } from "effect";
 
 import { ProjectRecordSchema } from "~/project-authoring/schema/ProjectRecordSchema";
-import type { Project } from "~/project-authoring/type/Project";
 
 /** A commit must advance both accepted freshness markers within the safe-integer contract. */
 export const readNextProjectRevisionFn = ({
@@ -9,7 +9,7 @@ export const readNextProjectRevisionFn = ({
 	project,
 }: {
 	readonly nowMs: number;
-	readonly project: Pick<Project, "updatedAtMs" | "revision">;
+	readonly project: Pick<ProjectPayloadSchema.Type, "updatedAtMs" | "revision">;
 }): Result.Result<number, string> => {
 	const revision = Math.max(nowMs, project.updatedAtMs + 1, project.revision + 1);
 	return ProjectRecordSchema.shape.revision.safeParse(revision).success

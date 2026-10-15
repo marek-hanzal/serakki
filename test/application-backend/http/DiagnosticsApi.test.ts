@@ -15,6 +15,7 @@ const first = {
 			"game",
 		],
 		event: "first",
+		sessionId: `exact:${"s".repeat(120)}:\u0000\ud800`,
 	},
 };
 const second = {
@@ -38,6 +39,7 @@ const requestFn = (app: Hono<DiagnosticsApiEnvironment>, records: unknown[]) =>
 
 it("settles ordered tagged records sequentially through the original diagnostic owners", async () => {
 	const events: string[] = [];
+	const sessionIds: (string | undefined)[] = [];
 	let releaseFn: (() => void) | undefined;
 	const pending = new Promise<void>((resolve) => {
 		releaseFn = resolve;
@@ -45,6 +47,7 @@ it("settles ordered tagged records sequentially through the original diagnostic 
 	const diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx"> = {
 		writeFx: (record) =>
 			Effect.promise(async () => {
+				sessionIds.push(record.sessionId);
 				events.push(record.event);
 				await pending;
 				events.push("first settled");
@@ -76,6 +79,9 @@ it("settles ordered tagged records sequentially through the original diagnostic 
 		"first",
 		"first settled",
 		"Second",
+	]);
+	expect(sessionIds).toEqual([
+		first.record.sessionId,
 	]);
 });
 

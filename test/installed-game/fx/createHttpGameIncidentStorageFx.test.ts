@@ -1,10 +1,10 @@
 import { Cause, Effect, Exit, Option } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
-import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
+import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 
 afterEach(() => vi.restoreAllMocks());
-const incident: GameIncidentWrite = {
+const incident: GameIncidentWriteSchema.Type = {
 	gameJson: "{}",
 	saveBytes: new Uint8Array([
 		0,

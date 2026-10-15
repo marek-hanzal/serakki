@@ -1,7 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 
@@ -11,7 +11,7 @@ export namespace publishEditorProjectFx {
 
 const publishEditorBoardGameFx = Effect.fn("publishEditorBoardGameFx")(
 	(
-		project: Project,
+		project: ProjectPayloadSchema.Type,
 		boardMode: publishEditorProjectFx.BoardMode,
 		command: EditorProjectAtom.Command,
 	) =>

@@ -5,10 +5,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import {
-	DiagnosticRecordSchema,
-	type DiagnosticRecord,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
@@ -25,8 +22,8 @@ afterEach(() =>
 );
 
 it("logs every committed removal loss beyond the history cap with owner, source, and reason", () => {
-	const accepted: DiagnosticRecord[] = [];
-	const writeFn = vi.fn<(record: DiagnosticRecord) => Promise<void>>((record) => {
+	const accepted: DiagnosticRecordSchema.Type[] = [];
+	const writeFn = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>((record) => {
 		accepted.push(DiagnosticRecordSchema.parse(record));
 		return Promise.resolve();
 	});

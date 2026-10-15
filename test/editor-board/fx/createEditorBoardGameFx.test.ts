@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -8,16 +9,16 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
-const project: Project = {
+const project: ProjectPayloadSchema.Type = {
 	projectId: "editor-board",
 	title: editorTestPayload.config.meta.title,
 	version: {
@@ -38,7 +39,9 @@ afterEach(() => {
 
 describe("Editor Board createEditorBoardGameFx", () => {
 	it("owns one fresh revision-pinned game and discards it without package persistence", async () => {
-		const write = vi.fn<(record: DiagnosticRecord) => Promise<void>>(() => Promise.resolve());
+		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>(() =>
+			Promise.resolve(),
+		);
 		const writeIncident = vi.fn(() => Promise.resolve());
 		vi.stubGlobal("window", {
 			serakki: {

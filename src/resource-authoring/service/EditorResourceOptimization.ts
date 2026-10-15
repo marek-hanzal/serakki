@@ -1,6 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Context, type Effect } from "effect";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 export namespace EditorResourceOptimization {
 	export interface OptimizeResourcesProps {
@@ -22,7 +23,7 @@ export namespace EditorResourceOptimization {
 		readonly originalBytes: number;
 		readonly optimizedBytes: number;
 		readonly processedResourceCount: number;
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 	}
 }
 /** Optional authored SFX silent-edge trimming, separate from canonical project CRUD. */

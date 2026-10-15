@@ -18,4 +18,7 @@ export const ProjectDescriptorSchema = z
 		description: "Stable repository-backed identity used by editor discovery and navigation.",
 	});
 
-export type ProjectDescriptor = z.infer<typeof ProjectDescriptorSchema>;
+export type ProjectDescriptorSchema = typeof ProjectDescriptorSchema;
+export namespace ProjectDescriptorSchema {
+	export type Type = z.infer<ProjectDescriptorSchema>;
+}

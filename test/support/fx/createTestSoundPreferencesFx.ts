@@ -10,7 +10,7 @@ export const createTestSoundPreferencesFx = Effect.fn("createTestSoundPreference
 				import("~/application-settings/type/SoundSettings").SoundSettings
 			>;
 			writeFn: (
-				channel: import("~/application-settings/type/SoundSettings").SoundChannel,
+				channel: import("~/application-settings/schema/SoundChannelSchema").SoundChannelSchema.Type,
 				volume: number,
 			) => Promise<void>;
 		},

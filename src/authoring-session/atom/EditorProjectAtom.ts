@@ -1,27 +1,27 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import * as Atom from "effect/reactivity/Atom";
-
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
 
 export namespace EditorProjectAtom {
 	export interface State {
-		readonly project: Project | undefined;
-		readonly pendingCommits: ReadonlyMap<number, ProjectCommit>;
+		readonly project: ProjectPayloadSchema.Type | undefined;
+		readonly pendingCommits: ReadonlyMap<number, ProjectCommitPayloadSchema.Type>;
 	}
 
 	export type Command =
 		| {
-				readonly project: Project;
+				readonly project: ProjectPayloadSchema.Type;
 				readonly initialize?: true;
 				readonly commit?: never;
 				readonly replacement?: never;
 		  }
 		| {
-				readonly commit: ProjectCommit;
+				readonly commit: ProjectCommitPayloadSchema.Type;
 				readonly project?: never;
 				readonly replacement?: never;
 		  }
 		| {
-				readonly replacement: Project;
+				readonly replacement: ProjectPayloadSchema.Type;
 				readonly commit?: never;
 				readonly project?: never;
 		  };
@@ -34,8 +34,8 @@ export const EditorProjectAtom = Atom.family((projectId: string) => {
 		pendingCommits: new Map(),
 	});
 	const applyPendingCommitsFn = (
-		initial: Project,
-		pendingCommits: Map<number, ProjectCommit>,
+		initial: ProjectPayloadSchema.Type,
+		pendingCommits: Map<number, ProjectCommitPayloadSchema.Type>,
 	) => {
 		let project = initial;
 		for (const [previousRevision, commit] of pendingCommits) {

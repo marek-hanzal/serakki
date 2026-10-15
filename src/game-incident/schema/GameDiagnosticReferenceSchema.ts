@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const GameDiagnosticItemDefinitionReferenceSchema = z

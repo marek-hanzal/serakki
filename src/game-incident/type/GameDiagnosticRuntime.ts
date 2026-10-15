@@ -1,4 +1,4 @@
-import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import type {
 	GameDiagnosticItemReferenceSchema,
 	GameDiagnosticJobReferenceSchema,
@@ -9,7 +9,7 @@ export interface GameDiagnosticRuntimeItem {
 	readonly item: GameDiagnosticItemReferenceSchema.Type;
 	readonly remainingUnits?: number;
 	readonly remainingDurationMs?: number;
-	readonly location: DiagnosticValue;
+	readonly location: DiagnosticValueSchema.Type;
 }
 
 export interface GameDiagnosticRuntimeJob extends GameDiagnosticJobReferenceSchema.Type {

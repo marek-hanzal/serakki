@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -14,7 +15,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import type { Project } from "~/project-authoring/type/Project";
 
 interface DeleteCommandProps {
 	readonly expectedRevision: number;
@@ -75,7 +75,7 @@ export namespace useDeleteController {
 		readonly error: unknown;
 		readonly forceImpact: forceDeleteFx.Impact;
 		readonly openFn: (force: boolean) => void;
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 	}
 }
 

@@ -19,7 +19,7 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const config = createJobTestConfig();
-			const file: GameDirectoryStorage.LoadedFile = {
+			const file: GameDirectoryStorage.InstalledFile = {
 				packageId: config.meta.id,
 				filename: "test-game",
 				contentHash: "a".repeat(64),

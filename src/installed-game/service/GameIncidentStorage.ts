@@ -1,8 +1,8 @@
 import { Context, type Effect } from "effect";
-import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
+import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 
 /** Best-effort archive transport for installed-package failed sessions only. */
 export interface GameIncidentStorage {
-	readonly writeFx: (incident: GameIncidentWrite) => Effect.Effect<void>;
+	readonly writeFx: (incident: GameIncidentWriteSchema.Type) => Effect.Effect<void>;
 }
 export const GameIncidentStorage = Context.Service<GameIncidentStorage>("GameIncidentStorage");

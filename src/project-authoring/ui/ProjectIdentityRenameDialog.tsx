@@ -1,4 +1,5 @@
-import type { Project } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+
 import type { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
 import { ProjectIdDialogForm } from "~/project-authoring/ui/ProjectIdDialogForm";
 
@@ -7,7 +8,7 @@ export const ProjectIdentityRenameDialog = ({
 	project,
 }: {
 	readonly controller: useProjectIdentityRenameController.Output;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	return (
 		<ProjectIdDialogForm

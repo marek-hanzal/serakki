@@ -1,3 +1,4 @@
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +7,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 
 describe("importGameDirectoryFileFx", () => {
 	it("imports the exact selected source through native storage", async () => {
-		const imported: GameDirectoryStorage.FilesystemFile = {
+		const imported: GameDirectoryFileSchema.Type = {
 			packageId: "package:test",
 			filename: "package%3Atest.directory",
 			contentHash: "a".repeat(64),

@@ -1,8 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorResourceOptimizationService } from "~/resource-authoring/service/EditorResourceOptimization";
 import type { ProjectSnapshotRead } from "~/project-authoring/type/ProjectSnapshotRead";
 import type { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type {
 	ProjectRepository,
 	ProjectRepositoryService,
@@ -35,7 +35,7 @@ export interface OwnedEditorProjectRepository
 			readonly size: number;
 			readonly title: string;
 		}>;
-	}) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly readResourceLocationFx: (props: {
 		readonly projectId: string;
 		readonly resourceUid: string;
@@ -57,14 +57,14 @@ export interface OwnedEditorProjectRepository
 	readonly closeFx: Effect.Effect<void, never, never>;
 	readonly openProjectFx: (
 		props: ProjectRepository.OpenProjectProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly readProjectRootFx: (
 		projectId: string,
 	) => Effect.Effect<string | null, ProjectRepositoryError, never>;
 	readonly refreshProjectFx: (
 		projectId: string,
 		options?: ProjectRepository.RefreshProjectOptions,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 }
 
 /** Editor persistence may fail independently; gameplay must still boot. */

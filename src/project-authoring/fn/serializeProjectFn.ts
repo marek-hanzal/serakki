@@ -1,8 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
 
 /** Publishes canonical project/commit payloads at the project backend boundary. */
-export const serializeProjectFn = <Projection extends Project | ProjectCommit>(
+export const serializeProjectFn = <
+	Projection extends ProjectPayloadSchema.Type | ProjectCommitPayloadSchema.Type,
+>(
 	project: Projection,
 ) => ({
 	...project,

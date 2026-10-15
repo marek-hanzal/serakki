@@ -1,10 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import ProjectGraphWorker from "~/graph/worker/projectGraph.worker.ts?worker";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { GraphWorkerRequest, GraphWorkerResponse } from "./GraphWorkerProtocol";
-import type { Project } from "~/project-authoring/type/Project";
 
 export interface EditorGraphSnapshot {
 	readonly queryFx: (
@@ -13,7 +13,9 @@ export interface EditorGraphSnapshot {
 }
 
 export interface EditorGraphWorker {
-	readonly publishFx: (project: Project) => Effect.Effect<EditorGraphSnapshot, GraphWorkerError>;
+	readonly publishFx: (
+		project: ProjectPayloadSchema.Type,
+	) => Effect.Effect<EditorGraphSnapshot, GraphWorkerError>;
 }
 
 /** Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not. */
@@ -147,7 +149,9 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 					message: cause instanceof Error ? cause.message : String(cause),
 				}),
 		});
-	const publishFx = Effect.fn("EditorGraphWorker.publishFx")(function* (project: Project) {
+	const publishFx = Effect.fn("EditorGraphWorker.publishFx")(function* (
+		project: ProjectPayloadSchema.Type,
+	) {
 		if (failure !== undefined)
 			return yield* Effect.fail(
 				new GraphWorkerError({

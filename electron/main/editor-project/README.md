@@ -70,4 +70,4 @@ Likely affected: repository contracts, HTTP admission, invalidation/cancellation
 
 Explicit non-impact: engine rules, Tick, Graph meaning, Pixi, installed-game save format, and independent Game resource/session lifecycle.
 
-The standalone [Editor entry](../../../src/editor-entry/ui/mountEditorFx.tsx) uses the same project/tool routes and retires route work before Board release. The [memory repository](../../../src/project-authoring/memory/fx/createMemoryProjectRepositoryFx.ts) and [memory Editor Layer](../../../src/editor-entry/fx/createMemoryEditorLayerFx.ts) remain host alternatives for embedded examples, reusing canonical authoring/lifecycle policies.
+The standalone [Editor entry](../../../src/editor-entry/ui/mountEditorFx.tsx) uses the same project/tool routes and retires route work before Board release. The [memory repository](../../../src/project-authoring/fx/createMemoryProjectRepositoryFx.ts) and [memory Editor Layer](../../../src/editor-entry/fx/createMemoryEditorLayerFx.ts) remain host alternatives for embedded examples, reusing canonical authoring/lifecycle policies.

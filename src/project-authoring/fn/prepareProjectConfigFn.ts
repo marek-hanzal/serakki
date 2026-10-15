@@ -1,6 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	EditorProjectSizeSchema,
 	ProjectAvatarKeys,
@@ -13,7 +14,7 @@ export namespace prepareProjectConfigFn {
 	}
 	export interface Props {
 		readonly candidate: GameConfigSchema.Type;
-		readonly project: Pick<Project, "config" | "resources">;
+		readonly project: Pick<ProjectPayloadSchema.Type, "config" | "resources">;
 		readonly scope?: "all" | "changed";
 	}
 	export interface Result {

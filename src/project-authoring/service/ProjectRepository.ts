@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import { Context, type Effect } from "effect";
 
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -93,7 +94,7 @@ export interface ProjectRepositoryService {
 	readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError, never>;
 	readonly createProjectFx: (
 		props: ProjectRepository.CreateProjectProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly deleteProjectFx: (
 		projectId: string,
 	) => Effect.Effect<void, ProjectRepositoryError, never>;
@@ -105,15 +106,15 @@ export interface ProjectRepositoryService {
 	) => Effect.Effect<void, ProjectRepositoryError, never>;
 	readonly deleteItemFx: (
 		props: ProjectRepository.DeleteItemProps,
-	) => Effect.Effect<ProjectCommit, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly saveResourceMetadataFx: (
 		props: ProjectRepository.SaveResourceMetadataProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly deleteResourceFx: (
 		props: ProjectRepository.DeleteResourceProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly listProjectsFx: Effect.Effect<
-		ReadonlyArray<ProjectCandidate>,
+		ReadonlyArray<ProjectCandidateSchema.Type>,
 		ProjectRepositoryError,
 		never
 	>;
@@ -122,16 +123,16 @@ export interface ProjectRepositoryService {
 	) => Effect.Effect<ReadonlyArray<NoteSchema.Type>, ProjectRepositoryError, never>;
 	readonly readProjectFx: (
 		projectId: string,
-	) => Effect.Effect<Project | null, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
 	readonly replaceConfigFx: (
 		props: ProjectRepository.ReplaceConfigProps,
-	) => Effect.Effect<ProjectCommit, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly replaceResourceFx: (
 		props: ProjectRepository.ReplaceResourceProps,
-	) => Effect.Effect<Project, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly upsertItemFx: (
 		props: ProjectRepository.UpsertItemProps,
-	) => Effect.Effect<ProjectCommit, ProjectRepositoryError, never>;
+	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly updateNoteFx: (
 		props: ProjectRepository.UpdateNoteProps,
 	) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;

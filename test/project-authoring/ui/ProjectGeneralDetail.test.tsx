@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -55,7 +56,7 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 }));
 
 import { ProjectGeneralDetail } from "~/project-authoring/ui/ProjectGeneralDetail";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -91,7 +92,7 @@ describe("ProjectGeneralDetail", () => {
 			revision: 3,
 			config: prepareGameConfigFn(editorTestPayload.config),
 			resources: editorTestResources,
-		} satisfies Project;
+		} satisfies ProjectPayloadSchema.Type;
 
 		await act(async () => {
 			root.render(

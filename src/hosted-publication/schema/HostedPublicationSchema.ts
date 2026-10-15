@@ -1,31 +1,12 @@
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
-
-const descriptorSchema = z.strictObject({
-	packageId: IdSchema,
-	filename: z.string(),
-	source: z.enum([
-		"bundled",
-		"user",
-	]),
-	isDefault: z.boolean().optional(),
-	overridesBundled: z.boolean(),
-	contentHash: z.string().regex(/^[a-f0-9]{64}$/),
-	title: z.string(),
-	runtime: GameRuntimeEnumSchema,
-	iconUrl: z.url().optional(),
-	version: z.string().min(1),
-	serakki: z.string().min(1),
-	projectRevision: z.number().int().nonnegative(),
-});
+import { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 
 /** Build-produced completed-game catalog; media bodies remain outside the API bundle. */
 export const HostedPublicationSchema = z
 	.strictObject({
 		games: z.array(
 			z.strictObject({
-				descriptor: descriptorSchema,
+				descriptor: GameDirectoryFileSchema,
 				packUrl: z.url(),
 			}),
 		),

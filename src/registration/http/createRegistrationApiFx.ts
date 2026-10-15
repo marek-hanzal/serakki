@@ -1,3 +1,5 @@
+import { requestHostedRegistrationFx } from "../fx/requestHostedRegistrationFx";
+import { completeHostedRegistrationFx } from "../fx/completeHostedRegistrationFx";
 import { zValidator } from "@hono/zod-validator";
 import { serializeSetCookie } from "@neondatabase/auth/server";
 import { Effect } from "effect";
@@ -6,12 +8,9 @@ import { getCookie } from "hono/cookie";
 import type { Kysely } from "kysely";
 import { z } from "zod";
 import type { Database } from "~/database/type/Database";
-import { withDatabaseTransactionFx } from "~/database/fx/withDatabaseTransactionFx";
-import { assignRoleFx } from "~/role/fx/assignRoleFx";
 import { RegistrationError } from "../error/RegistrationError";
 import { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
-import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { createRegistrationAcceptanceFx } from "../fx/createRegistrationAcceptanceFx";
 
 const acceptanceCookie = "__Secure-serakki.registration";
@@ -66,41 +65,28 @@ export const createRegistrationApiFx = Effect.fn("createRegistrationApiFx")(func
 		),
 	);
 	app.post("/", zValidator("json", RegistrationRequestSchema), async (context) => {
-		const { email, version } = context.req.valid("json");
-		if (version !== termsVersion)
-			return context.json(
-				{
-					error: "The terms changed. Reload this page before registering.",
-				},
-				409,
-			);
-		const receipt = await runPromiseFn(
-			acceptance.issueFx({
-				email,
-				version,
-			}),
+		const result = await runPromiseFn(
+			requestHostedRegistrationFx({
+				auth,
+				acceptance,
+				input: context.req.valid("json"),
+				termsVersion,
+				myOrigin,
+				apiOrigin,
+				signal: context.req.raw.signal,
+			}).pipe(Effect.result),
 		);
-		const callbackURL = new URL("/api/registration/callback", apiOrigin).href;
-		const errorCallbackURL = new URL("/register/?error=link", myOrigin).href;
-		const response = await runPromiseFn(
-			auth.proxyFx(
-				"sign-in/magic-link",
-				new Request(new URL("/api/registration", apiOrigin), {
-					signal: context.req.raw.signal,
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-						Origin: myOrigin ?? "",
+		if (result._tag === "Failure") {
+			if (result.failure instanceof RegistrationError && result.failure.reason === "terms")
+				return context.json(
+					{
+						error: "The terms changed. Reload this page before registering.",
 					},
-					body: JSON.stringify({
-						email,
-						callbackURL,
-						newUserCallbackURL: callbackURL,
-						errorCallbackURL,
-					}),
-				}),
-			),
-		);
+					409,
+				);
+			throw result.failure;
+		}
+		const { receipt, response } = result.success;
 		for (const cookie of response.headers.getSetCookie())
 			context.header("Set-Cookie", cookie, {
 				append: true,
@@ -143,55 +129,27 @@ export const createRegistrationApiFx = Effect.fn("createRegistrationApiFx")(func
 	);
 	app.post("/complete", zValidator("json", z.strictObject({})), async (context) =>
 		runPromiseFn(
-			Effect.gen(function* () {
-				const { user, cookies } = yield* auth.readSessionFx(context.req.raw);
-				for (const cookie of cookies)
-					context.header("Set-Cookie", cookie, {
-						append: true,
-					});
-				const agreed = yield* acceptance.readFx(
-					getCookie(context, acceptanceCookie),
-					user.email,
-				);
-				yield* withDatabaseTransactionFx({
-					database,
-					runFx: (transaction) =>
-						Effect.gen(function* () {
-							yield* Effect.tryPromise(() =>
-								transaction
-									.insertInto("user_terms")
-									.values({
-										user: user.id,
-										...agreed,
-									})
-									.onConflict((conflict) =>
-										conflict
-											.columns([
-												"user",
-												"version",
-											])
-											.doNothing(),
-									)
-									.execute(),
-							);
-							yield* assignRoleFx({
-								database: transaction,
-								grant: {
-									user: user.id,
-									role: "user",
-								},
-							});
-						}),
-				});
-				return user;
+			completeHostedRegistrationFx({
+				database,
+				auth,
+				acceptance,
+				request: context.req.raw,
+				receipt: getCookie(context, acceptanceCookie),
 			}).pipe(
 				Effect.match({
-					onSuccess: (user) => context.json(user),
+					onSuccess: ({ user, cookies }) => {
+						for (const cookie of cookies)
+							context.header("Set-Cookie", cookie, {
+								append: true,
+							});
+						return context.json(user);
+					},
 					onFailure: (error) => {
-						const invalid =
-							(error instanceof RegistrationError ||
-								error instanceof HostedAuthError) &&
-							error.reason !== "unavailable";
+						for (const cookie of error.cookies)
+							context.header("Set-Cookie", cookie, {
+								append: true,
+							});
+						const invalid = error.reason !== "unavailable";
 						return context.json(
 							{
 								error: invalid

@@ -1,9 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { Context, type Effect, type Scope } from "effect";
 
 import type { EditorProjectHostError } from "~/project-authoring/error/EditorProjectHostError";
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { Project } from "~/project-authoring/type/Project";
 
 export namespace EditorProjectHost {
 	export type ServiceStatus =
@@ -20,7 +20,7 @@ export namespace EditorProjectHost {
 		readonly refreshProjectFx?: (
 			projectId: string,
 			options?: ProjectRepository.RefreshProjectOptions,
-		) => Effect.Effect<Project, ProjectRepositoryError>;
+		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 		readonly subscribeProjectChangesFx?: (
 			listenerFn: (projectId: string) => void,
 			projectId?: string,

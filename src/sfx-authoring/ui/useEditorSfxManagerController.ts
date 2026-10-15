@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -11,7 +12,7 @@ import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/us
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
@@ -33,7 +34,7 @@ export namespace useEditorSfxManagerController {
 		readonly optimizeError?: unknown;
 		readonly optimizePending: boolean;
 		readonly setViewFn: (view: View) => void;
-		readonly sfx: ReadonlyArray<Project.Resource>;
+		readonly sfx: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly assignResourceFn: (
 			event: SfxEventEnumSchema.Type,
 			resourceUid: string | undefined,
@@ -44,7 +45,7 @@ export namespace useEditorSfxManagerController {
 		readonly revealResourceFn: (resourceUid: string) => void;
 		readonly draggedResourceUid?: string;
 		readonly setDraggedResourceUidFn: (resourceUid: string | undefined) => void;
-		readonly allSfx: ReadonlyArray<Project.Resource>;
+		readonly allSfx: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly view: View;
 	}
 }

@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -30,7 +31,7 @@ import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEdi
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestConfig,
 	editorTestResources,
@@ -40,7 +41,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("replaces only the refreshed project identity and retains the exact nested route, search, and hash", async () => {
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",
 		title: editorTestConfig.meta.title,
 		version: {

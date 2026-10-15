@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createId } from "@paralleldrive/cuid2";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -9,7 +10,6 @@ import { prepareEditorAudioFileFx } from "~/audio-authoring/fx/prepareEditorAudi
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { Project } from "~/project-authoring/type/Project";
 
 const failFn = (message: string, cause?: unknown) =>
 	new ProjectRepositoryError({
@@ -43,7 +43,7 @@ export namespace importEditorSelectedResourceFilesFx {
 	}
 
 	export interface Result<Type extends Props["type"] = Props["type"]> {
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly resources: ReadonlyArray<{
 			readonly uid: string;
 			readonly type: Type;

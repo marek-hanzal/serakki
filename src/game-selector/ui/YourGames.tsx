@@ -13,7 +13,7 @@ import { motion } from "motion/react";
 
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { ProjectDeleteDialog } from "~/project-authoring/ui/ProjectDeleteDialog";
 import { YourGamesList } from "~/game-selector/ui/YourGamesList";
 import { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
@@ -30,7 +30,7 @@ import { Tx } from "~/translation/ui/Tx";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 interface YourGamesProps {
-	readonly projects: ReadonlyArray<ProjectCandidate>;
+	readonly projects: ReadonlyArray<ProjectCandidateSchema.Type>;
 	readonly projectCatalogError?: unknown;
 }
 
@@ -141,7 +141,7 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 	const [collection, setCollectionFn] = useState<Collection>("games");
 	const [createOpen, setCreateOpenFn] = useState(false);
 	const [projectToDelete, setProjectToDeleteFn] = useState<Extract<
-		ProjectCandidate,
+		ProjectCandidateSchema.Type,
 		{
 			type: "valid";
 		}

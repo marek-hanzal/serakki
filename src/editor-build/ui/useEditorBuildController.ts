@@ -1,6 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import {
@@ -33,7 +34,7 @@ export namespace useEditorBuildController {
 		readonly installError?: string;
 		readonly installPending: boolean;
 		readonly installedPackageId?: string;
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly version: VersionPartsSchema.Type;
 		readonly versionError?: string;
 		readonly setMajorFn: (value: number) => void;

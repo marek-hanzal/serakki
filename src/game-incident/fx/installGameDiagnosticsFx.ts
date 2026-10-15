@@ -1,7 +1,7 @@
 import { TickFx } from "~/game-tick/service/TickFx";
 import { Clock, Effect, Exit } from "effect";
 
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import {
@@ -98,7 +98,7 @@ export const installGameDiagnosticsFx = Effect.fn("installGameDiagnosticsFx")(fu
 			restored,
 			startedAt,
 		},
-	} satisfies DiagnosticRecord;
+	} satisfies DiagnosticRecordSchema.Type;
 	yield* writeRecordFx(sessionStartedRecord, {
 		flush: true,
 	});

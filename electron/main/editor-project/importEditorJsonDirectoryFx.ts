@@ -1,7 +1,7 @@
 import { dialog, type BrowserWindow } from "electron";
 import { Effect } from "effect";
 
-import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
@@ -43,7 +43,7 @@ export const importEditorJsonDirectoryFx = Effect.fn("importEditorJsonDirectoryF
 				version: project.version,
 				createdAtMs: project.createdAtMs,
 				updatedAtMs: project.updatedAtMs,
-			} satisfies ProjectDescriptor;
+			} satisfies ProjectDescriptorSchema.Type;
 		}).pipe(
 			Effect.mapError((cause) =>
 				cause instanceof ProjectRepositoryError

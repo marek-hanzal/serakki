@@ -1,3 +1,4 @@
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +7,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const createStorageFn = (
-	files: ReadonlyArray<GameDirectoryStorage.Candidate>,
+	files: ReadonlyArray<GameDirectoryFileSchema.Type>,
 ): GameDirectoryStorage => ({
 	listFx: Effect.succeed(files),
 	readFx: () => Effect.die("Unexpected exact read."),

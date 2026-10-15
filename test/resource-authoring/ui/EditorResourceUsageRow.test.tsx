@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -29,7 +30,7 @@ vi.mock("~/ui/ui/Button", () => ({
 
 import { EditorResourceUsageRow } from "~/resource-authoring/ui/EditorResourceUsageRow";
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -55,7 +56,7 @@ const project = {
 		},
 	}),
 	resources: editorTestResources,
-} satisfies Project;
+} satisfies ProjectPayloadSchema.Type;
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

@@ -1,8 +1,8 @@
-import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 
 export namespace formatDiagnosticValueTextFn {
 	export interface Props {
-		readonly value: DiagnosticValue;
+		readonly value: DiagnosticValueSchema.Type;
 		readonly redactPaths: boolean;
 	}
 }
@@ -40,7 +40,7 @@ const formatStackFn = (stack: string): readonly string[] => {
 
 const appendArrayFn = (
 	lines: string[],
-	value: readonly DiagnosticValue[],
+	value: readonly DiagnosticValueSchema.Type[],
 	indent: string,
 	prefix: string,
 	redactPaths: boolean,
@@ -71,7 +71,7 @@ const appendArrayFn = (
 
 const appendValueFn = (
 	lines: string[],
-	value: DiagnosticValue,
+	value: DiagnosticValueSchema.Type,
 	indent: string,
 	redactPaths: boolean,
 	label?: string,

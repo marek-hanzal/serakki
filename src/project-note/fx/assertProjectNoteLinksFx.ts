@@ -1,10 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 /** Note links must resolve against the exact project being written. */
 export const assertProjectNoteLinksFx = (
-	project: Pick<Project, "config" | "resources">,
+	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 	itemUids: ReadonlyArray<string>,
 	resourceUids: ReadonlyArray<string>,
 	operation: "create-note" | "update-note",

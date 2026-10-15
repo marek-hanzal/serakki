@@ -1,14 +1,18 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
-import type { Project } from "~/project-authoring/type/Project";
 
 /** Admit changed Items and root audio sections against the inventory held by the repository write guard. */
 export const assertProjectResourceReferencesFx = Effect.fn("assertProjectResourceReferencesFx")(
-	function* (config: GameConfig, previous: Project, operation: "upsert-item" | "replace-config") {
+	function* (
+		config: GameConfig,
+		previous: ProjectPayloadSchema.Type,
+		operation: "upsert-item" | "replace-config",
+	) {
 		const changedItemUids = new Set(
 			Array.from(config.itemById)
 				.filter(

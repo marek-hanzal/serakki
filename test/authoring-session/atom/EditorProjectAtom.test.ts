@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -5,7 +6,6 @@ import { scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import {
 	editorTestResources,
@@ -25,7 +25,7 @@ afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
 });
 
-const createProject = (revision: number): Project => ({
+const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 	projectId: "project",
 	title: "Project",
 	version: {

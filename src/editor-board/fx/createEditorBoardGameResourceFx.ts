@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Clock, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
 
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import { type EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
@@ -21,16 +22,22 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 export namespace createEditorBoardGameResourceFx {
 	export interface Dependencies {
 		readonly createResourceFx?: (
-			project: Project,
+			project: ProjectPayloadSchema.Type,
 		) => Effect.Effect<EditorBoardGameResource.Resource, unknown, never>;
 	}
 }
 
-const ownsRevisionFn = (resource: GameEngineResource<EditorBoardGame>, project: Project) =>
+const ownsRevisionFn = (
+	resource: GameEngineResource<EditorBoardGame>,
+	project: ProjectPayloadSchema.Type,
+) =>
 	resource.game.projectId === project.projectId &&
 	resource.game.projectRevision === project.revision;
 
-const ownsNewerRevisionFn = (state: EditorBoardGameResource.State, project: Project) => {
+const ownsNewerRevisionFn = (
+	state: EditorBoardGameResource.State,
+	project: ProjectPayloadSchema.Type,
+) => {
 	if (state.type === "idle") return false;
 	if (state.type === "ready") {
 		return (
@@ -70,7 +77,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 			let routedProjectId: string | undefined;
 			const createResourceFx =
 				dependencies.createResourceFx ??
-				((project: Project) =>
+				((project: ProjectPayloadSchema.Type) =>
 					createEditorBoardGameFx({
 						project,
 						startPaused: isManual,
@@ -83,7 +90,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 						Effect.flatMap((game) => createGameEngineResourceFx(game)),
 					));
 			const publishFailureFx = (
-				project: Pick<Project, "projectId" | "revision">,
+				project: Pick<ProjectPayloadSchema.Type, "projectId" | "revision">,
 				cause: Cause.Cause<unknown>,
 			) =>
 				Effect.gen(function* () {
@@ -108,7 +115,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 					if (Option.isNone(failure)) return yield* Effect.failCause(cause);
 				});
 
-			const syncOwnedProjectFx = (project: Project, restart = false) =>
+			const syncOwnedProjectFx = (project: ProjectPayloadSchema.Type, restart = false) =>
 				Effect.gen(function* () {
 					const snapshot = yield* SubscriptionRef.get(state);
 					if (ownsNewerRevisionFn(snapshot, project)) return;

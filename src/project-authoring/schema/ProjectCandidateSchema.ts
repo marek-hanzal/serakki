@@ -28,4 +28,7 @@ export const ProjectCandidateSchema = z
 		description: "One valid or blocked Editor project directory discovered by the catalog.",
 	});
 
-export type ProjectCandidate = z.infer<typeof ProjectCandidateSchema>;
+export type ProjectCandidateSchema = typeof ProjectCandidateSchema;
+export namespace ProjectCandidateSchema {
+	export type Type = z.infer<ProjectCandidateSchema>;
+}

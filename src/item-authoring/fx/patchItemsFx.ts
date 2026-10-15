@@ -1,10 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ItemPatchSchema } from "~/item-authoring/schema/ItemPatchSchema";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 
@@ -14,7 +15,7 @@ export const patchItemsFx = Effect.fn("patchItemsFx")(function* ({
 	revision,
 	items: patches,
 }: {
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly revision: number;
 	readonly items: ReadonlyArray<{
 		readonly itemUid: string;

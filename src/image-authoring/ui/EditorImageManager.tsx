@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
@@ -24,7 +25,7 @@ import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollection";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import { useEditorImageManagerController } from "~/image-authoring/ui/useEditorImageManagerController";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { PrimaryButton } from "~/ui/ui/Button";
@@ -60,7 +61,7 @@ const imageFilters = [
 	},
 ] as const;
 
-const readImageKeyFn = (resource: Project.Resource) => resource.uid;
+const readImageKeyFn = (resource: ProjectResourceSchema.Type) => resource.uid;
 
 const EditorImageGrid = memo(
 	({
@@ -71,11 +72,11 @@ const EditorImageGrid = memo(
 	}: {
 		readonly filter: ImageCatalogFilterSchema.Type;
 		readonly query: string;
-		readonly resources: ReadonlyArray<Project.Resource>;
+		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly usedResourceUids: ReadonlySet<string>;
 	}) => {
 		const renderImageFn = useCallback(
-			(resource: Project.Resource) => (
+			(resource: ProjectResourceSchema.Type) => (
 				<EditorVisualCard
 					type="image"
 					filter={filter}

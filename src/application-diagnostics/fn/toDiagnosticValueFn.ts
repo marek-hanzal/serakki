@@ -1,4 +1,4 @@
-import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 
 const maxDiagnosticScalarLength = 8_192;
 const maxDiagnosticSerializedLength = 48 * 1_024;
@@ -45,7 +45,7 @@ const toDiagnosticStringFn = (value: string, budget: DiagnosticBudget): string =
 const toUnreadableDiagnosticValueFn = (
 	cause: unknown,
 	budget: DiagnosticBudget,
-): DiagnosticValue => {
+): DiagnosticValueSchema.Type => {
 	try {
 		return toDiagnosticStringFn(`[Unreadable: ${String(cause)}]`, budget);
 	} catch {
@@ -53,9 +53,13 @@ const toUnreadableDiagnosticValueFn = (
 	}
 };
 
-const createDiagnosticRecordFn = (): Record<string, DiagnosticValue> => Object.create(null);
+const createDiagnosticRecordFn = (): Record<string, DiagnosticValueSchema.Type> =>
+	Object.create(null);
 
-const toDiagnosticScalarFn = (value: unknown, budget: DiagnosticBudget): DiagnosticValue => {
+const toDiagnosticScalarFn = (
+	value: unknown,
+	budget: DiagnosticBudget,
+): DiagnosticValueSchema.Type => {
 	if (typeof value === "string") return toDiagnosticStringFn(value, budget);
 	if (typeof value === "number" && !Number.isFinite(value))
 		return toDiagnosticStringFn(String(value), budget);
@@ -76,11 +80,11 @@ const toDiagnosticErrorFn = (
 	depth: number,
 	seen: WeakSet<object>,
 	budget: DiagnosticBudget,
-): DiagnosticValue => {
+): DiagnosticValueSchema.Type => {
 	const error = createDiagnosticRecordFn();
 	let entryCount = 0;
 	budget.remaining -= 2;
-	const appendEntryFn = (key: string, readValueFn: () => DiagnosticValue): boolean => {
+	const appendEntryFn = (key: string, readValueFn: () => DiagnosticValueSchema.Type): boolean => {
 		const boundedKey = key.slice(0, 100);
 		const entryOverhead = (entryCount === 0 ? 0 : 1) + JSON.stringify(boundedKey).length + 1;
 		if (budget.remaining < entryOverhead + 2) {
@@ -134,8 +138,8 @@ const toDiagnosticArrayFn = (
 	depth: number,
 	seen: WeakSet<object>,
 	budget: DiagnosticBudget,
-): DiagnosticValue => {
-	const result: DiagnosticValue[] = [];
+): DiagnosticValueSchema.Type => {
+	const result: DiagnosticValueSchema.Type[] = [];
 	budget.remaining -= 2;
 	if (value.length > maxDiagnosticEntries) budget.truncated = true;
 	for (const entry of value.slice(0, maxDiagnosticEntries)) {
@@ -155,7 +159,7 @@ const toDiagnosticObjectFn = (
 	depth: number,
 	seen: WeakSet<object>,
 	budget: DiagnosticBudget,
-): DiagnosticValue => {
+): DiagnosticValueSchema.Type => {
 	const result = createDiagnosticRecordFn();
 	let entryCount = 0;
 	budget.remaining -= 2;
@@ -189,7 +193,7 @@ const toDiagnosticValueAtDepthFn = (
 	depth: number,
 	seen: WeakSet<object>,
 	budget: DiagnosticBudget,
-): DiagnosticValue => {
+): DiagnosticValueSchema.Type => {
 	const startingBudget = budget.remaining;
 	const startingTruncated = budget.truncated;
 	try {
@@ -223,7 +227,7 @@ const toDiagnosticValueAtDepthFn = (
 };
 
 export interface DiagnosticValueResult {
-	readonly value: DiagnosticValue;
+	readonly value: DiagnosticValueSchema.Type;
 	readonly truncated: boolean;
 }
 
@@ -248,4 +252,4 @@ export const toDiagnosticValueResultFn = (
 export const toDiagnosticValueFn = (
 	value: unknown,
 	serializedLengthLimit = maxDiagnosticSerializedLength,
-): DiagnosticValue => toDiagnosticValueResultFn(value, serializedLengthLimit).value;
+): DiagnosticValueSchema.Type => toDiagnosticValueResultFn(value, serializedLengthLimit).value;

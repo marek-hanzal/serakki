@@ -1,7 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { Effect, Exit, Scope } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
@@ -12,7 +12,7 @@ import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnost
 
 export namespace createEditorBoardGameFx {
 	export interface Props {
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly startPaused?: boolean;
 	}
 }

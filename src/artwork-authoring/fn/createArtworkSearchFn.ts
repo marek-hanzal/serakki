@@ -1,13 +1,15 @@
-import type { Project } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ArtworkCollectionFilterSchema } from "~/artwork-authoring/schema/ArtworkCollectionFilterSchema";
 
 export namespace createArtworkSearchFn {
 	export interface Props {
-		readonly config: Project["config"];
+		readonly config: ProjectPayloadSchema.Type["config"];
 		readonly filter: ArtworkCollectionFilterSchema.Type;
-		readonly resources: Project["resources"];
+		readonly resources: ProjectPayloadSchema.Type["resources"];
 	}
 }
 
@@ -16,7 +18,7 @@ export const createArtworkSearchFn = ({
 	config,
 	filter,
 	resources,
-}: createArtworkSearchFn.Props): ((query: string) => ReadonlyArray<Project.Resource>) => {
+}: createArtworkSearchFn.Props): ((query: string) => ReadonlyArray<ProjectResourceSchema.Type>) => {
 	const usedResourceUids =
 		filter === "unused"
 			? new Set(readGameResourceUsagesFn(config).map(({ resourceUid }) => resourceUid))

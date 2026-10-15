@@ -7,7 +7,7 @@ export const createTestGameIncidentStorageFx = Effect.fn("createTestGameIncident
 		readApiFn: () =>
 			| {
 					writeFn: (
-						incident: import("~/game-incident/schema/GameIncidentWrite").GameIncidentWrite,
+						incident: import("~/game-incident/schema/GameIncidentWriteSchema").GameIncidentWriteSchema.Type,
 					) => Promise<void>;
 			  }
 			| undefined,

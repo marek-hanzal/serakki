@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useCallback } from "react";
 
@@ -5,7 +6,6 @@ import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemAutoco
 import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceAutocompleteField";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { Project } from "~/project-authoring/type/Project";
 
 /** Adds note relationships immediately; selected links are rendered below both pickers. */
 export const NoteLinkPickers = ({
@@ -30,7 +30,7 @@ export const NoteLinkPickers = ({
 		],
 	);
 	const includeResourceFn = useCallback(
-		(resource: Project.Resource) => !resourceUids.includes(resource.uid),
+		(resource: ProjectResourceSchema.Type) => !resourceUids.includes(resource.uid),
 		[
 			resourceUids,
 		],

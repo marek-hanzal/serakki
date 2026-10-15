@@ -1,8 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
 import { saveWithRepositoryFx } from "~/item-authoring/fx/saveWithRepositoryFx";
 import type { CreateItemInputSchema } from "./CreateItemInputSchema";
@@ -16,7 +16,7 @@ export const createItemFx = Effect.fn("createItemFx")(function* ({
 }: {
 	readonly input: CreateItemInputSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) {
 	const draft = createDraftFn({
 		resourceUid:

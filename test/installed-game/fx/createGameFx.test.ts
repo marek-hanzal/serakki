@@ -9,7 +9,7 @@ import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { createGameFx as createGameFromPackageFx } from "~/installed-game/fx/createGameFx";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
@@ -71,7 +71,7 @@ const createGameFx = ({
 
 const createStorages = async (version = "1.0", introduction?: string) => {
 	const releaseResourcesFx = vi.fn(() => Effect.void);
-	const file: GameDirectoryStorage.LoadedFile = {
+	const file: GameDirectoryStorage.InstalledFile = {
 		resourceSessionId: "installation:test",
 		packageId: testGameDirectoryConfig.meta.id,
 		filename: "test-game",
@@ -454,11 +454,11 @@ describe("createGameFx", () => {
 
 	it("retries failed public game disposal without releasing its retry resources", async () => {
 		const storages = await createStorages();
-		const diagnosticWrites: Array<DiagnosticRecord> = [];
+		const diagnosticWrites: Array<DiagnosticRecordSchema.Type> = [];
 		vi.stubGlobal("window", {
 			serakki: {
 				diagnostics: {
-					writeFn: (record: DiagnosticRecord) => {
+					writeFn: (record: DiagnosticRecordSchema.Type) => {
 						diagnosticWrites.push(record);
 						return Promise.resolve();
 					},

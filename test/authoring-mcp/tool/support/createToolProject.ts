@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
-export const createToolProject = (config: GameConfigSchema.Type): Project => ({
+export const createToolProject = (config: GameConfigSchema.Type): ProjectPayloadSchema.Type => ({
 	config: prepareGameConfigFn(config),
 	createdAtMs: 0,
 	version: {

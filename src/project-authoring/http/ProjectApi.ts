@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createProjectRequestValidationHookFn } from "~/project-authoring/http/ProjectRequestValidationHook";
 import { ProjectDataApi } from "~/project-authoring/http/ProjectDataApi";
 import { stat } from "node:fs/promises";
@@ -20,7 +21,7 @@ import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/execute
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 
 export namespace ProjectApi {
@@ -36,7 +37,7 @@ export namespace ProjectApi {
 			request: EditorProjectTransport.ImportResourcesRequest,
 		) => Effect.Effect<
 			{
-				readonly project: Project;
+				readonly project: ProjectPayloadSchema.Type;
 				readonly resourceUids: ReadonlyArray<string>;
 			},
 			ProjectRepositoryError

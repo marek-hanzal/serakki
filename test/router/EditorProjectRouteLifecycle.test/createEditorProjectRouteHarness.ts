@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -8,7 +9,7 @@ import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Deferred, Effect } from "effect";
 
 import { routeTree } from "~/_route";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -51,7 +52,7 @@ export const tearDownEditorProjectRouteTest = async () => {
 	Reflect.deleteProperty(window, "serakki");
 };
 
-const createProject = (projectId: string, revision = 1): Project => ({
+const createProject = (projectId: string, revision = 1): ProjectPayloadSchema.Type => ({
 	projectId,
 	title: editorTestPayload.config.meta.title,
 	version: {
@@ -65,7 +66,9 @@ const createProject = (projectId: string, revision = 1): Project => ({
 	resources: editorTestResources,
 });
 
-const createRepository = (projects: ReadonlyMap<string, Project>): ProjectRepositoryService => ({
+const createRepository = (
+	projects: ReadonlyMap<string, ProjectPayloadSchema.Type>,
+): ProjectRepositoryService => ({
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => Effect.die("Unexpected createProjectFx call."),
@@ -189,7 +192,8 @@ export const createEditorProjectRouteHarness = async () => {
 		events,
 		owner: trackedOwner,
 		projectA,
-		setProject: (project: Project) => projects.set(project.projectId, project),
+		setProject: (project: ProjectPayloadSchema.Type) =>
+			projects.set(project.projectId, project),
 		releaseProjectA,
 		rendererRuntime,
 		router,

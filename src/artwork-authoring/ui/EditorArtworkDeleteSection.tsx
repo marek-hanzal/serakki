@@ -1,10 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Overlay } from "~/ui/ui/Overlay";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tx } from "~/translation/ui/Tx";
 import { Mx } from "~/translation/ui/Mx";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { Button, DangerButton } from "~/ui/ui/Button";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -81,7 +81,7 @@ const EditorArtworkDeleteBlockerLink = ({
 	project,
 }: {
 	readonly blocker: readGameResourceUsagesFn.Usage;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	const translator = useTranslator();
 	if (blocker.owner === "item") {

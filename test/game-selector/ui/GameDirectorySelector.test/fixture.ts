@@ -32,7 +32,7 @@ import { afterAll, beforeAll, vi } from "vitest";
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { YourGames } from "~/game-selector/ui/YourGames";
 import { Route as EditorProjectRoute } from "~/@routes/editor/$projectId";
@@ -88,8 +88,8 @@ export const renderGameDirectorySelector = async ({
 }: {
 	readonly catalog: GameDirectoryCatalog;
 	readonly selectImportFileFn?: () => Promise<string | null>;
-	readonly projects?: ReadonlyArray<ProjectCandidate>;
-	readonly loadProjectsFn?: () => ReadonlyArray<ProjectCandidate>;
+	readonly projects?: ReadonlyArray<ProjectCandidateSchema.Type>;
+	readonly loadProjectsFn?: () => ReadonlyArray<ProjectCandidateSchema.Type>;
 	readonly directoryStorage?: GameDirectoryStorage;
 	readonly directorySelection?: GameDirectorySelection;
 }) => {

@@ -1,6 +1,6 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { Project } from "~/project-authoring/type/Project";
 
 export const projectFn = (
 	links: readonly (readonly [
@@ -8,7 +8,7 @@ export const projectFn = (
 		string,
 	])[],
 	extra: readonly string[] = [],
-): Project => {
+): ProjectPayloadSchema.Type => {
 	const ids = [
 		...new Set([
 			...links.flat(),

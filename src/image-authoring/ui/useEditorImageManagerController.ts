@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { type ChangeEventHandler, type RefObject, useMemo, useRef } from "react";
@@ -6,7 +7,7 @@ import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { importEditorImagesAtom } from "~/image-authoring/atom/importEditorImagesAtom";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -27,7 +28,7 @@ export namespace useEditorImageManagerController {
 		readonly notesLoading: boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openImportFn: () => void;
-		readonly resources: ReadonlyArray<Project.Resource>;
+		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly usedResourceUids: ReadonlySet<string>;
 	}
 }

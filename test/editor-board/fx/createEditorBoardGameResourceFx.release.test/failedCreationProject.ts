@@ -1,12 +1,13 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
 /** Small project used to isolate failed Board game creation and release. */
-export const failedCreationProject: Project = {
+export const failedCreationProject: ProjectPayloadSchema.Type = {
 	projectId: "failed-editor-board",
 	title: editorTestPayload.config.meta.title,
 	version: {

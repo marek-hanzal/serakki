@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
@@ -26,7 +27,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import type { Project } from "~/project-authoring/type/Project";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
 	production: "Production",
@@ -41,7 +41,7 @@ const TemplateDeleteBlockerLink = ({
 	project,
 }: {
 	readonly blocker: GameDiagnosticSchema.Type;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	const translator = useTranslator();
 	const path = blocker.path;

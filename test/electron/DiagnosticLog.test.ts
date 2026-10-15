@@ -5,10 +5,8 @@ import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import type {
-	DiagnosticRecord,
-	DiagnosticValue,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const electron = vi.hoisted(() => ({
@@ -43,7 +41,7 @@ afterEach(() => {
 });
 
 describe("Diagnostic log", () => {
-	const sessionIdentities: ReadonlyArray<Record<string, DiagnosticValue>> = [
+	const sessionIdentities: ReadonlyArray<Record<string, DiagnosticValueSchema.Type>> = [
 		{
 			packageId: "custom-game",
 			contentHash: "b".repeat(64),
@@ -62,30 +60,31 @@ describe("Diagnostic log", () => {
 			temporaryDirectories.push(directory);
 			const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
 			try {
-				const records: ReadonlyArray<Pick<DiagnosticRecord, "event" | "data">> = [
-					{
-						event: "session-started",
-						data: {
-							...identity,
-							applicationVersion: SerakkiAppVersion,
-							restored: false,
-							startedAt: "2026-10-06T09:00:00.000Z",
+				const records: ReadonlyArray<Pick<DiagnosticRecordSchema.Type, "event" | "data">> =
+					[
+						{
+							event: "session-started",
+							data: {
+								...identity,
+								applicationVersion: SerakkiAppVersion,
+								restored: false,
+								startedAt: "2026-10-06T09:00:00.000Z",
+							},
 						},
-					},
-					{
-						event: "session-failed",
-						data: {
-							source: "presentation",
-							error: "private failure at /Users/player/project",
-							errorTruncated: false,
-							sequence: 7,
-							lastCommitted: null,
-							lastCommittedTruncated: false,
-							relatedItems: [],
-							relatedItemsTruncated: false,
+						{
+							event: "session-failed",
+							data: {
+								source: "presentation",
+								error: "private failure at /Users/player/project",
+								errorTruncated: false,
+								sequence: 7,
+								lastCommitted: null,
+								lastCommittedTruncated: false,
+								relatedItems: [],
+								relatedItemsTruncated: false,
+							},
 						},
-					},
-				];
+					];
 				for (const record of records) {
 					Effect.runSync(
 						diagnostics.writeFx({

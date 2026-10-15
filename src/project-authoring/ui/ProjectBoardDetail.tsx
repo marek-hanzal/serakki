@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useState } from "react";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { LinkButtonLink } from "~/ui/ui/LinkButton";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
@@ -11,7 +12,7 @@ export const ProjectBoardDetail = ({
 	project,
 	initialSpace,
 }: {
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly initialSpace?: number;
 }) => {
 	const translator = useTranslator();

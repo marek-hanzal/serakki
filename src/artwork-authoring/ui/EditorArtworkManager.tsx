@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
@@ -19,7 +20,7 @@ import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollec
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { PrimaryButton } from "~/ui/ui/Button";
 import { useEditorArtworkManagerController } from "~/artwork-authoring/ui/useEditorArtworkManagerController";
 import { Status } from "~/ui/ui/Status";
@@ -90,10 +91,10 @@ const artworkCatalogStatuses = {
 interface EditorArtworkGridProps {
 	readonly filter: ArtworkCatalogFilterSchema.Type;
 	readonly query: string;
-	readonly resources: Project["resources"];
+	readonly resources: ProjectPayloadSchema.Type["resources"];
 }
 
-const readArtworkKeyFn = (resource: Project["resources"][number]) => resource.uid;
+const readArtworkKeyFn = (resource: ProjectPayloadSchema.Type["resources"][number]) => resource.uid;
 
 const EditorArtworkGrid = memo(({ filter, query, resources }: EditorArtworkGridProps) => {
 	const project = useEditorProject();
@@ -105,7 +106,7 @@ const EditorArtworkGrid = memo(({ filter, query, resources }: EditorArtworkGridP
 		],
 	);
 	const renderArtworkFn = useCallback(
-		(resource: Project["resources"][number]) => (
+		(resource: ProjectPayloadSchema.Type["resources"][number]) => (
 			<EditorVisualCard
 				type="artwork"
 				filter={filter}

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";

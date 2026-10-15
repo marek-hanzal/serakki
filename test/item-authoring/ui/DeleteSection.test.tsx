@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
@@ -25,7 +27,7 @@ import { Detail } from "~/item-authoring/ui/Detail";
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
@@ -62,7 +64,7 @@ const createGate = <Value,>() => {
 };
 
 const createFixture = async ({ force = false, history = true } = {}) => {
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId,
 		title: editorTestPayload.config.meta.title,
 		version: {
@@ -92,7 +94,7 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 	};
 	const items = new Map(project.config.itemById);
 	items.delete("water");
-	const commit: ProjectCommit = {
+	const commit: ProjectCommitPayloadSchema.Type = {
 		projectId,
 		title: project.title,
 		version: project.version,

@@ -1,7 +1,8 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Image as ImageIcon } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
@@ -16,7 +17,7 @@ export const EditorVisualCard = ({
 	readonly filter: "all" | "unused" | "with-note";
 	readonly type: "artwork" | "image";
 	readonly query: string;
-	readonly resource: Project.Resource;
+	readonly resource: ProjectResourceSchema.Type;
 	readonly unused: boolean;
 }) => {
 	const translator = useTranslator();

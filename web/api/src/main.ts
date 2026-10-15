@@ -9,7 +9,7 @@ const app = runtime.runSync(
 	createHostedApiFx({
 		publication: JSON.parse(__SERAKKI_PUBLICATION_JSON__),
 		publicationHash: __SERAKKI_PUBLICATION_HASH__,
-		runPromiseFn: (operation) => runtime.runPromise(operation),
+		runPromiseFn: (operation, options) => runtime.runPromise(operation, options),
 	}),
 );
 

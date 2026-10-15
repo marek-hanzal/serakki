@@ -6,6 +6,7 @@ import { realpath, stat } from "node:fs/promises";
 import { isAbsolute, relative, resolve } from "node:path";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
@@ -57,7 +58,7 @@ export const ResourceApi = new Hono<ResourceApiEnvironment>()
 			"query",
 			z
 				.object({
-					sessionId: z.uuid(),
+					sessionId: IdSchema,
 					resourceUid: JsonIdSchema,
 				})
 				.strict(),

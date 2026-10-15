@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { Effect } from "effect";
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { Deferred, Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neondatabase/auth/server";
 import { createHostedApiFx } from "../../../web/api/src/fx/createHostedApiFx";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 const apiOrigin = "https://api.dev.serakki.test";
 const myOrigin = "https://my.dev.serakki.test";
@@ -183,6 +186,82 @@ it("gates live catalog reads on authentication and rejects unconfigured source U
 	});
 	expect(response.headers.get("cache-control")).toBe("no-store");
 	expect(response.headers.get("access-control-allow-origin")).toBe(myOrigin);
+});
+
+it("cancels live S3 discovery when the incoming catalog request aborts through the deployed runtime entrypoint", async () => {
+	await Effect.runPromise(createApiFx());
+	vi.stubGlobal(
+		"__SERAKKI_PUBLICATION_JSON__",
+		JSON.stringify({
+			games: [],
+		}),
+	);
+	vi.stubGlobal("__SERAKKI_PUBLICATION_HASH__", "a".repeat(64));
+	const started = Effect.runSync(Deferred.make<void>());
+	const release = Effect.runSync(Deferred.make<void>());
+	const disconnectedFn = vi.fn();
+	const requests: string[] = [];
+	const server = createServer((request, response) => {
+		requests.push(request.url ?? "");
+		if (request.url === "/bucket/catalog.json?x-id=GetObject") {
+			response.once("close", disconnectedFn);
+			Effect.runSync(Deferred.succeed(started, undefined));
+			void Effect.runPromise(Deferred.await(release)).then(() =>
+				response.end(
+					JSON.stringify({
+						serakki: SerakkiAppVersion,
+						channel: "public",
+					}),
+				),
+			);
+			return;
+		}
+		response.end('<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/"/>');
+	});
+	server.listen(0, "127.0.0.1");
+	await once(server, "listening");
+	const address = server.address();
+	if (address === null || typeof address === "string") throw new Error("Missing S3 port.");
+	vi.stubEnv(
+		"SERAKKI_CATALOG_STORAGE",
+		JSON.stringify([
+			{
+				url: "https://public.example.test",
+				endpoint: `http://127.0.0.1:${address.port}`,
+				region: "de",
+				bucket: "bucket",
+				key: "fixture-readonly-password",
+			},
+		]),
+	);
+	const { default: app } = await import("../../../web/api/src/main");
+	const incoming = new AbortController();
+	const response = app.request(
+		new Request(
+			`${apiOrigin}/api/catalog?url=${encodeURIComponent("https://public.example.test")}`,
+			{
+				headers: {
+					Origin: myOrigin,
+					Cookie: sessionCookie,
+				},
+				signal: incoming.signal,
+			},
+		),
+	);
+	try {
+		await Effect.runPromise(Deferred.await(started));
+		incoming.abort();
+		await vi.waitFor(() => expect(disconnectedFn).toHaveBeenCalledOnce());
+		expect((await response).status).toBe(503);
+		expect(requests).toHaveLength(1);
+	} finally {
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await response;
+		server.closeAllConnections();
+		await new Promise<void>((resolveFn, rejectFn) =>
+			server.close((error) => (error ? rejectFn(error) : resolveFn())),
+		);
+	}
 });
 
 it("allows exact credentialed product preflights and rejects foreign, null and missing mutation origins before auth", async () => {

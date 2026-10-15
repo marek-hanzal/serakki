@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Semaphore } from "effect";
 
 import type { GameSession } from "~/game-session/type/GameSession";
@@ -5,7 +6,7 @@ import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
 
@@ -16,7 +17,7 @@ export const createManualBoardHarnessFx = Effect.fn("createManualBoardHarnessFx"
 			const gate = yield* Semaphore.make(1);
 			let current:
 				| {
-						project: Project;
+						project: ProjectPayloadSchema.Type;
 						session: GameSession;
 				  }
 				| undefined;
@@ -28,7 +29,7 @@ export const createManualBoardHarnessFx = Effect.fn("createManualBoardHarnessFx"
 					}
 				}),
 			);
-			const resetSessionFx = (project: Project) =>
+			const resetSessionFx = (project: ProjectPayloadSchema.Type) =>
 				Effect.gen(function* () {
 					if (current !== undefined) yield* current.session.disposeWithoutSaveFx;
 					current = undefined;

@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -26,7 +27,7 @@ import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNav
 import { EditorArtworkDeleteSection } from "~/artwork-authoring/ui/EditorArtworkDeleteSection";
 import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail";
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
 	editorTestPayload,
@@ -47,7 +48,7 @@ it.each([
 	true,
 	false,
 ])("publishes deletion and preserves navigation ownership (departed: %s)", async (departed) => {
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId: "artwork-delete-session",
 		title: editorTestPayload.config.meta.title,
 		version: {

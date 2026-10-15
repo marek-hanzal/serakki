@@ -1,10 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	ProjectRepository,
 	type ProjectRepositoryService,
@@ -38,7 +39,7 @@ describe("createFreshProjectFx", () => {
 	it("atomically creates one schema-valid empty project with a replaceable hero", async () => {
 		const createProjectFx = vi.fn(
 			({ config, resources }: ProjectRepository.CreateProjectProps) =>
-				Effect.succeed<Project>({
+				Effect.succeed<ProjectPayloadSchema.Type>({
 					projectId: config.meta.id,
 					title: config.meta.title,
 					version: {

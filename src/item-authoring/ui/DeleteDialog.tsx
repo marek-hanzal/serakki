@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Overlay } from "~/ui/ui/Overlay";
 import { Trash2, X } from "lucide-react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { Button } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -16,7 +17,7 @@ const DeleteError = ({ error }: { readonly error: unknown }) =>
 		</p>
 	);
 
-const readItemTitleFn = (project: Project, itemUid: string) =>
+const readItemTitleFn = (project: ProjectPayloadSchema.Type, itemUid: string) =>
 	project.config.itemById.get(itemUid)?.title || itemUid;
 
 const ForceDeleteImpactList = ({
@@ -24,7 +25,7 @@ const ForceDeleteImpactList = ({
 	project,
 }: {
 	readonly impact: forceDeleteFx.Impact;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) => {
 	const translator = useTranslator();
 	const entries: string[] = [];
@@ -72,7 +73,7 @@ export const DeleteDialog = ({
 	readonly impact: forceDeleteFx.Impact;
 	readonly item: ItemSchema.Type;
 	readonly pending: boolean;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly onCancelFn: () => void;
 	readonly onConfirmFn: () => void;
 }) => {

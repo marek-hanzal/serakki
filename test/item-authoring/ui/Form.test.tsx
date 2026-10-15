@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -5,7 +6,6 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import {
 	editorTestResources,
@@ -13,7 +13,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 
 const state = vi.hoisted(() => {
-	let project: Project | undefined;
+	let project: ProjectPayloadSchema.Type | undefined;
 	return {
 		project,
 	};
@@ -37,7 +37,7 @@ import { Form } from "~/item-authoring/ui/Form";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-const project: Project = {
+const project: ProjectPayloadSchema.Type = {
 	projectId: "editor-test",
 	title: "Editor test",
 	version: {

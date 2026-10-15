@@ -50,6 +50,19 @@ deployment before the Function. Neither capability construction nor HTTP
 requests execute DDL or migrations; an unmigrated database rejects data operations.
 Health checks and stateless `/api/client/open`/`close` remain database-free.
 
+[`requestHostedLoginFx`](../../src/authentication/fx/requestHostedLoginFx.ts) owns
+existing-account admission and managed login dispatch.
+[`requestHostedRegistrationFx`](../../src/registration/fx/requestHostedRegistrationFx.ts)
+owns current-Terms admission, receipt issuance and registration dispatch;
+[`completeHostedRegistrationFx`](../../src/registration/fx/completeHostedRegistrationFx.ts)
+owns live-session/receipt admission and atomic Terms/default-role settlement.
+HTTP maps their typed results and cookies. Preference persistence lives in
+[`createPostgresPreferencesFx`](../../src/application-settings/fx/createPostgresPreferencesFx.ts),
+using the same domain sound/cheat capabilities as native persistence. The separate
+backend accent/launcher contracts retain their read/write and error semantics.
+[`writePostgresGameIncidentFx`](../../src/game-incident/fx/writePostgresGameIncidentFx.ts)
+owns the latest incident row and opaque save bytes.
+
 Project mutations reuse canonical repository operations on a detached transaction
 snapshot and commit through the database-owned write boundary. Revision conflicts,
 Note timestamps, reference checks, deletion reconciliation and identity renames
@@ -86,11 +99,17 @@ actual root folders and derives cards from current full `pack.json` manifests;
 there is no persisted game index, SQL mirror or activation. Unknown roots return
 400 before storage I/O; storage/admission failures return 503. Discovery grants
 no gameplay access and never reads/proxies media bodies.
+The incoming Request signal reaches the catalog Effect through the root managed
+runtime and aborts S3 discovery. Already accepted PostgreSQL transactions retain
+their explicit uninterruptible settlement boundary.
 
 Published media URLs point directly to project-scoped Pack CDN assets. `/api/media/editor`
 checks the exact resource/version and redirects to its CDN URL or a presigned
 private S3 GET. Creating a fresh project publishes only its tiny canonical
 placeholder Hero through S3 with one attempt and a ten-second abort timeout.
+[`createS3ProjectResourceStorageFx`](../../src/project-authoring/fx/createS3ProjectResourceStorageFx.ts)
+owns hashed object addressing, upload cancellation and delivery signing against
+the injected Effect clock. Hono only resolves the admitted location and redirects.
 User media import/replacement, native directory
 registration, Build, MCP and optimization are unavailable in this hosted
 composition. Node never proxies user media or performs image/audio conversion.

@@ -2,7 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { Effect } from "effect";
 
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
@@ -65,5 +65,5 @@ export const createFreshProjectFx = Effect.fn("createFreshEditorProjectFx")(func
 			},
 		],
 	});
-	return project satisfies ProjectDescriptor;
+	return project satisfies ProjectDescriptorSchema.Type;
 });

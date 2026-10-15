@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 
 /** Enqueues a best-effort application log without joining persistence. */

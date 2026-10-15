@@ -1,6 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { Effect } from "effect";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { notifyProjectChangedFx } from "./notifyProjectChangedFx";
 
@@ -16,7 +17,7 @@ export const renameItemFx = Effect.fn("renameItemFx")(function* ({
 	readonly itemUid: string;
 	readonly title: string;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepositoryService;
 	readonly revision?: number;
 }) {

@@ -1,5 +1,6 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -60,4 +61,4 @@ export const boardSpaceProject = {
 		},
 	}),
 	resources: editorTestResources,
-} satisfies Project;
+} satisfies ProjectPayloadSchema.Type;

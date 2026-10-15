@@ -1,14 +1,14 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { Project } from "~/project-authoring/type/Project";
 
 /** Remove supported audio assignments, then reject remaining resource references before publication. */
 export const prepareProjectResourceDeletionFx = Effect.fn("prepareProjectResourceDeletionFx")(
-	function* (project: Project, resourceUid: string) {
+	function* (project: ProjectPayloadSchema.Type, resourceUid: string) {
 		const resource = project.resources.find(({ uid }) => uid === resourceUid);
 		if (resource === undefined)
 			return yield* Effect.fail(

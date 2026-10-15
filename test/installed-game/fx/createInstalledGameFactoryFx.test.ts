@@ -1,8 +1,8 @@
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
-import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -37,7 +37,7 @@ afterEach(() => {
 });
 
 const createFixture = () => {
-	const file: GameDirectoryStorage.LoadedFile = {
+	const file: GameDirectoryStorage.InstalledFile = {
 		packageId: testGameDirectoryConfig.meta.id,
 		filename: "test-game",
 		contentHash: "a".repeat(64),
@@ -126,8 +126,8 @@ it("creates fresh isolated sessions and pins storage, runtime services and diagn
 	let sequence = 0;
 	const identityFx = Effect.sync(() => `factory:${++sequence}`);
 	const tickClockFx = Effect.succeed(0);
-	const records: DiagnosticRecord[] = [];
-	const incidents: GameIncidentWrite[] = [];
+	const records: DiagnosticRecordSchema.Type[] = [];
+	const incidents: GameIncidentWriteSchema.Type[] = [];
 	const diagnostics: ApplicationDiagnostics = {
 		writeApplicationLogFx: () => Effect.die("Unused application log"),
 		writeDiagnosticRecordFx: (record) =>

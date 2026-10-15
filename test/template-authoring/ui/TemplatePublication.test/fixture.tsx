@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -24,7 +25,7 @@ import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import {
 	editorTestConfig,
@@ -50,7 +51,7 @@ export const projectFn = (
 	templates = [
 		template,
 	],
-): Project => ({
+): ProjectPayloadSchema.Type => ({
 	projectId: "template-publication",
 	title: editorTestConfig.meta.title,
 	version: {
@@ -76,7 +77,7 @@ export const mountFormFn = async ({
 	project = projectFn(1),
 }: {
 	readonly templateUid?: string;
-	readonly project?: Project;
+	readonly project?: ProjectPayloadSchema.Type;
 } = {}) => {
 	let current = project;
 	let changedFn: ((projectId: string) => void) | undefined;
@@ -243,10 +244,10 @@ export const mountFormFn = async ({
 		replaceConfigFn,
 		projectAtom,
 		epochAtom,
-		setRepositoryFn: (project: Project) => {
+		setRepositoryFn: (project: ProjectPayloadSchema.Type) => {
 			current = project;
 		},
-		publishFn: async (project: Project) => {
+		publishFn: async (project: ProjectPayloadSchema.Type) => {
 			current = project;
 			await act(async () => {
 				if (changedFn === undefined)

@@ -3,11 +3,16 @@ import { jwtVerify, SignJWT } from "jose";
 import { z } from "zod";
 import { RegistrationError } from "../error/RegistrationError";
 
-const ReceiptSchema = z.object({
-	email: z.email(),
-	version: z.iso.date(),
-	at: z.iso.datetime(),
-});
+import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
+
+// jose verifies the JWT envelope; this projection retains only Serakki's business claims.
+const ReceiptSchema = z
+	.object({
+		email: z.email(),
+		version: z.iso.date(),
+		at: z.iso.datetime(),
+	})
+	.strip();
 
 /** A short-lived receipt carries the checkbox's version/time through Auth without trusting callback input. */
 export const createRegistrationAcceptanceFx = Effect.fn("createRegistrationAcceptanceFx")(
@@ -72,6 +77,6 @@ export const createRegistrationAcceptanceFx = Effect.fn("createRegistrationAccep
 								}),
 						});
 					}),
-			};
+			} satisfies RegistrationAcceptance;
 		}),
 );

@@ -14,8 +14,8 @@ vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 
 const createFileFn = (
 	packageId: string,
-	props: Partial<GameDirectoryStorage.LoadedFile> = {},
-): GameDirectoryStorage.LoadedFile => ({
+	props: Partial<GameDirectoryStorage.InstalledFile> = {},
+): GameDirectoryStorage.InstalledFile => ({
 	packageId,
 	filename: `${encodeURIComponent(packageId)}.directory`,
 	contentHash: "a".repeat(64),
@@ -38,7 +38,7 @@ const createFileFn = (
 });
 
 const createStorageFn = (
-	files: ReadonlyArray<GameDirectoryStorage.LoadedFile>,
+	files: ReadonlyArray<GameDirectoryStorage.InstalledFile>,
 ): GameDirectoryStorage => ({
 	listFx: Effect.die("Unexpected catalog list."),
 	readFx: (packageId) => Effect.succeed(files.filter((file) => file.packageId === packageId)),
@@ -209,7 +209,7 @@ describe("loadGameDirectoryFx", () => {
 	it("releases a native read result that arrives after its consumer was interrupted", async () => {
 		const packageId = "package:cancelled-native-read";
 		let completeReadFn:
-			| ((files: ReadonlyArray<GameDirectoryStorage.LoadedFile>) => void)
+			| ((files: ReadonlyArray<GameDirectoryStorage.InstalledFile>) => void)
 			| undefined;
 		const releaseResourcesFx = vi.fn(() => Effect.void);
 		const fiber = Effect.runFork(

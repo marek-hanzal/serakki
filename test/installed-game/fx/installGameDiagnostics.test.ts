@@ -8,10 +8,7 @@ import type { TickPerformance } from "~/game-tick/type/TickPerformance";
 import { Cause, Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-	type DiagnosticRecord,
-	DiagnosticRecordSchema,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type {
 	GameSession,
@@ -66,7 +63,7 @@ const createTransition = (sequence: number): GameTransition =>
 
 describe("Game diagnostics", () => {
 	it("keeps tick-only commits quiet while preserving semantic, delivery, and fatal context", () => {
-		const write = vi.fn<(record: DiagnosticRecord) => Promise<void>>((record) => {
+		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>((record) => {
 			DiagnosticRecordSchema.parse(record);
 			return Promise.resolve();
 		});

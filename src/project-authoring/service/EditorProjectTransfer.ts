@@ -2,12 +2,12 @@ import { Context, type Effect } from "effect";
 
 import type { EditorSourceExportSchema } from "~/project-authoring/schema/EditorSourceExportSchema";
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 
 export namespace EditorProjectTransfer {
 	export interface Service {
 		readonly importJsonDirectoryFx?: Effect.Effect<
-			ProjectDescriptor | null,
+			ProjectDescriptorSchema.Type | null,
 			ProjectRepositoryError
 		>;
 		readonly exportJsonDirectoryFx?: (

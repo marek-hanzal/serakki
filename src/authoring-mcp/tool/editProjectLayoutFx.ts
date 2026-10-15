@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Effect } from "effect";
 
 import type { SizeSchema } from "~/item-location/schema/SizeSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import { commitProjectConfigFx } from "./commitProjectConfigFx";
 
@@ -16,7 +17,7 @@ export const editProjectLayoutFx = Effect.fn("editProjectLayoutFx")(function* ({
 }: {
 	readonly board?: SizeSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly repository: ProjectRepositoryService;
 	readonly revision: number;
 }) {

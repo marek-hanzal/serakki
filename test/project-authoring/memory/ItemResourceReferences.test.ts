@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";

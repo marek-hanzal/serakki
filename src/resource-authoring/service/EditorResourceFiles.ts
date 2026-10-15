@@ -1,8 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Context, type Effect } from "effect";
 
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { Project } from "~/project-authoring/type/Project";
 
 export namespace EditorResourceFiles {
 	export interface ImportProps {
@@ -12,7 +12,7 @@ export namespace EditorResourceFiles {
 	}
 
 	export interface ImportResult {
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly resourceUids: ReadonlyArray<string>;
 	}
 }
@@ -26,7 +26,7 @@ export interface EditorResourceFilesService {
 		readonly title: string;
 		readonly type: "artwork" | "image";
 		readonly file: File;
-	}) => Effect.Effect<Project, ProjectRepositoryError>;
+	}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 	readonly importResourcesFx: (
 		props: EditorResourceFiles.ImportProps,
 	) => Effect.Effect<EditorResourceFiles.ImportResult, ProjectRepositoryError>;

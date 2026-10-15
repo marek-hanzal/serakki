@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
@@ -7,7 +8,7 @@ import { match, P } from "ts-pattern";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
@@ -63,7 +64,7 @@ export namespace useEditorBuildArtifactController {
 	export interface Props {
 		readonly canBuild: boolean;
 		readonly version: VersionPartsSchema.Type;
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 	}
 
 	export interface Output {

@@ -71,12 +71,12 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 					writeAccentFx: () => unusedFx,
 				},
 				cheatPreferences: {
-					readAvailableFx: unusedFx,
-					writeAvailableFx: () => unusedFx,
+					readFx: unusedFx,
+					writeFx: () => unusedFx,
 				},
 				soundPreferences: {
 					readFx: unusedFx,
-					writeFx: () => unusedFx,
+					writeVolumeFx: () => unusedFx,
 				},
 				launcherPreferences: {
 					readLastPackageIdFx: unusedFx,

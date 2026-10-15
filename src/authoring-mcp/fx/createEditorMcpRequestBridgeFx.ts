@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 import type { BackendClient, BackendClients } from "~/application-backend/service/BackendClients";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
 import { BoardCommandBatchResultSchema } from "~/editor-board/schema/BoardCommandBatchResultSchema";
 import { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
@@ -34,7 +34,7 @@ export const createEditorMcpRequestBridgeFx = Effect.fn("createEditorMcpRequestB
 	}: {
 		readonly clients: BackendClients;
 		readonly writeDiagnosticRecordFx: (
-			record: DiagnosticRecord,
+			record: DiagnosticRecordSchema.Type,
 		) => Effect.Effect<void, unknown>;
 	}) {
 		const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
@@ -42,7 +42,7 @@ export const createEditorMcpRequestBridgeFx = Effect.fn("createEditorMcpRequestB
 			const recordFn = (
 				event: string,
 				requestId: string,
-				data: DiagnosticRecord["data"] = {},
+				data: DiagnosticRecordSchema.Type["data"] = {},
 			) => {
 				void runPromiseFn(
 					Effect.suspend(() =>

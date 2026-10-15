@@ -15,11 +15,9 @@ import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
-import type {
-	DiagnosticRecord,
-	DiagnosticValue,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
 
@@ -53,7 +51,10 @@ const LastGameSchema = z
 	})
 	.strict();
 
-const redactDiagnosticValueFn = (value: DiagnosticValue, key?: string): DiagnosticValue => {
+const redactDiagnosticValueFn = (
+	value: DiagnosticValueSchema.Type,
+	key?: string,
+): DiagnosticValueSchema.Type => {
 	if (key !== undefined && sensitiveDiagnosticKeys.has(key.toLowerCase())) return "<redacted>";
 	if (typeof value === "string") return value;
 	if (Array.isArray(value)) return value.map((entry) => redactDiagnosticValueFn(entry));
@@ -66,7 +67,9 @@ const redactDiagnosticValueFn = (value: DiagnosticValue, key?: string): Diagnost
 	);
 };
 
-const sanitizeDiagnosticRecordFn = (record: DiagnosticRecord): DiagnosticRecord => ({
+const sanitizeDiagnosticRecordFn = (
+	record: DiagnosticRecordSchema.Type,
+): DiagnosticRecordSchema.Type => ({
 	...record,
 	...(record.data === undefined
 		? {}
@@ -92,7 +95,7 @@ const formatApplicationLogRecordFn = (
 	return `# ${new Date(record.timestamp).toISOString()} [${String(record.level).toUpperCase()}] - ${message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`;
 };
 
-const writeRecordFn = (logger: Logger, record: DiagnosticRecord) => {
+const writeRecordFn = (logger: Logger, record: DiagnosticRecordSchema.Type) => {
 	const properties = {
 		event: record.event,
 		...(record.sessionId === undefined
@@ -129,7 +132,9 @@ const writeApplicationRecordFn = (logger: Logger, record: ApplicationLogRecordSc
 		.exhaustive();
 };
 
-const readLastGameFn = (record: DiagnosticRecord): DiagnosticLog.LastGame | undefined => {
+const readLastGameFn = (
+	record: DiagnosticRecordSchema.Type,
+): DiagnosticLog.LastGame | undefined => {
 	if (record.event !== "session-started") return undefined;
 	const candidate = {
 		packageId: record.data?.packageId,

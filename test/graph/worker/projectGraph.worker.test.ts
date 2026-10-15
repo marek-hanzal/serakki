@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { once } from "node:events";
@@ -10,7 +11,7 @@ import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
 import { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import { readItemChainQueryFn } from "~/graph/fn/readItemChainQueryFn";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	adversarialConfigFn,
 	configFn,
@@ -49,7 +50,7 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 	try {
 		await once(worker, "message");
 		const graph = await Effect.runPromise(createProjectGraphFx());
-		const project: Project = {
+		const project: ProjectPayloadSchema.Type = {
 			projectId: "parity",
 			revision: 1,
 			title: "Parity",
@@ -64,7 +65,7 @@ it("runs the browser-bundled DataScript worker with the same canonical answers a
 		};
 		let requestId = 0;
 		let publicationId = 0;
-		const publishFn = async (project: Project) => {
+		const publishFn = async (project: ProjectPayloadSchema.Type) => {
 			const response = once(worker, "message");
 			publicationId = ++requestId;
 			worker.postMessage({

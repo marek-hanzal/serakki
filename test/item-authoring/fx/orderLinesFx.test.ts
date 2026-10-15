@@ -1,10 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Result } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	ProjectRepository,
 	type ProjectRepositoryService,
@@ -30,7 +31,7 @@ const fixtureFn = () => {
 			title: "Third",
 		},
 	];
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId: "line-order",
 		title: "Order test",
 		version: {

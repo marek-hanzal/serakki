@@ -1,7 +1,7 @@
 import { Effect, Layer } from "effect";
 
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
-import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";

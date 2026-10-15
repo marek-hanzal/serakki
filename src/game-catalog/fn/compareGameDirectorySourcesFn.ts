@@ -1,12 +1,12 @@
-import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 
 const sourcePriority = {
 	user: 0,
 	bundled: 1,
-} satisfies Record<GameDirectoryStorage.Candidate["source"], number>;
+} satisfies Record<GameDirectoryFileSchema.Type["source"], number>;
 
 /** Prefers user packages while preserving discovery order within each source. */
 export const compareGameDirectorySourcesFn = (
-	left: GameDirectoryStorage.Candidate["source"],
-	right: GameDirectoryStorage.Candidate["source"],
+	left: GameDirectoryFileSchema.Type["source"],
+	right: GameDirectoryFileSchema.Type["source"],
 ) => sourcePriority[left] - sourcePriority[right];

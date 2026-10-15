@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -9,7 +10,6 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type {
 	ProjectRepository as ProjectRepositoryContext,
 	ProjectRepositoryService,
@@ -24,7 +24,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 
 const state = vi.hoisted(() => {
-	let project: Project | undefined;
+	let project: ProjectPayloadSchema.Type | undefined;
 	return {
 		project,
 		navigate: vi.fn(async () => undefined),

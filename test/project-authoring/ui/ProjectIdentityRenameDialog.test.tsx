@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
@@ -7,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ProjectIdentityRenameDialog } from "~/project-authoring/ui/ProjectIdentityRenameDialog";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -47,7 +48,7 @@ describe("ProjectIdentityRenameDialog", () => {
 				},
 			}),
 			resources: editorTestResources,
-		} satisfies Project;
+		} satisfies ProjectPayloadSchema.Type;
 		const controller = {
 			cancelFn: vi.fn(),
 			confirming: true,

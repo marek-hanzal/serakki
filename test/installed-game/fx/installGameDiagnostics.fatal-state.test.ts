@@ -8,14 +8,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Cause, Effect, Exit } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-	type DiagnosticRecord,
-	DiagnosticRecordSchema,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
-import {
-	type GameIncidentWrite,
-	GameIncidentWriteSchema,
-} from "~/game-incident/schema/GameIncidentWrite";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
@@ -40,14 +34,16 @@ afterEach(() => {
 
 describe("Game fatal-state diagnostics", () => {
 	it("records the committed state that explains queued work blocking depletion", () => {
-		const write = vi.fn<(record: DiagnosticRecord) => Promise<void>>((record) => {
+		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>((record) => {
 			DiagnosticRecordSchema.parse(record);
 			return Promise.resolve();
 		});
-		const writeIncident = vi.fn<(incident: GameIncidentWrite) => Promise<void>>((incident) => {
-			GameIncidentWriteSchema.parse(incident);
-			return Promise.resolve();
-		});
+		const writeIncident = vi.fn<(incident: GameIncidentWriteSchema.Type) => Promise<void>>(
+			(incident) => {
+				GameIncidentWriteSchema.parse(incident);
+				return Promise.resolve();
+			},
+		);
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
 			value: {

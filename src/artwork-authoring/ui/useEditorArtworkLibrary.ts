@@ -1,7 +1,7 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { useMemo } from "react";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
@@ -16,7 +16,7 @@ interface UseEditorArtworkLibraryOutput {
 	readonly notesLoading: boolean;
 	readonly notesError?: unknown;
 	readonly projectId: string;
-	readonly resources: ReadonlyArray<Project.Resource>;
+	readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 }
 
 /** Projects the canonical resource catalog through its usage and fuzzy-search filters. */

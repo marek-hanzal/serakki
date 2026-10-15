@@ -2,22 +2,22 @@ import { zValidator } from "@hono/zod-validator";
 import { Effect } from "effect";
 import { Hono } from "hono";
 import { z } from "zod";
-import type { AppearancePreferences } from "~/application-settings/filesystem/fx/createFilesystemAppearancePreferencesFx";
-import type { CheatPreferences } from "~/application-settings/filesystem/fx/createFilesystemCheatPreferencesFx";
-import type { SoundPreferences as FilesystemSoundPreferences } from "~/application-settings/filesystem/fx/createFilesystemSoundPreferencesFx";
-import type { LauncherPreferences } from "~/installed-game/filesystem/fx/createFilesystemLauncherPreferencesFx";
+import type { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
+import type { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import type { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import type { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
 import { AppearanceAccentSchema } from "~/application-settings/schema/AppearanceAccentSchema";
 import { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
-import { SoundChannelSchema } from "~/application-settings/type/SoundSettings";
+import { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema";
 
 export interface PreferenceApiEnvironment {
 	readonly Variables: {
 		readonly runPromiseFn: <A, E>(operation: Effect.Effect<A, E, never>) => Promise<A>;
 		readonly appearancePreferences: AppearancePreferences;
-		readonly cheatPreferences: CheatPreferences;
-		readonly soundPreferences: FilesystemSoundPreferences;
+		readonly cheatPreferences: CheatAvailabilityPreferences;
+		readonly soundPreferences: SoundPreferences;
 		readonly launcherPreferences: LauncherPreferences;
 	};
 }
@@ -48,9 +48,7 @@ export const PreferenceApi = new Hono<PreferenceApiEnvironment>()
 		},
 	)
 	.post("/preferences/cheats/read", async (context) =>
-		context.json(
-			await context.get("runPromiseFn")(context.get("cheatPreferences").readAvailableFx),
-		),
+		context.json(await context.get("runPromiseFn")(context.get("cheatPreferences").readFx)),
 	)
 	.post(
 		"/preferences/cheats/write",
@@ -64,9 +62,7 @@ export const PreferenceApi = new Hono<PreferenceApiEnvironment>()
 		),
 		async (context) => {
 			await context.get("runPromiseFn")(
-				context
-					.get("cheatPreferences")
-					.writeAvailableFx(context.req.valid("json").available),
+				context.get("cheatPreferences").writeFx(context.req.valid("json").available),
 			);
 			return context.json(null);
 		},
@@ -88,7 +84,7 @@ export const PreferenceApi = new Hono<PreferenceApiEnvironment>()
 		async (context) => {
 			const { channel, volume } = context.req.valid("json");
 			await context.get("runPromiseFn")(
-				context.get("soundPreferences").writeFx(channel, volume),
+				context.get("soundPreferences").writeVolumeFx(channel, volume),
 			);
 			return context.json(null);
 		},

@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
@@ -25,7 +26,7 @@ import knowledgePatterns from "../knowledge-patterns.md?raw";
 import knowledgeBoard from "../knowledge-board.md?raw";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
@@ -287,7 +288,7 @@ const errorTextFn = (cause: unknown) => {
 	return String(cause);
 };
 
-const readProjectTextFn = (project: Project) => {
+const readProjectTextFn = (project: ProjectPayloadSchema.Type) => {
 	const avatarResourceUids = Object.entries(project.config.resources)
 		.filter(([role]) => role.startsWith("avatar-"))
 		.map(([, resourceUid]) => resourceUid);
@@ -311,7 +312,10 @@ const readProjectTextFn = (project: Project) => {
 };
 
 /** Admit exact stored identities before any single-item projection. */
-const readItemFx = Effect.fn("readMcpItemFx")(function* (project: Project, itemUid: string) {
+const readItemFx = Effect.fn("readMcpItemFx")(function* (
+	project: ProjectPayloadSchema.Type,
+	itemUid: string,
+) {
 	const item = project.config.itemById.get(itemUid);
 	if (item === undefined)
 		return yield* Effect.fail(new Error(`Item ${itemUid} does not exist in the open project.`));
@@ -319,7 +323,7 @@ const readItemFx = Effect.fn("readMcpItemFx")(function* (project: Project, itemU
 });
 
 const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
-	(project: Project, itemUid: string) =>
+	(project: ProjectPayloadSchema.Type, itemUid: string) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid);
 			return [
@@ -337,18 +341,19 @@ const readItemDetailTextFx = Effect.fn("readItemDetailTextFx")(
 		}),
 );
 
-const readItemJsonFx = Effect.fn("readItemJsonFx")((project: Project, itemUid: string) =>
-	Effect.gen(function* () {
-		const item = yield* readItemFx(project, itemUid);
-		return JSON.stringify({
-			revision: project.revision,
-			item,
-		});
-	}),
+const readItemJsonFx = Effect.fn("readItemJsonFx")(
+	(project: ProjectPayloadSchema.Type, itemUid: string) =>
+		Effect.gen(function* () {
+			const item = yield* readItemFx(project, itemUid);
+			return JSON.stringify({
+				revision: project.revision,
+				item,
+			});
+		}),
 );
 
 const readItemLineJsonFx = Effect.fn("readItemLineJsonFx")(
-	(project: Project, itemUid: string, lineUid: string) =>
+	(project: ProjectPayloadSchema.Type, itemUid: string, lineUid: string) =>
 		Effect.gen(function* () {
 			const item = yield* readItemFx(project, itemUid);
 			const line = item.lines.find(({ uid }) => uid === lineUid);
@@ -364,31 +369,35 @@ const readItemLineJsonFx = Effect.fn("readItemLineJsonFx")(
 		}),
 );
 
-const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")((project: Project, itemUid: string) =>
-	Effect.gen(function* () {
-		const item = yield* readItemFx(project, itemUid);
-		return [
-			`Project ID: ${project.projectId}`,
-			`Revision: ${project.revision}`,
-			`Item: ${JSON.stringify(item.title)} [item:${JSON.stringify(item.uid)}]`,
-			...(item.lines.length === 0
-				? [
-						"No authored lines.",
-					]
-				: [
-						`Lines (${item.lines.length}, authored order):`,
-						...item.lines.map((line) =>
-							[
-								`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
-								`  Default: ${line.default}; Trigger: ${line.trigger}${line.terminationCause === undefined ? "" : `; Termination cause: ${line.terminationCause}`}; Weight: ${line.weight}; Show: ${line.show}; Enable: ${line.enable}`,
-							].join("\n"),
-						),
-					]),
-		].join("\n");
-	}),
+const readItemLinesTextFx = Effect.fn("readItemLinesTextFx")(
+	(project: ProjectPayloadSchema.Type, itemUid: string) =>
+		Effect.gen(function* () {
+			const item = yield* readItemFx(project, itemUid);
+			return [
+				`Project ID: ${project.projectId}`,
+				`Revision: ${project.revision}`,
+				`Item: ${JSON.stringify(item.title)} [item:${JSON.stringify(item.uid)}]`,
+				...(item.lines.length === 0
+					? [
+							"No authored lines.",
+						]
+					: [
+							`Lines (${item.lines.length}, authored order):`,
+							...item.lines.map((line) =>
+								[
+									`- ${JSON.stringify(line.title)} [line:${JSON.stringify(line.uid)}]`,
+									`  Default: ${line.default}; Trigger: ${line.trigger}${line.terminationCause === undefined ? "" : `; Termination cause: ${line.terminationCause}`}; Weight: ${line.weight}; Show: ${line.show}; Enable: ${line.enable}`,
+								].join("\n"),
+							),
+						]),
+			].join("\n");
+		}),
 );
 
-const readItemLinesJsonFn = (project: Project, references: ReadonlyArray<ItemLineReference>) => {
+const readItemLinesJsonFn = (
+	project: ProjectPayloadSchema.Type,
+	references: ReadonlyArray<ItemLineReference>,
+) => {
 	const seen = new Set<string>();
 	const lines: Array<{
 		itemUid: string;
@@ -431,7 +440,7 @@ const readItemLinesJsonFn = (project: Project, references: ReadonlyArray<ItemLin
 	});
 };
 
-const readItemsJsonFn = (project: Project, itemUids: ReadonlyArray<string>) => {
+const readItemsJsonFn = (project: ProjectPayloadSchema.Type, itemUids: ReadonlyArray<string>) => {
 	const uniqueItemUids = [
 		...new Set(itemUids),
 	];

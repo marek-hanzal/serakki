@@ -8,10 +8,10 @@ export const createTestApplicationDiagnosticsFx = Effect.fn("createTestApplicati
 		readApiFn: () =>
 			| {
 					writeFn: (
-						record: import("~/application-diagnostics/schema/DiagnosticRecord").DiagnosticRecord,
+						record: import("~/application-diagnostics/schema/DiagnosticRecordSchema").DiagnosticRecordSchema.Type,
 					) => Promise<void>;
 					writeApplicationFn: (
-						record: import("~/application-diagnostics/schema/ApplicationLogRecord").ApplicationLogRecordSchema.Type,
+						record: import("~/application-diagnostics/schema/ApplicationLogRecordSchema").ApplicationLogRecordSchema.Type,
 					) => Promise<void>;
 					openDirectoryFn: () => Promise<void>;
 					exportFn: () => Promise<boolean>;

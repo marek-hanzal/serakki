@@ -1,14 +1,19 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { CircleHelp } from "lucide-react";
 
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Presents the project-wide launcher hero and About portraits. */
-export const ProjectImagesDetail = ({ project }: { readonly project: Project }) => {
+export const ProjectImagesDetail = ({
+	project,
+}: {
+	readonly project: ProjectPayloadSchema.Type;
+}) => {
 	const translator = useTranslator();
 	const heroResourceUid = project.config.resources.hero;
 	const heroUrl = useResourceUrl(heroResourceUid);

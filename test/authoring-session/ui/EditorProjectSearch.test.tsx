@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
@@ -17,7 +18,7 @@ import {
 import * as fuzzySearch from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { EditorProjectSearch } from "~/project-search/type/EditorProjectSearch";
 import { projectFn } from "~test/artwork-authoring/ui/useEditorArtworkLibrary.test/fixtures";
 
@@ -64,7 +65,11 @@ it("shares one index across consumers and retires it on same-marker publication,
 				</RegistryContext.Provider>,
 			),
 		);
-	const replaceItemFn = (project: Project, uid: string, title: string): Project => {
+	const replaceItemFn = (
+		project: ProjectPayloadSchema.Type,
+		uid: string,
+		title: string,
+	): ProjectPayloadSchema.Type => {
 		const config = serializeGameConfigFn(project.config);
 		const water = config.items.water;
 		if (water === undefined) throw new Error("Missing fixture Item.");

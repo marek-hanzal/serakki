@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -22,7 +23,7 @@ import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSe
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestConfig,
 	editorTestResources,
@@ -35,7 +36,7 @@ export const failure = {
 		message: "Music import failed.",
 	},
 } as const;
-const projectFn = (projectId: string): Project => ({
+const projectFn = (projectId: string): ProjectPayloadSchema.Type => ({
 	projectId,
 	title: editorTestConfig.meta.title,
 	version: {
@@ -54,7 +55,7 @@ const projectFn = (projectId: string): Project => ({
 	}),
 	resources: editorTestResources,
 });
-export const importedFn = (project: Project): Project => ({
+export const importedFn = (project: ProjectPayloadSchema.Type): ProjectPayloadSchema.Type => ({
 	...project,
 	revision: 2,
 	updatedAtMs: 2,

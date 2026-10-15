@@ -5,7 +5,7 @@ import { Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import {
 	buttonByText,
 	cleanupGameDirectorySelectorTests,
@@ -85,7 +85,7 @@ describe("GameDirectorySelector catalog tools", () => {
 	});
 
 	it("refreshes the authoritative project list after folder import and stays in the catalog", async () => {
-		let projects: ReadonlyArray<ProjectCandidate> = [];
+		let projects: ReadonlyArray<ProjectCandidateSchema.Type> = [];
 		const project = {
 			projectId: "project-existing",
 			title: "Existing project",

@@ -4,11 +4,12 @@ import { Hono } from "hono";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import { GameApi, type GameApiEnvironment } from "~/game-catalog/http/GameApi";
 import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGameDirectoryStorageFx";
 import { ResourceApi } from "~/resource-delivery/http/ResourceApi";
+import type { FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
@@ -22,6 +23,75 @@ afterEach(async () => {
 		recursive: true,
 		force: true,
 	});
+});
+
+it("wires the same exact non-UUID resource session through media lookup and owner-scoped release admission", async () => {
+	const sessionId = "resource:session /% exact";
+	const readResourceFn = vi.fn<FilesystemGameDirectoryCatalog["readResourceFn"]>(() => undefined);
+	const releaseResourcesFx = vi.fn<FilesystemGameDirectoryCatalog["releaseResourcesFx"]>(
+		() => Effect.void,
+	);
+	const unusedFx = Effect.die("Unexpected catalog operation");
+	const games: FilesystemGameDirectoryCatalog = {
+		listFx: unusedFx,
+		readFx: () => unusedFx,
+		importFx: () => unusedFx,
+		removeFx: () => unusedFx,
+		releaseResourcesFx,
+		releaseConsumerFx: () => unusedFx,
+		closeFx: unusedFx,
+		readResourceFn,
+	};
+	const app = new Hono<GameApiEnvironment>()
+		.use("*", async (context, next) => {
+			context.set("runPromiseFn", Effect.runPromise);
+			context.set("games", games);
+			context.set("clientId", "owner");
+			await next();
+		})
+		.route("/api", GameApi)
+		.route("/api", ResourceApi);
+	const media = await app.request(
+		`/api/media/game?${new URLSearchParams({
+			sessionId,
+			resourceUid: JSON.stringify("cover"),
+		})}`,
+	);
+	expect(media.status).toBe(404);
+	expect(readResourceFn).toHaveBeenCalledExactlyOnceWith(sessionId, "cover");
+	const releaseFn = (sessionIds: readonly string[]) =>
+		app.request("/api/games/release", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				sessionIds,
+			}),
+		});
+	expect(
+		(
+			await releaseFn([
+				sessionId,
+			])
+		).status,
+	).toBe(200);
+	expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith("owner", [
+		sessionId,
+	]);
+	expect(
+		(
+			await releaseFn(
+				Array.from(
+					{
+						length: 257,
+					},
+					() => sessionId,
+				),
+			)
+		).status,
+	).toBe(400);
+	expect(releaseResourcesFx).toHaveBeenCalledOnce();
 });
 
 it("captures exact game identity and resources for the requesting HTTP client and releases only its own sessions", async () => {

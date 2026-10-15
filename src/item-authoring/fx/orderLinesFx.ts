@@ -1,6 +1,6 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { saveWithRepositoryFx } from "./saveWithRepositoryFx";
@@ -12,7 +12,7 @@ export const orderLinesFx = Effect.fn("orderItemLinesFx")(function* ({
 	lineUids,
 	revision,
 }: {
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 	readonly itemUid: string;
 	readonly lineUids: ReadonlyArray<string>;
 	readonly revision: number;

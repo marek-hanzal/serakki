@@ -17,7 +17,7 @@ import {
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import type { ProjectCandidate } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -57,12 +57,12 @@ interface YourGamesListProps {
 	readonly collection: "games" | "projects";
 	readonly actionCards: ReactNode;
 	readonly blocked: boolean;
-	readonly projects: ReadonlyArray<ProjectCandidate>;
+	readonly projects: ReadonlyArray<ProjectCandidateSchema.Type>;
 	readonly state: GameDirectoryCatalog.State;
 	readonly importCard: useGameDirectorySelectorActions.ImportCard;
 	readonly onDeleteProjectFn?: (
 		candidate: Extract<
-			ProjectCandidate,
+			ProjectCandidateSchema.Type,
 			{
 				type: "valid";
 			}

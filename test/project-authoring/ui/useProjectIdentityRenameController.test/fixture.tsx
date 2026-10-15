@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -21,14 +22,14 @@ import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedC
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
 import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const project: Project = {
+const project: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
 	title: editorTestPayload.config.meta.title,
 	version: parseVersionFn(editorTestPayload.version),

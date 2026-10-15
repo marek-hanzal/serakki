@@ -52,7 +52,7 @@ it("rejects a cyclic selected save without discarding the live Game or replacing
 			],
 		}),
 	});
-	const file: GameDirectoryStorage.LoadedFile = {
+	const file: GameDirectoryStorage.InstalledFile = {
 		packageId: config.meta.id,
 		filename: "test-game",
 		contentHash: "a".repeat(64),

@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareProjectItemUpsertFx } from "~/project-authoring/fx/prepareProjectItemUpsertFx";
 import { prepareProjectItemDeletionFx } from "~/project-authoring/fx/prepareProjectItemDeletionFx";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
@@ -21,7 +22,7 @@ import { Clock, FileSystem, Path, Result } from "effect";
 import { Effect, type Semaphore } from "effect";
 
 import type { ProjectState } from "../ProjectState";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import {
 	ProjectRepositoryError,
@@ -146,7 +147,7 @@ export const createCommitOperationsFx = Effect.fn("createCommitOperationsFx")(fu
 			return yield* Effect.fail(errorFn(operation, nextRevision.failure));
 		const updatedAtMs = nextRevision.success;
 
-		const nextProject: Project = {
+		const nextProject: ProjectPayloadSchema.Type = {
 			...state.project,
 			projectId: nextProjectId,
 			title: canonicalConfig.meta.title,

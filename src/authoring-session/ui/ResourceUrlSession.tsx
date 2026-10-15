@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import {
 	createContext,
 	type PropsWithChildren,
@@ -11,7 +13,7 @@ import {
 import { Effect, Exit, Scope } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 
 type ResourceUrlListener = () => void;
@@ -20,7 +22,7 @@ interface ResourceUrlStore {
 	readonly readFn: (resourceUid: string) => string | undefined;
 	readonly subscribeFn: (resourceUid: string, listenerFn: ResourceUrlListener) => () => void;
 	readonly syncFn: (
-		resources: Project["resources"],
+		resources: ProjectPayloadSchema.Type["resources"],
 		session: ProjectResourceUrls.Session,
 	) => void;
 	readonly disposeFn: () => void;
@@ -35,11 +37,11 @@ const ResourceUrlProvider = ({
 	projectId,
 }: PropsWithChildren<{
 	readonly projectId: string;
-	readonly resources: Project["resources"];
+	readonly resources: ProjectPayloadSchema.Type["resources"];
 }>) => {
 	const storeRef = useRef<ResourceUrlStore | undefined>(undefined);
 	if (storeRef.current === undefined) {
-		let resourcesById = new Map<string, Project.Resource>();
+		let resourcesById = new Map<string, ProjectResourceSchema.Type>();
 		const urls = new Map<
 			string,
 			{
@@ -49,7 +51,7 @@ const ResourceUrlProvider = ({
 		>();
 		let session: ProjectResourceUrls.Session | undefined;
 		const listenersById = new Map<string, Set<ResourceUrlListener>>();
-		const createUrlFn = (resource: Project.Resource) => {
+		const createUrlFn = (resource: ProjectResourceSchema.Type) => {
 			if (session === undefined) return;
 			const url = session.readUrlFn({
 				projectId,

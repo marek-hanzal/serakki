@@ -1,11 +1,11 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 
 export const readItemDeleteImpactFx = Effect.fn("readItemDeleteImpactFx")(function* (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	itemUid: string,
 ) {
 	const item = project.config.itemById.get(itemUid);

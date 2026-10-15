@@ -1,3 +1,5 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -14,7 +16,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
 	editorTestConfig,
@@ -43,7 +45,7 @@ export const createFixture = async (
 	phase: "write" | "validation" | "conflict" = "write",
 ) => {
 	activeProjectId = "save-lifecycle";
-	let project: Project = {
+	let project: ProjectPayloadSchema.Type = {
 		projectId: activeProjectId,
 		title: editorTestConfig.meta.title,
 		version: {
@@ -314,7 +316,7 @@ export const createFixture = async (
 						title: "Saved title",
 					},
 				};
-	const commit: ProjectCommit = {
+	const commit: ProjectCommitPayloadSchema.Type = {
 		projectId: project.projectId,
 		title: config.meta.title,
 		version: project.version,

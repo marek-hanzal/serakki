@@ -1,3 +1,4 @@
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { randomUUID } from "node:crypto";
 import { basename, join } from "node:path";
 import { Effect, FileSystem, Path, Semaphore } from "effect";
@@ -25,14 +26,12 @@ interface ResourceLocation {
 }
 
 export interface FilesystemGameDirectoryCatalog {
-	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryStorage.FilesystemFile>, unknown>;
+	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryFileSchema.Type>, unknown>;
 	readonly readFx: (
 		packageId: string,
 		consumerId?: string,
-	) => Effect.Effect<ReadonlyArray<GameDirectoryStorage.LoadedFile>, unknown>;
-	readonly importFx: (
-		root: string,
-	) => Effect.Effect<GameDirectoryStorage.FilesystemFile, unknown>;
+	) => Effect.Effect<ReadonlyArray<GameDirectoryStorage.InstalledFile>, unknown>;
+	readonly importFx: (root: string) => Effect.Effect<GameDirectoryFileSchema.Type, unknown>;
 	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown>;
 	readonly releaseResourcesFx: (
 		consumerId: string,
@@ -204,7 +203,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 				: {
 						iconUrl,
 					}),
-		} satisfies GameDirectoryStorage.FilesystemFile;
+		} satisfies GameDirectoryFileSchema.Type;
 	});
 	const listFx = operations.withPermits(1)(
 		Effect.gen(function* () {
@@ -277,7 +276,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 											resourceUid: JSON.stringify(resource.uid),
 										})}`,
 									})),
-								} satisfies GameDirectoryStorage.LoadedFile;
+								} satisfies GameDirectoryStorage.InstalledFile;
 							}),
 					);
 				}),

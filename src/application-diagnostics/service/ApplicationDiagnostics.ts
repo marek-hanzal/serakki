@@ -1,6 +1,6 @@
 import { Context, type Effect } from "effect";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 /** Best-effort diagnostics queue; explicit lifecycle flushes still return before persistence. */
 export interface ApplicationDiagnostics {
@@ -8,7 +8,7 @@ export interface ApplicationDiagnostics {
 		record: ApplicationLogRecordSchema.Type,
 	) => Effect.Effect<void>;
 	readonly writeDiagnosticRecordFx: (
-		record: DiagnosticRecord,
+		record: DiagnosticRecordSchema.Type,
 		delivery?: {
 			readonly flush: true;
 		},

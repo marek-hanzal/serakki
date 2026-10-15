@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Effect, Exit } from "effect";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { match } from "ts-pattern";
 
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
@@ -30,7 +31,7 @@ import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
 
 export namespace runBoardCommandBatchFx {
 	export interface Props {
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly session: GameSession;
 		readonly commands: BoardCommandSchema.Type["commands"];
 		readonly requestId?: string;

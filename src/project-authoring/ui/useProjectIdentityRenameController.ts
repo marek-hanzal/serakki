@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -10,7 +11,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { renameProjectIdentityFx } from "~/project-authoring/fx/renameProjectIdentityFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 const renameProjectIdentityCommandAtom = Atom.family((projectId: string) =>
@@ -49,7 +50,7 @@ const renameProjectIdentityCommandAtom = Atom.family((projectId: string) =>
 
 export namespace useProjectIdentityRenameController {
 	export interface Props {
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 	}
 
 	export interface Output {

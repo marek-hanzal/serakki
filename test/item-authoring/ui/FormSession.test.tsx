@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 // @vitest-environment jsdom
 
 import { detectPlatform } from "@tanstack/react-hotkeys";
@@ -81,9 +82,9 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 }));
 
 const state = vi.hoisted(() => {
-	let canonical: Pick<Project, "config"> | undefined;
+	let canonical: Pick<ProjectPayloadSchema.Type, "config"> | undefined;
 	let persisted: unknown;
-	let project: Project | undefined;
+	let project: ProjectPayloadSchema.Type | undefined;
 	let unsavedSession:
 		| {
 				readonly saveFn: () => Promise<boolean>;
@@ -188,12 +189,12 @@ import {
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const projectFn = (): Project => {
+const projectFn = (): ProjectPayloadSchema.Type => {
 	if (state.project === undefined) throw new Error("Expected project fixture.");
 	return state.project;
 };
 
-const canonicalFn = (): Pick<Project, "config"> => {
+const canonicalFn = (): Pick<ProjectPayloadSchema.Type, "config"> => {
 	if (state.canonical === undefined) throw new Error("Expected canonical fixture.");
 	return state.canonical;
 };

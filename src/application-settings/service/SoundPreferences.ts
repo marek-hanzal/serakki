@@ -1,11 +1,12 @@
 import { Context, type Effect } from "effect";
-import type { SoundChannel, SoundSettings } from "~/application-settings/type/SoundSettings";
+import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import type { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 
 export interface SoundPreferences {
 	readonly readFx: Effect.Effect<SoundSettings, unknown>;
 	readonly writeVolumeFx: (
-		channel: SoundChannel,
+		channel: SoundChannelSchema.Type,
 		volume: SoundVolumeSchema.Type,
 	) => Effect.Effect<void, unknown>;
 }

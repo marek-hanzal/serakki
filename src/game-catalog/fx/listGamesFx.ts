@@ -1,3 +1,4 @@
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { compareGameDirectorySourcesFn } from "~/game-catalog/fn/compareGameDirectorySourcesFn";
 import { Effect } from "effect";
 
@@ -8,7 +9,7 @@ import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorag
 export const listGamesFx = Effect.fn("listGamesFx")(function* () {
 	const storage = yield* GameDirectoryStorage;
 	const files = yield* storage.listFx;
-	const grouped = new Map<string, GameDirectoryStorage.Candidate[]>();
+	const grouped = new Map<string, GameDirectoryFileSchema.Type[]>();
 	for (const file of files) {
 		const candidates = grouped.get(file.packageId) ?? [];
 		candidates.push(file);

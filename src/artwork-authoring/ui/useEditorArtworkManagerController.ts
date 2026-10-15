@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match } from "ts-pattern";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
@@ -9,7 +10,7 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useEditorArtworkLibrary } from "~/artwork-authoring/ui/useEditorArtworkLibrary";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 
 export namespace useEditorArtworkManagerController {
@@ -31,7 +32,7 @@ export namespace useEditorArtworkManagerController {
 		readonly importedCount?: number;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
-		readonly resources: ReadonlyArray<Project.Resource>;
+		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 	}
 }
 

@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useCallback, useMemo } from "react";
 
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
@@ -9,7 +10,6 @@ import {
 } from "~/editor-control/ui/EditorSearchCombobox";
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 
-import type { Project } from "~/project-authoring/type/Project";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 interface ResourceAutocompleteFieldProps {
@@ -49,7 +49,7 @@ interface ResourceReferenceControlProps extends ResourceAutocompleteFieldProps {
 	readonly showSelectedPreview?: boolean;
 	readonly value: string;
 	readonly error?: string;
-	readonly includeResourceFn?: (resource: Project.Resource) => boolean;
+	readonly includeResourceFn?: (resource: ProjectResourceSchema.Type) => boolean;
 	readonly onBlurFn?: () => void;
 	readonly onChangeFn: (resourceUid: string) => void;
 }

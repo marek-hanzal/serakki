@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
@@ -5,14 +6,14 @@ import { Cause, Effect } from "effect";
 import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 
 const state = vi.hoisted<{
-	project: Project | undefined;
+	project: ProjectPayloadSchema.Type | undefined;
 	worker: EditorGraphSnapshot | undefined;
 }>(() => ({
 	project: undefined,

@@ -6,7 +6,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { createTestGameSession } from "~test/support/createTestGameSession";
@@ -34,7 +34,9 @@ afterEach(() => {
 
 describe("Game diagnostics fail-stop", () => {
 	it("records the fatal state and closes after the frozen session is disposed", async () => {
-		const write = vi.fn<(record: DiagnosticRecord) => Promise<void>>(() => Promise.resolve());
+		const write = vi.fn<(record: DiagnosticRecordSchema.Type) => Promise<void>>(() =>
+			Promise.resolve(),
+		);
 		Object.defineProperty(globalThis, "window", {
 			configurable: true,
 			value: {

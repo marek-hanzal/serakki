@@ -2,7 +2,7 @@ import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResou
 import { Effect } from "effect";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";

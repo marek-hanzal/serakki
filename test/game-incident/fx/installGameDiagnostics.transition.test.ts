@@ -4,10 +4,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { Clock, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import {
-	type DiagnosticRecord,
-	DiagnosticRecordSchema,
-} from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
@@ -24,7 +21,7 @@ afterEach(() => {
 
 const createDiagnosticSessionFn = async (
 	itemCount: number,
-	writeFn: (record: DiagnosticRecord) => Promise<void>,
+	writeFn: (record: DiagnosticRecordSchema.Type) => Promise<void>,
 	clock = Effect.runSync(Clock.Clock),
 ) => {
 	vi.stubGlobal("window", {
@@ -96,8 +93,8 @@ it.each([
 	99,
 	100,
 ])("accepts the diagnostic record for a real %i-item board reset", async (itemCount) => {
-	const accepted: DiagnosticRecord[] = [];
-	const rejected: DiagnosticRecord[] = [];
+	const accepted: DiagnosticRecordSchema.Type[] = [];
+	const rejected: DiagnosticRecordSchema.Type[] = [];
 	const { session, diagnostics } = await createDiagnosticSessionFn(itemCount, (record) => {
 		const parsed = DiagnosticRecordSchema.safeParse(record);
 		if (!parsed.success) {
@@ -167,7 +164,7 @@ it.each([
 		vi.spyOn(console, "warn").mockImplementation(() => undefined);
 		let failing = true;
 		let failures = 0;
-		const accepted: DiagnosticRecord[] = [];
+		const accepted: DiagnosticRecordSchema.Type[] = [];
 		const { session, diagnostics } = await createDiagnosticSessionFn(1, (record) => {
 			if (failing) {
 				failures += 1;
@@ -229,7 +226,7 @@ it("keeps transition and fatal observations on the exact construction Clock", as
 		monotonicTimeNanosUnsafe: () => nativeClock.monotonicTimeNanosUnsafe(),
 		sleep: (duration) => nativeClock.sleep(duration),
 	};
-	const records: DiagnosticRecord[] = [];
+	const records: DiagnosticRecordSchema.Type[] = [];
 	const { session, diagnostics } = await createDiagnosticSessionFn(
 		1,
 		(record) => {

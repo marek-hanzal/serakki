@@ -1,4 +1,5 @@
-import type { Project } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+
 import type { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { ProjectPaths } from "./ProjectPaths";
@@ -8,5 +9,5 @@ export interface ProjectState {
 	readonly catalog: ProjectCatalogEntrySchema.Type;
 	readonly notes: ReadonlyArray<NoteSchema.Type>;
 	readonly paths: ProjectPaths;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }

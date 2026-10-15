@@ -1,9 +1,10 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ReactNode } from "react";
 
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { DetailFact, DetailFacts, DetailSection } from "~/item-authoring/ui/DetailDefinition";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
 import { ProjectOverview } from "~/project-authoring/ui/ProjectOverview";
 import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
@@ -31,7 +32,11 @@ const ProjectSectionValueLink = ({
 	</LinkButtonLink>
 );
 
-export const ProjectGeneralDetail = ({ project }: { readonly project: Project }) => {
+export const ProjectGeneralDetail = ({
+	project,
+}: {
+	readonly project: ProjectPayloadSchema.Type;
+}) => {
 	const translator = useTranslator();
 	const { board } = project.config.meta;
 	const identityRename = useProjectIdentityRenameController({

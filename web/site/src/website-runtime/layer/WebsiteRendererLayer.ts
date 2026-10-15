@@ -1,9 +1,11 @@
 import { Effect, Layer } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
-const writeBrowserDiagnosticFx = (record: ApplicationLogRecordSchema.Type | DiagnosticRecord) =>
+const writeBrowserDiagnosticFx = (
+	record: ApplicationLogRecordSchema.Type | DiagnosticRecordSchema.Type,
+) =>
 	Effect.sync(() => {
 		if (record.level === "warning") console.warn(record);
 		else if (record.level === "error" || record.level === "fatal") console.error(record);

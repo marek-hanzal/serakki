@@ -1,7 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 import { Effect } from "effect";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { patchItemsFx } from "~/item-authoring/fx/patchItemsFx";
 import type { EditItemInputSchema } from "./EditItemInputSchema";
 import { notifyProjectChangedFx } from "./notifyProjectChangedFx";
@@ -14,7 +14,7 @@ export const editItemFx = Effect.fn("editItemFx")(function* ({
 }: {
 	readonly input: EditItemInputSchema.Type;
 	readonly notifyProjectChangedFn: (projectId: string) => void;
-	readonly project: Project;
+	readonly project: ProjectPayloadSchema.Type;
 }) {
 	const commit = yield* patchItemsFx({
 		project,

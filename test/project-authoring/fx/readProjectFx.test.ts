@@ -1,8 +1,8 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import {
 	ProjectRepository,
 	type ProjectRepositoryService,
@@ -14,7 +14,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
-const project: Project = {
+const project: ProjectPayloadSchema.Type = {
 	projectId: "editor-test",
 	title: "Editor test",
 	version: {

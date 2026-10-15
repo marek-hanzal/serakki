@@ -104,7 +104,7 @@ it("uses the same browser HTTP save client for game bootstrap, manual save and v
 			fetchFn: (input, init) => Promise.resolve(app.fetch(new Request(input, init))),
 		}),
 	);
-	const file: GameDirectoryStorageService.LoadedFile = {
+	const file: GameDirectoryStorageService.InstalledFile = {
 		packageId: testGameDirectoryConfig.meta.id,
 		filename: "game",
 		contentHash: "a".repeat(64),

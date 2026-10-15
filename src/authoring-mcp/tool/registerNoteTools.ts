@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createCatalogInputSchemaFn } from "./createCatalogInputSchemaFn";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
@@ -8,7 +9,7 @@ import type {
 	ProjectRepository,
 	ProjectRepositoryService,
 } from "~/project-authoring/service/ProjectRepository";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { notifyProjectChangedFx } from "./notifyProjectChangedFx";
@@ -110,7 +111,7 @@ const readExcerptFn = (content: string) => {
 	return characters.length <= 240 ? normalized : `${characters.slice(0, 240).join("")}…`;
 };
 
-const readNoteLinksFn = (note: NoteSchema.Type, project: Project) => [
+const readNoteLinksFn = (note: NoteSchema.Type, project: ProjectPayloadSchema.Type) => [
 	...note.itemUids.map((uid) => {
 		const item = project.config.itemById.get(uid);
 		return `Item: ${item?.title ?? "Missing item"} [${uid}]`;
@@ -123,7 +124,7 @@ const readNoteLinksFn = (note: NoteSchema.Type, project: Project) => [
 	}),
 ];
 
-const readNoteDetailTextFn = (note: NoteSchema.Type, project: Project) =>
+const readNoteDetailTextFn = (note: NoteSchema.Type, project: ProjectPayloadSchema.Type) =>
 	[
 		`Note ID: ${note.noteId}`,
 		`Project: ${project.config.meta.title} [${project.projectId}]`,
@@ -140,7 +141,7 @@ const readNoteDetailTextFn = (note: NoteSchema.Type, project: Project) =>
 const readNoteCollectionTextFn = (
 	notes: ReadonlyArray<NoteSchema.Type>,
 	input: NoteCollectionInput,
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 ) => {
 	const query = input.query?.trim().toLowerCase();
 	const matches = notes.filter(
@@ -206,7 +207,11 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 export namespace registerNoteToolsFn {
 	export interface Props {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
-		readonly readProjectFx: () => Effect.Effect<Project, unknown, ProjectRepository>;
+		readonly readProjectFx: () => Effect.Effect<
+			ProjectPayloadSchema.Type,
+			unknown,
+			ProjectRepository
+		>;
 		readonly repository: ProjectRepositoryService;
 		readonly runToolFn: (
 			effect: Effect.Effect<string, unknown, ProjectRepository>,

@@ -1,3 +1,4 @@
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import type { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
 import type { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
@@ -7,9 +8,9 @@ import type { InstallationStatus } from "~electron/contract/cli/InstallationStat
 import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import type { LastPackageIdSchema } from "~/installed-game/schema/LastPackageIdSchema";
 import type { readPreferredLanguagesFn } from "~electron/contract/localization/readPreferredLanguagesFn";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
-import type { GameIncidentWrite } from "~/game-incident/schema/GameIncidentWrite";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import type { EditorSourceExportSchema } from "~/project-authoring/schema/EditorSourceExportSchema";
 import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
@@ -18,7 +19,8 @@ import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/Editor
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { SoundChannel, SoundSettings } from "~/application-settings/type/SoundSettings";
+import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import type { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSchema";
 
 /** Synthetic callbacks for isolated product scenarios; production transport has owning HTTP suites. */
@@ -91,7 +93,7 @@ export namespace TestRendererApi {
 		readonly sound: {
 			readonly readFn: () => Promise<SoundSettings>;
 			readonly writeFn: (
-				channel: SoundChannel,
+				channel: SoundChannelSchema.Type,
 				volume: SoundVolumeSchema.Type,
 			) => Promise<void>;
 		};
@@ -145,7 +147,7 @@ export namespace TestRendererApi {
 				request: TestEditorProjectTransport.DeleteResourceRequest,
 			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
 			readonly importJsonDirectoryFn: () => Promise<
-				EditorProjectTransport.Result<EditorProjectTransport.Descriptor | null>
+				EditorProjectTransport.Result<ProjectDescriptorSchema.Type | null>
 			>;
 			readonly importResourcesFn: (
 				request: EditorProjectTransport.ImportResourcesRequest,
@@ -239,13 +241,13 @@ export namespace TestRendererApi {
 			readonly restoreFn: (key: SaveKey, bytes: Uint8Array) => Promise<void>;
 		};
 		readonly diagnostics: {
-			readonly writeFn: (record: DiagnosticRecord) => Promise<void>;
+			readonly writeFn: (record: DiagnosticRecordSchema.Type) => Promise<void>;
 			readonly writeApplicationFn: (record: ApplicationLogRecordSchema.Type) => Promise<void>;
 			readonly openDirectoryFn: () => Promise<void>;
 			readonly exportFn: () => Promise<boolean>;
 		};
 		readonly incident: {
-			readonly writeFn: (incident: GameIncidentWrite) => Promise<void>;
+			readonly writeFn: (incident: GameIncidentWriteSchema.Type) => Promise<void>;
 		};
 		readonly userData: {
 			readonly hardResetFn: () => Promise<void>;

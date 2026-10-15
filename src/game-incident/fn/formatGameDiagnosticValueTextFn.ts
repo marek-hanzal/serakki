@@ -1,9 +1,9 @@
-import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 
 /** Formats bounded diagnostic data without exposing JSON syntax or unbounded stack noise. */
-export const formatGameDiagnosticValueTextFn = (value: DiagnosticValue): string => {
+export const formatGameDiagnosticValueTextFn = (value: DiagnosticValueSchema.Type): string => {
 	return formatDiagnosticValueTextFn({
 		value,
 		redactPaths: true,

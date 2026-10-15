@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -10,11 +11,10 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import type { Project } from "~/project-authoring/type/Project";
 
 export namespace useEditorResourceMetadataEditController {
 	export interface Props {
-		readonly resource: Project.Resource;
+		readonly resource: ProjectResourceSchema.Type;
 		readonly type: "music" | "sfx";
 	}
 	export interface Output {

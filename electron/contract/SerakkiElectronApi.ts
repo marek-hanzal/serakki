@@ -1,3 +1,4 @@
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { InstallationStatus } from "./cli/InstallationStatus";
 import type { CompletionStatus } from "./cli/CompletionStatus";
 import type { readPreferredLanguagesFn } from "./localization/readPreferredLanguagesFn";
@@ -67,7 +68,7 @@ export namespace SerakkiElectronApi {
 				projectId: string,
 			) => Promise<EditorProjectTransport.Result<EditorSourceExportSchema.Type | null>>;
 			readonly importJsonDirectoryFn: () => Promise<
-				EditorProjectTransport.Result<EditorProjectTransport.Descriptor | null>
+				EditorProjectTransport.Result<ProjectDescriptorSchema.Type | null>
 			>;
 			readonly openProjectDirectoryFn: (
 				root: string,

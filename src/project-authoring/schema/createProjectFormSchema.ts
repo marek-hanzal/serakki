@@ -1,4 +1,5 @@
-import type { Project } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectConfigFn";
 import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
@@ -8,7 +9,7 @@ import { match } from "ts-pattern";
 
 /** Gives project form controls the same authoring issues as the persisted config. */
 export const createProjectFormSchema = (
-	project: Pick<Project, "config" | "resources">,
+	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 	baseline?: ProjectFormSchema.Type,
 ) =>
 	ProjectFormBaseSchema.superRefine((value, context) => {

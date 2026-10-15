@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 // @vitest-environment jsdom
@@ -21,7 +22,7 @@ import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedC
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { useFormController } from "~/item-authoring/ui/useFormController";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
 	editorTestConfig,
@@ -30,7 +31,7 @@ import {
 
 const state = vi.hoisted(
 	(): {
-		project: Project | undefined;
+		project: ProjectPayloadSchema.Type | undefined;
 	} => ({
 		project: undefined,
 	}),
@@ -56,7 +57,7 @@ const createFixture = async (itemUid: string) => {
 		...original,
 		uid: itemUid,
 	};
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId: "navigation-project",
 		title: editorTestConfig.meta.title,
 		version: {

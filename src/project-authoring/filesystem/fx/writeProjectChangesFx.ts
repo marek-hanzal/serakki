@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { isDeepStrictEqual } from "node:util";
 import { Effect, FileSystem } from "effect";
@@ -7,7 +8,7 @@ import {
 	GameProjectItemSchemaReference,
 } from "~/game-config-source/constant/GameProjectReference";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import { createProjectPathsFx } from "../createProjectPathsFx";
@@ -26,8 +27,8 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 	noteUpdates,
 }: {
 	readonly root: string;
-	readonly previous: Project;
-	readonly next: Project;
+	readonly previous: ProjectPayloadSchema.Type;
+	readonly next: ProjectPayloadSchema.Type;
 	readonly resourceFileWrites?: ReadonlyArray<{
 		readonly uid: string;
 		readonly path: string;

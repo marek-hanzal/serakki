@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
@@ -10,7 +11,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { syncEditorBoardGameFx } from "~/editor-board/fx/syncEditorBoardGameFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { Button } from "~/ui/ui/Button";
@@ -20,7 +21,7 @@ import { useEditorHostNavigation } from "~/authoring-shell/ui/EditorHostNavigati
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
 
 const syncRoutedEditorBoardGameFx = Effect.fn("syncRoutedEditorBoardGameFx")(function* (
-	project: Project | undefined,
+	project: ProjectPayloadSchema.Type | undefined,
 ) {
 	if (project === undefined) return yield* releaseCurrentEditorBoardGameFx;
 	// Cached route data may precede a hard Refresh to a lower revision.

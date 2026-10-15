@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 // @vitest-environment jsdom
 
 import { Effect, Layer } from "effect";
@@ -13,11 +14,10 @@ import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
-import type { Project } from "~/project-authoring/type/Project";
 
 const state = vi.hoisted(
 	(): {
-		resources: Project.Resource[];
+		resources: ProjectResourceSchema.Type[];
 		master: number;
 	} => ({
 		resources: [],
@@ -44,7 +44,7 @@ const resourceFn = (
 	uid: string,
 	version = "1",
 	type: "music" | "sfx" = "music",
-): Project.Resource => ({
+): ProjectResourceSchema.Type => ({
 	uid,
 	version,
 	type,

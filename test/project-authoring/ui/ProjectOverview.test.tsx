@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 // @vitest-environment jsdom
@@ -45,7 +46,7 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { ProjectOverview } from "~/project-authoring/ui/ProjectOverview";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -62,7 +63,7 @@ const project = {
 	revision: 3,
 	config: prepareGameConfigFn(editorTestPayload.config),
 	resources: editorTestResources,
-} satisfies Project;
+} satisfies ProjectPayloadSchema.Type;
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 

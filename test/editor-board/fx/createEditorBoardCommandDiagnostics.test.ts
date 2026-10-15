@@ -1,12 +1,13 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect, Fiber, SubscriptionRef } from "effect";
 import { expect, it } from "@effect/vitest";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestPayload,
 	editorTestResources,
@@ -16,7 +17,7 @@ it.effect(
 	"records the interrupted native step without a false completion and isolates progress observer defects",
 	() =>
 		Effect.gen(function* () {
-			const records: DiagnosticRecord[] = [];
+			const records: DiagnosticRecordSchema.Type[] = [];
 			const owner = yield* createEditorBoardGameResourceFx().pipe(
 				Effect.provideService(
 					ProjectResourceUrls,
@@ -39,7 +40,7 @@ it.effect(
 						),
 				}),
 			);
-			const project: Project = {
+			const project: ProjectPayloadSchema.Type = {
 				projectId: "diagnostic-board",
 				title: "Diagnostic Board",
 				version: {

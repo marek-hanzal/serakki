@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { createMemoryProjectRepositoryFx } from "~/project-authoring/memory/fx/createMemoryProjectRepositoryFx";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
 const dateMaxMs = 8_640_000_000_000_000;

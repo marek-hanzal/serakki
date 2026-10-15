@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecord";
-import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecord";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 
 export const diagnosticBatchRecordLimit = 512;
 export const diagnosticBatchByteLimit = 1024 * 1024;

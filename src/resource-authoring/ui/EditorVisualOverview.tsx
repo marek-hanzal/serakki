@@ -1,7 +1,8 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useState } from "react";
 
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { Fact, FactList } from "~/ui/ui/FactList";
@@ -17,7 +18,7 @@ export const EditorVisualOverview = ({
 	readonly dataUi: string;
 	readonly detailsDataUi: string;
 	readonly previewDataUi: string;
-	readonly resource: Project.Resource;
+	readonly resource: ProjectResourceSchema.Type;
 	readonly url?: string;
 }) => {
 	const translator = useTranslator();

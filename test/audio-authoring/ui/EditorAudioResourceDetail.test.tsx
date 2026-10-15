@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -25,7 +26,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
@@ -58,7 +59,7 @@ it.each([
 	"keeps %s metadata drafts and late saves bound to their resource across guarded navigation",
 	async (type) => {
 		state.projectId = `audio-${type}`;
-		let project: Project = {
+		let project: ProjectPayloadSchema.Type = {
 			projectId: state.projectId,
 			title: editorTestPayload.config.meta.title,
 			version: {

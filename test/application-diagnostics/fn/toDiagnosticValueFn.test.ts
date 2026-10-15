@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import {
 	toDiagnosticValueFn,
 	toDiagnosticValueResultFn,

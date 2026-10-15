@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import { join } from "node:path";
 import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import type { PreferenceError } from "~/application-settings/error/PreferenceError";
-import { readFilesystemPreferenceFx } from "~/application-settings/filesystem/fx/readFilesystemPreferenceFx";
-import { writeFilesystemPreferenceFx } from "~/application-settings/filesystem/fx/writeFilesystemPreferenceFx";
+import { readFilesystemPreferenceFx } from "~/application-settings/fx/readFilesystemPreferenceFx";
+import { writeFilesystemPreferenceFx } from "~/application-settings/fx/writeFilesystemPreferenceFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 
 /** Effect-native filesystem capability for the global native window mode. */

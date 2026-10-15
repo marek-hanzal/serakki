@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticRecord";
+import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 

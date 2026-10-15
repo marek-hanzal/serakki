@@ -1,10 +1,11 @@
-import type { Project, ProjectCommit } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 /** Detached committed config projection; resource bodies remain owned by the repository. */
 export const projectCommitFn = (
-	{ resources: _resources, ...project }: Project,
+	{ resources: _resources, ...project }: ProjectPayloadSchema.Type,
 	previousRevision: number,
-): ProjectCommit => ({
+): ProjectCommitPayloadSchema.Type => ({
 	...project,
 	version: {
 		...project.version,

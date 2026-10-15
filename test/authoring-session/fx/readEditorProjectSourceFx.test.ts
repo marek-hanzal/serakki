@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Deferred, Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -6,7 +7,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	ProjectRepository,
 	type ProjectRepositoryService,
@@ -21,7 +22,7 @@ const source = {
 	readFx: vi.fn<ProjectRepositoryService["readProjectFx"]>(),
 };
 
-const createProjectFn = (revision: number, major = 1): Project => ({
+const createProjectFn = (revision: number, major = 1): ProjectPayloadSchema.Type => ({
 	projectId: "source-project",
 	title: editorTestPayload.config.meta.title,
 	version: {
@@ -92,7 +93,7 @@ it("rereads a superseded higher-revision invalidation without publishing its sta
 	fixture.registry.set(fixture.atom, {
 		project: initial,
 	});
-	const delayed = Effect.runSync(Deferred.make<Project>());
+	const delayed = Effect.runSync(Deferred.make<ProjectPayloadSchema.Type>());
 	const fresh = createProjectFn(2, 2);
 	source.readFx
 		.mockReturnValueOnce(Deferred.await(delayed))

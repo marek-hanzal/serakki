@@ -1,4 +1,4 @@
-import type { DiagnosticValue } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import type { GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSession";
 
 export interface GameDiagnosticLogRecord {
@@ -7,7 +7,7 @@ export interface GameDiagnosticLogRecord {
 	readonly timestamp: string;
 	readonly event: string;
 	readonly sessionId: string | null;
-	readonly data: Readonly<Record<string, DiagnosticValue>>;
+	readonly data: Readonly<Record<string, DiagnosticValueSchema.Type>>;
 }
 
 export type GameDiagnosticLogLineResult =

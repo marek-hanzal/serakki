@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
@@ -6,7 +7,6 @@ import {
 	ProjectAvatarKeys,
 	type ProjectFormSchema,
 } from "~/project-authoring/schema/ProjectFormSchema";
-import type { Project } from "~/project-authoring/type/Project";
 
 const equalTemplateBoardFn = (
 	left: TemplateSchema.Type["board"],
@@ -39,7 +39,7 @@ export namespace applyProjectFormDraftFn {
 
 /** Applies only this draft's authored delta; admission must reject missing changed identities. */
 export const applyProjectFormDraftFn = (
-	project: Pick<Project, "config">,
+	project: Pick<ProjectPayloadSchema.Type, "config">,
 	value: ProjectFormSchema.Type,
 	baseline: ProjectFormSchema.Type,
 ): applyProjectFormDraftFn.Output => {

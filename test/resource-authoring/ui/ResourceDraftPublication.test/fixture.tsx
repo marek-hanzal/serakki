@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { RegistryContext } from "@effect/atom-react";
@@ -23,7 +24,7 @@ import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { EditorVisualEdit } from "~/resource-authoring/ui/EditorVisualEdit";
 import {
 	editorTestConfig,
@@ -36,7 +37,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		.with("artwork", () => "item-water")
 		.with("image", () => "hero")
 		.otherwise(() => "recording");
-	let current: Project = {
+	let current: ProjectPayloadSchema.Type = {
 		projectId: `resource-publication-${type}`,
 		title: editorTestConfig.meta.title,
 		version: {

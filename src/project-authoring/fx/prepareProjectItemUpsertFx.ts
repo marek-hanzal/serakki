@@ -1,8 +1,9 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { assertTemplateReferencesFx } from "~/project-authoring/fx/assertTemplateReferencesFx";
 import { assertOutcomePositionsFx } from "~/project-authoring/fx/assertOutcomePositionsFx";
@@ -11,7 +12,7 @@ import { assertProjectResourceReferencesFx } from "~/project-authoring/fx/assert
 
 /** Compose an Item edit, then admit its references and project-wide Line identities. */
 export const prepareProjectItemUpsertFx = Effect.fn("prepareProjectItemUpsertFx")(function* (
-	project: Project,
+	project: ProjectPayloadSchema.Type,
 	item: ItemSchema.Type,
 ) {
 	const previous = project.config;

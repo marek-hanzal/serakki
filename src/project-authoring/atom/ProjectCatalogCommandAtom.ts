@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { ProjectDescriptor } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
@@ -56,7 +56,7 @@ export namespace ProjectCatalogCommandAtom {
 		| {
 				readonly kind: "ready";
 				readonly action: "create" | "import-json";
-				readonly project: ProjectDescriptor;
+				readonly project: ProjectDescriptorSchema.Type;
 		  }
 		| {
 				readonly kind: "ready";

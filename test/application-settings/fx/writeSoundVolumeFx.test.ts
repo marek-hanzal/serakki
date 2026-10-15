@@ -2,14 +2,15 @@ import { Cause, Effect, Exit, Fiber, Option } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
-import type { SoundSettings, SoundChannel } from "~/application-settings/type/SoundSettings";
+import type { SoundSettings } from "~/application-settings/type/SoundSettings";
+import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 
 const createPreferencesFx = (
 	getApiFn: () => {
 		readFn: () => Promise<SoundSettings>;
-		writeFn: (channel: SoundChannel, volume: number) => Promise<void>;
+		writeFn: (channel: SoundChannelSchema.Type, volume: number) => Promise<void>;
 	},
 ) =>
 	createHttpSoundPreferencesFx({

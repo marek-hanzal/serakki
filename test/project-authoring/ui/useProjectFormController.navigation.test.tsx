@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 // @vitest-environment jsdom
@@ -21,7 +22,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import {
 	editorTestConfig,
@@ -31,7 +32,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const state = vi.hoisted(
 	(): {
-		project: Project | undefined;
+		project: ProjectPayloadSchema.Type | undefined;
 	} => ({
 		project: undefined,
 	}),
@@ -46,7 +47,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retains an encoded project's dirty draft when its form index redirects to General", async () => {
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:one/žluťoučký svět",
 		title: editorTestConfig.meta.title,
 		version: {

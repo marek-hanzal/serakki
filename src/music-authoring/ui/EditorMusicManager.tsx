@@ -1,9 +1,10 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { ListMusic, LoaderCircle } from "lucide-react";
 
 import { EditorAudioResourceManager } from "~/audio-authoring/ui/EditorAudioResourceManager";
 import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionBar";
 import { useEditorMusicManagerController } from "~/music-authoring/ui/useEditorMusicManagerController";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -34,7 +35,7 @@ export const EditorMusicManager = () => {
 		readonly shortcut: string;
 		readonly value: useEditorMusicManagerController.View;
 	}>;
-	const renderResourceActionFn = (resource: Project.Resource) => {
+	const renderResourceActionFn = (resource: ProjectResourceSchema.Type) => {
 		const inPlaylist = controller.playlistResourceUids.has(resource.uid);
 		const togglingPlaylist =
 			controller.playlistPending && controller.togglingPlaylistResourceUid === resource.uid;

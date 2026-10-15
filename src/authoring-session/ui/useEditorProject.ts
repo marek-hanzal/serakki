@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
 import { useAtom } from "@effect/atom-react";
 import { Effect, Fiber, Option } from "effect";
@@ -11,7 +12,7 @@ import {
 } from "react";
 
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
@@ -22,7 +23,7 @@ import type { EditorProjectSearch } from "~/project-search/type/EditorProjectSea
 /** Carries the latest canonical repository snapshot through one mounted project route. */
 const EditorProjectContext = createContext<
 	| {
-			readonly project: Project;
+			readonly project: ProjectPayloadSchema.Type;
 			readonly search: EditorProjectSearch;
 	  }
 	| undefined
@@ -33,7 +34,7 @@ export const EditorProjectProvider = ({
 	children,
 	loaded,
 }: PropsWithChildren<{
-	readonly loaded: Project;
+	readonly loaded: ProjectPayloadSchema.Type;
 }>) => {
 	const [project, publishFn] = useAtom(EditorProjectAtom(loaded.projectId));
 	const snapshot = project ?? loaded;

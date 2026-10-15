@@ -1,7 +1,7 @@
 import {
 	APPLICATION_LOG_BODY_MAX_LENGTH,
 	type ApplicationLogRecordSchema,
-} from "~/application-diagnostics/schema/ApplicationLogRecord";
+} from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 
 import { formatDiagnosticValueTextFn } from "./formatDiagnosticValueTextFn";
 import { toDiagnosticValueResultFn } from "./toDiagnosticValueFn";

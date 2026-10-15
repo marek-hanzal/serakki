@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useState } from "react";
@@ -7,7 +8,6 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorGraphSession } from "~/graph/ui/EditorGraphProvider";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { GraphResult } from "~/graph/type/GraphResult";
-import type { Project } from "~/project-authoring/type/Project";
 
 export type EditorGraphQueryState =
 	| {
@@ -27,7 +27,7 @@ export const useEditorGraphQuery = (query: GraphQuerySchema.Type): EditorGraphQu
 	const project = useEditorProject();
 	const session = useEditorGraphSession();
 	const [settled, setSettledFn] = useState<{
-		readonly project: Project;
+		readonly project: ProjectPayloadSchema.Type;
 		readonly worker: EditorGraphSnapshot;
 		readonly query: GraphQuerySchema.Type;
 		readonly state:

@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -88,7 +89,7 @@ vi.mock("~/ui/ui/Button", () => ({
 }));
 
 const state = vi.hoisted(() => {
-	let project: Project | undefined;
+	let project: ProjectPayloadSchema.Type | undefined;
 	let section: ReactNode;
 	let unsavedSession:
 		| {
@@ -179,7 +180,6 @@ vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 		),
 }));
 
-import type { Project } from "~/project-authoring/type/Project";
 import { Route as EditorProjectFormRouteDefinition } from "~/@routes/editor/$projectId/project/form";
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
@@ -288,7 +288,7 @@ describe("project section form session", () => {
 			revision: 0,
 			config: prepareGameConfigFn(editorTestPayload.config),
 			resources: editorTestResources,
-		} satisfies Project;
+		} satisfies ProjectPayloadSchema.Type;
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -362,7 +362,7 @@ describe("project section form session", () => {
 					...boardSpaceProject.config.start,
 				},
 			}),
-		} satisfies Project;
+		} satisfies ProjectPayloadSchema.Type;
 		state.project = project;
 		state.section = <ProjectGeneralSection />;
 		const container = document.createElement("div");
@@ -439,7 +439,7 @@ describe("project section form session", () => {
 					"avatar-03": "avatar-three",
 				},
 			}),
-		} satisfies Project;
+		} satisfies ProjectPayloadSchema.Type;
 		state.project = project;
 		state.sectionId = "images";
 		let session: ReturnType<typeof useProjectFormSession> | undefined;
@@ -588,7 +588,7 @@ describe("project section form session", () => {
 					"avatar-02": "hero",
 				},
 			}),
-		} satisfies Project;
+		} satisfies ProjectPayloadSchema.Type;
 		state.project = project;
 		state.section = <ProjectGeneralSection />;
 		const container = document.createElement("div");
@@ -822,7 +822,7 @@ describe("project section form session", () => {
 	] as const)(
 		"saves a %s project session against the current source, requiring confirmation only for a stale draft",
 		async (interaction) => {
-			let project: Project = {
+			let project: ProjectPayloadSchema.Type = {
 				...boardSpaceProject,
 				revision: 1,
 			};
@@ -843,7 +843,7 @@ describe("project section form session", () => {
 					),
 				);
 			};
-			const publishConfig = async (config: Project["config"]) => {
+			const publishConfig = async (config: ProjectPayloadSchema.Type["config"]) => {
 				project = {
 					...project,
 					revision: project.revision + 1,

@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createFilesystemCheatPreferencesFx } from "~/application-settings/filesystem/fx/createFilesystemCheatPreferencesFx";
+import { createFilesystemCheatPreferencesFx } from "~/application-settings/fx/createFilesystemCheatPreferencesFx";
 
 let root = "";
 const preferenceDirectory = () => join(root, "serakki", "game", "preferences");
@@ -31,8 +31,8 @@ afterEach(async () => {
 describe("createFilesystemCheatPreferencesFx", () => {
 	it("round-trips availability atomically", async () => {
 		const preferences = await createPreferences();
-		await Effect.runPromise(preferences.writeAvailableFx(true));
+		await Effect.runPromise(preferences.writeFx(true));
 		expect(await readFile(currentPath(), "utf8")).toBe("true");
-		expect(await Effect.runPromise(preferences.readAvailableFx)).toBe(true);
+		expect(await Effect.runPromise(preferences.readFx)).toBe(true);
 	});
 });

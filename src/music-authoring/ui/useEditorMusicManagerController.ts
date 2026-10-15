@@ -1,3 +1,4 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
@@ -9,7 +10,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 const toggleEditorMusicPlaylistAtom = RendererCommandRuntime.fn(
@@ -20,7 +21,7 @@ export namespace useEditorMusicManagerController {
 	export type View = "all" | "playlist" | "unused";
 
 	export interface Output extends useEditorAudioResourceManagerController.Output {
-		readonly music: ReadonlyArray<Project.Resource>;
+		readonly music: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly playlistError?: unknown;
 		readonly playlistPending: boolean;
 		readonly playlistResourceUids: ReadonlySet<string>;

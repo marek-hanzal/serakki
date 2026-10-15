@@ -2,11 +2,11 @@ import { Effect, Queue } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 afterEach(() => vi.useRealTimers());
 
-const fixture = (records: DiagnosticRecord[] = []) => {
+const fixture = (records: DiagnosticRecordSchema.Type[] = []) => {
 	const clients = Effect.runSync(createBackendClientsFx());
 	const bridge = Effect.runSync(
 		createEditorMcpRequestBridgeFx({
@@ -94,7 +94,7 @@ it("disconnect returns unknown once, and a late old response cannot settle its s
 
 it("timeout reports requested cancellation and records late confirmation without resettlement", async () => {
 	vi.useFakeTimers();
-	const records: DiagnosticRecord[] = [];
+	const records: DiagnosticRecordSchema.Type[] = [];
 	const { clients, bridge, client } = fixture(records);
 	const response = Effect.runPromise(bridge.runFx("A", []));
 	const event = await Effect.runPromise(Queue.take(client.events));

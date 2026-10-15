@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
@@ -14,7 +15,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { Project } from "~/project-authoring/type/Project";
+
 import type {
 	ProjectRepository as ProjectRepositoryContext,
 	ProjectRepositoryService,
@@ -30,7 +31,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 
 const state = vi.hoisted(() => {
-	let project: Project | undefined;
+	let project: ProjectPayloadSchema.Type | undefined;
 	let session: EditorUnsavedChangesSession | undefined;
 	return {
 		project,
@@ -184,7 +185,7 @@ import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditor
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-const projectFn = (): Project => {
+const projectFn = (): ProjectPayloadSchema.Type => {
 	if (state.project === undefined) throw new Error("Expected a mounted project.");
 	return state.project;
 };
@@ -274,7 +275,7 @@ it("keeps an admitted title edit fixed while preserving identity", async () => {
 	state.replaceResource.mockImplementation(({ resourceUid, resource }) =>
 		EffectModule.promise(
 			() =>
-				new Promise<Project>((resolve) => {
+				new Promise<ProjectPayloadSchema.Type>((resolve) => {
 					finish = () => {
 						state.project = {
 							...projectFn(),

@@ -4,16 +4,15 @@ import { Hono } from "hono";
 import { z } from "zod";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
-import {
-	GameIncidentWriteSchema,
-	type GameIncidentWrite,
-} from "~/game-incident/schema/GameIncidentWrite";
+import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 
 export interface DiagnosticsApiEnvironment {
 	readonly Variables: {
 		readonly runPromiseFn: <A, E>(operation: Effect.Effect<A, E, never>) => Promise<A>;
 		readonly diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx">;
-		readonly writeIncidentFx: (incident: GameIncidentWrite) => Effect.Effect<void, unknown>;
+		readonly writeIncidentFx: (
+			incident: GameIncidentWriteSchema.Type,
+		) => Effect.Effect<void, unknown>;
 	};
 }
 

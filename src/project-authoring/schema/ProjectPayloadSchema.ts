@@ -1,7 +1,6 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { z } from "zod";
 
-import type { ProjectCommit } from "~/project-authoring/type/Project";
 import { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRecordSchema } from "~/project-authoring/schema/ProjectRecordSchema";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
@@ -41,7 +40,7 @@ const materializeProjectRecordFn = (record: ProjectRecordSchema.Type) => {
 	};
 };
 
-const materializeCommitFn = (transport: z.infer<typeof commitTransportSchema>): ProjectCommit => {
+const materializeCommitFn = (transport: z.infer<typeof commitTransportSchema>) => {
 	return {
 		...materializeProjectRecordFn(transport),
 		previousRevision: transport.previousRevision,
@@ -49,16 +48,27 @@ const materializeCommitFn = (transport: z.infer<typeof commitTransportSchema>): 
 };
 
 export const ProjectCommitPayloadSchema = commitTransportSchema.transform(materializeCommitFn);
+export type ProjectCommitPayloadSchema = typeof ProjectCommitPayloadSchema;
+export namespace ProjectCommitPayloadSchema {
+	export type Type = z.infer<ProjectCommitPayloadSchema>;
+}
 
 export const ProjectPayloadSchema = projectTransportSchema
 	.safeExtend({
 		resources: ProjectResourceSchema.array(),
 	})
-	.transform((project) => ({
-		...materializeProjectRecordFn(project),
-		resources: project.resources
+	.transform((project) => {
+		const resources: ReadonlyArray<ProjectResourceSchema.Type> = project.resources
 			.map((resource) => ({
 				...resource,
 			}))
-			.sort((left, right) => left.uid.localeCompare(right.uid)),
-	}));
+			.sort((left, right) => left.uid.localeCompare(right.uid));
+		return {
+			...materializeProjectRecordFn(project),
+			resources,
+		};
+	});
+export type ProjectPayloadSchema = typeof ProjectPayloadSchema;
+export namespace ProjectPayloadSchema {
+	export type Type = z.infer<ProjectPayloadSchema>;
+}

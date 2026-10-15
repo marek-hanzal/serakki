@@ -1,4 +1,5 @@
-import type { Project } from "~/project-authoring/type/Project";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { GraphResult } from "~/graph/type/GraphResult";
 
@@ -6,7 +7,7 @@ export type GraphWorkerRequest =
 	| {
 			readonly kind: "publish";
 			readonly requestId: number;
-			readonly project: Project;
+			readonly project: ProjectPayloadSchema.Type;
 	  }
 	| {
 			readonly kind: "query";

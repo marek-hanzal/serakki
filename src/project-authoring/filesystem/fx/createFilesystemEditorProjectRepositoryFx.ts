@@ -1,5 +1,6 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { Effect, Semaphore } from "effect";
 
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
@@ -28,7 +29,7 @@ export const createFilesystemEditorProjectRepositoryFx = Effect.fn(
 	const states = new Map<string, ProjectState>();
 	// Accepted Project objects are replaced on writes/Refresh, never mutated in place.
 	// Weak keys retain neither unloaded projects nor an independently updated revision counter.
-	const publicationTokens = new WeakMap<Project, symbol>();
+	const publicationTokens = new WeakMap<ProjectPayloadSchema.Type, symbol>();
 	const catalog = yield* createProjectCatalogFx({
 		catalogPath,
 		projectsRoot,

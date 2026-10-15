@@ -1,6 +1,8 @@
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { readGameDiagnosticPresentationFn } from "~/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import type { SectionId } from "~/item-authoring/type/Section";
@@ -20,7 +22,7 @@ type EditorDiagnosticTarget =
 	| {
 			readonly kind: "resource";
 			readonly resourceUid: string;
-			readonly resourceType: Project.Resource["type"];
+			readonly resourceType: ProjectResourceSchema.Type["type"];
 			readonly label: string;
 	  }
 	| {
@@ -119,7 +121,7 @@ const readOwnedItemSectionFn = (diagnostic: GameDiagnosticSchema.Type): SectionI
 
 const readEditorGameDiagnosticTargetsFn = (
 	diagnostic: GameDiagnosticSchema.Type,
-	project: Pick<Project, "config" | "resources">,
+	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 ): ReadonlyArray<EditorDiagnosticTarget> => {
 	const itemSection = readOwnedItemSectionFn(diagnostic);
 	const itemTargets = [
@@ -170,7 +172,7 @@ const readEditorGameDiagnosticTargetsFn = (
 
 const printEditorGameDiagnosticFn = (
 	diagnostic: GameDiagnosticSchema.Type,
-	project: Pick<Project, "config" | "resources">,
+	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 ): EditorGameDiagnosticPresentation => {
 	const presentation = readGameDiagnosticPresentationFn(diagnostic);
 	const targets = readEditorGameDiagnosticTargetsFn(diagnostic, project);
@@ -276,7 +278,7 @@ export const EditorBuildDiagnostics = ({
 	project,
 }: {
 	readonly diagnostics: ReadonlyArray<GameDiagnosticSchema.Type>;
-	readonly project: Pick<Project, "projectId" | "config" | "resources">;
+	readonly project: Pick<ProjectPayloadSchema.Type, "projectId" | "config" | "resources">;
 }) => (
 	<ul className="grid gap-3">
 		{diagnostics.map((diagnostic, index) => {

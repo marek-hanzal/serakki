@@ -34,7 +34,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
-import type { DiagnosticRecord } from "~/application-diagnostics/schema/DiagnosticRecord";
+import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 interface CreateMainRuntimeProps {
 	readonly dragThreshold: number;
@@ -49,7 +49,7 @@ interface CreateMainRuntimeProps {
 	readonly onDropFn: (command: DropItemCommand) => PromiseLike<DropItemResult>;
 	readonly textures: TextureStore;
 	readonly showGridLines?: boolean;
-	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecord) => void;
+	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
 }
 
 /**

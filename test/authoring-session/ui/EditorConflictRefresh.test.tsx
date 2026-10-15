@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -34,7 +35,7 @@ import { useProjectFormController } from "~/project-authoring/ui/useProjectFormC
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorFormContent } from "~/editor-control/ui/EditorFormContent";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestConfig,
 	editorTestResources,
@@ -60,7 +61,7 @@ it.each([
 ] as const)(
 	"clears a rejected %s save on Refresh and saves against the fresh revision",
 	async (kind, refreshMarker) => {
-		const project: Project = {
+		const project: ProjectPayloadSchema.Type = {
 			projectId,
 			title: editorTestConfig.meta.title,
 			version: {

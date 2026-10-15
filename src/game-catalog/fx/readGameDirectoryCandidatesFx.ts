@@ -31,7 +31,7 @@ export interface LoadedGameDirectory {
 
 /** Selects the first valid user-first installed candidate. */
 export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandidatesFx")(function* (
-	files: ReadonlyArray<GameDirectoryStorage.LoadedFile>,
+	files: ReadonlyArray<GameDirectoryStorage.InstalledFile>,
 	runtime: GameRuntimeEnumSchema.Type,
 ) {
 	const candidates = [

@@ -1,7 +1,8 @@
-import { createPostgresHostedPublicationFx } from "~/hosted-publication/postgres/fx/createPostgresHostedPublicationFx";
+import { createS3ProjectResourceStorageFx } from "~/project-authoring/fx/createS3ProjectResourceStorageFx";
+import { writePostgresGameIncidentFx } from "~/game-incident/fx/writePostgresGameIncidentFx";
+import { createPostgresHostedPublicationFx } from "~/hosted-publication/fx/createPostgresHostedPublicationFx";
 import { activateHostedPublicationFx } from "~/hosted-publication/fx/activateHostedPublicationFx";
 import { HostedPublicationAdmissionError } from "~/hosted-publication/error/HostedPublicationAdmissionError";
-import { createHash } from "node:crypto";
 import { Effect } from "effect";
 import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
@@ -10,8 +11,6 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { HostedPublicationSchema } from "~/hosted-publication/schema/HostedPublicationSchema";
 import { ProjectDataApi } from "~/project-authoring/http/ProjectDataApi";
 import { GameApi, type GameApiEnvironment } from "~/game-catalog/http/GameApi";
@@ -24,13 +23,11 @@ import {
 	DiagnosticsApi,
 	type DiagnosticsApiEnvironment,
 } from "~/application-backend/http/DiagnosticsApi";
-import { createPostgresProjectRepositoryFx } from "~/project-authoring/postgres/fx/createPostgresProjectRepositoryFx";
-import { createPostgresGameSaveStorageFx } from "~/game-persistence/postgres/fx/createPostgresGameSaveStorageFx";
-import { readResourceContentTypeFn } from "~/game-config-resource/fn/readResourceContentTypeFn";
+import { createPostgresProjectRepositoryFx } from "~/project-authoring/fx/createPostgresProjectRepositoryFx";
+import { createPostgresGameSaveStorageFx } from "~/game-persistence/fx/createPostgresGameSaveStorageFx";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
-import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import { createPostgresPreferencesFx } from "./createPostgresPreferencesFx";
+import { createPostgresPreferencesFx } from "~/application-settings/fx/createPostgresPreferencesFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createHostedAuthApiFx } from "~/authentication/http/createHostedAuthApiFx";
 import { createRegistrationApiFx } from "~/registration/http/createRegistrationApiFx";
@@ -54,7 +51,10 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 }: {
 	readonly publication: unknown;
 	readonly publicationHash: string;
-	readonly runPromiseFn: <A, E>(operation: Effect.Effect<A, E, never>) => Promise<A>;
+	readonly runPromiseFn: <A, E>(
+		operation: Effect.Effect<A, E, never>,
+		options?: Effect.RunOptions,
+	) => Promise<A>;
 }) {
 	yield* Effect.try(() => HostedPublicationSchema.parse(candidate));
 	yield* Effect.try(() =>
@@ -88,40 +88,13 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			pool,
 		}),
 	});
-	const s3 = new S3Client({
+	const resourceStorage = yield* createS3ProjectResourceStorageFx({
 		endpoint: env.S3_ENDPOINT,
 		region: env.S3_REGION ?? "de",
-		forcePathStyle: true,
-		maxAttempts: 1,
-		credentials: {
-			accessKeyId: env.S3_ACCESS_KEY_ID ?? "",
-			secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "",
-		},
+		bucket: env.S3_BUCKET,
+		accessKeyId: env.S3_ACCESS_KEY_ID,
+		secretAccessKey: env.S3_SECRET_ACCESS_KEY,
 	});
-	const publishResourceFx = (resource: ResourceSchema.Type) =>
-		Effect.tryPromise(async () => {
-			if (
-				!env.S3_BUCKET ||
-				!env.S3_ENDPOINT ||
-				!env.S3_ACCESS_KEY_ID ||
-				!env.S3_SECRET_ACCESS_KEY
-			)
-				throw new Error("S3 storage is required to create generated project resources.");
-			const hash = createHash("sha256").update(resource.bytes).digest("hex");
-			const key = `generated/${hash}.${resource.type === "artwork" || resource.type === "image" ? "avif" : "ogg"}`;
-			await s3.send(
-				new PutObjectCommand({
-					Bucket: env.S3_BUCKET,
-					Key: key,
-					Body: resource.bytes,
-					ContentType: readResourceContentTypeFn(resource.type),
-				}),
-				{
-					abortSignal: AbortSignal.timeout(10_000),
-				},
-			);
-			return `s3:${key}`;
-		});
 	const diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx"> = {
 		writeFx: (record) =>
 			Effect.sync(() =>
@@ -149,7 +122,7 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			);
 		const projects = yield* createPostgresProjectRepositoryFx({
 			database,
-			publishResourceFx,
+			publishResourceFx: resourceStorage.publishFx,
 		});
 		const saves = yield* createPostgresGameSaveStorageFx({
 			database,
@@ -279,18 +252,7 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			if (location === null) return context.notFound();
 			context.header("Cache-Control", "no-store");
 			return context.redirect(
-				location.startsWith("s3:")
-					? await getSignedUrl(
-							s3,
-							new GetObjectCommand({
-								Bucket: env.S3_BUCKET,
-								Key: location.slice(3),
-							}),
-							{
-								expiresIn: 3600,
-							},
-						)
-					: location,
+				await runPromiseFn(resourceStorage.resolveUrlFx(location)),
 				307,
 			);
 		},
@@ -329,6 +291,9 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			context.header("Cache-Control", "no-store");
 			const result = await runPromiseFn(
 				catalog.readFx(context.req.valid("query").url).pipe(Effect.result),
+				{
+					signal: context.req.raw.signal,
+				},
 			);
 			if (result._tag === "Failure")
 				return context.json(
@@ -379,18 +344,10 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 		context.set("soundPreferences", preferences.soundPreferences);
 		context.set("launcherPreferences", preferences.launcherPreferences);
 		context.set("diagnostics", diagnostics);
-		context.set("writeIncidentFx", ({ saveBytes, ...metadata }) =>
-			Effect.tryPromise(async () => {
-				const values = {
-					id: "latest",
-					metadata: JSON.stringify(metadata),
-					bytes: Buffer.from(saveBytes),
-				};
-				await database
-					.insertInto("incident")
-					.values(values)
-					.onConflict((conflict) => conflict.column("id").doUpdateSet(values))
-					.execute();
+		context.set("writeIncidentFx", (incident) =>
+			writePostgresGameIncidentFx({
+				database,
+				incident,
 			}),
 		);
 		await next();

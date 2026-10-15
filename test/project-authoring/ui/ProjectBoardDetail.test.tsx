@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
@@ -59,7 +60,6 @@ vi.mock("~/editor-control/ui/EditorSearchCombobox", () => ({
 		),
 }));
 
-import type { Project } from "~/project-authoring/type/Project";
 import { ProjectBoardDetail } from "~/project-authoring/ui/ProjectBoardDetail";
 import { boardSpaceProject } from "~test/project-authoring/support/BoardSpaceProject";
 
@@ -93,7 +93,7 @@ describe("project Board detail", () => {
 						})),
 					},
 				}),
-			} satisfies Project;
+			} satisfies ProjectPayloadSchema.Type;
 			const container = document.createElement("div");
 			document.body.append(container);
 			const root = createRoot(container);

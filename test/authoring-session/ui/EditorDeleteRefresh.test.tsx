@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -31,7 +32,7 @@ import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail"
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
 import { Detail } from "~/item-authoring/ui/Detail";
-import type { Project } from "~/project-authoring/type/Project";
+
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
 	editorTestPayload,
@@ -53,7 +54,7 @@ it.each([
 	"artwork",
 	"item",
 ] as const)("finishes %s deletion and publication before a pending hard Refresh", async (kind) => {
-	const project: Project = {
+	const project: ProjectPayloadSchema.Type = {
 		projectId,
 		title: editorTestPayload.config.meta.title,
 		version: {
@@ -82,7 +83,7 @@ it.each([
 			},
 		],
 	};
-	const saved: Project = {
+	const saved: ProjectPayloadSchema.Type = {
 		...project,
 		revision: 1,
 		updatedAtMs: 2,
@@ -107,7 +108,7 @@ it.each([
 		finishDeleteFn = resolveFn;
 	});
 	const deleteFn = vi.fn(() => response);
-	let publishedAtRefresh: Project | undefined;
+	let publishedAtRefresh: ProjectPayloadSchema.Type | undefined;
 	const refreshProjectFn = vi.fn(async () => {
 		publishedAtRefresh = RendererAtomRegistry.get(projectAtom);
 		return {

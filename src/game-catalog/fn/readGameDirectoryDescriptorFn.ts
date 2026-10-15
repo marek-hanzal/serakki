@@ -1,11 +1,11 @@
+import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
-import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 
 /** Admits the same host metadata projection for catalog listings and loaded packages. */
 export const readGameDirectoryDescriptorFn = (
-	file: GameDirectoryStorage.FilesystemFile,
+	file: GameDirectoryFileSchema.Type,
 ): GameDirectoryDescriptor | undefined => {
 	const version = GameVersionSchema.safeParse(file.version);
 	const serakki = SerakkiVersionSchema.safeParse(file.serakki);

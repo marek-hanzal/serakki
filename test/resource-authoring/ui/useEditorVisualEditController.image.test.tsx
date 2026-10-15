@@ -1,3 +1,4 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -11,14 +12,14 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import type { Project } from "~/project-authoring/type/Project";
+
 import {
 	editorTestConfig,
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
 
 const state = vi.hoisted(() => {
-	let project: Project | undefined;
+	let project: ProjectPayloadSchema.Type | undefined;
 	return {
 		project,
 		navigate: vi.fn(),

@@ -1,7 +1,7 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
-import type { Project } from "~/project-authoring/type/Project";
 import { createProjectFormSchema } from "~/project-authoring/schema/createProjectFormSchema";
 import type { ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import {
@@ -9,7 +9,9 @@ import {
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
 
-const createProject = (overrides?: Partial<Project>): Project => ({
+const createProject = (
+	overrides?: Partial<ProjectPayloadSchema.Type>,
+): ProjectPayloadSchema.Type => ({
 	projectId: "project",
 	title: editorTestPayload.config.meta.title,
 	version: {
@@ -24,7 +26,7 @@ const createProject = (overrides?: Partial<Project>): Project => ({
 	...overrides,
 });
 
-const createValidFormValue = (project: Project): ProjectFormSchema.Type => ({
+const createValidFormValue = (project: ProjectPayloadSchema.Type): ProjectFormSchema.Type => ({
 	title: project.config.meta.title,
 	runtime: project.config.meta.runtime,
 	icon: project.config.resources.icon ?? "",
