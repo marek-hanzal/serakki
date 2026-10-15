@@ -22,8 +22,8 @@ resource "bunnynet_pullzone" "public" {
   block_post_requests           = true
   block_no_referer              = false
   cache_enabled                 = true
-  cache_expiration_time         = 300
-  cache_expiration_time_browser = 60
+  cache_expiration_time         = contains(local.distribution, each.key) ? 31536000 : 300
+  cache_expiration_time_browser = contains(local.distribution, each.key) ? 31536000 : 60
   cache_errors                  = false
   log_anonymized                = true
   strip_cookies                 = true
@@ -71,46 +71,65 @@ resource "bunnynet_pullzone_edgerule" "premium_catalog" {
   }]
 }
 
-# Only content-addressed bodies get a long TTL. Mutable manifests keep the zone defaults.
-resource "bunnynet_pullzone_edgerule" "assets" {
-  for_each = toset(["public", "premium", "community"])
+# Explicit edge TTL admits JSON into Smart Cache; browser headers retain each channel's visibility.
+resource "bunnynet_pullzone_edgerule" "json" {
+  for_each = local.distribution
 
   enabled     = true
   pullzone    = bunnynet_pullzone.public[each.key].id
-  description = "Cache immutable pack assets and catalog covers for one year"
+  description = "Cache JSON for five minutes at the edge and one minute in browsers"
   match_type  = "MatchAll"
 
   actions = [
     {
       type       = "OverrideCacheTime"
-      parameter1 = "31536000"
+      parameter1 = "300"
       parameter2 = null
       parameter3 = null
     },
     {
       type       = "OverrideBrowserCacheTime"
-      parameter1 = "31536000"
+      parameter1 = "60"
       parameter2 = null
       parameter3 = null
     },
     {
       type       = "SetResponseHeader"
       parameter1 = "Cache-Control"
-      parameter2 = "${each.key == "premium" ? "private" : "public"}, max-age=31536000, immutable"
+      parameter2 = "${each.key == "premium" ? "private" : "public"}, max-age=60"
       parameter3 = null
     },
   ]
 
   triggers = [{
-    type       = "Url"
+    type       = "UrlExtension"
     match_type = "MatchAny"
-    patterns = flatten([
-      for host in [local.hosts[each.key], "${bunnynet_pullzone.public[each.key].name}.${bunnynet_pullzone.public[each.key].cdn_domain}"] : [
-        "https://${host}/*/assets/*.avif",
-        "https://${host}/*/assets/*.ogg",
-        "https://${host}/catalog/*.avif",
-      ]
-    ])
+    patterns   = ["json"]
+    parameter1 = null
+    parameter2 = null
+  }]
+}
+
+# Excluding JSON makes this visibility/header rule independent of edge-rule execution order.
+resource "bunnynet_pullzone_edgerule" "non_json" {
+  for_each = local.distribution
+
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public[each.key].id
+  description = "Keep non-JSON browser caching public or private for one year"
+  match_type  = "MatchAll"
+
+  actions = [{
+    type       = "SetResponseHeader"
+    parameter1 = "Cache-Control"
+    parameter2 = "${each.key == "premium" ? "private" : "public"}, max-age=31536000, immutable"
+    parameter3 = null
+  }]
+
+  triggers = [{
+    type       = "UrlExtension"
+    match_type = "MatchNone"
+    patterns   = ["json"]
     parameter1 = null
     parameter2 = null
   }]

@@ -109,8 +109,9 @@ atomic transaction across CDN hosts; HTML publication or purge failure can leave
 a partial release.
 Successful retries purge the four frontend zones and the exact mutable channel
 `catalog.json`/`pack.json` URLs even when bytes already match. They preserve hashed
-media caches. Terraform caches channel assets and covers for one year at the CDN
-and browser, with `immutable` responses; manifests keep the short zone defaults.
+media caches. Terraform defaults distribution CDN/browser caching to one year,
+with `immutable` non-JSON responses. JSON manifests, catalogs, health and receipts
+override that to five minutes at the CDN and one minute in browsers.
 After all publication and invalidation succeeds, the publisher deletes retired
 hashed AVIF/Ogg bodies only in the assets directory of each published project.
 Other projects and old frontend bundles remain untouched. There is no pack archive,

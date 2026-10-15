@@ -275,30 +275,78 @@ run "mail_dns_preserves_returned_type_value_and_priority" {
   }
 }
 
-run "immutable_assets_keep_long_cache_without_opening_premium" {
+run "distribution_defaults_keep_long_cache_and_frontends_short" {
   command = apply
 
   assert {
     condition = alltrue([
-      for key, rule in bunnynet_pullzone_edgerule.assets :
-      rule.enabled && rule.pullzone == bunnynet_pullzone.public[key].id && rule.match_type == "MatchAll" && length(rule.actions) == 3 &&
-      rule.actions[0].type == "OverrideCacheTime" && rule.actions[0].parameter1 == "31536000" &&
-      rule.actions[1].type == "OverrideBrowserCacheTime" && rule.actions[1].parameter1 == "31536000" &&
-      rule.actions[2].type == "SetResponseHeader" && rule.actions[2].parameter1 == "Cache-Control" && rule.actions[2].parameter2 == "${key == "premium" ? "private" : "public"}, max-age=31536000, immutable"
+      for channel in ["public", "premium", "community"] :
+      bunnynet_pullzone.public[channel].cache_enabled && !bunnynet_pullzone.public[channel].cache_errors &&
+      bunnynet_pullzone.public[channel].cache_expiration_time == 31536000 &&
+      bunnynet_pullzone.public[channel].cache_expiration_time_browser == 31536000
     ])
-    error_message = "Hashed assets require one-year edge/browser caching without any authentication bypass action."
+    error_message = "Only distribution zones default to one-year edge/browser caching; error caching stays disabled."
   }
 
   assert {
     condition = alltrue([
-      for key, rule in bunnynet_pullzone_edgerule.assets :
-      length(rule.triggers) == 1 && rule.triggers[0].type == "Url" && rule.triggers[0].match_type == "MatchAny" &&
-      toset(rule.triggers[0].patterns) == toset(flatten([
-        for host in [local.hosts[key], "${bunnynet_pullzone.public[key].name}.${bunnynet_pullzone.public[key].cdn_domain}"] : [
-          "https://${host}/*/assets/*.avif", "https://${host}/*/assets/*.ogg", "https://${host}/catalog/*.avif"
-        ]
-      ])) && bunnynet_pullzone.public[key].cache_expiration_time == 300 && bunnynet_pullzone.public[key].cache_expiration_time_browser == 60
+      for target in ["site", "my", "studio", "game"] :
+      bunnynet_pullzone.public[target].cache_expiration_time == 300 &&
+      bunnynet_pullzone.public[target].cache_expiration_time_browser == 60
+    ]) && !contains(keys(bunnynet_pullzone.public), "private")
+    error_message = "Frontends retain five-minute edge/one-minute browser caching; private storage has no CDN."
+  }
+}
+
+run "json_overrides_edge_and_browser_cache_without_immutable" {
+  command = apply
+
+  assert {
+    condition = toset(keys(bunnynet_pullzone_edgerule.json)) == toset(["public", "premium", "community"]) && alltrue([
+      for key, rule in bunnynet_pullzone_edgerule.json :
+      rule.enabled && rule.pullzone == bunnynet_pullzone.public[key].id && rule.match_type == "MatchAll" && length(rule.actions) == 3 &&
+      rule.actions[0].type == "OverrideCacheTime" && rule.actions[0].parameter1 == "300" &&
+      rule.actions[1].type == "OverrideBrowserCacheTime" && rule.actions[1].parameter1 == "60" &&
+      rule.actions[2].type == "SetResponseHeader" && rule.actions[2].parameter1 == "Cache-Control" &&
+      rule.actions[2].parameter2 == "${key == "premium" ? "private" : "public"}, max-age=60"
     ])
-    error_message = "Long caching is restricted to project assets and catalog covers; mutable JSON must retain short caching."
+    error_message = "Every distribution zone must explicitly cache JSON at the edge for five minutes and in browsers for one minute, without immutable or any auth bypass."
+  }
+
+  assert {
+    condition = alltrue([
+      for rule in bunnynet_pullzone_edgerule.json :
+      length(rule.triggers) == 1 && rule.triggers[0].type == "UrlExtension" &&
+      rule.triggers[0].match_type == "MatchAny" && rule.triggers[0].patterns == tolist(["json"])
+    ])
+    error_message = "One hostname-independent extension condition must cover pack, catalog, health and receipt JSON on both CDN hostnames."
+  }
+}
+
+run "non_json_headers_preserve_visibility_without_overriding_json" {
+  command = apply
+
+  assert {
+    condition = toset(keys(bunnynet_pullzone_edgerule.non_json)) == toset(["public", "premium", "community"]) && alltrue([
+      for key, rule in bunnynet_pullzone_edgerule.non_json :
+      rule.enabled && rule.pullzone == bunnynet_pullzone.public[key].id && rule.match_type == "MatchAll" && length(rule.actions) == 1 &&
+      rule.actions[0].type == "SetResponseHeader" && rule.actions[0].parameter1 == "Cache-Control" &&
+      rule.actions[0].parameter2 == "${key == "premium" ? "private" : "public"}, max-age=31536000, immutable" &&
+      length(rule.triggers) == 1 && rule.triggers[0].type == "UrlExtension" &&
+      rule.triggers[0].match_type == "MatchNone" && rule.triggers[0].patterns == tolist(["json"])
+    ])
+    error_message = "Non-JSON retains public/private immutable browser caching; its complementary condition must never overwrite short JSON headers or disable token authentication."
+  }
+}
+
+run "edge_conditions_stay_within_the_bunny_pattern_limit" {
+  command = apply
+
+  assert {
+    condition = alltrue([
+      for rule in concat(values(bunnynet_pullzone_edgerule.json), values(bunnynet_pullzone_edgerule.non_json), [bunnynet_pullzone_edgerule.premium_catalog]) :
+      alltrue([for trigger in rule.triggers : length(trigger.patterns) <= 5])
+    ])
+    error_message = "Bunny accepts at most five pattern values in any condition, including the Premium catalog exception."
   }
 }

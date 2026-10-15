@@ -258,9 +258,16 @@ most four zones at once; directory reads inside each zone stay serial. Asset
 uploads admit eight files per drained batch, one zone at a time. Every local file
 is still rehashed. Project media lives at
 `<project>/assets/<body-hash>.avif|ogg`, shared across resource UIDs and config changes
-only within that project. Hashed media and public covers have one-year edge/browser
-caching; current manifests retain short caching. Only the
-Bunny key reaches the publisher after public outputs are read. Failed media
+only within that project. Public/Premium/Community default to one-year edge/browser
+caching. One hostname-independent `UrlExtension = json` rule per channel explicitly
+overrides CDN TTL to 300 seconds (including with Smart Cache enabled), browser TTL
+to 60 seconds and `Cache-Control` to `public, max-age=60` (`private` for Premium).
+This covers manifests, channel sidecars, health and readiness receipts without
+`immutable`. A complementary non-JSON header rule preserves one-year
+`public`/`private` caching with `immutable`; excluding JSON makes the rules
+independent of execution order. Cache rules never bypass token authentication.
+The four frontend zones retain 300/60-second defaults; private storage has no CDN.
+Only the Bunny key reaches the publisher after public outputs are read. Failed media
 uploads prevent receipt/HTML publication; retries reuse matching remote bytes
 and successful runs purge the four frontend zones plus exact mutable channel
 metadata URLs, even with no uploads, without invalidating hashed media.
