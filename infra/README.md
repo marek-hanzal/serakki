@@ -40,17 +40,19 @@ No registrar change or empty replacement DNS zone is needed.
 | `my` | Launcher and selectors | `my.dev.serakki.dev` | `my.serakki.dev` |
 | `studio` | Browser Editor | `studio.dev.serakki.dev` | `studio.serakki.dev` |
 | `game` | Browser Game | `game.dev.serakki.dev` | `game.serakki.dev` |
+| `pack` | Public/protected game and landing packs | `pack.dev.serakki.dev` | `pack.serakki.dev` |
 | `private` | API-owned resource objects | No public CDN | No public CDN |
 
 Every storage zone is Standard tier, Frankfurt (`DE`), with S3 enabled at creation
-and no replication regions. Four public
+and no replication regions. Five delivery
 zones per environment have linked pull zones using European CDN delivery. The
 private zone and state bucket have no pull zone. Storage credentials and private
 objects must never be embedded in a frontend build.
 
-Both environments publish `site`, `my`, `studio` and `game`. Each web serves its
-own static assets through its linked Bunny CDN; there is no separate asset zone
-or `cdn.*` domain. Each opted-in key creates a DNS record and TLS hostname.
+Both environments publish `site`, `my`, `studio`, `game` and `pack`. Four web
+zones serve application assets; the Pack zone owns independent project media and
+immutable manifests. There is no `cdn.*` domain. Each opted-in key creates a DNS
+record and TLS hostname.
 Bunny automatically flattens the production apex CNAME into A/AAAA answers.
 Generated `b-cdn.net` endpoints can serve public files before custom domains bind. Import/reconcile
 existing website records before opting a previously hosted name into Terraform.
@@ -65,9 +67,21 @@ Empty storage/CDN provisioning does not prove a working application or deep link
 
 Neon injects DATABASE_URL for its branch. Terraform supplies the three explicit
 frontend origins and private S3 endpoint/bucket/credentials only to the Function;
-none enter frontend builds. Game CDN permits cross-origin AVIF/Ogg/PNG reads for
-Studio and My. Managed Auth remains provisioned but the current shared data composition
+none enter frontend builds. Pack CDN permits cross-origin manifest and media reads
+for the website, Game, Studio and My. Managed Auth remains provisioned but the current shared data composition
 does not use it or isolate users.
+
+Pack delivery enables `token_auth_enabled` for the complete pull zone. One native
+`bunnynet_pullzone_edgerule.public_packs` disables authentication only for
+`https://<exact-pack-host>/public/*`, on both its custom and generated CDN host.
+Other paths, including `/protected/`, require valid signed tokens even when cached.
+Serakki, Mini and the landing currently publish only under `/public/<project-id>/`;
+no private game content or player grants are provisioned yet. The generated token
+key remains sensitive Terraform state; no extra manually entered secret is needed.
+Application authentication and project grants must precede protected publication.
+Storage origin access still requires its own credentials; a guessed storage URL
+does not bypass CDN protection. These are ordinary CDN token/Edge Rules features,
+without Edge Scripting or Shield add-ons.
 
 `neon_branch_auth_config.app` configures the already-managed Auth integration
 before Function deployment. `app.json.auth` owns explicit dev/prod settings:
@@ -261,25 +275,48 @@ state, plans, private keys, and encrypted temporary files are ignored.
 
 ## Local publication and recovery
 
-`argc deploy dev|prod` builds all five targets and the migration artifact, displays
+`argc deploy dev|prod` builds the five applications, separate Pack content, the migration artifact and the
+standalone static publisher, displays
 a fresh interactive Terraform plan, runs migrations before the Function during
-apply, uploads non-HTML files before HTML, then purges the
-four static pull zones. Old static files remain available to already-open tabs.
+apply, uploads changed non-HTML files before changed HTML, then purges the
+five static pull zones. Old static files remain available to already-open tabs.
+The publisher reads each target's zone credentials once and lists each local
+parent directory once. Files with matching length and SHA-256 are skipped;
+missing or invalid Bunny checksums require upload. This also reuses files uploaded
+by the previous Bunny CLI deployment. There is no local upload cache and no
+deletion of old remote objects. Only the Bunny key reaches the compiled publisher;
+Neon and Terraform backend credentials are removed after reading public outputs.
 The Function bundle's publication remains pending until all media upload batches
 settle, its immutable readiness receipt is uploaded, and the API atomically
 activates that candidate in PostgreSQL. Failed uploads never advance the active
 catalog or HTML. Seed projects are inserted once and are not overwritten by deploy.
-The release is coordinated rather than atomic across four hosts; inspect a failed
+The release is coordinated rather than atomic across five hosts; inspect a failed
 HTML publication or purge before retrying.
+Every successful run activates the candidate and purges all five zones, including
+zero-upload retries after an interrupted publication.
+The first move from the obsolete pre-pack database game payload requires a complete
+new publication: old catalog entries cannot load under the new API until activation.
+Projects and saves are retained; no legacy reader or automatic data reset is added.
+Later pack-based deployments retain the previous active catalog on upload failure.
+Moving existing content from Game storage to the new project-scoped Pack paths
+requires one initial upload; subsequent deployments reuse matching Pack objects.
+
+After `argc web-build dev|prod`, run `argc web-publish-plan dev|prod` for a
+read-only comparison against the existing environment's Terraform outputs and
+live Bunny directory checksums. It reports upload/skip counts and bytes without
+applying Terraform, uploading files, activating the API or purging caches.
 
 For a new environment, first keep its `published` list empty, deploy, and inspect
-its generated `b-cdn.net` endpoints. Then enable the four web keys and apply.
+its generated `b-cdn.net` endpoints. Then enable the four web keys and Pack and apply.
 Bunny's first certificate request can precede DNS propagation and report that the
 domain is not pointing to its servers. Check public DNS and repeat plan/apply
 after it resolves; certificate/hostname changes stay Terraform-owned.
 
 After each publication run `argc web-smoke <environment>` and `argc api-smoke
-<environment>`. Check `/license/`, `/privacy/`, `/board-demo/` and `/editor-demo/`,
+<environment>`. `web-smoke` also checks the uploaded nonsecret
+`public/health.json` returns success and `protected/health.json` returns 403
+without a token. This proves the configured exception after real edge deployment.
+Check `/license/`, `/privacy/`, `/board-demo/` and `/editor-demo/`,
 asset MIME/content, unknown-path 404, and HTTP-to-HTTPS redirect as appropriate.
 Frontends allow direct requests without a Referer; browser caching is 60 seconds
 and CDN caching 300 seconds.

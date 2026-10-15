@@ -5,12 +5,12 @@ import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHoste
 export const HostedPublicationCommand = Command.make(
 	"web-publication",
 	{
-		gameOrigin: Flag.String("game-origin"),
+		packOrigin: Flag.String("pack-origin"),
 		outputDirectory: Flag.String("output"),
 	},
-	({ gameOrigin, outputDirectory }) =>
+	({ packOrigin, outputDirectory }) =>
 		prepareHostedPublicationFx({
-			gameOrigin,
+			packOrigin,
 			outputDirectory,
 			sources: [
 				{

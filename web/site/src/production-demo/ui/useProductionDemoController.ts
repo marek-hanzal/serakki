@@ -3,11 +3,7 @@ import { Cause, Effect, Exit } from "effect";
 import { useEffect, useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx, type DemoGame } from "../../demo-game/fx/createDemoGameFx";
-import {
-	readWebsiteResourceUrlFn,
-	websitePlayground,
-} from "../../playground/config/websitePlayground";
-import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfigFn";
+import { websitePlayground } from "../../playground/config/websitePlayground";
 
 export namespace useProductionDemoController {
 	export interface Props {
@@ -38,12 +34,7 @@ export const useProductionDemoController = ({
 				Effect.gen(function* () {
 					const created = yield* Effect.acquireRelease(
 						createDemoGameFx({
-							config: readPlaygroundConfigFn(
-								websitePlayground.config,
-								binding.boardUid,
-							),
-							resources: websitePlayground.resources,
-							getResourceUrlFn: readWebsiteResourceUrlFn,
+							templateUid: binding.boardUid,
 							onFailureFn: failFn,
 						}),
 						(session) => session.closeFx,

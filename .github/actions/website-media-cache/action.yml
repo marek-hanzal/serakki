@@ -21,6 +21,6 @@ runs:
       uses: actions/cache/restore@v6
       with:
         path: .out/cache/website-media
-        key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ steps.dependencies.outputs.fingerprint }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'src/game-config-resource/fx/prepareCachedVisualResourceFx.ts', 'src/game-config-resource/constant/ArtworkLimits.ts', 'web/site/build/fx/writeWebsiteMediaFx.ts') }}
+        key: website-media-${{ runner.os }}-${{ runner.arch }}-${{ steps.dependencies.outputs.fingerprint }}-${{ hashFiles('game/serakki-web/artwork/*.avif', 'game/serakki-web/image/*.avif', 'src/game-config-resource/fx/prepareCachedVisualResourceFx.ts', 'src/game-config-resource/constant/ArtworkLimits.ts', 'src/hosted-publication/fx/writeHostedPackFx.ts') }}
         restore-keys: |
           website-media-${{ runner.os }}-${{ runner.arch }}-${{ steps.dependencies.outputs.fingerprint }}-

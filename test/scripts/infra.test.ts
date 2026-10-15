@@ -1,5 +1,4 @@
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
 import { mkdtemp, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
@@ -67,6 +66,8 @@ describe("Bunny infrastructure command admission", () => {
 			"https://studio.dev.example.test/",
 			"https://game.dev.example.test/",
 			"https://api.dev.example.test/health",
+			"https://pack.dev.example.test/public/health.json",
+			"https://pack.dev.example.test/protected/health.json",
 		]);
 	});
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
@@ -333,9 +334,7 @@ describe("Bunny infrastructure command admission", () => {
 		).rejects.toThrow();
 		const calls = await callsFn();
 		expect(calls.some((call) => call.args.includes("apply"))).toBe(true);
-		expect(calls.some((call) => call.args[0] === "bunny" || call.args[0] === "curl")).toBe(
-			false,
-		);
+		expect(calls.some((call) => call.args[0] === "publisher")).toBe(false);
 	});
 
 	it("keeps the local listener behind successful migration execution", async () => {
@@ -353,6 +352,7 @@ describe("Bunny infrastructure command admission", () => {
 	it.each([
 		"api",
 		"migration",
+		"publisher",
 	])("keeps failed %s builds ahead of every upload", async (target) => {
 		await prepareDeployFn(root);
 		await expect(
@@ -369,7 +369,7 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await callsFn()).some((call) => call.args[0] === "bunny")).toBe(false);
 	});
 
-	it("stops before HTML and cache purge when a background asset upload fails", async () => {
+	it("keeps publisher failures fatal after Terraform apply", async () => {
 		await prepareDeployFn(root);
 		await expect(
 			runFn(
@@ -378,115 +378,89 @@ describe("Bunny infrastructure command admission", () => {
 					"dev",
 				],
 				{
-					FAIL_WEB_UPLOAD: "asset.js",
-					MULTI_WEB_UPLOAD: "1",
+					FAIL_WEB_PUBLISH: "1",
 				},
 			),
 		).rejects.toThrow();
 		const calls = await callsFn();
-		expect(
-			(await readFile(join(root, "settled-uploads.txt"), "utf8")).trim().split("\n"),
-		).toHaveLength(3);
-		expect(calls.some((call) => call.args[0] === "bunny" && call.args.includes("upload"))).toBe(
-			true,
-		);
-		expect(
-			calls.some(
-				(call) =>
-					call.args[0] === "bunny" &&
-					(call.args.includes("index.html") || call.args[1] === "api"),
-			),
-		).toBe(false);
-		expect(
-			calls.some(
-				(call) =>
-					call.args[0] === "curl" && call.args.at(-1)?.endsWith("/publication/activate"),
-			),
-		).toBe(false);
+		expect(calls.some((call) => call.args.includes("apply"))).toBe(true);
+		expect(calls.some((call) => call.args[0] === "publisher")).toBe(true);
 	});
 
-	it("keeps HTML unpublished when API publication activation fails after complete media upload", async () => {
-		await prepareDeployFn(root);
-		await expect(
-			runFn(
-				"deploy",
-				[
-					"dev",
-				],
-				{
-					FAIL_WEB_ACTIVATION: "1",
-				},
-			),
-		).rejects.toThrow();
-		const calls = await callsFn();
-		expect(
-			calls.some(
-				(call) =>
-					call.args[0] === "curl" && call.args.at(-1)?.endsWith("/publication/activate"),
-			),
-		).toBe(true);
-		expect(
-			calls.some(
-				(call) =>
-					call.args[0] === "bunny" &&
-					(call.args.includes("index.html") || call.args[1] === "api"),
-			),
-		).toBe(false);
-	});
-
-	it("builds without decrypted credentials and uploads all assets before HTML across all four sites", async () => {
+	it("builds without decrypted credentials and passes exact Terraform metadata to one publisher", async () => {
 		await prepareDeployFn(root);
 		await runFn("deploy", [
 			"dev",
 		]);
 		const calls = await callsFn();
 		const builds = calls.filter((call) => call.args[0] === "vite");
-		expect(builds).toHaveLength(7);
+		expect(builds).toHaveLength(8);
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
-		const uploads = calls.filter(
-			(call) => call.args[0] === "bunny" && call.args[1] === "storage",
+		const publisher = calls.find((call) => call.args[0] === "publisher");
+		expect(publisher).toEqual({
+			args: [
+				"publisher",
+				"dev",
+			],
+			env: {
+				BUNNYNET_API_KEY: "fixture-provider-key",
+			},
+		});
+		expect(calls.findIndex((call) => call.args[0] === "publisher")).toBeGreaterThan(
+			calls.findIndex((call) => call.args.includes("apply")),
 		);
-		expect(uploads.map((call) => call.args[call.args.indexOf("--to") + 1])).toEqual([
-			"asset.js",
-			"asset.js",
-			"asset.js",
-			"asset.js",
-			`content/publication-receipts/${createHash("sha256").update("{}").digest("hex")}.json`,
-			"index.html",
-			"index.html",
-			"index.html",
-			"index.html",
+		expect(
+			JSON.parse(await readFile(join(root, "publisher-config.json"), "utf8")),
+		).toMatchObject({
+			environment: "dev",
+			prefix: "fixture",
+			outputDirectory: join(await realpath(root), ".out/web/dev"),
+			publicationFile: join(await realpath(root), ".out/web-data/dev/publication.json"),
+			apiUrl: "https://api.dev.example.test",
+			storage: {
+				my: {
+					bucket: "fixture-dev-my",
+					id: 101,
+					pullzone: 11,
+				},
+				pack: {
+					bucket: "fixture-dev-pack",
+					id: 104,
+					pullzone: 14,
+				},
+			},
+		});
+		const packFiles = await readFile(join(root, ".out/web/dev/pack.files"), "utf8");
+		expect(packFiles).toContain("public/publication-receipts/");
+		expect(packFiles).toContain("public/website/pack.json");
+		expect(packFiles).toContain("protected/health.json");
+		expect(await readFile(join(root, ".out/web/dev/game.files"), "utf8")).not.toContain(
+			"/public/",
+		);
+		expect(calls.some((call) => call.args[0] === "bunny")).toBe(false);
+	});
+	it("plans prepared uploads without applying infrastructure or exposing other credentials", async () => {
+		await prepareDeployFn(root);
+		await runFn("web-build", [
+			"dev",
 		]);
-		expect(uploads.map((call) => call.args[call.args.indexOf("--zone") + 1])).toEqual([
-			"100",
-			"101",
-			"102",
-			"103",
-			"103",
-			"100",
-			"101",
-			"102",
-			"103",
+		await writeFile(join(root, "calls.jsonl"), "");
+		await runFn("web-publish-plan", [
+			"dev",
 		]);
-		const activation = calls.findIndex(
-			(call) =>
-				call.args[0] === "curl" && call.args.at(-1)?.endsWith("/publication/activate"),
+		const calls = await callsFn();
+		expect(calls.find((call) => call.args[0] === "publisher")).toEqual({
+			args: [
+				"publisher",
+				"dev",
+				"--plan",
+			],
+			env: {
+				BUNNYNET_API_KEY: "fixture-provider-key",
+			},
+		});
+		expect(calls.some((call) => call.args.includes("apply") || call.args[0] === "vite")).toBe(
+			false,
 		);
-		const receipt = calls.findIndex(
-			(call) =>
-				call.args.includes("upload") &&
-				call.args.some((value) => value.includes("content/publication-receipts/")),
-		);
-		const firstHtml = calls.findIndex(
-			(call) => call.args.includes("upload") && call.args.includes("index.html"),
-		);
-		expect(activation).toBeGreaterThan(receipt);
-		expect(firstHtml).toBeGreaterThan(activation);
-		expect(calls.slice(-4).map((call) => call.args[2])).toEqual([
-			"POST",
-			"POST",
-			"POST",
-			"POST",
-		]);
 	});
 });

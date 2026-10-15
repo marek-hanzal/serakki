@@ -2,8 +2,10 @@
 
 This standalone Mini project owns the website's authored gameplay, Images,
 Artwork and Music. The website uses the canonical config compiler and reference
-validation directly, then publishes imported source media with website-owned
-lossy AVIF compression and rendition sizing. Website preparation never creates or extracts a Serapack.
+validation directly, then publishes its own hosted pack using the same producer,
+manifest and reader as the real browser Game. The site selects quality-60 AVIF
+delivery; imported originals remain unchanged. Pack media/manifests live on the
+independent Pack host, while native portable directory output remains unchanged.
 
 There is no binding JSON in Project → Introduction. The gallery selects exactly
 one Item with each Title `discovery-01` through `discovery-04`, in that order.

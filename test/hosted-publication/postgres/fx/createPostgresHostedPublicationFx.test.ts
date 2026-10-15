@@ -1,6 +1,7 @@
 import { createServer } from "node:http";
+import { createHash } from "node:crypto";
 import { Clock, Effect, Result } from "effect";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { activateHostedPublicationFx } from "~/hosted-publication/fx/activateHostedPublicationFx";
 import { createPostgresHostedPublicationFx } from "~/hosted-publication/postgres/fx/createPostgresHostedPublicationFx";
 import { createPostgresProjectRepositoryFx } from "~/project-authoring/postgres/fx/createPostgresProjectRepositoryFx";
@@ -29,11 +30,20 @@ const publicationFx = (id: string, hash: string) =>
 			resources: editorTestPayload.resources,
 		});
 		const payload = serializeProjectFn(project);
-		const resources = project.resources.map(({ uid, type }) => ({
-			uid,
-			type,
-			url: `https://assets.test/${hash}/${uid}`,
+		const resources = project.resources.map((resource) => ({
+			...resource,
+			url: `https://assets.test/${hash}/${resource.uid}`,
 		}));
+		const pack = JSON.stringify({
+			projectId: id,
+			version: "1.0",
+			serakki: editorTestPayload.serakki,
+			projectRevision: project.revision,
+			config: payload.config,
+			resources,
+		});
+		const packHash = createHash("sha256").update(pack).digest("hex");
+		const packUrl = `https://assets.test/releases/${packHash}/pack.json?manifest=${encodeURIComponent(pack)}`;
 		return {
 			games: [
 				{
@@ -43,15 +53,14 @@ const publicationFx = (id: string, hash: string) =>
 						source: "bundled",
 						isDefault: true,
 						overridesBundled: false,
-						contentHash: hash,
+						contentHash: packHash,
 						title: project.title,
 						runtime: project.config.meta.runtime,
 						version: "1.0",
 						serakki: editorTestPayload.serakki,
 						projectRevision: project.revision,
 					},
-					config: payload.config,
-					resources,
+					packUrl,
 				},
 			],
 			projects: [
@@ -68,6 +77,16 @@ const publicationFx = (id: string, hash: string) =>
 		};
 	});
 
+const fetchManifestFn: typeof fetch = async (input) => {
+	const url = new URL(input instanceof Request ? input.url : input.toString());
+	const manifest = url.searchParams.get("manifest");
+	return manifest === null
+		? new Response(null, {
+				status: 404,
+			})
+		: new Response(manifest);
+};
+
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admission", () => {
 	it("rejects an unmigrated database without creating tables during capability construction or reads", async () => {
 		await Effect.runPromise(
@@ -83,7 +102,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 					const saves = yield* createPostgresGameSaveStorageFx({
 						database,
 					});
-					const publication = yield* createPostgresHostedPublicationFx(database);
+					const publication = yield* createPostgresHostedPublicationFx(
+						database,
+						fetchManifestFn,
+					);
 					const operations: readonly Effect.Effect<unknown, unknown>[] = [
 						projects.listProjectsFx,
 						saves.listFx({
@@ -111,7 +133,8 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 			Effect.scoped(
 				Effect.gen(function* () {
 					const { pool, database } = yield* createTestPostgresFx();
-					const storage = yield* createPostgresHostedPublicationFx(database);
+					const fetchFn = vi.fn(fetchManifestFn);
+					const storage = yield* createPostgresHostedPublicationFx(database, fetchFn);
 					const first = yield* publicationFx("first", "a".repeat(64));
 					const exactId = "game/\u0000\uD800";
 					const exact = yield* publicationFx(exactId, "b".repeat(64));
@@ -132,8 +155,11 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 						"first",
 						exactId,
 					]);
+					expect(fetchFn).not.toHaveBeenCalled();
 					expect((yield* storage.readGameFx(exactId))[0]?.config.meta.id).toBe(exactId);
+					expect(fetchFn).toHaveBeenCalledOnce();
 					expect(yield* storage.readGameFx("game/\u0000\uFFFD")).toEqual([]);
+					expect(fetchFn).toHaveBeenCalledOnce();
 					const lengths = yield* Effect.tryPromise(() =>
 						pool.query<{
 							descriptors: number;
@@ -164,14 +190,17 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 						database,
 						publishResourceFx: () => Effect.die("Unexpected generated resource upload"),
 					});
-					const storage = yield* createPostgresHostedPublicationFx(database);
+					const storage = yield* createPostgresHostedPublicationFx(
+						database,
+						fetchManifestFn,
+					);
 					const firstHash = "a".repeat(64);
 					const nextHash = "b".repeat(64);
 					const first = yield* publicationFx("first", firstHash);
 					const next = yield* publicationFx("next", nextHash);
 					let receiptHash = firstHash;
 					const server = createServer((request, response) => {
-						if (request.url !== `/content/publication-receipts/${receiptHash}.json`) {
+						if (request.url !== `/public/publication-receipts/${receiptHash}.json`) {
 							response.writeHead(404).end();
 							return;
 						}
@@ -207,7 +236,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 							candidate,
 							expectedHash: hash,
 							requestedHash: hash,
-							gameOrigin: `http://127.0.0.1:${address.port}`,
+							packOrigin: `http://127.0.0.1:${address.port}`,
 							persistFx: storage.activateFx,
 						});
 					expect(yield* storage.listGamesFx).toEqual([]);
@@ -269,7 +298,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted publication admi
 						database,
 						publishResourceFx: () => Effect.die("Unexpected generated resource upload"),
 					});
-					const storage = yield* createPostgresHostedPublicationFx(database);
+					const storage = yield* createPostgresHostedPublicationFx(
+						database,
+						fetchManifestFn,
+					);
 					const hash = "c".repeat(64);
 					const candidate = yield* publicationFx("atomic", hash);
 					yield* Effect.tryPromise(() =>

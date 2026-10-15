@@ -1,7 +1,7 @@
 const activeCodePattern = "^(?:src|electron|shared|web/[^/]+/(?:src|build))(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test|web/[^/]+/(?:src|build))(?:/|$)";
 const repositoryToolingPattern =
-	"^(?:src/(?:serakki-utils|translation-tooling|database-migration|application-build/(?:plugin|config))|web/[^/]+/build)(?:/|$)";
+	"^(?:src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|application-build/(?:plugin|config))|web/[^/]+/build)(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
 const applicationEntrypointPattern = "^src/(?:main|createSerakkiRouterFx|_route)[.]tsx?$";
 const fnOperationPattern = "^(?:src|web/[^/]+/(?:src|build))/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
 const fxOperationPattern = "^(?:src|web/[^/]+/(?:src|build))/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
@@ -33,10 +33,10 @@ module.exports = {
 		{
 			name: "application-does-not-import-web",
 			comment:
-				"Hosted targets may reuse application owners; other repository code and tooling never import web code or resources, including type-only imports.",
+				"Hosted targets may reuse application owners; application and tooling never import web code or resources, including type-only imports. Tests may exercise their web owner.",
 			severity: "error",
 			from: {
-				pathNot: "^web(?:/|$)",
+				pathNot: "^(?:web|test)(?:/|$)",
 			},
 			to: {
 				path: "^web(?:/|$)",
@@ -64,7 +64,9 @@ module.exports = {
 					"^electron/builder/beforeBuild[.]mjs$",
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/database-migration/script/migrate[.]ts$",
+					"^src/web-deployment/script/publish[.]ts$",
 					"^src/application-build/config/MigrationViteConfig[.]ts$",
+					"^src/application-build/config/WebPublisherViteConfig[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:electron[.]vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",

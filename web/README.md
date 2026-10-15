@@ -4,6 +4,7 @@
 schemas, UI, and HTTP contracts remain in the repository's root `src/`.
 Targets import those exact owners directly; root application/native code and
 tooling never import anything from `web/`, including resources and erased types.
+Tests under `test/` may exercise their hosted target directly.
 [Dependency Cruiser](../.dependency-cruiser.cjs) enforces this direction.
 
 | Target | Responsibility | Current state |
@@ -48,18 +49,34 @@ and native directory capabilities are absent in this first hosted composition.
 
 `argc web-build dev|prod` builds/typechecks all four frontends, prepares canonical
 Serakki/Mini publication metadata and media, bundles the Hono API and standalone
-SQL migration program, and validates the
+SQL migration program and static publisher, and validates the
 dependency graph. Outputs live in `.out/web/<environment>/<target>`. No provider
 credentials enter build tools. `site` retains the existing `website-*` commands.
 [`prepareHostedPublicationFx`](../src/hosted-publication/fx/prepareHostedPublicationFx.ts)
-stages immutable media by content hash, deduplicated across both games. Only
-metadata/config enters the API bundle; media bytes go directly through Bunny.
+uses the same [`pack producer`](../src/hosted-publication/fx/writeHostedPackFx.ts)
+as the landing page. Game and Site ship clients; hosted gameplay media/manifests
+live separately in `.out/web/<environment>/pack`. Each public project has
+`public/<encoded-project-id>/media/<body-hash>.<extension>` and immutable
+`releases/<manifest-hash>/pack.json` beneath that same project prefix. Config
+changes create a new small manifest without changing media addresses. Identical
+media is deduplicated within a project, preserving future project access scopes.
+The API stores active catalog descriptors and pack URLs; reading a game fetches
+and validates its exact manifest with the shared
+[`reader`](../src/game-pack/fx/readGamePackFx.ts). The landing uses that reader
+before its interactive Game/Editor admission; its prerendered copy and images
+use the same build-produced metadata. Landing packs are absent from the Game catalog.
+Initial Editor seeds remain metadata in the API build; media bytes go through Bunny.
 API-generated placeholder resources use private S3 and signed delivery URLs.
 
 `argc deploy dev|prod` is the common release entrypoint. It builds every target
 before changing cloud resources, applies the environment's Terraform (including
-the API deployment), uploads non-HTML files in batches of four across all static
-targets before HTML. The new Function starts with a pending publication;
+the API deployment), then compares local SHA-256 hashes and lengths with Bunny's
+directory listings. The standalone
+[`publisher`](../src/web-deployment/fx/publishWebFx.ts) uploads only missing or
+changed files; absent or invalid remote checksums require an upload. Comparison
+uses current remote metadata, without a local upload cache. Non-HTML uploads run
+in batches of four across all static targets before HTML.
+The new Function starts with a pending publication;
 API catalog reads retain the PostgreSQL active publication. Only after all assets
 succeed does the publisher upload the immutable readiness receipt, activate that
 candidate through the API, publish HTML and purge the Bunny pull-zone caches.
@@ -67,6 +84,20 @@ Each failed batch is drained before publication stops; HTML and cache purge neve
 follow a failed asset upload. Old files remain available to open tabs. This is a coordinated command, not an
 atomic transaction across CDN hosts; HTML publication or purge failure can leave
 a partial release.
+Successful retries always activate the candidate and purge all five zones, even
+when every file already matches, so an interrupted activation or purge can recover.
+`argc web-publish-plan dev|prod` compares an already prepared build with live Bunny
+metadata and reports files/bytes to upload and skip. It performs no Terraform
+apply, uploads, activation or cache purge; run `argc web-build <environment>` first.
+
+`pack.dev.serakki.dev` and `pack.serakki.dev` share the delivery layout:
+`/public/` is anonymous; every other path requires a Bunny token. Terraform
+enables zone-wide protection with an exact `/public/*` Edge Rule exception.
+Serakki, Mini and the landing currently publish only public packs. `/protected/`
+has no games yet; player authentication, grants and token renewal are future work.
+The first pre-pack catalog cutover cannot load obsolete database payloads until
+the new publication activates. Projects and saves are retained. Subsequent
+pack-based deployments preserve the previous active catalog on upload failure.
 
 The pinned fork in `../terraform-provider-neon` owns Function deployments, managed
 Better Auth and custom-domain registration. Terraform feeds its returned CNAME

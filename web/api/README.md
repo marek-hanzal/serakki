@@ -40,17 +40,19 @@ and its SHA-256 of the exact file bytes. A newly deployed bundle is only a
 candidate. `/api/games/list` and `/read` always read the active database
 publication; before first activation the catalog is empty. After media upload,
 `POST /api/publication/activate` with `{ "hash": "<candidate SHA-256>" }` verifies
-`SERAKKI_GAME_ORIGIN/content/publication-receipts/<hash>.json` using a bounded metadata
+`SERAKKI_PACK_ORIGIN/public/publication-receipts/<hash>.json` using a bounded metadata
 GET, then atomically activates metadata and inserts initial Editor seeds.
 Missing receipts return 424; another candidate hash returns 409. Existing edits
 and durable deletion markers prevent later activation from replacing or
 resurrecting seeded projects.
 First insertion stamps seed creation/update time from the injected Clock.
 Catalog listing reads only persisted descriptors, and loading a game reads its
-own admitted snapshot. Activation publishes those projections atomically with
+immutable Pack manifest through the shared hash/project-checked reader. Database
+game rows retain descriptors and manifest URLs, without a second mutable config
+copy. Activation publishes those projections atomically with
 the canonical publication and initial project seeds.
 
-Published media URLs point directly to Game CDN assets. `/api/media/editor`
+Published media URLs point directly to project-scoped Pack CDN assets. `/api/media/editor`
 checks the exact resource/version and redirects to its CDN URL or a presigned
 private S3 GET. Creating a fresh project publishes only its tiny canonical
 placeholder Hero through S3 with one attempt and a ten-second abort timeout.
@@ -59,7 +61,7 @@ registration, Build, MCP and optimization are unavailable in this hosted
 composition. Node never proxies user media or performs image/audio conversion.
 
 Runtime configuration is `DATABASE_URL` plus `SERAKKI_MY_ORIGIN`,
-`SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN` and
+`SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN`, `SERAKKI_PACK_ORIGIN` and
 `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
 CORS permits only the three configured product origins and supports the existing
 credentialed HTTP client. Neon injects the database URL; Terraform supplies

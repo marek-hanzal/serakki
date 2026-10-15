@@ -1,10 +1,6 @@
 import { Effect } from "effect";
 import { createDemoGameFx } from "../../demo-game/fx/createDemoGameFx";
-import {
-	readWebsiteResourceUrlFn,
-	websitePlayground,
-} from "../../playground/config/websitePlayground";
-import { readPlaygroundConfigFn } from "../../playground/fn/readPlaygroundConfigFn";
+import { websitePlayground } from "../../playground/config/websitePlayground";
 import {
 	readWebsiteTemplateFn,
 	type WebsiteBoardSlot,
@@ -24,9 +20,7 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 			if (templateUid === undefined)
 				return yield* Effect.fail(new Error(`Missing named Template ${demo}.`));
 			return yield* createDemoGameFx({
-				config: readPlaygroundConfigFn(websitePlayground.config, templateUid),
-				resources: websitePlayground.resources,
-				getResourceUrlFn: readWebsiteResourceUrlFn,
+				templateUid,
 				onFailureFn,
 			});
 		}),

@@ -409,13 +409,19 @@ Decorative props have no ambient movement. Footer lighting is static.
 ## Authored playground and media
 
 [`game/serakki-web`](../../game/serakki-web/README.md) is the only authored game input.
-The website compiles and validates its authored project through the same application
-owners as CLI `game validate`, directly from its source directory. The
-compiled config, resource catalog, version/revision and web bindings become
-`.out/website-playground/data.json`, injected into both browser builds. Gameplay
-values come from the canonical compiler; media comes directly from imported
-project resources. Resource-library titles come from project sidecars. Published
-resource sizes and content versions describe the actual served bytes.
+The website admits its source directory through `readGameDirectoryFx` and publishes
+it with the same `writeHostedPackFx` producer as hosted Game. Its immutable manifest
+lives under `pack.dev.serakki.dev/public/<project-id>/releases/<hash>/pack.json`
+for dev and `pack.serakki.dev` for prod; media lives under that project's
+`media/<hash>.<ext>` path. The compiled config, published
+resource catalog, exact release hash/URL and web bindings become
+`.out/website-playground/data.json`, injected into both browser builds for prerendered
+copy and native image URLs. Board, production and Editor acquisitions fetch that
+manifest through `readGamePackFx` and verify its exact bytes and project identity
+before creating a session or memory project. Gameplay values come from the canonical
+compiler; media comes directly from imported project resources. Resource-library
+titles come from project sidecars. Published resource sizes and content versions
+describe the actual served bytes.
 
 The illustration strip selects exactly one Item with each Title, `discovery-01`
 through `discovery-04`, in that order. `playground/fn/readWebsiteDiscoveryFn.ts`
@@ -429,8 +435,8 @@ Each role selects exactly one Image whose authored `Title` matches it, such as
 also remain resource metadata in optimized game directories; the website reads the same
 source titles directly. Only Images participate, so an Artwork with the same
 title cannot select a page illustration. Extra Images may remain unused.
-UIDs retain resource identity. The website owns compression and layout;
-publication URLs derive from title, UID and published bytes. `animal` and `animal-corrupted`
+UIDs retain resource identity. The website selects its compression quality and owns
+layout; the common pack producer derives publication URLs from final bytes. `animal` and `animal-corrupted`
 are interchangeable normal/corrupted poses.
 
 There are no authored UID maps for boards or lines. The website names its own slots:
@@ -469,12 +475,11 @@ Native Editor exit reloads only this frame; changes last for that document lifet
 
 Large illustrations are Images rather than Artwork so the packer's 512px limit does
 not resize them. The source project also owns the author portrait and Hero.
-`build/fx/writeWebsiteMediaFx.ts` publishes one AVIF per imported visual and
-unchanged Ogg/Opus under `/media/playground`. All web Artwork and Images are
-encoded directly from authored sources as lossy 4:4:4 AVIF at quality 60 and
-effort 2, retaining alpha. Board Artwork keeps its existing 512px ceiling;
-Images keep their source dimensions. Landing illustrations, Boards and the
-browser Editor share the same published resource URL. There are no role-specific
+`writeHostedPackFx` publishes one AVIF per imported visual and unchanged Ogg/Opus
+into the standalone pack tree. Website preparation requests lossy 4:4:4 AVIF at
+quality 60 and effort 2, retaining alpha. Board Artwork keeps its existing 512px
+ceiling; Images keep their source dimensions. Landing illustrations, Boards and
+the browser Editor share the same published resource URL. There are no role-specific
 size variants, mobile candidates or `srcset`; CSS owns displayed dimensions.
 `ArtworkImage` renders a native `img`, and offscreen variant decoding loads
 that same source.
@@ -486,24 +491,19 @@ priority still wins. Native image markup remains available without JavaScript.
 Both discovery compositions pass native lazy loading to the shared `ItemArtwork`,
 including composite layers, so SSR does not preload their below-the-fold images.
 Imported visuals and audio use the SHA-256 of their final published bytes in the
-filename. Preparation returns one exact URL per resource; both compositions and
-offscreen decoding consume that catalog instead of reconstructing filenames. A byte change changes
-the URL even when UID, Title and dimensions stay the same. Hosting still owns
-cache headers; hashed filenames alone do not enable long-lived immutable caching.
-Unicorn/Icon generate Mini's JPEG illustration, PNG icons and ICO. The social
-Board screenshot is copied unchanged from `web/site/public`, without a game project
-or screenshot capture dependency during build. These
-presentation formats and sizes never feed back into authored resources.
-The private `writeCompressedImageFx` in the web media writer owns this single
-compression recipe; it does not change authored files, game packaging or the shared
-lossless delivery operation. CLI and Editor imports convert image inputs and check
-only square Artwork dimensions; web delivery trusts those source bytes.
-The existing content-addressed visual cache lives in
-`.out/cache/website-media/renditions`, outside the recreated playground tree.
-Keys bind source bytes, target width, the compression recipe, web policy and Sharp/codec versions;
-cached checksums detect damaged derived entries without revalidating media.
-Every preparation still compiles and validates config/references and logs
-phase durations plus encode hit/miss and original audio copy counts.
+filename. The pack manifest returns one exact URL per resource; both compositions
+and offscreen decoding consume that catalog instead of reconstructing filenames.
+A byte change changes the URL even when UID, Title and dimensions stay the same.
+Hosting owns cache headers. `build/fx/writeWebsiteMediaFx.ts` generates only the
+site-specific Mini JPEG illustration, PNG icons and ICO from the Unicorn/Icon.
+The social Board screenshot is copied unchanged from `web/site/public`, without a
+game project or screenshot capture dependency during build. These presentation
+formats and sizes never feed back into authored resources.
+The common pack producer owns media compression and its content-addressed visual
+cache under `.out/cache/website-media/renditions`, outside the recreated playground
+tree. Keys bind source bytes, target width, compression recipe and Sharp/codec
+versions; cached checksums detect damaged derived entries. Every preparation still
+compiles and validates config/references and logs phase durations.
 
 Board presentation always uses the live canonical session. A fixed frame and one
 loading message reserve space until admission; no screenshot or generated poster stands
@@ -539,8 +539,13 @@ canonical production controls. It disables immediately on Space changes and
 leaves after the Board's 360ms transition. Game demos allow gameplay controls
 without starting audio playback. Each Board document and the Editor iframe own
 their own renderer host in separate documents.
-Prepared browser data and public media live under `.out/website-playground`; Vite
-publishes the staged public tree. `web/site/public` retains native documents and the local OpenAI
+Prepared browser data and the independent pack tree live under
+`.out/website-playground`. Hosted builds set `SERAKKI_PACK_ORIGIN` and publish only
+site-specific public files through Vite; pack bytes are staged separately for the
+pack zone. Standalone commands need no cloud: when that variable is absent,
+preparation uses `http://127.0.0.1:4173/__packs` (the preview command supplies its
+selected port) and copies the pack under the local public tree's `__packs` mount.
+`web/site/public` retains native documents and the local OpenAI
 vector logo. The logo links to ChatGPT and comes from the
 [official logo pack](https://cdn.openai.com/brand/OpenAI-Logos-2025.zip), under OpenAI's
 [brand guidelines](https://openai.com/brand/), without suggesting endorsement.
@@ -570,9 +575,9 @@ automatic download or general GitHub release-page link in the player flow.
 ## Validation boundaries
 
 The website imports exact application owners through `~/*`; the application never
-imports website content. The website has no automated tests or content checkers.
-The owner accepts public copy and appearance. Biome, TypeScript, Dependency Cruiser
-and jscpd remain shared source gates. DC permits only Start's generated two-file
+imports website content. Website tests protect shared manifest admission into Game
+and Editor; they do not check public copy or appearance. The owner accepts those.
+Biome, TypeScript, Dependency Cruiser and jscpd remain shared source gates. DC permits only Start's generated two-file
 type registration cycle between `_route.ts` and `router.tsx`; authored runtime
 cycles remain forbidden. Local `argc deploy dev|prod` builds all hosted targets,
 applies Terraform, publishes static outputs to Bunny and purges their caches.

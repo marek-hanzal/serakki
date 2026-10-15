@@ -270,7 +270,7 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 					candidate,
 					expectedHash: publicationHash,
 					requestedHash: context.req.valid("json").hash,
-					gameOrigin: env.SERAKKI_GAME_ORIGIN,
+					packOrigin: env.SERAKKI_PACK_ORIGIN,
 					persistFx: activePublication.activateFx,
 				}).pipe(
 					Effect.match({

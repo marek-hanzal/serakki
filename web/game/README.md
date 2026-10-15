@@ -23,13 +23,16 @@ returns.
 
 `VITE_SERAKKI_API_URL` is the finite Hono API base ending in `/api`;
 `VITE_SERAKKI_MY_URL` is the My origin. The API supplies canonical catalog,
-resource URLs, save bytes and preferences from the shared development sandbox.
+resource URLs, save bytes and preferences from shared persisted data.
 It acknowledges client open/close without exclusivity; Game requests no event
 stream or media grants. Authentication and tenancy are outside this initial target.
 
 `argc web-target-build dev|prod|local game` builds and typechecks this target.
-Root publication staging supplies complete Serakki/Mini config and media; this
-target does not use the public site's curated demo data. Local Game runs at
-`http://127.0.0.1:4175`, with the API at `http://127.0.0.1:4177/api`.
+This output contains only the Game client, with no bundled game content. The API
+catalog identifies current public games and resolves each selected immutable
+manifest from `pack.*`; media loads directly from that Pack host. The landing
+has its own pack and is absent from the Game catalog. Local Game runs at
+`http://127.0.0.1:4175`, with the API at `http://127.0.0.1:4177/api` and
+`argc web-pack-preview` serving packs at port 4178.
 
 See [`../README.md`](../README.md) for dependency direction and release commands.

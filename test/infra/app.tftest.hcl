@@ -45,6 +45,33 @@ run "wrong_account_dns_is_rejected" {
   expect_failures = [data.bunnynet_dns_zone.app]
 }
 
+run "pack_delivery_is_closed_except_its_exact_public_prefix" {
+  command = apply
+
+  assert {
+    condition     = bunnynet_pullzone.public["pack"].token_auth_enabled && bunnynet_pullzone.public["pack"].cors_enabled && contains(bunnynet_pullzone.public["pack"].cors_extensions, "json")
+    error_message = "Pack manifests/media require token protection by default and browser CORS."
+  }
+
+  assert {
+    condition     = bunnynet_pullzone_edgerule.public_packs.enabled && bunnynet_pullzone_edgerule.public_packs.action == "DisableTokenAuthentication" && bunnynet_pullzone_edgerule.public_packs.pullzone == bunnynet_pullzone.public["pack"].id
+    error_message = "The anonymous exception must belong only to the pack pull zone."
+  }
+
+  assert {
+    condition = length(bunnynet_pullzone_edgerule.public_packs.triggers) == 1 && bunnynet_pullzone_edgerule.public_packs.triggers[0].type == "Url" && bunnynet_pullzone_edgerule.public_packs.triggers[0].match_type == "MatchAny" && toset(bunnynet_pullzone_edgerule.public_packs.triggers[0].patterns) == toset([
+        "https://${local.hosts.pack}/public/*",
+        "https://${bunnynet_pullzone.public["pack"].name}.${bunnynet_pullzone.public["pack"].cdn_domain}/public/*",
+      ]) && bunnynet_pullzone_edgerule.public_packs.triggers[0].parameter1 == null && bunnynet_pullzone_edgerule.public_packs.triggers[0].parameter2 == null
+    error_message = "Anonymous delivery must match only /public/* on exact zone hosts, never a nested protected path."
+  }
+
+  assert {
+    condition     = alltrue([for key, zone in bunnynet_pullzone.public : key == "pack" || !zone.token_auth_enabled])
+    error_message = "Application documents must remain publicly readable."
+  }
+}
+
 run "migration_execution_is_mocked" {
   command = apply
 

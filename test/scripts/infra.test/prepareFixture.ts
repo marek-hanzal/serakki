@@ -26,6 +26,7 @@ export const prepareDeployFn = async (root: string) => {
 					my: "my.dev",
 					studio: "studio.dev",
 					game: "game.dev",
+					pack: "pack.dev",
 					api: "api.dev",
 				},
 			},

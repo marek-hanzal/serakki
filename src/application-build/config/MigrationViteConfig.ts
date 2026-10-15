@@ -1,30 +1,18 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { StandaloneNodeViteConfig } from "./StandaloneNodeViteConfig";
 
 /** A standalone Node runner is built with the API; only deployment receives its database URL. */
 export default defineConfig({
-	envDir: false,
-	publicDir: false,
-	resolve: {
-		alias: {
-			"~": fileURLToPath(new URL("../../", import.meta.url)),
-		},
-	},
-	ssr: {
-		noExternal: true,
-	},
+	...StandaloneNodeViteConfig,
 	build: {
+		...StandaloneNodeViteConfig.build,
 		ssr: fileURLToPath(new URL("../../database-migration/script/migrate.ts", import.meta.url)),
-		target: "node24",
-		minify: false,
 		rolldownOptions: {
+			...StandaloneNodeViteConfig.build.rolldownOptions,
 			external: [
 				"pg-native",
 			],
-			output: {
-				entryFileNames: "migrate.mjs",
-				codeSplitting: false,
-			},
 		},
 	},
 });

@@ -964,6 +964,7 @@ website-format() {
 # @cmd Build current website source and serve the static documents
 # @option --port=4173 Static preview port
 website-preview() {
+	export SERAKKI_WEBSITE_PREVIEW_PORT="${argc_port:-4173}"
 	website-build
 	python3 -m http.server "${argc_port:-4173}" --bind 127.0.0.1 --directory .out/website/client
 }
@@ -1089,6 +1090,7 @@ _web_environment() {
 		export VITE_SERAKKI_MY_URL=http://127.0.0.1:4174
 		export VITE_SERAKKI_GAME_URL=http://127.0.0.1:4175
 		export VITE_SERAKKI_STUDIO_URL=http://127.0.0.1:4176
+		export SERAKKI_PACK_ORIGIN=http://127.0.0.1:4178
 	else
 		domain="$(jq -er '.domain' infra/app.json)" || return $?
 		for target in api my game studio; do
@@ -1101,6 +1103,10 @@ _web_environment() {
 				studio) export VITE_SERAKKI_STUDIO_URL="$origin" ;;
 			esac
 		done
+	fi
+	if [[ "$environment" != local ]]; then
+		name="$(jq -er --arg environment "$environment" '.dns[$environment].pack' infra/app.json)" || return $?
+		export SERAKKI_PACK_ORIGIN="https://$name.$domain"
 	fi
 	export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
 }
@@ -1118,9 +1124,6 @@ web-target-build() (
 	output="$PWD/.out/web/$environment/$target"
 	vite build --config "web/$target/vite.config.ts" --outDir "$output" --emptyOutDir
 	tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
-	if [[ "$target" == game && -d ".out/web-data/$environment/content" ]]; then
-		cp -R ".out/web-data/$environment/content" "$output/content"
-	fi
 )
 
 # @cmd Build and preview one hosted frontend against the local API
@@ -1161,6 +1164,16 @@ web-migration-build() (
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
+# @cmd Build the incremental static publisher without cloud credentials
+# @arg environment! Target environment: dev or prod
+web-publisher-build() (
+	local environment
+	_infra_target web-publisher-build "$@" || return $?
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
+	vite build --config src/application-build/config/WebPublisherViteConfig.ts --outDir "$PWD/.out/web/$environment/publisher" --emptyOutDir
+)
+
 # @cmd Prepare canonical hosted game and Editor publication inputs and media
 # @arg environment! Target environment: dev, prod or local
 web-prepare() (
@@ -1169,7 +1182,26 @@ web-prepare() (
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
 	_web_environment "$environment" || return $?
-	run_repo_utils web-publication --game-origin "$VITE_SERAKKI_GAME_URL" --output "$PWD/.out/web-data/$environment"
+	run_repo_utils web-publication --pack-origin "$SERAKKI_PACK_ORIGIN" --output "$PWD/.out/web-data/$environment"
+)
+
+# @cmd Serve prepared local game packs for all hosted previews
+web-pack-preview() (
+	_infra_no_arguments web-pack-preview "$@"
+	if [[ ! -d .out/web-data/local/pack ]]; then
+		echo 'Run argc web-prepare local first.' >&2
+		return 1
+	fi
+	node --input-type=module <<'NODE'
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+const app = new Hono();
+app.use("*", cors());
+app.use("*", serveStatic({ root: ".out/web-data/local/pack" }));
+serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4178 }, () => console.log("Serakki packs: http://127.0.0.1:4178"));
+NODE
 )
 
 # @cmd Activate prepared local publication after the Game and API previews are running
@@ -1222,17 +1254,25 @@ web-build() (
 			return 1
 		fi
 	done
+	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment"
 	rm -rf "$output"
 	mkdir -p "$output/site"
 	website-build
 	cp -R .out/website/client/. "$output/site/"
 	web-prepare "$environment"
+	mkdir -p "$output/pack"
+	cp -R ".out/web-data/$environment/pack/." "$output/pack/"
+	cp -R .out/website-playground/pack/. "$output/pack/"
+	mkdir -p "$output/pack/public" "$output/pack/protected"
+	printf '{"status":"ok"}\n' >"$output/pack/public/health.json"
+	cp "$output/pack/public/health.json" "$output/pack/protected/health.json"
 	for target in my studio game; do
 		web-target-build "$environment" "$target"
 	done
 	web-target-build "$environment" api
 	web-migration-build "$environment"
+	web-publisher-build "$environment"
 	if [[ ! -f "$output/api/index.mjs" ]]; then
 		echo 'Missing bundled Neon API. No files were uploaded.' >&2
 		return 1
@@ -1252,8 +1292,8 @@ const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }]
 await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
 NODE
 	dependency_check
-	for target in site my studio game; do
-		if [[ ! -f "$output/$target/index.html" ]]; then
+	for target in site my studio game pack; do
+		if [[ "$target" != pack && ! -f "$output/$target/index.html" ]]; then
 			printf 'Missing %s/index.html. No files were uploaded.\n' "$target" >&2
 			return 1
 		fi
@@ -1272,75 +1312,46 @@ deploy() (
 	_infra_require_backend || return $?
 	# SOPS launches only the publisher; build tools never receive decrypted credentials.
 	infra-apply "$environment"
-	export -f _web_publish _web_wait_uploads
+	export -f _web_publish
 	sops exec-env infra/secrets.enc.json "bash -c '_web_publish $environment'"
+)
+
+# @cmd Compare a prepared web build with Bunny without applying or publishing
+# @arg environment! Target environment: dev or prod
+web-publish-plan() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	_infra_target web-publish-plan "$@" || return $?
+	if [[ ! -f ".out/web/$environment/publisher/publish.mjs" ]]; then
+		printf 'Missing prepared publisher. Run argc web-build %s first.\n' "$environment" >&2
+		return 1
+	fi
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	export -f _web_publish
+	sops exec-env infra/secrets.enc.json "bash -c '_web_publish $environment --plan'"
 )
 
 _web_publish() (
 	set -euo pipefail
 	set +x
-	local environment="$1" output target phase file relative storage prefix zone pullzone hash receipt api activation
-	local -a uploads
+	local environment="$1" output storage api prefix
+	shift
 	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
-	: "${NEON_API_KEY:?Missing Neon API key in encrypted secrets}"
 	output="$PWD/.out/web/$environment"
 	prefix="$(jq -er '.prefix' infra/app.json)"
 	storage="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json storage)"
-	# Check every destination before the first upload, including the exact environment prefix.
-	printf '%s' "$storage" | jq -e --arg prefix "$prefix-$environment-" '
-		. as $storage | all(["site", "my", "studio", "game"][];
-			. as $target | $storage[$target].bucket == ($prefix + $target) and
-			($storage[$target].id | type == "number" and . > 0) and
-			($storage[$target].pullzone | type == "number" and . > 0))
-	' >/dev/null
-	for phase in assets html; do
-		for target in site my studio game; do
-			zone="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].id')"
-			uploads=()
-			printf 'Uploading %s for %s...\n' "$phase" "$target"
-			while IFS= read -r -d '' file; do
-				if [[ "$phase" == assets && "$file" == *.html || "$phase" == html && "$file" != *.html ]]; then continue; fi
-				relative="${file#"$output/$target/"}"
-				if [[ "$target" == game && "$relative" == content/publication-receipts/* ]]; then continue; fi
-				if [[ "$phase" == html ]]; then
-					bunny storage files upload "$file" --zone "$zone" --to "$relative" --checksum --output json >/dev/null
-				else
-					bunny storage files upload "$file" --zone "$zone" --to "$relative" --checksum --output json >/dev/null &
-					uploads+=("$!")
-					if [[ "${#uploads[@]}" -eq 4 ]]; then
-						_web_wait_uploads "${uploads[@]}" || return $?
-						uploads=()
-					fi
-				fi
-			done <"$output/$target.files"
-			if [[ "${#uploads[@]}" -gt 0 ]]; then _web_wait_uploads "${uploads[@]}" || return $?; fi
-		done
-		if [[ "$phase" == assets ]]; then
-			# Only a complete media upload may admit the API's pending build publication.
-			hash="$(shasum -a 256 ".out/web-data/$environment/publication.json" | awk '{print $1}')"
-			receipt="content/publication-receipts/$hash.json"
-			jq -e --arg hash "$hash" '.hash == $hash' "$output/game/$receipt" >/dev/null
-			zone="$(printf '%s' "$storage" | jq -er '.game.id')"
-			bunny storage files upload "$output/game/$receipt" --zone "$zone" --to "$receipt" --checksum --output json >/dev/null
-			api="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json api | jq -er '.custom_url')"
-			activation="$(curl --fail --silent --show-error --max-time 120 -H 'Content-Type: application/json' -d "{\"hash\":\"$hash\"}" "$api/api/publication/activate")" || return $?
-			printf '%s' "$activation" | jq -e --arg hash "$hash" '.hash == $hash' >/dev/null
-		fi
-	done
-	for target in site my studio game; do
-		pullzone="$(printf '%s' "$storage" | jq -er --arg target "$target" '.[$target].pullzone')"
-		bunny api POST "/pullzone/$pullzone/purgeCache" --output json >/dev/null
-	done
-	printf 'Published all four static websites to %s.\n' "$environment"
+	api="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json api | jq -er '.custom_url')"
+	export SERAKKI_WEB_DEPLOYMENT
+	SERAKKI_WEB_DEPLOYMENT="$(jq -cn --arg environment "$environment" --arg prefix "$prefix" \
+		--arg output "$output" --arg publication "$PWD/.out/web-data/$environment/publication.json" \
+		--arg api "$api" --argjson storage "$storage" \
+		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, apiUrl: $api, storage: $storage}')"
+	unset NEON_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN
+	node "$output/publisher/publish.mjs" "$@"
 )
 
-_web_wait_uploads() {
-	local pid failed=0
-	for pid in "$@"; do wait "$pid" || failed=1; done
-	return "$failed"
-}
-
-# @cmd Verify public HTTPS for all four sites and the Neon API after DNS/TLS provisioning
+# @cmd Verify website/API HTTPS and public/protected pack delivery after provisioning
 # @arg environment! Target environment: dev or prod
 web-smoke() (
 	local environment target host title
@@ -1361,6 +1372,13 @@ web-smoke() (
 		fi
 		printf 'HTTPS OK: %s\n' "$host"
 	done
+	host="$(jq -er --arg environment "$environment" '.domain as $domain | .dns[$environment].pack + "." + $domain' infra/app.json)"
+	curl --fail --silent --show-error --max-time 20 "https://$host/public/health.json" | jq -e '.status == "ok"' >/dev/null
+	if [[ "$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://$host/protected/health.json")" != 403 ]]; then
+		echo 'Protected pack delivery must reject unsigned requests with HTTP 403.' >&2
+		return 1
+	fi
+	printf 'HTTPS OK: %s (public available; protected requires a token)\n' "$host"
 )
 
 # @cmd Read public deployment metadata without exporting Terraform secrets

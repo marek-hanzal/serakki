@@ -1,24 +1,13 @@
 import { z } from "zod";
-
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { WebsiteImagesSchema } from "./WebsiteImagesSchema";
 
-/** Web placement references accompany canonical compiled gameplay and published resource bytes. */
-export const WebsitePlaygroundSchema = z
-	.object({
-		images: WebsiteImagesSchema,
-		config: GameConfigSchema,
-		version: VersionPartsSchema,
-		projectRevision: z.number().int().nonnegative(),
-		resources: z.array(
-			ProjectResourceSchema.extend({
-				url: z.string().min(1),
-			}),
-		),
-	})
-	.strict();
+/** SSR uses the exact manifest metadata; interactive surfaces admit its immutable publication. */
+export const WebsitePlaygroundSchema = GamePackSchema.safeExtend({
+	images: WebsiteImagesSchema,
+	packUrl: z.url(),
+	packHash: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
 
 export type WebsitePlaygroundSchema = typeof WebsitePlaygroundSchema;
 export namespace WebsitePlaygroundSchema {

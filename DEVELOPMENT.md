@@ -12,14 +12,18 @@ validates isolated configuration and mocked plans without cloud credentials.
 
 [`web/README.md`](web/README.md) maps `site`, `my`, `studio`, `game` and `api`.
 `argc web-build dev|prod` builds the site, My, Game, Studio and the bundled Neon
-API and standalone migration artifact, including canonical Serakki/Mini static
-media and metadata. `argc deploy dev|prod` builds all targets before Terraform
+API, standalone migration artifact and static publisher, including canonical Serakki/Mini static
+media and metadata in a separate Pack output. Game/Site builds contain no hosted
+gameplay media. `argc deploy dev|prod` builds all targets before Terraform
 apply or uploads. Terraform runs the migration artifact through the standalone
 script provider before the Function deployment; successful apply then admits static
-publication. Both pinned local provider mirrors are verified before cloud
+publication of only missing/changed files, comparing SHA-256 with Bunny's current
+directory metadata. `argc web-publish-plan dev|prod` compares an already prepared
+build with Bunny and reports upload/skip counts and bytes without publishing or
+applying Terraform. Both pinned local provider mirrors are verified before cloud
 operations; run
 `argc infra-provider-install` if its binaries are missing. `argc web-smoke
-dev|prod` checks public HTTPS after deployment.
+dev|prod` checks public HTTPS and anonymous Pack access/denial after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.
 
@@ -31,7 +35,9 @@ explicit direct DATABASE_URL and S3 environment. It builds and runs the migratio
 artifact before building the API and opening its listener on port 4177. Kysely
 owns migration history and SQL; there is no separate migration command.
 `argc web-target-preview my|game|studio` builds current source and serves ports
-4174/4175/4176 against that API, all at `http://127.0.0.1`. Once Game and API are
+4174/4175/4176 against that API, all at `http://127.0.0.1`.
+Run `argc web-pack-preview` in another terminal to serve prepared public packs
+with CORS on port 4178. Once Pack and API are
 running, run `argc web-local-activate` to admit the prepared catalog and initial
 Editor projects into the local database. Repeat after preparing a new publication
 and rebuilding/restarting both previews. Generated private resources require a configured
@@ -315,8 +321,8 @@ builds and the application do not depend on website content.
 
 Publish the current checkout locally with `argc deploy dev` or `argc deploy prod`.
 Each command builds `game/serakki-web` and all hosted targets, shows Terraform's
-interactive plan, applies it, uploads assets before HTML, then purges the four
-static pull zones. Keep one deployment running at a time across both environments.
+interactive plan, applies it, uploads changed assets before changed HTML, then purges the four
+frontend and Pack pull zones. Keep one deployment running at a time across both environments.
 Run `argc web-smoke <environment>` and `argc api-smoke <environment>` afterward.
 Local website builds reuse `.out/cache/website-media`; each entry validates its
 source, recipe and checksum before reuse. Source pushes and game releases do not

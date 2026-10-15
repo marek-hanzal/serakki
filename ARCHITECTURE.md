@@ -266,8 +266,9 @@ GitHub Releases and Bunny own durable delivery outputs.
 [`web/README.md`](web/README.md) maps the hosted composition roots: the existing
 public `web/site` and functional `my`, `studio`, `game`, and `api` boundaries. Shared
 application/domain behavior stays in root `src/`. Web targets may import those
-owners directly; code outside `web/` never imports web code or resources, including
+owners directly; application/tooling outside `web/` never imports web code or resources, including
 type-only edges. Dependency Cruiser enforces this terminal dependency direction.
+Tests may import the hosted boundary they exercise.
 `my` composes the shared launcher and selectors; `studio` mounts the canonical
 Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 `api` persists projects, Notes, saves and preferences in PostgreSQL, using S3 for
@@ -287,17 +288,37 @@ use camelCase columns. [`database-migration`](src/database-migration/README.md)
 owns immutable ordered SQL migrations, with the same history mechanism for dev
 and prod. API acquisition and HTTP requests perform no DDL; the migration domain
 is repository tooling excluded from shipped application imports.
-`argc deploy dev|prod` builds all targets, a deterministic API ZIP and a standalone
-migration program before Terraform apply and static publication. Terraform's
+`argc deploy dev|prod` builds all targets, a deterministic API ZIP and standalone
+migration and static publication programs before Terraform apply. Terraform's
 script provider executes that program with a direct database connection before
 deploying the Function. Kysely retains migration history and database locks;
 script execution never owns another schema history or a gameplay data model.
+[`web-deployment`](src/web-deployment/fx/publishWebFx.ts) is repository tooling
+excluded from shipped imports. It compares local SHA-256/length with live Bunny
+directory metadata and streams only missing or changed files, retaining old
+objects. It owns publication sequencing without another local cache or manifest.
+Its read-only plan shares admission/comparison with publication and performs no writes.
 The API's embedded publication is pending until
 all immutable media upload successfully; a final readiness receipt admits atomic
 API catalog activation before HTML publication. PostgreSQL retains the previous
-active catalog on failure. Built-game metadata/media are prepared locally; the
+active catalog on failure. The initial pre-pack database payload cutover is
+pre-stable: obsolete game payloads cannot load until the first new activation;
+projects and saves are retained. Built-game metadata/media are prepared locally; the
 API never converts or proxies their bytes. Infrastructure plan/apply requires
 the prebuilt API archive and migration program.
+
+[`game-pack`](src/game-pack/schema/GamePackSchema.ts) owns one browser-safe hosted
+manifest and its integrity-checked reader. Game API reads the active descriptor
+and immutable manifest URL from PostgreSQL, then validates its hash and exact
+project identity before returning loaded gameplay. Site uses the same producer
+and reader for its own project; prerendered HTML retains build-derived copy and
+image metadata. Four frontend zones contain application documents/assets;
+the separate Pack zone contains project-scoped hashed media and release manifests.
+Config-only edits change the manifest URL, not every media URL. This hosted
+projection does not replace native portable directory or save formats.
+Terraform protects the complete Pack zone with tokens and exempts only exact
+`/public/*` paths. Current packs are public; `/protected/` is reserved for access
+grants after application authentication. There is no separate `cdn.*` hostname.
 
 ## Public website
 

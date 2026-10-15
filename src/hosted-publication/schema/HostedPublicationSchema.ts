@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
-import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 
@@ -30,14 +28,7 @@ export const HostedPublicationSchema = z
 		games: z.array(
 			z.strictObject({
 				descriptor: descriptorSchema,
-				config: GameConfigSchema,
-				resources: z.array(
-					z.strictObject({
-						uid: IdSchema,
-						type: ResourceTypeSchema,
-						url: z.url(),
-					}),
-				),
+				packUrl: z.url(),
 			}),
 		),
 		projects: z.array(
@@ -103,30 +94,16 @@ export const HostedPublicationSchema = z
 		}
 		const gameIds = new Set<string>();
 		for (const [index, game] of publication.games.entries()) {
-			if (
-				gameIds.has(game.descriptor.packageId) ||
-				game.descriptor.packageId !== game.config.meta.id ||
-				game.descriptor.runtime !== game.config.meta.runtime
-			)
+			if (gameIds.has(game.descriptor.packageId))
 				context.addIssue({
 					code: "custom",
-					message: "Published game identities must be unique and match their config.",
+					message: "Published game identities must be unique.",
 					path: [
 						"games",
 						index,
 					],
 				});
 			gameIds.add(game.descriptor.packageId);
-			if (new Set(game.resources.map(({ uid }) => uid)).size !== game.resources.length)
-				context.addIssue({
-					code: "custom",
-					message: "Published game resource identities must be unique.",
-					path: [
-						"games",
-						index,
-						"resources",
-					],
-				});
 		}
 	});
 

@@ -33,6 +33,7 @@
 			"my": "my.dev",
 			"studio": "studio.dev",
 			"game": "game.dev",
+			"pack": "pack.dev",
 			"api": "api.dev"
 		},
 		"prod": {
@@ -40,6 +41,7 @@
 			"my": "my",
 			"studio": "studio",
 			"game": "game",
+			"pack": "pack",
 			"api": "api"
 		}
 	},
@@ -48,13 +50,15 @@
 			"site",
 			"my",
 			"studio",
-			"game"
+			"game",
+			"pack"
 		],
 		"prod": [
 			"site",
 			"my",
 			"studio",
-			"game"
+			"game",
+			"pack"
 		]
 	}
 }

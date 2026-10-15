@@ -9,14 +9,14 @@ export const activateHostedPublicationFx = Effect.fn("activateHostedPublicationF
 	candidate,
 	expectedHash,
 	requestedHash,
-	gameOrigin,
+	packOrigin,
 	persistFx,
 	fetchFn = fetch,
 }: {
 	readonly candidate: unknown;
 	readonly expectedHash: string;
 	readonly requestedHash: string;
-	readonly gameOrigin: string | undefined;
+	readonly packOrigin: string | undefined;
 	readonly persistFx: (candidate: unknown, hash: string) => Effect.Effect<void, Failure>;
 	readonly fetchFn?: typeof fetch;
 }) {
@@ -29,9 +29,9 @@ export const activateHostedPublicationFx = Effect.fn("activateHostedPublicationF
 		);
 	yield* Effect.tryPromise({
 		try: async () => {
-			if (!gameOrigin) throw new Error("The Game origin is not configured.");
+			if (!packOrigin) throw new Error("The Pack origin is not configured.");
 			const response = await fetchFn(
-				`${gameOrigin}/content/publication-receipts/${expectedHash}.json`,
+				`${packOrigin}/public/publication-receipts/${expectedHash}.json`,
 				{
 					cache: "no-store",
 					signal: AbortSignal.timeout(5000),

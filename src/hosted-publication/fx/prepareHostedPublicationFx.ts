@@ -1,18 +1,14 @@
 import { createHash } from "node:crypto";
-import { createReadStream } from "node:fs";
-import { copyFile } from "node:fs/promises";
 import { Effect, FileSystem, Option, Path } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
-import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
-import { ResourceProcessingConcurrency } from "~/game-config-resource/constant/ResourceProcessingConcurrency";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import type { Project } from "~/project-authoring/type/Project";
 import { HostedPublicationSchema } from "../schema/HostedPublicationSchema";
+import { writeHostedPackFx } from "./writeHostedPackFx";
 
 export namespace prepareHostedPublicationFx {
 	export interface Props {
@@ -20,23 +16,10 @@ export namespace prepareHostedPublicationFx {
 			readonly input: string;
 			readonly isDefault: boolean;
 		}[];
-		readonly gameOrigin: string;
+		readonly packOrigin: string;
 		readonly outputDirectory: string;
 	}
 }
-
-const hashResourceFx = (source: string) =>
-	Effect.tryPromise({
-		try: async () => {
-			const hash = createHash("sha256");
-			for await (const chunk of createReadStream(source)) hash.update(chunk);
-			return hash.digest("hex");
-		},
-		catch: (cause) => cause,
-	});
-
-const resourceUrlFn = (origin: string, relative: string) =>
-	new URL(relative.split("/").map(encodeURIComponent).join("/"), `${origin}/`).href;
 
 // Text paths do not identify directories on case-insensitive volumes. Check both
 // ancestor directions by inode before either recursive removal can run.
@@ -92,21 +75,21 @@ const assertDisjointOutputFx = Effect.fn("assertDisjointOutputFx")(function* (
 /** Builds and admits portable games locally; only metadata and immutable media URLs enter the API. */
 export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx")(function* ({
 	sources,
-	gameOrigin,
+	packOrigin,
 	outputDirectory,
 }: prepareHostedPublicationFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const origin = yield* Effect.try(() => {
-		const url = new URL(gameOrigin);
+		const url = new URL(packOrigin);
 		if (
 			![
 				"http:",
 				"https:",
 			].includes(url.protocol) ||
-			url.origin !== gameOrigin
+			url.origin !== packOrigin
 		)
-			throw new Error("Hosted game origin must be an HTTP origin without a path.");
+			throw new Error("Hosted pack origin must be an HTTP origin without a path.");
 		return url.origin;
 	});
 	if (sources.filter(({ isDefault }) => isDefault).length !== 1)
@@ -125,12 +108,11 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 		recursive: true,
 		force: true,
 	});
-	yield* fileSystem.makeDirectory(path.join(pending, "content"), {
+	yield* fileSystem.makeDirectory(path.join(pending, "pack"), {
 		recursive: true,
 	});
 	const games = [];
 	const projects = [];
-	const staged = new Set<string>();
 	for (const { input, isDefault } of sources) {
 		const built = yield* buildGameDirectoryFx({
 			input,
@@ -138,76 +120,35 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 		const directory = yield* readGameDirectoryFx({
 			input: built.build,
 		});
-		const prefix = `content/${encodeGameProjectFileStemFn(directory.packageId)}/${directory.contentHash}`;
-		const resources = yield* Effect.forEach(
-			directory.resources,
-			(resource) =>
-				Effect.gen(function* () {
-					const version = yield* hashResourceFx(resource.path);
-					// Media identity depends on its bytes, so config edits never republish every asset.
-					const relative = `content/${resource.type}/${version}${path.extname(resource.path)}`;
-					if (!staged.has(relative)) {
-						staged.add(relative);
-						const target = path.join(pending, relative);
-						yield* fileSystem.makeDirectory(path.dirname(target), {
-							recursive: true,
-						});
-						yield* Effect.tryPromise(() => copyFile(resource.path, target));
-					}
-					return {
-						uid: resource.uid,
-						type: resource.type,
-						title: resource.metadata.title,
-						size: resource.size,
-						version,
-						url: resourceUrlFn(origin, relative),
-					};
-				}),
-			{
-				concurrency: ResourceProcessingConcurrency,
-			},
-		);
-		const icon = directory.resources.find(
-			({ uid, type }) => uid === directory.config.resources.icon && type === "artwork",
-		);
-		let iconUrl: string | undefined;
-		if (icon !== undefined) {
-			const thumbnail = yield* createVisualThumbnailFx(icon.path);
-			const iconRelative = `${prefix}/icon.png`;
-			yield* fileSystem.makeDirectory(path.join(pending, prefix), {
-				recursive: true,
-			});
-			yield* fileSystem.writeFile(
-				path.join(pending, iconRelative),
-				Buffer.from(thumbnail.slice("data:image/png;base64,".length), "base64"),
-			);
-			iconUrl = resourceUrlFn(origin, iconRelative);
-		}
+		const { pack, hash, url } = yield* writeHostedPackFx({
+			directory,
+			baseUrl: origin,
+			outputDirectory: path.join(pending, "pack"),
+		});
+		const resources = pack.resources;
+		const iconUrl = resources.find(
+			({ uid, type }) => uid === pack.config.resources.icon && type === "artwork",
+		)?.url;
 		games.push({
 			descriptor: {
-				packageId: directory.packageId,
-				filename: prefix,
+				packageId: pack.projectId,
+				filename: url,
 				source: "bundled" as const,
 				isDefault,
 				overridesBundled: false,
-				contentHash: directory.contentHash,
-				title: directory.config.meta.title,
-				runtime: directory.config.meta.runtime,
+				contentHash: hash,
+				title: pack.config.meta.title,
+				runtime: pack.config.meta.runtime,
 				...(iconUrl === undefined
 					? {}
 					: {
 							iconUrl,
 						}),
-				version: directory.version,
-				serakki: directory.serakki,
-				projectRevision: directory.projectRevision,
+				version: pack.version,
+				serakki: pack.serakki,
+				projectRevision: pack.projectRevision,
 			},
-			config: directory.config,
-			resources: resources.map(({ uid, type, url }) => ({
-				uid,
-				type,
-				url,
-			})),
+			packUrl: url,
 		});
 		const version = yield* Effect.try(() => VersionSchema.parse(directory.version));
 		const project: Project = {
@@ -244,11 +185,11 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 	const serialized = JSON.stringify(publication);
 	const hash = createHash("sha256").update(serialized).digest("hex");
 	yield* fileSystem.writeFileString(path.join(pending, "publication.json"), serialized);
-	yield* fileSystem.makeDirectory(path.join(pending, "content", "publication-receipts"), {
+	yield* fileSystem.makeDirectory(path.join(pending, "pack", "public", "publication-receipts"), {
 		recursive: true,
 	});
 	yield* fileSystem.writeFileString(
-		path.join(pending, "content", "publication-receipts", `${hash}.json`),
+		path.join(pending, "pack", "public", "publication-receipts", `${hash}.json`),
 		JSON.stringify({
 			hash,
 		}),

@@ -24,6 +24,7 @@ resource "neon_function" "api" {
     NEON_AUTH_BASE_URL    = neon_branch_auth.app.base_url
     SERAKKI_MY_ORIGIN     = "https://${local.hosts.my}"
     SERAKKI_GAME_ORIGIN   = "https://${local.hosts.game}"
+    SERAKKI_PACK_ORIGIN   = "https://${local.hosts.pack}"
     SERAKKI_STUDIO_ORIGIN = "https://${local.hosts.studio}"
     S3_ENDPOINT           = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
     S3_REGION             = local.config.region

@@ -5,6 +5,7 @@ import { Effect, FileSystem, Path, Result } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHostedPublicationFx";
 import { HostedPublicationSchema } from "~/hosted-publication/schema/HostedPublicationSchema";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 
 const config = GameConfigSchema.parse({
@@ -64,7 +65,7 @@ describe("hosted publication", () => {
 								isDefault: true,
 							},
 						],
-						gameOrigin: "https://game.example.test",
+						packOrigin: "https://pack.example.test",
 						outputDirectory,
 					}),
 				);
@@ -89,7 +90,7 @@ describe("hosted publication", () => {
 							isDefault: true,
 						},
 					],
-					gameOrigin: "https://game.example.test",
+					packOrigin: "https://pack.example.test",
 					outputDirectory: root,
 				}),
 			);
@@ -107,7 +108,7 @@ describe("hosted publication", () => {
 							isDefault: true,
 						},
 					],
-					gameOrigin: "https://game.example.test",
+					packOrigin: "https://pack.example.test",
 					outputDirectory: path.join(root, "publication"),
 				}),
 			);
@@ -132,7 +133,7 @@ describe("hosted publication", () => {
 							isDefault: true,
 						},
 					],
-					gameOrigin: "https://game.example.test",
+					packOrigin: "https://pack.example.test",
 					outputDirectory,
 				};
 				yield* prepareHostedPublicationFx(props);
@@ -140,13 +141,26 @@ describe("hosted publication", () => {
 					path.join(outputDirectory, "publication.json"),
 				);
 				const publication = HostedPublicationSchema.parse(JSON.parse(first));
-				const resource = publication.games[0]?.resources[0];
+				const game = publication.games[0];
+				if (game === undefined) throw new Error("Published game is missing.");
+				const manifest = yield* fs.readFileString(
+					path.join(
+						outputDirectory,
+						"pack",
+						decodeURIComponent(new URL(game.packUrl).pathname.slice(1)),
+					),
+				);
+				expect(createHash("sha256").update(manifest).digest("hex")).toBe(
+					game.descriptor.contentHash,
+				);
+				const pack = GamePackSchema.parse(JSON.parse(manifest));
+				const resource = pack.resources[0];
 				expect(resource?.uid).toBe("hero %A");
 				if (resource === undefined) throw new Error("Published media is missing.");
 				const url = new URL(resource.url);
-				expect(url.origin).toBe(props.gameOrigin);
+				expect(url.origin).toBe(props.packOrigin);
 				const bytes = yield* fs.readFile(
-					path.join(outputDirectory, decodeURIComponent(url.pathname.slice(1))),
+					path.join(outputDirectory, "pack", decodeURIComponent(url.pathname.slice(1))),
 				);
 				expect(Buffer.from(bytes).toString()).toBe("opaque media");
 				expect(publication.projects[0]?.project.resources[0]?.version).toBe(
@@ -157,6 +171,100 @@ describe("hosted publication", () => {
 				expect(
 					yield* fs.readFileString(path.join(outputDirectory, "publication.json")),
 				).toBe(first);
+			}).pipe(Effect.provide(NodeServices.layer)),
+	);
+
+	it.effect(
+		"keeps media identity across config-only releases while isolating exact project prefixes",
+		() =>
+			Effect.gen(function* () {
+				const fs = yield* FileSystem.FileSystem;
+				const path = yield* Path.Path;
+				const root = yield* fs.makeTempDirectoryScoped();
+				const input = yield* writeTestGameDirectoryFx(path.join(root, "source"), config);
+				const other = yield* writeTestGameDirectoryFx(path.join(root, "other"), {
+					...config,
+					meta: {
+						...config.meta,
+						id: "project %a",
+					},
+				});
+				const outputDirectory = path.join(root, "publication");
+				const props = {
+					sources: [
+						{
+							input,
+							isDefault: true,
+						},
+						{
+							input: other,
+							isDefault: false,
+						},
+					],
+					packOrigin: "https://pack.example.test",
+					outputDirectory,
+				};
+				const readPublicationFx = () =>
+					fs
+						.readFileString(path.join(outputDirectory, "publication.json"))
+						.pipe(
+							Effect.map((body) => HostedPublicationSchema.parse(JSON.parse(body))),
+						);
+				const readPackFx = (url: string) =>
+					fs
+						.readFileString(
+							path.join(
+								outputDirectory,
+								"pack",
+								decodeURIComponent(new URL(url).pathname.slice(1)),
+							),
+						)
+						.pipe(Effect.map((body) => GamePackSchema.parse(JSON.parse(body))));
+				yield* prepareHostedPublicationFx(props);
+				const first = yield* readPublicationFx();
+				const firstGame = first.games[0];
+				const otherGame = first.games[1];
+				if (!firstGame || !otherGame) throw new Error("Expected both published games.");
+				const firstPack = yield* readPackFx(firstGame.packUrl);
+				const otherPack = yield* readPackFx(otherGame.packUrl);
+				expect(firstPack.resources[0]?.version).toBe(otherPack.resources[0]?.version);
+				expect(firstPack.resources[0]?.url).not.toBe(otherPack.resources[0]?.url);
+				yield* writeTestGameDirectoryFx(input, {
+					...config,
+					meta: {
+						...config.meta,
+						title: "Changed config",
+					},
+				});
+				yield* prepareHostedPublicationFx(props);
+				const next = yield* readPublicationFx();
+				const nextGame = next.games[0];
+				if (!nextGame) throw new Error("Expected updated game.");
+				const nextPack = yield* readPackFx(nextGame.packUrl);
+				expect(nextGame.packUrl).not.toBe(firstGame.packUrl);
+				expect(nextGame.descriptor.contentHash).not.toBe(firstGame.descriptor.contentHash);
+				expect(nextPack.resources).toEqual(firstPack.resources);
+				expect(next.games[1]).toEqual(otherGame);
+				const publicationHash = createHash("sha256")
+					.update(
+						yield* fs.readFileString(path.join(outputDirectory, "publication.json")),
+					)
+					.digest("hex");
+				expect(
+					JSON.parse(
+						yield* fs.readFileString(
+							path.join(
+								outputDirectory,
+								"pack",
+								"public",
+								"publication-receipts",
+								`${publicationHash}.json`,
+							),
+						),
+					),
+				).toEqual({
+					hash: publicationHash,
+				});
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
@@ -176,7 +284,7 @@ describe("hosted publication", () => {
 							isDefault: true,
 						},
 					],
-					gameOrigin: "https://game.example.test",
+					packOrigin: "https://pack.example.test",
 					outputDirectory,
 				};
 				yield* prepareHostedPublicationFx(props);
