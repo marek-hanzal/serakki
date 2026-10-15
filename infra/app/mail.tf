@@ -19,7 +19,9 @@ resource "resend_domain" "mail" {
 }
 
 resource "bunnynet_dns_record" "mail" {
-  for_each = local.mail_records
+  # Replace the site's CNAME before adding MX at the same hostname.
+  depends_on = [bunnynet_dns_record.public]
+  for_each   = local.mail_records
 
   zone        = data.bunnynet_dns_zone.app.id
   name        = local.mail_dns_names[each.key]
@@ -31,7 +33,7 @@ resource "bunnynet_dns_record" "mail" {
 
   lifecycle {
     precondition {
-      condition     = local.dns.site == "" || local.mail_dns_names[each.key] == local.dns.site || endswith(local.mail_dns_names[each.key], ".${local.dns.site}")
+      condition     = local.dns.site.name == "" || local.mail_dns_names[each.key] == local.dns.site.name || endswith(local.mail_dns_names[each.key], ".${local.dns.site.name}")
       error_message = "Resend returned a DNS name outside the environment's mail domain. Inspect argc infra-mail-info before publishing DNS."
     }
   }
@@ -41,7 +43,7 @@ resource "bunnynet_dns_record" "mail_dmarc" {
   depends_on = [resend_domain_verification.mail]
 
   zone        = data.bunnynet_dns_zone.app.id
-  name        = local.dns.site == "" ? "_dmarc" : "_dmarc.${local.dns.site}"
+  name        = local.dns.site.name == "" ? "_dmarc" : "_dmarc.${local.dns.site.name}"
   type        = "TXT"
   value       = "v=DMARC1; p=reject;"
   ttl         = 300

@@ -61,6 +61,25 @@ run "private_storage_stays_private_and_s3_enabled" {
   }
 }
 
+run "static_domains_follow_their_exact_cdn_zones" {
+  command = apply
+
+  override_resource {
+    target = bunnynet_pullzone.public["my"]
+    values = { id = 201 }
+  }
+
+  assert {
+    condition     = toset(keys(bunnynet_dns_record.public)) == toset(keys(bunnynet_pullzone.public)) && toset(keys(bunnynet_pullzone_hostname.public)) == toset(keys(bunnynet_pullzone.public))
+    error_message = "Every static CDN zone must have its own DNS record and HTTPS hostname."
+  }
+
+  assert {
+    condition     = alltrue([for key, hostname in bunnynet_pullzone_hostname.public : hostname.pullzone == bunnynet_pullzone.public[key].id && hostname.name == local.hosts[key] && hostname.tls_enabled && hostname.force_ssl])
+    error_message = "Each declared HTTPS hostname must stay attached to its exact CDN zone."
+  }
+}
+
 run "wrong_account_dns_is_rejected" {
   command = plan
 
@@ -168,12 +187,17 @@ run "mail_dns_preserves_returned_type_value_and_priority" {
   command = apply
 
   assert {
+    condition = bunnynet_dns_record.public["site"].type == "PullZone" && bunnynet_dns_record.public["site"].pullzone_id == bunnynet_pullzone.public["site"].id && bunnynet_dns_record.public["site"].value == bunnynet_pullzone.public["site"].name && bunnynet_dns_record.public["site"].name == bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].name
+    error_message = "The shared website/mail hostname must use its exact native Pull Zone alias so an incoming MX can coexist."
+  }
+
+  assert {
     condition = resend_domain.mail.name == (terraform.workspace == "dev" ? "dev.serakki.dev" : "serakki.dev") && resend_domain.mail.sending == "enabled" && resend_domain.mail.receiving == "enabled"
     error_message = "Each environment must own its exact domain for sending and receiving."
   }
 
   assert {
-    condition = length(bunnynet_dns_record.mail) == length(resend_domain.mail.records) && length(bunnynet_dns_record.mail) == 6 && bunnynet_dns_record.mail["DKIM:CNAME:selector-a._domainkey.${local.mail_domain}"].name == (terraform.workspace == "dev" ? "selector-a._domainkey.dev" : "selector-a._domainkey") && bunnynet_dns_record.mail["DKIM:CNAME:selector-a._domainkey.${local.mail_domain}"].value == "a.dkim.resend.example" && bunnynet_dns_record.mail["SPF:MX:send.${local.mail_domain}"].priority == 10 && bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].name == local.dns.site && bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].priority == 10
+    condition = length(bunnynet_dns_record.mail) == length(resend_domain.mail.records) && length(bunnynet_dns_record.mail) == 6 && bunnynet_dns_record.mail["DKIM:CNAME:selector-a._domainkey.${local.mail_domain}"].name == (terraform.workspace == "dev" ? "selector-a._domainkey.dev" : "selector-a._domainkey") && bunnynet_dns_record.mail["DKIM:CNAME:selector-a._domainkey.${local.mail_domain}"].value == "a.dkim.resend.example" && bunnynet_dns_record.mail["SPF:MX:send.${local.mail_domain}"].priority == 10 && bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].name == local.dns.site.name && bunnynet_dns_record.mail["Receiving:MX:${local.mail_domain}"].priority == 10
     error_message = "Bunny must publish actual Resend record types, values and MX priorities with names relative to the existing zone."
   }
 }

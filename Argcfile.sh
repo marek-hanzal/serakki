@@ -1090,7 +1090,7 @@ _web_environment() {
 		export VITE_SERAKKI_MY_URL=https://my.serakki.localhost:1355
 		export VITE_SERAKKI_GAME_URL=https://game.serakki.localhost:1355
 		export VITE_SERAKKI_STUDIO_URL=https://studio.serakki.localhost:1355
-		export SERAKKI_PACK_ORIGIN="https://$(jq -er '.dns.dev.pack + "." + .domain' infra/app.json)"
+		export SERAKKI_PACK_ORIGIN="https://$(jq -er '.dev | .dns.pack.name + "." + .domain' infra/app.json)"
 		# Preview reads the cloud's active publication; it never activates its own candidate.
 		unset SERAKKI_WEB_PUBLICATION
 		return
@@ -1101,9 +1101,9 @@ _web_environment() {
 		export VITE_SERAKKI_STUDIO_URL=http://127.0.0.1:4176
 		export SERAKKI_PACK_ORIGIN=http://127.0.0.1:4178
 	else
-		domain="$(jq -er '.domain' infra/app.json)" || return $?
+		domain="$(jq -er --arg environment "$environment" '.[$environment].domain' infra/app.json)" || return $?
 		for target in api my game studio; do
-			name="$(jq -er --arg environment "$environment" --arg target "$target" '.dns[$environment][$target]' infra/app.json)" || return $?
+			name="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment].dns[$target].name' infra/app.json)" || return $?
 			origin="https://$name.$domain"
 			case "$target" in
 				api) export VITE_SERAKKI_API_URL="$origin/api" ;;
@@ -1114,7 +1114,7 @@ _web_environment() {
 		done
 	fi
 	if [[ "$environment" != local ]]; then
-		name="$(jq -er --arg environment "$environment" '.dns[$environment].pack' infra/app.json)" || return $?
+		name="$(jq -er --arg environment "$environment" '.[$environment].dns.pack.name' infra/app.json)" || return $?
 		export SERAKKI_PACK_ORIGIN="https://$name.$domain"
 	fi
 	export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
@@ -1480,7 +1480,7 @@ _web_publish() (
 	shift
 	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
 	output="$PWD/.out/web/$environment"
-	prefix="$(jq -er '.prefix' infra/app.json)"
+	prefix="$(jq -er --arg environment "$environment" '.[$environment].prefix' infra/app.json)"
 	printf 'Reading %s deployment metadata from Terraform...\n' "$environment"
 	storage="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json storage)"
 	api="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json api | jq -er '.custom_url')"
@@ -1500,7 +1500,7 @@ web-smoke() (
 	local environment target host title
 	_infra_target web-smoke "$@" || return $?
 	for target in site my studio game api; do
-		host="$(jq -er --arg environment "$environment" --arg target "$target" '.domain as $domain | .dns[$environment][$target] | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
+		host="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment] | .domain as $domain | .dns[$target].name | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
 		if [[ "$target" == api ]]; then
 			curl --fail --silent --show-error --max-time 20 "https://$host/health" | jq -e '.status == "ok"' >/dev/null
 		elif [[ "$target" == site ]]; then
@@ -1515,7 +1515,7 @@ web-smoke() (
 		fi
 		printf 'HTTPS OK: %s\n' "$host"
 	done
-	host="$(jq -er --arg environment "$environment" '.domain as $domain | .dns[$environment].pack + "." + $domain' infra/app.json)"
+	host="$(jq -er --arg environment "$environment" '.[$environment] | .domain as $domain | .dns.pack.name + "." + $domain' infra/app.json)"
 	curl --fail --silent --show-error --max-time 20 "https://$host/public/health.json" | jq -e '.status == "ok"' >/dev/null
 	if [[ "$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://$host/protected/health.json")" != 403 ]]; then
 		echo 'Protected pack delivery must reject unsigned requests with HTTP 403.' >&2
@@ -1563,13 +1563,17 @@ api-info() (
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment bash -c _api_info"
 )
 
+_infra_shared_dns_zone_id() {
+	jq -er 'map({domain, dns_zone_id}) | unique | if length == 1 then .[0].dns_zone_id | select(type == "number" and . > 0) else error("Application environments must share one DNS zone for this command.") end' infra/app.json
+}
+
 # @cmd Read the existing Bunny DNS records for cutover snapshots and mail verification
 infra-dns-info() (
 	_infra_no_arguments infra-dns-info "$@"
 	local zone
 	_infra_environment
 	_infra_require_secrets || return $?
-	zone="$(jq -er '.dns_zone_id | select(type == "number" and . > 0)' infra/app.json)" || return $?
+	zone="$(_infra_shared_dns_zone_id)" || return $?
 	sops exec-env infra/secrets.enc.json "bunny dns records list $zone --output json" | jq 'sort_by(.Id)'
 )
 
@@ -1580,7 +1584,7 @@ infra-mail-info() (
 	_infra_target infra-mail-info "$@" || return $?
 	_infra_environment
 	_infra_require_secrets || return $?
-	domain="$(jq -er --arg environment "$environment" '.domain as $domain | .dns[$environment].site | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
+	domain="$(jq -er --arg environment "$environment" '.[$environment] | .domain as $domain | .dns.site.name | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
 	arguments="$(printf '_infra_mail_info %q' "$domain")"
 	export -f _infra_mail_info
 	sops exec-env infra/secrets.enc.json "bash -c $(printf '%q' "$arguments")"
@@ -1628,7 +1632,7 @@ infra-mail-adopt() (
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	export -f _infra_mail_info _infra_mail_adopt
+	export -f _infra_mail_info _infra_mail_adopt _infra_shared_dns_zone_id
 	sops exec-env infra/secrets.enc.json 'bash -c _infra_mail_adopt'
 )
 
@@ -1638,9 +1642,9 @@ _infra_mail_adopt() (
 	local directory environment zone address identity config=infra/app/mail-cutover.tf.json
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-mail-adopt.XXXXXX")"
 	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
-	zone="$(jq -er '.dns_zone_id' infra/app.json)"
+	zone="$(_infra_shared_dns_zone_id)"
 	bunny dns records list "$zone" --output json >"$directory/live.json"
-	_infra_mail_info "$(jq -er '.domain' infra/app.json)" >"$directory/resend.json"
+	_infra_mail_info "$(jq -er '.prod.domain' infra/app.json)" >"$directory/resend.json"
 	for environment in dev prod; do
 		TF_WORKSPACE="$environment" terraform -chdir=infra/app state pull |
 			jq '[.resources[] | select(.mode == "managed" and .type == "bunnynet_dns_record") | . as $resource | .instances[] | {address: ($resource.type + "." + $resource.name + (if has("index_key") then "[" + (.index_key | tojson) + "]" else "" end)), id: (.attributes.id | tostring), zone: .attributes.zone}]' >"$directory/$environment.json"
@@ -1649,9 +1653,9 @@ _infra_mail_adopt() (
 import json, pathlib, sys
 root = pathlib.Path(sys.argv[1])
 snapshot = json.loads(pathlib.Path("infra/mail-cutover.json").read_text())
-app = json.loads(pathlib.Path("infra/app.json").read_text())
+app = json.loads(pathlib.Path("infra/app.json").read_text())["prod"]
 domain = json.loads((root / "resend.json").read_text())
-if app["dns_zone_id"] != snapshot["zone"] or app["domain"] != snapshot["domain"] or app["dns"]["prod"]["site"] != "":
+if app["dns_zone_id"] != snapshot["zone"] or app["domain"] != snapshot["domain"] or app["dns"]["site"]["name"] != "":
     raise SystemExit("Webglobe adoption is only for the recorded production zone/domain.")
 if domain["name"] != snapshot["domain"] or domain.get("status") == "absent":
     raise SystemExit("Run argc infra-init prod before adopting DNS.")
@@ -1667,9 +1671,9 @@ for environment in ["dev", "prod"]:
 retired, imports = {}, []
 for identity, expected in snapshot["records"].items():
     address = mx_address if identity == snapshot["incoming_mx_id"] else "bunnynet_dns_record.mail_dmarc" if identity == snapshot["dmarc_id"] else "bunnynet_dns_record.retired_mail[" + json.dumps(identity) + "]"
-    matches = [owner for owner in owners if owner["id"].split("/")[-1] == identity or (owner["environment"] == "prod" and owner["address"] == address)]
+    matches = [owner for owner in owners if owner["id"] == identity or (owner["environment"] == "prod" and owner["address"] == address)]
     if matches:
-        identities = [(owner["environment"], owner["address"], owner["zone"], owner["id"].split("/")[-1]) for owner in matches]
+        identities = [(owner["environment"], owner["address"], owner["zone"], owner["id"]) for owner in matches]
         if identities != [("prod", address, snapshot["zone"], identity)]:
             raise SystemExit("Conflicting Terraform DNS owner for " + identity)
     else:
@@ -1689,7 +1693,7 @@ PYADOPT
 	trap "$(printf 'rm -f -- %q; rm -rf -- %q' "$config" "$directory")" EXIT
 	terraform -chdir=infra/app workspace select prod
 	while IFS=$'\t' read -r address identity; do
-		TF_WORKSPACE=prod terraform -chdir=infra/app import "$address" "$zone/$identity"
+		TF_WORKSPACE=prod terraform -chdir=infra/app import "$address" "$zone|$identity"
 	done <"$directory/imports.tsv"
 	echo 'DNS adoption complete. Run argc infra-plan prod to review the Webglobe retirement and Resend cutover.'
 )
@@ -1701,7 +1705,7 @@ infra-dns-audit() (
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	export -f _infra_dns_audit
+	export -f _infra_dns_audit _infra_shared_dns_zone_id
 	sops exec-env infra/secrets.enc.json 'bash -c _infra_dns_audit'
 )
 
@@ -1711,21 +1715,21 @@ _infra_dns_audit() (
 	local directory environment zone
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-dns-audit.XXXXXX")"
 	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
-	zone="$(jq -er '.dns_zone_id' infra/app.json)"
+	zone="$(_infra_shared_dns_zone_id)"
 	bunny dns records list "$zone" --output json >"$directory/live.json"
 	for environment in dev prod; do
 		TF_WORKSPACE="$environment" terraform -chdir=infra/app state pull |
-			jq '[.resources[] | select(.mode == "managed" and .type == "bunnynet_dns_record") | . as $resource | .instances[] | {address: ($resource.type + "." + $resource.name + (if has("index_key") then "[" + (.index_key | tojson) + "]" else "" end)), id: (.attributes.id | tostring), zone: .attributes.zone, name: .attributes.name, type: .attributes.type, value: .attributes.value, ttl: .attributes.ttl, priority: .attributes.priority}]' >"$directory/$environment.json"
+			jq '[.resources[] | select(.mode == "managed" and .type == "bunnynet_dns_record") | . as $resource | .instances[] | {address: ($resource.type + "." + $resource.name + (if has("index_key") then "[" + (.index_key | tojson) + "]" else "" end)), id: (.attributes.id | tostring), zone: .attributes.zone, name: .attributes.name, type: .attributes.type, value: .attributes.value, ttl: .attributes.ttl, priority: .attributes.priority, pullzone_id: .attributes.pullzone_id}]' >"$directory/$environment.json"
 	done
 	python3 - "$directory" "$zone" <<'PYAUDIT'
 import json, pathlib, sys
 root, zone = pathlib.Path(sys.argv[1]), str(sys.argv[2])
 live = {str(record["Id"]): record for record in json.loads((root / "live.json").read_text())}
-types = {"A": 0, "AAAA": 1, "CNAME": 2, "TXT": 3, "MX": 4, "SRV": 8}
+types = {"A": 0, "AAAA": 1, "CNAME": 2, "TXT": 3, "MX": 4, "PullZone": 7, "SRV": 8}
 owners, duplicate, missing, drift = {}, [], [], []
 for environment in ["dev", "prod"]:
     for record in json.loads((root / (environment + ".json")).read_text()):
-        identity = record["id"].split("/")[-1]
+        identity = record["id"]
         owner = environment + ":" + record["address"]
         if str(record["zone"]) != zone:
             raise SystemExit("Terraform DNS state points to another zone: " + owner)
@@ -1734,7 +1738,7 @@ for environment in ["dev", "prod"]:
         owners[identity] = owner
         if identity not in live:
             missing.append({"id": identity, "owner": owner})
-        elif types[record["type"]] != live[identity]["Type"] or any(record[field] != live[identity][remote] for field, remote in [("name", "Name"), ("value", "Value"), ("ttl", "Ttl"), ("priority", "Priority")]):
+        elif types[record["type"]] != live[identity]["Type"] or any(record[field] != live[identity][remote] for field, remote in [("name", "Name"), ("value", "Value"), ("ttl", "Ttl"), ("priority", "Priority")]) or (record["type"] == "PullZone" and str(record["pullzone_id"]) != str(live[identity].get("LinkName"))):
             drift.append({"id": identity, "owner": owner})
 google, unmanaged = [], []
 for identity, record in live.items():
@@ -1918,7 +1922,7 @@ infra-init() (
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app apply -target=resend_domain.mail -target=resend_api_key.auth"
 )
 
-# @cmd Preview Bunny storage/CDN and explicitly published domains for one environment
+# @cmd Preview storage/CDN, DNS, HTTPS and application services for one environment
 # @arg environment! Terraform workspace: dev or prod
 infra-plan() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment plan
@@ -1945,8 +1949,8 @@ infra-dns-import() (
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	zone="$(jq -er '.dns_zone_id' infra/app.json)" || return $?
-	arguments="$(printf '%q %q' "$address" "$zone/$record_id")"
+	zone="$(jq -er --arg environment "$environment" '.[$environment].dns_zone_id' infra/app.json)" || return $?
+	arguments="$(printf '%q %q' "$address" "$zone|$record_id")"
 	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
 )
 

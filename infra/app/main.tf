@@ -37,21 +37,19 @@ provider "script" {}
 provider "resend" {}
 
 locals {
-  config    = jsondecode(file("${path.module}/../app.json"))
-  dns       = try(local.config.dns[terraform.workspace], {})
-  name      = "${local.config.prefix}-${terraform.workspace}"
-  public    = toset(["site", "my", "studio", "game", "pack"])
-  storage   = setunion(local.public, toset(["private"]))
-  published = toset(try(local.config.published[terraform.workspace], []))
-  hosts     = { for key, name in local.dns : key => name == "" ? local.config.domain : "${name}.${local.config.domain}" }
+  config  = jsondecode(file("${path.module}/../app.json"))[terraform.workspace]
+  dns     = local.config.dns
+  name    = "${local.config.prefix}-${terraform.workspace}"
+  public  = toset(["site", "my", "studio", "game", "pack"])
+  storage = setunion(local.public, toset(["private"]))
+  hosts   = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
 }
 
 output "environment" {
-  description = "Public addresses planned for this environment; only published keys receive DNS/TLS bindings."
+  description = "Public addresses for this environment; every static CDN zone receives DNS/TLS bindings."
   value = {
-    name      = terraform.workspace
-    hosts     = local.hosts
-    published = local.published
+    name  = terraform.workspace
+    hosts = local.hosts
   }
 }
 

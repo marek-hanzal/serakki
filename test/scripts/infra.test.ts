@@ -59,20 +59,24 @@ afterEach(async () => {
 });
 
 describe("Bunny infrastructure command admission", () => {
-	it("checks every public HTTPS target with the platform's Bash", async () => {
+	it.each([
+		"dev",
+		"prod",
+	])("checks every %s HTTPS target using only that environment's DNS", async (environment) => {
 		await prepareDeployFn(root);
 		await runFn("web-smoke", [
-			"dev",
+			environment,
 		]);
 		const requests = (await callsFn()).filter((call) => call.args[0] === "curl");
+		const suffix = environment === "dev" ? ".dev.example.test" : ".example.test";
 		expect(requests.map((call) => call.args.at(-1))).toEqual([
-			"https://dev.example.test/",
-			"https://my.dev.example.test/",
-			"https://studio.dev.example.test/",
-			"https://game.dev.example.test/",
-			"https://api.dev.example.test/health",
-			"https://pack.dev.example.test/public/health.json",
-			"https://pack.dev.example.test/protected/health.json",
+			environment === "dev" ? "https://dev.example.test/" : "https://example.test/",
+			`https://my${suffix}/`,
+			`https://studio${suffix}/`,
+			`https://game${suffix}/`,
+			`https://api${suffix}/health`,
+			`https://pack${suffix}/public/health.json`,
+			`https://pack${suffix}/protected/health.json`,
 		]);
 	});
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
@@ -221,7 +225,7 @@ describe("Bunny infrastructure command admission", () => {
 			"-chdir=infra/app",
 			"import",
 			address,
-			"925582/123",
+			"925582|123",
 		]);
 		expect(calls.at(-1)?.env.TF_WORKSPACE).toBe("prod");
 		expect(calls.some((call) => call.args.includes("apply"))).toBe(false);
@@ -249,19 +253,19 @@ describe("Bunny infrastructure command admission", () => {
 		).toEqual([
 			[
 				'bunnynet_dns_record.retired_mail["101"]',
-				"925582/101",
+				"925582|101",
 			],
 			[
 				'bunnynet_dns_record.mail["Receiving:MX:serakki.dev"]',
-				"925582/102",
+				"925582|102",
 			],
 			[
 				'bunnynet_dns_record.mail["Receiving:MX:serakki.dev"]',
-				"925582/102",
+				"925582|102",
 			],
 			[
 				"bunnynet_dns_record.mail_dmarc",
-				"925582/103",
+				"925582|103",
 			],
 		]);
 		expect(
@@ -322,12 +326,13 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await callsFn()).some((call) => call.args.includes("import"))).toBe(false);
 	});
 
-	it("rejects unmanaged DNS and type drift while preserving the Google verification exception", async () => {
+	it("audits native Pull Zone DNS and rejects unmanaged records or type drift while preserving Google verification", async () => {
 		const record = {
 			Id: 123,
 			Name: "",
-			Type: 2,
-			Value: "fixture.b-cdn.net",
+			Type: 7,
+			LinkName: "200",
+			Value: "fixture-site",
 			Ttl: 300,
 			Priority: 0,
 		};
@@ -360,7 +365,8 @@ describe("Bunny infrastructure command admission", () => {
 									id: 123,
 									zone: 925582,
 									name: "",
-									type: "CNAME",
+									type: "PullZone",
+									pullzone_id: 200,
 									value: record.Value,
 									ttl: 300,
 									priority: 0,
@@ -405,6 +411,20 @@ describe("Bunny infrastructure command admission", () => {
 		await writeFile(
 			join(root, "dns-live.json"),
 			JSON.stringify([
+				{
+					...record,
+					LinkName: "201",
+				},
+				google,
+			]),
+		);
+		await expect(runFn("infra-dns-audit")).rejects.toMatchObject({
+			code: 1,
+			stdout: expect.stringContaining('"drift"'),
+		});
+		await writeFile(
+			join(root, "dns-live.json"),
+			JSON.stringify([
 				record,
 				google,
 			]),
@@ -421,6 +441,17 @@ describe("Bunny infrastructure command admission", () => {
 			drift: [],
 		});
 		expect(result.stdout).not.toContain("fixture-resend-key");
+	});
+
+	it("refuses zone-wide DNS inspection when environments point to different zones", async () => {
+		const file = join(root, "infra/app.json");
+		const config = JSON.parse(await readFile(file, "utf8"));
+		config.prod.dns_zone_id = 123;
+		await writeFile(file, JSON.stringify(config));
+		await expect(runFn("infra-dns-info")).rejects.toThrow(
+			"Application environments must share one DNS zone",
+		);
+		expect(await callsFn()).toEqual([]);
 	});
 
 	it("rejects a backend with the right bucket/key but another S3 endpoint before Terraform runs", async () => {
@@ -795,28 +826,49 @@ describe("Bunny infrastructure command admission", () => {
 		);
 		expect(calls.some((call) => call.args[0] === "bunny")).toBe(false);
 	});
-	it("plans prepared uploads without applying infrastructure or exposing other credentials", async () => {
-		await prepareDeployFn(root);
-		await runFn("web-build", [
-			"dev",
-		]);
-		await writeFile(join(root, "calls.jsonl"), "");
-		await runFn("web-publish-plan", [
-			"dev",
-		]);
-		const calls = await callsFn();
-		expect(calls.find((call) => call.args[0] === "publisher")).toEqual({
-			args: [
-				"publisher",
-				"dev",
-				"--plan",
-			],
-			env: {
-				BUNNYNET_API_KEY: "fixture-provider-key",
-			},
-		});
-		expect(calls.some((call) => call.args.includes("apply") || call.args[0] === "vite")).toBe(
-			false,
-		);
-	});
+	it.each([
+		"dev",
+		"prod",
+	])(
+		"builds and plans %s uploads using its own origins and prefix without applying infrastructure",
+		async (environment) => {
+			await prepareDeployFn(root);
+			await runFn("web-build", [
+				environment,
+			]);
+			const build = (await callsFn()).find((call) => call.args[0] === "vite");
+			const suffix = environment === "dev" ? ".dev.example.test" : ".example.test";
+			expect(build?.env).toMatchObject({
+				VITE_SERAKKI_API_URL: `https://api${suffix}/api`,
+				VITE_SERAKKI_MY_URL: `https://my${suffix}`,
+				VITE_SERAKKI_GAME_URL: `https://game${suffix}`,
+				VITE_SERAKKI_STUDIO_URL: `https://studio${suffix}`,
+				SERAKKI_PACK_ORIGIN: `https://pack${suffix}`,
+			});
+			await writeFile(join(root, "calls.jsonl"), "");
+			await runFn("web-publish-plan", [
+				environment,
+			]);
+			const calls = await callsFn();
+			expect(
+				JSON.parse(await readFile(join(root, "publisher-config.json"), "utf8")),
+			).toMatchObject({
+				environment,
+				prefix: environment === "dev" ? "fixture" : "production-fixture",
+			});
+			expect(calls.find((call) => call.args[0] === "publisher")).toEqual({
+				args: [
+					"publisher",
+					environment,
+					"--plan",
+				],
+				env: {
+					BUNNYNET_API_KEY: "fixture-provider-key",
+				},
+			});
+			expect(
+				calls.some((call) => call.args.includes("apply") || call.args[0] === "vite"),
+			).toBe(false);
+		},
+	);
 });

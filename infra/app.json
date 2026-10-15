@@ -1,18 +1,18 @@
 {
-	"prefix": "serakki",
-	"domain": "serakki.dev",
-	"dns_zone_id": 925582,
-	"region": "de",
-	"neon": {
-		"org": "org-ancient-grass-37795644",
-		"region": "aws-eu-central-1"
-	},
-	"mail": {
-		"region": "eu-west-1",
-		"sender": "auth"
-	},
-	"auth": {
-		"dev": {
+	"dev": {
+		"prefix": "serakki",
+		"domain": "serakki.dev",
+		"dns_zone_id": 925582,
+		"region": "de",
+		"neon": {
+			"org": "org-ancient-grass-37795644",
+			"region": "aws-eu-central-1"
+		},
+		"mail": {
+			"region": "eu-west-1",
+			"sender": "auth"
+		},
+		"auth": {
 			"application_name": "Serakki Dev",
 			"allow_localhost": true,
 			"magic_link": {
@@ -21,7 +21,47 @@
 				"disable_sign_up": false
 			}
 		},
-		"prod": {
+		"dns": {
+			"site": {
+				"name": "dev",
+				"type": "PullZone"
+			},
+			"my": {
+				"name": "my.dev",
+				"type": "CNAME"
+			},
+			"studio": {
+				"name": "studio.dev",
+				"type": "CNAME"
+			},
+			"game": {
+				"name": "game.dev",
+				"type": "CNAME"
+			},
+			"pack": {
+				"name": "pack.dev",
+				"type": "CNAME"
+			},
+			"api": {
+				"name": "api.dev",
+				"type": "CNAME"
+			}
+		}
+	},
+	"prod": {
+		"prefix": "serakki",
+		"domain": "serakki.dev",
+		"dns_zone_id": 925582,
+		"region": "de",
+		"neon": {
+			"org": "org-ancient-grass-37795644",
+			"region": "aws-eu-central-1"
+		},
+		"mail": {
+			"region": "eu-west-1",
+			"sender": "auth"
+		},
+		"auth": {
 			"application_name": "Serakki",
 			"allow_localhost": false,
 			"magic_link": {
@@ -29,40 +69,32 @@
 				"expires_in_minutes": 15,
 				"disable_sign_up": false
 			}
-		}
-	},
-	"dns": {
-		"dev": {
-			"site": "dev",
-			"my": "my.dev",
-			"studio": "studio.dev",
-			"game": "game.dev",
-			"pack": "pack.dev",
-			"api": "api.dev"
 		},
-		"prod": {
-			"site": "",
-			"my": "my",
-			"studio": "studio",
-			"game": "game",
-			"pack": "pack",
-			"api": "api"
+		"dns": {
+			"site": {
+				"name": "",
+				"type": "PullZone"
+			},
+			"my": {
+				"name": "my",
+				"type": "CNAME"
+			},
+			"studio": {
+				"name": "studio",
+				"type": "CNAME"
+			},
+			"game": {
+				"name": "game",
+				"type": "CNAME"
+			},
+			"pack": {
+				"name": "pack",
+				"type": "CNAME"
+			},
+			"api": {
+				"name": "api",
+				"type": "CNAME"
+			}
 		}
-	},
-	"published": {
-		"dev": [
-			"site",
-			"my",
-			"studio",
-			"game",
-			"pack"
-		],
-		"prod": [
-			"site",
-			"my",
-			"studio",
-			"game",
-			"pack"
-		]
 	}
 }

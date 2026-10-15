@@ -9,21 +9,21 @@ data "bunnynet_dns_zone" "app" {
   }
 }
 
-# Empty published sets provision storage/CDN without changing the live website.
 resource "bunnynet_dns_record" "public" {
-  for_each = local.published
+  for_each = local.public
 
   zone = data.bunnynet_dns_zone.app.id
-  name = local.dns[each.key]
-  # Bunny flattens an apex CNAME into A/AAAA answers while keeping MX/TXT independent.
-  type        = "CNAME"
-  value       = "${bunnynet_pullzone.public[each.key].name}.${bunnynet_pullzone.public[each.key].cdn_domain}"
+  name = local.dns[each.key].name
+  # Native CDN aliases return addresses, allowing MX on the site's hostname.
+  type        = local.dns[each.key].type
+  value       = local.dns[each.key].type == "PullZone" ? bunnynet_pullzone.public[each.key].name : "${bunnynet_pullzone.public[each.key].name}.${bunnynet_pullzone.public[each.key].cdn_domain}"
+  pullzone_id = local.dns[each.key].type == "PullZone" ? bunnynet_pullzone.public[each.key].id : null
   ttl         = 300
   accelerated = false
 }
 
 resource "bunnynet_pullzone_hostname" "public" {
-  for_each = local.published
+  for_each = local.public
 
   depends_on = [bunnynet_dns_record.public]
 

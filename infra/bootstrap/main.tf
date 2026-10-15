@@ -14,8 +14,12 @@ terraform {
 provider "bunnynet" {}
 
 locals {
-  state  = jsondecode(file("${path.module}/../backend.json"))
-  config = jsondecode(file("${path.module}/../app.json"))
+  state = jsondecode(file("${path.module}/../backend.json"))
+  # Bootstrap inspects the single DNS zone shared by application environments.
+  dns = one(distinct([for config in values(jsondecode(file("${path.module}/../app.json"))) : {
+    domain = config.domain
+    id     = config.dns_zone_id
+  }]))
 }
 
 variable "state_zone_id" {
@@ -46,11 +50,11 @@ resource "bunnynet_storage_zone" "state" {
 # The live zone, website and mail records predate this infrastructure.
 # Read them without taking ownership of their settings or existing records.
 data "bunnynet_dns_zone" "app" {
-  domain = local.config.domain
+  domain = local.dns.domain
 
   lifecycle {
     postcondition {
-      condition     = self.id == local.config.dns_zone_id
+      condition     = self.id == local.dns.id
       error_message = "The Bunny account does not contain the expected Serakki DNS zone."
     }
   }

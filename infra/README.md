@@ -17,8 +17,10 @@ fallback is used.
 ## Ownership and public configuration
 
 - [`backend.json`](backend.json) names the private state bucket and region.
-- [`app.json`](app.json) names environments, storage prefixes, the existing DNS
-  zone, desired hostnames, and explicitly published domain bindings.
+- [`app.json`](app.json) contains complete `dev` and `prod` blocks. Each owns its
+  storage prefix, DNS zone and records, regions, Auth/mail settings, and
+  domain bindings; consumers select their environment once. Bootstrap and the
+  zone-wide audit require both blocks to identify the same DNS zone.
 - `bootstrap/` imports the private S3 state zone in workspace `default`.
 - `app/` owns storage/CDN, Neon projects/Auth/Functions, Resend sending/receiving domains and their DNS in `dev`/`prod`.
 - [`provider.json`](provider.json) pins the Neon fork source, commit, version
@@ -31,7 +33,7 @@ fallback is used.
   Every live record must belong to an application workspace except existing
   `google-site-verification=` TXT records. Zone settings remain data-only.
   Application workspaces own their website/API and mail records; production
-  owns the apex through an automatically flattened CNAME and has no `www` alias.
+  owns the apex through a native Pull Zone alias and has no `www` alias.
 
 DNS already uses Bunny's `kiki.bunny.net` and `coco.bunny.net` nameservers.
 No registrar change or empty replacement DNS zone is needed.
@@ -51,18 +53,22 @@ zones per environment have linked pull zones using European CDN delivery. The
 private zone and state bucket have no pull zone. Storage credentials and private
 objects must never be embedded in a frontend build.
 
-Both environments publish `site`, `my`, `studio`, `game` and `pack`. Four web
-zones serve application assets; the Pack zone owns independent project media and
-immutable manifests. There is no `cdn.*` domain. Each opted-in key creates a DNS
-record and TLS hostname.
-Bunny automatically flattens the production apex CNAME into A/AAAA answers.
-Generated `b-cdn.net` endpoints can serve public files before custom domains bind. Import/reconcile
-existing website records before opting a previously hosted name into Terraform.
+Both environments bind `site`, `my`, `studio`, `game` and `pack` to their declared
+DNS records and HTTPS hostnames. Four web zones serve application assets; the Pack
+zone owns independent project media and immutable manifests. There is no `cdn.*`
+domain or separate domain-publication switch.
+`app.json.<environment>.dns` keeps each record's `name` and `type` together.
+The `site` record uses Bunny `PullZone` in both environments, returning A/AAAA while allowing incoming
+MX at that same hostname. Other static hosts use CNAME. The target CDN name,
+domain and ID come from created resources. Mail DNS waits for the site DNS
+replacement before it is created.
+Generated `b-cdn.net` endpoints are also available for public files. Import/reconcile
+existing website records before Terraform takes ownership of those names.
 
 The `api` names (`api.dev.serakki.dev`, `api.serakki.dev`) point directly to Neon.
-Their CNAME records are always managed with the Function/domain resources; the
-`published` switch controls only static CDN hostnames. My/Game query entry and
-Studio hash routing work at `/` without a CDN SPA fallback. Website directory indexing
+Their CNAME records are managed separately with the Function/domain resources.
+My/Game query entry and Studio hash routing work at `/` without a CDN SPA fallback.
+Website directory indexing
 and cache behavior must be checked against the prerendered `/license/`, `/privacy/`,
 `/board-demo/` and `/editor-demo/` documents during cutover.
 Empty storage/CDN provisioning does not prove a working application or deep links.
@@ -86,7 +92,7 @@ does not bypass CDN protection. These are ordinary CDN token/Edge Rules features
 without Edge Scripting or Shield add-ons.
 
 `neon_branch_auth_config.app` configures the already-managed Auth integration
-before Function deployment. `app.json.auth` owns explicit dev/prod settings:
+before Function deployment. `app.json.<environment>.auth` owns explicit settings:
 Magic Links are enabled with a 15-minute expiration and new registration allowed;
 the application name is `Serakki Dev` or `Serakki`. Localhost is enabled only for
 dev. Trusted redirect origins are derived from that environment's exact My, Game,
@@ -115,9 +121,9 @@ retention. There is no local email archive or inbound processing service.
 including variable numbers of DKIM CNAMEs, SPF/Return-Path and inbound MX records.
 Names are relative to the existing Bunny zone; dev records must remain under
 `dev`. No DKIM key, delivery hostname or record count is copied into configuration.
-`app.json.mail` owns the region and sender local part. The verification resource
-waits up to ten minutes for enabled sending/receiving records to verify, then
-Terraform publishes `p=reject` DMARC and configures Neon SMTP.
+`app.json.<environment>.mail` owns the region and sender local part.
+The verification resource waits up to ten minutes for enabled sending/receiving
+records to verify, then Terraform publishes `p=reject` DMARC and configures Neon SMTP.
 DNS propagation can outlast that bound; a later apply retries the verification
 gate without replacing the domain, API key or Auth integration.
 
@@ -170,9 +176,15 @@ remains interactive. Do not approve a production plan until it contains the expe
 Webglobe retirements and Resend replacement records. The lower-level
 `argc infra-dns-import <environment> <exact resource address> <record ID>` remains
 available for exact state-only adoption.
+The helper passes Bunny's native `zoneID|recordID` import identity; provider state
+retains the numeric record ID. Changing a DNS record's type replaces that record.
+Review the site CNAME-to-PullZone replacement before the incoming MX is added.
 Preserve Google verification TXT records. `argc infra-dns-audit` compares both
 workspace states with the live zone and fails for any other unmanaged record,
 missing record, drift or duplicate ownership. It exports only public DNS fields.
+The pinned Bunny provider removes a missing managed record during refresh, so a
+normal plan/apply recreates it from configuration. Unmanaged records, including
+the Google verification exception, have no automatic restoration guarantee.
 
 ## Credentials
 
@@ -454,8 +466,6 @@ read-only comparison against the existing environment's Terraform outputs and
 live Bunny directory checksums. It reports upload/skip counts and bytes without
 applying Terraform, uploading files, activating the API or purging caches.
 
-For a new environment, first keep its `published` list empty, deploy, and inspect
-its generated `b-cdn.net` endpoints. Then enable the four web keys and Pack and apply.
 Bunny's first certificate request can precede DNS propagation and report that the
 domain is not pointing to its servers. Check public DNS and repeat plan/apply
 after it resolves; certificate/hostname changes stay Terraform-owned.

@@ -92,6 +92,15 @@ const names = [
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
 	"STRIPE_ACCOUNT",
+	...(tool === "vite"
+		? [
+				"VITE_SERAKKI_API_URL",
+				"VITE_SERAKKI_MY_URL",
+				"VITE_SERAKKI_GAME_URL",
+				"VITE_SERAKKI_STUDIO_URL",
+				"SERAKKI_PACK_ORIGIN",
+			]
+		: []),
 	...(tool === "docker" || tool === "portless"
 		? [
 				"NEON_API_KEY",
@@ -129,7 +138,7 @@ if (tool === "terraform" && args.includes("init") && process.env.FAIL_TERRAFORM_
 	process.exit(17);
 
 if (tool === "terraform" && args.includes("import") && process.env.MAIL_ADOPT_FIXTURE === "1") {
-	if (args.at(-1).endsWith("/" + process.env.FAIL_DNS_IMPORT_ID)) process.exit(17);
+	if (args.at(-1).endsWith("|" + process.env.FAIL_DNS_IMPORT_ID)) process.exit(17);
 	const file = join(root, "dns-state-prod.json");
 	const state = JSON.parse(readFileSync(file, "utf8"));
 	const address = args.at(-2).match(/^bunnynet_dns_record\.([^[]+)(?:\[(.+)\])?$/);
@@ -146,7 +155,7 @@ if (tool === "terraform" && args.includes("import") && process.env.MAIL_ADOPT_FI
 					: {}),
 				attributes: {
 					zone: 925582,
-					id: args.at(-1),
+					id: Number(args.at(-1).split("|").at(-1)),
 				},
 			},
 		],
@@ -330,7 +339,7 @@ if (tool === "tsx" && args.includes("web-publication")) {
 if (tool === "curl") {
 	const url = args.at(-1);
 	if (args.includes("--write-out")) console.log("403");
-	else if (url.includes("api.dev") || url.endsWith("/public/health.json"))
+	else if (url.endsWith("/health") || url.endsWith("/public/health.json"))
 		console.log('{"status":"ok"}');
 	else console.log("<title>Serakki My Studio Game</title>");
 }

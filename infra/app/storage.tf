@@ -12,11 +12,6 @@ resource "bunnynet_storage_zone" "app" {
       condition     = contains(["dev", "prod"], terraform.workspace)
       error_message = "Application infrastructure requires the dev or prod workspace."
     }
-
-    precondition {
-      condition     = length(setsubtract(local.published, local.public)) == 0
-      error_message = "Only public web zones may receive a custom domain."
-    }
   }
 }
 

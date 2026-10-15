@@ -1,5 +1,5 @@
 locals {
-  auth = try(local.config.auth[terraform.workspace], {})
+  auth = try(local.config.auth, {})
 }
 
 resource "random_password" "auth_session" {

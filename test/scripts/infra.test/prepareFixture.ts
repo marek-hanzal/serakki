@@ -14,24 +14,71 @@ export const backend = {
 		workspace_key_prefix: "workspaces",
 	},
 };
-export const prepareDeployFn = async (root: string) => {
-	await writeFile(
-		join(root, "infra/app.json"),
-		JSON.stringify({
-			prefix: "fixture",
-			domain: "example.test",
-			dns: {
-				dev: {
-					site: "dev",
-					my: "my.dev",
-					studio: "studio.dev",
-					game: "game.dev",
-					pack: "pack.dev",
-					api: "api.dev",
-				},
+const app = {
+	dev: {
+		prefix: "fixture",
+		domain: "example.test",
+		dns_zone_id: 925582,
+		dns: {
+			site: {
+				name: "dev",
+				type: "PullZone",
 			},
-		}),
-	);
+			my: {
+				name: "my.dev",
+				type: "CNAME",
+			},
+			studio: {
+				name: "studio.dev",
+				type: "CNAME",
+			},
+			game: {
+				name: "game.dev",
+				type: "CNAME",
+			},
+			pack: {
+				name: "pack.dev",
+				type: "CNAME",
+			},
+			api: {
+				name: "api.dev",
+				type: "CNAME",
+			},
+		},
+	},
+	prod: {
+		prefix: "production-fixture",
+		domain: "example.test",
+		dns_zone_id: 925582,
+		dns: {
+			site: {
+				name: "",
+				type: "PullZone",
+			},
+			my: {
+				name: "my",
+				type: "CNAME",
+			},
+			studio: {
+				name: "studio",
+				type: "CNAME",
+			},
+			game: {
+				name: "game",
+				type: "CNAME",
+			},
+			pack: {
+				name: "pack",
+				type: "CNAME",
+			},
+			api: {
+				name: "api",
+				type: "CNAME",
+			},
+		},
+	},
+};
+export const prepareDeployFn = async (root: string) => {
 	for (const target of [
 		"site",
 		"my",
@@ -117,12 +164,7 @@ export const prepareFixtureFn = async (root: string) => {
 			region: "de",
 		}),
 	);
-	await writeFile(
-		join(root, "infra/app.json"),
-		JSON.stringify({
-			dns_zone_id: 925582,
-		}),
-	);
+	await writeFile(join(root, "infra/app.json"), JSON.stringify(app));
 	await writeFile(
 		join(root, "infra/app/.terraform/terraform.tfstate"),
 		JSON.stringify({
@@ -207,12 +249,13 @@ export const prepareMailCutoverFn = async (root: string) => {
 	await writeFile(
 		join(root, "infra/app.json"),
 		JSON.stringify({
-			domain: "serakki.dev",
-			dns_zone_id: 925582,
-			dns: {
-				prod: {
-					site: "",
-				},
+			dev: {
+				...app.dev,
+				domain: snapshot.domain,
+			},
+			prod: {
+				...app.prod,
+				domain: snapshot.domain,
 			},
 		}),
 	);

@@ -47,8 +47,8 @@ resource "neon_custom_branch_domain" "api" {
 
 resource "bunnynet_dns_record" "api" {
   zone        = data.bunnynet_dns_zone.app.id
-  name        = try(local.dns.api, "")
-  type        = "CNAME"
+  name        = local.dns.api.name
+  type        = local.dns.api.type
   value       = neon_custom_branch_domain.api.cname_target
   ttl         = 300
   accelerated = false
