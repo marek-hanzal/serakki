@@ -80,8 +80,7 @@ Before the first deployment of each environment, run `argc web-build <environmen
 and `argc infra-init <environment>`, then use the deployment workflow below.
 Init installs the backend/providers, creates/selects the explicit workspace, and
 interactively applies only the Resend domain/key resources. Registration must
-happen before a complete plan can know the returned DNS cardinality. Existing
-production DNS may also need the one-time adoption described below.
+happen before a complete plan can know the returned DNS cardinality.
 
 ## Routine deployment
 
@@ -169,7 +168,7 @@ there is no CLI/local-exec infrastructure fallback. The Resend fork owns typed
 sending/receiving settings, complete returned DNS and bounded verification.
 The standalone Script provider executes prepared JavaScript as described below.
 
-## Mail registration and adoption
+## Mail
 
 Resend provides sending and catch-all receiving at each environment's site
 domain. Incoming messages live in Resend's API/dashboard with standard retention;
@@ -189,16 +188,7 @@ or replacing a domain, then inspect the complete plan/apply. Routine unchanged
 domains go directly through deploy. `argc infra-mail-info <environment>` reads
 public domain, verification and DNS requirements without printing keys.
 
-`argc infra-mail-adopt` is the one-time production adoption of the reviewed
-[`mail-cutover.json`](mail-cutover.json) IDs: it imports the reused DMARC/MX and
-obsolete mail records into temporary retirement resources. It checks current
-DNS and both workspace owners before importing; retries skip only matching
-ownership. It removes only its temporary resource file on success or failure.
-It never applies, edits or deletes remote DNS. The next complete plan must show
-the intended retirements, reused records and new Resend authentication DNS.
-Do not run another Terraform operation during adoption.
-
-For another reviewed state-only adoption, use `argc infra-dns-import
+To import an existing DNS record into Terraform state, use `argc infra-dns-import
 <environment> <exact resource address> <record ID>`; it passes Bunny's native
 `zoneID|recordID` identity. Record type changes replace records. Preserve Google
 verification TXT records. `argc infra-dns-info` reads public live DNS;

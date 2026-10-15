@@ -13,10 +13,6 @@ if (tool === "python3") {
 		console.log('{"id":"fixture-api"}');
 		process.exit(0);
 	}
-	if (args.length === 2 && args[0] === "-" && args[1] === "serakki.dev") {
-		console.log(readFileSync(join(root, "resend-domain.json"), "utf8"));
-		process.exit(0);
-	}
 	const result = spawnSync("python3", args, {
 		stdio: "inherit",
 		env: {
@@ -129,32 +125,6 @@ if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM
 
 if (tool === "terraform" && args.includes("init") && process.env.FAIL_TERRAFORM_INIT === "1")
 	process.exit(17);
-
-if (tool === "terraform" && args.includes("import") && process.env.MAIL_ADOPT_FIXTURE === "1") {
-	if (args.at(-1).endsWith("|" + process.env.FAIL_DNS_IMPORT_ID)) process.exit(17);
-	const file = join(root, "dns-state-prod.json");
-	const state = JSON.parse(readFileSync(file, "utf8"));
-	const address = args.at(-2).match(/^bunnynet_dns_record\.([^[]+)(?:\[(.+)\])?$/);
-	state.resources.push({
-		mode: "managed",
-		type: "bunnynet_dns_record",
-		name: address[1],
-		instances: [
-			{
-				...(address[2]
-					? {
-							index_key: JSON.parse(address[2]),
-						}
-					: {}),
-				attributes: {
-					zone: 925582,
-					id: Number(args.at(-1).split("|").at(-1)),
-				},
-			},
-		],
-	});
-	writeFileSync(file, JSON.stringify(state));
-}
 
 if (tool === "terraform" && args.includes("pull")) {
 	console.log(readFileSync(join(root, `dns-state-${process.env.TF_WORKSPACE}.json`), "utf8"));

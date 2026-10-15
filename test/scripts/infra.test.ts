@@ -5,12 +5,7 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import {
-	backend,
-	prepareDeployFn,
-	prepareFixtureFn,
-	prepareMailCutoverFn,
-} from "./infra.test/prepareFixture";
+import { backend, prepareDeployFn, prepareFixtureFn } from "./infra.test/prepareFixture";
 
 const execFileFn = promisify(execFile);
 let root: string;
@@ -296,101 +291,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect(calls.some((call) => call.args.includes("apply"))).toBe(false);
 	});
 
-	it("resumes partial mail adoption without DNS writes and removes only its own temporary config", async () => {
-		await prepareMailCutoverFn(root);
-		await expect(
-			runFn("infra-mail-adopt", [], {
-				MAIL_ADOPT_FIXTURE: "1",
-				FAIL_DNS_IMPORT_ID: "102",
-			}),
-		).rejects.toMatchObject({
-			code: 17,
-		});
-		await expect(readFile(join(root, "infra/app/mail-cutover.tf.json"))).rejects.toMatchObject({
-			code: "ENOENT",
-		});
-		await runFn("infra-mail-adopt", [], {
-			MAIL_ADOPT_FIXTURE: "1",
-		});
-		const calls = await callsFn();
-		expect(
-			calls.filter((call) => call.args.includes("import")).map((call) => call.args.slice(-2)),
-		).toEqual([
-			[
-				'bunnynet_dns_record.retired_mail["101"]',
-				"925582|101",
-			],
-			[
-				'bunnynet_dns_record.mail["Receiving:MX:serakki.dev"]',
-				"925582|102",
-			],
-			[
-				'bunnynet_dns_record.mail["Receiving:MX:serakki.dev"]',
-				"925582|102",
-			],
-			[
-				"bunnynet_dns_record.mail_dmarc",
-				"925582|103",
-			],
-		]);
-		expect(
-			calls.some((call) => call.args.includes("apply") || call.args.includes("delete")),
-		).toBe(false);
-		await expect(readFile(join(root, "infra/app/mail-cutover.tf.json"))).rejects.toMatchObject({
-			code: "ENOENT",
-		});
-		await runFn("infra-mail-adopt", [], {
-			MAIL_ADOPT_FIXTURE: "1",
-		});
-		expect((await callsFn()).filter((call) => call.args.includes("import"))).toHaveLength(4);
-		await writeFile(join(root, "infra/app/mail-cutover.tf.json"), "existing owner");
-		await expect(
-			runFn("infra-mail-adopt", [], {
-				MAIL_ADOPT_FIXTURE: "1",
-			}),
-		).rejects.toThrow();
-		expect(await readFile(join(root, "infra/app/mail-cutover.tf.json"), "utf8")).toBe(
-			"existing owner",
-		);
-	});
-
-	it("refuses mail adoption when the live snapshot or existing workspace ownership conflicts", async () => {
-		await prepareMailCutoverFn(root);
-		await writeFile(join(root, "dns-live.json"), "[]");
-		await expect(
-			runFn("infra-mail-adopt", [], {
-				MAIL_ADOPT_FIXTURE: "1",
-			}),
-		).rejects.toThrow("Live DNS differs");
-		await prepareMailCutoverFn(root);
-		await writeFile(
-			join(root, "dns-state-dev.json"),
-			JSON.stringify({
-				resources: [
-					{
-						mode: "managed",
-						type: "bunnynet_dns_record",
-						name: "another_owner",
-						instances: [
-							{
-								attributes: {
-									zone: 925582,
-									id: "101",
-								},
-							},
-						],
-					},
-				],
-			}),
-		);
-		await expect(
-			runFn("infra-mail-adopt", [], {
-				MAIL_ADOPT_FIXTURE: "1",
-			}),
-		).rejects.toThrow("Conflicting Terraform DNS owner");
-		expect((await callsFn()).some((call) => call.args.includes("import"))).toBe(false);
-	});
-
 	it("audits native Pull Zone DNS and rejects unmanaged records or type drift while preserving Google verification", async () => {
 		const record = {
 			Id: 123,
@@ -451,7 +351,7 @@ describe("Bunny infrastructure command admission", () => {
 					...record,
 					Id: 125,
 					Name: "old",
-					Value: "old.webglobe.cz",
+					Value: "unmanaged.example.test",
 				},
 			]),
 		);
