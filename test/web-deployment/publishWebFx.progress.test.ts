@@ -12,7 +12,7 @@ afterEach(async () => {
 
 it.effect.each([
 	201,
-	500,
+	403,
 	"interrupt",
 ] as const)(
 	"reports a stalled upload honestly and stops its feedback on settlement (%s)",
@@ -34,7 +34,7 @@ it.effect.each([
 				current.setPutHookFn(async () => {
 					arriveFn();
 					await gate;
-					return outcome === 500 ? 500 : 201;
+					return outcome === 403 ? 403 : 201;
 				});
 				yield* Effect.gen(function* () {
 					const run = yield* current.runFx().pipe(
@@ -59,7 +59,7 @@ it.effect.each([
 					yield* TestClock.adjust(1);
 					expect(current.logs).toHaveLength(beforePulse + 1);
 					expect(current.logs.at(-1)).toMatch(
-						/Uploading site assets: working; 0\/1 files confirmed; [1-9][0-9]* bytes\/[1-9][0-9]* bytes streamed \(2s\)/,
+						/Uploading site assets: working; 0\/1 files confirmed; [1-9][0-9]* bytes\/[1-9][0-9]* bytes streamed \(including retry traffic\) \(2s\)/,
 					);
 					if (outcome === "interrupt") yield* Fiber.interrupt(run);
 					else releaseFn();

@@ -196,9 +196,9 @@ describe("Bunny incremental publication", () => {
 	it("does not publish the public receipt or documents when premium upload fails", async () => {
 		fixture = await createFixtureFn();
 		fixture.setPutHookFn(async (path) =>
-			path.startsWith("/serakki-dev-premium/") ? 500 : 201,
+			path.startsWith("/serakki-dev-premium/") ? 403 : 201,
 		);
-		await expect(fixture.runFn()).rejects.toThrow("Upload premium file failed (HTTP 500)");
+		await expect(fixture.runFn()).rejects.toThrow(/Upload premium file .* failed \(HTTP 403\)/);
 		expect(fixture.remote.has(`/serakki-dev-public/${fixture.receipt}`)).toBe(false);
 		expect(fixture.remote.has("/serakki-dev-public/project/pack.json")).toBe(false);
 		expect(fixture.remote.has("/serakki-dev-premium/premium-project/pack.json")).toBe(false);
@@ -269,15 +269,17 @@ describe("Bunny incremental publication", () => {
 			.get("public")
 			?.set("project/pack.json", manifestFn("project", "synthetic media", "Changed"));
 		await fixture.writeFilesFn();
-		fixture.setPutHookFn(async (path) => (path.endsWith("/project/pack.json") ? 500 : 201));
-		await expect(fixture.runFn()).rejects.toThrow("Upload public file failed");
+		fixture.setPutHookFn(async (path) => (path.endsWith("/project/pack.json") ? 403 : 201));
+		await expect(fixture.runFn()).rejects.toThrow(
+			"Upload public file project/pack.json failed",
+		);
 		expect(fixture.remote.has(old)).toBe(true);
 		fixture.setPutHookFn(async () => 201);
-		fixture.faults.purgeStatus = 500;
+		fixture.faults.purgeStatus = 403;
 		await expect(fixture.runFn()).rejects.toThrow("Purge site cache failed");
 		expect(fixture.remote.has(old)).toBe(true);
 		fixture.faults.purgeStatus = 0;
-		fixture.faults.deleteStatus = 500;
+		fixture.faults.deleteStatus = 403;
 		await expect(fixture.runFn()).rejects.toThrow("Delete public obsolete asset failed");
 		expect(fixture.remote.has(old)).toBe(true);
 		fixture.faults.deleteStatus = 0;
@@ -309,7 +311,7 @@ describe("Bunny incremental publication", () => {
 		});
 		let pending = 0;
 		fixture.setPutHookFn(async (path) => {
-			if (path.endsWith("main.js")) return 500;
+			if (path.endsWith("main.js")) return 403;
 			pending += 1;
 			if (pending === 7) arriveFn();
 			await gate;
@@ -319,7 +321,9 @@ describe("Bunny incremental publication", () => {
 		const run = fixture.runFn().finally(() => {
 			settled = true;
 		});
-		const rejection = expect(run).rejects.toThrow("Upload site file failed (HTTP 500)");
+		const rejection = expect(run).rejects.toThrow(
+			"Upload site file assets/main.js failed (HTTP 403)",
+		);
 		await arrived;
 		expect(settled).toBe(false);
 		releaseFn();

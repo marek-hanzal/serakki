@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { lstat, readFile } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { Clock, Effect, Exit, Fiber } from "effect";
+import { Clock, Effect, Exit, Fiber, Random, Result } from "effect";
 import { z } from "zod";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { WebDeploymentError } from "../error/WebDeploymentError";
@@ -22,6 +22,34 @@ const targets = [
 ] as const;
 type Target = (typeof targets)[number];
 const uploadConcurrency = 8;
+const requestAttempts = 5;
+const transientStatuses = new Set([
+	408,
+	429,
+	500,
+	502,
+	503,
+	504,
+]);
+const transportCodeSchema = z.enum([
+	"ECONNRESET",
+	"ECONNREFUSED",
+	"ETIMEDOUT",
+	"EAI_AGAIN",
+	"ENOTFOUND",
+	"ENETUNREACH",
+	"EHOSTUNREACH",
+	"EPIPE",
+	"UND_ERR_CONNECT_TIMEOUT",
+	"UND_ERR_HEADERS_TIMEOUT",
+	"UND_ERR_BODY_TIMEOUT",
+	"UND_ERR_SOCKET",
+]);
+const transportFailureSchema = z.object({
+	name: z.string().optional(),
+	code: z.unknown().optional(),
+	cause: z.unknown().optional(),
+});
 const isChannelFn = (target: Target) =>
 	[
 		"premium",
@@ -67,6 +95,7 @@ interface Destination {
 }
 interface Http {
 	readonly requestFn: typeof fetch;
+	readonly logFn: (message: string) => void;
 }
 
 // Feedback is scoped to the operation; a failed or interrupted phase cannot leave a timer alive.
@@ -139,22 +168,103 @@ const hashFileFx = (path: string) =>
 			}),
 	});
 
-const requestFx = (http: Http, url: string, init: RequestInit, description: string) =>
-	Effect.tryPromise({
-		try: (signal) =>
-			http.requestFn(url, {
-				...init,
-				redirect: "error",
-				signal: AbortSignal.any([
-					signal,
-					AbortSignal.timeout(120_000),
-				]),
-			}),
-		catch: () =>
-			new WebDeploymentError({
-				message: `${description} request failed.`,
-			}),
+const readTransportReasonFn = (cause: unknown) => {
+	const failure = transportFailureSchema.safeParse(cause);
+	if (!failure.success) return "network error";
+	if (failure.data.name === "TimeoutError") return "timeout after 120s";
+	const nested = transportFailureSchema.safeParse(failure.data.cause);
+	const code = transportCodeSchema.safeParse(
+		nested.success ? nested.data.code : failure.data.code,
+	);
+	return code.success ? code.data : "network error";
+};
+
+const retryDelayFn = (retryAfter: string | undefined, now: number) => {
+	if (retryAfter === undefined) return 0;
+	const seconds = Number(retryAfter);
+	if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1_000;
+	const date = Date.parse(retryAfter);
+	return Number.isFinite(date) ? Math.max(0, date - now) : 0;
+};
+
+const withRetryFx = <A>(operationFx: Effect.Effect<A, WebDeploymentError>, http: Http) =>
+	Effect.gen(function* () {
+		for (let attempt = 1; ; attempt += 1) {
+			const result = yield* Effect.result(operationFx);
+			if (Result.isSuccess(result)) return result.success;
+			const failure = result.failure;
+			if (!failure.retryable) return yield* Effect.fail(failure);
+			if (attempt === requestAttempts)
+				return yield* Effect.fail(
+					new WebDeploymentError({
+						message: `${failure.message} Giving up after ${attempt} attempts.`,
+					}),
+				);
+			const now = yield* Clock.currentTimeMillis;
+			const jitter = yield* Random.next;
+			const delay = Math.ceil(
+				Math.max(
+					1_000 * 2 ** (attempt - 1) * (0.75 + jitter * 0.5),
+					retryDelayFn(failure.retryAfter, now),
+				),
+			);
+			yield* Effect.sync(() =>
+				http.logFn(
+					`${failure.message} Retrying attempt ${attempt + 1}/${requestAttempts} in ${delay}ms.`,
+				),
+			);
+			yield* Effect.sleep(delay);
+		}
 	});
+
+const discardResponseFx = (response: Response) =>
+	Effect.tryPromise(async () => {
+		await response.body?.cancel();
+	}).pipe(Effect.ignore);
+
+// Streaming callers retry outside acquisition so every attempt owns a fresh body.
+const fetchFx = (
+	http: Http,
+	url: string,
+	init: RequestInit,
+	description: string,
+	acceptStatusFn: (status: number) => boolean = (status) => status >= 200 && status < 300,
+) =>
+	Effect.gen(function* () {
+		const response = yield* Effect.tryPromise({
+			try: (signal) =>
+				http.requestFn(url, {
+					...init,
+					redirect: "error",
+					signal: AbortSignal.any([
+						signal,
+						AbortSignal.timeout(120_000),
+					]),
+				}),
+			catch: (cause) =>
+				new WebDeploymentError({
+					message: `${description} request failed (${readTransportReasonFn(cause)}).`,
+					retryable: true,
+				}),
+		});
+		if (acceptStatusFn(response.status)) return response;
+		yield* discardResponseFx(response);
+		return yield* Effect.fail(
+			new WebDeploymentError({
+				message: `${description} failed (HTTP ${response.status}).`,
+				retryable: transientStatuses.has(response.status),
+				retryAfter: response.headers.get("Retry-After") ?? undefined,
+			}),
+		);
+	});
+
+const requestFx = (
+	http: Http,
+	url: string,
+	init: RequestInit,
+	description: string,
+	acceptStatusFn?: (status: number) => boolean,
+) => withRetryFx(fetchFx(http, url, init, description, acceptStatusFn), http);
 
 // Response headers end requestFx's wait. The body needs its own cancellation
 // owner so another target's failure cannot leave a sibling transfer running.
@@ -172,7 +282,7 @@ const readJsonFx = (response: Response, description: string) =>
 		}),
 		(reader) =>
 			Effect.tryPromise({
-				try: async (): Promise<unknown> => {
+				try: async () => {
 					const decoder = new TextDecoder();
 					let text = "";
 					while (true) {
@@ -182,14 +292,51 @@ const readJsonFx = (response: Response, description: string) =>
 							stream: true,
 						});
 					}
-					return JSON.parse(text + decoder.decode());
+					return text + decoder.decode();
 				},
-				catch: () =>
+				catch: (cause) =>
 					new WebDeploymentError({
-						message: `${description} returned invalid JSON.`,
+						message: `${description} response failed (${readTransportReasonFn(cause)}).`,
+						retryable: true,
 					}),
-			}),
+			}).pipe(
+				Effect.flatMap((text) =>
+					Effect.try({
+						try: (): unknown => JSON.parse(text),
+						catch: () =>
+							new WebDeploymentError({
+								message: `${description} returned invalid JSON.`,
+							}),
+					}),
+				),
+			),
 		(reader) => Effect.tryPromise(() => reader.cancel()).pipe(Effect.ignore),
+	);
+
+// Retry the complete response read; a successful header cannot admit a truncated listing.
+const requestJsonFx = (
+	http: Http,
+	url: string,
+	init: RequestInit,
+	description: string,
+	acceptNotFound = false,
+) =>
+	withRetryFx(
+		Effect.gen(function* () {
+			const response = yield* fetchFx(
+				http,
+				url,
+				init,
+				description,
+				(status) => (status >= 200 && status < 300) || (acceptNotFound && status === 404),
+			);
+			if (response.status === 404) {
+				yield* discardResponseFx(response);
+				return [];
+			}
+			return yield* readJsonFx(response, description);
+		}),
+		http,
 	);
 
 const objectUrlFn = (destination: Destination, path: string) =>
@@ -348,7 +495,7 @@ const resolveDestinationFx = (
 		return yield* withProgressFx(
 			`Comparing Bunny ${target}`,
 			Effect.gen(function* () {
-				const response = yield* requestFx(
+				const metadata = yield* requestJsonFx(
 					http,
 					`https://api.bunny.net/storagezone/${config.storage[target].id}`,
 					{
@@ -359,15 +506,7 @@ const resolveDestinationFx = (
 					},
 					`Resolve ${target} storage`,
 				);
-				if (!response.ok)
-					return yield* Effect.fail(
-						new WebDeploymentError({
-							message: `Resolve ${target} storage failed (HTTP ${response.status}).`,
-						}),
-					);
-				const zone = zoneSchema.safeParse(
-					yield* readJsonFx(response, `Resolve ${target} storage`),
-				);
+				const zone = zoneSchema.safeParse(metadata);
 				if (!zone.success || zone.data.Name !== config.storage[target].bucket)
 					return yield* Effect.fail(
 						new WebDeploymentError({
@@ -386,7 +525,7 @@ const resolveDestinationFx = (
 				};
 				for (const directory of directories) {
 					const prefix = directory ? `${directory}/` : "";
-					const listing = yield* requestFx(
+					const listing = yield* requestJsonFx(
 						http,
 						objectUrlFn(destination, prefix),
 						{
@@ -396,18 +535,9 @@ const resolveDestinationFx = (
 							},
 						},
 						`List ${target} storage`,
+						true,
 					);
-					if (!listing.ok && listing.status !== 404)
-						return yield* Effect.fail(
-							new WebDeploymentError({
-								message: `List ${target} storage failed (HTTP ${listing.status}).`,
-							}),
-						);
-					const parsed = listingSchema.safeParse(
-						listing.status === 404
-							? []
-							: yield* readJsonFx(listing, `List ${target} storage`),
-					);
+					const parsed = listingSchema.safeParse(listing);
 					if (!parsed.success)
 						return yield* Effect.fail(
 							new WebDeploymentError({
@@ -433,53 +563,52 @@ const uploadFileFx = (
 	file: File,
 	onChunkFn: (bytes: number) => void = () => {},
 ) =>
-	Effect.acquireUseRelease(
-		Effect.sync(() => createReadStream(file.path)),
-		(stream) =>
-			Effect.gen(function* () {
-				const chunks = stream[Symbol.asyncIterator]();
-				const body = new ReadableStream<Uint8Array>({
-					async pull(controller) {
-						const next = await chunks.next();
-						if (next.done) controller.close();
-						else {
-							controller.enqueue(next.value);
-							onChunkFn(next.value.byteLength);
-						}
-					},
-				});
-				const init = {
-					method: "PUT",
-					headers: {
-						AccessKey: destination.password,
-						"Content-Type": "application/octet-stream",
-						Checksum: file.checksum,
-						"Content-Length": String(file.size),
-					},
-					body,
-					duplex: "half",
-				} satisfies RequestInit & {
-					duplex: string;
-				};
-				const response = yield* requestFx(
-					http,
-					objectUrlFn(destination, file.remote),
-					init,
-					`Upload ${destination.target} file`,
-				);
-				if (response.status !== 201)
-					return yield* Effect.fail(
-						new WebDeploymentError({
-							message: `Upload ${destination.target} file failed (HTTP ${response.status}).`,
-						}),
+	withRetryFx(
+		Effect.acquireUseRelease(
+			Effect.sync(() => createReadStream(file.path)),
+			(stream) =>
+				Effect.gen(function* () {
+					const chunks = stream[Symbol.asyncIterator]();
+					const body = new ReadableStream<Uint8Array>({
+						async pull(controller) {
+							const next = await chunks.next();
+							if (next.done) controller.close();
+							else {
+								controller.enqueue(next.value);
+								onChunkFn(next.value.byteLength);
+							}
+						},
+					});
+					const init = {
+						method: "PUT",
+						headers: {
+							AccessKey: destination.password,
+							"Content-Type": "application/octet-stream",
+							Checksum: file.checksum,
+							"Content-Length": String(file.size),
+						},
+						body,
+						duplex: "half",
+					} satisfies RequestInit & {
+						duplex: string;
+					};
+					const response = yield* fetchFx(
+						http,
+						objectUrlFn(destination, file.remote),
+						init,
+						`Upload ${destination.target} file ${file.remote}`,
+						(status) => status === 201,
 					);
-				destination.uploaded += 1;
-				destination.uploadedBytes += file.size;
-			}),
-		(stream) =>
-			Effect.sync(() => {
-				stream.destroy();
-			}),
+					yield* discardResponseFx(response);
+					destination.uploaded += 1;
+					destination.uploadedBytes += file.size;
+				}),
+			(stream) =>
+				Effect.sync(() => {
+					stream.destroy();
+				}),
+		),
+		http,
 	);
 
 const reportFx = (
@@ -533,6 +662,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 		);
 	const http = {
 		requestFn,
+		logFn,
 	};
 	yield* Effect.sync(() =>
 		logFn(
@@ -668,7 +798,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 			}),
 			logFn,
 			() =>
-				`${destination.uploaded - before}/${assets.length} files confirmed; ${formatByteSizeFn(streamedBytes)}/${formatByteSizeFn(totalBytes)} streamed`,
+				`${destination.uploaded - before}/${assets.length} files confirmed; ${formatByteSizeFn(streamedBytes)}/${formatByteSizeFn(totalBytes)} streamed (including retry traffic)`,
 		);
 	}
 	const publicChannel = destinations.find(({ target }) => target === "public");
@@ -756,12 +886,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 						},
 						`Purge ${destination.target} cache`,
 					);
-					if (!purge.ok)
-						return yield* Effect.fail(
-							new WebDeploymentError({
-								message: `Purge ${destination.target} cache failed (HTTP ${purge.status}).`,
-							}),
-						);
+					yield* discardResponseFx(purge);
 				}
 			}),
 			logFn,
@@ -786,13 +911,9 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 							},
 						},
 						`Delete ${destination.target} obsolete asset`,
+						(status) => (status >= 200 && status < 300) || status === 404,
 					);
-					if (!response.ok && response.status !== 404)
-						return yield* Effect.fail(
-							new WebDeploymentError({
-								message: `Delete ${destination.target} obsolete asset failed (HTTP ${response.status}).`,
-							}),
-						);
+					yield* discardResponseFx(response);
 					removed += 1;
 				}
 			}),

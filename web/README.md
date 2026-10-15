@@ -93,7 +93,14 @@ directory listings. The standalone
 changed files; absent or invalid remote checksums require an upload. Comparison
 uses current remote metadata, without a local upload cache. Storage comparisons
 run at most four targets at once, with serial directory reads inside each target. Non-HTML uploads run in drained batches of eight, one target
-at a time. Full local SHA-256 admission remains unchanged. Current project
+at a time. Full local SHA-256 admission remains unchanged.
+Each request allows at most five attempts for transport failures, HTTP 408/429,
+and HTTP 500/502/503/504, with exponential backoff, jitter and `Retry-After`.
+JSON reads retry the complete response; malformed JSON and other permanent
+rejections stop immediately. Upload attempts reopen the file from its beginning
+and release their streams and unused responses before retrying. Logs identify
+the file, failure reason and next attempt; streamed bytes include retry traffic,
+while confirmed file/byte counts advance only once after success. Current project
 manifests and channel sidecars publish only after all media and the readiness
 receipt succeed, then HTML publishes.
 The new Function starts with a pending publication;
