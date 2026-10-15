@@ -19,7 +19,7 @@ These are deployment boundaries, not copies of domain implementations or
 independent package dependency trees. The repository keeps one package manifest,
 lockfile, toolchain, and canonical engine. Web-specific entrypoints, routing,
 layout, build configuration, and host composition belong to the target that uses
-them. Public landing documents and My's standalone registration page have
+them. Public landing documents and My's public account routes have
 independent mobile/desktop compositions. Game and Studio keep fixed desktop layouts. My admits its fixed desktop
 dashboard at 1280px; narrower viewports see a public computer-required notice
 without acquiring authentication or the dashboard. `src/serakki-brand` owns the palette and
@@ -40,11 +40,20 @@ the Function; HTTP requests never initialize or migrate tables. Browser document
 own their separate live engines/drafts; the desktop backend's process-wide
 singleton is not used by this API.
 
-My links carry `encodeRouteIdFn` identities through URLSearchParams. Game accepts
-`/?packageId=...` and the one-shot `newGame=true` intent; Studio accepts
-`/?projectId=...` and then uses canonical Editor paths in hash history. Direct
-entry and reload require no CDN SPA fallback. Leaving either product settles
-its existing save/draft navigation boundary before returning to My.
+All frontends use TanStack Start. My prerenders its five finite documents;
+Game and Studio ship SPA shells; Site prerenders public and isolated demo documents.
+Game uses a native `/$packageId/` parent with Board, Settings and Cheats children.
+Its root selects the explicit default game; `newGame=true` is a typed one-shot
+search intent. Studio uses canonical `/editor/$projectId/...` paths; its root
+selects the first valid project. Neither product reads legacy query identity inputs.
+The shared exact ID codec belongs to native params parse/stringify, escaping
+periods inside reserved JSON segments without changing the decoded identity.
+The concrete account route contract and canonical search schemas supply My views
+and framework-built cross-origin login/registration destinations.
+Bunny serves actual HTML/assets first, then emitted application shells only for
+extensionless My/Game/Studio navigation. Site demos stay static physical documents;
+the Editor iframe uses memory history. Missing JS/CSS/media remain real 404s.
+Leaving either admitted product settles its save/draft boundary before returning to My.
 
 Official authoring projects stay local. Publication distributes only completed
 packs and never creates Studio projects. Existing hosted projects and their edits

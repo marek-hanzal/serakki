@@ -1,48 +1,55 @@
 # Serakki Studio
 
-Studio mounts the canonical `mountEditorFx` routes and `EditorLayer` from root
-`src/`. Its document selects the HTTP Project Repository, explicit Refresh,
-versioned Resource URLs, browser clipboard and monotonic Tick clock. Board,
-drafts, revision conflicts, unsaved navigation and authoring tools retain their
-canonical owners; no demo seed or second authoring store exists here.
+Studio is a TanStack Start SPA with one framework document, React root and router.
+Its client bootstrap admits the managed-Auth session before dynamically importing
+any Editor runtime. The server/prerender path imports only the inert document
+shell. Start emits `_shell.html`; the frontend's storage fallback serves that shell
+for missing application URLs while actual assets retain their normal 404 behavior.
 
-The target's `src/studio-entry/` owns document startup, host composition and
-the startup status styling under `ui/`, `fx/` and `style/` respectively.
-The shared `mountBrowserDocumentFx` retains its mount Scope through bfcache,
-closes on document discard and completes failure cleanup before the entry's
-own error presentation.
-The Vite configuration composes the shared `HostedBrowserViteConfig`.
+`src/client.tsx` runs `mountStudioDocumentFx` inside `mountBrowserDocumentFx`.
+That one document Scope owns auth, the HTTP Editor host, canonical route execution
+and the last-acquired Start React root. Disposal unmounts React before retiring
+route execution, settling the pending render acknowledgement, joining accepted
+route work and releasing the Board, then disposes the host and registry. Persisted
+bfcache transitions retain these owners; discarded startup cannot acquire a late
+Editor import. `router.tsx` exposes that exact selected router to Start and creates
+only the lightweight shell router during prerender.
 
-My links to `/?projectId=<route identity>`. The shared `encodeRouteIdFn`/`decodeRouteIdFn`
-contract keeps ordinary IDs raw and preserves reserved IDs and lone surrogates
-through browser query encoding. On first entry, Studio translates that ID
-to `/#/editor/<encoded ID>/editor/items/list` using the shared route-identity
-encoding. Existing hash deep links take precedence over query input; workspace
-and project navigation survive reload. Without either input, Studio opens the
-first valid catalog project, or offers a return to My if no project exists.
-Opening a URL never creates a project. Both guarded Editor exit actions return
-to `VITE_SERAKKI_MY_URL`.
+`createStudioRouterFx` attaches the canonical `createEditorBranchFx`, which owns
+fresh `createEditorRoutesFx` nodes and the required host navigation provider. There is no second RouterProvider, embedded
+React root, hash history or duplicate Editor route tree. Canonical route IDs and
+literal `getRouteApi` consumers remain identical to the desktop Editor.
 
-`VITE_SERAKKI_API_URL` selects the API base ending in `/api`. The deployed dev
-composition uses independent finite client acknowledgements, allowing My, Studio
-and Game to run concurrently. Studio opens no event stream or polling loop.
-Project, Item, config, Templates, Notes and resource metadata/deletion use the
-shared HTTP operations. Resource URLs resolve through the backend's versioned
-media endpoint; the browser loads the selected CDN/object URL.
+Normal URLs such as `/editor/<projectId>/editor/items/list/` preserve the selected
+workspace across direct entry and reload. TanStack Router owns recognition,
+parameter decoding, search validation and navigation. The shared
+`encodeRouteIdFn`/`decodeRouteIdFn` contract preserves exact reserved, dotted and
+lone-surrogate identities. Root entry selects the first valid catalog project
+and replaces the entry URL with its typed canonical project route. Opening a URL never creates a project. Both
+canonical guarded Editor exit actions return to `VITE_SERAKKI_MY_URL`.
 
-Build, file import/replacement, native directory actions, MCP and optimization
-have no Studio host capabilities. Their controls follow canonical capability
-availability. A current API session admits the document before downloading and
-acquiring the Editor runtime. The deferred import shares document startup's failure
-and discard ownership, and credentialed data requests revalidate that session. Login
-retains query/hash deep links. Existing draft/unsaved navigation ownership remains
-canonical; a session redirect does not preemptively dispose an admitted draft.
-Media delivery remains public until renewable resource grants are introduced.
-Tenancy and license/role authorization remain separate work.
+The selected host uses the HTTP Project Repository, explicit Refresh, versioned
+Resource URLs, browser clipboard and monotonic Tick clock. Board, drafts,
+revision conflicts, unsaved navigation and authoring tools retain their canonical
+owners. `createEditorRouteSessionFx` owns the shared routed lifecycle. There is no
+demo seed or second authoring store. Build, file import/replacement, native
+directory actions, MCP and optimization have no Studio capabilities; their
+controls follow canonical capability availability.
 
-`vite.config.ts` builds this static document with the shared repository
-dependencies; `tsconfig.json` checks this target and its canonical imports.
-The root `argc web-target-build <dev|prod|local> studio` command owns build
-environment and output selection. No deployment runs from this target.
+`VITE_SERAKKI_API_URL` selects the API base ending in `/api`. Hosted finite client
+acknowledgements permit My, Studio and Game to run concurrently. Studio opens no
+event stream or polling loop. Credentialed finite data requests revalidate the
+admitted session. Login retains the complete browser-history deep URL. Session
+redirects retain canonical draft/unsaved-navigation ownership until document
+retirement. Media delivery remains public; tenancy and license/role authorization
+have separate owners.
+
+The target owns Start routing/document composition, host startup and status style
+under `@routes`, `studio-entry/ui`, `studio-entry/fx` and `studio-entry/style`.
+The Vite configuration composes `HostedBrowserViteConfig` with Start SPA mode;
+`[_]shell.tsx` is the inert build-time shell mask, not an Editor route.
+`argc web-target-build <dev|prod|local> studio` owns environment selection and
+publishes only Start's client output under `.out/web/<environment>/studio`.
+No deployment runs from this target.
 
 See [`../README.md`](../README.md) for dependency direction and release commands.

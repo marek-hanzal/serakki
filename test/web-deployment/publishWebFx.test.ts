@@ -79,7 +79,7 @@ describe("Bunny incremental publication", () => {
 		expect(requests[receipt]?.path).toBe(`/serakki-dev-public/${fixture.receipt}`);
 		expect(
 			requests.filter(({ method, path }) => method === "PUT" && path.endsWith(".html")),
-		).toHaveLength(4);
+		).toHaveLength(7);
 		expect(html.every((index) => index > receipt)).toBe(true);
 		const discovery = requests
 			.map(({ method, path }, index) =>
@@ -100,6 +100,14 @@ describe("Bunny incremental publication", () => {
 		await fixture.runFn();
 		expect(startedFn(fixture.events).filter(({ method }) => method === "PUT")).toEqual([]);
 		expect(fixture.logs.at(-1)).toContain("uploaded 0 bytes");
+	});
+
+	it("rejects a missing application shell before contacting storage or publishing documents", async () => {
+		fixture = await createFixtureFn();
+		fixture.files.get("game")?.delete("_shell.html");
+		await fixture.writeFilesFn();
+		await expect(fixture.runFn()).rejects.toThrow("Missing game SPA shell.");
+		expect(fixture.events).toEqual([]);
 	});
 
 	it("repairs same-size changes, missing bodies, corrupt checksums and unavailable checksums without deleting unrelated web bundles", async () => {

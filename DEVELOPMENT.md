@@ -88,7 +88,12 @@ flow against cloud dev. The old anonymous `web-local-activate` command has been
 removed; catalog activation needs a separate mechanism. Generated resources
 require a configured S3 endpoint.
 `argc web-target-build dev|prod|local my|game|studio|api` is the focused build/typecheck
-command; `web-prepare` supplies the API publication input. These prepare/build/preview commands do not load provider credentials; `deploy`
+command; `web-prepare` supplies the API publication input. Start builds stage
+server/client artifacts under `.out/web-build/<environment>/<target>` and publish
+only client bytes to `.out/web/<environment>/<target>`. SPA-only roots materialize
+`index.html` from the emitted shell; prerendered roots keep their own HTML.
+`argc web-static-preview <site|my|game|studio> <client-directory> --port <port>`
+serves an existing build with the same fallback policy as Docker preview. These prepare/build/preview commands do not load provider credentials; `deploy`
 performs the remote infrastructure and publication operations. The current hosted composition
 requires managed login but still shares persisted data among authenticated users; [`web/README.md`](web/README.md) owns its exact
 capability and data boundaries.
@@ -344,16 +349,18 @@ until Build settles; it uses no project lock. A failed build may leave partial
 output, which is never admitted for bundled publication.
 
 - `argc website-prepare` validates the project and generates web input/media.
-- `argc website-dev` prepares that input and starts Vite on http://127.0.0.1:4173/.
+- `argc website-dev` builds current source and serves all three Start builds on
+  http://127.0.0.1:4173/. Restart it after source changes; there is no HMR.
 - `argc website-format` formats only website source and build tooling.
-- `argc website-build` prepares input, prerenders the three public documents, builds
-  the independent Editor frame and typechecks both browser entries plus build tooling.
+- `argc website-build` prepares input, prerenders the four public documents and
+  Board frame, builds the independent Start Editor frame and typechecks their sources.
 - `argc website-check` runs Biome, build/typecheck, Dependency Cruiser and jscpd.
 - `argc website-preview --port 4175` builds and serves `.out/website/client` with a
-  plain static server. Native links and documents work without JavaScript.
+  static host with the same document fallback policy as hosted delivery. Native
+  public links and documents work without JavaScript.
 
 After editing the source project during a running dev session, restart
-`argc website-dev`. Vite captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [web/site/README.md](web/site/README.md).
+`argc website-dev`. Each Start build captures the generated data when it loads its configuration. The Introduction JSON and named Template/Item/Line contracts are documented in [web/site/README.md](web/site/README.md).
 Invalid Introduction JSON or missing Image resources stop the build. Missing Board or production placements appear as diagnostics at their page slots and build warnings. Normal game
 builds and the application do not depend on website content.
 

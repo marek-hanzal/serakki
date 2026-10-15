@@ -1,39 +1,44 @@
-import { useEffect, useRef } from "react";
-import { Effect } from "effect";
+import { lazy, Suspense } from "react";
 import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
+import { Canvas } from "~/ui/ui/Canvas";
 import { MobileMy } from "./MobileMy";
+import { MyAuthContext } from "./MyAuthContext";
+import { useMyAdmission } from "./useMyAdmission";
 
-interface MyDocumentProps {
-	readonly mountFx: (element: HTMLElement) => Effect.Effect<void, unknown>;
+// The dashboard module is requested only after viewport and session admission.
+const My = lazy(() =>
+	import("./My").then((module) => ({
+		default: module.My,
+	})),
+);
+
+function DesktopMyDocument(props: useMyAdmission.Props) {
+	const state = useMyAdmission(props);
+	if (state.type === "failed") throw state.cause;
+	if (state.type === "checking") return <p>Checking your session…</p>;
+	if (state.type === "unavailable")
+		return (
+			<p>
+				Serakki could not open.{" "}
+				<button
+					type="button"
+					onClick={() => window.location.reload()}
+				>
+					Reload
+				</button>
+			</p>
+		);
+	return (
+		<MyAuthContext value={state.auth}>
+			<Suspense fallback={<p>Opening Serakki…</p>}>
+				<My signOutFx={state.auth.signOutFx} />
+			</Suspense>
+		</MyAuthContext>
+	);
 }
 
-/** Viewport retirement interrupts authentication and closes the admitted desktop Scope. */
-const DesktopMyDocument = ({ mountFx }: MyDocumentProps) => {
-	const elementRef = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		const element = elementRef.current;
-		if (element === null) return;
-		const controller = new AbortController();
-		void Effect.runPromise(mountFx(element), {
-			signal: controller.signal,
-		}).catch((cause) => {
-			if (!controller.signal.aborted) console.error("My could not open.", cause);
-		});
-		return () => controller.abort();
-	}, [
-		mountFx,
-	]);
-	return (
-		<div
-			ref={elementRef}
-			className="size-full"
-			data-ui="DesktopMyDocument"
-		/>
-	);
-};
-
-/** Mobile never acquires authentication or a hidden desktop application. */
-export const MyDocument = ({ mountFx }: MyDocumentProps) => {
+/** The desktop subtree retires authentication and requests; mobile stays public. */
+export function MyDocument(props: useMyAdmission.Props) {
 	const desktop = useDesktopViewport();
-	return desktop ? <DesktopMyDocument mountFx={mountFx} /> : <MobileMy />;
-};
+	return <Canvas>{desktop ? <DesktopMyDocument {...props} /> : <MobileMy />}</Canvas>;
+}

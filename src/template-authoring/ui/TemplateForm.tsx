@@ -1,38 +1,26 @@
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { useNavigate } from "@tanstack/react-router";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorTextControl, EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { useTranslator } from "~/translation/ui/useTranslator";
+import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
-export const TemplateForm = ({
-	template,
-	section,
-}: {
-	readonly template?: TemplateSchema.Type;
-	readonly section: "general" | "board";
-}) => {
-	const navigateFn = useNavigate();
+interface TemplateFormProps extends useTemplateFormNavigation.Props {}
+
+export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 	const translator = useTranslator();
-	const unsavedChanges = useEditorUnsavedChangesOwner();
+	const { onSavedFn, discardFn } = useTemplateFormNavigation({
+		template,
+		section,
+	});
 	const controller = useTemplateFormController({
 		template,
-		onSavedFn: (templateUid) =>
-			navigateFn({
-				to: "/editor/$projectId/templates/$templateUid/detail/$sectionId",
-				params: {
-					projectId: controller.project.projectId,
-					templateUid,
-					sectionId: section,
-				},
-				replace: true,
-			}),
+		onSavedFn,
 	});
 	const { project, value, setValueFn, touchFieldFn, dirty, saving, saveFn, error, issues } =
 		controller;
@@ -84,29 +72,7 @@ export const TemplateForm = ({
 					{template?.title ?? translator.textFn("New template")}
 				</h1>
 			}
-			discardFn={async () => {
-				if (!(await unsavedChanges.requestLeaveFn())) return;
-				if (template === undefined || controller.missing) {
-					await navigateFn({
-						to: "/editor/$projectId/templates",
-						params: {
-							projectId: project.projectId,
-						},
-						replace: true,
-					});
-				} else {
-					await navigateFn({
-						to: "/editor/$projectId/templates/$templateUid/detail/$sectionId",
-						params: {
-							projectId: project.projectId,
-							templateUid: template.uid,
-							sectionId: section,
-						},
-
-						replace: true,
-					});
-				}
-			}}
+			discardFn={() => discardFn(controller.missing)}
 			saveEnabled={controller.canSave && (dirty || template === undefined)}
 			saveFn={saveFn}
 			saving={saving}
@@ -196,4 +162,3 @@ export const TemplateForm = ({
 		</EditorFormSectionPage>
 	);
 };
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";

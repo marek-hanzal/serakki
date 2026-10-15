@@ -2,7 +2,9 @@ import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import { HostedAuthError } from "../error/HostedAuthError";
-import { resolveAuthReturnFn } from "../fn/resolveAuthReturnFn";
+import { resolveAuthReturnFx } from "./resolveAuthReturnFx";
+import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
+import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
 import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
 import type { HostedAuth } from "../type/HostedAuth";
 
@@ -35,7 +37,22 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 			}),
 	});
 	if (!result.rows[0]?.found) return undefined;
-	const destination = resolveAuthReturnFn(input.return, origins, new URL("/", myOrigin).href);
+	const destination = yield* resolveAuthReturnFx({
+		value: input.return,
+		origins,
+		fallback: new URL(
+			HostedAccountRouter.buildLocation({
+				to: "/",
+			}).href,
+			myOrigin,
+		).href,
+	});
+	const loginError = HostedAccountRouter.buildLocation({
+		to: HostedAccountRouteDefinitions.login.path,
+		search: {
+			error: "link",
+		},
+	});
 	const callback = new URL("/api/auth/callback", apiOrigin);
 	callback.searchParams.set("return", destination);
 	return yield* auth.proxyFx(
@@ -49,7 +66,7 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 			body: JSON.stringify({
 				email: input.email,
 				callbackURL: callback.href,
-				errorCallbackURL: new URL("/login/?error=link", myOrigin).href,
+				errorCallbackURL: new URL(loginError.href, myOrigin).href,
 			}),
 			signal,
 		}),

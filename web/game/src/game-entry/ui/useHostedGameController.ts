@@ -1,3 +1,5 @@
+import { useNavigate, useRouter } from "@tanstack/react-router";
+import type { RoutePaths } from "@tanstack/router-core";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -8,12 +10,13 @@ import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { acquireHostedGameFx } from "../fx/acquireHostedGameFx";
 import { resolveHostedGameEntryFx } from "../fx/resolveHostedGameEntryFx";
-import type { GameEntrySchema } from "../schema/GameEntrySchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace useHostedGameController {
 	export interface Props {
-		readonly entry: GameEntrySchema.Type;
-		readonly myUrl: string;
+		readonly packageId: IdSchema.Type;
+		readonly newGame?: boolean;
+		readonly returnToMyFn: () => void;
 	}
 	export type State =
 		| {
@@ -34,29 +37,38 @@ export namespace useHostedGameController {
 		  };
 	export interface Output {
 		readonly state: State;
-		readonly panel: "board" | "settings" | "cheats";
 		readonly navigation: GameMenuNavigation;
 		readonly startFn: (newGame: boolean) => void;
-		readonly returnToBoardFn: () => void;
 	}
 }
 
 /** React retains only adopted resource identity; the installed service owns all session transitions. */
 export const useHostedGameController = ({
-	entry,
-	myUrl,
+	packageId,
+	newGame,
+	returnToMyFn,
 }: useHostedGameController.Props): useHostedGameController.Output => {
 	const [state, setStateFn] = useState<useHostedGameController.State>({
 		kind: "loading",
 	});
-	const [panel, setPanelFn] = useState<useHostedGameController.Output["panel"]>("board");
+	const navigateFn = useNavigate();
+	const router = useRouter();
+	// Consuming one-shot search must not retire this package session.
+	const initialNewGame = useRef(newGame);
 	const controllerRef = useRef<AbortController | null>(null);
 	const startPendingRef = useRef(false);
 	const consumeResetIntentFn = useCallback(() => {
-		const url = new URL(window.location.href);
-		url.searchParams.delete("newGame");
-		window.history.replaceState(null, "", url);
-	}, []);
+		return router.navigate<typeof router, "./", RoutePaths<typeof router.routeTree>>({
+			to: "./",
+			replace: true,
+			search: (previous) => ({
+				...previous,
+				newGame: undefined,
+			}),
+		});
+	}, [
+		router,
+	]);
 	const publishFailureFn = useCallback((cause: Cause.Cause<unknown>) => {
 		const failure = readExactCauseFailureFn(cause);
 		setStateFn({
@@ -70,7 +82,10 @@ export const useHostedGameController = ({
 		controllerRef.current = controller;
 		void RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
-				const selected = yield* resolveHostedGameEntryFx(entry);
+				const selected = yield* resolveHostedGameEntryFx({
+					packageId,
+					newGame: initialNewGame.current,
+				});
 				if (selected.confirmNewGame) {
 					setStateFn({
 						kind: "confirm-new",
@@ -79,7 +94,7 @@ export const useHostedGameController = ({
 					});
 					return;
 				}
-				consumeResetIntentFn();
+				if (initialNewGame.current) yield* Effect.promise(consumeResetIntentFn);
 				const resource = yield* acquireHostedGameFx(selected.packageId);
 				if (!controller.signal.aborted)
 					setStateFn({
@@ -98,7 +113,7 @@ export const useHostedGameController = ({
 			controller.abort();
 		};
 	}, [
-		entry,
+		packageId,
 		consumeResetIntentFn,
 		publishFailureFn,
 	]);
@@ -109,13 +124,17 @@ export const useHostedGameController = ({
 			if (state.kind !== "confirm-new" || controller === null || startPendingRef.current)
 				return;
 			startPendingRef.current = true;
-			consumeResetIntentFn();
 			setStateFn({
 				kind: "loading",
 			});
-			void RendererRuntime.runPromiseExit(acquireHostedGameFx(state.packageId, newGame), {
-				signal: controller.signal,
-			}).then((exit) => {
+			void RendererRuntime.runPromiseExit(
+				Effect.promise(consumeResetIntentFn).pipe(
+					Effect.andThen(acquireHostedGameFx(state.packageId, newGame)),
+				),
+				{
+					signal: controller.signal,
+				},
+			).then((exit) => {
 				if (controller.signal.aborted) return;
 				if (Exit.isFailure(exit)) publishFailureFn(exit.cause);
 				else
@@ -142,7 +161,13 @@ export const useHostedGameController = ({
 			await RendererRuntime.runPromise(
 				readResourceFn().game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.pause))),
 			);
-			setPanelFn(next);
+			await navigateFn({
+				to: next === "settings" ? "/$packageId/settings/" : "/$packageId/cheats/",
+				params: {
+					packageId: readResourceFn().game.directory.packageId,
+				},
+				search: (previous) => previous,
+			});
 		};
 		return {
 			settingsFn: () => openPanelFn("settings"),
@@ -157,7 +182,7 @@ export const useHostedGameController = ({
 						),
 					),
 				);
-				window.location.assign(myUrl);
+				returnToMyFn();
 			},
 			loadFn: async (slot) => {
 				const current = readResourceFn();
@@ -211,15 +236,13 @@ export const useHostedGameController = ({
 		};
 	}, [
 		resource,
-		myUrl,
+		navigateFn,
+		returnToMyFn,
 		publishFailureFn,
 	]);
-	const returnToBoardFn = useCallback(() => setPanelFn("board"), []);
 	return {
 		state,
-		panel,
 		navigation,
 		startFn,
-		returnToBoardFn,
 	};
 };

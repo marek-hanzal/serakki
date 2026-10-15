@@ -118,15 +118,13 @@ describe("game route lifecycle", () => {
 		false,
 		true,
 	])("preserves composite departure failures (composite=%s)", async (composite) => {
-		const rejection = Cause.fail(
-			new GameSessionNotRunningError({
-				message: "Disposed",
-				state: "disposed",
-			}),
-		);
-		const cause = composite
-			? Cause.combine(rejection, Cause.die(new Error("Clock failed")))
-			: rejection;
+		const disposed = new GameSessionNotRunningError({
+			message: "Disposed",
+			state: "disposed",
+		});
+		const rejection = Cause.fail(disposed);
+		const defect = new Error("Clock failed");
+		const cause = composite ? Cause.combine(rejection, Cause.die(defect)) : rejection;
 		const base = createGame();
 		const failStopFn = vi.fn(base.failStopFn);
 		const game: Game = {
@@ -139,8 +137,21 @@ describe("game route lifecycle", () => {
 		await router.navigate({
 			to: "/settings",
 		});
-		if (composite) expect(failStopFn).toHaveBeenCalledWith("ui", cause);
-		else expect(failStopFn).not.toHaveBeenCalled();
+		if (composite) {
+			expect(failStopFn).toHaveBeenCalledTimes(1);
+			// The operation may attach Effect tracing; both original reasons must survive in order.
+			const [source, published] = failStopFn.mock.calls[0] ?? [];
+			expect(source).toBe("ui");
+			expect(Cause.isCause(published)).toBe(true);
+			if (Cause.isCause(published)) {
+				expect(published.reasons).toHaveLength(2);
+				const [failure, died] = published.reasons;
+				expect(failure && Cause.isFailReason(failure) ? failure.error : undefined).toBe(
+					disposed,
+				);
+				expect(died && Cause.isDieReason(died) ? died.defect : undefined).toBe(defect);
+			}
+		} else expect(failStopFn).not.toHaveBeenCalled();
 	});
 
 	it("exposes the exact owned Game only through route context", async () => {

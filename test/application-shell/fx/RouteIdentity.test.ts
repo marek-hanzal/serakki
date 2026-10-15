@@ -25,6 +25,10 @@ describe("exact identity route transport", () => {
 			projectId: "~literal",
 			itemUid: "\ufffd",
 		},
+		{
+			projectId: "world.v2",
+			itemUid: "item.js",
+		},
 	])("keeps nested identities %j intact through a real URL and route matching", (params) => {
 		const router = routerFn();
 		const location = router.buildLocation({
@@ -35,6 +39,8 @@ describe("exact identity route transport", () => {
 			},
 		});
 		const pathname = new URL(location.href, "https://serakki.test").pathname;
+		if (params.projectId.includes(".") || params.itemUid.includes("."))
+			expect(pathname).not.toContain(".");
 		const matches = router.matchRoutes(
 			pathname,
 			{},

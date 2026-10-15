@@ -1,12 +1,14 @@
 // @vitest-environment jsdom
 
 import { Deferred, Effect, Layer, Scope } from "effect";
+import { RouterProvider } from "@tanstack/react-router";
+import { act } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
 const mocks = vi.hoisted(() => ({
-	routerFx: vi.fn(),
+	launcherFx: vi.fn(),
 	renderFn: vi.fn(),
 }));
 vi.mock("react-dom/client", () => ({
@@ -34,10 +36,7 @@ vi.mock("~/window-mode/fx/bootstrapWindowModeSyncFx", () => ({
 	bootstrapWindowModeSyncFx: () => Effect.void,
 }));
 vi.mock("~/launcher/fx/bootstrapLauncherFx", () => ({
-	bootstrapLauncherFx: () => Effect.void,
-}));
-vi.mock("~/createSerakkiRouterFx", () => ({
-	createSerakkiRouterFx: mocks.routerFx,
+	bootstrapLauncherFx: mocks.launcherFx,
 }));
 
 beforeEach(() => {
@@ -59,17 +58,25 @@ beforeEach(() => {
 it("shows the terminal route before held retirement finishes and rejects late bootstrap publication", async () => {
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
 	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/ui/bootstrapRendererFx");
+	const { createSerakkiRouterFx } = await import("~/createSerakkiRouterFx");
+	const { createRoot } =
+		await vi.importActual<typeof import("react-dom/client")>("react-dom/client");
 	const { SessionReplacedView } = await import("~/application-shell/ui/SessionReplacedView");
 	const { GameEngineResourceFx } = await import("~/installed-game/service/GameEngineResourceFx");
 	const { createGameEngineResourceServiceFx } = await import(
 		"~/installed-game/fx/createGameEngineResourceServiceFx"
 	);
 	const events: string[] = [];
+	Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+	const rootElement = document.getElementById("root");
+	if (rootElement === null) throw new Error("Missing renderer root.");
+	const root = createRoot(rootElement);
+	window.history.replaceState(null, "", "/session-replaced?stale=1#retired");
 	const retiring = Effect.runSync(Deferred.make<void>());
 	const started = Effect.runSync(Deferred.make<void>());
-	let releaseRouterFn: (() => void) | undefined;
-	const lateRouter = new Promise<void>((resolve) => {
-		releaseRouterFn = resolve;
+	let releaseAdmissionFn: (() => void) | undefined;
+	const lateAdmission = new Promise<void>((resolve) => {
+		releaseAdmissionFn = resolve;
 	});
 	let replaceFn: (() => void) | undefined;
 	const connection = {
@@ -118,33 +125,49 @@ it("shows the terminal route before held retirement finishes and rejects late bo
 			Layer.mergeAll(gameLayer, hostLayer, Layer.succeed(BackendConnection, connection)),
 		),
 	);
-	mocks.routerFx.mockReturnValue(
+	mocks.launcherFx.mockReturnValue(
 		Deferred.succeed(started, undefined).pipe(
-			Effect.andThen(Effect.promise(() => lateRouter)),
+			Effect.andThen(Effect.promise(() => lateAdmission)),
 			Effect.andThen(Effect.die("Late bootstrap must stay interrupted.")),
 		),
 	);
-	mocks.renderFn.mockImplementation(() => {
+	mocks.renderFn.mockImplementation((view) => {
 		events.push("terminal-render");
+		root.render(view);
 	});
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+		}),
+	);
+	const navigateFn = vi.spyOn(router, "navigate").mockResolvedValue(undefined);
+	const loadFn = vi.spyOn(router, "load");
 	const bootstrap = RendererRuntime.runPromiseExit(
-		bootstrapRendererFx().pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
+		bootstrapRendererFx(router).pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
 	);
 	try {
 		await Effect.runPromise(Deferred.await(started));
-		replaceFn?.();
+		await act(async () => root.render(<RouterProvider router={router} />));
+		await vi.waitFor(() =>
+			expect(document.querySelector('[data-ui="SessionReplacedPage"]')).not.toBeNull(),
+		);
+		expect(loadFn).toHaveBeenCalled();
+		loadFn.mockClear();
+		await act(async () => replaceFn?.());
 		expect(events).toEqual([
 			"retire-intent",
 			"terminal-render",
 		]);
 		expect(window.location.pathname).toBe("/session-replaced");
+		expect(router.history.location.href).toBe("/session-replaced");
+		expect(loadFn).not.toHaveBeenCalled();
 		expect(mocks.renderFn).toHaveBeenCalledExactlyOnceWith(
 			expect.objectContaining({
 				type: SessionReplacedView,
 			}),
 		);
 		replaceFn?.();
-		releaseRouterFn?.();
+		releaseAdmissionFn?.();
 		await bootstrap;
 		expect(mocks.renderFn).toHaveBeenCalledOnce();
 		expect(events).not.toContain("host-released");
@@ -156,8 +179,16 @@ it("shows the terminal route before held retirement finishes and rejects late bo
 			"host-released",
 		]);
 		expect(RendererRuntime.scope.state._tag).toBe("Closed");
+		const terminal = mocks.renderFn.mock.calls[0]?.[0];
+		terminal.props.onContinueFn();
+		expect(navigateFn).toHaveBeenCalledExactlyOnceWith({
+			to: "/",
+			reloadDocument: true,
+			ignoreBlocker: true,
+		});
 	} finally {
-		releaseRouterFn?.();
+		await act(async () => root.unmount());
+		releaseAdmissionFn?.();
 		Effect.runSync(Deferred.succeed(retiring, undefined));
 		await RendererRuntime.dispose();
 	}
@@ -169,6 +200,7 @@ it.each([
 ] as const)("retires readiness and native drag before host release after %s", async (mode) => {
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
 	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/ui/bootstrapRendererFx");
+	const { createSerakkiRouterFx } = await import("~/createSerakkiRouterFx");
 	const { EditorServiceStatusAtom } = await import(
 		"~/project-authoring/atom/EditorServiceStatusAtom"
 	);
@@ -208,14 +240,20 @@ it.each([
 			),
 		),
 	);
-	mocks.routerFx.mockReturnValue(
+	mocks.launcherFx.mockReturnValue(
 		mode === "shutdown"
 			? Effect.never
-			: Deferred.await(started).pipe(Effect.andThen(Effect.die("Router admission failed"))),
+			: Deferred.await(started).pipe(Effect.andThen(Effect.die("Launcher admission failed"))),
 	);
 	const before = RendererAtomRegistry.get(EditorServiceStatusAtom);
 	const bootstrap = RendererRuntime.runPromiseExit(
-		bootstrapRendererFx().pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
+		bootstrapRendererFx(
+			Effect.runSync(
+				createSerakkiRouterFx({
+					rendererRuntime: RendererRuntime,
+				}),
+			),
+		).pipe(Effect.provideService(Scope.Scope, RendererRuntime.scope)),
 	);
 	try {
 		await Effect.runPromise(Deferred.await(started));

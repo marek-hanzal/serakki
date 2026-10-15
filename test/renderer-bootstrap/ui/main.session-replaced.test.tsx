@@ -32,7 +32,7 @@ vi.mock("react-dom/client", () => ({
 beforeEach(() => {
 	vi.resetModules();
 	vi.clearAllMocks();
-	window.history.replaceState(null, "", "/session-replaced");
+	window.history.replaceState(null, "", "/session-replaced/?source=other-tab#retired");
 	document.body.innerHTML = '<div id="root"></div>';
 });
 

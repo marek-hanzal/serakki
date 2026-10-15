@@ -19,8 +19,8 @@ const requests = vi.hoisted(() =>
 		);
 	}),
 );
-vi.mock("~/backend-connection/fx/createRendererBackendConnectionFx", () => ({
-	createRendererBackendConnectionFx: () =>
+vi.mock("~/backend-connection/fx/createBackendConnectionFx", () => ({
+	createBackendConnectionFx: () =>
 		Effect.succeed({
 			baseUrl: "https://data.serakki.test/api",
 			clientId: "browser",
@@ -39,7 +39,9 @@ it("opens Dev on the real browser host without mounting unavailable native comma
 		configurable: true,
 		get: readNativeFn,
 	});
-	Effect.runSync(RendererRuntime.installFx(BrowserRendererLayer));
+	Effect.runSync(
+		RendererRuntime.installFx(BrowserRendererLayer("https://data.serakki.test/api")),
+	);
 	await RendererRuntime.runPromise(Effect.void);
 	const Dev = Route.options.component;
 	if (Dev === undefined) throw new Error("Missing Dev route component.");

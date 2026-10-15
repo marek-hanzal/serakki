@@ -1,7 +1,18 @@
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { Effect } from "effect";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Cause, Effect, Exit, Option } from "effect";
+import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import {
+	useCallback,
+	useLayoutEffect,
+	useRef,
+	useState,
+	type Dispatch,
+	type SetStateAction,
+} from "react";
+import type { z } from "zod";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
@@ -12,6 +23,22 @@ import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSess
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 export namespace useTemplateFormController {
+	export interface Output {
+		readonly project: ProjectPayloadSchema.Type;
+		readonly confirmation?: useEditorDraftSession.Confirmation;
+		readonly value: TemplateSchema.Type;
+		readonly setValueFn: Dispatch<SetStateAction<TemplateSchema.Type>>;
+		readonly touchFieldFn: (field: string) => void;
+		readonly dirty: boolean;
+		readonly missing: boolean;
+		readonly canSave: boolean;
+		readonly retainDraft: boolean;
+		readonly saving: boolean;
+		readonly saveFn: () => Promise<boolean>;
+		readonly discardFn: () => void;
+		readonly error?: string;
+		readonly issues: ReadonlyArray<z.core.$ZodIssue>;
+	}
 	export interface Props {
 		readonly template?: TemplateSchema.Type;
 		readonly onSavedFn: (uid: string) => void | Promise<void>;
@@ -22,7 +49,7 @@ export namespace useTemplateFormController {
 export const useTemplateFormController = ({
 	template,
 	onSavedFn,
-}: useTemplateFormController.Props) => {
+}: useTemplateFormController.Props): useTemplateFormController.Output => {
 	const project = useEditorProject();
 	const [initial] = useState(() => ({
 		isNew: template === undefined,
@@ -38,6 +65,7 @@ export const useTemplateFormController = ({
 	const [value, setValueFn] = useState<TemplateSchema.Type>(initial.value);
 	const [savedValue, setSavedValueFn] = useState(initial.value);
 	const [error, setErrorFn] = useState<string>();
+	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const [attemptedSave, setAttemptedSaveFn] = useState(false);
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
 	const [saving, setSavingFn] = useState(false);
@@ -102,9 +130,15 @@ export const useTemplateFormController = ({
 					value: project,
 				},
 				readSourceFn: async () => {
-					const fresh = await RendererRuntime.runPromise(
+					const exit = await RendererRuntime.runPromiseExit(
 						readEditorProjectSourceFx(project.projectId),
 					);
+					if (Exit.isFailure(exit))
+						throw Option.getOrElse(
+							readTemplateCommandFailureFn(exit.cause),
+							() => exit.cause,
+						);
+					const fresh = exit.value;
 					if (
 						!initial.isNew &&
 						!fresh.config.templates?.some((entry) => entry.uid === value.uid)
@@ -119,8 +153,8 @@ export const useTemplateFormController = ({
 						value: fresh,
 					};
 				},
-				writeFn: ({ token, value: fresh }) =>
-					RendererRuntime.runPromise(
+				writeFn: async ({ token, value: fresh }) => {
+					const exit = await RendererRuntime.runPromiseExit(
 						saveProjectConfigFx({
 							projectId: project.projectId,
 							expectedRevision: token,
@@ -136,7 +170,20 @@ export const useTemplateFormController = ({
 										),
 							},
 						}),
-					),
+					);
+					if (Exit.isFailure(exit)) {
+						const expected = readTemplateCommandFailureFn(exit.cause);
+						// The draft owner suppresses retired write rejections, so diagnostics must settle here.
+						if (
+							!isCurrentFn() &&
+							Option.isNone(expected) &&
+							!Cause.hasInterruptsOnly(exit.cause)
+						)
+							console.error("Retired template save failed.", exit.cause);
+						throw Option.getOrElse(expected, () => exit.cause);
+					}
+					return exit.value;
+				},
 			});
 			if (!attempt.saved) return false;
 			if (!isCurrentFn()) return false;
@@ -148,7 +195,14 @@ export const useTemplateFormController = ({
 			setTouchedFieldsFn(new Set());
 			return true;
 		} catch (cause) {
-			if (isCurrentFn()) setErrorFn(String(cause));
+			if (cause instanceof ProjectOperationError || cause instanceof ProjectRepositoryError) {
+				if (isCurrentFn()) setErrorFn(cause.message);
+			} else {
+				const exactCause = Cause.isCause(cause) ? cause : Cause.die(cause);
+				if (isCurrentFn()) setFailureFn(exactCause);
+				else if (!Cause.hasInterruptsOnly(exactCause))
+					console.error("Retired template save failed.", exactCause);
+			}
 			return false;
 		} finally {
 			pending.current = false;
@@ -204,6 +258,7 @@ export const useTemplateFormController = ({
 					location.params.templateUid === value.uid,
 		saveFn: saveDraftFn,
 	});
+	if (failure !== undefined) throw failure;
 	return {
 		project,
 		confirmation: session.confirmation,

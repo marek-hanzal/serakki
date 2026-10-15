@@ -1,59 +1,43 @@
-import { CatchBoundary } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { GameFailure } from "./GameFailure";
+import { useContext } from "react";
+import { GameDocumentAdmissionContext } from "./GameDocumentAdmissionContext";
+import type { GameDocumentNavigation } from "../type/GameDocumentNavigation";
+import { CatchBoundary, Outlet, useParams, useSearch } from "@tanstack/react-router";
 import { match } from "ts-pattern";
 import { PackageGameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
-import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
-import { GameShell } from "~/game-shell/ui/GameShell";
-import { PlayableBoard } from "~/game-shell/ui/PlayableBoard";
-import { Cheats } from "~/game-cheat/ui/Cheats";
-import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import type { Game } from "~/installed-game/type/Game";
-import { Button, DangerButton, PrimaryButton } from "~/ui/ui/Button";
-import { HostedGamePreferences } from "./HostedGamePreferences";
+import { DangerButton, PrimaryButton } from "~/ui/ui/Button";
+import { Canvas } from "~/ui/ui/Canvas";
+import { HostedGameNavigationContext } from "./HostedGameContext";
 import { useHostedGameController } from "./useHostedGameController";
 
-const HostedCheats = ({
-	game,
-	onBackFn,
-}: {
-	readonly game: Game;
-	readonly onBackFn: () => void;
-}) => {
-	const model = useCheatsModel(game);
+/** The browser target composes installed Game presentation without importing desktop routes. */
+export const HostedGameApp = () => {
+	const { packageId } = useParams({
+		from: "/$packageId",
+	});
+	const admission = useContext(GameDocumentAdmissionContext);
+	const entry = useSearch({
+		from: "__root__",
+	});
+	if (admission.kind !== "ready")
+		throw new Error("Game route requires admitted document ownership.");
+	const { returnToMyFn, reloadFn } = admission;
 	return (
-		<Cheats
-			model={model}
-			onBackFn={() => model.requestExitFn(Effect.sync(onBackFn))}
-		/>
+		<Canvas>
+			<HostedGameSession
+				key={packageId}
+				packageId={packageId}
+				newGame={entry.newGame}
+				returnToMyFn={returnToMyFn}
+				reloadFn={reloadFn}
+			/>
+		</Canvas>
 	);
 };
 
-export const GameFailure = ({
-	error,
-	myUrl,
-}: {
-	readonly error: unknown;
-	readonly myUrl: string;
-}) => (
-	<main
-		className="grid size-full place-items-center bg-canvas text-foreground"
-		data-ui="HostedGameFailure"
-	>
-		<section className="grid w-[34rem] gap-4 rounded-2xl border border-line bg-modal p-6">
-			<h1 className="text-xl font-semibold">This game could not continue</h1>
-			<p className="text-sm text-muted">
-				{error instanceof Error ? error.message : String(error)}
-			</p>
-			<Button onClick={() => window.location.reload()}>Reload game</Button>
-			<Button onClick={() => window.location.assign(myUrl)}>Return to My</Button>
-		</section>
-	</main>
-);
-
-/** The browser target composes installed Game presentation without importing desktop routes. */
-export const HostedGameApp = (props: useHostedGameController.Props) => {
+const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNavigation) => {
 	const controller = useHostedGameController(props);
 	return match(controller.state)
 		.with(
@@ -76,7 +60,8 @@ export const HostedGameApp = (props: useHostedGameController.Props) => {
 			({ error }) => (
 				<GameFailure
 					error={error}
-					myUrl={props.myUrl}
+					returnToMyFn={props.returnToMyFn}
+					reloadFn={props.reloadFn}
 				/>
 			),
 		)
@@ -116,33 +101,17 @@ export const HostedGameApp = (props: useHostedGameController.Props) => {
 					errorComponent={({ error }) => (
 						<GameFailure
 							error={error}
-							myUrl={props.myUrl}
+							returnToMyFn={props.returnToMyFn}
+							reloadFn={props.reloadFn}
 						/>
 					)}
 				>
 					<GameCriticalFailureBoundary resource={resource}>
 						<PackageGameEngineProvider game={resource.game}>
 							<GameIntroductionGate game={resource.game}>
-								{match(controller.panel)
-									.with("board", () => (
-										<PlayableGameResources>
-											<GameShell navigation={controller.navigation}>
-												<PlayableBoard />
-											</GameShell>
-										</PlayableGameResources>
-									))
-									.with("settings", () => (
-										<HostedGamePreferences
-											onBackFn={controller.returnToBoardFn}
-										/>
-									))
-									.with("cheats", () => (
-										<HostedCheats
-											game={resource.game}
-											onBackFn={controller.returnToBoardFn}
-										/>
-									))
-									.exhaustive()}
+								<HostedGameNavigationContext value={controller.navigation}>
+									<Outlet />
+								</HostedGameNavigationContext>
 							</GameIntroductionGate>
 						</PackageGameEngineProvider>
 					</GameCriticalFailureBoundary>

@@ -1,0 +1,11 @@
+{
+	"extends": "./tsconfig.json",
+	"include": [
+		"src",
+		"build",
+		"vite.config.ts",
+		"../../test/my",
+		"../../test/authentication/ui/LoginForm.test.tsx",
+		"../../test/registration/ui/RegistrationForm.test.tsx"
+	]
+}

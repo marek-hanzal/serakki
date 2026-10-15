@@ -1,11 +1,13 @@
 resource "bunnynet_storage_zone" "app" {
   for_each = local.storage
 
-  name                = "${local.name}-${each.key}"
-  region              = upper(local.config.region)
-  replication_regions = []
-  zone_tier           = "Standard"
-  type                = "S3"
+  name                 = "${local.name}-${each.key}"
+  region               = upper(local.config.region)
+  replication_regions  = []
+  zone_tier            = "Standard"
+  type                 = "S3"
+  custom_404_file_path = contains(["my", "game", "studio"], each.key) ? "/_shell.html" : null
+  rewrite_404_to_200   = contains(["my", "game", "studio"], each.key)
 
   lifecycle {
     precondition {

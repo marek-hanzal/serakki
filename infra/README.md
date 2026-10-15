@@ -48,6 +48,20 @@ and license checks follow in a separate application change; origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
 its bindings, with no content migration or compatibility alias.
 
+My, Game and Studio Storage Zones use the emitted `/_shell.html` with native
+`custom_404_file_path` and `rewrite_404_to_200`. Bunny limits that rewrite to URLs
+without extensions. The canonical route identity codec escapes periods in IDs,
+so application links preserve arbitrary identities without resembling assets.
+Actual prerendered HTML and existing assets win; missing JS/CSS/media remain 404.
+Site keeps ordinary Storage 404 behavior. Its isolated Editor Start document
+uses canonical TanStack memory history, so tool navigation leaves `/editor-demo/`
+and the landing's browser history unchanged. It needs no Site SPA shell, rewrite
+rule or extra origin fetch. Local static/Docker preview mirrors the same existing
+file first and extensionless application fallback policy. Mocked plans and local
+HTTP smoke do not prove live CDN configuration.
+Introducing shell settings before the publisher uploads HTML has
+the existing non-atomic deployment window; no cloud apply is part of local validation.
+
 Terraform passes all three channel origins and the sensitive Premium Pull Zone
 `token_auth_key` directly into the API as `SERAKKI_PUBLIC_ORIGIN`,
 `SERAKKI_PREMIUM_ORIGIN`, `SERAKKI_COMMUNITY_ORIGIN` and `SERAKKI_PREMIUM_KEY`.

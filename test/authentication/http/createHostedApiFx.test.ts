@@ -385,7 +385,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted account entry", 
 						const response = yield* Effect.promise(async () =>
 							postFn("/auth/login", {
 								email,
-								return: `${studioOrigin}/?projectId=example#/editor/example`,
+								return: `${studioOrigin}/editor/example/editor/items/list/?sort=name`,
 							}),
 						);
 						expect(response.status).toBe(200);
@@ -396,7 +396,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted account entry", 
 					expect(upstreamFn).toHaveBeenCalledTimes(1);
 					const input = JSON.parse(String(upstreamFn.mock.calls[0]?.[1]?.body));
 					expect(new URL(input.callbackURL).searchParams.get("return")).toBe(
-						`${studioOrigin}/?projectId=example#/editor/example`,
+						`${studioOrigin}/editor/example/editor/items/list/?sort=name`,
 					);
 					expect(input).not.toHaveProperty("newUserCallbackURL");
 					for (const destination of [

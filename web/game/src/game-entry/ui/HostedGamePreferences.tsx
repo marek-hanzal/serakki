@@ -1,23 +1,13 @@
-import { Effect } from "effect";
-import { useMemo } from "react";
 import { ModelProvider } from "~/application-settings/ui/ModelContext";
 import { SettingsGame } from "~/application-settings/ui/SettingsGame";
 import { SettingsSound } from "~/application-settings/ui/SettingsSound";
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
-import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 import { Button } from "~/ui/ui/Button";
+import { useHostedGameSettingsModel } from "./useHostedGameSettingsModel";
 
 /** Browser navigation and frame surround the same settings model and preference bodies as desktop. */
-export const HostedGamePreferences = ({ onBackFn }: { readonly onBackFn: () => void }) => {
-	const onBackFx = useMemo(
-		() => Effect.sync(onBackFn),
-		[
-			onBackFn,
-		],
-	);
-	const model = useSettingsModel({
-		onBackFx,
-	});
+export const HostedGamePreferences = () => {
+	const model = useHostedGameSettingsModel();
 	return (
 		<ModelProvider model={model}>
 			<main

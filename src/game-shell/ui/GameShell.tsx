@@ -2,9 +2,6 @@ import { type PropsWithChildren, type ReactNode, useEffect } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { usePackageGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { GameMenu } from "~/game-menu/ui/GameMenu";
-import { RoutedGameMenu } from "~/game-menu/ui/RoutedGameMenu";
-import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
@@ -160,30 +157,17 @@ export const PlayableGameShell = ({
 };
 
 /** Installed-package menu binds presentation to real playback and native host pauses. */
-const InstalledGameMenu = ({
-	game,
-	navigation,
-}: {
-	readonly game: Game;
-	readonly navigation?: GameMenuNavigation;
-}) => {
+const InstalledGameMenu = ({ game, menu }: { readonly game: Game; readonly menu: ReactNode }) => {
 	useGameMenuPlayback(game);
-	return navigation === undefined ? (
-		<RoutedGameMenu game={game} />
-	) : (
-		<GameMenu
-			game={game}
-			navigation={navigation}
-		/>
-	);
+	return menu;
 };
 
 /** Adds installed-package Game Menu actions to the shared gameplay shell. */
 export function GameShell({
 	children,
-	navigation,
+	menu,
 }: PropsWithChildren<{
-	readonly navigation?: GameMenuNavigation;
+	readonly menu: ReactNode;
 }>) {
 	const game = usePackageGameEngine();
 	return (
@@ -191,7 +175,7 @@ export function GameShell({
 			menu={
 				<InstalledGameMenu
 					game={game}
-					navigation={navigation}
+					menu={menu}
 				/>
 			}
 			routePresentation="fullscreen"

@@ -16,6 +16,8 @@ beforeEach(async () => {
 	]) {
 		await mkdir(join(root, target));
 		await writeFile(join(root, target, "index.html"), target);
+		if (target !== "site")
+			await writeFile(join(root, target, "_shell.html"), `${target}-shell`);
 	}
 });
 afterEach(() =>
@@ -25,7 +27,7 @@ afterEach(() =>
 	}),
 );
 
-it("admits exact document hosts without leaking another product or an SPA fallback", async () => {
+it("admits exact document hosts and keeps existing prerenders ahead of SPA fallback", async () => {
 	const app = await Effect.runPromise(createWebPreviewFx(root));
 	for (const [host, target] of [
 		[
@@ -45,7 +47,7 @@ it("admits exact document hosts without leaking another product or an SPA fallba
 			"studio",
 		],
 	]) {
-		const response = await app.request(`https://${host}.localhost:1355/?projectId=test`);
+		const response = await app.request(`https://${host}.localhost:1355/?request=preview`);
 		expect(await response.text()).toBe(target);
 	}
 	for (const host of [
@@ -55,13 +57,47 @@ it("admits exact document hosts without leaking another product or an SPA fallba
 	]) {
 		expect((await app.request(`https://${host}/`)).status).toBe(404);
 	}
-	expect((await app.request("https://my.serakki.localhost/missing-route")).status).toBe(404);
+	expect(await (await app.request("https://my.serakki.localhost/catalog/")).text()).toBe(
+		"my-shell",
+	);
 	const proxied = await app.request("http://127.0.0.1:8080/", {
 		headers: {
 			"x-forwarded-host": "my.serakki.localhost:1355",
 		},
 	});
 	expect(await proxied.text()).toBe("my");
+});
+
+it("serves canonical identity navigation without converting missing assets into successful HTML", async () => {
+	const app = await Effect.runPromise(createWebPreviewFx(root));
+	for (const path of [
+		"/editor/world/editor/items/list/",
+		"/editor/~%22item%5Cu002ejs%22/notes/",
+	]) {
+		expect(await (await app.request(`https://studio.serakki.localhost${path}`)).text()).toBe(
+			"studio-shell",
+		);
+		expect((await app.request(`https://serakki.localhost/editor-demo${path}`)).status).toBe(
+			404,
+		);
+	}
+	for (const host of [
+		"serakki",
+		"my.serakki",
+		"game.serakki",
+		"studio.serakki",
+	]) {
+		for (const path of [
+			"/assets/missing.js",
+			"/assets/missing.css",
+			"/resources/missing.avif",
+			"/resources/missing.ogg",
+			"/editor-demo/editor/missing.js",
+		]) {
+			expect((await app.request(`https://${host}.localhost${path}`)).status).toBe(404);
+		}
+	}
+	expect((await app.request("https://serakki.localhost/missing-document/")).status).toBe(404);
 });
 
 it("serves prerendered directories and local Pack bytes with their actual media types", async () => {

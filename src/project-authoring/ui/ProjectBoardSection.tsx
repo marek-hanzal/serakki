@@ -1,54 +1,26 @@
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
-import { match, P } from "ts-pattern";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useStore } from "@tanstack/react-form";
-import { useEffect, useState } from "react";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { Status } from "~/ui/ui/Status";
 import { PanelsTopLeft } from "lucide-react";
 
-export const ProjectBoardSection = ({ initialSpace }: { readonly initialSpace?: number }) => {
+interface ProjectBoardSectionProps extends useProjectBoardController.Props {}
+
+export const ProjectBoardSection = (props: ProjectBoardSectionProps) => {
 	const translator = useTranslator();
-	const { form, validationIssues } = useProjectFormSession();
-	const start = useStore(form.store, (state) => state.values.start);
-	const templates = useStore(form.store, (state) => state.values.templates);
-	const [selectedSpace, setSelectedSpaceFn] = useState(initialSpace ?? start.currentSpace);
-	const templateUid = start.spaces.find((entry) => entry.space === selectedSpace)?.templateUid;
-	const template = templates.find((entry) => entry.uid === templateUid);
-	const firstIssue = validationIssues.find(
-		(issue) => issue.path[0] === "start" || issue.path[0] === "templates",
-	);
-	const invalidIndex = firstIssue?.path[0] === "start" ? firstIssue.path[2] : undefined;
-	const invalidTemplateIndex =
-		firstIssue?.path[0] === "templates" ? firstIssue.path[1] : undefined;
-	const invalidSpace = match({
-		invalidIndex,
-		invalidTemplateIndex,
-	})
-		.with(
-			{
-				invalidIndex: P.number,
-			},
-			({ invalidIndex }) => start.spaces[invalidIndex]?.space,
-		)
-		.with(
-			{
-				invalidTemplateIndex: P.number,
-			},
-			({ invalidTemplateIndex }) =>
-				start.spaces.find(
-					(entry) => entry.templateUid === templates[invalidTemplateIndex]?.uid,
-				)?.space,
-		)
-		.otherwise(() => undefined);
-	useEffect(() => {
-		if (invalidSpace !== undefined) setSelectedSpaceFn(invalidSpace);
-	}, [
-		invalidSpace,
-	]);
+	const {
+		selectedSpace,
+		templateUid,
+		template,
+		templates,
+		error,
+		selectSpaceFn,
+		assignTemplateFn,
+		changeCellsFn,
+	} = useProjectBoardController(props);
 	return (
 		<div
 			className="grid gap-6"
@@ -60,30 +32,13 @@ export const ProjectBoardSection = ({ initialSpace }: { readonly initialSpace?: 
 					min={0}
 					max={AuthoredSpaceSchema.maxValue ?? undefined}
 					value={selectedSpace}
-					onChangeFn={(space) => {
-						if (AuthoredSpaceSchema.safeParse(space).success) setSelectedSpaceFn(space);
-					}}
+					onChangeFn={selectSpaceFn}
 				/>
 				<TemplateSelector
 					templates={templates}
 					value={templateUid ?? ""}
-					error={firstIssue?.message}
-					onChangeFn={(uid) =>
-						form.setFieldValue(
-							"start.spaces",
-							[
-								...start.spaces.filter((entry) => entry.space !== selectedSpace),
-								...(uid === ""
-									? []
-									: [
-											{
-												space: selectedSpace,
-												templateUid: uid,
-											},
-										]),
-							].sort((left, right) => left.space - right.space),
-						)
-					}
+					error={error}
+					onChangeFn={assignTemplateFn}
 				/>
 			</div>
 			{template === undefined ? (
@@ -102,21 +57,7 @@ export const ProjectBoardSection = ({ initialSpace }: { readonly initialSpace?: 
 					height={template.height}
 					width={template.width}
 					mode="edit"
-					onCellsChangeFn={(cells) =>
-						form.setFieldValue(
-							"templates",
-							templates.map((entry) =>
-								entry.uid === template.uid
-									? {
-											...entry,
-											board: [
-												...cells,
-											],
-										}
-									: entry,
-							),
-						)
-					}
+					onCellsChangeFn={changeCellsFn}
 				/>
 			)}
 		</div>

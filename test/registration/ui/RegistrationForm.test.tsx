@@ -2,7 +2,28 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { RegistrationForm } from "../../../web/my/src/registration/ui/RegistrationForm";
+import {
+	RegistrationForm as RegistrationFormView,
+	type RegistrationFormProps,
+} from "../../../web/my/src/registration/ui/RegistrationForm";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRouter,
+	RouterContextProvider,
+} from "@tanstack/react-router";
+
+const router = createRouter({
+	routeTree: createRootRoute(),
+	history: createMemoryHistory(),
+});
+function RegistrationForm(props: RegistrationFormProps) {
+	return (
+		<RouterContextProvider router={router}>
+			<RegistrationFormView {...props} />
+		</RouterContextProvider>
+	);
+}
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 let container: HTMLDivElement;
@@ -20,7 +41,6 @@ afterEach(async () => {
 });
 
 it("waits for confirmed account setup and retries a failed role grant without sending another email", async () => {
-	window.history.replaceState(null, "", "/register/?complete=1");
 	const fetchFn = vi
 		.fn()
 		.mockResolvedValueOnce(
@@ -40,6 +60,9 @@ it("waits for confirmed account setup and retries a failed role grant without se
 			<RegistrationForm
 				apiUrl={apiUrl}
 				termsVersion="2026-10-15"
+				search={{
+					complete: 1,
+				}}
 			/>,
 		),
 	);

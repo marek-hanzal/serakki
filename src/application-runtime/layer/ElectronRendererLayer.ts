@@ -1,9 +1,9 @@
-import { Layer } from "effect";
+import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { createRendererBackendConnectionFx } from "~/backend-connection/fx/createRendererBackendConnectionFx";
+import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { createElectronTickClockFx } from "~/game-tick/fx/createElectronTickClockFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
@@ -81,16 +81,18 @@ const NativeHostLayer = Layer.mergeAll(
 		createElectronDiagnosticsFilesFx(() => window.serakki.diagnostics),
 	),
 );
-const ConnectionLayer = Layer.effect(
-	BackendConnection,
-	createRendererBackendConnectionFx(
-		(clientId) => window.serakki.backend.bindClientFn(clientId),
-		true,
-	),
-);
-
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */
-export const ElectronRendererLayer = HttpBackendLayer.pipe(
-	Layer.provideMerge(ConnectionLayer),
-	Layer.provideMerge(NativeHostLayer),
-);
+export const ElectronRendererLayer = (apiUrl: string) =>
+	HttpBackendLayer.pipe(
+		Layer.provideMerge(
+			Layer.effect(
+				BackendConnection,
+				createBackendConnectionFx({
+					baseUrl: apiUrl,
+					bindClientFn: (clientId) => window.serakki.backend.bindClientFn(clientId),
+					localEvents: true,
+				}).pipe(Effect.orDie),
+			),
+		),
+		Layer.provideMerge(NativeHostLayer),
+	);

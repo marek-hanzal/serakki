@@ -1,0 +1,189 @@
+import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
+import { TestClock } from "effect/testing";
+import { expect, it } from "@effect/vitest";
+import { vi } from "vitest";
+import { requestBrowserLoginFx } from "~/authentication/fx/requestBrowserLoginFx";
+import { requestBrowserRegistrationFx } from "~/registration/fx/requestBrowserRegistrationFx";
+import { completeBrowserRegistrationFx } from "~/registration/fx/completeBrowserRegistrationFx";
+import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { RegistrationError } from "~/registration/error/RegistrationError";
+
+const apiUrl = "https://api.serakki.test/api";
+const requests: readonly {
+	readonly name: string;
+	readonly unavailable: HostedAuthError | RegistrationError;
+	readonly requestFx: (
+		fetchFn: typeof fetch,
+	) => Effect.Effect<unknown, HostedAuthError | RegistrationError>;
+}[] = [
+	{
+		name: "login",
+		unavailable: new HostedAuthError({
+			reason: "unavailable",
+		}),
+		requestFx: (fetchFn) =>
+			requestBrowserLoginFx({
+				apiUrl,
+				fetchFn,
+				input: {
+					email: "player@example.test",
+				},
+			}),
+	},
+	{
+		name: "registration send",
+		unavailable: new RegistrationError({
+			reason: "unavailable",
+		}),
+		requestFx: (fetchFn) =>
+			requestBrowserRegistrationFx({
+				apiUrl,
+				fetchFn,
+				input: {
+					email: "player@example.test",
+					terms: true,
+					version: "2026-10-15",
+				},
+			}),
+	},
+	{
+		name: "registration completion",
+		unavailable: new RegistrationError({
+			reason: "unavailable",
+		}),
+		requestFx: (fetchFn) =>
+			completeBrowserRegistrationFx({
+				apiUrl,
+				fetchFn,
+			}),
+	},
+];
+
+for (const { name, requestFx, unavailable } of requests) {
+	it.effect(`${name} timeout aborts transport and becomes an expected failure`, () =>
+		Effect.gen(function* () {
+			let signal: AbortSignal | null | undefined;
+			const fetchFn = vi.fn<typeof fetch>((_input, init) => {
+				signal = init?.signal;
+				return new Promise<Response>(() => undefined);
+			});
+			const fiber = yield* requestFx(fetchFn).pipe(Effect.exit, Effect.forkChild);
+			yield* TestClock.adjust(14_999);
+			expect(signal?.aborted).toBe(false);
+			yield* TestClock.adjust(1);
+			const exit = yield* Fiber.join(fiber);
+			expect(signal?.aborted).toBe(true);
+			expect(Exit.isFailure(exit) && Cause.hasFails(exit.cause)).toBe(true);
+			expect(Exit.isFailure(exit) ? Cause.findErrorOption(exit.cause) : undefined).toEqual(
+				Option.some(unavailable),
+			);
+			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(false);
+		}),
+	);
+	it.effect(`${name} retirement aborts transport and preserves interruption`, () =>
+		Effect.gen(function* () {
+			let signal: AbortSignal | null | undefined;
+			const fetchFn = vi.fn<typeof fetch>((_input, init) => {
+				signal = init?.signal;
+				return new Promise<Response>(() => undefined);
+			});
+			const fiber = yield* requestFx(fetchFn).pipe(Effect.forkChild);
+			yield* Effect.yieldNow;
+			yield* Fiber.interrupt(fiber);
+			const exit = yield* Fiber.await(fiber);
+			expect(signal?.aborted).toBe(true);
+			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+		}),
+	);
+}
+
+it.effect("registration HTTP conflict retains the terms failure after shared transport", () =>
+	Effect.gen(function* () {
+		const fetchFn = vi.fn<typeof fetch>(
+			async () =>
+				new Response(null, {
+					status: 409,
+				}),
+		);
+		const error = yield* requestBrowserRegistrationFx({
+			apiUrl,
+			fetchFn,
+			input: {
+				email: "player@example.test",
+				terms: true,
+				version: "2026-10-15",
+			},
+		}).pipe(Effect.flip);
+		expect(error).toEqual(
+			new RegistrationError({
+				reason: "terms",
+			}),
+		);
+	}),
+);
+
+it.effect("completion body decoding retains the fetch cancellation signal after headers", () =>
+	Effect.gen(function* () {
+		let signal: AbortSignal | null | undefined;
+		let resolveBodyFn: ((body: unknown) => void) | undefined;
+		const decoding = yield* Deferred.make<void>();
+		const response = new Response(null, {
+			status: 200,
+		});
+		const decodedFn = vi.spyOn(response, "json").mockImplementation(
+			() =>
+				new Promise<unknown>((resolve) => {
+					Effect.runSync(Deferred.succeed(decoding, undefined));
+					resolveBodyFn = resolve;
+				}),
+		);
+		const fetchFn = vi.fn<typeof fetch>(async (_input, init) => {
+			signal = init?.signal;
+			return response;
+		});
+		const fiber = yield* completeBrowserRegistrationFx({
+			apiUrl,
+			fetchFn,
+		}).pipe(Effect.forkChild);
+		yield* Deferred.await(decoding);
+		expect(decodedFn).toHaveBeenCalledOnce();
+		yield* Fiber.interrupt(fiber);
+		expect(signal?.aborted).toBe(true);
+		resolveBodyFn?.({
+			id: "late-user",
+			email: "late@example.test",
+		});
+		const exit = yield* Fiber.await(fiber);
+		expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+	}),
+);
+
+it.effect("completion body decoding shares the request timeout after headers", () =>
+	Effect.gen(function* () {
+		let signal: AbortSignal | null | undefined;
+		const decoding = yield* Deferred.make<void>();
+		const response = new Response(null, {
+			status: 200,
+		});
+		const decodedFn = vi.spyOn(response, "json").mockImplementation(
+			() =>
+				new Promise<unknown>(() => {
+					Effect.runSync(Deferred.succeed(decoding, undefined));
+				}),
+		);
+		const fetchFn = vi.fn<typeof fetch>(async (_input, init) => {
+			signal = init?.signal;
+			return response;
+		});
+		const fiber = yield* completeBrowserRegistrationFx({
+			apiUrl,
+			fetchFn,
+		}).pipe(Effect.exit, Effect.forkChild);
+		yield* Deferred.await(decoding);
+		expect(decodedFn).toHaveBeenCalledOnce();
+		yield* TestClock.adjust(15_000);
+		expect(signal?.aborted).toBe(true);
+		const exit = yield* Fiber.join(fiber);
+		expect(Exit.isFailure(exit) && Cause.hasFails(exit.cause)).toBe(true);
+	}),
+);

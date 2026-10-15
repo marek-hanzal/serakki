@@ -20,6 +20,13 @@
 		"electron/contract",
 		"src",
 		"test",
-		"vitest.config.ts"
+		"vitest.config.ts",
+		"web/site/src/legal/type"
+	],
+	"exclude": [
+		"test/my",
+		"test/authentication/ui/LoginForm.test.tsx",
+		"test/registration/ui/RegistrationForm.test.tsx",
+		"test/web-game"
 	]
 }

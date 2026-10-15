@@ -1,7 +1,7 @@
 # Serakki My
 
 My owns public account entry pages and the player dashboard/launcher. The public
-registration document at `/register/` has its own browser entry and independent
+registration route at `/register/` has independent
 desktop/mobile compositions in `src/registration/ui`, selected at 1280px. Its
 form and visual tokens are shared; the illustrated composition and styles are
 owned separately by `DesktopRegistration` and `MobileRegistration`. Only the
@@ -34,7 +34,7 @@ Pending sends are exclusive and detached forms discard late responses.
 The page acquires no application runtime, catalog or game persistence.
 The public `/login/` document reuses this illustrated composition with an email-only
 form. It sends an existing account a native magic link, then returns to the exact
-configured product root/query/hash; unknown email receives the same inbox prompt.
+configured product URL, including typed route and search; unknown email receives the same inbox prompt.
 `src/authentication` gates desktop My, Game and Studio before product acquisition.
 Credentialed API requests redirect expired/revoked sessions to Login, and restored
 or refocused documents recheck without polling. A changed account retires the old
@@ -43,22 +43,42 @@ My provides explicit sign-out.
 User isolation and license/role enforcement remain future work.
 Legal links open the canonical public documents without replacing entered form data.
 
-`register/index.html` and `login/index.html` are separate Vite inputs, so direct entry and reload work
-without a CDN SPA fallback. Its styles import the canonical
+TanStack Start owns one document, React root and typed browser-history route tree.
+`src/@routes` composes `/login/`, `/register/`, Profile at `/`, `/games/` and
+`/catalog/`; `src/router.tsx` requires trailing slashes. All five finite documents
+are prerendered. Dashboard HTML contains only the public computer-required notice;
+session admission and dashboard modules run only on the client. Start also emits
+`/_shell.html` for the frontend storage zone's declared SPA fallback. Existing
+documents and resources win before fallback, and absent assets remain 404.
+Account search decoding belongs to the route schemas; forms receive explicit
+inputs and never inspect browser URLs. Initial hydration preserves the neutral
+prerendered form, then the keyed form consumes the browser's search, including
+registration completion. Route-owned styles import the canonical
 [`Serakki brand tokens`](../../src/serakki-brand/style/tokens.css), also used by the
 public landing. `build/plugin/registrationArtworkPlugin.ts` selects four existing
 AVIFs directly from the Serakki Web Build by resource UID and lets Vite bundle their exact bytes under My.
 There is no copied artwork source, second image conversion pipeline, site runtime
 import or runtime dependency on the landing/Pack host. `argc web-target-build`
-prepares the current artwork before building My. All three document entries are
+prepares the current artwork before building My. The Start composition is
 typechecked together. `argc web-target-preview my` serves `/register/` at
 `http://127.0.0.1:4174/register/`.
+`tsconfig.test.json` checks My and its form/routing suites in a separate program,
+so Start's target-specific Router registration cannot collide with the native
+application's route types.
+
+[`HostedAccountRouteDefinitions`](../../src/account-navigation/config/HostedAccountRouteDefinitions.ts)
+owns the inert Login/Register options reused by My's actual file routes. Login and
+Registration search schemas remain with their root authentication/registration
+owners. The lightweight [`HostedAccountRouter`](../../src/account-navigation/config/HostedAccountRouter.ts)
+constructs the same account URLs for product hosts and API callbacks without
+importing any My view or application runtime. `new URL` only binds its relative
+framework href to the configured account origin.
 
 My is the player's account dashboard. Desktop composition reuses the Editor's
 [`WorkspaceNavigation`](../../src/ui/ui/WorkspaceNavigation.tsx), page headers and
 content primitives. The left rail opens Profile first, then My Games and Game
-catalog; Sign out stays at the bottom. Hash routes `#/`, `#/games` and `#/catalog`
-support direct entry, reload and browser history without a CDN SPA fallback.
+catalog; Sign out stays at the bottom. Typed Router links preserve the same admitted
+account while navigating the normal `/`, `/games/` and `/catalog/` URLs.
 Profile displays the exact verified `BrowserAuth.user` email and player ID.
 My Games remains prepared for future account grants and claims. The catalog uses
 Editor section tabs **Premium / Free / Community** and the same artwork-card
@@ -84,8 +104,10 @@ account-entry compositions. Below it, an independent public notice asks the
 visitor to use a computer, with no login request or hidden dashboard. Crossing
 into desktop starts canonical session admission; crossing back interrupts pending
 admission and closes the desktop view's Scope. Returning to desktop acquires a
-fresh verified identity and restores the current hash route. Document discard
-closes both roots; bfcache preserves the live admitted view. No gameplay/authoring
+fresh verified identity and preserves the current Router location. Authentication
+owns a child Scope of the desktop subtree; capabilities never enter serialized route
+data. The dashboard and child view modules load only after admission. Document discard
+closes the single Start root; bfcache preserves the live admitted view. No gameplay/authoring
 runtime or backend layer is acquired by these account pages.
 
 `VITE_SERAKKI_API_URL` selects the finite API base ending in `/api`;

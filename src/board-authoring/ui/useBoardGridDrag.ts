@@ -36,6 +36,18 @@ interface BoardGridDragVisual {
 	readonly targetKey?: string;
 }
 
+export namespace useBoardGridDrag {
+	export interface Output {
+		readonly dragPreviewRef: RefObject<HTMLDivElement | null>;
+		readonly dragVisual: BoardGridDragVisual | undefined;
+		readonly startDragFn: (
+			event: ReactPointerEvent<HTMLButtonElement>,
+			source: BoardGridCell,
+		) => void;
+		readonly suppressClickRef: RefObject<boolean>;
+	}
+}
+
 const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
 /** Owns modifier-pointer drag admission, global continuation, preview, and completion. */
@@ -48,7 +60,7 @@ export const useBoardGridDrag = ({
 }: BoardGridSnapshot & {
 	readonly gridRef: RefObject<HTMLDivElement | null>;
 	readonly onMoveFn: (source: BoardGridCell, target: BoardGridPosition) => void;
-}) => {
+}): useBoardGridDrag.Output => {
 	const dragRef = useRef<BoardGridDrag | undefined>(undefined);
 	const dragPreviewRef = useRef<HTMLDivElement>(null);
 	const moveFn = useEffectEvent(onMoveFn);

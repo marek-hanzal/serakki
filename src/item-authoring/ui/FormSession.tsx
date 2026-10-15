@@ -4,13 +4,12 @@ import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { readCanonicalItemArtworkFn } from "~/item-authoring/schema/FormSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useMemo, type PropsWithChildren } from "react";
+import { useMemo, type PropsWithChildren } from "react";
 import { match } from "ts-pattern";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
@@ -58,7 +57,6 @@ export const FormSession = ({
 	readonly resourceUid?: string;
 	readonly sectionId: SectionId;
 }>) => {
-	const navigateFn = useNavigate();
 	const translator = useTranslator();
 	const project = useEditorProject();
 	useItemSectionShortcuts({
@@ -73,94 +71,22 @@ export const FormSession = ({
 			resourceUid,
 		},
 	});
-	const unsavedChanges = useEditorUnsavedChangesOwner();
-	const onInvalidSectionFn = useCallback(
-		(nextSectionId: SectionId, path: ReadonlyArray<PropertyKey>) =>
-			navigateFn({
-				to: "/editor/$projectId/editor/items/$itemUid/form/$sectionId",
-				params: {
-					projectId: project.projectId,
-					itemUid: initialItem.uid,
-					sectionId: nextSectionId,
-				},
-				search: {
-					...(defaultTitle === undefined
-						? {}
-						: {
-								defaultTitle,
-							}),
-					...(create === undefined
-						? {}
-						: {
-								create,
-							}),
-					...(resourceUid === undefined
-						? {}
-						: {
-								resourceUid,
-							}),
-					...(nextSectionId === "merges" && typeof path[1] === "number"
-						? {
-								merge: path[1],
-							}
-						: {}),
-				},
-			}),
-		[
-			defaultTitle,
-			initialItem.uid,
-			create,
-			navigateFn,
-			project.projectId,
-			resourceUid,
-		],
-	);
+	const { onInvalidSectionFn, onSavedFn, discardFn } = useItemFormNavigation({
+		projectId: project.projectId,
+		itemUid: initialItem.uid,
+		isNew,
+		sectionId,
+		defaultTitle,
+		create,
+		resourceUid,
+	});
 	const controller = useFormController({
 		enableCapability,
 		initialItem,
 		isNew,
 		onInvalidSectionFn,
-		onSavedFn: (saved) => {
-			void navigateFn({
-				to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
-				params: {
-					projectId: project.projectId,
-					itemUid: saved.uid,
-					sectionId,
-				},
-				replace: true,
-			}).catch(() => undefined);
-		},
+		onSavedFn,
 	});
-	const discardFn = useCallback(async () => {
-		if (!(await unsavedChanges.requestLeaveFn())) return;
-		if (isNew) {
-			await navigateFn({
-				to: "/editor/$projectId/editor/items/list",
-				params: {
-					projectId: project.projectId,
-				},
-				replace: true,
-			});
-			return;
-		}
-		await navigateFn({
-			to: "/editor/$projectId/editor/items/$itemUid/detail/$sectionId",
-			params: {
-				projectId: project.projectId,
-				itemUid: initialItem.uid,
-				sectionId,
-			},
-			replace: true,
-		});
-	}, [
-		initialItem.uid,
-		isNew,
-		navigateFn,
-		project.projectId,
-		sectionId,
-		unsavedChanges,
-	]);
 	const context = useMemo(
 		() => ({
 			...controller,

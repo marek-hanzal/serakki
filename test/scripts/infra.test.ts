@@ -491,7 +491,7 @@ describe("Bunny infrastructure command admission", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("refuses the coordinated deploy before cloud access when a hosted entry is missing", async () => {
+	it("refuses the coordinated deploy before cloud access when a hosted configuration is missing", async () => {
 		await expect(
 			runFn("deploy", [
 				"dev",
@@ -934,7 +934,7 @@ describe("Bunny infrastructure command admission", () => {
 				"tsc",
 			].includes(call.args[0] ?? ""),
 		);
-		expect(builds).toHaveLength(5);
+		expect(builds).toHaveLength(6);
 		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
 	});
@@ -958,7 +958,7 @@ describe("Bunny infrastructure command admission", () => {
 		);
 		const calls = await callsFn();
 		const builds = calls.filter((call) => call.args[0] === "vite");
-		expect(builds).toHaveLength(8);
+		expect(builds).toHaveLength(9);
 		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_AUTH_SECRET === undefined)).toBe(true);

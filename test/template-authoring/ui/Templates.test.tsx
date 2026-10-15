@@ -1,3 +1,4 @@
+import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -37,11 +38,18 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
-		runPromise: (input: saveProjectConfigFx.Props) => state.save(input),
+		runPromiseExit: (
+			effect: Effect.Effect<unknown, unknown, never>,
+			options?: Effect.RunOptions,
+		) => Effect.runPromiseExit(effect, options),
 	},
 }));
 vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
-	saveProjectConfigFx: (input: unknown) => input,
+	saveProjectConfigFx: (input: saveProjectConfigFx.Props) =>
+		Effect.tryPromise({
+			try: () => state.save(input),
+			catch: (cause) => cause,
+		}),
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({
 	useTranslator: () => ({

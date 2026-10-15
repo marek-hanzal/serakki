@@ -1,0 +1,12 @@
+{
+	"extends": "../../tsconfig.json",
+	"include": [
+		"../../src",
+		"src/board-demo",
+		"src/editor-demo",
+		"src/playground/type",
+		"board-demo.vite.config.ts",
+		"editor-demo.vite.config.ts",
+		"src/legal/type"
+	]
+}

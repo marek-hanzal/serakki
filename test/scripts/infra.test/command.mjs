@@ -264,7 +264,14 @@ if (tool === "vite") {
 		target = "publisher";
 	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
 	const outIndex = args.indexOf("--outDir");
-	const output = outIndex === -1 ? join(root, ".out/website/client") : args[outIndex + 1];
+	let output = join(root, ".out/website/client");
+	if (outIndex !== -1) output = args[outIndex + 1];
+	else if (process.env.SERAKKI_WEB_OUTPUT)
+		output = join(process.env.SERAKKI_WEB_OUTPUT, "client");
+	else if (configIndex !== -1 && args[configIndex + 1].endsWith("board-demo.vite.config.ts"))
+		output = join(root, ".out/website-board/client");
+	else if (configIndex !== -1 && args[configIndex + 1].endsWith("editor-demo.vite.config.ts"))
+		output = join(root, ".out/website-editor/client");
 	mkdirSync(output, {
 		recursive: true,
 	});
@@ -308,6 +315,7 @@ if (process.env.FAIL_WEB_PUBLISH === "1") process.exit(17);
 		);
 	} else {
 		writeFileSync(join(output, "index.html"), "<html></html>");
+		writeFileSync(join(output, "_shell.html"), "<html>shell</html>");
 		writeFileSync(join(output, "asset.js"), "console.log(1);");
 		if (target === "site") {
 			mkdirSync(join(root, ".out/website-playground/pack/website"), {

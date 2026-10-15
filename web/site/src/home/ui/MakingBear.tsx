@@ -1,56 +1,14 @@
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 import "../style/making-bear.css";
-import { animate, motion, useMotionValue, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef } from "react";
+import { motion } from "motion/react";
+import { useBearArtworkController } from "./useBearArtworkController";
 
 /** A successful cure blends out scroll-driven corruption for this document visit. */
 export function MakingBear({ healed }: { readonly healed: boolean }) {
-	const hostRef = useRef<HTMLDivElement>(null);
-	const corruptedRef = useRef<HTMLImageElement>(null);
-	const loaded = useMotionValue(false);
-	const healingBlend = useMotionValue(0);
-	const { scrollYProgress } = useScroll({
-		target: hostRef,
-		offset: [
-			"start 0.85",
-			"end 0.4",
-		],
-	});
-	const corruptedOpacity = useTransform(() => {
-		// Motion collects dependencies on first evaluation, even before the image has loaded.
-		const progress = scrollYProgress.get();
-		const ready = loaded.get();
-		const cure = healingBlend.get();
-		return ready ? progress * (1 - cure) : 0;
-	});
-	const normalOpacity = useTransform(
-		corruptedOpacity,
-		[
-			0,
-			1,
-		],
-		[
-			1,
-			0,
-		],
-	);
-	useEffect(() => {
-		if (!healed) return;
-		const animation = animate(healingBlend, 1, {
-			duration: 0.8,
-			ease: "easeInOut",
+	const { hostRef, corruptedRef, corruptedOpacity, normalOpacity, markLoadedFn } =
+		useBearArtworkController({
+			healed,
 		});
-		return () => animation.stop();
-	}, [
-		healed,
-		healingBlend,
-	]);
-	useEffect(() => {
-		const image = corruptedRef.current;
-		if (image?.complete && image.naturalWidth > 0) loaded.set(true);
-	}, [
-		loaded,
-	]);
 	return (
 		<div
 			ref={hostRef}
@@ -81,7 +39,7 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 				style={{
 					opacity: corruptedOpacity,
 				}}
-				onLoad={() => loaded.set(true)}
+				onLoad={markLoadedFn}
 			/>
 		</div>
 	);

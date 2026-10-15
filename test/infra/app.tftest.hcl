@@ -79,6 +79,28 @@ run "private_storage_stays_private_and_s3_enabled" {
   }
 }
 
+run "spa_fallback_stays_with_start_application_shells" {
+  command = apply
+
+  assert {
+    condition = alltrue([
+      for target in ["my", "game", "studio"] :
+      bunnynet_storage_zone.app[target].custom_404_file_path == "/_shell.html" &&
+      bunnynet_storage_zone.app[target].rewrite_404_to_200
+    ])
+    error_message = "Start applications require their emitted shell as the extensionless navigation fallback."
+  }
+
+  assert {
+    condition = alltrue([
+      for target in ["site", "private", "public", "premium", "community"] :
+      bunnynet_storage_zone.app[target].custom_404_file_path == null &&
+      !bunnynet_storage_zone.app[target].rewrite_404_to_200
+    ])
+    error_message = "Public documents, private storage and distribution media must retain real 404 responses."
+  }
+}
+
 run "static_domains_follow_their_exact_cdn_zones" {
   command = apply
 

@@ -1,16 +1,13 @@
-import { Effect } from "effect";
-import { useState } from "react";
 import { LoaderCircle, LogOut } from "lucide-react";
 import { match } from "ts-pattern";
 import { Button } from "~/ui/ui/Button";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { workspaceTabClassName } from "~/ui/ui/WorkspaceNavigation";
-import type { BrowserAuth } from "../type/BrowserAuth";
+import { useSignOutController } from "./useSignOutController";
 
 /** The account rail retains its position while sign-out settles or offers a retry. */
-export function SignOutButton({ signOutFx }: { readonly signOutFx: BrowserAuth["signOutFx"] }) {
-	const [pending, setPending] = useState(false);
-	const [failed, setFailed] = useState(false);
+export function SignOutButton(props: useSignOutController.Props) {
+	const { pending, failed, signOutFn } = useSignOutController(props);
 	const label = match({
 		failed,
 		pending,
@@ -38,13 +35,7 @@ export function SignOutButton({ signOutFx }: { readonly signOutFx: BrowserAuth["
 				data-ui="SignOut"
 				disabled={pending}
 				cursorIntent={pending ? "progress" : undefined}
-				onClick={() => {
-					setPending(true);
-					setFailed(false);
-					void Effect.runPromise(signOutFx)
-						.catch(() => setFailed(true))
-						.finally(() => setPending(false));
-				}}
+				onClick={() => void signOutFn()}
 			>
 				{pending ? (
 					<LoaderCircle className="size-5 animate-spin" />

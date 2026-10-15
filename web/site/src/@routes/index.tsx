@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { Home } from "../home/ui/Home";
 import { readPageHeadFn } from "../site-head/fn/readPageHeadFn";
 import homeStylesheetUrl from "../home/style/home-document.css?url";
@@ -36,5 +36,8 @@ export const Route = createFileRoute("/")({
 });
 
 function HomePage() {
-	return <Home />;
+	const hash = useLocation({
+		select: (location) => location.hash,
+	});
+	return <Home hash={hash} />;
 }

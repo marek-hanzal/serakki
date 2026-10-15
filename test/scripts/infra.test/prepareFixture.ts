@@ -105,7 +105,7 @@ export const prepareDeployFn = async (root: string) => {
 		await mkdir(join(root, "web", target), {
 			recursive: true,
 		});
-		await writeFile(join(root, "web", target, "index.html"), "<html>Hello</html>");
+		await writeFile(join(root, "web", target, "vite.config.ts"), "export default {};\n");
 	}
 };
 

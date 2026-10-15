@@ -1,5 +1,5 @@
+import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { match } from "ts-pattern";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
@@ -9,11 +9,7 @@ import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { DetailFact, DetailFacts, DetailSection } from "~/item-authoring/ui/DetailDefinition";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
-import { useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Copy, PanelsTopLeft, Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
-import { createId } from "@paralleldrive/cuid2";
-import { copyTemplateFn } from "~/template-authoring/fn/copyTemplateFn";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -23,9 +19,7 @@ import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackB
 import { ButtonLink, DangerButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
-import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 
 const sectionLabelById: Partial<Record<SectionId, string>> = {
@@ -173,89 +167,12 @@ export const TemplateDetail = ({
 	const template = project.config.templates?.find((entry) => entry.uid === templateUid);
 	const translator = useTranslator();
 	const references = readTemplateDeleteBlockersFn(project.config, templateUid);
-	const navigateFn = useNavigate();
+	const { pendingUid, error, copyFn, deleteFn } = useTemplateCommands({
+		project,
+	});
+	const pending = pendingUid !== undefined;
 	const editActionRef = useEditorEditShortcut();
 
-	const [pending, setPendingFn] = useState(false);
-	const [error, setErrorFn] = useState<string>();
-	const inFlight = useRef(false);
-	const generation = useRef(0);
-	useLayoutEffect(
-		() => () => {
-			generation.current += 1;
-		},
-		[],
-	);
-	const duplicateFn = async () => {
-		if (inFlight.current || template === undefined) return;
-		inFlight.current = true;
-		setPendingFn(true);
-		setErrorFn(undefined);
-		const ownGeneration = generation.current;
-		const copy = copyTemplateFn(template, createId());
-		try {
-			await RendererRuntime.runPromise(
-				saveProjectConfigFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					config: {
-						...serializeGameConfigFn(project.config),
-						templates: [
-							...(project.config.templates ?? []),
-							copy,
-						],
-					},
-				}),
-			);
-			if (ownGeneration === generation.current)
-				await navigateFn({
-					to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
-					params: {
-						projectId: project.projectId,
-						templateUid: copy.uid,
-						sectionId: "general",
-					},
-				});
-		} catch (cause) {
-			if (ownGeneration === generation.current) setErrorFn(String(cause));
-		} finally {
-			inFlight.current = false;
-			if (ownGeneration === generation.current) setPendingFn(false);
-		}
-	};
-	const deleteFn = async () => {
-		if (inFlight.current || references.length > 0) return;
-		inFlight.current = true;
-		setPendingFn(true);
-		setErrorFn(undefined);
-		const ownGeneration = generation.current;
-		try {
-			await RendererRuntime.runPromise(
-				saveProjectConfigFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					config: {
-						...serializeGameConfigFn(project.config),
-						templates: (project.config.templates ?? []).filter(
-							(entry) => entry.uid !== templateUid,
-						),
-					},
-				}),
-			);
-			if (ownGeneration === generation.current)
-				await navigateFn({
-					to: "/editor/$projectId/templates",
-					params: {
-						projectId: project.projectId,
-					},
-				});
-		} catch (cause) {
-			if (ownGeneration === generation.current) setErrorFn(String(cause));
-		} finally {
-			inFlight.current = false;
-			if (ownGeneration === generation.current) setPendingFn(false);
-		}
-	};
 	if (template === undefined)
 		return <p className="p-6">{translator.textFn("Template not found.")}</p>;
 	return (
@@ -270,7 +187,7 @@ export const TemplateDetail = ({
 								cursorIntent={pending ? "progress" : undefined}
 								data-ui="TemplateDuplicate"
 								disabled={pending}
-								onClick={() => void duplicateFn()}
+								onClick={() => void copyFn(templateUid)}
 							>
 								<Copy className="size-4" />
 								{translator.textFn("Copy")}
@@ -351,7 +268,7 @@ export const TemplateDetail = ({
 								references.length > 0 ? undefined : (
 									<DangerButton
 										disabled={pending}
-										onClick={() => void deleteFn()}
+										onClick={() => void deleteFn(templateUid)}
 									>
 										{translator.textFn("Delete")}
 									</DangerButton>

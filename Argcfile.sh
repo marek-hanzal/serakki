@@ -126,7 +126,7 @@ format_check() {
 }
 
 lint_check() {
-	biome lint .
+	biome lint . --max-diagnostics="${argc_max_diagnostics:-20}"
 }
 
 dependency_check() {
@@ -941,21 +941,26 @@ website-prepare() {
 
 # @cmd Develop the website from current source
 website-dev() {
-	website-prepare || return $?
-	(cd web/site && vite --host 127.0.0.1 --port 4173 --strictPort)
+	export SERAKKI_WEBSITE_PREVIEW_PORT=4173
+	website-build
+	tsx src/web-preview/script/static.ts site .out/website/client 4173
 }
 
 build_website() {
 	website-prepare || return $?
 	(cd web/site && vite build)
+	(cd web/site && vite build --config board-demo.vite.config.ts)
 	(cd web/site && vite build --config editor-demo.vite.config.ts)
+	mkdir -p .out/website/client/board-demo .out/website/client/editor-demo
+	cp -R .out/website-board/client/. .out/website/client/board-demo/
+	cp -R .out/website-editor/client/. .out/website/client/editor-demo/
 }
 
 # @cmd Prerender and typecheck the static website
 website-build() {
 	build_website
 	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/site/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/site/tsconfig.demos.json --noEmit --noUnusedLocals --noUnusedParameters
 }
 
 # @cmd Check and build the static website
@@ -963,9 +968,9 @@ website-check() {
 	biome format web/site
 	biome lint web/site
 	website-build
-	depcruise web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts \
+	depcruise web/site/src web/site/build web/site/vite.config.ts web/site/board-demo.vite.config.ts web/site/editor-demo.vite.config.ts \
 		--ts-config "$PWD/web/site/tsconfig.json" --output-type err-long
-	command jscpd --config jscpd.json web/site/src web/site/build web/site/vite.config.ts web/site/editor-demo.vite.config.ts
+	command jscpd --config jscpd.json web/site/src web/site/build web/site/vite.config.ts web/site/board-demo.vite.config.ts web/site/editor-demo.vite.config.ts
 }
 
 # @cmd Format website source and build tooling
@@ -978,7 +983,15 @@ website-format() {
 website-preview() {
 	export SERAKKI_WEBSITE_PREVIEW_PORT="${argc_port:-4173}"
 	website-build
-	python3 -m http.server "${argc_port:-4173}" --bind 127.0.0.1 --directory .out/website/client
+	tsx src/web-preview/script/static.ts site .out/website/client "${argc_port:-4173}"
+}
+
+# @cmd Serve an existing frontend build with its production document fallback policy
+# @arg target! Hosted frontend: site, my, game or studio
+# @arg directory! Built client directory
+# @option --port=4173 Loopback HTTP port
+web-static-preview() {
+	tsx src/web-preview/script/static.ts "$argc_target" "$argc_directory" "${argc_port:-4173}"
 }
 
 # @cmd Format the repository, optionally filtered by paths
@@ -992,10 +1005,11 @@ format() {
 }
 
 # @cmd Report custom Biome lint warnings, optionally filtered by paths
+# @option --max-diagnostics Maximum diagnostics to display
 # @arg filters~ File or directory filters
 lint() {
 	if [[ -n "${argc_filters+x}" ]]; then
-		biome lint "${argc_filters[@]}"
+		biome lint --max-diagnostics="${argc_max_diagnostics:-20}" "${argc_filters[@]}"
 		return
 	fi
 	lint_check
@@ -1007,8 +1021,10 @@ typecheck() {
 	tsc -p tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p tsconfig.electron.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p web/site/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
-	tsc -p web/site/tsconfig.editor-demo.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/site/tsconfig.demos.json --noEmit --noUnusedLocals --noUnusedParameters
 	tsc -p web/api/tsconfig.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/my/tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
+	tsc -p web/game/tsconfig.test.json --noEmit --noUnusedLocals --noUnusedParameters
 	for target in my game studio; do
 		tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
 	done
@@ -1158,7 +1174,20 @@ web-target-build() (
 	output="$PWD/.out/web/$environment/$target"
 	# My's public registration bundles a few exact bodies from the common web project Build.
 	if [[ "$target" == my ]]; then website-prepare || return $?; fi
-	vite build --config "web/$target/vite.config.ts" --outDir "$output" --emptyOutDir
+	if [[ "$target" == api ]]; then
+		vite build --config "web/api/vite.config.ts" --outDir "$output" --emptyOutDir
+	else
+		export SERAKKI_WEB_OUTPUT="$PWD/.out/web-build/$environment/$target"
+		(cd "web/$target" && vite build)
+		rm -rf "$output"
+		mkdir -p "$output"
+		cp -R "$SERAKKI_WEB_OUTPUT/client/." "$output/"
+		if [[ ! -f "$output/_shell.html" ]]; then
+			echo "Start build is missing its required SPA shell: $output/_shell.html" >&2
+			return 1
+		fi
+		if [[ ! -f "$output/index.html" ]]; then cp "$output/_shell.html" "$output/index.html"; fi
+	fi
 	tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
 )
 
@@ -1169,7 +1198,7 @@ web-target-preview() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-target-preview <my|game|studio>' >&2; return 2; fi
 	case "$target" in my) port=4174 ;; game) port=4175 ;; studio) port=4176 ;; *) echo 'Expected my, game or studio.' >&2; return 2 ;; esac
 	web-target-build local "$target"
-	vite preview --config "web/$target/vite.config.ts" --outDir "$PWD/.out/web/local/$target" --host 127.0.0.1 --port "$port" --strictPort
+	tsx src/web-preview/script/static.ts "$target" "$PWD/.out/web/local/$target" "$port"
 )
 
 # @cmd Build and serve the local hosted API using explicit DATABASE_URL and S3 environment
@@ -1410,9 +1439,9 @@ web-build() (
 	_infra_target web-build "$@" || return $?
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	for target in my studio game; do
-		if [[ ! -f "web/$target/index.html" ]]; then
-			printf 'Web deployment is not ready: missing web/%s/index.html. No files were uploaded.\n' "$target" >&2
+	for target in site my game studio; do
+		if [[ ! -f "web/$target/vite.config.ts" ]]; then
+			printf 'Web deployment is not ready: missing web/%s/vite.config.ts. No files were uploaded.\n' "$target" >&2
 			return 1
 		fi
 	done

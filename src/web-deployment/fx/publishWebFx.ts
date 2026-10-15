@@ -413,6 +413,19 @@ const preflightTargetFx = (
 							message: `Missing ${target} HTML entrypoint.`,
 						}),
 					);
+				if (
+					[
+						"my",
+						"studio",
+						"game",
+					].includes(target) &&
+					!files.some(({ remote }) => remote === "_shell.html")
+				)
+					return yield* Effect.fail(
+						new WebDeploymentError({
+							message: `Missing ${target} SPA shell.`,
+						}),
+					);
 				return files;
 			}),
 			logFn,

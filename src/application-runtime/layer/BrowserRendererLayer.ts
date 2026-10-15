@@ -3,7 +3,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { createRendererBackendConnectionFx } from "~/backend-connection/fx/createRendererBackendConnectionFx";
+import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
@@ -19,10 +19,16 @@ const BrowserHostLayer = Layer.mergeAll(
 		Effect.sync(() => performance.now()),
 	),
 );
-const ConnectionLayer = Layer.effect(BackendConnection, createRendererBackendConnectionFx());
-
 /** Browser Studio shares finite HTTP data and supplies document capabilities without local MCP or optimization. */
-export const BrowserRendererLayer = HttpBackendLayer.pipe(
-	Layer.provideMerge(ConnectionLayer),
-	Layer.provideMerge(BrowserHostLayer),
-);
+export const BrowserRendererLayer = (apiUrl: string) =>
+	HttpBackendLayer.pipe(
+		Layer.provideMerge(
+			Layer.effect(
+				BackendConnection,
+				createBackendConnectionFx({
+					baseUrl: apiUrl,
+				}).pipe(Effect.orDie),
+			),
+		),
+		Layer.provideMerge(BrowserHostLayer),
+	);

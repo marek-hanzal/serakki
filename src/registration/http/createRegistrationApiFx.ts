@@ -12,6 +12,8 @@ import { RegistrationError } from "../error/RegistrationError";
 import { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createRegistrationAcceptanceFx } from "../fx/createRegistrationAcceptanceFx";
+import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
+import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
 
 const acceptanceCookie = "__Secure-serakki.registration";
 
@@ -117,16 +119,28 @@ export const createRegistrationApiFx = Effect.fn("createRegistrationApiFx")(func
 			sent: true,
 		});
 	});
-	app.get("/callback", (context) =>
-		runPromiseFn(
+	app.get("/callback", (context) => {
+		const registrationComplete = HostedAccountRouter.buildLocation({
+			to: HostedAccountRouteDefinitions.register.path,
+			search: {
+				complete: 1,
+			},
+		});
+		const registrationError = HostedAccountRouter.buildLocation({
+			to: HostedAccountRouteDefinitions.register.path,
+			search: {
+				error: "link",
+			},
+		});
+		return runPromiseFn(
 			auth.callbackFx({
 				request: context.req.raw,
 				path: "/api/registration/callback",
-				successUrl: new URL("/register/?complete=1", myOrigin).href,
-				errorUrl: new URL("/register/?error=link", myOrigin).href,
+				successUrl: new URL(registrationComplete.href, myOrigin).href,
+				errorUrl: new URL(registrationError.href, myOrigin).href,
 			}),
-		),
-	);
+		);
+	});
 	app.post("/complete", zValidator("json", z.strictObject({})), async (context) =>
 		runPromiseFn(
 			completeHostedRegistrationFx({

@@ -8,6 +8,7 @@ import { ArtworkCard } from "~/ui/ui/ArtworkCard";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 import { useMyCatalogController } from "./useMyCatalogController";
+import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { UserLicenseSchema } from "~/license/schema/UserLicenseSchema";
 import { readMyLicenseFn } from "../fn/readMyLicenseFn";
 import { match } from "ts-pattern";
@@ -23,7 +24,7 @@ function CatalogLicense({
 	state,
 	now,
 }: {
-	readonly channel: useMyCatalogController.Channel;
+	readonly channel: PackCatalogSchema.Type["channel"];
 	readonly grant: UserLicenseSchema.Type | undefined;
 	readonly state: useMyCatalogController.Output["licenses"]["status"];
 	readonly now: number;
@@ -103,27 +104,7 @@ const channels = [
 /** Displays source metadata as discovered; access and claims remain separate from discovery. */
 export const MyCatalog = (props: useMyCatalogController.Props) => {
 	const controller = useMyCatalogController(props);
-	const games = controller.sources.flatMap((source) =>
-		source.status === "ready" && source.catalog.channel === controller.channel
-			? source.catalog.games.map((game) => ({
-					...game,
-					catalogUrl: source.catalog.url,
-				}))
-			: [],
-	);
-	const errors = controller.sources.filter((source) => source.status === "error");
-	const loading = controller.sources.some((source) => source.status === "loading");
-	const grants = new Map(
-		controller.licenses.status === "ready"
-			? controller.licenses.grants.map(
-					(grant) =>
-						[
-							grant.license,
-							grant,
-						] as const,
-				)
-			: [],
-	);
+	const { games, errors, loading, grantsByLicense } = controller;
 	return (
 		<EditorSectionPage
 			contentClassName="data-[ui-content-mode=scroll]:pb-3"
@@ -211,7 +192,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 										</span>
 										<CatalogLicense
 											channel={controller.channel}
-											grant={grants.get(game.projectId)}
+											grant={grantsByLicense.get(game.projectId)}
 											state={controller.licenses.status}
 											now={controller.now}
 										/>

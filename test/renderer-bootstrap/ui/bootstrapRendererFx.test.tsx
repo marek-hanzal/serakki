@@ -19,6 +19,8 @@ import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditor
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
+import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 const { createRootFn, readGraphicsAvailabilityFn, bootstrapTranslationFn, bootstrapCatalogFn } =
 	vi.hoisted(() => ({
@@ -57,7 +59,13 @@ const installLifecycleFn = (forceCloseFn: () => void) => {
 
 const runBootstrapFx = () =>
 	Effect.runPromise(
-		bootstrapRendererFx().pipe(
+		bootstrapRendererFx(
+			Effect.runSync(
+				createSerakkiRouterFx({
+					rendererRuntime: RendererRuntime,
+				}),
+			),
+		).pipe(
 			Effect.scoped,
 			Effect.provideService(BackendConnection, {
 				baseUrl: "http://localhost/api",

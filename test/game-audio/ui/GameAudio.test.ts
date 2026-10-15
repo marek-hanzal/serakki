@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Cause, Effect } from "effect";
+import { Cause, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
 	type ReactNode,
@@ -13,7 +13,7 @@ import {
 	useEffect,
 } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -23,6 +23,7 @@ import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 import type { GameAudioControl } from "~/game-audio/context/GameAudioContext";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 
 const eventState = vi.hoisted(() => {
 	let listener: ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null = null;
@@ -133,6 +134,9 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
+
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
+afterAll(() => RendererRuntime.dispose());
 
 const createAudioHarness = ({
 	closeFx,

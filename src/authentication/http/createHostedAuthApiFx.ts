@@ -6,7 +6,9 @@ import { z } from "zod";
 import type { Database } from "~/database/type/Database";
 import type { HostedAuth } from "../type/HostedAuth";
 import { LoginRequestSchema } from "../schema/LoginRequestSchema";
-import { resolveAuthReturnFn } from "../fn/resolveAuthReturnFn";
+import { resolveAuthReturnFx } from "../fx/resolveAuthReturnFx";
+import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
+import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
 import { requestHostedLoginFx } from "../fx/requestHostedLoginFx";
 
 /** Public auth entry is narrow; all account authority stays in the managed session. */
@@ -103,15 +105,29 @@ export const createHostedAuthApiFx = Effect.fn("createHostedAuthApiFx")(
 			});
 			app.get("/callback", (context) =>
 				runPromiseFn(
-					auth.callbackFx({
-						request: context.req.raw,
-						path: "/api/auth/callback",
-						successUrl: resolveAuthReturnFn(
-							context.req.query("return"),
+					Effect.gen(function* () {
+						const successUrl = yield* resolveAuthReturnFx({
+							value: context.req.query("return"),
 							origins,
-							new URL("/", myOrigin).href,
-						),
-						errorUrl: new URL("/login/?error=link", myOrigin).href,
+							fallback: new URL(
+								HostedAccountRouter.buildLocation({
+									to: "/",
+								}).href,
+								myOrigin,
+							).href,
+						});
+						const loginError = HostedAccountRouter.buildLocation({
+							to: HostedAccountRouteDefinitions.login.path,
+							search: {
+								error: "link",
+							},
+						});
+						return yield* auth.callbackFx({
+							request: context.req.raw,
+							path: "/api/auth/callback",
+							successUrl,
+							errorUrl: new URL(loginError.href, myOrigin).href,
+						});
 					}),
 				),
 			);

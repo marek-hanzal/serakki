@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { Hono } from "hono";
-import { serveStatic } from "@hono/node-server/serve-static";
 import { join } from "node:path";
+import { createStaticFrontendFx } from "./createStaticFrontendFx";
 
-/** Hostnames preserve the hosted document boundaries; unknown paths never become SPA entrypoints. */
+/** Hostnames preserve the hosted document boundaries and their exact static fallback policies. */
 export const createWebPreviewFx = Effect.fn("createWebPreviewFx")(function* (
 	outputDirectory: string,
 ) {
@@ -13,14 +13,11 @@ export const createWebPreviewFx = Effect.fn("createWebPreviewFx")(function* (
 		"my",
 		"game",
 		"studio",
-	]) {
-		const document = new Hono();
-		document.use(
-			"*",
-			serveStatic({
-				root: join(outputDirectory, target),
-			}),
-		);
+	] as const) {
+		const document = yield* createStaticFrontendFx({
+			directory: join(outputDirectory, target),
+			target,
+		});
 		documents.set(
 			target === "site" ? "serakki.localhost" : `${target}.serakki.localhost`,
 			document,

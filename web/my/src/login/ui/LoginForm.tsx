@@ -1,10 +1,11 @@
 import { useId } from "react";
 import { match } from "ts-pattern";
 import { useLoginController } from "./useLoginController";
+import { Link } from "@tanstack/react-router";
 
 export function LoginForm(props: useLoginController.Props) {
 	const id = useId();
-	const { state, submitFn, registrationHref } = useLoginController(props);
+	const { state, submitFn } = useLoginController(props);
 	return (
 		<form
 			className="registration-form"
@@ -63,7 +64,7 @@ export function LoginForm(props: useLoginController.Props) {
 				</p>
 			)}
 			<p className="registration-license-note">
-				New to Serakki? <a href={registrationHref}>Create your free account</a>.
+				New to Serakki? <Link to="/register/">Create your free account</Link>.
 			</p>
 		</form>
 	);

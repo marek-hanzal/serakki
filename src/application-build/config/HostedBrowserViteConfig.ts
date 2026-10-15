@@ -24,7 +24,31 @@ export const HostedBrowserViteConfig = defineConfig({
 		tailwindcss(),
 		viteReact(),
 	],
+	environments: {
+		client: {
+			build: {
+				rolldownOptions: {
+					preserveEntrySignatures: "allow-extension",
+					output: {
+						strictExecutionOrder: true,
+						codeSplitting: {
+							groups: [
+								{
+									name: "pixi",
+									// Otherwise shared interop helpers can make auth bootstrap preload renderer modules.
+									test: /node_modules[\\/]pixi\.js[\\/]/,
+									includeDependenciesRecursively: false,
+								},
+							],
+						},
+					},
+				},
+			},
+		},
+	},
 	build: {
+		outDir: process.env.SERAKKI_WEB_OUTPUT,
+		emptyOutDir: true,
 		rolldownOptions: {
 			checks: {
 				moduleLevelDirective: false,

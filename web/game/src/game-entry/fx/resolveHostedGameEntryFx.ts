@@ -1,11 +1,18 @@
 import { Effect } from "effect";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import type { GameEntrySchema } from "../schema/GameEntrySchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
+
+export namespace resolveHostedGameEntryFx {
+	export interface Props {
+		readonly packageId?: IdSchema.Type;
+		readonly newGame?: boolean;
+	}
+}
 
 /** Direct entry resolves the same explicit default as My without acquiring another product. */
 export const resolveHostedGameEntryFx = Effect.fn("resolveHostedGameEntryFx")(
-	(entry: GameEntrySchema.Type) =>
+	(entry: resolveHostedGameEntryFx.Props) =>
 		Effect.gen(function* () {
 			const storage = yield* GameDirectoryStorage;
 			const packages = yield* storage.listFx;

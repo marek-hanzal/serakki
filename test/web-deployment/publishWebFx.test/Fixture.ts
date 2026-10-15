@@ -87,6 +87,12 @@ export async function createFixtureFn() {
 			]),
 		]),
 	);
+	for (const target of [
+		"my",
+		"studio",
+		"game",
+	] as const)
+		files.get(target)?.set("_shell.html", `<html>${target} shell</html>`);
 	files.set(
 		"public",
 		new Map([

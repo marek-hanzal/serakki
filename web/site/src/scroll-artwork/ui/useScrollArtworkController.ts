@@ -1,14 +1,12 @@
+import { Cause, Effect, Exit } from "effect";
+import { selectNextScrollArtworkFx } from "../fx/selectNextScrollArtworkFx";
+import type { ScrollArtwork } from "../type/ScrollArtwork";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
 export namespace useScrollArtworkController {
-	export interface Artwork {
-		readonly source: string;
-		readonly backgroundSource?: string;
-	}
-
 	export interface Props {
 		readonly initialSource: string;
-		readonly variants: readonly Artwork[];
+		readonly variants: readonly ScrollArtwork[];
 		readonly repeatRandomly?: boolean;
 		/** A moving subject may occupy only part of its fixed offscreen-swap frame. */
 		readonly seenRef?: RefObject<HTMLDivElement | null>;
@@ -18,7 +16,7 @@ export namespace useScrollArtworkController {
 
 	export interface Output {
 		readonly hostRef: RefObject<HTMLDivElement | null>;
-		readonly artwork: Artwork;
+		readonly artwork: ScrollArtwork;
 	}
 }
 
@@ -141,65 +139,72 @@ export function useScrollArtworkController({
 
 	useEffect(() => {
 		if (!state.seen || state.failed || visible || !nearViewport || !documentVisible) return;
-		const candidates = repeatRandomly
-			? variants.flatMap((variant, index) =>
-					variant.source === artwork.source
-						? []
-						: [
-								{
-									artwork: variant,
-									index: index + 1,
-								},
-							],
-				)
-			: [];
-		const candidate = candidates[Math.floor(Math.random() * candidates.length)];
-		const nextIndex = repeatRandomly ? candidate?.index : state.index + 1;
-		const nextArtwork = repeatRandomly ? candidate?.artwork : variants[state.index];
-		if (nextArtwork === undefined || nextIndex === undefined) return;
+		const controller = new AbortController();
 		let cancelled = false;
-		const sources = [
-			nextArtwork.source,
-		];
-		if (nextArtwork.backgroundSource !== undefined) sources.push(nextArtwork.backgroundSource);
-		void Promise.all(
-			sources.map((source) => {
-				const image = new Image();
-				image.src = source;
-				return image.decode();
+		void Effect.runPromiseExit(
+			selectNextScrollArtworkFx({
+				variants,
+				index: state.index,
+				currentSource: artwork.source,
+				repeatRandomly,
 			}),
-		).then(
-			() => {
-				if (cancelled) return;
-				const host = hostRef.current;
-				if (host === null) return;
-				const offscreenTarget = offscreenRef?.current ?? host;
-				// Decoding may finish before IntersectionObserver reports a return to the viewport.
-				if (
-					visibleRatioFn(
-						offscreenTarget.getBoundingClientRect(),
-						window.innerWidth,
-						window.innerHeight,
-					) > 0
-				)
-					return;
-				setState({
-					index: nextIndex,
-					seen: false,
-					failed: false,
-				});
+			{
+				signal: controller.signal,
 			},
-			(cause) => {
-				if (cancelled) return;
-				console.error("Scroll artwork failed to load.", cause);
-				setState((current) => ({
-					...current,
-					failed: true,
-				}));
-			},
-		);
+		).then((exit) => {
+			if (cancelled) return;
+			if (Exit.isFailure(exit)) {
+				if (!Cause.hasInterruptsOnly(exit.cause))
+					console.error("Scroll artwork selection failed.", exit.cause);
+				return;
+			}
+			if (exit.value === undefined) return;
+			const { artwork: nextArtwork, index: nextIndex } = exit.value;
+			const sources = [
+				nextArtwork.source,
+			];
+			if (nextArtwork.backgroundSource !== undefined)
+				sources.push(nextArtwork.backgroundSource);
+			void Promise.all(
+				sources.map((source) => {
+					const image = new Image();
+					image.src = source;
+					return image.decode();
+				}),
+			).then(
+				() => {
+					if (cancelled) return;
+					const host = hostRef.current;
+					if (host === null) return;
+					const offscreenTarget = offscreenRef?.current ?? host;
+					// Decoding may finish before IntersectionObserver reports a return to the viewport.
+					if (
+						visibleRatioFn(
+							offscreenTarget.getBoundingClientRect(),
+							window.innerWidth,
+							window.innerHeight,
+						) > 0
+					)
+						return;
+					setState({
+						index: nextIndex,
+						seen: false,
+						failed: false,
+					});
+				},
+				(cause) => {
+					if (cancelled) return;
+					console.error("Scroll artwork failed to load.", cause);
+					setState((current) => ({
+						...current,
+						failed: true,
+					}));
+				},
+			);
+		});
 		return () => {
 			cancelled = true;
+			controller.abort();
 		};
 	}, [
 		variants,

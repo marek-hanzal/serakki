@@ -25,7 +25,7 @@ import { AccentDataset } from "~/application-settings/ui/AccentDataset";
 import { GraphicsUnavailablePage } from "~/application-shell/ui/GraphicsUnavailablePage";
 import { SessionReplacedView } from "~/application-shell/ui/SessionReplacedView";
 import { renderRendererFx } from "~/application-shell/ui/renderRendererFx";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import type { SerakkiRouter } from "~/createSerakkiRouterFx";
 import { bootstrapLauncherFx } from "~/launcher/fx/bootstrapLauncherFx";
 import { LauncherStartupHydrator } from "~/launcher/ui/LauncherStartupHydrator";
 import { refreshEditorServiceStatusFx } from "~/project-authoring/fx/refreshEditorServiceStatusFx";
@@ -54,7 +54,7 @@ const forceCloseUnrenderableRendererFx = Effect.sync(() =>
 );
 
 /** Owns the ordered renderer-process bootstrap from platform adapters to React. */
-export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
+export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: SerakkiRouter) =>
 	Effect.gen(function* () {
 		const native = window.serakki;
 		const onCloseFn = native === undefined ? undefined : () => native.lifecycle.forceCloseFn();
@@ -72,8 +72,27 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 			const retirement = Effect.runPromise(
 				Option.isSome(gameOwner) ? gameOwner.value.retireFx : Effect.void,
 			);
-			window.history.replaceState(null, "", "/session-replaced");
-			flushSync(() => root.render(<SessionReplacedView onCloseFn={onCloseFn} />));
+			const terminalLocation = router.buildLocation({
+				to: "/session-replaced",
+			});
+			flushSync(() =>
+				root.render(
+					<SessionReplacedView
+						onCloseFn={onCloseFn}
+						onContinueFn={() =>
+							void router.navigate({
+								to: "/",
+								reloadDocument: true,
+								ignoreBlocker: true,
+							})
+						}
+					/>,
+				),
+			);
+			// Unmount Transitioner before history publication so retired route loaders cannot re-enter.
+			router.history.replace(terminalLocation.href, terminalLocation.state, {
+				ignoreBlocker: true,
+			});
 			Effect.runSync(Deferred.succeed(replaced, undefined));
 			// Retirement marks the owner before unmount; disposal joins cleanup outside its ManagedRuntime fiber.
 			void retirement
@@ -121,9 +140,6 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")(() =>
 				if (native !== undefined) yield* bootstrapWindowModeSyncFx();
 				yield* bootstrapLauncherFx();
 
-				const router = yield* createSerakkiRouterFx({
-					rendererRuntime: RendererRuntime,
-				});
 				if (connection.localEvents !== undefined) {
 					const boardOwner = yield* Effect.sync(() =>
 						RendererRuntime.runSync(EditorBoardGameResource),

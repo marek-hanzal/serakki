@@ -1,5 +1,6 @@
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useState } from "react";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoGameFx, type DemoGame } from "../../demo-game/fx/createDemoGameFx";
 import { websitePlayground } from "../../playground/config/websitePlayground";
@@ -21,6 +22,7 @@ export const useProductionDemoController = ({
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
 	const [session, setSession] = useState<DemoGame>();
 	const [failed, setFailed] = useState(false);
+	const [cause, setCauseFn] = useState<Cause.Cause<unknown>>();
 	const binding = websitePlayground.production;
 	useEffect(() => {
 		if (binding === undefined) return;
@@ -49,10 +51,16 @@ export const useProductionDemoController = ({
 				signal: controller.signal,
 			},
 		).then((exit) => {
-			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause)) {
-				if (controller.signal.aborted)
+			if (Exit.isSuccess(exit)) return;
+			if (controller.signal.aborted) {
+				if (!Cause.hasInterruptsOnly(exit.cause))
 					console.error("Production demo failed to close.", exit.cause);
-				else failFn();
+				return;
+			}
+			if (Option.isSome(readExactCauseFailureFn(exit.cause))) failFn();
+			else {
+				console.error("Production demo failed.", exit.cause);
+				setCauseFn(exit.cause);
 			}
 		});
 		return () => controller.abort();
@@ -87,6 +95,7 @@ export const useProductionDemoController = ({
 		ownerItemId,
 		onStartFn,
 	]);
+	if (cause !== undefined) throw cause;
 	return {
 		session,
 		ownerItemId,

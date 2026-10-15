@@ -3,6 +3,8 @@ import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
 import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
+import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
+import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
 
 /** Current Terms admission precedes issuing the receipt and sending the managed registration link. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
@@ -28,6 +30,12 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 		);
 	const receipt = yield* acceptance.issueFx(input);
 	const callbackURL = new URL("/api/registration/callback", apiOrigin).href;
+	const registrationError = HostedAccountRouter.buildLocation({
+		to: HostedAccountRouteDefinitions.register.path,
+		search: {
+			error: "link",
+		},
+	});
 	const response = yield* auth.proxyFx(
 		"sign-in/magic-link",
 		new Request(new URL("/api/registration", apiOrigin), {
@@ -41,7 +49,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 				email: input.email,
 				callbackURL,
 				newUserCallbackURL: callbackURL,
-				errorCallbackURL: new URL("/register/?error=link", myOrigin).href,
+				errorCallbackURL: new URL(registrationError.href, myOrigin).href,
 			}),
 		}),
 	);

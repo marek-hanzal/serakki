@@ -1,7 +1,5 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { createId } from "@paralleldrive/cuid2";
+import { useState } from "react";
+import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import { Plus, PanelsTopLeft, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
@@ -18,10 +16,6 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readItemTemplateReferencesFn } from "~/game-config-validation/fn/readItemTemplateReferencesFn";
-import { copyTemplateFn } from "~/template-authoring/fn/copyTemplateFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { match } from "ts-pattern";
 
 const templateFilters = [
@@ -42,19 +36,15 @@ const templateFilters = [
 export const Templates = () => {
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const navigateFn = useNavigate();
+	const {
+		pendingUid: copyPendingUid,
+		error: copyError,
+		copyFn,
+	} = useTemplateCommands({
+		project,
+	});
 	const [query, setQueryFn] = useState("");
 	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const [copyPendingUid, setCopyPendingUidFn] = useState<string>();
-	const [copyError, setCopyErrorFn] = useState<string>();
-	const inFlight = useRef(false);
-	const generation = useRef(0);
-	useLayoutEffect(
-		() => () => {
-			generation.current += 1;
-		},
-		[],
-	);
 	const allTemplates = project.config.templates ?? [];
 	const usedTemplateUids = new Set(project.config.start.spaces.map((entry) => entry.templateUid));
 	for (const item of project.config.itemById.values())
@@ -74,43 +64,6 @@ export const Templates = () => {
 					sensitivity: "base",
 				}) || a.uid.localeCompare(b.uid),
 		);
-	const copyFn = async (template: TemplateSchema.Type) => {
-		if (inFlight.current) return;
-		inFlight.current = true;
-		setCopyPendingUidFn(template.uid);
-		setCopyErrorFn(undefined);
-		const ownGeneration = generation.current;
-		const copy = copyTemplateFn(template, createId());
-		try {
-			await RendererRuntime.runPromise(
-				saveProjectConfigFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					config: {
-						...serializeGameConfigFn(project.config),
-						templates: [
-							...allTemplates,
-							copy,
-						],
-					},
-				}),
-			);
-			if (ownGeneration === generation.current)
-				await navigateFn({
-					to: "/editor/$projectId/templates/$templateUid/form/$sectionId",
-					params: {
-						projectId: project.projectId,
-						templateUid: copy.uid,
-						sectionId: "general",
-					},
-				});
-		} catch (cause) {
-			if (ownGeneration === generation.current) setCopyErrorFn(String(cause));
-		} finally {
-			inFlight.current = false;
-			if (ownGeneration === generation.current) setCopyPendingUidFn(undefined);
-		}
-	};
 	const emptyState = match({
 		hasTemplates: allTemplates.length > 0,
 		unusedOnly: filter === "unused" && query.trim() === "",
@@ -255,7 +208,7 @@ export const Templates = () => {
 											}
 											data-ui="TemplateListCopy"
 											disabled={copyPendingUid !== undefined}
-											onClick={() => void copyFn(template)}
+											onClick={() => void copyFn(template.uid)}
 										>
 											<Copy className="size-3.5" />
 											{translator.textFn("Copy")}

@@ -2,7 +2,13 @@ import { Button, PrimaryButton } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
 
 /** Remains usable after the replaced renderer's router and runtime have been disposed. */
-export const SessionReplacedView = ({ onCloseFn }: { readonly onCloseFn?: () => void }) => (
+export const SessionReplacedView = ({
+	onCloseFn,
+	onContinueFn,
+}: {
+	readonly onCloseFn?: () => void;
+	readonly onContinueFn: () => void;
+}) => (
 	<Canvas>
 		<main
 			className="grid h-full place-items-center p-[var(--ak-viewport-padding)]"
@@ -16,9 +22,7 @@ export const SessionReplacedView = ({ onCloseFn }: { readonly onCloseFn?: () => 
 				<p className="text-sm text-muted">
 					Unsaved changes here are gone. Taking over stops the other window.
 				</p>
-				<PrimaryButton onClick={() => window.location.assign("/")}>
-					Continue here
-				</PrimaryButton>
+				<PrimaryButton onClick={onContinueFn}>Continue here</PrimaryButton>
 				{onCloseFn === undefined ? null : (
 					<Button onClick={onCloseFn}>Close Serakki</Button>
 				)}

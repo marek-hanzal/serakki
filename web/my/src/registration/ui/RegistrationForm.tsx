@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { match } from "ts-pattern";
 import { useRegistrationController } from "./useRegistrationController";
+import { Link } from "@tanstack/react-router";
 
 export interface RegistrationFormProps extends useRegistrationController.Props {}
 
@@ -20,12 +21,12 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				<p className="registration-form-intro">
 					Your email {state.user.email} is confirmed and your account is ready.
 				</p>
-				<a
+				<Link
 					className="registration-submit"
-					href="/"
+					to="/"
 				>
 					Enter My Serakki<span>↗</span>
-				</a>
+				</Link>
 			</div>
 		);
 	if (state.type === "completing" || state.type === "retry")

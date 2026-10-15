@@ -1,42 +1,12 @@
-import { motion, useMotionValue, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef } from "react";
+import { motion } from "motion/react";
+import { useBearArtworkController } from "./useBearArtworkController";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "../../playground/config/websitePlayground";
 
 /** Mobile scroll owns the corruption blend; desktop crafting cannot heal this illustration. */
 export function MobileBear() {
-	const hostRef = useRef<HTMLDivElement>(null);
-	const corruptedRef = useRef<HTMLImageElement>(null);
-	const loaded = useMotionValue(false);
-	const { scrollYProgress } = useScroll({
-		target: hostRef,
-		offset: [
-			"start 0.85",
-			"end 0.4",
-		],
-	});
-	const corruption = useTransform(() => {
-		// Track scroll before decode too, so loading cannot lose the Motion dependency.
-		const progress = scrollYProgress.get();
-		return loaded.get() ? progress : 0;
-	});
-	const healthy = useTransform(
-		corruption,
-		[
-			0,
-			1,
-		],
-		[
-			1,
-			0,
-		],
-	);
-	useEffect(() => {
-		const image = corruptedRef.current;
-		if (image?.complete && image.naturalWidth > 0) loaded.set(true);
-	}, [
-		loaded,
-	]);
+	const { hostRef, corruptedRef, corruptedOpacity, normalOpacity, markLoadedFn } =
+		useBearArtworkController({});
 	return (
 		<div
 			ref={hostRef}
@@ -46,7 +16,7 @@ export function MobileBear() {
 			<motion.div
 				data-ui-pose="healthy"
 				style={{
-					opacity: healthy,
+					opacity: normalOpacity,
 				}}
 			>
 				<ArtworkImage
@@ -60,7 +30,7 @@ export function MobileBear() {
 			<motion.div
 				data-ui-pose="corrupted"
 				style={{
-					opacity: corruption,
+					opacity: corruptedOpacity,
 				}}
 			>
 				<ArtworkImage
@@ -70,7 +40,7 @@ export function MobileBear() {
 					height="1254"
 					loading="lazy"
 					alt=""
-					onLoad={() => loaded.set(true)}
+					onLoad={markLoadedFn}
 				/>
 			</motion.div>
 		</div>

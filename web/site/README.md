@@ -15,7 +15,8 @@ Registration and login are not public-site routes.
 The public website has four native documents: `/`, `/license/`, `/terms/` and `/privacy/`.
 `spa.enabled` is false. Each document has its own prerendered `index.html`, title,
 description, canonical URL and social metadata. Ordinary links work without
-JavaScript; unknown URLs receive a real 404. The former Game, Editor, Agents and
+JavaScript; unknown URLs receive a real 404. The isolated Editor frame uses TanStack memory
+history within its own Start document. The former Game, Editor, Agents and
 Download documents are retired. License contains the application EULA; Terms
 covers hosted accounts, Serapack access and Studio; Privacy covers hosted and
 desktop processing. All three legal documents remain publicly linked with
@@ -466,7 +467,7 @@ lives under `public.dev.serakki.dev/site/<project-id>/pack.json`
 for dev and `public.serakki.dev` for prod; media uses `assets/<body-hash>.avif|ogg` inside that project. The reserved `site/` namespace stays outside game discovery.
 [`readWebsitePlaygroundFn`](src/playground/fn/readWebsitePlaygroundFn.ts) projects only
 page descriptions/Artwork, resource URLs, exact board/production bindings and pack
-identity/hash/URL into `.out/website-playground/data.json`. Both browser builds use
+identity/hash/URL into `.out/website-playground/data.json`. All three Start builds use
 this derived metadata for prerendered copy and native image URLs; neither embeds
 the compiled gameplay config. Board, production and Editor acquisitions fetch that
 manifest through `readGamePackFx` and verify its exact bytes and project identity
@@ -587,7 +588,15 @@ falling back to Detail when unavailable. Detail provides recipe hints and the
 canonical production controls. It disables immediately on Space changes and
 leaves after the Board's 360ms transition. Game demos allow gameplay controls
 without starting audio playback. Each Board document and the Editor iframe own
-their own renderer host in separate documents.
+their own renderer host in separate documents. `board-demo.vite.config.ts` and
+`editor-demo.vite.config.ts` are Start builds with `/board-demo/` and `/editor-demo/`
+basepaths, minimalist shells and independent native styles. Their client Scopes
+acquire the host, then hydrate one Start root; discard unmounts the view before
+route/Board/host disposal, while bfcache retains it. The Editor build composes
+the canonical `createEditorBranchFx` and `createEditorRouteSessionFx`; there is
+no nested mount or copied tool tree. Its canonical routes use memory history inside the frame; physical `/editor-demo/`
+and the landing browser history stay unchanged. Reload starts a fresh demo host.
+There is no Site SPA shell or fallback; public unknown paths and assets retain 404.
 Prepared browser data and the independent pack tree live under
 `.out/website-playground`. Hosted builds set `SERAKKI_PUBLIC_ORIGIN` and publish only
 site-specific public files through Vite; pack bytes are staged separately for the
@@ -627,7 +636,7 @@ The website imports exact application owners through `~/*`; the application neve
 imports website content. Website tests protect shared manifest admission into Game
 and Editor; they do not check public copy or appearance. The owner accepts those.
 Biome, TypeScript, Dependency Cruiser and jscpd remain shared source gates. DC permits only Start's generated two-file
-type registration cycle between `_route.ts` and `router.tsx`; authored runtime
+type registration cycles between each Start build's `_route.ts` and `router.tsx`; authored runtime
 cycles remain forbidden. Local `argc deploy dev|prod` builds all hosted targets,
 applies Terraform, publishes static outputs to Bunny and purges their caches.
 GitHub Pages and the Website publication workflow are retired; source pushes do

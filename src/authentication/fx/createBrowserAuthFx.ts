@@ -6,18 +6,14 @@ import type { BrowserAuth } from "../type/BrowserAuth";
 /** Admission precedes product acquisition; cookies stay at the API and never enter application state. */
 export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	apiUrl,
-	myUrl,
 	fetchFn = fetch,
-	readUrlFn = () => window.location.href,
-	redirectFn = (url) => window.location.replace(url),
-	reloadFn = () => window.location.reload(),
+	requestLoginFn,
+	reloadFn,
 }: {
 	readonly apiUrl: string;
-	readonly myUrl: string;
 	readonly fetchFn?: typeof fetch;
-	readonly readUrlFn?: () => string;
-	readonly redirectFn?: (url: string) => void;
-	readonly reloadFn?: () => void;
+	readonly requestLoginFn: (props: { readonly returnToCurrent: boolean }) => void;
+	readonly reloadFn: () => void;
 }) {
 	const controller = yield* Effect.acquireRelease(
 		Effect.sync(() => new AbortController()),
@@ -48,9 +44,9 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		controller.signal.throwIfAborted();
 		if (response.status === 401 && !redirected) {
 			redirected = true;
-			const login = new URL("/login/", myUrl);
-			login.searchParams.set("return", readUrlFn());
-			redirectFn(login.href);
+			requestLoginFn({
+				returnToCurrent: true,
+			});
 		}
 		return response;
 	};
@@ -103,11 +99,12 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		(removeFn) => Effect.sync(removeFn),
 	);
 	const signOutFx = Effect.tryPromise({
-		try: async () => {
+		try: async (signal) => {
 			const response = await authenticatedFetchFn(
 				`${apiUrl.replace(/\/$/, "")}/auth/logout`,
 				{
 					method: "POST",
+					signal,
 					headers: {
 						"Content-Type": "application/json",
 					},
@@ -115,7 +112,10 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 				},
 			);
 			if (!response.ok) throw new Error("Sign out failed.");
-			redirectFn(new URL("/login/", myUrl).href);
+			signal.throwIfAborted();
+			requestLoginFn({
+				returnToCurrent: false,
+			});
 		},
 		catch: () =>
 			new HostedAuthError({

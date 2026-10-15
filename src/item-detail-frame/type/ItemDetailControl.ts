@@ -43,12 +43,12 @@ export interface CloseItemDetailProps {
 	readonly exitDelayMs?: number;
 }
 
-interface OpenItemDetailProps {
+export interface OpenItemDetailProps {
 	readonly itemId: string;
 	readonly origin?: HTMLElement | null;
 }
 
-interface OpenItemDefinitionDetailProps {
+export interface OpenItemDefinitionDetailProps {
 	readonly itemUid: string;
 	readonly origin?: HTMLElement | null;
 }

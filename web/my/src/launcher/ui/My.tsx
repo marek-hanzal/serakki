@@ -1,5 +1,5 @@
 import { BookOpen, Gamepad2, UserRound } from "lucide-react";
-import { Outlet, useLocation } from "@tanstack/react-router";
+import { Link, Outlet } from "@tanstack/react-router";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -13,20 +13,19 @@ const pages = [
 		icon: UserRound,
 	},
 	{
-		path: "/games",
+		path: "/games/",
 		title: "My Games",
 		icon: Gamepad2,
 	},
 	{
-		path: "/catalog",
+		path: "/catalog/",
 		title: "Game catalog",
 		icon: BookOpen,
 	},
-];
+] as const;
 
 /** Account navigation owns no Game, Editor or entitlement runtime. */
 export const My = ({ signOutFx }: { readonly signOutFx: BrowserAuth["signOutFx"] }) => {
-	const location = useLocation();
 	return (
 		<div
 			className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-[var(--ak-editor-background)] text-foreground"
@@ -42,18 +41,27 @@ export const My = ({ signOutFx }: { readonly signOutFx: BrowserAuth["signOutFx"]
 						content={title}
 						placement="right"
 					>
-						<a
-							href={`#${path}`}
+						<Link
+							to={path}
 							className={workspaceTabClassName}
-							{...readDataUiFn({
+							activeOptions={{
+								exact: true,
+							}}
+							activeProps={readDataUiFn({
 								dataUi: "MyNavigationTab",
 								state: {
-									current: location.pathname === path,
+									current: true,
+								},
+							})}
+							inactiveProps={readDataUiFn({
+								dataUi: "MyNavigationTab",
+								state: {
+									current: false,
 								},
 							})}
 						>
 							<Icon className="size-5" />
-						</a>
+						</Link>
 					</Tooltip>
 				))}
 			</WorkspaceNavigation>

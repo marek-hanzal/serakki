@@ -12,7 +12,6 @@ export namespace useMyCatalogController {
 		readonly fetchFn: typeof fetch;
 	}
 
-	export type Channel = PackCatalogSchema.Type["channel"];
 	export type Source =
 		| {
 				readonly url: string;
@@ -29,8 +28,23 @@ export namespace useMyCatalogController {
 		  };
 
 	export interface Output {
-		readonly channel: Channel;
+		readonly channel: PackCatalogSchema.Type["channel"];
 		readonly sources: readonly Source[];
+		readonly games: ReadonlyArray<
+			PackCatalogSchema.Type["games"][number] & {
+				readonly catalogUrl: string;
+			}
+		>;
+		readonly errors: ReadonlyArray<
+			Extract<
+				Source,
+				{
+					readonly status: "error";
+				}
+			>
+		>;
+		readonly loading: boolean;
+		readonly grantsByLicense: ReadonlyMap<string, UserLicenseSchema.Type>;
 		readonly licenses:
 			| {
 					readonly status: "loading";
@@ -43,7 +57,7 @@ export namespace useMyCatalogController {
 					readonly status: "error";
 			  };
 		readonly now: number;
-		readonly onChannelChangeFn: (channel: Channel) => void;
+		readonly onChannelChangeFn: (channel: PackCatalogSchema.Type["channel"]) => void;
 		readonly retryFn: () => void;
 	}
 }
@@ -54,7 +68,7 @@ export const useMyCatalogController = ({
 	catalogUrls,
 	fetchFn,
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
-	const [channel, setChannel] = useState<useMyCatalogController.Channel>("premium");
+	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>("premium");
 	const [sources, setSources] = useState<readonly useMyCatalogController.Source[]>([]);
 	const [licenses, setLicenses] = useState<useMyCatalogController.Output["licenses"]>({
 		status: "loading",
@@ -161,7 +175,32 @@ export const useMyCatalogController = ({
 		fetchFn,
 		attempt,
 	]);
+	const games = sources.flatMap((source) =>
+		source.status === "ready" && source.catalog.channel === channel
+			? source.catalog.games.map((game) => ({
+					...game,
+					catalogUrl: source.catalog.url,
+				}))
+			: [],
+	);
+	const errors = sources.filter((source) => source.status === "error");
+	const loading = sources.some((source) => source.status === "loading");
+	const grantsByLicense = new Map(
+		licenses.status === "ready"
+			? licenses.grants.map(
+					(grant) =>
+						[
+							grant.license,
+							grant,
+						] as const,
+				)
+			: [],
+	);
 	return {
+		games,
+		errors,
+		loading,
+		grantsByLicense,
 		channel,
 		sources,
 		licenses,

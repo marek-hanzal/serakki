@@ -4,6 +4,7 @@ import { createProducerItem } from "~test/game-config-validation/support/gameVal
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 // @vitest-environment jsdom
 import { Effect } from "effect";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import type {
 	EditorUnsavedChangesService,
@@ -99,12 +100,23 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	},
 }));
 vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
-	saveProjectConfigFx: (input: unknown) => input,
+	saveProjectConfigFx: (input: saveProjectConfigFx.Props) =>
+		Effect.tryPromise({
+			try: () => state.save(input),
+			catch: (cause) => cause,
+		}),
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runSync: () => "template:new",
-		runPromise: (input: saveProjectConfigFx.Props) => state.save(input),
+		runPromiseExit: (
+			effect: Effect.Effect<unknown, unknown, never>,
+			options?: Effect.RunOptions,
+		) =>
+			Effect.runPromiseExit(
+				Effect.provideService(effect, RuntimeIdentityFx, Effect.succeed("template:new")),
+				options,
+			),
 	},
 }));
 vi.mock("@tanstack/react-router", () => ({

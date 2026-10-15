@@ -1,4 +1,5 @@
 import "../style/scroll-artwork.css";
+import type { ScrollArtwork as ScrollArtworkPose } from "../type/ScrollArtwork";
 import type { ReactNode } from "react";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import { useScrollArtworkController } from "./useScrollArtworkController";
@@ -59,7 +60,7 @@ function ArtworkLayer({
 	fetchPriority,
 	alt,
 }: {
-	readonly artwork: useScrollArtworkController.Artwork;
+	readonly artwork: ScrollArtworkPose;
 	readonly loading: "eager" | "lazy";
 	readonly fetchPriority?: "high" | "low" | "auto";
 	readonly alt: string;
