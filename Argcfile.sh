@@ -1084,8 +1084,17 @@ check() {
 
 _web_environment() {
 	local environment="$1" domain target name origin
-	case "$environment" in dev | prod | local) ;; *) echo 'Expected dev, prod or local.' >&2; return 2 ;; esac
-	if [[ "$environment" == local ]]; then
+	case "$environment" in dev | prod | local | preview) ;; *) echo 'Expected dev, prod, local or preview.' >&2; return 2 ;; esac
+	if [[ "$environment" == preview ]]; then
+		export VITE_SERAKKI_API_URL=https://api.serakki.localhost:1355/api
+		export VITE_SERAKKI_MY_URL=https://my.serakki.localhost:1355
+		export VITE_SERAKKI_GAME_URL=https://game.serakki.localhost:1355
+		export VITE_SERAKKI_STUDIO_URL=https://studio.serakki.localhost:1355
+		export SERAKKI_PACK_ORIGIN="https://$(jq -er '.dns.dev.pack + "." + .domain' infra/app.json)"
+		# Preview reads the cloud's active publication; it never activates its own candidate.
+		unset SERAKKI_WEB_PUBLICATION
+		return
+	elif [[ "$environment" == local ]]; then
 		export VITE_SERAKKI_API_URL=http://127.0.0.1:4177/api
 		export VITE_SERAKKI_MY_URL=http://127.0.0.1:4174
 		export VITE_SERAKKI_GAME_URL=http://127.0.0.1:4175
@@ -1112,11 +1121,11 @@ _web_environment() {
 }
 
 # @cmd Build and typecheck one hosted application without cloud credentials
-# @arg environment! Target environment: dev, prod or local
+# @arg environment! Target environment: dev, prod, local or preview
 # @arg target! Hosted application: my, game, studio or api
 web-target-build() (
 	local environment="${1:-}" target="${2:-}" output
-	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local> <my|game|studio|api>' >&2; return 2; fi
+	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local|preview> <my|game|studio|api>' >&2; return 2; fi
 	case "$target" in my | game | studio | api) ;; *) echo 'Expected my, game, studio or api.' >&2; return 2 ;; esac
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
@@ -1155,13 +1164,138 @@ NODE
 )
 
 # @cmd Build the standalone SQL migration runner without cloud credentials
-# @arg environment! Target environment: dev, prod or local
+# @arg environment! Target environment: dev, prod, local or preview
 web-migration-build() (
-	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local>' >&2; return 2; fi
+	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	_web_environment "$1" || return $?
 	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
+)
+
+# @cmd Build the Docker preview artifacts without cloud credentials
+web-preview-build() (
+	_infra_no_arguments web-preview-build "$@"
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY DATABASE_URL
+	_web_environment preview
+	local output="$PWD/.out/web/preview" target
+	rm -rf "$output"
+	mkdir -p "$output/site"
+	(
+		export SERAKKI_PACK_ORIGIN=https://serakki.localhost:1355/__packs
+		website-build
+	)
+	cp -R .out/website/client/. "$output/site/"
+	mkdir -p "$output/site/__packs"
+	cp -R .out/website-playground/pack/. "$output/site/__packs/"
+	for target in my game studio api; do web-target-build preview "$target"; done
+	web-migration-build preview
+	vite build --config src/application-build/config/WebPreviewViteConfig.ts --outDir "$output/server" --emptyOutDir
+)
+
+# @cmd Serve the built static preview documents inside Docker
+web-preview-frontends() (
+	_infra_no_arguments web-preview-frontends "$@"
+	exec node .out/web/preview/server/serve.mjs
+)
+
+# @cmd Migrate cloud dev and serve the built preview API inside Docker
+web-preview-api() (
+	_infra_no_arguments web-preview-api "$@"
+	_web_environment preview
+	export SERAKKI_MY_ORIGIN="$VITE_SERAKKI_MY_URL" SERAKKI_GAME_ORIGIN="$VITE_SERAKKI_GAME_URL" SERAKKI_STUDIO_ORIGIN="$VITE_SERAKKI_STUDIO_URL"
+	node .out/web/preview/migration/migrate.mjs
+	export SERAKKI_API_BUNDLE="$PWD/.out/web/preview/api/index.mjs"
+	exec node --input-type=module <<'NODE'
+import { serve } from "@hono/node-server";
+import { pathToFileURL } from "node:url";
+const { default: app } = await import(pathToFileURL(process.env.SERAKKI_API_BUNDLE).href);
+const server = serve({ fetch: app.fetch, hostname: "0.0.0.0", port: 8080 });
+process.on("SIGTERM", () => server.close(() => process.exit(0)));
+process.on("SIGINT", () => server.close(() => process.exit(0)));
+NODE
+)
+
+# @cmd Build and run local HTTPS applications/API in Docker against cloud dev
+web-preview() (
+	_infra_no_arguments web-preview "$@"
+	if [[ "$(uname -s)" != Darwin ]]; then echo 'web-preview supports macOS only.' >&2; return 1; fi
+	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL BUNNYNET_API_KEY NEON_API_KEY
+	docker info --format '{{.ServerVersion}}' >/dev/null
+	portless --version >/dev/null
+	_infra_prepare app
+	_infra_require_secrets
+	_infra_require_backend
+	# Image build receives no provider, database or S3 credentials.
+	docker compose -p serakki-preview -f infra/preview/compose.yaml build
+	export -f _web_preview_run _web_preview_cleanup
+	sops exec-env infra/secrets.enc.json 'bash -c _web_preview_run'
+)
+
+_web_preview_cleanup() {
+	local route
+	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do portless alias --remove "$route" >/dev/null 2>&1 || true; done
+	docker compose -p serakki-preview -f infra/preview/compose.yaml down >/dev/null 2>&1 || true
+}
+
+_web_preview_run() (
+	set -euo pipefail
+	set +x
+	local runtime name value frontend_port api_port route
+	runtime="$(TF_WORKSPACE=dev terraform -chdir=infra/app show -json | jq -ce '
+		select(.values.outputs.environment.value.name == "dev") |
+		.values.root_module.resources |
+		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
+		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
+	')"
+	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL; do
+		value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"
+		export "$name=$value"
+	done
+	unset runtime value BUNNYNET_API_KEY NEON_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+	trap _web_preview_cleanup EXIT
+	trap 'exit 130' INT
+	trap 'exit 143' TERM
+	docker compose -p serakki-preview -f infra/preview/compose.yaml up -d --wait
+	# The shared proxy outlives preview; it must never inherit cloud credentials.
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL
+	frontend_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port frontends 8080)"
+	api_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port api 8080)"
+	# One Serakki preview owns these five names; unrelated Portless routes remain untouched.
+	portless proxy start --https --port 1355
+	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
+		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
+		return 1
+	fi
+	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do
+		if [[ "$route" == api.serakki ]]; then name="${api_port##*:}"; else name="${frontend_port##*:}"; fi
+		portless alias "$route" "$name"
+	done
+	# Chrome resolves .localhost itself; Safari and Node use the macOS resolver.
+	if ! node --input-type=module <<'NODE'
+import { lookup } from "node:dns/promises";
+try {
+  for (const name of ["serakki", "my.serakki", "game.serakki", "studio.serakki", "api.serakki"]) {
+    const { address } = await lookup(`${name}.localhost`);
+    if (address !== "127.0.0.1" && address !== "::1") process.exit(1);
+  }
+} catch { process.exit(1); }
+NODE
+	then
+		local sync_command
+		sync_command="$(printf '%q ' env "PATH=$PATH" "PORTLESS_STATE_DIR=${PORTLESS_STATE_DIR:-$HOME/.portless}" "$(mise which portless)" hosts sync)"
+		osascript - "$sync_command" <<'APPLESCRIPT'
+on run arguments
+  do shell script (item 1 of arguments) with administrator privileges
+end run
+APPLESCRIPT
+	fi
+	printf '\nSerakki preview (cloud dev):\n'
+	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do printf '  https://%s.localhost:1355\n' "$route"; done
+	printf '\nCtrl+C stops the preview and removes its routes.\n'
+	docker compose -p serakki-preview -f infra/preview/compose.yaml logs --follow
 )
 
 # @cmd Build the incremental static publisher without cloud credentials

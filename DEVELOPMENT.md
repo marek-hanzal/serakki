@@ -27,7 +27,34 @@ dev|prod` checks public HTTPS and anonymous Pack access/denial after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.
 
-For local hosted development, run `argc web-prepare local` once. Start an isolated
+`argc web-preview` builds the current checkout inside Docker and starts Site,
+My, Game, Studio and the canonical API against cloud **dev**. This preview is
+macOS-only. Docker Desktop (or another running Docker engine) and Portless
+must be available on the host.
+Existing SOPS credentials, initialized dev Terraform state and the pinned
+provider mirrors are reused; no credentials need manual copying. The command
+never applies Terraform or publishes/activates a game catalog.
+
+Open `https://serakki.localhost:1355`, `https://my.serakki.localhost:1355`,
+`https://game.serakki.localhost:1355` or `https://studio.serakki.localhost:1355`.
+The local API is `https://api.serakki.localhost:1355/api`. Portless owns HTTPS
+and automatic host synchronization, including Safari/system resolver support;
+first use may ask for local certificate authorization and a macOS administrator
+dialog to synchronize hostnames. Those stable loopback entries remain for later
+runs; no manual editing is needed. There is no manual
+DNS or per-app port setup. Ctrl+C removes this run's containers and aliases,
+while retaining the shared Portless proxy and Docker build caches.
+
+One image runs separate frontend and API containers. Only API receives the dev
+database/S3/Auth configuration, read from Terraform state after the credential-free
+build. It runs the same migration artifact before opening HTTP. Project/save edits
+affect cloud dev. Game catalog and media remain the active cloud publication;
+the landing's source-built Pack is served locally under `/__packs/`. Auth remains
+provisioned but unused by the application. `infra/preview/Dockerfile.dockerignore`
+allows only build inputs, excluding host dependencies, environment files and
+infrastructure state/secrets. No application dependencies are installed on the host.
+
+For fully local hosted development, run `argc web-prepare local` once. Start an isolated
 PostgreSQL 17 server with `argc web-test-db-start --bin <PostgreSQL bin directory>`;
 its printed DATABASE_URL points only at localhost port 55433. Stop it afterward
 with `argc web-test-db-stop --bin <directory>`. `argc web-api-preview` uses an

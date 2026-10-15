@@ -141,6 +141,10 @@ export const prepareFixtureFn = async (root: string) => {
 		"curl",
 		"git",
 		"mise",
+		"docker",
+		"portless",
+		"uname",
+		"osascript",
 	]) {
 		const destination = join(root, "bin", tool);
 		await copyFile(resolve("test/scripts/infra.test/command.mjs"), destination);

@@ -307,6 +307,15 @@ projects and saves are retained. Built-game metadata/media are prepared locally;
 API never converts or proxies their bytes. Infrastructure plan/apply requires
 the prebuilt API archive and migration program.
 
+`argc web-preview` builds inside Docker and composes the same API with local
+HTTPS product origins through host Portless. Only its API container receives
+cloud dev database/S3 configuration after the build; its pre-listen migration
+uses the canonical runner. Preview does not apply infrastructure or activate
+a publication. Game keeps cloud dev's active catalog/media, while Site serves
+its freshly built Pack locally. The repository-only `web-preview` static server
+admits exact product hostnames and existing files, without an SPA fallback.
+Container/alias cleanup belongs to the invoking command; the shared proxy remains.
+
 [`game-pack`](src/game-pack/schema/GamePackSchema.ts) owns one browser-safe hosted
 manifest and its integrity-checked reader. Game API reads the active descriptor
 and immutable manifest URL from PostgreSQL, then validates its hash and exact

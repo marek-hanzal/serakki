@@ -162,6 +162,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `database` | Current hosted query shape and Effect-aware transaction lifecycle | [`Database`](src/database/type/Database.ts), [`withDatabaseTransactionFx`](src/database/fx/withDatabaseTransactionFx.ts) |
 | `database-migration` | Ordered immutable SQL migrations and standalone deployment runner | [`src/database-migration/README.md`](src/database-migration/README.md) |
 | `web-deployment` | Repository-only checksum comparison and ordered Bunny publication | [`publishWebFx`](src/web-deployment/fx/publishWebFx.ts), [`WebDeploymentSchema`](src/web-deployment/schema/WebDeploymentSchema.ts) |
+| `web-preview` | Repository-only exact-host static preview, separate from the canonical API | [`createWebPreviewFx`](src/web-preview/fx/createWebPreviewFx.ts) |
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
 | `application-settings` | Accent, Cheat availability and Settings | [`src/application-settings/atom/SettingsCommandAtom.ts`](src/application-settings/atom/SettingsCommandAtom.ts) |

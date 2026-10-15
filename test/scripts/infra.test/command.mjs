@@ -8,6 +8,15 @@ const tool = basename(process.argv[1]);
 const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
+if (tool === "uname") {
+	console.log("Darwin");
+	process.exit(0);
+}
+if (tool === "mise" && args.includes("which")) {
+	console.log(join(root, "bin/portless"));
+	process.exit(0);
+}
+
 if (tool === "git") {
 	if (
 		args.some((arg) =>
@@ -59,6 +68,13 @@ const names = [
 	"AWS_ENDPOINT_URL",
 	"AWS_ACCESS_KEY_ID",
 	"BUNNYNET_API_KEY",
+	...(tool === "docker" || tool === "portless"
+		? [
+				"NEON_API_KEY",
+				"DATABASE_URL",
+				"S3_SECRET_ACCESS_KEY",
+			]
+		: []),
 ];
 const env = Object.fromEntries(
 	names
@@ -84,6 +100,57 @@ appendFileSync(
 
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
 	process.exit(17);
+
+if (tool === "terraform" && args.includes("show")) {
+	console.log(
+		JSON.stringify({
+			values: {
+				outputs: {
+					environment: {
+						value: {
+							name: "dev",
+						},
+					},
+				},
+				root_module: {
+					resources: [
+						{
+							address: "neon_project.app",
+							values: {
+								connection_uri:
+									"postgresql://fixture:database-secret@dev.example.test/app",
+							},
+						},
+						{
+							address: "neon_function.api",
+							values: {
+								environment_variables: {
+									S3_ENDPOINT: "https://s3.example.test",
+									S3_REGION: "de",
+									S3_BUCKET: "fixture-dev-private",
+									S3_ACCESS_KEY_ID: "fixture-dev-private",
+									S3_SECRET_ACCESS_KEY: "s3-secret",
+									NEON_AUTH_BASE_URL: "https://auth.example.test",
+								},
+							},
+						},
+					],
+				},
+			},
+		}),
+	);
+}
+
+if (tool === "docker") {
+	if (args.includes("build") && process.env.FAIL_PREVIEW_BUILD === "1") process.exit(17);
+	if (args.includes("port"))
+		console.log(args.includes("frontends") ? "127.0.0.1:4567" : "127.0.0.1:4568");
+}
+
+if (tool === "portless" && args[0] === "alias" && args[1] === process.env.FAIL_PREVIEW_ALIAS)
+	process.exit(17);
+
+if (tool === "portless" && args[0] === "get") console.log("https://serakki.localhost:1355");
 
 if (tool === "terraform" && args.includes("output")) {
 	if (args.at(-1) === "api") {

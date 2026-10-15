@@ -47,6 +47,15 @@ and native directory capabilities are absent in this first hosted composition.
 
 ## Build and deployment
 
+`argc web-preview` builds the current sources in Docker, serves local HTTPS
+Site/My/Game/Studio documents and runs the same API bundle against cloud dev.
+Portless supplies the `.serakki.localhost:1355` product origins without manual
+DNS or port configuration. The API retains cloud dev's active catalog and media;
+preview never activates its embedded empty publication candidate. The landing's
+fresh source Pack is served under its local `/__packs/` path. Only the API
+container receives database/S3 credentials, and migrations finish before its
+listener opens. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) owns setup and lifecycle.
+
 `argc web-build dev|prod` builds/typechecks all four frontends, prepares canonical
 Serakki/Mini publication metadata and media, bundles the Hono API and standalone
 SQL migration program and static publisher, and validates the

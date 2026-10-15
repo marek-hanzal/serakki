@@ -45,6 +45,10 @@ const demoDocumentPlugin: Plugin = {
 };
 
 export default defineConfig({
+	// Prerender must dial the same loopback family that its temporary server binds in Linux containers.
+	preview: {
+		host: "127.0.0.1",
+	},
 	define: {
 		__WEBSITE_PLAYGROUND__: readFileSync(
 			new URL("../../.out/website-playground/data.json", import.meta.url),
