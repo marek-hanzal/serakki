@@ -1258,6 +1258,16 @@ api-info() (
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment bash -c _api_info"
 )
 
+# @cmd Read the existing Bunny DNS records for cutover snapshots and mail verification
+infra-dns-info() (
+	_infra_no_arguments infra-dns-info "$@"
+	local zone
+	_infra_environment
+	_infra_require_secrets || return $?
+	zone="$(jq -er '.dns_zone_id | select(type == "number" and . > 0)' infra/app.json)" || return $?
+	sops exec-env infra/secrets.enc.json "bunny dns records list $zone --output json" | jq 'sort_by(.Id)'
+)
+
 _api_info() (
 	set -euo pipefail
 	set +x
@@ -1419,12 +1429,13 @@ infra-init() (
 # @cmd Preview Bunny storage/CDN and explicitly published domains for one environment
 # @arg environment! Terraform workspace: dev or prod
 infra-plan() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	local _infra_dir _infra_bucket _infra_region _infra_key environment plan
 	_infra_target infra-plan "$@" || return $?
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan"
+	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
+	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
 )
 
 # @cmd Apply one environment after Terraform's interactive plan review
@@ -1438,18 +1449,42 @@ infra-apply() (
 	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
 )
 
+# @cmd Release an exact stale state lock after verifying that its operation has stopped
+# @arg environment! Target environment: dev or prod
+# @arg lock_id! UUID from Terraform's lock diagnostic
+infra-unlock() (
+	local _infra_dir _infra_bucket _infra_region _infra_key environment lock
+	if [[ "$#" -ne 2 || ! "$2" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
+		echo 'Usage: argc infra-unlock <dev|prod> <lock UUID>' >&2
+		return 2
+	fi
+	lock="$2"
+	_infra_target infra-unlock "$1" || return $?
+	_infra_prepare app || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app force-unlock $lock"
+)
+
 # @cmd Format the Bunny Terraform configuration
 infra-format() {
 	_infra_no_arguments infra-format "$@"
 	terraform fmt -recursive infra
 }
 
-# @cmd Build and verify the pinned unpublished Neon provider in its sibling checkout
+# @cmd Fetch, build and verify the pinned Neon provider in its sibling checkout
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY
-	local checkout
+	local checkout repository commit
+	checkout="$(jq -er '.checkout' infra/provider.json)" || return $?
+	if [[ ! -e "$checkout" ]]; then
+		repository="$(jq -er '.repository' infra/provider.json)" || return $?
+		commit="$(jq -er '.commit' infra/provider.json)" || return $?
+		git clone --no-checkout "$repository" "$checkout"
+		git -C "$checkout" checkout --detach "$commit"
+	fi
 	checkout="$(_infra_provider_checkout)" || return $?
 	mise trust "$checkout/mise.toml"
 	mise -C "$checkout" install
@@ -1531,7 +1566,7 @@ _infra_provider_checkout() {
 	local checkout expected
 	checkout="$(jq -er '.checkout' infra/provider.json)" || return $?
 	if [[ ! -d "$checkout/.git" ]]; then
-		echo 'Missing Neon provider checkout. See infra/README.md for the pinned fork.' >&2
+		echo 'Missing Neon provider checkout. Run argc infra-provider-install.' >&2
 		return 1
 	fi
 	checkout="$(cd "$checkout" && pwd -P)"

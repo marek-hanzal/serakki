@@ -21,13 +21,14 @@ fallback is used.
   zone, desired hostnames, and explicitly published domain bindings.
 - `bootstrap/` imports the private S3 state zone in workspace `default`.
 - `app/` owns storage/CDN, Neon projects/Auth/Functions and their DNS in `dev`/`prod`.
-- [`provider.json`](provider.json) pins the unpublished fork source, commit, version
+- [`provider.json`](provider.json) pins the fork source, commit, version
   and six platform binary SHA256 digests.
 - Neon projects use `org-ancient-grass-37795644`, `aws-eu-central-1`, PostgreSQL 17,
   database/role `app`, and 0.25–1 CU autoscaling.
 - The existing `serakki.dev` DNS zone is data-only, pinned to ID `925582`.
-  Existing website, mail, verification records, and zone settings stay outside
-  this Terraform state. Application workspaces own only their opted-in records.
+  Mail, verification records, and zone settings stay outside Terraform state.
+  Application workspaces own their published website/API records; production
+  owns the apex through an automatically flattened CNAME and has no `www` alias.
 
 DNS already uses Bunny's `kiki.bunny.net` and `coco.bunny.net` nameservers.
 No registrar change or empty replacement DNS zone is needed.
@@ -38,25 +39,20 @@ No registrar change or empty replacement DNS zone is needed.
 | `my` | Launcher and selectors | `my.dev.serakki.dev` | `my.serakki.dev` |
 | `studio` | Browser Editor | `studio.dev.serakki.dev` | `studio.serakki.dev` |
 | `game` | Browser Game | `game.dev.serakki.dev` | `game.serakki.dev` |
-| `assets` | Public published media | `cdn.dev.serakki.dev` | `cdn.serakki.dev` |
 | `private` | Private project files/uploads | No public CDN | No public CDN |
 
 Every storage zone is Standard tier, Frankfurt (`DE`), with S3 enabled at creation
-and no replication regions. Storage resources use `prevent_destroy`. Five public
+and no replication regions. Four public
 zones per environment have linked pull zones using European CDN delivery. The
 private zone and state bucket have no pull zone. Storage credentials and private
 objects must never be embedded in a frontend build.
 
-`published.dev` enables all five public CDN hostnames after uploading and checking
-their initial build. Production remains unbound (`published.prod = []`), so its
-storage/CDN preparation does not change the existing website DNS or certificates.
-Generated `b-cdn.net` endpoints can serve public files before custom domains bind.
-
-Each opted-in key creates its CNAME and TLS hostname.
-Before opting in a hostname that already has records, explicitly reconcile/import
-those records in the same cutover change; this slice does not implement an existing
-website takeover. In particular, do not enable production `site` while its current
-GitHub Pages records remain unmanaged.
+Both environments publish `site`, `my`, `studio` and `game`. Each web serves its
+own static assets through its linked Bunny CDN; there is no separate asset zone
+or `cdn.*` domain. Each opted-in key creates a DNS record and TLS hostname.
+Bunny automatically flattens the production apex CNAME into A/AAAA answers.
+Generated `b-cdn.net` endpoints can serve public files before custom domains bind. Import/reconcile
+existing website records before opting a previously hosted name into Terraform.
 
 The `api` names (`api.dev.serakki.dev`, `api.serakki.dev`) point directly to Neon.
 Their CNAME records are always managed with the Function/domain resources; the
@@ -111,13 +107,14 @@ a frontend build. The hello API currently needs no runtime secrets.
 
 The current fork is `marek-hanzal/neon` `0.17.0-serakki.2` at commit
 `34c1d966651cd33c547c00cd193801f976bd3a50`, in sibling `../terraform-provider-neon`.
-Its implementation is currently local and has not been pushed or released. A new
-machine or hosted CI cannot fetch that unpublished commit until it is pushed;
-provider preparation fails explicitly rather than silently skipping validation.
+The pinned commit is pushed to our GitHub fork. There is no registry release;
+installation builds the exact source and verifies all six binary digests.
 Do not change a binary under an already pinned version.
 
-`argc infra-provider-install` requires a clean checkout at the pinned commit and
-uses its own mise toolchain to build all six platforms. Every app operation checks
+`argc infra-provider-install` clones the fork into the configured sibling path
+when absent, checks out the exact commit, and uses its own mise toolchain to build
+all six platforms. An existing checkout must already be clean at the pinned
+commit; installation never resets local changes. Every app operation checks
 all binary digests, writes `.out/terraform/provider.tfrc`, and uses that local
 filesystem mirror only for the fork. Other providers still use the registry.
 Inherited Terraform CLI configuration is cleared; global overrides are not used.
@@ -169,12 +166,21 @@ either. Missing storage with existing bootstrap metadata or secrets is treated a
 recovery, not as permission to recreate an empty backend.
 
 `apply` displays its plan and requires Terraform's interactive confirmation.
+There is no `prevent_destroy` policy; deliberate changes, including deletions,
+are reviewed in the plan and admitted by that confirmation.
 The commands expose no destroy or auto-approve operation. All environment commands
 require exactly `dev` or `prod`; plan/apply never create missing workspaces. Each
 operation selects and pins its explicit workspace, ignoring inherited selection.
 Backend guards check the bucket, key, region, S3 endpoint, and application workspace
 prefix before plan/apply. AWS credential/configuration inheritance, Terraform debug
 logging, and injected Terraform CLI arguments are cleared before secret loading.
+
+`argc infra-plan <environment>` also saves a private binary plan and dependency
+graph in `.out/terraform/plan-<environment>.tfplan` and `.tfplan.dot`. The binary
+can contain credentials; it stays ignored and is only inspection evidence.
+`infra-apply` generates its own fresh interactive plan. To recover an interrupted
+operation, first verify that it has stopped, then use `argc infra-unlock
+<environment> <lock UUID>` with the exact diagnostic UUID and Terraform's prompt.
 
 State paths in the private `serakki-terraform` bucket are:
 
@@ -195,30 +201,34 @@ the credential file, not remote state. Bunny S3 currently has no object versioni
 or S3 SSE/SSE-C; keep protected recovery snapshots outside Git. Backend metadata,
 state, plans, private keys, and encrypted temporary files are ignored.
 
-## First publication and existing-site cutover
+## Local publication and recovery
 
-1. Keep `published` empty for initial provisioning. Run `argc deploy dev`; this
-   applies the API and zones, then uploads all four static targets. Inspect the
-   generated Bunny `b-cdn.net` outputs before enabling static custom domains.
-2. Add public keys to `published.dev`, plan/apply, then run `argc web-smoke dev`.
-   Verify legal/demo directory URLs as well as root pages and API health.
-   DNS creation can precede public propagation: Bunny's initial certificate
-   request may report that the domain is not pointing to its servers. Check the
-   public CNAME and repeat plan/apply after it resolves; no out-of-band hostname
-   or certificate mutation is needed.
-3. Confirm native Function health and the managed Auth JWKS endpoint, then repeat
-   the plan to check drift. Public frontends allow direct requests without a
-   Referer; browser caching is 60 seconds and CDN caching 300 seconds. The dedicated
-   asset zone uses a one-year TTL and must only receive immutable public assets.
-4. Repeat publication for production before changing its live DNS. The production
-   apex currently has four GitHub Pages A and four AAAA records; `www` is a GitHub
-   Pages CNAME. Re-read current records, import/reconcile only these website
-   records in a reviewed Terraform cutover, and bind `www` to the same Bunny site.
-   Preserve MX, SPF, DKIM, DMARC, mail hosts and verification records. Do not simply
-   add an apex CNAME beside existing A/AAAA records.
-5. Update website hosting/privacy documentation and retire the Pages publication
-   job in the same cutover. Verify production HTTPS and document rollback to the
-   saved prior website records. The production website and mail DNS have not been migrated yet.
+`argc deploy dev|prod` builds all five targets, displays a fresh interactive
+Terraform plan, applies it, uploads non-HTML files before HTML, then purges the
+four static pull zones. Old static files remain available to already-open tabs.
+The release is coordinated rather than atomic across four hosts; inspect a failed
+HTML publication or purge before retrying.
+
+For a new environment, first keep its `published` list empty, deploy, and inspect
+its generated `b-cdn.net` endpoints. Then enable the four web keys and apply.
+Bunny's first certificate request can precede DNS propagation and report that the
+domain is not pointing to its servers. Check public DNS and repeat plan/apply
+after it resolves; certificate/hostname changes stay Terraform-owned.
+
+After each publication run `argc web-smoke <environment>` and `argc api-smoke
+<environment>`. Check `/license/`, `/privacy/`, `/board-demo/` and `/editor-demo/`,
+asset MIME/content, unknown-path 404, and HTTP-to-HTTPS redirect as appropriate.
+Frontends allow direct requests without a Referer; browser caching is 60 seconds
+and CDN caching 300 seconds.
+
+`argc infra-dns-info` reads the live zone's public records for pre-change snapshots
+and exact post-change comparison. The 2026-10-15 cutover snapshot and plan/apply
+evidence are under local `.out/infra/cutover/`. That cutover imports the eight
+previous website A/AAAA records and the old `www` CNAME, retires them through
+Terraform, and gives the apex a fresh CNAME with automatic flattening. Mail and verification
+records keep their existing identities and values. Future recovery changes must
+likewise be expressed in a reviewed Terraform plan; do not recreate the zone or
+blindly restore its complete old snapshot over newer records.
 
 ## Verification
 

@@ -17,12 +17,12 @@ commits and package compatibility. Keep current behavior separate from the dated
 | [Dependencies](dependencies.yml) | Relevant dependency/toolchain changes on `main`; manual dispatch | 4 warmers: Linux x64/arm64, macOS arm64, Windows x64. Exact hits use lookup only. |
 | [Media cache](media-cache.yml) | Relevant media/conversion/setup changes on `main`; manual dispatch | 3 Linux warmers: Serakki, Mini, Web. All seed original media; Serakki and Mini also prepare Artwork. Custom projects populate original-media cache when used. |
 | [Release](release.yml) | Explicit dispatch with an existing immutable tag, normally through `argc release` | 13: one plan, two compile/build prepare jobs, eight native packaging cells, source publication, public Mini publication. Development versions follow the complete release path. |
-| [Website](website.yml) | Manual dispatch from a selected branch | 1 Linux job checks/builds the exact selected commit and pushes static output to `serakki-game:gh-pages`. Pages serves `serakki.dev`. |
 
 Development branches own source/test/platform validation. `main` seeds caches;
 Release trusts the operator's tag and immediately builds, packages and publishes
 without rerunning or waiting for branch gates. Tag pushes alone do not start Release.
-Website publication is explicit and independent from game releases.
+Web publication runs locally through `argc deploy dev|prod`, independently from
+game releases. GitHub Pages and the Website deployment workflow are retired.
 
 Release compiles each application mode once and creates fresh canonical
 game directories. Native jobs consume exact compiled application and game directory handoffs from
@@ -30,8 +30,8 @@ that run's unpublished release draft. Publication verifies the complete installe
 deletes internal handoffs, then publishes 12 installers in the source repository.
 Public Mini verifies and publishes the same six Mini installer bytes. Run ownership,
 integrity checks, native package smoke and immutable published assets remain mandatory.
-Release and Website use no uploaded Actions artifacts; GitHub Releases and Pages own
-durable delivery. Draft assets still carry real storage and transfer work.
+Release uses no uploaded Actions artifacts; GitHub Releases own game delivery and
+Bunny owns static web delivery. Draft assets still carry real storage and transfer work.
 
 ## Cache rules
 
@@ -46,7 +46,7 @@ The exact formats live in the linked composite actions.
 | [Toolchain](../actions/dependencies/action.yml) | `mise-<OS>-<arch>-<hash>` binds root `mise.toml` and the setup action explicitly. | Consumers set up mise before restoring `node_modules`. A warm dependency warmer skips both. The explicit key and order prevent restored dependencies' mise files from affecting toolchain discovery/cache identity. |
 | [Original media](../actions/game-source/action.yml) | `source-media-<project>-<hash>` binds Git path, mode and blob identities of flat Artwork/Images AVIF and Music/SFX Ogg bodies. Edit, rename or deletion invalidates the project snapshot. | Exact restore only. Small JSON, sidecars, Notes and other metadata always come from the selected Git checkout. Miss fetches/saves untouched bodies before generated output or version stamping. Warm lookup skips downloading cached bodies. |
 | [Artwork](../actions/artwork-cache/action.yml) | Project and authored AVIF source identities. | Exact lookup for warmers; a source-set miss can restore a prior snapshot for the same project. Per-resource input SHA-256 decides reuse; missing derivatives are prepared and the new snapshot is saved. |
-| [Website visuals](../actions/website-media-cache/action.yml) | OS/arch, dependency fingerprint, authored web AVIFs and actual shared/web conversion owners. CSS/text/config-only changes reuse the visual snapshot. | App and Website share `.out/cache/website-media`. Compatible prefix restore is allowed; per-resource source/recipe/encoder/checksum validation decides every reused result. Current config validation and browser builds always run. |
+| [Website visuals](../actions/website-media-cache/action.yml) | OS/arch, dependency fingerprint, authored web AVIFs and actual shared/web conversion owners. CSS/text/config-only changes reuse the visual snapshot. | App restores `.out/cache/website-media`. Compatible prefix restore is allowed; per-resource source/recipe/encoder/checksum validation decides every reused result. Local web builds use the same cache format. Current config validation and browser builds always run. |
 
 Default-branch cache entries are reusable across development branches and release
 tags; sibling branch/tag entries are not a shared pool. Dependencies and Media cache

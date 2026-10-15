@@ -229,7 +229,7 @@ Bundling clears `.out/desktop/game/` and admits the default plus additional game
 
 [`Argcfile.sh`](Argcfile.sh) owns every repository and packaging command. Branch pushes changing bundled Serakki/Mini config, resource metadata or media, or CLI/compiler inputs validate both projects sequentially in one Linux Game job; Notes are excluded. Manual dispatch validates one explicitly selected project, including custom projects. Source, test, build-input, package-asset and workflow changes run Checks. Changes confined to game data, website content, changelog, OBS, agent snapshots or root documentation skip Checks. Unrelated documentation does not start Game validation.
 
-Checks separates the Linux source/build gate (`argc check --skip-game --skip-tests`) from four shards of the complete test suite. macOS and Windows run `argc platform-check` only for explicitly selected native filesystem/path, subprocess, archive and real Electron-runtime regressions, without building the app. Linux owns production builds, source checks and the complete suite; mocked Electron/IPC, renderer lifecycle and ordinary domain behavior remain Linux proofs. Initial checkouts exclude `game/`. App restores only the authored web project for its browser builds; native gates and test shards retain no game sources. App and Website share `.out/cache/website-media`; config validation and browser builds always run.
+Checks separates the Linux source/build gate (`argc check --skip-game --skip-tests`) from four shards of the complete test suite. macOS and Windows run `argc platform-check` only for explicitly selected native filesystem/path, subprocess, archive and real Electron-runtime regressions, without building the app. Linux owns production builds, source checks and the complete suite; mocked Electron/IPC, renderer lifecycle and ordinary domain behavior remain Linux proofs. Initial checkouts exclude `game/`. App restores only the authored web project for its browser builds; native gates and test shards retain no game sources. App caches `.out/cache/website-media`; local web builds use the same per-resource cache format. Config validation and browser builds always run.
 
 The shared dependency action owns toolchain setup, exact `node_modules` restore, installation on misses and optional cache saving. Its identity binds OS/architecture, `mise.toml`, the dependency lock and package manifest including install scripts/policy. Only root application-version fields are excluded, so a release-version-only commit reuses installed dependencies. The toolchain cache binds OS/architecture, the root mise config and its setup action explicitly, so restored dependency trees do not change toolchain identity. Consumers set up the toolchain before restoring installed dependencies; only warmers probe dependencies first, without downloading them. Four native dependency warmers seed default-branch entries independently of branch validation. Warmers use lookup-only on exact hits; test shards and release consumers do not upload duplicate dependency caches.
 
@@ -257,8 +257,9 @@ The unpublished source title binds a draft to its run ID; only that run may resu
 upload or finalize it. Publication sets the title back to the tag alone. A fresh
 dispatch rejects another run's unfinished draft, preventing mixed canonical build
 outputs; discard an abandoned unpublished draft before starting another run.
-Mini publication can be retried from the durable source release without Actions artifacts. Website builds and pushes `gh-pages` in one job without uploaded
-Actions artifacts. GitHub Releases and the published site own durable outputs.
+Mini publication can be retried from the durable source release without Actions artifacts.
+Local web deployment publishes static outputs to Bunny Storage and the API to Neon.
+GitHub Releases and Bunny own durable delivery outputs.
 
 ## Hosted deployment targets
 
@@ -304,14 +305,14 @@ with its own Renderer Runtime, canonical registry and memory repository. It reus
 the authored Editor routes and revision-pinned Board; native capabilities are
 absent. The iframe isolates application styles and router execution from the
 public document. Its curated project and local resource URLs belong to the website.
-Only `.out/website/client` is published. `web/site/assets` holds candidate media;
+Only the static `.out/website/client` build is staged for publication. `web/site/assets` holds candidate media;
 `web/site/public` holds selected public resources.
-The Website workflow runs only by manual dispatch from a selected branch,
-checks and builds that run's exact commit, then publishes only the static client
-directory to `marek-hanzal/serakki-game` on `gh-pages`. It uses the existing
-`SERAKKI_GAME_RELEASE_TOKEN` with Contents write access to that repository;
-the public repository's Pages configuration owns deployment to `serakki.dev`.
-Game releases and source pushes do not admit website publication.
+`argc deploy dev|prod` builds the current checkout, applies its Terraform resources,
+then publishes all four static targets through Bunny Storage/CDN. The production
+website uses only `serakki.dev`, without a `www` alias. The apex CNAME uses Bunny DNS automatic
+flattening so mail and verification records retain their independent ownership.
+GitHub Pages and its publication workflow are retired; web deployment currently
+runs locally. Game releases and source pushes do not admit web publication.
 
 The website uses the same Biome, TypeScript, Dependency Cruiser, and jscpd rules
 as the application, including the build entrypoint and both Vite configurations,

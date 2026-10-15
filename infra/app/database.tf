@@ -15,8 +15,4 @@ resource "neon_project" "app" {
     autoscaling_limit_min_cu = 0.25
     autoscaling_limit_max_cu = 1
   }
-
-  lifecycle {
-    prevent_destroy = true
-  }
 }

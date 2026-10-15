@@ -8,7 +8,7 @@ tooling never import anything from `web/`, including resources and erased types.
 
 | Target | Responsibility | Current state |
 | --- | --- | --- |
-| [`site`](site/README.md) | Public documents and temporary interactive examples | Existing website, moved intact; builds and publishes through the current website commands/workflow |
+| [`site`](site/README.md) | Public documents and temporary interactive examples | Existing website; published locally to Bunny with all hosted targets |
 | [`my`](my/README.md) | Main menu, game/project selection and target navigation | Static hello page |
 | [`studio`](studio/README.md) | One authoring project and its test Board | Static hello page |
 | [`game`](game/README.md) | One published game and its save/session | Static hello page |
@@ -46,8 +46,8 @@ a partial release.
 The pinned fork in `../terraform-provider-neon` owns Function deployments, managed
 Better Auth and custom-domain registration. Terraform feeds its returned CNAME
 directly into Bunny DNS. `infra/provider.json` pins the exact source commit,
-version and binary digests; a project-local mirror replaces the registry for this
-unpublished provider. No Neon CLI or API-DNS fallback is used.
+version and binary digests; a project-local mirror supplies the verified provider
+binaries. No Neon CLI or API-DNS fallback is used.
 `argc web-smoke dev|prod` verifies public HTTPS after publication and DNS/TLS
 provisioning. Build outputs include a deterministic `api.zip` with `index.mjs`
 at its root, which must exist before infrastructure plan/apply.

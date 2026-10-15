@@ -36,8 +36,6 @@ resource "bunnynet_storage_zone" "state" {
   type                = "S3"
 
   lifecycle {
-    prevent_destroy = true
-
     precondition {
       condition     = terraform.workspace == "default"
       error_message = "The state zone belongs only to the bootstrap default workspace."

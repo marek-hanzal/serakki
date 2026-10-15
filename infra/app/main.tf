@@ -22,7 +22,7 @@ locals {
   config    = jsondecode(file("${path.module}/../app.json"))
   dns       = try(local.config.dns[terraform.workspace], {})
   name      = "${local.config.prefix}-${terraform.workspace}"
-  public    = toset(["site", "my", "studio", "game", "assets"])
+  public    = toset(["site", "my", "studio", "game"])
   storage   = setunion(local.public, toset(["private"]))
   published = toset(try(local.config.published[terraform.workspace], []))
   hosts     = { for key, name in local.dns : key => name == "" ? local.config.domain : "${name}.${local.config.domain}" }

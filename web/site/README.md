@@ -153,15 +153,14 @@ public tree on every dev/build run. Vite publishes them unchanged beside native 
 - `/llms-full.txt`: the full homepage reference, with links to the native legal pages.
 
 License and Privacy remain complete native HTML documents with `noindex`, readable
-without JavaScript. GitHub Pages cannot configure `X-Robots-Tag` for raw text, so
-their separate Markdown copies are not published and their bodies are not included
+without JavaScript. Their separate Markdown copies are not published and their bodies are not included
 in the full text reference. Search robots must remain able to see the HTML `noindex`
 and the removed copies' 404 responses; `robots.txt` does not block those paths.
 
 `site-head/fn/readPageHeadFn.ts` advertises `/llms.txt` with `rel="describedby"`
 and only the homepage's Markdown version with `rel="alternate" type="text/markdown"`.
 The index and references need no JavaScript, HTML conversion, API or crawler-specific
-runtime. Native static paths work on the existing Pages host; there is no claim of
+runtime. Native static paths are served directly by Bunny; there is no claim of
 `Accept` content negotiation or custom HTTP headers.
 
 `home/config/homeProductFacts.ts` owns the approved product copy for desktop,
@@ -192,16 +191,15 @@ document or a public MCP endpoint.
 
 `../../PRIVACY.md` is the single text owner for the native page,
 covering the website, Mini, full game and Editor. It distinguishes
-GitHub's hosting/security logs from developer access, Bunny's development CDN logs
-with IP anonymisation, Neon's development hello API, automatic local diagnostic
+Bunny's website/CDN logs with IP anonymisation, Neon's hosted hello API, automatic local diagnostic
 files from voluntary sharing, and user-submitted support from telemetry. No consent
 gate, tracking, upload or new retention mechanism is introduced by this notice.
 
 The website's browser audit on 4 October 2026 covered fresh desktop and mobile
 contexts and the Editor preview: requests stayed on the site origin, with no cookies,
 local/session storage, IndexedDB, CacheStorage or service workers. Browser previews
-use memory-only hosts. GitHub Pages documentation separately confirms visitor IP
-logging for security; the owner confirms no access to those logs.
+use memory-only hosts. At the time of that audit, GitHub Pages logged visitor IPs
+for security without giving the developer access; current hosting uses Bunny.
 
 The standard menu export is owned by
 [`exportDiagnosticsBundleFx.ts`](../../electron/main/diagnostics/exportDiagnosticsBundleFx.ts):
@@ -576,7 +574,7 @@ imports website content. The website has no automated tests or content checkers.
 The owner accepts public copy and appearance. Biome, TypeScript, Dependency Cruiser
 and jscpd remain shared source gates. DC permits only Start's generated two-file
 type registration cycle between `_route.ts` and `router.tsx`; authored runtime
-cycles remain forbidden. The manual Website workflow checks the selected branch,
-restores/saves the visual conversion cache and publishes only `.out/website/client`
-to Pages in the same job. It uses no uploaded Actions artifacts; source pushes do
-not publish it.
+cycles remain forbidden. Local `argc deploy dev|prod` builds all hosted targets,
+applies Terraform, publishes static outputs to Bunny and purges their caches.
+GitHub Pages and the Website publication workflow are retired; source pushes do
+not publish web targets.

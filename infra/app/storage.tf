@@ -8,8 +8,6 @@ resource "bunnynet_storage_zone" "app" {
   type                = "S3"
 
   lifecycle {
-    prevent_destroy = true
-
     precondition {
       condition     = contains(["dev", "prod"], terraform.workspace)
       error_message = "Application infrastructure requires the dev or prod workspace."
@@ -17,7 +15,7 @@ resource "bunnynet_storage_zone" "app" {
 
     precondition {
       condition     = length(setsubtract(local.published, local.public)) == 0
-      error_message = "Only public web/asset zones may receive a custom domain."
+      error_message = "Only public web zones may receive a custom domain."
     }
   }
 }
@@ -29,15 +27,13 @@ resource "bunnynet_pullzone" "public" {
   block_post_requests           = true
   block_no_referer              = false
   cache_enabled                 = true
-  cache_expiration_time         = each.key == "assets" ? 31536000 : 300
-  cache_expiration_time_browser = each.key == "assets" ? 31536000 : 60
+  cache_expiration_time         = 300
+  cache_expiration_time_browser = 60
   cache_errors                  = false
   log_anonymized                = true
   strip_cookies                 = true
-  cors_enabled                  = each.key == "assets"
-  cors_extensions = each.key == "assets" ? [
-    "json", "svg", "png", "webp", "avif", "jpg", "jpeg", "ogg", "opus", "mp3", "wav", "woff", "woff2",
-  ] : []
+  cors_enabled                  = false
+  cors_extensions               = []
 
   origin {
     type        = "StorageZone"

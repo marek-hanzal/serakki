@@ -13,7 +13,6 @@
 			"my": "my.dev",
 			"studio": "studio.dev",
 			"game": "game.dev",
-			"assets": "cdn.dev",
 			"api": "api.dev"
 		},
 		"prod": {
@@ -21,7 +20,6 @@
 			"my": "my",
 			"studio": "studio",
 			"game": "game",
-			"assets": "cdn",
 			"api": "api"
 		}
 	},
@@ -30,9 +28,13 @@
 			"site",
 			"my",
 			"studio",
-			"game",
-			"assets"
+			"game"
 		],
-		"prod": []
+		"prod": [
+			"site",
+			"my",
+			"studio",
+			"game"
+		]
 	}
 }

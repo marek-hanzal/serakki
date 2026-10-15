@@ -79,6 +79,10 @@ jobs:
       - name: Prepare repository dependencies
         uses: ./.github/actions/dependencies
 
+      - name: Build pinned Neon provider
+        if: matrix.command == 'check'
+        run: argc infra-provider-install
+
       - name: Restore prepared website visuals
         if: matrix.command == 'check'
         id: website-media

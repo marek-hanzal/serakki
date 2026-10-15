@@ -17,8 +17,8 @@ apply or uploads, then publishes all static targets together. The pinned local
 Neon provider mirror is verified before cloud operations; run
 `argc infra-provider-install` if its binaries are missing. `argc web-smoke
 dev|prod` checks public HTTPS after deployment.
-The moved public site keeps its `website-*` commands and current Pages workflow
-until the explicit Bunny DNS cutover.
+The public site keeps its `website-*` development commands. Deployment runs
+locally through `argc deploy`; GitHub Pages and its workflow are retired.
 
 ## Local development and CLI
 
@@ -288,18 +288,12 @@ After editing the source project during a running dev session, restart
 Invalid Introduction JSON or missing Image resources stop the build. Missing Board or production placements appear as diagnostics at their page slots and build warnings. Normal game
 builds and the application do not depend on website content.
 
-The Website workflow publishes only by manual dispatch. Choose **Run workflow →
-Branch** in GitHub Actions, or run `gh workflow run website.yml --ref <branch>`.
-The workflow must exist on the default branch for its manual trigger to be visible;
-the selected branch must contain it. It checks and builds the selected commit,
-including `game/serakki-web`, then publishes only `.out/website/client` to
-`marek-hanzal/serakki-game` on `gh-pages` using `SERAKKI_GAME_RELEASE_TOKEN`.
-Build and publication run in one job without uploaded Actions artifacts. The
-workflow restores and saves the visual conversion cache between runs; individual
-entries remain authoritative about input and policy identity. Snapshot keys follow
-media inputs and conversion policy, so CSS/text-only deploys reuse the same cache
-without uploading another snapshot.
-That push triggers Pages. Publication preserves `CNAME` and `.nojekyll`; identical
-output creates no commit. Runs serialize without cancellation. Source pushes and
-game releases do not trigger Website. The site assumes origin-root hosting at
+Publish the current checkout locally with `argc deploy dev` or `argc deploy prod`.
+Each command builds `game/serakki-web` and all hosted targets, shows Terraform's
+interactive plan, applies it, uploads assets before HTML, then purges the four
+static pull zones. Keep one deployment running at a time across both environments.
+Run `argc web-smoke <environment>` and `argc api-smoke <environment>` afterward.
+Local website builds reuse `.out/cache/website-media`; each entry validates its
+source, recipe and checksum before reuse. Source pushes and game releases do not
+publish web targets. The site assumes origin-root hosting at
 https://serakki.dev/; subpath hosting requires coordinated URL/base/SEO changes.

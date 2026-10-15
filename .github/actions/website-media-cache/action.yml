@@ -1,5 +1,5 @@
 name: Website media cache
-description: Restore prepared website visuals shared by App checks and website delivery
+description: Restore prepared website visuals for App checks
 
 outputs:
   cache-hit:
