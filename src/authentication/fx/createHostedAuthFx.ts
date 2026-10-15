@@ -1,6 +1,7 @@
 import {
 	handleAuthProxyRequest,
-	processAuthMiddleware,
+	NEON_AUTH_SESSION_COOKIE_NAME,
+	NEON_AUTH_SESSION_DATA_COOKIE_NAME,
 	validateCookieConfig,
 } from "@neondatabase/auth/server";
 import { Clock, Effect } from "effect";
@@ -67,7 +68,7 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 					}),
 			});
 		});
-	const readSessionFx: HostedAuth["readSessionFx"] = (request) =>
+	const readManagedSessionFx = (request: Request, verifier?: string) =>
 		Effect.gen(function* () {
 			if (!configured)
 				return yield* Effect.fail(
@@ -78,11 +79,26 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 			const url = new URL("/api/auth/session", apiOrigin);
 			// Every protected request consults the current managed session, including revocation.
 			url.searchParams.set("disableCookieCache", "true");
+			let cookies = request.headers.get("cookie") ?? "";
+			if (verifier !== undefined) {
+				url.searchParams.set("neon_auth_session_verifier", verifier);
+				// A verifier must establish its own account, never fall back to the browser's old session.
+				cookies = cookies
+					.split(";")
+					.filter((cookie) => {
+						const name = cookie.split("=", 1)[0]?.trim();
+						return (
+							name !== NEON_AUTH_SESSION_COOKIE_NAME &&
+							name !== NEON_AUTH_SESSION_DATA_COOKIE_NAME
+						);
+					})
+					.join(";");
+			}
 			const response = yield* proxyFx(
 				"get-session",
 				new Request(url, {
 					headers: {
-						Cookie: request.headers.get("cookie") ?? "",
+						Cookie: cookies,
 						Origin: apiOrigin ?? "",
 					},
 					signal: request.signal,
@@ -135,45 +151,21 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 				);
 			const url = new URL(path, apiOrigin);
 			url.search = new URL(request.url).search;
-			const result = yield* Effect.tryPromise({
-				try: (signal) =>
-					processAuthMiddleware({
-						request: new Request(url, {
-							headers: {
-								Cookie: request.headers.get("cookie") ?? "",
-								Origin: apiOrigin ?? "",
-							},
-							signal: AbortSignal.any([
-								signal,
-								request.signal,
-							]),
-						}),
-						pathname: url.pathname,
-						skipRoutes: [],
-						loginUrl: errorUrl,
-						baseUrl: authBaseUrl ?? "",
-						cookieSecret: cookieSecret ?? "",
-						sameSite: "lax",
-					}),
-				catch: () =>
-					new HostedAuthError({
-						reason: "unavailable",
-					}),
-			});
+			const verifier = url.searchParams.get("neon_auth_session_verifier") ?? undefined;
+			// Magic-link verifiers need no OAuth challenge. Managed Auth owns their one-time admission.
+			const result = yield* readManagedSessionFx(request, verifier).pipe(Effect.result);
 			let destination = errorUrl;
-			if (result.action === "redirect_oauth") destination = result.redirectUrl.href;
-			else if (
-				!url.searchParams.has("neon_auth_session_verifier") &&
-				result.action === "allow"
-			)
-				destination = successUrl;
-			// A rejected verifier cannot fall back to a different account already signed into this browser.
+			if (result._tag === "Success") {
+				url.searchParams.delete("neon_auth_session_verifier");
+				destination = verifier === undefined ? successUrl : url.href;
+			}
 			const headers = new Headers({
 				Location: destination,
 				"Cache-Control": "no-store",
 				"Referrer-Policy": "no-referrer",
 			});
-			for (const cookie of result.cookies ?? []) headers.append("Set-Cookie", cookie);
+			if (result._tag === "Success")
+				for (const cookie of result.success.cookies) headers.append("Set-Cookie", cookie);
 			return new Response(null, {
 				status: 302,
 				headers,
@@ -182,7 +174,7 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 	return {
 		configured,
 		proxyFx,
-		readSessionFx,
+		readSessionFx: (request) => readManagedSessionFx(request),
 		callbackFx,
 	} satisfies HostedAuth;
 });

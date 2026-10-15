@@ -20,7 +20,6 @@ it("keeps public health, registration and managed-session admission database-fre
 	});
 	expect(sent.status).toBe(200);
 	expect(sent.headers.getSetCookie()).toEqual([
-		expect.stringContaining("__Secure-neon-auth.session_challenge="),
 		expect.stringContaining("__Secure-serakki.registration="),
 	]);
 	expect(

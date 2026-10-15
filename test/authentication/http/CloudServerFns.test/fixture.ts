@@ -64,9 +64,6 @@ export const createCloudFixtureFn = async ({
 				},
 				{
 					status: state.sendStatus,
-					headers: {
-						"Set-Cookie": `${challengeCookie}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned`,
-					},
 				},
 			);
 		if (url.pathname.endsWith("sign-out")) {
@@ -82,9 +79,7 @@ export const createCloudFixtureFn = async ({
 				status: 503,
 			});
 		const cookie = new Headers(init?.headers).get("cookie") ?? "";
-		const exchange =
-			url.searchParams.get("neon_auth_session_verifier") === "valid-verifier" &&
-			cookie.includes(challengeCookie);
+		const exchange = url.searchParams.get("neon_auth_session_verifier") === "valid-verifier";
 		if (state.mode === "none" || (!exchange && !cookie.includes(sessionCookie)))
 			return Response.json(null);
 		if (url.searchParams.has("neon_auth_session_verifier") && !exchange)

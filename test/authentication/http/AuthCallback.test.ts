@@ -21,3 +21,22 @@ it("preserves the exact admitted product return URL and sends unsafe or account-
 	])
 		expect((await callbackFn(value)).headers.get("location")).toBe(`${appOrigin}/my/dashboard`);
 });
+
+it("exchanges a magic-link verifier without browser cookies and preserves the exact return URL", async () => {
+	const fixture = await createCloudFixtureFn();
+	const destination = `${appOrigin}/my/studio/project/editor?raw=a+b%20c#notes%2Fone`;
+	const callback = `${appOrigin}/api/auth/callback?return=${encodeURIComponent(destination)}`;
+	const exchanged = await fixture.authCallbackFn(
+		new Request(`${callback}&neon_auth_session_verifier=valid-verifier`),
+	);
+	expect(exchanged.headers.get("location")).toBe(callback);
+	expect(exchanged.headers.getSetCookie()[0]).toContain(sessionCookie);
+	const completed = await fixture.authCallbackFn(
+		new Request(callback, {
+			headers: {
+				Cookie: sessionCookie,
+			},
+		}),
+	);
+	expect(completed.headers.get("location")).toBe(destination);
+});

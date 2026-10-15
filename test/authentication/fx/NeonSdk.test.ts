@@ -1,6 +1,5 @@
 import { Deferred, Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { NEON_AUTH_SESSION_CHALLENGE_COOKIE_NAME } from "@neondatabase/auth/server";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 
 const apiOrigin = "https://api.serakki.test";
@@ -32,9 +31,6 @@ it("forwards callback cancellation through the native SDK clones to the actual f
 			request: new Request(
 				`${apiOrigin}/api/auth/callback?neon_auth_session_verifier=verifier`,
 				{
-					headers: {
-						Cookie: `${NEON_AUTH_SESSION_CHALLENGE_COOKIE_NAME}=challenge`,
-					},
 					signal: incoming.signal,
 				},
 			),

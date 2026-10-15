@@ -1,5 +1,6 @@
 import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
+import { NEON_AUTH_SESSION_DATA_COOKIE_NAME } from "@neondatabase/auth/server";
 import {
 	appOrigin,
 	sessionCookie,
@@ -7,7 +8,7 @@ import {
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
-it("fixes all registration destinations server-side and preserves independent challenge and signed-acceptance cookies without a database", async () => {
+it("fixes all registration destinations server-side and preserves signed acceptance without inventing an OAuth challenge", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn();
 	const sent = await fixture.invokeFn(fixture.registration.registrationRequestFn, {
@@ -23,9 +24,8 @@ it("fixes all registration destinations server-side and preserves independent ch
 		errorCallbackURL: `${appOrigin}/register?error=link`,
 	});
 	const cookies = sent.headers.getSetCookie();
-	expect(cookies).toHaveLength(2);
-	expect(cookies[0]).toContain(challengeCookie);
-	expect(cookies[1]).toContain("__Secure-serakki.registration=");
+	expect(cookies).toHaveLength(1);
+	expect(cookies[0]).toContain("__Secure-serakki.registration=");
 	for (const cookie of cookies) {
 		expect(cookie).toContain("SameSite=Lax");
 		expect(cookie).toContain("HttpOnly");
@@ -79,16 +79,11 @@ it("rejects unchecked Terms and caller-supplied identity, roles or destinations 
 	expect(fixture.upstreamFn).not.toHaveBeenCalled();
 });
 
-it("exchanges the Managed Auth verifier on the protocol route and rejects an invalid verifier despite another signed-in session", async () => {
+it("exchanges the magic-link verifier without an OAuth challenge and rejects an invalid verifier despite another signed-in session", async () => {
 	const fixture = await createCloudFixtureFn();
 	const exchange = await fixture.registrationCallbackFn(
 		new Request(
 			`${appOrigin}/api/registration/callback?neon_auth_session_verifier=valid-verifier`,
-			{
-				headers: {
-					Cookie: challengeCookie,
-				},
-			},
 		),
 	);
 	expect(exchange.status).toBe(302);
@@ -104,14 +99,47 @@ it("exchanges the Managed Auth verifier on the protocol route and rejects an inv
 			callbackRequest instanceof Request ? callbackRequest.url : String(callbackRequest),
 		).searchParams.get("neon_auth_session_verifier"),
 	).toBe("valid-verifier");
-	const invalid = await fixture.registrationCallbackFn(
-		new Request(`${appOrigin}/api/registration/callback?neon_auth_session_verifier=invalid`, {
-			headers: {
-				Cookie: sessionCookie,
-			},
-		}),
-	);
-	expect(invalid.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
+	const cachedSession = exchange.headers.getSetCookie()[1]?.split(";")[0];
+	expect(cachedSession).toContain(`${NEON_AUTH_SESSION_DATA_COOKIE_NAME}=`);
+	for (const verifier of [
+		"invalid",
+		"",
+	]) {
+		const invalid = await fixture.registrationCallbackFn(
+			new Request(
+				`${appOrigin}/api/registration/callback?neon_auth_session_verifier=${verifier}`,
+				{
+					headers: {
+						Cookie: `${sessionCookie}; ${cachedSession}; ${challengeCookie}`,
+					},
+				},
+			),
+		);
+		expect(invalid.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
+		expect(new Headers(fixture.upstreamFn.mock.lastCall?.[1]?.headers).get("cookie")).toBe(
+			challengeCookie,
+		);
+	}
+});
+
+it("rejects callback sessions without a current verified identity even when Managed Auth responds successfully", async () => {
+	const fixture = await createCloudFixtureFn();
+	for (const mode of [
+		"none",
+		"expired",
+		"unverified",
+		"mismatch",
+		"unavailable",
+	] as const) {
+		fixture.state.mode = mode;
+		const response = await fixture.registrationCallbackFn(
+			new Request(
+				`${appOrigin}/api/registration/callback?neon_auth_session_verifier=valid-verifier`,
+			),
+		);
+		expect(response.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
+		expect(response.headers.getSetCookie()).toEqual([]);
+	}
 });
 
 it("reports unconfigured Auth after rejecting foreign-origin account requests", async () => {
