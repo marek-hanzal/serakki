@@ -62,6 +62,7 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 						Serakki<span>✦</span>
 					</a>
 					<a href="/license/">License</a>
+					<a href="/terms/">Terms of Service</a>
 					<a href="/privacy/">Privacy Policy</a>
 					<a href={siteIdentity.youtube}>YouTube ↗</a>
 					<a href={siteIdentity.discord}>Discord ↗</a>

@@ -7,15 +7,16 @@ server, content API, analytics, remote font provider or external embed.
 
 ## Documents and composition
 
-The public website has three native documents: `/`, `/license/` and `/privacy/`.
+The public website has four native documents: `/`, `/license/`, `/terms/` and `/privacy/`.
 `spa.enabled` is false. Each document has its own prerendered `index.html`, title,
 description, canonical URL and social metadata. Ordinary links work without
 JavaScript; unknown URLs receive a real 404. The former Game, Editor, Agents and
-Download documents are retired. License contains the application EULA;
-Privacy describes website hosting, offline applications and voluntary support.
-Both remain publicly linked with `noindex`; the sitemap lists only the homepage.
+Download documents are retired. License contains the application EULA; Terms
+covers hosted accounts, Serapack access and Studio; Privacy covers hosted and
+desktop processing. All three legal documents remain publicly linked with
+`noindex`; the sitemap lists only the homepage.
 
-`vite.config.ts` enumerates these three documents; `public/sitemap.xml` uses the
+`vite.config.ts` enumerates these four documents; `public/sitemap.xml` uses the
 correct sitemap namespace instead of this Start version's generated namespace.
 Its checked-in `lastmod` records the date of the homepage's last significant
 content, structured-data or link update. Update it alongside that change, using
@@ -152,7 +153,7 @@ public tree on every dev/build run. Vite publishes them unchanged beside native 
   not a transcription of visual slogans or the live previews.
 - `/llms-full.txt`: the full homepage reference, with links to the native legal pages.
 
-License and Privacy remain complete native HTML documents with `noindex`, readable
+License, Terms and Privacy remain complete native HTML documents with `noindex`, readable
 without JavaScript. Their separate Markdown copies are not published and their bodies are not included
 in the full text reference. Search robots must remain able to see the HTML `noindex`
 and the removed copies' 404 responses; `robots.txt` does not block those paths.
@@ -168,7 +169,8 @@ mobile and the factual text reference. The compositions share text data, never
 runtime or scroll state; each owns its presentation. `miniDownloadPlatforms`
 remains the installer URL owner;
 `../../EULA.md` and `../../PRIVACY.md` own the legal text shared by the website and
-native distribution. Their YAML frontmatter supplies the title, dated version and
+native distribution; `../../TERMS.md` owns the hosted-service terms, published only
+on the website. Their YAML frontmatter supplies the title, dated version and
 description; EULA also owns the advance download notice. Level-two Markdown headings
 own the section titles. `build/fx/readLegalMarkdownDocumentFx.ts` validates metadata
 and prepares section data; `build/plugin/legalMarkdownPlugin.ts` supplies imports
@@ -190,10 +192,21 @@ document or a public MCP endpoint.
 ## Privacy Policy
 
 `../../PRIVACY.md` is the single text owner for the native page,
-covering the website, Mini, full game and Editor. It distinguishes
-Bunny's website/CDN logs with IP anonymisation, Neon's hosted hello API, automatic local diagnostic
-files from voluntary sharing, and user-submitted support from telemetry. No consent
-gate, tracking, upload or new retention mechanism is introduced by this notice.
+covering the website, hosted accounts and applications, Mini, full game and Editor.
+It distinguishes Bunny's CDN logs with IP anonymisation, Neon authentication/API/data,
+account-linked licenses, projects and saves, automatic hosted diagnostics, local
+desktop diagnostics and voluntary support. Essential sessions and contractual
+processing are separate from optional consent. The text changes introduce no
+authentication, isolation, tracking, upload or retention implementation.
+
+The legal documents define the production account contract in present tense;
+authentication implementation is separate from this documentation change.
+Before production deployment, review them against the deployed
+registration/acceptance flow, cross-target sessions, account isolation, entitlement
+checks, protected resource delivery, email provider, provider processing locations
+and actual transfer safeguards, retention/backups and account
+closure/content retrieval. Publishing the documents is not evidence that these
+controls have been implemented or that a user has accepted the terms.
 
 The website's browser audit on 4 October 2026 covered fresh desktop and mobile
 contexts and the Editor preview: requests stayed on the site origin, with no cookies,
@@ -296,6 +309,12 @@ their offered functionality. They grant no entitlement to the installed full gam
 its Editor, paid content or reuse of official assets. The native License document
 consumes the canonical application EULA directly.
 
+The EULA distinguishes those public previews from hosted My, Game and Studio.
+Accounts and the browser Game have no separate access fee; individual Serapacks
+carry their own entitlements. Browser Studio requires a separate license without
+removing the Editor included in an existing desktop full-game entitlement.
+Store purchases do not imply hosted access unless their offer includes it.
+
 The agreement is intended to accompany releases from the first public distribution.
 Its version date identifies the text; publication does not establish retroactive
 acceptance for previous downloads or replace an earlier accepted version.
@@ -347,6 +366,32 @@ Drafting references checked on 4 October 2026:
 
 These references are evidence for the text, not a guarantee of enforceability or
 a substitute for qualified legal review before distribution.
+
+## Hosted Terms of Service
+
+`../../TERMS.md` owns the account/service agreement. It separates free accounts
+and browser Game access from individual Serapack licenses (Mini is free; the full
+Serakki world requires a license) and a separate browser Studio license. License
+validity does not imply a subscription. It covers explicit versioned acceptance,
+account security, proportionate restrictions, original-content ownership and
+limited operational permissions, access expiry versus data deletion, account and
+service closure, retention/retrieval, contractual changes and preserved consumer
+remedies. The Privacy Policy is informational, not a blanket processing consent.
+`legal/ui/TermsOfService.tsx` and `@routes/terms.tsx` publish the canonical text
+through the existing legal renderer and noindex document metadata. The footer and
+agent-readable references link the native page; no raw legal Markdown is published.
+
+The terms are written as the Service agreement, without draft or future-launch
+wording. Their date identifies the text, not automatic acceptance or availability.
+The EULA remains the software/content permission owner, purchase terms own the
+particular offer, and mandatory rights take priority over conflicting restrictions.
+
+Drafting references checked on 15 October 2026:
+
+- [ÚOOÚ: consent](https://uoou.gov.cz/verejnost/qa-otazky-a-odpovedi/k-vyzadovani-souhlasu) and [essential cookies](https://uoou.gov.cz/verejnost/qa-otazky-a-odpovedi/cookies).
+- [EDPB: individuals' rights and transparency](https://www.edpb.europa.eu/sme/be-compliant/respect-individuals-rights_en).
+- [ČOI: digital content/service changes](https://coi.gov.cz/faq/3-zmena-digitalniho-obsahu-sluzby/) and [defects, updates and complaints](https://coi.gov.cz/faq/e-odpovednost-podnikatele-za-vady-digitalniho-obsahu-a-sluzby/).
+- [Neon service terms](https://neon.com/platform-terms), [Databricks subprocessors](https://www.databricks.com/legal/databricks-subprocessors) and [Bunny subprocessors](https://bunny.net/gdpr/sub-processors/), for provider roles and international-processing scope.
 
 ## Runtime and illustration lifecycle
 

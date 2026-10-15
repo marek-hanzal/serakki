@@ -15,16 +15,19 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 	const serakkiLicense = yield* readLegalMarkdownDocumentFx(
 		fileURLToPath(new URL("../../../../EULA.md", import.meta.url)),
 	);
+	const serakkiTerms = yield* readLegalMarkdownDocumentFx(
+		fileURLToPath(new URL("../../../../TERMS.md", import.meta.url)),
+	);
 	const serakkiPrivacyPolicy = yield* readLegalMarkdownDocumentFx(
 		fileURLToPath(new URL("../../../../PRIVACY.md", import.meta.url)),
 	);
 	return yield* Effect.tryPromise({
 		try: async () => {
-			const home = readHomeMarkdownFn(serakkiLicense, serakkiPrivacyPolicy);
+			const home = readHomeMarkdownFn(serakkiLicense, serakkiTerms, serakkiPrivacyPolicy);
 			const documents = [
 				[
 					"llms.txt",
-					readLlmsIndexFn(serakkiLicense, serakkiPrivacyPolicy),
+					readLlmsIndexFn(serakkiLicense, serakkiTerms, serakkiPrivacyPolicy),
 				],
 				[
 					"index.md",
@@ -51,6 +54,7 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 
 function readHomeMarkdownFn(
 	serakkiLicense: LegalDocumentContent,
+	serakkiTerms: LegalDocumentContent,
 	serakkiPrivacyPolicy: LegalDocumentContent,
 ) {
 	return [
@@ -96,12 +100,13 @@ function readHomeMarkdownFn(
 		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
 		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
 		"## Legal pages",
-		`- [License](${siteIdentity.origin}/license/): Application end user license agreement.\n- [Privacy Policy](${siteIdentity.origin}/privacy/): ${serakkiPrivacyPolicy.description}`,
+		`- [License](${siteIdentity.origin}/license/): Application end user license agreement.\n- [Terms of Service](${siteIdentity.origin}/terms/): ${serakkiTerms.description}\n- [Privacy Policy](${siteIdentity.origin}/privacy/): ${serakkiPrivacyPolicy.description}`,
 	].join("\n\n");
 }
 
 function readLlmsIndexFn(
 	serakkiLicense: LegalDocumentContent,
+	serakkiTerms: LegalDocumentContent,
 	serakkiPrivacyPolicy: LegalDocumentContent,
 ) {
 	return [
@@ -119,6 +124,6 @@ function readLlmsIndexFn(
 			)
 			.join("\n"),
 		"## Optional",
-		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/license/): Application end user license agreement, available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/privacy/): ${serakkiPrivacyPolicy.description} Available as native HTML.`,
+		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/license/): Application end user license agreement, available as native HTML.\n- [Terms of Service](${siteIdentity.origin}/terms/): ${serakkiTerms.description} Available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/privacy/): ${serakkiPrivacyPolicy.description} Available as native HTML.`,
 	].join("\n\n");
 }

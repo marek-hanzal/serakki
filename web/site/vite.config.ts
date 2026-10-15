@@ -92,6 +92,7 @@ export default defineConfig({
 			pages: [
 				"/",
 				"/license/",
+				"/terms/",
 				"/privacy/",
 			].map((path) => ({
 				path,

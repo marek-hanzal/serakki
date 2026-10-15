@@ -1,44 +1,62 @@
 ---
 title: "Serakki Privacy Policy"
 version: "2026-10-15"
-description: "No tracking. Desktop local diagnostics, hosted sandbox data and voluntary support explained."
+description: "Serakki accounts, essential sessions, hosted projects and saves, local desktop diagnostics and support."
 ---
 
-> The Serakki website does not track you, and the desktop Serakki Mini, full game and Editor do not send me telemetry or automatic crash reports. The experimental hosted applications use the shared cloud sandbox described below. Hosting providers process requests to deliver the website and downloads. I receive personal data if you choose to contact me or send me files.
+> Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and My, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications also send technical diagnostics for troubleshooting. The desktop Serakki Mini, full game and Editor keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
 
 ## 1. Who is responsible
 
 I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my business address at Mezirolí 309, 362 25 Nová Role, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
 
-I am the controller of personal data I receive and use for Serakki enquiries, support and legal obligations. This policy covers serakki.dev and its hosted applications, Serakki Mini, the full Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
+I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev, My at my.serakki.dev, Game at game.serakki.dev, Studio at studio.serakki.dev, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
 
-## 2. Website: no tracking or cookies
+## 2. Website previews and essential sign-in storage
 
-The website has no analytics, advertising trackers, tracking pixels, fingerprinting or session recording. It does not set cookies or write visitor data to local storage, session storage or IndexedDB. There are no visitor accounts or contact forms. Fonts and illustrations are served with the website, without external embeds.
+Serakki has no visitor analytics, advertising trackers, tracking pixels, fingerprinting or session recording. The public presentation pages do not set cookies or store visitor profiles in local storage, session storage or IndexedDB. Fonts and illustrations are served with the website, without external embeds. Account registration and sign-in are provided through My, separately from the presentation pages.
 
 Interactive previews run in your browser. Their temporary project and gameplay state stays in memory and is discarded when the page reloads or the preview closes. Your browser may cache ordinary website files; this is not a visitor profile or tracking database maintained by me.
 
+Authenticated use of My, Game and Studio uses essential session cookies and technical session information to verify sign-in, protect the account and authorize requests. These are necessary for the account functions you request, not advertising or analytics. Blocking or clearing them can prevent sign-in or end your session. Session expiry and sign-out end access through the affected session; they do not delete the account or its stored content. Necessary technical storage is not treated as consent to optional tracking.
+
 ## 3. Hosting and downloads
 
-The website at serakki.dev and its hosted development deployments are delivered through Bunny Storage and CDN. Bunny processes the technical request information needed to deliver them. CDN request logs are available to me with IP anonymisation enabled; they are used for delivery troubleshooting, not visitor profiling.
+The website and hosted application files, including development deployments, are delivered through Bunny Storage and CDN. Bunny processes the technical request information needed to deliver them. CDN request logs are available to me with IP anonymisation enabled; they are used for delivery troubleshooting, not visitor profiling.
 
-The experimental hosted My, Game and Studio applications use a shared sandbox through the Neon API. Project edits, Notes, saves and settings are stored in Neon. Hosted Game also sends bounded technical diagnostics and may store its latest failure snapshot, including game configuration and save state, for troubleshooting. Resource objects use Bunny Storage and signed delivery URLs. There is no login or user isolation in this prototype: sandbox project and game data can be read or changed by other visitors. These applications are separate from the temporary landing-page previews. Bunny and Neon also process service information under their own notices.
+Neon provides the hosted API, PostgreSQL storage and managed Better Auth authentication. Account and session records, license information, project edits, Notes, saves and settings are stored in Neon. Resource objects use Bunny Storage and, for protected resources, signed delivery URLs. Bunny and Neon process the network, request and service information needed to deliver and secure these functions, which can include IP addresses and technical client information. IP anonymisation of Bunny CDN logs is not a claim that all providers receive no IP addresses or that all Service data is anonymous.
+
+My, Game and Studio associate private account content with its account and authorize access accordingly. Other visitors do not receive access to your private projects or saves merely by registering or knowing a content identifier. I and the providers needed to operate the Service can process that content for the purposes described here. Content you choose to share is available to its intended recipients under the permissions you grant. These hosted functions are separate from the temporary landing-page previews.
+
+Hosted Game sends bounded technical diagnostics and can store a failure snapshot, including game configuration and save state, for troubleshooting. Such records can contain account or session identifiers, authored names, content and gameplay state. They are not guaranteed anonymous. This automatic hosted reporting is separate from the local desktop diagnostics and voluntary support export described below.
 
 Mini download links lead to GitHub Releases. Following them sends a request to GitHub, whose privacy notice applies to its delivery and logging. I do not maintain a visitor or download history identifying you.
 
 [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 
-[Bunny Privacy & Data Policy](https://bunny.net/privacy/) · [Neon Privacy Notice](https://neon.com/privacy-policy)
+[Bunny Privacy & Data Policy](https://bunny.net/privacy/) · [Neon / Databricks Privacy Notice](https://www.databricks.com/legal/privacynotice)
 
-## 4. Offline applications and local files
+## 4. Accounts, licenses and hosted content
 
-The desktop Serakki Mini, full game and Editor do not automatically send me usage data, gameplay history, diagnostic reports or your files. Playing does not require a Serakki account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to a Serakki service.
+Registration requires an email address you control. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. Verification and sign-in messages are sent through the managed authentication service and its configured email delivery. Never send sign-in links or other credentials to support.
+
+Without the email address and verification needed for sign-in, I cannot provide an account or its hosted functions. You can still browse the public website and use a lawfully obtained offline desktop edition without a hosted account. Account verification, security and material service messages are operational communications; they do not subscribe you to marketing.
+
+Account records include the version of the Terms of Service you accepted and the acceptance time. License records identify the relevant Serapack or Studio entitlement, its source, status and applicable validity period. If you provide purchase or redemption evidence to resolve an entitlement problem, I process that evidence only as needed to verify the entitlement and handle the request. Creating an account does not, by itself, create a purchase or marketing subscription.
+
+Game stores saves and gameplay progress under your account. Studio stores your projects, Notes and associated resources. My uses account, catalog and license information to present your dashboard and available products. Sound, appearance and other Service settings are associated with the account where they are saved remotely. Projects, saves and diagnostic snapshots can contain information you author, including personal data you place in them; avoid including unnecessary sensitive information about yourself or others.
+
+Session and license checks determine technical access to the requested product based on the account and recorded entitlement. If a record or access decision appears incorrect, contact support@serakki.dev for review. A license is not an advertising profile. The Service does not sell your hosted content or use it for advertising.
+
+## 5. Offline applications and local files
+
+The desktop Serakki Mini, full game and Editor do not automatically send me usage data, gameplay history, diagnostic reports or your files. Local desktop play does not require a Serakki hosted-service account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to the hosted Service merely because you play or author on desktop.
 
 The applications automatically write local technical logs for troubleshooting. A failed game session can also leave a local incident snapshot with game data. These files stay on your device unless you share them. Local logging is separate from the voluntary Export Diagnostics action described below.
 
-Your operating system, store client or a backup/synchronisation service you use may process local files under its own settings. Optional Editor agent connections are described in section 10.
+Your operating system, store client or a backup/synchronisation service you use may process local files under its own settings. Optional Editor agent connections are described in section 11.
 
-## 5. What Export Diagnostics contains
+## 6. What desktop Export Diagnostics contains
 
 Export Diagnostics in the application menu opens a save dialog and creates a ZIP file at the location you choose. Cancelling creates no archive. Exporting does not upload the ZIP, send an email or notify me. You decide whether to inspect, keep, delete or send it.
 
@@ -48,7 +66,7 @@ The archive contains the following:
 - Filtered support logs: timestamps, severity and technical summaries; for installed games and Editor Board sessions, session identifiers, game/package or project versions, gameplay events and performance or failure information needed to reproduce a problem. Session identifiers are not an account or a persistent player identifier.
 - The last played game's package identifier, version and content hash, plus its available save slots and backups. Saves contain gameplay progress, state and authored game content.
 
-## 6. What the standard export leaves out
+## 7. What the standard desktop export leaves out
 
 The standard ZIP does not include game packages or artwork/audio bundles, private Editor project files, detailed application logs, MCP tool logs or the local incident snapshot. It includes the support-log files and last-played game saves described above.
 
@@ -56,41 +74,45 @@ Detailed error bodies are omitted from the support log. Structured support event
 
 Review files before sharing them, including authored content in support logs and saves. Detailed local logs or files you attach separately may additionally contain filesystem paths, raw errors or complete project files that the standard export excludes. Do not send passwords, access tokens or unnecessary personal information.
 
-## 7. Contact and voluntary support
+## 8. Contact and voluntary support
 
 If you email me, I receive your email address, any name you provide, the message, ordinary email metadata and any attachments you send. The support@serakki.dev mailbox is provided by Webglobe, s.r.o., a Czech provider, which processes email content and delivery data to operate the mailbox.
 
 If you contact me on Discord, I receive the account name, messages and attachments you choose to share. Messages in public community channels can also be read by other members. Discord processes platform data under its own privacy policy.
 
-Contact and diagnostic sharing are voluntary. You can browse and play without sending them. Without information relevant to a request, I may be unable to investigate it. This policy does not create a support entitlement beyond the license or applicable law.
+Contacting me and sending a desktop diagnostic archive are voluntary. You can browse and play without contacting support or sending that archive. Automatic hosted diagnostics are described separately in section 3. Without information relevant to a request, I may be unable to investigate it. This policy does not create a support entitlement beyond the license or applicable law.
 
 [Webglobe Privacy Policy](https://www.webglobe.cz/gdpr) · [Discord Privacy Policy](https://discord.com/privacy)
 
-## 8. Purposes and legal grounds
+## 9. Purposes and legal grounds
 
-Hosted sandbox content is used to provide its project, gameplay and settings functions and troubleshoot failures. I use support information only as needed to answer enquiries, investigate technical problems, fix defects, handle complaints and privacy requests, or establish, exercise or defend legal claims. I do not sell personal data or use support correspondence for advertising. I do not make decisions about you through automated decision-making or profiling.
+I use account, session and entitlement information to register and verify your account, provide requested access, enforce the applicable licenses and communicate about the Service. Hosted projects, saves and settings are used to provide their authoring, gameplay and preference functions. Technical diagnostics are used to investigate failures, fix defects and protect Service operation. I use support information only as needed to answer enquiries, investigate problems, handle complaints and privacy requests, or establish, exercise or defend legal claims. I do not sell personal data, use support correspondence for advertising or build advertising profiles from Service use.
 
-Under the GDPR, the legal grounds depend on the request: legitimate interests in responding to enquiries, troubleshooting and protecting legal claims (Article 6(1)(f)); performing a contract or taking steps you request before a contract (Article 6(1)(b)), where applicable; and complying with legal obligations (Article 6(1)(c)). Browsing, downloading or sending a message is not treated as blanket consent to personal-data processing.
+Under the GDPR, the legal grounds depend on the purpose: performing the Service agreement or taking steps you request before a contract for accounts, requested hosted functions and entitlements (Article 6(1)(b)); legitimate interests in securing the Service, proportionate troubleshooting, responding to enquiries and protecting legal claims (Article 6(1)(f)); and complying with legal obligations, including applicable complaint, accounting and privacy duties (Article 6(1)(c)). I process only the data needed for the relevant purpose. Browsing, registering, accepting the Terms of Service, downloading or sending a message is not treated as blanket consent to personal-data processing. Any optional purpose requiring consent must have its own choice.
 
-## 9. AI-assisted diagnostic analysis
+## 10. AI-assisted diagnostic analysis
 
 I may use OpenAI Codex to analyse standard diagnostic archives you voluntarily send me, solely to investigate technical problems and develop fixes. From your support submission, I provide only the diagnostic archive or relevant extracts from it. I do not provide your email or Discord correspondence, contact details, sender identity or other attachments, and I do not add information identifying you to the analysis.
 
-Standard diagnostic archives contain the filtered technical logs, application and system information, and available last-played game saves described above. Session identifiers identify individual game sessions, not an account or a persistent player profile. The application creates the archive locally; exporting it does not automatically send anything to me or OpenAI.
+Standard desktop diagnostic archives contain the filtered technical logs, application and system information, and available last-played game saves described above. Their session identifiers identify individual desktop game sessions, not a hosted account or a persistent player profile. The desktop application creates the archive locally; exporting it does not automatically send anything to me or OpenAI. This voluntary support process does not authorize sending your account records, private Studio projects or automatic hosted diagnostics to OpenAI.
 
 I use a personal OpenAI account with contributions to model improvement enabled. With this setting, OpenAI may also use content processed through the account to improve and train its models under its applicable terms and data controls.
 
-## 10. Optional agents and external services
+## 11. Optional agents and external services
 
-The Editor can connect to an agent through MCP if you enable and configure it. A connected client can receive project information, artwork previews and Board screenshots, and use the tools you make available. A remote connection can also involve a tunnel provider. Those connections are your explicit choice; they are not telemetry sent to me. The connected agent and other providers may process the supplied content under their own terms and privacy policies.
+The desktop Editor can connect to an agent through MCP if you enable and configure it. A connected client can receive project information, artwork previews and Board screenshots, and use the tools you make available. A remote connection can also involve a tunnel provider. Those connections are your explicit choice; they are not telemetry sent to me. The connected agent and other providers may process the supplied content under their own terms and privacy policies.
 
 Links to Discord, YouTube, Steam, GitHub and other websites open external services. Store purchases and accounts are handled by the store. These providers process information under their own privacy notices when you use their services.
 
 [Steam Privacy Policy](https://store.steampowered.com/privacy_agreement/)
 
-## 11. Recipients and international processing
+## 12. Recipients and international processing
 
-Information you send is available to me and to the providers needed to deliver and store that communication, including Webglobe for email and Discord when you use it. I may disclose necessary information if required by law or to resolve a legal claim. I do not publish your submitted diagnostic archive as part of routine support.
+Service data is available to me and the providers needed to operate the relevant function: Neon for authentication, API and database services, and Bunny for application delivery, resource storage and CDN delivery. Account verification and sign-in also involve the authentication service's configured email delivery. Information you send for support is available to me and the providers needed to deliver and store that communication, including Webglobe for email and Discord when you use it. These recipients receive the information needed for their respective functions, not an unrestricted right to use all account content. I may disclose necessary information if required by law or to resolve a legal claim. I do not publish your private hosted projects or submitted diagnostic archive as part of routine support.
+
+Neon is part of Databricks, and its service terms identify international subprocessors, including providers in the United States. Selecting European storage infrastructure does not mean every technical, operational or support process stays within the European Economic Area. Bunny also publishes the subprocessors used for its services. Applicable provider processing terms and safeguards govern those operations; information about the recipients and safeguards relevant to your Service data is available on request.
+
+[Neon service terms](https://neon.com/platform-terms) · [Databricks subprocessors](https://www.databricks.com/legal/databricks-subprocessors) · [Bunny subprocessors](https://bunny.net/gdpr/sub-processors/)
 
 OpenAI receives the diagnostic content I provide for AI-assisted analysis. Its processing and retention are governed by the terms, privacy policy and data controls applicable to the service and account used. Processing may take place outside the European Economic Area, including in the United States. Further information is available in OpenAI's Europe Privacy Policy linked below.
 
@@ -100,17 +122,21 @@ Any transfer I arrange of personal data outside the European Economic Area must 
 
 [OpenAI Europe Privacy Policy](https://openai.com/policies/eu-privacy-policy/)
 
-## 12. How long information is kept
+## 13. How long information is kept
 
 Local application logs rotate within fixed size and file-count limits; an incident snapshot is replaced by a later failed session. Exported ZIPs, saves and projects remain on your device until you remove them or your own storage system does so. I cannot remotely access or delete those files.
+
+Hosted account records, projects, saves and settings are kept while needed to provide your account and the relevant functions, until you delete the content or close the account, subject to necessary legal retention. License expiry alone does not immediately delete the account or its content and does not promise indefinite storage. Before a planned removal of retained content following loss of access or Service closure, I provide the applicable notice and opportunity to retrieve it under the Terms of Service and law.
+
+Session information is kept for the session lifetime and as needed to investigate security problems. Hosted diagnostic records and failure snapshots are retained only while needed for operational troubleshooting or an active incident. Acceptance, license, complaint and transaction evidence may be kept after account closure where necessary to meet legal obligations or establish, exercise or defend claims, for the applicable statutory retention or limitation period. Data kept for those limited purposes is not used to continue ordinary account activity or marketing. Deleted data can remain in provider backups until their applicable backup lifecycle expires; necessary restoration must respect deletion requests.
 
 For information you send me, retention depends on whether the enquiry or investigation remains open, whether follow-up is needed and whether the information is still necessary to resolve the problem. I delete personal data when it is no longer needed for these purposes. Material needed for a legal obligation or claim may be kept for the applicable statutory retention or limitation period. Where possible, a technical defect record is kept without unnecessary sender information.
 
 I keep submitted diagnostic archives only while analysing the reported issue and, where applicable, developing a fix. Once that work is complete, I delete the archive, whether it results in a bugfix or no change. I do not retain it for later support. OpenAI applies its own applicable retention rules to content processed through its services.
 
-Hosting and communication providers apply their own retention and backup rules. I cannot access or delete GitHub Pages visitor logs; requests about GitHub's own processing should be addressed to GitHub.
+Hosting and communication providers also apply the retention and backup rules relevant to their functions. This does not remove my responsibility to handle requests about data I control. External stores and platforms handle their independent processing under their own notices; requests about that independent processing should be addressed to the relevant provider.
 
-## 13. Your privacy rights
+## 14. Your privacy rights
 
 Where the GDPR applies, you may request access to your personal data, correction, erasure, restriction of processing and portability where its conditions are met. You may object to processing based on legitimate interests on grounds relating to your situation. These rights are subject to the conditions and exceptions in applicable law.
 
@@ -120,6 +146,6 @@ You can complain to a supervisory authority, including the Czech Office for Pers
 
 [Czech Office for Personal Data Protection: complaints](https://uoou.gov.cz/verejnost/stiznost-na-spravce-nebo-zpracovatele)
 
-## 14. Policy updates
+## 15. Policy updates
 
-This notice describes the current website and applications. Changes will be published here with a new update date. A future tracking or data-collection feature would require an updated notice and, where legally required, a separate choice or consent before it starts. This policy is information about processing, not a request to agree to optional processing.
+This notice describes the website and applications. Changes will be published here with a new update date, and material changes will be brought to your attention through the Service or an appropriate account communication. Changes to processing require an updated notice and, where legally required, a separate choice or consent before the new processing starts. This policy is information about processing, not a request to agree to optional processing.

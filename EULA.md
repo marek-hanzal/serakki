@@ -1,6 +1,6 @@
 ---
 title: "Serakki End User License Agreement"
-version: "2026-10-14"
+version: "2026-10-15"
 description: "License information for Serakki."
 downloadNotice: "By downloading Serakki Mini, you agree to the license. Read it before downloading."
 ---
@@ -15,7 +15,9 @@ This agreement is between you and Marek Hanzal, a self-employed individual (sole
 
 "Software" means the official Serakki applications and their bundled game content, documentation, updates and separately obtained DLC. It does not include independently owned third-party components or user-created content except to the extent stated below.
 
-The full Serakki game and paid DLC require a valid entitlement from Steam or another distributor expressly authorized by me. This agreement does not grant access to the full game, the Editor or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
+The desktop full Serakki game and paid DLC require a valid entitlement from me, Steam or another distributor expressly authorized by me. This agreement does not grant access to the desktop full game, its Editor or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
+
+The hosted My, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/terms/), which govern accounts and hosted access. A Serakki account is free, and the browser Game has no separate access fee. Individual Serapacks have their own access terms: Mini is free; the full Serakki world and other paid content require the relevant valid license. Playing a Serapack does not grant browser Studio access, which requires a separate Studio license. A desktop or store purchase includes hosted access only where expressly stated in its offer. The separate browser Studio license does not remove the desktop Editor entitlement included with a lawfully obtained desktop full-game edition.
 
 The interactive Boards and limited Editor preview on my website are free to use within the functionality offered there as part of the product presentation. Using them does not grant an entitlement to the installed full game, its Editor, paid content or reuse of official assets.
 
@@ -31,6 +33,8 @@ If you do not agree, do not proceed with the download, installation or use. If y
 
 Subject to this agreement and your lawful entitlement, I grant you a limited, non-exclusive license to install and use the Software on computers you own or control for your personal use, the authoring and sharing activities permitted in section 6, and the media uses permitted in section 7. You may make copies reasonably necessary for installation, use and personal backup. These permissions do not authorize making the Software available to other people. Store features expressly permitted by the applicable store terms, and rights that mandatory law grants you, remain available.
 
+For the browser applications, the permission to use the Software applies within the hosted Service and the scope of your relevant entitlement; it does not grant a right to download, self-host or redistribute the Service. A Studio license permits the offered authoring features, without granting rights to extract or reuse official Serapack resources. The free browser Game and a Studio license do not include paid Serapacks unless their offer expressly says so.
+
 The Software is licensed, not sold. All rights in my code, artwork, music, sound effects, game content, names and other protected materials remain with me or the respective rights holders. No rights are granted beyond those expressly stated here or required by law. Public access to a source repository does not grant a license to build, run or distribute that source; its separate repository license governs those materials.
 
 ## 4. Inspection, debugging and decompilation
@@ -45,7 +49,7 @@ Except for the inspection activities above, supported features below, prior writ
 
 You must not upload, mirror, host, bundle, sell, rent, sublicense, give away or otherwise redistribute the Software, whether unchanged or modified, including Mini installers, portable archives, updates and paid content. Mini being free does not grant redistribution rights. This restriction does not prohibit your permitted personal backups, authorized store features or transfers that mandatory law requires me to allow.
 
-The official download entry point for Mini is exclusively https://serakki.dev, where the license notice is shown before downloading. To share Mini, link people to that website. Do not share direct installer or portable-archive links, or a GitHub Releases page as an alternative download entry point, because these bypass the advance notice. Hosting, including GitHub, used by download links on my website is an authorized delivery channel. Obtain the full game through Steam or another distributor expressly authorized by me. Obtaining a copy elsewhere does not establish acceptance or grant permissions beyond this agreement or mandatory law.
+The official download entry point for Mini is exclusively https://serakki.dev, where the license notice is shown before downloading. To share Mini, link people to that website. Do not share direct installer or portable-archive links, or a GitHub Releases page as an alternative download entry point, because these bypass the advance notice. Hosting, including GitHub, used by download links on my website is an authorized delivery channel. Obtain the desktop full game from me, through Steam or another distributor expressly authorized by me. Obtaining a copy elsewhere does not establish acceptance or grant permissions beyond this agreement or mandatory law.
 
 ## 6. Community Serapacks, your content and supported tools
 
