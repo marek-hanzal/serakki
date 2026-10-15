@@ -56,15 +56,12 @@ provider "registry.terraform.io/hashicorp/random" {
 }
 
 provider "registry.terraform.io/marek-hanzal/neon" {
-  version     = "0.17.0-serakki.4"
-  constraints = "0.17.0-serakki.4"
+  version     = "0.17.0-serakki.5"
+  constraints = "0.17.0-serakki.5"
   hashes = [
-    "h1:5S+dKnbe6eXgER8c0TWHffTO3XNTN8sayjqwj4DNnpg=",
-    "h1:CTnWE7oYc8XiM4ASO+DBdE6fBl+1rMCVzWCcGITjWws=",
-    "h1:KtvRLk1Blpexn6S+46ytSMCfEnSOeNvzK3kpa7ZjYG8=",
-    "h1:ZuZg5oafqumNzVwyDfvgcSK3w4tTqh5E9yMeUHXDUJA=",
-    "h1:eZlbYnoKS2ZimNhJ/fy9cIOHuXhEhHMMuv7bbMwge1k=",
-    "h1:sYcpX30EdxDyeuV906BgzinJLVaxS48gr5VBc93EsoA=",
+    "h1:+8Eu4wiV92yKl43qeN7KyN14lwvrCwZ6KfL38fzez5E=",
+    "h1:SWUPLySll0T4EwPJQmZMBtXhiJJr7IlR0h9fX9zLrlQ=",
+    "h1:qbKKTFkjCTqwEI5/ECNb0kUYDyG427KpC99J428Jjyc=",
   ]
 }
 

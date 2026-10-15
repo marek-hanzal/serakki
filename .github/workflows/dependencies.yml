@@ -40,9 +40,9 @@ jobs:
             !/*/
             /.github/actions/dependencies/
             /patches/
-            /infra/provider.json
-            /infra/resend-provider.json
-            /infra/script-provider.json
+            /infra/provider/neon.json
+            /infra/provider/resend.json
+            /infra/provider/script.json
           sparse-checkout-cone-mode: false
       - name: Seed repository dependencies
         uses: ./.github/actions/dependencies

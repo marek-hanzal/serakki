@@ -73,7 +73,7 @@ includes a minimal `neon_auth.user(id uuid)` fixture for migration foreign keys;
 it does not provide an Auth service or account creation. PostgreSQL regressions
 use separate disposable databases and require the local role to have `CREATEDB`.
 Stop it afterward
-with `argc web-test-db-stop --bin <directory>`. `argc preview-web-api` uses an
+with `argc web-test-db-stop --bin <directory>`. `argc web-api-preview` uses an
 explicit direct DATABASE_URL and S3 environment. It builds and runs the migration
 artifact before building the API and opening its listener on port 4177. Kysely
 owns migration history and SQL; there is no separate migration command.

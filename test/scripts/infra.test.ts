@@ -1,5 +1,14 @@
 import { execFile } from "node:child_process";
-import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
+import {
+	copyFile,
+	mkdir,
+	mkdtemp,
+	readFile,
+	readdir,
+	realpath,
+	rm,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -689,6 +698,71 @@ describe("Bunny infrastructure command admission", () => {
 			}),
 		).rejects.toThrow("macOS arm64/amd64 and Linux amd64 only");
 		expect(await callsFn()).toEqual([]);
+	});
+
+	it("refreshes a changed exact pin from the previous lock with real Terraform and preserves other provider hashes", async () => {
+		const terraform = (
+			await execFileFn("mise", [
+				"which",
+				"terraform",
+			])
+		).stdout.trim();
+		await mkdir(join(root, "infra/bootstrap"));
+		await writeFile(join(root, "infra/bootstrap/main.tf"), "");
+		await writeFile(join(root, "infra/bootstrap/.terraform.lock.hcl"), "");
+		await writeFile(join(root, "infra/app/.terraform.lock.hcl"), "");
+		const configFn = (version: string) => `terraform {
+  required_providers {
+    neon = { source = "marek-hanzal/neon", version = "= ${version}" }
+    script = { source = "marek-hanzal/script", version = "= 1.0.0" }
+    resend = { source = "marek-hanzal/resend", version = "= 1.0.0" }
+  }
+}`;
+		await writeFile(join(root, "infra/app/main.tf"), configFn("1.0.0"));
+		const environment = {
+			SERAKKI_INFRA_REAL_TERRAFORM: terraform,
+		};
+		await runFn("infra-lock", [], environment);
+		const lockPath = join(root, "infra/app/.terraform.lock.hcl");
+		const before = await readFile(lockPath, "utf8");
+		const providerBlockFn = (lock: string, name: string) =>
+			lock
+				.split(`provider "registry.terraform.io/marek-hanzal/${name}" {`)[1]
+				?.split("\n}")[0];
+		const manifestPath = join(root, "infra/provider/neon.json");
+		const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+		await writeFile(
+			manifestPath,
+			JSON.stringify({
+				...manifest,
+				version: "1.1.0",
+				release: "v1.1.0",
+			}),
+		);
+		const binary = join(
+			root,
+			".out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.1.0/darwin_arm64/terraform-provider-neon_v1.1.0",
+		);
+		await mkdir(join(binary, ".."), {
+			recursive: true,
+		});
+		await copyFile(
+			join(
+				root,
+				".out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64/terraform-provider-neon_v1.0.0",
+			),
+			binary,
+		);
+		await writeFile(join(root, "infra/app/main.tf"), configFn("1.1.0"));
+		await runFn("infra-lock", [], environment);
+		const after = await readFile(lockPath, "utf8");
+		expect(providerBlockFn(before, "neon")).toContain('version     = "1.0.0"');
+		expect(providerBlockFn(after, "neon")).toContain('version     = "1.1.0"');
+		for (const name of [
+			"script",
+			"resend",
+		])
+			expect(providerBlockFn(after, name)).toBe(providerBlockFn(before, name));
 	});
 
 	it("locks custom providers for the installed host without requiring cross-platform binaries", async () => {

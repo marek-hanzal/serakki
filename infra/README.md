@@ -22,7 +22,7 @@ application, Auth and Pack behavior; [`DEVELOPMENT.md`](../DEVELOPMENT.md) owns 
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Neon Auth/SMTP settings. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, managed Auth enablement, API deployment/domain and migration ordering. |
 | [`app/stripe.tf`](app/stripe.tf) | Workspace-specific digital products keyed by the application's `serakki`/`studio` license identities. |
-| [`provider.json`](provider.json), [`resend-provider.json`](resend-provider.json), [`script-provider.json`](script-provider.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
+| [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
 | [`secrets.example.json`](secrets.example.json), [`.sops.yaml`](../.sops.yaml) | Credential names and public age recipients; secret values belong only in SOPS ciphertext/private state. |
 
 Application workspaces own all website/API/mail DNS records except existing
@@ -160,7 +160,9 @@ To change a pin, publish a new immutable provider release, update its manifest
 and exact HCL constraint, then run `argc infra-provider-install` and
 `argc infra-lock`. Review/commit both lockfiles and the manifest/HCL together;
 run `argc infra-init <environment>` before plan/apply in each initialized checkout.
-`infra-lock` uses isolated roots with no remote state. Custom providers lock only
+`infra-lock` selects exact constraints directly through `terraform providers lock`
+in isolated roots, without backend initialization or provider execution. A changed
+exact version replaces only that provider's lock entry. Custom providers lock only
 the installed host platform and preserve existing cross-platform hashes; new
 versions need locking on each supported host whose hash is not yet recorded.
 Registry providers retain the explicit platform lists in the command. Existing

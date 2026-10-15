@@ -124,9 +124,9 @@ Premium is intentionally unavailable to players until that flow exists.
 Existing database projects/saves are retained, and uploads do not activate the
 candidate catalog or rewrite old active URLs.
 
-The pinned fork in `../terraform-provider-neon` owns Function deployments, managed
+The [released Neon provider fork](https://github.com/marek-hanzal/terraform-provider-neon/releases) owns Function deployments, managed
 Better Auth and custom-domain registration. Terraform feeds its returned CNAME
-directly into Bunny DNS. `infra/provider.json` pins the exact source commit,
+directly into Bunny DNS. [`infra/provider/neon.json`](../infra/provider/neon.json) pins the exact source commit,
 version and binary digests; a project-local mirror supplies the verified provider
 binaries. No Neon CLI or API-DNS fallback is used.
 `argc web-smoke dev|prod` verifies public HTTPS after publication and DNS/TLS

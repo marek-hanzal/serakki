@@ -1943,7 +1943,7 @@ infra-provider-install() (
 	local config source version repository release platform expected binary asset download cache cache_stage
 	platform="$(_infra_provider_platform)" || return $?
 	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
-	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
+	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		repository="$(jq -er '.repository' "$config")" || return $?
@@ -1963,7 +1963,7 @@ infra-provider-install() (
 	done
 	_infra_provider_config || return $?
 	# Existing Terraform cache links otherwise retain the former sibling build dependency.
-	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
+	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		asset="terraform-provider-${source##*/}_v$version"
@@ -1991,8 +1991,23 @@ infra-lock() (
 	cp infra/backend.json infra/app.json "$directory/infra/"
 	for root in bootstrap app; do
 		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
-		terraform -chdir="$directory/infra/$root" init -backend=false -input=false
 	done
+	# Native lock selection retains old versions too. Release only the copied
+	# checksum entry for a changed custom pin; unchanged platform hashes stay valid.
+	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/neon.json infra/provider/script.json infra/provider/resend.json <<'PYLOCK'
+import json, pathlib, re, sys
+path = pathlib.Path(sys.argv[1])
+lock = path.read_text()
+for filename in sys.argv[2:]:
+    config = json.loads(pathlib.Path(filename).read_text())
+    block = re.search(r'^provider "registry\.terraform\.io/' + re.escape(config["source"]) + r'" \{\n.*?^\}\n', lock, re.M | re.S)
+    if block is None:
+        continue
+    version = re.search(r'^\s+version\s*=\s*"([^\"]+)"', block.group(), re.M)
+    if version is not None and version.group(1) != config["version"]:
+        lock = lock[:block.start()] + lock[block.end():]
+path.write_text(lock)
+PYLOCK
 	for root in bootstrap app; do
 		terraform -chdir="$directory/infra/$root" providers lock -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 -platform=windows_amd64 BunnyWay/bunnynet
 	done
@@ -2099,7 +2114,7 @@ _infra_provider_config() {
 	platform="$(_infra_provider_platform)" || return $?
 	_infra_provider_mirror="$PWD/.out/terraform/mirror"
 	root="${1:-$_infra_provider_mirror}"
-	for config in infra/provider.json infra/script-provider.json infra/resend-provider.json; do
+	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
 		expected="$(jq -er --arg platform "$platform" '.sha256[$platform]' "$config")" || return $?

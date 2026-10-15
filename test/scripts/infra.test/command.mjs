@@ -119,6 +119,17 @@ appendFileSync(
 	}) + "\n",
 );
 
+if (
+	tool === "terraform" &&
+	process.env.SERAKKI_INFRA_REAL_TERRAFORM &&
+	(args.includes("init") || args.some((arg) => arg.startsWith("-fs-mirror=")))
+) {
+	const result = spawnSync(process.env.SERAKKI_INFRA_REAL_TERRAFORM, args, {
+		stdio: "inherit",
+	});
+	process.exit(result.status ?? 13);
+}
+
 if (tool === "npm" && process.env.FAIL_NPM_INSTALL === "1") process.exit(17);
 
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")

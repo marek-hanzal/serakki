@@ -5,7 +5,8 @@
 `argc web-target-build dev|prod|local api` bundles one standalone `index.mjs`;
 no local listener or `node_modules` upload is required by the Function.
 
-The pinned Neon Terraform provider fork in `../terraform-provider-neon` owns
+[Infrastructure](../../infra/README.md) installs the exact release pinned by
+[`infra/provider/neon.json`](../../infra/provider/neon.json). The fork owns
 Function deployment, managed Better Auth and custom-domain registration. Its
 computed CNAME feeds Bunny DNS in Terraform. `argc web-build` also writes a
 deterministic `api.zip`; code/hash and env changes deploy in place. There is no

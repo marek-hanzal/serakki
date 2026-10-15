@@ -115,18 +115,21 @@ export const prepareFixtureFn = async (root: string) => {
 		recursive: true,
 	});
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
+	await mkdir(join(root, "infra/provider"), {
+		recursive: true,
+	});
 	for (const [name, config] of [
 		[
 			"neon",
-			"provider.json",
+			"provider/neon.json",
 		],
 		[
 			"script",
-			"script-provider.json",
+			"provider/script.json",
 		],
 		[
 			"resend",
-			"resend-provider.json",
+			"provider/resend.json",
 		],
 	]) {
 		const binary = join(
