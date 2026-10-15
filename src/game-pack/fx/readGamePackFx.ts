@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { GamePackSchema } from "../schema/GamePackSchema";
+import { admitGamePackFx } from "./admitGamePackFx";
 
 export namespace readGamePackFx {
 	export interface Props {
@@ -70,5 +71,5 @@ export const readGamePackFx = Effect.fn("readGamePackFx")(
 			if (pack.projectId !== expectedProjectId)
 				throw new Error("The game pack belongs to a different project.");
 			return pack;
-		}),
+		}).pipe(Effect.tap(admitGamePackFx)),
 );

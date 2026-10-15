@@ -1,7 +1,7 @@
 import { Effect, FileSystem, Path } from "effect";
 import sharp from "sharp";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
+import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
 
 export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(function* () {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -63,7 +63,7 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 			},
 		},
 	});
-	yield* writeTestGameDirectoryFx(input, config, config.meta.id, "2.3");
+	yield* writeTestGameProjectFx(input, config, config.meta.id, "2.3");
 	const artwork = yield* Effect.promise(() =>
 		sharp({
 			create: {

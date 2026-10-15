@@ -1,3 +1,4 @@
+import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { Effect } from "effect";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -25,7 +26,7 @@ export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(functi
 				updatedAtMs: 0,
 				revision: pack.projectRevision,
 				config,
-				resources: pack.resources.map(({ url: _url, ...resource }) => resource),
+				resources: pack.resources,
 			}),
 		catch: (cause) =>
 			new ProjectRepositoryError({
@@ -45,7 +46,7 @@ export const createEditorDemoSeedFx = Effect.fn("createEditorDemoSeedFx")(functi
 				version: resource.version,
 			},
 			source: {
-				url: resource.url,
+				url: readHostedResourceUrlFn(websitePlayground.packUrl, resource),
 			},
 		})),
 	} satisfies createMemoryProjectRepositoryFx.Props;

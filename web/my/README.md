@@ -47,7 +47,7 @@ Legal links open the canonical public documents without replacing entered form d
 without a CDN SPA fallback. Its styles import the canonical
 [`Serakki brand tokens`](../../src/serakki-brand/style/tokens.css), also used by the
 public landing. `build/plugin/registrationArtworkPlugin.ts` selects four existing
-prepared AVIFs from Serakki Web and lets Vite bundle their exact bytes under My.
+AVIFs directly from the Serakki Web Build by resource UID and lets Vite bundle their exact bytes under My.
 There is no copied artwork source, second image conversion pipeline, site runtime
 import or runtime dependency on the landing/Pack host. `argc web-target-build`
 prepares the current artwork before building My. All three document entries are

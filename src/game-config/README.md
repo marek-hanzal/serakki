@@ -16,7 +16,7 @@ This map separates authored values, portable source, diagnostics, semantic valid
 | `game-config-validation` | Completed-config semantic validation and blocking diagnostics | [`../game-config-validation/fx/validateGameConfigFx.ts`](../game-config-validation/fx/validateGameConfigFx.ts) |
 | `game-config-compiler` | Deterministic source assembly, validation orchestration and compilation result | [`../game-config-compiler/fx/compileGameDirectoryFx.ts`](../game-config-compiler/fx/compileGameDirectoryFx.ts) |
 
-Game Directory, Editor Build and CLI consume this pipeline. [`readGameDirectoryFx`](../game-directory/fx/readGameDirectoryFx.ts) admits the existing portable tree; [`buildGameDirectoryFx`](../game-build/fx/buildGameDirectoryFx.ts) writes an optimized copy of that same layout. None of them owns another source reader, config assembler or semantic validator.
+Editor Build and CLI compile private authoring sources through this pipeline. [`buildGameDirectoryFx`](../game-build/fx/buildGameDirectoryFx.ts) writes a flat pack.json plus media. [`readGameDirectoryFx`](../game-directory/fx/readGameDirectoryFx.ts) reads only that compiled pack; [`admitGamePackFx`](../game-pack/fx/admitGamePackFx.ts) reuses semantic and typed-reference validation without source discovery or assembly. Game never opens an Editor project.
 
 ## Dependency shape
 
@@ -51,7 +51,7 @@ project.json + schema.json + game.json + items + typed visual/Music resources
 → resize only oversized delivery images, or lazy Editor preview
 ```
 
-Source, validation, Editor Build, CLI and directory Build must not create variants of this flow. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
+Editor, validation, CLI and Build must not create variants of source compilation. Compiled Game admission does not rerun source discovery. Conflicts remain diagnostics with exact source provenance and never silently overwrite another provider.
 
 ## Prepared catalog boundary
 

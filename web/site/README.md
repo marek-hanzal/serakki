@@ -292,7 +292,7 @@ the separate source-available license and grants no application entitlement.
 
 Serapack remains the license term for a playable world distributed as a game
 project directory. Official resources are inside validated game directories,
-separately from application code, using the same layout as Editor projects. Inspection permission grants no right to reuse their
+separately from application code, using the common compiled pack and flat media layout. Inspection permission grants no right to reuse their
 protected resources in community worlds or unrelated projects; independent licenses
 and mandatory rights keep their own scope. This is a product and rights boundary,
 not a promise that extraction is technically impossible.
@@ -459,18 +459,18 @@ Decorative props have no ambient movement. Footer lighting is static.
 ## Authored playground and media
 
 [`game/serakki-web`](../../game/serakki-web/README.md) is the only authored game input.
-The website admits its source directory through `readGameDirectoryFx` and publishes
-it with the same `writeHostedPackFx` producer as hosted Game. Its immutable manifest
+The website builds its private Editor project, admits the resulting compiled pack
+through `readGameDirectoryFx`, and publishes it with the same `writeHostedPackFx`
+producer as hosted Game. Its immutable manifest
 lives under `public.dev.serakki.dev/<project-id>/releases/<hash>/pack.json`
-for dev and `public.serakki.dev` for prod; media lives under that project's
-`media/<hash>.<ext>` path. The compiled config, published
+for dev and `public.serakki.dev` for prod; media uses flat encoded-UID filenames beside that manifest. The compiled config, published
 resource catalog, exact release hash/URL and web bindings become
 `.out/website-playground/data.json`, injected into both browser builds for prerendered
 copy and native image URLs. Board, production and Editor acquisitions fetch that
 manifest through `readGamePackFx` and verify its exact bytes and project identity
 before creating a session or memory project. Gameplay values come from the canonical
-compiler; media comes directly from imported project resources. Resource-library
-titles come from project sidecars. Published resource sizes and content versions
+compiler; media comes from the admitted build. Resource-library titles are
+embedded in pack resource metadata during Build. Published resource sizes and content versions
 describe the actual served bytes.
 
 The illustration strip selects exactly one Item with each Title, `discovery-01`
@@ -481,12 +481,10 @@ and remains available for ordinary project Markdown.
 
 `playground/schema/WebsiteImagesSchema.ts` owns the exact illustration roles.
 Each role selects exactly one Image whose authored `Title` matches it, such as
-`hero`, `marek`, `animal`, `animal-corrupted` or `world-unicorn`. These sidecars
-also remain resource metadata in optimized game directories; the website reads the same
-source titles directly. Only Images participate, so an Artwork with the same
+`hero`, `marek`, `animal`, `animal-corrupted` or `world-unicorn`. Build embeds these titles in the compiled resource inventory; the website reads
+that inventory. Only Images participate, so an Artwork with the same
 title cannot select a page illustration. Extra Images may remain unused.
-UIDs retain resource identity. The website selects its compression quality and owns
-layout; the common pack producer derives publication URLs from final bytes. `animal` and `animal-corrupted`
+UIDs retain resource identity. The website owns layout; HTTP delivery resolves each flat UID filename beside the pack. `animal` and `animal-corrupted`
 are interchangeable normal/corrupted poses.
 
 There are no authored UID maps for boards or lines. The website names its own slots:
@@ -525,9 +523,8 @@ Native Editor exit reloads only this frame; changes last for that document lifet
 
 Large illustrations are Images rather than Artwork so the packer's 512px limit does
 not resize them. The source project also owns the author portrait and Hero.
-`writeHostedPackFx` publishes one AVIF per imported visual and unchanged Ogg/Opus
-into the standalone pack tree. Website preparation requests lossy 4:4:4 AVIF at
-quality 60 and effort 2, retaining alpha. Board Artwork keeps its existing 512px
+`writeHostedPackFx` copies the completed Build pack and every declared AVIF/Ogg
+body unchanged into the release directory. There is no separate web media conversion. Board Artwork keeps its existing 512px
 ceiling; Images keep their source dimensions. Landing illustrations, Boards and
 the browser Editor share the same published resource URL. There are no role-specific
 size variants, mobile candidates or `srcset`; CSS owns displayed dimensions.
@@ -540,20 +537,19 @@ Lazy decorative `ArtworkImage` instances default to low fetch priority; an expli
 priority still wins. Native image markup remains available without JavaScript.
 Both discovery compositions pass native lazy loading to the shared `ItemArtwork`,
 including composite layers, so SSR does not preload their below-the-fold images.
-Imported visuals and audio use the SHA-256 of their final published bytes in the
-filename. The pack manifest returns one exact URL per resource; both compositions
-and offscreen decoding consume that catalog instead of reconstructing filenames.
-A byte change changes the URL even when UID, Title and dimensions stay the same.
+Imported visuals and audio retain flat encoded resource-UID filenames. The pack
+records their final byte sizes and hashes without storing URLs. Delivery resolves
+known filenames relative to the immutable pack directory; both compositions and
+offscreen decoding use the same resolution. Changed media changes the pack hash
+and release directory while retaining its resource UID.
 Hosting owns cache headers. `build/fx/writeWebsiteMediaFx.ts` generates only the
 site-specific Mini JPEG illustration, PNG icons and ICO from the Unicorn/Icon.
 The social Board screenshot is copied unchanged from `web/site/public`, without a
 game project or screenshot capture dependency during build. These presentation
 formats and sizes never feed back into authored resources.
-The common pack producer owns media compression and its content-addressed visual
-cache under `.out/cache/website-media/renditions`, outside the recreated playground
-tree. Keys bind source bytes, target width, compression recipe and Sharp/codec
-versions; cached checksums detect damaged derived entries. Every preparation still
-compiles and validates config/references and logs phase durations.
+Website preparation builds the private project through the ordinary game builder,
+then publishes that exact artifact. Build owns the same disposable Artwork cache
+as desktop and Mini. Publication never re-encodes media or reserializes pack.json.
 
 Board presentation always uses the live canonical session. A fixed frame and one
 loading message reserve space until admission; no screenshot or generated poster stands

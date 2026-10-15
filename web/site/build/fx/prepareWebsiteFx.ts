@@ -1,6 +1,7 @@
 import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { Clock, Effect } from "effect";
+import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeHostedPackFx } from "~/hosted-publication/fx/writeHostedPackFx";
 import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
@@ -21,8 +22,11 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const packBaseUrl =
 		process.env.SERAKKI_PUBLIC_ORIGIN ??
 		`http://127.0.0.1:${process.env.SERAKKI_WEBSITE_PREVIEW_PORT ?? "4173"}/__packs`;
-	const directory = yield* readGameDirectoryFx({
+	const built = yield* buildGameDirectoryFx({
 		input: projectRoot,
+	});
+	const directory = yield* readGameDirectoryFx({
+		input: built.build,
 	});
 	const config = directory.config;
 	const compiled = yield* Clock.currentTimeMillis;
@@ -68,11 +72,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const publication = yield* writeHostedPackFx({
 		directory,
 		baseUrl: packBaseUrl,
-		visualQuality: 60,
 		outputDirectory: join(outputRoot, "pack"),
-		visualCache: {
-			directory: resolve(".out/cache/website-media/renditions"),
-		},
 	});
 	yield* writeWebsiteMediaFx({
 		config,

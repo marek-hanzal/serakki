@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { saveEditorProjectBuildFx } from "~electron/main/editor-project/saveEditorProjectBuildFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createEditorProjectIpcRepository } from "./ipc/support/createEditorProjectIpcRepository";
-import { writeReimportableProjectFx } from "./createEditorJsonExportDirectoryFx.test/harness";
+import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 
 const electron = vi.hoisted(() => ({
 	showOpenDialog: vi.fn(),
@@ -53,7 +54,9 @@ describe("saveEditorProjectBuildFx", () => {
 		await mkdir(parent);
 		await writeFile(join(parent, "keep.txt"), "retained");
 		await Effect.runPromise(
-			writeReimportableProjectFx(source, 1).pipe(Effect.provide(NodeServices.layer)),
+			writeTestGameDirectoryFx(source, testGameDirectoryConfig).pipe(
+				Effect.provide(NodeServices.layer),
+			),
 		);
 		const repository = createEditorProjectIpcRepository();
 		vi.mocked(repository.withProjectBuildPathFx).mockImplementation((_request, useFx) =>
@@ -83,11 +86,11 @@ describe("saveEditorProjectBuildFx", () => {
 		);
 		const exported = (await readdir(parent)).find((entry) => entry !== "keep.txt");
 		if (exported === undefined) throw new Error("Expected an exported game directory.");
-		expect(await readFile(join(parent, exported, "game.json"))).toEqual(
-			await readFile(join(source, "game.json")),
+		expect(await readFile(join(parent, exported, "pack.json"))).toEqual(
+			await readFile(join(source, "pack.json")),
 		);
-		expect(await readFile(join(parent, exported, "artwork/item-water.avif"))).toEqual(
-			await readFile(join(source, "artwork/item-water.avif")),
+		expect(await readFile(join(parent, exported, "asset-water.avif"))).toEqual(
+			await readFile(join(source, "asset-water.avif")),
 		);
 		expect(await readFile(join(parent, "keep.txt"), "utf8")).toBe("retained");
 	});

@@ -32,7 +32,7 @@ const publicationFx = (id: string, hash: string) =>
 		const payload = serializeProjectFn(project);
 		const resources = project.resources.map((resource) => ({
 			...resource,
-			url: `https://assets.test/${hash}/${resource.uid}`,
+			version: createHash("sha256").update(hash).update(resource.version).digest("hex"),
 		}));
 		const pack = JSON.stringify({
 			projectId: id,

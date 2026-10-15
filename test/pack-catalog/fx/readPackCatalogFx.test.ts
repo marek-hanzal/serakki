@@ -45,7 +45,6 @@ const packFn = (id: string, title = id) => ({
 			title: "Hero",
 			size: 1,
 			version: "a".repeat(64),
-			url: "https://cdn.test/media/hero.avif",
 		},
 	],
 });

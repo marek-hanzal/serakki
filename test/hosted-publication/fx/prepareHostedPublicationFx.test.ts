@@ -1,3 +1,4 @@
+import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import { createHash } from "node:crypto";
@@ -6,7 +7,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHostedPublicationFx";
 import { HostedPublicationSchema } from "~/hosted-publication/schema/HostedPublicationSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
+import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
 
 const config = GameConfigSchema.parse({
 	meta: {
@@ -48,7 +49,7 @@ describe("hosted publication", () => {
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
 			const root = yield* fs.makeTempDirectoryScoped();
-			const input = yield* writeTestGameDirectoryFx(path.join(root, "source"), config);
+			const input = yield* writeTestGameProjectFx(path.join(root, "source"), config);
 			const alias = path.join(root, "SOURCE");
 			// The regression is specific to case-insensitive filesystems; no aliases are created.
 			if (!(yield* fs.exists(alias))) return;
@@ -85,7 +86,7 @@ describe("hosted publication", () => {
 			const fs = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
 			const root = yield* fs.makeTempDirectoryScoped();
-			const input = yield* writeTestGameDirectoryFx(path.join(root, "source"), config);
+			const input = yield* writeTestGameProjectFx(path.join(root, "source"), config);
 			const before = yield* fs.readFileString(path.join(input, "game.json"));
 			const ancestorFailure = yield* Effect.result(
 				prepareHostedPublicationFx({
@@ -106,7 +107,7 @@ describe("hosted publication", () => {
 			);
 			expect(Result.isFailure(ancestorFailure)).toBe(true);
 			expect(yield* fs.readFileString(path.join(input, "game.json"))).toBe(before);
-			const pendingInput = yield* writeTestGameDirectoryFx(
+			const pendingInput = yield* writeTestGameProjectFx(
 				path.join(root, "publication.pending"),
 				config,
 			);
@@ -139,7 +140,7 @@ describe("hosted publication", () => {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				const input = yield* writeTestGameDirectoryFx(path.join(root, "source"), config);
+				const input = yield* writeTestGameProjectFx(path.join(root, "source"), config);
 				const outputDirectory = path.join(root, "publication");
 				const props = {
 					sources: [
@@ -173,6 +174,9 @@ describe("hosted publication", () => {
 				expect(createHash("sha256").update(manifest).digest("hex")).toBe(
 					game.descriptor.contentHash,
 				);
+				expect(manifest).toBe(
+					yield* fs.readFileString(path.join(input, "build", "pack.json")),
+				);
 				const pack = GamePackSchema.parse(JSON.parse(manifest));
 				expect(
 					yield* fs.readFileString(
@@ -205,7 +209,7 @@ describe("hosted publication", () => {
 				const resource = pack.resources[0];
 				expect(resource?.uid).toBe("hero %A");
 				if (resource === undefined) throw new Error("Published media is missing.");
-				const url = new URL(resource.url);
+				const url = new URL(readHostedResourceUrlFn(game.packUrl, resource));
 				expect(url.origin).toBe(props.origins.public);
 				const bytes = yield* fs.readFile(
 					path.join(outputDirectory, "public", decodeURIComponent(url.pathname.slice(1))),
@@ -241,8 +245,8 @@ describe("hosted publication", () => {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				const input = yield* writeTestGameDirectoryFx(path.join(root, "source"), config);
-				const other = yield* writeTestGameDirectoryFx(path.join(root, "other"), {
+				const input = yield* writeTestGameProjectFx(path.join(root, "source"), config);
+				const other = yield* writeTestGameProjectFx(path.join(root, "other"), {
 					...config,
 					meta: {
 						...config.meta,
@@ -315,8 +319,8 @@ describe("hosted publication", () => {
 						),
 					).toBe(false);
 				expect(firstPack.resources[0]?.version).toBe(otherPack.resources[0]?.version);
-				expect(firstPack.resources[0]?.url).not.toBe(otherPack.resources[0]?.url);
-				yield* writeTestGameDirectoryFx(input, {
+				expect(firstPack.resources).toEqual(otherPack.resources);
+				yield* writeTestGameProjectFx(input, {
 					...config,
 					meta: {
 						...config.meta,
@@ -361,7 +365,7 @@ describe("hosted publication", () => {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				const input = yield* writeTestGameDirectoryFx(path.join(root, "source"), config);
+				const input = yield* writeTestGameProjectFx(path.join(root, "source"), config);
 				const outputDirectory = path.join(root, "publication");
 				const props = {
 					sources: [

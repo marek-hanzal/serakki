@@ -81,7 +81,7 @@ it("unregisters an external game without deleting its project or retiring open r
 	if (game?.resourceSessionId === undefined) throw new Error("Missing resource session");
 	await run(catalog.removeFx("external"));
 	expect(await run(catalog.listFx)).toEqual([]);
-	expect(await readFile(join(source, "game.json"), "utf8")).toContain("external");
+	expect(await readFile(join(source, "pack.json"), "utf8")).toContain("external");
 	expect(catalog.readResourceFn(game.resourceSessionId, "asset-water")).toBeDefined();
 	await run(
 		catalog.releaseResourcesFx("other", [
@@ -99,7 +99,7 @@ it("failed directory admission leaves the registered game unchanged", async () =
 	const catalog = await createCatalog();
 	await run(catalog.importFx(source));
 	const before = await readFile(join(root, "catalog", "directories.json"), "utf8");
-	await writeFile(join(invalid, "items", "water.json"), "broken");
+	await writeFile(join(invalid, "pack.json"), "broken");
 	await expect(run(catalog.importFx(invalid))).rejects.toThrow();
 	expect(await readFile(join(root, "catalog", "directories.json"), "utf8")).toBe(before);
 	expect(await run(catalog.listFx)).toEqual([

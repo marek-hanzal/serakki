@@ -11,6 +11,7 @@ import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBui
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { createArtworkCacheFn } from "~/game-config-resource/fn/createArtworkCacheFn";
+import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { GameValidationError } from "~/game-config-diagnostic/error/GameValidationError";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
@@ -272,7 +273,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 							}),
 						);
 						if (
-							layout.contentHash !== contentHash ||
+							(yield* providePlatformFx(hashGameDirectoryFx(directoryPath))) !==
+								contentHash ||
 							layout.projectRevision !== expectedRevision
 						)
 							return yield* Effect.fail(

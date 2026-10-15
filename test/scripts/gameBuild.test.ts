@@ -62,9 +62,9 @@ if (process.argv.includes("--version")) {
   const project = process.argv[4];
   fs.appendFileSync("build-invocations.jsonl", JSON.stringify({cli: process.env.SERAKKI_TEST_CLI ?? "compiled", project}) + "\\n");
   if (process.env.FAIL_BUILD) process.exit(1);
-  fs.mkdirSync(project + "/build/artwork", { recursive: true });
-  fs.copyFileSync(project + "/game.json", project + "/build/game.json");
-  fs.writeFileSync(project + "/build/artwork/a.avif", "prepared bytes");
+  fs.mkdirSync(project + "/build", { recursive: true });
+  fs.copyFileSync(project + "/game.json", project + "/build/pack.json");
+  fs.writeFileSync(project + "/build/a.avif", "prepared bytes");
 } else process.exit(1);
 `,
 	);
@@ -120,7 +120,7 @@ esac
 mkdir -p "$destination/licenses"
 cp -R .out/desktop/game "$destination/"
 cp .out/desktop/legal/*.md "$destination/licenses/"
-if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/artwork/a.avif"; fi
+if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/a.avif"; fi
 if [[ -n "\${EXTRA_GAME:-}" ]]; then printf stale > "$destination/game/stale.json"; fi
 if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/EULA.md"; fi
 `,
@@ -164,10 +164,10 @@ describe("repository game directory preparation", () => {
 		await runFn("game-build");
 		expect(await callsFn()).toHaveLength(2);
 		expect(
-			JSON.parse(await readFile(join(root, ".out/desktop/game/default/game.json"), "utf8"))
+			JSON.parse(await readFile(join(root, ".out/desktop/game/default/pack.json"), "utf8"))
 				.meta.title,
 		).toBe("Fresh");
-		expect(await readFile(join(root, ".out/desktop/game/default/artwork/a.avif"), "utf8")).toBe(
+		expect(await readFile(join(root, ".out/desktop/game/default/a.avif"), "utf8")).toBe(
 			"prepared bytes",
 		);
 	});
@@ -234,10 +234,10 @@ describe("repository game directory preparation", () => {
 		}
 	});
 	it("packages exact prebuilt trees without requiring authored projects or invoking a build", async () => {
-		await writeFn("release inputs/main/game.json", '{"meta":{"id":"main"}}');
-		await writeFn("release inputs/main/artwork/a.avif", "exact source bytes");
-		await writeFn("release inputs/mini/game.json", '{"meta":{"id":"serakki-mini"}}');
-		await writeFn("release inputs/mini/artwork/a.avif", "exact mini bytes");
+		await writeFn("release inputs/main/pack.json", '{"meta":{"id":"main"}}');
+		await writeFn("release inputs/main/a.avif", "exact source bytes");
+		await writeFn("release inputs/mini/pack.json", '{"meta":{"id":"serakki-mini"}}');
+		await writeFn("release inputs/mini/a.avif", "exact mini bytes");
 		await rm(join(root, "game"), {
 			recursive: true,
 		});
@@ -253,10 +253,7 @@ describe("repository game directory preparation", () => {
 		);
 		expect(
 			await readFile(
-				join(
-					root,
-					".out/desktop/release/linux-unpacked/resources/game/default/artwork/a.avif",
-				),
+				join(root, ".out/desktop/release/linux-unpacked/resources/game/default/a.avif"),
 				"utf8",
 			),
 		).toBe("exact source bytes");

@@ -1,3 +1,4 @@
+import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
@@ -60,10 +61,10 @@ export const createPostgresHostedPublicationFx = Effect.fn("createPostgresHosted
 						{
 							...game.descriptor,
 							config: pack.config,
-							resources: pack.resources.map(({ uid, type, url }) => ({
-								uid,
-								type,
-								url,
+							resources: pack.resources.map((resource) => ({
+								uid: resource.uid,
+								type: resource.type,
+								url: readHostedResourceUrlFn(game.packUrl, resource),
 							})),
 						},
 					];

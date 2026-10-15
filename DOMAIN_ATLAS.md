@@ -110,8 +110,9 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `application-version` | Serakki writer provenance and major-only admission | [`src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts`](src/application-version/fn/readSerakkiVersionIncompatibilityFn.ts) |
 | `game-version` | Project-owned gameplay compatibility | [`src/game-version/schema/VersionSchema.ts`](src/game-version/schema/VersionSchema.ts) |
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](src/filesystem-write/fx/createFilesystemWriteFx.ts) |
-| `game-build` | Optimized same-layout directory output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](src/game-build/fx/buildGameDirectoryFx.ts) |
-| `game-directory` | Canonical compiler admission, resource inventory and current content identity | [`src/game-directory/fx/readGameDirectoryFx.ts`](src/game-directory/fx/readGameDirectoryFx.ts) |
+| `game-build` | Compiled pack, flat media output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](src/game-build/fx/buildGameDirectoryFx.ts) |
+| `game-pack` | Shared compiled configuration schema and semantic admission without delivery locations | [`src/game-pack/schema/GamePackSchema.ts`](src/game-pack/schema/GamePackSchema.ts) |
+| `game-directory` | Compiled pack admission, lazy flat media inventory and artifact verification | [`src/game-directory/fx/readGameDirectoryFx.ts`](src/game-directory/fx/readGameDirectoryFx.ts) |
 | `pack-catalog` | Live distribution storage discovery and channel metadata | [`src/pack-catalog/README.md`](src/pack-catalog/README.md) |
 | `game-catalog` | HTTP catalog, backend directory admission and client resource lifetime | [`src/game-catalog/README.md`](src/game-catalog/README.md) |
 | `game-selector` | Launcher game-list projection across Editor projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](src/game-selector/ui/YourGamesList.tsx) |

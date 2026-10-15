@@ -1,8 +1,8 @@
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { copyGameDirectoryFx } from "~/game-directory/fx/copyGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { FileSystem, Effect, Exit } from "effect";
-import { cp } from "node:fs/promises";
 import { join } from "node:path";
 
 export namespace stageBundledGamesFx {
@@ -33,11 +33,10 @@ export const stageBundledGamesFx = Effect.fn("stageBundledGamesFx")(function* ({
 		input: string,
 		pending: string,
 	) {
-		yield* Effect.tryPromise(() =>
-			cp(input, pending, {
-				recursive: true,
-			}),
-		);
+		yield* copyGameDirectoryFx({
+			input,
+			output: pending,
+		});
 		return yield* readGameDirectoryFx({
 			input: pending,
 			runtime,

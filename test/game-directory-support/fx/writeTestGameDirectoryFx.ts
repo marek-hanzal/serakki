@@ -1,13 +1,12 @@
+import { createHash } from "node:crypto";
 import { Effect, FileSystem, Path } from "effect";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
+import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 
-/** Opaque media placeholders exercise directory admission without invoking native codecs. */
+/** A synthetic compiled artifact; no Editor files are needed for Game admission. */
 export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(function* (
 	root: string,
 	config: GameConfigSchema.Type,
@@ -15,65 +14,45 @@ export const writeTestGameDirectoryFx = Effect.fn("writeTestGameDirectoryFx")(fu
 	version = "1.0",
 	serakki = SerakkiAppVersion,
 ) {
-	const fileSystem = yield* FileSystem.FileSystem;
+	const fs = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
-	const { items, ...game } = config;
-	yield* fileSystem.makeDirectory(path.join(root, "items"), {
+	yield* fs.makeDirectory(root, {
 		recursive: true,
 	});
-	for (const [relative, body] of [
-		[
-			"project.json",
+	const body = "opaque media";
+	const usages = readGameResourceUsagesFn(prepareGameConfigFn(config));
+	const resources = new Map(
+		usages.map(({ resourceUid: uid, resourceType: type }) => [
+			uid,
 			{
-				serakki,
-				revision: 0,
+				uid,
+				type,
+				title: uid,
+				size: Buffer.byteLength(body),
+				version: createHash("sha256").update(body).digest("hex"),
 			},
-		],
-		[
-			"schema.json",
-			GameProjectJsonSchema,
-		],
-		[
-			"game.json",
-			{
-				$schema: "./schema.json",
-				version: parseVersionFn(version),
-				...game,
+		]),
+	);
+	for (const resource of resources.values())
+		yield* fs.writeFileString(path.join(root, readGameResourcePathFn(resource)), body);
+	yield* fs.writeFileString(
+		path.join(root, "pack.json"),
+		JSON.stringify({
+			projectId: packageId,
+			version,
+			serakki,
+			projectRevision: 0,
+			config: {
+				...config,
 				meta: {
-					...game.meta,
+					...config.meta,
 					id: packageId,
 				},
 			},
-		],
-	] as const)
-		yield* fileSystem.writeFileString(path.join(root, relative), JSON.stringify(body));
-	for (const item of Object.values(items))
-		yield* fileSystem.writeFileString(
-			path.join(root, "items", `${encodeGameProjectFileStemFn(item.uid)}.json`),
-			JSON.stringify({
-				$schema: "../schema.json",
-				item,
-			}),
-		);
-	const usages = readGameResourceUsagesFn(prepareGameConfigFn(config));
-	for (const { resourceUid: uid, resourceType: type } of usages) {
-		const resourceRoot = path.join(root, type);
-		yield* fileSystem.makeDirectory(resourceRoot, {
-			recursive: true,
-		});
-		yield* fileSystem.writeFileString(
-			path.join(
-				resourceRoot,
-				`${uid}.${type === "music" || type === "sfx" ? "ogg" : "avif"}`,
-			),
-			"opaque media",
-		);
-		yield* fileSystem.writeFileString(
-			path.join(resourceRoot, `${uid}.json`),
-			JSON.stringify({
-				title: uid,
-			}),
-		);
-	}
+			resources: [
+				...resources.values(),
+			],
+		}),
+	);
 	return root;
 });

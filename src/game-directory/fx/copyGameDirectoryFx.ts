@@ -1,0 +1,33 @@
+import { Effect, FileSystem, Path } from "effect";
+import { readGameDirectoryFx } from "./readGameDirectoryFx";
+import { hashGameDirectoryFx } from "./hashGameDirectoryFx";
+import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
+
+/** Copies only a pack and its declared bodies, then verifies the copied artifact. */
+export const copyGameDirectoryFx = Effect.fn("copyGameDirectoryFx")(function* ({
+	input,
+	output,
+}: {
+	readonly input: string;
+	readonly output: string;
+}) {
+	const fileSystem = yield* FileSystem.FileSystem;
+	const path = yield* Path.Path;
+	const directory = yield* readGameDirectoryFx({
+		input,
+	});
+	yield* fileSystem.makeDirectory(output, {
+		recursive: true,
+	});
+	for (const relative of [
+		"pack.json",
+		...directory.resources.map(readGameResourcePathFn),
+	])
+		yield* fileSystem.copyFile(
+			path.join(directory.root, relative),
+			path.join(output, relative),
+		);
+	if ((yield* hashGameDirectoryFx(output)) !== directory.contentHash)
+		return yield* Effect.fail(new Error("The copied game differs from its admitted pack."));
+	return directory;
+});

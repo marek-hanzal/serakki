@@ -159,7 +159,12 @@ const runReplayFx = Effect.fn("runReplayFx")(function* ({
 					Effect.flatMap((json) =>
 						Effect.try({
 							try: () => GameIncidentSnapshotSchema.parse(JSON.parse(json)),
-							catch: (cause) => cause,
+							catch: (cause) =>
+								cause instanceof Error
+									? cause
+									: new Error("Invalid replay snapshot.", {
+											cause,
+										}),
 						}),
 					),
 					Effect.tap((captured) => admitSerakkiVersionFx("Game", captured.serakki)),

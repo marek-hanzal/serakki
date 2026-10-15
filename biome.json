@@ -10,6 +10,7 @@
 		"includes": [
 			"**/*",
 			"!game/schema.json",
+			"!game/*/build",
 			"!**/.out",
 			"!**/dist",
 			"!**/.output",

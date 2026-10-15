@@ -1,3 +1,4 @@
+import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
@@ -35,8 +36,12 @@ export const createDemoGameFx = Effect.fn("createDemoGameFx")(
 					resource,
 				]),
 			);
-			const getResourceUrlFn: PlayableGame["getResourceUrlFn"] = (uid) =>
-				resourcesByUid.get(uid)?.url ?? "";
+			const getResourceUrlFn: PlayableGame["getResourceUrlFn"] = (uid) => {
+				const resource = resourcesByUid.get(uid);
+				return resource === undefined
+					? ""
+					: readHostedResourceUrlFn(websitePlayground.packUrl, resource);
+			};
 			const scope = yield* Scope.make();
 			const acquireFx = Effect.gen(function* () {
 				const config = prepareGameConfigFn(

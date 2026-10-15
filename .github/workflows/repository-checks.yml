@@ -86,7 +86,9 @@ jobs:
       - name: Restore prepared website visuals
         if: matrix.command == 'check'
         id: website-media
-        uses: ./.github/actions/website-media-cache
+        uses: ./.github/actions/artwork-cache
+        with:
+          project: game/serakki-web
 
       - name: Run repository gate
         run: |
@@ -100,7 +102,7 @@ jobs:
         if: matrix.command == 'check' && steps.website-media.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: .out/cache/website-media
+          path: game/serakki-web/.serakki-cache/artwork
           key: ${{ steps.website-media.outputs.cache-primary-key }}
 
   tests:

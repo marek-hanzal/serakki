@@ -4,7 +4,7 @@
   <img src="game/serakki/image/t7gotajnzi1aokgvtn405yng.avif" alt="Serakki logo with winged unicorns and magical machinery" width="100%" />
 </p>
 
-Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable projects and test them on the same engine players use. Game opens those project directories directly; Build produces an optimized copy in the same layout.
+Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable projects and test them on the same engine players use. Build compiles private Editor projects into one pack.json and flat media files, shared by desktop and web Game.
 
 The [hosted My, Game and Studio applications](web/README.md) reuse that engine and Editor with PostgreSQL persistence. [Development](DEVELOPMENT.md) owns local preview and deployment commands.
 

@@ -70,8 +70,7 @@ const pack = GamePackSchema.parse({
 			type: "image",
 			title: "Hero",
 			size: 4,
-			version: "asset-hash",
-			url: "https://pack.example.test/public/website-fixture/media/asset.avif",
+			version: "a".repeat(64),
 		},
 	],
 });
@@ -93,7 +92,9 @@ describe("website pack admission", () => {
 		try {
 			expect(demo.game.config.meta.board.width).toBe(2);
 			expect(demo.game.config.start.spaces[0]?.templateUid).toBe("website-demo");
-			expect(demo.game.getResourceUrlFn("hero")).toBe(pack.resources[0]?.url);
+			expect(demo.game.getResourceUrlFn("hero")).toBe(
+				"https://pack.example.test/public/website-fixture/releases/release/hero.avif",
+			);
 			expect(demo.game.resources).toEqual(pack.resources);
 			const seed = await Effect.runPromise(createEditorDemoSeedFx());
 			expect(seed.projects[0]?.revision).toBe(7);
@@ -103,7 +104,7 @@ describe("website pack admission", () => {
 			});
 			expect(seed.projects[0]?.config.start.spaces[0]?.templateUid).toBe("authored-start");
 			expect(seed.resources[0]?.source).toEqual({
-				url: pack.resources[0]?.url,
+				url: "https://pack.example.test/public/website-fixture/releases/release/hero.avif",
 			});
 			expect(fetchFn.mock.calls.map(([url]) => url)).toEqual([
 				playground.packUrl,

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { z } from "zod";
+import { encodeGameProjectFileStemFn } from "../../../../src/game-config-source/fn/encodeGameProjectFileStemFn.ts";
 import { IdSchema } from "../../../../src/game-value/schema/IdSchema.ts";
 
 const moduleId = "virtual:registration-artwork";
@@ -17,10 +18,11 @@ const ArtworkPublicationSchema = z.looseObject({
 	resources: z.array(
 		z.looseObject({
 			uid: IdSchema,
-			version: z.string().regex(/^[a-f0-9]{64}$/),
 		}),
 	),
 });
+
+const buildRoot = fileURLToPath(new URL("../../../../game/serakki-web/build/", import.meta.url));
 
 const roles = {
 	portal: "world-homeland-portal",
@@ -29,7 +31,7 @@ const roles = {
 	lantern: "world-lantern",
 };
 
-/** Bundle selected existing renditions; My never imports the site's application or ships its game. */
+/** Bundle selected exact Build bodies; My never imports the site's application or ships its game. */
 export const registrationArtworkPlugin: Plugin = {
 	name: "serakki:registration-artwork",
 	resolveId(id) {
@@ -48,11 +50,7 @@ export const registrationArtworkPlugin: Plugin = {
 				const resource = publication.resources.find((entry) => entry.uid === uid);
 				if (resource === undefined)
 					throw new Error(`Missing registration artwork: ${role}.`);
-				const path = join(
-					preparedRoot,
-					"pack/serakki-web/media",
-					`${resource.version}.avif`,
-				);
+				const path = join(buildRoot, `${encodeGameProjectFileStemFn(resource.uid)}.avif`);
 				return `export { default as ${name} } from ${JSON.stringify(`${path}?url`)};`;
 			})
 			.join("\n");

@@ -1,6 +1,6 @@
 # Game directory catalog
 
-The Game reads the same portable tree as the Editor. [CONFIG.md](../../CONFIG.md) owns that layout. This domain owns catalog projections, external registrations, admitted configuration, and resource URL sessions.
+Game reads only compiled pack.json and its flat UID-named media; Editor projects are private authoring inputs. [CONFIG.md](../../CONFIG.md) owns that layout. This domain owns catalog projections, external registrations, admitted configuration, and resource URL sessions.
 
 | Owner | Responsibility |
 | --- | --- |
@@ -18,7 +18,7 @@ These are behavior and lifecycle edges. Catalog descriptors are projections, not
 
 Bundled `default/` designates the default slot. Additional games live under `additional/<encoded packageId>/`. Identity comes only from compiled `config.meta.id`. Duplicate identities within one source reject admission; a registered external directory overrides the matching bundled identity and inherits its default designation. A different game cannot become default merely by registration.
 
-External registration records only root paths in `game/games/directories.json`; it copies no game files. Removing a registration preserves the selected source directory. Runtime admission rejects Game content in Mini before load. Source/config/sidecar and reference admission reuse the existing compiler; media bodies remain opaque until consumed.
+External registration records only root paths in `game/games/directories.json`; it copies no game files. Removing a registration preserves the selected source directory. Runtime admission rejects Game content in Mini before load. Compiled-config semantics and typed references use common pack admission; media bodies remain opaque until consumed.
 
 ## Resource lifetime
 

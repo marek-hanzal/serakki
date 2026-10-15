@@ -1,3 +1,6 @@
+import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
+import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
+import { vi } from "vitest";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
@@ -40,53 +43,51 @@ const config = GameConfigSchema.parse({
 	items: {},
 });
 
-describe("game directory admission", () => {
+describe("compiled game admission", () => {
 	it.effect(
-		"reads opaque media without decoding and keeps authoring extras outside exact identity",
+		"rejects private Editor sources and never discovers them or opens media on Game load",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
-				yield* writeTestGameDirectoryFx(root, config);
-				const before = yield* readGameDirectoryFx({
-					input: root,
-				});
-				expect(before.resources).toMatchObject([
-					{
-						uid: "hero",
-						type: "image",
-						metadata: {
-							title: "hero",
-						},
-					},
-				]);
-				yield* fs.makeDirectory(path.join(root, "notes"));
-				yield* fs.writeFileString(path.join(root, "notes", "note.json"), "authoring only");
+				yield* writeTestGameProjectFx(root, config);
 				expect(
-					(yield* readGameDirectoryFx({
-						input: root,
-					})).contentHash,
-				).toBe(before.contentHash);
-				yield* fs.writeFileString(
-					path.join(root, "image", "hero.json"),
-					JSON.stringify({
-						title: "Changed",
+					(yield* Effect.result(
+						readGameDirectoryFx({
+							input: root,
+						}),
+					))._tag,
+				).toBe("Failure");
+				yield* writeTestGameDirectoryFx(root, config);
+				yield* fs.writeFileString(path.join(root, "game.json"), "invalid Editor source");
+				yield* fs.remove(path.join(root, "hero.avif"));
+				const readFn = vi.fn(fs.readFile);
+				const discoverFn = vi.fn(fs.readDirectory);
+				const loaded = yield* readGameDirectoryFx({
+					input: root,
+				}).pipe(
+					Effect.provideService(FileSystem.FileSystem, {
+						...fs,
+						readFile: readFn,
+						readDirectory: discoverFn,
 					}),
 				);
-				expect(
-					(yield* readGameDirectoryFx({
-						input: root,
-					})).contentHash,
-				).not.toBe(before.contentHash);
+				expect(loaded.config.meta.id).toBe(config.meta.id);
+				expect(readFn.mock.calls.map(([file]) => path.basename(file))).toEqual([
+					"pack.json",
+				]);
+				expect(discoverFn).not.toHaveBeenCalled();
+				expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
 	it.effect(
-		"rejects incompatible runtime and incorrectly addressed package before a game is loaded",
+		"rejects wrong runtime, identity, semantic references and writer major before exposing game input",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
+				const path = yield* Path.Path;
 				const root = yield* fs.makeTempDirectoryScoped();
 				yield* writeTestGameDirectoryFx(root, config);
 				expect(
@@ -103,47 +104,76 @@ describe("game directory admission", () => {
 					},
 				});
 				expect(
-					yield* Effect.result(
+					(yield* Effect.result(
 						readGameDirectoryFx({
 							input: root,
 							expectedPackageId: "another",
 						}),
+					))._tag,
+				).toBe("Failure");
+				const pack = JSON.parse(yield* fs.readFileString(path.join(root, "pack.json")));
+				pack.resources[0].type = "artwork";
+				yield* fs.writeFileString(path.join(root, "pack.json"), JSON.stringify(pack));
+				expect(
+					yield* Effect.result(
+						readGameDirectoryFx({
+							input: root,
+						}),
 					),
 				).toMatchObject({
 					_tag: "Failure",
+					failure: {
+						_tag: "GameValidationError",
+					},
+				});
+				yield* writeTestGameDirectoryFx(
+					root,
+					config,
+					config.meta.id,
+					"1.0",
+					`${Number(SerakkiAppVersion.split(".")[0]) + 1}.0.0`,
+				);
+				expect(
+					yield* Effect.result(
+						readGameDirectoryFx({
+							input: root,
+						}),
+					),
+				).toMatchObject({
+					_tag: "Failure",
+					failure: {
+						_tag: "SerakkiVersionIncompatibleError",
+					},
 				});
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
-	it.effect("admits only compatible writer major before exposing configuration or media", () =>
-		Effect.gen(function* () {
-			const fs = yield* FileSystem.FileSystem;
-			const root = yield* fs.makeTempDirectoryScoped();
-			const major = Number(SerakkiAppVersion.split(".")[0]);
-			yield* writeTestGameDirectoryFx(
-				root,
-				config,
-				config.meta.id,
-				"1.0",
-				`${major + 1}.0.0`,
-			);
-			expect(
-				yield* Effect.result(
-					readGameDirectoryFx({
+	it.effect(
+		"pins pack metadata and verifies media bytes only at the explicit artifact boundary",
+		() =>
+			Effect.gen(function* () {
+				const fs = yield* FileSystem.FileSystem;
+				const path = yield* Path.Path;
+				const root = yield* fs.makeTempDirectoryScoped();
+				yield* writeTestGameDirectoryFx(root, config);
+				const before = yield* hashGameDirectoryFx(root);
+				yield* fs.writeFileString(path.join(root, "unrelated.json"), "ignored");
+				expect(yield* hashGameDirectoryFx(root)).toBe(before);
+				yield* fs.writeFileString(path.join(root, "hero.avif"), "edited media");
+				expect(
+					(yield* readGameDirectoryFx({
 						input: root,
-					}),
-				),
-			).toMatchObject({
-				_tag: "Failure",
-				failure: {
-					_tag: "GameValidationError",
-					diagnostics: expect.arrayContaining([
-						expect.objectContaining({
-							issueCode: "serakki-version-incompatible",
-						}),
-					]),
-				},
-			});
-		}).pipe(Effect.provide(NodeServices.layer)),
+					})).contentHash,
+				).toBe(before);
+				expect((yield* Effect.result(hashGameDirectoryFx(root)))._tag).toBe("Failure");
+				const pack = JSON.parse(yield* fs.readFileString(path.join(root, "pack.json")));
+				pack.resources[0].title = "Changed";
+				yield* fs.writeFileString(path.join(root, "pack.json"), JSON.stringify(pack));
+				expect(
+					(yield* readGameDirectoryFx({
+						input: root,
+					})).contentHash,
+				).not.toBe(before);
+			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 });

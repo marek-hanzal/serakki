@@ -68,12 +68,12 @@ const uploadFn = () => harness.runFn("package", "Upload installers directly to r
 describe("release publication boundary", () => {
 	it("transports exact canonical game files through the internal tar handoff", async () => {
 		const source = join(harness.root, ".out/desktop/game/default");
-		await mkdir(join(source, "artwork"), {
+		await mkdir(source, {
 			recursive: true,
 		});
-		await writeFile(join(source, "game.json"), "canonical config");
+		await writeFile(join(source, "pack.json"), "canonical config");
 		await writeFile(
-			join(source, "artwork/a.avif"),
+			join(source, "a.avif"),
 			Buffer.from([
 				0,
 				255,
@@ -93,8 +93,8 @@ describe("release publication boundary", () => {
 		});
 		await harness.runFn("package", "Restore the canonical game directory");
 		const restored = join(harness.root, ".release/game/default");
-		expect(await readFile(join(restored, "game.json"), "utf8")).toBe("canonical config");
-		expect(await readFile(join(restored, "artwork/a.avif"))).toEqual(
+		expect(await readFile(join(restored, "pack.json"), "utf8")).toBe("canonical config");
+		expect(await readFile(join(restored, "a.avif"))).toEqual(
 			Buffer.from([
 				0,
 				255,

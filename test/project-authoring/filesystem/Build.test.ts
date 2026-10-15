@@ -233,12 +233,9 @@ describe("filesystem Editor project build", () => {
 			revision: project.revision,
 		});
 		expect((await readdir(join(root, "build"))).sort()).toEqual([
-			"artwork",
-			"game.json",
-			"image",
-			"items",
-			"project.json",
-			"schema.json",
+			"hero.avif",
+			"item-water.avif",
+			"pack.json",
 		]);
 		expect(await readFile(join(root, ".gitignore"), "utf8")).toContain("/build/\n");
 		const content = await Effect.runPromise(
@@ -296,7 +293,7 @@ describe("filesystem Editor project build", () => {
 				projectId: project.projectId,
 			}),
 		);
-		await writeFile(join(root, "build", "image", "hero.avif"), "changed image bytes");
+		await writeFile(join(root, "build", "hero.avif"), "changed image bytes");
 
 		await expect(
 			Effect.runPromise(
@@ -312,7 +309,7 @@ describe("filesystem Editor project build", () => {
 		).rejects.toMatchObject({
 			operation: "read-project-build",
 			cause: expect.objectContaining({
-				message: "The current Editor build does not match the requested artifact.",
+				message: "Built resource hero differs from its pack.",
 			}),
 		});
 		expect(await readFile(join(root, ".gitignore"), "utf8")).toBe("custom-output/\n");
@@ -447,7 +444,7 @@ describe("filesystem Editor project build", () => {
 		).rejects.toMatchObject({
 			operation: "build-project",
 		});
-		expect(await readdir(join(root, "build"))).toContain("game.json");
+		expect(await readdir(join(root, "build"))).toContain("pack.json");
 		await expect(
 			Effect.runPromise(
 				repository.buildProjectFx({

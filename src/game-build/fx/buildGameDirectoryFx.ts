@@ -2,9 +2,12 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { copyFile, writeFile } from "node:fs/promises";
 import { Effect, FileSystem, Path } from "effect";
-import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
-import { hashGameDirectoryFx } from "~/game-directory/fx/hashGameDirectoryFx";
-import { collectSourceFilesFx } from "~/game-config-source/fx/collectSourceFilesFx";
+import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
+import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
+import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
+import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
+import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { createArtworkCacheFn } from "~/game-config-resource/fn/createArtworkCacheFn";
@@ -54,7 +57,7 @@ const writeBuildFileFx = Effect.fn("buildGameDirectoryFx.writeBuildFileFx")(func
 	});
 });
 
-/** Produces the same portable source layout, preserving originals and unchanged output files. */
+/** Compiles private Editor sources into one configuration and flat media inventory. */
 export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* ({
 	input,
 	skipValidation,
@@ -62,22 +65,27 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 }: buildGameDirectoryFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
-	const directory = yield* readGameDirectoryFx({
-		input,
+	const root = yield* fileSystem.realPath(path.resolve(input));
+	const compilation = yield* compileGameDirectoryFx({
+		input: root,
 		skipValidation,
 	});
-	const root = directory.root;
+	const config = yield* assertGameConfigValidFx(compilation);
+	const identity = compilation.projectIdentity;
+	if (identity === undefined)
+		return yield* Effect.fail(new Error("The project has no identity."));
+	const manifestSource = yield* fileSystem.readFileString(path.join(root, "project.json"));
+	const manifest = yield* Effect.try(() =>
+		GameProjectManifestSchema.parse(JSON.parse(manifestSource)),
+	);
 	const build = path.join(root, "build");
 	const cache = visualCache ?? createArtworkCacheFn(root);
-	const sourceFiles = yield* collectSourceFilesFx({
-		input: root,
-	});
 	const musicUids = new Set(
-		readGameResourceUsagesFn(prepareGameConfigFn(directory.config))
+		readGameResourceUsagesFn(prepareGameConfigFn(config))
 			.filter((usage) => usage.resourceType === "music")
 			.map((usage) => usage.resourceUid),
 	);
-	const resources = directory.resources.filter(
+	const resources = compilation.resources.filter(
 		(resource) => resource.type !== "music" || musicUids.has(resource.uid),
 	);
 	const artworkSources = new Map<string, string>();
@@ -123,27 +131,13 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 	const files: Array<{
 		readonly source: string | Buffer;
 		readonly relative: string;
-	}> = [
-		...[
-			path.join(root, "project.json"),
-			path.join(root, "schema.json"),
-			...sourceFiles.json,
-		].map((source) => ({
-			source,
-			relative: path.relative(root, source),
-		})),
-	];
+	}> = [];
 	for (const resource of resources) {
 		const key = artworkKeys.get(resource.path);
 		const prepared = key === undefined ? undefined : artwork.get(key);
 		files.push({
 			source: prepared?.source ?? resource.path,
-			relative: path.relative(root, resource.path),
-		});
-		const sidecar = path.join(path.dirname(resource.path), `${resource.uid}.json`);
-		files.push({
-			source: sidecar,
-			relative: path.relative(root, sidecar),
+			relative: readGameResourcePathFn(resource),
 		});
 	}
 	yield* fileSystem.makeDirectory(build, {
@@ -157,27 +151,70 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 			concurrency: ResourceProcessingConcurrency,
 		},
 	);
-	const desired = new Set(files.map(({ relative }) => path.normalize(relative)));
-	for (const relative of yield* fileSystem.readDirectory(build, {
+	const inventory = yield* Effect.forEach(
+		resources,
+		(resource) =>
+			Effect.gen(function* () {
+				const target = path.join(build, readGameResourcePathFn(resource));
+				const metadata = yield* readResourceMetadataFx(
+					path.join(path.dirname(resource.path), `${resource.uid}.json`),
+				);
+				return {
+					uid: resource.uid,
+					type: resource.type,
+					title: metadata.title,
+					size: Number((yield* fileSystem.stat(target)).size),
+					version: yield* hashFileFx(target),
+				};
+			}),
+		{
+			concurrency: ResourceProcessingConcurrency,
+		},
+	);
+	const { $schema: _schema, ...compiledConfig } = config;
+	const pack = yield* Effect.try(() =>
+		GamePackSchema.parse({
+			projectId: config.meta.id,
+			version: identity.version,
+			serakki: manifest.serakki,
+			projectRevision: manifest.revision,
+			config: compiledConfig,
+			resources: inventory,
+		}),
+	);
+	const serialized = Buffer.from(JSON.stringify(pack));
+	yield* writeBuildFileFx(serialized, path.join(build, "pack.json"));
+	const desired = new Set([
+		"pack.json",
+		...files.map(({ relative }) => relative),
+	]);
+	const entries = (yield* fileSystem.readDirectory(build, {
 		recursive: true,
-	})) {
-		if (desired.has(path.normalize(relative))) continue;
+	})).sort((left, right) => right.length - left.length);
+	for (const relative of entries) {
+		if (desired.has(relative)) continue;
 		const target = path.join(build, relative);
-		if ((yield* fileSystem.stat(target)).type === "File") yield* fileSystem.remove(target);
+		const info = yield* fileSystem.stat(target);
+		if (
+			info.type === "File" ||
+			(info.type === "Directory" && (yield* fileSystem.readDirectory(target)).length === 0)
+		)
+			yield* fileSystem.remove(target, {
+				recursive: info.type === "Directory",
+			});
 	}
-	let bytes = 0;
-	for (const { relative } of files)
-		bytes += Number((yield* fileSystem.stat(path.join(build, relative))).size);
+	const bytes =
+		serialized.byteLength + inventory.reduce((total, resource) => total + resource.size, 0);
 	return {
 		input: root,
 		build,
-		packageId: directory.packageId,
-		projectRevision: directory.projectRevision,
-		version: directory.version,
-		json: directory.json,
+		packageId: config.meta.id,
+		projectRevision: manifest.revision,
+		version: identity.version,
+		json: compilation.json,
 		resources: resources.length,
 		bytes,
-		contentHash: yield* hashGameDirectoryFx(build),
-		diagnostics: directory.diagnostics,
+		contentHash: createHash("sha256").update(serialized).digest("hex"),
+		diagnostics: compilation.diagnostics,
 	} as const;
 });

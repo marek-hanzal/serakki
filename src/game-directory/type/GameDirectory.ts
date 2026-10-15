@@ -3,7 +3,7 @@ import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/Game
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import type { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 
-/** One admitted current-format game directory; media bodies remain opaque. */
+/** One admitted compiled game; media bodies remain lazy and outside configuration. */
 export interface GameDirectory {
 	readonly root: string;
 	readonly config: GameConfigSchema.Type;
@@ -15,6 +15,7 @@ export interface GameDirectory {
 	readonly resources: ReadonlyArray<
 		ResourceDescriptorSchema.Type & {
 			readonly size: number;
+			readonly version: string;
 			readonly metadata: ResourceMetadataSchema.Type;
 		}
 	>;

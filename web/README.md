@@ -72,10 +72,9 @@ credentials enter build tools. `site` retains the existing `website-*` commands.
 uses the same [`pack producer`](../src/hosted-publication/fx/writeHostedPackFx.ts)
 as the landing page. Game and Site ship clients; hosted gameplay media/manifests
 live separately in `.out/web/<environment>/<channel>`. Each project has
-`<encoded-project-id>/media/<body-hash>.<extension>` and immutable
-`releases/<manifest-hash>/pack.json` beneath that same project prefix. Config
-changes create a new small manifest without changing media addresses. Identical
-media is deduplicated within a project, preserving future project access scopes.
+`<encoded-project-id>/releases/<pack-hash>/pack.json` and flat encoded-UID media
+beside it, exactly like a native build. Pack configuration and resource metadata
+contain no URLs. Delivery resolves known filenames against the pack directory.
 The API stores active catalog descriptors and pack URLs; reading a game fetches
 and validates its exact manifest with the shared
 [`reader`](../src/game-pack/fx/readGamePackFx.ts). The landing uses that reader
@@ -121,7 +120,7 @@ Distribution has three independent Storage/Pull Zones in each environment:
 Dev inserts `.dev` before `.serakki.dev`. Every hostname serves only its own
 storage; the generated Bunny hostname has the same token policy. Public and
 community origins contain no premium files. Channel roots use the same
-project/media/release layout, without `/public` or `/protected` path prefixes.
+project/release layout with flat UID media, without `/public` or `/protected` path prefixes.
 Terraform replaces the previous mixed `pack.*` infrastructure; content is rebuilt
 and uploaded, with no migration or compatibility aliases. Premium token issuance,
 license checks and claims are the next access-flow change.

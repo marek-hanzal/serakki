@@ -1,3 +1,5 @@
+import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
+import { readHostedResourceUrlFn } from "../fn/readHostedResourceUrlFn";
 import { createHash } from "node:crypto";
 import { Effect, FileSystem, Option, Path } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
@@ -148,13 +150,14 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 				recursive: true,
 			});
 			yield* fileSystem.copyFile(
-				path.join(pending, channel, stem, "media", `${cover.version}.avif`),
+				path.join(pending, channel, stem, "releases", hash, readGameResourcePathFn(cover)),
 				path.join(pending, channel, "catalog", `${cover.version}.avif`),
 			);
 		}
-		const iconUrl = resources.find(
+		const icon = resources.find(
 			({ uid, type }) => uid === pack.config.resources.icon && type === "artwork",
-		)?.url;
+		);
+		const iconUrl = icon === undefined ? undefined : readHostedResourceUrlFn(url, icon);
 		games.push({
 			descriptor: {
 				packageId: pack.projectId,

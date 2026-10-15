@@ -324,27 +324,20 @@ native packaging reuses exact handoffs.
 The Linux App gate and Website delivery restore this project through the shared
 original-media action. A miss fetches the selected project bodies without removing
 the caller's other sparse sources; native checks and test shards retain no game tree.
-The App gate and Website delivery restore the same `.out/cache/website-media`
-conversion cache through `.github/actions/website-media-cache` and save exact misses.
+The App gate restores and saves ordinary
+`game/serakki-web/.serakki-cache/artwork` through the shared Artwork cache action.
 Every run still validates current config and builds its browser outputs.
 
-Web preparation runs the same config compiler/reference validation as `game validate`,
-then publishes browser input and media directly from the project under
-`.out/website-playground`. Both desktop
-and mobile use its illustrations; Boards, production and the browser Editor use
-the compiled gameplay catalog. Imported media is trusted. Web visuals use one lossy
-AVIF profile at quality 60, effort 2 and 4:4:4, directly from the authored sources.
-Each visual has one published AVIF shared by both page compositions and browser
-demos. Board Artwork is capped at 512px; Images retain source dimensions. CSS
-owns displayed sizes, without `srcset` or generated size variants. Audio is copied
-unchanged. This website policy does not change authored files or desktop delivery.
-Outputs reuse `.out/cache/website-media/renditions`, keyed by source bytes, recipe,
-web policy fingerprint and Sharp/codec versions. Preparation logs validation, media
-and total durations plus encode hit/miss and original audio copy counts.
+Web preparation builds the private project through the ordinary game builder and
+publishes that exact pack.json and flat media under `.out/website-playground`.
+Desktop, hosted Mini and the landing use the same compiled configuration schema
+and media filenames. Publication performs no image conversion or config
+serialization. Artwork keeps the Build 512px ceiling; Images and audio keep source
+bytes. Document-specific social images and favicons remain separate website assets.
 Game resource preparation and website media publication run at most four
 resource operations concurrently, retaining source order. Accepted native writes
 settle before a failed or interrupted batch returns. Game Build prepares
-`build/` in the same portable format and preserves unchanged output files.
+`build/` as one compiled pack.json plus flat UID-named media and preserves unchanged output files. Editor projects remain private authoring inputs; Game only accepts Build output.
 It removes obsolete output files after preparing the current source set.
 Keep project sources unchanged and do not overlap builds or authoring writes
 until Build settles; it uses no project lock. A failed build may leave partial
@@ -369,7 +362,7 @@ Each command builds `game/serakki-web` and all hosted targets, shows Terraform's
 interactive plan, applies it, uploads changed assets before changed HTML, then purges the four
 frontend and Pack pull zones. Keep one deployment running at a time across both environments.
 Run `argc web-smoke <environment>` and `argc api-smoke <environment>` afterward.
-Local website builds reuse `.out/cache/website-media`; each entry validates its
-source, recipe and checksum before reuse. Source pushes and game releases do not
+Local website builds reuse the project's ordinary `.serakki-cache/artwork`;
+there is no separate game-media rendition cache. Source pushes and game releases do not
 publish web targets. The site assumes origin-root hosting at
 https://serakki.dev/; subpath hosting requires coordinated URL/base/SEO changes.

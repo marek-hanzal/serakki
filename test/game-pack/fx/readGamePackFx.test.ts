@@ -1,3 +1,4 @@
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createHash } from "node:crypto";
 import { Effect, Fiber } from "effect";
 import { describe, expect, it, vi } from "vitest";
@@ -7,7 +8,7 @@ import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 const pack = {
 	projectId: "fixture",
 	version: "1.0",
-	serakki: "1.0",
+	serakki: SerakkiAppVersion,
 	projectRevision: 0,
 	config: GameConfigSchema.parse({
 		meta: {
@@ -23,13 +24,34 @@ const pack = {
 		resources: {
 			hero: "hero",
 		},
-		templates: [],
+		templates: [
+			{
+				uid: "initial",
+				title: "Initial",
+				width: 1,
+				height: 1,
+				board: [],
+			},
+		],
 		start: {
 			currentSpace: 0,
-			spaces: [],
+			spaces: [
+				{
+					space: 0,
+					templateUid: "initial",
+				},
+			],
 		},
 	}),
-	resources: [],
+	resources: [
+		{
+			uid: "hero",
+			type: "image",
+			title: "Hero",
+			size: 1,
+			version: "a".repeat(64),
+		},
+	],
 };
 const body = JSON.stringify(pack);
 const expectedHash = createHash("sha256").update(body).digest("hex");

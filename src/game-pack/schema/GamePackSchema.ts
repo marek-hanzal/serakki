@@ -2,18 +2,20 @@ import { z } from "zod";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
+import { VersionSchema } from "~/game-version/schema/VersionSchema";
 
-/** One immutable hosted game release; media bodies live at independently addressed URLs. */
+/** Compiled game configuration shared by native and hosted readers; delivery owns locations. */
 export const GamePackSchema = z
 	.strictObject({
 		projectId: IdSchema,
-		version: z.string().min(1),
-		serakki: z.string().min(1),
+		version: VersionSchema,
+		serakki: SerakkiVersionSchema,
 		projectRevision: z.number().int().nonnegative(),
 		config: GameConfigSchema,
 		resources: z.array(
 			ProjectResourceSchema.extend({
-				url: z.url(),
+				version: z.string().regex(/^[a-f0-9]{64}$/),
 			}),
 		),
 	})

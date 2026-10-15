@@ -1,3 +1,6 @@
+import { Effect } from "effect";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -17,7 +20,12 @@ afterEach(async () => harness.close());
 
 describe("repository game directory utility boundary", () => {
 	it("passes explicit source and creation destination through the source CLI", async () => {
-		const source = await harness.createExternalProject("chosen-game");
+		const project = await harness.createExternalProject("chosen-game");
+		const { build: source } = await Effect.runPromise(
+			buildGameDirectoryFx({
+				input: project,
+			}).pipe(Effect.provide(NodeServices.layer)),
+		);
 		const output = join(harness.temporaryDirectory, "nested", "selected-output");
 		await execFileFn(process.execPath, [
 			"node_modules/tsx/dist/cli.mjs",
@@ -31,8 +39,8 @@ describe("repository game directory utility boundary", () => {
 		expect(await readdir(output)).toEqual([
 			"default",
 		]);
-		expect(await readFile(join(output, "default/game.json"))).toEqual(
-			await readFile(join(source, "game.json")),
+		expect(await readFile(join(output, "default/pack.json"))).toEqual(
+			await readFile(join(source, "pack.json")),
 		);
 	}, 15_000);
 });

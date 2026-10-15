@@ -1,3 +1,4 @@
+import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { WebsitePlaygroundSchema } from "../schema/WebsitePlaygroundSchema";
 
 /** The website build has already verified every placement and resource reference. */
@@ -10,7 +11,12 @@ const resources = new Map(
 	]),
 );
 
-export const readWebsiteResourceUrlFn = (uid: string): string => resources.get(uid)?.url ?? "";
+export const readWebsiteResourceUrlFn = (uid: string): string => {
+	const resource = resources.get(uid);
+	return resource === undefined
+		? ""
+		: readHostedResourceUrlFn(websitePlayground.packUrl, resource);
+};
 
 export const readWebsiteImageSourceFn = (
 	role: keyof WebsitePlaygroundSchema.Type["images"],

@@ -34,7 +34,7 @@ run_repo_utils() {
 selected_game_directory() {
 	local directory
 	directory="${argc_project:-game/serakki}/build"
-	if [[ ! -f "$directory/game.json" ]]; then
+	if [[ ! -f "$directory/pack.json" ]]; then
 		echo "Expected a built game directory at $directory." >&2
 		return 1
 	fi
@@ -42,7 +42,7 @@ selected_game_directory() {
 }
 
 bundled_game_directory() {
-	if [[ ! -f .out/desktop/game/default/game.json ]]; then
+	if [[ ! -f .out/desktop/game/default/pack.json ]]; then
 		echo "Expected a staged default game directory." >&2
 		return 1
 	fi
@@ -1062,7 +1062,6 @@ platform-check() {
 		test/game-config-source/fx/collectSourceFilesFx.test.ts \
 		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
 		test/resource-authoring/fx/withEditorResourceUploadsFx.test.ts \
-		test/game-config-resource/fx/prepareCachedVisualResourceFx.test.ts \
 		test/game-config-resource/fx/prepareGameArtworkFx.test.ts \
 		test/scripts/desktopArchive.test.ts
 }
@@ -1157,7 +1156,7 @@ web-target-build() (
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment/$target"
-	# My's public registration bundles a few current renditions from the shared web artwork source.
+	# My's public registration bundles a few exact bodies from the common web project Build.
 	if [[ "$target" == my ]]; then website-prepare || return $?; fi
 	vite build --config "web/$target/vite.config.ts" --outDir "$output" --emptyOutDir
 	tsc -p "web/$target/tsconfig.json" --noEmit --noUnusedLocals --noUnusedParameters
