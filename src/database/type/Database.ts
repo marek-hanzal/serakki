@@ -2,6 +2,13 @@ import type { ColumnType } from "kysely";
 
 /** Application IDs preserve exact UTF-16 through JSON text; managed Auth references stay UUIDs. */
 export interface Database {
+	role: {
+		id: string;
+	};
+	user_role: {
+		user: string;
+		role: string;
+	};
 	license: {
 		id: string;
 	};

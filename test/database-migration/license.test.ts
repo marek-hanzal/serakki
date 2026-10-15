@@ -40,6 +40,8 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("License schema upgrade"
 					expect(first.map((result) => result.migrationName)).toEqual([
 						"0001-license",
 						"0002-license-seed",
+						"0003-role",
+						"0004-role-seed",
 					]);
 					expect(yield* migrateDatabaseFx(database)).toEqual([]);
 					expect(

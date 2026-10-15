@@ -288,6 +288,10 @@ Auth user one individual nullable `from`/`to` window per resource. Managed Auth'
 UUID identity owns the foreign key, so migration execution follows Auth provisioning.
 [`license`](src/license/fx/readUserLicensesFx.ts) owns assignment and current-time
 access queries; no registration or API authorization consumes them yet.
+The prepared `role`/`user_role` catalog and memberships follow the same Auth UUID
+ownership without time bounds. Seeds define `root` and `user` and assign neither;
+[`role`](src/role/fx/readUserRolesFx.ts) reads current explicit memberships and
+does not grant licenses. Registration and API authorization do not consume roles yet.
 Kysely owns typed queries over the shared PostgreSQL Pool. Short singular tables
 use camelCase columns. [`database-migration`](src/database-migration/README.md)
 owns immutable ordered SQL migrations, with the same history mechanism for dev

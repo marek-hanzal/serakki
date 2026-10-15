@@ -20,6 +20,7 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | `save_package`, `save` | Per-package save admission and opaque slot bytes/timestamps |
 | `preference`, `incident` | Scalar preferences and latest troubleshooting snapshot |
 | `license`, `user_license` | Resource identities and individual users' access windows |
+| `role`, `user_role` | Application roles and explicit user memberships |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Identifiers and resource location strings cross PostgreSQL as JSON-encoded text,
@@ -47,6 +48,28 @@ resources. [`readUserLicensesFx`](../license/fx/readUserLicensesFx.ts) reads cur
 active assignments using the injected Clock, without a cached active flag or cron.
 These operations are preparation only: registration, API authorization, player
 isolation, automatic free grants and Pack protection are not connected to them yet.
+
+`0003-role` creates `role(id)` and `user_role(user, role)`, without time bounds or
+role hierarchy. The user is a native Auth UUID; the role is a JSON-encoded exact
+identity, with the same foreign-key deletion policy as licenses. `0004-role-seed`
+adds `root` and `user` to the catalog and assigns neither to any account.
+[`assignRoleFx`](../role/fx/assignRoleFx.ts) adds one explicit membership
+idempotently. [`readUserRolesFx`](../role/fx/readUserRolesFx.ts) queries current
+memberships without defaults or a cache. Roles grant no licenses. Registration,
+API authorization, official-project ownership and a root dashboard remain separate work.
+
+After deploying the migrations and creating your ordinary Auth account, assign
+your own `root` membership manually using its verified Auth UUID:
+
+```sql
+INSERT INTO user_role ("user", role)
+VALUES ('<AUTH_UUID>'::uuid, '"root"')
+ON CONFLICT ("user", role) DO NOTHING;
+```
+
+The quotes inside `'"root"'` are the stored JSON identity. When account creation
+is implemented, registration will explicitly assign `user` to each new account.
+Adding `root` preserves that membership; the roles have no hierarchy.
 
 `argc web-build dev|prod` builds `migration/migrate.mjs` beside the API archive.
 `argc web-migration-build dev|prod|local` builds only this artifact, without
