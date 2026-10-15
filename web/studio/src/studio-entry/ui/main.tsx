@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { mountAuthenticatedDocumentFx } from "~/authentication/fx/mountAuthenticatedDocumentFx";
-import { mountStudioFx } from "./mountStudioFx";
 import "../style/studio.css";
 
 const element = document.getElementById("root");
@@ -14,7 +13,11 @@ void Effect.runPromise(
 		element,
 		apiUrl: import.meta.env.VITE_SERAKKI_API_URL,
 		myUrl,
-		mountFx: (auth) => mountStudioFx(element, myUrl, auth.fetchFn),
+		mountFx: (auth) =>
+			Effect.gen(function* () {
+				const { mountStudioFx } = yield* Effect.tryPromise(() => import("./mountStudioFx"));
+				yield* mountStudioFx(element, myUrl, auth.fetchFn);
+			}),
 	}),
 );
 

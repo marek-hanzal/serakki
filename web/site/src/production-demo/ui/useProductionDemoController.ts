@@ -1,4 +1,3 @@
-import { readWebsiteLineBindingFn } from "../../playground/fn/readWebsiteLineBindingFn";
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -22,7 +21,7 @@ export const useProductionDemoController = ({
 }: useProductionDemoController.Props): useProductionDemoController.Output => {
 	const [session, setSession] = useState<DemoGame>();
 	const [failed, setFailed] = useState(false);
-	const binding = readWebsiteLineBindingFn(websitePlayground.config);
+	const binding = websitePlayground.production;
 	useEffect(() => {
 		if (binding === undefined) return;
 		const controller = new AbortController();

@@ -1,13 +1,37 @@
 import { z } from "zod";
-import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
+import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 import { WebsiteImagesSchema } from "./WebsiteImagesSchema";
+import { websiteBoardSlots } from "../fn/readWebsiteTemplateFn";
+import { websiteDiscoverySlots } from "../fn/readWebsiteDiscoveryFn";
 
-/** SSR uses the exact manifest metadata; interactive surfaces admit its immutable publication. */
-export const WebsitePlaygroundSchema = GamePackSchema.safeExtend({
+const itemPreviewSchema = z.strictObject({
+	description: DescriptionSchema.optional(),
+	artwork: ArtworkSchema.pick({
+		default: true,
+		scale: true,
+	}),
+});
+
+/** Build-derived page metadata; interactive surfaces fetch and admit the complete pack. */
+export const WebsitePlaygroundSchema = z.strictObject({
+	projectId: IdSchema,
 	images: WebsiteImagesSchema,
+	resources: z.record(IdSchema, z.url()),
+	boards: z.partialRecord(z.enum(websiteBoardSlots), IdSchema),
+	discoveries: z.partialRecord(z.enum(websiteDiscoverySlots), itemPreviewSchema),
+	production: z
+		.strictObject({
+			boardUid: IdSchema,
+			itemUid: IdSchema,
+			startLineUid: IdSchema,
+			item: itemPreviewSchema,
+		})
+		.optional(),
 	packUrl: z.url(),
 	packHash: z.string().regex(/^[a-f0-9]{64}$/),
-}).strict();
+});
 
 export type WebsitePlaygroundSchema = typeof WebsitePlaygroundSchema;
 export namespace WebsitePlaygroundSchema {

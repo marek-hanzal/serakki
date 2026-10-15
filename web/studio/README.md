@@ -32,8 +32,9 @@ media endpoint; the browser loads the selected CDN/object URL.
 
 Build, file import/replacement, native directory actions, MCP and optimization
 have no Studio host capabilities. Their controls follow canonical capability
-availability. A current API session admits the document before acquiring the
-Editor runtime, and credentialed data requests revalidate that session. Login
+availability. A current API session admits the document before downloading and
+acquiring the Editor runtime. The deferred import shares document startup's failure
+and discard ownership, and credentialed data requests revalidate that session. Login
 retains query/hash deep links. Existing draft/unsaved navigation ownership remains
 canonical; a session redirect does not preemptively dispose an admitted draft.
 Media delivery remains public until renewable resource grants are introduced.

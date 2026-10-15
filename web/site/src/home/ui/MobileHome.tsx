@@ -1,7 +1,4 @@
-import {
-	readWebsiteDiscoveryFn,
-	websiteDiscoverySlots,
-} from "../../playground/fn/readWebsiteDiscoveryFn";
+import { websiteDiscoverySlots } from "../../playground/fn/readWebsiteDiscoveryFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "../../artwork/ui/ArtworkImage";
 import {
@@ -420,7 +417,7 @@ function MobileDiscoveryChain() {
 		>
 			<ol>
 				{websiteDiscoverySlots.map((name, slot) => {
-					const item = readWebsiteDiscoveryFn(websitePlayground.config, name);
+					const item = websitePlayground.discoveries[name];
 					return (
 						<li key={name}>
 							{item === undefined ? (

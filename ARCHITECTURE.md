@@ -273,7 +273,8 @@ Tests may import the hosted boundary they exercise.
 Editor's shared navigation rail; `studio` mounts the canonical Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 `api` persists projects, Notes, saves and preferences in PostgreSQL, using S3 for
 private resource objects. Desktop My, Game and Studio admit their product view
-only after a verified managed-Auth session. My uses the public web's shared 1280px
+only after a verified managed-Auth session. Game and Studio load their gameplay/authoring
+runtime modules only after that admission. My uses the public web's shared 1280px
 viewport boundary before authentication: narrower viewports render only a
 computer-required notice. Resizing out of desktop retires pending admission and
 the admitted view; returning revalidates the identity. Profile renders that exact
@@ -392,8 +393,9 @@ mixed `pack.*` zones rather than migrating their content.
 TanStack Start prerenders native HTML documents with SPA mode disabled. React
 composes shallow website domains; the site uses the repository's dependencies
 and Tailwind 4 semantic tokens. The website may directly reuse application owners;
-application code, tests, and tooling never import website code or resources,
-including type-only imports. Dependency Cruiser enforces that one-way boundary.
+application code and tooling never import website code or resources, including
+type-only imports. Tests may import the hosted boundary they exercise.
+Dependency Cruiser enforces that one-way boundary.
 Interactive mini Boards use the canonical Game Session and Pixi scene without
 desktop services or persistence; their browser code loads after desktop media
 hydration. Below 1280px public documents reflow and omit live Boards, production
@@ -424,8 +426,9 @@ GitHub Pages and its publication workflow are retired; web deployment currently
 runs locally. Game releases and source pushes do not admit web publication.
 
 The website uses the same Biome, TypeScript, Dependency Cruiser, and jscpd rules
-as the application, including the build entrypoint and both Vite configurations,
-with no website tests. Start's generated `_route.ts` registers
+as the application, including the build entrypoint and both Vite configurations.
+Focused website tests protect build-derived page metadata and shared pack admission.
+Start's generated `_route.ts` registers
 a router type imported from `router.tsx`, which imports the generated route tree.
 Only that two-file recursive type metadata is exempt from cycle rejection;
 runtime cycles and cycles involving another owner remain forbidden.

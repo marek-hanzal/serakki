@@ -1,4 +1,3 @@
-import { readWebsiteLineBindingFn } from "../../playground/fn/readWebsiteLineBindingFn";
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
@@ -40,9 +39,7 @@ const ProductionLines = ({ ownerItemId }: { readonly ownerItemId: string }) => {
 
 export default function LiveProductionDetail(props: useProductionDemoController.Props) {
 	const { session, ownerItemId, failed } = useProductionDemoController(props);
-	const binding = readWebsiteLineBindingFn(websitePlayground.config);
-	const owner =
-		binding === undefined ? undefined : websitePlayground.config.items[binding.itemUid];
+	const owner = websitePlayground.production?.item;
 	let content = (
 		<div
 			className="production-demo-status"

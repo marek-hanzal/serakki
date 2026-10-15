@@ -1,7 +1,4 @@
-import {
-	readWebsiteDiscoveryFn,
-	websiteDiscoverySlots,
-} from "../../playground/fn/readWebsiteDiscoveryFn";
+import { websiteDiscoverySlots } from "../../playground/fn/readWebsiteDiscoveryFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import {
 	readWebsiteResourceUrlFn,
@@ -35,7 +32,7 @@ export function WorldDiscoveries() {
 				ref={trackRef}
 			>
 				{websiteDiscoverySlots.map((name, slot) => {
-					const item = readWebsiteDiscoveryFn(websitePlayground.config, name);
+					const item = websitePlayground.discoveries[name];
 					const issue = readWebsiteBindingIssueFn(websitePlayground, {
 						kind: "discovery",
 						slot: name,

@@ -181,3 +181,35 @@ it("closes partially acquired product resources before presenting a startup fail
 	expect(removeListener).toHaveBeenCalledWith("focus", expect.any(Function));
 	expect(removeListener).toHaveBeenCalledWith("pagehide", expect.any(Function));
 });
+
+it("discards a pending product import without mounting after its late completion", async () => {
+	vi.stubGlobal(
+		"fetch",
+		vi.fn<typeof fetch>(async () => Response.json(user)),
+	);
+	const pending = Effect.runSync(Deferred.make<void>());
+	const started = Effect.runSync(Deferred.make<void>());
+	const mountFn = vi.fn();
+	const lifetime = Effect.runPromise(
+		mountAuthenticatedDocumentFx({
+			element: document.createElement("div"),
+			apiUrl,
+			myUrl,
+			mountFx: () =>
+				Effect.tryPromise(() => {
+					Effect.runSync(Deferred.succeed(started, undefined));
+					return Effect.runPromise(Deferred.await(pending));
+				}).pipe(Effect.andThen(Effect.sync(mountFn))),
+		}),
+	);
+	await Effect.runPromise(Deferred.await(started));
+	window.dispatchEvent(
+		new PageTransitionEvent("pagehide", {
+			persisted: false,
+		}),
+	);
+	await lifetime;
+	Effect.runSync(Deferred.succeed(pending, undefined));
+	await Promise.resolve();
+	expect(mountFn).not.toHaveBeenCalled();
+});

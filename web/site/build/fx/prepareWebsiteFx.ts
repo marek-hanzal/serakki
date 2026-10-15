@@ -5,6 +5,7 @@ import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeHostedPackFx } from "~/hosted-publication/fx/writeHostedPackFx";
 import { WebsitePlaygroundSchema } from "../../src/playground/schema/WebsitePlaygroundSchema";
+import { readWebsitePlaygroundFn } from "../../src/playground/fn/readWebsitePlaygroundFn";
 import { websiteBoardSlots } from "../../src/playground/fn/readWebsiteTemplateFn";
 import { readWebsiteBindingIssueFn } from "../../src/playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteImagesSchema } from "../../src/playground/schema/WebsiteImagesSchema";
@@ -93,12 +94,14 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	yield* Effect.log(`Website preparation: media ${mediaFinished - mediaStarted} ms.`);
 	const data = yield* Effect.try({
 		try: () =>
-			WebsitePlaygroundSchema.parse({
-				...publication.pack,
-				images,
-				packUrl: publication.url,
-				packHash: publication.hash,
-			}),
+			WebsitePlaygroundSchema.parse(
+				readWebsitePlaygroundFn({
+					pack: publication.pack,
+					images,
+					packUrl: publication.url,
+					packHash: publication.hash,
+				}),
+			),
 		catch: (cause) => cause,
 	});
 
@@ -126,7 +129,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 		catch: (cause) => cause,
 	});
 	yield* Effect.log(
-		`Website playground: ${data.resources.length} pack resources, ${data.resources.reduce((total, resource) => total + resource.size, 0)} bytes.`,
+		`Website playground: ${publication.pack.resources.length} pack resources, ${publication.pack.resources.reduce((total, resource) => total + resource.size, 0)} bytes.`,
 	);
 	const finished = yield* Clock.currentTimeMillis;
 	yield* Effect.log(`Website preparation: total ${finished - started} ms.`);

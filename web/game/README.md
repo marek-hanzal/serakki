@@ -25,9 +25,10 @@ returns.
 `VITE_SERAKKI_MY_URL` is the My origin. The API supplies canonical catalog,
 resource URLs, save bytes and preferences from shared persisted data.
 It acknowledges client open/close without exclusivity; Game requests no event
-stream or media grants. A current API session admits the document before runtime
-acquisition. Expired/revoked sessions redirect to My Login with the original
-query/hash; data requests stay credentialed. Public Pack media remains anonymous.
+stream or media grants. A current API session admits the document before the Game
+runtime module is downloaded and acquired. The deferred import shares document
+startup's failure and discard ownership. Expired/revoked sessions redirect to My
+Login with the original query/hash; data requests stay credentialed. Public Pack media remains anonymous.
 Tenancy and license/role authorization remain separate work.
 
 `argc web-target-build dev|prod|local game` builds and typechecks this target.

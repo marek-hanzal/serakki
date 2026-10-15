@@ -1,10 +1,7 @@
 import { Effect } from "effect";
 import { createDemoGameFx } from "../../demo-game/fx/createDemoGameFx";
 import { websitePlayground } from "../../playground/config/websitePlayground";
-import {
-	readWebsiteTemplateFn,
-	type WebsiteBoardSlot,
-} from "../../playground/fn/readWebsiteTemplateFn";
+import type { WebsiteBoardSlot } from "../../playground/fn/readWebsiteTemplateFn";
 
 /** Acquires the canonical session; the shared Game shell owns Pixi and Item Detail. */
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
@@ -16,7 +13,7 @@ export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(
 		readonly onFailureFn: () => void;
 	}) =>
 		Effect.gen(function* () {
-			const templateUid = readWebsiteTemplateFn(websitePlayground.config, demo)?.uid;
+			const templateUid = websitePlayground.boards[demo];
 			if (templateUid === undefined)
 				return yield* Effect.fail(new Error(`Missing named Template ${demo}.`));
 			return yield* createDemoGameFx({

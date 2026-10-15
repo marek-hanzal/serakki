@@ -463,10 +463,12 @@ The website builds its private Editor project, admits the resulting compiled pac
 through `readGameDirectoryFx`, and publishes it with the same `writeHostedPackFx`
 producer as hosted Game. Its current manifest
 lives under `public.dev.serakki.dev/site/<project-id>/pack.json`
-for dev and `public.serakki.dev` for prod; media uses `assets/<body-hash>.avif|ogg` inside that project. The reserved `site/` namespace stays outside game discovery. The compiled config, published
-resource catalog, exact pack hash/URL and web bindings become
-`.out/website-playground/data.json`, injected into both browser builds for prerendered
-copy and native image URLs. Board, production and Editor acquisitions fetch that
+for dev and `public.serakki.dev` for prod; media uses `assets/<body-hash>.avif|ogg` inside that project. The reserved `site/` namespace stays outside game discovery.
+[`readWebsitePlaygroundFn`](src/playground/fn/readWebsitePlaygroundFn.ts) projects only
+page descriptions/Artwork, resource URLs, exact board/production bindings and pack
+identity/hash/URL into `.out/website-playground/data.json`. Both browser builds use
+this derived metadata for prerendered copy and native image URLs; neither embeds
+the compiled gameplay config. Board, production and Editor acquisitions fetch that
 manifest through `readGamePackFx` and verify its exact bytes and project identity
 before creating a session or memory project. Gameplay values come from the canonical
 compiler; media comes from the admitted build. Resource-library titles are
