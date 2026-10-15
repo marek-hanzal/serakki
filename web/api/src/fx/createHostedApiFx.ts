@@ -31,6 +31,9 @@ import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { createPostgresPreferencesFx } from "./createPostgresPreferencesFx";
+import { createRegistrationApiFx } from "~/registration/http/createRegistrationApiFx";
+
+declare const __SERAKKI_TERMS_VERSION__: string;
 
 interface Environment {
 	readonly Variables: ProjectDataApi.Env["Variables"] &
@@ -200,6 +203,18 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 	);
 	app.post("/api/client/open", (context) => context.json(null));
 	app.post("/api/client/close", (context) => context.json(null));
+	app.route(
+		"/api/registration",
+		yield* createRegistrationApiFx({
+			database,
+			authBaseUrl: env.NEON_AUTH_BASE_URL,
+			cookieSecret: env.SERAKKI_AUTH_SECRET,
+			myOrigin: env.SERAKKI_MY_ORIGIN,
+			apiOrigin: env.SERAKKI_API_ORIGIN,
+			termsVersion: __SERAKKI_TERMS_VERSION__,
+			runPromiseFn,
+		}),
+	);
 	app.use("/api/*", async (context, next) => {
 		const { projects, saves, preferences, activePublication } = await servicesFn();
 		context.set("runPromiseFn", runPromiseFn);

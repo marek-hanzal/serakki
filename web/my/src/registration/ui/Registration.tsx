@@ -9,7 +9,7 @@ const subscribeViewportFn = (notifyFn: () => void) => {
 	return () => query.removeEventListener("change", notifyFn);
 };
 
-/** This public document mounts no launcher, backend connection or product runtime. */
+/** This public document uses finite registration requests without mounting the launcher or product runtime. */
 export function Registration() {
 	const desktop = useSyncExternalStore(
 		subscribeViewportFn,

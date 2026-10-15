@@ -1,18 +1,64 @@
-import { useId, useState } from "react";
+import { useId } from "react";
+import { match } from "ts-pattern";
+import { useRegistrationController } from "./useRegistrationController";
 
-export function RegistrationForm() {
+export interface RegistrationFormProps extends useRegistrationController.Props {}
+
+export function RegistrationForm(props: RegistrationFormProps) {
 	const id = useId();
-	const [unavailable, setUnavailable] = useState(false);
+	const { state, termsVersion, submitFn, completeFn } = useRegistrationController(props);
+	if (state.type === "complete")
+		return (
+			<div
+				className="registration-form"
+				data-ui="RegistrationComplete"
+			>
+				<p className="registration-form-eyebrow">YOUR SERAKKI ACCOUNT</p>
+				<h2>
+					You’re <em>in.</em>
+				</h2>
+				<p className="registration-form-intro">
+					Your email {state.user.email} is confirmed and your account is ready.
+				</p>
+				<a
+					className="registration-submit"
+					href="/"
+				>
+					Enter My Serakki<span>↗</span>
+				</a>
+			</div>
+		);
+	if (state.type === "completing" || state.type === "retry")
+		return (
+			<div
+				className="registration-form"
+				data-ui="RegistrationCompletion"
+			>
+				<p className="registration-form-eyebrow">YOUR SERAKKI ACCOUNT</p>
+				<h2>
+					Almost <em>there.</em>
+				</h2>
+				<p className="registration-form-intro">
+					{state.type === "completing"
+						? "Confirming your email and setting up your account…"
+						: "We couldn’t finish setting up your account. Please try again."}
+				</p>
+				{state.type === "retry" && (
+					<button
+						className="registration-submit"
+						type="button"
+						onClick={() => void completeFn()}
+					>
+						Finish account setup<span>↗</span>
+					</button>
+				)}
+			</div>
+		);
 	return (
 		<form
 			className="registration-form"
 			data-ui="RegistrationForm"
-			onSubmit={(event) => {
-				event.preventDefault();
-				// Auth is a separate implementation step; never simulate an account or sent email.
-				setUnavailable(true);
-			}}
-			onChange={() => setUnavailable(false)}
+			onSubmit={(event) => void submitFn(event)}
 		>
 			<p className="registration-form-eyebrow">YOUR FREE SERAKKI ACCOUNT</p>
 			<h2>
@@ -39,6 +85,7 @@ export function RegistrationForm() {
 				autoCapitalize="none"
 				spellCheck={false}
 				required
+				disabled={state.type === "sending"}
 			/>
 			<p className="registration-email-note">Just a link. No password to remember.</p>
 			<label className="registration-acceptance">
@@ -46,6 +93,7 @@ export function RegistrationForm() {
 					name="terms"
 					type="checkbox"
 					required
+					disabled={state.type === "sending"}
 				/>
 				<span>
 					I agree to the{" "}
@@ -54,7 +102,7 @@ export function RegistrationForm() {
 						target="_blank"
 						rel="noreferrer"
 					>
-						Terms of Service
+						Terms of Service ({termsVersion})
 					</a>{" "}
 					and{" "}
 					<a
@@ -81,15 +129,30 @@ export function RegistrationForm() {
 			<button
 				className="registration-submit"
 				type="submit"
+				disabled={state.type === "sending"}
 			>
-				Create my account<span>↗</span>
+				{match(state.type)
+					.with("sending", () => "Sending your link…")
+					.with("sent", () => "Send another link")
+					.with("form", () => "Create my account")
+					.exhaustive()}
+				<span>↗</span>
 			</button>
-			{unavailable && (
+			{state.type === "sent" && (
+				<p
+					className="registration-message"
+					data-ui="RegistrationSent"
+				>
+					Check your inbox at {state.email}. Open the link within 15 minutes to finish
+					creating your account.
+				</p>
+			)}
+			{state.type === "form" && state.error && (
 				<p
 					className="registration-error"
-					data-ui="RegistrationUnavailable"
+					data-ui="RegistrationError"
 				>
-					Account creation is currently unavailable. Please try again later.
+					{state.error}
 				</p>
 			)}
 			<p className="registration-license-note">

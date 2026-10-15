@@ -21,6 +21,7 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | `preference`, `incident` | Scalar preferences and latest troubleshooting snapshot |
 | `license`, `user_license` | Resource identities and individual users' access windows |
 | `role`, `user_role` | Application roles and explicit user memberships |
+| `user_terms` | Accepted Terms versions and original acceptance time per Auth account |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Identifiers and resource location strings cross PostgreSQL as JSON-encoded text,
@@ -55,8 +56,17 @@ identity, with the same foreign-key deletion policy as licenses. `0004-role-seed
 adds `root` and `user` to the catalog and assigns neither to any account.
 [`assignRoleFx`](../role/fx/assignRoleFx.ts) adds one explicit membership
 idempotently. [`readUserRolesFx`](../role/fx/readUserRolesFx.ts) queries current
-memberships without defaults or a cache. Roles grant no licenses. Registration,
-API authorization, official-project ownership and a root dashboard remain separate work.
+memberships without defaults or a cache. Registration explicitly assigns `user`
+after verifying a live managed-Auth session; retries preserve other memberships.
+Roles grant no licenses. Product API authorization, official-project ownership
+and a root dashboard remain separate work.
+
+`0005-user-terms` adds `user_terms(user, version, at)`. Registration completes the
+verified user's signed email-bound acceptance and fixed `user` membership in one
+transaction. The user/version primary key retains the first acceptance time on
+retry; Auth deletion cascades the account's acceptance rows. Migrations create
+no acceptance records. My and API derive the presented version from `TERMS.md`
+at build time, and a stale form cannot silently accept a newer version.
 
 After deploying the migrations and creating your ordinary Auth account, assign
 your own `root` membership manually using its verified Auth UUID:
@@ -67,8 +77,8 @@ VALUES ('<AUTH_UUID>'::uuid, '"root"')
 ON CONFLICT ("user", role) DO NOTHING;
 ```
 
-The quotes inside `'"root"'` are the stored JSON identity. When account creation
-is implemented, registration will explicitly assign `user` to each new account.
+The quotes inside `'"root"'` are the stored JSON identity. Registration explicitly
+assigns `user` when the verified account completes setup.
 Adding `root` preserves that membership; the roles have no hierarchy.
 
 `argc web-build dev|prod` builds `migration/migrate.mjs` beside the API archive.

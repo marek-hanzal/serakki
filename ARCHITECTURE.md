@@ -291,7 +291,16 @@ access queries; no registration or API authorization consumes them yet.
 The prepared `role`/`user_role` catalog and memberships follow the same Auth UUID
 ownership without time bounds. Seeds define `root` and `user` and assign neither;
 [`role`](src/role/fx/readUserRolesFx.ts) reads current explicit memberships and
-does not grant licenses. Registration and API authorization do not consume roles yet.
+does not grant licenses. The hosted registration boundary explicitly assigns
+`user` after validating the live managed-Auth session. Root assignment remains
+manual; product API authorization and user data isolation remain separate work.
+My's email-link flow uses the API as a first-party Neon SDK proxy with host-only
+Secure/HttpOnly cookies and fixed callback origins. Neon owns email verification,
+accounts and sessions; Serakki owns the idempotent application-role assignment.
+An email-sent acknowledgement never means that account setup has completed.
+Terms acceptance travels through a signed email-bound receipt and settles in
+`user_terms` atomically with the default role, retaining its original version/time.
+My and API derive that version from canonical `TERMS.md` during build.
 Kysely owns typed queries over the shared PostgreSQL Pool. Short singular tables
 use camelCase columns. [`database-migration`](src/database-migration/README.md)
 owns immutable ordered SQL migrations, with the same history mechanism for dev

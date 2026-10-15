@@ -8,11 +8,31 @@ owned separately by `DesktopRegistration` and `MobileRegistration`. Only the
 matching composition mounts, and crossing the boundary starts a fresh form.
 This explicit mobile surface does not change the existing desktop product layout.
 
-Registration currently prepares an email/magic-link form with native validation,
-required Terms/EULA acceptance and a separate Privacy link. Submission reports
-unavailability; it never sends an email, creates an account, records acceptance
-or claims success. It acquires no backend connection, application runtime, catalog
-or persistence. Actual authentication and the login page are separate work.
+Registration uses an email magic link with native validation, server-required
+Terms/EULA acceptance and a separate Privacy link. My and API compile the Terms
+version from canonical `TERMS.md`; the version is shown beside the agreement link.
+The form posts to
+`/api/registration` on the configured API origin. Managed Better Auth renders and
+sends the email through the Terraform-configured Resend SMTP provider; it owns
+the token, expiry, verified email and account creation. Sending the email shows
+only an inbox prompt, never a claim that the account already exists.
+The API callback uses the official Neon server toolkit to exchange the verifier
+and set Secure/HttpOnly, SameSite=Lax host-only cookies on the API host. Its fixed
+redirect returns to `/register/?complete=1`, where a credentialed POST to
+`/api/registration/complete` revalidates the live session and idempotently assigns
+the explicit application role `user`. Only that successful write shows the
+completed account and an entry link to My. Failed completion can be retried
+without another email; expired/invalid sessions return to the email form.
+The successful email request sets a signed, 30-minute HttpOnly acceptance receipt
+bound to that email, version and server-recorded acceptance time. Completion
+validates it against the verified email and atomically writes `user_terms` with
+the role. Retry preserves the first acceptance time for that account/version.
+The link must be completed in the browser where registration started; missing or
+expired receipt returns to the email form. A stale form version must be reloaded
+and explicitly accepted; the server does not silently upgrade an agreement.
+Pending sends are exclusive and detached forms discard late responses.
+The page acquires no application runtime, catalog or game persistence.
+The separate login page, product gates and user data isolation remain future work.
 Legal links open the canonical public documents without replacing entered form data.
 
 `register/index.html` is a separate Vite input, so direct entry and reload work

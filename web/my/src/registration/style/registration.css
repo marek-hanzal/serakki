@@ -207,6 +207,15 @@ em {
 	background: var(--color-panel);
 	transform: translateY(-2px);
 }
+.registration-form a.registration-submit {
+	color: var(--color-paper);
+	text-decoration: none;
+}
+.registration-submit:disabled {
+	cursor: wait;
+	transform: none;
+	opacity: 0.7;
+}
 .registration-submit span {
 	font-size: 23px;
 	line-height: 1;
@@ -225,6 +234,12 @@ em {
 	font-size: 12px;
 	line-height: 1.6;
 	color: var(--color-accent-paper);
+}
+.registration-message {
+	margin-top: 14px;
+	font-size: 12px;
+	line-height: 1.6;
+	color: var(--color-ink);
 }
 .registration-spark {
 	position: absolute;

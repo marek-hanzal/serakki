@@ -11,7 +11,20 @@ computed CNAME feeds Bunny DNS in Terraform. `argc web-build` also writes a
 deterministic `api.zip`; code/hash and env changes deploy in place. There is no
 CLI infrastructure fallback.
 
-The current composition shares persisted data without authentication or tenancy.
+The product routes currently share persisted data without authentication or tenancy.
+`/api/registration` is a separate managed-Auth entry before product capabilities:
+POST requests an email link after email/Terms validation, GET `/callback` exchanges
+the Neon verifier, and POST `/complete` verifies the live session and assigns
+only the caller's fixed `user` role. A signed, email-bound acceptance receipt
+carries the accepted Terms version and original server time from the email request
+through the callback. Completion atomically inserts `user_terms(user, version, at)`
+and the role; a retry retains the original time and an invalid receipt grants nothing.
+Callback destinations are configured origins;
+POSTs require the exact My Origin. Clients cannot supply an account ID or role.
+Only a verified, unexpired session whose user/session IDs agree can complete;
+retries retain existing roles and never grant licenses. SDK-owned session cookies
+stay host-only on the API; no Auth token reaches the browser JSON response.
+The registration boundary does not authenticate or restrict ordinary product routes.
 Hono composes canonical root `src/` HTTP and domain owners. PostgreSQL
 stores Editor projects, Notes, resource locations, opaque save slots, scalar
 preferences, the latest incident, and active publication metadata. Connection
@@ -63,6 +76,12 @@ composition. Node never proxies user media or performs image/audio conversion.
 Runtime configuration is `DATABASE_URL` plus `SERAKKI_MY_ORIGIN`,
 `SERAKKI_GAME_ORIGIN`, `SERAKKI_STUDIO_ORIGIN`, `SERAKKI_PACK_ORIGIN` and
 `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+Registration additionally uses `NEON_AUTH_BASE_URL`, the canonical
+`SERAKKI_API_ORIGIN` and server-only `SERAKKI_AUTH_SECRET` (at least 32 characters)
+for the official `@neondatabase/auth/server` toolkit. Terraform provisions the
+per-environment cookie secret and passes it to the Function; explicit cloud
+preview passes it only to the API process. An unconfigured local API returns 503
+for registration while retaining its ordinary health and product routes.
 CORS permits only the three configured product origins and supports the existing
 credentialed HTTP client. Neon injects the database URL; Terraform supplies
 storage configuration. Secrets never enter frontend builds.
@@ -73,6 +92,10 @@ Auth ID table supplies the same UUID/FK target as Neon; it runs no Auth service.
 They cover revision
 contention, identity roundtrips, seed deletion markers, save settlement, and
 HTTP receipt admission with atomic publication/seed rollback.
+Registration tests run the real SDK against a synthetic upstream response fixture
+and real local PostgreSQL: they prove identity/cookie wiring and grant settlement,
+not live email delivery. After deploying Auth/SMTP and current application artifacts,
+the operator still verifies one real inbox/link/account/role flow on dev.
 
 See [`../README.md`](../README.md) and
 [`../../infra/README.md`](../../infra/README.md).

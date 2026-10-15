@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { defineConfig } from "vite";
+import { termsVersionPluginFn } from "../../src/application-build/plugin/termsVersionPluginFn.ts";
 
 const publication = process.env.SERAKKI_WEB_PUBLICATION
 	? readFileSync(process.env.SERAKKI_WEB_PUBLICATION, "utf8")
@@ -11,6 +12,9 @@ const publication = process.env.SERAKKI_WEB_PUBLICATION
 		});
 
 export default defineConfig({
+	plugins: [
+		termsVersionPluginFn(),
+	],
 	resolve: {
 		alias: {
 			"~": fileURLToPath(new URL("../../src", import.meta.url)),
