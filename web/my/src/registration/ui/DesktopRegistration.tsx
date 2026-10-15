@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { companion, kit, lantern, portal } from "virtual:registration-artwork";
 import { RegistrationForm } from "./RegistrationForm";
 
-export function DesktopRegistration() {
+export function DesktopRegistration({ form }: { readonly form?: ReactNode }) {
 	return (
 		<section
 			className="registration-desktop"
@@ -57,7 +58,7 @@ export function DesktopRegistration() {
 					decoding="async"
 					alt=""
 				/>
-				<RegistrationForm />
+				{form ?? <RegistrationForm />}
 			</div>
 		</section>
 	);

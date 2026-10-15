@@ -1,6 +1,6 @@
 import { DesktopRegistration } from "./DesktopRegistration";
 import { MobileRegistration } from "./MobileRegistration";
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 
 const desktopMediaQuery = "(min-width: 1280px)";
 const subscribeViewportFn = (notifyFn: () => void) => {
@@ -10,7 +10,7 @@ const subscribeViewportFn = (notifyFn: () => void) => {
 };
 
 /** This public document uses finite registration requests without mounting the launcher or product runtime. */
-export function Registration() {
+export function Registration({ form }: { readonly form?: ReactNode }) {
 	const desktop = useSyncExternalStore(
 		subscribeViewportFn,
 		() => window.matchMedia(desktopMediaQuery).matches,
@@ -31,7 +31,9 @@ export function Registration() {
 					Back to the world ↗
 				</a>
 			</header>
-			<main>{desktop ? <DesktopRegistration /> : <MobileRegistration />}</main>
+			<main>
+				{desktop ? <DesktopRegistration form={form} /> : <MobileRegistration form={form} />}
+			</main>
 			<footer className="registration-footer">
 				<p>A world of possibilities. A little place for you.</p>
 				<nav>

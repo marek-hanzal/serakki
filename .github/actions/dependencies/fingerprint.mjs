@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { glob, readFile } from "node:fs/promises";
 
 const manifest = JSON.parse(await readFile("package.json", "utf8"));
 const lock = JSON.parse(await readFile("package-lock.json", "utf8"));
@@ -17,7 +17,16 @@ const fingerprint = createHash("sha256")
 	.update("\0")
 	.update(JSON.stringify(lock))
 	.update("\0")
-	.update(await readFile("mise.toml"))
-	.digest("hex");
+	.update(await readFile("mise.toml"));
 
-console.log(fingerprint);
+const patches = [];
+for await (const path of glob("patches/**/*.patch")) patches.push(path);
+for (const path of patches.sort()) {
+	fingerprint
+		.update("\0")
+		.update(path)
+		.update("\0")
+		.update(await readFile(path));
+}
+
+console.log(fingerprint.digest("hex"));

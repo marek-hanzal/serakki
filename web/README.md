@@ -10,7 +10,7 @@ Tests under `test/` may exercise their hosted target directly.
 | Target | Responsibility | Current state |
 | --- | --- | --- |
 | [`site`](site/README.md) | Public documents and temporary interactive examples | Existing website; published locally to Bunny with all hosted targets |
-| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Registration form preparation; shared launcher/selector UI and finite catalogs |
+| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Public registration/login; authenticated launcher/selector UI and finite catalogs |
 | [`studio`](studio/README.md) | One authoring project and its test Board | Canonical Editor with persisted projects, Items, config, Notes and Board |
 | [`game`](game/README.md) | One published game and its save/session | Canonical installed Game, Pixi, audio, introduction, menu and save slots |
 | [`api`](api/README.md) | Neon Hono/Effect backend | PostgreSQL projects, saves and preferences; private S3 resource locations |
@@ -28,7 +28,9 @@ type shared by the landing and public account pages.
 opening the launcher must not acquire or retire either running product's session.
 Studio and Game may run concurrently. Hosted client open/close requests are
 nonexclusive acknowledgements. The current composition shares persisted data:
-no authentication, accounts or user isolation. PostgreSQL transactions own
+managed Auth gates product acquisition and API data, without user isolation or
+license/role authorization. `/login/` and `/register/` remain public; Editor media
+delivery and public Pack bytes retain their current anonymous access. PostgreSQL transactions own
 project revisions, Note timestamps and per-package save writes through typed
 Kysely queries. Versioned SQL migrations run during Terraform deployment before
 the Function; HTTP requests never initialize or migrate tables. Browser documents
@@ -44,8 +46,8 @@ its existing save/draft navigation boundary before returning to My.
 Studio seeds are editable copies of the built Serakki/Mini Game directories,
 not the complete authoring source libraries: source Notes, unused Music and
 original oversized Artwork are not included. Seeds are inserted once; deployments
-do not overwrite edits or resurrect deleted seeds. Game publication changes only
-through local source build/deploy. Cloud Build, file import/replace, MCP, Optimize
+do not overwrite edits or resurrect deleted seeds. Game publication remains the active database catalog; deploy uploads a new candidate
+without activating it. Cloud Build, file import/replace, MCP, Optimize
 and native directory capabilities are absent in this first hosted composition.
 
 ## Build and deployment
@@ -90,14 +92,16 @@ uses current remote metadata, without a local upload cache. Non-HTML uploads run
 in batches of four across all static targets before HTML.
 The new Function starts with a pending publication;
 API catalog reads retain the PostgreSQL active publication. Only after all assets
-succeed does the publisher upload the immutable readiness receipt, activate that
-candidate through the API, publish HTML and purge the Bunny pull-zone caches.
+succeed does the publisher upload the immutable readiness receipt, publish HTML
+and purge the Bunny pull-zone caches. It makes no HTTP activation request;
+the active database catalog stays unchanged until a separate activation mechanism
+is introduced.
 Each failed batch is drained before publication stops; HTML and cache purge never
 follow a failed asset upload. Old files remain available to open tabs. This is a coordinated command, not an
 atomic transaction across CDN hosts; HTML publication or purge failure can leave
 a partial release.
-Successful retries always activate the candidate and purge all five zones, even
-when every file already matches, so an interrupted activation or purge can recover.
+Successful retries purge all five zones even when every file already matches,
+so an interrupted HTML publication or purge can recover.
 `argc web-publish-plan dev|prod` compares an already prepared build with live Bunny
 metadata and reports files/bytes to upload and skip. It performs no Terraform
 apply, uploads, activation or cache purge; run `argc web-build <environment>` first.
@@ -106,7 +110,7 @@ apply, uploads, activation or cache purge; run `argc web-build <environment>` fi
 `/public/` is anonymous; every other path requires a Bunny token. Terraform
 enables zone-wide protection with an exact `/public/*` Edge Rule exception.
 Serakki, Mini and the landing currently publish only public packs. `/protected/`
-has no games yet; player authentication, grants and token renewal are future work.
+has no games yet; resource grants and token renewal are future work.
 The first pre-pack catalog cutover cannot load obsolete database payloads until
 the new publication activates. Projects and saves are retained. Subsequent
 pack-based deployments preserve the previous active catalog on upload failure.
@@ -122,5 +126,5 @@ at its root, which must exist before infrastructure plan/apply.
 
 [`../infra/README.md`](../infra/README.md) owns secrets, Terraform, DNS activation
 and the existing website cutover. [`../DEVELOPMENT.md`](../DEVELOPMENT.md) maps
-repository commands. Authentication and user isolation remain future work;
-the current composition shares its persisted data among visitors.
+repository commands. Authenticated users currently share persisted data;
+user isolation and license/role enforcement remain separate work.

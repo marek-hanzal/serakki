@@ -5,7 +5,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
-import { createRendererBackendConnectionFx } from "~/backend-connection/fx/createRendererBackendConnectionFx";
+import { createBackendConnectionFx } from "~/backend-connection/fx/createBackendConnectionFx";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
@@ -26,7 +26,9 @@ const writeStudioDiagnosticFx = (record: ApplicationLogRecordSchema.Type | Diagn
 	});
 
 /** One document borrows persistent HTTP authoring; its Board and drafts stay in the installed Editor owner. */
-export const createStudioHostFx = Effect.fn("createStudioHostFx")(function* () {
+export const createStudioHostFx = Effect.fn("createStudioHostFx")(function* (
+	fetchFn: typeof fetch,
+) {
 	const { translator } = yield* bootstrapTranslationFx({
 		readPreferredLanguagesFn: async () => navigator.languages,
 	});
@@ -45,7 +47,15 @@ export const createStudioHostFx = Effect.fn("createStudioHostFx")(function* () {
 			Effect.flatMap(BackendConnection, createHttpProjectResourceUrlsFx),
 		),
 	).pipe(
-		Layer.provideMerge(Layer.effect(BackendConnection, createRendererBackendConnectionFx())),
+		Layer.provideMerge(
+			Layer.effect(
+				BackendConnection,
+				createBackendConnectionFx({
+					baseUrl: import.meta.env.VITE_SERAKKI_API_URL,
+					fetchFn,
+				}).pipe(Effect.orDie),
+			),
+		),
 	);
 	const hostLayer = Layer.mergeAll(
 		Layer.effect(ProjectRepository, createHttpProjectRepositoryFx),

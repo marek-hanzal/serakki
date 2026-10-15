@@ -32,17 +32,23 @@ expired receipt returns to the email form. A stale form version must be reloaded
 and explicitly accepted; the server does not silently upgrade an agreement.
 Pending sends are exclusive and detached forms discard late responses.
 The page acquires no application runtime, catalog or game persistence.
-The separate login page, product gates and user data isolation remain future work.
+The public `/login/` document reuses this illustrated composition with an email-only
+form. It sends an existing account a native magic link, then returns to the exact
+configured product root/query/hash; unknown email receives the same inbox prompt.
+`src/authentication` gates the launcher, Game and Studio before runtime acquisition.
+Credentialed API requests redirect expired/revoked sessions to Login, and restored
+or refocused documents recheck without polling. My provides explicit sign-out.
+User isolation and license/role enforcement remain future work.
 Legal links open the canonical public documents without replacing entered form data.
 
-`register/index.html` is a separate Vite input, so direct entry and reload work
+`register/index.html` and `login/index.html` are separate Vite inputs, so direct entry and reload work
 without a CDN SPA fallback. Its styles import the canonical
 [`Serakki brand tokens`](../../src/serakki-brand/style/tokens.css), also used by the
 public landing. `build/plugin/registrationArtworkPlugin.ts` selects four existing
 prepared AVIFs from Serakki Web and lets Vite bundle their exact bytes under My.
 There is no copied artwork source, second image conversion pipeline, site runtime
 import or runtime dependency on the landing/Pack host. `argc web-target-build`
-prepares the current artwork before building My. Both document entries are
+prepares the current artwork before building My. All three document entries are
 typechecked together. `argc web-target-preview my` serves `/register/` at
 `http://127.0.0.1:4174/register/`.
 
@@ -74,8 +80,7 @@ the bundled launcher Hero remains available if the catalog/media cannot load.
 `VITE_SERAKKI_API_URL` selects the finite API base ending in `/api`;
 `VITE_SERAKKI_GAME_URL` and `VITE_SERAKKI_STUDIO_URL` select target origins.
 Repository commands provide dev, prod and local values. Run
-`argc web-target-build local my` for its build and typecheck. The present hosted
-backend is a shared development sandbox; authentication and workspace tenancy
-are separate work.
+`argc web-target-build local my` for its build and typecheck. The hosted backend authenticates requests but currently shares projects/saves
+among authenticated accounts. Workspace tenancy remains separate work.
 
 See [`../README.md`](../README.md) for dependency direction and release commands.

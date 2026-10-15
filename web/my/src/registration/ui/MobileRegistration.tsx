@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { companion, portal } from "virtual:registration-artwork";
 import { RegistrationForm } from "./RegistrationForm";
 
-export function MobileRegistration() {
+export function MobileRegistration({ form }: { readonly form?: ReactNode }) {
 	return (
 		<section
 			className="registration-mobile"
@@ -32,9 +33,7 @@ export function MobileRegistration() {
 					<span className="registration-spark">✦</span>
 				</div>
 			</div>
-			<div className="registration-mobile-panel">
-				<RegistrationForm />
-			</div>
+			<div className="registration-mobile-panel">{form ?? <RegistrationForm />}</div>
 		</section>
 	);
 }

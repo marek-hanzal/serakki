@@ -15,17 +15,7 @@ export const WebDeploymentSchema = z.strictObject({
 	prefix: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
 	outputDirectory: z.string().min(1),
 	publicationFile: z.string().min(1),
-	apiUrl: z.url().refine((value) => {
-		const url = new URL(value);
-		return (
-			url.protocol === "https:" &&
-			!url.username &&
-			!url.password &&
-			!url.search &&
-			!url.hash &&
-			url.pathname === "/"
-		);
-	}, "The API must have an HTTPS origin URL."),
+
 	storage: z.object({
 		site: storageSchema,
 		my: storageSchema,

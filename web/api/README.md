@@ -11,7 +11,13 @@ computed CNAME feeds Bunny DNS in Terraform. `argc web-build` also writes a
 deterministic `api.zip`; code/hash and env changes deploy in place. There is no
 CLI infrastructure fallback.
 
-The product routes currently share persisted data without authentication or tenancy.
+Product data routes require a verified, unexpired managed-Auth session whose
+user/session IDs agree. Every request revalidates the session at Neon with
+`disableCookieCache=true`, including stateless client open/close. Missing/revoked
+sessions return 401; unavailable Auth returns 503 before product capabilities
+are acquired. Authenticated users still share persisted data; roles, licenses
+and tenancy do not authorize operations yet. Health, account entry and the existing
+Editor media redirect remain public alongside public Pack assets.
 `/api/registration` is a separate managed-Auth entry before product capabilities:
 POST requests an email link after email/Terms validation, GET `/callback` exchanges
 the Neon verifier, and POST `/complete` verifies the live session and assigns
@@ -24,7 +30,13 @@ POSTs require the exact My Origin. Clients cannot supply an account ID or role.
 Only a verified, unexpired session whose user/session IDs agree can complete;
 retries retain existing roles and never grant licenses. SDK-owned session cookies
 stay host-only on the API; no Auth token reaches the browser JSON response.
-The registration boundary does not authenticate or restrict ordinary product routes.
+`/api/auth/login` sends a native managed magic link only for an existing account;
+unknown addresses receive the same acknowledgement. `/callback` uses the SDK
+verifier exchange and returns only to an exact configured product origin/root,
+retaining its query and hash. `/session` exposes only user ID/email, and `/logout`
+revokes the managed session and forwards cookie deletions. Login never assigns
+roles or licenses. The API sends no-store, no-referrer, nosniff and anti-framing
+headers. Mutations require an exact product Origin; registration/login require My.
 Hono composes canonical root `src/` HTTP and domain owners. PostgreSQL
 stores Editor projects, Notes, resource locations, opaque save slots, scalar
 preferences, the latest incident, and active publication metadata. Connection
@@ -51,7 +63,7 @@ config, Notes or resource inventories.
 The build embeds the validated wire publication from `SERAKKI_WEB_PUBLICATION`
 and its SHA-256 of the exact file bytes. A newly deployed bundle is only a
 candidate. `/api/games/list` and `/read` always read the active database
-publication; before first activation the catalog is empty. After media upload,
+publication; before first activation the catalog is empty. Deploy no longer calls the activation endpoint. The retained authenticated
 `POST /api/publication/activate` with `{ "hash": "<candidate SHA-256>" }` verifies
 `SERAKKI_PACK_ORIGIN/public/publication-receipts/<hash>.json` using a bounded metadata
 GET, then atomically activates metadata and inserts initial Editor seeds.
@@ -81,9 +93,18 @@ Registration additionally uses `NEON_AUTH_BASE_URL`, the canonical
 for the official `@neondatabase/auth/server` toolkit. Terraform provisions the
 per-environment cookie secret and passes it to the Function; explicit cloud
 preview passes it only to the API process. An unconfigured local API returns 503
-for registration while retaining its ordinary health and product routes.
-CORS permits only the three configured product origins and supports the existing
-credentialed HTTP client. Neon injects the database URL; Terraform supplies
+for Auth, registration and product data while retaining health and public media
+delivery. There is no local authentication bypass.
+CORS permits only the three configured product origins and credentialed GET/POST
+requests, with explicit preflight headers; foreign and null origins are rejected.
+Host-only Secure/HttpOnly, SameSite=Lax cookies remain on the API origin.
+The pinned native SDK owns proxying, verifier exchange and cookies.
+[`SDK patch`](../../patches/@neondatabase+auth+0.6.0-beta.patch) only propagates
+request cancellation, bounds its main fetch/body to ten seconds and 64 KiB,
+and settles discarded wire bodies. Its separate cookie-cache lookup retains
+the SDK's three-second timeout. `argc install` applies the patch through
+postinstall; installs with `--ignore-scripts` must run `argc patch-dependencies`.
+The Docker preview does this explicitly. A mismatched dependency patch fails installation. Neon injects the database URL; Terraform supplies
 storage configuration. Secrets never enter frontend builds.
 
 PostgreSQL regression suites use `SERAKKI_TEST_DATABASE_URL` for the explicit

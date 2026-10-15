@@ -55,6 +55,7 @@ module.exports = {
 					"^web/site/src/editor-demo/ui/main[.]tsx$",
 					"^web/my/src/launcher/ui/main[.]tsx$",
 					"^web/my/src/registration/ui/main[.]tsx$",
+					"^web/my/src/login/ui/main[.]tsx$",
 					"^web/game/src/game-entry/ui/main[.]tsx$",
 					"^web/studio/src/studio-entry/ui/main[.]tsx$",
 					"^web/api/src/main[.]ts$",

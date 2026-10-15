@@ -64,7 +64,6 @@ export async function createFixtureFn() {
 	const logs: string[] = [];
 	const faults = {
 		listStatus: 0,
-		activationStatus: 0,
 		zoneHostname: "storage.bunnycdn.com",
 	};
 	let putHookFn: ((path: string) => Promise<number>) | undefined;
@@ -100,12 +99,7 @@ export async function createFixtureFn() {
 			finishFn(200, {});
 			return;
 		}
-		if (path === "/api/publication/activate") {
-			let body = "";
-			for await (const chunk of request) body += chunk.toString();
-			finishFn(faults.activationStatus || 200, JSON.parse(body));
-			return;
-		}
+
 		const decoded = decodeURIComponent(path);
 		if (method === "GET") {
 			if (faults.listStatus) {
@@ -178,7 +172,6 @@ export async function createFixtureFn() {
 		prefix: "serakki",
 		outputDirectory: directory,
 		publicationFile,
-		apiUrl: "https://api.dev.serakki.dev",
 		storage: Object.fromEntries(
 			targets.map((target, index) => [
 				target,

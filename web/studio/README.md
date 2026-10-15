@@ -24,7 +24,7 @@ Opening a URL never creates a project. Both guarded Editor exit actions return
 to `VITE_SERAKKI_MY_URL`.
 
 `VITE_SERAKKI_API_URL` selects the API base ending in `/api`. The deployed dev
-sandbox uses independent finite client acknowledgements, allowing My, Studio
+composition uses independent finite client acknowledgements, allowing My, Studio
 and Game to run concurrently. Studio opens no event stream or polling loop.
 Project, Item, config, Templates, Notes and resource metadata/deletion use the
 shared HTTP operations. Resource URLs resolve through the backend's versioned
@@ -32,7 +32,12 @@ media endpoint; the browser loads the selected CDN/object URL.
 
 Build, file import/replacement, native directory actions, MCP and optimization
 have no Studio host capabilities. Their controls follow canonical capability
-availability. Authentication and tenancy belong to a later integration.
+availability. A current API session admits the document before acquiring the
+Editor runtime, and credentialed data requests revalidate that session. Login
+retains query/hash deep links. Existing draft/unsaved navigation ownership remains
+canonical; a session redirect does not preemptively dispose an admitted draft.
+Media delivery remains public until renewable resource grants are introduced.
+Tenancy and license/role authorization remain separate work.
 
 `vite.config.ts` builds this static document with the shared repository
 dependencies; `tsconfig.json` checks this target and its canonical imports.

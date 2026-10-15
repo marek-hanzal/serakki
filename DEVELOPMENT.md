@@ -20,9 +20,11 @@ script provider before the Function deployment; successful apply then admits sta
 publication of only missing/changed files, comparing SHA-256 with Bunny's current
 directory metadata. `argc web-publish-plan dev|prod` compares an already prepared
 build with Bunny and reports upload/skip counts and bytes without publishing or
-applying Terraform. Both pinned local provider mirrors are verified before cloud
-operations; run
-`argc infra-provider-install` if its binaries are missing. `argc web-smoke
+applying Terraform. The three pinned host provider artifacts are verified before
+operations that load provider schemas or execute providers; state/output reads
+need no provider binaries. Run `argc infra-provider-install` to download their
+macOS arm64/amd64 GitHub Release binaries into the local mirror; no provider
+source checkouts or Go toolchain are required. `argc web-smoke
 dev|prod` checks public HTTPS and anonymous Pack access/denial after deployment.
 The public site keeps its `website-*` development commands. Deployment runs
 locally through `argc deploy`; GitHub Pages and its workflow are retired.
@@ -49,8 +51,8 @@ One image runs separate frontend and API containers. Only API receives the dev
 database/S3/Auth configuration, read from Terraform state after the credential-free
 build. It runs the same migration artifact before opening HTTP. Project/save edits
 affect cloud dev. Game catalog and media remain the active cloud publication;
-the landing's source-built Pack is served locally under `/__packs/`. Auth remains
-provisioned but unused by the application. `infra/preview/Dockerfile.dockerignore`
+the landing's source-built Pack is served locally under `/__packs/`. The API uses managed Auth for account entry and product admission. Local HTTPS
+origins must be included in the environment's configured Auth redirect origins. `infra/preview/Dockerfile.dockerignore`
 allows only build inputs, excluding host dependencies, environment files and
 infrastructure state/secrets. No application dependencies are installed on the host.
 
@@ -68,15 +70,16 @@ owns migration history and SQL; there is no separate migration command.
 `argc web-target-preview my|game|studio` builds current source and serves ports
 4174/4175/4176 against that API, all at `http://127.0.0.1`.
 Run `argc web-pack-preview` in another terminal to serve prepared public packs
-with CORS on port 4178. Once Pack and API are
-running, run `argc web-local-activate` to admit the prepared catalog and initial
-Editor projects into the local database. Repeat after preparing a new publication
-and rebuilding/restarting both previews. Generated private resources require a configured
-S3 endpoint; static built-game media are staged under the Game preview.
+with CORS on port 4178. Fully local previews have no Auth service: registration,
+login and product data fail closed unless real managed-Auth configuration and
+trusted HTTPS origins are supplied. Prefer `argc preview-web` for the authenticated
+flow against cloud dev. The old anonymous `web-local-activate` command has been
+removed; catalog activation needs a separate mechanism. Generated resources
+require a configured S3 endpoint.
 `argc web-target-build dev|prod|local my|game|studio|api` is the focused build/typecheck
 command; `web-prepare` supplies the API publication input. These prepare/build/preview commands do not load provider credentials; `deploy`
 performs the remote infrastructure and publication operations. The current hosted composition
-shares persisted data without login; [`web/README.md`](web/README.md) owns its exact
+requires managed login but still shares persisted data among authenticated users; [`web/README.md`](web/README.md) owns its exact
 capability and data boundaries.
 
 ## Local development and CLI

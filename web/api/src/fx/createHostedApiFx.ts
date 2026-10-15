@@ -31,6 +31,8 @@ import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { createPostgresPreferencesFx } from "./createPostgresPreferencesFx";
+import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
+import { createHostedAuthApiFx } from "~/authentication/http/createHostedAuthApiFx";
 import { createRegistrationApiFx } from "~/registration/http/createRegistrationApiFx";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
@@ -201,8 +203,47 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			],
 		}),
 	);
-	app.post("/api/client/open", (context) => context.json(null));
-	app.post("/api/client/close", (context) => context.json(null));
+	const auth = yield* createHostedAuthFx({
+		authBaseUrl: env.NEON_AUTH_BASE_URL,
+		cookieSecret: env.SERAKKI_AUTH_SECRET,
+		apiOrigin: env.SERAKKI_API_ORIGIN,
+	});
+	app.use("/api/*", async (context, next) => {
+		context.header("Cache-Control", "no-store");
+		context.header("Referrer-Policy", "no-referrer");
+		context.header("X-Content-Type-Options", "nosniff");
+		context.header("X-Frame-Options", "DENY");
+		context.header(
+			"Content-Security-Policy",
+			"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+		);
+		const origin = context.req.header("origin");
+		if (
+			(origin !== undefined && !origins.has(origin)) ||
+			(context.req.method === "POST" && origin === undefined)
+		) {
+			return context.json(
+				{
+					error: "Request origin is not allowed.",
+				},
+				403,
+			);
+		}
+		await next();
+	});
+	app.route(
+		"/api/auth",
+		yield* createHostedAuthApiFx({
+			auth,
+			database,
+			myOrigin: env.SERAKKI_MY_ORIGIN,
+			apiOrigin: env.SERAKKI_API_ORIGIN,
+			origins: [
+				...origins,
+			],
+			runPromiseFn,
+		}),
+	);
 	app.route(
 		"/api/registration",
 		yield* createRegistrationApiFx({
@@ -215,6 +256,63 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			runPromiseFn,
 		}),
 	);
+	// Media delivery remains public alongside Pack assets until renewable resource grants are introduced.
+	app.get(
+		"/api/media/editor",
+		zValidator(
+			"query",
+			z.strictObject({
+				projectId: JsonIdSchema,
+				resourceUid: JsonIdSchema,
+				version: z.string().min(1),
+			}),
+		),
+		async (context) => {
+			const { projects } = await servicesFn();
+			const location = await runPromiseFn(
+				projects.readResourceLocationFx(context.req.valid("query")),
+			);
+			if (location === null) return context.notFound();
+			context.header("Cache-Control", "no-store");
+			return context.redirect(
+				location.startsWith("s3:")
+					? await getSignedUrl(
+							s3,
+							new GetObjectCommand({
+								Bucket: env.S3_BUCKET,
+								Key: location.slice(3),
+							}),
+							{
+								expiresIn: 3600,
+							},
+						)
+					: location,
+				307,
+			);
+		},
+	);
+	app.use("/api/*", async (context, next) => {
+		const admission = await runPromiseFn(
+			auth.readSessionFx(context.req.raw).pipe(Effect.result),
+		);
+		if (admission._tag === "Failure")
+			return context.json(
+				{
+					error:
+						admission.failure.reason === "session"
+							? "Sign in to continue."
+							: "Authentication is currently unavailable.",
+				},
+				admission.failure.reason === "session" ? 401 : 503,
+			);
+		for (const cookie of admission.success.cookies)
+			context.header("Set-Cookie", cookie, {
+				append: true,
+			});
+		await next();
+	});
+	app.post("/api/client/open", (context) => context.json(null));
+	app.post("/api/client/close", (context) => context.json(null));
 	app.use("/api/*", async (context, next) => {
 		const { projects, saves, preferences, activePublication } = await servicesFn();
 		context.set("runPromiseFn", runPromiseFn);
@@ -314,39 +412,6 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 	app.route("/api", SaveApi);
 	app.route("/api", PreferenceApi);
 	app.route("/api", DiagnosticsApi);
-	app.get(
-		"/api/media/editor",
-		zValidator(
-			"query",
-			z.strictObject({
-				projectId: JsonIdSchema,
-				resourceUid: JsonIdSchema,
-				version: z.string().min(1),
-			}),
-		),
-		async (context) => {
-			const { projects } = await servicesFn();
-			const location = await runPromiseFn(
-				projects.readResourceLocationFx(context.req.valid("query")),
-			);
-			if (location === null) return context.notFound();
-			context.header("Cache-Control", "no-store");
-			return context.redirect(
-				location.startsWith("s3:")
-					? await getSignedUrl(
-							s3,
-							new GetObjectCommand({
-								Bucket: env.S3_BUCKET,
-								Key: location.slice(3),
-							}),
-							{
-								expiresIn: 3600,
-							},
-						)
-					: location,
-				307,
-			);
-		},
-	);
+
 	return app;
 });

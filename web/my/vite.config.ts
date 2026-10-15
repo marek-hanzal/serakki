@@ -19,6 +19,7 @@ export default defineConfig({
 			input: [
 				fileURLToPath(new URL("./index.html", import.meta.url)),
 				fileURLToPath(new URL("./register/index.html", import.meta.url)),
+				fileURLToPath(new URL("./login/index.html", import.meta.url)),
 			],
 		},
 	},

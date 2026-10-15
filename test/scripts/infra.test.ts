@@ -803,7 +803,6 @@ describe("Bunny infrastructure command admission", () => {
 			prefix: "fixture",
 			outputDirectory: join(await realpath(root), ".out/web/dev"),
 			publicationFile: join(await realpath(root), ".out/web-data/dev/publication.json"),
-			apiUrl: "https://api.dev.example.test",
 			storage: {
 				my: {
 					bucket: "fixture-dev-my",

@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { mountBrowserDocumentFx } from "~/application-runtime/fx/mountBrowserDocumentFx";
+import { mountAuthenticatedDocumentFx } from "~/authentication/fx/mountAuthenticatedDocumentFx";
 import { mountStudioFx } from "./mountStudioFx";
 import "../style/studio.css";
 
@@ -9,19 +9,13 @@ const myUrl = import.meta.env.VITE_SERAKKI_MY_URL;
 if (typeof myUrl !== "string" || myUrl.length === 0)
 	throw new Error("Studio requires VITE_SERAKKI_MY_URL.");
 
-void Effect.runPromise(mountBrowserDocumentFx(mountStudioFx(element, myUrl))).catch((cause) => {
-	console.error("Serakki Studio could not open.", cause);
-	const status = document.createElement("main");
-	status.dataset.ui = "StudioStatus";
-	const title = document.createElement("h1");
-	title.textContent = "Studio could not open";
-	const message = document.createElement("p");
-	message.textContent = "Reload to try again, or return to My to choose another project.";
-	const back = document.createElement("a");
-	back.href = myUrl;
-	back.textContent = "Back to My";
-	status.append(title, message, back);
-	element.replaceChildren(status);
-});
+void Effect.runPromise(
+	mountAuthenticatedDocumentFx({
+		element,
+		apiUrl: import.meta.env.VITE_SERAKKI_API_URL,
+		myUrl,
+		mountFx: (auth) => mountStudioFx(element, myUrl, auth.fetchFn),
+	}),
+);
 
 if (import.meta.hot) import.meta.hot.dispose(() => window.location.reload());

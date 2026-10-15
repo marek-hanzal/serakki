@@ -527,41 +527,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 		pack.missing.has(receipt.remote) ? uploadFileFx(http, pack, receipt) : Effect.void,
 		logFn,
 	);
-	yield* withProgressFx(
-		"Activating API publication",
-		Effect.gen(function* () {
-			const activation = yield* requestFx(
-				http,
-				new URL("/api/publication/activate", config.apiUrl).href,
-				{
-					method: "POST",
-					headers: {
-						"Content-Type": "application/json",
-					},
-					body: JSON.stringify({
-						hash: parsedReceipt.data.hash,
-					}),
-				},
-				"Activate publication",
-			);
-			if (!activation.ok)
-				return yield* Effect.fail(
-					new WebDeploymentError({
-						message: `Activate publication failed (HTTP ${activation.status}).`,
-					}),
-				);
-			const activated = receiptSchema.safeParse(
-				yield* readJsonFx(activation, "Activate publication"),
-			);
-			if (!activated.success || activated.data.hash !== parsedReceipt.data.hash)
-				return yield* Effect.fail(
-					new WebDeploymentError({
-						message: "Activated publication does not match the build.",
-					}),
-				);
-		}),
-		logFn,
-	);
+
 	for (const destination of destinations) {
 		if (destination.target === "pack") continue;
 		const html = destination.files.filter(

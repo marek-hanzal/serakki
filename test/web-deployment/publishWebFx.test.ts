@@ -9,7 +9,7 @@ afterEach(async () => {
 const startedFn = (events: readonly Event[]) => events.filter(({ ended }) => !ended);
 
 describe("Bunny incremental publication", () => {
-	it("reuses preexisting CLI SHA256 metadata, lists each local parent once and still activates an unchanged build", async () => {
+	it("reuses preexisting CLI SHA256 metadata, lists each local parent once and purges an unchanged build", async () => {
 		fixture = await createFixtureFn();
 		fixture.prepopulateFn();
 		await fixture.runFn();
@@ -17,7 +17,7 @@ describe("Bunny incremental publication", () => {
 		expect(requests.filter(({ method }) => method === "PUT")).toEqual([]);
 		expect(requests.filter(({ path }) => path.startsWith("/storagezone/"))).toHaveLength(5);
 		expect(requests.filter(({ path }) => path.startsWith("/pullzone/"))).toHaveLength(5);
-		expect(requests.filter(({ path }) => path === "/api/publication/activate")).toHaveLength(1);
+		expect(requests.filter(({ path }) => path === "/api/publication/activate")).toHaveLength(0);
 		const lists = requests.filter(
 			({ method, path }) => method === "GET" && !path.startsWith("/storagezone/"),
 		);
@@ -42,7 +42,6 @@ describe("Bunny incremental publication", () => {
 		await fixture.runFn();
 		const requests = startedFn(fixture.events);
 		const receipt = requests.findIndex(({ path }) => path.endsWith(fixture?.receipt ?? ""));
-		const activation = requests.findIndex(({ path }) => path === "/api/publication/activate");
 		const html = requests
 			.map(({ path }, index) => (path.endsWith(".html") ? index : -1))
 			.filter((index) => index >= 0);
@@ -60,8 +59,7 @@ describe("Bunny incremental publication", () => {
 		expect(
 			requests.filter(({ method, path }) => method === "PUT" && path.endsWith(".html")),
 		).toHaveLength(4);
-		expect(activation).toBeGreaterThan(receipt);
-		expect(html.every((index) => index > activation)).toBe(true);
+		expect(html.every((index) => index > receipt)).toBe(true);
 		expect(requests.findIndex(({ path }) => path.startsWith("/pullzone/"))).toBeGreaterThan(
 			Math.max(...html),
 		);
@@ -212,18 +210,5 @@ describe("Bunny incremental publication", () => {
 						!path.startsWith("/pullzone/"),
 				),
 		).toBe(true);
-	});
-
-	it("leaves all HTML unchanged when activation fails, including when every asset was already present", async () => {
-		fixture = await createFixtureFn();
-		fixture.prepopulateFn();
-		fixture.files.get("site")?.set("index.html", "new HTML");
-		await fixture.writeFilesFn();
-		fixture.faults.activationStatus = 500;
-		await expect(fixture.runFn()).rejects.toThrow("Activate publication failed (HTTP 500)");
-		expect(startedFn(fixture.events).filter(({ method }) => method === "PUT")).toEqual([]);
-		expect(fixture.remote.get("/serakki-dev-site/index.html")?.body.toString()).toBe(
-			"<html>site</html>",
-		);
 	});
 });

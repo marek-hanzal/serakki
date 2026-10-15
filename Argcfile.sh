@@ -185,6 +185,11 @@ install() {
 	npm ci
 }
 
+# @cmd Apply the pinned dependency patches and fail if a patch no longer applies
+patch-dependencies() {
+	npx --no-install patch-package --error-on-fail
+}
+
 # @cmd Add exact production dependencies and update the lockfile
 # @arg packages+ Dependency packages
 add() {
@@ -479,6 +484,7 @@ Restore Git archive into an empty directory and run:
 
 Extract the npm cache archive at the repository root and install with:
   npm ci --offline --omit=peer --cache=.npm-cache --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-audit --no-fund
+  argc patch-dependencies
 EOF
 
 		echo
@@ -1342,16 +1348,6 @@ serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4178 }, () => console.log
 NODE
 )
 
-# @cmd Activate prepared local publication after the Game and API previews are running
-web-local-activate() (
-	_infra_no_arguments web-local-activate "$@"
-	local hash response
-	hash="$(shasum -a 256 .out/web-data/local/publication.json | awk '{print $1}')"
-	response="$(curl --fail --silent --show-error --header 'Content-Type: application/json' --data "{\"hash\":\"$hash\"}" http://127.0.0.1:4177/api/publication/activate)"
-	jq -e --arg hash "$hash" '.hash == $hash' <<<"$response" >/dev/null
-	echo 'Local hosted publication activated.'
-)
-
 # @cmd Start an isolated local PostgreSQL cluster for hosted regression checks
 # @option --bin <PATH> Directory containing PostgreSQL server binaries (otherwise PATH)
 web-test-db-start() (
@@ -1476,19 +1472,18 @@ web-publish-plan() (
 _web_publish() (
 	set -euo pipefail
 	set +x
-	local environment="$1" output storage api prefix
+	local environment="$1" output storage prefix
 	shift
 	: "${BUNNYNET_API_KEY:?Missing Bunny API key in encrypted secrets}"
 	output="$PWD/.out/web/$environment"
 	prefix="$(jq -er --arg environment "$environment" '.[$environment].prefix' infra/app.json)"
 	printf 'Reading %s deployment metadata from Terraform...\n' "$environment"
 	storage="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json storage)"
-	api="$(TF_WORKSPACE="$environment" terraform -chdir=infra/app output -json api | jq -er '.custom_url')"
 	export SERAKKI_WEB_DEPLOYMENT
 	SERAKKI_WEB_DEPLOYMENT="$(jq -cn --arg environment "$environment" --arg prefix "$prefix" \
 		--arg output "$output" --arg publication "$PWD/.out/web-data/$environment/publication.json" \
-		--arg api "$api" --argjson storage "$storage" \
-		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, apiUrl: $api, storage: $storage}')"
+		--argjson storage "$storage" \
+		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, storage: $storage}')"
 	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	node "$output/publisher/publish.mjs" "$@"

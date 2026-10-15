@@ -3,6 +3,7 @@
 !mise.toml
 !package.json
 !package-lock.json
+!patches
 !tsconfig*.json
 !EULA.md
 !PRIVACY.md

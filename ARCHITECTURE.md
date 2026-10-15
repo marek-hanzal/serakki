@@ -70,7 +70,7 @@ HTTP requests are ordinary finite JSON or opaque save bytes, without mutation re
 
 Within the active revision, local event reconnection invalidates current desktop Editor source, rebinds its latest MCP context and never replays commands. Ordinary data requests and their finite responses remain valid across this reconnect. Pending MCP requests lose authority on disconnect and settle as unknown; late results remain diagnostic evidence. Disconnect immediately revokes the local event generation, and correlated MCP/optimization responses from obsolete generations are rejected before publication. Native renderer destruction immediately revokes its stable HTTP admission, then releases client grants after accepted operations settle; browser close is best effort, and normal consumer Scope disposal releases loaded resources. Authenticated MCP repository operations retain their existing server-side revision guards and serialization; Board/Refresh commands belong to the current renderer connection. No WebSockets, event history or second repository exist.
 
-The local desktop/headless backend owns one process-wide active identity and admission semaphore. The hosted API instead acknowledges clients without exclusive session authority and uses PostgreSQL project/save transactions. My, Game and Studio can run concurrently. Its current composition shares persisted data without authentication or user isolation; future account/workspace authority must be explicit and must not reuse the local singleton.
+The local desktop/headless backend owns one process-wide active identity and admission semaphore. The hosted API instead acknowledges clients without exclusive session authority and uses PostgreSQL project/save transactions. My, Game and Studio can run concurrently. Its current composition authenticates product requests but shares persisted data among authenticated accounts; future workspace authority must be explicit and must not reuse the local singleton.
 
 Opening a session belongs to the renderer's acquisition Scope. Interruption or Scope close aborts the opening request; the backend checks request cancellation after waiting for admission, before replacing the active revision. Native termination also invalidates that identity's pending opening attempts before takeover, independently of HTTP disconnect timing. Attempts exist only while opening and are released on settlement or interruption. Partial acquisition cleanup closes any already accepted claim, even before its first SSE generation arrives. Cancellation does not interrupt previously admitted data writes.
 
@@ -272,16 +272,19 @@ Tests may import the hosted boundary they exercise.
 `my` composes the shared launcher and selectors; `studio` mounts the canonical
 Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 `api` persists projects, Notes, saves and preferences in PostgreSQL, using S3 for
-private resource objects. The current hosted composition shares persisted data without
-authentication or user isolation; document acquisition never replaces another
+private resource objects. Hosted My, Game and Studio acquire their document runtime only after a verified
+managed-Auth session. The API revalidates the current session before product data
+reads and writes. Authenticated users still share persisted data; licenses, roles
+and user isolation do not authorize these operations yet. Public Pack media and
+Editor media delivery remain anonymous. Document acquisition never replaces another
 product. Studio uses query entry plus hash routes, Game uses query entry.
 Cloud Build, file import/replace, MCP and Optimize capabilities are absent. `infra/` owns Bunny resources and
 Neon projects, Functions, managed Better Auth and custom domains through a pinned
 provider fork. The custom domain's returned CNAME feeds Bunny DNS directly.
 Auth feature settings are a separate resource referencing that integration;
 environment configuration owns Magic Links, application name and localhost,
-while exact frontend hosts own trusted redirect origins. These settings do not
-introduce application login or user isolation. Function deployment waits for
+while exact frontend hosts own trusted redirect origins. The application login uses those native SDK features; it does not introduce
+user isolation. Function deployment waits for
 both Auth configuration and SQL migrations.
 The prepared `license` catalog identifies resources; `user_license` gives each
 Auth user one individual nullable `from`/`to` window per resource. Managed Auth's
@@ -316,10 +319,10 @@ excluded from shipped imports. It compares local SHA-256/length with live Bunny
 directory metadata and streams only missing or changed files, retaining old
 objects. It owns publication sequencing without another local cache or manifest.
 Its read-only plan shares admission/comparison with publication and performs no writes.
-The API's embedded publication is pending until
-all immutable media upload successfully; a final readiness receipt admits atomic
-API catalog activation before HTML publication. PostgreSQL retains the previous
-active catalog on failure. The initial pre-pack database payload cutover is
+The API's embedded publication remains pending. After immutable media uploads
+succeed, the publisher uploads the readiness receipt, publishes HTML and purges
+the CDN. It makes no API activation request; PostgreSQL keeps its active catalog
+until a separate activation mechanism is introduced. The initial pre-pack database payload cutover is
 pre-stable: obsolete game payloads cannot load until the first new activation;
 projects and saves are retained. Built-game metadata/media are prepared locally; the
 API never converts or proxies their bytes. Infrastructure plan/apply requires

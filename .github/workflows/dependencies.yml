@@ -10,6 +10,7 @@ on:
       - package.json
       - mise.toml
       - package-lock.json
+      - patches/**
 
 permissions:
   contents: read
@@ -38,6 +39,7 @@ jobs:
             /*
             !/*/
             /.github/actions/dependencies/
+            /patches/
           sparse-checkout-cone-mode: false
       - name: Seed repository dependencies
         uses: ./.github/actions/dependencies

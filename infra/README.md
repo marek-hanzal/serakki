@@ -439,18 +439,16 @@ missing or invalid Bunny checksums require upload. This also reuses files upload
 by the previous Bunny CLI deployment. There is no local upload cache and no
 deletion of old remote objects. Only the Bunny key reaches the compiled publisher;
 Neon and Terraform backend credentials are removed after reading public outputs.
-The Function bundle's publication remains pending until all media upload batches
-settle, its immutable readiness receipt is uploaded, and the API atomically
-activates that candidate in PostgreSQL. Failed uploads never advance the active
-catalog or HTML. Seed projects are inserted once and are not overwritten by deploy.
+The publisher uploads the immutable readiness receipt after all media batches
+settle, then publishes changed HTML and purges the CDN. Failed media uploads
+prevent receipt and HTML publication. Seed projects are inserted once and are
+not overwritten by deploy.
+The publisher does not activate the candidate in PostgreSQL: the active database
+catalog stays at the previous publication. Catalog activation still needs a
+separate mechanism before a new candidate becomes available through the API.
 The release is coordinated rather than atomic across five hosts; inspect a failed
-HTML publication or purge before retrying.
-Every successful run activates the candidate and purges all five zones, including
-zero-upload retries after an interrupted publication.
-The first move from the obsolete pre-pack database game payload requires a complete
-new publication: old catalog entries cannot load under the new API until activation.
-Projects and saves are retained; no legacy reader or automatic data reset is added.
-Later pack-based deployments retain the previous active catalog on upload failure.
+HTML publication or purge before retrying. Every successful run purges all five
+zones, including zero-upload retries after an interrupted publication.
 Moving existing content from Game storage to the new project-scoped Pack paths
 requires one initial upload; subsequent deployments reuse matching Pack objects.
 
@@ -458,7 +456,7 @@ Publication reports hashing and remote comparison before showing the upload/skip
 plan. Each phase reports its start, completion and elapsed time, with an update
 every two seconds while work is pending. Upload feedback separates bytes streamed
 into requests from files confirmed by Bunny; it also names receipt publication,
-API activation, HTML publication and CDN purges. Feedback stops on success,
+HTML publication and CDN purges. Feedback stops on success,
 failure or interruption, including while a server response is pending.
 
 After `argc web-build dev|prod`, run `argc web-publish-plan dev|prod` for a

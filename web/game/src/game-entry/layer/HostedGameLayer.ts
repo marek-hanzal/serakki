@@ -22,7 +22,7 @@ import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorag
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 
 /** One browser document owns its connection and installed resource; API acknowledgements are nonexclusive. */
-export const HostedGameLayer = (apiUrl: string) => {
+export const HostedGameLayer = (apiUrl: string, fetchFn: typeof fetch) => {
 	const hostLayer = Layer.mergeAll(
 		Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx),
 		Layer.succeed(
@@ -34,6 +34,7 @@ export const HostedGameLayer = (apiUrl: string) => {
 		BackendConnection,
 		createBackendConnectionFx({
 			baseUrl: apiUrl,
+			fetchFn,
 			localEvents: false,
 		}),
 	);

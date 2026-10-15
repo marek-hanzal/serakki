@@ -12,6 +12,8 @@ import { Scrollable } from "~/ui/ui/Scrollable";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readGameHrefFn, readProjectHrefFn } from "../config/myTargets";
 import { useMyController } from "./useMyController";
+import { SignOutButton } from "~/authentication/ui/SignOutButton";
+import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 
 const navigation: YourGamesList.Navigation = {
 	gameHrefFn: readGameHrefFn,
@@ -19,7 +21,7 @@ const navigation: YourGamesList.Navigation = {
 };
 
 /** Composes the native launcher and catalog presentation over this document's HTTP projections. */
-export const My = () => {
+export const My = ({ signOutFx }: { readonly signOutFx: BrowserAuth["signOutFx"] }) => {
 	const controller = useMyController();
 	const { catalog, page, pending } = controller;
 	const packageId = catalog?.packageId;
@@ -85,6 +87,7 @@ export const My = () => {
 						</Button>
 						<div className="flex items-center justify-center gap-4 text-xs text-subtle">
 							<span>v{SerakkiAppVersion}</span>
+							<SignOutButton signOutFx={signOutFx} />
 							<LinkButton
 								onClick={() => void controller.refreshFn()}
 								disabled={pending}

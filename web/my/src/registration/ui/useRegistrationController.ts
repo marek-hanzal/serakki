@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
-import { RegistrationUserSchema } from "~/registration/schema/RegistrationUserSchema";
+import { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
 
@@ -60,7 +60,7 @@ export function useRegistrationController({
 				return;
 			}
 			if (!response.ok) throw new Error("Account setup could not be completed.");
-			const user = RegistrationUserSchema.parse(await response.json());
+			const user = AuthenticatedUserSchema.parse(await response.json());
 			if (!controller.signal.aborted)
 				setState({
 					type: "complete",
@@ -166,6 +166,6 @@ export namespace useRegistrationController {
 		  }
 		| {
 				readonly type: "complete";
-				readonly user: RegistrationUserSchema.Type;
+				readonly user: AuthenticatedUserSchema.Type;
 		  };
 }

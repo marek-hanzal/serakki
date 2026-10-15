@@ -203,6 +203,10 @@ em {
 		background 160ms,
 		transform 160ms;
 }
+
+[data-ui="LoginForm"] .registration-submit {
+	margin-top: 24px;
+}
 .registration-submit:hover {
 	background: var(--color-panel);
 	transform: translateY(-2px);

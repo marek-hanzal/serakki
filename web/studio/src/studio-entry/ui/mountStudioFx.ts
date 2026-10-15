@@ -11,8 +11,9 @@ import { createStudioHostFx } from "../fx/createStudioHostFx";
 export const mountStudioFx = Effect.fn("mountStudioFx")(function* (
 	element: HTMLElement,
 	myUrl: string,
+	fetchFn: typeof fetch,
 ) {
-	const translator = yield* createStudioHostFx();
+	const translator = yield* createStudioHostFx(fetchFn);
 	const url = new URL(window.location.href);
 	if (url.hash === "" || url.hash === "#" || url.hash === "#/") {
 		const queryId = url.searchParams.get("projectId");

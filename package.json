@@ -9,7 +9,7 @@
 		"esbuild": true
 	},
 	"scripts": {
-		"postinstall": "install-electron"
+		"postinstall": "bash Argcfile.sh patch-dependencies && install-electron"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "3.1152.0",
@@ -84,6 +84,7 @@
 		"electron-vite": "6.0.0-beta.1",
 		"jscpd": "5.3.3",
 		"jsdom": "30.1.1",
+		"patch-package": "8.0.1",
 		"tailwindcss": "4.3.3",
 		"tsx": "4.23.15",
 		"typescript": "npm:@typescript/typescript6@6.0.2",
