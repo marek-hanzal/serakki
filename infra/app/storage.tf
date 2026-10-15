@@ -43,3 +43,30 @@ resource "bunnynet_pullzone" "public" {
     zones = ["EU"]
   }
 }
+
+resource "bunnynet_pullzone_edgerule" "premium_catalog" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["premium"].id
+  description = "Expose premium catalog metadata and public preview artwork"
+  match_type  = "MatchAll"
+
+  actions = [{
+    type       = "DisableTokenAuthentication"
+    parameter1 = null
+    parameter2 = null
+    parameter3 = null
+  }]
+
+  triggers = [{
+    type       = "Url"
+    match_type = "MatchAny"
+    patterns = [
+      "https://${local.hosts["premium"]}/catalog.json",
+      "https://${local.hosts["premium"]}/catalog/*.avif",
+      "https://${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}/catalog.json",
+      "https://${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}/catalog/*.avif",
+    ]
+    parameter1 = null
+    parameter2 = null
+  }]
+}

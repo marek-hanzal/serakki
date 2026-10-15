@@ -56,6 +56,7 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 		S3_SECRET_ACCESS_KEY: "inherited-s3-secret",
 		SERAKKI_AUTH_SECRET: "inherited-session-secret",
 		SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+		SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
 		STRIPE_SECRET_KEY: "inherited-stripe-secret",
 		STRIPE_PUBLIC_KEY: "inherited-stripe-public",
 		STRIPE_API_KEY: "inherited-stripe-provider-key",
@@ -72,10 +73,24 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 	expect(calls[build]?.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
 	expect(calls[build]?.env.SERAKKI_AUTH_SECRET).toBeUndefined();
 	expect(calls[build]?.env.SERAKKI_PREMIUM_KEY).toBeUndefined();
+	expect(calls[build]?.env.SERAKKI_CATALOG_STORAGE).toBeUndefined();
 	expect(up?.env.DATABASE_URL).toBe("postgresql://fixture:database-secret@dev.example.test/app");
 	expect(up?.env.S3_SECRET_ACCESS_KEY).toBe("s3-secret");
 	expect(up?.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(up?.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
+	expect(JSON.parse(up?.env.SERAKKI_CATALOG_STORAGE ?? "null")).toEqual(
+		[
+			"public",
+			"premium",
+			"community",
+		].map((channel) => ({
+			url: `https://${channel}.dev.example.test`,
+			endpoint: "https://de-s3.storage.bunnycdn.com",
+			region: "de",
+			bucket: `fixture-dev-${channel}`,
+			key: `fixture-${channel}-readonly-key`,
+		})),
+	);
 	expect(up?.env.BUNNYNET_API_KEY).toBeUndefined();
 	expect(up?.env.NEON_API_KEY).toBeUndefined();
 	for (const call of calls.filter((call) =>
@@ -94,11 +109,13 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
 		expect(call.env.SERAKKI_AUTH_SECRET).toBeUndefined();
 		expect(call.env.SERAKKI_PREMIUM_KEY).toBeUndefined();
+		expect(call.env.SERAKKI_CATALOG_STORAGE).toBeUndefined();
 	}
 	expect(result.stdout + result.stderr).not.toContain("database-secret");
 	expect(result.stdout + result.stderr).not.toContain("s3-secret");
 	expect(result.stdout + result.stderr).not.toContain("fixture-session-secret");
 	expect(result.stdout + result.stderr).not.toContain("fixture-premium-key");
+	expect(result.stdout + result.stderr).not.toContain("readonly-key");
 	expect(
 		calls
 			.filter(
@@ -153,6 +170,7 @@ it("removes runtime credentials before cleanup when container startup fails", as
 	const up = calls.findIndex((call) => call.args[0] === "docker" && call.args.includes("up"));
 	expect(up).toBeGreaterThanOrEqual(0);
 	expect(calls[up]?.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
+	expect(calls[up]?.env.SERAKKI_CATALOG_STORAGE).toContain("fixture-premium-readonly-key");
 	const cleanup = calls.slice(up + 1);
 	expect(cleanup.filter((call) => call.args[0] === "portless")).toHaveLength(5);
 	for (const call of cleanup) {
@@ -160,6 +178,7 @@ it("removes runtime credentials before cleanup when container startup fails", as
 		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
 		expect(call.env.SERAKKI_AUTH_SECRET).toBeUndefined();
 		expect(call.env.SERAKKI_PREMIUM_KEY).toBeUndefined();
+		expect(call.env.SERAKKI_CATALOG_STORAGE).toBeUndefined();
 	}
 	expect(cleanup.at(-1)?.args).toContain("down");
 });

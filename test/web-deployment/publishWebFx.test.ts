@@ -21,7 +21,7 @@ describe("Bunny incremental publication", () => {
 		const lists = requests.filter(
 			({ method, path }) => method === "GET" && !path.startsWith("/storagezone/"),
 		);
-		expect(lists).toHaveLength(14);
+		expect(lists).toHaveLength(18);
 		expect(new Set(lists.map(({ path }) => path)).size).toBe(lists.length);
 		expect(fixture.logs.at(-1)).toContain("uploaded 0 bytes");
 	});
@@ -49,6 +49,8 @@ describe("Bunny incremental publication", () => {
 			...requests.map(({ path, method }, index) =>
 				method === "PUT" &&
 				!path.endsWith(".html") &&
+				!path.endsWith("/catalog.json") &&
+				!/^\/serakki-dev-(?:public|premium|community)\/[^/]+\/pack\.json$/.test(path) &&
 				!path.endsWith(fixture?.receipt ?? "")
 					? index
 					: -1,
@@ -60,6 +62,18 @@ describe("Bunny incremental publication", () => {
 			requests.filter(({ method, path }) => method === "PUT" && path.endsWith(".html")),
 		).toHaveLength(4);
 		expect(html.every((index) => index > receipt)).toBe(true);
+		const discovery = requests
+			.map(({ method, path }, index) =>
+				method === "PUT" &&
+				(path.endsWith("/catalog.json") ||
+					/^\/serakki-dev-(?:public|premium|community)\/[^/]+\/pack\.json$/.test(path))
+					? index
+					: -1,
+			)
+			.filter((index) => index >= 0);
+		expect(discovery).toHaveLength(5);
+		expect(discovery.every((index) => index > receipt && index < Math.min(...html))).toBe(true);
+
 		expect(requests.findIndex(({ path }) => path.startsWith("/pullzone/"))).toBeGreaterThan(
 			Math.max(...html),
 		);
@@ -167,12 +181,22 @@ describe("Bunny incremental publication", () => {
 		);
 		await expect(fixture.runFn()).rejects.toThrow("Upload premium file failed (HTTP 500)");
 		expect(fixture.remote.has(`/serakki-dev-public/${fixture.receipt}`)).toBe(false);
+		expect(fixture.remote.has("/serakki-dev-public/project/pack.json")).toBe(false);
+		expect(fixture.remote.has("/serakki-dev-premium/premium-project/pack.json")).toBe(false);
 		expect(
 			startedFn(fixture.events).filter(
 				({ method, path }) =>
 					method !== "GET" && (path.endsWith(".html") || path.startsWith("/pullzone/")),
 			),
 		).toEqual([]);
+	});
+	it("rejects a current pack without its matching immutable snapshot before cloud I/O", async () => {
+		fixture = await createFixtureFn();
+		for (const key of fixture.files.get("premium")?.keys() ?? [])
+			if (key.includes("/releases/")) fixture.files.get("premium")?.delete(key);
+		await fixture.writeFilesFn();
+		await expect(fixture.runFn()).rejects.toThrow("Missing immutable release");
+		expect(fixture.events).toEqual([]);
 	});
 
 	it("drains the failed asset batch before rejecting and never publishes receipt, activation, HTML or purge", async () => {

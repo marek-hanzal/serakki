@@ -7,13 +7,15 @@ export const HostedPublicationCommand = Command.make(
 	{
 		publicOrigin: Flag.String("public-origin"),
 		premiumOrigin: Flag.String("premium-origin"),
+		communityOrigin: Flag.String("community-origin"),
 		outputDirectory: Flag.String("output"),
 	},
-	({ publicOrigin, premiumOrigin, outputDirectory }) =>
+	({ publicOrigin, premiumOrigin, communityOrigin, outputDirectory }) =>
 		prepareHostedPublicationFx({
 			origins: {
 				public: publicOrigin,
 				premium: premiumOrigin,
+				community: communityOrigin,
 			},
 			outputDirectory,
 			sources: [

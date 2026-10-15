@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { z } from "zod";
 import { createRoot } from "react-dom/client";
 import { mountBrowserDocumentFx } from "~/application-runtime/fx/mountBrowserDocumentFx";
 import { Canvas } from "~/ui/ui/Canvas";
@@ -11,6 +12,7 @@ const mountDesktopFx = (element: HTMLElement) =>
 		element,
 		apiUrl: import.meta.env.VITE_SERAKKI_API_URL,
 		myUrl: import.meta.env.VITE_SERAKKI_MY_URL,
+		catalogUrls: z.array(z.url()).parse(JSON.parse(import.meta.env.VITE_SERAKKI_CATALOG_URLS)),
 	});
 
 const element = document.getElementById("root");

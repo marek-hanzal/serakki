@@ -112,6 +112,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `filesystem-write` | Shared Node-only lock, path validation and file writes | [`src/filesystem-write/fx/createFilesystemWriteFx.ts`](src/filesystem-write/fx/createFilesystemWriteFx.ts) |
 | `game-build` | Optimized same-layout directory output and incremental file publication | [`src/game-build/fx/buildGameDirectoryFx.ts`](src/game-build/fx/buildGameDirectoryFx.ts) |
 | `game-directory` | Canonical compiler admission, resource inventory and current content identity | [`src/game-directory/fx/readGameDirectoryFx.ts`](src/game-directory/fx/readGameDirectoryFx.ts) |
+| `pack-catalog` | Live distribution storage discovery and channel metadata | [`src/pack-catalog/README.md`](src/pack-catalog/README.md) |
 | `game-catalog` | HTTP catalog, backend directory admission and client resource lifetime | [`src/game-catalog/README.md`](src/game-catalog/README.md) |
 | `game-selector` | Launcher game-list projection across Editor projects and registered games | [`src/game-selector/ui/YourGamesList.tsx`](src/game-selector/ui/YourGamesList.tsx) |
 | `serakki-cli` | Product CLI, replay, diagnostic slicing and Node root | [`src/serakki-cli/serakki.ts`](src/serakki-cli/serakki.ts) |

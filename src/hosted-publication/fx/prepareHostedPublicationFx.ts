@@ -2,6 +2,10 @@ import { createHash } from "node:crypto";
 import { Effect, FileSystem, Option, Path } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
+import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
 import { HostedPublicationSchema } from "../schema/HostedPublicationSchema";
 import { writeHostedPackFx } from "./writeHostedPackFx";
 
@@ -10,11 +14,12 @@ export namespace prepareHostedPublicationFx {
 		readonly sources: readonly {
 			readonly input: string;
 			readonly isDefault: boolean;
-			readonly channel: "public" | "premium";
+			readonly channel: PackChannelSchema.Type["channel"];
 		}[];
 		readonly origins: {
 			readonly public: string;
 			readonly premium: string;
+			readonly community: string;
 		};
 		readonly outputDirectory: string;
 	}
@@ -91,8 +96,8 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			)
 				throw new Error("Hosted pack channels require HTTP origins without paths.");
 		});
-	if (origins.public === origins.premium)
-		return yield* Effect.fail(new Error("Public and premium packs require separate origins."));
+	if (new Set(Object.values(origins)).size !== 3)
+		return yield* Effect.fail(new Error("Pack channels require separate origins."));
 	if (sources.filter(({ isDefault }) => isDefault).length !== 1)
 		return yield* Effect.fail(
 			new Error("Hosted publication requires exactly one default game."),
@@ -126,6 +131,27 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			outputDirectory: path.join(pending, channel),
 		});
 		const resources = pack.resources;
+		const stem = encodeGameProjectFileStemFn(pack.projectId);
+		if (stem === "catalog")
+			return yield* Effect.fail(
+				new Error("The catalog namespace is reserved for public discovery."),
+			);
+		// This full manifest is the folder's current pack, not an entry in a second game index.
+		// Immutable releases remain snapshots for already acquired clients.
+		yield* fileSystem.copyFile(
+			path.join(pending, channel, stem, "releases", hash, "pack.json"),
+			path.join(pending, channel, stem, "pack.json"),
+		);
+		const cover = readGamePackCoverFn(pack);
+		if (cover !== undefined) {
+			yield* fileSystem.makeDirectory(path.join(pending, channel, "catalog"), {
+				recursive: true,
+			});
+			yield* fileSystem.copyFile(
+				path.join(pending, channel, stem, "media", `${cover.version}.avif`),
+				path.join(pending, channel, "catalog", `${cover.version}.avif`),
+			);
+		}
 		const iconUrl = resources.find(
 			({ uid, type }) => uid === pack.config.resources.icon && type === "artwork",
 		)?.url;
@@ -154,6 +180,25 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 	const publication = {
 		games,
 	};
+	for (const channel of [
+		"premium",
+		"public",
+		"community",
+	] as const) {
+		const metadata = yield* Effect.try(() =>
+			PackChannelSchema.parse({
+				serakki: SerakkiAppVersion,
+				channel,
+			}),
+		);
+		yield* fileSystem.makeDirectory(path.join(pending, channel), {
+			recursive: true,
+		});
+		yield* fileSystem.writeFileString(
+			path.join(pending, channel, "catalog.json"),
+			JSON.stringify(metadata),
+		);
+	}
 	yield* Effect.try(() => HostedPublicationSchema.parse(publication));
 	const serialized = JSON.stringify(publication);
 	const hash = createHash("sha256").update(serialized).digest("hex");

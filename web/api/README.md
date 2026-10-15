@@ -72,11 +72,20 @@ publication; before first activation the catalog is empty. Deploy no longer call
 GET, then atomically replaces the active catalog and game projections. Activation
 never creates or updates Editor projects. Missing receipts return 424; another
 candidate hash returns 409. Deploy still does not call this endpoint.
-Catalog listing reads only persisted descriptors, and loading a game reads its
+The existing Game catalog listing reads only persisted descriptors, and loading a game reads its
 immutable Pack manifest through the shared hash/project-checked reader. Database
 game rows retain descriptors and manifest URLs, without a second mutable config
 copy. Activation publishes those projections atomically with the canonical
 completed-game publication.
+
+`GET /api/catalog?url=<CDN-root>` is a separate live discovery boundary, after
+verified session admission and before PostgreSQL-backed product acquisition.
+[`pack-catalog`](../../src/pack-catalog/README.md) binds exact configured CDN roots
+to native S3 clients with read-only keys. It reads the channel sidecar, paginates
+actual root folders and derives cards from current full `pack.json` manifests;
+there is no persisted game index, SQL mirror or activation. Unknown roots return
+400 before storage I/O; storage/admission failures return 503. Discovery grants
+no gameplay access and never reads/proxies media bodies.
 
 Published media URLs point directly to project-scoped Pack CDN assets. `/api/media/editor`
 checks the exact resource/version and redirects to its CDN URL or a presigned
@@ -92,7 +101,10 @@ Runtime configuration is `DATABASE_URL` plus `SERAKKI_MY_ORIGIN`,
 Terraform also prepares `SERAKKI_PREMIUM_ORIGIN`, `SERAKKI_COMMUNITY_ORIGIN` and
 server-only `SERAKKI_PREMIUM_KEY`, taken directly from the environment's Premium
 Pull Zone. Docker preview forwards the same runtime configuration only to its API.
-These values are not yet consumed by catalog aggregation or token issuance;
+Live discovery additionally consumes server-only `SERAKKI_CATALOG_STORAGE`, a
+sensitive JSON array of `{ url, endpoint, region, bucket, key }` with independent
+read-only keys for all three channels. Channel identity comes from storage metadata,
+not these bindings. Token issuance remains future work;
 [`../README.md`](../README.md) owns the exact license/project-prefix contract.
 Registration additionally uses `NEON_AUTH_BASE_URL`, the canonical
 `SERAKKI_API_ORIGIN` and server-only `SERAKKI_AUTH_SECRET` (at least 32 characters)

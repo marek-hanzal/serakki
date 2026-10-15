@@ -69,6 +69,7 @@ describe("hosted publication", () => {
 						origins: {
 							public: "https://public.example.test",
 							premium: "https://premium.example.test",
+							community: "https://community.example.test",
 						},
 						outputDirectory,
 					}),
@@ -98,6 +99,7 @@ describe("hosted publication", () => {
 					origins: {
 						public: "https://public.example.test",
 						premium: "https://premium.example.test",
+						community: "https://community.example.test",
 					},
 					outputDirectory: root,
 				}),
@@ -120,6 +122,7 @@ describe("hosted publication", () => {
 					origins: {
 						public: "https://public.example.test",
 						premium: "https://premium.example.test",
+						community: "https://community.example.test",
 					},
 					outputDirectory: path.join(root, "publication"),
 				}),
@@ -149,6 +152,7 @@ describe("hosted publication", () => {
 					origins: {
 						public: "https://public.example.test",
 						premium: "https://premium.example.test",
+						community: "https://community.example.test",
 					},
 					outputDirectory,
 				};
@@ -170,6 +174,34 @@ describe("hosted publication", () => {
 					game.descriptor.contentHash,
 				);
 				const pack = GamePackSchema.parse(JSON.parse(manifest));
+				expect(
+					yield* fs.readFileString(
+						path.join(
+							outputDirectory,
+							"public",
+							decodeURIComponent(new URL(game.packUrl).pathname.slice(1)).split(
+								"/releases/",
+							)[0],
+							"pack.json",
+						),
+					),
+				).toBe(manifest);
+				for (const channel of [
+					"premium",
+					"public",
+					"community",
+				]) {
+					const metadata = JSON.parse(
+						yield* fs.readFileString(
+							path.join(outputDirectory, channel, "catalog.json"),
+						),
+					);
+					expect(Object.keys(metadata).sort()).toEqual([
+						"channel",
+						"serakki",
+					]);
+					expect(metadata.channel).toBe(channel);
+				}
 				const resource = pack.resources[0];
 				expect(resource?.uid).toBe("hero %A");
 				if (resource === undefined) throw new Error("Published media is missing.");
@@ -180,6 +212,18 @@ describe("hosted publication", () => {
 				);
 				expect(Buffer.from(bytes).toString()).toBe("opaque media");
 				expect(resource.version).toBe(createHash("sha256").update(bytes).digest("hex"));
+				expect(
+					Buffer.from(
+						yield* fs.readFile(
+							path.join(
+								outputDirectory,
+								"public",
+								"catalog",
+								`${resource.version}.avif`,
+							),
+						),
+					),
+				).toEqual(Buffer.from(bytes));
 				expect(Object.keys(JSON.parse(first))).toEqual([
 					"games",
 				]);
@@ -222,6 +266,7 @@ describe("hosted publication", () => {
 					origins: {
 						public: "https://public.example.test",
 						premium: "https://premium.example.test",
+						community: "https://community.example.test",
 					},
 					outputDirectory,
 				};
@@ -329,6 +374,7 @@ describe("hosted publication", () => {
 					origins: {
 						public: "https://public.example.test",
 						premium: "https://premium.example.test",
+						community: "https://community.example.test",
 					},
 					outputDirectory,
 				};

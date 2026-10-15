@@ -60,10 +60,16 @@ content primitives. The left rail opens Profile first, then My Games and Game
 catalog; Sign out stays at the bottom. Hash routes `#/`, `#/games` and `#/catalog`
 support direct entry, reload and browser history without a CDN SPA fallback.
 Profile displays the exact verified `BrowserAuth.user` email and player ID.
-My Games and the Public/Premium/Community catalog sections are explicitly marked
-as coming soon. They do not invent entitlements, fetch the old shared game catalog,
-load media, read saves or acquire Editor projects. Catalog discovery, account
-grants, claims and opening entitled games remain subsequent work.
+My Games remains prepared for future account grants and claims. The catalog uses
+Editor section tabs **Premium / Free / Community** and the same artwork-card
+presentation, with no search or fake play action. Each configured source is read
+through the authenticated API. Channel grouping comes only from returned metadata,
+never URL spelling or array position. Partial source failures retain available
+cards and can be retried; refresh and unmount cancel earlier reads and discard late
+responses. Cards retain their source URL and exact project identity.
+[`pack-catalog`](../../src/pack-catalog/README.md) owns live storage discovery;
+there is no generated list of games, SQL catalog copy or index synchronization.
+License admission and opening/claiming games remain subsequent work.
 
 [`MyDocument`](src/launcher/ui/MyDocument.tsx) uses the same shared 1280px
 [`viewport boundary`](../../src/ui/ui/useDesktopViewport.ts) as the landing and
@@ -73,11 +79,12 @@ into desktop starts canonical session admission; crossing back interrupts pendin
 admission and closes the desktop view's Scope. Returning to desktop acquires a
 fresh verified identity and restores the current hash route. Document discard
 closes both roots; bfcache preserves the live admitted view. No gameplay/authoring
-runtime or backend layer is acquired by these prepared account pages.
+runtime or backend layer is acquired by these account pages.
 
 `VITE_SERAKKI_API_URL` selects the finite API base ending in `/api`;
 `VITE_SERAKKI_MY_URL` owns account redirects. Repository commands provide dev,
-prod and local values. Run `argc web-target-build local my` for build/typecheck,
+prod and local values. `VITE_SERAKKI_CATALOG_URLS` supplies a JSON array of CDN roots;
+the matching API holds their private read-only storage bindings. Run `argc web-target-build local my` for build/typecheck,
 or `argc web-target-preview my` for current-source preview on port 4174.
 The hosted backend still shares projects/saves among authenticated accounts;
 this UI does not introduce entitlement enforcement or workspace tenancy.

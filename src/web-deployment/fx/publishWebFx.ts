@@ -6,6 +6,7 @@ import { Clock, Effect, Exit, Fiber } from "effect";
 import { z } from "zod";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { WebDeploymentError } from "../error/WebDeploymentError";
+import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
 import type { WebDeploymentSchema } from "../schema/WebDeploymentSchema";
 
 const targets = [
@@ -18,6 +19,13 @@ const targets = [
 	"community",
 ] as const;
 type Target = (typeof targets)[number];
+const isDiscoveryFn = (target: Target, remote: string) =>
+	(remote === "catalog.json" || /^[^/]+\/pack\.json$/.test(remote)) &&
+	[
+		"premium",
+		"public",
+		"community",
+	].includes(target);
 const zoneSchema = z.object({
 	Name: z.string(),
 	Password: z.string().min(1),
@@ -457,6 +465,52 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 	const filesByTarget = new Map<Target, readonly File[]>();
 	for (const target of targets)
 		filesByTarget.set(target, yield* preflightTargetFx(config, target, logFn));
+	for (const target of [
+		"premium",
+		"public",
+		"community",
+	] as const) {
+		const file = filesByTarget.get(target)?.find(({ remote }) => remote === "catalog.json");
+		if (file === undefined)
+			return yield* Effect.fail(
+				new WebDeploymentError({
+					message: `Missing ${target} catalog.`,
+				}),
+			);
+		const text = yield* readLocalFx(file.path);
+		yield* Effect.try({
+			try: () => {
+				const catalog = PackChannelSchema.parse(JSON.parse(text));
+				if (catalog.channel !== target)
+					throw new Error("Catalog channel does not match its destination.");
+			},
+			catch: () =>
+				new WebDeploymentError({
+					message: `Invalid ${target} catalog.`,
+				}),
+		});
+	}
+	for (const target of [
+		"premium",
+		"public",
+		"community",
+	] as const) {
+		const files = filesByTarget.get(target) ?? [];
+		for (const file of files.filter(({ remote }) => /^[^/]+\/pack\.json$/.test(remote))) {
+			const release = `${file.remote.slice(0, -"pack.json".length)}releases/${file.checksum.toLowerCase()}/pack.json`;
+			if (
+				!files.some(
+					(candidate) =>
+						candidate.remote === release && candidate.checksum === file.checksum,
+				)
+			)
+				return yield* Effect.fail(
+					new WebDeploymentError({
+						message: `Missing immutable release for ${target} current pack.`,
+					}),
+				);
+		}
+	}
 	const publication = yield* hashFileFx(config.publicationFile);
 	const receiptPath = `publication-receipts/${publication.checksum.toLowerCase()}.json`;
 	const receipt = filesByTarget.get("public")?.find(({ remote }) => remote === receiptPath);
@@ -498,6 +552,7 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 		const assets = destination.files.filter(
 			({ remote }) =>
 				!remote.endsWith(".html") &&
+				!isDiscoveryFn(destination.target, remote) &&
 				!(destination.target === "public" && remote.startsWith("publication-receipts/")) &&
 				destination.missing.has(remote),
 		);
@@ -536,6 +591,21 @@ export const publishWebFx = Effect.fn("publishWebFx")(function* ({
 			: Effect.void,
 		logFn,
 	);
+	// Mutable discovery pointers become visible only after every referenced release and cover settles.
+	for (const destination of destinations) {
+		const current = destination.files.filter(
+			({ remote }) =>
+				isDiscoveryFn(destination.target, remote) && destination.missing.has(remote),
+		);
+		if (current.length === 0) continue;
+		yield* withProgressFx(
+			`Publishing ${destination.target} discovery`,
+			Effect.gen(function* () {
+				for (const file of current) yield* uploadFileFx(http, destination, file);
+			}),
+			logFn,
+		);
+	}
 
 	for (const destination of destinations) {
 		if (

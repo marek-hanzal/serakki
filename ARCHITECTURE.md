@@ -269,7 +269,7 @@ application/domain behavior stays in root `src/`. Web targets may import those
 owners directly; application/tooling outside `web/` never imports web code or resources, including
 type-only edges. Dependency Cruiser enforces this terminal dependency direction.
 Tests may import the hosted boundary they exercise.
-`my` composes the player Profile and prepared library/channel catalog in the
+`my` composes the player Profile, prepared library and live channel catalog in the
 Editor's shared navigation rail; `studio` mounts the canonical Editor; `game` composes the installed Game, Pixi Board and save/menu lifecycle.
 `api` persists projects, Notes, saves and preferences in PostgreSQL, using S3 for
 private resource objects. Desktop My, Game and Studio admit their product view
@@ -277,8 +277,8 @@ only after a verified managed-Auth session. My uses the public web's shared 1280
 viewport boundary before authentication: narrower viewports render only a
 computer-required notice. Resizing out of desktop retires pending admission and
 the admitted view; returning revalidates the identity. Profile renders that exact
-session identity; prepared My Games/catalog pages acquire no gameplay, authoring,
-media or backend runtime. A changed account on focus/restore retires the old
+session identity; My Games remains prepared for account grants. Catalog reads acquire
+only discovery data and public cover images, without gameplay or authoring runtime. A changed account on focus/restore retires the old
 request capability and reloads the product document. The API revalidates the current session before product data
 reads and writes. Authenticated users still share persisted data; licenses, roles
 and user isolation do not authorize these operations yet. Public/Community pack media and
@@ -359,9 +359,17 @@ only and never seeds Studio projects. Existing hosted authoring data remains
 independent. Infrastructure supplies the API with all three channel origins and
 the private Premium signing key. Future player grants require exact license-code
 and project-ID equality and scope only that project's directory, including its
-trailing slash. Catalog discovery will retain all entries and their channel;
-license admission and Premium token issuance remain separate future work.
-Premium remains closed until then. Terraform drops the old
+trailing slash. [`pack-catalog`](src/pack-catalog/README.md) reads live S3 folders and each current
+full `pack.json`; its root sidecar describes only the channel, never a game list.
+My's authenticated catalog endpoint accepts only configured CDN roots and uses
+server-only read-only storage credentials; it neither writes SQL nor activates
+Game publication. Current manifests publish after all immutable assets and
+retain matching immutable release snapshots for acquired clients. Landing packs
+have no current game manifest and stay out of discovery. Public catalog previews
+live in reserved `catalog/`; Premium delivery excludes only these AVIFs and its
+channel sidecar from token protection. My shows Premium/Free/Community tabs using
+Editor presentation primitives. License admission and Premium token issuance
+remain separate future work; gameplay bytes stay closed until then. Terraform drops the old
 mixed `pack.*` zones rather than migrating their content.
 
 ## Public website

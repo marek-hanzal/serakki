@@ -42,15 +42,15 @@ mock_provider "script" {}
 
 override_resource {
   target = bunnynet_storage_zone.app["public"]
-  values = { id = 101 }
+  values = { id = 101, password_readonly = "fixture-public-readonly-key", password = "fixture-public-write-key", hostname_s3 = "de-s3.storage.bunnycdn.com" }
 }
 override_resource {
   target = bunnynet_storage_zone.app["premium"]
-  values = { id = 102 }
+  values = { id = 102, password_readonly = "fixture-premium-readonly-key", password = "fixture-premium-write-key", hostname_s3 = "de-s3.storage.bunnycdn.com" }
 }
 override_resource {
   target = bunnynet_storage_zone.app["community"]
-  values = { id = 103 }
+  values = { id = 103, password_readonly = "fixture-community-readonly-key", password = "fixture-community-write-key", hostname_s3 = "de-s3.storage.bunnycdn.com" }
 }
 
 override_resource {
@@ -116,7 +116,7 @@ run "distribution_channels_keep_premium_isolated" {
 
   assert {
     condition = bunnynet_pullzone.public["premium"].token_auth_enabled && alltrue([for key, zone in bunnynet_pullzone.public : key == "premium" || !zone.token_auth_enabled])
-    error_message = "The whole premium zone requires tokens; public/community and documents stay anonymous."
+    error_message = "Premium requires tokens by default; public/community and documents stay anonymous."
   }
 
   assert {
@@ -127,6 +127,25 @@ run "distribution_channels_keep_premium_isolated" {
   assert {
     condition = length(toset([for channel in ["public", "premium", "community"] : bunnynet_storage_zone.app[channel].id])) == 3 && !contains(keys(bunnynet_storage_zone.app), "pack")
     error_message = "Distribution must have three independent origins and retire the mixed pack zone."
+  }
+}
+
+run "premium_exposes_only_catalog_metadata_and_artwork" {
+  command = apply
+
+  assert {
+    condition = bunnynet_pullzone_edgerule.premium_catalog.enabled && bunnynet_pullzone_edgerule.premium_catalog.pullzone == bunnynet_pullzone.public["premium"].id && bunnynet_pullzone_edgerule.premium_catalog.match_type == "MatchAll" && length(bunnynet_pullzone_edgerule.premium_catalog.actions) == 1 && bunnynet_pullzone_edgerule.premium_catalog.actions[0].type == "DisableTokenAuthentication"
+    error_message = "Only the premium catalog rule may bypass that zone's token authentication."
+  }
+
+  assert {
+    condition = length(bunnynet_pullzone_edgerule.premium_catalog.triggers) == 1 && bunnynet_pullzone_edgerule.premium_catalog.triggers[0].type == "Url" && bunnynet_pullzone_edgerule.premium_catalog.triggers[0].match_type == "MatchAny" && toset(bunnynet_pullzone_edgerule.premium_catalog.triggers[0].patterns) == toset([
+      "https://${local.hosts["premium"]}/catalog.json",
+      "https://${local.hosts["premium"]}/catalog/*.avif",
+      "https://${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}/catalog.json",
+      "https://${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}/catalog/*.avif",
+    ])
+    error_message = "Only the exact catalog and reserved public AVIF preview paths on both HTTPS premium hosts may be anonymous."
   }
 }
 
@@ -151,6 +170,26 @@ run "premium_signing_configuration_stays_in_the_api" {
   assert {
     condition = !strcontains(jsonencode({ environment = output.environment, storage = output.storage, api = output.api }), "fixture-premium-key")
     error_message = "Public infrastructure metadata must not expose the premium signing key."
+  }
+}
+
+run "catalog_storage_credentials_stay_readonly_and_api_only" {
+  command = apply
+
+  assert {
+    condition = issensitive(neon_function.api.environment_variables.SERAKKI_CATALOG_STORAGE) && jsondecode(neon_function.api.environment_variables.SERAKKI_CATALOG_STORAGE) == [for channel in ["public", "premium", "community"] : {
+      url      = "https://${local.hosts[channel]}"
+      endpoint = "https://de-s3.storage.bunnycdn.com"
+      region   = local.config.region
+      bucket   = bunnynet_storage_zone.app[channel].name
+      key      = "fixture-${channel}-readonly-key"
+    }]
+    error_message = "The API receives only exact same-environment CDN/storage pairs with each zone's sensitive read-only key."
+  }
+
+  assert {
+    condition = length(toset([for channel in jsondecode(neon_function.api.environment_variables.SERAKKI_CATALOG_STORAGE) : channel.key])) == 3 && alltrue([for channel in ["public", "premium", "community"] : !strcontains(neon_function.api.environment_variables.SERAKKI_CATALOG_STORAGE, "fixture-${channel}-write-key") && !strcontains(jsonencode({ environment = output.environment, storage = output.storage, api = output.api }), "fixture-${channel}-readonly-key")])
+    error_message = "Catalog listing cannot reuse write credentials or expose its three independent read-only keys in public outputs."
   }
 }
 

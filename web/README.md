@@ -10,7 +10,7 @@ Tests under `test/` may exercise their hosted target directly.
 | Target | Responsibility | Current state |
 | --- | --- | --- |
 | [`site`](site/README.md) | Public documents and temporary interactive examples | Existing website; published locally to Bunny with all hosted targets |
-| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Public registration/login; verified Profile and prepared library/channel catalog |
+| [`my`](my/README.md) | Public account entry pages, player dashboard and target navigation | Public registration/login; verified Profile, prepared library and live storage catalog |
 | [`studio`](studio/README.md) | One authoring project and its test Board | Canonical Editor with persisted projects, Items, config, Notes and Board |
 | [`game`](game/README.md) | One published game and its save/session | Canonical installed Game, Pixi, audio, introduction, menu and save slots |
 | [`api`](api/README.md) | Neon Hono/Effect backend | PostgreSQL projects, saves and preferences; private S3 resource locations |
@@ -25,7 +25,7 @@ dashboard at 1280px; narrower viewports see a public computer-required notice
 without acquiring authentication or the dashboard. `src/serakki-brand` owns the palette and
 type shared by the landing and public account pages.
 
-My currently owns Profile and prepared My Games/catalog pages; game and project
+My owns Profile, prepared My Games and a live channel catalog; game and project
 launching are deferred until those pages receive account-aware data. Direct
 Studio/Game URLs still work. Opening My never acquires or retires either running
 product's session.
@@ -91,7 +91,9 @@ directory listings. The standalone
 [`publisher`](../src/web-deployment/fx/publishWebFx.ts) uploads only missing or
 changed files; absent or invalid remote checksums require an upload. Comparison
 uses current remote metadata, without a local upload cache. Non-HTML uploads run
-in batches of four across all static targets before HTML.
+in batches of four across all static targets. Current project manifests and channel
+sidecars publish only after all media, immutable releases and the readiness receipt
+succeed, then HTML publishes.
 The new Function starts with a pending publication;
 API catalog reads retain the PostgreSQL active publication. Only after all assets
 succeed does the publisher upload the immutable readiness receipt, publish HTML
@@ -138,12 +140,28 @@ project stem encoder still owns exact filesystem/URL identity. Bunny's
 [directory tokens](https://bunny.net/blog/were-bringing-token-authentication-to-the-next-level/)
 carry this scope; Terraform does not evaluate licenses.
 
-The future catalog provider will combine Public, Premium and Community metadata
-and preserve each entry's channel independently of whether the player may open
-it. Missing licenses must block Premium admission, not hide catalog entries.
-Catalog metadata, its provider and player token issuance are not implemented in
-this infrastructure preparation. The existing API still reads its active database
-catalog; no new catalog is published or activated by this change.
+[`pack-catalog`](../src/pack-catalog/README.md) discovers games directly from each
+channel's live storage folders. Its root `catalog.json` contains only
+`{ serakki, channel }`; it never lists games. A game folder's current `pack.json`
+is the full canonical GamePack manifest. Immutable `releases/<hash>/pack.json`
+remain snapshots for acquired clients. Only game publication writes current
+manifests; the landing producer writes immutable packs without making a catalog
+entry. Deleting a current manifest removes that game from discovery even when
+older media/releases remain.
+
+My reads `GET /api/catalog?url=<CDN-root>` through its authenticated request
+capability. The API accepts only configured CDN roots, lists their actual folders
+with the native S3 SDK and reads current manifests with private read-only keys.
+It derives card metadata and immutable release URLs from those bytes. The result
+preserves source and channel independently of player admission; no SQL write or
+catalog activation runs. The existing Game load path still uses its previously
+activated database publication until the separate access-flow change.
+
+Premium exposes only its channel sidecar and public `catalog/*.avif` covers without
+tokens. Covers use the project's icon or splash image; actual project media and
+manifests remain protected. `catalog/` is a reserved public namespace and cannot
+be a game project ID. My renders **Premium / Free / Community** tabs using the
+Editor section bar and cards. Grants, claims and playable admission remain separate.
 
 The [released Neon provider fork](https://github.com/marek-hanzal/terraform-provider-neon/releases) owns Function deployments, managed
 Better Auth and custom-domain registration. Terraform feeds its returned CNAME

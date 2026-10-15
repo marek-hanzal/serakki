@@ -144,10 +144,27 @@ describe("Bunny infrastructure command admission", () => {
 			`https://studio${suffix}/`,
 			`https://game${suffix}/`,
 			`https://api${suffix}/health`,
+			`https://public${suffix}/catalog.json`,
 			`https://public${suffix}/health.json`,
+			`https://community${suffix}/catalog.json`,
 			`https://community${suffix}/health.json`,
+			`https://premium${suffix}/catalog.json`,
 			`https://premium${suffix}/health.json`,
 		]);
+	});
+	it("fails hosted smoke when a CDN catalog declares a different channel", async () => {
+		await prepareDeployFn(root);
+		await expect(
+			runFn(
+				"web-smoke",
+				[
+					"dev",
+				],
+				{
+					FAIL_CHANNEL_CATALOG: "premium",
+				},
+			),
+		).rejects.toThrow();
 	});
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
 		await runFn(
@@ -908,6 +925,7 @@ describe("Bunny infrastructure command admission", () => {
 		await prepareDeployFn(root);
 		await runFn("website-build", [], {
 			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+			SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
 		});
 		const builds = (await callsFn()).filter((call) =>
 			[
@@ -918,6 +936,7 @@ describe("Bunny infrastructure command admission", () => {
 		);
 		expect(builds).toHaveLength(5);
 		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
 	});
 
 	it("builds without decrypted credentials and passes exact Terraform metadata to one publisher", async () => {
@@ -931,6 +950,7 @@ describe("Bunny infrastructure command admission", () => {
 				RESEND_API_KEY: "inherited-resend-key",
 				SERAKKI_AUTH_SECRET: "inherited-session-secret",
 				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+				SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
 				STRIPE_SECRET_KEY: "inherited-stripe-secret",
 				STRIPE_PUBLIC_KEY: "inherited-stripe-public",
 				STRIPE_API_KEY: "inherited-stripe-provider-key",
@@ -943,6 +963,7 @@ describe("Bunny infrastructure command admission", () => {
 		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_AUTH_SECRET === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
 		expect(
 			builds.every(
 				(call) =>
@@ -987,12 +1008,16 @@ describe("Bunny infrastructure command admission", () => {
 		const packFiles = await readFile(join(root, ".out/web/dev/public.files"), "utf8");
 		expect(packFiles).toContain("public/publication-receipts/");
 		expect(packFiles).toContain("public/website/pack.json");
+		expect(packFiles).toContain("public/catalog.json");
 		expect(packFiles).not.toContain("serakki/pack.json");
 		expect(await readFile(join(root, ".out/web/dev/premium.files"), "utf8")).toContain(
 			"premium/serakki/pack.json",
 		);
+		expect(await readFile(join(root, ".out/web/dev/premium.files"), "utf8")).toContain(
+			"premium/catalog.json",
+		);
 		expect(await readFile(join(root, ".out/web/dev/community.files"), "utf8")).toContain(
-			"community/health.json",
+			"community/catalog.json",
 		);
 		expect(await readFile(join(root, ".out/web/dev/game.files"), "utf8")).not.toContain(
 			"/public/",
@@ -1018,7 +1043,16 @@ describe("Bunny infrastructure command admission", () => {
 				VITE_SERAKKI_STUDIO_URL: `https://studio${suffix}`,
 				SERAKKI_PUBLIC_ORIGIN: `https://public${suffix}`,
 				SERAKKI_PREMIUM_ORIGIN: `https://premium${suffix}`,
+				SERAKKI_COMMUNITY_ORIGIN: `https://community${suffix}`,
+				VITE_SERAKKI_CATALOG_URLS: JSON.stringify([
+					`https://public${suffix}`,
+					`https://premium${suffix}`,
+					`https://community${suffix}`,
+				]),
 			});
+			expect(
+				(await callsFn()).find((call) => call.args.includes("web-publication"))?.args,
+			).toContain(`https://community${suffix}`);
 			await writeFile(join(root, "calls.jsonl"), "");
 			await runFn("web-publish-plan", [
 				environment,
@@ -1045,4 +1079,36 @@ describe("Bunny infrastructure command admission", () => {
 			).toBe(false);
 		},
 	);
+	it.each([
+		"local",
+		"preview",
+	])("selects %s catalog origins without obtaining cloud credentials", async (environment) => {
+		await prepareDeployFn(root);
+		await runFn("web-target-build", [
+			environment,
+			"game",
+		]);
+		const build = (await callsFn()).find((call) => call.args[0] === "vite");
+		const origins =
+			environment === "local"
+				? [
+						"http://127.0.0.1:4178",
+						"http://127.0.0.1:4179",
+						"http://127.0.0.1:4180",
+					]
+				: [
+						"https://public.dev.example.test",
+						"https://premium.dev.example.test",
+						"https://community.dev.example.test",
+					];
+		expect(build?.env).toMatchObject({
+			SERAKKI_PUBLIC_ORIGIN: origins[0],
+			SERAKKI_PREMIUM_ORIGIN: origins[1],
+			SERAKKI_COMMUNITY_ORIGIN: origins[2],
+			VITE_SERAKKI_CATALOG_URLS: JSON.stringify(origins),
+		});
+		expect(
+			(await callsFn()).every((call) => call.args[0] === "vite" || call.args[0] === "tsc"),
+		).toBe(true);
+	});
 });

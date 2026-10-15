@@ -23,6 +23,7 @@ const createApiFx = (connectionString = "postgresql://missing@127.0.0.1:1/missin
 			SERAKKI_API_ORIGIN: apiOrigin,
 			NEON_AUTH_BASE_URL: authBaseUrl,
 			SERAKKI_AUTH_SECRET: "hosted-auth-test-secret-at-least-32-characters",
+			SERAKKI_CATALOG_STORAGE: "[]",
 		}))
 			vi.stubEnv(key, value);
 		vi.stubGlobal("__SERAKKI_TERMS_VERSION__", "2026-10-15");
@@ -162,6 +163,26 @@ it("admits only a current verified managed session before any product capability
 	expect(logout.status).toBe(200);
 	expect(logout.headers.get("set-cookie")).toContain("Max-Age=0");
 	expect((await postFn("/client/open")).status).toBe(401);
+});
+
+it("gates live catalog reads on authentication and rejects unconfigured source URLs without acquiring PostgreSQL", async () => {
+	const { app, state } = await Effect.runPromise(createApiFx());
+	const url = `${apiOrigin}/api/catalog?url=${encodeURIComponent("https://unknown.example.test")}`;
+	state.mode = "none";
+	expect((await app.request(url)).status).toBe(401);
+	state.mode = "valid";
+	const response = await app.request(url, {
+		headers: {
+			Origin: myOrigin,
+			Cookie: sessionCookie,
+		},
+	});
+	expect(response.status).toBe(400);
+	expect(await response.json()).toEqual({
+		error: "Catalog source is not configured.",
+	});
+	expect(response.headers.get("cache-control")).toBe("no-store");
+	expect(response.headers.get("access-control-allow-origin")).toBe(myOrigin);
 });
 
 it("allows exact credentialed product preflights and rejects foreign, null and missing mutation origins before auth", async () => {

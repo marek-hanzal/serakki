@@ -19,10 +19,12 @@ export const mountMyFx = ({
 	element,
 	apiUrl,
 	myUrl,
+	catalogUrls = [],
 }: {
 	readonly element: HTMLElement;
 	readonly apiUrl: string;
 	readonly myUrl: string;
+	readonly catalogUrls?: readonly string[];
 }) =>
 	mountAuthenticatedDocumentFx({
 		element,
@@ -53,7 +55,13 @@ export const mountMyFx = ({
 						createRoute({
 							getParentRoute: () => route,
 							path: "/catalog",
-							component: MyCatalog,
+							component: () => (
+								<MyCatalog
+									apiUrl={apiUrl}
+									catalogUrls={catalogUrls}
+									fetchFn={auth.fetchFn}
+								/>
+							),
 						}),
 					]),
 				});

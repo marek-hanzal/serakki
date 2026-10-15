@@ -31,8 +31,7 @@
 	font-weight: 600;
 }
 
-.my-page-introduction p,
-.my-channel header p {
+.my-page-introduction p {
 	margin-top: 0.35rem;
 	color: var(--ak-muted);
 	font-size: 0.875rem;
@@ -60,8 +59,7 @@
 	overflow-wrap: anywhere;
 }
 
-.my-preparation,
-.my-channel {
+.my-preparation {
 	padding: 1.5rem;
 	border: 1px solid var(--ak-line);
 	border-radius: var(--ak-radius-xl);
@@ -88,30 +86,6 @@
 	color: var(--ak-muted);
 	font-size: 0.875rem;
 	line-height: 1.7;
-}
-
-.my-channel-list {
-	display: grid;
-	gap: 1rem;
-}
-
-.my-channel header {
-	display: flex;
-	align-items: flex-start;
-	gap: 0.875rem;
-}
-
-.my-channel h3 {
-	font-size: 0.9375rem;
-	font-weight: 600;
-}
-
-.my-channel-preparation {
-	margin-top: 1.5rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--ak-line);
-	color: var(--ak-subtle);
-	font-size: 0.8125rem;
 }
 
 .my-mobile {

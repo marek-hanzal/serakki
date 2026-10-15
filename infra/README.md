@@ -37,8 +37,13 @@ Storage zones are Standard S3 with no replication; delivery uses European CDN
 routing. The private application zone and state bucket have no public CDN.
 Completed packs use independent `public`, `premium` and `community` Storage/Pull
 Zones. Public holds Mini and landing packs; Community starts empty. Premium holds
-Serakki and requires tokens for every path on both custom and generated Bunny
-hosts. The anonymous zones cannot read Premium's storage origin. Token issuance
+Serakki and requires tokens by default on both custom and generated Bunny hosts.
+One edge rule permits their exact HTTPS `/catalog.json` URLs and reserved
+HTTPS `/catalog/*.avif` patterns without tokens. The entire `catalog/` namespace belongs to
+public preview artwork; publishers use flat SHA-256 AVIF names and never put
+project content there. Bunny's wildcard is not a single-segment filename guard.
+Project/release/media paths and `health.json` remain protected. The anonymous
+zones cannot read Premium's storage origin. Token issuance
 and license checks follow in a separate application change; origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
 its bindings, with no content migration or compatibility alias.
@@ -53,7 +58,26 @@ its API container. Premium also blocks its root path and leaves token IP binding
 disabled. Directory scope belongs to each signed token, not a Terraform resource
 per license; SQL remains authoritative for assignments and their time windows.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
-already exposes the needed settings and sensitive key.
+already exposes the needed settings and sensitive key;
+its [edge rule resource](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md)
+owns the public metadata/artwork exception.
+
+Every channel publishes its strict `catalog.json` with its channel identity;
+the sidecar contains no game list or mirrored filesystem index.
+Browser builds receive the three base origins as the JSON
+array `VITE_SERAKKI_CATALOG_URLS`; readers discover channel identity from the
+sidecar, never host spelling. Local previews use ports 4178/4179/4180 and keep
+premium project paths closed; Docker preview reads all three deployed dev CDNs.
+`web-smoke` verifies each sidecar and the unsigned premium rejection separately.
+
+Terraform supplies `SERAKKI_CATALOG_STORAGE` only to the API runtime: a sensitive
+JSON array pairing each channel URL with its own S3 endpoint, region, bucket and
+read-only password. The API lists current project directories and reads canonical
+`<project>/pack.json` manifests through the native S3 SDK; it does not maintain a
+second catalog in SQL or sidecars. Read-only storage keys permit discovery without
+granting writes or issuing Premium delivery tokens. They stay in private state
+and the API container, never public outputs, builds, publisher or Portless;
+failed preview startup clears them before cleanup calls.
 
 ## Local setup and first bootstrap
 

@@ -34,6 +34,7 @@ import { createPostgresPreferencesFx } from "./createPostgresPreferencesFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createHostedAuthApiFx } from "~/authentication/http/createHostedAuthApiFx";
 import { createRegistrationApiFx } from "~/registration/http/createRegistrationApiFx";
+import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
 
@@ -63,6 +64,9 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 			.parse(publicationHash),
 	);
 	const env = process.env;
+	const catalog = yield* createStoragePackCatalogFx(
+		yield* Effect.try(() => JSON.parse(env.SERAKKI_CATALOG_STORAGE ?? "[]")),
+	);
 	const origins = new Set(
 		[
 			env.SERAKKI_MY_ORIGIN,
@@ -313,6 +317,29 @@ export const createHostedApiFx = Effect.fn("createHostedApiFx")(function* ({
 	});
 	app.post("/api/client/open", (context) => context.json(null));
 	app.post("/api/client/close", (context) => context.json(null));
+	app.get(
+		"/api/catalog",
+		zValidator(
+			"query",
+			z.strictObject({
+				url: z.url(),
+			}),
+		),
+		async (context) => {
+			context.header("Cache-Control", "no-store");
+			const result = await runPromiseFn(
+				catalog.readFx(context.req.valid("query").url).pipe(Effect.result),
+			);
+			if (result._tag === "Failure")
+				return context.json(
+					{
+						error: result.failure.message,
+					},
+					result.failure.reason === "source" ? 400 : 503,
+				);
+			return context.json(result.success);
+		},
+	);
 	app.use("/api/*", async (context, next) => {
 		const { projects, saves, preferences, activePublication } = await servicesFn();
 		context.set("runPromiseFn", runPromiseFn);

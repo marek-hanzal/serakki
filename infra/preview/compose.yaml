@@ -31,6 +31,7 @@ services:
       SERAKKI_PREMIUM_ORIGIN: ${SERAKKI_PREMIUM_ORIGIN:-}
       SERAKKI_COMMUNITY_ORIGIN: ${SERAKKI_COMMUNITY_ORIGIN:-}
       SERAKKI_PREMIUM_KEY: ${SERAKKI_PREMIUM_KEY:-}
+      SERAKKI_CATALOG_STORAGE: ${SERAKKI_CATALOG_STORAGE:-}
       SERAKKI_API_ORIGIN: https://api.serakki.localhost:1355
     healthcheck:
       test: [CMD, mise, exec, node, --, node, -e, "fetch('http://127.0.0.1:8080/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]

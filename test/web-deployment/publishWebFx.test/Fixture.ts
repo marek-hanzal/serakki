@@ -56,7 +56,7 @@ export async function createFixtureFn() {
 				"synthetic media",
 			],
 			[
-				"project/releases/build/pack.json",
+				`project/releases/${checksumFn('{"synthetic":"manifest"}')}/pack.json`,
 				'{"synthetic":"manifest"}',
 			],
 		]),
@@ -69,7 +69,7 @@ export async function createFixtureFn() {
 				"premium media",
 			],
 			[
-				"premium-project/releases/build/pack.json",
+				`premium-project/releases/${checksumFn('{"synthetic":"premium manifest"}')}/pack.json`,
 				'{"synthetic":"premium manifest"}',
 			],
 		]),
@@ -83,6 +83,22 @@ export async function createFixtureFn() {
 			],
 		]),
 	);
+	for (const channel of [
+		"premium",
+		"public",
+		"community",
+	] as const) {
+		files.get(channel)?.set(
+			"catalog.json",
+			JSON.stringify({
+				serakki: "0.5.2",
+				channel,
+			}),
+		);
+	}
+	files.get("public")?.set("project/pack.json", '{"synthetic":"manifest"}');
+	files.get("premium")?.set("premium-project/pack.json", '{"synthetic":"premium manifest"}');
+
 	const remote = new Map<string, RemoteFile>();
 	const events: Event[] = [];
 	const logs: string[] = [];

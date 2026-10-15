@@ -935,7 +935,7 @@ package-linux-arm64() {
 
 # @cmd Validate the authored website project and prepare browser input/media
 website-prepare() {
-	unset SERAKKI_PREMIUM_KEY
+	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	tsx web/site/build/main.ts
 }
 
@@ -1095,17 +1095,14 @@ check() {
 }
 
 _web_environment() {
-	local environment="$1" domain target name origin
+	local environment="$1" domain target name origin source_environment="$1"
 	case "$environment" in dev | prod | local | preview) ;; *) echo 'Expected dev, prod, local or preview.' >&2; return 2 ;; esac
 	if [[ "$environment" == preview ]]; then
 		export VITE_SERAKKI_API_URL=https://api.serakki.localhost:1355/api
 		export VITE_SERAKKI_MY_URL=https://my.serakki.localhost:1355
 		export VITE_SERAKKI_GAME_URL=https://game.serakki.localhost:1355
 		export VITE_SERAKKI_STUDIO_URL=https://studio.serakki.localhost:1355
-		export SERAKKI_PUBLIC_ORIGIN="https://$(jq -er '.dev | .dns.public.name + "." + .domain' infra/app.json)"
-		# Preview reads the cloud's active publication; it never activates its own candidate.
-		unset SERAKKI_WEB_PUBLICATION
-		return
+		source_environment=dev
 	elif [[ "$environment" == local ]]; then
 		export VITE_SERAKKI_API_URL=http://127.0.0.1:4177/api
 		export VITE_SERAKKI_MY_URL=http://127.0.0.1:4174
@@ -1113,6 +1110,7 @@ _web_environment() {
 		export VITE_SERAKKI_STUDIO_URL=http://127.0.0.1:4176
 		export SERAKKI_PUBLIC_ORIGIN=http://127.0.0.1:4178
 		export SERAKKI_PREMIUM_ORIGIN=http://127.0.0.1:4179
+		export SERAKKI_COMMUNITY_ORIGIN=http://127.0.0.1:4180
 	else
 		domain="$(jq -er --arg environment "$environment" '.[$environment].domain' infra/app.json)" || return $?
 		for target in api my game studio; do
@@ -1127,12 +1125,25 @@ _web_environment() {
 		done
 	fi
 	if [[ "$environment" != local ]]; then
-		name="$(jq -er --arg environment "$environment" '.[$environment].dns.public.name' infra/app.json)" || return $?
-		export SERAKKI_PUBLIC_ORIGIN="https://$name.$domain"
-		name="$(jq -er --arg environment "$environment" '.[$environment].dns.premium.name' infra/app.json)" || return $?
-		export SERAKKI_PREMIUM_ORIGIN="https://$name.$domain"
+		domain="$(jq -er --arg environment "$source_environment" '.[$environment].domain' infra/app.json)" || return $?
+		for target in public premium community; do
+			name="$(jq -er --arg environment "$source_environment" --arg target "$target" '.[$environment].dns[$target].name' infra/app.json)" || return $?
+			origin="https://$name.$domain"
+			case "$target" in
+				public) export SERAKKI_PUBLIC_ORIGIN="$origin" ;;
+				premium) export SERAKKI_PREMIUM_ORIGIN="$origin" ;;
+				community) export SERAKKI_COMMUNITY_ORIGIN="$origin" ;;
+			esac
+		done
 	fi
-	export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
+	export VITE_SERAKKI_CATALOG_URLS
+	VITE_SERAKKI_CATALOG_URLS="$(jq -cn --arg public "$SERAKKI_PUBLIC_ORIGIN" --arg premium "$SERAKKI_PREMIUM_ORIGIN" --arg community "$SERAKKI_COMMUNITY_ORIGIN" '[$public, $premium, $community]')" || return $?
+	if [[ "$environment" == preview ]]; then
+		# Docker preview reads deployed CDN catalogs and never publishes its own candidate.
+		unset SERAKKI_WEB_PUBLICATION
+	else
+		export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
+	fi
 }
 
 # @cmd Build and typecheck one hosted application without cloud credentials
@@ -1143,7 +1154,7 @@ web-target-build() (
 	if [[ "$#" != 2 ]]; then echo 'Usage: argc web-target-build <dev|prod|local|preview> <my|game|studio|api>' >&2; return 2; fi
 	case "$target" in my | game | studio | api) ;; *) echo 'Expected my, game, studio or api.' >&2; return 2 ;; esac
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	_web_environment "$environment" || return $?
 	output="$PWD/.out/web/$environment/$target"
 	# My's public registration bundles a few current renditions from the shared web artwork source.
@@ -1186,7 +1197,7 @@ web-migration-build() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	_web_environment "$1" || return $?
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
@@ -1194,7 +1205,7 @@ web-migration-build() (
 preview-web-build() (
 	_infra_no_arguments preview-web-build "$@"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	_web_environment preview
 	local output="$PWD/.out/web/preview" target
 	rm -rf "$output"
@@ -1239,7 +1250,7 @@ preview-web() (
 	_infra_no_arguments preview-web "$@"
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	docker info --format '{{.ServerVersion}}' >/dev/null
 	portless --version >/dev/null
@@ -1254,7 +1265,7 @@ preview-web() (
 )
 
 _web_preview_cleanup() {
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	local route
 	for route in serakki my.serakki game.serakki studio.serakki api.serakki; do portless alias --remove "$route" >/dev/null 2>&1 || true; done
 	docker compose -p serakki-preview -f infra/preview/compose.yaml down >/dev/null 2>&1 || true
@@ -1270,7 +1281,7 @@ _web_preview_run() (
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN; do
+	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN; do
 		value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"
 		export "$name=$value"
 	done
@@ -1281,7 +1292,7 @@ _web_preview_run() (
 	trap 'exit 143' TERM
 	docker compose -p serakki-preview -f infra/preview/compose.yaml up -d --wait
 	# The shared proxy outlives preview; it must never inherit cloud credentials.
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	frontend_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port frontends 8080)"
 	api_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port api 8080)"
 	# One Serakki preview owns these five names; unrelated Portless routes remain untouched.
@@ -1325,7 +1336,7 @@ web-publisher-build() (
 	local environment
 	_infra_target web-publisher-build "$@" || return $?
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	vite build --config src/application-build/config/WebPublisherViteConfig.ts --outDir "$PWD/.out/web/$environment/publisher" --emptyOutDir
 )
 
@@ -1335,9 +1346,9 @@ web-prepare() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-prepare <dev|prod|local>' >&2; return 2; fi
 	local environment="$1"
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	_web_environment "$environment" || return $?
-	run_repo_utils web-publication --public-origin "$SERAKKI_PUBLIC_ORIGIN" --premium-origin "$SERAKKI_PREMIUM_ORIGIN" --output "$PWD/.out/web-data/$environment"
+	run_repo_utils web-publication --public-origin "$SERAKKI_PUBLIC_ORIGIN" --premium-origin "$SERAKKI_PREMIUM_ORIGIN" --community-origin "$SERAKKI_COMMUNITY_ORIGIN" --output "$PWD/.out/web-data/$environment"
 )
 
 # @cmd Serve prepared local game packs for all hosted previews
@@ -1352,12 +1363,14 @@ import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
-const app = new Hono();
-app.use("*", cors());
-app.use("*", serveStatic({ root: ".out/web-data/local/public" }));
-serve({ fetch: app.fetch, hostname: "127.0.0.1", port: 4178 }, () => console.log("Public packs: http://127.0.0.1:4178"));
-// Local preview keeps the premium boundary closed until access issuance exists.
-serve({ fetch: () => new Response(null, { status: 403 }), hostname: "127.0.0.1", port: 4179 }, () => console.log("Premium packs: http://127.0.0.1:4179 (access issuance pending)"));
+for (const [channel, port] of [["public", 4178], ["premium", 4179], ["community", 4180]]) {
+	const app = new Hono();
+	app.use("*", cors());
+	// Catalog metadata/artwork are public; project and release paths still require admission.
+	if (channel === "premium") app.use("*", (context, next) => context.req.path === "/catalog.json" || /^\/catalog\/[a-f0-9]{64}\.avif$/.test(context.req.path) ? next() : context.body(null, 403));
+	app.use("*", serveStatic({ root: `.out/web-data/local/${channel}` }));
+	serve({ fetch: app.fetch, hostname: "127.0.0.1", port }, () => console.log(`${channel} packs: http://127.0.0.1:${port}`));
+}
 NODE
 )
 
@@ -1500,7 +1513,7 @@ _web_publish() (
 		--arg output "$output" --arg publication "$PWD/.out/web-data/$environment/publication.json" \
 		--argjson storage "$storage" \
 		'{environment: $environment, prefix: $prefix, outputDirectory: $output, publicationFile: $publication, storage: $storage}')"
-	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN SERAKKI_PREMIUM_KEY
+	unset NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_SESSION_TOKEN SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	node "$output/publisher/publish.mjs" "$@"
 )
@@ -1528,6 +1541,7 @@ web-smoke() (
 	done
 	for target in public community premium; do
 		host="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment] | .domain as $domain | .dns[$target].name + "." + $domain' infra/app.json)"
+		curl --fail --silent --show-error --max-time 20 "https://$host/catalog.json" | jq -e --arg channel "$target" 'keys == ["channel", "serakki"] and .channel == $channel and (.serakki | type == "string")' >/dev/null
 		if [[ "$target" == premium ]]; then
 			if [[ "$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://$host/health.json")" != 403 ]]; then
 				echo 'Premium delivery must reject unsigned requests with HTTP 403.' >&2
@@ -2183,7 +2197,7 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true

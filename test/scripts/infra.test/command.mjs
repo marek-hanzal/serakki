@@ -76,6 +76,7 @@ const names = [
 	"RESEND_BASE_URL",
 	"SERAKKI_AUTH_SECRET",
 	"SERAKKI_PREMIUM_KEY",
+	"SERAKKI_CATALOG_STORAGE",
 	"STRIPE_SECRET_KEY",
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
@@ -86,8 +87,10 @@ const names = [
 				"VITE_SERAKKI_MY_URL",
 				"VITE_SERAKKI_GAME_URL",
 				"VITE_SERAKKI_STUDIO_URL",
+				"VITE_SERAKKI_CATALOG_URLS",
 				"SERAKKI_PUBLIC_ORIGIN",
 				"SERAKKI_PREMIUM_ORIGIN",
+				"SERAKKI_COMMUNITY_ORIGIN",
 			]
 		: []),
 	...(tool === "docker" || tool === "portless"
@@ -180,6 +183,19 @@ if (tool === "terraform" && args.includes("show")) {
 									NEON_AUTH_BASE_URL: "https://auth.example.test",
 									SERAKKI_AUTH_SECRET: "fixture-session-secret",
 									SERAKKI_PREMIUM_KEY: "fixture-premium-key",
+									SERAKKI_CATALOG_STORAGE: JSON.stringify(
+										[
+											"public",
+											"premium",
+											"community",
+										].map((channel) => ({
+											url: `https://${channel}.dev.example.test`,
+											endpoint: "https://de-s3.storage.bunnycdn.com",
+											region: "de",
+											bucket: `fixture-dev-${channel}`,
+											key: `fixture-${channel}-readonly-key`,
+										})),
+									),
 									SERAKKI_PUBLIC_ORIGIN: "https://public.dev.example.test",
 									SERAKKI_PREMIUM_ORIGIN: "https://premium.dev.example.test",
 									SERAKKI_COMMUNITY_ORIGIN: "https://community.dev.example.test",
@@ -268,6 +284,7 @@ appendFileSync(join(root, "calls.jsonl"), JSON.stringify({
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     SERAKKI_AUTH_SECRET: process.env.SERAKKI_AUTH_SECRET,
     SERAKKI_PREMIUM_KEY: process.env.SERAKKI_PREMIUM_KEY,
+    SERAKKI_CATALOG_STORAGE: process.env.SERAKKI_CATALOG_STORAGE,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_PUBLIC_KEY: process.env.STRIPE_PUBLIC_KEY,
     STRIPE_API_KEY: process.env.STRIPE_API_KEY,
@@ -312,6 +329,22 @@ if (tool === "tsx" && args.includes("web-publication")) {
 		recursive: true,
 	});
 	writeFileSync(join(output, "premium/serakki/pack.json"), "{}");
+	for (const channel of [
+		"public",
+		"premium",
+		"community",
+	]) {
+		mkdirSync(join(output, channel), {
+			recursive: true,
+		});
+		writeFileSync(
+			join(output, channel, "catalog.json"),
+			JSON.stringify({
+				serakki: "1.0.0",
+				channel,
+			}),
+		);
+	}
 	writeFileSync(join(output, "publication.json"), content);
 	writeFileSync(
 		join(output, "public/publication-receipts", `${hash}.json`),
@@ -336,7 +369,15 @@ if (tool === "curl") {
 		process.exit(0);
 	}
 	if (args.includes("--write-out")) console.log("403");
-	else if (url.endsWith("/health") || url.endsWith("/health.json"))
+	else if (url.endsWith("/catalog.json")) {
+		const channel = new URL(url).hostname.split(".")[0];
+		console.log(
+			JSON.stringify({
+				serakki: "1.0.0",
+				channel: process.env.FAIL_CHANNEL_CATALOG === channel ? "wrong-channel" : channel,
+			}),
+		);
+	} else if (url.endsWith("/health") || url.endsWith("/health.json"))
 		console.log('{"status":"ok"}');
 	else console.log("<title>Serakki My Studio Game</title>");
 }
