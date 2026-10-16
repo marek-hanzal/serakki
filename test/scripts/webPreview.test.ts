@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -16,6 +16,15 @@ let root: string;
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-preview-command-")));
 	await prepareFixtureFn(root);
+	await mkdir(join(root, ".out/web-build/client"), {
+		recursive: true,
+	});
+	await mkdir(join(root, ".out/web-build/server"), {
+		recursive: true,
+	});
+	await writeFile(join(root, ".out/web-build/client/index.html"), "prepared landing");
+	await writeFile(join(root, ".out/web-build/client/_shell.html"), "prepared app shell");
+	await writeFile(join(root, ".out/web-build/server/index.mjs"), "prepared server");
 });
 afterEach(() =>
 	rm(root, {
@@ -76,7 +85,7 @@ const credentialNames = [
 	...providerCredentialNames,
 ];
 
-it("builds before reading dev secrets and confines runtime credentials to migration and the local server", async () => {
+it("runs the prepared application without building or migrating and confines credentials to its server", async () => {
 	const result = await runFn(
 		Object.fromEntries(
 			credentialNames.map((name) => [
@@ -86,16 +95,12 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 		),
 	);
 	const calls = await callsFn();
-	const builds = calls.filter(
-		(call) =>
-			call.args[0] === "vite" || call.args[1] === "src/application-build/script/build.ts",
-	);
-	expect(builds).toHaveLength(2);
-	const stateIndex = calls.findIndex((call) => call.args.includes("show"));
-	for (const build of builds) {
-		expect(calls.indexOf(build)).toBeLessThan(stateIndex);
-		for (const name of credentialNames) expect(build.env[name]).toBeUndefined();
-	}
+	expect(
+		calls.some(
+			(call) =>
+				call.args[0] === "vite" || call.args[0] === "tsx" || call.args[0] === "migration",
+		),
+	).toBe(false);
 	const listener = calls.find((call) => call.args[0] === "srvx");
 	if (listener === undefined) throw new Error("Missing local preview listener.");
 	expect(listener.args).toEqual([
@@ -106,8 +111,8 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 		"--port",
 		"4567",
 		"--static",
-		join(root, ".out/web-build/preview/client"),
-		join(root, ".out/web-build/preview/server/index.mjs"),
+		join(root, ".out/web-build/client"),
+		join(root, ".out/web-build/server/index.mjs"),
 	]);
 	expect(listener.env.DATABASE_URL).toBe(
 		"postgresql://fixture:database-secret@dev.example.test/app",
@@ -144,10 +149,6 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 			key: `fixture-${channel}-readonly-key`,
 		})),
 	);
-	const migration = calls.find((call) => call.args[0] === "migration");
-	expect(migration?.env.DATABASE_URL).toBe(listener.env.DATABASE_URL);
-	if (migration === undefined) throw new Error("Missing preview migration.");
-	expect(calls.indexOf(migration)).toBeLessThan(calls.indexOf(listener));
 	const portless = calls.filter((call) => call.args[0] === "portless");
 	expect(portless.map((call) => call.args.slice(1))).toContainEqual([
 		"proxy",
@@ -168,12 +169,7 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 	for (const call of portless) {
 		for (const name of credentialNames) expect(call.env[name]).toBeUndefined();
 	}
-	for (const call of [
-		migration,
-		listener,
-	]) {
-		for (const name of providerCredentialNames) expect(call?.env[name]).toBeUndefined();
-	}
+	for (const name of providerCredentialNames) expect(listener.env[name]).toBeUndefined();
 	for (const secret of [
 		"database-secret",
 		"s3-secret",
@@ -195,7 +191,7 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 	).toBe(false);
 });
 
-it("refuses missing deployed account storage before migrations or listening instead of inheriting it", async () => {
+it("refuses missing deployed account storage before listening instead of inheriting it", async () => {
 	await expect(
 		runFn({
 			MISSING_PREVIEW_STORAGE: "1",
@@ -211,35 +207,41 @@ it("refuses missing deployed account storage before migrations or listening inst
 });
 
 it.each([
-	"app",
-	"migration",
-])("does not read dev state or launch Portless after a failed %s build", async (target) => {
-	await expect(
-		runFn({
-			FAIL_WEB_BUILD: target,
-		}),
-	).rejects.toThrow();
+	"server/index.mjs",
+	"client/index.html",
+	"client/_shell.html",
+])("refuses missing prepared %s before reading dev state or starting a proxy", async (file) => {
+	await rm(join(root, ".out/web-build", file));
+	await expect(runFn()).rejects.toThrow("Run argc build-web first");
 	expect(
 		(await callsFn()).some(
 			(call) =>
-				call.args.includes("show") ||
-				call.args.includes("proxy") ||
-				call.args.includes("--name"),
+				call.args[0] === "sops" ||
+				call.args[0] === "portless" ||
+				call.args.includes("show"),
 		),
 	).toBe(false);
 });
 
-it("never opens the listener after a failed migration", async () => {
-	await expect(
-		runFn({
-			FAIL_LOCAL_MIGRATION: "1",
-		}),
-	).rejects.toMatchObject({
-		code: 17,
+it("opens prepared bytes with no source or compiler and ignores any old migration runner", async () => {
+	await rm(join(root, "bin/vite"));
+	await rm(join(root, "bin/tsx"));
+	await mkdir(join(root, ".out/web/preview/migration"), {
+		recursive: true,
 	});
-	const calls = await callsFn();
-	expect(calls.some((call) => call.args[0] === "migration")).toBe(true);
-	expect(calls.some((call) => call.args[0] === "srvx")).toBe(false);
+	await writeFile(
+		join(root, ".out/web/preview/migration/migrate.mjs"),
+		'import { writeFileSync } from "node:fs"; writeFileSync("migration-executed", "unexpected SQL"); process.exit(31);',
+	);
+	await runFn();
+	await expect(readFile(join(root, "migration-executed"))).rejects.toThrow();
+	expect(await readFile(join(root, ".out/web-build/client/index.html"), "utf8")).toBe(
+		"prepared landing",
+	);
+	expect(await readFile(join(root, ".out/web-build/server/index.mjs"), "utf8")).toBe(
+		"prepared server",
+	);
+	expect((await callsFn()).at(-1)?.args[0]).toBe("srvx");
 });
 
 it("refuses a mismatched proxy origin before decrypting runtime secrets", async () => {

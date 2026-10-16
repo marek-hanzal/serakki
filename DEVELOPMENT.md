@@ -16,17 +16,51 @@ setup so its dependency cache is restored before installation.
 
 ## Application builds and infrastructure
 
-One root Start app owns public, `/my` and `/desktop` routes. `argc build-web local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc build-web dev|prod` uses the configured document/CDN origins and compiles the application without a prebuilt game catalog. These builds require no cloud credentials or DATABASE_URL. `argc preview-web` is the single web preview command.
+One root Start app owns public, `/my` and `/desktop` routes. `argc build-web`
+prepares authored landing inputs and compiles the cloud client plus standard Node
+Fetch server into `.out/web-build/{client,server}` for local HTTPS preview. It
+accepts no environment argument and needs no cloud credentials or DATABASE_URL.
+The local application uses https://serakki.localhost:1355 and the configured dev
+pack/CDN origins. `build-desktop` instead builds Start with the native filesystem
+backend under `.output/` for Electron; Start compilation is an internal step.
 
-`argc build-web local` builds the cloud host for localhost (`SERAKKI_HOST=cloud`); `local` names its build environment. `build-desktop` internally builds Start with `SERAKKI_HOST=local` and emits the native filesystem backend and client under `.output/` for Electron. Start compilation is an internal step, not a separate repository command.
+Local and Terraform builds share the same disposable `.out/web-build/` directory.
+Each build removes the preceding application before preparing its replacement.
+The last build owns the bytes: do not build/deploy concurrently, and after a
+Terraform build run `argc build-web` again before local preview. Preview does not
+identify or repair a deployment-configured build.
 
 `argc deploy dev|prod` is the hosted deployment entrypoint. Terraform runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
 
-Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan dev|prod` performs the same compilation and saves a private plan/graph for inspection. Applying a saved plan needs its local artifacts to survive; `argc deploy` makes its own current interactive plan and builds once.
+Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan dev|prod` performs the same compilation and saves a private plan/graph for inspection. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` makes its own current interactive plan and builds once.
 
 [`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and dev/prod configuration. The dev deployment is the hosted verification environment. Game and My read the current admitted packs from trusted S3 sources; PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
 
-`argc preview-web` builds the current checkout with the mise toolchain and runs one local Node app against cloud dev under https://serakki.localhost:1355. Its build receives no credentials. Portless owns the loopback port, process lifetime and HTTPS route; only its application child decrypts SOPS and reads the configured dev Terraform state. That child receives dev database/S3/Auth configuration and runs the canonical migration before listening. Portless and configured Auth trusted origins are required on macOS; Docker is not used. The command applies no infrastructure and activates no publication. Project/save edits affect dev; the freshly built landing pack stays local under `/__packs`. Ctrl+C retires this run's server/route and retains the shared proxy/cache. Server and migration output stream directly to the terminal. Restart preview after source or authored input changes; HMR is not required.
+Build and run are explicit separate operations:
+
+```bash
+argc build-web
+argc preview-web
+```
+
+`argc preview-web` runs the existing `.out/web-build/` application against cloud
+dev at https://serakki.localhost:1355. Missing server, landing document or SPA
+shell fails with a build instruction before secrets/state access or proxy startup.
+Preview neither builds nor runs migrations. Portless owns the loopback port,
+process lifetime and HTTPS route; only its application child decrypts SOPS and
+reads the configured dev Terraform state. That child receives the deployed dev
+runtime configuration and opens the prepared Start listener. Portless and
+configured Auth trusted origins are required on macOS; Docker is not used.
+Project/save edits affect dev; the local landing pack stays under `/__packs`.
+Ctrl+C retires this run's server/route and retains the shared proxy/cache. Server
+output streams directly to the terminal. After source or authored input changes,
+repeat build then preview; HMR is not required.
+
+Run `argc deploy dev` after schema or hosted runtime-configuration changes.
+Terraform alone executes the production migration runner during apply. Preview
+requires complete deployed configuration and reports missing settings before
+opening its listener; it never repairs dev database schema or infrastructure.
+Do not overwrite artifacts between a saved Terraform plan and its apply.
 
 Use `argc --help` for exact current arguments.
 
@@ -159,7 +193,7 @@ The public build commands name their output:
 | `build-macos --project PATH [--project PATH ...]` | The same preparation plus the verified macOS Preview.app; optional `--install [DIR]`. |
 | `build-cli` | Standalone `.out/cli/serakki.mjs`, independent of desktop and bundled games. |
 | `build-game --project PATH` | Compile `<PATH>/build` from current source, independent of any compiled CLI or desktop staging. |
-| `build-web <local|preview|dev|prod>` | Compile the cloud Start client/server without credentials or publication. |
+| `build-web` | Replace the shared web output with a local HTTPS client/server build, without credentials, migrations or publication. |
 
 `build-desktop --skip-game` prepares only the application for release transport.
 It does not reuse previous staged games. `build-game` does not stage a distribution.
@@ -304,6 +338,6 @@ native packaging reuses exact handoffs.
 
 ## Landing inputs and demos
 
-`game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web local` invokes this preparation before the one root build; `argc preview-web` rebuilds before serving.
+`game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web` invokes this preparation before the root build; `argc preview-web` serves the prepared output without repeating any content preparation.
 
 The root build prerenders landing, legal and public Auth outcome documents and emits the product SPA shell. Login and registration entry forms render on the server so request admission runs before first paint. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only site-specific favicons/social formats; it never changes authored sources or the game resource contract.

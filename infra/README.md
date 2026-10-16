@@ -100,8 +100,8 @@ Every channel publishes its strict `catalog.json` with its channel identity;
 the sidecar contains no game list or mirrored filesystem index.
 Browser builds receive the three base origins as the JSON
 array `VITE_SERAKKI_CATALOG_URLS`; readers discover channel identity from the
-sidecar, never host spelling. Local previews use ports 4178/4179/4180 and keep
-premium project paths closed; `argc preview-web` reads all three deployed dev CDNs.
+sidecar, never host spelling. The local web build uses all three configured dev CDN origins. `argc preview-web`
+starts only its prepared application and loads the deployed dev runtime configuration.
 
 Terraform supplies `SERAKKI_CATALOG_STORAGE` only to the API runtime: a sensitive
 JSON array pairing each channel URL with its own S3 endpoint, region, bucket and
@@ -193,7 +193,7 @@ argc deploy dev
 
 Use `prod` for production. The wrapper selects the workspace, admits the backend and pinned provider bytes, supplies an explicit local toolchain environment, and starts interactive Terraform apply. Terraform invokes the compiler during plan from known configuration; the compiler builds each configured game once, prepares the website, compiles Start/migration and returns admitted original-file inventories as public JSON. HCL owns source/channel selection, origins, Site/CDN placement, the deterministic API ZIP and all remote lifecycle. Builds receive no cloud credentials. There is no destroy command, auto-approve or `prevent_destroy` policy: inspect the plan, including deliberate deletions, before confirming it.
 
-`argc infra-plan <environment>` performs the same build and saves an ignored private binary plan and DOT graph under `.out/terraform/`, without uploading, purging or executing migrations. The build can repeat for every plan. Stable output bytes/configuration and no remote drift produce `No changes`; no source-tree watcher or additional build cache is required. Applying a saved plan does not rebuild and requires its artifacts to remain available. `argc deploy` creates its own current interactive plan, with one compiler invocation.
+`argc infra-plan <environment>` performs the same build and saves an ignored private binary plan and DOT graph under `.out/terraform/`, without uploading, purging or executing migrations. The build can repeat for every plan. Stable output bytes/configuration and no remote drift produce `No changes`; no source-tree watcher or additional build cache is required. Applying a saved plan does not rebuild and requires its artifacts to remain unchanged; do not overwrite the shared web output before apply. `argc deploy` creates its own current interactive plan, with one compiler invocation.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
 workspace signing secret reach only the API. Managed Auth enables account entry;
@@ -327,7 +327,7 @@ may leave effects, so the program must be idempotent and safe to rerun.
 Successful migration and Auth configuration precede Function deployment. Identical
 Function bytes retain their hash; code/environment changes update the Function in place.
 
-`build-web` remains the standalone root Vite/Start compiler for local checks and preview. Hosted Terraform instead invokes `infra/build.mjs`, whose repository-only source entrypoint accepts strict JSON inputs on stdin and publishes only an admitted JSON result on stdout. Diagnostic logs use stderr; Vite output is also retained in `.out/web/<environment>/build.log` for local failure diagnosis. The Script provider supplies only explicit PATH/HOME/TMPDIR (optional Windows SystemRoot); the compiler drops ambient overrides and compiles each source once. The data source depends only on known configuration, never changing infrastructure resources, so output hashes and `for_each` keys are available during plan.
+`build-web` accepts no environment and prepares local HTTPS output for checks and preview; `preview-web` only starts those prepared bytes and never runs migrations. Local and Terraform compilation replace the same `.out/web-build/{client,server}` application tree. The caller serializes builds/deploys and runs `build-web` after a Terraform build before local preview. Hosted Terraform instead invokes `infra/build.mjs`, whose repository-only source entrypoint accepts strict JSON inputs on stdin and publishes only an admitted JSON result on stdout. Diagnostic logs use stderr; Vite output is also retained in `.out/web/<environment>/build.log` for local failure diagnosis. The Script provider supplies only explicit PATH/HOME/TMPDIR (optional Windows SystemRoot); the compiler drops ambient overrides and compiles each source once. The data source depends only on known configuration, never changing infrastructure resources, so output hashes and `for_each` keys are available during plan.
 
 The pinned Router patch under `patches/` serializes prerendered match freshness as
 zero. Static documents are already stale when opened; wall-clock build times must

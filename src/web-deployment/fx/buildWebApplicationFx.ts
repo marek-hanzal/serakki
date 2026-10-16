@@ -1,4 +1,4 @@
-import { appendFile, mkdir, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { Console, Effect, Stream } from "effect";
 import * as ChildProcess from "effect/process/ChildProcess";
@@ -43,7 +43,7 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 	props: WebBuildInputSchema.Type,
 ) {
 	const publicationDirectory = resolve(`.out/web-data/${props.environment}`);
-	const applicationDirectory = resolve(`.out/web-build/${props.environment}`);
+	const applicationDirectory = resolve(".out/web-build");
 	const outputDirectory = resolve(`.out/web/${props.environment}`);
 	const logFile = `${outputDirectory}/build.log`;
 	yield* Effect.tryPromise(async () => {
@@ -51,6 +51,11 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 			recursive: true,
 		});
 		await writeFile(logFile, "");
+		// Local and Terraform builds deliberately overwrite the same application output.
+		await rm(applicationDirectory, {
+			recursive: true,
+			force: true,
+		});
 	});
 	yield* prepareHostedPublicationFx({
 		sources: props.sources,

@@ -94,9 +94,11 @@ A failed migration exits nonzero and stops dependent deployment.
 The runner uses one connection and always closes it. Runtime HTTP capabilities
 never migrate or create tables; missing tables produce an ordinary operation
 failure. Dependency Cruiser prevents shipped code from importing this migration
-domain. `argc preview-web` loads the dev runtime configuration and runs the built
-program before starting its local Start listener. A failed migration prevents the
-listener from opening. Credential-free application builds never run migrations.
+domain. Terraform apply alone runs production migrations before dependent Function
+deployment. `argc preview-web` loads the deployed dev runtime configuration and
+starts the already prepared Start application without building or migrating. Run
+`argc deploy dev` after schema changes, then `argc build-web` before local preview.
+Credential-free application builds and Terraform plan never run migrations.
 
 Published game packs and storage discovery have no PostgreSQL tables or activation
 lifecycle. Their storage admission is independent of SQL schema history. Authoring

@@ -257,52 +257,21 @@ if (
 	tool === "vite" ||
 	(tool === "tsx" && args[0] === "src/application-build/script/build.ts" && args[1] === "start")
 ) {
-	const configIndex = args.indexOf("--config");
-	const target =
-		configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts")
-			? "migration"
-			: "app";
-	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
-	const outIndex = args.indexOf("--outDir");
-	let output = join(
-		root,
-		".out/web-build",
-		process.env.SERAKKI_WEB_ENVIRONMENT ?? "local",
-		"client",
-	);
-	if (outIndex !== -1) output = args[outIndex + 1];
-	mkdirSync(output, {
+	if (process.env.FAIL_WEB_BUILD) process.exit(17);
+	const output = join(root, ".out/web-build");
+	mkdirSync(join(output, "client"), {
 		recursive: true,
 	});
-	if (target === "migration") {
-		writeFileSync(
-			join(output, "migrate.mjs"),
-			`import { appendFileSync } from "node:fs";
-const names = ${JSON.stringify(names)};
-appendFileSync(process.env.SERAKKI_INFRA_FIXTURE + "/calls.jsonl", JSON.stringify({
-  args: ["migration"],
-  env: Object.fromEntries(names.filter(name => process.env[name] !== undefined).map(name => [name, process.env[name]]))
-}) + "\\n");
-process.exit(${process.env.FAIL_LOCAL_MIGRATION === "1" ? 17 : 0});`,
-		);
-	} else {
-		writeFileSync(join(output, "index.html"), "<html></html>");
-		writeFileSync(join(output, "_shell.html"), "<html>shell</html>");
-		writeFileSync(join(output, "asset.js"), "console.log(1);");
-		const server = join(
-			root,
-			".out/web-build",
-			process.env.SERAKKI_WEB_ENVIRONMENT ?? "local",
-			"server",
-		);
-		mkdirSync(server, {
-			recursive: true,
-		});
-		writeFileSync(
-			join(server, "index.mjs"),
-			`export default { fetch: () => new Response('{"status":"ok"}') };`,
-		);
-	}
+	mkdirSync(join(output, "server"), {
+		recursive: true,
+	});
+	writeFileSync(join(output, "client/index.html"), "<html></html>");
+	writeFileSync(join(output, "client/_shell.html"), "<html>shell</html>");
+	writeFileSync(join(output, "client/asset.js"), "console.log(1);");
+	writeFileSync(
+		join(output, "server/index.mjs"),
+		`export default { fetch: () => new Response('{"status":"ok"}') };`,
+	);
 }
 
 if (tool === "curl") {

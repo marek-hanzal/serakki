@@ -802,18 +802,12 @@ describe("Bunny infrastructure command admission", () => {
 
 	it("keeps the premium signing key out of direct website preparation and build processes", async () => {
 		await prepareDeployFn(root);
-		await runFn(
-			"build-web",
-			[
-				"local",
-			],
-			{
-				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
-				SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
-				SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
-				SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
-			},
-		);
+		await runFn("build-web", [], {
+			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+			SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
+			SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
+			SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
+		});
 		const builds = (await callsFn()).filter((call) =>
 			[
 				"tsx",
@@ -888,37 +882,75 @@ describe("Bunny infrastructure command admission", () => {
 		);
 	});
 
-	it.each([
-		"local",
-		"preview",
-	])("selects %s catalog origins without obtaining cloud credentials", async (environment) => {
-		await prepareDeployFn(root);
-		await runFn("build-web", [
-			environment,
-		]);
+	it("builds local HTTPS output with dev catalog origins without obtaining cloud credentials", async () => {
+		await runFn("build-web");
 		const build = (await callsFn()).find(
 			(call) => call.args[1] === "src/application-build/script/build.ts",
 		);
-		const origins =
-			environment === "local"
-				? [
-						"http://127.0.0.1:4178",
-						"http://127.0.0.1:4179",
-						"http://127.0.0.1:4180",
-					]
-				: [
-						"https://public.dev.example.test",
-						"https://premium.dev.example.test",
-						"https://community.dev.example.test",
-					];
+		const origins = [
+			"https://public.dev.example.test",
+			"https://premium.dev.example.test",
+			"https://community.dev.example.test",
+		];
 		expect(build?.env).toMatchObject({
+			SERAKKI_HOST: "cloud",
+			SERAKKI_APP_ORIGIN: "https://serakki.localhost:1355",
+			SERAKKI_ASSET_ORIGIN: "https://serakki.localhost:1355",
 			SERAKKI_PUBLIC_ORIGIN: origins[0],
 			SERAKKI_PREMIUM_ORIGIN: origins[1],
 			SERAKKI_COMMUNITY_ORIGIN: origins[2],
 			VITE_SERAKKI_CATALOG_URLS: JSON.stringify(origins),
 		});
-		expect(
-			(await callsFn()).every((call) => call.args[0] === "vite" || call.args[0] === "tsx"),
-		).toBe(true);
+		expect((await callsFn()).every((call) => call.args[0] === "tsx")).toBe(true);
+	});
+	it("replaces earlier deployment application output in the one shared web directory", async () => {
+		await mkdir(join(root, ".out/web-build/client"), {
+			recursive: true,
+		});
+		await mkdir(join(root, ".out/web-build/server"), {
+			recursive: true,
+		});
+		await writeFile(
+			join(root, ".out/web-build/client/stale-deployment.js"),
+			"deployment asset",
+		);
+		await writeFile(join(root, ".out/web-build/server/stale.mjs"), "deployment module");
+		await runFn("build-web");
+		await expect(
+			readFile(join(root, ".out/web-build/client/stale-deployment.js")),
+		).rejects.toThrow();
+		await expect(readFile(join(root, ".out/web-build/server/stale.mjs"))).rejects.toThrow();
+		expect(await readFile(join(root, ".out/web-build/client/index.html"), "utf8")).toBe(
+			"<html></html>",
+		);
+	});
+	it("does not leave a previous application ready for preview after compiler failure", async () => {
+		await mkdir(join(root, ".out/web-build/server"), {
+			recursive: true,
+		});
+		await writeFile(join(root, ".out/web-build/server/index.mjs"), "previous server");
+		await expect(
+			runFn("build-web", [], {
+				FAIL_WEB_BUILD: "1",
+			}),
+		).rejects.toMatchObject({
+			code: 17,
+		});
+		await expect(readFile(join(root, ".out/web-build/server/index.mjs"))).rejects.toThrow();
+	});
+	it("rejects a build environment argument before replacing prepared output", async () => {
+		await mkdir(join(root, ".out/web-build/server"), {
+			recursive: true,
+		});
+		await writeFile(join(root, ".out/web-build/server/index.mjs"), "retained server");
+		await expect(
+			runFn("build-web", [
+				"dev",
+			]),
+		).rejects.toThrow();
+		expect(await readFile(join(root, ".out/web-build/server/index.mjs"), "utf8")).toBe(
+			"retained server",
+		);
+		expect(await callsFn()).toEqual([]);
 	});
 });

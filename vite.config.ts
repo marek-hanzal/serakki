@@ -11,10 +11,7 @@ import { registrationArtworkPlugin } from "./src/application-build/plugin/regist
 import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
 
 const cloud = process.env.SERAKKI_HOST === "cloud";
-const environment = process.env.SERAKKI_WEB_ENVIRONMENT ?? "local";
-const output = fileURLToPath(
-	new URL(cloud ? `./.out/web-build/${environment}` : "./.output", import.meta.url),
-);
+const output = fileURLToPath(new URL(cloud ? "./.out/web-build" : "./.output", import.meta.url));
 const clientOutput = `${output}/${cloud ? "client" : "public"}`;
 const publicRoot = fileURLToPath(new URL("./.out/website-playground/public", import.meta.url));
 export default defineConfig({

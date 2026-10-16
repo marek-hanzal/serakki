@@ -922,7 +922,7 @@ check() {
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	format_check
 	lint_check
-	build-web local
+	build-web
 	translations_check
 	typecheck
 	rm -rf .out/desktop/game
@@ -941,71 +941,52 @@ check() {
 	fi
 }
 
-_web_environment() {
-	local environment="$1" domain target name origin source_environment="$1"
-	case "$environment" in dev | prod | local | preview) ;; *) echo 'Expected dev, prod, local or preview.' >&2; return 2 ;; esac
-	export SERAKKI_HOST=cloud SERAKKI_WEB_ENVIRONMENT="$environment"
-	if [[ "$environment" == preview ]]; then
-		export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
-		export SERAKKI_ASSET_ORIGIN=https://serakki.localhost:1355
-		source_environment=dev
-	elif [[ "$environment" == local ]]; then
-		export SERAKKI_APP_ORIGIN=http://127.0.0.1:4173
-		unset SERAKKI_ASSET_ORIGIN
-		export SERAKKI_PUBLIC_ORIGIN=http://127.0.0.1:4178
-		export SERAKKI_PREMIUM_ORIGIN=http://127.0.0.1:4179
-		export SERAKKI_COMMUNITY_ORIGIN=http://127.0.0.1:4180
-	else
-		domain="$(jq -er --arg environment "$environment" '.[$environment].domain' infra/app.json)" || return $?
-		name="$(jq -er --arg environment "$environment" '.[$environment].dns.site.name' infra/app.json)" || return $?
-		export SERAKKI_APP_ORIGIN="https://${name:+$name.}$domain"
-		name="$(jq -er --arg environment "$environment" '.[$environment].dns.cdn.name' infra/app.json)" || return $?
-		export SERAKKI_ASSET_ORIGIN="https://$name.$domain"
-	fi
-	if [[ "$environment" != local ]]; then
-		domain="$(jq -er --arg environment "$source_environment" '.[$environment].domain' infra/app.json)" || return $?
-		for target in public premium community; do
-			name="$(jq -er --arg environment "$source_environment" --arg target "$target" '.[$environment].dns[$target].name' infra/app.json)" || return $?
-			origin="https://$name.$domain"
-			case "$target" in
-				public) export SERAKKI_PUBLIC_ORIGIN="$origin" ;;
-				premium) export SERAKKI_PREMIUM_ORIGIN="$origin" ;;
-				community) export SERAKKI_COMMUNITY_ORIGIN="$origin" ;;
-			esac
-		done
-	fi
+_web_local_environment() {
+	local domain target name origin
+	export SERAKKI_HOST=cloud SERAKKI_WEB_ENVIRONMENT=local
+	export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
+	export SERAKKI_ASSET_ORIGIN="$SERAKKI_APP_ORIGIN"
+	domain="$(jq -er '.dev.domain' infra/app.json)" || return $?
+	for target in public premium community; do
+		name="$(jq -er --arg target "$target" '.dev.dns[$target].name' infra/app.json)" || return $?
+		origin="https://$name.$domain"
+		case "$target" in
+			public) export SERAKKI_PUBLIC_ORIGIN="$origin" ;;
+			premium) export SERAKKI_PREMIUM_ORIGIN="$origin" ;;
+			community) export SERAKKI_COMMUNITY_ORIGIN="$origin" ;;
+		esac
+	done
 	export VITE_SERAKKI_CATALOG_URLS
 	VITE_SERAKKI_CATALOG_URLS="$(jq -cn --arg public "$SERAKKI_PUBLIC_ORIGIN" --arg premium "$SERAKKI_PREMIUM_ORIGIN" --arg community "$SERAKKI_COMMUNITY_ORIGIN" '[$public, $premium, $community]')" || return $?
 }
 
-# @cmd Build the root Start client and Node Fetch server without cloud credentials
-# @arg environment! Target environment: dev, prod, local or preview
+# @cmd Build the local web application into the shared disposable web output without credentials
 # @option --mode <MODE> Application mode: game or mini (defaults to game)
 build-web() (
+	_infra_no_arguments build-web "$@" || return $?
 	local mode
 	mode=$(application_mode) || return $?
-	if [[ "$#" != 1 ]]; then echo 'Usage: argc build-web <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
-	_web_environment "$1" || return $?
+	_web_local_environment || return $?
+	# One writer owns this disposable output; failed preparation cannot retain a previous app.
+	rm -rf .out/web-build
 	prepare_website || return $?
 	tsx src/application-build/script/build.ts start "$mode"
 )
 
-_web_migration_build() (
-	_infra_environment
-	_web_environment "$1" || return $?
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
-	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
-)
-
-# @cmd Build and run the local HTTPS application against cloud dev
+# @cmd Run the prepared local HTTPS application against cloud dev
 preview-web() (
 	_infra_no_arguments preview-web "$@"
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
-	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
+	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key file
+	for file in .out/web-build/server/index.mjs .out/web-build/client/index.html .out/web-build/client/_shell.html; do
+		if [[ ! -f "$file" ]]; then
+			echo "Missing prepared web application: $file. Run argc build-web first." >&2
+			return 1
+		fi
+	done
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
@@ -1014,15 +995,13 @@ preview-web() (
 	_infra_require_secrets
 	_infra_require_backend
 	portless --version >/dev/null
-	# Build before loading secrets; the shared proxy must never inherit runtime credentials.
-	build-web preview
-	_web_migration_build preview
+	# The shared proxy never receives runtime credentials; only its application child reads dev state.
 	portless proxy start --https --port 1355
 	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
 		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
 		return 1
 	fi
-	export -f _web_preview_run _web_preview_app _web_environment
+	export -f _web_preview_run _web_preview_app _web_local_environment
 	# Portless owns the port, child lifetime and route cleanup; SOPS runs only in that child.
 	exec portless --name serakki -- bash -c _web_preview_run
 )
@@ -1054,7 +1033,7 @@ _web_preview_app() {
 	set -euo pipefail
 	set +x
 	local runtime name value
-	_web_environment preview
+	_web_local_environment
 	export APP_ENV=dev
 	printf 'Loading cloud dev runtime configuration...\n'
 	runtime="$(TF_WORKSPACE=dev terraform -chdir=infra/app show -json | jq -ce '
@@ -1072,10 +1051,8 @@ _web_preview_app() {
 	done
 	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
-	printf 'Running cloud dev database migrations...\n'
-	node .out/web/preview/migration/migrate.mjs
 	printf '\nSerakki preview (cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
-	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/preview/client" "$PWD/.out/web-build/preview/server/index.mjs"
+	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/client" "$PWD/.out/web-build/server/index.mjs"
 }
 
 # @cmd Create the private S3 zone required before Terraform backend initialization

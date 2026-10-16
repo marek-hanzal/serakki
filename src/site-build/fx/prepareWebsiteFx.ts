@@ -21,8 +21,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const publicRoot = join(outputRoot, "public");
 	const localPack =
 		process.env.SERAKKI_PUBLIC_ORIGIN === undefined ||
-		process.env.SERAKKI_WEB_ENVIRONMENT === "local" ||
-		process.env.SERAKKI_WEB_ENVIRONMENT === "preview";
+		process.env.SERAKKI_WEB_ENVIRONMENT === "local";
 	const packBaseUrl = localPack
 		? new URL("/__packs", process.env.SERAKKI_APP_ORIGIN ?? "http://127.0.0.1:4173").href
 		: process.env.SERAKKI_PUBLIC_ORIGIN;
