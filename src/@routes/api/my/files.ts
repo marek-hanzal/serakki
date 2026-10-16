@@ -29,10 +29,13 @@ const redirectUserFileFx = Effect.fn("redirectUserFileFx")(function* (
 		return new Response("User file storage is unavailable.", {
 			status: 503,
 		});
+	// Start merges event cookies into redirects; the grant response owns its other headers.
 	return new Response(null, {
 		status: 307,
 		headers: {
 			Location: result.success.url,
+			"Cache-Control": "no-store",
+			"Referrer-Policy": "no-referrer",
 		},
 	});
 });
