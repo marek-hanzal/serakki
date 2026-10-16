@@ -211,7 +211,6 @@ jobs:
           mkdir -p "$directory"
           tar -xf ".release/game/internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" -C "$directory"
           test -f "$directory/pack.json"
-          printf 'SERAKKI_PREBUILT_GAME_DIRECTORY=%s\n' "$directory" >> "$GITHUB_ENV"
       - name: Download Mini for the full application
         if: matrix.game.mode == 'game'
         run: |
@@ -224,14 +223,20 @@ jobs:
           mkdir -p "$additional"
           tar -xf .release/additional/internal-$GITHUB_RUN_ID-serakki-mini-game.tar -C "$additional"
           test -f "$additional/pack.json"
-          printf 'SERAKKI_PREBUILT_MINI_GAME_DIRECTORY=%s\n' "$additional" >> "$GITHUB_ENV"
-      - name: Package release artifacts without recompiling
+      - name: Stage the canonical game directories
         run: |
-          arguments=(--reuse-desktop)
+          arguments=(game-directory stage "$GITHUB_WORKSPACE/.release/game/default" --output .out/desktop/game)
+          if [[ "$SERAKKI_MODE" == game ]]; then
+            arguments+=(--additional "$GITHUB_WORKSPACE/.release/additional/mini")
+          fi
+          ./Argcfile.sh utils -- "${arguments[@]}"
+      - name: Package release artifacts
+        run: |
+          arguments=("${{ matrix.platform.command }}")
           if [[ "${{ matrix.platform.command }}" == package-linux ]]; then
             arguments+=(--arch "${{ matrix.platform.arch }}")
           fi
-          ./Argcfile.sh "${{ matrix.platform.command }}" "${arguments[@]}"
+          ./Argcfile.sh "${arguments[@]}"
       - name: Name the installer assets by game
         env:
           SERAKKI_RELEASE_PROJECT: ${{ matrix.game.project }}

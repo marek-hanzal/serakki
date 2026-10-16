@@ -133,6 +133,7 @@ export const createReleaseHarnessFn = async () => {
 					...process.env,
 					PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
 					SERAKKI_RELEASE_TAG: tag,
+					SERAKKI_MODE: env.SERAKKI_RELEASE_MODE ?? "game",
 					SERAKKI_RELEASE_ASSETS: JSON.stringify(assets),
 					SERAKKI_RELEASE_GAMES: JSON.stringify(games),
 					SERAKKI_RELEASE_MODES: JSON.stringify([
@@ -141,7 +142,6 @@ export const createReleaseHarnessFn = async () => {
 					GITHUB_OUTPUT: join(root, "output"),
 					GITHUB_RUN_ID: runId,
 					GITHUB_WORKSPACE: root,
-					GITHUB_ENV: join(root, "environment"),
 					GH_REPO:
 						job === "publish_mini" && name === "Publish Mini GitHub release"
 							? miniRepo

@@ -19,8 +19,6 @@ const runFn = (command: string, env: NodeJS.ProcessEnv = {}, args: string[] = []
 			cwd: root,
 			env: {
 				...process.env,
-				SERAKKI_PREBUILT_GAME_DIRECTORY: "",
-				SERAKKI_PREBUILT_MINI_GAME_DIRECTORY: "",
 				SERAKKI_MODE: "game",
 				SERAKKI_DEV_CONTROL: "",
 				...env,
@@ -77,7 +75,12 @@ if [[ "$1" == src/serakki-cli/serakki.ts ]]; then
   SERAKKI_TEST_CLI=source node bin/compiled-serakki.js "$@"
   exit $?
 fi
-[[ "$1" == src/serakki-utils/serakki-utils.ts && "$2" == game-directory && "$3" == stage ]] || exit 1
+[[ "$1" == src/serakki-utils/serakki-utils.ts && "$2" == game-directory ]] || exit 1
+if [[ "$3" == verify ]]; then
+  [[ -z "\${FAIL_VERIFY:-}" && -f "$4/default/pack.json" ]] || exit 1
+  exit 0
+fi
+[[ "$3" == stage ]] || exit 1
 [[ "$5" == --output ]] || exit 1
 [[ -z "\${FAIL_STAGE:-}" ]] || exit 1
 mkdir -p "$6"
@@ -118,11 +121,19 @@ printf '%s\\n' "$@" > package-arguments
 case "$*" in
   *--linux*--arm64*) destination=.out/desktop/release/linux-arm64-unpacked/resources ;;
   *--linux*) destination=.out/desktop/release/linux-unpacked/resources ;;
+  *--win*) destination=.out/desktop/release/win-unpacked/resources ;;
   *) destination=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources ;;
 esac
 mkdir -p "$destination/licenses"
 cp -R .out/desktop/game "$destination/"
 cp .out/desktop/legal/*.md "$destination/licenses/"
+if [[ "$*" == *--mac* ]]; then
+  mkdir -p "$destination/../MacOS"
+  printf '#!/usr/bin/env node\\n' > "$destination/../MacOS/serakki-cli"
+  cat bin/compiled-serakki.js >> "$destination/../MacOS/serakki-cli"
+  chmod +x "$destination/../MacOS/serakki-cli"
+  touch "$destination/app.asar"
+fi
 if [[ -n "\${TAMPER_GAME:-}" ]]; then printf changed >> "$destination/game/additional/serakki-mini/a.avif"; fi
 if [[ -n "\${EXTRA_GAME:-}" ]]; then printf stale > "$destination/game/stale.json"; fi
 if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/EULA.md"; fi
@@ -238,37 +249,48 @@ describe("repository game directory preparation", () => {
 			await expect(readFile(join(root, ".out/desktop/game/stale.json"))).rejects.toThrow();
 		}
 	});
-	it("packages exact prebuilt trees without requiring authored projects or invoking a build", async () => {
-		await writeFn("release inputs/main/pack.json", '{"meta":{"id":"main"}}');
-		await writeFn("release inputs/main/a.avif", "exact source bytes");
-		await writeFn("release inputs/mini/pack.json", '{"meta":{"id":"serakki-mini"}}');
-		await writeFn("release inputs/mini/a.avif", "exact mini bytes");
-		await rm(join(root, "game"), {
-			recursive: true,
-		});
-		await runFn(
+	it.each([
+		[
+			"package-macos",
+			"mac-arm64/Serakki.app/Contents/Resources",
+		],
+		[
+			"package-windows",
+			"win-unpacked/resources",
+		],
+		[
 			"package-linux",
-			{
-				SERAKKI_PREBUILT_GAME_DIRECTORY: join(root, "release inputs/main"),
-				SERAKKI_PREBUILT_MINI_GAME_DIRECTORY: join(root, "release inputs/mini"),
-			},
-			[
-				"--reuse-desktop",
-			],
-		);
-		expect(
-			await readFile(
-				join(root, ".out/desktop/release/linux-unpacked/resources/game/default/a.avif"),
-				"utf8",
-			),
-		).toBe("exact source bytes");
-		await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
-	});
+			"linux-unpacked/resources",
+		],
+	])(
+		"%s packages prepared trees without authored projects or invoking a build",
+		async (command, output) => {
+			await writeFn(".out/desktop/game/default/pack.json", '{"meta":{"id":"main"}}');
+			await writeFn(".out/desktop/game/default/a.avif", "exact source bytes");
+			await writeFn(
+				".out/desktop/game/additional/serakki-mini/pack.json",
+				'{"meta":{"id":"serakki-mini"}}',
+			);
+			await writeFn(".out/desktop/game/additional/serakki-mini/a.avif", "exact mini bytes");
+			await rm(join(root, "game"), {
+				recursive: true,
+			});
+			await runFn(command);
+			expect(
+				await readFile(
+					join(root, ".out/desktop/release", output, "game/default/a.avif"),
+					"utf8",
+				),
+			).toBe("exact source bytes");
+			await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
+			await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
+		},
+	);
 	it("packages Linux arm64 in its exact artifact directory without rebuilding", async () => {
+		await runFn("build");
 		await runFn("package-linux", {}, [
 			"--arch",
 			"arm64",
-			"--reuse-desktop",
 		]);
 		expect(await readFile(join(root, "package-arguments"), "utf8")).toContain("--arm64");
 		expect(
@@ -280,7 +302,7 @@ describe("repository game directory preparation", () => {
 				"utf8",
 			),
 		).toBe("prepared bytes");
-		await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
+		expect(await callsFn()).toHaveLength(2);
 	});
 	it("rejects an unsupported Linux architecture before changing the compiled output", async () => {
 		await expect(
@@ -297,24 +319,53 @@ describe("repository game directory preparation", () => {
 		"EXTRA_GAME",
 		"TAMPER_LEGAL",
 	])("rejects changed or extra packaged content: %s", async (flag) => {
+		await runFn("build");
 		await expect(
-			runFn(
-				"package-linux",
-				{
-					[flag]: "1",
-				},
-				[
-					"--reuse-desktop",
-				],
-			),
+			runFn("package-linux", {
+				[flag]: "1",
+			}),
 		).rejects.toThrow();
 	});
-	it("rejects an extra Mini directory in Mini-only preparation", async () => {
-		await expect(
-			runFn("game-build", {
-				SERAKKI_MODE: "mini",
-				SERAKKI_PREBUILT_MINI_GAME_DIRECTORY: "extra",
-			}),
-		).rejects.toThrow("additional Mini directory");
+	it.each([
+		"missing desktop",
+		"wrong version",
+		"missing game",
+		"invalid game",
+	])(
+		"rejects %s before invoking the packager or removing previous installers",
+		async (failure) => {
+			await runFn("build");
+			await writeFn(".out/desktop/release/previous.bin", "previous installer");
+			if (failure === "missing desktop")
+				await rm(join(root, ".out/desktop/build/preload/index.cjs"));
+			if (failure === "wrong version") await writeFn("package.json", '{"version":"9.9.9"}');
+			if (failure === "missing game")
+				await rm(join(root, ".out/desktop/game/default/pack.json"));
+			await expect(
+				runFn(
+					"package-linux",
+					failure === "invalid game"
+						? {
+								FAIL_VERIFY: "1",
+							}
+						: {},
+				),
+			).rejects.toThrow();
+			await expect(readFile(join(root, "package-arguments"))).rejects.toThrow();
+			expect(await readFile(join(root, ".out/desktop/release/previous.bin"), "utf8")).toBe(
+				"previous installer",
+			);
+		},
+	);
+	it("builds each game once and reuses the prepared bundle across packaging targets", async () => {
+		await runFn("build");
+		const built = await callsFn();
+		expect(built.map((call) => call.project)).toEqual([
+			"game/serakki",
+			"game/serakki-mini",
+		]);
+		await runFn("package-linux");
+		await runFn("package-windows");
+		expect(await callsFn()).toEqual(built);
 	});
 });

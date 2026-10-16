@@ -103,9 +103,6 @@ describe("release publication boundary", () => {
 			]),
 		);
 		expect(await readFile(join(restored, ".hidden"), "utf8")).toBe("hidden canonical file");
-		expect(await readFile(join(harness.root, "environment"), "utf8")).toContain(
-			`SERAKKI_PREBUILT_GAME_DIRECTORY=${restored}`,
-		);
 	});
 	it("names installers when Windows jq emits CRLF-separated extensions", async () => {
 		await writeFile(

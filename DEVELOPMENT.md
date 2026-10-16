@@ -109,6 +109,13 @@ arguments, including `--port` and Mini mode.
 
 ## Checks and packaging
 
+`argc gpt-snapshot` prepares a source snapshot for web GPT from a clean, named
+Git branch with an `origin` remote. It writes a sparse Git ZIP, a verified offline
+Linux x64 npm cache TAR and a manifest with SHA-256 checksums and restore instructions
+under `.gpt/<commit>-<lock-hash>/`. The Git snapshot omits Serakki's Artwork, Images,
+Music and SFX bodies; cache preparation reuses the local npm cache and downloads
+missing packages when needed. Both archives are produced by this one command.
+
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
 for types, and `argc check` for the complete repository gate.
 
@@ -119,7 +126,7 @@ for types, and `argc check` for the complete repository gate.
 preparation reuses a best-effort cache keyed only by input bytes; fresh config,
 sidecars and references are validated on every build.
 
-Packaging stages the default at `.out/desktop/game/default/` and embeds the
+Build stages the default at `.out/desktop/game/default/`; packaging embeds the
 complete tree in the application's `game/` resources. Default full Serakki
 builds also include `game/serakki-mini` under `additional/<encoded-package-id>/`;
 Mini and custom-project builds retain their selected default. Only `default/`
@@ -127,11 +134,19 @@ designates the default; additional directories are available through Your games.
 Build and preview stop when preparation or admission fails.
 
 Native packaging commands are `argc package-macos`, `argc package-windows`,
-`argc package-linux` (x64 by default), and `argc package-linux --arch arm64`. They normally clean and
-compile the desktop. `--reuse-desktop` packages the current compiled output
-without recompilation. The release workflow transports compiled output directly
-between its prepare and packaging jobs using TAR, preserving file modes.
-Packaging verifies entrypoints and the exact CLI version. The build also copies
+`argc package-linux` (x64 by default), and `argc package-linux --arch arm64`.
+Run `argc build` first, then the selected packaging command. Packaging consumes
+the prepared application and staged games without compiling or staging again;
+missing or invalid inputs fail before the previous installers are removed.
+Use the same `SERAKKI_MODE` for Build and packaging when preparing Mini.
+The release workflow transports compiled output and canonical game directories
+using TAR, preserving file modes. Native jobs explicitly stage those directories
+through `argc utils -- game-directory stage <source> --output .out/desktop/game`,
+with `--additional <mini-source>` for full Serakki; no authored project is needed.
+Packaging verifies entrypoints, the exact CLI version, bundle layout, package
+identities, runtime compatibility and media integrity before invoking the native
+packager, then byte-compares the packaged games and legal documents.
+The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 The release archive transports both files; each native package includes
 them in its `licenses/` resources and verifies their bytes alongside the staged

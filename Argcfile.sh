@@ -74,8 +74,8 @@ build_desktop() {
 }
 
 stage_game_directories() (
-	local source project index argument with_mini=0 silent=0
-	local -a build_arguments build_command projects prebuilt sources stage_arguments
+	local source project argument with_mini=0 silent=0
+	local -a build_arguments build_command projects sources stage_arguments
 	build_command=(node .out/desktop/build/main/cli/serakki.js)
 	for argument in "$@"; do
 		case "$argument" in
@@ -88,26 +88,15 @@ stage_game_directories() (
 	# Failed selection/build must not leave another distribution ready for packaging.
 	rm -rf .out/desktop/game
 	projects=("${argc_project:-game/serakki}")
-	prebuilt=("${SERAKKI_PREBUILT_GAME_DIRECTORY:-}")
-	if [[ "$with_mini" == 1 && "$SERAKKI_MODE" == game &&
-		("${projects[0]}" == game/serakki || -n "${SERAKKI_PREBUILT_MINI_GAME_DIRECTORY:-}") ]]; then
+	if [[ "$with_mini" == 1 && "$SERAKKI_MODE" == game && "${projects[0]}" == game/serakki ]]; then
 		projects+=(game/serakki-mini)
-		prebuilt+=("${SERAKKI_PREBUILT_MINI_GAME_DIRECTORY:-}")
-	elif [[ -n "${SERAKKI_PREBUILT_MINI_GAME_DIRECTORY:-}" ]]; then
-		echo "An additional Mini directory is only accepted by full application preparation." >&2
-		return 1
 	fi
-	for index in "${!projects[@]}"; do
-		project=${projects[$index]}
+	for project in "${projects[@]}"; do
 		argc_project=$project
-		if [[ -z "${prebuilt[$index]}" ]]; then
-			build_arguments=(game build "$project")
-			if [[ "$silent" == 1 ]]; then build_arguments+=(--silent); fi
-			"${build_command[@]}" "${build_arguments[@]}" || return $?
-			source=$(selected_game_directory) || return $?
-		else
-			source=${prebuilt[$index]}
-		fi
+		build_arguments=(game build "$project")
+		if [[ "$silent" == 1 ]]; then build_arguments+=(--silent); fi
+		"${build_command[@]}" "${build_arguments[@]}" || return $?
+		source=$(selected_game_directory) || return $?
 		sources+=("$source")
 	done
 	stage_arguments=(game-directory stage "${sources[0]}" --output .out/desktop/game)
@@ -223,13 +212,13 @@ utils() {
 	run_repo_utils "$@"
 }
 
-llm_lock_hash() {
+gpt_lock_hash() {
 	local root_dir
 	root_dir=$1
 	shasum -a 256 "$root_dir/package-lock.json" | awk '{print substr($1, 1, 12)}'
 }
 
-build_llm_cache_archive() {
+build_gpt_cache_archive() {
 	local root_dir output_dir cache_dir work_dir registry lock_hash archive archive_hash
 	local -a npm_args
 	root_dir=$1
@@ -284,7 +273,7 @@ build_llm_cache_archive() {
 	rm -rf "$cache_dir/_logs"
 	rm -f "$cache_dir/_update-notifier-last-checked"
 
-	lock_hash=$(llm_lock_hash "$root_dir")
+	lock_hash=$(gpt_lock_hash "$root_dir")
 	archive="$output_dir/serakki-npm-cache-linux-x64-$lock_hash.tgz"
 	rm -f "$archive"
 	tar -C "$root_dir" -czf "$archive" .npm-cache
@@ -296,19 +285,8 @@ build_llm_cache_archive() {
 	echo "  SHA-256: $archive_hash"
 }
 
-# @cmd Build and verify the offline Linux x64 npm cache for LLM environments
-llm-cache() {
-	(
-		local root_dir work_dir
-		root_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
-		work_dir="$root_dir/.npm-cache/.work"
-		trap 'rm -rf "$work_dir"' EXIT
-		build_llm_cache_archive "$root_dir" "$root_dir"
-	)
-}
-
-# @cmd Build a standalone Git and npm snapshot for LLM environments
-llm-snapshot() {
+# @cmd Build a Git snapshot and verified offline Linux x64 npm cache for web GPT
+gpt-snapshot() {
 	(
 		local root_dir branch origin head head_short lock_hash snapshot_dir work_dir agent_dir verify_dir
 		local git_archive cache_archive manifest git_archive_hash cache_archive_hash old_filter old_any
@@ -330,28 +308,28 @@ llm-snapshot() {
 			fi
 		done
 		if [[ -n "$(git -C "$root_dir" status --porcelain)" ]]; then
-			echo "LLM snapshots require a clean worktree. Commit or stash repository changes first." >&2
+			echo "GPT snapshots require a clean worktree. Commit or stash repository changes first." >&2
 			exit 1
 		fi
 		branch=$(git -C "$root_dir" branch --show-current)
 		if [[ -z "$branch" ]]; then
-			echo "LLM snapshots require a named Git branch; detached HEAD is not supported." >&2
+			echo "GPT snapshots require a named Git branch; detached HEAD is not supported." >&2
 			exit 1
 		fi
 		origin=$(git -C "$root_dir" remote get-url origin 2>/dev/null || true)
 		if [[ -z "$origin" ]]; then
-			echo "LLM snapshots require an origin remote so the restored repository can fetch missing blobs when needed." >&2
+			echo "GPT snapshots require an origin remote so the restored repository can fetch missing blobs when needed." >&2
 			exit 1
 		fi
 
 		head=$(git -C "$root_dir" rev-parse HEAD)
 		head_short=$(git -C "$root_dir" rev-parse --short=12 HEAD)
-		lock_hash=$(llm_lock_hash "$root_dir")
-		snapshot_dir="$root_dir/.llm/$head_short-$lock_hash"
+		lock_hash=$(gpt_lock_hash "$root_dir")
+		snapshot_dir="$root_dir/.gpt/$head_short-$lock_hash"
 		work_dir="$snapshot_dir/.work"
 		agent_dir="$work_dir/repository"
 		verify_dir="$work_dir/verify"
-		git_archive="$snapshot_dir/serakki-agent-$head_short.zip"
+		git_archive="$snapshot_dir/serakki-gpt-$head_short.zip"
 		cache_archive="$snapshot_dir/serakki-npm-cache-linux-x64-$lock_hash.tgz"
 		manifest="$snapshot_dir/manifest.txt"
 
@@ -390,11 +368,11 @@ llm-snapshot() {
 			fi
 			source_config_restored=1
 		}
-		cleanup_llm_snapshot() {
+		cleanup_gpt_snapshot() {
 			restore_source_git_config
 			rm -rf "$work_dir"
 		}
-		trap cleanup_llm_snapshot EXIT
+		trap cleanup_gpt_snapshot EXIT
 
 		# Serve this repository to the local partial clone without copying large media blobs.
 		git -C "$root_dir" config --local uploadpack.allowFilter true
@@ -460,12 +438,12 @@ llm-snapshot() {
 		done
 		rm -rf "$verify_dir" "$agent_dir"
 
-		build_llm_cache_archive "$root_dir" "$snapshot_dir"
+		build_gpt_cache_archive "$root_dir" "$snapshot_dir"
 
 		git_archive_hash=$(shasum -a 256 "$git_archive" | awk '{print $1}')
 		cache_archive_hash=$(shasum -a 256 "$cache_archive" | awk '{print $1}')
 		cat > "$manifest" <<EOF
-Serakki LLM snapshot
+Serakki web GPT snapshot
 
 branch=$branch
 head=$head
@@ -488,7 +466,7 @@ Extract the npm cache archive at the repository root and install with:
 EOF
 
 		echo
-		echo "LLM snapshot ready:"
+		echo "GPT snapshot ready:"
 		echo "  $snapshot_dir"
 		echo "  $(basename -- "$git_archive")"
 		echo "  $(basename -- "$cache_archive")"
@@ -720,14 +698,10 @@ assert_desktop() {
 }
 
 prepare_package() {
-	if [[ "${argc_reuse_desktop:-0}" == 1 ]]; then
-		assert_desktop
-		rm -rf .out/desktop/release
-		stage_game_directories --with-mini
-	else
-		clean_desktop
-		build
-	fi
+	assert_desktop
+	bundled_game_directory >/dev/null
+	run_repo_utils game-directory verify .out/desktop/game
+	rm -rf .out/desktop/release
 }
 
 # @cmd Open the unpacked macOS arm64 application
@@ -805,26 +779,20 @@ preview-cli() {
 	node "$cli"
 }
 
-# @cmd Build macOS arm64 release artifacts
-# @flag --reuse-desktop Package the current compiled desktop without recompiling it
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @cmd Verify and package the prepared application as macOS arm64 artifacts
 package-macos() {
 	prepare_package
 	package_macos_artifacts
 }
 
-# @cmd Build Windows x64 release artifacts
-# @flag --reuse-desktop Package the current compiled desktop without recompiling it
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @cmd Verify and package the prepared application as Windows x64 artifacts
 package-windows() {
 	prepare_package
 	package_windows_artifacts
 }
 
-# @cmd Build Linux AppImage release artifacts
+# @cmd Verify and package the prepared application as Linux AppImage artifacts
 # @option --arch <ARCH> Linux architecture: x64 or arm64 (defaults to x64)
-# @flag --reuse-desktop Package the current compiled desktop without recompiling it
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
 package-linux() {
 	local architecture="${argc_arch:-x64}"
 	case "$architecture" in

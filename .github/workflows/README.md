@@ -28,7 +28,10 @@ game releases. GitHub Pages and the Website deployment workflow are retired.
 
 Release compiles each application mode once and creates fresh canonical
 game directories. Native jobs consume exact compiled application and game directory handoffs from
-that run's unpublished release draft. Publication verifies the complete installer matrix,
+that run's unpublished release draft. They stage the transferred game directories
+through the repository utility and run `package-*` against the prepared inputs;
+packaging verifies the bundle and never invokes application or game compilation.
+Publication verifies the complete installer matrix,
 deletes internal handoffs, then publishes 12 installers in the source repository.
 Public Mini verifies and publishes the same six Mini installer bytes. Run ownership,
 integrity checks and immutable published assets remain mandatory.
