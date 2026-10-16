@@ -149,47 +149,63 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 						),
 					);
 			});
-			const activeCommands = new Map<string, AbortController>();
+			let accepting = true;
+			const activeCommands = new Map<
+				string,
+				{
+					readonly controller: AbortController;
+					readonly settled: Promise<void>;
+				}
+			>();
 			const unsubscribeFn = yield* Effect.sync(() =>
 				api.onRequestFn((candidate) => {
 					const request = candidate;
-					if (activeCommands.has(request.id)) return;
+					if (!accepting || activeCommands.has(request.id)) return;
 					const controller = new AbortController();
 					let executionStarted = false;
-					activeCommands.set(request.id, controller);
-					void runEffectFn(
-						Effect.gen(function* () {
-							EditorMcpRequestSchema.parse(request);
-							if (request.kind === "refresh") {
-								yield* assertCurrentProjectFx(request.projectId);
-								executionStarted = true;
-								// Wait for the inner runtime to settle even when its disk/publish section defers interruption.
-								return yield* Effect.uninterruptible(
-									Effect.tryPromise({
-										try: () =>
-											refreshProjectFn(request.projectId, {
-												signal: controller.signal,
+					// Register accepted ownership before invoking the runtime, including synchronous throws.
+					const settled = Promise.resolve()
+						.then(() => {
+							if (controller.signal.aborted)
+								throw new Error("Editor request was cancelled before execution.");
+							return runEffectFn(
+								Effect.gen(function* () {
+									EditorMcpRequestSchema.parse(request);
+									if (request.kind === "refresh") {
+										yield* assertCurrentProjectFx(request.projectId);
+										executionStarted = true;
+										// Wait for the inner runtime to settle even when its disk/publish section defers interruption.
+										return yield* Effect.uninterruptible(
+											Effect.tryPromise({
+												try: () =>
+													refreshProjectFn(request.projectId, {
+														signal: controller.signal,
+													}),
+												catch: (cause) => cause,
 											}),
-										catch: (cause) => cause,
-									}),
-								);
-							}
-							const input = BoardCommandSchema.parse({
-								commands: request.commands,
-							});
+										);
+									}
+									const input = BoardCommandSchema.parse({
+										commands: request.commands,
+									});
 
-							yield* openBoardFx(request.projectId);
-							// A successful Save during navigation may have published a newer revision.
-							const project = yield* readProjectFx({
-								projectId: request.projectId,
-							});
-							executionStarted = true;
-							return yield* owner.runCommandsFx(project, input.commands, request.id);
-						}),
-						{
-							signal: controller.signal,
-						},
-					)
+									yield* openBoardFx(request.projectId);
+									// A successful Save during navigation may have published a newer revision.
+									const project = yield* readProjectFx({
+										projectId: request.projectId,
+									});
+									executionStarted = true;
+									return yield* owner.runCommandsFx(
+										project,
+										input.commands,
+										request.id,
+									);
+								}),
+								{
+									signal: controller.signal,
+								},
+							);
+						})
 						.then(
 							(result) =>
 								api.respondRequestFn({
@@ -239,24 +255,34 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 								}),
 						)
 						.finally(() => activeCommands.delete(request.id));
+					activeCommands.set(request.id, {
+						controller,
+						settled,
+					});
 				}),
 			);
-			const unsubscribeCancelFn = yield* Effect.sync(() =>
-				api.onRequestCancelFn((id) => activeCommands.get(id)?.abort()),
-			).pipe(
-				Effect.onError(() =>
-					Effect.sync(() => {
-						unsubscribeFn();
-						for (const command of activeCommands.values()) command.abort();
-					}),
-				),
-			);
-			return {
-				shutdownFx: Effect.sync(() => {
+			let unsubscribeCancelFn: (() => void) | undefined;
+			const shutdownFx = Effect.uninterruptible(
+				Effect.gen(function* () {
+					accepting = false;
 					unsubscribeFn();
-					unsubscribeCancelFn();
-					for (const command of activeCommands.values()) command.abort();
+					unsubscribeCancelFn?.();
+					for (const command of activeCommands.values()) command.controller.abort();
+					// Masked Refresh replacement must settle before the document releases its Board.
+					yield* Effect.promise(() =>
+						Promise.allSettled(
+							[
+								...activeCommands.values(),
+							].map((command) => command.settled),
+						),
+					);
 				}),
+			);
+			unsubscribeCancelFn = yield* Effect.sync(() =>
+				api.onRequestCancelFn((id) => activeCommands.get(id)?.controller.abort()),
+			).pipe(Effect.onError(() => shutdownFx));
+			return {
+				shutdownFx,
 			} satisfies EditorMcpRequestBridge;
 		}),
 );

@@ -180,6 +180,7 @@ it("shares admission and closes request producers and requests before its one sh
 			projectId: "project",
 			commands: [],
 		});
+		await Promise.resolve();
 		expect(lifecycle.signals).toHaveLength(1);
 		await runtime.dispose();
 		expect(lifecycle.events).toEqual([

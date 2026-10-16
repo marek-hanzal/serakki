@@ -75,6 +75,7 @@ it("cancels the exact native request and stops command producers before shutdown
 				},
 			],
 		});
+	await Promise.resolve();
 	cancelFn("first");
 	expect(signals[0]?.aborted).toBe(true);
 	expect(signals[1]?.aborted).toBe(false);
