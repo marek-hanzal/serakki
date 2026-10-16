@@ -1,8 +1,7 @@
-import { Option } from "effect";
 import { Command, Flag } from "effect/cli";
 
 import { generateRepositoryRoutesFx } from "~/serakki-utils/fx/generateRepositoryRoutesFx";
-import { writeRepositoryVersionFx } from "~/serakki-utils/fx/writeRepositoryVersionFx";
+import { stampRepositoryProjectsFx } from "~/serakki-utils/fx/stampRepositoryProjectsFx";
 
 const RoutesCommand = Command.make(
 	"routes",
@@ -15,25 +14,23 @@ const RoutesCommand = Command.make(
 		}),
 ).pipe(Command.withDescription("Generate the repository renderer route tree."));
 
-const VersionCommand = Command.make(
-	"version",
+const StampProjectsCommand = Command.make(
+	"stamp-projects",
 	{
 		repository: Flag.Directory("repository"),
-		project: Flag.optional(Flag.File("project")),
+		project: Flag.File("project").pipe(Flag.atLeast(0)),
 	},
 	({ repository, project }) =>
-		writeRepositoryVersionFx({
+		stampRepositoryProjectsFx({
 			repository,
-			project: Option.getOrUndefined(project),
+			projects: project,
 		}),
-).pipe(
-	Command.withDescription("Verify npm version consistency and stamp an optional game project."),
-);
+).pipe(Command.withDescription("Verify npm version consistency and stamp selected game projects."));
 
 export const RepositoryCommand = Command.make("repository").pipe(
 	Command.withSubcommands([
 		RoutesCommand,
-		VersionCommand,
+		StampProjectsCommand,
 	]),
 	Command.withDescription("Repository route generation and version maintenance."),
 );

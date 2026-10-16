@@ -21,13 +21,16 @@ commits and package compatibility. Keep current behavior separate from the dated
 Development branches own source/test/platform validation. macOS and Windows select
 the Vitest `platform` project through `argc test --project platform`; Linux shards
 run every project once. `main` seeds caches;
-Release trusts the operator's tag and immediately builds, packages and publishes
-without rerunning or waiting for branch gates. Tag pushes alone do not start Release.
+Release verifies the immutable tag against package/lock versions and all tracked
+`game/*/project.json` writer stamps before creating its draft. This metadata check
+is read-only; hosted jobs never stamp or repair source versions. It then builds,
+packages and publishes without rerunning or waiting for branch gates. Tag pushes alone do not start Release.
 Web publication runs locally through `argc deploy dev|prod`, independently from
 game releases. GitHub Pages and the Website deployment workflow are retired.
 
-Release compiles each application mode once and creates fresh canonical
-game directories. Native jobs consume exact compiled application and game directory handoffs from
+Release preparation restores the selected game and authored `game/serakki-web`
+source through the same original-media cache action. It compiles each application
+mode once and creates fresh canonical game directories. Native jobs consume exact compiled application and game directory handoffs from
 that run's unpublished release draft. They stage the transferred game directories
 through the repository utility and run `package-*` against the prepared inputs;
 packaging verifies the bundle and never invokes application or game compilation.

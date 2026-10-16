@@ -34,12 +34,35 @@ jobs:
       platforms: ${{ steps.matrix.outputs.platforms }}
       assets: ${{ steps.matrix.outputs.assets }}
     steps:
-      - name: Check out release changelog
+      - name: Check out release metadata
         uses: actions/checkout@v6
         with:
           ref: refs/tags/${{ env.SERAKKI_RELEASE_TAG }}
-          sparse-checkout: /changelog/
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /game/*/project.json
+            /changelog/
           sparse-checkout-cone-mode: false
+      - name: Verify tagged versions
+        run: |
+          node --input-type=module <<'NODE'
+          import { execFileSync } from "node:child_process";
+          import { readFileSync } from "node:fs";
+          const tag = process.env.SERAKKI_RELEASE_TAG;
+          if (!/^v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/.test(tag ?? ""))
+            throw new Error("Expected an immutable release tag such as v0.5.3 or v0.5.3-dev.1.");
+          const version = tag.slice(1);
+          const readFn = (file) => JSON.parse(readFileSync(file, "utf8"));
+          const manifest = readFn("package.json");
+          const lock = readFn("package-lock.json");
+          if ([manifest.version, lock.version, lock.packages?.[""]?.version].some((value) => value !== version))
+            throw new Error(`Package versions do not match ${tag}.`);
+          const projects = execFileSync("git", ["ls-files", "-z", "--", ":(glob)game/*/project.json"], { encoding: "utf8" }).split("\0").filter(Boolean);
+          for (const project of projects)
+            if (readFn(project).serakki !== version)
+              throw new Error(`Project writer stamp does not match ${tag}: ${project}`);
+          NODE
       - name: Require release changelog
         shell: bash
         run: |
@@ -119,12 +142,14 @@ jobs:
         uses: ./.github/actions/game-source
         with:
           project: game/${{ matrix.game.project }}
+      - name: Prepare authored website source
+        uses: ./.github/actions/game-source
+        with:
+          project: game/serakki-web
       - name: Prepare repository dependencies
         uses: ./.github/actions/dependencies
         with:
           save: "false"
-      - name: Use tag version for release artifacts
-        run: ./Argcfile.sh version --project "game/${{ matrix.game.project }}" "${SERAKKI_RELEASE_TAG#v}"
       - name: Compile application once for this mode
         run: ./Argcfile.sh build-desktop --mode "${{ matrix.game.mode }}" --skip-game
       - name: Archive compiled application
@@ -194,8 +219,6 @@ jobs:
         uses: ./.github/actions/dependencies
         with:
           save: "false"
-      - name: Use tag version for release artifacts
-        run: ./Argcfile.sh version --skip-project "${SERAKKI_RELEASE_TAG#v}"
       - name: Download compiled application
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application

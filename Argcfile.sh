@@ -501,15 +501,17 @@ translations_check() {
 	run_repo_utils translations check --repository . --source src/translation
 }
 
-# @cmd Tag main and request hosted builds and publication of both GitHub releases
+# @cmd Prepare and tag a release, then request hosted builds and publication
 # @flag --wait Wait for the entire hosted release and return its result
-# @arg ref! Complete release tag, for example v0.5.3
+# @arg version! Release version without v, for example 0.5.3
 release() {
-	local ref commit repo remote_tag run_id notes answer
-	ref=$argc_ref
+	local version ref commit repo remote_tag run_id notes answer project
+	local -a release_files=(package.json package-lock.json)
+	version=$argc_version
+	ref="v$version"
 	repo=marek-hanzal/serakki
-	if [[ ! "$ref" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-		echo "Expected a release tag such as v0.5.3 or v0.5.3-dev.1." >&2
+	if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]; then
+		echo "Expected a release version without v, such as 0.5.3 or 0.5.3-dev.1." >&2
 		return 1
 	fi
 	commit=$(git rev-parse HEAD)
@@ -556,8 +558,11 @@ release() {
 		echo "Existing tag $ref points to another commit; release tags are immutable." >&2
 		return 1
 	fi
-	npm version --allow-same-version --no-git-tag-version "${ref#v}"
-	git add -- package.json package-lock.json "$notes"
+	while IFS= read -r -d '' project; do
+		release_files+=("$project")
+	done < <(git ls-files -z -- ':(glob)game/*/project.json')
+	_release_version "$version" "$commit" "${release_files[@]}" || return $?
+	git add -- "${release_files[@]}" "$notes"
 	if ! git diff --cached --quiet; then
 		git commit --cleanup=verbatim --file="$notes"
 	fi
@@ -583,49 +588,30 @@ release() {
 	fi
 }
 
-# @cmd Set the repository package version without creating a Git tag
-# @flag --skip-project Leave the game project unchanged when it is absent from a lightweight checkout
-# @arg version! Version to write
-# @option --project <PATH> Portable project directory (required unless --skip-project)
-version() {
-	if [[ "${argc_skip_project:-0}" != 1 && -z "${argc_project:-}" ]]; then
-		echo 'Select a project with --project <PATH>, or use --skip-project.' >&2
-		return 2
-	fi
-	local version_backup
-	local -a version_arguments
-	version_backup=$(mktemp -d)
-	cp -p package.json "$version_backup/package.json"
-	cp -p package-lock.json "$version_backup/package-lock.json"
-	if [[ "${argc_skip_project:-0}" != 1 ]]; then
-		cp -p "$argc_project/project.json" "$version_backup/project.json"
-	fi
-	if ! npm version --allow-same-version --no-git-tag-version "$argc_version"; then
-		cp -p "$version_backup/package.json" package.json
-		cp -p "$version_backup/package-lock.json" package-lock.json
-		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" "$argc_project/project.json"
-			rm -f "$argc_project/project.json.version.pending"
+# Release starts clean; Git owns rollback of the version/stamp preparation.
+_release_version() (
+	local version="$1" baseline="$2" file
+	local -a stamp_arguments=(repository stamp-projects --repository .)
+	shift 2
+	for file in "$@"; do
+		if [[ ! -f "$file" ]]; then
+			echo "Missing release input: $file. Restore the complete release metadata checkout." >&2
+			return 1
 		fi
-		rm -R "$version_backup"
-		return 1
-	fi
-	version_arguments=(repository version --repository .)
-	if [[ "${argc_skip_project:-0}" != 1 ]]; then
-		version_arguments+=(--project "$argc_project/project.json")
-	fi
-	if ! run_repo_utils "${version_arguments[@]}"; then
-		cp -p "$version_backup/package.json" package.json
-		cp -p "$version_backup/package-lock.json" package-lock.json
-		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" "$argc_project/project.json"
-			rm -f "$argc_project/project.json.version.pending"
+		case "$file" in
+			package.json | package-lock.json) ;;
+			*) stamp_arguments+=(--project "$file") ;;
+		esac
+	done
+	if npm version --allow-same-version --no-git-tag-version "$version" && run_repo_utils "${stamp_arguments[@]}"; then
+		if ! git show-ref --verify --quiet "refs/tags/v$version" || git diff --quiet -- "$@"; then
+			return 0
 		fi
-		rm -R "$version_backup"
-		return 1
+		echo "Existing tag v$version cannot be updated with different release versions or writer stamps." >&2
 	fi
-	rm -R "$version_backup"
-}
+	git reset --hard "$baseline" || return $?
+	return 1
+)
 
 # @cmd Start the Electron application in development mode
 # @flag --control Enable the loopback Chromium control endpoint

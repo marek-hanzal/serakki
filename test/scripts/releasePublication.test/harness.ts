@@ -90,6 +90,65 @@ export const createReleaseHarnessFn = async () => {
 	await mkdir(join(root, "bin"));
 	await mkdir(join(root, "changelog"));
 	await writeFile(join(root, "changelog", `${tag}.md`), changelog);
+	const versionPaths = [
+		"package.json",
+		"package-lock.json",
+		"game/serakki/project.json",
+		"game/serakki-mini/project.json",
+		"game/third-game/project.json",
+	];
+	await writeFile(
+		join(root, "package.json"),
+		JSON.stringify({
+			version: tag.slice(1),
+		}),
+	);
+	await writeFile(
+		join(root, "package-lock.json"),
+		JSON.stringify({
+			version: tag.slice(1),
+			packages: {
+				"": {
+					version: tag.slice(1),
+				},
+			},
+		}),
+	);
+	for (const project of versionPaths.slice(2)) {
+		await mkdir(join(root, project, ".."), {
+			recursive: true,
+		});
+		await writeFile(
+			join(root, project),
+			JSON.stringify({
+				serakki: tag.slice(1),
+				version: "7.8.9",
+				revision: 42,
+			}),
+		);
+	}
+	await execFileFn(
+		"git",
+		[
+			"init",
+			"-q",
+		],
+		{
+			cwd: root,
+		},
+	);
+	await execFileFn(
+		"git",
+		[
+			"add",
+			"--",
+			...versionPaths,
+		],
+		{
+			cwd: root,
+		},
+	);
+
 	await writeFile(
 		join(root, "bin/gh"),
 		await readFile("test/scripts/releasePublication.test/gh.mjs"),
@@ -184,6 +243,7 @@ export const createReleaseHarnessFn = async () => {
 			);
 	return {
 		root,
+		versionPaths,
 		plan,
 		runFn,
 		saveStateFn,

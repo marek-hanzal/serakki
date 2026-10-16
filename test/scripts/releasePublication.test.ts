@@ -66,6 +66,57 @@ const stageMacFn = async () => {
 const uploadFn = () => harness.runFn("package", "Upload installers directly to release draft");
 
 describe("release publication boundary", () => {
+	it("verifies every tagged version without rewriting source files or contacting publication", async () => {
+		const before = await Promise.all(
+			harness.versionPaths.map((path) => readFile(join(harness.root, path))),
+		);
+		await harness.runFn("plan", "Verify tagged versions");
+		await harness.runFn("plan", "Verify tagged versions");
+		expect(
+			await Promise.all(
+				harness.versionPaths.map((path) => readFile(join(harness.root, path))),
+			),
+		).toEqual(before);
+		expect(await harness.callsFn()).toEqual([]);
+		expect((await harness.stateFn()).releases).toEqual({});
+	});
+
+	it.each([
+		"repository",
+		"lockfile",
+		"lockfile root",
+		"third project",
+		"missing tracked project",
+	])(
+		"rejects a mismatching %s before publication without repairing tagged sources",
+		async (defect) => {
+			let filename = "package.json";
+			if (defect === "lockfile" || defect === "lockfile root") filename = "package-lock.json";
+			if (defect === "third project" || defect === "missing tracked project")
+				filename = "game/third-game/project.json";
+			if (defect === "missing tracked project") await rm(join(harness.root, filename));
+			else {
+				const manifest = JSON.parse(await readFile(join(harness.root, filename), "utf8"));
+				if (defect === "third project") manifest.serakki = "0.0.1";
+				else if (defect === "lockfile root") manifest.packages[""].version = "0.0.1";
+				else manifest.version = "0.0.1";
+				await writeFile(join(harness.root, filename), JSON.stringify(manifest));
+			}
+			const paths = harness.versionPaths.filter(
+				(path) => defect !== "missing tracked project" || path !== filename,
+			);
+			const before = await Promise.all(
+				paths.map((path) => readFile(join(harness.root, path))),
+			);
+			await expect(harness.runFn("plan", "Verify tagged versions")).rejects.toThrow();
+			expect(
+				await Promise.all(paths.map((path) => readFile(join(harness.root, path)))),
+			).toEqual(before);
+			expect(await harness.callsFn()).toEqual([]);
+			expect((await harness.stateFn()).releases).toEqual({});
+		},
+	);
+
 	it("transports exact canonical game files through the internal tar handoff", async () => {
 		const source = join(harness.root, ".out/desktop/game/default");
 		await mkdir(source, {

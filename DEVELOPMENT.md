@@ -121,9 +121,8 @@ games; Mini accepts exactly one Mini-compatible default. There are no implicit
 bundled projects. `--skip-game` permits an application-only build/check without
 `--project` and clears previous native staging.
 
-`build-game`, `game-validate` and `game-schema` require one explicit `--project`;
-`version` requires it unless `--skip-project` is selected. The product CLI retains
-its current-directory default. Build and preview are separate operations:
+`build-game`, `game-validate` and `game-schema` require one explicit `--project`.
+The product CLI retains its current-directory default. Build and preview are separate operations:
 
 ```bash
 argc build-macos --project game/serakki --project game/serakki-mini
@@ -245,24 +244,33 @@ Start from clean `main` containing `origin/main`. Existing `changelog/<ref>.md`
 files must be committed, using the full tag in the filename:
 
 ```bash
-argc release v0.5.3
-argc release v0.5.3 --wait
+argc release 0.5.3
+argc release 0.5.3 --wait
 ```
 
 When the changelog is missing, the command copies `changelog/TEMPLATE.md`,
 opens `$EDITOR` (include any flag needed to wait), and asks `Y/n` after editing.
 Cancelling keeps the draft without starting the release or changing the version.
 
-With either a new or existing changelog, the command writes the ref's version
-(without `v`) to `package.json` and `package-lock.json`, then commits those files
-and any new changelog using the changelog's exact text as the commit message.
-It skips an empty commit when retrying an unchanged release. `package.json` owns
-the application version; GHA stamps the selected game projects during build.
-The command creates or verifies the immutable tag, atomically pushes `main`
-and the tag, dispatches GHA, and prints its exact run URL. `--wait` waits through
-builds and both publications and returns the hosted result. GHA owns building,
-packaging, and publication; the local command transfers no artifacts.
-Tag pushes alone do not start Release.
+Pass the version without `v`; the command derives the immutable tag and
+`changelog/v<version>.md` path. With either a new or existing changelog, it updates
+`package.json`, `package-lock.json` and the Serakki writer stamp in every tracked
+`game/*/project.json`, including the authored website project. Gameplay versions,
+project revisions, schemas, media and generated build directories remain unchanged.
+A missing tracked manifest stops before mutation. If versioning or stamping fails,
+release resets the complete tracked checkout to its original HEAD before commit/tag.
+
+Release commits the version files, project manifests and any new changelog using
+the changelog's exact text as its commit message. An unchanged retry adds no commit;
+existing tags are never moved. It atomically pushes `main` and the tag, dispatches
+GHA and prints the exact run URL. `--wait` waits through builds and both publications
+and returns the hosted result. There is no standalone `version` or `bump` command.
+
+GHA first verifies the tag against all three package/lock version fields and every
+tracked project writer stamp. This read-only check fails on inconsistent or missing
+metadata before creating a release draft. Hosted jobs never repair or rewrite
+versions. GHA still owns compilation, platform packaging and publication; the local
+command transfers no artifacts. Tag pushes alone do not start Release.
 
 The source release uses the unchanged tagged changelog as its body. Public Mini
 notes prepend the website download/sharing notice to that same changelog. Both use
