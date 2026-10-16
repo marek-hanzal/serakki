@@ -6,7 +6,7 @@ export function HomePage() {
 		select: (location) => location.hash,
 	});
 	return (
-		<SiteShell>
+		<SiteShell home>
 			<Home hash={hash} />
 		</SiteShell>
 	);

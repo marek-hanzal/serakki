@@ -2,6 +2,7 @@ import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanst
 import type { ReactNode } from "react";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { DownloadPlatformScript } from "~/site-download/ui/DownloadPlatformScript";
+import { NavigationProgress } from "~/application-shell/ui/NavigationProgress";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (
@@ -15,6 +16,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
 			</head>
 			<body>
 				{children}
+				<NavigationProgress />
 				<Scripts />
 			</body>
 		</html>

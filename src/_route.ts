@@ -34,10 +34,22 @@ import { Route as EditorDemoStudioRouteImport } from "./@routes/editor-demo/stud
 import { Route as LegalLicenseRouteImport } from "./@routes/legal/license"
 import { Route as LegalPrivacyRouteImport } from "./@routes/legal/privacy"
 import { Route as LegalTermsRouteImport } from "./@routes/legal/terms"
+import { Route as LoginIndexRouteImport } from "./@routes/login/index"
+import { Route as LoginCheckEmailRouteImport } from "./@routes/login/check-email"
+import { Route as LoginLinkExpiredRouteImport } from "./@routes/login/link-expired"
+import { Route as LoginUnavailableRouteImport } from "./@routes/login/unavailable"
 import { Route as MyIndexRouteImport } from "./@routes/my/index"
 import { Route as MyDashboardRouteImport } from "./@routes/my/dashboard"
 import { Route as MyGameRouteImport } from "./@routes/my/game"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
+import { Route as RegisterIndexRouteImport } from "./@routes/register/index"
+import { Route as RegisterCheckEmailRouteImport } from "./@routes/register/check-email"
+import { Route as RegisterFinishRouteImport } from "./@routes/register/finish"
+import { Route as RegisterLinkExpiredRouteImport } from "./@routes/register/link-expired"
+import { Route as RegisterReadyRouteImport } from "./@routes/register/ready"
+import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setup-failed"
+import { Route as RegisterTermsUpdatedRouteImport } from "./@routes/register/terms-updated"
+import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiAuthCallbackRouteImport } from "./@routes/api/auth/callback"
 import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli-import"
@@ -58,6 +70,7 @@ import { Route as DesktopGamePackageIdRouteImport } from "./@routes/desktop/game
 import { Route as DesktopStudioIndexRouteImport } from "./@routes/desktop/studio/index"
 import { Route as DesktopStudioProjectIdRouteImport } from "./@routes/desktop/studio/$projectId"
 import { Route as EditorDemoStudioProjectIdRouteImport } from "./@routes/editor-demo/studio/$projectId"
+import { Route as MyClaimLicenseRouteImport } from "./@routes/my/claim/$license"
 import { Route as MyDashboardIndexRouteImport } from "./@routes/my/dashboard.index"
 import { Route as MyDashboardCatalogRouteImport } from "./@routes/my/dashboard.catalog"
 import { Route as MyDashboardGamesRouteImport } from "./@routes/my/dashboard.games"
@@ -100,6 +113,11 @@ import { Route as EditorDemoStudioProjectIdNotesRouteImport } from "./@routes/ed
 import { Route as EditorDemoStudioProjectIdProjectRouteImport } from "./@routes/editor-demo/studio/$projectId/project"
 import { Route as EditorDemoStudioProjectIdSfxRouteImport } from "./@routes/editor-demo/studio/$projectId/sfx"
 import { Route as EditorDemoStudioProjectIdTemplatesRouteImport } from "./@routes/editor-demo/studio/$projectId/templates"
+import { Route as MyClaimLicenseIndexRouteImport } from "./@routes/my/claim/$license/index"
+import { Route as MyClaimLicenseAddedRouteImport } from "./@routes/my/claim/$license/added"
+import { Route as MyClaimLicenseMissingRouteImport } from "./@routes/my/claim/$license/missing"
+import { Route as MyClaimLicenseOwnedRouteImport } from "./@routes/my/claim/$license/owned"
+import { Route as MyClaimLicenseUnavailableRouteImport } from "./@routes/my/claim/$license/unavailable"
 import { Route as MyGamePackageIdIndexRouteImport } from "./@routes/my/game/$packageId/index"
 import { Route as MyGamePackageIdBoardRouteImport } from "./@routes/my/game/$packageId/board"
 import { Route as MyGamePackageIdCheatsRouteImport } from "./@routes/my/game/$packageId/cheats"
@@ -393,6 +411,26 @@ const LegalTermsRoute = LegalTermsRouteImport.update({
   path: "/terms",
   getParentRoute: () => LegalRoute,
 } as any)
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginCheckEmailRoute = LoginCheckEmailRouteImport.update({
+  id: "/check-email",
+  path: "/check-email",
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginLinkExpiredRoute = LoginLinkExpiredRouteImport.update({
+  id: "/link-expired",
+  path: "/link-expired",
+  getParentRoute: () => LoginRoute,
+} as any)
+const LoginUnavailableRoute = LoginUnavailableRouteImport.update({
+  id: "/unavailable",
+  path: "/unavailable",
+  getParentRoute: () => LoginRoute,
+} as any)
 const MyIndexRoute = MyIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -412,6 +450,46 @@ const MyStudioRoute = MyStudioRouteImport.update({
   id: "/studio",
   path: "/studio",
   getParentRoute: () => MyRoute,
+} as any)
+const RegisterIndexRoute = RegisterIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterCheckEmailRoute = RegisterCheckEmailRouteImport.update({
+  id: "/check-email",
+  path: "/check-email",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterFinishRoute = RegisterFinishRouteImport.update({
+  id: "/finish",
+  path: "/finish",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterLinkExpiredRoute = RegisterLinkExpiredRouteImport.update({
+  id: "/link-expired",
+  path: "/link-expired",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterReadyRoute = RegisterReadyRouteImport.update({
+  id: "/ready",
+  path: "/ready",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterSetupFailedRoute = RegisterSetupFailedRouteImport.update({
+  id: "/setup-failed",
+  path: "/setup-failed",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterTermsUpdatedRoute = RegisterTermsUpdatedRouteImport.update({
+  id: "/terms-updated",
+  path: "/terms-updated",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterUnavailableRoute = RegisterUnavailableRouteImport.update({
+  id: "/unavailable",
+  path: "/unavailable",
+  getParentRoute: () => RegisterRoute,
 } as any)
 const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
   id: "/api/artworks/atlas",
@@ -516,6 +594,11 @@ const EditorDemoStudioProjectIdRoute =
     path: "/$projectId",
     getParentRoute: () => EditorDemoStudioRoute,
   } as any)
+const MyClaimLicenseRoute = MyClaimLicenseRouteImport.update({
+  id: "/claim/$license",
+  path: "/claim/$license",
+  getParentRoute: () => MyRoute,
+} as any)
 const MyDashboardIndexRoute = MyDashboardIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -759,6 +842,32 @@ const EditorDemoStudioProjectIdTemplatesRoute =
     id: "/templates",
     path: "/templates",
     getParentRoute: () => EditorDemoStudioProjectIdRoute,
+  } as any)
+const MyClaimLicenseIndexRoute = MyClaimLicenseIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => MyClaimLicenseRoute,
+} as any)
+const MyClaimLicenseAddedRoute = MyClaimLicenseAddedRouteImport.update({
+  id: "/added",
+  path: "/added",
+  getParentRoute: () => MyClaimLicenseRoute,
+} as any)
+const MyClaimLicenseMissingRoute = MyClaimLicenseMissingRouteImport.update({
+  id: "/missing",
+  path: "/missing",
+  getParentRoute: () => MyClaimLicenseRoute,
+} as any)
+const MyClaimLicenseOwnedRoute = MyClaimLicenseOwnedRouteImport.update({
+  id: "/owned",
+  path: "/owned",
+  getParentRoute: () => MyClaimLicenseRoute,
+} as any)
+const MyClaimLicenseUnavailableRoute =
+  MyClaimLicenseUnavailableRouteImport.update({
+    id: "/unavailable",
+    path: "/unavailable",
+    getParentRoute: () => MyClaimLicenseRoute,
   } as any)
 const MyGamePackageIdIndexRoute = MyGamePackageIdIndexRouteImport.update({
   id: "/",
@@ -1773,10 +1882,10 @@ export interface FileRoutesByFullPath {
   "/editor-demo": typeof EditorDemoRouteWithChildren
   "/health": typeof HealthRoute
   "/legal": typeof LegalRouteWithChildren
-  "/login": typeof LoginRoute
+  "/login": typeof LoginRouteWithChildren
   "/my": typeof MyRouteWithChildren
   "/production-demo": typeof ProductionDemoRoute
-  "/register": typeof RegisterRoute
+  "/register": typeof RegisterRouteWithChildren
   "/session-replaced": typeof SessionReplacedRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
@@ -1789,12 +1898,24 @@ export interface FileRoutesByFullPath {
   "/legal/license": typeof LegalLicenseRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
+  "/login/check-email": typeof LoginCheckEmailRoute
+  "/login/link-expired": typeof LoginLinkExpiredRoute
+  "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/game": typeof MyGameRouteWithChildren
   "/my/studio": typeof MyStudioRouteWithChildren
+  "/register/check-email": typeof RegisterCheckEmailRoute
+  "/register/finish": typeof RegisterFinishRoute
+  "/register/link-expired": typeof RegisterLinkExpiredRoute
+  "/register/ready": typeof RegisterReadyRoute
+  "/register/setup-failed": typeof RegisterSetupFailedRoute
+  "/register/terms-updated": typeof RegisterTermsUpdatedRoute
+  "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
   "/editor-demo/": typeof EditorDemoIndexRoute
+  "/login/": typeof LoginIndexRoute
   "/my/": typeof MyIndexRoute
+  "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
@@ -1814,6 +1935,7 @@ export interface FileRoutesByFullPath {
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdRouteWithChildren
+  "/my/claim/$license": typeof MyClaimLicenseRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/dashboard/games": typeof MyDashboardGamesRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
@@ -1853,6 +1975,10 @@ export interface FileRoutesByFullPath {
   "/editor-demo/studio/$projectId/project": typeof EditorDemoStudioProjectIdProjectRouteWithChildren
   "/editor-demo/studio/$projectId/sfx": typeof EditorDemoStudioProjectIdSfxRouteWithChildren
   "/editor-demo/studio/$projectId/templates": typeof EditorDemoStudioProjectIdTemplatesRouteWithChildren
+  "/my/claim/$license/added": typeof MyClaimLicenseAddedRoute
+  "/my/claim/$license/missing": typeof MyClaimLicenseMissingRoute
+  "/my/claim/$license/owned": typeof MyClaimLicenseOwnedRoute
+  "/my/claim/$license/unavailable": typeof MyClaimLicenseUnavailableRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
@@ -1870,6 +1996,7 @@ export interface FileRoutesByFullPath {
   "/desktop/settings/": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId/": typeof EditorDemoStudioProjectIdIndexRoute
+  "/my/claim/$license/": typeof MyClaimLicenseIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
   "/my/studio/$projectId/": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
@@ -2030,9 +2157,7 @@ export interface FileRoutesByTo {
   "/board-demo": typeof BoardDemoRoute
   "/health": typeof HealthRoute
   "/legal": typeof LegalRouteWithChildren
-  "/login": typeof LoginRoute
   "/production-demo": typeof ProductionDemoRoute
-  "/register": typeof RegisterRoute
   "/session-replaced": typeof SessionReplacedRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
@@ -2045,9 +2170,21 @@ export interface FileRoutesByTo {
   "/legal/license": typeof LegalLicenseRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
+  "/login/check-email": typeof LoginCheckEmailRoute
+  "/login/link-expired": typeof LoginLinkExpiredRoute
+  "/login/unavailable": typeof LoginUnavailableRoute
   "/my/studio": typeof MyStudioRouteWithChildren
+  "/register/check-email": typeof RegisterCheckEmailRoute
+  "/register/finish": typeof RegisterFinishRoute
+  "/register/link-expired": typeof RegisterLinkExpiredRoute
+  "/register/ready": typeof RegisterReadyRoute
+  "/register/setup-failed": typeof RegisterSetupFailedRoute
+  "/register/terms-updated": typeof RegisterTermsUpdatedRoute
+  "/register/unavailable": typeof RegisterUnavailableRoute
   "/editor-demo": typeof EditorDemoIndexRoute
+  "/login": typeof LoginIndexRoute
   "/my": typeof MyIndexRoute
+  "/register": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
@@ -2083,6 +2220,10 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/notes": typeof DesktopStudioProjectIdNotesRoute
   "/editor-demo/studio/$projectId/build": typeof EditorDemoStudioProjectIdBuildRoute
   "/editor-demo/studio/$projectId/notes": typeof EditorDemoStudioProjectIdNotesRoute
+  "/my/claim/$license/added": typeof MyClaimLicenseAddedRoute
+  "/my/claim/$license/missing": typeof MyClaimLicenseMissingRoute
+  "/my/claim/$license/owned": typeof MyClaimLicenseOwnedRoute
+  "/my/claim/$license/unavailable": typeof MyClaimLicenseUnavailableRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
@@ -2091,6 +2232,7 @@ export interface FileRoutesByTo {
   "/desktop/settings": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdIndexRoute
+  "/my/claim/$license": typeof MyClaimLicenseIndexRoute
   "/my/game/$packageId": typeof MyGamePackageIdIndexRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
@@ -2239,10 +2381,10 @@ export interface FileRoutesById {
   "/editor-demo": typeof EditorDemoRouteWithChildren
   "/health": typeof HealthRoute
   "/legal": typeof LegalRouteWithChildren
-  "/login": typeof LoginRoute
+  "/login": typeof LoginRouteWithChildren
   "/my": typeof MyRouteWithChildren
   "/production-demo": typeof ProductionDemoRoute
-  "/register": typeof RegisterRoute
+  "/register": typeof RegisterRouteWithChildren
   "/session-replaced": typeof SessionReplacedRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
@@ -2256,12 +2398,24 @@ export interface FileRoutesById {
   "/legal/license": typeof LegalLicenseRoute
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
+  "/login/check-email": typeof LoginCheckEmailRoute
+  "/login/link-expired": typeof LoginLinkExpiredRoute
+  "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/game": typeof MyGameRouteWithChildren
   "/my/studio": typeof MyStudioRouteWithChildren
+  "/register/check-email": typeof RegisterCheckEmailRoute
+  "/register/finish": typeof RegisterFinishRoute
+  "/register/link-expired": typeof RegisterLinkExpiredRoute
+  "/register/ready": typeof RegisterReadyRoute
+  "/register/setup-failed": typeof RegisterSetupFailedRoute
+  "/register/terms-updated": typeof RegisterTermsUpdatedRoute
+  "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
   "/editor-demo/": typeof EditorDemoIndexRoute
+  "/login/": typeof LoginIndexRoute
   "/my/": typeof MyIndexRoute
+  "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
@@ -2281,6 +2435,7 @@ export interface FileRoutesById {
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdRouteWithChildren
+  "/my/claim/$license": typeof MyClaimLicenseRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/dashboard/games": typeof MyDashboardGamesRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
@@ -2321,6 +2476,10 @@ export interface FileRoutesById {
   "/editor-demo/studio/$projectId/project": typeof EditorDemoStudioProjectIdProjectRouteWithChildren
   "/editor-demo/studio/$projectId/sfx": typeof EditorDemoStudioProjectIdSfxRouteWithChildren
   "/editor-demo/studio/$projectId/templates": typeof EditorDemoStudioProjectIdTemplatesRouteWithChildren
+  "/my/claim/$license/added": typeof MyClaimLicenseAddedRoute
+  "/my/claim/$license/missing": typeof MyClaimLicenseMissingRoute
+  "/my/claim/$license/owned": typeof MyClaimLicenseOwnedRoute
+  "/my/claim/$license/unavailable": typeof MyClaimLicenseUnavailableRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
@@ -2338,6 +2497,7 @@ export interface FileRoutesById {
   "/desktop/_launcher/settings/": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId/": typeof EditorDemoStudioProjectIdIndexRoute
+  "/my/claim/$license/": typeof MyClaimLicenseIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
   "/my/studio/$projectId/": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/_scene/board": typeof DesktopGamePackageIdSceneBoardRoute
@@ -2518,12 +2678,24 @@ export interface FileRouteTypes {
     | "/legal/license"
     | "/legal/privacy"
     | "/legal/terms"
+    | "/login/check-email"
+    | "/login/link-expired"
+    | "/login/unavailable"
     | "/my/dashboard"
     | "/my/game"
     | "/my/studio"
+    | "/register/check-email"
+    | "/register/finish"
+    | "/register/link-expired"
+    | "/register/ready"
+    | "/register/setup-failed"
+    | "/register/terms-updated"
+    | "/register/unavailable"
     | "/desktop/"
     | "/editor-demo/"
+    | "/login/"
     | "/my/"
+    | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
     | "/api/editor/cli-import"
@@ -2543,6 +2715,7 @@ export interface FileRouteTypes {
     | "/desktop/game/$packageId"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
+    | "/my/claim/$license"
     | "/my/dashboard/catalog"
     | "/my/dashboard/games"
     | "/my/game/$packageId"
@@ -2582,6 +2755,10 @@ export interface FileRouteTypes {
     | "/editor-demo/studio/$projectId/project"
     | "/editor-demo/studio/$projectId/sfx"
     | "/editor-demo/studio/$projectId/templates"
+    | "/my/claim/$license/added"
+    | "/my/claim/$license/missing"
+    | "/my/claim/$license/owned"
+    | "/my/claim/$license/unavailable"
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
@@ -2599,6 +2776,7 @@ export interface FileRouteTypes {
     | "/desktop/settings/"
     | "/desktop/studio/$projectId/"
     | "/editor-demo/studio/$projectId/"
+    | "/my/claim/$license/"
     | "/my/game/$packageId/"
     | "/my/studio/$projectId/"
     | "/desktop/game/$packageId/board"
@@ -2759,9 +2937,7 @@ export interface FileRouteTypes {
     | "/board-demo"
     | "/health"
     | "/legal"
-    | "/login"
     | "/production-demo"
-    | "/register"
     | "/session-replaced"
     | "/.well-known/$"
     | "/api/$"
@@ -2774,9 +2950,21 @@ export interface FileRouteTypes {
     | "/legal/license"
     | "/legal/privacy"
     | "/legal/terms"
+    | "/login/check-email"
+    | "/login/link-expired"
+    | "/login/unavailable"
     | "/my/studio"
+    | "/register/check-email"
+    | "/register/finish"
+    | "/register/link-expired"
+    | "/register/ready"
+    | "/register/setup-failed"
+    | "/register/terms-updated"
+    | "/register/unavailable"
     | "/editor-demo"
+    | "/login"
     | "/my"
+    | "/register"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
     | "/api/editor/cli-import"
@@ -2812,6 +3000,10 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/notes"
     | "/editor-demo/studio/$projectId/build"
     | "/editor-demo/studio/$projectId/notes"
+    | "/my/claim/$license/added"
+    | "/my/claim/$license/missing"
+    | "/my/claim/$license/owned"
+    | "/my/claim/$license/unavailable"
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
@@ -2820,6 +3012,7 @@ export interface FileRouteTypes {
     | "/desktop/settings"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
+    | "/my/claim/$license"
     | "/my/game/$packageId"
     | "/my/studio/$projectId"
     | "/desktop/game/$packageId/board"
@@ -2984,12 +3177,24 @@ export interface FileRouteTypes {
     | "/legal/license"
     | "/legal/privacy"
     | "/legal/terms"
+    | "/login/check-email"
+    | "/login/link-expired"
+    | "/login/unavailable"
     | "/my/dashboard"
     | "/my/game"
     | "/my/studio"
+    | "/register/check-email"
+    | "/register/finish"
+    | "/register/link-expired"
+    | "/register/ready"
+    | "/register/setup-failed"
+    | "/register/terms-updated"
+    | "/register/unavailable"
     | "/desktop/"
     | "/editor-demo/"
+    | "/login/"
     | "/my/"
+    | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
     | "/api/editor/cli-import"
@@ -3009,6 +3214,7 @@ export interface FileRouteTypes {
     | "/desktop/game/$packageId"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
+    | "/my/claim/$license"
     | "/my/dashboard/catalog"
     | "/my/dashboard/games"
     | "/my/game/$packageId"
@@ -3049,6 +3255,10 @@ export interface FileRouteTypes {
     | "/editor-demo/studio/$projectId/project"
     | "/editor-demo/studio/$projectId/sfx"
     | "/editor-demo/studio/$projectId/templates"
+    | "/my/claim/$license/added"
+    | "/my/claim/$license/missing"
+    | "/my/claim/$license/owned"
+    | "/my/claim/$license/unavailable"
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
@@ -3066,6 +3276,7 @@ export interface FileRouteTypes {
     | "/desktop/_launcher/settings/"
     | "/desktop/studio/$projectId/"
     | "/editor-demo/studio/$projectId/"
+    | "/my/claim/$license/"
     | "/my/game/$packageId/"
     | "/my/studio/$projectId/"
     | "/desktop/game/$packageId/_scene/board"
@@ -3229,10 +3440,10 @@ export interface RootRouteChildren {
   EditorDemoRoute: typeof EditorDemoRouteWithChildren
   HealthRoute: typeof HealthRoute
   LegalRoute: typeof LegalRouteWithChildren
-  LoginRoute: typeof LoginRoute
+  LoginRoute: typeof LoginRouteWithChildren
   MyRoute: typeof MyRouteWithChildren
   ProductionDemoRoute: typeof ProductionDemoRoute
-  RegisterRoute: typeof RegisterRoute
+  RegisterRoute: typeof RegisterRouteWithChildren
   SessionReplacedRoute: typeof SessionReplacedRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiSplatRoute: typeof ApiSplatRoute
@@ -3430,6 +3641,34 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof LegalTermsRouteImport
       parentRoute: typeof LegalRoute
     }
+    "/login/": {
+      id: "/login/"
+      path: "/"
+      fullPath: "/login/"
+      preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    "/login/check-email": {
+      id: "/login/check-email"
+      path: "/check-email"
+      fullPath: "/login/check-email"
+      preLoaderRoute: typeof LoginCheckEmailRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    "/login/link-expired": {
+      id: "/login/link-expired"
+      path: "/link-expired"
+      fullPath: "/login/link-expired"
+      preLoaderRoute: typeof LoginLinkExpiredRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    "/login/unavailable": {
+      id: "/login/unavailable"
+      path: "/unavailable"
+      fullPath: "/login/unavailable"
+      preLoaderRoute: typeof LoginUnavailableRouteImport
+      parentRoute: typeof LoginRoute
+    }
     "/my/": {
       id: "/my/"
       path: "/"
@@ -3457,6 +3696,62 @@ declare module "@tanstack/react-router" {
       fullPath: "/my/studio"
       preLoaderRoute: typeof MyStudioRouteImport
       parentRoute: typeof MyRoute
+    }
+    "/register/": {
+      id: "/register/"
+      path: "/"
+      fullPath: "/register/"
+      preLoaderRoute: typeof RegisterIndexRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/check-email": {
+      id: "/register/check-email"
+      path: "/check-email"
+      fullPath: "/register/check-email"
+      preLoaderRoute: typeof RegisterCheckEmailRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/finish": {
+      id: "/register/finish"
+      path: "/finish"
+      fullPath: "/register/finish"
+      preLoaderRoute: typeof RegisterFinishRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/link-expired": {
+      id: "/register/link-expired"
+      path: "/link-expired"
+      fullPath: "/register/link-expired"
+      preLoaderRoute: typeof RegisterLinkExpiredRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/ready": {
+      id: "/register/ready"
+      path: "/ready"
+      fullPath: "/register/ready"
+      preLoaderRoute: typeof RegisterReadyRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/setup-failed": {
+      id: "/register/setup-failed"
+      path: "/setup-failed"
+      fullPath: "/register/setup-failed"
+      preLoaderRoute: typeof RegisterSetupFailedRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/terms-updated": {
+      id: "/register/terms-updated"
+      path: "/terms-updated"
+      fullPath: "/register/terms-updated"
+      preLoaderRoute: typeof RegisterTermsUpdatedRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/unavailable": {
+      id: "/register/unavailable"
+      path: "/unavailable"
+      fullPath: "/register/unavailable"
+      preLoaderRoute: typeof RegisterUnavailableRouteImport
+      parentRoute: typeof RegisterRoute
     }
     "/api/artworks/atlas": {
       id: "/api/artworks/atlas"
@@ -3597,6 +3892,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/editor-demo/studio/$projectId"
       preLoaderRoute: typeof EditorDemoStudioProjectIdRouteImport
       parentRoute: typeof EditorDemoStudioRoute
+    }
+    "/my/claim/$license": {
+      id: "/my/claim/$license"
+      path: "/claim/$license"
+      fullPath: "/my/claim/$license"
+      preLoaderRoute: typeof MyClaimLicenseRouteImport
+      parentRoute: typeof MyRoute
     }
     "/my/dashboard/": {
       id: "/my/dashboard/"
@@ -3891,6 +4193,41 @@ declare module "@tanstack/react-router" {
       fullPath: "/editor-demo/studio/$projectId/templates"
       preLoaderRoute: typeof EditorDemoStudioProjectIdTemplatesRouteImport
       parentRoute: typeof EditorDemoStudioProjectIdRoute
+    }
+    "/my/claim/$license/": {
+      id: "/my/claim/$license/"
+      path: "/"
+      fullPath: "/my/claim/$license/"
+      preLoaderRoute: typeof MyClaimLicenseIndexRouteImport
+      parentRoute: typeof MyClaimLicenseRoute
+    }
+    "/my/claim/$license/added": {
+      id: "/my/claim/$license/added"
+      path: "/added"
+      fullPath: "/my/claim/$license/added"
+      preLoaderRoute: typeof MyClaimLicenseAddedRouteImport
+      parentRoute: typeof MyClaimLicenseRoute
+    }
+    "/my/claim/$license/missing": {
+      id: "/my/claim/$license/missing"
+      path: "/missing"
+      fullPath: "/my/claim/$license/missing"
+      preLoaderRoute: typeof MyClaimLicenseMissingRouteImport
+      parentRoute: typeof MyClaimLicenseRoute
+    }
+    "/my/claim/$license/owned": {
+      id: "/my/claim/$license/owned"
+      path: "/owned"
+      fullPath: "/my/claim/$license/owned"
+      preLoaderRoute: typeof MyClaimLicenseOwnedRouteImport
+      parentRoute: typeof MyClaimLicenseRoute
+    }
+    "/my/claim/$license/unavailable": {
+      id: "/my/claim/$license/unavailable"
+      path: "/unavailable"
+      fullPath: "/my/claim/$license/unavailable"
+      preLoaderRoute: typeof MyClaimLicenseUnavailableRouteImport
+      parentRoute: typeof MyClaimLicenseRoute
     }
     "/my/game/$packageId/": {
       id: "/my/game/$packageId/"
@@ -6106,6 +6443,22 @@ const LegalRouteChildren: LegalRouteChildren = {
 
 const LegalRouteWithChildren = LegalRoute._addFileChildren(LegalRouteChildren)
 
+interface LoginRouteChildren {
+  LoginCheckEmailRoute: typeof LoginCheckEmailRoute
+  LoginLinkExpiredRoute: typeof LoginLinkExpiredRoute
+  LoginUnavailableRoute: typeof LoginUnavailableRoute
+  LoginIndexRoute: typeof LoginIndexRoute
+}
+
+const LoginRouteChildren: LoginRouteChildren = {
+  LoginCheckEmailRoute: LoginCheckEmailRoute,
+  LoginLinkExpiredRoute: LoginLinkExpiredRoute,
+  LoginUnavailableRoute: LoginUnavailableRoute,
+  LoginIndexRoute: LoginIndexRoute,
+}
+
+const LoginRouteWithChildren = LoginRoute._addFileChildren(LoginRouteChildren)
+
 interface MyDashboardRouteChildren {
   MyDashboardCatalogRoute: typeof MyDashboardCatalogRoute
   MyDashboardGamesRoute: typeof MyDashboardGamesRoute
@@ -6580,11 +6933,32 @@ const MyStudioRouteWithChildren = MyStudioRoute._addFileChildren(
   MyStudioRouteChildren,
 )
 
+interface MyClaimLicenseRouteChildren {
+  MyClaimLicenseAddedRoute: typeof MyClaimLicenseAddedRoute
+  MyClaimLicenseMissingRoute: typeof MyClaimLicenseMissingRoute
+  MyClaimLicenseOwnedRoute: typeof MyClaimLicenseOwnedRoute
+  MyClaimLicenseUnavailableRoute: typeof MyClaimLicenseUnavailableRoute
+  MyClaimLicenseIndexRoute: typeof MyClaimLicenseIndexRoute
+}
+
+const MyClaimLicenseRouteChildren: MyClaimLicenseRouteChildren = {
+  MyClaimLicenseAddedRoute: MyClaimLicenseAddedRoute,
+  MyClaimLicenseMissingRoute: MyClaimLicenseMissingRoute,
+  MyClaimLicenseOwnedRoute: MyClaimLicenseOwnedRoute,
+  MyClaimLicenseUnavailableRoute: MyClaimLicenseUnavailableRoute,
+  MyClaimLicenseIndexRoute: MyClaimLicenseIndexRoute,
+}
+
+const MyClaimLicenseRouteWithChildren = MyClaimLicenseRoute._addFileChildren(
+  MyClaimLicenseRouteChildren,
+)
+
 interface MyRouteChildren {
   MyDashboardRoute: typeof MyDashboardRouteWithChildren
   MyGameRoute: typeof MyGameRouteWithChildren
   MyStudioRoute: typeof MyStudioRouteWithChildren
   MyIndexRoute: typeof MyIndexRoute
+  MyClaimLicenseRoute: typeof MyClaimLicenseRouteWithChildren
 }
 
 const MyRouteChildren: MyRouteChildren = {
@@ -6592,9 +6966,36 @@ const MyRouteChildren: MyRouteChildren = {
   MyGameRoute: MyGameRouteWithChildren,
   MyStudioRoute: MyStudioRouteWithChildren,
   MyIndexRoute: MyIndexRoute,
+  MyClaimLicenseRoute: MyClaimLicenseRouteWithChildren,
 }
 
 const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)
+
+interface RegisterRouteChildren {
+  RegisterCheckEmailRoute: typeof RegisterCheckEmailRoute
+  RegisterFinishRoute: typeof RegisterFinishRoute
+  RegisterLinkExpiredRoute: typeof RegisterLinkExpiredRoute
+  RegisterReadyRoute: typeof RegisterReadyRoute
+  RegisterSetupFailedRoute: typeof RegisterSetupFailedRoute
+  RegisterTermsUpdatedRoute: typeof RegisterTermsUpdatedRoute
+  RegisterUnavailableRoute: typeof RegisterUnavailableRoute
+  RegisterIndexRoute: typeof RegisterIndexRoute
+}
+
+const RegisterRouteChildren: RegisterRouteChildren = {
+  RegisterCheckEmailRoute: RegisterCheckEmailRoute,
+  RegisterFinishRoute: RegisterFinishRoute,
+  RegisterLinkExpiredRoute: RegisterLinkExpiredRoute,
+  RegisterReadyRoute: RegisterReadyRoute,
+  RegisterSetupFailedRoute: RegisterSetupFailedRoute,
+  RegisterTermsUpdatedRoute: RegisterTermsUpdatedRoute,
+  RegisterUnavailableRoute: RegisterUnavailableRoute,
+  RegisterIndexRoute: RegisterIndexRoute,
+}
+
+const RegisterRouteWithChildren = RegisterRoute._addFileChildren(
+  RegisterRouteChildren,
+)
 
 interface ApiMcpRouteChildren {
   ApiMcpStatusRoute: typeof ApiMcpStatusRoute
@@ -6626,10 +7027,10 @@ const rootRouteChildren: RootRouteChildren = {
   EditorDemoRoute: EditorDemoRouteWithChildren,
   HealthRoute: HealthRoute,
   LegalRoute: LegalRouteWithChildren,
-  LoginRoute: LoginRoute,
+  LoginRoute: LoginRouteWithChildren,
   MyRoute: MyRouteWithChildren,
   ProductionDemoRoute: ProductionDemoRoute,
-  RegisterRoute: RegisterRoute,
+  RegisterRoute: RegisterRouteWithChildren,
   SessionReplacedRoute: SessionReplacedRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiSplatRoute: ApiSplatRoute,

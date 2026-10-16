@@ -4,12 +4,16 @@ import { disposeRendererDocumentFx } from "~/application-runtime/fx/disposeRende
 import { routeTree } from "~/_route";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
+import { waitForVisibleArtworkFx } from "~/site-artwork/fx/waitForVisibleArtworkFx";
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 
 const isSkippedViewTransitionFn = (error: unknown) =>
 	typeof error === "object" &&
 	error !== null &&
 	"name" in error &&
-	(error.name === "AbortError" || error.name === "InvalidStateError");
+	(error.name === "AbortError" ||
+		error.name === "InvalidStateError" ||
+		error.name === "TimeoutError");
 
 const observeSkippedViewTransitionFn = (transition: ViewTransition) => {
 	void transition.ready.catch((error: unknown) => {
@@ -92,6 +96,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				routeTree,
 				context: routeContext,
 				defaultPreload: "intent",
+				defaultPendingComponent: LoadingScreen,
 				defaultViewTransition: supportsTypedViewTransitions
 					? {
 							types: ({
@@ -146,8 +151,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					typeof document === "undefined" ||
 					typeof document.startViewTransition !== "function"
 				) {
-					startRouterViewTransitionFn(updateFn);
-					return;
+					return startRouterViewTransitionFn(updateFn);
 				}
 				const startNativeViewTransitionFn = document.startViewTransition;
 				const ownStartViewTransition = Object.getOwnPropertyDescriptor(
@@ -166,7 +170,17 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					value: guardedStartViewTransitionFn,
 				});
 				try {
-					startRouterViewTransitionFn(updateFn);
+					return startRouterViewTransitionFn(async () => {
+						await updateFn();
+						if (
+							supportsTypedViewTransitions &&
+							document.documentElement.matches(
+								":active-view-transition-type(serakki-site)",
+							)
+						) {
+							await Effect.runPromise(waitForVisibleArtworkFx());
+						}
+					});
 				} finally {
 					if (document.startViewTransition === guardedStartViewTransitionFn) {
 						if (ownStartViewTransition === undefined) {

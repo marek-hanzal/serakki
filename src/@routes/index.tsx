@@ -1,5 +1,5 @@
-import { lazy } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import stylesheetUrl from "~/site-style/style/site.css?url";
 import { readPageHeadFn } from "~/site-head/fn/readPageHeadFn";
 import homeStylesheetUrl from "~/site-home/style/home-document.css?url";
@@ -7,6 +7,16 @@ import { siteIdentity } from "~/site-head/config/siteIdentity";
 import { readHomeStructuredDataFn } from "~/site-head/fn/readHomeStructuredDataFn";
 
 export const Route = createFileRoute("/")({
+	// Keep one native lazy boundary so its preload acknowledges the actual page module.
+	codeSplitGroupings: [],
+	beforeLoad: async () => {
+		if (typeof window === "undefined") return;
+		const home = await import("~/site-home/ui/Home");
+		const composition = window.matchMedia(desktopMediaQuery).matches
+			? home.LazyDesktopHome
+			: home.LazyMobileHome;
+		await composition.preload?.();
+	},
 	head: () => {
 		const pageHead = readPageHeadFn("/", siteIdentity.homeTitle, siteIdentity.description);
 		return {
@@ -37,9 +47,5 @@ export const Route = createFileRoute("/")({
 			],
 		};
 	},
-	component: lazy(() =>
-		import("~/site-home/ui/HomePage").then((module) => ({
-			default: module.HomePage,
-		})),
-	),
+	component: lazyRouteComponent(() => import("~/site-home/ui/HomePage"), "HomePage"),
 });

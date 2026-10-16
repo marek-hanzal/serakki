@@ -46,7 +46,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			const socialArtwork = resources.get(images["world-unicorn"]);
 			const icon = resources.get(config.resources.icon ?? "");
 			if (socialArtwork === undefined || icon === undefined)
-				throw new Error("Website requires its Unicorn Image and Icon role.");
+				throw new Error("Website requires its Unicorn visual and Icon role.");
 			await sharp(socialArtwork.path)
 				.resize(1200, 630, {
 					fit: "contain",

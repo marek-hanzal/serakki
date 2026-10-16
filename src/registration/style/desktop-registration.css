@@ -1,11 +1,11 @@
 @media (min-width: 1280px) {
 	.registration-layout {
 		display: grid;
-		grid-template-columns: 650px 450px;
+		grid-template-columns: 605px 450px;
 		align-items: center;
 		gap: 65px;
-		width: 1200px;
-		min-height: calc(100svh - 155px);
+		width: 1120px;
+		min-height: calc(100svh - var(--site-header-height) - 68px);
 		margin-inline: auto;
 		padding: 15px 0 65px;
 	}
@@ -19,22 +19,18 @@
 		position: absolute;
 		inset: 100px -100px 10px -100px;
 		z-index: -1;
+		/* Each glow fades inside its box, so its bottom edge never cuts visible color. */
 		background:
 			radial-gradient(
-				ellipse at 45% 50%,
+				ellipse closest-side at 45% 50%,
 				color-mix(in srgb, var(--color-portal-glow) 12%, transparent),
-				transparent 60%
+				transparent 100%
 			),
 			radial-gradient(
-				ellipse at 80% 60%,
+				ellipse closest-side at 80% 60%,
 				color-mix(in srgb, var(--color-accent) 11%, transparent),
-				transparent 65%
+				transparent 100%
 			);
-	}
-	.registration-world > .registration-eyebrow {
-		position: absolute;
-		top: 12px;
-		left: 28px;
 	}
 	.registration-world h1 {
 		position: relative;
@@ -126,9 +122,5 @@
 		transform: rotate(17deg);
 		filter: drop-shadow(0 8px 20px var(--color-media));
 		pointer-events: none;
-	}
-
-	.registration-mobile-copy {
-		display: none;
 	}
 }

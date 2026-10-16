@@ -1,8 +1,8 @@
 import { z } from "zod";
+import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 
 export const RegistrationSearchSchema = z.object({
-	complete: z.literal(1).optional().catch(undefined),
-	error: z.string().optional().catch(undefined),
+	return: LoginRequestSchema.shape.return.catch(undefined),
 });
 export type RegistrationSearchSchema = typeof RegistrationSearchSchema;
 export namespace RegistrationSearchSchema {

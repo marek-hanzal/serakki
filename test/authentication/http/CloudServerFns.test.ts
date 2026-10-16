@@ -38,7 +38,7 @@ it("keeps public health, registration and managed-session admission database-fre
 			},
 		}),
 	);
-	expect(callback.headers.get("location")).toBe(`${appOrigin}/register?complete=1`);
+	expect(callback.headers.get("location")).toBe(`${appOrigin}/register/finish`);
 	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
 	const { EditorMediaHandler } = await import("~/resource-delivery/server/EditorMediaHandler");
 	expect((await EditorMediaHandler(new Request(`${appOrigin}/api/media/editor`))).status).toBe(
@@ -271,4 +271,34 @@ it("rejects foreign, null and missing mutation origins before managed Auth or da
 		).toBe(403);
 	}
 	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+});
+
+it("admits licence claims through the exact session and origin before touching persistence", async () => {
+	const connectFn = vi.spyOn(Pool.prototype, "connect");
+	const fixture = await createCloudFixtureFn();
+	const input = {
+		license: "serakki-mini",
+	};
+	expect(
+		(
+			await fixture.invokeFn(
+				fixture.licenses.licenseClaimFn,
+				input,
+				fixture.requestFn("POST", "https://foreign.test"),
+			)
+		).status,
+	).toBe(403);
+	fixture.state.mode = "none";
+	expect((await fixture.invokeFn(fixture.licenses.licenseClaimFn, input)).status).toBe(401);
+	fixture.state.mode = "valid";
+	expect((await fixture.invokeFn(fixture.licenses.licenseClaimFn, input)).status).toBe(503);
+	expect(connectFn).not.toHaveBeenCalled();
+	expect(
+		(
+			await fixture.invokeFn(fixture.licenses.licenseClaimFn, {
+				...input,
+				user: "other-user",
+			})
+		).status,
+	).toBe(400);
 });

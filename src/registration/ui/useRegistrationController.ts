@@ -1,12 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
-import type { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
-
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
 import { RegistrationError } from "~/registration/error/RegistrationError";
 import { requestBrowserRegistrationFx } from "~/registration/fx/requestBrowserRegistrationFx";
-import { completeBrowserRegistrationFx } from "~/registration/fx/completeBrowserRegistrationFx";
 import type { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
@@ -15,85 +13,37 @@ export function useRegistrationController({
 	termsVersion = __SERAKKI_TERMS_VERSION__,
 	search = {},
 }: useRegistrationController.Props): useRegistrationController.Output {
-	const [state, setState] = useState<useRegistrationController.State>(() => {
-		if (search.complete === 1)
-			return {
-				type: "completing",
-			};
-		return {
-			type: "form",
-			error:
-				search.error !== undefined
-					? "The link is invalid or has expired. Request a new one."
-					: undefined,
-		};
-	});
-	const pending = useRef<AbortController | null>(null);
+	const navigateFn = useNavigate();
+	const [pending, setPendingFn] = useState(false);
+	const activeRef = useRef<AbortController | null>(null);
 	const [cause, setCauseFn] = useState<Cause.Cause<RegistrationError>>();
-	const completeFn = useCallback(async () => {
-		if (pending.current) return;
-		const controller = new AbortController();
-		pending.current = controller;
-		setState({
-			type: "completing",
-		});
-		const exit = await Effect.runPromiseExit(completeBrowserRegistrationFx({}), {
-			signal: controller.signal,
-		});
-		if (pending.current !== controller) return;
-		pending.current = null;
-		if (Exit.isSuccess(exit))
-			setState({
-				type: "complete",
-				user: exit.value,
-			});
-		else {
-			const failure = readExactCauseFailureFn(exit.cause);
-			if (Option.isSome(failure) && failure.value instanceof RegistrationError) {
-				setState(
-					failure.value.reason === "session"
-						? {
-								type: "form",
-								error: "The link is invalid or has expired. Request a new one.",
-							}
-						: {
-								type: "retry",
-							},
-				);
-			} else setCauseFn(exit.cause);
-		}
-	}, []);
-	useEffect(() => {
-		if (search.complete === 1) void completeFn();
-		return () => {
-			pending.current?.abort();
-			pending.current = null;
-		};
-	}, [
-		completeFn,
-		search.complete,
-	]);
-	const submitFn = async (event: React.SubmitEvent<HTMLFormElement>) => {
+	useEffect(
+		() => () => {
+			activeRef.current?.abort();
+			activeRef.current = null;
+		},
+		[],
+	);
+	const submitFn = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (pending.current) return;
+		if (activeRef.current) return;
 		const form = new FormData(event.currentTarget);
 		const parsed = RegistrationRequestSchema.safeParse({
 			email: form.get("email"),
 			terms: form.get("terms") === "on",
 			version: termsVersion,
+			return: search.return,
 		});
 		if (!parsed.success) {
-			setState({
-				type: "form",
-				error: "Enter your email and accept the Terms and application license.",
+			await navigateFn({
+				to: "/register/unavailable",
+				search,
 			});
 			return;
 		}
 		const controller = new AbortController();
-		pending.current = controller;
-		setState({
-			type: "sending",
-		});
+		activeRef.current = controller;
+		setPendingFn(true);
 		const exit = await Effect.runPromiseExit(
 			requestBrowserRegistrationFx({
 				input: parsed.data,
@@ -102,66 +52,44 @@ export function useRegistrationController({
 				signal: controller.signal,
 			},
 		);
-		if (pending.current !== controller) return;
-		pending.current = null;
-		if (Exit.isSuccess(exit))
-			setState({
-				type: "sent",
-				email: parsed.data.email,
+		if (activeRef.current !== controller) return;
+		if (Exit.isSuccess(exit)) {
+			await navigateFn({
+				to: "/register/check-email",
+				search,
 			});
-		else {
+		} else {
 			const failure = readExactCauseFailureFn(exit.cause);
 			if (Option.isSome(failure) && failure.value instanceof RegistrationError)
-				setState({
-					type: "form",
-					error:
+				await navigateFn({
+					to:
 						failure.value.reason === "terms"
-							? "The terms changed. Reload this page and accept the current version."
-							: "The email could not be sent. Please try again.",
+							? "/register/terms-updated"
+							: "/register/unavailable",
+					search,
 				});
 			else setCauseFn(exit.cause);
+		}
+		if (activeRef.current === controller) {
+			activeRef.current = null;
+			setPendingFn(false);
 		}
 	};
 	if (cause !== undefined) throw cause;
 	return {
-		state,
+		pending,
 		termsVersion,
 		submitFn,
-		completeFn,
 	};
 }
-
 export namespace useRegistrationController {
 	export interface Props {
 		readonly termsVersion?: string;
 		readonly search?: RegistrationSearchSchema.Type;
 	}
 	export interface Output {
-		readonly state: State;
+		readonly pending: boolean;
 		readonly termsVersion: string;
-		readonly submitFn: (event: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
-		readonly completeFn: () => Promise<void>;
+		readonly submitFn: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
 	}
-	export type State =
-		| {
-				readonly type: "form";
-				readonly error?: string;
-		  }
-		| {
-				readonly type: "sending";
-		  }
-		| {
-				readonly type: "sent";
-				readonly email: string;
-		  }
-		| {
-				readonly type: "completing";
-		  }
-		| {
-				readonly type: "retry";
-		  }
-		| {
-				readonly type: "complete";
-				readonly user: AuthenticatedUserSchema.Type;
-		  };
 }

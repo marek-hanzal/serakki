@@ -40,8 +40,10 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("scrolls mobile sections from the actual Home route's hash, including router navigation and back", async () => {
 	let mobile = true;
-	vi.stubGlobal("matchMedia", () => ({
-		matches: mobile,
+	vi.stubGlobal("matchMedia", (query: string) => ({
+		matches: query.includes("max-width") ? mobile : !mobile,
+		addEventListener: vi.fn(),
+		removeEventListener: vi.fn(),
 	}));
 	const scrolled: string[] = [];
 	const originalScroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "scrollIntoView");
@@ -74,11 +76,13 @@ it("scrolls mobile sections from the actual Home route's hash, including router 
 		expect(scrolled).toEqual([
 			"mobile-game",
 		]);
+		let navigation: Promise<void> | undefined;
 		await act(async () => {
-			await router.navigate({
+			navigation = router.navigate({
 				hash: "editor",
 			});
 		});
+		await navigation;
 		expect(scrolled).toEqual([
 			"mobile-game",
 			"mobile-editor",
@@ -96,10 +100,11 @@ it("scrolls mobile sections from the actual Home route's hash, including router 
 		);
 		mobile = false;
 		await act(async () => {
-			await router.navigate({
+			navigation = router.navigate({
 				hash: "editor",
 			});
 		});
+		await navigation;
 		expect(scrolled).toEqual([
 			"mobile-game",
 			"mobile-editor",

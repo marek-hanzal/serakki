@@ -1,5 +1,6 @@
 import { lazy, Suspense, useContext } from "react";
 import { Canvas } from "~/ui/ui/Canvas";
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { MyAuthContext } from "./MyAuthContext";
 
 const My = lazy(() =>
@@ -14,7 +15,7 @@ export function MyDocument() {
 	if (auth === undefined) throw new Error("The dashboard requires cloud account admission.");
 	return (
 		<Canvas>
-			<Suspense fallback={<p>Opening Serakki…</p>}>
+			<Suspense fallback={<LoadingScreen />}>
 				<My signOutFx={auth.signOutFx} />
 			</Suspense>
 		</Canvas>

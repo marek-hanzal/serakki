@@ -44,9 +44,9 @@ export const Route = createFileRoute("/api/auth/callback")({
 								successUrl,
 								errorUrl: new URL(
 									router.buildLocation({
-										to: "/login",
+										to: "/login/link-expired",
 										search: {
-											error: "link",
+											return: successUrl,
 										},
 									}).href,
 									cloud.origin,

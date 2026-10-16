@@ -8,6 +8,7 @@ import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCritical
 import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
 import { DangerButton, PrimaryButton } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { HostedGameNavigationContext } from "./HostedGameContext";
 import { useHostedGameController } from "./useHostedGameController";
 
@@ -41,14 +42,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "loading",
 			},
-			() => (
-				<div
-					className="grid size-full place-items-center bg-canvas text-foreground"
-					data-ui="HostedGameLoading"
-				>
-					Loading game…
-				</div>
-			),
+			() => <LoadingScreen />,
 		)
 		.with(
 			{

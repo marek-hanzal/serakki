@@ -65,6 +65,100 @@ afterEach(async () => {
 });
 
 describe("createSerakkiRouterFx", () => {
+	it("normalizes managed Auth errors to dedicated account documents while retaining the return destination", async () => {
+		const destination = "/my/claim/serakki-mini";
+		for (const entry of [
+			"/register",
+			"/login",
+			"/register/link-expired",
+		]) {
+			window.history.replaceState(
+				null,
+				"",
+				`${entry}?error=INVALID_TOKEN&error_description=provider-message&return=${encodeURIComponent(destination)}`,
+			);
+			const router = createRouter();
+			await router.load();
+			await vi.waitFor(() =>
+				expect(router.state.location.pathname).toBe(
+					entry.startsWith("/register")
+						? "/register/link-expired"
+						: "/login/link-expired",
+				),
+			);
+			expect(router.state.location.search).toEqual({
+				return: destination,
+			});
+		}
+	});
+
+	it("animates only public document changes, including account outcomes, without crossing product admission", () => {
+		for (const [from, to] of [
+			[
+				"/register",
+				"/",
+			],
+			[
+				"/",
+				"/login",
+			],
+			[
+				"/register/check-email",
+				"/legal/terms",
+			],
+		]) {
+			expect(resolveTypes(from, to)).toEqual([
+				"serakki-site",
+			]);
+		}
+		for (const [from, to] of [
+			[
+				undefined,
+				"/",
+			],
+			[
+				"/",
+				"/",
+			],
+			[
+				"/",
+				"/my/dashboard",
+			],
+			[
+				"/register",
+				"/desktop/_launcher/main-menu",
+			],
+		] as const) {
+			expect(resolveTypes(from, to)).toBe(false);
+		}
+	});
+
+	it("keeps the shared account scene stationary while changing login, registration or their outcomes", () => {
+		for (const [from, to] of [
+			[
+				"/register",
+				"/login",
+			],
+			[
+				"/login",
+				"/register",
+			],
+			[
+				"/login",
+				"/login/check-email",
+			],
+			[
+				"/register/check-email",
+				"/login",
+			],
+		]) {
+			expect(resolveTypes(from, to)).toEqual([
+				"serakki-site",
+				"serakki-account",
+			]);
+		}
+	});
+
 	it.each([
 		"/editor-demo/",
 		"/%65ditor-demo/",
@@ -165,6 +259,27 @@ describe("createSerakkiRouterFx", () => {
 		await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
 	});
 
+	it("retains the native update acknowledgement so route loading waits for the transition commit", async () => {
+		let settleUpdateFn: (() => void) | undefined;
+		const updateCallbackDone = new Promise<void>((resolve) => {
+			settleUpdateFn = resolve;
+		});
+		Object.defineProperty(document, "startViewTransition", {
+			configurable: true,
+			value: vi.fn(() => ({
+				finished: Promise.resolve(),
+				ready: Promise.resolve(),
+				updateCallbackDone,
+			})),
+		});
+		const router = createRouter();
+		router.options.defaultViewTransition = true;
+		const acknowledgement = router.startViewTransition(async () => undefined);
+		expect(acknowledgement).toBe(updateCallbackDone);
+		settleUpdateFn?.();
+		await acknowledgement;
+	});
+
 	it.each([
 		[
 			"AbortError",
@@ -173,6 +288,10 @@ describe("createSerakkiRouterFx", () => {
 		[
 			"InvalidStateError",
 			"Transition was aborted because of invalid state",
+		],
+		[
+			"TimeoutError",
+			"Transition was aborted because of timeout in DOM update. DOM update timed out",
 		],
 	])("handles the expected %s when a view transition is skipped", async (name, message) => {
 		Object.defineProperty(window, "CSS", {

@@ -1,0 +1,20 @@
+@keyframes serakki-loading-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+[data-ui="LoadingScreen"] {
+	position: fixed;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: var(--ak-canvas, var(--color-canvas, #191123));
+	color: var(--ak-accent, var(--color-accent, #f3a0cc));
+}
+
+[data-ui="LoadingScreen"] > svg {
+	width: 36px;
+	height: 36px;
+	animation: serakki-loading-spin 900ms linear infinite;
+}

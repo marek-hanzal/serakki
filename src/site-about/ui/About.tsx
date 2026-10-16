@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 export function About() {
 	return (
@@ -35,26 +36,37 @@ export function About() {
 					<div>
 						<dt>Game assets</dt>
 						<dd>
-							<a href="https://openai.com/">GPT Images 2.5 ↗</a>
+							<a href="https://openai.com/">
+								GPT Images 2.5 <ArrowUpRight className="site-link-arrow" />
+							</a>
 						</dd>
 					</div>
 					<div>
 						<dt>Music</dt>
 						<dd>
-							<a href="https://suno.com/">Suno ↗</a>
+							<a href="https://suno.com/">
+								Suno <ArrowUpRight className="site-link-arrow" />
+							</a>
 						</dd>
 					</div>
 					<div>
 						<dt>Development assistance</dt>
 						<dd>
-							<a href="https://openai.com/">GPT 5.4–5.6 &amp; Astra ↗</a>
+							<a href="https://openai.com/">
+								GPT 5.4–5.6 &amp; Astra <ArrowUpRight className="site-link-arrow" />
+							</a>
 						</dd>
 					</div>
 					<div>
 						<dt>Some sound effects</dt>
 						<dd>
-							<a href="https://mixkit.co/">Mixkit ↗</a> &amp;{" "}
-							<a href="https://kenney.nl/">Kenney ↗</a>
+							<a href="https://mixkit.co/">
+								Mixkit <ArrowUpRight className="site-link-arrow" />
+							</a>{" "}
+							&amp;{" "}
+							<a href="https://kenney.nl/">
+								Kenney <ArrowUpRight className="site-link-arrow" />
+							</a>
 						</dd>
 					</div>
 				</dl>

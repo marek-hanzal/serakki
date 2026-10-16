@@ -45,6 +45,24 @@ const readVisualRouteIdFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) => {
 	return undefined;
 };
 
+const isPublicDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
+	matches.some((route) =>
+		match(route.routeId)
+			.with(
+				"/",
+				"/login",
+				"/register",
+				"/legal/license",
+				"/legal/terms",
+				"/legal/privacy",
+				() => true,
+			)
+			.otherwise(() => false),
+	);
+
+const isAccountDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
+	matches.some((route) => route.routeId === "/login" || route.routeId === "/register");
+
 const isSameEditorArtworkDetailTransitionFn = (
 	from: ReadonlyArray<MakeRouteMatchUnion>,
 	to: ReadonlyArray<MakeRouteMatchUnion>,
@@ -83,6 +101,17 @@ export const resolveRouteViewTransitionTypesFx = Effect.fn("resolveRouteViewTran
 	}) =>
 		Effect.sync(() => {
 			if (fromMatches === undefined || !pathChanged) return false;
+			if (isPublicDocumentFn(fromMatches) && isPublicDocumentFn(toMatches)) {
+				if (isAccountDocumentFn(fromMatches) && isAccountDocumentFn(toMatches)) {
+					return [
+						"serakki-site",
+						"serakki-account",
+					];
+				}
+				return [
+					"serakki-site",
+				];
+			}
 			if (isSameEditorArtworkDetailTransitionFn(fromMatches, toMatches)) return false;
 			const from = readVisualRouteIdFn(fromMatches);
 			const to = readVisualRouteIdFn(toMatches);

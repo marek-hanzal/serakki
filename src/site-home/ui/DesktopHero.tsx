@@ -16,19 +16,6 @@ export function DesktopHero() {
 				<div className="hero-atmosphere" />
 				<HeroWorld />
 				<div className="hero-invitation">
-					<h1 className="hero-heading">
-						<a
-							className="wordmark hero-brand"
-							href="/"
-						>
-							Serakki<span data-nosnippet="">✦</span>
-						</a>
-						<span className="hero-play-actions">
-							{homeProductFacts.playActions.map((action) => (
-								<span key={action}>{action}</span>
-							))}
-						</span>
-					</h1>
 					<HeroInvitation />
 				</div>
 			</div>

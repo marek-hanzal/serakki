@@ -63,9 +63,9 @@ function readHomeMarkdownFn(
 		`Canonical page: ${siteIdentity.origin}/\n\nThis is the factual text reference for the illustrated homepage.`,
 		"## Play and experiment",
 		homeProductFacts.playActions.join(" "),
-		"Serakki is an offline, data-driven economy game for desktop. Combine items on a Board, discover recipes and run production. The website includes interactive Board, production and Editor previews; these require JavaScript. The native desktop game is a separate application.",
+		"Serakki is a data-driven economy game for browser and desktop. Combine items on a Board, discover recipes and run production. The website includes interactive Board, production and Editor previews; these require JavaScript. The native desktop game is a separate application.",
 		"## Serakki Mini",
-		"Serakki Mini is free to download for Windows, Mac and Linux. It plays offline and does not include the Editor.",
+		"Serakki Mini is free to claim for an online account or download for Windows, Mac and Linux. The download plays offline and does not include the Editor.",
 		homeProductFacts.miniBoundary,
 		"## The full Serakki game",
 		homeProductFacts.experienceDescription
@@ -87,12 +87,14 @@ function readHomeMarkdownFn(
 		homeProductFacts.agents.inspect,
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
+		"## Play online",
+		`[Claim Serakki Mini](${siteIdentity.origin}/my/claim/serakki-mini). [Create a free account](${siteIdentity.origin}/register) or [sign in](${siteIdentity.origin}/login). The full Serakki game requires a paid licence.`,
 		"## Download Serakki Mini",
 		`${serakkiLicense.downloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/legal/license).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
-					`- [${platform.name}: ${platform.format}](${platform.href})\n- [${platform.name}: ${platform.alternativeLabel.replace(" ↗", "")}](${platform.alternativeHref})`,
+					`- [${platform.name}: ${platform.format}](${platform.href})\n- [${platform.name}: ${platform.alternativeLabel}](${platform.alternativeHref})`,
 			)
 			.join("\n"),
 		"The Mac downloads are for Apple Silicon (ARM64). Windows downloads are x64. Linux has x64 and ARM64 AppImages. These links resolve the latest published Mini release; the full game is not offered as a download here.",

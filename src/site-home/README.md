@@ -1,17 +1,40 @@
 # Public landing and demo documents
 
-The root Start application owns public `/`, `/legal/license`, `/legal/terms`, `/legal/privacy`, `/login` and `/register`. [ARCHITECTURE.md](../../ARCHITECTURE.md#cloud-distribution-and-publication) owns routing, host lifetime and distribution; [DEVELOPMENT.md](../../DEVELOPMENT.md#application-builds-and-infrastructure) owns commands. The landing and legal documents admit no product runtime or graphics services.
+The root Start application owns public `/`, `/legal/license`, `/legal/terms`, `/legal/privacy`, `/login`, `/register` and their dedicated outcome documents. [ARCHITECTURE.md](../../ARCHITECTURE.md#cloud-distribution-and-publication) owns routing, host lifetime and distribution; [DEVELOPMENT.md](../../DEVELOPMENT.md#application-builds-and-infrastructure) owns commands. The landing and legal documents admit no product runtime or graphics services.
 
 | Owner | Contract |
 | --- | --- |
 | [HomePage](ui/HomePage.tsx), [Home](ui/Home.tsx) | Lazy public composition, fragment navigation and independent desktop/mobile document layouts. The 1280px boundary belongs only to the public site. |
-| [Registration](../registration/ui/Registration.tsx) | Login and registration share one form instance; CSS selects its desktop/mobile placement before first paint. |
+| [Registration](../registration/ui/Registration.tsx) | Login, registration and their outcomes share one stable paper frame; CSS selects its desktop/mobile placement before first paint. |
 | [DesktopHome](ui/DesktopHome.tsx), [MobileHome](ui/MobileHome.tsx) | Authored product story and the placement of existing visual owners. |
-| [homeProductFacts](config/homeProductFacts.ts) | Mini is free and complete, with its own content; the full game and its included Editor remain in development. Steam has no link or price until supplied by the owner. |
+| [homeProductFacts](config/homeProductFacts.ts) | Mini is free to claim online or download for offline play; the full paid game and its included Editor remain in development. Steam has no link or price until supplied by the owner. |
 | [siteIdentity](../site-head/config/siteIdentity.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Canonical document origin and build-base asset URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage and its CDN image. |
-| [SiteShell](../site-shell/ui/SiteShell.tsx) | Landing/legal footer and legal return navigation. Product layouts do not consume this shell. |
+| [SiteHeader](../site-shell/ui/SiteHeader.tsx), [SiteShell](../site-shell/ui/SiteShell.tsx) | One server-rendered header for landing, legal and account documents, with fixed logo/navigation geometry; the shell owns the landing/legal footer. Product layouts do not consume these public owners. |
 | [prepareWebsiteFx](../site-build/fx/prepareWebsiteFx.ts) | Current authored Serakki Web inputs, exact resource references and staged public media. |
 
 Board, production and Editor demos are iframe documents in the same build at `/board-demo`, `/production-demo` and `/editor-demo`. Each owns its document runtime and cleanup. The Editor frame uses native TanStack memory history for tool navigation; it provides temporary authoring without native filesystem, Build or MCP capabilities. Production frame communication checks exact source, origin and message identity before starting its landing animation. Public composition never mounts a demo runtime into its own document. The desktop root owns media hydration once; nested demo frames retain their dimensions through hydration and near-viewport admission, including the 744px workshop frame.
 
-The public site preserves its existing desktop and mobile compositions. My, Game, Studio and native desktop surfaces retain fixed desktop layouts. Authored illustration titles and UIDs select prepared media; decorative animation and visit state remain in their existing scene owners. Frame lifecycle changes affect loading, cancellation and retirement, while engine decisions, save formats, Editor writes and product admission keep their own contracts.
+The public site preserves its existing desktop and mobile compositions. My, Game, Studio and native desktop surfaces retain fixed desktop layouts. In Serakki Web, square illustrations are Artwork and pass through the shared Build's 512px limit; non-square illustrations are Images. Exact titles select page roles across both visual resource types, and UIDs resolve through the published pack's ordinary resource URLs. There is no separate website rendition pipeline. Decorative animation and visit state remain in their existing scene owners. Frame lifecycle changes affect loading, cancellation and retirement, while engine decisions, save formats, Editor writes and product admission keep their own contracts.
+
+Login and registration forms keep their geometry while requests are pending. Each send, expired link, request failure and registration completion has a dedicated route and CTA; URL queries carry only the admitted return destination. Managed Auth still owns the one-time verifier exchange. Registration settles the verified account before following that destination.
+
+Managed Auth sends success and failure to Serakki's callback. Provider errors are
+rejected before any session lookup and become a clean link-error document. Account
+route admission also normalizes an incoming provider `error` query to that document,
+retaining only the return destination. `/register` and `/login` render on the server,
+with Bunny forwarding both entry paths to Node. They have no prerendered form to
+flash before a failed-link redirect, including in the native local preview.
+
+The landing links to `/my/claim/serakki-mini`. My admission preserves this destination through login or registration; the claim is an authenticated POST, never a mutation performed by GET or prerender. Added and already-owned claims have separate result pages. Claim eligibility/pricing and access enforcement remain separate from this account-entry flow.
+
+The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its shared CSS fixes the brand/navigation rows and owns the reserved account/legal header height. Return-link hydration changes destinations without replacing the header or form.
+
+Directional UI symbols use Lucide SVGs with reserved dimensions. Download metadata keeps plain text labels; the renderer adds its icons. Shared inline icon sizing belongs to [site-icons.css](../site-shell/style/site-icons.css).
+
+The mounted page selects the shell's landing or document composition explicitly. A pending URL change must not add document spacing or remove landing content before that page leaves the screen.
+
+[NavigationProgress](../application-shell/ui/NavigationProgress.tsx) mounts once in the root document and reads only the router's foreground `status`. CSS draws the illustrative top-edge progress and completion; the fixed overlay reserves no document space. Preloads and page-local requests do not create a second loading state.
+
+Initial landing HTML retains media-gated hydration. A client-side return has no server HTML to preserve: the route's native `beforeLoad` preloads the current viewport's native lazy composition on every entry, keeping the departing page visible until the destination is ready. Public-to-public path changes use a 160ms native view-transition crossfade with a separate stationary header; fragments, search changes and product admission do not use this transition. Account-to-account changes keep the common illustration, paper frame and footer stationary and crossfade only the named form. Account headings reserve two lines so the shared email row stays aligned between login and registration. The transition waits only for artwork intersecting the destination viewport; each image commits its decoded reveal before native capture, while offscreen images stay lazy. Public styles also opt into same-origin document transitions for ordinary anchors.
+
+[ArtworkImage](../site-artwork/ui/ArtworkImage.tsx) reserves its native frame and reveals a source only after its complete image has decoded. A decoded image fades in over 240ms to its authored opacity; an active native page transition captures the final image and owns that fade instead. Each source replacement owns a new image element; its reveal and the transition join one native decode promise. Replacing the source or leaving the page retires any pending reveal. Image loading stays browser-owned, including cache and lazy admission; no duplicate fetch or asset cache is introduced.

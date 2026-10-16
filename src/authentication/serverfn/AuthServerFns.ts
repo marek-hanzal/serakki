@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { match } from "ts-pattern";
 import { createServerFn, getRouterInstance } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
@@ -47,28 +46,9 @@ export const authLoginFn = createServerFn({
 		);
 		if (response !== undefined && response.headers.getSetCookie().length > 0)
 			setResponseHeader("Set-Cookie", response.headers.getSetCookie());
-		return Response.json(
-			{
-				sent: true,
-			},
-			{
-				status: match(response)
-					.with(undefined, () => 200)
-					.with(
-						{
-							ok: true,
-						},
-						() => 200,
-					)
-					.with(
-						{
-							status: 429,
-						},
-						() => 429,
-					)
-					.otherwise(() => 503),
-			},
-		);
+		return Response.json({
+			sent: true,
+		});
 	});
 
 const LogoutRequestSchema = z.strictObject({}).optional();

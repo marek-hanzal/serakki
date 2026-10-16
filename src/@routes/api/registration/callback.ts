@@ -28,24 +28,26 @@ export const Route = createFileRoute("/api/registration/callback")({
 					],
 					handler: async ({ request, context: { cloud } }): Promise<Response> => {
 						const router = await getRouterInstance();
+						const destination =
+							new URL(request.url).searchParams.get("return") ?? undefined;
 						return cloudRuntime.runPromise(
 							cloud.auth.callbackFx({
 								request,
 								path: "/api/registration/callback",
 								successUrl: new URL(
 									router.buildLocation({
-										to: "/register",
+										to: "/register/finish",
 										search: {
-											complete: 1,
+											return: destination,
 										},
 									}).href,
 									cloud.origin,
 								).href,
 								errorUrl: new URL(
 									router.buildLocation({
-										to: "/register",
+										to: "/register/link-expired",
 										search: {
-											error: "link",
+											return: destination,
 										},
 									}).href,
 									cloud.origin,

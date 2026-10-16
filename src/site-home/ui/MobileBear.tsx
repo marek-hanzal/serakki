@@ -5,8 +5,7 @@ import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlaygr
 
 /** Mobile scroll owns the corruption blend; desktop crafting cannot heal this illustration. */
 export function MobileBear() {
-	const { hostRef, corruptedRef, corruptedOpacity, normalOpacity, markLoadedFn } =
-		useBearArtworkController({});
+	const { hostRef, corruptedOpacity, normalOpacity, markLoadedFn } = useBearArtworkController({});
 	return (
 		<div
 			ref={hostRef}
@@ -34,13 +33,12 @@ export function MobileBear() {
 				}}
 			>
 				<ArtworkImage
-					ref={corruptedRef}
 					src={readWebsiteImageSourceFn("animal-corrupted")}
 					width="1254"
 					height="1254"
 					loading="lazy"
 					alt=""
-					onLoad={markLoadedFn}
+					onReadyFn={markLoadedFn}
 				/>
 			</motion.div>
 		</div>

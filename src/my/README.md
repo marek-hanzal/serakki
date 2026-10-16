@@ -17,9 +17,10 @@ catalog/license read generation. Partial source failures preserve successful
 collections. License dates update locally without polling the server.
 [`readMyLicenseFn`](fn/readMyLicenseFn.ts) owns license presentation only; it does
 not grant access or change server authorization. Catalog discovery retains exact
-source and project identity; account grants, opening/claiming games and catalog
-integration remain separate contracts.
+source and project identity; account grants and opening games remain separate contracts.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand
 and authored account artwork with this dashboard.
+
+Authenticated `/my/claim/$license` sends one cancellable POST with this document's admitted fetch capability. `claimLicenseFx` accepts only an existing exact licence identity and inserts a permanent grant using PostgreSQL's user/licence conflict key. Existing windows remain untouched, including expired or future assignments. Added, already-owned, missing and unavailable results redirect to dedicated pages. Eligibility by price and purchase/renewal rules are deferred; the current claim accepts every existing licence. Claim pages do not grant media access or activate games.

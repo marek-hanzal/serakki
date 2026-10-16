@@ -1,5 +1,5 @@
+import { ArrowUpRight } from "lucide-react";
 import { useId } from "react";
-import { match } from "ts-pattern";
 import { useRegistrationController } from "./useRegistrationController";
 import { Link } from "@tanstack/react-router";
 
@@ -7,61 +7,13 @@ export interface RegistrationFormProps extends useRegistrationController.Props {
 
 export function RegistrationForm(props: RegistrationFormProps) {
 	const id = useId();
-	const { state, termsVersion, submitFn, completeFn } = useRegistrationController(props);
-	if (state.type === "complete")
-		return (
-			<div
-				className="registration-form"
-				data-ui="RegistrationComplete"
-			>
-				<p className="registration-form-eyebrow">YOUR SERAKKI ACCOUNT</p>
-				<h2>
-					You’re <em>in.</em>
-				</h2>
-				<p className="registration-form-intro">
-					Your email {state.user.email} is confirmed and your account is ready.
-				</p>
-				<Link
-					className="registration-submit"
-					to="/my/dashboard"
-				>
-					Enter My Serakki<span>↗</span>
-				</Link>
-			</div>
-		);
-	if (state.type === "completing" || state.type === "retry")
-		return (
-			<div
-				className="registration-form"
-				data-ui="RegistrationCompletion"
-			>
-				<p className="registration-form-eyebrow">YOUR SERAKKI ACCOUNT</p>
-				<h2>
-					Almost <em>there.</em>
-				</h2>
-				<p className="registration-form-intro">
-					{state.type === "completing"
-						? "Confirming your email and setting up your account…"
-						: "We couldn’t finish setting up your account. Please try again."}
-				</p>
-				{state.type === "retry" && (
-					<button
-						className="registration-submit"
-						type="button"
-						onClick={() => void completeFn()}
-					>
-						Finish account setup<span>↗</span>
-					</button>
-				)}
-			</div>
-		);
+	const { pending, termsVersion, submitFn } = useRegistrationController(props);
 	return (
 		<form
 			className="registration-form"
 			data-ui="RegistrationForm"
 			onSubmit={(event) => void submitFn(event)}
 		>
-			<p className="registration-form-eyebrow">YOUR FREE SERAKKI ACCOUNT</p>
 			<h2>
 				Make yourself
 				<br />
@@ -86,7 +38,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				autoCapitalize="none"
 				spellCheck={false}
 				required
-				disabled={state.type === "sending"}
+				disabled={pending}
 			/>
 			<p className="registration-email-note">Just a link. No password to remember.</p>
 			<label className="registration-acceptance">
@@ -94,7 +46,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 					name="terms"
 					type="checkbox"
 					required
-					disabled={state.type === "sending"}
+					disabled={pending}
 				/>
 				<span>
 					I agree to the{" "}
@@ -130,36 +82,24 @@ export function RegistrationForm(props: RegistrationFormProps) {
 			<button
 				className="registration-submit"
 				type="submit"
-				disabled={state.type === "sending"}
+				disabled={pending}
 			>
-				{match(state.type)
-					.with("sending", () => "Sending your link…")
-					.with("sent", () => "Send another link")
-					.with("form", () => "Create my account")
-					.exhaustive()}
-				<span>↗</span>
+				Create my account
+				<ArrowUpRight />
 			</button>
-			{state.type === "sent" && (
-				<p
-					className="registration-message"
-					data-ui="RegistrationSent"
-				>
-					Check your inbox at {state.email}. Open the link within 15 minutes to finish
-					creating your account.
-				</p>
-			)}
-			{state.type === "form" && state.error && (
-				<p
-					className="registration-error"
-					data-ui="RegistrationError"
-				>
-					{state.error}
-				</p>
-			)}
 			<p className="registration-license-note">
-				Your account and Mini are free.
+				Already have an account?{" "}
+				<Link
+					to="/login"
+					search={{
+						return: props.search?.return,
+					}}
+				>
+					Sign in
+				</Link>
+				.
 				<br />
-				Other Serapacks and Studio have their own licenses.
+				Your account is free. Games and Studio have their own licenses.
 			</p>
 		</form>
 	);

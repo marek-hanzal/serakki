@@ -1,4 +1,5 @@
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { ArrowDown } from "lucide-react";
 import { miniDownloadPlatforms } from "~/site-download/config/miniDownloadPlatforms";
 import { DownloadLicenseNotice } from "~/site-download/ui/DownloadLicenseNotice";
 import "~/site-download/style/primary-download.css";
@@ -29,7 +30,7 @@ export function PrimaryDownload() {
 								{platform.id === "mac" && " · Apple Silicon"}
 							</small>
 						</span>
-						<span className="primary-download-arrow">↓</span>
+						<ArrowDown className="primary-download-arrow" />
 					</a>
 					<div className="primary-download-alternatives">
 						{miniDownloadPlatforms

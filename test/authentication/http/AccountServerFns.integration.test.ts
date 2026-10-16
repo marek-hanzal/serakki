@@ -35,11 +35,14 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 							license: "studio",
 						},
 					});
-					const fixture = yield* Effect.promise(() =>
-						createCloudFixtureFn({
-							connectionString,
-							user,
-						}),
+					const fixture = yield* Effect.acquireRelease(
+						Effect.promise(() =>
+							createCloudFixtureFn({
+								connectionString,
+								user,
+							}),
+						),
+						(fixture) => Effect.promise(() => fixture.runtime.dispose()),
 					);
 					const request = new Request(`${appOrigin}/__server-function?user=${other}`, {
 						headers: fixture.requestFn("GET").headers,
@@ -82,13 +85,19 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 							"player@example.test",
 						]),
 					);
-					const fixture = yield* Effect.promise(() =>
-						createCloudFixtureFn({
-							connectionString,
-							user,
-						}),
+					const fixture = yield* Effect.acquireRelease(
+						Effect.promise(() =>
+							createCloudFixtureFn({
+								connectionString,
+								user,
+							}),
+						),
+						(fixture) => Effect.promise(() => fixture.runtime.dispose()),
 					);
 					const destination = `${appOrigin}/my/studio/example/editor/items/list?sort=name`;
+					fixture.state.sendCookies = [
+						"delivery=accepted; Path=/; HttpOnly; Secure",
+					];
 					for (const email of [
 						"unknown@example.test",
 						"player@example.test",
@@ -103,11 +112,56 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 						expect(yield* Effect.promise(() => response.json())).toEqual({
 							sent: true,
 						});
+						expect(response.headers.getSetCookie()).toEqual(
+							email === "player@example.test"
+								? [
+										expect.stringContaining("delivery=accepted"),
+									]
+								: [],
+						);
 					}
 					expect(fixture.upstreamFn).toHaveBeenCalledTimes(1);
 					const input = JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body));
 					expect(new URL(input.callbackURL).searchParams.get("return")).toBe(destination);
 					expect(input).not.toHaveProperty("newUserCallbackURL");
+					for (const failure of [
+						429,
+						503,
+						"transport",
+					] as const) {
+						fixture.state.sendStatus = failure === "transport" ? 200 : failure;
+						fixture.state.sendFailure = failure === "transport";
+						fixture.state.sendCookies = [
+							"delivery=rejected; Path=/; HttpOnly; Secure",
+						];
+						const acknowledgements = [];
+						for (const email of [
+							"unknown@example.test",
+							"player@example.test",
+						]) {
+							const response = yield* Effect.promise(() =>
+								fixture.invokeFn(fixture.auth.authLoginFn, {
+									email,
+									return: destination,
+								}),
+							);
+							expect(response.status).toBe(200);
+							expect(response.headers.getSetCookie()).toEqual([]);
+							expect(response.headers.get("cache-control")).toBe("no-store");
+							expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+							acknowledgements.push({
+								status: response.status,
+								headers: [
+									...response.headers,
+								],
+								body: yield* Effect.promise(() => response.json()),
+							});
+						}
+						expect(acknowledgements[0]).toEqual(acknowledgements[1]);
+						expect(acknowledgements[0]?.body).toEqual({
+							sent: true,
+						});
+					}
 					expect(
 						yield* Effect.promise(() =>
 							database.selectFrom("user_role").selectAll().execute(),

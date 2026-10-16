@@ -48,24 +48,33 @@ export const createCloudFixtureFn = async ({
 	const state: {
 		mode: "valid" | "none" | "expired" | "unverified" | "unavailable" | "mismatch";
 		sendStatus: number;
+		sendFailure: boolean;
+		sendCookies: readonly string[];
 		receipt: string | undefined;
 	} = {
 		mode: "valid",
 		sendStatus: 200,
+		sendFailure: false,
+		sendCookies: [],
 		receipt: undefined,
 	};
 	const upstreamFn = vi.fn<typeof fetch>(async (input, init) => {
 		const url = new URL(input instanceof Request ? input.url : input.toString());
 		if (!url.href.startsWith(authBaseUrl)) throw new Error("Unexpected managed Auth request.");
-		if (url.pathname.endsWith("sign-in/magic-link"))
+		if (url.pathname.endsWith("sign-in/magic-link")) {
+			if (state.sendFailure) throw new TypeError("Managed Auth unavailable.");
+			const headers = new Headers();
+			for (const cookie of state.sendCookies) headers.append("Set-Cookie", cookie);
 			return Response.json(
 				{
 					status: true,
 				},
 				{
 					status: state.sendStatus,
+					headers,
 				},
 			);
+		}
 		if (url.pathname.endsWith("sign-out")) {
 			state.mode = "none";
 			return Response.json(null, {

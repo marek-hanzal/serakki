@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Exact Image titles select page roles; UIDs remain resource identities. */
+/** Exact Artwork or Image titles select visual page roles; UIDs remain resource identities. */
 export const WebsiteImagesSchema = z.record(
 	z.enum([
 		"agent-gear",

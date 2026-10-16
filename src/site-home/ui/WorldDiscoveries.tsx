@@ -6,6 +6,7 @@ import {
 } from "~/site-playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 import { useLayoutEffect, useRef } from "react";
+import { ArrowRight } from "lucide-react";
 
 const tones = [
 	"meadow",
@@ -43,6 +44,9 @@ export function WorldDiscoveries() {
 							data-ui-tone={tones[slot % tones.length]}
 							key={name}
 						>
+							{slot < websiteDiscoverySlots.length - 1 && (
+								<ArrowRight className="world-discovery-arrow" />
+							)}
 							{item === undefined ? (
 								<p data-ui="WebsiteBindingIssue">
 									<span data-nosnippet="">{issue}</span>

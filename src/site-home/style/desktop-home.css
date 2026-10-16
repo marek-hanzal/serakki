@@ -76,34 +76,6 @@
 		inset: 0;
 		z-index: 2;
 	}
-	.hero-brand {
-		position: absolute;
-		z-index: 1;
-		left: 40px;
-		top: 32px;
-		color: var(--color-muted);
-		margin: 0;
-	}
-	.hero-heading {
-		position: absolute;
-		inset: 0;
-		font: inherit;
-		letter-spacing: inherit;
-	}
-	.hero-brand:hover {
-		color: var(--color-link-hover);
-	}
-	.hero-play-actions {
-		position: absolute;
-		left: 40px;
-		top: 86px;
-		display: flex;
-		gap: 14px;
-		margin: 0;
-		font-size: 18px;
-		font-weight: 600;
-		color: var(--color-muted);
-	}
 	.hero-question {
 		font-family: var(--font-display);
 		font-weight: 700;

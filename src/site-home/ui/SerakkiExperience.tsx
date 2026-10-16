@@ -45,7 +45,6 @@ export function SerakkiExperience() {
 			</div>
 			<div className="experience-heading">
 				<div>
-					<p className="experience-eyebrow">The full game</p>
 					<h2>
 						Serakki.
 						<em>

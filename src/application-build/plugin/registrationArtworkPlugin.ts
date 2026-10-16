@@ -10,7 +10,7 @@ const moduleId = "virtual:registration-artwork";
 const resolvedId = `\0${moduleId}`;
 const preparedRoot = fileURLToPath(new URL("../../../.out/website-playground/", import.meta.url));
 
-// Registration selects exact prepared Images without depending on landing runtime metadata.
+// Registration selects exact prepared visuals without depending on landing runtime metadata.
 const ArtworkPublicationSchema = z.looseObject({
 	images: z.record(z.string(), IdSchema),
 	resources: z.record(IdSchema, z.url()),
@@ -25,7 +25,7 @@ const roles = {
 	lantern: "world-lantern",
 };
 
-/** Bundle the registration document's selected Image bodies in the root application. */
+/** Bundle the registration document's selected visual bodies from the flat Build. */
 export const registrationArtworkPlugin: Plugin = {
 	name: "serakki:registration-artwork",
 	resolveId(id) {

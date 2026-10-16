@@ -52,7 +52,6 @@ const callsFn = async () =>
 
 const runtimeCredentialNames = [
 	"DATABASE_URL",
-	"S3_SECRET_ACCESS_KEY",
 	"SERAKKI_AUTH_SECRET",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
@@ -60,6 +59,7 @@ const runtimeCredentialNames = [
 	"SERAKKI_USER_DATA_STORAGE",
 ];
 const providerCredentialNames = [
+	"S3_SECRET_ACCESS_KEY",
 	"BUNNYNET_API_KEY",
 	"NEON_API_KEY",
 	"RESEND_API_KEY",
@@ -108,14 +108,13 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 	expect(listener.env.DATABASE_URL).toBe(
 		"postgresql://fixture:database-secret@dev.example.test/app",
 	);
-	expect(listener.env.S3_SECRET_ACCESS_KEY).toBe("s3-secret");
-	expect(listener.env.SERAKKI_USER_DATA_ORIGIN).toBe("https://my.dev.example.test");
+	expect(listener.env.SERAKKI_USER_DATA_ORIGIN).toBe("https://user.dev.example.test");
 	expect(listener.env.SERAKKI_USER_DATA_KEY).toBe("fixture-user-data-key");
 	expect(JSON.parse(listener.env.SERAKKI_USER_DATA_STORAGE ?? "null")).toEqual({
 		endpoint: "https://de-s3.storage.bunnycdn.com",
 		region: "de",
-		bucket: "fixture-dev-my",
-		accessKeyId: "fixture-dev-my",
+		bucket: "fixture-dev-user",
+		accessKeyId: "fixture-dev-user",
 		secretAccessKey: "fixture-user-data-secret",
 	});
 	expect(JSON.parse(listener.env.SERAKKI_DEFAULT_GAME ?? "null")).toEqual({
@@ -190,6 +189,21 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 				call.args.includes("stop"),
 		),
 	).toBe(false);
+});
+
+it("refuses missing deployed account storage before migrations or listening instead of inheriting it", async () => {
+	await expect(
+		runFn({
+			MISSING_PREVIEW_STORAGE: "1",
+			SERAKKI_USER_DATA_STORAGE: "inherited-storage",
+		}),
+	).rejects.toMatchObject({
+		code: 1,
+	});
+	const calls = await callsFn();
+	expect(calls.some((call) => call.args[0] === "migration" || call.args[0] === "srvx")).toBe(
+		false,
+	);
 });
 
 it.each([

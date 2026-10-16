@@ -33,3 +33,123 @@
 		display: none;
 	}
 }
+
+.home-online {
+	width: 1120px;
+	margin: 20px auto 120px;
+	scroll-margin-top: 48px;
+}
+.home-online-introduction {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	align-items: center;
+	gap: 70px;
+}
+.home-online h2 {
+	margin: 0 0 28px;
+}
+.home-online h2 em {
+	display: inline-block;
+}
+.home-online-introduction p {
+	max-width: 580px;
+	font-size: 20px;
+	line-height: 1.7;
+	color: var(--color-muted);
+}
+.home-online-world {
+	width: 380px;
+	height: 380px;
+	object-fit: contain;
+	filter: drop-shadow(0 20px 40px var(--color-media));
+}
+.home-online-games {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 70px;
+	margin-top: 40px;
+}
+.home-online-games article {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	border-top: 1px solid var(--color-border-dark);
+	padding-top: 28px;
+}
+.home-online h3 {
+	margin: 0 0 18px;
+	font: 700 34px / 1.15 var(--font-display);
+	letter-spacing: -0.04em;
+}
+.home-online-games p {
+	margin: 0 0 28px;
+	font-size: 16px;
+	line-height: 1.75;
+	color: var(--color-muted);
+}
+.home-online-claim {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 50px;
+	min-height: 58px;
+	margin-top: auto;
+	padding: 14px 24px;
+	border-radius: 10px;
+	background: var(--color-accent);
+	color: var(--color-ink);
+	font-size: 17px;
+	font-weight: 700;
+}
+.home-online-claim svg {
+	width: 24px;
+	height: 24px;
+	flex-shrink: 0;
+}
+.home-online-claim:hover {
+	background: var(--color-paper);
+}
+.home-online-explore {
+	margin-top: auto;
+	padding-block: 18px;
+	color: var(--color-accent);
+	font-weight: 650;
+}
+.home-online-account {
+	display: flex;
+	gap: 35px;
+	margin-top: 40px;
+	font-size: 15px;
+}
+.home-online-account a {
+	text-decoration: underline;
+	text-underline-offset: 4px;
+}
+.home-mobile .home-online {
+	width: calc(100% - 40px);
+	margin: 60px auto 80px;
+}
+.home-mobile .home-online-introduction {
+	grid-template-columns: 1fr;
+	gap: 20px;
+}
+.home-mobile .home-online-introduction p {
+	font-size: 17px;
+}
+.home-mobile .home-online-world {
+	width: 270px;
+	height: 270px;
+	margin: 0 auto;
+}
+.home-mobile .home-online-games {
+	grid-template-columns: 1fr;
+	gap: 38px;
+	margin-top: 20px;
+}
+.home-mobile .home-online h3 {
+	font-size: 30px;
+}
+.home-mobile .home-online-account {
+	flex-direction: column;
+	gap: 18px;
+}

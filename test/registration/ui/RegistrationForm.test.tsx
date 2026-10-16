@@ -14,6 +14,7 @@ import {
 } from "@tanstack/react-router";
 
 const rpc = vi.hoisted(() => ({
+	navigateFn: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
 	requestFn:
 		vi.fn<
 			(input: {
@@ -41,6 +42,11 @@ vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
 	registrationCompleteFn: rpc.completeFn,
 }));
 
+vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
+	...(await importOriginalFn<typeof import("@tanstack/react-router")>()),
+	useNavigate: () => rpc.navigateFn,
+}));
+
 const router = createRouter({
 	routeTree: createRootRoute(),
 	history: createMemoryHistory(),
@@ -58,6 +64,7 @@ let container: HTMLDivElement;
 let root: Root;
 beforeEach(() => {
 	window.history.replaceState(null, "", "/register/");
+	rpc.navigateFn.mockClear();
 	container = document.createElement("div");
 	document.body.append(container);
 	root = createRoot(container);
@@ -67,30 +74,43 @@ afterEach(async () => {
 	container.remove();
 });
 
-it("waits for confirmed account setup and retries a failed role grant without sending another email", async () => {
-	rpc.completeFn
-		.mockRejectedValueOnce(new Error("Role grant unavailable"))
-		.mockResolvedValueOnce({
-			id: "verified-user",
-			email: "player@example.test",
-		});
+it("leaves the form for its own confirmation page and preserves the claim destination", async () => {
+	rpc.requestFn.mockResolvedValue(
+		Response.json({
+			sent: true,
+		}),
+	);
 	await act(() =>
 		root.render(
 			<RegistrationForm
 				termsVersion="2026-10-15"
 				search={{
-					complete: 1,
+					return: "/my/claim/serakki-mini",
 				}}
 			/>,
 		),
 	);
-	expect(container.querySelector('[data-ui="RegistrationComplete"]')).toBeNull();
-	const retry = container.querySelector("button");
-	if (!retry) throw new Error("No completion retry.");
-	await act(() => retry.click());
-	expect(container.querySelector('[data-ui="RegistrationComplete"]')).not.toBeNull();
-	expect(rpc.completeFn).toHaveBeenCalledTimes(2);
-	expect(rpc.requestFn).not.toHaveBeenCalled();
+	const form = container.querySelector("form");
+	const email = container.querySelector<HTMLInputElement>('input[name="email"]');
+	const terms = container.querySelector<HTMLInputElement>('input[name="terms"]');
+	if (!form || !email || !terms) throw new Error("No registration form.");
+	email.value = "player@example.test";
+	terms.checked = true;
+	await act(() => {
+		form.dispatchEvent(
+			new Event("submit", {
+				bubbles: true,
+				cancelable: true,
+			}),
+		);
+	});
+	expect(rpc.navigateFn).toHaveBeenCalledWith({
+		to: "/register/check-email",
+		search: {
+			return: "/my/claim/serakki-mini",
+		},
+	});
+	expect(rpc.completeFn).not.toHaveBeenCalled();
 });
 
 it("admits one send at a time and aborts a detached form without publishing its late success into a replacement", async () => {
@@ -141,6 +161,5 @@ it("admits one send at a time and aborts a detached form without publishing its 
 			}),
 		),
 	);
-	expect(container.querySelector('[data-ui="RegistrationSent"]')).toBeNull();
-	expect(container.querySelector('[data-ui="RegistrationComplete"]')).toBeNull();
+	expect(rpc.navigateFn).not.toHaveBeenCalled();
 });

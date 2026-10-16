@@ -75,10 +75,6 @@
 	.registration-panel .registration-form h2 {
 		font-size: 36px;
 	}
-	.registration-panel .registration-form-eyebrow {
-		font-size: 9px;
-		margin-bottom: 13px;
-	}
 	.registration-panel .registration-form-intro {
 		margin: 16px 0 22px;
 		font-size: 13px;
@@ -88,7 +84,6 @@
 	}
 
 	.registration-world h1 br,
-	.registration-desktop-copy,
 	.registration-kit,
 	.registration-lantern,
 	.registration-world-note,
@@ -96,16 +91,6 @@
 		display: none;
 	}
 
-	.registration-header {
-		width: calc(100% - 40px);
-		padding-block: 24px 15px;
-	}
-	.registration-brand {
-		font-size: 27px;
-	}
-	.registration-back {
-		font-size: 11px;
-	}
 	.registration-footer {
 		width: calc(100% - 40px);
 		flex-direction: column;

@@ -1,32 +1,35 @@
+import { ArrowUpRight } from "lucide-react";
+import { SiteHeader } from "./SiteHeader";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import "~/site-shell/style/home-footer.css";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { About } from "~/site-about/ui/About";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
-export function SiteShell({ children }: { readonly children: ReactNode }) {
-	const home = useRouterState({
-		select: (state) => state.location.pathname === "/",
-	});
+/** The mounted composition owns its layout; a pending destination must not restyle it. */
+export function SiteShell({
+	children,
+	home = false,
+}: {
+	readonly children: ReactNode;
+	readonly home?: boolean;
+}) {
 	return (
 		<>
-			{!home && (
-				<header
-					data-ui="SiteHeader"
-					className="masthead wrap"
-				>
-					<a
-						className="wordmark"
-						href="/"
-					>
-						Serakki<span>✦</span>
-					</a>
-					<a href="/">Back to the world ↗</a>
-				</header>
-			)}
-			<main>{children}</main>
+			<SiteHeader />
+			<main
+				{...readDataUiFn({
+					dataUi: "SiteMain",
+					state: {
+						document: !home,
+					},
+				})}
+			>
+				{children}
+			</main>
 			<div className="site-footer-region">
 				{home && (
 					<>
@@ -55,17 +58,23 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 					data-ui="SiteFooter"
 					className="wrap"
 				>
-					<a
+					<Link
 						className="wordmark"
-						href="/"
+						to="/"
 					>
 						Serakki<span>✦</span>
+					</Link>
+					<Link to="/register">Create an account</Link>
+					<Link to="/login">Sign in</Link>
+					<Link to="/legal/license">License</Link>
+					<Link to="/legal/terms">Terms of Service</Link>
+					<Link to="/legal/privacy">Privacy Policy</Link>
+					<a href={siteIdentity.youtube}>
+						YouTube <ArrowUpRight className="site-link-arrow" />
 					</a>
-					<a href="/legal/license/">License</a>
-					<a href="/legal/terms/">Terms of Service</a>
-					<a href="/legal/privacy/">Privacy Policy</a>
-					<a href={siteIdentity.youtube}>YouTube ↗</a>
-					<a href={siteIdentity.discord}>Discord ↗</a>
+					<a href={siteIdentity.discord}>
+						Discord <ArrowUpRight className="site-link-arrow" />
+					</a>
 					<a href={siteIdentity.contact}>support@serakki.dev</a>
 					<div className="footer-maker">
 						<p>Made by {siteIdentity.author}.</p>
@@ -73,7 +82,8 @@ export function SiteShell({ children }: { readonly children: ReactNode }) {
 							className="footer-origin"
 							href={siteIdentity.madeIn.href}
 						>
-							<span>✦</span> {siteIdentity.madeIn.label} ↗
+							<span>✦</span> {siteIdentity.madeIn.label}{" "}
+							<ArrowUpRight className="site-link-arrow" />
 						</a>
 					</div>
 				</footer>

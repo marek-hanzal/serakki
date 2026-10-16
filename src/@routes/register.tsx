@@ -1,10 +1,24 @@
-import { lazy } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
+import { Registration } from "~/registration/ui/Registration";
 import stylesheetUrl from "~/registration/style/registration.css?url";
 
 export const Route = createFileRoute("/register")({
 	validateSearch: RegistrationSearchSchema,
+	beforeLoad: ({ location, search }) => {
+		if (Object.hasOwn(location.search, "error"))
+			throw redirect({
+				to: "/register/link-expired",
+				search: {
+					return: search.return,
+				},
+				replace: true,
+				headers: {
+					"Cache-Control": "no-store",
+					"Referrer-Policy": "no-referrer",
+				},
+			});
+	},
 	head: () => ({
 		meta: [
 			{
@@ -22,9 +36,5 @@ export const Route = createFileRoute("/register")({
 			},
 		],
 	}),
-	component: lazy(() =>
-		import("~/registration/ui/RegistrationPage").then((module) => ({
-			default: module.RegistrationPage,
-		})),
-	),
+	component: () => <Registration form={<Outlet />} />,
 });

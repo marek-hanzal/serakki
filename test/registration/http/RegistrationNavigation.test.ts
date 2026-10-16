@@ -21,7 +21,7 @@ it("fixes all registration destinations server-side and preserves signed accepta
 		email: "player@example.test",
 		callbackURL: `${appOrigin}/api/registration/callback`,
 		newUserCallbackURL: `${appOrigin}/api/registration/callback`,
-		errorCallbackURL: `${appOrigin}/register?error=link`,
+		errorCallbackURL: `${appOrigin}/api/registration/callback`,
 	});
 	const cookies = sent.headers.getSetCookie();
 	expect(cookies).toHaveLength(1);
@@ -42,7 +42,7 @@ it("fixes all registration destinations server-side and preserves signed accepta
 				}),
 			)
 		).headers.get("location"),
-	).toBe(`${appOrigin}/register?complete=1`);
+	).toBe(`${appOrigin}/register/finish`);
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
@@ -115,7 +115,7 @@ it("exchanges the magic-link verifier without an OAuth challenge and rejects an 
 				},
 			),
 		);
-		expect(invalid.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
+		expect(invalid.headers.get("location")).toBe(`${appOrigin}/register/link-expired`);
 		expect(new Headers(fixture.upstreamFn.mock.lastCall?.[1]?.headers).get("cookie")).toBe("");
 	}
 });
@@ -135,7 +135,7 @@ it("rejects callback sessions without a current verified identity even when Mana
 				`${appOrigin}/api/registration/callback?neon_auth_session_verifier=valid-verifier`,
 			),
 		);
-		expect(response.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
+		expect(response.headers.get("location")).toBe(`${appOrigin}/register/link-expired`);
 		expect(response.headers.getSetCookie()).toEqual([]);
 	}
 });
@@ -194,4 +194,27 @@ it("preserves managed session refresh cookies when a signed-in caller has no val
 		]),
 	);
 	expect(connectFn).not.toHaveBeenCalled();
+});
+
+it("carries an admitted claim destination through the managed link and completion document", async () => {
+	const fixture = await createCloudFixtureFn();
+	const destination = `${appOrigin}/my/claim/serakki-mini`;
+	await fixture.invokeFn(fixture.registration.registrationRequestFn, {
+		email: "player@example.test",
+		terms: true,
+		version: "2026-10-15",
+		return: destination,
+	});
+	const body = JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body));
+	expect(new URL(body.callbackURL).searchParams.get("return")).toBe(destination);
+	const response = await fixture.registrationCallbackFn(
+		new Request(body.callbackURL, {
+			headers: {
+				Cookie: sessionCookie,
+			},
+		}),
+	);
+	const next = new URL(response.headers.get("location") ?? "");
+	expect(next.pathname).toBe("/register/finish");
+	expect(next.searchParams.get("return")).toBe(destination);
 });

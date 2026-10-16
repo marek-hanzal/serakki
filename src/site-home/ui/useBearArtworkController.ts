@@ -7,7 +7,6 @@ export namespace useBearArtworkController {
 	}
 	export interface Output {
 		readonly hostRef: RefObject<HTMLDivElement | null>;
-		readonly corruptedRef: RefObject<HTMLImageElement | null>;
 		readonly corruptedOpacity: MotionValue<number>;
 		readonly normalOpacity: MotionValue<number>;
 		readonly markLoadedFn: () => void;
@@ -19,7 +18,6 @@ export function useBearArtworkController({
 	healed = false,
 }: useBearArtworkController.Props): useBearArtworkController.Output {
 	const hostRef = useRef<HTMLDivElement>(null);
-	const corruptedRef = useRef<HTMLImageElement>(null);
 	const loaded = useMotionValue(false);
 	const healingBlend = useMotionValue(0);
 	const { scrollYProgress } = useScroll({
@@ -58,15 +56,8 @@ export function useBearArtworkController({
 		healed,
 		healingBlend,
 	]);
-	useEffect(() => {
-		const image = corruptedRef.current;
-		if (image?.complete && image.naturalWidth > 0) loaded.set(true);
-	}, [
-		loaded,
-	]);
 	return {
 		hostRef,
-		corruptedRef,
 		corruptedOpacity,
 		normalOpacity,
 		markLoadedFn: () => loaded.set(true),

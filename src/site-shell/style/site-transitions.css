@@ -1,0 +1,55 @@
+@view-transition {
+	navigation: auto;
+	types: serakki-site;
+}
+
+@keyframes site-fade-out {
+	to {
+		opacity: 0;
+	}
+}
+@keyframes site-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+.site-header {
+	view-transition-name: serakki-site-header;
+}
+
+:root:active-view-transition-type(serakki-site)::view-transition {
+	background: var(--color-canvas);
+}
+:root:active-view-transition-type(serakki-site)::view-transition-group(root),
+:root:active-view-transition-type(serakki-site)::view-transition-group(serakki-account-form) {
+	animation: none;
+}
+:root:active-view-transition-type(serakki-site)::view-transition-old(root),
+:root:active-view-transition-type(serakki-site)::view-transition-old(serakki-account-form) {
+	animation: site-fade-out 160ms ease-out both;
+	mix-blend-mode: normal;
+}
+:root:active-view-transition-type(serakki-site)::view-transition-new(root),
+:root:active-view-transition-type(serakki-site)::view-transition-new(serakki-account-form) {
+	animation: site-fade-in 160ms ease-in both;
+	mix-blend-mode: normal;
+}
+
+/* Account documents keep the same scene and paper; only the named form changes. */
+:root:active-view-transition-type(serakki-account)::view-transition-old(root) {
+	animation: none;
+	opacity: 0;
+}
+:root:active-view-transition-type(serakki-account)::view-transition-new(root) {
+	animation: none;
+	opacity: 1;
+}
+:root:active-view-transition-type(serakki-site)::view-transition-group(serakki-site-header),
+:root:active-view-transition-type(serakki-site)::view-transition-old(serakki-site-header),
+:root:active-view-transition-type(serakki-site)::view-transition-new(serakki-site-header) {
+	animation: none;
+}
+:root:active-view-transition-type(serakki-site)::view-transition-old(serakki-site-header) {
+	opacity: 0;
+}

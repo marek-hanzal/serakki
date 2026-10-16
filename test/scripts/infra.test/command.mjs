@@ -186,20 +186,18 @@ if (tool === "terraform" && args.includes("show")) {
 							address: "neon_function.api",
 							values: {
 								environment_variables: {
-									S3_ENDPOINT: "https://s3.example.test",
-									S3_REGION: "de",
-									S3_BUCKET: "fixture-dev-private",
-									S3_ACCESS_KEY_ID: "fixture-dev-private",
-									S3_SECRET_ACCESS_KEY: "s3-secret",
-									SERAKKI_USER_DATA_ORIGIN: "https://my.dev.example.test",
+									SERAKKI_USER_DATA_ORIGIN: "https://user.dev.example.test",
 									SERAKKI_USER_DATA_KEY: "fixture-user-data-key",
-									SERAKKI_USER_DATA_STORAGE: JSON.stringify({
-										endpoint: "https://de-s3.storage.bunnycdn.com",
-										region: "de",
-										bucket: "fixture-dev-my",
-										accessKeyId: "fixture-dev-my",
-										secretAccessKey: "fixture-user-data-secret",
-									}),
+									SERAKKI_USER_DATA_STORAGE:
+										process.env.MISSING_PREVIEW_STORAGE === "1"
+											? undefined
+											: JSON.stringify({
+													endpoint: "https://de-s3.storage.bunnycdn.com",
+													region: "de",
+													bucket: "fixture-dev-user",
+													accessKeyId: "fixture-dev-user",
+													secretAccessKey: "fixture-user-data-secret",
+												}),
 									SERAKKI_DEFAULT_GAME: JSON.stringify({
 										source: "https://premium.dev.example.test",
 										projectId: "serakki",

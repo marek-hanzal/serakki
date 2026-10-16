@@ -1,7 +1,7 @@
 resource "bunnynet_storage_zone" "app" {
   for_each = local.storage
 
-  name                 = "${local.name}-${each.key}"
+  name                 = "${local.name}-${each.key == "my" ? "user" : each.key}"
   region               = upper(local.config.region)
   replication_regions  = []
   zone_tier            = "Standard"
@@ -163,7 +163,7 @@ resource "bunnynet_pullzone_edgerule" "non_json" {
 resource "bunnynet_pullzone_edgerule" "start_server" {
   enabled     = true
   pullzone    = bunnynet_pullzone.public["site"].id
-  description = "Forward Start RPC and public protocols to the Node Function"
+  description = "Forward Start RPC, account entry and public protocols to the Node Function"
   match_type  = "MatchAny"
   priority    = 0
 
@@ -182,6 +182,8 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     ["*/api", "*/api?*", "*/api/*"],
     ["*/.well-known", "*/.well-known?*", "*/.well-known/*"],
     ["*/health", "*/health?*"],
+    ["*/register", "*/register?*", "*/register/", "*/register/?*"],
+    ["*/login", "*/login?*", "*/login/", "*/login/?*"],
     ] : {
     type       = "Url"
     match_type = "MatchAny"

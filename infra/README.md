@@ -71,6 +71,11 @@ Set-Cookie. Dynamic failures return the Function response and cannot become a SP
 shell. Auth receives the same public origin through `SERAKKI_APP_ORIGIN`; the
 technical `api.serakki.dev` hostname does not become a browser RPC interface.
 
+The `/register` and `/login` entry paths also go to Node, with or without query
+parameters. They render on the server rather than prerendering a form. Route
+admission redirects a provider `error` query to a dedicated clean failure document
+before any form can be displayed. Standalone outcome documents remain static.
+
 These are supported by the pinned provider's
 [Edge Rule schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md),
 [Pull Zone schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
@@ -109,8 +114,9 @@ or Portless. Preview loads them only in its application child.
 
 ## Private account data preparation
 
-The separate `my` S3/Storage/Pull Zone serves `my.dev.serakki.dev` in development
-and `my.serakki.dev` in production. Both its custom hostname and generated Bunny
+The logical `my` S3/Storage/Pull Zone uses physical names `serakki-dev-user` and
+`serakki-prod-user`, serving `user.dev.serakki.dev` and `user.serakki.dev`.
+Both its custom hostname and generated Bunny
 hostname require tokens for every path. It has no anonymous catalog exception,
 SPA fallback, CDN write methods, stale delivery, or browser/edge caching.
 Deployment publication and pruning never target this mutable user zone.

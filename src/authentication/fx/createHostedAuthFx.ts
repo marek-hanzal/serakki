@@ -137,7 +137,16 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 			url.search = new URL(request.url).search;
 			const verifier = url.searchParams.get("neon_auth_session_verifier") ?? undefined;
 			// Magic-link verifiers need no OAuth challenge. Managed Auth owns their one-time admission.
-			const result = yield* readManagedSessionFx(request, verifier).pipe(Effect.result);
+			// A provider rejection cannot be rescued by a different session already in this browser.
+			const result = yield* (
+				url.searchParams.has("error")
+					? Effect.fail(
+							new HostedAuthError({
+								reason: "session",
+							}),
+						)
+					: readManagedSessionFx(request, verifier)
+			).pipe(Effect.result);
 			let destination = errorUrl;
 			if (result._tag === "Success") {
 				url.searchParams.delete("neon_auth_session_verifier");

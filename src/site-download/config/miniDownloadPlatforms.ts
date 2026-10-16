@@ -9,7 +9,7 @@ export const miniDownloadPlatforms = [
 		href: `${latestDownload}/serakki-mini-windows-x64.exe`,
 		format: "EXE installer",
 		alternativeHref: `${latestDownload}/serakki-mini-windows-x64.zip`,
-		alternativeLabel: "Get the ZIP instead ↗",
+		alternativeLabel: "Get the ZIP instead",
 	},
 	{
 		id: "mac",
@@ -18,7 +18,7 @@ export const miniDownloadPlatforms = [
 		href: `${latestDownload}/serakki-mini-macos-arm64.dmg`,
 		format: "DMG · Apple Silicon",
 		alternativeHref: `${latestDownload}/serakki-mini-macos-arm64.zip`,
-		alternativeLabel: "Get the ZIP instead ↗",
+		alternativeLabel: "Get the ZIP instead",
 	},
 	{
 		id: "linux",
@@ -26,6 +26,6 @@ export const miniDownloadPlatforms = [
 		href: `${latestDownload}/serakki-mini-linux-x64.AppImage`,
 		format: "AppImage",
 		alternativeHref: `${latestDownload}/serakki-mini-linux-arm64.AppImage`,
-		alternativeLabel: "On ARM64? Get that build ↗",
+		alternativeLabel: "On ARM64? Get that build",
 	},
 ] as const;

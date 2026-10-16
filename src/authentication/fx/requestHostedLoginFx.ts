@@ -48,30 +48,38 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 			myOrigin,
 		).href,
 	});
-	const loginError = router.buildLocation({
-		to: "/login",
-		search: {
-			error: "link",
-		},
-	});
 	const callback = new URL("/api/auth/callback", apiOrigin);
 	callback.searchParams.set("return", destination);
-	return yield* auth.proxyFx(
-		"sign-in/magic-link",
-		new Request(new URL("/api/auth/login", apiOrigin), {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				Origin: myOrigin,
-			},
-			body: JSON.stringify({
-				email: input.email,
-				callbackURL: callback.href,
-				errorCallbackURL: new URL(loginError.href, myOrigin).href,
+	const response = yield* auth
+		.proxyFx(
+			"sign-in/magic-link",
+			new Request(new URL("/api/auth/login", apiOrigin), {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Origin: myOrigin,
+				},
+				body: JSON.stringify({
+					email: input.email,
+					callbackURL: callback.href,
+					errorCallbackURL: callback.href,
+				}),
+				signal,
 			}),
-			signal,
-		}),
-	);
+		)
+		.pipe(
+			Effect.catchTag("HostedAuthError", () =>
+				Effect.logWarning("Managed login delivery unavailable.").pipe(Effect.as(undefined)),
+			),
+		);
+	if (response !== undefined && !response.ok) {
+		yield* Effect.logWarning("Managed login delivery rejected.").pipe(
+			Effect.annotateLogs("status", response.status),
+		);
+		return undefined;
+	}
+	// Public delivery failures must not reveal whether the account exists.
+	return response;
 });
 
 export namespace requestHostedLoginFx {

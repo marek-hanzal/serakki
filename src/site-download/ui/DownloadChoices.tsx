@@ -1,4 +1,5 @@
 import { LinuxGlyph } from "~/site-download/ui/LinuxGlyph";
+import { ArrowUpRight, Download } from "lucide-react";
 import "~/site-download/style/download-choices.css";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { miniDownloadPlatforms } from "~/site-download/config/miniDownloadPlatforms";
@@ -37,12 +38,7 @@ export function DownloadChoices() {
 								<h3>{platform.name}</h3>
 							</div>
 							<span className="download-platform-arrow">
-								<svg
-									viewBox="0 0 24 24"
-									fill="none"
-								>
-									<path d="M12 3V15M7 10L12 15L17 10M4 17V21H20V17" />
-								</svg>
+								<Download />
 							</span>
 							<span className="download-platform-format">
 								Download {platform.format}
@@ -53,6 +49,7 @@ export function DownloadChoices() {
 							href={platform.alternativeHref}
 						>
 							{platform.alternativeLabel}
+							<ArrowUpRight className="site-link-arrow" />
 						</a>
 					</article>
 				))}

@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
@@ -29,13 +30,25 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 			}),
 		);
 	const receipt = yield* acceptance.issueFx(input);
-	const callbackURL = new URL("/api/registration/callback", apiOrigin).href;
-	const registrationError = router.buildLocation({
-		to: "/register",
-		search: {
-			error: "link",
-		},
-	});
+	const destination =
+		input.return === undefined
+			? undefined
+			: yield* resolveAuthReturnFx({
+					router,
+					value: input.return,
+					origins: [
+						myOrigin,
+					],
+					fallback: new URL(
+						router.buildLocation({
+							to: "/register/ready",
+						}).href,
+						myOrigin,
+					).href,
+				});
+	const callback = new URL("/api/registration/callback", apiOrigin);
+	if (destination !== undefined) callback.searchParams.set("return", destination);
+	const callbackURL = callback.href;
 	const response = yield* auth.proxyFx(
 		"sign-in/magic-link",
 		new Request(new URL("/api/registration", apiOrigin), {
@@ -49,7 +62,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 				email: input.email,
 				callbackURL,
 				newUserCallbackURL: callbackURL,
-				errorCallbackURL: new URL(registrationError.href, myOrigin).href,
+				errorCallbackURL: callbackURL,
 			}),
 		}),
 	);

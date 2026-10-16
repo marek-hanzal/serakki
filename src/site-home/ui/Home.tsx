@@ -1,28 +1,55 @@
 import { Hydrate } from "@tanstack/react-start";
+import { lazyRouteComponent, useHydrated } from "@tanstack/react-router";
 import { media } from "@tanstack/react-start/hydration";
+import { useState } from "react";
 import { useHomeFragmentNavigation } from "~/site-home/ui/useHomeFragmentNavigation";
-import { desktopMediaQuery, mobileMediaQuery } from "~/ui/ui/useDesktopViewport";
-import { DesktopHome } from "~/site-home/ui/DesktopHome";
-import { MobileHome } from "~/site-home/ui/MobileHome";
+import {
+	desktopMediaQuery,
+	mobileMediaQuery,
+	useDesktopViewport,
+} from "~/ui/ui/useDesktopViewport";
+
+// The route preloads the matching native lazy component before admitting a client navigation.
+export const LazyDesktopHome = lazyRouteComponent(() => import("./DesktopHome"), "DesktopHome");
+export const LazyMobileHome = lazyRouteComponent(() => import("./MobileHome"), "MobileHome");
 
 /** CSS selects native HTML before first paint; matching media hydration loads its root. */
 export function Home(props: useHomeFragmentNavigation.Props) {
 	useHomeFragmentNavigation(props);
+	const hydrated = useHydrated();
+	const [hydrateDocument] = useState(() => !hydrated);
 	return (
 		<div
 			className="home"
 			data-ui="Home"
 		>
-			<div className="home-viewport-desktop">
-				<Hydrate when={media(desktopMediaQuery)}>
-					<DesktopHome />
-				</Hydrate>
-			</div>
-			<div className="home-viewport-mobile">
-				<Hydrate when={media(mobileMediaQuery)}>
-					<MobileHome />
-				</Hydrate>
-			</div>
+			{hydrateDocument ? (
+				<>
+					<div className="home-viewport-desktop">
+						<Hydrate
+							when={media(desktopMediaQuery)}
+							split={false}
+						>
+							<LazyDesktopHome />
+						</Hydrate>
+					</div>
+					<div className="home-viewport-mobile">
+						<Hydrate
+							when={media(mobileMediaQuery)}
+							split={false}
+						>
+							<LazyMobileHome />
+						</Hydrate>
+					</div>
+				</>
+			) : (
+				<NavigatedHome />
+			)}
 		</div>
 	);
+}
+
+/** A client navigation mounts only its current viewport, preloaded by the route before commit. */
+function NavigatedHome() {
+	return useDesktopViewport() ? <LazyDesktopHome /> : <LazyMobileHome />;
 }

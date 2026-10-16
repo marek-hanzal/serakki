@@ -1,3 +1,4 @@
+import { OnlineInvitation } from "./OnlineInvitation";
 import { LinuxGlyph } from "~/site-download/ui/LinuxGlyph";
 import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
@@ -57,6 +58,7 @@ function MobileHomeContent() {
 			data-ui="MobileHome"
 		>
 			<MobileHero />
+			<OnlineInvitation fullGameHref="#mobile-serakki" />
 			<MobileCuriosity />
 			<MobileDiscoveryChain />
 			<MobileExperience />
@@ -101,7 +103,7 @@ function MobileHomeContent() {
 					</span>
 				</h2>
 				<p>
-					Open serakki.dev on Mac, Windows or Linux.{" "}
+					Open serakki.dev on your computer to play online or download Mini.{" "}
 					<span data-nosnippet="">Your first adventure is waiting.</span>
 				</p>
 			</section>
@@ -127,19 +129,6 @@ function MobileHero() {
 			className="mobile-hero"
 			data-ui="MobileHero"
 		>
-			<h1 className="mobile-heading">
-				<a
-					className="wordmark mobile-brand"
-					href="/"
-				>
-					Serakki<span data-nosnippet="">✦</span>
-				</a>
-				<span className="mobile-play-actions">
-					{homeProductFacts.playActions.map((action) => (
-						<span key={action}>{action}</span>
-					))}
-				</span>
-			</h1>
 			<div className="mobile-hero-scene">
 				<MobileVisitArtwork
 					className="mobile-hero-portal"
@@ -157,13 +146,13 @@ function MobileHero() {
 					{...detail}
 					loading="eager"
 				/>
-				<div
+				<h1
 					className="mobile-hero-question"
 					data-nosnippet=""
 				>
 					<span>What…</span>
 					<em>…if?</em>
-				</div>
+				</h1>
 			</div>
 			<div
 				className="mobile-mini mobile-paper"
@@ -482,7 +471,6 @@ function MobileExperience() {
 				/>
 			</div>
 			<MobileExperienceCharacter />
-			<p className="mobile-eyebrow">The full game</p>
 			<h2>
 				Serakki.
 				<em>

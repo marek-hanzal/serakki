@@ -7,7 +7,7 @@ export const homeProductFacts = {
 		"Discover.",
 	],
 	miniBoundary:
-		"Mini is a complete, compact offline merge and crafting game with its own content and community worlds. Serakki goes bigger, with the original Serakki world and the Editor.",
+		"Mini is a complete, compact merge and crafting game with its own content and community worlds. Download it to play offline. Serakki goes bigger, with the original Serakki world and the Editor.",
 	experienceDescription: [
 		"Mini is a ",
 		{
@@ -35,7 +35,7 @@ export const homeProductFacts = {
 				"Create worlds others can play, with your own rules, creatures and recipes.",
 		},
 	],
-	experienceStatus: "The full game is in development.",
+	experienceStatus: "The full Serakki game is in development and requires a paid licence.",
 	experienceSteam: "Coming to Steam",
 	editor: {
 		invent: "Creatures, recipes, art and music. Give them your rules.",

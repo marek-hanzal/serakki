@@ -17,14 +17,13 @@
 		flex: 0 0 300px;
 		text-align: center;
 	}
-	.world-discovery:not(:last-child)::after {
-		content: "→";
+	.world-discovery-arrow {
 		position: absolute;
 		top: 100px;
 		right: -26px;
 		color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-		font-size: 26px;
-		line-height: 1;
+		width: 26px;
+		height: 26px;
 	}
 	.world-discovery:first-child {
 		margin-left: auto;
@@ -122,14 +121,6 @@
 	.experience-heading > div:first-child {
 		position: relative;
 		z-index: 2;
-	}
-	.experience-eyebrow {
-		margin: 0 0 6px;
-		color: var(--color-portal-glow);
-		font-size: 12px;
-		font-weight: 600;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
 	}
 	.experience-heading h2 {
 		display: flex;

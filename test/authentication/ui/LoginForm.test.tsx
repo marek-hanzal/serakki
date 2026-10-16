@@ -1,11 +1,17 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { LoginPage } from "~/authentication/ui/LoginPage";
+import { LoginSearchSchema } from "~/authentication/schema/LoginSearchSchema";
 import { expect, it, vi } from "vitest";
 import { Deferred, Effect } from "effect";
 import { LoginForm as LoginFormView } from "../../../src/authentication/ui/LoginForm";
 import {
 	createMemoryHistory,
+	createRoute,
+	RouterProvider,
+	Outlet,
 	createRootRoute,
 	createRouter,
 	RouterContextProvider,
@@ -13,6 +19,7 @@ import {
 import type { useLoginController } from "../../../src/authentication/ui/useLoginController";
 
 const rpc = vi.hoisted(() => ({
+	navigateFn: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
 	loginFn:
 		vi.fn<
 			(input: {
@@ -29,6 +36,11 @@ vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
 }));
 vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
 	registrationRequestFn: vi.fn(),
+}));
+
+vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
+	...(await importOriginalFn<typeof import("@tanstack/react-router")>()),
+	useNavigate: () => rpc.navigateFn,
 }));
 
 const router = createRouter({
@@ -91,9 +103,70 @@ it("sends one pending login and retires detached requests before their late succ
 				),
 			);
 		});
-		expect(element.querySelector('[data-ui="LoginSent"]')).toBeNull();
+		expect(rpc.navigateFn).not.toHaveBeenCalled();
 	} finally {
 		await act(() => root.unmount());
+		element.remove();
+	}
+});
+
+it("hydrates neutral static login HTML without losing the claim return or an email draft", async () => {
+	const rootRoute = createRootRoute({
+		component: Outlet,
+	});
+	const login = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "login",
+		validateSearch: LoginSearchSchema,
+		component: Outlet,
+	});
+	const index = createRoute({
+		getParentRoute: () => login,
+		path: "/",
+		component: LoginPage,
+	});
+	const routeTree = rootRoute.addChildren([
+		login.addChildren([
+			index,
+		]),
+	]);
+	const server = createRouter({
+		routeTree,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/login",
+			],
+		}),
+	});
+	await server.load();
+	const element = document.createElement("div");
+	element.innerHTML = renderToString(<RouterProvider router={server} />);
+	document.body.append(element);
+	const input = element.querySelector<HTMLInputElement>('input[name="email"]');
+	if (!input) throw new Error("No prerendered login input.");
+	input.value = "draft@example.test";
+	const client = createRouter({
+		routeTree,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/login?return=%2Fmy%2Fclaim%2Fserakki-mini",
+			],
+		}),
+	});
+	await client.load();
+	let hydrated: ReturnType<typeof hydrateRoot> | undefined;
+	try {
+		await act(() => {
+			hydrated = hydrateRoot(element, <RouterProvider router={client} />);
+		});
+		expect(element.querySelector('input[name="email"]')).toBe(input);
+		expect(input.value).toBe("draft@example.test");
+		const register = element.querySelector<HTMLAnchorElement>('a[href^="/register"]');
+		expect(new URL(register?.href ?? "").searchParams.get("return")).toBe(
+			"/my/claim/serakki-mini",
+		);
+	} finally {
+		await act(() => hydrated?.unmount());
 		element.remove();
 	}
 });

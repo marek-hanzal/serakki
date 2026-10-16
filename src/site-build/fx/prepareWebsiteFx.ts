@@ -58,12 +58,14 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const imageBindings: Record<string, string> = {};
 	for (const role of WebsiteImagesSchema.keyType.options) {
 		const matches = sourceResources.filter(
-			(resource) => resource.type === "image" && resource.title === role,
+			(resource) =>
+				(resource.type === "artwork" || resource.type === "image") &&
+				resource.title === role,
 		);
 		if (matches.length !== 1)
 			return yield* Effect.fail(
 				new Error(
-					`Website Image role "${role}": expected exactly one Image with this title, found ${matches.length}. Fix its Title in Serakki Web → Images.`,
+					`Website visual role "${role}": expected exactly one Artwork or Image with this title, found ${matches.length}. Fix its Title in Serakki Web.`,
 				),
 			);
 		imageBindings[role] = matches[0].uid;

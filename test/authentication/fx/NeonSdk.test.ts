@@ -9,6 +9,32 @@ const createAuthFx = createHostedAuthFx({
 	apiOrigin,
 });
 
+it("rejects a managed callback error before exchanging a verifier or accepting another browser session", async () => {
+	const upstreamFn = vi.fn<typeof fetch>();
+	vi.stubGlobal("fetch", upstreamFn);
+	const auth = await Effect.runPromise(createAuthFx);
+	const errorUrl = `${apiOrigin}/register/link-expired`;
+	const response = await Effect.runPromise(
+		auth.callbackFx({
+			request: new Request(
+				`${apiOrigin}/api/registration/callback?error=INVALID_TOKEN&neon_auth_session_verifier=ignored`,
+				{
+					headers: {
+						Cookie: "__Secure-neon-auth.session_token=another-session",
+					},
+				},
+			),
+			path: "/api/registration/callback",
+			successUrl: `${apiOrigin}/register/finish`,
+			errorUrl,
+		}),
+	);
+	expect(response.status).toBe(302);
+	expect(response.headers.get("location")).toBe(errorUrl);
+	expect(response.headers.getSetCookie()).toEqual([]);
+	expect(upstreamFn).not.toHaveBeenCalled();
+});
+
 it("forwards callback cancellation through the native SDK clones to the actual fetch", async () => {
 	const incoming = new AbortController();
 	let upstreamSignal: AbortSignal | null | undefined;
@@ -36,13 +62,13 @@ it("forwards callback cancellation through the native SDK clones to the actual f
 			),
 			path: "/api/auth/callback",
 			successUrl: "https://my.serakki.test/",
-			errorUrl: "https://my.serakki.test/login/?error=link",
+			errorUrl: "https://my.serakki.test/login/link-expired",
 		}),
 	);
 	await Effect.runPromise(Deferred.await(started));
 	incoming.abort();
 	expect((await result).headers.get("location")).toBe(
-		"https://my.serakki.test/login/?error=link",
+		"https://my.serakki.test/login/link-expired",
 	);
 	expect(upstreamSignal?.aborted).toBe(true);
 });
@@ -195,7 +221,7 @@ it("isolates invalid and empty verifier exchanges from encoded browser cookies w
 				}),
 				path: "/api/auth/callback",
 				successUrl: `${apiOrigin}/my/dashboard`,
-				errorUrl: `${apiOrigin}/login?error=link`,
+				errorUrl: `${apiOrigin}/login/link-expired`,
 			}),
 		);
 		expect(upstreamFn).toHaveBeenCalledOnce();
@@ -204,7 +230,7 @@ it("isolates invalid and empty verifier exchanges from encoded browser cookies w
 		expect(new URL(String(input)).searchParams.get("neon_auth_session_verifier")).toBe(
 			verifier,
 		);
-		expect(response.headers.get("location")).toBe(`${apiOrigin}/login?error=link`);
+		expect(response.headers.get("location")).toBe(`${apiOrigin}/login/link-expired`);
 		expect(response.headers.getSetCookie()).toEqual([]);
 	}
 	upstreamFn.mockClear();

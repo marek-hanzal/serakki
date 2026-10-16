@@ -1,3 +1,4 @@
+import { OnlineInvitation } from "./OnlineInvitation";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import { WorldDiscoveries } from "~/site-home/ui/WorldDiscoveries";
 import { SerakkiExperience } from "~/site-home/ui/SerakkiExperience";
@@ -31,6 +32,7 @@ function DesktopHomeContent() {
 		>
 			<PageArtwork />
 			<DesktopHero />
+			<OnlineInvitation fullGameHref="#serakki" />
 			<PlayInvitation />
 			<WorldDiscoveries />
 			<SerakkiExperience />

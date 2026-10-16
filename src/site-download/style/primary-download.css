@@ -42,9 +42,9 @@ html[data-ui-download-platform="linux"] .primary-download-platform[data-ui-platf
 	line-height: 1.2;
 }
 .primary-download-arrow {
-	font-weight: 400;
-	font-size: 46px;
-	line-height: 1;
+	width: 32px;
+	height: 32px;
+	flex-shrink: 0;
 }
 .primary-download-action:hover {
 	color: var(--color-ink);

@@ -2,6 +2,9 @@ import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlaygr
 import { motion } from "motion/react";
 import { useCampArtworkController } from "~/site-home/ui/useCampArtworkController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
+
+const MotionArtworkImage = motion.create(ArtworkImage);
 
 /** Local wall-clock lighting ends when the camp yields to its next scroll illustration. */
 export function CampArtwork() {
@@ -15,8 +18,7 @@ export function CampArtwork() {
 				},
 			})}
 		>
-			<img
-				data-ui="ArtworkImage"
+			<ArtworkImage
 				ref={dayRef}
 				src={readWebsiteImageSourceFn("world-base-camp")}
 				width="1254"
@@ -27,8 +29,7 @@ export function CampArtwork() {
 				data-ui-lighting="day"
 			/>
 			{nightLoaded && (
-				<motion.img
-					data-ui="ArtworkImage"
+				<MotionArtworkImage
 					ref={nightRef}
 					src={readWebsiteImageSourceFn("world-lit-base-camp")}
 					width="1254"

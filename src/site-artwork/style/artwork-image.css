@@ -1,0 +1,14 @@
+[data-ui="ArtworkImage"][data-ui-ready="false"] {
+	visibility: hidden;
+}
+
+@keyframes site-artwork-appear {
+	from {
+		opacity: 0;
+	}
+}
+
+/* The implicit end keeps authored opacity and existing Motion blends intact. */
+[data-ui="ArtworkImage"][data-ui-fade="true"] {
+	animation: site-artwork-appear 240ms ease-out;
+}
