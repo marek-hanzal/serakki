@@ -7,10 +7,14 @@ identity. Projects, resources, saves, preferences and incidents live in private
 account-scoped S3 storage. Product definitions and licenses belong to Stripe;
 PostgreSQL contains no product catalogue or user license assignments.
 
-A fresh database receives this baseline. Existing databases must be aligned
-explicitly before running a rewritten pre-release baseline; the runner never
-resets schemas or silently repairs migration history. The Neon-managed `neon_auth`
-schema remains provider-owned and supplies the user foreign-key target.
+A fresh database receives the Better Auth schema and then this baseline. Existing
+databases must be aligned explicitly before running a rewritten pre-release
+baseline; the runner never resets schemas or silently repairs migration history.
+[`../authentication/fn/createAuthOptionsFn.ts`](../authentication/fn/createAuthOptionsFn.ts)
+owns the shared runtime and migration configuration. Better Auth generates its
+tables in the explicit `auth` schema with native UUID account and session IDs;
+application foreign keys reference `auth.user(id)`. Its `rate` table belongs to
+pre-auth HTTP admission, separately from the application's verified-user budget.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
 typed query shape. [`../database/fx/withDatabaseTransactionFx.ts`](../database/fx/withDatabaseTransactionFx.ts)
@@ -28,7 +32,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Role identities cross PostgreSQL as JSON-encoded text, preserving NUL and
-unpaired UTF-16. Their account references remain native managed-Auth UUIDs.
+unpaired UTF-16. Their account references remain native Auth UUIDs.
 Stripe Customer IDs are ordinary text. These rows contain account and admission
 metadata, never game definitions, storage catalogues or application payloads.
 
@@ -40,7 +44,7 @@ adds the `root` and `user` identities and assigns neither to any account.
 [`assignRoleFx`](../role/fx/assignRoleFx.ts) adds one explicit membership
 idempotently. [`readUserRolesFx`](../role/fx/readUserRolesFx.ts) queries current
 memberships without defaults or a cache. Registration explicitly assigns `user`
-after verifying a live managed-Auth session; retries preserve other memberships.
+after verifying a live Auth session; retries preserve other memberships.
 Roles grant no licenses.
 
 `0003-user-terms` adds `user_terms(user, at)`. Registration completes the
@@ -61,9 +65,9 @@ contains admission metadata only, never project or save payloads.
 at most one Customer per account; the unique, non-null text `customer` prevents
 sharing a Stripe Customer across accounts. Auth deletion cascades only the local
 association; it does not delete anything in Stripe. An account can exist without
-this row. Customer creation and checkout are not wired yet. The association belongs
-only here, without a reverse user ID in Stripe Customer metadata or changes to the
-managed Auth user shape.
+this row. Verified registration ensures the Customer after its Terms and role
+transaction settles. The association belongs only here, without a reverse user
+ID in Stripe Customer metadata or changes to the Auth user shape.
 
 After deploying the migrations and creating your ordinary Auth account, assign
 your own `root` membership manually using its verified Auth UUID:
@@ -81,9 +85,18 @@ Adding `root` preserves that membership; the roles have no hierarchy.
 Terraform's plan-time compiler builds `migration/migrate.mjs` beside the API archive,
 without database or provider credentials. Migration preparation is an internal
 build step. Terraform's script execution resource runs it
-with the direct Neon `DATABASE_URL` before deploying the Function. Kysely owns
-database history and locking; the execution resource only launches the program.
+with the direct Neon `DATABASE_URL` before deploying the Function. Migration needs
+no runtime Auth secret, origin, email provider or Stripe credentials.
 A failed migration exits nonzero and stops dependent deployment.
+
+[`fx/migrateDatabaseFx.ts`](fx/migrateDatabaseFx.ts) pins one connection and holds a
+session advisory lock across Auth introspection, Auth DDL and the application
+migrations. Better Auth's generated DDL runs in one PostgreSQL transaction; an
+intermediate failure leaves no partial Auth change. Kysely then owns its application
+transaction, history and separate lock. If that phase fails, completed Auth DDL
+remains and application DDL rolls back; a subsequent run resumes from those actual
+schemas. Kysely must own its transaction so it can release its session lock after
+a failed DDL rollback. The outer lock is released before returning the connection.
 
 The runner uses one connection and always closes it. Runtime HTTP capabilities
 never migrate or create tables; missing tables produce an ordinary operation
@@ -98,11 +111,12 @@ Published game packs and storage discovery have no PostgreSQL tables or activati
 lifecycle. Their storage admission is independent of SQL schema history.
 
 PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
-The selected local role needs `CREATEDB`. Each fixture owns a minimal
-`neon_auth.user(id uuid)` target as well as its application tables; this checks the
-real cross-schema FK without sharing Auth rows or running an authentication service.
-The compiled-runner tests prove fresh/concurrent/repeated admission, retained
-rows, and rollback plus nonzero exit on DDL failure. Domain suites protect exact
-role identities, registration settlement and request admission.
+The selected local role needs `CREATEDB`; the Auth DDL failure probe also creates
+an event trigger in its disposable database. Each fixture runs the real shared
+Auth and application migrations, without sharing account rows or requiring an
+email service. The compiled-runner tests hold the outer gate to prove admission
+precedes Auth DDL, then cover concurrent/repeated runs, retained rows, interrupted
+Auth rollback and recovery, and application rollback plus nonzero exit and retry.
+Domain suites protect exact role identities, registration settlement and request admission.
 The Stripe suite protects exclusive account/Customer ownership under concurrent
-inserts and account-scoped cleanup through the managed Auth foreign key.
+inserts and account-scoped cleanup through the Auth foreign key.

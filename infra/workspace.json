@@ -13,14 +13,8 @@
 			"sender": "auth"
 		},
 		"auth": {
-			"application_name": "Serakki Dev",
-			"allow_localhost": true,
-			"magic_link": {
-				"enabled": true,
-				"expires_in_minutes": 15,
-				"disable_sign_up": false
-			},
-			"trusted_origins": [
+			"name": "Serakki Dev",
+			"origins": [
 				"https://serakki.localhost:1355"
 			]
 		},
@@ -69,14 +63,8 @@
 			"sender": "auth"
 		},
 		"auth": {
-			"application_name": "Serakki",
-			"allow_localhost": false,
-			"magic_link": {
-				"enabled": true,
-				"expires_in_minutes": 15,
-				"disable_sign_up": false
-			},
-			"trusted_origins": []
+			"name": "Serakki",
+			"origins": []
 		},
 		"dns": {
 			"site": {

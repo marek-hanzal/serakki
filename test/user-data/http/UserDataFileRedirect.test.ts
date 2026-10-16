@@ -64,11 +64,25 @@ import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 afterAll(() => cloudRuntime.dispose());
 
 it.each([
-	"GET",
-	"HEAD",
+	{
+		path: "files",
+		method: "GET",
+	},
+	{
+		path: "files",
+		method: "HEAD",
+	},
+	{
+		path: "stat",
+		method: "GET",
+	},
+	{
+		path: "stat",
+		method: "HEAD",
+	},
 ] as const)(
-	"protects the %s private grant response through Start's actual response finalization",
-	async (method) => {
+	"protects the $method /api/my/$path private grant through Start's response finalization",
+	async ({ path, method }) => {
 		vi.stubEnv("TSS_DEV_SERVER", "true");
 		const { createStartHandler } = await import("@tanstack/react-start/server");
 		const handleFn = createStartHandler(() => {
@@ -76,7 +90,7 @@ it.each([
 		});
 		const response = await handleFn(
 			new Request(
-				"https://app.example.test/api/my/files?path=editor/projects/a/artwork/hero.avif&user=bob",
+				`https://app.example.test/api/my/${path}?path=editor/projects/a/artwork/hero.avif&user=bob`,
 				{
 					method,
 				},

@@ -8,7 +8,7 @@ import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSch
 import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 import type { RegisteredRouter } from "@tanstack/react-router";
 
-/** The signed checkbox time follows the managed registration link to verified account settlement. */
+/** The signed checkbox time follows the registration link to verified account settlement. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
 	router,
 	auth,
@@ -31,7 +31,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 			sql<{
 				found: boolean;
 			}>`SELECT EXISTS (
-				SELECT 1 FROM neon_auth."user" AS account
+				SELECT 1 FROM auth."user" AS account
 				JOIN user_terms AS terms ON terms."user" = account.id
 				JOIN stripe AS billing ON billing."user" = account.id
 				WHERE lower(account.email) = ${input.email.toLowerCase()}
@@ -69,7 +69,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 	const callback = new URL("/api/registration/callback", apiOrigin);
 	if (destination !== undefined) callback.searchParams.set("return", destination);
 	const callbackURL = callback.href;
-	const response = yield* auth.proxyFx(
+	const response = yield* auth.requestFx(
 		"sign-in/magic-link",
 		new Request(new URL("/api/registration", apiOrigin), {
 			signal,

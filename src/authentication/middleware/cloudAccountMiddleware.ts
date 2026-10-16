@@ -5,7 +5,7 @@ import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
 
-/** Public account entry admits origin and SDK availability without requiring a signed-in user. */
+/** Public account entry admits origin and Auth availability without requiring a signed-in user. */
 export const cloudAccountMiddleware = createMiddleware().server(
 	async ({ request, next: nextFn }) => {
 		const cloud = await cloudRuntime.runPromise(CloudBackend);
@@ -61,7 +61,7 @@ export const cloudSessionMiddleware = createMiddleware()
 		});
 	});
 
-/** Auth session lookup stays database-free; account APIs spend budget after live verification. */
+/** Account APIs spend their database budget after live session verification. */
 export const cloudUserRequestMiddleware = createMiddleware()
 	.middleware([
 		cloudSessionMiddleware,

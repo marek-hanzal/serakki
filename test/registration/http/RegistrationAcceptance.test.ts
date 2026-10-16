@@ -1,5 +1,5 @@
 import { Clock, Effect } from "effect";
-import { parseSetCookies } from "@neondatabase/auth/server";
+import { parseSetCookieHeader } from "better-auth/cookies";
 import { describe, expect, it } from "vitest";
 import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
@@ -29,10 +29,13 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						);
 						state.receipt = sent.headers
 							.getSetCookie()
-							.flatMap((cookie) => parseSetCookies(cookie))
-							.find(
-								(cookie) => cookie.name === "__Secure-serakki.registration",
-							)?.value;
+							.map(
+								(cookie) =>
+									parseSetCookieHeader(cookie).get(
+										"__Secure-serakki.registration",
+									)?.value,
+							)
+							.find((value) => value !== undefined);
 						expect(state.receipt).toBeDefined();
 						const agreed = yield* acceptance.readFx(
 							state.receipt,
@@ -83,7 +86,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							"user",
 						]);
 						yield* Effect.tryPromise(() =>
-							pool.query('DELETE FROM neon_auth."user" WHERE id = $1', [
+							pool.query('DELETE FROM auth."user" WHERE id = $1', [
 								user,
 							]),
 						);

@@ -177,6 +177,40 @@ resource "bunnynet_pullzone_edgerule" "non_json" {
   }]
 }
 
+# Redirect runs before HEAD normalization; request-header actions run too late to preserve the method.
+resource "bunnynet_pullzone_edgerule" "file_head" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["site"].id
+  description = "Route file HEAD to the explicit metadata capability before origin conversion"
+  match_type  = "MatchAll"
+  priority    = 0
+  actions = [
+    { type = "Redirect", parameter1 = "https://${local.hosts.site}/api/my/stat?%%{Request.QueryString}", parameter2 = "302", parameter3 = null },
+    { type = "OverrideCacheTime", parameter1 = "0", parameter2 = null, parameter3 = null },
+    { type = "OverrideBrowserCacheTime", parameter1 = "0", parameter2 = null, parameter3 = null },
+    { type = "SetResponseHeader", parameter1 = "Cache-Control", parameter2 = "no-store", parameter3 = null },
+    { type = "SetResponseHeader", parameter1 = "Referrer-Policy", parameter2 = "no-referrer", parameter3 = null },
+  ]
+  triggers = [
+    { type = "RequestMethod", match_type = "MatchAny", patterns = ["HEAD"], parameter1 = null, parameter2 = null },
+    { type = "Url", match_type = "MatchAny", patterns = ["*/api/my/files", "*/api/my/files?*"], parameter1 = null, parameter2 = null },
+  ]
+}
+
+# Reject before Bunny can convert HEAD to GET and consume a one-time Auth token.
+resource "bunnynet_pullzone_edgerule" "auth_head" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["site"].id
+  description = "Reject HEAD on one-time authentication protocols"
+  match_type  = "MatchAll"
+  priority    = 0
+  actions     = [{ type = "BlockRequest", parameter1 = null, parameter2 = null, parameter3 = null }]
+  triggers = [
+    { type = "RequestMethod", match_type = "MatchAny", patterns = ["HEAD"], parameter1 = null, parameter2 = null },
+    { type = "Url", match_type = "MatchAny", patterns = ["*/api/auth/*", "*/api/registration/callback*"], parameter1 = null, parameter2 = null },
+  ]
+}
+
 # Dynamic requests never reach Storage's document fallback or a shared cache.
 resource "bunnynet_pullzone_edgerule" "start_server" {
   enabled     = true
@@ -193,7 +227,6 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     { type = "SetRequestHeader", parameter1 = "Host", parameter2 = local.hosts.api, parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "X-Forwarded-Host", parameter2 = local.hosts.site, parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "X-Forwarded-Proto", parameter2 = "https", parameter3 = null },
-    { type = "SetRequestHeader", parameter1 = "X-Serakki-Method", parameter2 = "%%{Request.Method}", parameter3 = null },
   ]
 
   # Bunny permits five conditions per rule and five patterns per condition; both levels use OR.

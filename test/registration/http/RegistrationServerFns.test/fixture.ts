@@ -12,16 +12,16 @@ export const createFixtureFx = Effect.gen(function* () {
 	const user = yield* Effect.sync(randomUUID);
 	const other = yield* Effect.sync(randomUUID);
 	yield* Effect.tryPromise(() =>
-		pool.query('ALTER TABLE neon_auth."user" ADD COLUMN email text'),
+		pool.query(
+			`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest(ARRAY[$1, $2]::uuid[]) AS id`,
+			[
+				user,
+				other,
+			],
+		),
 	);
 	yield* Effect.tryPromise(() =>
-		pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', [
-			user,
-			other,
-		]),
-	);
-	yield* Effect.tryPromise(() =>
-		pool.query('UPDATE neon_auth."user" SET email = $1 WHERE id = $2', [
+		pool.query('UPDATE auth."user" SET email = $1 WHERE id = $2', [
 			"player@example.test",
 			user,
 		]),
@@ -47,7 +47,7 @@ export const createFixtureFx = Effect.gen(function* () {
 		const url = new URL(input instanceof Request ? input.url : String(input));
 		return url.hostname === "api.stripe.com"
 			? stripeFn(input, init)
-			: fixture.upstreamFn(input, init);
+			: Promise.reject(new Error("Unexpected outbound request."));
 	});
 	const { CloudBackend } = yield* Effect.promise(
 		() => import("~/application-backend/service/CloudBackend"),

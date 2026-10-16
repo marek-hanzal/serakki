@@ -13,10 +13,13 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Stripe account reads", 
 					const user = randomUUID();
 					const other = randomUUID();
 					yield* Effect.tryPromise(() =>
-						pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', [
-							user,
-							other,
-						]),
+						pool.query(
+							`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest(ARRAY[$1, $2]::uuid[]) AS id`,
+							[
+								user,
+								other,
+							],
+						),
 					);
 					vi.stubEnv("STRIPE_API_KEY", "fixture-private-stripe-key");
 					vi.stubEnv("APP_ENV", "fixture");
@@ -29,15 +32,13 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Stripe account reads", 
 						),
 						(fixture) => Effect.promise(() => fixture.runtime.dispose()),
 					);
-					const authFn = fixture.upstreamFn.getMockImplementation();
-					if (authFn === undefined) throw new Error("Missing managed Auth fixture.");
 					const customers: (string | null)[] = [];
 					let failed = false;
-					fixture.upstreamFn.mockImplementation(async (input, init) => {
+					vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0]) => {
 						const url = new URL(
 							input instanceof Request ? input.url : input.toString(),
 						);
-						if (url.hostname !== "api.stripe.com") return authFn(input, init);
+						expect(url.hostname).toBe("api.stripe.com");
 						customers.push(url.searchParams.get("customer"));
 						if (failed)
 							return Response.json(

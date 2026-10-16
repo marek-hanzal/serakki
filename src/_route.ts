@@ -52,13 +52,12 @@ import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setu
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiAuthCallbackRouteImport } from "./@routes/api/auth/callback"
-import { Route as ApiAuthEmailRouteImport } from "./@routes/api/auth/email"
-import { Route as ApiAuthLinkRouteImport } from "./@routes/api/auth/link"
 import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli-import"
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
 import { Route as ApiMediaGameRouteImport } from "./@routes/api/media/game"
 import { Route as ApiMyFilesRouteImport } from "./@routes/api/my/files"
+import { Route as ApiMyStatRouteImport } from "./@routes/api/my/stat"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
 import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
 import { Route as ApiRegistrationCallbackRouteImport } from "./@routes/api/registration/callback"
@@ -79,6 +78,7 @@ import { Route as MyGameIndexRouteImport } from "./@routes/my/game/index"
 import { Route as MyGamePackageIdRouteImport } from "./@routes/my/game/$packageId"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
 import { Route as ApiArtworksIdPreviewRouteImport } from "./@routes/api/artworks/$id/preview"
+import { Route as ApiAuthMagicLinkVerifyRouteImport } from "./@routes/api/auth/magic-link/verify"
 import { Route as ApiBoardScreenshotsImageRouteImport } from "./@routes/api/board/screenshots/$image"
 import { Route as ApiEditorResourcesImportRouteImport } from "./@routes/api/editor/resources/import"
 import { Route as ApiEditorResourcesReplaceRouteImport } from "./@routes/api/editor/resources/replace"
@@ -497,16 +497,6 @@ const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
   path: "/api/auth/callback",
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiAuthEmailRoute = ApiAuthEmailRouteImport.update({
-  id: "/api/auth/email",
-  path: "/api/auth/email",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAuthLinkRoute = ApiAuthLinkRouteImport.update({
-  id: "/api/auth/link",
-  path: "/api/auth/link",
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiEditorCliImportRoute = ApiEditorCliImportRouteImport.update({
   id: "/api/editor/cli-import",
   path: "/api/editor/cli-import",
@@ -530,6 +520,11 @@ const ApiMediaGameRoute = ApiMediaGameRouteImport.update({
 const ApiMyFilesRoute = ApiMyFilesRouteImport.update({
   id: "/files",
   path: "/files",
+  getParentRoute: () => ApiMyRoute,
+} as any)
+const ApiMyStatRoute = ApiMyStatRouteImport.update({
+  id: "/stat",
+  path: "/stat",
   getParentRoute: () => ApiMyRoute,
 } as any)
 const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
@@ -633,6 +628,11 @@ const MyStudioProjectIdRoute = MyStudioProjectIdRouteImport.update({
 const ApiArtworksIdPreviewRoute = ApiArtworksIdPreviewRouteImport.update({
   id: "/api/artworks/$id/preview",
   path: "/api/artworks/$id/preview",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthMagicLinkVerifyRoute = ApiAuthMagicLinkVerifyRouteImport.update({
+  id: "/api/auth/magic-link/verify",
+  path: "/api/auth/magic-link/verify",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiBoardScreenshotsImageRoute =
@@ -1893,13 +1893,12 @@ export interface FileRoutesByFullPath {
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
-  "/api/auth/email": typeof ApiAuthEmailRoute
-  "/api/auth/link": typeof ApiAuthLinkRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
   "/api/my/files": typeof ApiMyFilesRoute
+  "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -1920,6 +1919,7 @@ export interface FileRoutesByFullPath {
   "/my/dashboard/": typeof MyDashboardIndexRoute
   "/my/game/": typeof MyGameIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
+  "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/editor/resources/import": typeof ApiEditorResourcesImportRoute
   "/api/editor/resources/replace": typeof ApiEditorResourcesReplaceRoute
@@ -2158,13 +2158,12 @@ export interface FileRoutesByTo {
   "/register": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
-  "/api/auth/email": typeof ApiAuthEmailRoute
-  "/api/auth/link": typeof ApiAuthLinkRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
   "/api/my/files": typeof ApiMyFilesRoute
+  "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2180,6 +2179,7 @@ export interface FileRoutesByTo {
   "/my/dashboard": typeof MyDashboardIndexRoute
   "/my/game": typeof MyGameIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
+  "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/editor/resources/import": typeof ApiEditorResourcesImportRoute
   "/api/editor/resources/replace": typeof ApiEditorResourcesReplaceRoute
@@ -2386,13 +2386,12 @@ export interface FileRoutesById {
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
-  "/api/auth/email": typeof ApiAuthEmailRoute
-  "/api/auth/link": typeof ApiAuthLinkRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
   "/api/my/files": typeof ApiMyFilesRoute
+  "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2413,6 +2412,7 @@ export interface FileRoutesById {
   "/my/dashboard/": typeof MyDashboardIndexRoute
   "/my/game/": typeof MyGameIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
+  "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/editor/resources/import": typeof ApiEditorResourcesImportRoute
   "/api/editor/resources/replace": typeof ApiEditorResourcesReplaceRoute
@@ -2662,13 +2662,12 @@ export interface FileRouteTypes {
     | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
-    | "/api/auth/email"
-    | "/api/auth/link"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
     | "/api/my/files"
+    | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/registration/callback"
@@ -2689,6 +2688,7 @@ export interface FileRouteTypes {
     | "/my/dashboard/"
     | "/my/game/"
     | "/api/artworks/$id/preview"
+    | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
     | "/api/editor/resources/import"
     | "/api/editor/resources/replace"
@@ -2927,13 +2927,12 @@ export interface FileRouteTypes {
     | "/register"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
-    | "/api/auth/email"
-    | "/api/auth/link"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
     | "/api/my/files"
+    | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/registration/callback"
@@ -2949,6 +2948,7 @@ export interface FileRouteTypes {
     | "/my/dashboard"
     | "/my/game"
     | "/api/artworks/$id/preview"
+    | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
     | "/api/editor/resources/import"
     | "/api/editor/resources/replace"
@@ -3154,13 +3154,12 @@ export interface FileRouteTypes {
     | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
-    | "/api/auth/email"
-    | "/api/auth/link"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
     | "/api/my/files"
+    | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/registration/callback"
@@ -3181,6 +3180,7 @@ export interface FileRouteTypes {
     | "/my/dashboard/"
     | "/my/game/"
     | "/api/artworks/$id/preview"
+    | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
     | "/api/editor/resources/import"
     | "/api/editor/resources/replace"
@@ -3406,14 +3406,13 @@ export interface RootRouteChildren {
   ApiMyRoute: typeof ApiMyRouteWithChildren
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
-  ApiAuthEmailRoute: typeof ApiAuthEmailRoute
-  ApiAuthLinkRoute: typeof ApiAuthLinkRoute
   ApiEditorCliImportRoute: typeof ApiEditorCliImportRoute
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
   ApiOauthSplatRoute: typeof ApiOauthSplatRoute
   ApiRegistrationCallbackRoute: typeof ApiRegistrationCallbackRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
+  ApiAuthMagicLinkVerifyRoute: typeof ApiAuthMagicLinkVerifyRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
   ApiEditorResourcesImportRoute: typeof ApiEditorResourcesImportRoute
   ApiEditorResourcesReplaceRoute: typeof ApiEditorResourcesReplaceRoute
@@ -3722,20 +3721,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiAuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
-    "/api/auth/email": {
-      id: "/api/auth/email"
-      path: "/api/auth/email"
-      fullPath: "/api/auth/email"
-      preLoaderRoute: typeof ApiAuthEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/auth/link": {
-      id: "/api/auth/link"
-      path: "/api/auth/link"
-      fullPath: "/api/auth/link"
-      preLoaderRoute: typeof ApiAuthLinkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     "/api/editor/cli-import": {
       id: "/api/editor/cli-import"
       path: "/api/editor/cli-import"
@@ -3769,6 +3754,13 @@ declare module "@tanstack/react-router" {
       path: "/files"
       fullPath: "/api/my/files"
       preLoaderRoute: typeof ApiMyFilesRouteImport
+      parentRoute: typeof ApiMyRoute
+    }
+    "/api/my/stat": {
+      id: "/api/my/stat"
+      path: "/stat"
+      fullPath: "/api/my/stat"
+      preLoaderRoute: typeof ApiMyStatRouteImport
       parentRoute: typeof ApiMyRoute
     }
     "/api/my/storage": {
@@ -3909,6 +3901,13 @@ declare module "@tanstack/react-router" {
       path: "/api/artworks/$id/preview"
       fullPath: "/api/artworks/$id/preview"
       preLoaderRoute: typeof ApiArtworksIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/auth/magic-link/verify": {
+      id: "/api/auth/magic-link/verify"
+      path: "/api/auth/magic-link/verify"
+      fullPath: "/api/auth/magic-link/verify"
+      preLoaderRoute: typeof ApiAuthMagicLinkVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/board/screenshots/$image": {
@@ -6915,11 +6914,13 @@ const ApiMcpRouteWithChildren =
 
 interface ApiMyRouteChildren {
   ApiMyFilesRoute: typeof ApiMyFilesRoute
+  ApiMyStatRoute: typeof ApiMyStatRoute
   ApiMyStorageRoute: typeof ApiMyStorageRoute
 }
 
 const ApiMyRouteChildren: ApiMyRouteChildren = {
   ApiMyFilesRoute: ApiMyFilesRoute,
+  ApiMyStatRoute: ApiMyStatRoute,
   ApiMyStorageRoute: ApiMyStorageRoute,
 }
 
@@ -6945,14 +6946,13 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMyRoute: ApiMyRouteWithChildren,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
-  ApiAuthEmailRoute: ApiAuthEmailRoute,
-  ApiAuthLinkRoute: ApiAuthLinkRoute,
   ApiEditorCliImportRoute: ApiEditorCliImportRoute,
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,
   ApiOauthSplatRoute: ApiOauthSplatRoute,
   ApiRegistrationCallbackRoute: ApiRegistrationCallbackRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
+  ApiAuthMagicLinkVerifyRoute: ApiAuthMagicLinkVerifyRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,
   ApiEditorResourcesImportRoute: ApiEditorResourcesImportRoute,
   ApiEditorResourcesReplaceRoute: ApiEditorResourcesReplaceRoute,

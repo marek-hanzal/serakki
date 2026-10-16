@@ -11,7 +11,7 @@ export const StripeMigration: Migration = {
 				[
 					"user",
 				],
-				"neon_auth.user",
+				"auth.user",
 				[
 					"id",
 				],

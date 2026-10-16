@@ -14,7 +14,7 @@ export const RateLimitMigration: Migration = {
 				[
 					"user",
 				],
-				"neon_auth.user",
+				"auth.user",
 				[
 					"id",
 				],

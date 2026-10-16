@@ -5,7 +5,7 @@ import { Pool } from "pg";
 import type { Database } from "~/database/type/Database";
 import { migrateDatabaseFx } from "~/database-migration/fx/migrateDatabaseFx";
 
-/** Database isolation lets each test own the cross-schema Neon Auth FK target too. */
+/** Each isolated database receives the real Auth and application migration baseline. */
 export const createTestPostgresFx = ({ migrate = true }: { readonly migrate?: boolean } = {}) =>
 	Effect.gen(function* () {
 		const configuredUrl = process.env.SERAKKI_TEST_DATABASE_URL;
@@ -44,6 +44,18 @@ export const createTestPostgresFx = ({ migrate = true }: { readonly migrate?: bo
 			connectionString,
 			max: 4,
 		});
+		const closed: Promise<void>[] = [];
+		pool.on("connect", (client) => {
+			closed.push(new Promise((resolveFn) => client.once("end", resolveFn)));
+		});
+		yield* Effect.addFinalizer(() =>
+			Effect.promise(async () => {
+				// Raw fixture queries can use the pool before Kysely initializes its driver.
+				if (!pool.ending) await pool.end();
+				// pg-pool can resolve end() before the client sockets have actually closed.
+				await Promise.all(closed);
+			}),
+		);
 		const database = yield* Effect.acquireRelease(
 			Effect.sync(
 				() =>
@@ -54,12 +66,6 @@ export const createTestPostgresFx = ({ migrate = true }: { readonly migrate?: bo
 					}),
 			),
 			(database) => Effect.promise(() => database.destroy()),
-		);
-		// Only the deployed UUID/FK contract is mirrored; this fixture does not run Better Auth.
-		yield* Effect.tryPromise(() =>
-			pool.query(
-				'CREATE SCHEMA neon_auth; CREATE TABLE neon_auth."user" (id uuid PRIMARY KEY)',
-			),
 		);
 		if (migrate) yield* migrateDatabaseFx(database);
 		return {

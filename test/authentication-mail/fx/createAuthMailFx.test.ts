@@ -1,106 +1,86 @@
 import { expect } from "vitest";
 import { it } from "@effect/vitest";
-import { Clock, Deferred, Effect, Fiber } from "effect";
+import { Deferred, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
-import { SignJWT } from "jose";
-import { origin, secret, createFixtureFn } from "./createAuthMailFx.test/fixture";
+import { createFixtureFn, origin } from "./createAuthMailFx.test/fixture";
 
-it("keeps duplicate signed events byte-identical for Resend and preserves the original managed link through our domain", async () => {
+it("sends the native public link unchanged and deduplicates repeated delivery without leaking token identity into headers", async () => {
 	const fixture = await createFixtureFn();
-	for (let attempt = 0; attempt < 2; attempt++)
-		expect(
-			(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn())))
-				.status,
-		).toBe(204);
+	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
+	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
 	const [first, second] = fixture.accepted;
 	expect(first.body).toEqual(second.body);
-	expect(first.headers.get("idempotency-key")).toBe("neon-auth/event-identity");
+	expect(first.headers.get("idempotency-key")).toMatch(/^auth\/[a-f0-9]{64}$/);
 	expect(second.headers.get("idempotency-key")).toBe(first.headers.get("idempotency-key"));
-	expect(first.headers.get("authorization")).toBe("Bearer restricted-synthetic-key");
-	expect(first.body.from).toBe("Serakki Dev <auth@dev.serakki.test>");
+	expect(
+		[
+			...first.headers.values(),
+		].join(" "),
+	).not.toContain(fixture.message.email);
+	expect(
+		[
+			...first.headers.values(),
+		].join(" "),
+	).not.toContain(fixture.message.token);
+	expect(first.body.text).toContain(fixture.message.url);
+	expect(first.body.html).toContain(fixture.message.url.replaceAll("&", "&amp;"));
 	expect(first.body.subject).toBe("Confirm your email — Serakki Dev");
-	const text = String(first.body.text);
-	const link = new URL(text.split("\n").find((line) => line.startsWith("https://")) ?? "");
-	expect(link.origin).toBe(origin);
-	expect(text).not.toContain("managed.neon.test");
-	const opened = await Effect.runPromise(fixture.mail.openLinkFx(new Request(link)));
-	expect(opened.status).toBe(302);
-	expect(opened.headers.get("location")).toBe(fixture.event.event_data.link_url);
-	expect(opened.headers.get("cache-control")).toBe("no-store");
-	expect(opened.headers.get("referrer-policy")).toBe("no-referrer");
-	expect(fixture.fetchFn).toHaveBeenCalledTimes(3); // JWKS once, two idempotent mail submissions; opening never consumes a token.
+	expect(first.body.from).toBe("Serakki Dev <auth@dev.serakki.test>");
+	const next = new URL(fixture.message.url);
+	next.searchParams.set("token", "another-token");
+	await Effect.runPromise(
+		fixture.mail.sendFx({
+			...fixture.message,
+			url: next.href,
+			token: "another-token",
+		}),
+	);
+	expect(fixture.accepted[2].headers.get("idempotency-key")).not.toBe(
+		first.headers.get("idempotency-key"),
+	);
 });
 
-it("rejects unsigned, altered, stale and identity-mismatched webhooks before sending email", async () => {
+it("rejects recipient, token, provider and callback substitutions before any mail transport", async () => {
 	const fixture = await createFixtureFn();
-	const signed = await fixture.requestFn();
-	const altered = new Request(signed.url, {
-		method: "POST",
-		headers: signed.headers,
-		body: JSON.stringify({
-			...fixture.event,
-			user: {
-				email: "attacker@example.test",
-			},
-		}),
-	});
-	const requests = [
-		new Request(signed.url, {
-			method: "POST",
-			body: JSON.stringify(fixture.event),
-		}),
-		altered,
-		await fixture.requestFn({
-			timestamp: String(Date.now() - 360_000),
-		}),
-		await fixture.requestFn({
-			timestamp: String(Date.now() + 360_000),
-		}),
-		await fixture.requestFn({
-			eventId: "different-idempotency-key",
-		}),
-	];
-	for (const request of requests)
-		expect((await Effect.runPromise(fixture.mail.handleWebhookFx(request))).status).toBe(403);
-	expect(fixture.accepted).toHaveLength(0);
-});
-
-it("rejects another Auth origin, foreign callbacks, expired payloads and oversized bodies without mail or token use", async () => {
-	const fixture = await createFixtureFn();
-	const original = fixture.event.event_data.link_url;
-	for (const value of [
-		original.replace("managed.neon.test", "other.neon.test"),
-		original.replace(encodeURIComponent(origin), encodeURIComponent("https://foreign.test")),
-		original.replace("/magic-link/verify", "/get-session"),
+	for (const message of [
+		{
+			...fixture.message,
+			email: "not-an-email",
+		},
+		{
+			...fixture.message,
+			token: "substituted-token",
+		},
+		{
+			...fixture.message,
+			url: fixture.message.url.replace(origin, "https://foreign.test"),
+		},
+		{
+			...fixture.message,
+			url: fixture.message.url.replace("magic-link/verify", "sign-out"),
+		},
+		{
+			...fixture.message,
+			url: fixture.message.url.replaceAll(
+				encodeURIComponent(origin),
+				encodeURIComponent("https://foreign.test"),
+			),
+		},
 	]) {
-		fixture.event.event_data.link_url = value;
-		expect(
-			(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn())))
-				.status,
-		).toBe(400);
+		const result = await Effect.runPromise(fixture.mail.sendFx(message).pipe(Effect.result));
+		expect(result).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				reason: "link",
+			},
+		});
 	}
-	fixture.event.event_data.link_url = original;
-	fixture.event.event_data.expires_at = new Date(Date.now() - 1000).toISOString();
-	expect(
-		(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn()))).status,
-	).toBe(400);
-	expect(
-		(
-			await Effect.runPromise(
-				fixture.mail.handleWebhookFx(
-					await fixture.requestFn({
-						raw: "x".repeat(32_769),
-					}),
-				),
-			)
-		).status,
-	).toBe(400);
-	expect(fixture.accepted).toHaveLength(0);
+	expect(fixture.fetchFn).not.toHaveBeenCalled();
 });
 
-it("returns a retryable failure when Resend rejects or its response is lost, then retains the same idempotency key", async () => {
+it("reports sanitized transport failure and keeps the same deduplication key after a lost response", async () => {
 	const fixture = await createFixtureFn();
-	await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn()));
+	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
 	for (const response of [
 		new Response(null, {
 			status: 429,
@@ -114,109 +94,34 @@ it("returns a retryable failure when Resend rejects or its response is lost, the
 	]) {
 		fixture.fetchFn.mockResolvedValueOnce(response);
 		expect(
-			(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn())))
-				.status,
-		).toBe(503);
+			await Effect.runPromise(fixture.mail.sendFx(fixture.message).pipe(Effect.result)),
+		).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				reason: "unavailable",
+			},
+		});
 	}
-	fixture.fetchFn.mockRejectedValueOnce(new TypeError("Response lost"));
-	expect(
-		(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn()))).status,
-	).toBe(503);
-	expect(
-		(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn()))).status,
-	).toBe(204);
-	expect(fixture.accepted[0].body).toEqual(fixture.accepted[1].body);
-	expect(fixture.accepted[0].headers.get("idempotency-key")).toBe(
-		fixture.accepted[1].headers.get("idempotency-key"),
+	fixture.fetchFn.mockRejectedValueOnce(
+		new TypeError(`Lost response for ${fixture.message.url}`),
 	);
-});
-
-it("rejects forged link envelopes and sends a signed expired registration link to its matching outcome", async () => {
-	const fixture = await createFixtureFn();
-	const now = await Effect.runPromise(Clock.currentTimeMillis);
-	const token = await new SignJWT({
-		url: fixture.event.event_data.link_url,
-	})
-		.setProtectedHeader({
-			alg: "HS256",
-		})
-		.setIssuer(origin)
-		.setAudience("serakki-auth-mail")
-		.setExpirationTime(Math.floor(now / 1000) - 1)
-		.sign(new TextEncoder().encode(secret));
-	const link = new URL("/api/auth/link", origin);
-	link.searchParams.set("link", token);
-	const expired = await Effect.runPromise(fixture.mail.openLinkFx(new Request(link)));
-	expect(expired.headers.get("location")).toBe(`${origin}/register/link-expired`);
-	link.searchParams.set("link", `${token}x`);
-	expect((await Effect.runPromise(fixture.mail.openLinkFx(new Request(link)))).status).toBe(400);
-	expect(fixture.fetchFn).not.toHaveBeenCalled();
-});
-
-it("retries transient JWKS transport failures without sending unauthenticated mail", async () => {
-	for (const mode of [
-		"network",
-		"status",
-	] as const) {
-		const fixture = await createFixtureFn();
-		if (mode === "network")
-			fixture.fetchFn.mockRejectedValueOnce(new TypeError("JWKS unavailable"));
-		else
-			fixture.fetchFn.mockResolvedValueOnce(
-				new Response(null, {
-					status: 503,
-				}),
-			);
-		expect(
-			(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn())))
-				.status,
-		).toBe(503);
-		expect(fixture.accepted).toHaveLength(0);
-		expect(
-			(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn())))
-				.status,
-		).toBe(204);
-	}
-});
-
-it("admits configured local preview callbacks while keeping the email link on the public domain", async () => {
-	const preview = "https://serakki.localhost:1355";
-	const fixture = await createFixtureFn({
-		callbackOrigins: [
-			preview,
-		],
+	const failed = await Effect.runPromise(
+		fixture.mail.sendFx(fixture.message).pipe(Effect.result),
+	);
+	expect(failed).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			reason: "unavailable",
+		},
 	});
-	fixture.event.event_data.link_url = fixture.event.event_data.link_url.replaceAll(
-		encodeURIComponent(origin),
-		encodeURIComponent(preview),
-	);
-	expect(
-		(await Effect.runPromise(fixture.mail.handleWebhookFx(await fixture.requestFn()))).status,
-	).toBe(204);
-	const link = new URL(
-		String(fixture.accepted[0].body.text)
-			.split("\n")
-			.find((line) => line.startsWith("https://")) ?? "",
-	);
-	expect(link.origin).toBe(origin);
-	expect(
-		(await Effect.runPromise(fixture.mail.openLinkFx(new Request(link)))).headers.get(
-			"location",
-		),
-	).toBe(fixture.event.event_data.link_url);
+	expect(JSON.stringify(failed)).not.toContain(fixture.message.token);
+	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
+	expect(fixture.accepted[0]).toEqual(fixture.accepted[1]);
 });
 
-it.effect("bounds mail transport to four seconds and aborts the in-flight Resend call", () =>
+it.effect("bounds transport to four seconds and aborts its in-flight fetch", () =>
 	Effect.gen(function* () {
-		const now = yield* Clock.currentTimeMillis;
-		const fixture = yield* Effect.promise(() =>
-			createFixtureFn({
-				now,
-			}),
-		);
-		const request = yield* Effect.promise(() => fixture.requestFn());
-		// Warm JWKS before holding the transport, so this proof isolates Resend cancellation.
-		yield* fixture.mail.handleWebhookFx(request);
+		const fixture = yield* Effect.promise(createFixtureFn);
 		const started = yield* Deferred.make<void>();
 		let signal: AbortSignal | null | undefined;
 		fixture.fetchFn.mockImplementationOnce((_input, init) => {
@@ -224,13 +129,52 @@ it.effect("bounds mail transport to four seconds and aborts the in-flight Resend
 			Effect.runSync(Deferred.succeed(started, undefined));
 			return new Promise<Response>(() => undefined);
 		});
-		const retry = yield* Effect.promise(() => fixture.requestFn());
-		const fiber = yield* fixture.mail.handleWebhookFx(retry).pipe(Effect.forkChild);
+		const fiber = yield* fixture.mail
+			.sendFx(fixture.message)
+			.pipe(Effect.result, Effect.forkChild);
 		yield* Deferred.await(started);
 		yield* TestClock.adjust(3_999);
 		expect(signal?.aborted).toBe(false);
 		yield* TestClock.adjust(1);
-		expect((yield* Fiber.join(fiber)).status).toBe(503);
+		expect(yield* Fiber.join(fiber)).toMatchObject({
+			_tag: "Failure",
+			failure: {
+				reason: "unavailable",
+			},
+		});
 		expect(signal?.aborted).toBe(true);
 	}),
 );
+
+it("forwards the caller's cancellation into mail transport", async () => {
+	const fixture = await createFixtureFn();
+	const controller = new AbortController();
+	const started = Effect.runSync(Deferred.make<void>());
+	let signal: AbortSignal | null | undefined;
+	fixture.fetchFn.mockImplementationOnce((_input, init) => {
+		signal = init?.signal;
+		Effect.runSync(Deferred.succeed(started, undefined));
+		return new Promise((_resolve, reject) =>
+			signal?.addEventListener("abort", () => reject(signal?.reason), {
+				once: true,
+			}),
+		);
+	});
+	const pending = Effect.runPromise(
+		fixture.mail
+			.sendFx({
+				...fixture.message,
+				signal: controller.signal,
+			})
+			.pipe(Effect.result),
+	);
+	await Effect.runPromise(Deferred.await(started));
+	controller.abort();
+	expect(await pending).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			reason: "unavailable",
+		},
+	});
+	expect(signal?.aborted).toBe(true);
+});

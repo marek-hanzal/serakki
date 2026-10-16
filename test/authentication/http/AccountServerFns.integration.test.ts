@@ -5,20 +5,21 @@ import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 import { appOrigin, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server functions", () => {
-	it("sends login only for an existing managed account, preserves its exact product return and leaves grants untouched", async () => {
+	it("sends login only for an existing account, preserves its exact product return and leaves grants untouched", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
 					const { pool, database, connectionString } = yield* createTestPostgresFx();
 					const user = randomUUID();
 					yield* Effect.promise(() =>
-						pool.query('ALTER TABLE neon_auth."user" ADD COLUMN email text'),
-					);
-					yield* Effect.promise(() =>
-						pool.query('INSERT INTO neon_auth."user" (id, email) VALUES ($1, $2)', [
-							user,
-							"player@example.test",
-						]),
+						pool.query(
+							'INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") VALUES ($1, $2, $3, true, now(), now())',
+							[
+								user,
+								"Player",
+								"player@example.test",
+							],
+						),
 					);
 					const fixture = yield* Effect.acquireRelease(
 						Effect.promise(() =>
@@ -55,8 +56,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 								: [],
 						);
 					}
-					expect(fixture.upstreamFn).toHaveBeenCalledTimes(1);
-					const input = JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body));
+					expect(fixture.authRequestFn).toHaveBeenCalledTimes(1);
+					const request = fixture.authRequestFn.mock.calls[0]?.[1];
+					if (request === undefined) throw new Error("Missing Auth request.");
+					const input = yield* Effect.promise(() => request.json());
 					expect(new URL(input.callbackURL).searchParams.get("return")).toBe(destination);
 					expect(input).not.toHaveProperty("newUserCallbackURL");
 					for (const failure of [

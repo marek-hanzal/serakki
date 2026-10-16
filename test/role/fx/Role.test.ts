@@ -5,6 +5,8 @@ import { migrateDatabaseFx } from "~/database-migration/fx/migrateDatabaseFx";
 import { assignRoleFx } from "~/role/fx/assignRoleFx";
 import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
+import { createAuthOptionsFn } from "~/authentication/fn/createAuthOptionsFn";
+import { getMigrations } from "better-auth/db/migration";
 
 const createFixtureFx = Effect.gen(function* () {
 	const connection = yield* createTestPostgresFx({
@@ -12,11 +14,22 @@ const createFixtureFx = Effect.gen(function* () {
 	});
 	const user = yield* Effect.sync(randomUUID);
 	const other = yield* Effect.sync(randomUUID);
+	yield* Effect.tryPromise(async () => {
+		const auth = await getMigrations(
+			createAuthOptionsFn({
+				database: connection.database,
+			}),
+		);
+		await auth.runMigrations();
+	});
 	yield* Effect.tryPromise(() =>
-		connection.pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', [
-			user,
-			other,
-		]),
+		connection.pool.query(
+			`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest(ARRAY[$1, $2]::uuid[]) AS id`,
+			[
+				user,
+				other,
+			],
+		),
 	);
 	// Accounts already exist when seeds run; role preparation must not promote them.
 	yield* migrateDatabaseFx(connection.database);
@@ -158,7 +171,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted role grants", ()
 						).rejects.toMatchObject({
 							code: "23503",
 						});
-						await pool.query('DELETE FROM neon_auth."user" WHERE id = $1', [
+						await pool.query('DELETE FROM auth."user" WHERE id = $1', [
 							user,
 						]);
 					});

@@ -40,7 +40,6 @@ export const Route = createFileRoute("/api/auth/callback")({
 						return cloudRuntime.runPromise(
 							cloud.auth.callbackFx({
 								request,
-								path: "/api/auth/callback",
 								successUrl,
 								errorUrl: new URL(
 									router.buildLocation({

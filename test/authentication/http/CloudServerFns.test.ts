@@ -6,12 +6,23 @@ import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { appOrigin, sessionCookie, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
 
-it("keeps public health and managed-session admission database-free while link requests reject unavailable persistence", async () => {
+it("keeps public startup database-free and applies session admission before unavailable persistence", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn();
-	const { healthFn, invokeFn, registration, auth, game, clients, state, upstreamFn } = fixture;
+	const {
+		healthFn,
+		invokeFn,
+		registration,
+		auth,
+		game,
+		clients,
+		state,
+		authRequestFn,
+		sessionFn,
+	} = fixture;
 	expect((await healthFn()).status).toBe(200);
-	expect(upstreamFn).not.toHaveBeenCalled();
+	expect(authRequestFn).not.toHaveBeenCalled();
+	expect(sessionFn).not.toHaveBeenCalled();
 	expect(connectFn).not.toHaveBeenCalled();
 	const sent = await invokeFn(registration.registrationRequestFn, {
 		email: "player@example.test",
@@ -19,7 +30,7 @@ it("keeps public health and managed-session admission database-free while link r
 	});
 	expect(sent.status).toBe(503);
 	expect(sent.headers.getSetCookie()).toEqual([]);
-	expect(upstreamFn).not.toHaveBeenCalled();
+	expect(authRequestFn).not.toHaveBeenCalled();
 	connectFn.mockClear();
 	const callback = await fixture.registrationCallbackFn(
 		new Request(`${appOrigin}/api/registration/callback`, {
@@ -84,23 +95,16 @@ it("keeps public health and managed-session admission database-free while link r
 		const response = await invokeFn(clients.clientOpenFn);
 		expect(response.status).toBe(status);
 	}
-	upstreamFn.mockClear();
+	authRequestFn.mockClear();
 	expect(
 		await (await invokeFn(auth.authSessionFn, undefined, fixture.requestFn("GET"))).json(),
 	).toEqual({
 		id: fixture.user,
 		email: "player@example.test",
 	});
-	for (const [input] of upstreamFn.mock.calls)
-		expect(
-			new URL(input instanceof Request ? input.url : input.toString()).searchParams.get(
-				"disableCookieCache",
-			),
-		).toBe("true");
 	const logout = await invokeFn(auth.authLogoutFn);
 	expect(logout.status).toBe(200);
 	expect(logout.headers.getSetCookie()).toEqual([
-		expect.stringContaining("Max-Age=0"),
 		expect.stringContaining("Max-Age=0"),
 	]);
 	expect((await invokeFn(clients.clientOpenFn)).status).toBe(401);
@@ -229,7 +233,7 @@ it("cancels the actual S3 request when the incoming catalog server-function requ
 	}
 });
 
-it("rejects foreign, null and missing mutation origins before managed Auth or database admission", async () => {
+it("rejects foreign, null and missing mutation origins before Auth or database admission", async () => {
 	const fixture = await createCloudFixtureFn();
 	for (const origin of [
 		"https://foreign.test",
@@ -262,5 +266,5 @@ it("rejects foreign, null and missing mutation origins before managed Auth or da
 			).status,
 		).toBe(403);
 	}
-	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });

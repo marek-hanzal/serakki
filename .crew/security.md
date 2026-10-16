@@ -48,8 +48,8 @@ This profile must work without a particular chat or its history. Use current rep
 | Boundary | Start here |
 | --- | --- |
 | Host/process roots, account admission, runtime ownership and Electron security | [Architecture](../ARCHITECTURE.md) |
-| Auth callbacks, verifier exchange and exact session identity | [Hosted Auth owner](../src/authentication/fx/createHostedAuthFx.ts) |
-| Signed auth mail and external delivery | [Auth mail owner](../src/authentication-mail/fx/createAuthMailFx.ts), [signature admission](../src/authentication-mail/fx/verifyNeonAuthMailFx.ts) |
+| Auth callbacks, token verification and exact session identity | [Hosted Auth owner](../src/authentication/fx/createHostedAuthFx.ts) |
+| Native Auth sessions and external mail delivery | [Session admission](../src/authentication/fx/createHostedAuthFx.ts), [shared Auth options](../src/authentication/fn/createAuthOptionsFn.ts), [mail transport](../src/authentication-mail/fx/createAuthMailFx.ts) |
 | Private storage, signed grants, credentials and publication | [Infrastructure map](../infra/README.md) |
 | Purchase-derived ownership versus actual access enforcement | [Stripe boundary](../src/stripe/README.md), [My contract](../src/my/README.md), [pack catalog](../src/pack-catalog/README.md) |
 | Editor transport, repository writes and project replacement | [Editor persistence map](../electron/main/editor-project/README.md), [MCP guide](../src/authoring-mcp/README.md) |

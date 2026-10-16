@@ -10,17 +10,9 @@ export default createServerEntry({
 	fetch: async (request, options) => {
 		if (Effect.runSync(readLocalBackendFx) !== undefined)
 			return handleStartFn(request, options);
-		// Bunny sends HEAD to the origin as GET and overwrites this header at the edge.
-		// Only restore GET to HEAD; a direct-origin caller cannot select a mutating method.
-		const incoming =
-			request.method === "GET" && request.headers.get("X-Serakki-Method") === "HEAD"
-				? new Request(request, {
-						method: "HEAD",
-					})
-				: request;
 		const admitted = await Effect.runPromise(
 			readBoundedCloudRequestFx({
-				request: incoming,
+				request,
 				maxBytes: 16 * 1_024 * 1_024,
 			}).pipe(Effect.result),
 		);

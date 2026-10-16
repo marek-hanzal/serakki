@@ -16,7 +16,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Stripe account identity
 						randomUUID(),
 					];
 					yield* Effect.tryPromise(() =>
-						pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', users),
+						pool.query(
+							`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest($1::uuid[]) AS id`,
+							[
+								users,
+							],
+						),
 					);
 					const results = yield* Effect.tryPromise(() =>
 						Promise.allSettled(
@@ -85,10 +90,15 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Stripe account identity
 					}),
 				);
 				yield* Effect.tryPromise(() =>
-					pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', [
-						user,
-						other,
-					]),
+					pool.query(
+						`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest($1::uuid[]) AS id`,
+						[
+							[
+								user,
+								other,
+							],
+						],
+					),
 				);
 				yield* Effect.tryPromise(() =>
 					database
@@ -106,7 +116,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Stripe account identity
 						.execute(),
 				);
 				yield* Effect.tryPromise(() =>
-					pool.query('DELETE FROM neon_auth."user" WHERE id = $1', [
+					pool.query('DELETE FROM auth."user" WHERE id = $1', [
 						user,
 					]),
 				);

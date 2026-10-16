@@ -15,7 +15,7 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 		}),
 	});
 	await database.destroy();
-	const proxyFx = vi.fn<HostedAuth["proxyFx"]>(() =>
+	const requestFx = vi.fn<HostedAuth["requestFx"]>(() =>
 		Effect.succeed(
 			Response.json({
 				status: true,
@@ -28,7 +28,7 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 			database,
 			auth: {
 				configured: true,
-				proxyFx,
+				requestFx,
 				readSessionFx: () => Effect.die("Unexpected session read"),
 				callbackFx: () => Effect.die("Unexpected callback exchange"),
 			},
@@ -50,7 +50,7 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 			reason: "unavailable",
 		},
 	});
-	expect(proxyFx).not.toHaveBeenCalled();
+	expect(requestFx).not.toHaveBeenCalled();
 });
 
 it("acknowledges delivery rejection and typed transport failure while preserving successful cookies, defects and interruption", async () => {
@@ -122,7 +122,7 @@ it("acknowledges delivery rejection and typed transport failure while preserving
 				database,
 				auth: {
 					configured: true,
-					proxyFx: () => proxy,
+					requestFx: () => proxy,
 					readSessionFx: () => Effect.die("Unexpected session read"),
 					callbackFx: () => Effect.die("Unexpected callback exchange"),
 				},

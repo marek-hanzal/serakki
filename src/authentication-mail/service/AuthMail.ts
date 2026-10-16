@@ -1,8 +1,16 @@
 import { Context, type Effect } from "effect";
+import type { AuthMailError } from "../error/AuthMailError";
 
-/** Mail transport and signed link envelopes never own accounts or delivery state. */
+/** Branded mail transport never owns accounts, one-time token admission or delivery state. */
 export interface AuthMail {
-	readonly handleWebhookFx: (request: Request) => Effect.Effect<Response>;
-	readonly openLinkFx: (request: Request) => Effect.Effect<Response>;
+	readonly sendFx: (message: AuthMail.Message) => Effect.Effect<void, AuthMailError>;
 }
 export const AuthMail = Context.Service<AuthMail>("AuthMail");
+export namespace AuthMail {
+	export interface Message {
+		readonly email: string;
+		readonly url: string;
+		readonly token: string;
+		readonly signal?: AbortSignal;
+	}
+}

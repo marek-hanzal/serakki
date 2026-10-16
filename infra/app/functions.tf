@@ -1,11 +1,5 @@
-resource "neon_branch_auth" "app" {
-  project_id    = neon_project.app.id
-  branch_id     = neon_project.app.default_branch_id
-  database_name = "app"
-}
-
 resource "neon_function" "api" {
-  depends_on = [script_run.migration, neon_branch_auth_config.app]
+  depends_on = [script_run.migration, bunnynet_dns_record.mail_dmarc]
 
   project_id       = neon_project.app.id
   branch_id        = neon_project.app.default_branch_id
@@ -14,23 +8,22 @@ resource "neon_function" "api" {
   zip_file_path    = data.archive_file.api.output_path
   source_code_hash = data.archive_file.api.output_base64sha256
   environment_variables = {
-    APP_ENV                            = terraform.workspace
-    STRIPE_API_KEY                     = var.stripe
-    NEON_AUTH_BASE_URL                 = neon_branch_auth.app.base_url
-    SERAKKI_AUTH_SECRET                = random_password.auth_session.result
-    SERAKKI_AUTH_MAIL_KEY              = resend_api_key.auth.token
-    SERAKKI_AUTH_MAIL_SENDER           = "${local.config.mail.sender}@${local.mail_domain}"
-    SERAKKI_AUTH_MAIL_NAME             = local.auth.application_name
-    SERAKKI_AUTH_MAIL_CALLBACK_ORIGINS = jsonencode(neon_branch_auth_config.app.trusted_domains)
-    SERAKKI_HOST                       = "cloud"
-    SERAKKI_APP_ORIGIN                 = "https://${local.hosts.site}"
-    SERAKKI_ASSET_ORIGIN               = "https://${local.hosts.cdn}"
-    SERAKKI_PUBLIC_ORIGIN              = "https://${local.hosts.public}"
-    SERAKKI_PREMIUM_ORIGIN             = "https://${local.hosts.premium}"
-    SERAKKI_COMMUNITY_ORIGIN           = "https://${local.hosts.community}"
-    SERAKKI_PREMIUM_KEY                = bunnynet_pullzone.public["premium"].token_auth_key
-    SERAKKI_USER_DATA_ORIGIN           = "https://${local.hosts.my}"
-    SERAKKI_USER_DATA_KEY              = bunnynet_pullzone.public["my"].token_auth_key
+    APP_ENV                  = terraform.workspace
+    STRIPE_API_KEY           = var.stripe
+    SERAKKI_AUTH_SECRET      = random_password.auth_session.result
+    SERAKKI_AUTH_MAIL_KEY    = resend_api_key.auth.token
+    SERAKKI_AUTH_MAIL_SENDER = "${local.config.mail.sender}@${local.mail_domain}"
+    SERAKKI_AUTH_MAIL_NAME   = local.config.auth.name
+    SERAKKI_AUTH_ORIGINS     = jsonencode(local.config.auth.origins)
+    SERAKKI_HOST             = "cloud"
+    SERAKKI_APP_ORIGIN       = "https://${local.hosts.site}"
+    SERAKKI_ASSET_ORIGIN     = "https://${local.hosts.cdn}"
+    SERAKKI_PUBLIC_ORIGIN    = "https://${local.hosts.public}"
+    SERAKKI_PREMIUM_ORIGIN   = "https://${local.hosts.premium}"
+    SERAKKI_COMMUNITY_ORIGIN = "https://${local.hosts.community}"
+    SERAKKI_PREMIUM_KEY      = bunnynet_pullzone.public["premium"].token_auth_key
+    SERAKKI_USER_DATA_ORIGIN = "https://${local.hosts.my}"
+    SERAKKI_USER_DATA_KEY    = bunnynet_pullzone.public["my"].token_auth_key
     SERAKKI_USER_DATA_STORAGE = jsonencode({
       endpoint        = "https://${bunnynet_storage_zone.app["my"].hostname_s3}"
       region          = local.config.region
@@ -75,7 +68,7 @@ resource "bunnynet_dns_record" "api" {
 }
 
 output "api" {
-  description = "Public Neon deployment and managed Auth endpoints."
+  description = "Public API deployment with self-hosted Better Auth."
   value = {
     project_id        = neon_project.app.id
     branch_id         = neon_project.app.default_branch_id
@@ -84,8 +77,6 @@ output "api" {
     native_url        = neon_function.api.invocation_url
     custom_url        = "https://${neon_custom_branch_domain.api.domain}"
     cname_target      = neon_custom_branch_domain.api.cname_target
-    auth_base_url     = neon_branch_auth.app.base_url
-    auth_jwks_url     = neon_branch_auth.app.jwks_url
     activation_status = neon_custom_branch_domain.api.status
   }
 }

@@ -218,6 +218,30 @@ vi.mock("@tanstack/react-start/server", () => ({
 			.map((part) => part.trim())
 			.find((part) => part.startsWith(`${name}=`))
 			?.slice(name.length + 1),
+	setCookie: (
+		name: string,
+		value: string,
+		options: {
+			readonly path?: string;
+			readonly maxAge?: number;
+			readonly httpOnly?: boolean;
+			readonly secure?: boolean;
+			readonly sameSite?: string;
+		},
+	) => {
+		const cookie = [
+			`${name}=${encodeURIComponent(value)}`,
+		];
+		if (options.path) cookie.push(`Path=${options.path}`);
+		if (options.maxAge !== undefined) cookie.push(`Max-Age=${options.maxAge}`);
+		if (options.httpOnly) cookie.push("HttpOnly");
+		if (options.secure) cookie.push("Secure");
+		if (options.sameSite)
+			cookie.push(
+				`SameSite=${options.sameSite[0]?.toUpperCase()}${options.sameSite.slice(1)}`,
+			);
+		state.storage?.getStore()?.headers.append("Set-Cookie", cookie.join("; "));
+	},
 }));
 
 const copyHeadersFn = (source: Headers, target: Headers) => {

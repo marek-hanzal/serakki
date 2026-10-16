@@ -21,7 +21,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 							vi.stubEnv("SERAKKI_USER_DATA_ORIGIN", "https://my.example.test");
 							vi.stubEnv("SERAKKI_USER_DATA_KEY", "synthetic-test-key");
 							await pool.query(
-								'INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)',
+								`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest(ARRAY[$1, $2]::uuid[]) AS id`,
 								[
 									user,
 									other,

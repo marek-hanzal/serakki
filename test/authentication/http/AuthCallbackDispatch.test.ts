@@ -1,90 +1,181 @@
-import { expect, it, vi } from "vitest";
-import { NEON_AUTH_SESSION_COOKIE_NAME } from "@neondatabase/auth/server";
+import { Effect } from "effect";
+import { Pool } from "pg";
+import { describe, expect, it, vi } from "vitest";
+import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 
-it.each([
-	"/api/auth/callback",
-	"/api/registration/callback",
-])("rejects HEAD before a one-time Auth exchange in native Start dispatch at %s", async (path) => {
+const origin = "https://dev.serakki.test";
+const secret = "auth-dispatch-test-secret-at-least-32-characters";
+
+const createDispatchFn = async (connectionString = "") => {
 	vi.resetModules();
-	const origin = "https://dev.serakki.test";
-	const authBaseUrl = "https://managed.neon.test/app/auth";
-	const sessionCookie = `${NEON_AUTH_SESSION_COOKIE_NAME}=exchanged-session`;
 	for (const [key, value] of Object.entries({
-		DATABASE_URL: "",
+		DATABASE_URL: connectionString,
 		SERAKKI_APP_ORIGIN: origin,
-		NEON_AUTH_BASE_URL: authBaseUrl,
-		SERAKKI_AUTH_SECRET: "auth-dispatch-test-secret-at-least-32-characters",
+		SERAKKI_AUTH_SECRET: secret,
 		SERAKKI_CATALOG_STORAGE: "[]",
 		TSS_DEV_SERVER: "true",
 	}))
 		vi.stubEnv(key, value);
-	const consumed = new Set<string>();
-	let exchangeAttempts = 0;
-	const upstreamFn = vi.fn<typeof fetch>(async (input, init) => {
-		const url = new URL(input instanceof Request ? input.url : input.toString());
-		if (url.origin !== new URL(authBaseUrl).origin || !url.pathname.endsWith("get-session"))
-			throw new Error("Unexpected managed Auth request.");
-		const verifier = url.searchParams.get("neon_auth_session_verifier");
-		const cookie = new Headers(init?.headers).get("cookie");
-		if (verifier !== null) exchangeAttempts += 1;
-		if (verifier === null ? cookie !== sessionCookie : consumed.has(verifier))
-			return new Response(null, {
-				status: 401,
-			});
-		if (verifier !== null) consumed.add(verifier);
-		return Response.json(
-			{
-				user: {
-					id: "account",
-					email: "player@example.test",
-					emailVerified: true,
-					createdAt: "2026-01-01T00:00:00.000Z",
-					updatedAt: "2026-01-01T00:00:00.000Z",
-				},
-				session: {
-					id: "session",
-					token: "synthetic-session-token",
-					userId: "account",
-					createdAt: "2026-01-01T00:00:00.000Z",
-					updatedAt: "2026-01-01T00:00:00.000Z",
-					expiresAt: "2099-01-01T00:00:00.000Z",
-				},
-			},
-			{
-				headers:
-					verifier === null
-						? {}
-						: {
-								"Set-Cookie": `${sessionCookie}; Path=/; HttpOnly; Secure`,
-							},
-			},
-		);
-	});
-	vi.stubGlobal("fetch", upstreamFn);
 	const [{ createStartHandler }, { cloudRuntime }] = await Promise.all([
 		import("@tanstack/react-start/server"),
 		import("~/application-backend/layer/CloudLayer"),
 	]);
-	const fetchFn = createStartHandler(() => {
-		throw new Error("An Auth protocol request must not render the application.");
-	});
+	return {
+		runtime: cloudRuntime,
+		fetchFn: createStartHandler(() => {
+			throw new Error("An Auth protocol request must not render the application.");
+		}),
+	};
+};
+
+it("rejects HEAD before Auth admission at every native one-time protocol address", async () => {
+	const connectFn = vi.spyOn(Pool.prototype, "connect");
+	const { runtime, fetchFn } = await createDispatchFn();
 	try {
-		const url = new URL(path, origin);
-		url.searchParams.set("neon_auth_session_verifier", "one-time-verifier");
-		const head = await fetchFn(
-			new Request(url, {
-				method: "HEAD",
-			}),
-		);
-		expect.soft(head.status).toBe(405);
-		expect.soft(head.headers.get("allow")).toBe("GET");
-		expect.soft(upstreamFn).not.toHaveBeenCalled();
-		const get = await fetchFn(new Request(url));
-		expect.soft(exchangeAttempts).toBe(1);
-		expect(get.status).toBe(302);
-		expect(get.headers.get("location")).toBe(new URL(path, origin).href);
-		expect(get.headers.getSetCookie()[0]).toContain(sessionCookie);
+		for (const path of [
+			"/api/auth/magic-link/verify?token=synthetic-one-time-token",
+			"/api/auth/callback",
+			"/api/registration/callback",
+		]) {
+			const response = await fetchFn(
+				new Request(new URL(path, origin), {
+					method: "HEAD",
+				}),
+			);
+			expect(response.status).toBe(405);
+			expect(response.headers.get("allow")).toBe("GET");
+			expect(response.headers.getSetCookie()).toEqual([]);
+		}
+		expect(connectFn).not.toHaveBeenCalled();
 	} finally {
-		await cloudRuntime.dispose();
+		await runtime.dispose();
 	}
 });
+
+it("does not expose native signup, magic-link request or raw session/logout routes", async () => {
+	const connectFn = vi.spyOn(Pool.prototype, "connect");
+	const { runtime, fetchFn } = await createDispatchFn();
+	try {
+		for (const path of [
+			"/api/auth/sign-up/email",
+			"/api/auth/sign-in/magic-link",
+			"/api/auth/get-session",
+			"/api/auth/sign-out",
+		]) {
+			for (const method of [
+				"GET",
+				"POST",
+			]) {
+				const response = await fetchFn(
+					new Request(new URL(path, origin), {
+						method,
+						headers: {
+							Origin: origin,
+							"Content-Type": "application/json",
+						},
+						body:
+							method === "POST"
+								? JSON.stringify({
+										email: "player@example.test",
+									})
+								: undefined,
+					}),
+				);
+				expect(response.status).toBe(404);
+				expect(response.headers.getSetCookie()).toEqual([]);
+			}
+		}
+		expect(connectFn).not.toHaveBeenCalled();
+	} finally {
+		await runtime.dispose();
+	}
+});
+
+describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
+	"native Auth protocol with PostgreSQL",
+	() => {
+		it("keeps a real token usable after HEAD and consumes it only on the admitted GET", async () => {
+			await Effect.runPromise(
+				Effect.scoped(
+					Effect.gen(function* () {
+						const { database, connectionString } = yield* createTestPostgresFx();
+						const dispatch = yield* Effect.acquireRelease(
+							Effect.promise(() => createDispatchFn(connectionString)),
+							(value) => Effect.promise(() => value.runtime.dispose()),
+						);
+						const { createHostedAuthFx } = yield* Effect.promise(
+							() => import("~/authentication/fx/createHostedAuthFx"),
+						);
+						let link: string | undefined;
+						const auth = yield* createHostedAuthFx({
+							database,
+							origin,
+							secret,
+							sendFn: async ({ url }) => {
+								link = url;
+							},
+						});
+						const callback = `${origin}/api/auth/callback`;
+						const requested = yield* auth.requestFx(
+							"sign-in/magic-link",
+							new Request(`${origin}/api/auth/sign-in/magic-link`, {
+								method: "POST",
+								headers: {
+									Origin: origin,
+									"Content-Type": "application/json",
+								},
+								body: JSON.stringify({
+									email: "player@example.test",
+									callbackURL: callback,
+								}),
+							}),
+						);
+						expect(requested.status).toBe(200);
+						if (link === undefined) throw new Error("Missing native magic link.");
+						const verify = link;
+						const head = yield* Effect.promise(async () =>
+							dispatch.fetchFn(
+								new Request(verify, {
+									method: "HEAD",
+								}),
+							),
+						);
+						expect(head.status).toBe(405);
+						expect(head.headers.getSetCookie()).toEqual([]);
+						const get = yield* Effect.promise(async () =>
+							dispatch.fetchFn(new Request(verify)),
+						);
+						expect(get.status).toBe(302);
+						expect(get.headers.get("location")).toBe(callback);
+						const cookies = get.headers
+							.getSetCookie()
+							.map((cookie) => cookie.split(";")[0])
+							.join("; ");
+						expect(cookies).toContain("serakki.session_token=");
+						const completed = yield* Effect.promise(async () =>
+							dispatch.fetchFn(
+								new Request(callback, {
+									headers: {
+										Cookie: cookies,
+									},
+								}),
+							),
+						);
+						expect(completed.status).toBe(302);
+						expect(completed.headers.get("location")).toBe(`${origin}/my/dashboard`);
+						expect(completed.headers.get("cache-control")).toBe("no-store");
+						expect(completed.headers.get("referrer-policy")).toBe("no-referrer");
+						const replay = yield* Effect.promise(async () =>
+							dispatch.fetchFn(new Request(verify)),
+						);
+						expect(replay.status).toBe(302);
+						expect(
+							new URL(replay.headers.get("location") ?? "").searchParams.has("error"),
+						).toBe(true);
+						expect(replay.headers.getSetCookie()).toEqual([]);
+					}),
+				),
+			);
+		});
+	},
+);

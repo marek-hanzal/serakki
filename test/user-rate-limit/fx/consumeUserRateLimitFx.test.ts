@@ -36,10 +36,13 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 						id: randomUUID(),
 					};
 					yield* Effect.promise(() =>
-						pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', [
-							user.id,
-							other.id,
-						]),
+						pool.query(
+							`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest(ARRAY[$1, $2]::uuid[]) AS id`,
+							[
+								user.id,
+								other.id,
+							],
+						),
 					);
 					const results = yield* Effect.all(
 						Array.from(
@@ -135,14 +138,17 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 								email: "player@example.test",
 							};
 							await pool.query(
-								'INSERT INTO neon_auth."user" (id) SELECT gen_random_uuid() FROM generate_series(1, 101)',
+								`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT gen_random_uuid(), n::text, n::text || '@example.test', true, now(), now() FROM generate_series(1, 101) AS n`,
 							);
 							await pool.query(
-								'INSERT INTO rate_limit ("user", "expiresAt", requests) SELECT id, statement_timestamp() - interval \'2 days\', 300 FROM neon_auth."user"',
+								'INSERT INTO rate_limit ("user", "expiresAt", requests) SELECT id, statement_timestamp() - interval \'2 days\', 300 FROM auth."user"',
 							);
-							await pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1)', [
-								user.id,
-							]);
+							await pool.query(
+								`INSERT INTO auth."user" (id, name, email, "emailVerified", "createdAt", "updatedAt") SELECT id, id::text, id::text || '@example.test', true, now(), now() FROM unnest(ARRAY[$1]::uuid[]) AS id`,
+								[
+									user.id,
+								],
+							);
 							await Effect.runPromise(
 								consumeUserRateLimitFx({
 									database,
@@ -164,7 +170,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 							expect(
 								await database.selectFrom("rate_limit").selectAll().execute(),
 							).toHaveLength(2);
-							await pool.query('DELETE FROM neon_auth."user" WHERE id = $1', [
+							await pool.query('DELETE FROM auth."user" WHERE id = $1', [
 								user.id,
 							]);
 							expect(

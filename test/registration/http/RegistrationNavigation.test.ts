@@ -1,10 +1,8 @@
 import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
-import { NEON_AUTH_SESSION_DATA_COOKIE_NAME } from "@neondatabase/auth/server";
 import {
 	appOrigin,
 	sessionCookie,
-	challengeCookie,
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
@@ -18,7 +16,7 @@ it("fixes all registration destinations server-side and preserves signed accepta
 		terms: true,
 	});
 	expect(sent.status).toBe(200);
-	expect(JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body))).toEqual({
+	expect(await fixture.authRequestFn.mock.calls[0]?.[1].json()).toEqual({
 		email: "player@example.test",
 		callbackURL: `${appOrigin}/api/registration/callback`,
 		newUserCallbackURL: `${appOrigin}/api/registration/callback`,
@@ -73,51 +71,10 @@ it("rejects unchecked Terms and caller-supplied identity, roles or destinations 
 		expect(
 			(await fixture.invokeFn(fixture.registration.registrationRequestFn, body)).status,
 		).toBe(400);
-	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
-it("exchanges the magic-link verifier without an OAuth challenge and rejects an invalid verifier despite another signed-in session", async () => {
-	const fixture = await createCloudFixtureFn();
-	const exchange = await fixture.registrationCallbackFn(
-		new Request(
-			`${appOrigin}/api/registration/callback?neon_auth_session_verifier=valid-verifier`,
-		),
-	);
-	expect(exchange.status).toBe(302);
-	expect(exchange.headers.get("location")).toBe(`${appOrigin}/api/registration/callback`);
-	expect(exchange.headers.getSetCookie()).toEqual([
-		expect.stringContaining(sessionCookie),
-		expect.any(String),
-	]);
-	expect(exchange.headers.getSetCookie().join(";")).not.toContain("Partitioned");
-	const callbackRequest = fixture.upstreamFn.mock.calls[0]?.[0];
-	expect(
-		new URL(
-			callbackRequest instanceof Request ? callbackRequest.url : String(callbackRequest),
-		).searchParams.get("neon_auth_session_verifier"),
-	).toBe("valid-verifier");
-	const cachedSession = exchange.headers.getSetCookie()[1]?.split(";")[0];
-	expect(cachedSession).toContain(`${NEON_AUTH_SESSION_DATA_COOKIE_NAME}=`);
-	for (const verifier of [
-		"invalid",
-		"",
-	]) {
-		const invalid = await fixture.registrationCallbackFn(
-			new Request(
-				`${appOrigin}/api/registration/callback?neon_auth_session_verifier=${verifier}`,
-				{
-					headers: {
-						Cookie: `${sessionCookie}; ${cachedSession}; ${challengeCookie}`,
-					},
-				},
-			),
-		);
-		expect(invalid.headers.get("location")).toBe(`${appOrigin}/register/link-expired`);
-		expect(new Headers(fixture.upstreamFn.mock.lastCall?.[1]?.headers).get("cookie")).toBe("");
-	}
-});
-
-it("rejects callback sessions without a current verified identity even when Managed Auth responds successfully", async () => {
+it("rejects callback sessions without a current verified identity even when Auth responds successfully", async () => {
 	const fixture = await createCloudFixtureFn();
 	for (const mode of [
 		"none",
@@ -128,9 +85,7 @@ it("rejects callback sessions without a current verified identity even when Mana
 	] as const) {
 		fixture.state.mode = mode;
 		const response = await fixture.registrationCallbackFn(
-			new Request(
-				`${appOrigin}/api/registration/callback?neon_auth_session_verifier=valid-verifier`,
-			),
+			new Request(`${appOrigin}/api/registration/callback`),
 		);
 		expect(response.headers.get("location")).toBe(`${appOrigin}/register/link-expired`);
 		expect(response.headers.getSetCookie()).toEqual([]);
@@ -157,7 +112,7 @@ it("reports unconfigured Auth after rejecting foreign-origin account requests", 
 			)
 		).status,
 	).toBe(403);
-	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
 it("rejects caller identity and role fields at the completion boundary before Auth or SQL", async () => {
@@ -169,17 +124,16 @@ it("rejects caller identity and role fields at the completion boundary before Au
 		role: "root",
 	});
 	expect(response.status).toBe(400);
-	expect(fixture.upstreamFn).not.toHaveBeenCalled();
+	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
-it("preserves managed session refresh cookies when a signed-in caller has no valid acceptance receipt", async () => {
+it("preserves session refresh cookies when a signed-in caller has no valid acceptance receipt", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn({
 		mockUserAdmission: true,
 		connectionString: "postgresql://missing@127.0.0.1:1/missing",
 		sessionCookies: [
 			`${sessionCookie}; Path=/; HttpOnly; Secure`,
-			`${challengeCookie}; Path=/; HttpOnly; Secure`,
 		],
 	});
 	const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn);
@@ -187,13 +141,12 @@ it("preserves managed session refresh cookies when a signed-in caller has no val
 	expect(response.headers.getSetCookie()).toEqual(
 		expect.arrayContaining([
 			expect.stringContaining(sessionCookie),
-			expect.stringContaining(challengeCookie),
 		]),
 	);
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
-it("carries an admitted catalog destination through the managed link and completion document", async () => {
+it("carries an admitted catalog destination through the Auth link and completion document", async () => {
 	const fixture = await createCloudFixtureFn({
 		registrationRegistered: false,
 	});
@@ -203,7 +156,7 @@ it("carries an admitted catalog destination through the managed link and complet
 		terms: true,
 		return: destination,
 	});
-	const body = JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body));
+	const body = await fixture.authRequestFn.mock.calls[0]?.[1].json();
 	expect(new URL(body.callbackURL).searchParams.get("return")).toBe(destination);
 	const response = await fixture.registrationCallbackFn(
 		new Request(body.callbackURL, {

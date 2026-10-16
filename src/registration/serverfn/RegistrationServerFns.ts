@@ -1,8 +1,12 @@
 import { z } from "zod";
 import { match } from "ts-pattern";
 import { createServerFn, createMiddleware, getRouterInstance } from "@tanstack/react-start";
-import { getCookie, setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
-import { serializeSetCookie } from "@neondatabase/auth/server";
+import {
+	getCookie,
+	setCookie,
+	setResponseHeader,
+	setResponseStatus,
+} from "@tanstack/react-start/server";
 import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import {
@@ -51,19 +55,15 @@ export const registrationRequestFn = createServerFn({
 			);
 		const { receipt, response } = result.success;
 		const cookies = response.headers.getSetCookie();
-		if (response.ok)
-			cookies.push(
-				serializeSetCookie({
-					name: "__Secure-serakki.registration",
-					value: receipt,
-					httpOnly: true,
-					secure: true,
-					sameSite: "lax",
-					path: "/",
-					maxAge: 1800,
-				}),
-			);
 		if (cookies.length > 0) setResponseHeader("Set-Cookie", cookies);
+		if (response.ok)
+			setCookie("__Secure-serakki.registration", receipt, {
+				httpOnly: true,
+				secure: true,
+				sameSite: "lax",
+				path: "/",
+				maxAge: 1800,
+			});
 		return Response.json(
 			{
 				sent: true,

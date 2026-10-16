@@ -17,11 +17,11 @@ deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns
 | Owner | Contract |
 | --- | --- |
 | [`backend.json`](backend.json), [`bootstrap/main.tf`](bootstrap/main.tf) | Shared private S3 state bucket/region and nonsecret `zone_id` binding; bootstrap imports that existing bucket in workspace `default` and reads the existing DNS zone. |
-| [`workspace.json`](workspace.json), [`app/main.tf`](app/main.tf) | Complete settings for each named workspace and exact provider constraints; each consumer selects one configured entry. Environment policy, including `auth.trusted_origins`, is explicit configuration. Bootstrap and zone-wide audit require the same DNS zone across entries. |
+| [`workspace.json`](workspace.json), [`app/main.tf`](app/main.tf) | Complete settings for each named workspace and exact provider constraints; each consumer selects one configured entry. Environment policy, including `auth.origins`, is explicit configuration. Bootstrap and zone-wide audit require the same DNS zone across entries. |
 | [`app/storage.tf`](app/storage.tf), [`app/dns.tf`](app/dns.tf) | Storage, CDN, hostnames and DNS; resource IDs/targets come from Terraform rather than copied credentials or CDN names. |
 | [`app/publication.tf`](app/publication.tf) | Admitted static file sets, receipt/metadata/HTML dependency barriers, native Bunny purge actions and filtered project cleanup. |
-| [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Neon Auth/SMTP settings. |
-| [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, managed Auth enablement, API deployment/domain and migration ordering. |
+| [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Auth signing secret. |
+| [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, self-hosted Better Auth API deployment/domain and migration ordering. |
 | [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources for `serakki-mini`, `serakki` and `studio`. |
 | [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json), [`provider/s3sync.json`](provider/s3sync.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
 | [`secrets.example.json`](secrets.example.json), `secrets.<workspace>.enc.json` | Credential names and each workspace's complete independent ciphertext; its SOPS metadata records the recipient derived from that workspace's private age identity. Secret values belong only in SOPS ciphertext/private state. |
@@ -72,11 +72,15 @@ Set-Cookie. Dynamic failures return the Function response and cannot become a SP
 shell. Auth receives the same public origin through `SERAKKI_APP_ORIGIN`; the
 technical `api.serakki.dev` hostname does not become a browser RPC interface.
 
-Bunny forwards HEAD to the origin as GET. The same edge rule overwrites
-`X-Serakki-Method` with `%{Request.Method}`. Before Start dispatch, the cloud entry
-restores GET to HEAD only when that header is exactly `HEAD`. Auth routes retain
-their existing `405` handlers, private file routes select stat signatures, and native
-requests ignore the header. It never selects a mutating method. See Bunny's
+Bunny forwards HEAD to the origin as GET. Request-header actions run at the
+proxy/origin layer, after that normalization; neither dynamic nor fixed method
+headers preserved HEAD in the live signature proof. The cache-layer `file_head`
+rule instead returns302 to same-origin `/api/my/stat`, preserving the full query.
+That endpoint inherits the same live session and database budget and explicitly
+issues a HEAD/stat grant for GET or HEAD. Native HEAD on `/api/my/files` remains
+valid. There is no custom method override header. Public Auth HEAD is blocked at
+the cache layer with403; native Auth handlers return405.
+See Bunny's [execution layers](https://bunny.net/docs/cdn/edge-rules/ordering) and
 [origin request behavior](https://github.com/BunnyWay/documentation/blob/main/cdn/request-headers-to-origin.mdx).
 
 The `/register` and `/login` entry paths also go to Node, with or without query
@@ -147,7 +151,7 @@ and `secretAccessKey`. There is no new copied/SOPS credential. Local preview loa
 these values from the dev Function runtime only after building; the frontend
 build and shared preview proxy inherit no storage credentials or signing keys.
 
-`POST /api/my/files` signs single operations or batches of at most 64 under the live account prefix. Its 128 KiB request body contains metadata only; direct uploads are bounded to 256 MiB and signatures include Content-Length. Raw browser S3 transfers omit cookies and app headers. GET/HEAD issue fresh signed redirects for lazy media. The browser never receives zone credentials. Provider enforcement of signed upload lengths still requires a live integration check.
+`POST /api/my/files` signs single operations or batches of at most 64 under the live account prefix. Its 128 KiB request body contains metadata only; direct uploads are bounded to 32 MiB and signatures include Content-Length. Raw browser S3 transfers omit cookies and app headers. GET issues a read grant; native HEAD and the explicit stat route issue HEAD grants. Public file HEAD first follows the same-origin metadata redirect described above. The browser never receives zone credentials. Provider enforcement of signed upload lengths still requires a live integration check.
 
 The account prefix owns user files under the local namespaces `game/saves`,
 `game/preferences`, `game/incidents` and `editor/projects`. SQL retains account
@@ -253,15 +257,13 @@ apply mail resources. Applying a saved plan does not rebuild and requires its
 artifacts to remain unchanged; do not overwrite the shared web output before apply.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
-workspace signing secret reach only the API. Managed Auth enables account entry;
+workspace signing secret reach only the API. Self-hosted Better Auth enables account entry;
 its verified identity selects the user's isolated storage prefix.
-Auth settings and exact additional trusted origins come from workspace configuration:
-`auth.trusted_origins` explicitly contains `https://serakki.localhost:1355` for dev
-and an empty array for prod. Terraform adds the workspace's site and API origins;
-it does not infer additional origins or environment policy from workspace names.
-Removing Auth configuration releases its
-management without resetting remote settings or deleting users; the separate
-Auth resource owns enablement.
+Auth mail name and exact additional trusted origins come from `auth.name` and
+`auth.origins` in workspace configuration. Dev explicitly admits
+`https://serakki.localhost:1355`; prod admits no additional origins. The API uses
+its canonical site origin. Local preview loads dev credentials and runs its own
+Auth endpoints on the local HTTPS origin, using the same dev database.
 
 Each workspace's SOPS file stores its own `STRIPE_API_KEY`, passed directly to the
 provider and the server runtime only for that workspace. The supplied key determines the Stripe account
@@ -360,11 +362,11 @@ package hashes without downloading other platforms. Existing valid hashes remain
 Registry providers retain the explicit platform lists in the command. Existing
 six-platform manifest/lock metadata does not require 18 local binaries.
 
-The Neon fork owns Functions, managed Auth configuration and custom domains;
-there is no CLI/local-exec infrastructure fallback. The Resend fork owns typed
+The Neon fork owns Functions and custom domains; Better Auth runs in the application API.
+There is no CLI/local-exec infrastructure fallback. The Resend fork owns typed
 sending/receiving settings, complete returned DNS and bounded verification.
 Script `0.2.0` provides public JSON from a plan-time compiler data source and preserves apply-time migration invocation. Its release ZIP and raw executable are both SHA-256 checked before installation; consumers need no provider checkout or Go.
-S3 Sync `0.1.2` owns file-set diff, AWS SDK transport/retries, acknowledged
+S3 Sync `0.1.3` owns file-set diff, AWS SDK transport/retries, acknowledged
 inventory in Terraform state and explicitly filtered cleanup. There is no local
 upload cache or sibling provider source dependency.
 
@@ -378,33 +380,34 @@ Names remain relative to the existing zone and dev records must stay under dev.
 The site's DNS replacement precedes mail DNS to avoid a CNAME/MX collision.
 
 After DNS, verification waits up to ten minutes for enabled sending/receiving.
-Only success admits `p=reject` DMARC and Neon SMTP as the fallback for mail events
-not owned by the webhook, using the generated domain-restricted sending key. Account keys stay in SOPS; generated keys remain
-sensitive in private state. A propagation timeout can be retried with a later
-apply without replacing the domain/key/Auth integration.
+Only success admits `p=reject` DMARC and API deployment with the generated
+domain-restricted sending key. Account keys stay in SOPS; generated keys remain
+sensitive in private state. A propagation timeout can be retried without replacing
+the domain or key.
 
-Managed Auth magic links use [`app/auth-mail.tf`](app/auth-mail.tf): the native
-`neon_branch_auth_webhook` resource subscribes only to `send.magic_link`, after the
-Function handler and public protocol routing are deployed. The webhook uses the
-public site's `/api/auth/email` route through Bunny because Neon rejects its own
-infrastructure as a webhook destination. It needs no browser Origin or login cookie.
-Its JWKS signature and freshness are checked against the managed Auth endpoint.
-JWKS uses jose's existing cache and 30-second refresh cooldown. A new key during
-that cooldown can exhaust Neon's immediate retries; unresolved keys return a
-retryable failure, and a later manual request can recover. There is no custom
-key-rotation cache or guarantee of transparent recovery.
-The generated sending key, sender, application name and trusted callback origins
-are explicit Function environment values; the account-wide Resend key never reaches
-the application. Login continues to mask account existence and provider failures.
+Better Auth runs inside the existing API. The `auth` schema and UUID identities
+come from one native options definition used by both runtime and migrator. A
+connection-bound advisory lock covers native Auth schema planning/migration and
+then the ordered Kysely application migrations. Runtime never performs DDL. The
+migration program receives only `DATABASE_URL`; Auth secrets and mail delivery
+are not required to derive its schema.
 
-The handler synchronously submits a branded HTML/plain-text email, using the signed
-Neon event ID as Resend's idempotency key. The email contains only an expiring signed
-link on the environment's site domain, which redirects to the exact managed link;
-Neon still consumes/verifies the token. Retries have identical email bodies. The
-four-second handler budget fits inside Neon's five-second per-attempt timeout and
-15-second total retry window. Acceptance is best effort, with no delivery-status
-webhook, database state or queue. Removing the Terraform webhook disables it before
-handler teardown and resumes managed mail delivery.
+Our product ServerFns own link requests, Terms and account completion. Only
+`GET /api/auth/magic-link/verify` exposes the native protocol handler. Tokens are
+hashed, single-use and expire after 15 minutes. Sessions are read from PostgreSQL
+without a cookie cache. A database email budget permits five link requests per
+15-minute window; rejected attempts do not extend that window. Bunny blocks HEAD
+on Auth protocols before origin method conversion, while native routes return405.
+The general raw Auth API is not published.
+
+The API sends branded HTML/plain-text mail directly through Resend with a
+four-second cancellable budget. A hash of the token/email identifies identical
+Resend delivery attempts; raw tokens do not enter headers or logs. Mail links use
+the canonical public Auth origin directly. There is no Neon mail webhook, JWKS
+validation, signed redirect wrapper or Bunny header-alias transport. Login masks
+unknown accounts and delivery failures; registration preserves its explicit
+completed-account outcome. Delivery remains synchronous best effort without a
+queue or delivery-status webhook.
 
 The preparatory Terraform phase in `deploy` reconciles changed domain settings,
 Console-side drift and domain replacement before the complete plan/apply.
@@ -513,7 +516,7 @@ that workspace's file; SOPS owns its temporary decrypted file through
 
 Keys flow through pipes/process environments, not arguments, plaintext tfvars,
 dotenv or logs. S3 application passwords are generated into sensitive state, not
-copied into SOPS. Managed Auth needs no self-hosted `BETTER_AUTH_SECRET`. Database,
+copied into SOPS. The stable generated `SERAKKI_AUTH_SECRET` signs native Auth sessions and registration receipts. Database,
 OAuth, session and storage secrets never belong in frontend builds. The Bunny CLI
 receives the explicitly admitted SOPS account key for state-zone operations,
 so no stored CLI profile is required.
@@ -547,5 +550,5 @@ remain Terraform-owned.
 `argc format` includes Terraform formatting; file/directory filters retain their
 scope. `argc infra-plan <workspace>` prepares the reviewable infrastructure and
 publication plan. The dev deployment owns verification of actual provider, TLS,
-CDN, managed Auth and application behavior. Command/install admission regressions
+CDN, self-hosted Auth and application behavior. Command/install admission regressions
 remain ordinary TypeScript tests under `test/scripts/`.

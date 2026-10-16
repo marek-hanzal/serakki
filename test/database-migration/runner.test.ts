@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import { promisify } from "node:util";
 import { Effect } from "effect";
 import { sql } from "kysely";
@@ -19,7 +20,6 @@ const runRunnerFn = (connectionString: string) =>
 		],
 		{
 			env: {
-				...process.env,
 				DATABASE_URL: connectionString,
 			},
 			timeout: 10_000,
@@ -46,18 +46,51 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 			});
 	});
 
-	it("admits migrations under concurrent processes and preserves rows on repeat", async () => {
+	it("locks before Auth DDL, admits concurrent processes and preserves rows on repeat", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { database, connectionString } = yield* createTestPostgresFx({
+					const { database, connectionString, pool } = yield* createTestPostgresFx({
 						migrate: false,
 					});
+					const gate = yield* Effect.acquireRelease(
+						Effect.tryPromise(() => pool.connect()),
+						(client) => Effect.sync(() => client.release(true)),
+					);
 					const runs = yield* Effect.tryPromise(() =>
-						Promise.all([
-							runRunnerFn(connectionString),
-							runRunnerFn(connectionString),
-						]),
+						(async () => {
+							await gate.query(
+								"SELECT pg_advisory_lock(hashtextextended('serakki-migration', 0))",
+							);
+							const pending = Promise.all([
+								runRunnerFn(connectionString),
+								runRunnerFn(connectionString),
+							]);
+							try {
+								let waiting = 0;
+								for (let attempt = 0; attempt < 200; attempt++) {
+									const locks = await pool.query<{
+										count: string;
+									}>(
+										"SELECT count(*) AS count FROM pg_locks WHERE locktype = 'advisory' AND NOT granted AND database = (SELECT oid FROM pg_database WHERE datname = current_database())",
+									);
+									waiting = Number(locks.rows[0]?.count);
+									if (waiting === 2) break;
+									await setTimeout(10);
+								}
+								expect(waiting).toBe(2);
+								const auth = await pool.query<{
+									schema: string | null;
+								}>("SELECT to_regnamespace('auth')::text AS schema");
+								expect(auth.rows[0]?.schema).toBe(null);
+							} finally {
+								await gate.query(
+									"SELECT pg_advisory_unlock(hashtextextended('serakki-migration', 0))",
+								);
+								await pending;
+							}
+							return await pending;
+						})(),
 					);
 					expect(
 						runs.every(({ stdout }) =>
@@ -92,7 +125,58 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 		);
 	});
 
-	it("exits nonzero and rolls back the baseline when an intermediate DDL statement fails", async () => {
+	it("rolls back interrupted Auth DDL and releases admission for the next run", async () => {
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const { connectionString, pool } = yield* createTestPostgresFx({
+						migrate: false,
+					});
+					// Fail after the Auth user table was created, before application migrations start.
+					yield* Effect.tryPromise(() =>
+						pool.query(`
+							CREATE FUNCTION fail_auth() RETURNS event_trigger LANGUAGE plpgsql AS $$
+							BEGIN
+								IF EXISTS (
+									SELECT 1 FROM pg_event_trigger_ddl_commands() AS command
+									JOIN pg_class AS relation ON relation.oid = command.objid
+									WHERE command.schema_name = 'auth' AND relation.relname = 'session'
+								) THEN RAISE EXCEPTION 'Injected Auth DDL failure'; END IF;
+							END $$;
+							CREATE EVENT TRIGGER fail_auth ON ddl_command_end
+							WHEN TAG IN ('CREATE TABLE') EXECUTE FUNCTION fail_auth();
+						`),
+					);
+					yield* Effect.tryPromise(() =>
+						expect(runRunnerFn(connectionString)).rejects.toThrow(
+							"Database migration failed",
+						),
+					);
+					const interrupted = yield* Effect.tryPromise(() =>
+						pool.query<{
+							auth: string | null;
+							history: string | null;
+						}>(
+							"SELECT to_regnamespace('auth')::text AS auth, to_regclass('migration')::text AS history",
+						),
+					);
+					expect(interrupted.rows).toEqual([
+						{
+							auth: null,
+							history: null,
+						},
+					]);
+					yield* Effect.tryPromise(() =>
+						pool.query("DROP EVENT TRIGGER fail_auth; DROP FUNCTION fail_auth()"),
+					);
+					const recovered = yield* Effect.tryPromise(() => runRunnerFn(connectionString));
+					expect(recovered.stdout).toContain("Database migrations completed.");
+				}),
+			),
+		);
+	});
+
+	it("exits nonzero, rolls back failed app DDL and resumes after the completed Auth phase", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -120,6 +204,20 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
 					expect(history.rows[0]?.count).toBe("0");
+					const auth = yield* Effect.tryPromise(() =>
+						pool.query<{
+							relation: string | null;
+						}>("SELECT to_regclass('auth.\"user\"')::text AS relation"),
+					);
+					expect(auth.rows[0]?.relation).toBe('auth."user"');
+					yield* Effect.tryPromise(() => pool.query("DROP TABLE user_role"));
+					yield* Effect.tryPromise(() => runRunnerFn(connectionString));
+					const recovered = yield* Effect.tryPromise(() =>
+						sql<{
+							count: string;
+						}>`SELECT count(*) AS count FROM migration`.execute(database),
+					);
+					expect(recovered.rows[0]?.count).toBe("5");
 				}),
 			),
 		);

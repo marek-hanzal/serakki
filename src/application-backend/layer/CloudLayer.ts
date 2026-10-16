@@ -39,15 +39,11 @@ export const CloudLayer = Layer.effectContext(
 		});
 		const origin = env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev";
 		const authMail = yield* createAuthMailFx({
-			authBaseUrl: env.NEON_AUTH_BASE_URL,
 			origin,
-			secret: env.SERAKKI_AUTH_SECRET,
 			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
 			sender: env.SERAKKI_AUTH_MAIL_SENDER,
 			name: env.SERAKKI_AUTH_MAIL_NAME,
-			callbackOrigins: z
-				.array(z.url())
-				.parse(JSON.parse(env.SERAKKI_AUTH_MAIL_CALLBACK_ORIGINS ?? "[]")),
+			callbackOrigins: z.array(z.url()).parse(JSON.parse(env.SERAKKI_AUTH_ORIGINS ?? "[]")),
 		});
 		const database = new Kysely<Database>({
 			dialect: new PostgresDialect({
@@ -105,9 +101,14 @@ export const CloudLayer = Layer.effectContext(
 					},
 		);
 		const auth = yield* createHostedAuthFx({
-			authBaseUrl: env.NEON_AUTH_BASE_URL,
-			cookieSecret: env.SERAKKI_AUTH_SECRET,
-			apiOrigin: origin,
+			database,
+			secret: env.DATABASE_URL ? env.SERAKKI_AUTH_SECRET : undefined,
+			origin,
+			origins: z.array(z.url()).parse(JSON.parse(env.SERAKKI_AUTH_ORIGINS ?? "[]")),
+			sendFn: (message) =>
+				Effect.runPromise(authMail.sendFx(message), {
+					signal: message.signal,
+				}),
 		});
 		const acceptance = yield* createRegistrationAcceptanceFx({
 			secret: env.SERAKKI_AUTH_SECRET ?? "",

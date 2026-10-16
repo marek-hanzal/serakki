@@ -16,13 +16,13 @@ Board, production and Editor demos are iframe documents in the same build at `/b
 
 The public site preserves its existing desktop and mobile compositions. My, Game, Studio and native desktop surfaces retain fixed desktop layouts. In Serakki Web, square illustrations are Artwork and pass through the shared Build's 512px limit; non-square illustrations are Images. Exact titles select page roles across both visual resource types, and UIDs resolve through the published pack's ordinary resource URLs. There is no separate website rendition pipeline. Decorative animation and visit state remain in their existing scene owners. Frame lifecycle changes affect loading, cancellation and retirement, while engine decisions, save formats, Editor writes and product admission keep their own contracts.
 
-Login and registration forms keep their geometry while requests are pending. Each send, expired link, request failure and registration completion has a dedicated route and CTA; URL queries carry only the admitted return destination. Managed Auth still owns the one-time verifier exchange. Registration settles the verified account before following that destination.
+Login and registration forms keep their geometry while requests are pending. Each send, expired link, request failure and registration completion has a dedicated route and CTA; URL queries carry only the admitted return destination. Native Better Auth verifies the one-time token before Serakki admits its live session. Registration settles the verified account before following that destination.
 
-Registration checks the managed email identity joined to settled `user_terms` before requesting a link. Only a completed account produces `/register/exists`, with sign-in and different-email actions; an unfinished identity may retry confirmation. Database and provider failures retain the unavailable outcome. Login keeps its separate non-disclosing acknowledgement.
+Registration checks the native email identity joined to settled `user_terms` and its Stripe binding before requesting a link. Only a completed account produces `/register/exists`, with sign-in and different-email actions; an unfinished identity may retry confirmation. Database and provider failures retain the unavailable outcome. Login keeps its separate non-disclosing acknowledgement.
 
 Legal pages link to unchanged source copies at `/legal/EULA.md`, `/legal/TERMS.md` and `/legal/PRIVACY.md`. Website preparation copies these canonical files byte-for-byte; same-origin native download links include the document version in the saved filename.
 
-Managed Auth sends success and failure to Serakki's callback. Provider errors are
+Better Auth sends success and failure to Serakki's callback. Provider errors are
 rejected before any session lookup and become a clean link-error document. Account
 route admission also normalizes an incoming provider `error` query to that document,
 retaining only the return destination. `/register` and `/login` render on the server,

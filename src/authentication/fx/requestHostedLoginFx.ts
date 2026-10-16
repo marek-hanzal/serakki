@@ -28,7 +28,7 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 		try: () =>
 			sql<{
 				found: boolean;
-			}>`SELECT EXISTS (SELECT 1 FROM neon_auth."user" WHERE lower(email) = ${input.email.toLowerCase()}) AS found`.execute(
+			}>`SELECT EXISTS (SELECT 1 FROM auth."user" WHERE lower(email) = ${input.email.toLowerCase()}) AS found`.execute(
 				database,
 			),
 		catch: () =>
@@ -51,7 +51,7 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 	const callback = new URL("/api/auth/callback", apiOrigin);
 	callback.searchParams.set("return", destination);
 	const response = yield* auth
-		.proxyFx(
+		.requestFx(
 			"sign-in/magic-link",
 			new Request(new URL("/api/auth/login", apiOrigin), {
 				method: "POST",
@@ -69,11 +69,11 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 		)
 		.pipe(
 			Effect.catchTag("HostedAuthError", () =>
-				Effect.logWarning("Managed login delivery unavailable.").pipe(Effect.as(undefined)),
+				Effect.logWarning("Login delivery unavailable.").pipe(Effect.as(undefined)),
 			),
 		);
 	if (response !== undefined && !response.ok) {
-		yield* Effect.logWarning("Managed login delivery rejected.").pipe(
+		yield* Effect.logWarning("Login delivery rejected.").pipe(
 			Effect.annotateLogs("status", response.status),
 		);
 		return undefined;

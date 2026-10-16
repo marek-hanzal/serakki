@@ -327,7 +327,10 @@ if (tool === "terraform" && args.includes("show")) {
 										source: "https://premium.dev.example.test",
 										projectId: "serakki",
 									}),
-									NEON_AUTH_BASE_URL: "https://auth.example.test",
+									SERAKKI_AUTH_MAIL_KEY: "synthetic-mail-key",
+									SERAKKI_AUTH_MAIL_SENDER: "auth@example.test",
+									SERAKKI_AUTH_MAIL_NAME: "Serakki Test",
+									SERAKKI_AUTH_ORIGINS: "[]",
 									SERAKKI_AUTH_SECRET: "fixture-session-secret",
 									SERAKKI_PREMIUM_KEY: "fixture-premium-key",
 									SERAKKI_CATALOG_STORAGE: JSON.stringify(

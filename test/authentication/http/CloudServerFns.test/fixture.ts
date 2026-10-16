@@ -1,19 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { Effect } from "effect";
 import { afterEach, vi } from "vitest";
-import {
-	NEON_AUTH_SESSION_CHALLENGE_COOKIE_NAME,
-	NEON_AUTH_SESSION_COOKIE_NAME,
-} from "@neondatabase/auth/server";
+import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import {
 	invokeServerFunctionTestFn,
 	invokeServerRouteTestFn,
 } from "~test/application-backend/serverfn/mockStartServerFunctions";
 
 export const appOrigin = "https://dev.serakki.test";
-export const authBaseUrl = "https://managed.neon.test/app/auth";
-export const sessionCookie = `${NEON_AUTH_SESSION_COOKIE_NAME}=verified-session`;
-export const challengeCookie = `${NEON_AUTH_SESSION_CHALLENGE_COOKIE_NAME}=challenge`;
+export const sessionCookie = "__Secure-serakki.session_token=verified-session";
 const runtimes: {
 	readonly dispose: () => Promise<void>;
 }[] = [];
@@ -22,7 +18,7 @@ afterEach(async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 });
 
-/** Start declarations use the shared test harness; Layers, Neon SDK and domain operations are real. */
+/** Start declarations, middleware and domain operations are real; session admission is injected. */
 export const createCloudFixtureFn = async ({
 	connectionString = "",
 	user = randomUUID(),
@@ -51,7 +47,6 @@ export const createCloudFixtureFn = async ({
 	for (const [key, value] of Object.entries({
 		DATABASE_URL: connectionString,
 		SERAKKI_APP_ORIGIN: appOrigin,
-		NEON_AUTH_BASE_URL: authConfigured ? authBaseUrl : "",
 		SERAKKI_AUTH_SECRET: "hosted-auth-test-secret-at-least-32-characters",
 		SERAKKI_CATALOG_STORAGE: JSON.stringify(catalog),
 	}))
@@ -71,78 +66,97 @@ export const createCloudFixtureFn = async ({
 		sendCookies: [],
 		receipt: undefined,
 	};
-	const upstreamFn = vi.fn<typeof fetch>(async (input, init) => {
-		const url = new URL(input instanceof Request ? input.url : input.toString());
-		if (!url.href.startsWith(authBaseUrl)) throw new Error("Unexpected managed Auth request.");
-		if (url.pathname.endsWith("sign-in/magic-link")) {
-			if (state.sendFailure) throw new TypeError("Managed Auth unavailable.");
-			const headers = new Headers();
-			for (const cookie of state.sendCookies) headers.append("Set-Cookie", cookie);
-			return Response.json(
-				{
-					status: true,
-				},
-				{
-					status: state.sendStatus,
-					headers,
-				},
-			);
-		}
-		if (url.pathname.endsWith("sign-out")) {
-			state.mode = "none";
-			return Response.json(null, {
-				headers: {
-					"Set-Cookie": `${NEON_AUTH_SESSION_COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; Secure`,
-				},
-			});
-		}
-		if (state.mode === "unavailable")
-			return new Response(null, {
-				status: 503,
-			});
-		const cookie = new Headers(init?.headers).get("cookie") ?? "";
-		const exchange = url.searchParams.get("neon_auth_session_verifier") === "valid-verifier";
-		if (state.mode === "none" || (!exchange && !cookie.includes(sessionCookie)))
-			return Response.json(null);
-		if (url.searchParams.has("neon_auth_session_verifier") && !exchange)
-			return new Response(null, {
-				status: 401,
-			});
-		const headers = new Headers();
-		for (const cookie of exchange
-			? [
-					`${sessionCookie}; Path=/; HttpOnly; Secure; SameSite=None; Partitioned`,
-				]
-			: sessionCookies)
-			headers.append("Set-Cookie", cookie);
-		return Response.json(
-			{
+	const sessionFn = vi.fn<HostedAuth["readSessionFx"]>((request) =>
+		Effect.suspend(() => {
+			if (state.mode === "unavailable")
+				return Effect.fail(
+					new HostedAuthError({
+						reason: "unavailable",
+					}),
+				);
+			if (state.mode !== "valid" || !request.headers.get("cookie")?.includes(sessionCookie))
+				return Effect.fail(
+					new HostedAuthError({
+						reason: "session",
+					}),
+				);
+			return Effect.succeed({
 				user: {
 					id: state.user,
 					email: "player@example.test",
-					emailVerified: state.mode !== "unverified",
-					role: "admin",
-					createdAt: "2026-01-01T00:00:00.000Z",
-					updatedAt: "2026-01-01T00:00:00.000Z",
 				},
-				session: {
-					id: "session",
-					token: "never-return-to-browser",
-					createdAt: "2026-01-01T00:00:00.000Z",
-					updatedAt: "2026-01-01T00:00:00.000Z",
-					userId: state.mode === "mismatch" ? "other" : state.user,
-					expiresAt:
-						state.mode === "expired"
-							? "2020-01-01T00:00:00.000Z"
-							: "2099-01-01T00:00:00.000Z",
-				},
-			},
-			{
-				headers,
-			},
-		);
-	});
-	vi.stubGlobal("fetch", upstreamFn);
+				cookies: sessionCookies,
+			});
+		}),
+	);
+	const authRequestFn = vi.fn<HostedAuth["requestFx"]>((path) =>
+		Effect.suspend(() => {
+			if (path === "sign-out") {
+				state.mode = "none";
+				return Effect.succeed(
+					Response.json(null, {
+						headers: {
+							"Set-Cookie":
+								"__Secure-serakki.session_token=; Max-Age=0; Path=/; HttpOnly; Secure",
+						},
+					}),
+				);
+			}
+			if (path !== "sign-in/magic-link")
+				throw new Error("Unexpected Auth capability request.");
+			if (state.sendFailure)
+				return Effect.fail(
+					new HostedAuthError({
+						reason: "unavailable",
+					}),
+				);
+			const headers = new Headers();
+			for (const cookie of state.sendCookies) headers.append("Set-Cookie", cookie);
+			return Effect.succeed(
+				Response.json(
+					{
+						status: true,
+					},
+					{
+						status: state.sendStatus,
+						headers,
+					},
+				),
+			);
+		}),
+	);
+	vi.doMock("~/authentication/fx/createHostedAuthFx", () => ({
+		createHostedAuthFx: () =>
+			Effect.succeed({
+				configured: authConfigured,
+				requestFx: authRequestFn,
+				readSessionFx: sessionFn,
+				callbackFx: ({ request, successUrl, errorUrl }) =>
+					Effect.gen(function* () {
+						const result = yield* (
+							new URL(request.url).searchParams.has("error")
+								? Effect.fail(
+										new HostedAuthError({
+											reason: "session",
+										}),
+									)
+								: sessionFn(request)
+						).pipe(Effect.result);
+						const headers = new Headers({
+							Location: result._tag === "Success" ? successUrl : errorUrl,
+							"Cache-Control": "no-store",
+							"Referrer-Policy": "no-referrer",
+						});
+						if (result._tag === "Success")
+							for (const cookie of result.success.cookies)
+								headers.append("Set-Cookie", cookie);
+						return new Response(null, {
+							status: 302,
+							headers,
+						});
+					}),
+			} satisfies HostedAuth),
+	}));
 	const [
 		runtime,
 		auth,
@@ -211,7 +225,8 @@ export const createCloudFixtureFn = async ({
 	return {
 		state,
 		user,
-		upstreamFn,
+		authRequestFn,
+		sessionFn,
 		requestFn,
 		invokeFn,
 		auth,

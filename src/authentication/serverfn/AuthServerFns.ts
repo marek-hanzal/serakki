@@ -62,7 +62,7 @@ export const authLogoutFn = createServerFn({
 	])
 	.handler(async ({ context: { cloud, request } }) => {
 		const response = await cloudRuntime.runPromise(
-			cloud.auth.proxyFx(
+			cloud.auth.requestFx(
 				"sign-out",
 				new Request(new URL("/api/auth/logout", cloud.origin), {
 					method: "POST",

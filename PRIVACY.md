@@ -1,6 +1,6 @@
 ---
 title: "Serakki Privacy Policy"
-version: "2026-10-15"
+version: "2026-10-16"
 description: "Serakki accounts, essential sessions, hosted projects and saves, local desktop diagnostics and support."
 ---
 
@@ -10,7 +10,7 @@ description: "Serakki accounts, essential sessions, hosted projects and saves, l
 
 I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my business address at Mezirolí 309, 362 25 Nová Role, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
 
-I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev, My at my.serakki.dev, Game at game.serakki.dev, Studio at studio.serakki.dev, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
+I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev and its hosted My, Game and Studio applications, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
 
 ## 2. Website previews and essential sign-in storage
 
@@ -24,7 +24,7 @@ Authenticated use of My, Game and Studio uses essential session cookies and tech
 
 The website and hosted application files, including development deployments, are delivered through Bunny Storage and CDN. Bunny processes the technical request information needed to deliver them. CDN request logs are available to me with IP anonymisation enabled; they are used for delivery troubleshooting, not visitor profiling.
 
-Neon provides the hosted API, PostgreSQL storage and managed Better Auth authentication. Account and session records, license information, project edits, Notes, saves and settings are stored in Neon. Resource objects use Bunny Storage and, for protected resources, signed delivery URLs. Bunny and Neon process the network, request and service information needed to deliver and secure these functions, which can include IP addresses and technical client information. IP anonymisation of Bunny CDN logs is not a claim that all providers receive no IP addresses or that all Service data is anonymous.
+Neon hosts the API and PostgreSQL. Better Auth runs in that API; account and session records, Terms acceptance, roles and the association with a Stripe Customer are stored in PostgreSQL. Private projects, Notes, saves, settings and resource objects use account-scoped Bunny Storage with protected delivery. Product and purchase-derived license information is read from Stripe. Bunny and Neon process the network, request and service information needed to deliver and secure these functions, which can include IP addresses and technical client information. IP anonymisation of Bunny CDN logs is not a claim that all providers receive no IP addresses or that all Service data is anonymous.
 
 My, Game and Studio associate private account content with its account and authorize access accordingly. Other visitors do not receive access to your private projects or saves merely by registering or knowing a content identifier. I and the providers needed to operate the Service can process that content for the purposes described here. Content you choose to share is available to its intended recipients under the permissions you grant. These hosted functions are separate from the temporary landing-page previews.
 
@@ -38,7 +38,7 @@ Mini download links lead to GitHub Releases. Following them sends a request to G
 
 ## 4. Accounts, licenses and hosted content
 
-Registration requires an email address you control. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. Verification and sign-in messages are sent through the managed authentication service and its configured email delivery. Never send sign-in links or other credentials to support.
+Registration requires an email address you control. The Service processes an internal account identifier, the email address, verification status, any display information you provide, and authentication and session records. The hosted API sends verification and sign-in messages through Resend. Resend processes the recipient email address and message content, including the expiring one-time link. Never send sign-in links or other credentials to support.
 
 Without the email address and verification needed for sign-in, I cannot provide an account or its hosted functions. You can still browse the public website and use a lawfully obtained offline desktop edition without a hosted account. Account verification, security and material service messages are operational communications; they do not subscribe you to marketing.
 
@@ -108,7 +108,7 @@ Links to Discord, YouTube, Steam, GitHub and other websites open external servic
 
 ## 12. Recipients and international processing
 
-Service data is available to me and the providers needed to operate the relevant function: Neon for authentication, API and database services, and Bunny for application delivery, resource storage and CDN delivery. Account verification and sign-in also involve the authentication service's configured email delivery. Information you send for support is available to me and the providers needed to deliver and store that communication, including Webglobe for email and Discord when you use it. These recipients receive the information needed for their respective functions, not an unrestricted right to use all account content. I may disclose necessary information if required by law or to resolve a legal claim. I do not publish your private hosted projects or submitted diagnostic archive as part of routine support.
+Service data is available to me and the providers needed to operate the relevant function: Neon for API hosting and account/session database storage, Bunny for application delivery, private content storage and CDN delivery, Resend for verification and sign-in email delivery, and Stripe for Customer identity and purchase-derived license information. Information you send for support is available to me and the providers needed to deliver and store that communication, including Webglobe for email and Discord when you use it. These recipients receive the information needed for their respective functions, not an unrestricted right to use all account content. I may disclose necessary information if required by law or to resolve a legal claim. I do not publish your private hosted projects or submitted diagnostic archive as part of routine support.
 
 Neon is part of Databricks, and its service terms identify international subprocessors, including providers in the United States. Selecting European storage infrastructure does not mean every technical, operational or support process stays within the European Economic Area. Bunny also publishes the subprocessors used for its services. Applicable provider processing terms and safeguards govern those operations; information about the recipients and safeguards relevant to your Service data is available on request.
 

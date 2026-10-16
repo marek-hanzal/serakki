@@ -9,8 +9,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { requestRegistrationFn, completeRegistrationFn, upstreamFn, database } =
-						yield* createFixtureFx;
+					const {
+						requestRegistrationFn,
+						completeRegistrationFn,
+						authRequestFn,
+						database,
+					} = yield* createFixtureFx;
 					for (const email of [
 						"new@example.test",
 						"player@example.test",
@@ -33,7 +37,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 					const accepted = yield* Effect.promise(() =>
 						database.selectFrom("user_terms").selectAll().execute(),
 					);
-					upstreamFn.mockClear();
+					authRequestFn.mockClear();
 					const response = yield* Effect.promise(() =>
 						requestRegistrationFn({
 							email: "PLAYER@example.test",
@@ -43,7 +47,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 					expect(response.status).toBe(409);
 					expect(response.headers.get("cache-control")).toBe("no-store");
 					expect(response.headers.getSetCookie()).toEqual([]);
-					expect(upstreamFn).not.toHaveBeenCalled();
+					expect(authRequestFn).not.toHaveBeenCalled();
 					// An already-issued confirmation still completes idempotently after the new entry check.
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
 						200,
@@ -61,7 +65,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { requestRegistrationFn, state, upstreamFn, pool } =
+					const { requestRegistrationFn, state, authRequestFn, pool } =
 						yield* createFixtureFx;
 					for (const failure of [
 						429,
@@ -80,7 +84,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 						expect(response.status).toBe(failure === 429 ? 429 : 503);
 						expect(response.headers.getSetCookie()).toEqual([]);
 					}
-					upstreamFn.mockClear();
+					authRequestFn.mockClear();
 					yield* Effect.promise(() => pool.query("DROP TABLE user_terms"));
 					const response = yield* Effect.promise(() =>
 						requestRegistrationFn({
@@ -90,7 +94,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 					);
 					expect(response.status).toBe(503);
 					expect(response.headers.getSetCookie()).toEqual([]);
-					expect(upstreamFn).not.toHaveBeenCalled();
+					expect(authRequestFn).not.toHaveBeenCalled();
 				}),
 			),
 		);
@@ -99,7 +103,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { completeRegistrationFn, database, user, other, pool, upstreamFn } =
+					const { completeRegistrationFn, database, user, other, pool, authRequestFn } =
 						yield* createFixtureFx;
 					yield* assignRoleFx({
 						database,
@@ -140,14 +144,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 							email: "player@example.test",
 						});
 					}
-					expect(
-						upstreamFn.mock.calls.every(
-							([input]) =>
-								new URL(
-									input instanceof Request ? input.url : input.toString(),
-								).searchParams.get("disableCookieCache") === "true",
-						),
-					).toBe(true);
+					expect(authRequestFn).not.toHaveBeenCalled();
 					expect(
 						yield* readUserRolesFx({
 							database,
