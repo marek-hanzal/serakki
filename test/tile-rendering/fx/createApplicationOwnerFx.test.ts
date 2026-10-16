@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 
 const applicationState = vi.hoisted(
 	(): {
+		tickerAutoStart: boolean;
+		readonly tickerPolicy: string[];
 		instances: Array<{
 			readonly canvas: HTMLCanvasElement;
 			readonly destroy: ReturnType<typeof vi.fn>;
@@ -12,6 +14,8 @@ const applicationState = vi.hoisted(
 			readonly rejectInit: (cause: unknown) => void;
 		}>;
 	} => ({
+		tickerAutoStart: true,
+		tickerPolicy: [],
 		instances: [],
 	}),
 );
@@ -51,6 +55,7 @@ vi.mock("pixi.js", () => {
 		}
 
 		init() {
+			applicationState.tickerPolicy.push("native-init");
 			return new Promise<void>((resolve, reject) => {
 				this.resolveInit = () => {
 					this.initialized = true;
@@ -67,8 +72,14 @@ vi.mock("pixi.js", () => {
 		Application,
 		Ticker: {
 			system: {
-				autoStart: false,
-				stop: vi.fn(),
+				get autoStart() {
+					return applicationState.tickerAutoStart;
+				},
+				set autoStart(value: boolean) {
+					applicationState.tickerPolicy.push("ticker-policy");
+					applicationState.tickerAutoStart = value;
+				},
+				stop: vi.fn(() => applicationState.tickerPolicy.push("ticker-stop")),
 			},
 		},
 	};
@@ -85,6 +96,39 @@ vi.mock("~/tile-rendering/fx/createDemandFrameLoopFx", () => ({
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
 
 describe("Pixi application owner", () => {
+	it("defers system ticker policy until acquisition executes before native init", async () => {
+		vi.resetModules();
+		applicationState.tickerAutoStart = true;
+		applicationState.tickerPolicy.length = 0;
+		const { createApplicationOwnerFx: acquireFx } = await import(
+			"~/tile-rendering/fx/createApplicationOwnerFx"
+		);
+		expect(applicationState.tickerAutoStart).toBe(true);
+		expect(applicationState.tickerPolicy).toEqual([]);
+		const count = applicationState.instances.length;
+		const program = acquireFx({
+			host: document.createElement("div"),
+			reportCriticalFailureFn: vi.fn(),
+		});
+		expect(applicationState.tickerPolicy).toEqual([]);
+		expect(applicationState.instances).toHaveLength(count);
+
+		const pending = Effect.runPromise(program);
+		const instance = applicationState.instances.at(-1);
+		if (instance === undefined) throw new Error("Expected a Pixi application.");
+		expect(applicationState.tickerAutoStart).toBe(false);
+		expect(applicationState.tickerPolicy).toEqual([
+			"ticker-policy",
+			"ticker-stop",
+			"native-init",
+		]);
+		instance.resolveInit();
+		const owner = await pending;
+		await Effect.runPromise(owner.closeFx);
+		expect(instance.destroy).toHaveBeenCalledOnce();
+		expect(applicationState.tickerAutoStart).toBe(false);
+	});
+
 	it("joins interrupted native init before destroying its late allocations without publishing a canvas", async () => {
 		const host = document.createElement("div");
 		const controller = new AbortController();

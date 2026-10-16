@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { Cause, Deferred, Effect, Option } from "effect";
+import { Cause, Deferred, Effect, Exit, Option } from "effect";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 
-import { createHarness, makeResource } from "./GameEngineResourceFx.test/fixture";
+import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
 describe("GameEngineResourceFx / provisional cleanup", () => {
 	it("keeps failed bootstrap cleanup critical when its last lease cancels acquisition", async () => {
@@ -13,13 +13,20 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 			disposeWithoutSaveFx: Effect.fail(cleanupFailure),
 		});
 		const adoptionStarted = Effect.runSync(Deferred.make<void>());
-		const createResourceFx = vi.fn((packageId: string) =>
-			acquireGameEngineResourceFx({
-				packageId,
-				createGameFx: () => Effect.succeed(resource.game),
-				rememberPackageFx: () =>
-					Deferred.succeed(adoptionStarted, undefined).pipe(Effect.andThen(Effect.never)),
-			}),
+		const createResourceFx = vi.fn(
+			(
+				packageId: string,
+				recordCleanupExitFx: acquireGameEngineResourceFx.RecordCleanupExitFx,
+			) =>
+				acquireGameEngineResourceFx({
+					packageId,
+					recordCleanupExitFx,
+					createGameFx: () => Effect.succeed(resource.game),
+					rememberPackageFx: () =>
+						Deferred.succeed(adoptionStarted, undefined).pipe(
+							Effect.andThen(Effect.never),
+						),
+				}),
 		);
 		const harness = createHarness(createResourceFx);
 		const first = harness.startLease("package:cancelled");
@@ -36,6 +43,8 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 		await expect(successor.promise).rejects.toBe(failure);
 		expect(createResourceFx).toHaveBeenCalledOnce();
 		await successor.close();
+		await expect(harness.runtime.dispose()).rejects.toBe(cleanupFailure);
+		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
 	});
 	it("canonicalizes a provisional cleanup defect and blocks every successor", async () => {
 		const cleanupDefect = new Error("provisional cleanup defect");
@@ -67,6 +76,8 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 		});
 		expect(() => firstResource.assertUsableFn()).toThrow(successorFailure);
 		expect(createResourceFx).toHaveBeenCalledOnce();
+		await expect(harness.runtime.dispose()).rejects.toBe(cleanupDefect);
+		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
 	});
 	it("preserves a mixed provisional cleanup Cause inside the sticky critical failure", async () => {
 		const cleanupFailure = new Error("provisional cleanup failure");
@@ -97,6 +108,17 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 			expect(Cause.findErrorOption(preservedCause)).toEqual(Option.some(cleanupFailure));
 		}
 		expect(() => resource.assertUsableFn()).toThrow(successorFailure);
+		const closed = await Effect.runPromiseExit(harness.runtime.disposeEffect);
+		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
+		expect(Exit.isFailure(closed)).toBe(true);
+		if (Exit.isFailure(closed)) {
+			const cleanup = Cause.squash(closed.cause);
+			expect(Cause.isCause(cleanup)).toBe(true);
+			if (Cause.isCause(cleanup)) {
+				expect(cleanup.reasons.filter(Cause.isFailReason)[0]?.error).toBe(cleanupFailure);
+				expect(cleanup.reasons.filter(Cause.isDieReason)[0]?.defect).toBe(cleanupDefect);
+			}
+		}
 	});
 	it("preserves a mismatched resource's mixed cleanup Cause as the ownership failure", async () => {
 		const cleanupFailure = new Error("mismatch cleanup failure");
@@ -129,5 +151,8 @@ describe("GameEngineResourceFx / provisional cleanup", () => {
 		expect(createResourceFx).toHaveBeenCalledOnce();
 		await mismatch.close();
 		await blocked.close();
+		const closed = await Effect.runPromiseExit(harness.runtime.disposeEffect);
+		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
+		expect(Exit.isFailure(closed)).toBe(true);
 	});
 });

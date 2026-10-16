@@ -151,6 +151,7 @@ describe("acquireGameEngineResourceFx", () => {
 				Cause.fail(cleanupFailure),
 				Cause.die(cleanupDefect),
 			);
+			const cleanupExits: Array<Exit.Exit<void, unknown>> = [];
 			const game = createGame({
 				packageId: "package:wrong",
 				disposeWithoutSaveFx: Effect.failCause(cleanupCause),
@@ -160,6 +161,10 @@ describe("acquireGameEngineResourceFx", () => {
 				acquireGameEngineResourceFx({
 					createGameFx: () => Effect.succeed(game),
 					packageId: "package:expected",
+					recordCleanupExitFx: (cleanupExit) =>
+						Effect.sync(() => {
+							cleanupExits.push(cleanupExit);
+						}),
 					rememberPackageFx: () => Effect.die("Must not remember an invalid package."),
 				}),
 			);
@@ -176,11 +181,54 @@ describe("acquireGameEngineResourceFx", () => {
 			if (!(failure.value instanceof CriticalGameLifecycleError))
 				throw new Error("Expected critical lifecycle failure.");
 			const preservedCause = failure.value.cause;
+			expect(cleanupExits).toHaveLength(1);
+			const cleanupSettlement = cleanupExits[0];
+			expect(cleanupSettlement !== undefined && Exit.isFailure(cleanupSettlement)).toBe(true);
+			if (cleanupSettlement !== undefined && Exit.isFailure(cleanupSettlement)) {
+				expect(cleanupSettlement.cause.reasons.filter(Cause.isDieReason)[0]?.defect).toBe(
+					cleanupDefect,
+				);
+				expect(cleanupSettlement.cause.reasons.filter(Cause.isFailReason)[0]?.error).toBe(
+					cleanupFailure,
+				);
+			}
 			expect(Cause.isCause(preservedCause)).toBe(true);
 			if (Cause.isCause(preservedCause)) {
 				expect(Cause.hasDies(preservedCause)).toBe(true);
 				expect(Cause.findErrorOption(preservedCause)).toEqual(Option.some(cleanupFailure));
 			}
+		}),
+	);
+
+	it.effect("records a rollback rejection without replacing its existing critical error", () =>
+		Effect.gen(function* () {
+			const critical = new CriticalGameLifecycleError({
+				operation: "engine-ownership",
+				cause: new Error("existing cleanup rejection"),
+			});
+			const settlements: Array<Exit.Exit<void, unknown>> = [];
+			const game = createGame({
+				packageId: "package:wrong",
+				disposeWithoutSaveFx: Effect.fail(critical),
+			});
+			const exit = yield* Effect.exit(
+				acquireGameEngineResourceFx({
+					packageId: "package:expected",
+					createGameFx: () => Effect.succeed(game),
+					rememberPackageFx: () => Effect.void,
+					recordCleanupExitFx: (settlement) =>
+						Effect.sync(() => {
+							settlements.push(settlement);
+						}),
+				}),
+			);
+			expect(Exit.isFailure(exit)).toBe(true);
+			if (Exit.isFailure(exit)) expect(Cause.squash(exit.cause)).toBe(critical);
+			expect(settlements).toHaveLength(1);
+			const settlement = settlements[0];
+			expect(settlement !== undefined && Exit.isFailure(settlement)).toBe(true);
+			if (settlement !== undefined && Exit.isFailure(settlement))
+				expect(Cause.squash(settlement.cause)).toBe(critical);
 		}),
 	);
 });

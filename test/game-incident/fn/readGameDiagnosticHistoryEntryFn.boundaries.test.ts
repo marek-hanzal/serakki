@@ -24,6 +24,193 @@ import {
 } from "./readGameDiagnosticHistoryEntryFn.boundaries.test/fixture";
 
 describe("diagnostic snapshot identity boundaries", () => {
+	it("skips accessors without executing them or losing readable related identities", () => {
+		let reads = 0;
+		const value = Object.defineProperty(
+			{
+				itemId: "owner",
+			},
+			"targetItemId",
+			{
+				enumerable: true,
+				get: () => {
+					reads += 1;
+					throw new Error("Diagnostic accessor must not run");
+				},
+			},
+		);
+		const result = readGameDiagnosticRelatedItemsResultFn({
+			config,
+			transition: transitionFn(runtimeFn()),
+			value,
+		});
+		expect(reads).toBe(0);
+		expect(result).toMatchObject({
+			items: [
+				{
+					runtimeItemId: "owner",
+					definition: {
+						itemUid: "forge",
+					},
+				},
+			],
+			truncated: true,
+		});
+	});
+
+	it("bounds deep causes without replacing the failure or hiding truncation", () => {
+		let cause: unknown = {
+			itemId: "beyond-budget",
+		};
+		for (let depth = 0; depth < 15_000; depth += 1) {
+			cause = new Error("Nested cause", {
+				cause,
+			});
+		}
+		const result = readGameDiagnosticRelatedItemsResultFn({
+			config,
+			transition: transitionFn(runtimeFn()),
+			value: {
+				itemId: "owner",
+				cause,
+			},
+		});
+		expect(result.items.map(({ runtimeItemId }) => runtimeItemId)).toEqual([
+			"owner",
+		]);
+		expect(result.truncated).toBe(true);
+	});
+
+	it.each([
+		"getPrototypeOf",
+		"ownKeys",
+		"getOwnPropertyDescriptor",
+	] as const)("treats a throwing Proxy %s trap as unavailable relation evidence", (trap) => {
+		const result = readGameDiagnosticRelatedItemsResultFn({
+			config,
+			transition: transitionFn(runtimeFn()),
+			value: new Proxy(
+				{
+					itemId: "owner",
+				},
+				{
+					[trap]: () => {
+						throw new Error("Unreadable diagnostic object");
+					},
+				},
+			),
+		});
+		expect(result).toEqual({
+			items: [],
+			truncated: true,
+		});
+	});
+
+	it("bounds reflection work on a wide unknown object and records omitted evidence", () => {
+		let propertyReads = 0;
+		const value = new Proxy(
+			{},
+			{
+				ownKeys: () =>
+					Array.from(
+						{
+							length: 15_000,
+						},
+						(_, index) => `field:${index}`,
+					),
+				getOwnPropertyDescriptor: () => {
+					propertyReads += 1;
+					return {
+						configurable: true,
+						enumerable: true,
+						value: null,
+					};
+				},
+			},
+		);
+		const result = readGameDiagnosticRelatedItemsResultFn({
+			config,
+			transition: transitionFn(runtimeFn()),
+			value,
+		});
+		expect(propertyReads).toBeLessThan(15_000);
+		expect(result).toEqual({
+			items: [],
+			truncated: true,
+		});
+	});
+
+	it("resolves complete long IDs and relation keys without admitting their valid prefix", () => {
+		const prefix = "i".repeat(8_192);
+		const exactId = `${prefix}:exact`;
+		const result = readGameDiagnosticRelatedItemsResultFn({
+			config,
+			transition: transitionFn(
+				runtimeFn({
+					items: [
+						itemFn(prefix),
+						itemFn(exactId, sourceConfig.items.water),
+					],
+				}),
+			),
+			value: {
+				[`${"owner".repeat(30)}ItemId`]: exactId,
+			},
+		});
+		expect(result).toEqual({
+			items: [
+				{
+					runtimeItemId: exactId,
+					definition: {
+						itemUid: "water",
+						title: "water",
+					},
+				},
+			],
+			truncated: false,
+		});
+	});
+
+	it("keeps non-enumerable Error cause before aggregate errors and custom fields", () => {
+		const value = Object.assign(
+			new AggregateError(
+				[
+					{
+						itemId: "aggregate",
+						itemUid: "water",
+					},
+				],
+				"Failure",
+				{
+					cause: {
+						itemId: "cause",
+					},
+				},
+			),
+			{
+				itemId: "custom",
+				itemUid: "tool",
+			},
+		);
+		const result = readGameDiagnosticRelatedItemsResultFn({
+			config,
+			transition: transitionFn(runtimeFn()),
+			value,
+		});
+		expect(
+			result.items.map(
+				({ runtimeItemId, definition }) => runtimeItemId ?? definition?.itemUid,
+			),
+		).toEqual([
+			"cause",
+			"aggregate",
+			"custom",
+			"water",
+			"tool",
+		]);
+		expect(result.truncated).toBe(false);
+	});
+
 	it("resolves the first current identity before previous and preserves definition fallbacks", () => {
 		const runtimes = identityRuntimesFn();
 		const runtimeItemsById = readGameDiagnosticItemIndexFn(runtimes);

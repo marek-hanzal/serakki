@@ -22,9 +22,10 @@ export const InstalledGameLayer = (
 			const lastPlayed = yield* LastPlayedPackage;
 			return GameEngineResourceLayer({
 				clearSaveFx: saves.clearFx,
-				createResourceFx: (packageId) =>
+				createResourceFx: (packageId, recordCleanupExitFx) =>
 					acquireGameEngineResourceFx({
 						packageId,
+						recordCleanupExitFx,
 						createGameFx: factory.createFx,
 						rememberPackageFx: lastPlayed.writeFx,
 					}),

@@ -11,15 +11,17 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameDiagnosticSessionFn } from "~/game-incident/fn/readGameDiagnosticSessionFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
+import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 afterEach(() => vi.restoreAllMocks());
 
-const createSessionFn = async (title: string, itemUid = "tree") => {
+const createSessionFn = async (title: string, itemUid = "tree", installed = false) => {
 	const config = prepareGameConfigFn(
 		GameConfigSchema.parse({
 			...startTestConfig,
@@ -53,6 +55,7 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 	);
 	const accepted: DiagnosticRecordSchema.Type[] = [];
 	const rejected: DiagnosticRecordSchema.Type[] = [];
+	const incidents: GameIncidentWriteSchema.Type[] = [];
 	const api: TestRendererApi.Api["diagnostics"] = {
 		writeFn: (record) => {
 			const parsed = DiagnosticRecordSchema.safeParse(record);
@@ -74,8 +77,29 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 		installGameDiagnosticsFx({
 			config,
 			session,
-			projectId: "budget-test",
-			projectRevision: 1,
+			...(installed
+				? {
+						directory: {
+							packageId: "budget-test",
+							contentHash: "0".repeat(64),
+							title: "Test",
+							runtime: "mini" as const,
+							version: "1.0",
+							serakki: SerakkiAppVersion,
+							projectRevision: 1,
+							source: "bundled" as const,
+						},
+						incidentStorage: {
+							writeFx: (incident: GameIncidentWriteSchema.Type) =>
+								Effect.sync(() => {
+									incidents.push(incident);
+								}),
+						},
+					}
+				: {
+						projectId: "budget-test",
+						projectRevision: 1,
+					}),
 			restored: false,
 			runRendererEffectFn: Effect.runSync,
 		}).pipe(
@@ -90,6 +114,7 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 		session,
 		accepted,
 		rejected,
+		incidents,
 		readFn: () =>
 			readGameDiagnosticSessionFn({
 				fileCount: 1,
@@ -110,6 +135,59 @@ const createSessionFn = async (title: string, itemUid = "tree") => {
 		},
 	};
 };
+
+it.each([
+	"accessor",
+	"deep cause",
+	"empty identity",
+])("preserves the original installed fatal and incident with an unreadable %s", async (kind) => {
+	const owner = await createSessionFn("Tree", "tree", true);
+	try {
+		await owner.session.runFn(startFx());
+		const failure = new Error("Original product failure");
+		if (kind === "accessor") {
+			Object.defineProperty(failure, "ownerItemId", {
+				enumerable: true,
+				get: () => {
+					throw new Error("Unreadable relation");
+				},
+			});
+		} else if (kind === "deep cause") {
+			let cause: unknown = {
+				itemUid: "tree",
+			};
+			for (let depth = 0; depth < 15_000; depth += 1) {
+				cause = new Error("Nested cause", {
+					cause,
+				});
+			}
+			failure.cause = cause;
+		} else {
+			Object.assign(failure, {
+				itemId: "",
+			});
+		}
+		owner.session.failStopFn("tick", failure);
+		expect(owner.session.getFatalErrorFn()?.cause).toBe(failure);
+		expect(owner.rejected).toHaveLength(0);
+		expect(owner.accepted.map(({ event }) => event)).not.toContain("fatal-record-failed");
+		const report = owner.readFn();
+		if (report instanceof Error) throw report;
+		expect(report.failure).toMatchObject({
+			source: "tick",
+			error: {
+				cause: {
+					message: "Original product failure",
+				},
+			},
+			relatedItemsTruncated: true,
+		});
+		expect(owner.incidents).toHaveLength(1);
+		expect(owner.incidents[0]?.text.failure).toContain("Original product failure");
+	} finally {
+		await owner.closeFn();
+	}
+});
 
 it.each([
 	"t".repeat(300),

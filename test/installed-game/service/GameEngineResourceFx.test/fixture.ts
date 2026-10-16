@@ -8,6 +8,7 @@ import type { Game } from "~/installed-game/type/Game";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
+import type { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
 
 import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
 
@@ -86,7 +87,7 @@ export const makeResource = ({
 	);
 
 export const createHarness = (
-	createResourceFx: (packageId: string) => Effect.Effect<InstalledGameEngineResource, unknown>,
+	createResourceFx: createGameEngineResourceServiceFx.Dependencies["createResourceFx"],
 	clearSaveFx: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"] = () => Effect.void,
 ) => {
 	const runtime = ManagedRuntime.make(

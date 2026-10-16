@@ -41,17 +41,18 @@ export const createFilesystemEditorProjectRepositoryFx = Effect.fn(
 		projectsRoot,
 		states,
 	});
-	const readStateFx = (projectId: string) => {
-		const state = states.get(projectId);
-		return state === undefined
-			? Effect.fail(
-					new ProjectRepositoryError({
-						operation: "read-project",
-						message: `Editor project ${projectId} does not exist.`,
-					}),
-				)
-			: Effect.succeed(state);
-	};
+	const readStateFx = (projectId: string) =>
+		Effect.suspend(() => {
+			const state = states.get(projectId);
+			return state === undefined
+				? Effect.fail(
+						new ProjectRepositoryError({
+							operation: "read-project",
+							message: `Editor project ${projectId} does not exist.`,
+						}),
+					)
+				: Effect.succeed(state);
+		});
 	const commits = yield* createCommitOperationsFx({
 		operations,
 		readStateFx,

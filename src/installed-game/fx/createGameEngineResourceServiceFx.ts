@@ -23,6 +23,7 @@ import {
 } from "~/installed-game/service/GameEngineResourceFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import type { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 
 interface AcquisitionOwner {
 	readonly packageId: string;
@@ -33,6 +34,8 @@ interface AcquisitionOwner {
 	readonly result: Deferred.Deferred<InstalledGameEngineResource, unknown>;
 	fiber: Fiber.Fiber<InstalledGameEngineResource, unknown> | undefined;
 	resource: InstalledGameEngineResource | undefined;
+	/** Rollback may finish before cancellation joins the acquisition fiber. */
+	cleanupExit: Exit.Exit<void, unknown> | undefined;
 }
 
 interface LeaseRecord {
@@ -43,6 +46,8 @@ interface LeaseRecord {
 interface Cancellation {
 	readonly owner: AcquisitionOwner;
 	readonly completion: Deferred.Deferred<void, CriticalGameLifecycleError>;
+	/** Original cleanup settlement, captured before publishing the canonical ownership error. */
+	exit: Exit.Exit<void, unknown> | undefined;
 }
 
 interface Finalization {
@@ -104,16 +109,20 @@ type GameEngineResourceServiceState =
 			 * Controlled close may only observe that exact settled result.
 			 */
 			readonly finalization: Finalization | undefined;
+			/** Retained acquisition/cancellation cleanup result; later cleanup observes it without retry. */
+			readonly cleanupExit?: Exit.Exit<void, unknown>;
 	  };
 
 export namespace createGameEngineResourceServiceFx {
 	export interface Dependencies {
 		readonly clearSaveFx: (key: GameSaveStorage.Key) => Effect.Effect<void, unknown, never>;
 		/**
-		 * Creates the resource only. This service is the sole lifecycle lock owner.
+		 * Creates the resource and reports its own rollback through the supplied port.
+		 * This service is the sole lifecycle lock owner.
 		 */
 		readonly createResourceFx: (
 			packageId: string,
+			recordCleanupExitFx: acquireGameEngineResourceFx.RecordCleanupExitFx,
 		) => Effect.Effect<InstalledGameEngineResource, unknown, never>;
 	}
 }
@@ -427,6 +436,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 																: exit.cause,
 														}),
 											finalization: undefined,
+											cleanupExit: cancellation.exit,
 										},
 							);
 						}
@@ -437,6 +447,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 
 			const runCancellationFx = Effect.fn("GameEngineCancellationFx.runCancellationFx")(
 				(cancellation: Cancellation) =>
+					// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Joining acquisition, retaining its cleanup outcome and discarding a published provisional resource are one ordered cancellation boundary.
 					Effect.gen(function* () {
 						const owner = cancellation.owner;
 						if (owner.fiber !== undefined) {
@@ -457,6 +468,9 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										reason.error instanceof CriticalGameLifecycleError,
 								))
 						) {
+							cancellation.exit =
+								owner.cleanupExit ??
+								(Cause.hasDies(fiberExit.cause) ? fiberExit : undefined);
 							const failure = readExactCauseFailureFn(fiberExit.cause);
 							return yield* Effect.fail(
 								Option.isSome(failure) &&
@@ -475,6 +489,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 						const disposeExit = yield* Effect.exit(
 							Effect.suspend(() => resource.game.disposeWithoutSaveFx),
 						);
+						cancellation.exit = disposeExit;
 						if (Exit.isFailure(disposeExit)) {
 							const failure = readExactCauseFailureFn(disposeExit.cause);
 							return yield* Effect.fail(
@@ -519,6 +534,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 								const cancellation = {
 									owner,
 									completion,
+									exit: undefined,
 								} satisfies Cancellation;
 								yield* Ref.set(stateRef, {
 									_tag: "Cancelling",
@@ -612,6 +628,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 											_tag: "OwnershipFailed",
 											error: failure.value,
 											finalization: undefined,
+											cleanupExit: owner.cleanupExit,
 										}
 									: {
 											_tag: "BootstrapFailed",
@@ -642,25 +659,31 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 
 			const discardFailedResourceFx = Effect.fn(
 				"GameEngineAcquisitionFx.discardFailedResourceFx",
-			)((resource: InstalledGameEngineResource, cause: Cause.Cause<unknown>) =>
-				Effect.gen(function* () {
-					const disposeExit = yield* Effect.exit(
-						Effect.suspend(() => resource.game.disposeWithoutSaveFx),
-					);
-					const disposeFailure = Exit.isFailure(disposeExit)
-						? readExactCauseFailureFn(disposeExit.cause)
-						: Option.none();
-					return yield* Exit.isSuccess(disposeExit)
-						? Effect.failCause(cause)
-						: Effect.fail(
-								resource.markCriticalFailureFn(
-									"engine-ownership",
-									Option.isSome(disposeFailure)
-										? disposeFailure.value
-										: disposeExit.cause,
-								),
-							);
-				}),
+			)(
+				(
+					owner: AcquisitionOwner,
+					resource: InstalledGameEngineResource,
+					cause: Cause.Cause<unknown>,
+				) =>
+					Effect.gen(function* () {
+						const disposeExit = yield* Effect.exit(
+							Effect.suspend(() => resource.game.disposeWithoutSaveFx),
+						);
+						const disposeFailure = Exit.isFailure(disposeExit)
+							? readExactCauseFailureFn(disposeExit.cause)
+							: Option.none();
+						owner.cleanupExit = disposeExit;
+						return yield* Exit.isSuccess(disposeExit)
+							? Effect.failCause(cause)
+							: Effect.fail(
+									resource.markCriticalFailureFn(
+										"engine-ownership",
+										Option.isSome(disposeFailure)
+											? disposeFailure.value
+											: disposeExit.cause,
+									),
+								);
+					}),
 			);
 
 			const runAcquisitionFx = Effect.fn("GameEngineAcquisitionFx.runAcquisitionFx")(
@@ -670,7 +693,13 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 							// The operation Scope owns the factory fiber. Parent cancellation must first
 							// join it here so a completed resource reaches cleanup before interruption escapes.
 							const creating = yield* Effect.forkIn(
-								restoreFx(createResourceFx(owner.packageId)),
+								restoreFx(
+									createResourceFx(owner.packageId, (exit) =>
+										Effect.sync(() => {
+											owner.cleanupExit = exit;
+										}),
+									),
+								),
 								operationScope,
 								{
 									startImmediately: true,
@@ -691,13 +720,18 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 							}
 							const resource = creationExit.value;
 							if (Exit.isFailure(waitingExit)) {
-								return yield* discardFailedResourceFx(resource, waitingExit.cause);
+								return yield* discardFailedResourceFx(
+									owner,
+									resource,
+									waitingExit.cause,
+								);
 							}
 							const validatedExit = yield* Effect.exit(
 								restoreFx(validateResourceFx(owner, resource)),
 							);
 							if (Exit.isFailure(validatedExit)) {
 								return yield* discardFailedResourceFx(
+									owner,
 									resource,
 									validatedExit.cause,
 								);
@@ -801,6 +835,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										result,
 										fiber: undefined,
 										resource: undefined,
+										cleanupExit: undefined,
 									};
 									yield* Ref.set(stateRef, {
 										_tag: "Acquiring",
@@ -1324,17 +1359,20 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			)(
 				(exit: Exit.Exit<void, unknown>): Effect.Effect<void, unknown> =>
 					Effect.gen(function* () {
-						const remainingFx = retired ? shutdownFx() : Effect.void;
-						if (Exit.isSuccess(exit)) return yield* remainingFx;
 						const state = yield* withLifecycleLockFx(Ref.get(stateRef));
+						const cleanupExit =
+							state._tag === "OwnershipFailed" ? state.cleanupExit : undefined;
+						const remainingFx =
+							retired && cleanupExit === undefined ? shutdownFx() : Effect.void;
+						if (Exit.isSuccess(exit)) return yield* remainingFx;
 						const operationExit =
 							state._tag === "OwnershipFailed"
-								? (state.finalization?.exit ?? exit)
+								? (cleanupExit ?? state.finalization?.exit ?? exit)
 								: exit;
 						if (Exit.isSuccess(operationExit)) return yield* remainingFx;
 						const cause = operationExit.cause;
 						// Final-save rejection remains frozen and observable through the owner; cleanup defects must also reach Scope disposal.
-						return yield* Cause.hasDies(cause)
+						return yield* cleanupExit !== undefined || Cause.hasDies(cause)
 							? remainingFx.pipe(
 									Effect.exit,
 									Effect.flatMap((remainingExit) =>
@@ -1421,15 +1459,26 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										{
 											_tag: "OwnershipFailed",
 										},
-										(state) =>
-											retired && state.finalization !== undefined
-												? {
-														_tag: "Discard" as const,
-														resource: state.finalization.resource,
-													}
-												: {
-														_tag: "Done" as const,
-													},
+										(state) => {
+											if (
+												state.cleanupExit !== undefined &&
+												Exit.isFailure(state.cleanupExit)
+											) {
+												return {
+													_tag: "CleanupFailure" as const,
+													cause: state.cleanupExit.cause,
+												};
+											}
+											if (retired && state.finalization !== undefined) {
+												return {
+													_tag: "Discard" as const,
+													resource: state.finalization.resource,
+												};
+											}
+											return {
+												_tag: "Done" as const,
+											};
+										},
 									)
 									.exhaustive();
 							}),
@@ -1440,7 +1489,11 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										{
 											_tag: "Cancel",
 										},
-										(decision) => beginCancellationFx(decision.owner, true),
+										(decision) =>
+											beginCancellationFx(decision.owner, true).pipe(
+												Effect.exit,
+												Effect.flatMap(settleShutdownOperationFx),
+											),
 									)
 									.with(
 										{
@@ -1508,6 +1561,12 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 													),
 												),
 											),
+									)
+									.with(
+										{
+											_tag: "CleanupFailure",
+										},
+										(decision) => Effect.failCause(decision.cause),
 									)
 									.with(
 										{

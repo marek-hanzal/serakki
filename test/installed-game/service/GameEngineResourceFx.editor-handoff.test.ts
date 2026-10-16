@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 
-import { createHarness, makeResource } from "./GameEngineResourceFx.test/fixture";
+import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
 
 describe("GameEngineResourceFx / Editor handoff", () => {
 	it("returns an active Game to its save route and joins in-flight finalization", async () => {
@@ -85,5 +85,7 @@ describe("GameEngineResourceFx / Editor handoff", () => {
 		await expect(harness.current()).rejects.toBe(failure);
 		await expect(harness.prepareEditorHandoff()).rejects.toBe(failure);
 		await lease.close();
+		await expect(harness.runtime.dispose()).rejects.toBe(disposalFailure);
+		runtimes.splice(runtimes.indexOf(harness.runtime), 1);
 	});
 });

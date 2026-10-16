@@ -10,48 +10,80 @@ import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/G
 
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 const diagnosticCollectionLimit = 100;
+const relatedItemDepthLimit = 32;
+const relatedItemEntryLimit = 10_000;
 
-const readRuntimeItemIdsFn = (value: unknown, ids: Set<string>, seen = new WeakSet<object>()) => {
-	if (value === null || typeof value !== "object" || seen.has(value)) return;
-	seen.add(value);
-	if (value instanceof Error && "cause" in value) {
-		readRuntimeItemIdsFn(value.cause, ids, seen);
-	}
-	if (value instanceof AggregateError) {
-		for (const error of value.errors) readRuntimeItemIdsFn(error, ids, seen);
-	}
-	if (Array.isArray(value)) {
-		for (const entry of value) readRuntimeItemIdsFn(entry, ids, seen);
-		return;
-	}
-	for (const [key, entry] of Object.entries(value)) {
-		if (typeof entry === "string" && (key === "itemId" || key.endsWith("ItemId"))) {
-			ids.add(entry);
-		}
-		readRuntimeItemIdsFn(entry, ids, seen);
-	}
+type RelatedItemIds = {
+	readonly runtimeIds: Set<string>;
+	readonly itemUids: Set<string>;
+	remaining: number;
+	truncated: boolean;
 };
 
-const readItemUidsFn = (value: unknown, ids: Set<string>, seen = new WeakSet<object>()) => {
+const readRelatedItemIdsFn = (
+	value: unknown,
+	result: RelatedItemIds,
+	depth = 0,
+	seen = new WeakSet<object>(),
+) => {
 	if (value === null || typeof value !== "object" || seen.has(value)) return;
-	seen.add(value);
-	if (value instanceof Error && "cause" in value) {
-		readItemUidsFn(value.cause, ids, seen);
-	}
-	if (value instanceof AggregateError) {
-		for (const error of value.errors) readItemUidsFn(error, ids, seen);
-	}
-	if (Array.isArray(value)) {
-		for (const entry of value) readItemUidsFn(entry, ids, seen);
+	if (depth >= relatedItemDepthLimit || result.remaining === 0) {
+		result.truncated = true;
 		return;
 	}
-	for (const [key, entry] of Object.entries(value)) {
-		if (typeof entry === "string" && (key === "itemUid" || key.endsWith("ItemUid"))) {
-			ids.add(entry);
+	seen.add(value);
+	try {
+		const readPropertyFn = (key: PropertyKey, identify: boolean, enumerableOnly = false) => {
+			if (result.remaining === 0) {
+				result.truncated = true;
+				return false;
+			}
+			result.remaining -= 1;
+			const descriptor = Object.getOwnPropertyDescriptor(value, key);
+			if (descriptor === undefined) return true;
+			if (typeof key !== "string" || (enumerableOnly && !descriptor.enumerable)) return true;
+			if (!("value" in descriptor)) {
+				result.truncated = true;
+				return true;
+			}
+			const entry: unknown = descriptor.value;
+			if (identify && typeof entry === "string") {
+				const isRuntimeId = key === "itemId" || key.endsWith("ItemId");
+				const isItemUid = key === "itemUid" || key.endsWith("ItemUid");
+				if (isRuntimeId || isItemUid) {
+					const identity = IdSchema.safeParse(entry);
+					if (!identity.success) result.truncated = true;
+					else if (isRuntimeId) result.runtimeIds.add(identity.data);
+					else result.itemUids.add(identity.data);
+				}
+			}
+			readRelatedItemIdsFn(entry, result, depth + 1, seen);
+			return true;
+		};
+		// Error links are normally non-enumerable and precede custom fields. Reading
+		// descriptors avoids executing unknown accessors while retaining complete IDs.
+		if (value instanceof Error) readPropertyFn("cause", false);
+		if (value instanceof AggregateError) readPropertyFn("errors", false);
+		if (Array.isArray(value)) {
+			const length: unknown = Object.getOwnPropertyDescriptor(value, "length")?.value;
+			if (typeof length !== "number") {
+				result.truncated = true;
+				return;
+			}
+			for (let index = 0; index < length; index += 1) {
+				if (!readPropertyFn(String(index), false)) break;
+			}
+			return;
 		}
-		readItemUidsFn(entry, ids, seen);
+		for (const key of Reflect.ownKeys(value)) {
+			if (!readPropertyFn(key, true, true)) break;
+		}
+	} catch {
+		// Proxy reflection can fail too; diagnostic evidence must not replace fatal truth.
+		result.truncated = true;
 	}
 };
 
@@ -67,12 +99,15 @@ const readRelatedItemsResultFn = ({
 	readonly items: GameDiagnosticItemReferenceSchema.Type[];
 	readonly truncated: boolean;
 } => {
-	const runtimeIds = new Set<string>();
-	const itemUids = new Set<string>();
-	readRuntimeItemIdsFn(value, runtimeIds);
-	readItemUidsFn(value, itemUids);
+	const identities: RelatedItemIds = {
+		runtimeIds: new Set<string>(),
+		itemUids: new Set<string>(),
+		remaining: relatedItemEntryLimit,
+		truncated: false,
+	};
+	readRelatedItemIdsFn(value, identities);
 	const references: GameDiagnosticItemReferenceSchema.Type[] = [];
-	for (const runtimeItemId of runtimeIds) {
+	for (const runtimeItemId of identities.runtimeIds) {
 		if (references.length === diagnosticCollectionLimit) {
 			return {
 				items: references,
@@ -96,7 +131,7 @@ const readRelatedItemsResultFn = ({
 					],
 		),
 	);
-	for (const itemUid of itemUids) {
+	for (const itemUid of identities.itemUids) {
 		if (referencedDefinitions.has(itemUid)) continue;
 		if (references.length === diagnosticCollectionLimit) {
 			return {
@@ -115,7 +150,7 @@ const readRelatedItemsResultFn = ({
 	}
 	return {
 		items: references,
-		truncated: false,
+		truncated: identities.truncated,
 	};
 };
 

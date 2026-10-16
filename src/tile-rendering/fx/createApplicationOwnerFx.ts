@@ -15,11 +15,6 @@ export namespace createApplicationOwnerFx {
 const maximumResolution = 2;
 const hostGenerations = new WeakMap<HTMLElement, number>();
 
-// Serakki owns rendering explicitly. Pixi's Event/Scheduler systems may register
-// listeners here, but must never auto-start a process-wide idle RAF.
-Ticker.system.autoStart = false;
-Ticker.system.stop();
-
 /**
  * Acquires one explicitly rendered Pixi application and its complete DOM/resize lifecycle.
  *
@@ -29,6 +24,10 @@ Ticker.system.stop();
  */
 export const createApplicationOwnerFx = Effect.fn("createApplicationOwnerFx")(
 	({ host, reportCriticalFailureFn }: createApplicationOwnerFx.Props) => {
+		// Native acquisition owns Pixi's process scheduler policy before init can add listeners.
+		// Scene disposal never restores an idle auto-starting ticker.
+		Ticker.system.autoStart = false;
+		Ticker.system.stop();
 		const app = new Application();
 		const hostGeneration = (hostGenerations.get(host) ?? 0) + 1;
 		hostGenerations.set(host, hostGeneration);
