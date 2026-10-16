@@ -71,7 +71,6 @@ import { Route as DesktopGamePackageIdRouteImport } from "./@routes/desktop/game
 import { Route as DesktopStudioIndexRouteImport } from "./@routes/desktop/studio/index"
 import { Route as DesktopStudioProjectIdRouteImport } from "./@routes/desktop/studio/$projectId"
 import { Route as EditorDemoStudioProjectIdRouteImport } from "./@routes/editor-demo/studio/$projectId"
-import { Route as MyClaimLicenseRouteImport } from "./@routes/my/claim/$license"
 import { Route as MyDashboardIndexRouteImport } from "./@routes/my/dashboard.index"
 import { Route as MyDashboardCatalogRouteImport } from "./@routes/my/dashboard.catalog"
 import { Route as MyDashboardGamesRouteImport } from "./@routes/my/dashboard.games"
@@ -114,11 +113,6 @@ import { Route as EditorDemoStudioProjectIdNotesRouteImport } from "./@routes/ed
 import { Route as EditorDemoStudioProjectIdProjectRouteImport } from "./@routes/editor-demo/studio/$projectId/project"
 import { Route as EditorDemoStudioProjectIdSfxRouteImport } from "./@routes/editor-demo/studio/$projectId/sfx"
 import { Route as EditorDemoStudioProjectIdTemplatesRouteImport } from "./@routes/editor-demo/studio/$projectId/templates"
-import { Route as MyClaimLicenseIndexRouteImport } from "./@routes/my/claim/$license/index"
-import { Route as MyClaimLicenseAddedRouteImport } from "./@routes/my/claim/$license/added"
-import { Route as MyClaimLicenseMissingRouteImport } from "./@routes/my/claim/$license/missing"
-import { Route as MyClaimLicenseOwnedRouteImport } from "./@routes/my/claim/$license/owned"
-import { Route as MyClaimLicenseUnavailableRouteImport } from "./@routes/my/claim/$license/unavailable"
 import { Route as MyGamePackageIdIndexRouteImport } from "./@routes/my/game/$packageId/index"
 import { Route as MyGamePackageIdBoardRouteImport } from "./@routes/my/game/$packageId/board"
 import { Route as MyGamePackageIdCheatsRouteImport } from "./@routes/my/game/$packageId/cheats"
@@ -600,11 +594,6 @@ const EditorDemoStudioProjectIdRoute =
     path: "/$projectId",
     getParentRoute: () => EditorDemoStudioRoute,
   } as any)
-const MyClaimLicenseRoute = MyClaimLicenseRouteImport.update({
-  id: "/claim/$license",
-  path: "/claim/$license",
-  getParentRoute: () => MyRoute,
-} as any)
 const MyDashboardIndexRoute = MyDashboardIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -848,32 +837,6 @@ const EditorDemoStudioProjectIdTemplatesRoute =
     id: "/templates",
     path: "/templates",
     getParentRoute: () => EditorDemoStudioProjectIdRoute,
-  } as any)
-const MyClaimLicenseIndexRoute = MyClaimLicenseIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => MyClaimLicenseRoute,
-} as any)
-const MyClaimLicenseAddedRoute = MyClaimLicenseAddedRouteImport.update({
-  id: "/added",
-  path: "/added",
-  getParentRoute: () => MyClaimLicenseRoute,
-} as any)
-const MyClaimLicenseMissingRoute = MyClaimLicenseMissingRouteImport.update({
-  id: "/missing",
-  path: "/missing",
-  getParentRoute: () => MyClaimLicenseRoute,
-} as any)
-const MyClaimLicenseOwnedRoute = MyClaimLicenseOwnedRouteImport.update({
-  id: "/owned",
-  path: "/owned",
-  getParentRoute: () => MyClaimLicenseRoute,
-} as any)
-const MyClaimLicenseUnavailableRoute =
-  MyClaimLicenseUnavailableRouteImport.update({
-    id: "/unavailable",
-    path: "/unavailable",
-    getParentRoute: () => MyClaimLicenseRoute,
   } as any)
 const MyGamePackageIdIndexRoute = MyGamePackageIdIndexRouteImport.update({
   id: "/",
@@ -1942,7 +1905,6 @@ export interface FileRoutesByFullPath {
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdRouteWithChildren
-  "/my/claim/$license": typeof MyClaimLicenseRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/dashboard/games": typeof MyDashboardGamesRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
@@ -1982,10 +1944,6 @@ export interface FileRoutesByFullPath {
   "/editor-demo/studio/$projectId/project": typeof EditorDemoStudioProjectIdProjectRouteWithChildren
   "/editor-demo/studio/$projectId/sfx": typeof EditorDemoStudioProjectIdSfxRouteWithChildren
   "/editor-demo/studio/$projectId/templates": typeof EditorDemoStudioProjectIdTemplatesRouteWithChildren
-  "/my/claim/$license/added": typeof MyClaimLicenseAddedRoute
-  "/my/claim/$license/missing": typeof MyClaimLicenseMissingRoute
-  "/my/claim/$license/owned": typeof MyClaimLicenseOwnedRoute
-  "/my/claim/$license/unavailable": typeof MyClaimLicenseUnavailableRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
@@ -2003,7 +1961,6 @@ export interface FileRoutesByFullPath {
   "/desktop/settings/": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId/": typeof EditorDemoStudioProjectIdIndexRoute
-  "/my/claim/$license/": typeof MyClaimLicenseIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
   "/my/studio/$projectId/": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
@@ -2228,10 +2185,6 @@ export interface FileRoutesByTo {
   "/desktop/studio/$projectId/notes": typeof DesktopStudioProjectIdNotesRoute
   "/editor-demo/studio/$projectId/build": typeof EditorDemoStudioProjectIdBuildRoute
   "/editor-demo/studio/$projectId/notes": typeof EditorDemoStudioProjectIdNotesRoute
-  "/my/claim/$license/added": typeof MyClaimLicenseAddedRoute
-  "/my/claim/$license/missing": typeof MyClaimLicenseMissingRoute
-  "/my/claim/$license/owned": typeof MyClaimLicenseOwnedRoute
-  "/my/claim/$license/unavailable": typeof MyClaimLicenseUnavailableRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
@@ -2240,7 +2193,6 @@ export interface FileRoutesByTo {
   "/desktop/settings": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdIndexRoute
-  "/my/claim/$license": typeof MyClaimLicenseIndexRoute
   "/my/game/$packageId": typeof MyGamePackageIdIndexRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
@@ -2444,7 +2396,6 @@ export interface FileRoutesById {
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdRouteWithChildren
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdRouteWithChildren
-  "/my/claim/$license": typeof MyClaimLicenseRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/dashboard/games": typeof MyDashboardGamesRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
@@ -2485,10 +2436,6 @@ export interface FileRoutesById {
   "/editor-demo/studio/$projectId/project": typeof EditorDemoStudioProjectIdProjectRouteWithChildren
   "/editor-demo/studio/$projectId/sfx": typeof EditorDemoStudioProjectIdSfxRouteWithChildren
   "/editor-demo/studio/$projectId/templates": typeof EditorDemoStudioProjectIdTemplatesRouteWithChildren
-  "/my/claim/$license/added": typeof MyClaimLicenseAddedRoute
-  "/my/claim/$license/missing": typeof MyClaimLicenseMissingRoute
-  "/my/claim/$license/owned": typeof MyClaimLicenseOwnedRoute
-  "/my/claim/$license/unavailable": typeof MyClaimLicenseUnavailableRoute
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
@@ -2506,7 +2453,6 @@ export interface FileRoutesById {
   "/desktop/_launcher/settings/": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId/": typeof EditorDemoStudioProjectIdIndexRoute
-  "/my/claim/$license/": typeof MyClaimLicenseIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
   "/my/studio/$projectId/": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/_scene/board": typeof DesktopGamePackageIdSceneBoardRoute
@@ -2725,7 +2671,6 @@ export interface FileRouteTypes {
     | "/desktop/game/$packageId"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
-    | "/my/claim/$license"
     | "/my/dashboard/catalog"
     | "/my/dashboard/games"
     | "/my/game/$packageId"
@@ -2765,10 +2710,6 @@ export interface FileRouteTypes {
     | "/editor-demo/studio/$projectId/project"
     | "/editor-demo/studio/$projectId/sfx"
     | "/editor-demo/studio/$projectId/templates"
-    | "/my/claim/$license/added"
-    | "/my/claim/$license/missing"
-    | "/my/claim/$license/owned"
-    | "/my/claim/$license/unavailable"
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
@@ -2786,7 +2727,6 @@ export interface FileRouteTypes {
     | "/desktop/settings/"
     | "/desktop/studio/$projectId/"
     | "/editor-demo/studio/$projectId/"
-    | "/my/claim/$license/"
     | "/my/game/$packageId/"
     | "/my/studio/$projectId/"
     | "/desktop/game/$packageId/board"
@@ -3011,10 +2951,6 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/notes"
     | "/editor-demo/studio/$projectId/build"
     | "/editor-demo/studio/$projectId/notes"
-    | "/my/claim/$license/added"
-    | "/my/claim/$license/missing"
-    | "/my/claim/$license/owned"
-    | "/my/claim/$license/unavailable"
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
@@ -3023,7 +2959,6 @@ export interface FileRouteTypes {
     | "/desktop/settings"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
-    | "/my/claim/$license"
     | "/my/game/$packageId"
     | "/my/studio/$projectId"
     | "/desktop/game/$packageId/board"
@@ -3226,7 +3161,6 @@ export interface FileRouteTypes {
     | "/desktop/game/$packageId"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
-    | "/my/claim/$license"
     | "/my/dashboard/catalog"
     | "/my/dashboard/games"
     | "/my/game/$packageId"
@@ -3267,10 +3201,6 @@ export interface FileRouteTypes {
     | "/editor-demo/studio/$projectId/project"
     | "/editor-demo/studio/$projectId/sfx"
     | "/editor-demo/studio/$projectId/templates"
-    | "/my/claim/$license/added"
-    | "/my/claim/$license/missing"
-    | "/my/claim/$license/owned"
-    | "/my/claim/$license/unavailable"
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
@@ -3288,7 +3218,6 @@ export interface FileRouteTypes {
     | "/desktop/_launcher/settings/"
     | "/desktop/studio/$projectId/"
     | "/editor-demo/studio/$projectId/"
-    | "/my/claim/$license/"
     | "/my/game/$packageId/"
     | "/my/studio/$projectId/"
     | "/desktop/game/$packageId/_scene/board"
@@ -3914,13 +3843,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof EditorDemoStudioProjectIdRouteImport
       parentRoute: typeof EditorDemoStudioRoute
     }
-    "/my/claim/$license": {
-      id: "/my/claim/$license"
-      path: "/claim/$license"
-      fullPath: "/my/claim/$license"
-      preLoaderRoute: typeof MyClaimLicenseRouteImport
-      parentRoute: typeof MyRoute
-    }
     "/my/dashboard/": {
       id: "/my/dashboard/"
       path: "/"
@@ -4214,41 +4136,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/editor-demo/studio/$projectId/templates"
       preLoaderRoute: typeof EditorDemoStudioProjectIdTemplatesRouteImport
       parentRoute: typeof EditorDemoStudioProjectIdRoute
-    }
-    "/my/claim/$license/": {
-      id: "/my/claim/$license/"
-      path: "/"
-      fullPath: "/my/claim/$license/"
-      preLoaderRoute: typeof MyClaimLicenseIndexRouteImport
-      parentRoute: typeof MyClaimLicenseRoute
-    }
-    "/my/claim/$license/added": {
-      id: "/my/claim/$license/added"
-      path: "/added"
-      fullPath: "/my/claim/$license/added"
-      preLoaderRoute: typeof MyClaimLicenseAddedRouteImport
-      parentRoute: typeof MyClaimLicenseRoute
-    }
-    "/my/claim/$license/missing": {
-      id: "/my/claim/$license/missing"
-      path: "/missing"
-      fullPath: "/my/claim/$license/missing"
-      preLoaderRoute: typeof MyClaimLicenseMissingRouteImport
-      parentRoute: typeof MyClaimLicenseRoute
-    }
-    "/my/claim/$license/owned": {
-      id: "/my/claim/$license/owned"
-      path: "/owned"
-      fullPath: "/my/claim/$license/owned"
-      preLoaderRoute: typeof MyClaimLicenseOwnedRouteImport
-      parentRoute: typeof MyClaimLicenseRoute
-    }
-    "/my/claim/$license/unavailable": {
-      id: "/my/claim/$license/unavailable"
-      path: "/unavailable"
-      fullPath: "/my/claim/$license/unavailable"
-      preLoaderRoute: typeof MyClaimLicenseUnavailableRouteImport
-      parentRoute: typeof MyClaimLicenseRoute
     }
     "/my/game/$packageId/": {
       id: "/my/game/$packageId/"
@@ -6954,32 +6841,11 @@ const MyStudioRouteWithChildren = MyStudioRoute._addFileChildren(
   MyStudioRouteChildren,
 )
 
-interface MyClaimLicenseRouteChildren {
-  MyClaimLicenseAddedRoute: typeof MyClaimLicenseAddedRoute
-  MyClaimLicenseMissingRoute: typeof MyClaimLicenseMissingRoute
-  MyClaimLicenseOwnedRoute: typeof MyClaimLicenseOwnedRoute
-  MyClaimLicenseUnavailableRoute: typeof MyClaimLicenseUnavailableRoute
-  MyClaimLicenseIndexRoute: typeof MyClaimLicenseIndexRoute
-}
-
-const MyClaimLicenseRouteChildren: MyClaimLicenseRouteChildren = {
-  MyClaimLicenseAddedRoute: MyClaimLicenseAddedRoute,
-  MyClaimLicenseMissingRoute: MyClaimLicenseMissingRoute,
-  MyClaimLicenseOwnedRoute: MyClaimLicenseOwnedRoute,
-  MyClaimLicenseUnavailableRoute: MyClaimLicenseUnavailableRoute,
-  MyClaimLicenseIndexRoute: MyClaimLicenseIndexRoute,
-}
-
-const MyClaimLicenseRouteWithChildren = MyClaimLicenseRoute._addFileChildren(
-  MyClaimLicenseRouteChildren,
-)
-
 interface MyRouteChildren {
   MyDashboardRoute: typeof MyDashboardRouteWithChildren
   MyGameRoute: typeof MyGameRouteWithChildren
   MyStudioRoute: typeof MyStudioRouteWithChildren
   MyIndexRoute: typeof MyIndexRoute
-  MyClaimLicenseRoute: typeof MyClaimLicenseRouteWithChildren
 }
 
 const MyRouteChildren: MyRouteChildren = {
@@ -6987,7 +6853,6 @@ const MyRouteChildren: MyRouteChildren = {
   MyGameRoute: MyGameRouteWithChildren,
   MyStudioRoute: MyStudioRouteWithChildren,
   MyIndexRoute: MyIndexRoute,
-  MyClaimLicenseRoute: MyClaimLicenseRouteWithChildren,
 }
 
 const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)

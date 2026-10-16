@@ -65,7 +65,7 @@ function readHomeMarkdownFn(
 		homeProductFacts.playActions.join(" "),
 		"Serakki is a data-driven economy game for browser and desktop. Combine items on a Board, discover recipes and run production. The website includes interactive Board, production and Editor previews; these require JavaScript. The native desktop game is a separate application.",
 		"## Serakki Mini",
-		"Serakki Mini is free to claim for an online account or download for Windows, Mac and Linux. The download plays offline and does not include the Editor.",
+		"Serakki Mini is available as a free download for Windows, Mac and Linux. It plays offline and does not include the Editor. The online account dashboard provides access to the game catalog.",
 		homeProductFacts.miniBoundary,
 		"## The full Serakki game",
 		homeProductFacts.experienceDescription
@@ -88,7 +88,7 @@ function readHomeMarkdownFn(
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Play online",
-		`[Claim Serakki Mini](${siteIdentity.origin}/my/claim/serakki-mini). [Create a free account](${siteIdentity.origin}/register) or [sign in](${siteIdentity.origin}/login). The full Serakki game requires a paid licence.`,
+		`[Browse games](${siteIdentity.origin}/my/dashboard/catalog). [Create a free account](${siteIdentity.origin}/register) or [sign in](${siteIdentity.origin}/login). The full Serakki game requires a paid licence.`,
 		"## Download Serakki Mini",
 		`${serakkiLicense.downloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/legal/license).`,
 		miniDownloadPlatforms

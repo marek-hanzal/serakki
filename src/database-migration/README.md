@@ -1,12 +1,16 @@
 # Hosted SQL migrations
 
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
-registry. The pre-release baseline targets fresh databases; removing the old
-payload tables requires a deliberate database reset, not a removal migration or
-compatibility reader. The current registry contains seven migrations, `0001-license`
-through `0007-stripe`, for account access, request admission and billing identity.
-Projects, resources, saves, preferences and incidents live in private account-scoped
-S3 storage.
+registry. The pre-release baseline contains five migrations, `0001-role` through
+`0005-stripe`, for account roles, Terms acceptance, request admission and billing
+identity. Projects, resources, saves, preferences and incidents live in private
+account-scoped S3 storage. Product definitions and licenses belong to Stripe;
+PostgreSQL contains no product catalogue or user license assignments.
+
+A fresh database receives this baseline. Existing databases must be aligned
+explicitly before running a rewritten pre-release baseline; the runner never
+resets schemas or silently repairs migration history. The Neon-managed `neon_auth`
+schema remains provider-owned and supplies the user foreign-key target.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
 typed query shape. [`../database/fx/withDatabaseTransactionFx.ts`](../database/fx/withDatabaseTransactionFx.ts)
@@ -16,42 +20,22 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 
 | Table | Owner |
 | --- | --- |
-| `license`, `user_license` | Resource identities and individual users' access windows |
 | `role`, `user_role` | Application roles and explicit user memberships |
 | `user_terms` | Original Terms acceptance time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
-Application identifiers cross PostgreSQL as JSON-encoded text, preserving NUL
-and unpaired UTF-16. Managed Auth references remain native UUIDs. Query types do
-not replace canonical domain validation or introduce a second gameplay model.
+Role identities cross PostgreSQL as JSON-encoded text, preserving NUL and
+unpaired UTF-16. Their account references remain native managed-Auth UUIDs.
+Stripe Customer IDs are ordinary text. These rows contain account and admission
+metadata, never game definitions, storage catalogues or application payloads.
 
-`0001-license` adds a minimal catalog: `license.id` is the exact resource identity,
-stored as JSON text. `user_license` contains only `user`, `license`, `from` and
-`to`; its primary key admits one assignment per user/resource. `user` is a native
-UUID referencing managed `neon_auth.user.id`, not a JSON-encoded application ID.
-Deleting an Auth user cascades only that user's assignments; a referenced catalog
-entry cannot be deleted. Terraform waits for Auth provisioning before migrations.
-
-`0002-license-seed` adds the resource identities `serakki`, `serakki-mini` and
-`studio` to the catalog. It creates no user assignments.
-
-[`LicenseGrantSchema`](../license/schema/LicenseGrantSchema.ts) owns the input
-window. Nullable `timestamptz` bounds are unbounded when null; `from` is inclusive
-and `to` exclusive. Both schema validation and a database constraint require
-`from < to` when both exist. The catalog has no seasons or time bounds.
-[`assignLicenseFx`](../license/fx/assignLicenseFx.ts) atomically replaces the entire
-window for a user/resource pair; it neither creates users nor invents catalog
-resources. [`readUserLicensesFx`](../license/fx/readUserLicensesFx.ts) reads current
-active assignments using the injected Clock, without a cached active flag or cron.
-These operations are preparation only: registration, API authorization, player
-isolation, automatic free grants and Pack protection are not connected to them yet.
-
-`0003-role` creates `role(id)` and `user_role(user, role)`, without time bounds or
+`0001-role` creates `role(id)` and `user_role(user, role)`, without time bounds or
 role hierarchy. The user is a native Auth UUID; the role is a JSON-encoded exact
-identity, with the same foreign-key deletion policy as licenses. `0004-role-seed`
-adds `root` and `user` to the catalog and assigns neither to any account.
+identity. Auth deletion cascades only that account's memberships; referenced role
+identities cannot be deleted. `0002-role-seed`
+adds the `root` and `user` identities and assigns neither to any account.
 [`assignRoleFx`](../role/fx/assignRoleFx.ts) adds one explicit membership
 idempotently. [`readUserRolesFx`](../role/fx/readUserRolesFx.ts) queries current
 memberships without defaults or a cache. Registration explicitly assigns `user`
@@ -59,21 +43,21 @@ after verifying a live managed-Auth session; retries preserve other memberships.
 Roles grant no licenses. Product API authorization, official-project ownership
 and a root dashboard remain separate work.
 
-`0005-user-terms` adds `user_terms(user, at)`. Registration completes the
+`0003-user-terms` adds `user_terms(user, at)`. Registration completes the
 verified user's signed email-bound acceptance and fixed `user` membership in one
 transaction. The user primary key retains the first acceptance time on retry;
 Auth deletion cascades the account's acceptance row. Migrations create no
 acceptance records. Document versions remain presentation metadata from `TERMS.md`;
 registration neither records nor compares them.
 
-`0006-rate-limit` adds `rate_limit(user, expiresAt, requests)` and an expiry index.
+`0004-rate-limit` adds `rate_limit(user, expiresAt, requests)` and an expiry index.
 The native Auth UUID primary key bounds each account to one reused window;
 Auth deletion cascades its row. Runtime admission atomically consumes the shared
 300/minute budget using PostgreSQL time. New windows delete at most 100 rows whose
 last window expired over a day ago, without a cron or runtime DDL. This table
 contains admission metadata only, never project or save payloads.
 
-`0007-stripe` adds `stripe(user, customer)`. The native Auth UUID primary key admits
+`0005-stripe` adds `stripe(user, customer)`. The native Auth UUID primary key admits
 at most one Customer per account; the unique, non-null text `customer` prevents
 sharing a Stripe Customer across accounts. Auth deletion cascades only the local
 association; it does not delete anything in Stripe. An account can exist without
@@ -119,7 +103,7 @@ The selected local role needs `CREATEDB`. Each fixture owns a minimal
 `neon_auth.user(id uuid)` target as well as its application tables; this checks the
 real cross-schema FK without sharing Auth rows or running an authentication service.
 The compiled-runner tests prove fresh/concurrent/repeated admission, retained
-rows, and rollback plus nonzero exit on DDL failure. Account suites protect exact identities and grant/registration settlement;
+rows, and rollback plus nonzero exit on DDL failure. Account suites protect exact role identities and registration settlement;
 portable persistence suites protect authoring files and save slots.
 The Stripe suite protects exclusive account/Customer ownership under concurrent
 inserts and account-scoped cleanup through the managed Auth foreign key.

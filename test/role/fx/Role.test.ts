@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { migrateDatabaseFx } from "~/database-migration/fx/migrateDatabaseFx";
-import { readUserLicensesFx } from "~/license/fx/readUserLicensesFx";
 import { assignRoleFx } from "~/role/fx/assignRoleFx";
 import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
@@ -19,7 +18,7 @@ const createFixtureFx = Effect.gen(function* () {
 			other,
 		]),
 	);
-	// Accounts already exist when seeds run; catalog preparation must not promote them.
+	// Accounts already exist when seeds run; role preparation must not promote them.
 	yield* migrateDatabaseFx(connection.database);
 	return {
 		...connection,
@@ -87,12 +86,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted role grants", ()
 					).toEqual([
 						"user",
 					]);
-					expect(
-						yield* readUserLicensesFx({
-							database,
-							user,
-						}),
-					).toEqual([]);
 					yield* Effect.tryPromise(() =>
 						database
 							.deleteFrom("user_role")

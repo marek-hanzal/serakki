@@ -70,17 +70,16 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 								expect((await invokeServerRouteTestFn(Route, request)).status).toBe(
 									200,
 								);
-								for (const [operation, input] of [
-									[
-										fixture.licenses.licenseClaimFn,
+								const catalogRequestFn = () =>
+									fixture.invokeFn(
+										fixture.catalogFns.packCatalogFn,
 										{
-											license: "serakki-mini",
+											url: "https://unknown.example.test",
 										},
-									],
-								] as const)
-									expect((await fixture.invokeFn(operation, input)).status).toBe(
-										200,
+										fixture.requestFn("GET"),
 									);
+								// Admission spends the shared budget before the catalog rejects its source.
+								expect((await catalogRequestFn()).status).toBe(400);
 								expect(signFx).not.toHaveBeenCalled();
 								expect(
 									(
@@ -105,19 +104,11 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 									})
 									.where("user", "=", user)
 									.execute();
-								expect(
-									(
-										await fixture.invokeFn(fixture.licenses.licenseClaimFn, {
-											license: "serakki-mini",
-										})
-									).status,
-								).toBe(200);
+								expect((await catalogRequestFn()).status).toBe(400);
 								const responses = [
 									await invokeServerRouteTestFn(Route, request),
 									await invokeServerRouteTestFn(FilesRoute, fileRequestFn()),
-									await fixture.invokeFn(fixture.licenses.licenseClaimFn, {
-										license: "studio",
-									}),
+									await catalogRequestFn(),
 									await fixture.invokeFn(fixture.saves.savesWriteFn, {
 										packageId: "synthetic",
 										bytes: new Uint8Array([
@@ -150,27 +141,11 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 								}
 								expect(signFx).not.toHaveBeenCalled();
 								expect(
-									(
-										await database
-											.selectFrom("user_license")
-											.selectAll()
-											.execute()
-									).map((row) => row.license),
-								).toEqual([
-									JSON.stringify("serakki-mini"),
-								]);
-								expect(
 									await database.selectFrom("user_terms").selectAll().execute(),
 								).toEqual([]);
 								// A caller-provided ID never chooses the counter; only the next verified session can change it.
 								fixture.state.user = other;
-								expect(
-									(
-										await fixture.invokeFn(fixture.licenses.licenseClaimFn, {
-											license: "serakki-mini",
-										})
-									).status,
-								).toBe(200);
+								expect((await catalogRequestFn()).status).toBe(400);
 								expect(
 									(
 										await database

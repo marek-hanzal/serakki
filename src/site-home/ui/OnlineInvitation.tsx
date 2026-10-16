@@ -36,17 +36,14 @@ export function OnlineInvitation({ fullGameHref }: { readonly fullGameHref: stri
 				<article>
 					<h3>Serakki Mini</h3>
 					<p>
-						Free to claim. Yours to explore. Add Mini to your account and start with its
-						own world of combinations and discoveries.
+						Mini has its own world of combinations and discoveries. Explore the games
+						available in the catalog.
 					</p>
 					<Link
 						className="home-online-claim"
-						to="/my/claim/$license"
-						params={{
-							license: "serakki-mini",
-						}}
+						to="/my/dashboard/catalog"
 					>
-						Claim Mini
+						Browse games
 						<ArrowUpRight />
 					</Link>
 				</article>

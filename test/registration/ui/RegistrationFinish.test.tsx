@@ -28,7 +28,7 @@ const router = createRouter({
 function Completion() {
 	useRegistrationFinishController({
 		search: {
-			return: "/my/claim/serakki-mini",
+			return: "/my/dashboard/catalog",
 		},
 	});
 	return null;
@@ -41,7 +41,7 @@ const view = (
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 afterEach(() => vi.clearAllMocks());
 
-it("continues to the claim only after account setup succeeds and sends failures to a dedicated retry page", async () => {
+it("continues to the catalog only after account setup succeeds and sends failures to a dedicated retry page", async () => {
 	const container = document.createElement("div");
 	const root = createRoot(container);
 	rpc.completeFn.mockRejectedValueOnce(new Error("Role grant unavailable"));
@@ -50,7 +50,7 @@ it("continues to the claim only after account setup succeeds and sends failures 
 		expect(rpc.navigateFn).toHaveBeenCalledWith({
 			to: "/register/setup-failed",
 			search: {
-				return: "/my/claim/serakki-mini",
+				return: "/my/dashboard/catalog",
 			},
 			replace: true,
 		});
@@ -62,7 +62,7 @@ it("continues to the claim only after account setup succeeds and sends failures 
 		await act(() => root.render(null));
 		await act(() => root.render(view));
 		expect(rpc.navigateFn).toHaveBeenCalledWith({
-			href: `${window.location.origin}/my/claim/serakki-mini`,
+			href: `${window.location.origin}/my/dashboard/catalog`,
 			replace: true,
 		});
 	} finally {

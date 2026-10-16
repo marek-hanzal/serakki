@@ -42,9 +42,8 @@ falls back to the splash Image. Premium's Bunny edge exception exposes channel
 metadata and these covers only; it grants no project media or manifest access.
 The reader returns all discovered games regardless of player licenses. My groups
 them into Premium / Free / Community using metadata and preserves the exact source
-URL with each identity. Claims, grants and playable admission have separate owners.
-My overlays separately read account license windows; this never filters or mutates
-the discovered catalog and grants no gameplay access.
+URL with each identity. Discovery grants no license or gameplay access. My displays
+pack metadata only; account licenses and acquisition await direct Stripe integration.
 
 Native installed-directory catalog, Editor projects, game simulation and saves
 retain their existing owners. Cloud Game and My share storage admission; neither

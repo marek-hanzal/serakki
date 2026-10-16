@@ -90,7 +90,8 @@ The key stays in private Terraform state and the API runtime, never public
 outputs, builds, local publication admission or Portless. Web preview loads
 it only inside its application child. Premium also blocks its root path and leaves token IP binding
 disabled. Directory scope belongs to each signed token, not a Terraform resource
-per license; SQL remains authoritative for assignments and their time windows.
+per license. Account licenses will be read directly from Stripe; SQL stores only
+the account-to-Customer association, without license assignments or windows.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
 already exposes the needed settings and sensitive key;
 its [edge rule resource](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md)
@@ -274,8 +275,8 @@ are premium. Terraform owns `metadata.environment` and always supplies its works
 Names, descriptions and `active` use Stripe's native Product fields. No prices,
 currency, Studio duration or `retention` terms have been chosen in this preparation.
 The JSON is deployment input, not an application catalogue: runtime Stripe reads
-and license fulfillment remain future application work. Existing SQL license
-behavior remains in place until that integration replaces it.
+and license fulfillment remain future application work. SQL contains no product
+catalogue or user license assignments.
 
 Keep sold product identities in the declarations and set `active` to `false` when
 retiring an offer; removing a key asks Terraform to delete its resource. New prices

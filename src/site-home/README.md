@@ -7,7 +7,7 @@ The root Start application owns public `/`, `/legal/license`, `/legal/terms`, `/
 | [HomePage](ui/HomePage.tsx), [Home](ui/Home.tsx) | Lazy public composition, fragment navigation and independent desktop/mobile document layouts. The 1280px boundary belongs only to the public site. |
 | [Registration](../registration/ui/Registration.tsx) | Login, registration and their outcomes share one stable paper frame; CSS selects its desktop/mobile placement before first paint. |
 | [DesktopHome](ui/DesktopHome.tsx), [MobileHome](ui/MobileHome.tsx) | Authored product story and the placement of existing visual owners. |
-| [homeProductFacts](config/homeProductFacts.ts) | Mini is free to claim online or download for offline play; the full paid game and its included Editor remain in development. Steam has no link or price until supplied by the owner. |
+| [homeProductFacts](config/homeProductFacts.ts) | Mini is free and available to download for offline play; online license acquisition awaits Stripe integration. The full paid game and its included Editor remain in development. Steam has no link or price until supplied by the owner. |
 | [siteIdentity](../site-head/config/siteIdentity.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Canonical document origin and build-base asset URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage and its CDN image. |
 | [SiteHeader](../site-shell/ui/SiteHeader.tsx), [SiteShell](../site-shell/ui/SiteShell.tsx) | One server-rendered header for landing, legal and account documents, with fixed logo/navigation geometry; the shell owns the landing/legal footer. Product layouts do not consume these public owners. |
 | [prepareWebsiteFx](../site-build/fx/prepareWebsiteFx.ts) | Current authored Serakki Web inputs, exact resource references and staged public media. |
@@ -27,7 +27,7 @@ retaining only the return destination. `/register` and `/login` render on the se
 with Bunny forwarding both entry paths to Node. They have no prerendered form to
 flash before a failed-link redirect, including in the native local preview.
 
-The landing links to `/my/claim/serakki-mini`. My admission preserves this destination through login or registration; the claim is an authenticated POST, never a mutation performed by GET or prerender. Added and already-owned claims have separate result pages. Claim eligibility/pricing and access enforcement remain separate from this account-entry flow.
+The landing and registration completion link to `/my/dashboard/catalog`. My admission preserves this destination through login or registration. Catalogue navigation grants no license; acquisition awaits Stripe integration.
 
 The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its shared CSS fixes the brand/navigation rows and owns the reserved account/legal header height. Return-link hydration changes destinations without replacing the header or form.
 

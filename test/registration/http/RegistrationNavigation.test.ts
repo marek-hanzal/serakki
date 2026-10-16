@@ -191,9 +191,9 @@ it("preserves managed session refresh cookies when a signed-in caller has no val
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
-it("carries an admitted claim destination through the managed link and completion document", async () => {
+it("carries an admitted catalog destination through the managed link and completion document", async () => {
 	const fixture = await createCloudFixtureFn();
-	const destination = `${appOrigin}/my/claim/serakki-mini`;
+	const destination = `${appOrigin}/my/dashboard/catalog`;
 	await fixture.invokeFn(fixture.registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,

@@ -110,7 +110,7 @@ it("sends one pending login and retires detached requests before their late succ
 	}
 });
 
-it("hydrates neutral static login HTML without losing the claim return or an email draft", async () => {
+it("hydrates neutral static login HTML without losing the catalog return or an email draft", async () => {
 	const rootRoute = createRootRoute({
 		component: Outlet,
 	});
@@ -149,7 +149,7 @@ it("hydrates neutral static login HTML without losing the claim return or an ema
 		routeTree,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/login?return=%2Fmy%2Fclaim%2Fserakki-mini",
+				"/login?return=%2Fmy%2Fdashboard%2Fcatalog",
 			],
 		}),
 	});
@@ -163,7 +163,7 @@ it("hydrates neutral static login HTML without losing the claim return or an ema
 		expect(input.value).toBe("draft@example.test");
 		const register = element.querySelector<HTMLAnchorElement>('a[href^="/register"]');
 		expect(new URL(register?.href ?? "").searchParams.get("return")).toBe(
-			"/my/claim/serakki-mini",
+			"/my/dashboard/catalog",
 		);
 	} finally {
 		await act(() => hydrated?.unmount());

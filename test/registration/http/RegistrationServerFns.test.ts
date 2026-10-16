@@ -2,7 +2,6 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { assignRoleFx } from "~/role/fx/assignRoleFx";
 import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
-import { readUserLicensesFx } from "~/license/fx/readUserLicensesFx";
 import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity settlement", () => {
@@ -72,12 +71,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 						yield* readUserRolesFx({
 							database,
 							user: other,
-						}),
-					).toEqual([]);
-					expect(
-						yield* readUserLicensesFx({
-							database,
-							user,
 						}),
 					).toEqual([]);
 				}),

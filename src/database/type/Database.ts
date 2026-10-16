@@ -1,6 +1,6 @@
 import type { ColumnType } from "kysely";
 
-/** Application IDs preserve exact UTF-16 through JSON text; managed Auth references stay UUIDs. */
+/** Role IDs preserve exact UTF-16 as JSON text; Auth references stay UUIDs and Stripe Customer IDs stay text. */
 export interface Database {
 	stripe: {
 		user: string;
@@ -21,14 +21,5 @@ export interface Database {
 	user_role: {
 		user: string;
 		role: string;
-	};
-	license: {
-		id: string;
-	};
-	user_license: {
-		user: string;
-		license: string;
-		from: ColumnType<Date | null, Date | null | undefined, Date | null>;
-		to: ColumnType<Date | null, Date | null | undefined, Date | null>;
 	};
 }

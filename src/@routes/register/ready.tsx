@@ -23,12 +23,9 @@ export const Route = createFileRoute("/register/ready")({
 				<>
 					<Link
 						className="registration-submit"
-						to="/my/claim/$license"
-						params={{
-							license: "serakki-mini",
-						}}
+						to="/my/dashboard/catalog"
 					>
-						Claim Serakki Mini
+						Browse games
 						<ArrowUpRight />
 					</Link>
 					<Link
@@ -41,7 +38,7 @@ export const Route = createFileRoute("/register/ready")({
 			}
 		>
 			<p>Your email is confirmed and your account is ready.</p>
-			<p>Start with Serakki Mini. It’s free to add to your account.</p>
+			<p>Explore the games available in the catalog.</p>
 		</AccountNotice>
 	),
 });

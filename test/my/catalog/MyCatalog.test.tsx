@@ -15,13 +15,9 @@ const rpc = vi.hoisted(() => ({
 				readonly signal: AbortSignal;
 			}) => Promise<PackCatalogSchema.Type>
 		>(),
-	licensesFn: vi.fn<() => Promise<readonly never[]>>(),
 }));
 vi.mock("~/pack-catalog/serverfn/PackCatalogServerFns", () => ({
 	packCatalogFn: rpc.catalogFn,
-}));
-vi.mock("~/license/serverfn/LicenseServerFns", () => ({
-	userLicensesFn: rpc.licensesFn,
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -59,7 +55,6 @@ it("groups actual source metadata independently of host names and preserves pack
 		createCatalogFn("https://free.example.test/", "community", "Community world"),
 	];
 	const catalogUrls = catalogs.map((catalog) => catalog.url);
-	rpc.licensesFn.mockResolvedValue([]);
 	rpc.catalogFn.mockImplementation(async ({ data }) => {
 		const catalog = catalogs.find((catalog) => catalog.url === data.url);
 		if (catalog === undefined) throw new Error("Unexpected catalog source.");
@@ -79,7 +74,6 @@ it("groups actual source metadata independently of host names and preserves pack
 			await flushFn();
 		});
 		expect(rpc.catalogFn).toHaveBeenCalledTimes(3);
-		expect(rpc.licensesFn).toHaveBeenCalledTimes(1);
 		const readCardFn = () => {
 			const card = element.querySelector('[data-ui="ArtworkCard"]');
 			if (card === null) throw new Error("Missing discovered game.");
@@ -95,7 +89,6 @@ it("groups actual source metadata independently of host names and preserves pack
 		expect(readCardFn().textContent).toContain("Community world");
 		expect(readCardFn().getAttribute("data-ui-catalog-url")).toBe(catalogUrls[2]);
 		expect(rpc.catalogFn).toHaveBeenCalledTimes(3);
-		expect(rpc.licensesFn).toHaveBeenCalledTimes(1);
 	} finally {
 		await act(() => root.unmount());
 		element.remove();
@@ -113,7 +106,6 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 		readonly url: string;
 	}[] = [];
 	let calls = 0;
-	rpc.licensesFn.mockResolvedValue([]);
 	rpc.catalogFn.mockImplementation(async ({ data: { url }, signal }) => {
 		calls += 1;
 		if (calls === 1) return createCatalogFn(url, "premium", "Available world");

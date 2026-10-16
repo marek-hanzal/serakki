@@ -73,7 +73,7 @@ afterEach(async () => {
 	container.remove();
 });
 
-it("leaves the form for its own confirmation page and preserves the claim destination", async () => {
+it("leaves the form for its own confirmation page and preserves the catalog destination", async () => {
 	rpc.requestFn.mockResolvedValue(
 		Response.json({
 			sent: true,
@@ -83,7 +83,7 @@ it("leaves the form for its own confirmation page and preserves the claim destin
 		root.render(
 			<RegistrationForm
 				search={{
-					return: "/my/claim/serakki-mini",
+					return: "/my/dashboard/catalog",
 				}}
 			/>,
 		),
@@ -105,12 +105,12 @@ it("leaves the form for its own confirmation page and preserves the claim destin
 	expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
 		email: "player@example.test",
 		terms: true,
-		return: "/my/claim/serakki-mini",
+		return: "/my/dashboard/catalog",
 	});
 	expect(rpc.navigateFn).toHaveBeenCalledWith({
 		to: "/register/check-email",
 		search: {
-			return: "/my/claim/serakki-mini",
+			return: "/my/dashboard/catalog",
 		},
 	});
 	expect(rpc.completeFn).not.toHaveBeenCalled();

@@ -66,7 +66,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					).toBe(true);
 					yield* Effect.tryPromise(() =>
 						database
-							.insertInto("license")
+							.insertInto("role")
 							.values({
 								id: JSON.stringify("kept"),
 							})
@@ -75,7 +75,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					yield* Effect.tryPromise(() => runRunnerFn(connectionString));
 					const row = yield* Effect.tryPromise(() =>
 						database
-							.selectFrom("license")
+							.selectFrom("role")
 							.select("id")
 							.where("id", "=", JSON.stringify("kept"))
 							.executeTakeFirstOrThrow(),
@@ -86,7 +86,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(history.rows[0]?.count).toBe("7");
+					expect(history.rows[0]?.count).toBe("5");
 				}),
 			),
 		);
@@ -101,7 +101,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					});
 					// A conflicting target injects a failure midway through the current migration.
 					yield* Effect.tryPromise(() =>
-						pool.query("CREATE TABLE user_license (id text PRIMARY KEY)"),
+						pool.query("CREATE TABLE user_role (id text PRIMARY KEY)"),
 					);
 					yield* Effect.tryPromise(() =>
 						expect(runRunnerFn(connectionString)).rejects.toThrow(
@@ -111,7 +111,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					const admission = yield* Effect.tryPromise(() =>
 						pool.query<{
 							relation: string | null;
-						}>("SELECT to_regclass('license')::text AS relation"),
+						}>("SELECT to_regclass('role')::text AS relation"),
 					);
 					expect(admission.rows[0]?.relation).toBe(null);
 					const history = yield* Effect.tryPromise(() =>

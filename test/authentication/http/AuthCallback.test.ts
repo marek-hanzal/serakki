@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { appOrigin, sessionCookie, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
 
-it("routes provider failures to the correct clean notice and preserves a claim destination", async () => {
+it("routes provider failures to the correct clean notice and preserves a catalog destination", async () => {
 	const fixture = await createCloudFixtureFn();
-	const destination = `${appOrigin}/my/claim/serakki-mini`;
+	const destination = `${appOrigin}/my/dashboard/catalog`;
 	for (const [path, callbackFn, notice] of [
 		[
 			"/api/auth/callback",
