@@ -448,10 +448,25 @@ to `public, max-age=60` (`private` for Premium). This covers manifests, channel
 sidecars and health metadata without `immutable`. A complementary
 non-JSON header rule preserves one-year `public`/`private` caching with `immutable`;
 excluding JSON makes the rules independent of execution order. Cache rules never
-bypass token authentication. The document and application asset zones retain 300/60-second defaults;
-the private `my` zone instead requires tokens and uses `no-store` throughout.
+bypass token authentication. Site documents and fixed-name CDN files retain
+300/60-second defaults. CDN `/assets/` is reserved for flat content-hashed bundler
+files: publication rejects other names before writes. A native rule gives successful
+asset responses one-year edge/browser caching and `immutable`; errors retain the
+short defaults and edge error caching stays disabled. The private `my` zone instead
+requires tokens and uses `no-store` throughout.
 
-Changes to frontend publication resources request Site/CDN purges. Changes to mutable channel resources request the current `catalog.json`/`pack.json` URL purges. A change may invalidate the complete corresponding group to keep the graph simple, but an unchanged apply requests none. Remote drift repairs also count as publication changes. Native Bunny URL purges are asynchronous: Terraform waits for acceptance, not global CDN propagation. A rejected action taints its trigger and blocks cleanup; the next apply retries even with the same build output. Hashed media caches remain intact.
+Site document publication retains a full Site purge, including cached SPA fallback
+paths. CDN publication reconciles hashed assets separately from fixed-name files;
+only the latter resource requests exact URL purges for its mutable group. New chunk
+URLs need no purge, and the CDN zone is never purged wholesale. Mutable channel
+resources request the current `catalog.json`/`pack.json` URL purges. An unchanged
+apply requests none; mutable remote drift repairs also request invalidation. Native
+Bunny URL purges are asynchronous: Terraform waits for acceptance, not global CDN
+propagation. A rejected action taints its trigger and blocks cleanup; the next apply
+retries even with the same build output. Hashed application and pack caches remain intact.
+Their URL bodies are write-once: S3 Sync can restore external origin damage, but
+ordinary deployment cannot invalidate an incorrect immutable copy already cached
+in a browser.
 
 After purge acceptance, a separate S3 Sync prune resource for each published
 project deletes only flat lowercase 64-hex `.avif`/`.ogg` filenames absent from

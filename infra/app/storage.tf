@@ -46,6 +46,24 @@ resource "bunnynet_pullzone" "public" {
   }
 }
 
+# Publication admits only content-hashed filenames under this reserved namespace.
+# Response status keeps missing assets and transient failures out of browser caches.
+resource "bunnynet_pullzone_edgerule" "cdn_immutable" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["cdn"].id
+  description = "Cache content-hashed application assets for one year"
+  match_type  = "MatchAll"
+  actions = [
+    { type = "OverrideCacheTime", parameter1 = "31536000", parameter2 = null, parameter3 = null },
+    { type = "OverrideBrowserCacheTime", parameter1 = "31536000", parameter2 = null, parameter3 = null },
+    { type = "SetResponseHeader", parameter1 = "Cache-Control", parameter2 = "public, max-age=31536000, immutable", parameter3 = null },
+  ]
+  triggers = [
+    { type = "Url", match_type = "MatchAny", patterns = ["https://${local.hosts["cdn"]}/assets/*", "https://${bunnynet_pullzone.public["cdn"].name}.${bunnynet_pullzone.public["cdn"].cdn_domain}/assets/*"], parameter1 = null, parameter2 = null },
+    { type = "StatusCode", match_type = "MatchAny", patterns = ["200", "206", "304"], parameter1 = null, parameter2 = null },
+  ]
+}
+
 # Mutable account files have no public exception, browser cache, or CDN write capability.
 resource "bunnynet_pullzone_edgerule" "user_data_headers" {
   enabled     = true
