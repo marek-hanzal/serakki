@@ -2,17 +2,7 @@
 provider "stripe" {}
 
 locals {
-  # Keys match the resource identities seeded by 0002-license-seed.ts.
-  stripe_products = {
-    serakki = {
-      name        = "Serakki"
-      description = "Access to the full Serakki game."
-    }
-    studio = {
-      name        = "Serakki Studio"
-      description = "Access to Serakki Studio for creating and editing game projects."
-    }
-  }
+  stripe_products = jsondecode(file("${path.module}/../stripe.json")).products
 }
 
 resource "stripe_product" "license" {
@@ -20,11 +10,21 @@ resource "stripe_product" "license" {
 
   name        = each.value.name
   description = each.value.description
-  active      = true
+  active      = each.value.active
   shippable   = false
-  metadata = {
-    license     = each.key
+  metadata = merge(each.value.metadata, {
     environment = terraform.workspace
+  })
+
+  lifecycle {
+    precondition {
+      condition     = each.value.metadata.license == each.key
+      error_message = "Stripe product keys must match their exact license identity."
+    }
+    precondition {
+      condition     = contains(["public", "premium"], each.value.metadata.type)
+      error_message = "Stripe products must declare metadata.type as public or premium."
+    }
   }
 }
 

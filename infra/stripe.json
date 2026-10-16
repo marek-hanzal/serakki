@@ -1,0 +1,31 @@
+{
+	"products": {
+		"serakki-mini": {
+			"name": "Serakki Mini",
+			"description": "Access to the Serakki Mini game.",
+			"active": true,
+			"metadata": {
+				"license": "serakki-mini",
+				"type": "public"
+			}
+		},
+		"serakki": {
+			"name": "Serakki",
+			"description": "Access to the full Serakki game.",
+			"active": true,
+			"metadata": {
+				"license": "serakki",
+				"type": "premium"
+			}
+		},
+		"studio": {
+			"name": "Serakki Studio",
+			"description": "Access to Serakki Studio for creating and editing game projects.",
+			"active": true,
+			"metadata": {
+				"license": "studio",
+				"type": "premium"
+			}
+		}
+	}
+}

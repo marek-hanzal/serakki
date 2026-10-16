@@ -22,7 +22,7 @@ deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns
 | [`app/publication.tf`](app/publication.tf) | Admitted static file sets, receipt/metadata/HTML dependency barriers, native Bunny purge actions and filtered project cleanup. |
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Neon Auth/SMTP settings. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, managed Auth enablement, API deployment/domain and migration ordering. |
-| [`app/stripe.tf`](app/stripe.tf) | Workspace-specific digital products keyed by the application's `serakki`/`studio` license identities. |
+| [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources for `serakki-mini`, `serakki` and `studio`. |
 | [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json), [`provider/s3sync.json`](provider/s3sync.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
 | [`secrets.example.json`](secrets.example.json), [`.sops.yaml`](../.sops.yaml) | Credential names and public age recipients; secret values belong only in SOPS ciphertext/private state. |
 
@@ -210,6 +210,24 @@ provider's `STRIPE_API_KEY` only in the Terraform child. The publishable key is
 currently unused. Each workspace has separate product IDs; prices, Checkout,
 fulfillment, webhooks and tax setup remain application/payment work. Builds,
 publication admission and web preview receive no Stripe credentials.
+
+[`stripe.json`](stripe.json) feeds the existing `stripe_product.license` resources
+directly. Product keys are stable license identities; `metadata.license` must match
+the key and `metadata.type` declares `public` or `premium`. Mini is public; Serakki and Studio
+are premium. Terraform owns `metadata.environment` and always supplies its workspace.
+Names, descriptions and `active` use Stripe's native Product fields. No prices,
+currency, Studio duration or `retention` terms have been chosen in this preparation.
+The JSON is deployment input, not an application catalogue: runtime Stripe reads
+and license fulfillment remain future application work. Existing SQL license
+behavior remains in place until that integration replaces it.
+
+Keep sold product identities in the declarations and set `active` to `false` when
+retiring an offer; removing a key asks Terraform to delete its resource. New prices
+and offers can add history over time. An ordinary temporary discount can use a
+separate Stripe Coupon/Promotion Code instead of another Product; those resources
+are not implemented here. Product metadata is mutable, so future fulfillment must
+retain the purchased terms rather than reinterpret an old purchase from today's
+metadata. Do not recycle a sold identity for different license rights.
 
 ## Provider installation and pin changes
 

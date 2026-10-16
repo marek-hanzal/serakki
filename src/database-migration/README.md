@@ -3,9 +3,10 @@
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
 registry. The pre-release baseline targets fresh databases; removing the old
 payload tables requires a deliberate database reset, not a removal migration or
-compatibility reader. The current registry contains six account-access and request-admission migrations,
-`0001-license` through `0006-rate-limit`. Projects, resources, saves, preferences
-and incidents live in private account-scoped S3 storage.
+compatibility reader. The current registry contains seven migrations, `0001-license`
+through `0007-stripe`, for account access, request admission and billing identity.
+Projects, resources, saves, preferences and incidents live in private account-scoped
+S3 storage.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
 typed query shape. [`../database/fx/withDatabaseTransactionFx.ts`](../database/fx/withDatabaseTransactionFx.ts)
@@ -19,6 +20,7 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | `role`, `user_role` | Application roles and explicit user memberships |
 | `user_terms` | Original Terms acceptance time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
+| `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Application identifiers cross PostgreSQL as JSON-encoded text, preserving NUL
@@ -71,6 +73,14 @@ Auth deletion cascades its row. Runtime admission atomically consumes the shared
 last window expired over a day ago, without a cron or runtime DDL. This table
 contains admission metadata only, never project or save payloads.
 
+`0007-stripe` adds `stripe(user, customer)`. The native Auth UUID primary key admits
+at most one Customer per account; the unique, non-null text `customer` prevents
+sharing a Stripe Customer across accounts. Auth deletion cascades only the local
+association; it does not delete anything in Stripe. An account can exist without
+this row. Customer creation and checkout are not wired yet. The association belongs
+only here, without a reverse user ID in Stripe Customer metadata or changes to the
+managed Auth user shape.
+
 After deploying the migrations and creating your ordinary Auth account, assign
 your own `root` membership manually using its verified Auth UUID:
 
@@ -111,3 +121,5 @@ real cross-schema FK without sharing Auth rows or running an authentication serv
 The compiled-runner tests prove fresh/concurrent/repeated admission, retained
 rows, and rollback plus nonzero exit on DDL failure. Account suites protect exact identities and grant/registration settlement;
 portable persistence suites protect authoring files and save slots.
+The Stripe suite protects exclusive account/Customer ownership under concurrent
+inserts and account-scoped cleanup through the managed Auth foreign key.
