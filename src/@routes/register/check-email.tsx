@@ -1,3 +1,4 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AccountNotice } from "~/registration/ui/AccountNotice";
@@ -19,21 +20,21 @@ function Notice() {
 				<>
 					One more step.
 					<br />
-					<em>Check your email.</em>
+					<em className="text-accent-paper not-italic">Check your email.</em>
 				</>
 			}
 			actions={
 				<Link
-					className="registration-submit"
+					className={accountControlClassName.primary}
 					to="/"
 				>
 					Back to Serakki
-					<ArrowUpRight />
+					<ArrowUpRight className={accountControlClassName.actionIcon} />
 				</Link>
 			}
 		>
-			<p>Your account confirmation link is on its way.</p>
-			<p>
+			<p className="m-0">Your account confirmation link is on its way.</p>
+			<p className="m-0">
 				Open it in this browser within 15 minutes to finish creating your account. Check
 				spam if it hasn’t arrived.
 			</p>

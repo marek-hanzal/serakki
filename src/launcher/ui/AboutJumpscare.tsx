@@ -159,7 +159,7 @@ export const AboutJumpscare = ({
 				<motion.img
 					alt=""
 					animate={controls}
-					className="size-64 max-w-none select-none drop-shadow-[0_0_3rem_rgba(255,255,255,0.78)] will-change-transform"
+					className="size-64 max-w-none select-none drop-shadow-portrait-glow will-change-transform"
 					draggable={false}
 					initial={{
 						opacity: 0,

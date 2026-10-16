@@ -11,8 +11,20 @@ export function TermsOfService() {
 			footer={
 				<>
 					Service and legal contact:{" "}
-					<a href={siteIdentity.contact}>support@serakki.dev</a>. Consumer dispute
-					resolution: <a href="https://coi.gov.cz/informace-o-adr/">ČOI</a>.
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href={siteIdentity.contact}
+					>
+						support@serakki.dev
+					</a>
+					. Consumer dispute resolution:{" "}
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href="https://coi.gov.cz/informace-o-adr/"
+					>
+						ČOI
+					</a>
+					.
 				</>
 			}
 		/>

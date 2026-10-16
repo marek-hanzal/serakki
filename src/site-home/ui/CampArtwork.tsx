@@ -11,6 +11,7 @@ export function CampArtwork() {
 	const { dayRef, nightRef, daytime, nightLoaded, nightOpacity } = useCampArtworkController();
 	return (
 		<div
+			className="absolute inset-0 size-full object-contain"
 			{...readDataUiFn({
 				dataUi: "CampArtwork",
 				state: {
@@ -19,6 +20,7 @@ export function CampArtwork() {
 			})}
 		>
 			<ArtworkImage
+				className="absolute inset-0 size-full object-contain"
 				ref={dayRef}
 				src={readWebsiteImageSourceFn("world-base-camp")}
 				width="1254"
@@ -30,6 +32,7 @@ export function CampArtwork() {
 			/>
 			{nightLoaded && (
 				<MotionArtworkImage
+					className="absolute inset-0 size-full object-contain"
 					ref={nightRef}
 					src={readWebsiteImageSourceFn("world-lit-base-camp")}
 					width="1254"

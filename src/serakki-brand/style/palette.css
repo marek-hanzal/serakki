@@ -1,0 +1,5 @@
+/* Shared defaults also paint the shell before a route loads its complete theme. */
+:root {
+	--serakki-accent: #f05bb8;
+	--serakki-canvas: #090711;
+}

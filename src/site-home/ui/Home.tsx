@@ -20,12 +20,12 @@ export function Home(props: useHomeFragmentNavigation.Props) {
 	const [hydrateDocument] = useState(() => !hydrated);
 	return (
 		<div
-			className="home"
+			className="home overflow-x-clip"
 			data-ui="Home"
 		>
 			{hydrateDocument ? (
 				<>
-					<div className="home-viewport-desktop">
+					<div className="hidden min-[1280px]:block">
 						<Hydrate
 							when={media(desktopMediaQuery)}
 							split={false}
@@ -33,7 +33,7 @@ export function Home(props: useHomeFragmentNavigation.Props) {
 							<LazyDesktopHome />
 						</Hydrate>
 					</div>
-					<div className="home-viewport-mobile">
+					<div className="min-[1280px]:hidden">
 						<Hydrate
 							when={media(mobileMediaQuery)}
 							split={false}

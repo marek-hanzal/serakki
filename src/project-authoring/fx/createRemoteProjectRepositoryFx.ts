@@ -67,12 +67,8 @@ const prepareFilesFx = Effect.fn("prepareRemoteProjectFilesFx")(function* (
 		`${root}schema.json`,
 		`${root}game.json`,
 		`${root}project.json`,
-		...Object.keys(items).map(
-			(uid) => `${root}items/${encodeGameProjectFileStemFn(uid)}.json`,
-		),
-		...notes.map(
-			({ noteId }) => `${root}notes/${encodeGameProjectFileStemFn(noteId)}.json`,
-		),
+		...Object.keys(items).map((uid) => `${root}items/${encodeGameProjectFileStemFn(uid)}.json`),
+		...notes.map(({ noteId }) => `${root}notes/${encodeGameProjectFileStemFn(noteId)}.json`),
 	];
 	for (const resource of project.resources) {
 		if (resource.uid === "." || resource.uid === ".." || /[/\\\0]/.test(resource.uid))

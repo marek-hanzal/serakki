@@ -4,7 +4,11 @@ export const readPortableProjectFileCollisionFn = (targets: readonly string[]) =
 	for (const target of targets) {
 		const key = target.normalize("NFD").toLowerCase();
 		const previous = admitted.get(key);
-		if (previous !== undefined) return { previous, target };
+		if (previous !== undefined)
+			return {
+				previous,
+				target,
+			};
 		admitted.set(key, target);
 	}
 	return undefined;

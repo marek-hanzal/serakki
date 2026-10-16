@@ -1,3 +1,5 @@
+@import "../../serakki-brand/style/palette.css";
+
 @keyframes serakki-loading-spin {
 	to {
 		transform: rotate(360deg);
@@ -9,8 +11,8 @@
 	inset: 0;
 	display: grid;
 	place-items: center;
-	background: var(--ak-canvas, var(--color-canvas, #191123));
-	color: var(--ak-accent, var(--color-accent, #f3a0cc));
+	background: var(--ak-canvas, var(--color-canvas, var(--serakki-canvas)));
+	color: var(--ak-accent, var(--color-accent, var(--serakki-accent)));
 }
 
 [data-ui="LoadingScreen"] > svg {

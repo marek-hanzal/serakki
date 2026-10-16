@@ -52,17 +52,21 @@ vi.mock("~/site-home/ui/Home", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("hydrates neutral registration before consuming completion from browser search", async () => {
-	rpc.completeFn.mockResolvedValue({
-		id: "verified-player",
-		email: "player@example.test",
-	});
+it("hydrates the finishing document and navigates to the ready route only after verified account settlement", async () => {
+	let settleFn: ((value: { readonly id: string; readonly email: string }) => void) | undefined;
+	rpc.completeFn.mockImplementationOnce(
+		() =>
+			new Promise((resolveFn) => {
+				settleFn = resolveFn;
+			}),
+	);
 	const serverRouter = getRouter();
 	serverRouter.update({
 		context: serverRouter.options.context,
+		origin: window.location.origin,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/register",
+				"/register/finish",
 			],
 		}),
 	});
@@ -73,17 +77,21 @@ it("hydrates neutral registration before consuming completion from browser searc
 	document.open();
 	document.write(`<!doctype html>${html}`);
 	document.close();
-	expect(document.querySelector('[data-ui="RegistrationForm"]')).not.toBeNull();
+	expect(serverRouter.state.matches.at(-1)?.routeId).toBe("/register/finish");
+	expect(rpc.completeFn).not.toHaveBeenCalled();
 	const router = getRouter();
 	router.update({
 		context: router.options.context,
+		origin: window.location.origin,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/register?complete=1",
+				"/register/finish",
 			],
 		}),
 	});
 	await router.load();
+	// Native absolute href navigation leaves the document; jsdom cannot perform that browser boundary.
+	const navigateFn = vi.spyOn(router, "navigate").mockResolvedValue();
 	const recoverFn = vi.fn();
 	const root = hydrateRoot(document, <RouterProvider router={router} />, {
 		onRecoverableError: recoverFn,
@@ -93,8 +101,46 @@ it("hydrates neutral registration before consuming completion from browser searc
 			await act(async () => {
 				await new Promise((resolveFn) => setTimeout(resolveFn, 0));
 			});
-			expect(document.querySelector('[data-ui="RegistrationComplete"]')).not.toBeNull();
+			expect(rpc.completeFn).toHaveBeenCalledExactlyOnceWith({
+				fetch: globalThis.fetch,
+				signal: expect.any(AbortSignal),
+			});
 		});
+		expect(router.state.matches.at(-1)?.routeId).toBe("/register/finish");
+		expect(navigateFn).not.toHaveBeenCalled();
+		expect(recoverFn).not.toHaveBeenCalled();
+		if (!settleFn) throw new Error("Registration completion did not start.");
+		await act(async () => {
+			settleFn?.({
+				id: "verified-player",
+				email: "player@example.test",
+			});
+		});
+		const destination = new URL("/register/ready", window.location.origin);
+		await vi.waitFor(() => {
+			expect(navigateFn).toHaveBeenCalledExactlyOnceWith({
+				href: destination.href,
+				replace: true,
+			});
+		});
+		// Admit the destination as the next browser document, using the same real route tree.
+		const nextRouter = getRouter();
+		nextRouter.update({
+			context: nextRouter.options.context,
+			origin: destination.origin,
+			history: createMemoryHistory({
+				initialEntries: [
+					destination.pathname,
+				],
+			}),
+		});
+		try {
+			await nextRouter.load();
+			expect(nextRouter.state.matches.at(-1)?.routeId).toBe("/register/ready");
+			expect(nextRouter.state.location.pathname).toBe("/register/ready");
+		} finally {
+			nextRouter.history.destroy();
+		}
 		expect(recoverFn).not.toHaveBeenCalled();
 		expect(rpc.completeFn).toHaveBeenCalledOnce();
 	} finally {
@@ -126,6 +172,7 @@ it("retains a typed Studio deep return URL through account search and login subm
 	});
 	router.update({
 		context: router.options.context,
+		origin: window.location.origin,
 		history: createMemoryHistory({
 			initialEntries: [
 				login.href,
@@ -139,7 +186,7 @@ it("retains a typed Studio deep return URL through account search and login subm
 			root.render(<RouterProvider router={router} />);
 		});
 		expect(router.state.matches.at(-1)).toMatchObject({
-			routeId: "/login",
+			routeId: "/login/",
 			search: {
 				return: destination,
 			},

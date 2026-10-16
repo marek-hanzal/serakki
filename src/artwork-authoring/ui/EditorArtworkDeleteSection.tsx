@@ -14,7 +14,7 @@ import { Status } from "~/ui/ui/Status";
 
 const EditorArtworkDeleteError = ({ error }: { readonly error: unknown }) =>
 	error === undefined ? null : (
-		<p className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+		<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 			{error instanceof Error ? error.message : String(error)}
 		</p>
 	);
@@ -49,7 +49,7 @@ const EditorArtworkDeleteDialog = ({
 			<p className="mt-2 text-sm leading-6 text-muted">
 				<Tx label="Delete artwork" />: <strong className="text-foreground">{title}</strong>
 			</p>
-			<div className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm leading-6 text-danger">
+			<div className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 				<Mx label="Artwork delete confirmation warning" />
 			</div>
 			<p className="mt-2 text-xs text-subtle">

@@ -1,17 +1,7 @@
 .home-desktop {
 	--scene-inset: 48px;
 	--scene-edge-size: clamp(280px, calc((100cqw - 1120px) / 2 + 180px), 540px);
-	--scene-shadow: 0 10px 22px -4px #64346e98, 0 24px 44px 0 #81518c82;
-	container-type: inline-size;
-	position: relative;
-	isolation: isolate;
-	.home-curiosity,
-	.home-experience,
-	.home-authoring,
-	.home-experiments {
-		width: calc(100% - var(--scene-inset));
-		isolation: isolate;
-	}
+
 	/* Paper overlays the page ornaments; a section background would paint below them. */
 	.home-curiosity::before,
 	.home-experience::before,
@@ -23,42 +13,22 @@
 		z-index: -1;
 		background: var(--scene-surface);
 		border-radius: inherit;
-		box-shadow: var(--scene-shadow);
+		box-shadow: var(--shadow-scene);
 		pointer-events: none;
 	}
-	& h2 {
-		font-size: 64px;
-	}
-	.hero-world {
-		position: absolute;
-		left: calc(50% - 320px);
-		top: 25px;
-		width: 640px;
-		height: 640px;
-		pointer-events: none;
-		transform: rotate(-8deg);
-	}
-	.home-hero {
-		position: relative;
-		width: 1200px;
-		margin: auto;
-		padding-bottom: 100px;
-	}
-	.hero-stage {
-		position: relative;
-		height: 548px;
-		isolation: isolate;
-		z-index: 1;
-	}
+
 	.hero-atmosphere {
-		position: absolute;
-		z-index: -1;
-		inset: 0 -220px auto;
-		height: 1000px;
-		pointer-events: none;
 		background:
-			radial-gradient(ellipse 620px 440px at calc(50% + 65px) 340px, #aed37120, transparent),
-			radial-gradient(ellipse 640px 360px at calc(50% + 180px) 600px, #e7b87c18, transparent);
+			radial-gradient(
+				ellipse 620px 440px at calc(50% + 65px) 340px,
+				color-mix(in srgb, var(--color-meadow-glow) 12.549%, transparent),
+				transparent
+			),
+			radial-gradient(
+				ellipse 640px 360px at calc(50% + 180px) 600px,
+				color-mix(in srgb, var(--color-portal-glow) 9.412%, transparent),
+				transparent
+			);
 	}
 	.hero-atmosphere::before {
 		content: "";
@@ -67,276 +37,31 @@
 		height: 460px;
 		left: calc(50% - 440px);
 		top: 160px;
-		border: 1px solid #e3a1c318;
+		border: 1px solid color-mix(in srgb, var(--color-accent) 9.412%, transparent);
 		border-radius: 50%;
 		transform: rotate(-18deg);
 	}
-	.hero-invitation {
-		position: absolute;
-		inset: 0;
-		z-index: 2;
-	}
-	.hero-question {
-		font-family: var(--font-display);
-		font-weight: 700;
-		font-size: 128px;
-		line-height: 0.9;
-		letter-spacing: -0.065em;
-		position: absolute;
-		inset: 0;
-		margin: 0;
-		text-shadow: 3px 4px 0 var(--color-accent);
-	}
-	.hero-question br {
-		display: none;
-	}
-	.hero-question-lead {
-		position: absolute;
-		left: 90px;
-		top: 170px;
-		transform: rotate(-4deg);
-	}
-	.hero-question em {
-		position: absolute;
-		right: 140px;
-		top: 295px;
-		margin: 0;
-		font-size: 145px;
-		text-shadow: 3px 4px 0 var(--color-paper);
-		transform: rotate(-6deg);
-	}
-	.hero-world > img {
-		position: absolute;
-		object-fit: contain;
-		pointer-events: none;
-	}
-	.hero-portal {
-		position: absolute;
-		pointer-events: none;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		filter: drop-shadow(0 35px 65px var(--color-media));
-	}
 	.hero-backdrop {
-		width: 380px;
-		height: 380px;
-		right: -290px;
-		top: -5px;
-		z-index: -1;
-		opacity: 0.2;
-		transform: rotate(8deg);
-		mask-image: linear-gradient(90deg, transparent, #000 35%, transparent);
-	}
-	.hero-camp {
-		position: absolute;
-		pointer-events: none;
-		width: 300px;
-		height: 300px;
-		left: -35px;
-		bottom: 77px;
-		z-index: 3;
-		transform: rotate(2deg);
-	}
-	.hero-detail {
-		position: absolute;
-		pointer-events: none;
-		width: 220px;
-		height: 220px;
-		right: -60px;
-		bottom: -5px;
-		z-index: 3;
-		transform: rotate(8deg);
-	}
-	.hero-downloads {
-		position: relative;
-		isolation: isolate;
-		width: 1120px;
-		padding: 24px 28px 20px;
-		margin: auto;
-		z-index: 2;
-		background: var(--color-paper);
-		color: var(--color-ink);
-		border-radius: 32px 88px 32px 32px;
-		box-shadow: var(--scene-shadow);
+		mask-image: linear-gradient(90deg, transparent, black 35%, transparent);
 	}
 	.hero-download-atmosphere {
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		border-radius: inherit;
-		overflow: hidden;
-		pointer-events: none;
-		background: radial-gradient(ellipse 400px 220px at 100% 0, #f3a0cc26, transparent);
+		background: radial-gradient(
+			ellipse 400px 220px at 100% 0,
+			color-mix(in srgb, var(--color-accent) 14.902%, transparent),
+			transparent
+		);
 	}
 	.hero-download-art {
-		position: absolute;
-		width: 440px;
-		height: 440px;
-		left: -85px;
-		top: -140px;
-		transform: rotate(-14deg);
-		filter: blur(7px);
-		opacity: 0.18;
-		mask-image: radial-gradient(ellipse, #000 25%, transparent 68%);
-	}
-	.hero-download-heading {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		margin-bottom: 24px;
-		scroll-margin-top: 32px;
-	}
-	.hero-download-heading h2 {
-		font-size: 38px;
-		margin: 0;
-	}
-	.hero-download-heading h2 em {
-		color: var(--color-accent-paper);
-	}
-	.hero-download-note {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		padding: 6px 14px;
-		border: 1px solid var(--color-border-accent);
-		border-radius: 6px 16px 6px 14px;
-		background: var(--color-paper);
-		color: var(--color-accent-paper);
-		font-size: 14px;
-		font-weight: 650;
-		transform: rotate(-3deg);
-	}
-	.hero-download-note > span {
-		font-size: 22px;
-	}
-	.hero-mini-boundary {
-		font-size: 12px;
-		color: var(--color-muted-paper);
-		margin: 18px 0 0;
-		padding-top: 12px;
-		border-top: 1px solid var(--color-border-paper);
-	}
-	.home-making {
-		position: relative;
-		isolation: isolate;
-		z-index: 1;
-		padding: 90px 0 65px;
-	}
-	.making-thought,
-	.making-workbench {
-		width: 1120px;
-		margin-inline: auto;
-	}
-	.making-thought {
-		position: relative;
-		z-index: 1;
-	}
-	.making-thought h2 {
-		font-size: 60px;
-	}
-	.making-workbench {
-		position: relative;
-		z-index: 1;
-		margin-top: 40px;
-	}
-	.making-bear {
-		position: absolute;
-		right: -200px;
-		top: -210px;
-		width: 450px;
-		height: 450px;
-		z-index: 1;
-		pointer-events: none;
-		transform: rotate(8deg);
-		filter: drop-shadow(-16px 18px 22px #07040e80);
-	}
-	.home-making .production-demo {
-		position: relative;
-		z-index: 2;
-		margin: 0;
-	}
-	.home-making .production-demo-frame {
-		/* Loading and the isolated workshop document occupy the same frame. */
-		height: 744px;
-		border: 1px solid var(--color-border-dark);
-		box-shadow: 0 25px 60px var(--color-media);
-	}
-	.home-authoring {
-		position: relative;
-		padding: 90px 0 85px;
-		margin: -24px 0 0 var(--scene-inset);
-		z-index: 1;
-		--scene-surface:
-			radial-gradient(ellipse at 20% 20%, #f3a0cc30, transparent 55%), var(--color-paper);
-		color: var(--color-ink);
-		border-radius: 88px 0 0 24px;
-	}
-	.home-authoring em {
-		color: var(--color-accent-paper);
-	}
-	.authoring-thought {
-		width: 540px;
-		margin-left: calc(50% + 20px);
-		position: relative;
-		z-index: 2;
-	}
-	.authoring-portal {
-		position: absolute;
-		width: 800px;
-		height: 800px;
-		top: -94px;
-		left: max(-140px, calc(50% - 900px));
-		z-index: 1;
-		pointer-events: none;
-		transform: rotate(-8deg);
-		filter: drop-shadow(12px 20px 28px #ad678c22);
+		mask-image: radial-gradient(ellipse, black 25%, transparent 68%);
 	}
 
-	.authoring-screen {
-		width: 1120px;
-		margin: 64px auto 0;
-		position: relative;
-		z-index: 2;
-		transform: rotate(-1deg);
-	}
-	.editor-demo {
-		width: 100%;
-		height: 717.5px;
-		overflow: hidden;
-		background: var(--color-media);
-		border-radius: 12px;
-		border: 1px solid var(--color-border-dark);
-		box-shadow: 0 35px 80px var(--color-media);
-	}
-	.editor-demo iframe {
-		display: block;
-		width: 1280px;
-		height: 820px;
-		border: 0;
-		transform: scale(0.875);
-		transform-origin: top left;
-	}
-	.authoring-steps {
-		position: relative;
-		z-index: 2;
-		width: 1120px;
-		margin: 45px auto 0;
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 55px;
-	}
-	.authoring-steps article {
-		border-top: 2px solid color-mix(in srgb, var(--color-accent-paper) 55%, transparent);
-		padding-top: 24px;
-	}
-	.authoring-steps h3 {
-		font-size: 30px;
-		font-weight: 600;
-	}
-	.authoring-steps p {
-		color: var(--color-muted-paper);
-		font-size: 16px;
-		margin: 0;
+	.home-authoring {
+		--scene-surface:
+			radial-gradient(
+				ellipse at 20% 20%,
+				color-mix(in srgb, var(--color-accent) 18.824%, transparent),
+				transparent 55%
+			),
+			var(--color-paper);
 	}
 }

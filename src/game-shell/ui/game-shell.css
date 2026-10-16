@@ -1,12 +1,3 @@
-[data-ui="GameShell"] {
-	background-color: var(--ak-game-shell-background);
-	isolation: isolate;
-}
-
-.game-scene__backdrop {
-	background: var(--ak-game-shell-background);
-}
-
 @container (max-height: 36rem) {
 	[data-ui="GameMenu"] > .grid {
 		gap: clamp(0.25rem, 1cqh, 0.5rem);

@@ -22,7 +22,6 @@ import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryD
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
-import "./YourGamesList.css";
 
 const formatter = new Intl.DateTimeFormat(undefined, {
 	dateStyle: "medium",
@@ -92,7 +91,7 @@ const CatalogOpenLink = ({
 		return (
 			<a
 				href={blocked ? undefined : href}
-				className="your-games-card-open cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
+				className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
 				{...readDataUiFn({
 					dataUi: "YourGamesCardOpen",
 					state: {
@@ -112,7 +111,7 @@ const CatalogOpenLink = ({
 			}}
 			preload={false}
 			disabled={blocked}
-			className="your-games-card-open"
+			className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline"
 			data-ui="YourGamesCardOpen"
 		>
 			{children}
@@ -125,7 +124,7 @@ const CatalogOpenLink = ({
 			}}
 			preload={false}
 			disabled={blocked}
-			className="your-games-card-open"
+			className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline"
 			data-ui="YourGamesCardOpen"
 		>
 			{children}
@@ -144,7 +143,7 @@ const GamePreview = ({
 }) => {
 	const [failedUrl, setFailedUrlFn] = useState<string>();
 	return (
-		<div className="your-games-preview">
+		<div className="absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35">
 			{match({
 				pending,
 				iconUrl,
@@ -206,7 +205,7 @@ const GameDirectoryCardContent = ({
 			/>
 			{locked ? (
 				<div
-					className="your-games-card-lock"
+					className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-surface/80"
 					data-ui="YourGamesCardLock"
 				>
 					<LockKeyhole className="size-12 text-muted" />
@@ -215,9 +214,9 @@ const GameDirectoryCardContent = ({
 					</span>
 				</div>
 			) : null}
-			<div className="your-games-card-heading">
+			<div className="absolute inset-x-4 top-4 z-1 flex items-baseline gap-3 text-shadow-caption">
 				<h2
-					className="truncate text-lg font-semibold"
+					className="min-w-0 flex-1 truncate text-lg font-semibold"
 					title={directory.title}
 				>
 					{directory.title}
@@ -225,7 +224,7 @@ const GameDirectoryCardContent = ({
 				<span className="shrink-0 text-xs text-subtle">v{directory.version}</span>
 			</div>
 			{directory.overridesBundled ? (
-				<div className="your-games-card-details">
+				<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
 					<p className="text-xs text-accent">
 						<Tx label="User override" />
 					</p>
@@ -235,7 +234,7 @@ const GameDirectoryCardContent = ({
 		{directory.source === "user" && onRemoveFn !== undefined ? (
 			<LinkButton
 				disabled={blocked}
-				className="your-games-card-remove inline-flex items-center gap-1.5 text-xs"
+				className="absolute bottom-4 right-4 z-2 inline-flex items-center gap-1.5 text-xs"
 				onClick={() => onRemoveFn(directory.packageId)}
 			>
 				<Trash2 className="size-4" />
@@ -300,6 +299,7 @@ export const YourGamesList = ({
 	];
 	return (
 		<div
+			className="grid min-h-full grid-cols-3 content-start gap-4 data-[ui-empty-projects=true]:auto-cols-[minmax(0,calc((100%-2rem)/3))] data-[ui-empty-projects=true]:grid-flow-col data-[ui-empty-projects=true]:grid-cols-none data-[ui-empty-projects=true]:content-center data-[ui-empty-projects=true]:justify-center"
 			{...readDataUiFn({
 				dataUi: "YourGamesList",
 				state: {
@@ -312,7 +312,7 @@ export const YourGamesList = ({
 				<>
 					{state.type === "loading" ? (
 						<article
-							className="your-games-card"
+							className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 data-[ui-locked=true]:opacity-65"
 							data-ui="YourGamesCatalogPending"
 						>
 							<GamePreview
@@ -354,7 +354,7 @@ export const YourGamesList = ({
 										duration: 0.4,
 									},
 								}}
-								className="your-games-card"
+								className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 data-[ui-locked=true]:opacity-65"
 								data-row-kind={directory === undefined ? undefined : "directory"}
 								{...readDataUiFn({
 									dataUi:
@@ -417,7 +417,7 @@ export const YourGamesList = ({
 					candidate.type === "invalid" ? (
 						<article
 							key={candidate.root}
-							className="your-games-card p-4"
+							className="relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 p-4"
 							data-ui="YourGamesInvalidProjectRow"
 						>
 							<div className="grid h-32 place-items-center">
@@ -456,7 +456,7 @@ export const YourGamesList = ({
 					) : (
 						<article
 							key={candidate.project.projectId}
-							className="your-games-card"
+							className="group/game relative flex min-h-68 min-w-0 flex-col overflow-hidden rounded-3xl border border-line bg-surface-raised transition-[border-color,box-shadow] duration-180 ease-[ease] hover:border-accent hover:ring hover:ring-accent/25 data-[ui-locked=true]:opacity-65"
 							data-ui="YourGamesRow"
 							data-row-kind="project"
 						>
@@ -471,9 +471,9 @@ export const YourGamesList = ({
 									kind="project"
 									pending={openingProjectId === candidate.project.projectId}
 								/>
-								<div className="your-games-card-heading">
+								<div className="absolute inset-x-4 top-4 z-1 flex items-baseline gap-3 text-shadow-caption">
 									<h2
-										className="truncate text-lg font-semibold"
+										className="min-w-0 flex-1 truncate text-lg font-semibold"
 										title={candidate.project.title}
 									>
 										{candidate.project.title}
@@ -482,7 +482,7 @@ export const YourGamesList = ({
 										v{formatVersionFn(candidate.project.version)}
 									</span>
 								</div>
-								<div className="your-games-card-details">
+								<div className="absolute bottom-4 left-4 right-24 z-1 flex flex-col gap-1.5 text-shadow-caption">
 									<ProjectUpdatedAt updatedAtMs={candidate.project.updatedAtMs} />
 									<p className="text-xs text-muted">
 										{candidate.ownership === "managed"
@@ -494,7 +494,7 @@ export const YourGamesList = ({
 							{onDeleteProjectFn === undefined ? null : (
 								<LinkButton
 									disabled={blocked}
-									className="your-games-card-remove"
+									className="absolute bottom-4 right-4 z-2"
 									data-ui="YourGamesProjectDelete"
 									title={translator.textFn("Remove project")}
 									onClick={() => onDeleteProjectFn(candidate)}

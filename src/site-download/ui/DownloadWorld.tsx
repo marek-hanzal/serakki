@@ -1,5 +1,4 @@
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import "~/site-download/style/download-world.css";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { useRef } from "react";
 import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtworkController";
@@ -39,15 +38,15 @@ export function DownloadWorld() {
 					pose,
 				},
 			})}
-			className="download-world"
+			className="group/download absolute left-[calc(50%_-_50cqw)] top-[-22px] h-[178px] w-[100cqw] isolate pointer-events-none aspect-auto"
 		>
 			<div
 				ref={catsRef}
-				className="download-world-cats"
+				className="absolute z-[2] left-[120px] bottom-[-50px] size-[218px] group-data-[ui-pose=fighting]/download:left-[calc(50%_+_235px)] group-data-[ui-pose=fighting]/download:bottom-[-44px] group-data-[ui-pose=fighting]/download:size-[280px] group-data-[ui-pose=shorn]/download:left-[calc(50%_-_440px)] group-data-[ui-pose=shorn]/download:bottom-[-30px] group-data-[ui-pose=shorn]/download:size-[210px]"
 				data-ui="DownloadCats"
 			>
 				<ArtworkImage
-					className="download-world-cat"
+					className="absolute bottom-0 left-0 object-contain group-data-[ui-pose=paired]/download:rotate-[-6deg] drop-shadow-[0_10px_16px_color-mix(in_srgb,var(--color-accent-paper)_20%,transparent)] w-full h-full"
 					src={cats.artwork.source}
 					width="1254"
 					height="1254"
@@ -57,7 +56,7 @@ export function DownloadWorld() {
 			</div>
 			{pose === "paired" && (
 				<ArtworkImage
-					className="download-world-cat download-world-cat-mirror"
+					className="absolute right-[120px] bottom-[-50px] size-[218px] object-contain [transform:rotate(-6deg)] [scale:-1_1] drop-shadow-[0_10px_16px_color-mix(in_srgb,var(--color-accent-paper)_20%,transparent)]"
 					src={initialCat}
 					width="1254"
 					height="1254"
@@ -67,7 +66,7 @@ export function DownloadWorld() {
 			)}
 			<div
 				ref={offscreenRef}
-				className="download-world-cat-boundary"
+				className="absolute inset-[-72px_0_-70px]"
 			/>
 		</div>
 	);

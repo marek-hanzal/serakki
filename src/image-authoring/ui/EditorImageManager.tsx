@@ -224,7 +224,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 				data-ui="EditorImageManager"
 			>
 				{controller.importError === undefined ? null : (
-					<p className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+					<p className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 						{String(controller.importError)}
 					</p>
 				)}
@@ -232,7 +232,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 					<p className="mb-3 text-sm text-muted">{translator.textFn("Loading notes…")}</p>
 				) : null}
 				{controller.notesError === undefined ? null : (
-					<p className="mb-3 text-sm text-danger">
+					<p className="mb-3 text-sm text-error-foreground">
 						{translator.textFn("Could not load notes.")}
 					</p>
 				)}

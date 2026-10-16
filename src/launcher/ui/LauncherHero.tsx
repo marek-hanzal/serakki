@@ -19,7 +19,7 @@ export const LauncherHero = ({ compact = false, style }: LauncherHeroProps) => {
 
 	return (
 		<div
-			className="relative block shrink-0 isolation-isolate"
+			className="relative isolate block shrink-0"
 			data-ui="LauncherHero"
 			style={{
 				aspectRatio: heroAspectRatio,
@@ -28,7 +28,7 @@ export const LauncherHero = ({ compact = false, style }: LauncherHeroProps) => {
 			}}
 		>
 			<div
-				className="launcher-hero__shadow pointer-events-none absolute inset-x-[8%] bottom-[-4%] h-[28%]"
+				className="launcher-hero__shadow pointer-events-none absolute inset-x-[8%] bottom-[-4%] z-0 h-[28%] translate-y-[20%]"
 				data-ui="LauncherHeroShadow"
 				style={{
 					viewTransitionName: launcherHeroShadowViewTransitionName,

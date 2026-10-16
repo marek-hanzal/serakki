@@ -34,7 +34,7 @@ export const EditorSectionPage = ({
 		})}
 	>
 		<div
-			className="ak-editor-page-header shrink-0"
+			className="sticky top-0 z-20 grid shrink-0 items-center border-b border-line bg-[var(--ak-editor-background)] after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-2 after:bg-linear-to-b after:from-overlay/10 after:to-transparent"
 			style={{
 				viewTransitionName: "serakki-editor-section-navigation",
 			}}

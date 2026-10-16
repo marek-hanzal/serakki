@@ -9,10 +9,11 @@ export function MobileBear() {
 	return (
 		<div
 			ref={hostRef}
-			className="mobile-bear"
+			className="drop-shadow-[0_14px_28px_color-mix(in_srgb,var(--color-accent)_12.549%,transparent)] absolute w-[94%] h-[94%] right-[-3%] top-0 rotate-[7deg]"
 			data-ui="MobileBear"
 		>
 			<motion.div
+				className="absolute inset-0"
 				data-ui-pose="healthy"
 				style={{
 					opacity: normalOpacity,
@@ -24,9 +25,11 @@ export function MobileBear() {
 					height="1254"
 					loading="lazy"
 					alt=""
+					className="object-contain w-full h-full"
 				/>
 			</motion.div>
 			<motion.div
+				className="absolute inset-0"
 				data-ui-pose="corrupted"
 				style={{
 					opacity: corruptedOpacity,
@@ -39,6 +42,7 @@ export function MobileBear() {
 					loading="lazy"
 					alt=""
 					onReadyFn={markLoadedFn}
+					className="object-contain w-full h-full"
 				/>
 			</motion.div>
 		</div>

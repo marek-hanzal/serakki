@@ -1,4 +1,3 @@
-import "~/scroll-artwork/style/scroll-artwork.css";
 import type { ScrollArtwork as ScrollArtworkPose } from "~/scroll-artwork/type/ScrollArtwork";
 import type { ReactNode } from "react";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
@@ -38,7 +37,10 @@ export function ScrollArtwork({
 			className={className}
 			data-ui="ScrollArtwork"
 		>
-			<div data-ui-layer="current">
+			<div
+				className="absolute inset-0 size-full object-contain"
+				data-ui-layer="current"
+			>
 				{artwork.artwork.source === initialSource && initialIllustration !== undefined ? (
 					initialIllustration
 				) : (
@@ -69,6 +71,7 @@ function ArtworkLayer({
 		<>
 			{artwork.backgroundSource !== undefined && (
 				<ArtworkImage
+					className="absolute inset-0 size-full object-contain"
 					src={artwork.backgroundSource}
 					width="1254"
 					height="1254"
@@ -78,6 +81,7 @@ function ArtworkLayer({
 				/>
 			)}
 			<ArtworkImage
+				className="absolute inset-0 size-full object-contain"
 				src={artwork.source}
 				width="1254"
 				height="1254"

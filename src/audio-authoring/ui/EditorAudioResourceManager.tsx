@@ -209,7 +209,7 @@ export const EditorAudioResourceManager = ({
 				>
 					{errorMessage === undefined ? null : (
 						<p
-							className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+							className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"
 							data-ui={`${dataUiPrefix}Error`}
 						>
 							{errorMessage}

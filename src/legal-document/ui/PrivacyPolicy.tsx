@@ -10,7 +10,14 @@ export function PrivacyPolicy() {
 			versionLabel="Last updated"
 			footer={
 				<>
-					Privacy contact: <a href={siteIdentity.contact}>support@serakki.dev</a>.
+					Privacy contact:{" "}
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href={siteIdentity.contact}
+					>
+						support@serakki.dev
+					</a>
+					.
 				</>
 			}
 		/>

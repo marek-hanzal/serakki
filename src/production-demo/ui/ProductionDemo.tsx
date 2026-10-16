@@ -16,7 +16,7 @@ export function ProductionDemo({ onStartFn }: useProductionDemoController.Props)
 	});
 	const pending = (
 		<div
-			className="production-demo-status"
+			className="p-9 text-muted"
 			data-nosnippet=""
 		>
 			Opening the workshop…
@@ -26,7 +26,7 @@ export function ProductionDemo({ onStartFn }: useProductionDemoController.Props)
 	if (issue !== undefined)
 		content = (
 			<div
-				className="production-demo-status"
+				className="p-9 text-muted"
 				data-ui="WebsiteBindingIssue"
 				data-nosnippet=""
 			>
@@ -42,10 +42,15 @@ export function ProductionDemo({ onStartFn }: useProductionDemoController.Props)
 	return (
 		<div
 			ref={hostRef}
-			className="production-demo"
+			className="mt-10 [--ak-control-min-height:6rem] [--ak-overlay:var(--color-ink)] max-[1280px]:hidden"
 			data-ui="ProductionDemo"
 		>
-			<div className="production-demo-frame">{content}</div>
+			<div
+				data-ui="ProductionDemoFrame"
+				className="h-[720px] overflow-hidden rounded-media bg-media text-paper"
+			>
+				{content}
+			</div>
 		</div>
 	);
 }

@@ -1,3 +1,4 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { AccountNotice } from "./AccountNotice";
 import { useRegistrationFinishController } from "./useRegistrationFinishController";
@@ -13,20 +14,21 @@ export function RegistrationFinish() {
 				<>
 					Almost there.
 					<br />
-					<em>Making room.</em>
+					<em className="text-accent-paper not-italic">Making room.</em>
 				</>
 			}
 			actions={
 				<>
 					<button
-						className="registration-submit"
+						className={accountControlClassName.primary}
 						type="button"
 						disabled
 					>
-						Finishing account setup<span>✦</span>
+						Finishing account setup
+						<span className="text-[23px] leading-none font-normal text-accent">✦</span>
 					</button>
 					<Link
-						className="account-secondary"
+						className={accountControlClassName.secondary}
 						to="/"
 					>
 						Back to Serakki
@@ -34,8 +36,8 @@ export function RegistrationFinish() {
 				</>
 			}
 		>
-			<p>Confirming your email and preparing your account.</p>
-			<p>You’ll continue automatically when it’s ready.</p>
+			<p className="m-0">Confirming your email and preparing your account.</p>
+			<p className="m-0">You’ll continue automatically when it’s ready.</p>
 		</AccountNotice>
 	);
 }

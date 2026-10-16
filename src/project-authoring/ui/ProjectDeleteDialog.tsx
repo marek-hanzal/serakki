@@ -48,7 +48,7 @@ export const ProjectDeleteDialog = ({
 				<Tx label="Project ID" />: {project.projectId}
 			</p>
 			{error === undefined ? null : (
-				<p className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+				<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 					{error instanceof Error ? error.message : String(error)}
 				</p>
 			)}

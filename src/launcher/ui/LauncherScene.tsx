@@ -7,7 +7,7 @@ const layoutClassNames = {
 	centered:
 		"flex size-full min-h-0 min-w-0 flex-col items-center justify-center gap-[var(--ak-viewport-gap)]",
 	"fixed-hero":
-		"grid size-full min-h-0 min-w-0 justify-items-center gap-[var(--ak-viewport-gap)]",
+		"grid size-full min-h-0 min-w-0 grid-rows-[minmax(0,1fr)_minmax(0,2fr)] justify-items-center gap-[var(--ak-viewport-gap)]",
 	"overlaid-hero": "grid size-full min-h-0 min-w-0 justify-items-center",
 } as const;
 

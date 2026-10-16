@@ -12,7 +12,7 @@ import { Mx } from "~/translation/ui/Mx";
 
 const DeleteError = ({ error }: { readonly error: unknown }) =>
 	error === undefined ? null : (
-		<p className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+		<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 			{error instanceof Error ? error.message : String(error)}
 		</p>
 	);
@@ -106,7 +106,7 @@ export const DeleteDialog = ({
 				<div className="mt-2 text-sm text-muted">
 					<Mx label="Deleted item artwork help" />
 				</div>
-				<div className="mt-3 grid gap-2 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm leading-6 text-danger">
+				<div className="mt-3 grid gap-2 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 					<Mx label="Delete item irreversible warning" />
 					{force ? <Mx label="Force delete item integrity warning" /> : null}
 				</div>

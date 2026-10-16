@@ -60,7 +60,7 @@ export const Route = createFileRoute("/desktop/")({
 				},
 				({ content }) => (
 					<div
-						className="size-full bg-black"
+						className="size-full bg-overlay"
 						data-ui="StartupSplashBackdrop"
 					>
 						<div

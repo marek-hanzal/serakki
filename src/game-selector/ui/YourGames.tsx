@@ -50,6 +50,7 @@ const GameCatalogPanel = ({
 	readonly children: ReactNode;
 }) => (
 	<section
+		className="absolute inset-x-0 top-0 bottom-14 flex min-h-0 flex-col rounded-4xl border border-line bg-surface p-[var(--ak-panel-padding)] shadow-panel transition-[translate,scale,background-color] duration-[300ms,300ms,180ms] ease-[ease] data-[ui-active=true]:z-2 data-[ui-active=false]:z-1 data-[ui-active=false]:translate-y-14 data-[ui-active=false]:scale-x-96 data-[ui-active=false]:p-0 data-[ui-active=false]:hover:translate-y-13 data-[ui-active=false]:hover:scale-x-97 data-[ui-active=false]:hover:bg-surface-raised"
 		{...readDataUiFn({
 			dataUi: "YourGamesPanel",
 			state: {
@@ -64,6 +65,7 @@ const GameCatalogPanel = ({
 			<button
 				type="button"
 				disabled={blocked}
+				className="absolute inset-x-0 bottom-0 flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[inherit] border-0 bg-transparent p-0 text-sm font-semibold text-accent"
 				data-ui="YourGamesPanelSwitch"
 				onClick={onSelectFn}
 			>
@@ -111,11 +113,11 @@ const CatalogActionCard = ({
 					],
 				},
 			}}
-			className="your-games-action-card"
+			className="min-w-0"
 			data-ui="YourGamesActionCard"
 		>
 			<Button
-				className="flex-col gap-3 rounded-2xl"
+				className="h-full min-h-68 w-full flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-[color-mix(in_srgb,var(--ak-accent)_4%,var(--ak-surface))] shadow-none enabled:hover:border-accent enabled:hover:bg-[color-mix(in_srgb,var(--ak-accent)_10%,var(--ak-surface))]"
 				disabled={blocked}
 				cursorIntent={blocked ? "progress" : undefined}
 				data-ui={dataUi}
@@ -311,7 +313,10 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 				className="flex h-full min-h-0 flex-col gap-4"
 				data-ui="GameDirectorySelector"
 			>
-				<div data-ui="YourGamesDeck">
+				<div
+					className="relative min-h-0 flex-1 pb-14"
+					data-ui="YourGamesDeck"
+				>
 					{(
 						[
 							"games",

@@ -81,7 +81,7 @@ export const ItemArtwork = ({
 			)}
 			data-ui={dataUi}
 		>
-			<span className="absolute inset-0 isolate drop-shadow-[0_0.3rem_0.5rem_color-mix(in_srgb,var(--ak-overlay)_28%,transparent)]">
+			<span className="absolute inset-0 isolate drop-shadow-artwork">
 				{colorFraction === undefined ? (
 					artwork
 				) : (

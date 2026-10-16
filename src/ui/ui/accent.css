@@ -1,7 +1,7 @@
 :root[data-accent="rose"] {
-	--ak-accent: #f05bb8;
-	--ak-accent-hover: #ff7ccc;
-	--ak-accent-contrast: #2a0a1d;
+	--ak-accent: var(--serakki-accent);
+	--ak-accent-hover: color-mix(in srgb, var(--ak-accent) 75%, white);
+	--ak-accent-contrast: color-mix(in srgb, var(--ak-accent) 15%, var(--ak-canvas));
 }
 
 :root[data-accent="violet"] {

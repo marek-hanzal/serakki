@@ -41,7 +41,7 @@ export const EditorFormError = ({ error }: { readonly error: unknown }) => {
 	return (
 		<div
 			data-ui="EditorFormError"
-			className="flex items-center gap-3 rounded-lg border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
+			className="flex items-center gap-3 rounded-lg border border-error-border bg-error-surface px-4 py-3 text-sm text-error-foreground"
 		>
 			{error instanceof ProjectRepositoryError && error.reason === "revision-conflict" ? (
 				<ProjectConflictRecovery />

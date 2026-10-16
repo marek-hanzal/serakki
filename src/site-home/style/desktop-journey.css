@@ -1,36 +1,8 @@
 .home-desktop {
-	.home-worlds {
-		position: relative;
-		z-index: 1;
-		padding: 35px 0 40px;
-	}
-	.world-discovery-track {
-		display: flex;
-		gap: 28px;
-		overflow-x: auto;
-		scrollbar-color: var(--color-accent-soft) transparent;
-		padding: 30px 24px 25px;
-	}
 	.world-discovery {
 		--destination-light: var(--color-meadow-glow);
-		position: relative;
-		flex: 0 0 300px;
-		text-align: center;
 	}
-	.world-discovery-arrow {
-		position: absolute;
-		top: 100px;
-		right: -26px;
-		color: color-mix(in srgb, var(--color-accent) 55%, transparent);
-		width: 26px;
-		height: 26px;
-	}
-	.world-discovery:first-child {
-		margin-left: auto;
-	}
-	.world-discovery:last-child {
-		margin-right: auto;
-	}
+
 	.world-discovery[data-ui-tone="crystal"] {
 		--destination-light: var(--color-workshop-glow);
 	}
@@ -39,12 +11,6 @@
 	}
 	.world-discovery[data-ui-tone="gold"] {
 		--destination-light: var(--color-portal-glow);
-	}
-	.world-discovery-art {
-		position: relative;
-		isolation: isolate;
-		height: 210px;
-		margin: 0 0 18px;
 	}
 	.world-discovery-art::before {
 		content: "";
@@ -64,210 +30,41 @@
 		height: 28px;
 		z-index: -1;
 		border-radius: 50%;
-		background: radial-gradient(ellipse, #060309a0, transparent 70%);
+		background: radial-gradient(
+			ellipse,
+			color-mix(in srgb, var(--color-media) 62.745%, transparent),
+			transparent 70%
+		);
 		filter: blur(7px);
 	}
-	.world-discovery-composition {
-		width: 210px;
-		height: 210px;
-		margin: 0 auto;
-	}
-	.world-discovery h3 {
-		font-family: var(--font-display);
-		font-weight: 600;
-		font-size: 24px;
-		letter-spacing: -0.04em;
-	}
 	.home-experience {
-		position: relative;
-		padding: 65px 0 45px;
-		margin: -24px var(--scene-inset) 0 0;
-		z-index: 1;
 		--scene-surface:
-			radial-gradient(ellipse at 78% 35%, #75483e70, transparent 65%),
-			linear-gradient(115deg, var(--color-ink), #392634 70%, #483138);
-		color: var(--color-paper);
-		border-radius: 0 88px 24px 0;
-	}
-	.home-experience em {
-		color: var(--color-accent);
+			radial-gradient(
+				ellipse at 78% 35%,
+				color-mix(in srgb, var(--color-portal-glow) 43.922%, transparent),
+				transparent 65%
+			),
+			linear-gradient(
+				115deg,
+				var(--color-ink),
+				color-mix(in srgb, var(--color-ink) 91%, var(--color-portal-glow)) 70%,
+				color-mix(in srgb, var(--color-ink) 84%, var(--color-portal-glow))
+			);
 	}
 	.experience-atmosphere {
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		overflow: hidden;
-		pointer-events: none;
-		background: radial-gradient(ellipse at 70% 45%, #f4bc6230, transparent 65%);
+		background: radial-gradient(
+			ellipse at 70% 45%,
+			color-mix(in srgb, var(--color-portal-glow) 18.824%, transparent),
+			transparent 65%
+		);
 	}
 	.experience-portal {
-		position: absolute;
-		width: 1500px;
-		height: 1500px;
-		top: -360px;
-		left: calc(50% - 600px);
-		object-fit: contain;
-		transform: rotate(-12deg);
-		filter: blur(5px);
-		opacity: 0.24;
-		mask-image: radial-gradient(ellipse, #000 35%, transparent 72%);
-	}
-	.experience-heading {
-		position: relative;
-		z-index: 2;
-		width: 1120px;
-		margin: auto;
-	}
-	.experience-heading > div:first-child {
-		position: relative;
-		z-index: 2;
-	}
-	.experience-heading h2 {
-		display: flex;
-		align-items: baseline;
-		gap: 40px;
-		font-size: 128px;
-		text-shadow: 0 8px 35px #28192e60;
-	}
-	.experience-heading em {
-		font-size: 64px;
-		transform: rotate(-4deg);
+		mask-image: radial-gradient(ellipse, black 35%, transparent 72%);
 	}
 	.experience-character {
-		position: absolute;
-		top: -125px;
-		right: 10px;
-		width: 340px;
-		height: 340px;
-		object-fit: contain;
-		pointer-events: none;
-		filter: drop-shadow(0 14px 18px #51234330) drop-shadow(0 0 22px #f3a0cc40);
-	}
-	.experience-playground {
-		position: relative;
-		z-index: 1;
-		width: 1120px;
-		margin: 35px auto 0;
-		display: grid;
-		grid-template-columns: 700px 360px;
-		gap: 60px;
-	}
-	.experience-board {
-		position: relative;
-		z-index: 1;
-		width: 700px;
-	}
-	.experience-board .demo-board-frame {
-		aspect-ratio: 7 / 5;
-		border: 1px solid var(--color-border-dark);
-		border-radius: 16px;
-		box-shadow:
-			0 30px 65px -25px #000b,
-			0 0 45px -15px #ffe1a440;
-	}
-	.experience-offer {
-		display: flex;
-		flex-direction: column;
-		padding: 10px 0 0;
-	}
-	.experience-lead {
-		font-size: 30px;
-		font-weight: 600;
-		line-height: 1.25;
-		letter-spacing: -0.025em;
-		margin: 0 0 28px;
-	}
-	.experience-lead em {
-		font-style: normal;
-	}
-	.experience-includes {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 14px;
-	}
-	.experience-includes li {
-		display: flex;
-		align-items: center;
-		gap: 18px;
-		font-size: 20px;
-		font-weight: 600;
-		line-height: 1.25;
-	}
-	.experience-includes img {
-		flex: 0 0 90px;
-		width: 90px;
-		height: 90px;
-		object-fit: contain;
-		filter: drop-shadow(0 8px 12px #190e2380);
-	}
-	.experience-includes strong {
-		display: block;
-		font-weight: 600;
-	}
-	.experience-includes p {
-		font-size: 14px;
-		font-weight: 400;
-		line-height: 1.45;
-		color: var(--color-muted);
-		margin: 6px 0 0;
-	}
-	.experience-store {
-		position: relative;
-		z-index: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 1120px;
-		margin: 24px auto 0;
-		padding-top: 32px;
-		border-top: 1px solid #ffe1a450;
-		text-align: center;
-	}
-	.experience-steam {
-		display: flex;
-		align-items: center;
-		gap: 24px;
-		padding: 8px 0;
-		text-align: left;
-	}
-	.experience-steam-gears {
-		position: relative;
-		width: 88px;
-		height: 78px;
-		color: var(--color-accent);
-	}
-	.experience-steam-gears svg:first-child {
-		position: absolute;
-		width: 60px;
-		height: 60px;
-		left: 0;
-		top: 0;
-		transform: rotate(-12deg);
-	}
-	.experience-steam-gears svg:last-child {
-		position: absolute;
-		width: 42px;
-		height: 42px;
-		right: 0;
-		bottom: 0;
-	}
-	.experience-steam span {
-		display: block;
-		font-size: 12px;
-		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--color-muted);
-		margin-bottom: 4px;
-	}
-	.experience-steam strong {
-		display: block;
-		color: var(--color-portal-glow);
-		font-size: 48px;
-		font-weight: 750;
-		line-height: 1.1;
-		letter-spacing: -0.03em;
+		filter: drop-shadow(
+				0 14px 18px color-mix(in srgb, var(--color-accent-paper) 18.824%, transparent)
+			)
+			drop-shadow(0 0 22px color-mix(in srgb, var(--color-accent) 25.098%, transparent));
 	}
 }

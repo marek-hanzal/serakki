@@ -4,10 +4,11 @@ import type { WebsiteBoardSlot } from "~/site-playground/fn/readWebsiteTemplateF
 export default function LiveBoard({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	return (
 		<div
-			className="live-board"
+			className="relative h-full overflow-hidden"
 			data-ui="LiveBoard"
 		>
 			<iframe
+				className="block size-full border-0"
 				src={`/board-demo/?board=${demo}`}
 				title={`Play ${demo}`}
 			/>

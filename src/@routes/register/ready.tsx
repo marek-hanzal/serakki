@@ -1,3 +1,4 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AccountNotice } from "~/registration/ui/AccountNotice";
@@ -16,20 +17,20 @@ export const Route = createFileRoute("/register/ready")({
 				<>
 					You’re in.
 					<br />
-					<em>Make it yours.</em>
+					<em className="text-accent-paper not-italic">Make it yours.</em>
 				</>
 			}
 			actions={
 				<>
 					<Link
-						className="registration-submit"
+						className={accountControlClassName.primary}
 						to="/my/dashboard/catalog"
 					>
 						Browse games
-						<ArrowUpRight />
+						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
-						className="account-secondary"
+						className={accountControlClassName.secondary}
 						to="/my/dashboard"
 					>
 						Open My Serakki
@@ -37,8 +38,8 @@ export const Route = createFileRoute("/register/ready")({
 				</>
 			}
 		>
-			<p>Your email is confirmed and your account is ready.</p>
-			<p>Explore the games available in the catalog.</p>
+			<p className="m-0">Your email is confirmed and your account is ready.</p>
+			<p className="m-0">Explore the games available in the catalog.</p>
 		</AccountNotice>
 	),
 });

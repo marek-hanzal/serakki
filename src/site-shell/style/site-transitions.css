@@ -14,10 +14,6 @@
 	}
 }
 
-.site-header {
-	view-transition-name: serakki-site-header;
-}
-
 :root:active-view-transition-type(serakki-site)::view-transition {
 	background: var(--color-canvas);
 }

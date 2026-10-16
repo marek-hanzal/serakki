@@ -33,14 +33,15 @@ export const MainMenu = ({
 	const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
 	return (
 		<nav
-			className="grid w-full gap-4 [&_button]:border-line/30 [&_a]:border-line/30"
+			className="grid w-full gap-4 has-[.main-menu-continue]:mx-auto has-[.main-menu-continue]:max-w-84 [&_button]:border-line/30 [&_a]:border-line/30"
 			data-ui="MainMenu"
 		>
 			{gameAvailable ? (
 				<>
 					{canContinue
 						? renderGameLinkFn({
-								className: "main-menu-continue rounded-xl",
+								className:
+									"main-menu-continue -ml-[5%] min-h-[calc(var(--ak-control-min-height)*1.25)] w-[110%] rounded-xl text-[length:calc(var(--ak-control-font-size)*1.25)]",
 								newGame: false,
 								primary: true,
 								children: (

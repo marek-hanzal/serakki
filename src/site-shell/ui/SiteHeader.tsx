@@ -13,17 +13,19 @@ export function SiteHeader() {
 	};
 	return (
 		<header
-			className="site-header"
+			className="absolute inset-x-0 top-0 z-10 mx-auto grid h-(--site-header-height) w-[1200px] grid-cols-[minmax(0,1fr)_auto] grid-rows-[40px_30px] gap-x-5 gap-y-3.5 px-10 pt-8 pb-3 font-body text-muted [view-transition-name:serakki-site-header] max-[1280px]:w-[min(100%_-_40px,720px)] max-[1280px]:grid-rows-[40px_24px] max-[1280px]:gap-x-3 max-[1280px]:gap-y-2.5 max-[1280px]:px-0 max-[1280px]:pt-5 max-[1280px]:pb-4"
 			data-ui="SiteHeader"
 		>
 			<Link
-				className="site-brand"
+				className="flex h-10 w-[140px] items-center gap-[7px] font-display text-[30px] leading-10 font-bold tracking-[-1.5px] whitespace-nowrap max-[1280px]:w-[110px] max-[1280px]:text-[27px]"
 				to="/"
 			>
-				Serakki<span>✦</span>
+				Serakki
+				<span className="mt-0.5 self-start text-[18px] leading-6 text-accent">✦</span>
 			</Link>
-			<nav className="site-header-navigation">
+			<nav className="flex h-7 items-center self-center gap-6 text-[14px] leading-7 font-semibold whitespace-nowrap max-[1280px]:gap-3 max-[1280px]:text-[12px]">
 				<Link
+					className="data-[status=active]:text-accent"
 					to="/register"
 					search={search}
 					activeOptions={{
@@ -33,6 +35,7 @@ export function SiteHeader() {
 					Create account
 				</Link>
 				<Link
+					className="data-[status=active]:text-accent"
 					to="/login"
 					search={search}
 					activeOptions={{
@@ -40,10 +43,10 @@ export function SiteHeader() {
 					}}
 				>
 					Sign in
-					<ArrowUpRight className="site-link-arrow" />
+					<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
 				</Link>
 			</nav>
-			<div className="site-header-actions">
+			<div className="col-span-full flex h-[30px] gap-3.5 text-[18px] leading-[30px] font-semibold max-[1280px]:h-6 max-[1280px]:gap-2.5 max-[1280px]:text-[13px] max-[1280px]:leading-6">
 				{homeProductFacts.playActions.map((action) => (
 					<span key={action}>{action}</span>
 				))}

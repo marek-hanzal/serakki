@@ -1,3 +1,4 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { AccountNotice } from "~/registration/ui/AccountNotice";
@@ -21,23 +22,23 @@ function Notice() {
 				<>
 					Your email is in.
 					<br />
-					<em>One step left.</em>
+					<em className="text-accent-paper not-italic">One step left.</em>
 				</>
 			}
 			actions={
 				<>
 					<Link
-						className="registration-submit"
+						className={accountControlClassName.primary}
 						to="/register/finish"
 						search={{
 							return: hydrated ? search.return : undefined,
 						}}
 					>
 						Finish account setup
-						<ArrowUpRight />
+						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
-						className="account-secondary"
+						className={accountControlClassName.secondary}
 						to="/"
 					>
 						Back to Serakki
@@ -45,11 +46,11 @@ function Notice() {
 				</>
 			}
 		>
-			<p>
+			<p className="m-0">
 				We couldn’t finish setting up your account. Your confirmation email does not need to
 				be sent again.
 			</p>
-			<p>Try finishing setup once more.</p>
+			<p className="m-0">Try finishing setup once more.</p>
 		</AccountNotice>
 	);
 }

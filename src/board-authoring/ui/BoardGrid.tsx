@@ -1,6 +1,5 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { match } from "ts-pattern";
-import "./BoardGrid.css";
 import { Plus } from "lucide-react";
 import {
 	type PointerEvent as ReactPointerEvent,
@@ -98,7 +97,7 @@ const BoardGridSlot = ({
 	readonly suppressClickRef: RefObject<boolean>;
 }) => (
 	<button
-		className="relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center border-0 bg-transparent p-0 text-subtle inset-ring-0 transition-[background-color,border-color,opacity,box-shadow] enabled:cursor-pointer enabled:hover:shadow-[inset_0_0_0_1px_var(--ak-accent)] data-[ui-drag-source=true]:opacity-30 data-[ui-drag-target=true]:inset-ring-2 data-[ui-drag-target=true]:inset-ring-accent/60 data-[ui-invalid=true]:inset-ring-2 data-[ui-invalid=true]:inset-ring-danger/35"
+		className="relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 bg-[var(--ak-tile-grid-slot-surface-a)]/92 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 inset-ring-0 transition-[background-color,border-color,opacity,box-shadow] enabled:cursor-pointer enabled:hover:shadow-[inset_0_0_0_1px_var(--ak-accent)] data-[ui-drag-source=true]:opacity-30 data-[ui-drag-target=true]:inset-ring-2 data-[ui-drag-target=true]:inset-ring-accent/60 data-[ui-invalid=true]:inset-ring-2 data-[ui-invalid=true]:inset-ring-danger/35"
 		data-board-grid-cell="true"
 		data-x={position.x}
 		data-y={position.y}
@@ -284,7 +283,7 @@ const BoardGridSurface = ({
 					const item = cell === undefined ? undefined : items.get(cell.itemUid);
 					if (edit === undefined) {
 						const className =
-							"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center border-0 bg-transparent p-0 text-subtle shadow-none";
+							"relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 bg-[var(--ak-tile-grid-slot-surface-a)]/92 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 shadow-none";
 						const content = (
 							<BoardGridCellContent resourceUids={item?.artwork.default} />
 						);

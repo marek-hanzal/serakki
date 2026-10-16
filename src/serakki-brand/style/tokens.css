@@ -1,25 +1,45 @@
+@import "./palette.css";
+
 /* Public Serakki pages share their palette and type, independently of product chrome. */
 @theme static {
 	--color-canvas: #1c1223;
 	--color-ink: #28192e;
 	--color-paper: #f7f0e4;
 	--color-paper-tint: color-mix(in srgb, var(--color-paper) 85%, var(--color-accent));
-	--color-accent: #f3a0cc;
-	--color-accent-hover: #ffd0e8;
-	--color-accent-paper: #a54277;
-	--color-accent-soft: #f3a0cc45;
+	--color-accent: color-mix(in srgb, var(--serakki-accent) 55%, var(--color-paper));
+	--color-accent-hover: color-mix(in srgb, var(--color-accent) 60%, white);
+	--color-accent-paper: hsl(from var(--color-accent) h 43% 45.3%);
+	--color-accent-soft: color-mix(in srgb, var(--color-accent) 27%, transparent);
 	--color-portal-glow: #ffe1a4;
 	--color-workshop-glow: #b8a0ff;
 	--color-meadow-glow: #b5d9a9;
 	--color-muted: #c9bacb;
 	--color-muted-paper: #685969;
-	--color-link-hover: #b95087;
+	--color-link-hover: color-mix(in srgb, var(--color-accent-paper) 84%, var(--color-accent));
 	--color-media: #191120;
 	--color-panel: #302037;
 	--color-panel-text: #dacbd9;
-	--color-border-dark: #ffffff20;
-	--color-border-paper: #28192e30;
-	--color-border-accent: #a5427740;
+	--color-border-dark: color-mix(in srgb, white 12.5%, transparent);
+	--color-border-paper: color-mix(in srgb, var(--color-ink) 19%, transparent);
+	--color-border-accent: color-mix(in srgb, var(--color-accent-paper) 25%, transparent);
+	--color-input-paper: color-mix(in srgb, var(--color-paper) 35%, white);
+	--shadow-scene:
+		0 10px 22px -4px color-mix(in srgb, var(--color-accent-paper) 60%, transparent),
+		0 24px 44px color-mix(in srgb, var(--color-accent-paper) 51%, transparent);
+	--radius-account-control: 8px;
+	--shadow-account-panel-desktop: 0 15px 65px -25px
+		color-mix(in srgb, var(--color-accent-paper) 65%, transparent);
+	--shadow-account-panel-mobile: 0 16px 45px -20px
+		color-mix(in srgb, var(--color-accent-paper) 65%, transparent);
 	--font-body: "Avenir Next", Avenir, "Segoe UI", Arial, sans-serif;
 	--font-display: var(--font-body);
+}
+
+:root {
+	--site-header-height: 128px;
+}
+@media (width < 1280px) {
+	:root {
+		--site-header-height: 110px;
+	}
 }

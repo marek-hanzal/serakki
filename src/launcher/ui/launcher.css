@@ -38,7 +38,6 @@
 }
 
 .launcher-hero__shadow {
-	z-index: 0;
 	background: radial-gradient(
 		ellipse at center,
 		color-mix(in srgb, var(--ak-overlay) 34%, transparent) 0%,
@@ -46,23 +45,6 @@
 		color-mix(in srgb, var(--ak-warning) 12%, transparent) 54%,
 		transparent 74%
 	);
-	transform: translateY(20%);
-}
-
-[data-ui="LauncherPagePanel"][data-page="main-menu"]:has(.main-menu-continue) {
-	max-width: 30rem;
-}
-
-[data-ui="MainMenu"]:has(.main-menu-continue) {
-	max-width: 21rem;
-	margin-inline: auto;
-}
-
-[data-ui="MainMenu"] .main-menu-continue {
-	width: 110%;
-	margin-left: -5%;
-	min-height: calc(var(--ak-control-min-height) * 1.25);
-	font-size: calc(var(--ak-control-font-size) * 1.25);
 }
 
 [data-ui="MainMenu"] .main-menu-tinted-action {
@@ -80,17 +62,9 @@
 	border-color: color-mix(in srgb, var(--ak-accent) 58%, var(--ak-line));
 }
 
-[data-ui="LauncherSceneLayout"][data-layout="fixed-hero"] {
-	grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
-}
-
 @container (max-height: 36rem) {
 	[data-ui="LauncherSceneLayout"] {
 		--ak-compact-hero-width: min(55.5cqw, 30rem, 33cqh);
-	}
-
-	[data-ui="LauncherSceneLayout"][data-layout="fixed-hero"] {
-		grid-template-rows: minmax(0, 1fr) minmax(0, 2fr);
 	}
 
 	[data-ui="MainMenu"] {

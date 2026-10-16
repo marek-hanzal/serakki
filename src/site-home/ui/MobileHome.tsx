@@ -54,7 +54,7 @@ export function MobileHome() {
 function MobileHomeContent() {
 	return (
 		<div
-			className="home-mobile"
+			className="home-mobile w-[min(100%,_720px)] relative pb-[12px] mx-auto"
 			data-ui="MobileHome"
 		>
 			<MobileHero />
@@ -63,18 +63,18 @@ function MobileHomeContent() {
 			<MobileDiscoveryChain />
 			<MobileExperience />
 			<section
-				className="mobile-making"
+				className="pt-[56px] px-[32px] pb-[24px]"
 				data-ui="MobileMaking"
 			>
-				<h2>
+				<h2 className="text-[clamp(34px,9.5vw,48px)] leading-[1.08] text-balance">
 					<span data-nosnippet="">
-						Cute on the surface…<em>…dark secrets underneath.</em>
+						Cute on the surface…<em className="block">…dark secrets underneath.</em>
 					</span>
 				</h2>
-				<div className="mobile-bear-scene">
+				<div className="relative w-[min(100%,_380px)] mt-[28px] mb-0 aspect-square mx-auto">
 					<MobileBear />
 					<ArtworkImage
-						className="mobile-healing-kit"
+						className="drop-shadow-[0_10px_15px_color-mix(in_srgb,var(--color-media)_43.922%,transparent)] absolute w-[38%] h-[38%] left-[-3%] bottom-0 rotate-[-7deg]"
 						src={readWebsiteResourceUrlFn("healing-kit")}
 						width="512"
 						height="512"
@@ -86,23 +86,24 @@ function MobileHomeContent() {
 			<MobileAuthoring />
 			<MobileAgents />
 			<section
-				className="mobile-farewell mobile-paper"
+				className="mobile-farewell m-0 pt-[20px] px-[24px] pb-[36px] rounded-[0_52px_18px_0] shadow-scene relative isolate bg-paper text-ink"
 				data-ui="MobileFarewell"
 			>
 				<ArtworkImage
-					className="mobile-farewell-camp"
+					className="drop-shadow-[0_8px_12px_color-mix(in_srgb,var(--color-ink)_18.824%,transparent)] block w-[min(100%,_300px)] mt-[-36px] mb-[12px] h-auto mx-auto"
 					src={readWebsiteImageSourceFn("world-lit-base-camp")}
 					width="1024"
 					height="1024"
 					loading="lazy"
 					alt=""
 				/>
-				<h2>
+				<h2 className="leading-[1.08] text-balance text-[clamp(34px,_9.5vw,_48px)]">
 					<span data-nosnippet="">
-						Your journey starts<em>on your computer.</em>
+						Your journey starts
+						<em className="block text-accent-paper mt-[5px]">on your computer.</em>
 					</span>
 				</h2>
-				<p>
+				<p className="text-[15px] text-muted-paper mt-[16px] mx-0 mb-0 leading-[1.6]">
 					Open serakki.dev on your computer to play online or download Mini.{" "}
 					<span data-nosnippet="">Your first adventure is waiting.</span>
 				</p>
@@ -126,56 +127,63 @@ function MobileHero() {
 	});
 	return (
 		<section
-			className="mobile-hero"
+			className="pt-[var(--site-header-height)] px-[20px] pb-0"
 			data-ui="MobileHero"
 		>
-			<div className="mobile-hero-scene">
+			<div className="mobile-hero-scene relative isolate w-[min(100%,_520px)] mt-[10px] mb-0 aspect-square mx-auto">
 				<MobileVisitArtwork
-					className="mobile-hero-portal"
+					className="drop-shadow-[0_12px_20px_color-mix(in_srgb,var(--color-workshop-glow)_14.51%,transparent)] w-[94%] h-[94%] left-[7%] top-[-3%] rotate-[-7deg]"
 					{...portal}
 					loading="eager"
 					fetchPriority="high"
 				/>
 				<MobileVisitArtwork
-					className="mobile-hero-camp"
+					className="w-[46%] h-[46%] left-[-5%] bottom-[20%] rotate-[-3deg]"
 					{...camp}
 					loading="eager"
 				/>
 				<MobileVisitArtwork
-					className="mobile-hero-detail"
+					className="w-[24%] h-[24%] right-[1.5%] bottom-[20%]"
 					{...detail}
 					loading="eager"
 				/>
 				<h1
-					className="mobile-hero-question"
+					className="mobile-hero-question text-shadow-[3px_4px_0_var(--color-accent-paper)] absolute inset-0 m-0 font-display font-bold tracking-[-0.045em] text-[clamp(70px,_19vw,_110px)] leading-none pointer-events-none"
 					data-nosnippet=""
 				>
-					<span>What…</span>
-					<em>…if?</em>
+					<span className="absolute left-[-2%] top-[7%] rotate-[-5deg]">What…</span>
+					<em className="absolute right-[-1%] bottom-[31%] isolate rotate-[-5deg] text-shadow-[2px_3px_0_var(--color-paper),0_6px_14px_color-mix(in_srgb,var(--color-media)_70.196%,transparent)]">
+						…if?
+					</em>
 				</h1>
 			</div>
 			<div
-				className="mobile-mini mobile-paper"
+				className="w-[calc(100%_+_40px)] mt-[-64px] mx-[-20px] mb-0 pt-[28px] px-[24px] pb-[24px] z-[1] shadow-scene relative isolate bg-paper text-ink rounded-[52px_0_0_18px]"
 				data-ui="MobileMini"
 			>
-				<div className="mobile-mini-atmosphere">
+				<div className="absolute inset-0 z-[-1] overflow-hidden rounded-[inherit] pointer-events-none">
 					<ArtworkImage
 						src={readWebsiteImageSourceFn("world-packed-tent")}
 						width="640"
 						height="640"
 						loading="lazy"
 						alt=""
+						className="absolute w-[320px] h-[320px] top-[-120px] right-[-120px] opacity-[0.15] rotate-[-14deg] blur-[8px]"
 					/>
 				</div>
-				<div className="mobile-mini-heading">
-					<h2>Serakki Mini</h2>
-					<span className="mobile-free">Free to play</span>
+				<div className="flex items-center justify-between gap-[12px]">
+					<h2 className="leading-[1.08] text-balance text-[clamp(25px,_6.8vw,_33px)] m-0">
+						Serakki Mini
+					</h2>
+					<span className="text-accent-paper text-[11px] font-semibold whitespace-nowrap rotate-[-3deg]">
+						Free to play
+					</span>
 				</div>
-				<div className="mobile-mini-invitation">
-					<p className="mobile-computer-note">
+				<div className="grid grid-cols-[minmax(0,_1fr)_94px] items-center gap-[12px] mt-[24px] mx-0 mb-[20px]">
+					<p className="text-[13px] m-0 leading-[1.6]">
 						<span data-nosnippet="">
 							Yep, you can download it.
-							<strong>
+							<strong className="block text-accent-paper text-[clamp(26px,_7.5vw,_36px)] leading-[1.05] tracking-[-0.03em] mt-[7px]">
 								On your
 								<br />
 								computer.
@@ -183,7 +191,7 @@ function MobileHero() {
 						</span>
 					</p>
 					<svg
-						className="mobile-mini-computer"
+						className="rotate-[8deg] w-full h-auto"
 						viewBox="0 0 120 110"
 					>
 						<rect
@@ -225,19 +233,27 @@ function MobileHero() {
 						/>
 					</svg>
 				</div>
-				<ul className="mobile-mini-platforms">
-					<li>
-						<span>⌘</span> Mac
+				<ul className="flex items-center gap-[20px] list-none p-0 m-0 text-muted-paper text-[12px]">
+					<li className="flex items-center gap-[6px]">
+						<span className="text-accent-paper text-[15px] w-[16px] h-[16px] leading-none">
+							⌘
+						</span>{" "}
+						Mac
 					</li>
-					<li>
-						<span>⊞</span> Windows
+					<li className="flex items-center gap-[6px]">
+						<span className="text-accent-paper text-[15px] w-[16px] h-[16px] leading-none">
+							⊞
+						</span>{" "}
+						Windows
 					</li>
-					<li>
-						<LinuxGlyph />
+					<li className="flex items-center gap-[6px]">
+						<LinuxGlyph className="size-[16px] text-accent-paper fill-current leading-none" />
 						Linux
 					</li>
 				</ul>
-				<p className="mobile-mini-boundary">{homeProductFacts.miniBoundary}</p>
+				<p className="text-[12px] text-muted-paper mt-[18px] mx-0 mb-0 pt-[14px] border-t border-t-border-paper leading-[1.6]">
+					{homeProductFacts.miniBoundary}
+				</p>
 			</div>
 			<MobileCats />
 		</section>
@@ -251,25 +267,25 @@ function MobileCuriosity() {
 	});
 	return (
 		<section
-			className="mobile-curiosity mobile-paper"
+			className="m-0 pt-[32px] px-[24px] pb-[28px] rounded-[0_52px_18px_0] shadow-scene relative isolate bg-paper text-ink"
 			id="mobile-game"
 			data-ui="MobileCuriosity"
 		>
-			<h2>
+			<h2 className="leading-[1.08] text-balance relative z-[1] text-[clamp(34px,9.5vw,48px)]">
 				<span data-nosnippet="">
-					Follow a hunch.<em>Make a mess.</em>
+					Follow a hunch.<em className="block text-accent-paper">Make a mess.</em>
 				</span>
 			</h2>
-			<p className="mobile-story-copy">
+			<p className="text-[16px] text-muted-paper my-[20px] mx-0 leading-[1.6]">
 				<span data-nosnippet="">
 					Ordinary things.
 					<br />
 					Unexpected combinations.
 				</span>
 			</p>
-			<div className="mobile-curiosity-scene">
+			<div className="mobile-curiosity-scene relative w-[min(100%,_420px)] mt-[20px] mb-0 isolate aspect-square mx-auto">
 				<ArtworkImage
-					className="mobile-curiosity-spark"
+					className="w-[30%] h-[30%] left-[-7%] top-0 rotate-[-16deg] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 					src={readWebsiteResourceUrlFn("flint-and-steel")}
 					width="512"
 					height="512"
@@ -277,11 +293,11 @@ function MobileCuriosity() {
 					alt=""
 				/>
 				<MobileVisitArtwork
-					className="mobile-companions"
+					className="mobile-companions w-[78%] h-[78%] top-[-7%] right-[-2%]"
 					{...companions}
 				/>
 				<ArtworkImage
-					className="mobile-curiosity-firewood"
+					className="w-[32%] h-[32%] bottom-[2%] left-[-4%] rotate-[-8deg] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 					src={readWebsiteResourceUrlFn("firewood")}
 					width="512"
 					height="512"
@@ -289,7 +305,7 @@ function MobileCuriosity() {
 					alt=""
 				/>
 				<ArtworkImage
-					className="mobile-curiosity-fire"
+					className="w-[45%] h-[45%] bottom-[-2%] left-[26%] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 					src={readWebsiteResourceUrlFn("burning-campfire")}
 					width="512"
 					height="512"
@@ -317,13 +333,13 @@ function MobileCats() {
 	return (
 		<div
 			ref={cats.hostRef}
-			className="mobile-why"
+			className="mobile-why relative w-[min(100%,_520px)] h-[145px] grid place-items-center m-auto"
 			data-ui="MobileCats"
 			data-ui-cat-pose={pose}
 		>
 			<div
 				ref={seenRef}
-				className="mobile-cat-main"
+				className="mobile-cat-main drop-shadow-[0_8px_12px_color-mix(in_srgb,var(--color-ink)_31.373%,transparent)] absolute w-[27%] bottom-[-4px] z-[1] left-[-3%] aspect-square"
 			>
 				<ArtworkImage
 					src={cats.artwork.source}
@@ -331,16 +347,17 @@ function MobileCats() {
 					height="640"
 					loading="lazy"
 					alt=""
+					className="object-contain w-full h-full"
 				/>
 			</div>
-			<h2>
-				<em>
+			<h2 className="leading-[1.08] text-balance text-[clamp(52px,_15vw,_72px)] rotate-[-5deg] mt-[-24px] text-shadow-[2px_3px_0_var(--color-paper)]">
+				<em className="block">
 					<span data-nosnippet="">…why?</span>
 				</em>
 			</h2>
 			{pose === "paired" && (
 				<ArtworkImage
-					className="mobile-cat-right"
+					className="mobile-cat-right drop-shadow-[0_8px_12px_color-mix(in_srgb,var(--color-ink)_31.373%,transparent)] absolute w-[27%] bottom-[-4px] z-[1] right-[-3%] aspect-square h-auto"
 					src={mobileCatSource}
 					width="640"
 					height="640"
@@ -350,7 +367,7 @@ function MobileCats() {
 			)}
 			<div
 				ref={offscreenRef}
-				className="mobile-cat-boundary"
+				className="absolute inset-[-32px_-4%_-5px] pointer-events-none"
 			/>
 		</div>
 	);
@@ -371,12 +388,13 @@ function MobileVisitArtwork({
 	return (
 		<div
 			ref={hostRef}
-			className={`mobile-visit-artwork ${className}`}
+			className={`absolute ${className}`}
 			data-ui="MobileVisitArtwork"
 		>
 			{artwork.backgroundSource !== undefined && (
 				<ArtworkImage
 					src={artwork.backgroundSource}
+					className="absolute inset-0 object-contain w-full h-full"
 					data-ui-artwork="background"
 					width="640"
 					height="640"
@@ -386,6 +404,7 @@ function MobileVisitArtwork({
 			)}
 			<ArtworkImage
 				src={artwork.source}
+				className="absolute inset-0 object-contain w-full h-full"
 				data-ui-artwork="foreground"
 				width="640"
 				height="640"
@@ -400,16 +419,22 @@ function MobileVisitArtwork({
 function MobileDiscoveryChain() {
 	return (
 		<section
-			className="mobile-discoveries"
+			className="pt-[42px] px-[24px] pb-[62px]"
 			data-ui="MobileDiscoveries"
 		>
-			<ol>
+			<ol className="grid grid-cols-2 gap-[24px_12px] list-none my-0 p-0 max-w-[520px] mx-auto">
 				{websiteDiscoverySlots.map((name, slot) => {
 					const item = websitePlayground.discoveries[name];
 					return (
-						<li key={name}>
+						<li
+							key={name}
+							className="text-center"
+						>
 							{item === undefined ? (
-								<p data-ui="WebsiteBindingIssue">
+								<p
+									data-ui="WebsiteBindingIssue"
+									className="leading-[1.6]"
+								>
 									<span data-nosnippet="">
 										{readWebsiteBindingIssueFn(websitePlayground, {
 											kind: "discovery",
@@ -420,13 +445,13 @@ function MobileDiscoveryChain() {
 							) : (
 								<>
 									<div
-										className="mobile-discovery-art"
+										className="drop-shadow-[0_8px_20px_color-mix(in_srgb,var(--color-portal-glow)_9.412%,transparent)] w-[min(100%,_210px)] aspect-square m-auto"
 										style={{
 											scale: item.artwork.scale,
 										}}
 									>
 										<ItemArtwork
-											className="size-full"
+											className=" size-full"
 											loading="lazy"
 											sourceUrl={readWebsiteResourceUrlFn(
 												item.artwork.default[0],
@@ -440,8 +465,10 @@ function MobileDiscoveryChain() {
 											}
 										/>
 									</div>
-									<h3>
-										<span>0{slot + 1}</span>
+									<h3 className="text-[19px] mt-[12px] mx-0 mb-0">
+										<span className="text-accent text-[11px] mr-[7px]">
+											0{slot + 1}
+										</span>
 										{item.description}
 									</h3>
 								</>
@@ -457,57 +484,83 @@ function MobileDiscoveryChain() {
 function MobileExperience() {
 	return (
 		<section
-			className="mobile-experience"
+			className="mobile-experience shadow-scene relative isolate m-0 pt-[28px] px-[24px] pb-[32px] rounded-[52px_0_0_18px]"
 			id="mobile-serakki"
 			data-ui="MobileExperience"
 		>
-			<div className="mobile-experience-atmosphere">
+			<div className="absolute inset-0 z-[-1] overflow-hidden rounded-[inherit] pointer-events-none">
 				<ArtworkImage
 					src={readWebsiteImageSourceFn("world-industrial-portal")}
 					width="1254"
 					height="1254"
 					loading="lazy"
 					alt=""
+					className="absolute w-[900px] h-[900px] top-[-160px] left-[calc(50%_-_440px)] opacity-[0.22] rotate-[-12deg] blur-[5px]"
 				/>
 			</div>
 			<MobileExperienceCharacter />
-			<h2>
+			<h2 className="leading-[1.08] text-balance relative text-[clamp(66px,_18vw,_86px)]">
 				Serakki.
-				<em>
+				<em className="block text-[clamp(36px,_10vw,_48px)] mt-[4px] mx-0 mb-[24px]">
 					<span data-nosnippet="">Go all in.</span>
 				</em>
 			</h2>
-			<p className="mobile-experience-lead">
+			<p className="text-[21px] font-semibold leading-[1.35] mt-0 mx-0 mb-[22px]">
 				{homeProductFacts.experienceDescription.map((part) =>
-					typeof part === "string" ? part : <em key={part.emphasis}>{part.emphasis}</em>,
+					typeof part === "string" ? (
+						part
+					) : (
+						<em
+							key={part.emphasis}
+							className=" not-italic"
+						>
+							{part.emphasis}
+						</em>
+					),
 				)}
 			</p>
-			<ul className="mobile-experience-features">
+			<ul className="list-none m-0 p-0 grid gap-[24px]">
 				{mobileExperienceFeatures.map((feature) => (
-					<li key={feature.title}>
+					<li
+						key={feature.title}
+						className="grid grid-cols-[64px_minmax(0,_1fr)] items-start gap-[14px]"
+					>
 						<ArtworkImage
 							src={feature.source}
 							width="384"
 							height="384"
 							loading="lazy"
 							alt=""
+							className="w-[64px] h-[64px] object-contain drop-shadow-[0_8px_12px_color-mix(in_srgb,var(--color-media)_50.196%,transparent)]"
 						/>
 						<div>
-							<h3>{feature.title}</h3>
-							<p>{feature.description}</p>
+							<h3 className="text-[17px] font-semibold leading-[1.3] m-0">
+								{feature.title}
+							</h3>
+							<p className="text-[14px] leading-[1.55] text-muted mt-[6px] mx-0 mb-0">
+								{feature.description}
+							</p>
 						</div>
 					</li>
 				))}
 			</ul>
-			<div className="mobile-steam">
-				<div className="mobile-steam-development">
-					<div className="mobile-steam-gears">
-						<Cog strokeWidth={1.4} />
-						<Cog strokeWidth={1.4} />
+			<div className="border-t border-portal-glow/[0.314] mt-[28px] pt-[24px] text-center">
+				<div className="flex justify-center items-center gap-[10px] mb-[10px] text-[10px] font-semibold tracking-[0.12em] uppercase text-muted">
+					<div className="relative w-[34px] h-[34px] text-portal-glow">
+						<Cog
+							strokeWidth={1.4}
+							className="absolute size-[25px] top-0 left-0"
+						/>
+						<Cog
+							strokeWidth={1.4}
+							className="absolute size-[19px] right-0 bottom-0"
+						/>
 					</div>
 					<span>In development</span>
 				</div>
-				<strong>{homeProductFacts.experienceSteam}</strong>
+				<strong className="block text-portal-glow text-[clamp(28px,_7.8vw,_40px)] font-[750] leading-[1.15] tracking-[-0.04em]">
+					{homeProductFacts.experienceSteam}
+				</strong>
 			</div>
 		</section>
 	);
@@ -516,18 +569,18 @@ function MobileExperience() {
 function MobileAuthoring() {
 	return (
 		<section
-			className="mobile-authoring mobile-paper"
+			className="m-0 pt-[32px] px-[24px] pb-[28px] shadow-scene relative isolate bg-paper text-ink rounded-[52px_0_0_18px]"
 			id="mobile-editor"
 			data-ui="MobileAuthoring"
 		>
-			<h2>
+			<h2 className="leading-[1.08] text-balance relative z-[1] text-[clamp(34px,9.5vw,48px)]">
 				<span data-nosnippet="">
-					Your world.<em>Your weird rules.</em>
+					Your world.<em className="block text-accent-paper">Your weird rules.</em>
 				</span>
 			</h2>
-			<div className="mobile-workshop-scene">
+			<div className="relative w-[min(100%,_360px)] mt-[24px] mb-[12px] aspect-square mx-auto">
 				<ArtworkImage
-					className="mobile-workshop"
+					className="drop-shadow-[0_14px_22px_color-mix(in_srgb,var(--color-workshop-glow)_27.059%,transparent)] absolute inset-0 w-full h-full"
 					src={readWebsiteImageSourceFn("world-workshop-portal")}
 					width="1254"
 					height="1254"
@@ -535,7 +588,7 @@ function MobileAuthoring() {
 					alt=""
 				/>
 				<ArtworkImage
-					className="mobile-flying-pig"
+					className="blur-[2px] absolute left-[-22%] bottom-[4%] w-[49%] h-[49%] rotate-[-12deg] opacity-[0.45]"
 					src={readWebsiteImageSourceFn("world-flying-pig")}
 					width="640"
 					height="640"
@@ -543,18 +596,24 @@ function MobileAuthoring() {
 					alt=""
 				/>
 			</div>
-			<div className="mobile-editor-steps">
-				<article>
-					<h3>Invent it.</h3>
-					<p>{homeProductFacts.editor.invent}</p>
+			<div className="grid gap-[22px]">
+				<article className="border-t-[2px] border-t-border-accent pt-[16px]">
+					<h3 className="text-[23px] mb-[8px]">Invent it.</h3>
+					<p className="text-[15px] text-muted-paper m-0 leading-[1.6]">
+						{homeProductFacts.editor.invent}
+					</p>
 				</article>
-				<article>
-					<h3>Play it.</h3>
-					<p>{homeProductFacts.editor.play}</p>
+				<article className="border-t-[2px] border-t-border-accent pt-[16px]">
+					<h3 className="text-[23px] mb-[8px]">Play it.</h3>
+					<p className="text-[15px] text-muted-paper m-0 leading-[1.6]">
+						{homeProductFacts.editor.play}
+					</p>
 				</article>
-				<article>
-					<h3>Pass it on.</h3>
-					<p>{homeProductFacts.editor.share}</p>
+				<article className="border-t-[2px] border-t-border-accent pt-[16px]">
+					<h3 className="text-[23px] mb-[8px]">Pass it on.</h3>
+					<p className="text-[15px] text-muted-paper m-0 leading-[1.6]">
+						{homeProductFacts.editor.share}
+					</p>
 				</article>
 			</div>
 		</section>
@@ -564,37 +623,44 @@ function MobileAuthoring() {
 function MobileAgents() {
 	return (
 		<section
-			className="mobile-agents"
+			className="pt-[52px] px-[32px] pb-[58px]"
 			id="mobile-agents"
 			data-ui="MobileAgents"
 		>
-			<h2>
+			<h2 className="text-[clamp(34px,9.5vw,48px)] leading-[1.08] text-balance">
 				{homeProductFacts.agents.title}
-				<em>
+				<em className="block text-right mt-[8px]">
 					<span data-nosnippet="">Let it play.</span>
 				</em>
 			</h2>
-			<div className="mobile-agent-create">
-				<span className="mobile-step">01 / Create</span>
-				<h3>
+			<div className="mt-[32px]">
+				<span className="block mb-[14px] text-[11px] font-semibold tracking-[0.08em] text-accent">
+					01 / Create
+				</span>
+				<h3 className="text-[25px] mb-[14px]">
 					Your idea.
 					<br />A world with rules.
 				</h3>
-				<p>{homeProductFacts.agents.create}</p>
+				<p className="text-muted text-[15px] m-0 leading-[1.6]">
+					{homeProductFacts.agents.create}
+				</p>
 			</div>
-			<div className="mobile-engine-scene">
+			<div className="mobile-engine-scene relative w-[min(88%,_280px)] mt-[28px] mb-[36px] isolate aspect-square mx-auto">
 				<ArtworkImage
 					src={readWebsiteImageSourceFn("agent-gear")}
 					width="640"
 					height="640"
 					loading="lazy"
 					alt=""
+					className="object-contain w-full h-full"
 				/>
 			</div>
-			<div className="mobile-agent-play">
-				<span className="mobile-step">02 / Your agent plays</span>
+			<div className="text-center">
+				<span className="block mb-[14px] text-[11px] font-semibold tracking-[0.08em] text-accent">
+					02 / Your agent plays
+				</span>
 				<a
-					className="mobile-chatgpt"
+					className="flex justify-center items-center gap-[14px] mb-[14px]"
 					href="https://chatgpt.com/"
 				>
 					<img
@@ -604,14 +670,20 @@ function MobileAgents() {
 						loading="lazy"
 						alt=""
 					/>
-					<h3>ChatGPT</h3>
+					<h3 className="m-0 text-[32px]">ChatGPT</h3>
 				</a>
-				<p>{homeProductFacts.agents.play}</p>
+				<p className="text-muted text-[15px] m-0 leading-[1.6]">
+					{homeProductFacts.agents.play}
+				</p>
 			</div>
-			<div className="mobile-agent-inspect">
-				<span className="mobile-step">03 / Inspect</span>
-				<h3>See it. Make it better.</h3>
-				<p>{homeProductFacts.agents.inspect}</p>
+			<div className="text-center mt-[36px]">
+				<span className="block mb-[14px] text-[11px] font-semibold tracking-[0.08em] text-accent">
+					03 / Inspect
+				</span>
+				<h3 className="text-[25px] mb-[14px]">See it. Make it better.</h3>
+				<p className="text-muted text-[15px] m-0 leading-[1.6]">
+					{homeProductFacts.agents.inspect}
+				</p>
 			</div>
 		</section>
 	);

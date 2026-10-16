@@ -42,7 +42,7 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 	const owner = websitePlayground.production?.item;
 	let content = (
 		<div
-			className="production-demo-status"
+			className="p-9 text-muted"
 			data-nosnippet=""
 		>
 			Opening the workshop…
@@ -51,7 +51,7 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 	if (failed)
 		content = (
 			<div
-				className="production-demo-status"
+				className="p-9 text-muted"
 				data-nosnippet=""
 			>
 				This workshop couldn’t start. Reload the page to try again.
@@ -67,11 +67,11 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 		);
 	return (
 		<div
-			className="live-production-detail"
+			className="flex h-full flex-col text-base leading-normal"
 			data-ui="LiveProductionDetail"
 			onContextMenu={(event) => event.preventDefault()}
 		>
-			<header className="production-demo-heading">
+			<header className="flex items-center gap-5 border-b border-border-dark px-6 py-5">
 				{owner === undefined ? null : (
 					<ItemArtwork
 						sourceUrl={readWebsiteResourceUrlFn(owner.artwork.default[0])}
@@ -83,9 +83,11 @@ export default function LiveProductionDetail(props: useProductionDemoController.
 						size="lg"
 					/>
 				)}
-				<h3>{owner?.description}</h3>
+				<h3 className="m-0 text-xl leading-normal">{owner?.description}</h3>
 			</header>
-			<div className="production-demo-lines">{content}</div>
+			<div className="min-h-0 flex-1 overflow-auto [scrollbar-color:var(--color-scrollbar)_transparent]">
+				{content}
+			</div>
 		</div>
 	);
 }

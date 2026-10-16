@@ -1,6 +1,7 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
-import { AccountNotice } from "~/registration/ui/AccountNotice";
+import { AccountNotice, accountNoticeTitle } from "~/registration/ui/AccountNotice";
 
 export const Route = createFileRoute("/register/unavailable")({
 	head: () => ({
@@ -17,27 +18,21 @@ function Notice() {
 	const hydrated = useHydrated();
 	return (
 		<AccountNotice
-			title={
-				<>
-					Your link
-					<br />
-					<em>couldn’t be sent.</em>
-				</>
-			}
+			title={accountNoticeTitle.unavailable}
 			actions={
 				<>
 					<Link
-						className="registration-submit"
+						className={accountControlClassName.primary}
 						to="/register"
 						search={{
 							return: hydrated ? search.return : undefined,
 						}}
 					>
 						Try again
-						<ArrowUpRight />
+						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
-						className="account-secondary"
+						className={accountControlClassName.secondary}
 						to="/"
 					>
 						Back to Serakki
@@ -45,7 +40,7 @@ function Notice() {
 				</>
 			}
 		>
-			<p>
+			<p className="m-0">
 				We couldn’t send your confirmation email. Please check the address and try again in
 				a moment.
 			</p>

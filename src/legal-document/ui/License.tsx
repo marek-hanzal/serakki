@@ -10,13 +10,35 @@ export function License() {
 			versionLabel="Version"
 			footer={
 				<>
-					Contact: <a href={siteIdentity.contact}>support@serakki.dev</a>. Official
-					community: <a href={siteIdentity.discord}>Discord</a>. Steam terms:{" "}
-					<a href="https://store.steampowered.com/subscriber_agreement/">
+					Contact:{" "}
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href={siteIdentity.contact}
+					>
+						support@serakki.dev
+					</a>
+					. Official community:{" "}
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href={siteIdentity.discord}
+					>
+						Discord
+					</a>
+					. Steam terms:{" "}
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href="https://store.steampowered.com/subscriber_agreement/"
+					>
 						Steam Subscriber Agreement
 					</a>
 					. Consumer dispute resolution:{" "}
-					<a href="https://coi.gov.cz/informace-o-adr/">ČOI</a>.
+					<a
+						className="underline underline-offset-3 hover:text-link-hover"
+						href="https://coi.gov.cz/informace-o-adr/"
+					>
+						ČOI
+					</a>
+					.
 				</>
 			}
 		/>

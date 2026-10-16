@@ -50,12 +50,12 @@ const GameSceneBackdrop = ({
 }) =>
 	routePresentation === "fullscreen" ? (
 		<RouteBackdrop
-			className="game-scene__backdrop pointer-events-none absolute inset-0 z-0"
+			className="pointer-events-none absolute inset-0 z-0 bg-[var(--ak-game-shell-background)]"
 			dataUi="GameSceneBackdrop"
 		/>
 	) : (
 		<div
-			className="game-scene__backdrop pointer-events-none absolute inset-0 z-0"
+			className="pointer-events-none absolute inset-0 z-0 bg-[var(--ak-game-shell-background)]"
 			data-ui="GameSceneBackdrop"
 		/>
 	);
@@ -138,7 +138,7 @@ export const PlayableGameShell = ({
 	const game = useGameEngine();
 	return (
 		<main
-			className="relative size-full min-h-0 min-w-0 overflow-hidden bg-canvas text-foreground outline-none"
+			className="relative isolate size-full min-h-0 min-w-0 overflow-hidden bg-[var(--ak-game-shell-background)] text-foreground outline-none"
 			data-ui="GameShell"
 			tabIndex={-1}
 		>

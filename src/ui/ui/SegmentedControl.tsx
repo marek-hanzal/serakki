@@ -53,7 +53,7 @@ export const SegmentedControl = <Value extends string>({
 	value,
 }: SegmentedControlProps<Value>) => (
 	<div
-		className={`ak-segmented-control ${fill ? "flex w-full" : "inline-flex w-fit max-w-full self-start"} ${SegmentedControlFrameSizeClassName[size]} min-w-0 overflow-x-auto rounded-lg bg-canvas/70`}
+		className={`group/segmented ${fill ? "flex w-full" : "inline-flex w-fit max-w-full self-start"} ${SegmentedControlFrameSizeClassName[size]} min-w-0 overflow-x-auto rounded-lg bg-canvas/70`}
 		{...readDataUiFn({
 			dataUi,
 			state: {
@@ -71,7 +71,7 @@ export const SegmentedControl = <Value extends string>({
 				<button
 					key={option.value}
 					type="button"
-					className={`ak-segmented-option group/shortcut relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none border font-semibold ${disabledTooltipReference ? "w-full pointer-events-none" : overlapClassName} ${edgeClassName} ${fill ? "flex-1" : ""} ${SegmentedControlSizeClassName[size]}`}
+					className={`group/shortcut relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none border border-control-border bg-secondary-subtle font-semibold text-muted transition-[background-color,border-color,color,opacity] duration-[var(--ak-list-row-transition-duration)] ease-[var(--ak-list-row-transition-easing)] group-data-[ui-invalid=true]/segmented:border-control-invalid enabled:hover:z-2 enabled:hover:bg-secondary-hover enabled:hover:text-secondary-foreground group-data-[ui-invalid=false]/segmented:enabled:hover:border-control-selected data-[ui-selected=true]:enabled:hover:bg-secondary-selected data-[ui-selected=true]:z-1 group-data-[ui-invalid=false]/segmented:data-[ui-selected=true]:border-control-selected data-[ui-selected=true]:bg-secondary-selected data-[ui-selected=true]:text-secondary-foreground data-[ui-pending=true]:cursor-progress data-[ui-pending=true]:opacity-60 data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-50 ${disabledTooltipReference ? "w-full pointer-events-none" : overlapClassName} ${edgeClassName} ${fill ? "flex-1" : ""} ${SegmentedControlSizeClassName[size]}`}
 					disabled={optionDisabled}
 					onClick={
 						option.menuOptions === undefined

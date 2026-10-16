@@ -1,3 +1,4 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { useId } from "react";
 import { useLoginController } from "./useLoginController";
@@ -8,24 +9,24 @@ export function LoginForm(props: useLoginController.Props) {
 	const { pending, submitFn } = useLoginController(props);
 	return (
 		<form
-			className="registration-form"
+			className={accountControlClassName.form}
 			data-ui="LoginForm"
 			onSubmit={(event) => void submitFn(event)}
 		>
-			<h2>
-				Welcome <em>back.</em>
+			<h2 className={accountControlClassName.heading}>
+				Welcome <em className="text-accent-paper not-italic">back.</em>
 			</h2>
-			<p className="registration-form-intro">
+			<p className={accountControlClassName.intro}>
 				Sign in with a link sent to your email. No password to remember.
 			</p>
 			<label
-				className="registration-email-label"
+				className={accountControlClassName.emailLabel}
 				htmlFor={`${id}-email`}
 			>
 				Your email
 			</label>
 			<input
-				className="registration-email"
+				className={accountControlClassName.email}
 				id={`${id}-email`}
 				type="email"
 				name="email"
@@ -34,16 +35,17 @@ export function LoginForm(props: useLoginController.Props) {
 				disabled={pending}
 			/>
 			<button
-				className="registration-submit"
+				className={`mt-6 ${accountControlClassName.primary}`}
 				type="submit"
 				disabled={pending}
 			>
 				Send sign-in link
-				<ArrowUpRight />
+				<ArrowUpRight className={accountControlClassName.actionIcon} />
 			</button>
-			<p className="registration-license-note">
+			<p className={accountControlClassName.licenseNote}>
 				New to Serakki?{" "}
 				<Link
+					className={accountControlClassName.link}
 					to="/register"
 					search={{
 						return: props.search?.return,

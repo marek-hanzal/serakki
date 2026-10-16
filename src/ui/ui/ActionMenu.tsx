@@ -82,7 +82,7 @@ export const ActionMenu = ({
 								key={option.id}
 								type="button"
 								disabled={option.disabled}
-								className="ak-action-menu-option flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+								className="ak-action-menu-option flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left text-foreground data-[ui-selected=true]:bg-secondary-selected data-[ui-selected=true]:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
 								onClick={() => {
 									setOpenFn(false);
 									option.onSelectFn();

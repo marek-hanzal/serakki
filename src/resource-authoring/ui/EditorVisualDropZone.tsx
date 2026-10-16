@@ -53,7 +53,7 @@ export const EditorVisualDropZone = ({
 			/>
 			<button
 				type="button"
-				className="grid min-h-48 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-control-border bg-[var(--ak-editor-background)] p-6 text-center data-[ui-dragging=true]:border-accent data-[ui-dragging=true]:bg-accent/10 data-[ui-invalid=true]:border-danger data-[ui-invalid=true]:ring-2 data-[ui-invalid=true]:ring-danger/35"
+				className="grid min-h-48 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-control-border bg-[var(--ak-editor-background)] p-6 text-center data-[ui-dragging=true]:border-control-drag data-[ui-dragging=true]:bg-accent/10 data-[ui-invalid=true]:border-control-invalid data-[ui-invalid=true]:ring-2 data-[ui-invalid=true]:ring-control-invalid/35"
 				onClick={() => inputRef.current?.click()}
 				onDragEnter={(event) => {
 					event.preventDefault();

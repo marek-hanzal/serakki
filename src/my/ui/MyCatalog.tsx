@@ -65,7 +65,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 			<div data-ui="MyGameCatalog">
 				{errors.length === 0 ? null : (
 					<div
-						className="mb-3 rounded-xl border border-danger/40 bg-danger/10 p-3 text-sm"
+						className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm"
 						data-ui="MyCatalogError"
 					>
 						<p>

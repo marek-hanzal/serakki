@@ -1,11 +1,11 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "../../serakki-brand/style/tokens.css";
 @source "../..";
 
 @theme {
 	--color-board-danger: #d75c73;
 	--color-board-success: #75ae91;
-	--color-scrollbar: #a5427760;
+	--color-scrollbar: color-mix(in srgb, var(--color-accent-paper) 38%, transparent);
 	--color-surface: var(--color-media);
 	--color-surface-raised: var(--color-panel);
 	--color-foreground: var(--color-paper);

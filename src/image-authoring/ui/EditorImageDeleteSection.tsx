@@ -92,14 +92,14 @@ export const EditorImageDeleteSection = ({
 							<Tx label="Delete image" />:{" "}
 							<strong className="text-foreground">{title}</strong>
 						</p>
-						<div className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm leading-6 text-danger">
+						<div className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 							<Mx label="Image delete confirmation warning" />
 						</div>
 						<p className="mt-2 text-xs text-subtle">
 							<Tx label="Resource UID" />: {resourceUid}
 						</p>
 						{controller.error === undefined ? null : (
-							<p className="mt-3 rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
+							<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 								{controller.error instanceof Error
 									? controller.error.message
 									: String(controller.error)}

@@ -18,7 +18,7 @@ export function MobileExperienceCharacter() {
 	return (
 		<div
 			ref={character.hostRef}
-			className="mobile-experience-character"
+			className="drop-shadow-[0_8px_14px_color-mix(in_srgb,var(--color-accent)_20.784%,transparent)] absolute w-[clamp(145px,_39vw,_195px)] right-0 top-[-40px] pointer-events-none aspect-square"
 			data-ui="MobileExperienceCharacter"
 			data-ui-character={
 				character.artwork.source === initialSource ? "unicorn" : "leprechaun"
@@ -34,6 +34,7 @@ export function MobileExperienceCharacter() {
 						? "Pink-maned unicorn from Serakki's fantasy world."
 						: "Leprechaun from Serakki's fantasy world."
 				}
+				className="object-contain w-full h-full"
 			/>
 		</div>
 	);

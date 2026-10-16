@@ -1,107 +1,6 @@
 .home-desktop {
-	.hero-bridge {
-		position: relative;
-		z-index: 3;
-		height: 112px;
-		margin: 48px 0 -48px;
-	}
-	.curiosity-bridge {
-		position: relative;
-		z-index: 1;
-		font-size: 112px;
-		line-height: 1;
-		margin: 0;
-		text-align: center;
-		color: var(--color-accent);
-		text-shadow: 3px 4px 0 var(--color-paper);
-		transform: rotate(-4deg);
-	}
-	.hero-bridge .download-world {
-		position: absolute;
-		left: calc(50% - 50cqw);
-		top: -22px;
-		width: 100cqw;
-		height: 178px;
-		aspect-ratio: auto;
-	}
-	.hero-bridge .download-world::before,
-	.hero-bridge .download-world::after {
-		display: none;
-	}
-	.hero-bridge .download-world .download-world-cats {
-		inset: auto;
-		left: 120px;
-		bottom: -50px;
-		width: 218px;
-		height: 218px;
-	}
-	.hero-bridge .download-world-cat-mirror {
-		right: 120px;
-		bottom: -50px;
-		width: 218px;
-		height: 218px;
-	}
-	.hero-bridge .download-world[data-ui-pose="fighting"] .download-world-cats {
-		left: calc(50% + 235px);
-		bottom: -44px;
-		width: 280px;
-		height: 280px;
-	}
-	.hero-bridge .download-world[data-ui-pose="shorn"] .download-world-cats {
-		left: calc(50% - 440px);
-		bottom: -30px;
-		width: 210px;
-		height: 210px;
-	}
-	/* Every pose occupies this band, even when the pair sits at opposite page edges. */
-	.hero-bridge .download-world-cat-boundary {
-		inset: -72px 0 -70px;
-	}
 	.home-curiosity {
-		position: relative;
-		padding: 60px 0;
-		margin-left: var(--scene-inset);
 		--scene-surface: var(--color-paper);
-		color: var(--color-ink);
-		border-radius: 88px 0 0 24px;
-	}
-	/* Only this exposed gutter admits a crop visit; the full artwork still bounds swaps. */
-	.curiosity-crop-visit {
-		position: absolute;
-		left: calc(-1 * var(--scene-inset));
-		top: var(--edge-left-top);
-		width: var(--scene-inset);
-		height: var(--scene-edge-size);
-		pointer-events: none;
-	}
-	.curiosity-introduction {
-		position: relative;
-		z-index: 1;
-		width: 1120px;
-		margin: 0 auto 36px;
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-	}
-	.curiosity-thought h2 {
-		margin: 0 0 0 12px;
-	}
-	.curiosity-thought em {
-		color: var(--color-accent-paper);
-	}
-	.curiosity-invitation {
-		margin: 0 42px 0 0;
-		color: var(--color-muted-paper);
-		font-size: 18px;
-		transform: rotate(-4deg);
-	}
-	.curiosity-playground {
-		position: relative;
-		z-index: 1;
-		isolation: isolate;
-		width: 1120px;
-		height: 620px;
-		margin: auto;
 	}
 	.curiosity-playground::before {
 		content: "";
@@ -126,117 +25,18 @@
 		border-radius: 50% 50% 100px 70px;
 		transform: rotate(8deg);
 	}
-	.curiosity-sketches {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		overflow: visible;
-		pointer-events: none;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-	.curiosity-sketch-sparks {
-		stroke: var(--color-accent-paper);
-		opacity: 0.6;
-	}
-	.curiosity-sketch-paws {
-		stroke: var(--color-muted-paper);
-		opacity: 0.4;
-	}
-	.curiosity-camp {
-		position: absolute;
-		z-index: 3;
-		left: 130px;
-		top: 472px;
-		width: 310px;
-		height: 150px;
-		pointer-events: none;
-	}
 	.curiosity-camp::before {
 		content: "";
 		position: absolute;
 		inset: -15px -10px -15px 35px;
 		background: radial-gradient(ellipse, var(--color-portal-glow), transparent 70%);
 	}
-	.curiosity-camp img {
-		position: absolute;
-		object-fit: contain;
-		filter: drop-shadow(0 12px 8px #28192e20);
-	}
-	.curiosity-firewood {
-		left: 0;
-		bottom: 5px;
-		width: 114px;
-		height: 114px;
-		transform: rotate(-12deg);
-	}
-	.curiosity-campfire {
-		left: 100px;
-		bottom: -4px;
-		width: 168px;
-		height: 168px;
-	}
-	.curiosity-lantern {
-		right: -15px;
-		bottom: 28px;
-		width: 87px;
-		height: 87px;
-		transform: rotate(9deg);
-	}
-	.curiosity-first,
-	.curiosity-second {
-		position: absolute;
-		z-index: 2;
-	}
-	.curiosity-first {
-		left: 40px;
-		top: 40px;
-		width: 488px;
-		transform: rotate(-2deg);
-	}
-	.curiosity-second {
-		right: 32px;
-		top: 216px;
-		width: 432px;
-		transform: rotate(2deg);
-	}
 	.curiosity-board-label {
-		display: flex;
-		gap: 14px;
-		align-items: center;
-		font-size: 20px;
-		margin: 0 0 16px;
 		transform: translateY(12px);
 	}
-	.curiosity-board-label span {
-		display: grid;
-		place-items: center;
-		width: 27px;
-		height: 27px;
-		border: 1px solid var(--color-border-accent);
-		border-radius: 50%;
-		font-size: 11px;
-		color: var(--color-accent-paper);
-		background: var(--color-paper);
-		box-shadow: 3px 3px 0 var(--color-accent-soft);
-	}
-	.home-curiosity .demo-board-frame {
-		aspect-ratio: 4 / 3;
-		border: 8px solid var(--color-media);
-		border-radius: 14px;
-		box-shadow: 0 15px 24px #28192e20;
-	}
+
 	.curiosity-friends {
 		--companion-size: 280px;
-		position: absolute;
-		z-index: 3;
-		width: var(--companion-size);
-		height: var(--companion-size);
-		left: 554px;
-		top: -68px;
-		pointer-events: none;
 	}
 	.curiosity-friends::before {
 		content: "";
@@ -246,14 +46,6 @@
 		border-radius: 47% 53% 58% 42%;
 		transform: rotate(-18deg);
 		background: radial-gradient(ellipse, var(--color-paper) -45%, transparent 65%);
-	}
-	.curiosity-companions {
-		position: absolute;
-		inset: 0 auto auto 0;
-		/* The offscreen visit frame must enclose the pile beside the dog too. */
-		width: calc(var(--companion-size) * 1.4);
-		height: calc(var(--companion-size) * 1.1);
-		filter: drop-shadow(0 16px 12px #28192e20);
 	}
 	.curiosity-companions [data-ui-layer] > img {
 		inset: auto;

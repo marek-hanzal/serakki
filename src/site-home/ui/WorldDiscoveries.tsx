@@ -24,12 +24,12 @@ export function WorldDiscoveries() {
 	}, []);
 	return (
 		<section
-			className="home-worlds"
+			className="relative z-[1] pt-[35px] px-0 pb-[40px]"
 			data-ui="WorldDiscoveries"
 			id="worlds"
 		>
 			<div
-				className="world-discovery-track"
+				className="flex gap-[28px] overflow-x-auto [scrollbar-color:var(--color-accent-soft)_transparent] pt-[30px] px-[24px] pb-[25px]"
 				ref={trackRef}
 			>
 				{websiteDiscoverySlots.map((name, slot) => {
@@ -40,12 +40,12 @@ export function WorldDiscoveries() {
 					});
 					return (
 						<article
-							className="world-discovery"
+							className="world-discovery relative flex-[0_0_300px] text-center first:ml-auto last:mr-auto"
 							data-ui-tone={tones[slot % tones.length]}
 							key={name}
 						>
 							{slot < websiteDiscoverySlots.length - 1 && (
-								<ArrowRight className="world-discovery-arrow" />
+								<ArrowRight className="absolute top-[100px] right-[-26px] w-[26px] h-[26px] text-accent/55" />
 							)}
 							{item === undefined ? (
 								<p data-ui="WebsiteBindingIssue">
@@ -53,15 +53,15 @@ export function WorldDiscoveries() {
 								</p>
 							) : (
 								<>
-									<div className="world-discovery-art">
+									<div className="world-discovery-art relative isolate h-[210px] mt-0 mx-0 mb-[18px]">
 										<div
-											className="world-discovery-composition"
+											className="w-[210px] h-[210px] my-0 mx-auto"
 											style={{
 												scale: item.artwork.scale,
 											}}
 										>
 											<ItemArtwork
-												className="size-full"
+												className=" size-full"
 												loading="lazy"
 												sourceUrl={readWebsiteResourceUrlFn(
 													item.artwork.default[0],
@@ -76,7 +76,9 @@ export function WorldDiscoveries() {
 											/>
 										</div>
 									</div>
-									<h3>{item.description}</h3>
+									<h3 className="font-display font-semibold text-[24px] tracking-[-0.04em]">
+										{item.description}
+									</h3>
 								</>
 							)}
 						</article>

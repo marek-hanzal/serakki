@@ -299,11 +299,11 @@ const EditorAudioResourceDelete = ({
 								<EditorAudioResourceUsage resourceUid={resource.uid} />
 							</div>
 						) : null}
-						<p className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-sm leading-6 text-danger">
+						<p className="rounded-lg border border-error-border bg-error-surface p-3 text-sm leading-6 text-error-foreground">
 							<Tx label="Deleting audio removes its file, metadata and assignments. This cannot be undone." />
 						</p>
 						{controller.error === undefined ? null : (
-							<p className="text-sm text-danger">
+							<p className="text-sm text-error-foreground">
 								{controller.error instanceof Error
 									? controller.error.message
 									: String(controller.error)}

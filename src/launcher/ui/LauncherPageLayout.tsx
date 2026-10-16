@@ -17,7 +17,7 @@ const launcherPagePresentation = {
 	"main-menu": {
 		content: "max-h-full overflow-y-auto p-[var(--ak-panel-padding)]",
 		layout: "fixed-hero",
-		panel: "-mt-[5cqh] z-10 max-h-[calc(100%+5cqh)] w-full max-w-sm overflow-hidden",
+		panel: "-mt-[5cqh] z-10 max-h-[calc(100%+5cqh)] w-full max-w-sm overflow-hidden has-[.main-menu-continue]:max-w-120",
 		viewTransitionName: "serakki-panel-main-menu",
 	},
 	settings: {

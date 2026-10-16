@@ -1,3 +1,5 @@
+@import "../../serakki-brand/style/palette.css";
+
 @theme inline {
 	--color-canvas: var(--ak-canvas);
 	--color-surface: var(--ak-surface);
@@ -11,6 +13,13 @@
 	--color-line: var(--ak-line);
 	--color-line-strong: var(--ak-line-strong);
 	--color-control-border: var(--ak-control-border);
+	--color-control-invalid: var(--ak-danger);
+	--color-control-selected: var(--ak-secondary-border);
+	--color-control-disabled: var(--ak-line);
+	--color-control-drag: var(--ak-accent);
+	--color-error-border: color-mix(in srgb, var(--ak-danger) 40%, transparent);
+	--color-error-surface: color-mix(in srgb, var(--ak-danger) 10%, transparent);
+	--color-error-foreground: var(--ak-danger);
 	--color-accent: var(--ak-accent);
 	--color-accent-hover: var(--ak-accent-hover);
 	--color-accent-contrast: var(--ak-accent-contrast);
@@ -28,6 +37,20 @@
 	--color-danger-contrast: var(--ak-danger-contrast);
 	--color-overlay: var(--ak-overlay);
 	--color-overlay-foreground: var(--ak-overlay-foreground);
+	--drop-shadow-portrait-glow: 0 0 3rem color-mix(in srgb, var(--ak-foreground) 78%, transparent);
+	--drop-shadow-artwork: 0 0.3rem 0.5rem color-mix(in srgb, var(--ak-overlay) 28%, transparent);
+	--shadow-sm:
+		0 1px 3px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent),
+		0 1px 2px -1px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent);
+	--shadow-lg:
+		0 10px 15px -3px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent),
+		0 4px 6px -4px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent);
+	--shadow-xl:
+		0 20px 25px -5px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent),
+		0 8px 10px -6px color-mix(in srgb, var(--ak-shadow-color) 10%, transparent);
+	--shadow-2xl: 0 25px 50px -12px color-mix(in srgb, var(--ak-shadow-color) 25%, transparent);
+	--shadow-panel: 0 1.5rem 3rem color-mix(in srgb, var(--ak-overlay) 33%, transparent);
+	--text-shadow-caption: 0 1px 5px var(--ak-overlay);
 	--radius-xs: var(--ak-radius-xs);
 	--radius-sm: var(--ak-radius-sm);
 	--radius-md: var(--ak-radius-md);
@@ -44,26 +67,26 @@
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 
-	--ak-canvas: #090711;
+	--ak-canvas: var(--serakki-canvas);
 	--ak-surface: #151020;
 	--ak-surface-raised: #231730;
-	--ak-modal: #151020;
+	--ak-modal: var(--ak-surface);
 	--ak-selection: #302139;
 	--ak-selection-hover: #3b2948;
-	--ak-editor-background: #151020;
+	--ak-editor-background: var(--ak-surface);
 	--ak-foreground: #fcf6ff;
 	--ak-muted: #bdaecc;
 	--ak-subtle: #877792;
 	--ak-line: #382744;
 	--ak-line-strong: #654c75;
 	--ak-control-border: #483851;
-	--ak-accent: #f05bb8;
-	--ak-accent-hover: #ff7ccc;
-	--ak-accent-contrast: #2a0a1d;
+	--ak-accent: var(--serakki-accent);
+	--ak-accent-hover: color-mix(in srgb, var(--ak-accent) 75%, white);
+	--ak-accent-contrast: color-mix(in srgb, var(--ak-accent) 15%, var(--ak-canvas));
 	--ak-info: #8e90f8;
 	--ak-info-contrast: #0c1030;
 	--ak-success: #caa9df;
-	--ak-success-contrast: #151020;
+	--ak-success-contrast: var(--ak-surface);
 	--ak-secondary-subtle: #241b2c;
 	--ak-secondary-hover: #392943;
 	--ak-secondary-selected: #50365e;
@@ -79,6 +102,7 @@
 	--ak-flow-source-merge-surface: #17362b;
 	--ak-flow-source-expiry-surface: #421e2d;
 	--ak-overlay: #090611;
+	--ak-shadow-color: var(--ak-overlay);
 	--ak-overlay-foreground: #fff9ff;
 
 	--ak-radius-xs: 0.0625rem;
@@ -150,6 +174,12 @@
 		var(--ak-line-strong)
 	);
 
+	--ak-game-card-shade: linear-gradient(
+		color-mix(in srgb, var(--ak-overlay) 50%, transparent),
+		transparent 35%,
+		transparent 60%,
+		color-mix(in srgb, var(--ak-overlay) 70%, transparent)
+	);
 	--ak-game-shell-background: #100b16;
 	color: var(--ak-foreground);
 	background: var(--ak-canvas);

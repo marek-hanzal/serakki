@@ -1,3 +1,4 @@
+import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { AccountNotice } from "~/registration/ui/AccountNotice";
@@ -21,23 +22,23 @@ function Notice() {
 				<>
 					Your way back
 					<br />
-					<em>is in your inbox.</em>
+					<em className="text-accent-paper not-italic">is in your inbox.</em>
 				</>
 			}
 			actions={
 				<>
 					<Link
-						className="registration-submit"
+						className={accountControlClassName.primary}
 						to="/login"
 						search={{
 							return: hydrated ? search.return : undefined,
 						}}
 					>
 						Use another email
-						<ArrowUpRight />
+						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
-						className="account-secondary"
+						className={accountControlClassName.secondary}
 						to="/"
 					>
 						Back to Serakki
@@ -45,8 +46,12 @@ function Notice() {
 				</>
 			}
 		>
-			<p>If an account exists for that email, a sign-in link is on its way.</p>
-			<p>Open it in this browser within 15 minutes. Check spam if it hasn’t arrived.</p>
+			<p className="m-0">
+				If an account exists for that email, a sign-in link is on its way.
+			</p>
+			<p className="m-0">
+				Open it in this browser within 15 minutes. Check spam if it hasn’t arrived.
+			</p>
 		</AccountNotice>
 	);
 }

@@ -5,22 +5,24 @@ import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlaygr
 export function AgentInvitation() {
 	return (
 		<section
-			className="home-agents"
+			className="home-agents relative isolate z-[1] pt-[48px] px-0 pb-[85px]"
 			id="agents"
 			data-ui="AgentInvitation"
 		>
-			<div className="agent-introduction">
-				<h2>
-					<span>{homeProductFacts.agents.title}</span>
-					<em>
+			<div className="relative z-[1] w-[1120px] min-h-[139px] grid grid-cols-[max-content_1fr] gap-x-[48px] content-start m-auto">
+				<h2 className="contents text-[64px]">
+					<span className="col-[1] row-[1]">{homeProductFacts.agents.title}</span>
+					<em className="col-[2] row-[1_/_3] justify-self-end mt-[36px] whitespace-nowrap">
 						<span data-nosnippet="">Let it play.</span>
 					</em>
 				</h2>
-				<p className="agent-context">{homeProductFacts.agents.context}</p>
+				<p className="col-[1] row-[2] justify-self-end mt-[8px] mx-0 mb-0 text-[14px] text-muted/80">
+					{homeProductFacts.agents.context}
+				</p>
 			</div>
-			<div className="agent-workbench">
+			<div className="relative z-[1] w-[1120px] mt-[20px] mb-0 grid grid-cols-[330px_380px_330px] grid-rows-[410px_auto] gap-x-[40px] items-center mx-auto">
 				<svg
-					className="agent-transmission"
+					className="absolute inset-0 w-[1120px] h-[570px] pointer-events-none stroke-portal-glow [stroke-width:1.5] opacity-[0.32]"
 					viewBox="0 0 1120 570"
 					fill="none"
 				>
@@ -29,12 +31,13 @@ export function AgentInvitation() {
 						cx="560"
 						cy="245"
 						r="165"
+						className="[stroke-dasharray:3_9]"
 					/>
 					<path d="M380 237 L395 245 L380 253 M800 237 L815 245 L800 253 M552 390 L560 405 L568 390" />
 				</svg>
-				<div className="agent-mechanism">
+				<div className="col-[2] row-[1] relative w-[380px] h-[380px] pointer-events-none">
 					<ArtworkImage
-						className="agent-gear"
+						className="drop-shadow-[0_30px_25px_color-mix(in_srgb,var(--color-media)_53.333%,transparent)] object-contain rotate-[-8deg] w-full h-full"
 						src={readWebsiteImageSourceFn("agent-gear")}
 						width="1254"
 						height="1254"
@@ -42,19 +45,25 @@ export function AgentInvitation() {
 						alt=""
 					/>
 				</div>
-				<div className="agent-stages">
-					<article className="agent-step agent-rules">
-						<span className="agent-stage">01 / Create</span>
-						<h3>
+				<div className="contents">
+					<article className="relative col-[1] row-[1] pr-[25px]">
+						<span className="block text-[12px] font-semibold tracking-[0.09em] text-accent mb-[16px]">
+							01 / Create
+						</span>
+						<h3 className="text-[30px] font-medium">
 							Your idea.
 							<br />A world with rules.
 						</h3>
-						<p>{homeProductFacts.agents.create}</p>
+						<p className="text-[16px] text-muted m-0">
+							{homeProductFacts.agents.create}
+						</p>
 					</article>
-					<article className="agent-step agent-partner">
-						<span className="agent-stage">02 / Your agent plays</span>
+					<article className="relative col-[3] row-[1] self-start mt-[185px] text-center pl-[25px]">
+						<span className="block text-[12px] font-semibold tracking-[0.09em] text-accent mb-[16px]">
+							02 / Your agent plays
+						</span>
 						<a
-							className="agent-chatgpt"
+							className="flex items-center justify-center gap-[14px] mb-[16px]"
 							href="https://chatgpt.com/"
 						>
 							<img
@@ -63,15 +72,20 @@ export function AgentInvitation() {
 								height="48"
 								loading="lazy"
 								alt=""
+								className="block drop-shadow-[0_0_30px_color-mix(in_srgb,var(--color-workshop-glow)_25.098%,transparent)]"
 							/>
-							<h3>ChatGPT</h3>
+							<h3 className="font-medium m-0 text-[36px]">ChatGPT</h3>
 						</a>
-						<p>{homeProductFacts.agents.play}</p>
+						<p className="text-[16px] text-muted m-0">{homeProductFacts.agents.play}</p>
 					</article>
-					<article className="agent-step agent-observation">
-						<span className="agent-stage">03 / Inspect</span>
-						<h3>See it. Make it better.</h3>
-						<p>{homeProductFacts.agents.inspect}</p>
+					<article className="relative col-[2] row-[2] text-center pt-[15px]">
+						<span className="block text-[12px] font-semibold tracking-[0.09em] text-accent mb-[16px]">
+							03 / Inspect
+						</span>
+						<h3 className="text-[30px] font-medium">See it. Make it better.</h3>
+						<p className="text-[16px] text-muted m-0">
+							{homeProductFacts.agents.inspect}
+						</p>
 					</article>
 				</div>
 			</div>

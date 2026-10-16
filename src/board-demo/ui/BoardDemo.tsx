@@ -11,11 +11,11 @@ const LiveBoard = lazy(() => import("~/board-demo/ui/LiveBoard"));
 function BoardFailure() {
 	return (
 		<div
-			className="live-board"
+			className="relative h-full overflow-hidden"
 			data-ui="BoardFailure"
 		>
 			<div
-				className="demo-board-status"
+				className="absolute inset-0 grid place-content-center bg-media text-paper"
 				data-nosnippet=""
 			>
 				This world hit a snag. Reload the page to try again.
@@ -24,7 +24,13 @@ function BoardFailure() {
 	);
 }
 
-export function BoardDemo({ demo }: { readonly demo: WebsiteBoardSlot }) {
+export function BoardDemo({
+	demo,
+	frameClassName = "aspect-[2348/1520] rounded-media",
+}: {
+	readonly demo: WebsiteBoardSlot;
+	readonly frameClassName?: string;
+}) {
 	const desktop = useDesktopViewport();
 	const { hostRef, admitted } = useNearViewportAdmission(desktop);
 	const issue = readWebsiteBindingIssueFn(websitePlayground, {
@@ -33,7 +39,7 @@ export function BoardDemo({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	});
 	let content = (
 		<div
-			className="demo-board-status"
+			className="absolute inset-0 grid place-content-center bg-media text-paper"
 			data-nosnippet=""
 		>
 			The world is waking up…
@@ -42,11 +48,11 @@ export function BoardDemo({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	if (issue !== undefined)
 		content = (
 			<div
-				className="live-board"
+				className="relative h-full overflow-hidden"
 				data-ui="WebsiteBindingIssue"
 			>
 				<div
-					className="demo-board-status"
+					className="absolute inset-0 grid place-content-center bg-media text-paper"
 					data-nosnippet=""
 				>
 					{issue}
@@ -63,7 +69,7 @@ export function BoardDemo({ demo }: { readonly demo: WebsiteBoardSlot }) {
 				<Suspense
 					fallback={
 						<div
-							className="demo-board-status"
+							className="absolute inset-0 grid place-content-center bg-media text-paper"
 							data-nosnippet=""
 						>
 							The world is waking up…
@@ -77,11 +83,16 @@ export function BoardDemo({ demo }: { readonly demo: WebsiteBoardSlot }) {
 	return (
 		<div
 			ref={hostRef}
-			className="board-demo"
+			className="max-[1280px]:hidden"
 			data-ui="BoardDemo"
 			data-ui-demo={demo}
 		>
-			<div className="demo-board-frame">{content}</div>
+			<div
+				data-ui="BoardDemoFrame"
+				className={`relative overflow-hidden bg-media ${frameClassName}`}
+			>
+				{content}
+			</div>
 		</div>
 	);
 }

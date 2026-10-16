@@ -1,73 +1,26 @@
 .home-desktop {
 	.home-experiments {
-		position: relative;
-		padding: 65px 0 90px;
-		margin: -20px var(--scene-inset) 0 0;
-		z-index: 1;
 		--scene-surface:
-			radial-gradient(ellipse at 85% 20%, #dbe3c965, transparent 50%), var(--color-paper);
-		color: var(--color-ink);
-		border-radius: 0 88px 24px 0;
+			radial-gradient(
+				ellipse at 85% 20%,
+				color-mix(in srgb, var(--color-meadow-glow) 39.608%, transparent),
+				transparent 50%
+			),
+			var(--color-paper);
 	}
 	.experiments-farewell {
-		position: relative;
-		display: block;
-		width: 1120px;
-		min-height: 370px;
-		margin: 0 auto;
-		padding: 50px;
-		isolation: isolate;
 		background:
-			radial-gradient(ellipse at 82% 75%, #b67e4950, transparent 45%),
-			radial-gradient(ellipse at 20% 0, #8a436935, transparent 65%), var(--color-media);
-		color: var(--color-paper);
-		border: 1px solid #a26e8955;
-		border-radius: 65px 24px 65px 24px;
-		box-shadow: 0 30px 50px -35px #59435490;
-	}
-	.farewell-copy {
-		position: relative;
-		z-index: 2;
-		width: 620px;
-	}
-	.experiments-farewell h3 {
-		font-family: var(--font-display);
-		font-size: 58px;
-		font-weight: 750;
-		line-height: 1.05;
-		letter-spacing: -0.035em;
-		margin: 0;
-	}
-	.experiments-farewell h3 em {
-		display: block;
-		color: var(--color-accent);
-		font-size: 74px;
-	}
-	.experiments-farewell p {
-		font-size: 17px;
-		color: var(--color-muted);
-		margin: 24px 0;
-	}
-	.farewell-camp,
-	.farewell-kit {
-		position: absolute;
-		pointer-events: none;
-		object-fit: contain;
-	}
-	.farewell-camp {
-		width: 450px;
-		height: 450px;
-		right: -10px;
-		bottom: -25px;
-		filter: drop-shadow(0 20px 25px #0006);
-	}
-	.farewell-kit {
-		z-index: 1;
-		width: 170px;
-		height: 170px;
-		right: -25px;
-		bottom: -35px;
-		transform: rotate(5deg);
-		filter: drop-shadow(0 15px 15px #0005);
+			radial-gradient(
+				ellipse at 82% 75%,
+				color-mix(in srgb, var(--color-portal-glow) 31.373%, transparent),
+				transparent 45%
+			),
+			radial-gradient(
+				ellipse at 20% 0,
+				color-mix(in srgb, var(--color-accent-paper) 20.784%, transparent),
+				transparent 65%
+			),
+			var(--color-media);
+		border: 1px solid color-mix(in srgb, var(--color-accent-paper) 33.333%, transparent);
 	}
 }
