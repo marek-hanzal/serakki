@@ -25,6 +25,7 @@ import {
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { readRemoteProjectFx } from "~/project-authoring/fx/readRemoteProjectFx";
 import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 
 export namespace createRemoteProjectRepositoryFx {
 	export interface Repository extends ProjectRepositoryService {
@@ -61,8 +62,41 @@ const prepareFilesFx = Effect.fn("prepareRemoteProjectFilesFx")(function* (
 	notes: readonly NoteSchema.Type[],
 	sources: readonly MemoryProjectResource[],
 ) {
-	const files = new Map<string, Uint8Array>();
 	const { items, $schema: _schema, ...game } = serializeGameConfigFn(project.config);
+	const targets = [
+		`${root}schema.json`,
+		`${root}game.json`,
+		`${root}project.json`,
+		...Object.keys(items).map(
+			(uid) => `${root}items/${encodeGameProjectFileStemFn(uid)}.json`,
+		),
+		...notes.map(
+			({ noteId }) => `${root}notes/${encodeGameProjectFileStemFn(noteId)}.json`,
+		),
+	];
+	for (const resource of project.resources) {
+		if (resource.uid === "." || resource.uid === ".." || /[/\\\0]/.test(resource.uid))
+			return yield* Effect.fail(
+				new Error(
+					`Resource ${JSON.stringify(resource.uid)} cannot be represented by a source filename.`,
+				),
+			);
+		const extension =
+			resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg";
+		targets.push(
+			`${root}${resource.type}/${resource.uid}.json`,
+			`${root}${resource.type}/${resource.uid}${extension}`,
+		);
+	}
+	// Include lazy existing bodies and admit identities before a Map can collapse exact targets.
+	const collision = readPortableProjectFileCollisionFn(targets);
+	if (collision !== undefined)
+		return yield* Effect.fail(
+			new Error(
+				`Editor files ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
+			),
+		);
+	const files = new Map<string, Uint8Array>();
 	files.set(`${root}schema.json`, encodeJsonFn(GameProjectJsonSchema));
 	files.set(
 		`${root}game.json`,
@@ -81,12 +115,6 @@ const prepareFilesFx = Effect.fn("prepareRemoteProjectFilesFx")(function* (
 			}),
 		);
 	for (const resource of project.resources) {
-		if (resource.uid === "." || resource.uid === ".." || /[/\\\0]/.test(resource.uid))
-			return yield* Effect.fail(
-				new Error(
-					`Resource ${JSON.stringify(resource.uid)} cannot be represented by a source filename.`,
-				),
-			);
 		files.set(
 			`${root}${resource.type}/${resource.uid}.json`,
 			encodeJsonFn({
@@ -197,7 +225,6 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				}
 				// Publish the ordinary desktop marker last; this is an ordered file plan, not a snapshot transaction.
 				const markerPath = `${root}project.json`;
-				yield* fileSystem.writeFilesFx(writes.filter(({ path }) => path !== markerPath));
 				const retainedMedia = new Set(
 					project.resources.map(
 						(resource) =>
@@ -211,6 +238,17 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					const path = `${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`;
 					if (!retainedMedia.has(path)) deletes.push(path);
 				}
+				const collision = readPortableProjectFileCollisionFn([
+					...writes.map(({ path }) => path),
+					...deletes,
+				]);
+				if (collision !== undefined)
+					return yield* Effect.fail(
+						new Error(
+							`Editor file operations for ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide.`,
+						),
+					);
+				yield* fileSystem.writeFilesFx(writes.filter(({ path }) => path !== markerPath));
 				yield* fileSystem.removeFilesFx(deletes);
 				const marker = writes.find(({ path }) => path === markerPath);
 				if (marker !== undefined)

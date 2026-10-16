@@ -2,6 +2,8 @@ import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { Effect, FileSystem, PlatformError } from "effect";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import {
@@ -12,6 +14,7 @@ import type { ProjectFiles } from "~/project-authoring/filesystem/type/ProjectFi
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
+import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
 
 const openHarnesses: Array<Awaited<ReturnType<typeof createProjectFilesHarness>>> = [];
 
@@ -20,6 +23,56 @@ afterEach(async () => {
 });
 
 describe("filesystem Editor project current tree", () => {
+	it("propagates unreadable and non-directory items paths instead of treating them as empty", async () => {
+		const harness = await createProjectFilesHarness();
+		openHarnesses.push(harness);
+		await harness.write({
+			version: parseVersionFn(editorTestPayload.version),
+			marker: {
+				serakki: SerakkiAppVersion,
+				revision: 1,
+			},
+			config: editorTestPayload.config,
+			resources: editorTestPayload.resources,
+		});
+		const itemsPath = join(harness.root, "items");
+		const fileSystem = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		const denied = PlatformError.systemError({
+			_tag: "PermissionDenied",
+			module: "FileSystem",
+			method: "readDirectory",
+			pathOrDescriptor: itemsPath,
+		});
+		await expect(
+			Effect.runPromise(
+				readProjectFilesFx(harness.root).pipe(
+					Effect.provideService(FileSystem.FileSystem, {
+						...fileSystem,
+						readDirectory: (path, options) =>
+							path === itemsPath
+								? Effect.fail(denied)
+								: fileSystem.readDirectory(path, options),
+					}),
+					Effect.provide(NodeServices.layer),
+				),
+			),
+		).rejects.toBe(denied);
+		await rm(itemsPath, {
+			recursive: true,
+		});
+		await writeFile(itemsPath, "not a directory");
+		await expect(harness.read()).rejects.toMatchObject({
+			reason: {
+				_tag: "BadResource",
+				cause: {
+					code: "ENOTDIR",
+				},
+			},
+		});
+	});
+
 	it("round-trips and republishes the complete authoritative current tree", async () => {
 		const harness = await createProjectFilesHarness();
 		openHarnesses.push(harness);

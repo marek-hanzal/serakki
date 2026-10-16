@@ -11,6 +11,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 import { createProjectPathsFx } from "../createProjectPathsFx";
 import { readProjectResourceMetadataFx } from "./readProjectResourceMetadataFx";
 import { type ProjectFileSetPlan, writeProjectFileSetFx } from "./writeProjectFileSetFx";
@@ -46,19 +47,7 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 		planFx: Effect.gen(function* () {
 			const writes: Array<ProjectFileSetPlan["writes"][number]> = [];
 			const deletes = new Set<string>();
-			const finalTargets = new Map<string, string>();
-			const admitTargetFx = (target: string) =>
-				Effect.gen(function* () {
-					const key = target.normalize("NFD").toLowerCase();
-					const previousTarget = finalTargets.get(key);
-					if (previousTarget !== undefined)
-						return yield* Effect.fail(
-							new Error(
-								`Editor files ${JSON.stringify(previousTarget)} and ${JSON.stringify(target)} collide on this filesystem.`,
-							),
-						);
-					finalTargets.set(key, target);
-				});
+			const finalTargets: string[] = [];
 			const {
 				$schema: _previousSchema,
 				itemById: previousItems,
@@ -100,7 +89,7 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 				const target = yield* paths.itemFileFx({
 					uid: item.uid,
 				});
-				yield* admitTargetFx(target);
+				finalTargets.push(target);
 				if (!isDeepStrictEqual(previousByUid.get(item.uid), item)) {
 					writes.push({
 						target,
@@ -138,9 +127,9 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 						new Error(`Editor resource ${resource.uid} cannot change type.`),
 					);
 				const target = yield* paths.resourceFileFx(resource);
-				yield* admitTargetFx(target);
+				finalTargets.push(target);
 				const metadataTarget = yield* paths.resourceMetadataFileFx(resource);
-				yield* admitTargetFx(metadataTarget);
+				finalTargets.push(metadataTarget);
 				const metadata = yield* Effect.try(() =>
 					ResourceMetadataSchema.parse({
 						title: resource.title,
@@ -167,6 +156,13 @@ export const writeProjectChangesFx = Effect.fn("writeProjectChangesFx")(function
 				}
 				previousResources.delete(oldUid);
 			}
+			const collision = readPortableProjectFileCollisionFn(finalTargets);
+			if (collision !== undefined)
+				return yield* Effect.fail(
+					new Error(
+						`Editor files ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on this filesystem.`,
+					),
+				);
 			for (const resource of previousResources.values()) {
 				deletes.add(yield* paths.resourceFileFx(resource));
 				deletes.add(

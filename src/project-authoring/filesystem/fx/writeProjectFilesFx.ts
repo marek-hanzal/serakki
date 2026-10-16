@@ -15,6 +15,7 @@ import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 import { createProjectPathsFx } from "../createProjectPathsFx";
 import type { ProjectPaths } from "../ProjectPaths";
 import { addGitignoreRulesFn } from "../fn/addGitignoreRulesFn";
@@ -45,25 +46,6 @@ interface FilesystemSnapshot {
 	readonly items: ReadonlyMap<string, Write>;
 	readonly resources: ReadonlyMap<string, Write>;
 }
-
-const addUniqueTargetFn = <
-	Write extends {
-		readonly target: string;
-	},
->(
-	targets: Map<string, Write>,
-	write: Write,
-) => {
-	const collisionKey = write.target.normalize("NFD").toLowerCase();
-	const collision = targets.get(collisionKey);
-	if (collision !== undefined) {
-		return new Error(
-			`Editor files ${JSON.stringify(collision.target)} and ${JSON.stringify(write.target)} collide on this filesystem.`,
-		);
-	}
-	targets.set(collisionKey, write);
-	return undefined;
-};
 
 const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(function* (
 	paths: ProjectPaths,
@@ -110,7 +92,7 @@ const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(funct
 				cause,
 			}),
 	});
-	const itemWrites = new Map<string, Write>();
+	const itemWrites: Write[] = [];
 	const itemUids = new Set<string>();
 	for (const [itemUid, item] of Object.entries(items).sort(([left], [right]) =>
 		left.localeCompare(right),
@@ -133,23 +115,30 @@ const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(funct
 			$schema: GameProjectItemSchemaReference,
 			item,
 		};
-		const collision = addUniqueTargetFn(itemWrites, {
+		itemWrites.push({
 			target,
 			bytes: encodeJsonFn(value),
 		});
-		if (collision !== undefined) return yield* Effect.fail(collision);
 	}
+	const itemCollision = readPortableProjectFileCollisionFn(
+		itemWrites.map(({ target }) => target),
+	);
+	if (itemCollision !== undefined)
+		return yield* Effect.fail(
+			new Error(
+				`Editor files ${JSON.stringify(itemCollision.previous)} and ${JSON.stringify(itemCollision.target)} collide on this filesystem.`,
+			),
+		);
 
-	const resourceWrites = new Map<string, Write>();
+	const resourceWrites: Write[] = [];
 	for (const resource of [
 		...resources,
 	].sort((left, right) => left.uid.localeCompare(right.uid))) {
 		const target = yield* paths.resourceFileFx(resource);
-		const collision = addUniqueTargetFn(resourceWrites, {
+		resourceWrites.push({
 			target,
 			bytes: resource.bytes,
 		});
-		if (collision !== undefined) return yield* Effect.fail(collision);
 		{
 			const metadataTarget = yield* paths.resourceMetadataFileFx({
 				uid: resource.uid,
@@ -158,13 +147,21 @@ const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(funct
 			const metadata = ResourceMetadataSchema.parse({
 				title: resource.uid,
 			});
-			const metadataCollision = addUniqueTargetFn(resourceWrites, {
+			resourceWrites.push({
 				target: metadataTarget,
 				bytes: encodeJsonFn(metadata),
 			});
-			if (metadataCollision !== undefined) return yield* Effect.fail(metadataCollision);
 		}
 	}
+	const resourceCollision = readPortableProjectFileCollisionFn(
+		resourceWrites.map(({ target }) => target),
+	);
+	if (resourceCollision !== undefined)
+		return yield* Effect.fail(
+			new Error(
+				`Editor files ${JSON.stringify(resourceCollision.previous)} and ${JSON.stringify(resourceCollision.target)} collide on this filesystem.`,
+			),
+		);
 
 	return {
 		marker,
@@ -173,17 +170,13 @@ const createSnapshotFx = Effect.fn("writeProjectFilesFx.createSnapshotFx")(funct
 			bytes: encodeJsonFn(game),
 		},
 		items: new Map(
-			[
-				...itemWrites.values(),
-			].map((write) => [
+			itemWrites.map((write) => [
 				write.target,
 				write,
 			]),
 		),
 		resources: new Map(
-			[
-				...resourceWrites.values(),
-			].map((write) => [
+			resourceWrites.map((write) => [
 				write.target,
 				write,
 			]),

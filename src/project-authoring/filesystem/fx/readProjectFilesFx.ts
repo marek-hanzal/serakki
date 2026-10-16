@@ -57,9 +57,16 @@ export const readProjectFilesFx = Effect.fn("readProjectFilesFx")(function* (pro
 		"Editor game file",
 	);
 	const { version, ...game } = gameFile;
-	const itemFiles = (yield* fileSystem.readDirectory(paths.items, {
-		recursive: true,
-	}))
+	const itemFiles = (yield* fileSystem
+		.readDirectory(paths.items, {
+			recursive: true,
+		})
+		.pipe(
+			Effect.catchIf(
+				(error) => error.reason._tag === "NotFound",
+				() => Effect.succeed([]),
+			),
+		))
 		.filter((file) => file.endsWith(".json"))
 		.sort();
 	const sources: Array<GameSourceFileSchema.Type> = [

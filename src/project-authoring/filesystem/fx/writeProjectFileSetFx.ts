@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 import { withProjectLockFx } from "./withProjectLockFx";
 
 export interface ProjectFileSetPlan {
@@ -42,21 +43,16 @@ export const writeProjectFileSetFx = Effect.fn("writeProjectFileSetFx")(
 					Effect.gen(function* () {
 						// Admit writes and removals together before touching a portable project.
 						// Otherwise a case/Unicode alias can delete the file just copied for a rename.
-						const targets = new Map<string, string>();
-						for (const target of [
+						const collision = readPortableProjectFileCollisionFn([
 							...plan.writes.map((write) => write.target),
 							...(plan.deletes ?? []),
-						]) {
-							const key = target.normalize("NFD").toLowerCase();
-							const previous = targets.get(key);
-							if (previous !== undefined)
-								return yield* Effect.fail(
-									new Error(
-										`Editor file operations for ${JSON.stringify(previous)} and ${JSON.stringify(target)} collide.`,
-									),
-								);
-							targets.set(key, target);
-						}
+						]);
+						if (collision !== undefined)
+							return yield* Effect.fail(
+								new Error(
+									`Editor file operations for ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide.`,
+								),
+							);
 						for (const write of plan.writes)
 							yield* write.source === undefined
 								? filesystemWrite.replaceFileFx({

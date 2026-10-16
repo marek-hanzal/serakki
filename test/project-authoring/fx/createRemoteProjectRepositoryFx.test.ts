@@ -1,14 +1,16 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createProjectPathsFx } from "~/project-authoring/filesystem/createProjectPathsFx";
 import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
 import { readProjectNotesFx } from "~/project-authoring/filesystem/fx/readProjectNotesFx";
 import { writeProjectFilesFx } from "~/project-authoring/filesystem/fx/writeProjectFilesFx";
+import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createAlternateTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
@@ -29,6 +31,74 @@ const creation = {
 };
 
 describe("portable remote project repository", () => {
+	it("opens a downloaded fresh cloud project without an items directory on desktop", async () => {
+		const root = await mkdtemp(join(tmpdir(), "serakki-empty-remote-project-"));
+		const storage = createStorageFn();
+		try {
+			const repository = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
+			const project = await Effect.runPromise(
+				createFreshProjectFx("empty-cloud-project").pipe(
+					Effect.provideService(ProjectRepository, repository),
+				),
+			);
+			const marker = [
+				...storage.files.keys(),
+			].find((path) => path.endsWith("/project.json"));
+			if (marker === undefined) throw new Error("Missing remote project marker.");
+			await downloadFn(storage.fileSystem, marker.slice(0, -"project.json".length), root);
+			expect(await readdir(root)).not.toContain("items");
+			const desktop = await Effect.runPromise(
+				readProjectFilesFx(root).pipe(Effect.provide(NodeServices.layer)),
+			);
+			expect(desktop.config.meta.id).toBe(project.projectId);
+			expect(desktop.config.items).toEqual({});
+			expect(desktop.resources.map(({ uid }) => uid)).toEqual(
+				project.resources.map(({ uid }) => uid),
+			);
+		} finally {
+			await rm(root, {
+				recursive: true,
+				force: true,
+			});
+		}
+	});
+
+	it("rejects resource filename aliases before any storage mutation or project publication", async () => {
+		const storage = createStorageFn();
+		const writeFn = vi.spyOn(storage.fileSystem, "writeFx");
+		const writeFilesFn = vi.spyOn(storage.fileSystem, "writeFilesFx");
+		const removeFn = vi.spyOn(storage.fileSystem, "removeFx");
+		const removeFilesFn = vi.spyOn(storage.fileSystem, "removeFilesFx");
+		const repository = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
+		await expect(
+			Effect.runPromise(
+				repository.createProjectFx({
+					...creation,
+					resources: [
+						...creation.resources,
+						{
+							uid: "Hero",
+							type: "image",
+							bytes: createAlternateTestAvifBytes(),
+						},
+					],
+				}),
+			),
+		).rejects.toMatchObject({
+			_tag: "EditorProjectRepositoryError",
+			operation: "create-project",
+		});
+		expect(writeFn).not.toHaveBeenCalled();
+		expect(writeFilesFn).not.toHaveBeenCalled();
+		expect(removeFn).not.toHaveBeenCalled();
+		expect(removeFilesFn).not.toHaveBeenCalled();
+		expect(storage.files.size).toBe(0);
+		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
+		expect(
+			await Effect.runPromise(repository.readProjectFx(creation.config.meta.id)),
+		).toBeNull();
+	});
+
 	it("downloads an authored project for desktop edits and opens the uploaded tree in a fresh cloud capability", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-remote-project-"));
 		const storage = createStorageFn();
