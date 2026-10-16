@@ -1,10 +1,32 @@
-# Stripe product and ownership reads
+# Stripe products, Customers and ownership
 
 Stripe is the runtime source for offers and completed purchases. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products; application code
 never reads that file and SQL stores only the unique account-to-Customer binding
 in `stripe(user, customer)`. Reading an account without a binding returns no
 licenses and creates no Customer.
+
+Verified registration completion uses [`ensureStripeCustomerFx`](fx/ensureStripeCustomerFx.ts)
+after its atomic Terms/default-role transaction. It reuses an existing binding;
+otherwise [`createStripeCustomerFx`](fx/createStripeCustomerFx.ts) creates a Customer
+with the verified email and persists its ID. SQL remains the only account mapping;
+Customer metadata contains no reverse user ID. An account is complete only after
+this binding exists; an unfinished account can request another confirmation link.
+HTTP runs outside the SQL transaction. Once Stripe returns an ID, persistence is
+uninterruptible so disconnecting the browser does not discard that result.
+
+Creation uses Effect with two retries, exponential jitter starting at 500ms,
+a 4s attempt timeout and 15s total budget. Network errors, 409, 429 and 5xx retry;
+`Stripe-Should-Retry` overrides the status decision. Retries use identical email
+bytes; repeated completion requests retain the same opaque environment/account key.
+If the verified email changes while creation is unresolved, Stripe rejects the
+parameter mismatch; reconciliation is required instead of creating with a new key.
+Stripe can forget an idempotency key after 24h: each attempt must fit inside 24h
+from the first persisted Terms acceptance, a conservative lower bound of its
+creation time. A fresh receipt cannot extend that window. An unresolved operation
+or old account without a binding then requires reconciliation and a manual SQL
+binding rather than blind creation. Existing bindings remain usable after that
+window. The completion RPC allows 30s for Auth, SQL and Stripe settlement.
 
 [`createStripeCatalogFx`](fx/createStripeCatalogFx.ts) owns cancellable, bounded,
 paginated native Stripe reads. Product admission requires the exact runtime
@@ -36,4 +58,4 @@ selects ownership. The server alone receives `STRIPE_API_KEY`; API failures expo
 no Stripe response bodies, credentials, or customer details. Catalogue and
 ownership are read projections, not a synchronized cache or authorization gate
 for Game, Studio, premium media, or cloud sync. Prices, checkout creation,
-Customer creation, webhooks and purchase writes remain outside this boundary.
+webhooks and purchase writes remain outside this boundary.

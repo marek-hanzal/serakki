@@ -8,6 +8,7 @@ import type { PackCatalogError } from "~/pack-catalog/error/PackCatalogError";
 import type { ApplicationBackend } from "./ApplicationBackend";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { StripeCatalog } from "~/stripe/service/StripeCatalog";
+import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 
 export interface CloudBackend {
 	readonly database: Kysely<Database>;
@@ -16,6 +17,7 @@ export interface CloudBackend {
 	readonly origin: string;
 	readonly databaseConfigured: boolean;
 	readonly stripe: StripeCatalog;
+	readonly customer: StripeCustomer;
 	readonly createUserBackendFx: (
 		userId: IdSchema.Type,
 	) => Effect.Effect<

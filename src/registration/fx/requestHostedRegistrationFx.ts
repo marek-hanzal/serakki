@@ -33,6 +33,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 			}>`SELECT EXISTS (
 				SELECT 1 FROM neon_auth."user" AS account
 				JOIN user_terms AS terms ON terms."user" = account.id
+				JOIN stripe AS billing ON billing."user" = account.id
 				WHERE lower(account.email) = ${input.email.toLowerCase()}
 			) AS found`.execute(database),
 		catch: () =>

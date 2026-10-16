@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Effect } from "effect";
+import { vi } from "vitest";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 import {
 	createCloudFixtureFn,
@@ -25,6 +26,8 @@ export const createFixtureFx = Effect.gen(function* () {
 			user,
 		]),
 	);
+	vi.stubEnv("STRIPE_API_KEY", "fixture-stripe-key");
+	vi.stubEnv("APP_ENV", "fixture");
 	const fixture = yield* Effect.acquireRelease(
 		Effect.promise(() =>
 			createCloudFixtureFn({
@@ -34,6 +37,18 @@ export const createFixtureFx = Effect.gen(function* () {
 		),
 		(fixture) => Effect.promise(() => fixture.runtime.dispose()),
 	);
+	const stripeFn = vi.fn<typeof fetch>(async () =>
+		Response.json({
+			id: `cus_${user}`,
+			object: "customer",
+		}),
+	);
+	vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+		const url = new URL(input instanceof Request ? input.url : String(input));
+		return url.hostname === "api.stripe.com"
+			? stripeFn(input, init)
+			: fixture.upstreamFn(input, init);
+	});
 	const { CloudBackend } = yield* Effect.promise(
 		() => import("~/application-backend/service/CloudBackend"),
 	);
@@ -53,6 +68,7 @@ export const createFixtureFx = Effect.gen(function* () {
 		fixture.invokeFn(fixture.registration.registrationCompleteFn, body);
 	return {
 		...fixture,
+		stripeFn,
 		database,
 		pool,
 		user,

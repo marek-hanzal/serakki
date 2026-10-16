@@ -7,6 +7,8 @@ import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import { RegistrationCompletionError } from "../error/RegistrationCompletionError";
 import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
+import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
+import { ensureStripeCustomerFx } from "~/stripe/fx/ensureStripeCustomerFx";
 
 /** Only the current verified caller settles Terms and its fixed default role in one database transaction. */
 export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistrationFx")(function* ({
@@ -14,6 +16,7 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 	session,
 	acceptance,
 	receipt,
+	customer,
 }: completeHostedRegistrationFx.Props) {
 	const { user, cookies } = session;
 	yield* Effect.gen(function* () {
@@ -41,6 +44,11 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 					});
 				}),
 		});
+		yield* ensureStripeCustomerFx({
+			database,
+			customer,
+			user,
+		});
 	}).pipe(
 		Effect.mapError(
 			(cause) =>
@@ -66,5 +74,6 @@ export namespace completeHostedRegistrationFx {
 		readonly session: HostedAuth.Session;
 		readonly acceptance: RegistrationAcceptance;
 		readonly receipt: string | undefined;
+		readonly customer: StripeCustomer;
 	}
 }

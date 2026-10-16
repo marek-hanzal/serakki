@@ -36,7 +36,7 @@ export const completeBrowserRegistrationFx = Effect.fn("completeBrowserRegistrat
 		},
 	}).pipe(
 		Effect.timeoutOrElse({
-			duration: 15_000,
+			duration: 30_000,
 			orElse: () => Effect.fail(unavailable),
 		}),
 	);

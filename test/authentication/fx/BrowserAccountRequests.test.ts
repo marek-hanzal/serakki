@@ -47,6 +47,7 @@ vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
 
 const requests: readonly {
 	readonly name: string;
+	readonly timeout: number;
 	readonly unavailable: HostedAuthError | RegistrationError;
 	readonly requestFx: (
 		fetchFn: typeof fetch,
@@ -54,6 +55,7 @@ const requests: readonly {
 }[] = [
 	{
 		name: "login",
+		timeout: 15_000,
 		unavailable: new HostedAuthError({
 			reason: "unavailable",
 		}),
@@ -67,6 +69,7 @@ const requests: readonly {
 	},
 	{
 		name: "registration send",
+		timeout: 15_000,
 		unavailable: new RegistrationError({
 			reason: "unavailable",
 		}),
@@ -81,6 +84,7 @@ const requests: readonly {
 	},
 	{
 		name: "registration completion",
+		timeout: 30_000,
 		unavailable: new RegistrationError({
 			reason: "unavailable",
 		}),
@@ -91,7 +95,7 @@ const requests: readonly {
 	},
 ];
 
-for (const { name, requestFx, unavailable } of requests) {
+for (const { name, timeout, requestFx, unavailable } of requests) {
 	it.effect(`${name} timeout aborts transport and becomes an expected failure`, () =>
 		Effect.gen(function* () {
 			let signal: AbortSignal | null | undefined;
@@ -100,7 +104,7 @@ for (const { name, requestFx, unavailable } of requests) {
 				return new Promise<Response>(() => undefined);
 			});
 			const fiber = yield* requestFx(fetchFn).pipe(Effect.exit, Effect.forkChild);
-			yield* TestClock.adjust(14_999);
+			yield* TestClock.adjust(timeout - 1);
 			expect(signal?.aborted).toBe(false);
 			yield* TestClock.adjust(1);
 			const exit = yield* Fiber.join(fiber);
@@ -209,9 +213,42 @@ it.effect("completion RPC decoding shares the request deadline after transport h
 		}).pipe(Effect.exit, Effect.forkChild);
 		yield* Deferred.await(decoding);
 		expect(decodedFn).toHaveBeenCalledOnce();
-		yield* TestClock.adjust(15_000);
+		yield* TestClock.adjust(30_000);
 		expect(signal?.aborted).toBe(true);
 		const exit = yield* Fiber.join(fiber);
 		expect(Exit.isFailure(exit) && Cause.hasFails(exit.cause)).toBe(true);
 	}),
+);
+
+it.effect(
+	"allows Auth, database and Stripe retries to settle beyond the former15s completion budget",
+	() =>
+		Effect.gen(function* () {
+			let signal: AbortSignal | null | undefined;
+			let settleFn: ((response: Response) => void) | undefined;
+			const received = yield* Deferred.make<void>();
+			const fetchFn = vi.fn<typeof fetch>((_input, init) => {
+				signal = init?.signal;
+				return new Promise((resolveFn) => {
+					settleFn = resolveFn;
+					Effect.runSync(Deferred.succeed(received, undefined));
+				});
+			});
+			const pending = yield* completeBrowserRegistrationFx({
+				fetchFn,
+			}).pipe(Effect.forkChild);
+			yield* Deferred.await(received);
+			yield* TestClock.adjust(21_000);
+			expect(signal?.aborted).toBe(false);
+			settleFn?.(
+				Response.json({
+					id: "account",
+					email: "player@example.test",
+				}),
+			);
+			expect(yield* Fiber.join(pending)).toEqual({
+				id: "account",
+				email: "player@example.test",
+			});
+		}),
 );

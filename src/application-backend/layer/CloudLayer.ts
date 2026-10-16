@@ -19,12 +19,17 @@ import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 import { createStripeCatalogFx } from "~/stripe/fx/createStripeCatalogFx";
+import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 
 /** Construction opens no database connection; only a protected operation acquires persistence. */
 export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
 		const env = process.env;
 		const stripe = yield* createStripeCatalogFx({
+			key: env.STRIPE_API_KEY,
+			environment: env.APP_ENV ?? "",
+		});
+		const customer = yield* createStripeCustomerFx({
 			key: env.STRIPE_API_KEY,
 			environment: env.APP_ENV ?? "",
 		});
@@ -151,6 +156,7 @@ export const CloudLayer = Layer.effectContext(
 		const cloud: CloudBackend = {
 			database,
 			stripe,
+			customer,
 			auth,
 			acceptance,
 			origin,
