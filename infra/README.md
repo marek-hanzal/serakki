@@ -573,11 +573,18 @@ fixed endpoint class without resource IDs or query values. Count these records t
 see how many external requests a provider operation makes.
 `mail.send` measures the Resend delivery call inside Auth operations.
 `bunny.catalog`, `bunny.catalog-source` and `bunny.pack` cover storage discovery;
-`bunny.s3.list` measures each native SDK listing page. `bunny.s3.catalog` and
+`bunny.listing` measures the complete cached directory lookup or refresh;
+successful listings are retained for one hour per configured source and API
+process. Failures and interruption are not retained. `bunny.s3.list` measures each
+native SDK listing page on a refresh; a settled cache hit makes no listing call.
+`bunny.s3.catalog` and
 `bunny.s3.pack` include GET plus the complete bounded body read, while
 `bunny.pack-decode` covers local JSON decoding, compatibility/identity checks and
 hashing of content validated before publication. Storage reads do not repeat full
-game validation.
+game validation. Channel metadata and pack manifests are fetched on every
+discovery, including directory-cache hits. This cache saves S3 listing calls and
+time inside an invocation; every request still invokes Neon and performs live
+Auth and SQL admission.
 `bunny.s3-sign` and `bunny.cdn-sign` measure local grant creation, never file transfer.
 Auth and database operation timings include connection acquisition as well as SQL;
 they do not separate pool wait, connection setup and query execution.

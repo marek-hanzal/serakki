@@ -27,9 +27,13 @@ The backend captures resource paths for each admitted load and returns HTTP `/ap
 
 CloudLayer reads current packs through the same private read-only storage
 capability as [My discovery](../pack-catalog/README.md). Every operation reads
-fresh storage facts. An explicit package read checks only its canonical manifest
+fresh manifests. An explicit package read checks only its canonical manifest
 path across configured sources; unrelated games and discovery metadata cannot
-block it. Full listing retains source discovery. There is no PostgreSQL
+block it and bypasses directory caching. Full discovery reuses successful root
+directory listings for one hour per configured source and API process, while
+channel metadata and manifests remain fresh. New directories wait for expiry;
+manifest updates and removals in known directories are visible on the next read.
+There is no PostgreSQL
 game catalog, embedded build candidate,
 activation endpoint or synchronized index. Build/upload validates packs before
 publication into private storage. Server reads decode those trusted packs, check

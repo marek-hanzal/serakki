@@ -1,5 +1,5 @@
 import { S3Client } from "@aws-sdk/client-s3";
-import { Effect } from "effect";
+import { type Cause, Effect, Exit } from "effect";
 import { CatalogStorageSchema } from "../schema/CatalogStorageSchema";
 import { PackCatalogError } from "../error/PackCatalogError";
 import { readStoragePackSourceFx } from "./readStoragePackSourceFx";
@@ -10,6 +10,7 @@ import type { StoragePackCatalog } from "../service/StoragePackCatalog";
 import { PackCatalogSchema } from "../schema/PackCatalogSchema";
 import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
+import { readStoragePackPrefixesFx } from "./readStoragePackPrefixesFx";
 
 /** Owns scoped private, read-only storage clients for operator-configured CDN roots. */
 export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx")(function* (
@@ -23,6 +24,7 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 		{
 			readonly s3: S3Client;
 			readonly bucket: string;
+			readonly readPrefixesFx: Effect.Effect<readonly string[], Cause.UnknownError>;
 		}
 	>();
 	for (const source of sources) {
@@ -82,6 +84,11 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 		clients.set(url, {
 			s3,
 			bucket: source.bucket,
+			// Membership may lag; every channel descriptor and current manifest remains a fresh read.
+			readPrefixesFx: yield* Effect.cachedWithTTL(
+				readStoragePackPrefixesFx(s3, source.bucket),
+				(exit) => (Exit.isSuccess(exit) ? "1 hour" : 0),
+			),
 		});
 	}
 	const resolveSourceFx = (url: string) =>

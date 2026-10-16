@@ -1,15 +1,17 @@
 # Distribution catalog
 
-Discovery reads current Bunny Storage contents. It never maintains a game index,
-SQL projection or synchronized list. A CDN URL identifies a configured storage
+Discovery reads current Bunny manifests with a process-local cache of root
+directories. It never maintains a game index, SQL projection or synchronized
+list. A CDN URL identifies a configured storage
 source; its host spelling does not identify a channel.
 
 | Owner | Contract |
 | --- | --- |
 | [PackChannelSchema](schema/PackChannelSchema.ts) | Storage `catalog.json`: application writer provenance and `premium`, `public` or `community` identity only. |
-| [readStoragePackSourceFx](fx/readStoragePackSourceFx.ts) | Native S3 pagination and fresh source discovery. |
+| [readStoragePackPrefixesFx](fx/readStoragePackPrefixesFx.ts) | Complete native S3 pagination with a cumulative ten-second deadline. |
+| [readStoragePackSourceFx](fx/readStoragePackSourceFx.ts) | Cached directory lookup and fresh channel metadata and manifests. |
 | [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded decoding of one trusted current manifest with its actual byte hash, shared by discovery and exact Game reads. |
-| [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings and private read-only clients shared by My projections and Game reads. Unconfigured roots fail before I/O. Exact project reads do not list or admit unrelated games. |
+| [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings, private read-only clients and one-hour successful directory caches shared by My projections and Game reads. Unconfigured roots fail before I/O. Exact project reads bypass listing. |
 | [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Authenticated browser request to the API, cancellation and strict response admission. |
 | [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is transport data, never a stored index. |
 
@@ -19,7 +21,14 @@ all storage keys server-side. [Cloud Game](../game-catalog/fx/createStorageGameD
 the same trusted full packs directly, without serializing or storing the My projection.
 
 The reader lists root directories using paginated `ListObjectsV2` with `/`
-delimiter, then reads each `<encoded-project-id>/pack.json`. Missing current
+delimiter. Effect shares one pending complete listing per configured source and
+retains successful results for one hour in that API process. Failed or interrupted
+listings are not retained, including partial pagination. A newly published
+directory becomes discoverable after expiry or process replacement; existing
+directories need no cache invalidation for releases.
+
+Every discovery reads current `catalog.json` and each listed
+`<encoded-project-id>/pack.json`. Missing current
 manifests omit that directory; denied, undecodable or incompatible manifests fail the
 source rather than masquerading as an empty catalog. Channel metadata is bounded
 to 16 KiB and full manifests to 32 MiB, with finite requests and four concurrent

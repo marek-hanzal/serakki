@@ -28,7 +28,7 @@ const catalogFx = (endpoint: string) =>
 		},
 	]).pipe(Effect.provideService(Scope.Scope, scope));
 
-it("discovers current manifests through real paginated S3 listing, takes channel from metadata, and observes folder additions/deletions without an index", async () => {
+it("discovers current manifests through real paginated S3 listing and keeps exact reads and removals fresh during membership caching", async () => {
 	fixture = await createFixtureFn();
 	const id = "Project %A";
 	const stem = encodeGameProjectFileStemFn(id);
@@ -65,15 +65,15 @@ it("discovers current manifests through real paginated S3 listing, takes channel
 	expect(
 		(await Effect.runPromise(catalog.readFx(first.url))).games.map((game) => game.projectId),
 	).toEqual([
-		"new",
 		id,
 	]);
+	expect((await Effect.runPromise(catalog.readProjectFx(first.url, "new")))?.pack.projectId).toBe(
+		"new",
+	);
 	fixture.files.delete(`${stem}/pack.json`);
 	expect(
 		(await Effect.runPromise(catalog.readFx(first.url))).games.map((game) => game.projectId),
-	).toEqual([
-		"new",
-	]);
+	).toEqual([]);
 });
 
 it("rejects foreign CDN roots before storage I/O, refuses identity mismatches and does not treat denied storage as an empty catalog", async () => {
@@ -99,9 +99,8 @@ it("rejects foreign CDN roots before storage I/O, refuses identity mismatches an
 	await expect(Effect.runPromise(catalog.readFx("https://public.example.test"))).rejects.toThrow(
 		"Could not read",
 	);
-	fixture.files.delete("wrong/pack.json");
-	fixture.files.set("actual/pack.json", JSON.stringify(packFn("actual")));
-	fixture.denied.add("actual/pack.json");
+	fixture.files.set("wrong/pack.json", JSON.stringify(packFn("wrong")));
+	fixture.denied.add("wrong/pack.json");
 	await expect(Effect.runPromise(catalog.readFx("https://public.example.test"))).rejects.toThrow(
 		"Could not read",
 	);

@@ -1,5 +1,5 @@
-import { paginateListObjectsV2, type S3Client } from "@aws-sdk/client-s3";
-import { Effect } from "effect";
+import type { S3Client } from "@aws-sdk/client-s3";
+import { type Cause, Effect } from "effect";
 import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
 import type { StoragePackCatalog } from "../service/StoragePackCatalog";
 import { PackChannelSchema } from "../schema/PackChannelSchema";
@@ -13,6 +13,7 @@ export namespace readStoragePackSourceFx {
 		readonly url: string;
 		readonly s3: S3Client;
 		readonly bucket: string;
+		readonly readPrefixesFx: Effect.Effect<readonly string[], Cause.UnknownError>;
 	}
 }
 
@@ -26,7 +27,12 @@ const decodeJsonFx = (bytes: Uint8Array) =>
 	);
 
 /** Reads current full packs once through the trusted, bounded native storage boundary. */
-export const readStoragePackSourceFx = ({ url, s3, bucket }: readStoragePackSourceFx.Props) =>
+export const readStoragePackSourceFx = ({
+	url,
+	s3,
+	bucket,
+	readPrefixesFx,
+}: readStoragePackSourceFx.Props) =>
 	Effect.gen(function* () {
 		const base = yield* Effect.try(() => {
 			const location = new URL(url);
@@ -57,36 +63,7 @@ export const readStoragePackSourceFx = ({ url, s3, bucket }: readStoragePackSour
 		);
 		const incompatible = readSerakkiVersionIncompatibilityFn("Pack catalog", channel.serakki);
 		if (incompatible !== undefined) return yield* Effect.fail(incompatible);
-		const prefixes = yield* Effect.tryPromise(async (signal) => {
-			const roots: string[] = [];
-			for await (const page of paginateListObjectsV2(
-				{
-					client: s3,
-					stopOnSameToken: true,
-				},
-				{
-					Bucket: bucket,
-					Delimiter: "/",
-				},
-				{
-					abortSignal: AbortSignal.any([
-						signal,
-						AbortSignal.timeout(10_000),
-					]),
-				},
-			)) {
-				for (const { Prefix } of page.CommonPrefixes ?? []) {
-					if (
-						Prefix !== undefined &&
-						/^[^/]+\/$/.test(Prefix) &&
-						Prefix !== "catalog/" &&
-						Prefix !== "site/"
-					)
-						roots.push(Prefix);
-				}
-			}
-			return roots;
-		});
+		const prefixes = yield* measureCloudOperationFx("bunny.listing", readPrefixesFx);
 		const discovered = yield* Effect.forEach(
 			prefixes,
 			(prefix) =>

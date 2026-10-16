@@ -51,6 +51,7 @@ it.effect("measures each native S3 listing page independently from object reads 
 			"bunny.s3.catalog",
 			"bunny.s3.list",
 			"bunny.s3.list",
+			"bunny.listing",
 			"bunny.s3.pack",
 			"bunny.pack-decode",
 		]);
