@@ -21,5 +21,11 @@ export const requestBrowserRegistrationFx = Effect.fn("requestBrowserRegistratio
 			input,
 		},
 	}).pipe(Effect.mapError(() => unavailable));
+	if (response.status === 409)
+		return yield* Effect.fail(
+			new RegistrationError({
+				reason: "exists",
+			}),
+		);
 	if (!response.ok) return yield* Effect.fail(unavailable);
 });

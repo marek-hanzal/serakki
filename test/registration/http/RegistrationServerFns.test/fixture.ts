@@ -11,9 +11,18 @@ export const createFixtureFx = Effect.gen(function* () {
 	const user = yield* Effect.sync(randomUUID);
 	const other = yield* Effect.sync(randomUUID);
 	yield* Effect.tryPromise(() =>
+		pool.query('ALTER TABLE neon_auth."user" ADD COLUMN email text'),
+	);
+	yield* Effect.tryPromise(() =>
 		pool.query('INSERT INTO neon_auth."user" (id) VALUES ($1), ($2)', [
 			user,
 			other,
+		]),
+	);
+	yield* Effect.tryPromise(() =>
+		pool.query('UPDATE neon_auth."user" SET email = $1 WHERE id = $2', [
+			"player@example.test",
+			user,
 		]),
 	);
 	const fixture = yield* Effect.acquireRelease(

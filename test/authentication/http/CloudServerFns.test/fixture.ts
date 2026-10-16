@@ -30,6 +30,7 @@ export const createCloudFixtureFn = async ({
 	authConfigured = true,
 	sessionCookies = [],
 	mockUserAdmission = false,
+	registrationRegistered,
 }: {
 	readonly connectionString?: string;
 	readonly user?: string;
@@ -38,6 +39,8 @@ export const createCloudFixtureFn = async ({
 	readonly sessionCookies?: readonly string[];
 	/** Domain-focused unit scenarios may replace admission; DB integration leaves it real. */
 	readonly mockUserAdmission?: boolean;
+	/** Navigation scenarios replace only the completed-account lookup; DB suites keep it real. */
+	readonly registrationRegistered?: boolean;
 } = {}) => {
 	vi.resetModules();
 	vi.doUnmock("~/application-backend/fx/admitCloudUserRequestFx");
@@ -168,6 +171,17 @@ export const createCloudFixtureFn = async ({
 		import("~/@routes/health"),
 	]);
 	runtimes.push(runtime.cloudRuntime);
+	if (registrationRegistered !== undefined) {
+		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
+		const cloud = await runtime.cloudRuntime.runPromise(CloudBackend);
+		vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
+			rows: [
+				{
+					found: registrationRegistered,
+				},
+			],
+		});
+	}
 	const requestFn = (
 		method = "POST",
 		origin: string | undefined = appOrigin,

@@ -18,6 +18,8 @@ The public site preserves its existing desktop and mobile compositions. My, Game
 
 Login and registration forms keep their geometry while requests are pending. Each send, expired link, request failure and registration completion has a dedicated route and CTA; URL queries carry only the admitted return destination. Managed Auth still owns the one-time verifier exchange. Registration settles the verified account before following that destination.
 
+Registration checks the managed email identity joined to settled `user_terms` before requesting a link. Only a completed account produces `/register/exists`, with sign-in and different-email actions; an unfinished identity may retry confirmation. Database and provider failures retain the unavailable outcome. Login keeps its separate non-disclosing acknowledgement.
+
 Legal pages link to unchanged source copies at `/legal/EULA.md`, `/legal/TERMS.md` and `/legal/PRIVACY.md`. Website preparation copies these canonical files byte-for-byte; same-origin native download links include the document version in the saved filename.
 
 Managed Auth sends success and failure to Serakki's callback. Provider errors are

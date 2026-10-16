@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { appOrigin, sessionCookie, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
 
-it("keeps public health, registration and managed-session admission database-free before reporting unavailable persistence", async () => {
+it("keeps public health and managed-session admission database-free while link requests reject unavailable persistence", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn();
 	const { healthFn, invokeFn, registration, auth, game, clients, state, upstreamFn } = fixture;
@@ -17,10 +17,10 @@ it("keeps public health, registration and managed-session admission database-fre
 		email: "player@example.test",
 		terms: true,
 	});
-	expect(sent.status).toBe(200);
-	expect(sent.headers.getSetCookie()).toEqual([
-		expect.stringContaining("__Secure-serakki.registration="),
-	]);
+	expect(sent.status).toBe(503);
+	expect(sent.headers.getSetCookie()).toEqual([]);
+	expect(upstreamFn).not.toHaveBeenCalled();
+	connectFn.mockClear();
 	const callback = await fixture.registrationCallbackFn(
 		new Request(`${appOrigin}/api/registration/callback`, {
 			headers: {

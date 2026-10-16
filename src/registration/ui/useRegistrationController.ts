@@ -58,7 +58,10 @@ export function useRegistrationController({
 			const failure = readExactCauseFailureFn(exit.cause);
 			if (Option.isSome(failure) && failure.value instanceof RegistrationError)
 				await navigateFn({
-					to: "/register/unavailable",
+					to:
+						failure.value.reason === "exists"
+							? "/register/exists"
+							: "/register/unavailable",
 					search,
 				});
 			else setCauseFn(exit.cause);

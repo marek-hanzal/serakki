@@ -1,4 +1,6 @@
 import { Effect } from "effect";
+import { sql, type Kysely } from "kysely";
+import type { Database } from "~/database/type/Database";
 import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
@@ -10,6 +12,7 @@ import type { RegisteredRouter } from "@tanstack/react-router";
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
 	router,
 	auth,
+	database,
 	acceptance,
 	input,
 	myOrigin,
@@ -20,6 +23,27 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 		return yield* Effect.fail(
 			new RegistrationError({
 				reason: "unavailable",
+			}),
+		);
+	// An Auth identity alone may still be waiting for registration settlement.
+	const registered = yield* Effect.tryPromise({
+		try: () =>
+			sql<{
+				found: boolean;
+			}>`SELECT EXISTS (
+				SELECT 1 FROM neon_auth."user" AS account
+				JOIN user_terms AS terms ON terms."user" = account.id
+				WHERE lower(account.email) = ${input.email.toLowerCase()}
+			) AS found`.execute(database),
+		catch: () =>
+			new RegistrationError({
+				reason: "unavailable",
+			}),
+	});
+	if (registered.rows[0]?.found)
+		return yield* Effect.fail(
+			new RegistrationError({
+				reason: "exists",
 			}),
 		);
 	const receipt = yield* acceptance.issueFx({
@@ -71,6 +95,7 @@ export namespace requestHostedRegistrationFx {
 	export interface Props {
 		readonly router: RegisteredRouter;
 		readonly auth: HostedAuth;
+		readonly database: Kysely<Database>;
 		readonly acceptance: RegistrationAcceptance;
 		readonly input: RegistrationRequestSchema.Type;
 		readonly myOrigin: string | undefined;

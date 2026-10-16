@@ -10,7 +10,9 @@ import {
 
 it("fixes all registration destinations server-side and preserves signed acceptance without inventing an OAuth challenge", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
-	const fixture = await createCloudFixtureFn();
+	const fixture = await createCloudFixtureFn({
+		registrationRegistered: false,
+	});
 	const sent = await fixture.invokeFn(fixture.registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,
@@ -192,7 +194,9 @@ it("preserves managed session refresh cookies when a signed-in caller has no val
 });
 
 it("carries an admitted catalog destination through the managed link and completion document", async () => {
-	const fixture = await createCloudFixtureFn();
+	const fixture = await createCloudFixtureFn({
+		registrationRegistered: false,
+	});
 	const destination = `${appOrigin}/my/dashboard/catalog`;
 	await fixture.invokeFn(fixture.registration.registrationRequestFn, {
 		email: "player@example.test",

@@ -26,20 +26,27 @@ export const registrationRequestFn = createServerFn({
 			requestHostedRegistrationFx({
 				router,
 				auth: cloud.auth,
+				database: cloud.database,
 				acceptance: cloud.acceptance,
 				input: data,
 				myOrigin: cloud.origin,
 				apiOrigin: cloud.origin,
 				signal: request.signal,
 			}).pipe(Effect.result),
+			{
+				signal: request.signal,
+			},
 		);
 		if (result._tag === "Failure")
 			return Response.json(
 				{
-					error: "Registration could not be completed.",
+					error:
+						result.failure.reason === "exists"
+							? "Email is already registered."
+							: "Registration could not be completed.",
 				},
 				{
-					status: 503,
+					status: result.failure.reason === "exists" ? 409 : 503,
 				},
 			);
 		const { receipt, response } = result.success;

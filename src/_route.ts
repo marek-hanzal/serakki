@@ -44,6 +44,7 @@ import { Route as MyGameRouteImport } from "./@routes/my/game"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
 import { Route as RegisterIndexRouteImport } from "./@routes/register/index"
 import { Route as RegisterCheckEmailRouteImport } from "./@routes/register/check-email"
+import { Route as RegisterExistsRouteImport } from "./@routes/register/exists"
 import { Route as RegisterFinishRouteImport } from "./@routes/register/finish"
 import { Route as RegisterLinkExpiredRouteImport } from "./@routes/register/link-expired"
 import { Route as RegisterReadyRouteImport } from "./@routes/register/ready"
@@ -454,6 +455,11 @@ const RegisterIndexRoute = RegisterIndexRouteImport.update({
 const RegisterCheckEmailRoute = RegisterCheckEmailRouteImport.update({
   id: "/check-email",
   path: "/check-email",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterExistsRoute = RegisterExistsRouteImport.update({
+  id: "/exists",
+  path: "/exists",
   getParentRoute: () => RegisterRoute,
 } as any)
 const RegisterFinishRoute = RegisterFinishRouteImport.update({
@@ -1874,6 +1880,7 @@ export interface FileRoutesByFullPath {
   "/my/game": typeof MyGameRouteWithChildren
   "/my/studio": typeof MyStudioRouteWithChildren
   "/register/check-email": typeof RegisterCheckEmailRoute
+  "/register/exists": typeof RegisterExistsRoute
   "/register/finish": typeof RegisterFinishRoute
   "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/ready": typeof RegisterReadyRoute
@@ -2139,6 +2146,7 @@ export interface FileRoutesByTo {
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/studio": typeof MyStudioRouteWithChildren
   "/register/check-email": typeof RegisterCheckEmailRoute
+  "/register/exists": typeof RegisterExistsRoute
   "/register/finish": typeof RegisterFinishRoute
   "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/ready": typeof RegisterReadyRoute
@@ -2365,6 +2373,7 @@ export interface FileRoutesById {
   "/my/game": typeof MyGameRouteWithChildren
   "/my/studio": typeof MyStudioRouteWithChildren
   "/register/check-email": typeof RegisterCheckEmailRoute
+  "/register/exists": typeof RegisterExistsRoute
   "/register/finish": typeof RegisterFinishRoute
   "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/ready": typeof RegisterReadyRoute
@@ -2640,6 +2649,7 @@ export interface FileRouteTypes {
     | "/my/game"
     | "/my/studio"
     | "/register/check-email"
+    | "/register/exists"
     | "/register/finish"
     | "/register/link-expired"
     | "/register/ready"
@@ -2905,6 +2915,7 @@ export interface FileRouteTypes {
     | "/login/unavailable"
     | "/my/studio"
     | "/register/check-email"
+    | "/register/exists"
     | "/register/finish"
     | "/register/link-expired"
     | "/register/ready"
@@ -3130,6 +3141,7 @@ export interface FileRouteTypes {
     | "/my/game"
     | "/my/studio"
     | "/register/check-email"
+    | "/register/exists"
     | "/register/finish"
     | "/register/link-expired"
     | "/register/ready"
@@ -3652,6 +3664,13 @@ declare module "@tanstack/react-router" {
       path: "/check-email"
       fullPath: "/register/check-email"
       preLoaderRoute: typeof RegisterCheckEmailRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/exists": {
+      id: "/register/exists"
+      path: "/exists"
+      fullPath: "/register/exists"
+      preLoaderRoute: typeof RegisterExistsRouteImport
       parentRoute: typeof RegisterRoute
     }
     "/register/finish": {
@@ -6859,6 +6878,7 @@ const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)
 
 interface RegisterRouteChildren {
   RegisterCheckEmailRoute: typeof RegisterCheckEmailRoute
+  RegisterExistsRoute: typeof RegisterExistsRoute
   RegisterFinishRoute: typeof RegisterFinishRoute
   RegisterLinkExpiredRoute: typeof RegisterLinkExpiredRoute
   RegisterReadyRoute: typeof RegisterReadyRoute
@@ -6869,6 +6889,7 @@ interface RegisterRouteChildren {
 
 const RegisterRouteChildren: RegisterRouteChildren = {
   RegisterCheckEmailRoute: RegisterCheckEmailRoute,
+  RegisterExistsRoute: RegisterExistsRoute,
   RegisterFinishRoute: RegisterFinishRoute,
   RegisterLinkExpiredRoute: RegisterLinkExpiredRoute,
   RegisterReadyRoute: RegisterReadyRoute,

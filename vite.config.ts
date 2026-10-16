@@ -86,6 +86,7 @@ export default defineConfig({
 				"/login/link-expired",
 				"/login/unavailable",
 				"/register/check-email",
+				"/register/exists",
 				"/register/link-expired",
 				"/register/unavailable",
 				"/register/finish",
