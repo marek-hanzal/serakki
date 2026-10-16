@@ -20,7 +20,7 @@ terraform {
     }
     neon = {
       source  = "marek-hanzal/neon"
-      version = "= 0.17.0-serakki.5"
+      version = "= 0.17.0-serakki.6"
     }
     resend = {
       source  = "marek-hanzal/resend"

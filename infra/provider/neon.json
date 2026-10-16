@@ -1,12 +1,12 @@
 {
 	"source": "marek-hanzal/neon",
-	"version": "0.17.0-serakki.5",
-	"commit": "47c9af5a22ea315c93eb746be96f20c7f358cd0b",
+	"version": "0.17.0-serakki.6",
+	"commit": "b708c833f92a33273e462f0acfc9afb42cdb93ef",
 	"repository": "https://github.com/marek-hanzal/terraform-provider-neon",
 	"sha256": {
-		"darwin_amd64": "9ecba7965c1968267f16f1c925006da93988edb14e14f1e30473ee93691ac50c",
-		"darwin_arm64": "3e12c8403d8fd5692351452ba292e924ed9f2631364f18ead9dcef4d89fc07b0",
-		"linux_amd64": "838d5a647cf6e33c0338fa4612d56ce2d0f1acbbd93112a137bf0ef831cd1532"
+		"darwin_amd64": "3fcb71d78d9331ff08f4e30b405f7cff621b44a0c6c59c295c92b7c106d77bec",
+		"darwin_arm64": "94fd8fd9ece77315c63df9699196c3b3b6e0221b0e70a562cc037749cf1aa3fc",
+		"linux_amd64": "21ab5edce564624cef271f97f6cd52983be1a3c465eff7517530859369d0f63f"
 	},
-	"release": "v0.17.0-serakki.5"
+	"release": "v0.17.0-serakki.6"
 }

@@ -52,6 +52,8 @@ import { Route as RegisterTermsUpdatedRouteImport } from "./@routes/register/ter
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiAuthCallbackRouteImport } from "./@routes/api/auth/callback"
+import { Route as ApiAuthEmailRouteImport } from "./@routes/api/auth/email"
+import { Route as ApiAuthLinkRouteImport } from "./@routes/api/auth/link"
 import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli-import"
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
@@ -499,6 +501,16 @@ const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
 const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
   id: "/api/auth/callback",
   path: "/api/auth/callback",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthEmailRoute = ApiAuthEmailRouteImport.update({
+  id: "/api/auth/email",
+  path: "/api/auth/email",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLinkRoute = ApiAuthLinkRouteImport.update({
+  id: "/api/auth/link",
+  path: "/api/auth/link",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEditorCliImportRoute = ApiEditorCliImportRouteImport.update({
@@ -1918,6 +1930,8 @@ export interface FileRoutesByFullPath {
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
+  "/api/auth/email": typeof ApiAuthEmailRoute
+  "/api/auth/link": typeof ApiAuthLinkRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
@@ -2187,6 +2201,8 @@ export interface FileRoutesByTo {
   "/register": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
+  "/api/auth/email": typeof ApiAuthEmailRoute
+  "/api/auth/link": typeof ApiAuthLinkRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
@@ -2418,6 +2434,8 @@ export interface FileRoutesById {
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
+  "/api/auth/email": typeof ApiAuthEmailRoute
+  "/api/auth/link": typeof ApiAuthLinkRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
@@ -2698,6 +2716,8 @@ export interface FileRouteTypes {
     | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
+    | "/api/auth/email"
+    | "/api/auth/link"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
@@ -2967,6 +2987,8 @@ export interface FileRouteTypes {
     | "/register"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
+    | "/api/auth/email"
+    | "/api/auth/link"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
@@ -3197,6 +3219,8 @@ export interface FileRouteTypes {
     | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
+    | "/api/auth/email"
+    | "/api/auth/link"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
@@ -3453,6 +3477,8 @@ export interface RootRouteChildren {
   ApiMyRoute: typeof ApiMyRouteWithChildren
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
+  ApiAuthEmailRoute: typeof ApiAuthEmailRoute
+  ApiAuthLinkRoute: typeof ApiAuthLinkRoute
   ApiEditorCliImportRoute: typeof ApiEditorCliImportRoute
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
@@ -3765,6 +3791,20 @@ declare module "@tanstack/react-router" {
       path: "/api/auth/callback"
       fullPath: "/api/auth/callback"
       preLoaderRoute: typeof ApiAuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/auth/email": {
+      id: "/api/auth/email"
+      path: "/api/auth/email"
+      fullPath: "/api/auth/email"
+      preLoaderRoute: typeof ApiAuthEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/auth/link": {
+      id: "/api/auth/link"
+      path: "/api/auth/link"
+      fullPath: "/api/auth/link"
+      preLoaderRoute: typeof ApiAuthLinkRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/editor/cli-import": {
@@ -7040,6 +7080,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMyRoute: ApiMyRouteWithChildren,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
+  ApiAuthEmailRoute: ApiAuthEmailRoute,
+  ApiAuthLinkRoute: ApiAuthLinkRoute,
   ApiEditorCliImportRoute: ApiEditorCliImportRoute,
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,

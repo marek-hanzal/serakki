@@ -276,10 +276,32 @@ Names remain relative to the existing zone and dev records must stay under dev.
 The site's DNS replacement precedes mail DNS to avoid a CNAME/MX collision.
 
 After DNS, verification waits up to ten minutes for enabled sending/receiving.
-Only success admits `p=reject` DMARC and Neon SMTP, using the generated
-domain-restricted sending key. Account keys stay in SOPS; generated keys remain
+Only success admits `p=reject` DMARC and Neon SMTP as the fallback for mail events
+not owned by the webhook, using the generated domain-restricted sending key. Account keys stay in SOPS; generated keys remain
 sensitive in private state. A propagation timeout can be retried with a later
 apply without replacing the domain/key/Auth integration.
+
+Managed Auth magic links use [`app/auth-mail.tf`](app/auth-mail.tf): the native
+`neon_branch_auth_webhook` resource subscribes only to `send.magic_link`, after the
+Function handler and public protocol routing are deployed. The webhook uses the
+native Function URL, so it does not need an inbound browser Origin or login cookie.
+Its JWKS signature and freshness are checked against the managed Auth endpoint.
+JWKS uses jose's existing cache and 30-second refresh cooldown. A new key during
+that cooldown can exhaust Neon's immediate retries; unresolved keys return a
+retryable failure, and a later manual request can recover. There is no custom
+key-rotation cache or guarantee of transparent recovery.
+The generated sending key, sender, application name and trusted callback origins
+are explicit Function environment values; the account-wide Resend key never reaches
+the application. Login continues to mask account existence and provider failures.
+
+The handler synchronously submits a branded HTML/plain-text email, using the signed
+Neon event ID as Resend's idempotency key. The email contains only an expiring signed
+link on the environment's site domain, which redirects to the exact managed link;
+Neon still consumes/verifies the token. Retries have identical email bodies. The
+four-second handler budget fits inside Neon's five-second per-attempt timeout and
+15-second total retry window. Acceptance is best effort, with no delivery-status
+webhook, database state or queue. Removing the Terraform webhook disables it before
+handler teardown and resumes managed mail delivery.
 
 Repeat `infra-init` when changing domain settings, repairing Console-side drift
 or replacing a domain, then inspect the complete plan/apply. Routine unchanged

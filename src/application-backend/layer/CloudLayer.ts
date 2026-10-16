@@ -16,6 +16,8 @@ import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
 import { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSignerFx";
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
+import { AuthMail } from "~/authentication-mail/service/AuthMail";
+import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
 
@@ -28,6 +30,17 @@ export const CloudLayer = Layer.effectContext(
 			key: env.SERAKKI_USER_DATA_KEY,
 		});
 		const origin = env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev";
+		const authMail = yield* createAuthMailFx({
+			authBaseUrl: env.NEON_AUTH_BASE_URL,
+			origin,
+			secret: env.SERAKKI_AUTH_SECRET,
+			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
+			sender: env.SERAKKI_AUTH_MAIL_SENDER,
+			name: env.SERAKKI_AUTH_MAIL_NAME,
+			callbackOrigins: z
+				.array(z.url())
+				.parse(JSON.parse(env.SERAKKI_AUTH_MAIL_CALLBACK_ORIGINS ?? "[]")),
+		});
 		const database = new Kysely<Database>({
 			dialect: new PostgresDialect({
 				pool: new Pool({
@@ -142,6 +155,7 @@ export const CloudLayer = Layer.effectContext(
 			readCatalogFx: catalog.readFx,
 		};
 		return Context.make(CloudBackend, cloud).pipe(
+			Context.add(AuthMail, authMail),
 			Context.add(UserDataCdn, userDataCdn),
 			Context.add(UserDataFileSigner, fileSigner),
 		);

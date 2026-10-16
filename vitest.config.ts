@@ -48,6 +48,7 @@ export default defineConfig({
 						...configDefaults.exclude,
 						...platformTests,
 						"test/authentication/http/AuthCallbackDispatch.test.ts",
+						"test/authentication-mail/http/AuthMailDispatch.test.ts",
 					],
 				},
 			},
@@ -74,8 +75,9 @@ export default defineConfig({
 					name: "auth-dispatch",
 					include: [
 						"test/authentication/http/AuthCallbackDispatch.test.ts",
+						"test/authentication-mail/http/AuthMailDispatch.test.ts",
 					],
-					// Start's native dispatcher resolves build entries only in this protocol regression.
+					// These protocol regressions need Start's native dispatcher and build entries.
 					server: {
 						deps: {
 							inline: [
