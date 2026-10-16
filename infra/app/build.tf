@@ -9,7 +9,8 @@ variable "build_environment" {
 }
 
 locals {
-  build_script = abspath("${path.module}/../build.mjs")
+  build_script     = abspath("${path.module}/../build.mjs")
+  source_directory = abspath("${path.module}/../..")
 }
 
 # Known configuration is deliberate: compiling after resource changes would hide
@@ -17,7 +18,7 @@ locals {
 data "script_output" "build" {
   script            = local.build_script
   sha256            = filesha256(local.build_script)
-  working_directory = abspath("${path.module}/../..")
+  working_directory = local.source_directory
   environment       = var.build_environment
   timeout_seconds   = 3600
   stdin = jsonencode({

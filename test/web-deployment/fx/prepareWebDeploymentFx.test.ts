@@ -20,7 +20,7 @@ describe("Terraform publication admission", () => {
 		fixture = await createFixtureFn();
 		const deployment = await fixture.prepareFn();
 		expect(deployment.files.public[fixture.publicAsset]).toMatchObject({
-			source: join(fixture.outputDirectory, "public", fixture.publicAsset),
+			source: `web/public/${fixture.publicAsset}`,
 			sha256: checksumFn(fixture.publicBody),
 		});
 		expect(deployment.projects).toEqual({
@@ -51,6 +51,27 @@ describe("Terraform publication admission", () => {
 		expect(deployment.files.community["catalog.json"]).toBeDefined();
 		expect(deployment.programs.api.sha256).toBe(checksumFn("export default { fetch() {} }; "));
 		expect(deployment.files.website["site/website-project/pack.json"]).toBeDefined();
+	});
+
+	it("keeps publication manifests identical when the compiler checkout moves", async () => {
+		fixture = await createFixtureFn();
+		const relocated = await createFixtureFn();
+		try {
+			const first = await fixture.prepareFn();
+			const second = await relocated.prepareFn();
+			expect(relocated.outputDirectory).not.toBe(fixture.outputDirectory);
+			expect(second.files).toEqual(first.files);
+			expect(second.projects).toEqual(first.projects);
+		} finally {
+			await relocated.closeFn();
+		}
+	});
+
+	it("rejects artifacts outside the compiler root before granting publication ownership", async () => {
+		fixture = await createFixtureFn();
+		await expect(
+			fixture.prepareFn("dev", join(fixture.outputDirectory, "application")),
+		).rejects.toThrow("Deployment artifacts must remain inside the compiler source directory");
 	});
 
 	it.each([

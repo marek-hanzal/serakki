@@ -37,11 +37,12 @@ resource "terraform_data" "publication" {
 }
 
 provider "s3sync" {
-  alias      = "site"
-  endpoint   = "https://${bunnynet_storage_zone.app["site"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["site"].name
-  secret_key = bunnynet_storage_zone.app["site"].password
+  alias            = "site"
+  source_directory = local.source_directory
+  endpoint         = "https://${bunnynet_storage_zone.app["site"].hostname_s3}"
+  region           = local.config.region
+  access_key       = bunnynet_storage_zone.app["site"].name
+  secret_key       = bunnynet_storage_zone.app["site"].password
 }
 
 resource "s3sync_files" "site_assets" {
@@ -52,11 +53,12 @@ resource "s3sync_files" "site_assets" {
 }
 
 provider "s3sync" {
-  alias      = "cdn"
-  endpoint   = "https://${bunnynet_storage_zone.app["cdn"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["cdn"].name
-  secret_key = bunnynet_storage_zone.app["cdn"].password
+  alias            = "cdn"
+  source_directory = local.source_directory
+  endpoint         = "https://${bunnynet_storage_zone.app["cdn"].hostname_s3}"
+  region           = local.config.region
+  access_key       = bunnynet_storage_zone.app["cdn"].name
+  secret_key       = bunnynet_storage_zone.app["cdn"].password
 }
 
 resource "s3sync_files" "cdn_assets" {
@@ -74,11 +76,12 @@ resource "s3sync_files" "cdn_mutable" {
 }
 
 provider "s3sync" {
-  alias      = "public"
-  endpoint   = "https://${bunnynet_storage_zone.app["public"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["public"].name
-  secret_key = bunnynet_storage_zone.app["public"].password
+  alias            = "public"
+  source_directory = local.source_directory
+  endpoint         = "https://${bunnynet_storage_zone.app["public"].hostname_s3}"
+  region           = local.config.region
+  access_key       = bunnynet_storage_zone.app["public"].name
+  secret_key       = bunnynet_storage_zone.app["public"].password
 }
 
 resource "s3sync_files" "public_assets" {
@@ -89,11 +92,12 @@ resource "s3sync_files" "public_assets" {
 }
 
 provider "s3sync" {
-  alias      = "premium"
-  endpoint   = "https://${bunnynet_storage_zone.app["premium"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["premium"].name
-  secret_key = bunnynet_storage_zone.app["premium"].password
+  alias            = "premium"
+  source_directory = local.source_directory
+  endpoint         = "https://${bunnynet_storage_zone.app["premium"].hostname_s3}"
+  region           = local.config.region
+  access_key       = bunnynet_storage_zone.app["premium"].name
+  secret_key       = bunnynet_storage_zone.app["premium"].password
 }
 
 resource "s3sync_files" "premium_assets" {
@@ -104,11 +108,12 @@ resource "s3sync_files" "premium_assets" {
 }
 
 provider "s3sync" {
-  alias      = "community"
-  endpoint   = "https://${bunnynet_storage_zone.app["community"].hostname_s3}"
-  region     = local.config.region
-  access_key = bunnynet_storage_zone.app["community"].name
-  secret_key = bunnynet_storage_zone.app["community"].password
+  alias            = "community"
+  source_directory = local.source_directory
+  endpoint         = "https://${bunnynet_storage_zone.app["community"].hostname_s3}"
+  region           = local.config.region
+  access_key       = bunnynet_storage_zone.app["community"].name
+  secret_key       = bunnynet_storage_zone.app["community"].password
 }
 
 resource "s3sync_files" "community_assets" {

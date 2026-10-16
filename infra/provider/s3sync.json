@@ -1,12 +1,12 @@
 {
 	"source": "marek-hanzal/s3sync",
-	"version": "0.1.2",
-	"commit": "82f83a4085f32e97c9f46a8d1ef13453c252473d",
+	"version": "0.1.3",
+	"commit": "be97b621b162c6c7cfa854ae11b29c4df960dfa3",
 	"repository": "https://github.com/marek-hanzal/terraform-provider-s3sync",
-	"release": "v0.1.2",
+	"release": "v0.1.3",
 	"sha256": {
-		"darwin_amd64": "0aa6423af8fb4aae76e09cfc16c4aa1f058f2c03888effc0d1fa6c0b7eb3ce4c",
-		"darwin_arm64": "7a22ab817e51f4ba5c97b5978cf5e87d7fe0dfb630a46e1d44599979df2cfcac",
-		"linux_amd64": "c34c1c63509de1193bb6176eda5abbe0de3643ccfcdfd4d907f76a8367fbc6af"
+		"darwin_amd64": "7733a42c8c2c3ba34e6316f55699d3669b182283c5243ae7331df985204e12be",
+		"darwin_arm64": "fe6800c3f86631dbf463672aee62aa71426d9920d41ddcbf7e5dfee5ad70e3e9",
+		"linux_amd64": "dccc472150568d3f197a63b33fcba0d22cda3f8d882636cbef10f8d213b2e799"
 	}
 }

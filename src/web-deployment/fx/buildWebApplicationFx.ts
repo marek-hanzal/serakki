@@ -91,6 +91,7 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 	);
 	return yield* prepareWebDeploymentFx({
 		environment: props.environment,
+		sourceDirectory: resolve("."),
 		directories: {
 			application: `${applicationDirectory}/client`,
 			website: resolve(".out/website-playground/pack"),

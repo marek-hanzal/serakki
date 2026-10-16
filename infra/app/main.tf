@@ -12,7 +12,7 @@ terraform {
     }
     s3sync = {
       source  = "marek-hanzal/s3sync"
-      version = "= 0.1.2"
+      version = "= 0.1.3"
     }
     script = {
       source  = "marek-hanzal/script"

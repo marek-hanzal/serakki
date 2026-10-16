@@ -104,12 +104,12 @@ provider "registry.terraform.io/marek-hanzal/resend" {
 }
 
 provider "registry.terraform.io/marek-hanzal/s3sync" {
-  version     = "0.1.2"
-  constraints = "0.1.2"
+  version     = "0.1.3"
+  constraints = "0.1.3"
   hashes = [
-    "h1:6zel9YwpuvjZxYAokO7KNbZ3lqsPUoP5kNbf4C3oW2E=",
-    "h1:bsGxpAZ0/Ss9f2Qm2Br/MS3DxhmsmLhQx7KZGH8ki9Q=",
-    "h1:utRn0Flo/fVEvvOBalKeNX5aLtGcff0WL3tk9XIT+BE=",
+    "h1:KNqSPvrAuQXJTg9zMryE+zXKaTJ/r96gjDBvD2tuRxk=",
+    "h1:O3qFqV/kLUuQ/Nkfpf+85Laf0zf1zlJR4g59ARdY4Hk=",
+    "h1:sG3Z6xrZ5YOvHuzSH22uFHkXPklHCJlBvcF9KkLCo3U=",
   ]
 }
 

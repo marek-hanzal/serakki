@@ -305,6 +305,15 @@ metadata. Do not recycle a sold identity for different license rights.
 
 ## Provider installation and pin changes
 
+Static publication manifests use checkout-relative `source` paths. Every S3 Sync
+alias receives the compiler checkout root as provider `source_directory`; this
+machine-local root stays outside resource state. Identical file inventories from
+different checkouts therefore preserve publication state and purge triggers.
+The compiler admits only artifacts inside that root, and S3 Sync checks each
+resolved file's expected SHA-256 before any write. API archives and migration
+runners retain their own absolute invocation paths; this boundary does not make
+the entire Terraform graph independent of local paths.
+
 Each custom provider publishes binaries in its own repository:
 [Neon](https://github.com/marek-hanzal/terraform-provider-neon/releases),
 [Resend](https://github.com/marek-hanzal/terraform-provider-resend/releases),

@@ -89,6 +89,7 @@ const hashFileFx = (source: string) =>
 
 const readInventoryFx = Effect.fn("readInventoryFx")(function* (
 	directories: prepareWebDeploymentFx.Props["directories"],
+	sourceDirectory: string,
 ) {
 	const files: WebDeploymentSchema.Type["files"] = {
 		application: {},
@@ -127,7 +128,7 @@ const readInventoryFx = Effect.fn("readInventoryFx")(function* (
 				const hashed = yield* hashFileFx(source);
 				const key = relative(directory, source).split(sep).join("/");
 				files[target][key] = {
-					source,
+					source: relative(sourceDirectory, source).split(sep).join("/"),
 					sha256: hashed.sha256,
 					content_type: contentTypes[extname(key)] ?? "application/octet-stream",
 				};
@@ -150,10 +151,12 @@ const readInventoryFx = Effect.fn("readInventoryFx")(function* (
 /** Product admission stays local; Terraform/provider owns all remote I/O and settlement. */
 export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(function* ({
 	environment,
+	sourceDirectory,
 	directories,
 	programs,
 }: prepareWebDeploymentFx.Props) {
 	for (const source of [
+		sourceDirectory,
 		...Object.values(directories),
 		...Object.values(programs),
 	]) {
@@ -163,8 +166,16 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 					message: "Deployment artifacts require absolute normalized paths.",
 				}),
 			);
+		const path = relative(sourceDirectory, source);
+		if (isAbsolute(path) || path === ".." || path.startsWith(`..${sep}`))
+			return yield* Effect.fail(
+				new WebDeploymentError({
+					message:
+						"Deployment artifacts must remain inside the compiler source directory.",
+				}),
+			);
 	}
-	const { files, sizes } = yield* readInventoryFx(directories);
+	const { files, sizes } = yield* readInventoryFx(directories, sourceDirectory);
 	if (
 		files.application["index.html"] === undefined ||
 		files.application["_shell.html"] === undefined
@@ -189,7 +200,7 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 					message: `Missing ${target} catalog.`,
 				}),
 			);
-		const channel = yield* readJsonFx(catalog.source, PackChannelSchema);
+		const channel = yield* readJsonFx(join(sourceDirectory, catalog.source), PackChannelSchema);
 		if (channel.channel !== target)
 			return yield* Effect.fail(
 				new WebDeploymentError({
@@ -205,7 +216,7 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 		for (const [key, file] of Object.entries(files[scope]).filter(([key]) =>
 			key.endsWith("/pack.json"),
 		)) {
-			const pack = yield* readJsonFx(file.source, GamePackSchema);
+			const pack = yield* readJsonFx(join(sourceDirectory, file.source), GamePackSchema);
 			const prefix = key.slice(0, -"pack.json".length);
 			if (prefix.split("/").at(-2) !== encodeGameProjectFileStemFn(pack.projectId))
 				return yield* Effect.fail(
@@ -260,6 +271,7 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 export namespace prepareWebDeploymentFx {
 	export interface Props {
 		readonly environment: WebDeploymentSchema.Type["environment"];
+		readonly sourceDirectory: string;
 		readonly directories: Readonly<Record<keyof WebDeploymentSchema.Type["files"], string>>;
 		readonly programs: Readonly<Record<keyof WebDeploymentSchema.Type["programs"], string>>;
 	}

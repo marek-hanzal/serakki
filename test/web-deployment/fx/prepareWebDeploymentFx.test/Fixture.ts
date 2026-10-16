@@ -102,10 +102,11 @@ export async function createFixtureFn() {
 		publicAsset,
 		premiumAsset,
 		writeFn,
-		prepareFn: (environment = "dev") =>
+		prepareFn: (environment = "dev", sourceDirectory = root) =>
 			Effect.runPromise(
 				prepareWebDeploymentFx({
 					environment,
+					sourceDirectory,
 					directories: {
 						application: join(outputDirectory, "application"),
 						website: join(outputDirectory, "website"),
