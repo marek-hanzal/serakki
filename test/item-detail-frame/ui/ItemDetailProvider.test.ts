@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -7,7 +8,7 @@ import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { act } from "react";
 
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 import {
 	close,
@@ -73,11 +74,15 @@ describe("Item Detail frame provider", () => {
 
 	it("delays detail exit after committed Space navigation or current Board replacement", async () => {
 		const initial = lineRunRuntime({});
-		const listeners = new Set<(transition: GameTransition) => void | PromiseLike<void>>();
+		const listeners = new Set<
+			(transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>
+		>();
 		const game = {
 			getSnapshotFn: () => initial,
 			subscribeTransitionsFn: (
-				listenerFn: (transition: GameTransition) => void | PromiseLike<void>,
+				listenerFn: (
+					transition: CommittedTransitionSchema.Type,
+				) => void | PromiseLike<void>,
 			) => {
 				listeners.add(listenerFn);
 				listenerFn({
@@ -95,7 +100,7 @@ describe("Item Detail frame provider", () => {
 				itemId: "runtime:portal",
 			});
 		});
-		const notifyFn = async (transition: GameTransition) => {
+		const notifyFn = async (transition: CommittedTransitionSchema.Type) => {
 			await act(async () => {
 				for (const listenerFn of listeners) await listenerFn(transition);
 			});

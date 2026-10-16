@@ -19,4 +19,8 @@ export const EditorMcpStatusSchema = z.discriminatedUnion("type", [
 		.strict(),
 ]);
 
-export type EditorMcpStatus = z.infer<typeof EditorMcpStatusSchema>;
+export type EditorMcpStatusSchema = typeof EditorMcpStatusSchema;
+
+export namespace EditorMcpStatusSchema {
+	export type Type = z.infer<EditorMcpStatusSchema>;
+}

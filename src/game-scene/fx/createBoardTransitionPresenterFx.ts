@@ -1,18 +1,18 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { type Context, Effect } from "effect";
 import { match } from "ts-pattern";
 
-import type { GameTransition } from "~/game-session/type/GameSession";
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 interface Props {
 	readonly applyTransitionFn: (
-		transition: GameTransition,
+		transition: CommittedTransitionSchema.Type,
 		mode: "hydrate" | "present" | "board-arrive",
 	) => void;
 	readonly exitVisibleItemsFn: () => void;
-	readonly initialTransition: GameTransition;
+	readonly initialTransition: CommittedTransitionSchema.Type;
 	readonly presentation: PresentationRuntime;
-	readonly readLatestTransitionFn: () => GameTransition;
+	readonly readLatestTransitionFn: () => CommittedTransitionSchema.Type;
 	readonly scheduleAfterRenderFn: (workFn: () => void) => () => void;
 	readonly setInteractionBlockedFn: (blocked: boolean) => void;
 }
@@ -46,12 +46,14 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					effectiveBlocked = blocked;
 					setInteractionBlockedFn(blocked);
 				};
-				const hasTemplateResetFn = (transition: GameTransition) =>
+				const hasTemplateResetFn = (transition: CommittedTransitionSchema.Type) =>
 					transition.events.some(
 						(event) =>
 							event.type === "board:template-applied" && event.space === visibleSpace,
 					);
-				const projectVisibleSpaceFn = (transition: GameTransition): GameTransition =>
+				const projectVisibleSpaceFn = (
+					transition: CommittedTransitionSchema.Type,
+				): CommittedTransitionSchema.Type =>
 					transition.runtime.currentSpace === visibleSpace
 						? transition
 						: {
@@ -96,7 +98,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					exitVisibleItemsFn();
 					runSyncFn(presentation.exitBoardFx(finishExitFn));
 				};
-				const presentFn = (transition: GameTransition) => {
+				const presentFn = (transition: CommittedTransitionSchema.Type) => {
 					if (closed || transition.sequence <= highestSequence) return;
 					highestSequence = transition.sequence;
 					const reset = hasTemplateResetFn(transition);
@@ -130,7 +132,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 						.with("barrier", () => {})
 						.exhaustive();
 				};
-				const refreshFn = (transition: GameTransition) => {
+				const refreshFn = (transition: CommittedTransitionSchema.Type) => {
 					if (closed || transition.sequence < highestSequence) return;
 					if (transition.sequence > highestSequence) {
 						presentFn(transition);

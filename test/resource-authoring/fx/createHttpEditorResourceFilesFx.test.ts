@@ -10,14 +10,14 @@ import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectA
 import { editorProjectIpcProject } from "~test/electron/editor-project/ipc/support/createEditorProjectIpcRepository";
 
 describe("selected resource HTTP admission", () => {
-	it("streams browser audio files to scoped backend sources through canonical import settlement", async () => {
+	it("streams imports from the desktop relative API base with exact metadata through canonical settlement", async () => {
 		const fixture = createProjectApiFixtureFn();
 		let importedPath = "";
 		vi.mocked(fixture.backend.importResourcesFx).mockImplementation((request) =>
 			Effect.tryPromise({
 				try: async () => {
 					expect(request).toMatchObject({
-						projectId: "project-\ud800",
+						projectId: "project-\ud800/日本?#",
 						type: "music",
 						files: [
 							{
@@ -69,8 +69,15 @@ describe("selected resource HTTP admission", () => {
 						"Music.ogg",
 					),
 				],
-				projectId: "project-\ud800",
+				projectId: "project-\ud800/日本?#",
 				type: "music",
+			}),
+		);
+		expect(fixture.connection.fetchFn).toHaveBeenCalledExactlyOnceWith(
+			expect.stringMatching(/^\/api\/editor\/resources\/import\?/),
+			expect.objectContaining({
+				method: "POST",
+				body: expect.any(FormData),
 			}),
 		);
 		expect(imported.project.config.itemById.has("water")).toBe(true);
@@ -81,18 +88,18 @@ describe("selected resource HTTP admission", () => {
 			code: "ENOENT",
 		});
 	});
-	it("preserves exact replacement identity and revision while retaining its upload through repository execution", async () => {
+	it("uploads replacements from the desktop relative API base with exact identities and revision through settlement", async () => {
 		const fixture = createProjectApiFixtureFn();
 		let replacementPath = "";
 		vi.mocked(fixture.repository.replaceResourceFx).mockImplementation((request) =>
 			Effect.tryPromise({
 				try: async () => {
 					expect(request).toMatchObject({
-						projectId: "project-\ud800",
+						projectId: "project-\ud800/日本?#",
 						expectedRevision: 3,
-						resourceUid: "image-\udc00",
+						resourceUid: "image-\udc00/日本?#",
 						resource: {
-							uid: "image-\udc00",
+							uid: "image-\udc00/日本?#",
 							type: "image",
 							title: "Updated",
 							size: 3,
@@ -124,8 +131,8 @@ describe("selected resource HTTP admission", () => {
 		);
 		await Effect.runPromise(
 			files.replaceResourceFx({
-				projectId: "project-\ud800",
-				resourceUid: "image-\udc00",
+				projectId: "project-\ud800/日本?#",
+				resourceUid: "image-\udc00/日本?#",
 				expectedRevision: 3,
 				title: "Updated",
 				type: "image",
@@ -139,6 +146,13 @@ describe("selected resource HTTP admission", () => {
 					],
 					"Image.png",
 				),
+			}),
+		);
+		expect(fixture.connection.fetchFn).toHaveBeenCalledExactlyOnceWith(
+			expect.stringMatching(/^\/api\/editor\/resources\/replace\?/),
+			expect.objectContaining({
+				method: "POST",
+				body: expect.any(FormData),
 			}),
 		);
 		await expect(stat(replacementPath)).rejects.toMatchObject({

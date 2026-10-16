@@ -51,7 +51,7 @@ Important invariants:
 | `simulation-time` | Fixed simulation quantum | [`../simulation-time/constant/SimulationStepMs.ts`](../simulation-time/constant/SimulationStepMs.ts) |
 | `game-tick` | Elapsed budget, fixed-step replay, lifecycle order and loop | [`../game-tick/fx/advanceRuntimeStepFx.ts`](../game-tick/fx/advanceRuntimeStepFx.ts) |
 | `item-schedule` | Optional periodic admission, lifetime across storage, enable evaluation and atomic owner/material expiry | [`../item-schedule/fx/advanceItemSchedulesFx.ts`](../item-schedule/fx/advanceItemSchedulesFx.ts) |
-| `item-expiry` | Shared atomic identity removal and expiry Output | [`../item-expiry/fx/settleTerminalItemRuntimeFx.ts`](../item-expiry/fx/settleTerminalItemRuntimeFx.ts) |
+| `item-terminal` | Shared atomic identity removal and terminal Output | [`../item-terminal/fx/settleTerminalItemRuntimeFx.ts`](../item-terminal/fx/settleTerminalItemRuntimeFx.ts) |
 | `game-persistence` | Serializable State, hydration, save codec and autosave | [`../game-persistence/schema/StateSchema.ts`](../game-persistence/schema/StateSchema.ts) |
 | `game-session` | One Runtime/Tick/save scope, command admission, subscriptions and fail-stop | [`../game-session/fx/createGameSessionFx.ts`](../game-session/fx/createGameSessionFx.ts) |
 | `playable-game` | Package-independent Game capability, semantic Resource catalog and URLs | [`../playable-game/type/PlayableGame.ts`](../playable-game/type/PlayableGame.ts) |
@@ -143,7 +143,7 @@ For a slow Board, compare normal and accelerated windows for the same session an
 
 [`forceRemoveRuntimeItemFx`](fx/forceRemoveRuntimeItemFx.ts) plans general forced removal on an explicit Runtime: cancel owned jobs/queue, consume aborted inputs, remove the root, return reservations before buffers, and reconcile any parent material job. [`discardRuntimeItemTreeFx`](fx/discardRuntimeItemTreeFx.ts) destroys only an idle passive ownership tree and returns exact loss facts. [`placeRuntimeItemBestEffortFx`](../item-placement/fx/placeRuntimeItemBestEffortFx.ts) returns the exact item identity when a cell is available and reports explicit capacity overflow otherwise. These operations never publish; the enclosing Runtime transaction commits state and all events together.
 
-Lifetime kill-switch is the first explicit caller through `item-expiry`; ordinary removal, merge, queued cancellation, job completion and loose-kill retain their strict placement semantics. Speed-up does not select removal policy. Expiry Output resolves from the original operation snapshot and follows returns in the same transaction.
+Lifetime kill-switch reaches this policy through [`item-terminal/settleTerminalItemRuntimeFx`](../item-terminal/fx/settleTerminalItemRuntimeFx.ts); ordinary removal, merge, queued cancellation, job completion and loose-kill retain their strict placement semantics. Speed-up does not select removal policy. Terminal Output resolves from the original operation snapshot and follows returns in the same transaction.
 
 
 ### Installed save slots

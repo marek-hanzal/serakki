@@ -101,7 +101,10 @@ const DeleteNoteInputSchema = noteMutationSchema.meta({
 	description: "A freshness-guarded project note deletion.",
 });
 
-type NoteCollectionInput = z.output<typeof NoteCollectionInputSchema>;
+type NoteCollectionInputSchema = typeof NoteCollectionInputSchema;
+namespace NoteCollectionInputSchema {
+	export type Type = z.output<NoteCollectionInputSchema>;
+}
 
 const readExcerptFn = (content: string) => {
 	const normalized = content.replaceAll(/\s+/g, " ").trim();
@@ -140,7 +143,7 @@ const readNoteDetailTextFn = (note: NoteSchema.Type, project: ProjectPayloadSche
 
 const readNoteCollectionTextFn = (
 	notes: ReadonlyArray<NoteSchema.Type>,
-	input: NoteCollectionInput,
+	input: NoteCollectionInputSchema.Type,
 	project: ProjectPayloadSchema.Type,
 ) => {
 	const query = input.query?.trim().toLowerCase();

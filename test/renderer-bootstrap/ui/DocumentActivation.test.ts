@@ -85,8 +85,8 @@ vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
 	bootstrapTranslationFx: () => Effect.void,
 }));
-vi.mock("~/editor-entry/ui/createEditorRouteSessionFx", () => ({
-	createEditorRouteSessionFx: ({ context }: { readonly context: RootContext }) =>
+vi.mock("~/application-shell/fx/createDocumentRouteSessionFx", () => ({
+	createDocumentRouteSessionFx: ({ context }: { readonly context: RootContext }) =>
 		Effect.succeed(context.rendererRuntime),
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({

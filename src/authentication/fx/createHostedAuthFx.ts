@@ -1,9 +1,4 @@
-import {
-	handleAuthProxyRequest,
-	NEON_AUTH_SESSION_COOKIE_NAME,
-	NEON_AUTH_SESSION_DATA_COOKIE_NAME,
-	validateCookieConfig,
-} from "@neondatabase/auth/server";
+import { handleAuthProxyRequest, validateCookieConfig } from "@neondatabase/auth/server";
 import { Clock, Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -79,26 +74,15 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 			const url = new URL("/api/auth/session", apiOrigin);
 			// Every protected request consults the current managed session, including revocation.
 			url.searchParams.set("disableCookieCache", "true");
-			let cookies = request.headers.get("cookie") ?? "";
-			if (verifier !== undefined) {
+			if (verifier !== undefined)
 				url.searchParams.set("neon_auth_session_verifier", verifier);
-				// A verifier must establish its own account, never fall back to the browser's old session.
-				cookies = cookies
-					.split(";")
-					.filter((cookie) => {
-						const name = cookie.split("=", 1)[0]?.trim();
-						return (
-							name !== NEON_AUTH_SESSION_COOKIE_NAME &&
-							name !== NEON_AUTH_SESSION_DATA_COOKIE_NAME
-						);
-					})
-					.join(";");
-			}
 			const response = yield* proxyFx(
 				"get-session",
 				new Request(url, {
 					headers: {
-						Cookie: cookies,
+						// Even a challenge cookie can decode into old credentials inside the SDK.
+						// Verifier admission must establish its session without any browser cookies.
+						Cookie: verifier === undefined ? (request.headers.get("cookie") ?? "") : "",
 						Origin: apiOrigin ?? "",
 					},
 					signal: request.signal,

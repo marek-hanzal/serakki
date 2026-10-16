@@ -1,10 +1,11 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 describe("readGameDiagnosticHistoryEntryFn", () => {
@@ -62,7 +63,7 @@ describe("readGameDiagnosticHistoryEntryFn", () => {
 				defaultLineByOwnerItemId: {},
 			},
 			// biome-ignore lint/nursery/noUnsafeTypeAssertion: Diagnostics must safely bound malformed event payloads that violate the canonical transition type.
-		} as unknown as GameTransition;
+		} as unknown as CommittedTransitionSchema.Type;
 
 		const entry = readGameDiagnosticHistoryEntryFn({
 			config: prepareGameConfigFn(config),

@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -10,11 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import type {
-	GameSession,
-	GameTransition,
-	GameSessionServices,
-} from "~/game-session/type/GameSession";
+import type { GameSession, GameSessionServices } from "~/game-session/type/GameSession";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
@@ -41,7 +38,7 @@ afterEach(() => {
 	});
 });
 
-const createTransition = (sequence: number): GameTransition =>
+const createTransition = (sequence: number): CommittedTransitionSchema.Type =>
 	({
 		sequence,
 		previousRuntime: null,
@@ -59,7 +56,7 @@ const createTransition = (sequence: number): GameTransition =>
 			jobQueue: [],
 			defaultLineByOwnerItemId: {},
 		},
-	}) satisfies GameTransition;
+	}) satisfies CommittedTransitionSchema.Type;
 
 describe("Game diagnostics", () => {
 	it("keeps tick-only commits quiet while preserving semantic, delivery, and fatal context", () => {
@@ -83,7 +80,7 @@ describe("Game diagnostics", () => {
 				},
 			},
 		});
-		let transitionListener: ((transition: GameTransition) => void) | undefined;
+		let transitionListener: ((transition: CommittedTransitionSchema.Type) => void) | undefined;
 		let performanceListener: ((sample: TickPerformance) => void) | undefined;
 		let fatalListener: (() => void) | undefined;
 		let fatal: GameSessionFatalError | null = null;
@@ -183,7 +180,7 @@ describe("Game diagnostics", () => {
 					},
 				],
 			},
-		} satisfies GameTransition;
+		} satisfies CommittedTransitionSchema.Type;
 		transitionListener?.(queuedTransition);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
@@ -213,7 +210,7 @@ describe("Game diagnostics", () => {
 					"runtime:item:well": "line:water",
 				},
 			},
-		} satisfies GameTransition;
+		} satisfies CommittedTransitionSchema.Type;
 		transitionListener?.(defaultLineTransition);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
@@ -247,7 +244,7 @@ describe("Game diagnostics", () => {
 					currentSpace: 1,
 				},
 			],
-		} satisfies GameTransition);
+		} satisfies CommittedTransitionSchema.Type);
 		expect(write.mock.calls.at(-1)?.[0]).toMatchObject({
 			event: "runtime-committed",
 			data: {

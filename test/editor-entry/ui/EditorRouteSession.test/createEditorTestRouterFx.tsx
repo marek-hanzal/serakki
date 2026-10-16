@@ -9,7 +9,7 @@ import {
 	type EditorHostNavigation,
 } from "~/authoring-shell/ui/EditorHostNavigation";
 import { Canvas } from "~/ui/ui/Canvas";
-import { createEditorRouteSessionFx } from "~/editor-entry/ui/createEditorRouteSessionFx";
+import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 
 export namespace createEditorTestRouterFx {
 	export interface Props {
@@ -50,7 +50,7 @@ export const createEditorTestRouterFx = Effect.fn("createEditorTestRouterFx")(fu
 		isServer: false,
 		defaultPreload: false,
 	});
-	yield* createEditorRouteSessionFx({
+	yield* createDocumentRouteSessionFx({
 		context,
 		router,
 	});

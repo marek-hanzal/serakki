@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
@@ -10,7 +11,7 @@ import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 const originalWindow = globalThis.window;
@@ -82,8 +83,8 @@ it("logs every committed removal loss beyond the history cap with owner, source,
 			jobQueue: [],
 			defaultLineByOwnerItemId: {},
 		},
-	} satisfies GameTransition;
-	let listenerFn: ((value: GameTransition) => void) | undefined;
+	} satisfies CommittedTransitionSchema.Type;
+	let listenerFn: ((value: CommittedTransitionSchema.Type) => void) | undefined;
 	const diagnostics = Effect.runSync(
 		installGameDiagnosticsFx({
 			config: prepareGameConfigFn(config),

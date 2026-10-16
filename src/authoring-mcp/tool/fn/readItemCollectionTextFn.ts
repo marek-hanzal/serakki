@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { Order } from "effect";
 
 import { searchFn } from "~/item-authoring/fn/searchFn";
-import type { ItemCollectionInput } from "../ItemCollectionInputSchema";
+import type { ItemCollectionInputSchema } from "../ItemCollectionInputSchema";
 
 const indentTextFn = (value: string) =>
 	value
@@ -13,7 +13,7 @@ const indentTextFn = (value: string) =>
 /** Filters, pages, and formats one item_collection response. */
 export const readItemCollectionTextFn = (
 	project: ProjectPayloadSchema.Type,
-	input: ItemCollectionInput,
+	input: ItemCollectionInputSchema.Type,
 ) => {
 	const items = Array.from(project.config.itemById.values()).sort((left, right) =>
 		Order.String(left.title, right.title),

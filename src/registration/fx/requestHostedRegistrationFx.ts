@@ -3,11 +3,11 @@ import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
 import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
-import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
-import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
+import type { RegisteredRouter } from "@tanstack/react-router";
 
 /** Current Terms admission precedes issuing the receipt and sending the managed registration link. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
+	router,
 	auth,
 	acceptance,
 	input,
@@ -30,8 +30,8 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 		);
 	const receipt = yield* acceptance.issueFx(input);
 	const callbackURL = new URL("/api/registration/callback", apiOrigin).href;
-	const registrationError = HostedAccountRouter.buildLocation({
-		to: HostedAccountRouteDefinitions.register.path,
+	const registrationError = router.buildLocation({
+		to: "/register",
 		search: {
 			error: "link",
 		},
@@ -61,6 +61,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 
 export namespace requestHostedRegistrationFx {
 	export interface Props {
+		readonly router: RegisteredRouter;
 		readonly auth: HostedAuth;
 		readonly acceptance: RegistrationAcceptance;
 		readonly input: RegistrationRequestSchema.Type;

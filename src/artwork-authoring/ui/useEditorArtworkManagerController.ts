@@ -15,10 +15,9 @@ import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/Artw
 
 export namespace useEditorArtworkManagerController {
 	export type CatalogState = "empty" | "no-matches" | "unused-empty";
-	export type Filter = ArtworkCatalogFilterSchema.Type;
 
 	export interface Props {
-		readonly filter: Filter;
+		readonly filter: ArtworkCatalogFilterSchema.Type;
 		readonly query: string;
 	}
 

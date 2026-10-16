@@ -1,10 +1,11 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
 import { Context, Effect, Exit, Scope } from "effect";
 import { copyRenderedCanvasPngFx } from "~/game-scene/fx/copyRenderedCanvasPngFx";
 import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -234,7 +235,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		let latestTransition = game.getTransitionSnapshotFn();
 
 		const applyTransitionFn = (
-			transition: GameTransition,
+			transition: CommittedTransitionSchema.Type,
 			mode: "hydrate" | "present" | "board-arrive",
 		) => {
 			if (closed) return;

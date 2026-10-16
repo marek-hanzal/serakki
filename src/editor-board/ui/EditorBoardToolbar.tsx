@@ -1,10 +1,10 @@
+import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useAtomValue } from "@effect/atom-react";
 import { RotateCcw, StepForward } from "lucide-react";
 import { Effect } from "effect";
 
-import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
@@ -37,7 +37,7 @@ const BoardGameplayControls = ({
 	const cheats = useCheatsModel(game);
 	const templateUid = useRuntimeSelector(game, readCurrentTemplateUidFn);
 	const translator = useTranslator();
-	let selectedMode: BoardCommandSchema.Mode;
+	let selectedMode: EditorBoardModeSchema.Type;
 	if (manual) selectedMode = "manual";
 	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
 	else selectedMode = "default";

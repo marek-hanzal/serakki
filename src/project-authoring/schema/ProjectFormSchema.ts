@@ -25,7 +25,13 @@ export const EditorProjectSizeSchema = SizeSchema.extend({
 	width: SizeSchema.shape.width.max(EditorProjectSizeMax),
 });
 
-export const ProjectFormBaseSchema = z
+export type EditorProjectSizeSchema = typeof EditorProjectSizeSchema;
+
+export namespace EditorProjectSizeSchema {
+	export type Type = z.infer<EditorProjectSizeSchema>;
+}
+
+export const ProjectFormSchema = z
 	.object({
 		title: TitleSchema,
 		runtime: GameRuntimeEnumSchema,
@@ -50,6 +56,8 @@ export const ProjectFormBaseSchema = z
 	})
 	.strict();
 
+export type ProjectFormSchema = typeof ProjectFormSchema;
+
 export namespace ProjectFormSchema {
-	export type Type = z.infer<typeof ProjectFormBaseSchema>;
+	export type Type = z.infer<ProjectFormSchema>;
 }

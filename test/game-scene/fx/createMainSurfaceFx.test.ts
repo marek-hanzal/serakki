@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
@@ -6,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
@@ -154,7 +155,7 @@ const config = GameConfigSchema.parse({
 const transition = (
 	space: number,
 	templateUidBySpace: Record<number, string> = {},
-): GameTransition => ({
+): CommittedTransitionSchema.Type => ({
 	sequence: 0,
 	events: [],
 	previousRuntime: null,

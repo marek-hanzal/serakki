@@ -2,7 +2,7 @@
 import { appendFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { basename, delimiter, dirname, join } from "node:path";
+import { basename, delimiter, join } from "node:path";
 
 const tool = basename(process.argv[1]);
 const args = process.argv.slice(2);
@@ -259,9 +259,10 @@ if (tool === "terraform" && args.includes("output")) {
 
 if (tool === "vite") {
 	const configIndex = args.indexOf("--config");
-	let target = configIndex === -1 ? "app" : basename(dirname(args[configIndex + 1]));
-	if (configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts"))
-		target = "migration";
+	const target =
+		configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts")
+			? "migration"
+			: "app";
 	if (process.env.FAIL_WEB_BUILD === target) process.exit(17);
 	const outIndex = args.indexOf("--outDir");
 	let output = join(
@@ -271,12 +272,6 @@ if (tool === "vite") {
 		"client",
 	);
 	if (outIndex !== -1) output = args[outIndex + 1];
-	else if (process.env.SERAKKI_WEB_OUTPUT)
-		output = join(process.env.SERAKKI_WEB_OUTPUT, "client");
-	else if (configIndex !== -1 && args[configIndex + 1].endsWith("board-demo.vite.config.ts"))
-		output = join(root, ".out/website-board/client");
-	else if (configIndex !== -1 && args[configIndex + 1].endsWith("editor-demo.vite.config.ts"))
-		output = join(root, ".out/website-editor/client");
 	mkdirSync(output, {
 		recursive: true,
 	});
@@ -284,11 +279,6 @@ if (tool === "vite") {
 		writeFileSync(
 			join(output, "migrate.mjs"),
 			process.env.FAIL_LOCAL_MIGRATION === "1" ? "process.exit(17);" : "process.exit(0);",
-		);
-	} else if (target === "api") {
-		writeFileSync(
-			join(output, "index.mjs"),
-			'export default { fetch: () => new Response(\'{"status":"ok"}\') };',
 		);
 	} else {
 		writeFileSync(join(output, "index.html"), "<html></html>");

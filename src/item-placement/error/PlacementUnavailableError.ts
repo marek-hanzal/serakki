@@ -4,12 +4,6 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { PositiveIntegerSchema } from "~/game-value/schema/PositiveIntegerSchema";
 import type { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 
-const PlacementFailureReason = {
-	BoardFull: "board:full",
-} as const;
-
-type PlacementFailureReason = (typeof PlacementFailureReason)[keyof typeof PlacementFailureReason];
-
 /**
  * A resolved drop cannot be placed completely without violating placement rules.
  */
@@ -17,11 +11,13 @@ export class PlacementUnavailableError extends Data.TaggedError("PlacementUnavai
 	itemUid: IdSchema.Type;
 	placement: PlacementSchema.Type;
 	quantity: PositiveIntegerSchema.Type;
-	reason: PlacementFailureReason;
+	reason: PlacementUnavailableError.Reason;
 	remainingQuantity: PositiveIntegerSchema.Type;
 }> {}
 
 export namespace PlacementUnavailableError {
-	export const Reason = PlacementFailureReason;
-	export type Reason = PlacementFailureReason;
+	export const Reason = {
+		BoardFull: "board:full",
+	} as const;
+	export type Reason = (typeof Reason)[keyof typeof Reason];
 }

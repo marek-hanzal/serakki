@@ -1,12 +1,12 @@
 import { match } from "ts-pattern";
 
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
+import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { GameAudioCue } from "~/game-audio/type/GameAudioCue";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 
-type GameEvent = GameEventBatchSchema.Type["events"][number];
 type AudibleGameEvent = Exclude<
 	GameEventEnumSchema.Type,
 	"item:removed" | "board:template-applied"
@@ -60,7 +60,7 @@ const readJobAudioCueFn = (
 	items.get(event.itemUid)?.ui === "simple" ? undefined : cueFn(event.type, strength);
 
 const readGameAudioCueFn = (
-	event: GameEvent,
+	event: GameEventSchema.Type,
 	items: GameConfig["itemById"],
 ): GameEventAudioCue | undefined =>
 	match(event)
@@ -203,7 +203,7 @@ const readGameAudioCueFn = (
 		.exhaustive();
 
 const coalesceCuesFn = (
-	events: ReadonlyArray<GameEvent>,
+	events: ReadonlyArray<GameEventSchema.Type>,
 	items: GameConfig["itemById"],
 ): ReadonlyArray<GameEventAudioCue> => {
 	const cues: Array<GameEventAudioCue> = [];

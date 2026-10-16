@@ -3,7 +3,7 @@ import type { Plugin } from "vite";
 import { parse } from "yaml";
 import { z } from "zod";
 
-/** My and API compile the same version from the canonical document presented for acceptance. */
+/** Client acceptance and server validation share the canonical document's compiled version. */
 export const termsVersionPluginFn = (): Plugin => ({
 	name: "serakki:terms-version",
 	async config() {

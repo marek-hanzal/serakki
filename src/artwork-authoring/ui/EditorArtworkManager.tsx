@@ -30,7 +30,7 @@ import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface EditorArtworkManagerProps extends useEditorArtworkManagerController.Props {
-	readonly onFilterChangeFn: (filter: useEditorArtworkManagerController.Filter) => void;
+	readonly onFilterChangeFn: (filter: ArtworkCatalogFilterSchema.Type) => void;
 	readonly onQueryChangeFn: (query: string) => void;
 }
 
@@ -57,7 +57,7 @@ const artworkFilters = [
 	readonly label: string;
 	readonly shortcut: string;
 	readonly icon: LucideIcon;
-	readonly value: useEditorArtworkManagerController.Filter;
+	readonly value: ArtworkCatalogFilterSchema.Type;
 }>;
 
 const artworkCatalogStatuses = {

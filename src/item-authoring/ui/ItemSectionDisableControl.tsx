@@ -9,9 +9,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { Mx } from "~/translation/ui/Mx";
 
-type DisableCapability = OptionalCapability;
-
-const CapabilityHelp = ({ capability }: { readonly capability: DisableCapability }) => {
+const CapabilityHelp = ({ capability }: { readonly capability: OptionalCapability }) => {
 	return match(capability)
 		.with("production", () => {
 			return <Mx label="Disable production help" />;
@@ -35,7 +33,7 @@ const CapabilityHelp = ({ capability }: { readonly capability: DisableCapability
 export const ItemSectionDisableControl = ({
 	capability,
 }: {
-	readonly capability: DisableCapability;
+	readonly capability: OptionalCapability;
 }) => {
 	const { form, isSaving } = useFormSession();
 	const translator = useTranslator();

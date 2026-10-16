@@ -1,3 +1,4 @@
+import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Buffer } from "node:buffer";
 import { Effect } from "effect";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
@@ -8,7 +9,7 @@ const readByteLimit = 32 * 1024;
 const searchByteLimit = 8 * 1024;
 
 interface Section {
-	readonly topic: KnowledgeInputSchema.Topic;
+	readonly topic: KnowledgeTopicSchema.Type;
 	readonly title: string;
 	readonly path: readonly string[];
 	readonly startLine: number;
@@ -23,7 +24,7 @@ interface Document {
 }
 
 /** Headings inside fenced examples are content, never discovery boundaries. */
-const readDocumentFn = (topic: KnowledgeInputSchema.Topic, text: string): Document => {
+const readDocumentFn = (topic: KnowledgeTopicSchema.Type, text: string): Document => {
 	const lines = text.replaceAll(/\r\n?/g, "\n").split("\n");
 	if (lines.at(-1) === "") lines.pop();
 	const headings: Array<{
@@ -117,7 +118,7 @@ const readDocumentFn = (topic: KnowledgeInputSchema.Topic, text: string): Docume
 
 /** All ranges are admitted before rendering; only fresh scratch ranges are sorted/merged. */
 const readContentFn = (
-	documents: ReadonlyMap<KnowledgeInputSchema.Topic, Document>,
+	documents: ReadonlyMap<KnowledgeTopicSchema.Type, Document>,
 	input: KnowledgeInputSchema.Type,
 ):
 	| {
@@ -131,7 +132,7 @@ const readContentFn = (
 			text: documents.get(input.topic ?? "overview")?.text ?? "",
 		};
 	const grouped = new Map<
-		KnowledgeInputSchema.Topic,
+		KnowledgeTopicSchema.Type,
 		Array<{
 			startLine: number;
 			endLine: number;
@@ -255,10 +256,10 @@ const readSearchTextFn = (
 
 /** One pinned handbook corpus owns both fuzzy discovery and exact line reads. */
 export const createKnowledgeFx = Effect.fn("createKnowledgeFx")(
-	(sources: Readonly<Record<KnowledgeInputSchema.Topic, string>>) =>
+	(sources: Readonly<Record<KnowledgeTopicSchema.Type, string>>) =>
 		Effect.sync(() => {
-			const documents = new Map<KnowledgeInputSchema.Topic, Document>();
-			const topics: readonly KnowledgeInputSchema.Topic[] = [
+			const documents = new Map<KnowledgeTopicSchema.Type, Document>();
+			const topics: readonly KnowledgeTopicSchema.Type[] = [
 				"overview",
 				"authoring",
 				"gameplay",

@@ -1,10 +1,11 @@
+import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
 import { KnowledgeInputSchema } from "~/authoring-mcp/tool/KnowledgeInputSchema";
 import { KnowledgeSearchInputSchema } from "~/authoring-mcp/tool/KnowledgeSearchInputSchema";
 
-const sources: Readonly<Record<KnowledgeInputSchema.Topic, string>> = {
+const sources: Readonly<Record<KnowledgeTopicSchema.Type, string>> = {
 	overview: "# Handbook\n\nChoose a topic.\n",
 	authoring:
 		"# Saved writes\n\n## Revision guards\n\nHint: CAS, freshness\n\nPreserve fields when replacing a value.\n",

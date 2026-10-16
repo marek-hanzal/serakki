@@ -50,8 +50,10 @@ export const GameDiagnosticHistoryEntrySchema = z
 	})
 	.strict();
 
+export type GameDiagnosticHistoryEntrySchema = typeof GameDiagnosticHistoryEntrySchema;
+
 export namespace GameDiagnosticHistoryEntrySchema {
-	export type Type = z.infer<typeof GameDiagnosticHistoryEntrySchema>;
+	export type Type = z.infer<GameDiagnosticHistoryEntrySchema>;
 }
 
 export interface GameDiagnosticHistory {

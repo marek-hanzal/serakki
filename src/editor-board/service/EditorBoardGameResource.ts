@@ -1,3 +1,4 @@
+import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { type Cause, Context, type Effect, type SubscriptionRef } from "effect";
 
@@ -40,7 +41,7 @@ export namespace EditorBoardGameResource {
 export interface EditorBoardGameResource {
 	readonly state: SubscriptionRef.SubscriptionRef<EditorBoardGameResource.State>;
 	readonly manualMode: SubscriptionRef.SubscriptionRef<boolean>;
-	readonly setModeFx: (mode: BoardCommandSchema.Mode) => Effect.Effect<void, unknown, never>;
+	readonly setModeFx: (mode: EditorBoardModeSchema.Type) => Effect.Effect<void, unknown, never>;
 	readonly runCommandsFx: (
 		project: ProjectPayloadSchema.Type,
 		commands: BoardCommandSchema.Type["commands"],

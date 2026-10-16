@@ -1,3 +1,4 @@
+import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Clock, Effect, Exit, Option, Semaphore, SubscriptionRef } from "effect";
 
@@ -12,7 +13,6 @@ import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineR
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
-import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
@@ -244,13 +244,13 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				)
 				.pipe(Effect.withSpan("EditorBoardGameResourceFx.releaseCurrentFx"));
 
-			const readModeFn = (): BoardCommandSchema.Mode => {
+			const readModeFn = (): EditorBoardModeSchema.Type => {
 				if (isManual) return "manual";
 				return current?.game.getSnapshotFn().cheats.speedUpGameplay
 					? "speed_up"
 					: "default";
 			};
-			const setModeOwnedFx = (mode: BoardCommandSchema.Mode) =>
+			const setModeOwnedFx = (mode: EditorBoardModeSchema.Type) =>
 				Effect.gen(function* () {
 					if (current === undefined)
 						return yield* Effect.fail(new Error("Editor Board is not ready."));

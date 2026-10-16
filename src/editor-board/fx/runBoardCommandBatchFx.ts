@@ -1,3 +1,4 @@
+import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Cause, Effect, Exit } from "effect";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -36,9 +37,11 @@ export namespace runBoardCommandBatchFx {
 		readonly commands: BoardCommandSchema.Type["commands"];
 		readonly requestId?: string;
 		readonly writeDiagnosticRecordFx?: ApplicationDiagnostics["writeDiagnosticRecordFx"];
-		readonly readModeFn: () => BoardCommandSchema.Mode;
+		readonly readModeFn: () => EditorBoardModeSchema.Type;
 		readonly resetSessionFx: () => Effect.Effect<GameSession, unknown, never>;
-		readonly setModeFx: (mode: BoardCommandSchema.Mode) => Effect.Effect<void, unknown, never>;
+		readonly setModeFx: (
+			mode: EditorBoardModeSchema.Type,
+		) => Effect.Effect<void, unknown, never>;
 		readonly captureBoardFx?: (session: GameSession) => Effect.Effect<string, unknown, never>;
 	}
 }

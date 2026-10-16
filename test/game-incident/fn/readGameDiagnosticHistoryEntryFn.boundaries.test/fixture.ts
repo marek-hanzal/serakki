@@ -1,7 +1,8 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 export const sourceConfig = createJobTestConfig();
@@ -43,7 +44,7 @@ export const runtimeFn = (patch: Partial<RuntimeSchema.Type> = {}): RuntimeSchem
 export const transitionFn = (
 	runtime: RuntimeSchema.Type,
 	previousRuntime: RuntimeSchema.Type | null = runtimeFn(),
-): GameTransition => ({
+): CommittedTransitionSchema.Type => ({
 	sequence: 1,
 	runtime,
 	previousRuntime,

@@ -10,8 +10,11 @@ export const GameDiagnosticItemDefinitionReferenceSchema = z
 	})
 	.strict();
 
+export type GameDiagnosticItemDefinitionReferenceSchema =
+	typeof GameDiagnosticItemDefinitionReferenceSchema;
+
 export namespace GameDiagnosticItemDefinitionReferenceSchema {
-	export type Type = z.infer<typeof GameDiagnosticItemDefinitionReferenceSchema>;
+	export type Type = z.infer<GameDiagnosticItemDefinitionReferenceSchema>;
 }
 
 export const GameDiagnosticItemReferenceSchema = z
@@ -21,8 +24,10 @@ export const GameDiagnosticItemReferenceSchema = z
 	})
 	.strict();
 
+export type GameDiagnosticItemReferenceSchema = typeof GameDiagnosticItemReferenceSchema;
+
 export namespace GameDiagnosticItemReferenceSchema {
-	export type Type = z.infer<typeof GameDiagnosticItemReferenceSchema>;
+	export type Type = z.infer<GameDiagnosticItemReferenceSchema>;
 }
 
 export const GameDiagnosticJobReferenceSchema = z
@@ -33,8 +38,10 @@ export const GameDiagnosticJobReferenceSchema = z
 	})
 	.strict();
 
+export type GameDiagnosticJobReferenceSchema = typeof GameDiagnosticJobReferenceSchema;
+
 export namespace GameDiagnosticJobReferenceSchema {
-	export type Type = z.infer<typeof GameDiagnosticJobReferenceSchema>;
+	export type Type = z.infer<GameDiagnosticJobReferenceSchema>;
 }
 
 export const GameDiagnosticQueueReferenceSchema = z
@@ -45,8 +52,10 @@ export const GameDiagnosticQueueReferenceSchema = z
 	})
 	.strict();
 
+export type GameDiagnosticQueueReferenceSchema = typeof GameDiagnosticQueueReferenceSchema;
+
 export namespace GameDiagnosticQueueReferenceSchema {
-	export type Type = z.infer<typeof GameDiagnosticQueueReferenceSchema>;
+	export type Type = z.infer<GameDiagnosticQueueReferenceSchema>;
 }
 
 export const GameDiagnosticEventSchema = z
@@ -57,6 +66,8 @@ export const GameDiagnosticEventSchema = z
 	})
 	.strict();
 
+export type GameDiagnosticEventSchema = typeof GameDiagnosticEventSchema;
+
 export namespace GameDiagnosticEventSchema {
-	export type Type = z.infer<typeof GameDiagnosticEventSchema>;
+	export type Type = z.infer<GameDiagnosticEventSchema>;
 }

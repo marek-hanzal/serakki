@@ -28,9 +28,6 @@ export type GameSessionServices =
 	| GameLoopFx
 	| RuntimeSaveFx;
 
-/** Exact committed game fact exposed to renderer presentation. */
-export type GameTransition = CommittedTransitionSchema.Type;
-
 /**
  * Stable renderer-facing owner of one loaded game's Effect services and resources.
  * The transition Atom projects session truth without owning its execution lifetime.
@@ -42,10 +39,10 @@ export interface GameSession {
 	readonly disposeWithoutSaveFx: Effect.Effect<void, unknown, never>;
 	readonly flushSaveFx: Effect.Effect<void, unknown, never>;
 	/** Read-only renderer projection of the authoritative committed transition source. */
-	readonly committedTransitionAtom: Atom.Atom<GameTransition>;
+	readonly committedTransitionAtom: Atom.Atom<CommittedTransitionSchema.Type>;
 	readonly getSnapshotFn: () => RuntimeSchema.Type;
 	/** Latest exact runtime plus the ordered facts and bounded outgoing snapshot for that commit. */
-	readonly getTransitionSnapshotFn: () => GameTransition;
+	readonly getTransitionSnapshotFn: () => CommittedTransitionSchema.Type;
 	/** The exact first background failure that permanently froze this session. */
 	readonly getFatalErrorFn: () => GameSessionFatalError | null;
 	/** Synchronously freezes this exact session on its first unrecoverable failure. */
@@ -70,7 +67,7 @@ export interface GameSession {
 	readonly subscribeFn: (listenerFn: () => void | PromiseLike<void>) => () => void;
 	/** Replays the atomically captured current transition, then every later commit in order. */
 	readonly subscribeTransitionsFn: (
-		listenerFn: (transition: GameTransition) => void | PromiseLike<void>,
+		listenerFn: (transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>,
 	) => () => void;
 	readonly subscribeEventsFn: (
 		listenerFn: (batch: GameEventBatchSchema.Type) => void | PromiseLike<void>,

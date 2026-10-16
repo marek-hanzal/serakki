@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
@@ -11,7 +12,7 @@ import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
 import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { modifyRuntimeWithTransitionFx } from "~/game-runtime/fx/modifyRuntimeWithTransitionFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { startFx } from "~/game-start/fx/startFx";
 
 describe("modifyRuntimeFx", () => {
@@ -76,7 +77,7 @@ it("rejects a duplicate candidate without publishing its facts or changing the s
 			previousLocation: item.location,
 			location: destination,
 		});
-		const received: GameTransition[] = [];
+		const received: CommittedTransitionSchema.Type[] = [];
 		const published = new Promise<void>((resolve) => {
 			session.subscribeTransitionsFn((transition) => {
 				received.push(transition);

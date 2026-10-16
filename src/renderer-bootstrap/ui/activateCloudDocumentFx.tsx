@@ -7,7 +7,7 @@ import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 import { CloudRendererLayer } from "~/cloud-runtime/layer/CloudRendererLayer";
 import { bootstrapHostedGameFx } from "~/cloud-game/fx/bootstrapHostedGameFx";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
-import { createEditorRouteSessionFx } from "~/editor-entry/ui/createEditorRouteSessionFx";
+import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 
 /** Admission selects one document host; later cloud routes borrow the exact account and runtime. */
 export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(function* ({
@@ -63,7 +63,7 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 			},
 		),
 	);
-	const rendererRuntime = yield* createEditorRouteSessionFx({
+	const rendererRuntime = yield* createDocumentRouteSessionFx({
 		context,
 		router,
 		retireCommandsFx: RendererRuntime.retireCommandsFx,

@@ -15,7 +15,6 @@ import { expect, vi } from "vitest";
 
 import { createStudioProjectIdTemplatesTemplateUidFormViewFn } from "~/editor-entry/ui/createStudioProjectIdTemplatesTemplateUidFormViewFn";
 import { StudioProjectIdTemplatesNewView } from "~/editor-entry/ui/StudioProjectIdTemplatesNewView";
-import { StudioProjectIdTemplatesNewSectionIdView } from "~/editor-entry/ui/StudioProjectIdTemplatesNewSectionIdView";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -194,7 +193,6 @@ export const mountFormFn = async ({
 	const newSection = createRoute({
 		getParentRoute: () => newTemplate,
 		path: "$sectionId",
-		component: StudioProjectIdTemplatesNewSectionIdView.component,
 	});
 	const detail = createRoute({
 		getParentRoute: () => editor,

@@ -1,4 +1,3 @@
-import { createStudioProjectIdEditorItemsRouteFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsRouteFn";
-export const Route = createStudioProjectIdEditorItemsRouteFn(
-	"/editor-demo/studio/$projectId/editor/items",
-);
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/editor-demo/studio/$projectId/editor/items")({});

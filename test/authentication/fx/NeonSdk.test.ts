@@ -155,3 +155,69 @@ it("cancels oversized and interrupted response bodies without retaining a wire r
 		expect(upstream.body?.locked).toBe(false);
 	}
 });
+
+it("isolates invalid and empty verifier exchanges from encoded browser cookies while preserving ordinary session reads", async () => {
+	const sessionCookie = "__Secure-neon-auth.session_token=probe-old-session";
+	const encodedCookie =
+		"__Secure-neon-auth.session_challenge=challenge%3B%20__Secure-neon-auth.session_token%3Dprobe-old-session";
+	const upstreamFn = vi.fn<typeof fetch>(async (_input, init) =>
+		Response.json(
+			new Headers(init?.headers).get("cookie")?.includes("probe-old-session")
+				? {
+						user: {
+							id: "old-account",
+							email: "old@example.test",
+							emailVerified: true,
+						},
+						session: {
+							userId: "old-account",
+							expiresAt: "2099-01-01T00:00:00.000Z",
+						},
+					}
+				: null,
+		),
+	);
+	vi.stubGlobal("fetch", upstreamFn);
+	const auth = await Effect.runPromise(createAuthFx);
+	for (const verifier of [
+		"invalid-verifier",
+		"",
+	]) {
+		upstreamFn.mockClear();
+		const callback = new URL("/api/auth/callback", apiOrigin);
+		callback.searchParams.set("neon_auth_session_verifier", verifier);
+		const response = await Effect.runPromise(
+			auth.callbackFx({
+				request: new Request(callback, {
+					headers: {
+						Cookie: `${sessionCookie}; ${encodedCookie}`,
+					},
+				}),
+				path: "/api/auth/callback",
+				successUrl: `${apiOrigin}/my/dashboard`,
+				errorUrl: `${apiOrigin}/login?error=link`,
+			}),
+		);
+		expect(upstreamFn).toHaveBeenCalledOnce();
+		const [input, init] = upstreamFn.mock.calls[0]!;
+		expect(new Headers(init?.headers).get("cookie")).toBe("");
+		expect(new URL(String(input)).searchParams.get("neon_auth_session_verifier")).toBe(
+			verifier,
+		);
+		expect(response.headers.get("location")).toBe(`${apiOrigin}/login?error=link`);
+		expect(response.headers.getSetCookie()).toEqual([]);
+	}
+	upstreamFn.mockClear();
+	const session = await Effect.runPromise(
+		auth.readSessionFx(
+			new Request(`${apiOrigin}/api/auth/session`, {
+				headers: {
+					Cookie: sessionCookie,
+				},
+			}),
+		),
+	);
+	expect(session.user.id).toBe("old-account");
+	expect(upstreamFn).toHaveBeenCalledOnce();
+	expect(new Headers(upstreamFn.mock.calls[0]?.[1]?.headers).get("cookie")).toBe(sessionCookie);
+});

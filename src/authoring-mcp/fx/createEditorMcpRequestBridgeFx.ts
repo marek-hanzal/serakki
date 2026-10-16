@@ -10,11 +10,9 @@ import { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSch
 import type { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
 import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 
-type EditorMcpSender = BackendClient;
-
 export interface EditorMcpRequestBridge {
-	readonly setOwnerFn: (sender: EditorMcpSender, projectId: string) => void;
-	readonly clearOwnerFn: (sender: EditorMcpSender, projectId: string) => void;
+	readonly setOwnerFn: (sender: BackendClient, projectId: string) => void;
+	readonly clearOwnerFn: (sender: BackendClient, projectId: string) => void;
 	readonly runFx: (
 		projectId: string,
 		commands: BoardCommandSchema.Type["commands"],
@@ -72,14 +70,14 @@ export const createEditorMcpRequestBridgeFx = Effect.fn("createEditorMcpRequestB
 			});
 			let owner:
 				| {
-						sender: EditorMcpSender;
+						sender: BackendClient;
 						projectId: string;
 				  }
 				| undefined;
 			const pending = new Map<
 				string,
 				{
-					sender: EditorMcpSender;
+					sender: BackendClient;
 					projectId: string;
 					resolveFn: (result: EditorMcpResultSchema.Type) => void;
 
@@ -124,7 +122,7 @@ export const createEditorMcpRequestBridgeFx = Effect.fn("createEditorMcpRequestB
 					}),
 				);
 			};
-			const clearOwnerFn = (sender: EditorMcpSender, projectId: string) => {
+			const clearOwnerFn = (sender: BackendClient, projectId: string) => {
 				if (owner?.sender === sender && owner.projectId === projectId) owner = undefined;
 				for (const [id, request] of pending) {
 					if (request.sender !== sender || request.projectId !== projectId) continue;

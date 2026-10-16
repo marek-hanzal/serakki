@@ -18,6 +18,7 @@ const output = fileURLToPath(
 	new URL(cloud ? `./.out/web-build/${environment}` : "./.output", import.meta.url),
 );
 const clientOutput = `${output}/${cloud ? "client" : "public"}`;
+const publicRoot = fileURLToPath(new URL("./.out/website-playground/public", import.meta.url));
 const publication = process.env.SERAKKI_WEB_PUBLICATION
 	? readFileSync(process.env.SERAKKI_WEB_PUBLICATION, "utf8")
 	: JSON.stringify({
@@ -25,11 +26,11 @@ const publication = process.env.SERAKKI_WEB_PUBLICATION
 		});
 
 export default defineConfig({
-	base: process.env.SERAKKI_ASSET_ORIGIN ?? "/",
+	base: `${(process.env.SERAKKI_ASSET_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
 	preview: {
 		host: "127.0.0.1",
 	},
-	publicDir: fileURLToPath(new URL("./.out/website-playground/public", import.meta.url)),
+	publicDir: publicRoot,
 	define: {
 		__SERAKKI_BUILD__: JSON.stringify(
 			SerakkiBuildEnvironmentSchema.parse({
@@ -114,6 +115,11 @@ export default defineConfig({
 		nitro({
 			preset: "standard",
 			node: true,
+			publicAssets: [
+				{
+					dir: publicRoot,
+				},
+			],
 			inlineDynamicImports: true,
 			noExternals: true,
 			serveStatic: !cloud,

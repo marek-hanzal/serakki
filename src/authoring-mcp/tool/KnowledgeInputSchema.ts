@@ -1,12 +1,6 @@
 import { z } from "zod";
 
-const KnowledgeTopicSchema = z.enum([
-	"overview",
-	"authoring",
-	"gameplay",
-	"patterns",
-	"board",
-]);
+import { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopicSchema";
 
 const KnowledgeExcerptSchema = z
 	.object({
@@ -64,5 +58,4 @@ export const KnowledgeInputSchema = z
 export type KnowledgeInputSchema = typeof KnowledgeInputSchema;
 export namespace KnowledgeInputSchema {
 	export type Type = z.output<KnowledgeInputSchema>;
-	export type Topic = z.output<typeof KnowledgeTopicSchema>;
 }

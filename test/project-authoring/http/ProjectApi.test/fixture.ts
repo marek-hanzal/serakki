@@ -57,10 +57,17 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 		clientId: "client-one",
 	});
 	const connection: BackendConnection = {
-		baseUrl: "http://localhost/api",
+		baseUrl: "/api",
 		clientId: "client-one",
 		readyFx: Effect.void,
-		fetchFn: vi.fn(async (input, init) => app.fetch(new Request(input, init))),
+		fetchFn: vi.fn(async (input, init) =>
+			app.fetch(
+				new Request(
+					input instanceof Request ? input : new URL(input, "http://localhost"),
+					init,
+				),
+			),
+		),
 		subscribeSessionReplacedFn: () => () => {},
 	};
 	const events: BackendConnection.LocalEvents = {

@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -13,7 +14,7 @@ import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWrit
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import { decodeSerakkiSaveFx } from "~/game-persistence/fx/decodeSerakkiSaveFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { JobOwnerBusyError } from "~/production-job/error/JobOwnerBusyError";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -130,7 +131,7 @@ describe("Game fatal-state diagnostics", () => {
 					[ownerItemId]: "line:finite:work",
 				},
 			},
-		} satisfies GameTransition;
+		} satisfies CommittedTransitionSchema.Type;
 		const fatal = new GameSessionFatalError({
 			source: "tick",
 			cause: Cause.fail(

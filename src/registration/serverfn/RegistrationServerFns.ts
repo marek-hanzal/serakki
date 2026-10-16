@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { match } from "ts-pattern";
-import { createServerFn, createMiddleware } from "@tanstack/react-start";
+import { createServerFn, createMiddleware, getRouterInstance } from "@tanstack/react-start";
 import { getCookie, setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { serializeSetCookie } from "@neondatabase/auth/server";
 import { Effect } from "effect";
@@ -21,8 +21,10 @@ export const registrationRequestFn = createServerFn({
 	])
 	.validator(RegistrationRequestSchema)
 	.handler(async ({ data, context: { cloud, request } }) => {
+		const router = await getRouterInstance();
 		const result = await cloudRuntime.runPromise(
 			requestHostedRegistrationFx({
+				router,
 				auth: cloud.auth,
 				acceptance: cloud.acceptance,
 				input: data,

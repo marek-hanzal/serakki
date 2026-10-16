@@ -1,4 +1,4 @@
-import type { AnyRoute, AnyRouter } from "@tanstack/react-router";
+import type { AnyRouter } from "@tanstack/react-router";
 import { Effect, Exit, Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -10,29 +10,29 @@ import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceU
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 
-export namespace createEditorRouteSessionFx {
+export namespace createDocumentRouteSessionFx {
 	export interface Props {
 		readonly context: RootContext;
 		readonly router: AnyRouter;
-		readonly projectRoute?: AnyRoute;
 		readonly retireCommandsFx?: Effect.Effect<void>;
 	}
 }
 
 /** Borrows the document host; caller Scope retires route execution and settles its exact Board. */
-export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx")(function* ({
+export const createDocumentRouteSessionFx = Effect.fn("createDocumentRouteSessionFx")(function* ({
 	context,
 	router,
-	projectRoute,
 	retireCommandsFx = Effect.void,
-}: createEditorRouteSessionFx.Props) {
+}: createDocumentRouteSessionFx.Props) {
 	const owner = yield* Effect.promise(() =>
 		context.rendererRuntime.runPromise(
 			Effect.gen(function* () {
 				const registry = yield* AtomRegistry.AtomRegistry;
 				if (registry !== RendererAtomRegistry)
 					return yield* Effect.die(
-						new Error("Editor entry must use the document's renderer Atom registry."),
+						new Error(
+							"Document routes must use the document's renderer Atom registry.",
+						),
 					);
 				yield* ProjectRepository;
 				yield* ProjectWriteAdmission;
@@ -54,12 +54,12 @@ export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx"
 	};
 	const execution: RootContext["rendererRuntime"] = {
 		runSync: (effect) => {
-			if (controller.signal.aborted) throw new Error("Editor route session has closed.");
+			if (controller.signal.aborted) throw new Error("Document route session has closed.");
 			return context.rendererRuntime.runSync(effect);
 		},
 		runPromise: (effect, options) =>
 			controller.signal.aborted
-				? Promise.reject(new Error("Editor route session has closed."))
+				? Promise.reject(new Error("Document route session has closed."))
 				: trackFn(
 						context.rendererRuntime.runPromise(effect, {
 							...options,
@@ -75,7 +75,7 @@ export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx"
 		runPromiseExit: (effect, options) =>
 			controller.signal.aborted
 				? Promise.resolve(
-						Exit.failCause(Cause.die(new Error("Editor route session has closed."))),
+						Exit.failCause(Cause.die(new Error("Document route session has closed."))),
 					)
 				: trackFn(
 						context.rendererRuntime.runPromiseExit(effect, {
@@ -90,22 +90,6 @@ export const createEditorRouteSessionFx = Effect.fn("createEditorRouteSessionFx"
 						}),
 					),
 	};
-	if (projectRoute !== undefined) {
-		const onEnterFn = projectRoute.options.onEnter;
-		const onStayFn = projectRoute.options.onStay;
-		const onLeaveFn = projectRoute.options.onLeave;
-		projectRoute.update({
-			onEnter: (match) => {
-				if (!controller.signal.aborted) onEnterFn?.(match);
-			},
-			onStay: (match) => {
-				if (!controller.signal.aborted) onStayFn?.(match);
-			},
-			onLeave: (match) => {
-				if (!controller.signal.aborted) onLeaveFn?.(match);
-			},
-		});
-	}
 	router.update({
 		context: {
 			...router.options.context,

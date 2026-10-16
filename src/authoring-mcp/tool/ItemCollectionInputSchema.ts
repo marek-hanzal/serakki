@@ -22,4 +22,8 @@ export const ItemCollectionInputSchema = z
 		description: "Pagination, filtering, and search for the item collection tool.",
 	});
 
-export type ItemCollectionInput = z.output<typeof ItemCollectionInputSchema>;
+export type ItemCollectionInputSchema = typeof ItemCollectionInputSchema;
+
+export namespace ItemCollectionInputSchema {
+	export type Type = z.output<ItemCollectionInputSchema>;
+}

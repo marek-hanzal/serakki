@@ -9,8 +9,10 @@ export const EditorMcpNgrokSettingsSchema = z
 	})
 	.strict();
 
+export type EditorMcpNgrokSettingsSchema = typeof EditorMcpNgrokSettingsSchema;
+
 export namespace EditorMcpNgrokSettingsSchema {
-	export type Type = z.infer<typeof EditorMcpNgrokSettingsSchema>;
+	export type Type = z.infer<EditorMcpNgrokSettingsSchema>;
 }
 
 export const EditorMcpConfigurationSchema = EditorMcpNgrokSettingsSchema.extend({

@@ -2,6 +2,7 @@ import { ZodError } from "zod";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { fromJSON, toJSONAsync } from "seroval";
 import { vi } from "vitest";
+import type { RegisteredRouter } from "@tanstack/react-router";
 import type { z } from "zod";
 
 type Handler = (input: {
@@ -12,6 +13,7 @@ interface RequestState {
 	readonly request: Request;
 	readonly headers: Headers;
 	status?: number;
+	router?: Promise<RegisteredRouter>;
 }
 interface Middleware {
 	readonly options: {
@@ -85,6 +87,12 @@ const executeHandlerFn = async (entry: Entry, input: unknown) => {
 };
 
 vi.mock("@tanstack/react-start", () => ({
+	getRouterInstance: () => {
+		const current = state.storage?.getStore();
+		if (current === undefined) throw new Error("No test Start request.");
+		current.router ??= import("~/router").then(({ getRouter }) => getRouter());
+		return current.router;
+	},
 	createMiddleware: () => {
 		const middleware: Middleware = {
 			options: {},

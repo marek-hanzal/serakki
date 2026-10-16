@@ -37,6 +37,10 @@ const TemplateCollectionInputSchema = z
 		title: "Template collection input",
 		description: "Pagination and UID/title search for board templates.",
 	});
+type TemplateCollectionInputSchema = typeof TemplateCollectionInputSchema;
+namespace TemplateCollectionInputSchema {
+	export type Type = z.output<TemplateCollectionInputSchema>;
+}
 const TemplateReadInputSchema = z
 	.object({
 		format: z.enum([
@@ -79,7 +83,7 @@ const readTemplateFx = Effect.fn("readMcpTemplateFx")(function* (
 
 const readCollectionTextFn = (
 	project: ProjectPayloadSchema.Type,
-	input: z.infer<typeof TemplateCollectionInputSchema>,
+	input: TemplateCollectionInputSchema.Type,
 ) => {
 	const templates = project.config.templates ?? [];
 	const matches = createFuzzySearchFn({

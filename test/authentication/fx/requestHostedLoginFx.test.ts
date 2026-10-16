@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
 import type { Database } from "~/database/type/Database";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
+import { getRouter } from "~/router";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 
 it("rejects an unavailable account lookup with a typed Auth failure before dispatching any magic link", async () => {
@@ -22,6 +23,7 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 	);
 	const result = await Effect.runPromise(
 		requestHostedLoginFx({
+			router: getRouter(),
 			database,
 			auth: {
 				configured: true,

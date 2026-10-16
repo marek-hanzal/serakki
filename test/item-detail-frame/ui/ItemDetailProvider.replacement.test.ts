@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { act } from "react";
@@ -5,7 +6,7 @@ import { afterAll, beforeAll, expect, it } from "vitest";
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { lineRunRuntime } from "~test/production-line/support/lineRunTestRuntime";
 import {
@@ -17,7 +18,9 @@ import {
 
 const renderObservedDetail = async () => {
 	let runtime = lineRunRuntime({});
-	const listeners = new Set<(transition: GameTransition) => void | PromiseLike<void>>();
+	const listeners = new Set<
+		(transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>
+	>();
 	const provider = await renderProvider({
 		getSnapshotFn: () => runtime,
 		subscribeTransitionsFn: (listenerFn) => {
@@ -39,7 +42,7 @@ const renderObservedDetail = async () => {
 				...runtime,
 				items,
 			};
-			const transition: GameTransition = {
+			const transition: CommittedTransitionSchema.Type = {
 				sequence: ++sequence,
 				previousRuntime,
 				runtime,

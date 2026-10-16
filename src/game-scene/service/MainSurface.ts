@@ -1,7 +1,7 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Context, type Effect } from "effect";
 import type { Container } from "pixi.js";
 
-import type { GameTransition } from "~/game-session/type/GameSession";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
@@ -17,7 +17,9 @@ export interface MainSurface extends MainInteractionSurface {
 	readonly closeFx: Effect.Effect<void, never, never>;
 	readonly redrawFx: Effect.Effect<void, never, never>;
 	readonly setPaletteFx: (palette: PixiScenePalette) => Effect.Effect<void, never, never>;
-	readonly setTransitionFx: (transition: GameTransition) => Effect.Effect<void, never, never>;
+	readonly setTransitionFx: (
+		transition: CommittedTransitionSchema.Type,
+	) => Effect.Effect<void, never, never>;
 }
 
 export const MainSurface = Context.Service<MainSurface>("MainSurface");

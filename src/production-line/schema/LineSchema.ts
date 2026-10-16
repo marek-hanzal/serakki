@@ -11,8 +11,8 @@ import { LineTriggerEnumSchema } from "./LineTriggerEnumSchema";
 
 const addLineConstraintIssuesFn = (
 	line: {
-		trigger: z.output<typeof LineTriggerEnumSchema>;
-		terminationCause?: z.output<typeof TerminationCauseSchema>;
+		trigger: LineTriggerEnumSchema.Type;
+		terminationCause?: TerminationCauseSchema.Type;
 		default: boolean;
 	},
 	context: z.RefinementCtx,

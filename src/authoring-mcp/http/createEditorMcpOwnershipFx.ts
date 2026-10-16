@@ -7,7 +7,7 @@ import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/Editor
 import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { EditorMcpRemoteStatusSchema } from "~/authoring-mcp/schema/EditorMcpRemoteStatusSchema";
-import type { EditorMcpStatus } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
+import type { EditorMcpStatusSchema } from "~/authoring-mcp/schema/EditorMcpStatusSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { createRemoteHandlerFx } from "../auth/createRemoteHandlerFx";
 import type { McpStorage } from "../storage/McpStorage";
@@ -17,7 +17,7 @@ import { createMcpHttpHandlerFx } from "./createMcpHttpHandlerFx";
 
 export interface ServerOwnership {
 	readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
-	readonly readLocalStatusFn: () => EditorMcpStatus;
+	readonly readLocalStatusFn: () => EditorMcpStatusSchema.Type;
 	readonly readOverviewFx: Effect.Effect<EditorMcpOverviewSchema.Type, unknown, never>;
 	readonly publishOverviewFx: Effect.Effect<void, unknown, never>;
 	readonly configureFx: (
@@ -72,7 +72,7 @@ export const createEditorMcpOwnershipFx = Effect.fn("createEditorMcpOwnershipFx"
 	tunnel,
 }: createEditorMcpOwnershipFx.Props) {
 	let localEnabled = false;
-	let localStatus: EditorMcpStatus =
+	let localStatus: EditorMcpStatusSchema.Type =
 		editor.type === "ready"
 			? {
 					type: "inactive",

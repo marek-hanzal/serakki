@@ -13,7 +13,7 @@ import {
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import type { EditorMcpStatus } from "../schema/EditorMcpStatusSchema";
+import type { EditorMcpStatusSchema } from "../schema/EditorMcpStatusSchema";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
@@ -49,7 +49,7 @@ export namespace createMcpHttpHandlerFx {
 		readonly editor: EditorProjectServiceOwnership;
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectContextFn: () => string | undefined;
-		readonly readLocalStatusFn: () => EditorMcpStatus;
+		readonly readLocalStatusFn: () => EditorMcpStatusSchema.Type;
 
 		readonly runPromiseFn: <Value, Error>(
 			effect: Effect.Effect<Value, Error, never>,

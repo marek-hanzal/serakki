@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { match } from "ts-pattern";
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, getRouterInstance } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 import {
@@ -30,8 +30,10 @@ export const authLoginFn = createServerFn({
 			throw new Response("Authentication is currently unavailable.", {
 				status: 503,
 			});
+		const router = await getRouterInstance();
 		const response = await cloudRuntime.runPromise(
 			requestHostedLoginFx({
+				router,
 				auth: cloud.auth,
 				database: cloud.database,
 				input: data,

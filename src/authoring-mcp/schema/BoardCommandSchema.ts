@@ -3,13 +3,9 @@ import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
+import { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 
 const SpaceSchema = z.number().int().nonnegative();
-const ModeSchema = z.enum([
-	"manual",
-	"default",
-	"speed_up",
-]);
 const screenshotLimit = 4;
 
 export const BoardCommandSchema = z
@@ -36,7 +32,7 @@ export const BoardCommandSchema = z
 							type: z.literal("mode"),
 							data: z
 								.object({
-									mode: ModeSchema,
+									mode: EditorBoardModeSchema,
 								})
 								.strict(),
 						})
@@ -279,5 +275,4 @@ export type BoardCommandSchema = typeof BoardCommandSchema;
 export namespace BoardCommandSchema {
 	export type Type = z.infer<BoardCommandSchema>;
 	export type Command = Type["commands"][number];
-	export type Mode = z.infer<typeof ModeSchema>;
 }

@@ -62,7 +62,7 @@ const keyFn = async (path = project) => {
 	return key;
 };
 const metadataCheckoutFn = async () => {
-	await gitFn("sparse-checkout", "set", "--no-cone", "/*", "!/game/", "!/web/");
+	await gitFn("sparse-checkout", "set", "--no-cone", "/*", "!/game/", "!/src/site-home/");
 };
 
 beforeEach(async () => {
@@ -74,7 +74,7 @@ beforeEach(async () => {
 		"game/main/artwork",
 		"game/main/music",
 		"game/mini",
-		"web/site",
+		"src/site-home/ui",
 		"src",
 	]) {
 		await mkdir(join(root, directory), {
@@ -87,7 +87,7 @@ beforeEach(async () => {
 	await writeFile(join(root, "game/main/music/theme.ogg"), music);
 	await writeFile(join(root, "game/main/.project-setting"), "hidden authored source");
 	await writeFile(join(root, "game/mini/project.json"), '{"version":"0.5.2"}');
-	await writeFile(join(root, "web/site/index.html"), "website bytes");
+	await writeFile(join(root, "src/site-home/ui/Home.tsx"), "website bytes");
 	await writeFile(join(root, "src/engine.ts"), "export const engine = 1;");
 	await gitFn("add", ".");
 	await gitFn("commit", "--quiet", "-m", "Synthetic project sources");
@@ -103,11 +103,13 @@ afterEach(async () => {
 
 describe("original game media cache", () => {
 	it("preserves caller-selected website and sibling project sources during metadata and media checkout", async () => {
-		await gitFn("sparse-checkout", "add", "/web/site/");
+		await gitFn("sparse-checkout", "add", "/src/site-home/");
 		await runFn("Check out current authored metadata");
 		await expect(readFile(join(root, project, "artwork/one.avif"))).rejects.toThrow();
 		await runFn("Check out original media on cache miss");
-		expect(await readFile(join(root, "web/site/index.html"), "utf8")).toBe("website bytes");
+		expect(await readFile(join(root, "src/site-home/ui/Home.tsx"), "utf8")).toBe(
+			"website bytes",
+		);
 		expect(await readFile(join(root, project, "artwork/one.avif"))).toEqual(artwork);
 		expect(await readFile(join(root, project, "music/theme.ogg"))).toEqual(music);
 		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
@@ -116,7 +118,9 @@ describe("original game media cache", () => {
 			'{"version":"0.5.2"}',
 		);
 		expect(await readFile(join(root, project, "artwork/one.avif"))).toEqual(artwork);
-		expect(await readFile(join(root, "web/site/index.html"), "utf8")).toBe("website bytes");
+		expect(await readFile(join(root, "src/site-home/ui/Home.tsx"), "utf8")).toBe(
+			"website bytes",
+		);
 	});
 
 	it("identifies original media without downloading it and invalidates body changes independently of engine commits", async () => {
@@ -148,7 +152,7 @@ describe("original game media cache", () => {
 		expect(await readFile(join(root, project, "artwork/one.avif"))).toEqual(artwork);
 		expect(await readFile(join(root, "src/engine.ts"), "utf8")).toContain("engine = 1");
 		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
-		await expect(readFile(join(root, "web/site/index.html"))).rejects.toThrow();
+		await expect(readFile(join(root, "src/site-home/ui/Home.tsx"))).rejects.toThrow();
 		await expect(keyFn("game/missing")).rejects.toThrow();
 		expect(await readFile(join(root, "action-output"), "utf8")).toBe("");
 		await metadataCheckoutFn();
@@ -201,7 +205,7 @@ describe("original game media cache", () => {
 			"current authored setting",
 		);
 		await expect(readFile(join(root, "game/mini/project.json"))).rejects.toThrow();
-		await expect(readFile(join(root, "web/site/index.html"))).rejects.toThrow();
+		await expect(readFile(join(root, "src/site-home/ui/Home.tsx"))).rejects.toThrow();
 	});
 
 	it("invalidates renames and deletions so an old media snapshot cannot materialize obsolete filenames", async () => {

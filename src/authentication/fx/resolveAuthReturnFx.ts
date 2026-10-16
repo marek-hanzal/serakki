@@ -1,6 +1,5 @@
 import { Effect } from "effect";
-import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
-import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
+import type { RegisteredRouter } from "@tanstack/react-router";
 
 const readSecureReturnFn = (
 	value: string | undefined,
@@ -10,6 +9,7 @@ const readSecureReturnFn = (
 	| {
 			readonly href: string;
 			readonly origin: string;
+			readonly pathname: string;
 	  }
 	| undefined => {
 	if (value === undefined || value.startsWith("//")) return undefined;
@@ -19,6 +19,7 @@ const readSecureReturnFn = (
 			? {
 					href: url.href,
 					origin: url.origin,
+					pathname: url.pathname,
 				}
 			: undefined;
 	} catch {
@@ -26,13 +27,15 @@ const readSecureReturnFn = (
 	}
 };
 
-/** Security admits the origin; the account Router recognizes entry loops without rewriting another product's URL. */
+/** Security admits the origin; the request router recognizes entry loops without rewriting the admitted URL. */
 export const resolveAuthReturnFx = Effect.fn("resolveAuthReturnFx")(
 	({
+		router,
 		value,
 		origins,
 		fallback,
 	}: {
+		readonly router: RegisteredRouter;
 		readonly value: string | undefined;
 		readonly origins: readonly string[];
 		readonly fallback: string;
@@ -40,24 +43,25 @@ export const resolveAuthReturnFx = Effect.fn("resolveAuthReturnFx")(
 		Effect.sync(() => {
 			const secure = readSecureReturnFn(value, origins, fallback);
 			if (secure === undefined) return fallback;
-			// Account paths belong only to My; another product may use the same word as an exact identity.
+			// Entry loops belong to the fallback application origin; another trusted host may use the same identity.
 			if (secure.origin !== new URL(fallback).origin) return secure.href;
-			const location = HostedAccountRouter.buildLocation({
+			// Native history decoding recognizes encoded account paths; the admitted href stays untouched.
+			const location = router.parseLocation({
 				href: secure.href,
+				pathname: secure.pathname,
+				search: "",
+				hash: "",
+				state: {
+					__TSR_index: 0,
+				},
 			});
-			const matches = HostedAccountRouter.matchRoutes(location);
+			const matches = router.matchRoutes(location.pathname, {});
 			const entry =
 				matches.every((match) => !match._notFound) &&
 				matches.some(
 					(match) =>
-						match.routeId ===
-							HostedAccountRouter.routesByPath[
-								HostedAccountRouteDefinitions.login.path
-							].id ||
-						match.routeId ===
-							HostedAccountRouter.routesByPath[
-								HostedAccountRouteDefinitions.register.path
-							].id,
+						match.routeId === router.routesByPath["/login"].id ||
+						match.routeId === router.routesByPath["/register"].id,
 				);
 			return entry ? fallback : secure.href;
 		}),

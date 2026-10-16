@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { beforeEach, vi } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -28,7 +29,7 @@ import { MainSurface } from "~/game-scene/service/MainSurface";
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
@@ -589,10 +590,10 @@ export const createReconcilerHarness = ({
 
 export const transition = (
 	sequence: number,
-	events: GameTransition["events"] = [],
+	events: CommittedTransitionSchema.Type["events"] = [],
 	runtimes?: {
-		readonly previousItems: GameTransition["runtime"]["items"];
-		readonly items: GameTransition["runtime"]["items"];
+		readonly previousItems: CommittedTransitionSchema.Type["runtime"]["items"];
+		readonly items: CommittedTransitionSchema.Type["runtime"]["items"];
 	},
 ) =>
 	({
@@ -624,7 +625,7 @@ export const transition = (
 			templateUidBySpace: {},
 		},
 		sequence,
-	}) satisfies GameTransition;
+	}) satisfies CommittedTransitionSchema.Type;
 
 beforeEach(() => {
 	projectionState.main = [];

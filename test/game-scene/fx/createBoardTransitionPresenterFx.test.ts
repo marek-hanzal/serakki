@@ -1,11 +1,11 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import type { GameTransition } from "~/game-session/type/GameSession";
 import { createBoardTransitionPresenterFx } from "~/game-scene/fx/createBoardTransitionPresenterFx";
 import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
-const runtime = (currentSpace: number): GameTransition["runtime"] => ({
+const runtime = (currentSpace: number): CommittedTransitionSchema.Type["runtime"] => ({
 	cheats: {
 		enabled: false,
 		everEnabled: false,
@@ -22,8 +22,8 @@ const runtime = (currentSpace: number): GameTransition["runtime"] => ({
 const transition = (
 	sequence: number,
 	space: number,
-	events: GameTransition["events"] = [],
-): GameTransition => ({
+	events: CommittedTransitionSchema.Type["events"] = [],
+): CommittedTransitionSchema.Type => ({
 	sequence,
 	previousRuntime: runtime(space),
 	runtime: runtime(space),
@@ -92,7 +92,7 @@ const harness = () => {
 		},
 		finishEnterFn: () => finishEnterFn(),
 		finishExitFn: () => finishExitFn(),
-		presentFn: (snapshot: GameTransition) => {
+		presentFn: (snapshot: CommittedTransitionSchema.Type) => {
 			latest = snapshot;
 			presenter.presentFn(snapshot);
 		},

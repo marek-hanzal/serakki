@@ -21,8 +21,10 @@ export const GameDiagnosticLogRecordSchema = z
 	})
 	.strict();
 
+export type GameDiagnosticLogRecordSchema = typeof GameDiagnosticLogRecordSchema;
+
 export namespace GameDiagnosticLogRecordSchema {
-	export type Type = z.infer<typeof GameDiagnosticLogRecordSchema>;
+	export type Type = z.infer<GameDiagnosticLogRecordSchema>;
 }
 
 const sessionStartedSchema = z.object({
@@ -48,6 +50,12 @@ export const GameDiagnosticSessionStartedDataSchema = z.union([
 		.strict(),
 ]);
 
+export type GameDiagnosticSessionStartedDataSchema = typeof GameDiagnosticSessionStartedDataSchema;
+
+export namespace GameDiagnosticSessionStartedDataSchema {
+	export type Type = z.infer<GameDiagnosticSessionStartedDataSchema>;
+}
+
 export const GameDiagnosticRuntimeCommittedDataSchema = z
 	.object({
 		sequence: z.number().int().nonnegative(),
@@ -58,6 +66,13 @@ export const GameDiagnosticRuntimeCommittedDataSchema = z
 		historyTruncated: z.boolean(),
 	})
 	.strict();
+
+export type GameDiagnosticRuntimeCommittedDataSchema =
+	typeof GameDiagnosticRuntimeCommittedDataSchema;
+
+export namespace GameDiagnosticRuntimeCommittedDataSchema {
+	export type Type = z.infer<GameDiagnosticRuntimeCommittedDataSchema>;
+}
 
 export const GameDiagnosticSessionFailedDataSchema = z
 	.object({
@@ -71,3 +86,9 @@ export const GameDiagnosticSessionFailedDataSchema = z
 		relatedItemsTruncated: z.boolean(),
 	})
 	.strict();
+
+export type GameDiagnosticSessionFailedDataSchema = typeof GameDiagnosticSessionFailedDataSchema;
+
+export namespace GameDiagnosticSessionFailedDataSchema {
+	export type Type = z.infer<GameDiagnosticSessionFailedDataSchema>;
+}

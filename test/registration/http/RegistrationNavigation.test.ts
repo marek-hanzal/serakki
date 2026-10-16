@@ -116,9 +116,7 @@ it("exchanges the magic-link verifier without an OAuth challenge and rejects an 
 			),
 		);
 		expect(invalid.headers.get("location")).toBe(`${appOrigin}/register?error=link`);
-		expect(new Headers(fixture.upstreamFn.mock.lastCall?.[1]?.headers).get("cookie")).toBe(
-			challengeCookie,
-		);
+		expect(new Headers(fixture.upstreamFn.mock.lastCall?.[1]?.headers).get("cookie")).toBe("");
 	}
 });
 

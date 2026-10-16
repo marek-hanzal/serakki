@@ -1,34 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type {} from "@tanstack/react-start";
+import { getRouterInstance } from "@tanstack/react-start";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { cloudAccountMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
-import { HostedAccountRouter } from "~/account-navigation/config/HostedAccountRouter";
 
 export const Route = createFileRoute("/api/auth/callback")({
 	server: {
 		handlers: ({ createHandlers }) =>
 			createHandlers({
-				ANY: () =>
-					new Response(null, {
-						status: 405,
-						headers: {
-							Allow: "GET",
-						},
-					}),
 				GET: {
 					middleware: [
 						cloudAccountMiddleware,
 					],
 					handler: async ({ request, context: { cloud } }): Promise<Response> => {
+						const router = await getRouterInstance();
 						const successUrl = await cloudRuntime.runPromise(
 							resolveAuthReturnFx({
+								router,
 								value: new URL(request.url).searchParams.get("return") ?? undefined,
 								origins: [
 									cloud.origin,
 								],
 								fallback: new URL(
-									HostedAccountRouter.buildLocation({
+									router.buildLocation({
 										to: "/my/dashboard",
 									}).href,
 									cloud.origin,
@@ -41,7 +35,7 @@ export const Route = createFileRoute("/api/auth/callback")({
 								path: "/api/auth/callback",
 								successUrl,
 								errorUrl: new URL(
-									HostedAccountRouter.buildLocation({
+									router.buildLocation({
 										to: "/login",
 										search: {
 											error: "link",
@@ -53,6 +47,13 @@ export const Route = createFileRoute("/api/auth/callback")({
 						);
 					},
 				},
+				ANY: () =>
+					new Response(null, {
+						status: 405,
+						headers: {
+							Allow: "GET",
+						},
+					}),
 			}),
 	},
 });

@@ -3,8 +3,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { prepareProjectConfigFn } from "~/project-authoring/fn/prepareProjectConfigFn";
 import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
-import type { ProjectFormSchema } from "./ProjectFormSchema";
-import { ProjectFormBaseSchema } from "./ProjectFormSchema";
+import { ProjectFormSchema } from "./ProjectFormSchema";
 import { match } from "ts-pattern";
 
 /** Gives project form controls the same authoring issues as the persisted config. */
@@ -12,7 +11,7 @@ export const createProjectFormSchema = (
 	project: Pick<ProjectPayloadSchema.Type, "config" | "resources">,
 	baseline?: ProjectFormSchema.Type,
 ) =>
-	ProjectFormBaseSchema.superRefine((value, context) => {
+	ProjectFormSchema.superRefine((value, context) => {
 		const draft =
 			baseline === undefined ? undefined : applyProjectFormDraftFn(project, value, baseline);
 		for (const uid of draft?.missingTemplateUids ?? [])

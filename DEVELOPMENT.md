@@ -15,7 +15,9 @@ setup so its dependency cache is restored before installation.
 
 ## Application builds and infrastructure
 
-One root Start app owns public, `/my` and `/desktop` routes. `argc app-build local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc app-build dev|prod` uses the configured document/CDN origins. These builds require no cloud credentials or DATABASE_URL. `argc app-preview` builds and serves the local app on127.0.0.1:4173. Public pages work without managed Auth; protected products fail closed until Auth/persistence are configured.
+One root Start app owns public, `/my` and `/desktop` routes. `argc app-build local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc app-build dev|prod` uses the configured document/CDN origins. These builds require no cloud credentials or DATABASE_URL. `argc app-preview` builds and serves the local app on 127.0.0.1:4173. Public pages work without managed Auth; protected products fail closed until Auth/persistence are configured.
+
+`argc app-build local` builds the cloud host for localhost (`SERAKKI_HOST=cloud`); `local` names its build environment. `argc start-build` instead selects `SERAKKI_HOST=local` and emits the native filesystem backend and client under `.output/` for Electron.
 
 `argc web-build dev|prod` prepares the existing official game packs, the single app, standalone SQL migration and deterministic provider archive. It stages HTML/text documents to `site`, application code/common assets to `cdn`, and packs to their existing Public/Premium/Community owners. Local publication admission hashes five manifests, verifies packs/opaque bodies and the exact readiness receipt, then emits credential-free deployment.json. No build publishes or activates the SQL catalog.
 

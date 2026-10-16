@@ -3,7 +3,7 @@ import { Effect, Scope } from "effect";
 import type { AnyRouter } from "@tanstack/react-router";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { createBrowserEditorHostFx } from "~/editor-demo/fx/createBrowserEditorHostFx";
-import { createEditorRouteSessionFx } from "~/editor-entry/ui/createEditorRouteSessionFx";
+import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 /** The isolated memory-router document acquires its Editor host and producer scope exactly once. */
 export const activateEditorDemoDocumentFx = Effect.fn("activateEditorDemoDocumentFx")(function* ({
 	context,
@@ -15,7 +15,7 @@ export const activateEditorDemoDocumentFx = Effect.fn("activateEditorDemoDocumen
 	const host = yield* createBrowserEditorHostFx().pipe(
 		Effect.provideService(Scope.Scope, context.documentScope),
 	);
-	const rendererRuntime = yield* createEditorRouteSessionFx({
+	const rendererRuntime = yield* createDocumentRouteSessionFx({
 		context,
 		router,
 		retireCommandsFx: RendererRuntime.retireCommandsFx,

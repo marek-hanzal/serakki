@@ -1,12 +1,12 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { createArtworkSearchFn } from "~/artwork-authoring/fn/createArtworkSearchFn";
-import type { ArtworkCollectionInput } from "../ArtworkCollectionInputSchema";
+import type { ArtworkCollectionInputSchema } from "../ArtworkCollectionInputSchema";
 
 /** Filters, pages, and formats one artwork_collection response. */
 export const readArtworkCollectionTextFn = (
 	project: ProjectPayloadSchema.Type,
-	input: ArtworkCollectionInput,
+	input: ArtworkCollectionInputSchema.Type,
 ) => {
 	const artwork = project.resources.filter(({ type }) => type === "artwork");
 	const matches = createArtworkSearchFn({

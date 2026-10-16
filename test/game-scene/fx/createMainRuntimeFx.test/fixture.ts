@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { Matrix } from "pixi.js";
@@ -7,7 +8,7 @@ import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { createDemandFrameLoopFx } from "~/tile-rendering/fx/createDemandFrameLoopFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -25,7 +26,7 @@ const state = vi.hoisted(() => ({
 	failAt: "",
 	failure: new Error("scene acquisition failed"),
 	resizeFn: (): void => undefined,
-	transitionFn: (_value: GameTransition): void | PromiseLike<void> => undefined,
+	transitionFn: (_value: CommittedTransitionSchema.Type): void | PromiseLike<void> => undefined,
 	appearanceFn: (): void => undefined,
 	redraw: vi.fn(),
 	hydrate: vi.fn(),
@@ -222,7 +223,7 @@ vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
 		})),
 }));
 
-export const transition: GameTransition = {
+export const transition: CommittedTransitionSchema.Type = {
 	sequence: 0,
 	events: [],
 	previousRuntime: null,

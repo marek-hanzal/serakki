@@ -129,8 +129,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `template-authoring` | Editor template catalog, UID routes and revision-pinned drafts | [`src/template-authoring/ui/Templates.tsx`](src/template-authoring/ui/Templates.tsx) |
 | `project-authoring` | Project model, repository contract and catalog workflows | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
 | `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Editor lifetime composition | [`src/authoring-session/ui/useEditorProject.ts`](src/authoring-session/ui/useEditorProject.ts) |
-| `account-navigation` | Shared inert account route declarations and framework-built cross-origin destinations | [`src/account-navigation/config/HostedAccountRouter.ts`](src/account-navigation/config/HostedAccountRouter.ts) |
-| `editor-entry` | Scope-owned canonical Editor route execution and memory host assembly | [`src/editor-entry/ui/createEditorRouteSessionFx.ts`](src/editor-entry/ui/createEditorRouteSessionFx.ts) |
+| `editor-entry` | Shared native Editor route options, lazy views and memory host assembly | [`src/editor-entry/ui/StudioEntry.tsx`](src/editor-entry/ui/StudioEntry.tsx) |
 | `authoring-shell` | Host-directed guarded Editor shell and navigation | [`src/authoring-shell/ui/EditorShell.tsx`](src/authoring-shell/ui/EditorShell.tsx) |
 | `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/EditorForm.tsx`](src/authoring-form/ui/EditorForm.tsx) |
 | `editor-control` | Reusable Editor fields, sections, selection and search | [`src/editor-control/ui/EditorFormSection.tsx`](src/editor-control/ui/EditorFormSection.tsx) |
@@ -173,7 +172,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
 | `application-settings` | Accent, Cheat availability and Settings | [`src/application-settings/atom/SettingsCommandAtom.ts`](src/application-settings/atom/SettingsCommandAtom.ts) |
-| `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`src/createSerakkiRouterFx.tsx`](src/createSerakkiRouterFx.tsx) |
+| `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`createDocumentRouteSessionFx`](src/application-shell/fx/createDocumentRouteSessionFx.ts), [`src/createSerakkiRouterFx.tsx`](src/createSerakkiRouterFx.tsx) |
 | `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/ui/bootstrapRendererFx.tsx`](src/renderer-bootstrap/ui/bootstrapRendererFx.tsx) |
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](src/launcher/ui/LauncherScene.tsx) |
 | `window-mode` | Saved window-mode preference and native synchronization | [`src/window-mode/fx/bootstrapWindowModeSyncFx.ts`](src/window-mode/fx/bootstrapWindowModeSyncFx.ts) |

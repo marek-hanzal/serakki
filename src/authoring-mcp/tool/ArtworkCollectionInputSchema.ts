@@ -24,4 +24,8 @@ export const ArtworkCollectionInputSchema = z
 		description: "Pagination, usage filtering, and search for Artwork resources.",
 	});
 
-export type ArtworkCollectionInput = z.output<typeof ArtworkCollectionInputSchema>;
+export type ArtworkCollectionInputSchema = typeof ArtworkCollectionInputSchema;
+
+export namespace ArtworkCollectionInputSchema {
+	export type Type = z.output<ArtworkCollectionInputSchema>;
+}

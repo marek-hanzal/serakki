@@ -1,3 +1,4 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import {
@@ -6,7 +7,7 @@ import {
 } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
@@ -125,7 +126,7 @@ export const readGameDiagnosticRelatedItemsResultFn = ({
 	value,
 }: {
 	readonly config: GameConfig;
-	readonly transition: GameTransition;
+	readonly transition: CommittedTransitionSchema.Type;
 	readonly value: unknown;
 }) =>
 	readRelatedItemsResultFn({
@@ -187,7 +188,9 @@ const readQueueFn = (
 		}),
 	}));
 
-export const readGameDiagnosticTransitionSignatureFn = (transition: GameTransition) =>
+export const readGameDiagnosticTransitionSignatureFn = (
+	transition: CommittedTransitionSchema.Type,
+) =>
 	JSON.stringify({
 		deliveries: transition.runtime.items.flatMap((item) =>
 			item.location.scope === "delivery"
@@ -225,7 +228,7 @@ export const readGameDiagnosticHistoryEntryFn = ({
 	readonly config: GameConfig;
 	readonly elapsedSincePreviousMs: number | null;
 	readonly observedAt: string;
-	readonly transition: GameTransition;
+	readonly transition: CommittedTransitionSchema.Type;
 }): GameDiagnosticHistoryEntrySchema.Type => {
 	const runtime = transition.runtime;
 	const previous = transition.previousRuntime;

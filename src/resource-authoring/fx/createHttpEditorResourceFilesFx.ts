@@ -21,18 +21,19 @@ export const createHttpEditorResourceFilesFx = Effect.gen(function* () {
 				callFn: async () => {
 					const body = new FormData();
 					for (const file of props.files) body.append("files", file, file.name);
-					const url = new URL("/api/editor/resources/import", connection.baseUrl);
-					url.searchParams.set(
-						"metadata",
-						JSON.stringify({
+					const search = new URLSearchParams({
+						metadata: JSON.stringify({
 							projectId: props.projectId,
 							type: props.type,
 						}),
-					);
-					const response = await connection.fetchFn(url, {
-						method: "POST",
-						body,
 					});
+					const response = await connection.fetchFn(
+						`${connection.baseUrl}/editor/resources/import?${search}`,
+						{
+							method: "POST",
+							body,
+						},
+					);
 					if (!response.ok) throw response;
 					return response.json();
 				},
@@ -47,21 +48,22 @@ export const createHttpEditorResourceFilesFx = Effect.gen(function* () {
 				callFn: async () => {
 					const body = new FormData();
 					body.append("files", props.file, props.file.name);
-					const url = new URL("/api/editor/resources/replace", connection.baseUrl);
-					url.searchParams.set(
-						"metadata",
-						JSON.stringify({
+					const search = new URLSearchParams({
+						metadata: JSON.stringify({
 							projectId: props.projectId,
 							resourceUid: props.resourceUid,
 							expectedRevision: props.expectedRevision,
 							title: props.title,
 							type: props.type,
 						}),
-					);
-					const response = await connection.fetchFn(url, {
-						method: "POST",
-						body,
 					});
+					const response = await connection.fetchFn(
+						`${connection.baseUrl}/editor/resources/replace?${search}`,
+						{
+							method: "POST",
+							body,
+						},
+					);
 					if (!response.ok) throw response;
 					return response.json();
 				},

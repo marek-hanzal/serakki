@@ -1,7 +1,8 @@
+import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Effect } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameTransition } from "~/game-session/type/GameSession";
+
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readTileActorsFx } from "~/tile-presentation/fx/readTileActorsFx";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -29,9 +30,15 @@ interface CreateMainReconcilerProps {
 }
 
 interface MainReconciler {
-	readonly hydrateFx: (transition: GameTransition) => Effect.Effect<void, never, never>;
-	readonly reconcileFx: (transition: GameTransition) => Effect.Effect<void, never, never>;
-	readonly boardArriveFx: (transition: GameTransition) => Effect.Effect<void, never, never>;
+	readonly hydrateFx: (
+		transition: CommittedTransitionSchema.Type,
+	) => Effect.Effect<void, never, never>;
+	readonly reconcileFx: (
+		transition: CommittedTransitionSchema.Type,
+	) => Effect.Effect<void, never, never>;
+	readonly boardArriveFx: (
+		transition: CommittedTransitionSchema.Type,
+	) => Effect.Effect<void, never, never>;
 	readonly exitVisibleItemsFx: Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
@@ -103,7 +110,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		item.location.scope === "board"
 			? `${item.location.space}:${item.location.position.x}:${item.location.position.y}`
 			: null;
-	const readItemsFn = (transition: GameTransition) =>
+	const readItemsFn = (transition: CommittedTransitionSchema.Type) =>
 		game.readOrThrowFn(
 			readTileActorsFx({
 				game,
@@ -311,7 +318,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		transition,
 	}: {
 		readonly present: boolean;
-		readonly transition: GameTransition;
+		readonly transition: CommittedTransitionSchema.Type;
 	}) {
 		if (closed) return;
 		const nextItems = readItemsFn(transition);
@@ -884,7 +891,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	});
 
 	const boardArriveFx = Effect.fn("MainReconciler.boardArriveFx")(function* (
-		transition: GameTransition,
+		transition: CommittedTransitionSchema.Type,
 	) {
 		if (closed) return;
 		pendingMoveMergeTargets.clear();

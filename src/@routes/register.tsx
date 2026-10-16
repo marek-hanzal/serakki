@@ -1,10 +1,10 @@
 import { lazy } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { HostedAccountRouteDefinitions } from "~/account-navigation/config/HostedAccountRouteDefinitions";
+import { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 import stylesheetUrl from "~/registration/style/registration.css?url";
 
 export const Route = createFileRoute("/register")({
-	validateSearch: HostedAccountRouteDefinitions.register.validateSearch,
+	validateSearch: RegistrationSearchSchema,
 	head: () => ({
 		meta: [
 			{

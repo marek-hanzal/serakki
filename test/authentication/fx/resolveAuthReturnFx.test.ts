@@ -2,6 +2,9 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 
+import { getRouter } from "~/router";
+
+const router = getRouter();
 const origins = [
 	"https://my.serakki.test",
 	"https://studio.serakki.test",
@@ -21,6 +24,7 @@ it("preserves exact trusted product path, query and content hash without reseria
 		expect(
 			Effect.runSync(
 				resolveAuthReturnFx({
+					router,
 					value,
 					origins,
 					fallback,
@@ -48,6 +52,7 @@ it("rejects foreign origins, URL credentials and Router-recognized account entry
 		expect(
 			Effect.runSync(
 				resolveAuthReturnFx({
+					router,
 					value,
 					origins,
 					fallback,
@@ -61,6 +66,7 @@ it("binds relative Router return locations to the application origin without all
 	expect(
 		Effect.runSync(
 			resolveAuthReturnFx({
+				router,
 				value: location,
 				origins,
 				fallback,
@@ -75,6 +81,7 @@ it("binds relative Router return locations to the application origin without all
 		expect(
 			Effect.runSync(
 				resolveAuthReturnFx({
+					router,
 					value,
 					origins,
 					fallback,
