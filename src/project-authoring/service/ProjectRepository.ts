@@ -1,25 +1,18 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
+import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
 import { Context, type Effect } from "effect";
 
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
 export namespace ProjectRepository {
 	export interface RefreshProjectOptions {
 		readonly allowProjectIdChange: boolean;
-	}
-
-	export interface CreateProjectProps {
-		readonly version: VersionPartsSchema.Type;
-		readonly config: GameConfigSchema.Type;
-		readonly resources: ReadonlyArray<ResourceSchema.Type>;
 	}
 
 	export interface OpenProjectProps {
@@ -93,7 +86,7 @@ export interface ProjectRepositoryService {
 	/** Joins every repository write admitted before this Effect acquires the write boundary. */
 	readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError, never>;
 	readonly createProjectFx: (
-		props: ProjectRepository.CreateProjectProps,
+		props: ProjectCreationSchema.Type,
 	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly deleteProjectFx: (
 		projectId: string,

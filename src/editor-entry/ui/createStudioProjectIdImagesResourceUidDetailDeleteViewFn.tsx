@@ -1,5 +1,4 @@
-import { match } from "ts-pattern";
-import { useSearch, getRouteApi } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { EditorImageDeleteSection } from "~/image-authoring/ui/EditorImageDeleteSection";
 
 export const createStudioProjectIdImagesResourceUidDetailDeleteViewFn = (
@@ -11,18 +10,7 @@ export const createStudioProjectIdImagesResourceUidDetailDeleteViewFn = (
 	return {
 		component: () => {
 			const { resourceUid } = getRouteApi(routeId).useParams();
-			const search = useSearch({
-				from: match(routeId)
-					.with(
-						"/my/studio/$projectId/images/$resourceUid/detail/delete",
-						() => "/my/studio/$projectId/images" as const,
-					)
-					.with(
-						"/editor-demo/studio/$projectId/images/$resourceUid/detail/delete",
-						() => "/editor-demo/studio/$projectId/images" as const,
-					)
-					.otherwise(() => "/desktop/studio/$projectId/images" as const),
-			});
+			const search = getRouteApi(routeId).useSearch();
 			return (
 				<EditorImageDeleteSection
 					filter={search.filter ?? "all"}

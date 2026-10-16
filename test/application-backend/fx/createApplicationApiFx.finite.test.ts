@@ -6,6 +6,8 @@ import {
 	cleanupMcpHarnesses,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
+import { projectCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createApplicationApiTestHarnessFx } from "./createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import {
 	createDelayedBodyFn,
@@ -89,16 +91,25 @@ it("serves finite Game and Editor data independently of an SSE generation", asyn
 				})
 			).text(),
 		).toBe("save");
-		const created = await api.request("/api/projects/create", {
-			method: "POST",
-			headers: {
-				...headers,
-				"content-type": "application/json",
+		const created = await projectCreateFn({
+			fetch: (input, init) => api.fetch(new Request(input, init)),
+			headers,
+			data: {
+				version: {
+					major: 1,
+					minor: 0,
+				},
+				config: {
+					...editorTestPayload.config,
+					meta: {
+						...editorTestPayload.config.meta,
+						id: "finite-project",
+					},
+				},
+				resources: editorTestPayload.resources,
 			},
-			body: '{"projectId":"finite-project"}',
 		});
-		expect(created.status, JSON.stringify(await created.clone().json())).toBe(200);
-		expect(await created.json()).toMatchObject({
+		expect(created).toMatchObject({
 			type: "success",
 			value: {
 				projectId: "finite-project",

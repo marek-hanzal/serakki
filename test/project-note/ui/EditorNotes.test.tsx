@@ -80,7 +80,7 @@ vi.mock("~/ui/ui/Tooltip", () => ({
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
-import { createStudioProjectIdNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdNotesViewFn";
+import { StudioProjectIdNotesView as EditorNotes } from "~/editor-entry/ui/StudioProjectIdNotesView";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
@@ -89,13 +89,6 @@ import {
 	editorNotesTestState as state,
 } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-
-const EditorNotesRouteDefinition = createStudioProjectIdNotesViewFn(
-	"/desktop/studio/$projectId/notes",
-);
-
-const EditorNotes = EditorNotesRouteDefinition.component;
-if (EditorNotes === undefined) throw new Error("Editor Notes route component is missing.");
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

@@ -85,7 +85,7 @@ vi.mock("~/ui/ui/Tooltip", () => ({
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
-import { createStudioProjectIdNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdNotesViewFn";
+import { StudioProjectIdNotesView as GlobalNotes } from "~/editor-entry/ui/StudioProjectIdNotesView";
 import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -93,7 +93,6 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesViewFn(
 	"/desktop/studio/$projectId/artwork/$resourceUid/detail/notes",
 );
-const GlobalNotesRoute = createStudioProjectIdNotesViewFn("/desktop/studio/$projectId/notes");
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: Array<AtomRegistry.AtomRegistry> = [];
@@ -125,7 +124,7 @@ afterEach(async () => {
 });
 
 const renderNotes = async (global = false) => {
-	const component = global ? GlobalNotesRoute.component : ArtworkNotesRoute.component;
+	const component = global ? GlobalNotes : ArtworkNotesRoute.component;
 	if (component === undefined) throw new Error("Missing Notes route.");
 	const container = document.createElement("div");
 	document.body.append(container);

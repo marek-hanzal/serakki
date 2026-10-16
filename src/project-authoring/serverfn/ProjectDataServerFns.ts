@@ -7,12 +7,10 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
-import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
 import { ProjectResourceMetadataReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/ApplicationBackend";
 import { runApplicationBackendFn } from "~/application-backend/server/runApplicationBackendFn";
@@ -181,7 +179,7 @@ export const projectReadFn = createServerFn({
 export const projectCreateFn = createServerFn({
 	method: "POST",
 })
-	.validator(projectIdSchema)
+	.validator(ProjectCreationSchema)
 	.middleware([
 		applicationRequestMiddleware,
 	])
@@ -191,30 +189,17 @@ export const projectCreateFn = createServerFn({
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
-				const { projectId } = data;
 				const result = yield* executeEditorProjectRepositoryFx(
 					"create-project",
 					backend.ownership,
 					backend.diagnostics,
-					Effect.succeed(projectId),
-					(repo, id) =>
-						createFreshProjectFx(id).pipe(
-							Effect.provideService(ProjectRepository, repo),
-							Effect.map(serializeProjectFn),
-							Effect.mapError((cause) =>
-								cause instanceof ProjectRepositoryError
-									? cause
-									: new ProjectRepositoryError({
-											operation: "create-project",
-											message: "The Editor project could not be created.",
-											cause,
-										}),
-							),
-						),
+					Effect.succeed(data),
+					(repo, request) =>
+						repo.createProjectFx(request).pipe(Effect.map(serializeProjectFn)),
 				);
 				if (result.type === "success")
 					backend.notifyProjectChangedFn(
-						projectId,
+						data.config.meta.id,
 						backendRequest.clientId,
 						backendRequest.clientGeneration,
 					);

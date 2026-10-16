@@ -128,7 +128,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 			if (
 				typeof window !== "undefined" &&
 				router
-					.getMatchedRoutes(window.location.pathname)[0]
+					.getMatchedRoutes(router.parseLocation(router.history.location).pathname)[0]
 					.some((route) => route.id === "/editor-demo")
 			) {
 				router.update({

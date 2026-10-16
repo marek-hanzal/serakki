@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
+import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
 
 import {
 	ProjectRepository,
@@ -37,27 +38,26 @@ afterEach(() => {
 
 describe("createFreshProjectFx", () => {
 	it("atomically creates one schema-valid empty project with a replaceable hero", async () => {
-		const createProjectFx = vi.fn(
-			({ config, resources }: ProjectRepository.CreateProjectProps) =>
-				Effect.succeed<ProjectPayloadSchema.Type>({
-					projectId: config.meta.id,
-					title: config.meta.title,
-					version: {
-						major: 1,
-						minor: 0,
-					},
-					createdAtMs: 100,
-					updatedAtMs: 100,
-					revision: 0,
-					config: prepareGameConfigFn(config),
-					resources: resources.map(({ uid, type, bytes }) => ({
-						uid,
-						title: uid,
-						type,
-						size: bytes.byteLength,
-						version: "1",
-					})),
-				}),
+		const createProjectFx = vi.fn(({ config, resources }: ProjectCreationSchema.Type) =>
+			Effect.succeed<ProjectPayloadSchema.Type>({
+				projectId: config.meta.id,
+				title: config.meta.title,
+				version: {
+					major: 1,
+					minor: 0,
+				},
+				createdAtMs: 100,
+				updatedAtMs: 100,
+				revision: 0,
+				config: prepareGameConfigFn(config),
+				resources: resources.map(({ uid, type, bytes }) => ({
+					uid,
+					title: uid,
+					type,
+					size: bytes.byteLength,
+					version: "1",
+				})),
+			}),
 		);
 
 		const project = await Effect.runPromise(

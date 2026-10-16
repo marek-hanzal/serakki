@@ -269,15 +269,12 @@ vi.mock("~/ui/ui/Button", () => {
 	};
 });
 
-import { createStudioProjectIdBuildViewFn } from "~/editor-entry/ui/createStudioProjectIdBuildViewFn";
+import { StudioProjectIdBuildView as EditorBuild } from "~/editor-entry/ui/StudioProjectIdBuildView";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
-
-const EditorBuild = createStudioProjectIdBuildViewFn("/desktop/studio/$projectId/build").component;
-if (EditorBuild === undefined) throw new Error("Editor Build route component is missing.");
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

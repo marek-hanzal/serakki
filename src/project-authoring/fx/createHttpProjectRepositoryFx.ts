@@ -67,9 +67,7 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 					() =>
 						projectCreateFn({
 							fetch: connection.fetchFn,
-							data: {
-								projectId: request.config.meta.id,
-							},
+							data: request,
 						}),
 					ProjectPayloadSchema.parse,
 				),

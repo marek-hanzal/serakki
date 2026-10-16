@@ -44,7 +44,7 @@ import { EditorUnsavedChangesDialog } from "~/authoring-shell/ui/EditorUnsavedCh
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
 import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
-import { createStudioProjectIdNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdNotesViewFn";
+import { StudioProjectIdNotesView as Notes } from "~/editor-entry/ui/StudioProjectIdNotesView";
 import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -54,7 +54,6 @@ const ArtworkNotesRoute = createStudioProjectIdArtworkResourceUidDetailNotesView
 const ItemDetailRoute = createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn(
 	"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
 );
-const NotesRoute = createStudioProjectIdNotesViewFn("/desktop/studio/$projectId/notes");
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -118,7 +117,7 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	const notes = createRoute({
 		getParentRoute: () => editor,
 		path: "notes",
-		component: NotesRoute.component,
+		component: Notes,
 	});
 	const resourceNotes = createRoute({
 		getParentRoute: () => editor,

@@ -3,16 +3,24 @@
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
-import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
+import {
+	createTestRendererRuntime,
+	UnavailableEditorProjectRepository,
+} from "~test/support/createTestRendererRuntime";
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 
 const originalStartViewTransition = document.startViewTransition;
 const originalCss = window.CSS;
+const originalUrl = window.location.href;
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 
 const createRouter = () => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		createResourceFx: () => Effect.never,
+		editorProjectRepository: {
+			...UnavailableEditorProjectRepository,
+			readProjectFx: () => Effect.succeed(null),
+		},
 	});
 	runtimes.push(rendererRuntime);
 	return Effect.runSync(
@@ -36,6 +44,7 @@ const resolveTypes = (fromPathname: string | undefined, toPathname: string) => {
 afterEach(async () => {
 	for (const runtime of runtimes.splice(0)) await runtime.dispose();
 	vi.restoreAllMocks();
+	window.history.replaceState(null, "", originalUrl);
 	if (originalCss === undefined) {
 		Reflect.deleteProperty(window, "CSS");
 	} else {
@@ -56,6 +65,46 @@ afterEach(async () => {
 });
 
 describe("createSerakkiRouterFx", () => {
+	it.each([
+		"/editor-demo/",
+		"/%65ditor-demo/",
+	])("keeps tool navigation inside the physical demo entry %s", async (entryPath) => {
+		window.history.replaceState(null, "", entryPath);
+		const entryUrl = window.location.href;
+		const router = createRouter();
+		router.update({
+			context: {
+				...router.options.context,
+				editorDemoActivationFx: Effect.succeed({
+					demoProjectId: "project",
+					rendererRuntime: router.options.context.rendererRuntime,
+				}),
+			},
+		});
+		await router.load();
+		expect(router.state.location.pathname).toBe(
+			"/editor-demo/studio/project/editor/items/list",
+		);
+		await router.navigate({
+			to: "/editor-demo/studio/$projectId/images",
+			params: {
+				projectId: "project",
+			},
+		});
+		expect(router.state.location.pathname).toBe("/editor-demo/studio/project/images");
+		expect(window.location.href).toBe(entryUrl);
+	});
+
+	it("retains browser history for ordinary document routes", async () => {
+		window.history.replaceState(null, "", "/login");
+		const router = createRouter();
+		await router.navigate({
+			to: "/register",
+		});
+		await vi.waitFor(() => expect(window.location.pathname).toBe("/register"));
+		expect(router.state.location.pathname).toBe("/register");
+	});
+
 	it("skips artwork section transitions only within the same resource", () => {
 		expect(
 			resolveTypes(

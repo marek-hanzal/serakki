@@ -14,6 +14,7 @@ import type { ProjectCatalog } from "./createProjectCatalogFx";
 
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
+import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
@@ -35,7 +36,7 @@ interface LifecycleOperations {
 	) => Effect.Effect<void, ProjectRepositoryError, never>;
 
 	readonly createProjectFx: (
-		props: ProjectRepository.CreateProjectProps,
+		props: ProjectCreationSchema.Type,
 	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
 	readonly deleteProjectFx: (
 		projectId: string,
