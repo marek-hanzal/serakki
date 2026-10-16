@@ -4,7 +4,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 
-/** Canonical project row persisted without duplicated display metadata. */
+/** Canonical project value without duplicated display metadata. */
 export const ProjectRecordSchema = z
 	.object({
 		projectId: IdSchema,
@@ -23,7 +23,7 @@ export const ProjectRecordSchema = z
 	})
 	.meta({
 		id: "EditorProjectRecordSchema",
-		description: "One canonical persisted editor project row.",
+		description: "One canonical editor project value.",
 	});
 
 export type ProjectRecordSchema = typeof ProjectRecordSchema;

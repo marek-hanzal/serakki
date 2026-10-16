@@ -98,7 +98,27 @@ export const createCloudHostFixtureFn = () => {
 					projectRevision: 1,
 				},
 			]),
-			readFx: () => Effect.die("Settings admission uses the selected installed authority."),
+			readFx: (packageId) =>
+				Effect.succeed(
+					packageId !== "cloud-game"
+						? []
+						: [
+								{
+									packageId: "cloud-game",
+									filename: "cloud-game",
+									source: "user" as const,
+									overridesBundled: false,
+									contentHash: "cloud-hash",
+									title: "Cloud game",
+									runtime: "mini" as const,
+									version: "1.0",
+									serakki: "1.0",
+									projectRevision: 1,
+									config: editorTestPayload.config,
+									resources: [],
+								},
+							],
+				),
 			removeFx: () => Effect.void,
 		}),
 		Layer.succeed(GameSaveStorage, {

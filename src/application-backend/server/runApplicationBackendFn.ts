@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { BackendRequest } from "~/application-backend/service/ApplicationBackend";
-import type { ApplicationServices } from "~/application-backend/layer/ApplicationDataLayer";
+import { GameBackend } from "~/game-catalog/service/GameBackend";
+import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 import type { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { runLocalRequestFn } from "./runLocalBackendFn";
@@ -8,7 +9,7 @@ import { runLocalRequestFn } from "./runLocalBackendFn";
 /** The framework has admitted identity; the Effect runtime owns execution and settlement. */
 export const runApplicationBackendFn = async <A, E>(
 	admitted: applicationRequestMiddleware.Request,
-	operation: Effect.Effect<A, E, ApplicationServices | BackendRequest>,
+	operation: Effect.Effect<A, E, GameBackend | DiagnosticDelivery | BackendRequest>,
 	options: {
 		readonly settle?: boolean;
 		readonly persistence?: boolean;
@@ -32,7 +33,19 @@ export const runApplicationBackendFn = async <A, E>(
 			isClientActiveFn: () => true,
 		}),
 	);
-	return cloudRuntime.runPromise(options.settle ? Effect.uninterruptible(provided) : provided, {
-		signal: request.signal,
-	});
+	const bound = provided.pipe(
+		Effect.provideService(GameBackend, cloud.backend.games),
+		Effect.provideService(DiagnosticDelivery, {
+			diagnostics: cloud.backend.diagnostics,
+			writeIncidentFx: cloud.backend.writeIncidentFx,
+		}),
+	);
+	const result = await cloudRuntime.runPromise(
+		(options.settle ? Effect.uninterruptible(bound) : bound).pipe(Effect.result),
+		{
+			signal: request.signal,
+		},
+	);
+	if (result._tag === "Failure") throw result.failure;
+	return result.success;
 };

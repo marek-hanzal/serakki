@@ -14,14 +14,9 @@ export interface CloudBackend {
 	readonly origin: string;
 	readonly termsVersion: string;
 	readonly databaseConfigured: boolean;
-	readonly backend: ApplicationBackend;
+	readonly backend: Pick<ApplicationBackend, "games" | "diagnostics" | "writeIncidentFx">;
 	readonly readCatalogFx: (
 		url: string,
 	) => Effect.Effect<PackCatalogSchema.Type, PackCatalogError>;
-	readonly readEditorResourceUrlFx: (input: {
-		readonly projectId: string;
-		readonly resourceUid: string;
-		readonly version: string;
-	}) => Effect.Effect<string | null, unknown>;
 }
 export const CloudBackend = Context.Service<CloudBackend>("CloudBackend");

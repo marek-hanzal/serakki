@@ -1,0 +1,40 @@
+import { Context, type Effect } from "effect";
+
+/** Paths are relative to the admitted account directory and keep the desktop file layout. */
+export interface RemoteFileSystem {
+	readonly readFx: (path: string) => Effect.Effect<Uint8Array | null, unknown>;
+	readonly writeFx: (
+		path: string,
+		bytes: Uint8Array,
+		contentType?: string,
+	) => Effect.Effect<void, unknown>;
+	readonly removeFx: (path: string) => Effect.Effect<void, unknown>;
+	readonly readFilesFx: (
+		paths: readonly string[],
+	) => Effect.Effect<ReadonlyMap<string, Uint8Array | null>, unknown>;
+	readonly writeFilesFx: (
+		files: readonly RemoteFileSystem.FileWrite[],
+	) => Effect.Effect<void, unknown>;
+	readonly removeFilesFx: (paths: readonly string[]) => Effect.Effect<void, unknown>;
+	readonly listFx: (prefix: string) => Effect.Effect<readonly RemoteFileSystem.File[], unknown>;
+	readonly statFx: (path: string) => Effect.Effect<RemoteFileSystem.Stat | null, unknown>;
+	readonly urlFx: (path: string) => Effect.Effect<string, unknown>;
+}
+
+export namespace RemoteFileSystem {
+	export interface FileWrite {
+		readonly path: string;
+		readonly bytes: Uint8Array;
+		readonly contentType?: string;
+	}
+	export interface Stat {
+		readonly size: number;
+		readonly modifiedAtMs: number;
+		readonly etag?: string;
+	}
+	export interface File extends Stat {
+		readonly path: string;
+	}
+}
+
+export const RemoteFileSystem = Context.Service<RemoteFileSystem>("RemoteFileSystem");

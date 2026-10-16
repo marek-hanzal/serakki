@@ -2,23 +2,23 @@ import { Context, Effect, Layer, ManagedRuntime } from "effect";
 import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
 import type { Database } from "~/database/type/Database";
-import { createS3ProjectResourceStorageFx } from "~/project-authoring/fx/createS3ProjectResourceStorageFx";
-import { createPostgresProjectRepositoryFx } from "~/project-authoring/fx/createPostgresProjectRepositoryFx";
-import { createPostgresGameSaveStorageFx } from "~/game-persistence/fx/createPostgresGameSaveStorageFx";
-import { createPostgresPreferencesFx } from "~/application-settings/fx/createPostgresPreferencesFx";
+import { S3Client } from "@aws-sdk/client-s3";
+import { z } from "zod";
+import { UserDataStorageConfigurationSchema } from "~/user-data/schema/UserDataStorageConfigurationSchema";
+import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createRegistrationAcceptanceFx } from "~/registration/fx/createRegistrationAcceptanceFx";
-import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
-import { writePostgresGameIncidentFx } from "~/game-incident/fx/writePostgresGameIncidentFx";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
-import { ApplicationDataLayer } from "./ApplicationDataLayer";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
+import { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
+import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSignerFx";
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
+
 /** Construction opens no database connection; only a protected operation acquires persistence. */
 export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
@@ -39,21 +39,50 @@ export const CloudLayer = Layer.effectContext(
 			}),
 		});
 		yield* Effect.addFinalizer(() => Effect.promise(() => database.destroy()));
-		const resources = yield* createS3ProjectResourceStorageFx({
-			endpoint: env.S3_ENDPOINT,
-			region: env.S3_REGION ?? "de",
-			bucket: env.S3_BUCKET,
-			accessKeyId: env.S3_ACCESS_KEY_ID,
-			secretAccessKey: env.S3_SECRET_ACCESS_KEY,
-		});
-		const projects = yield* createPostgresProjectRepositoryFx({
-			database,
-			publishResourceFx: resources.publishFx,
-		});
-		const saves = yield* createPostgresGameSaveStorageFx({
-			database,
-		});
-		const preferences = yield* createPostgresPreferencesFx(database);
+		// An unconfigured private store rejects account acquisition, never public startup.
+		const storageConfiguration = z
+			.preprocess((value) => {
+				if (typeof value !== "string") return value;
+				try {
+					return JSON.parse(value);
+				} catch {
+					return undefined;
+				}
+			}, UserDataStorageConfigurationSchema)
+			.safeParse(env.SERAKKI_USER_DATA_STORAGE);
+		const storage = storageConfiguration.success ? storageConfiguration.data : undefined;
+		const storageClient =
+			storage === undefined
+				? undefined
+				: yield* Effect.acquireRelease(
+						Effect.sync(
+							() =>
+								new S3Client({
+									endpoint: storage.endpoint,
+									region: storage.region,
+									forcePathStyle: true,
+									maxAttempts: 1,
+									requestChecksumCalculation: "WHEN_REQUIRED",
+									requestHandler: {
+										connectionTimeout: 3_000,
+										requestTimeout: 10_000,
+									},
+									credentials: {
+										accessKeyId: storage.accessKeyId,
+										secretAccessKey: storage.secretAccessKey,
+									},
+								}),
+						),
+						(client) => Effect.sync(() => client.destroy()),
+					);
+		const fileSigner = yield* createUserDataFileSignerFx(
+			storageClient === undefined || storage === undefined
+				? undefined
+				: {
+						client: storageClient,
+						bucket: storage.bucket,
+					},
+		);
 		const auth = yield* createHostedAuthFx({
 			authBaseUrl: env.NEON_AUTH_BASE_URL,
 			cookieSecret: env.SERAKKI_AUTH_SECRET,
@@ -93,29 +122,11 @@ export const CloudLayer = Layer.effectContext(
 					),
 				),
 		};
-		const backend: ApplicationBackend = {
+		const backend: Pick<ApplicationBackend, "games" | "diagnostics" | "writeIncidentFx"> = {
 			games,
-			saves,
-			...preferences,
 			diagnostics,
-			editorProjects: {
-				type: "unavailable",
-				message: "Native build and directory operations are unavailable in the cloud.",
-			},
-			projectBackend: {
-				ownership: {
-					type: "ready",
-					repository: projects,
-				},
-				diagnostics,
-				awaitIdleFx: projects.awaitIdleFx,
-				notifyProjectChangedFn: () => {},
-			},
-			writeIncidentFx: (incident) =>
-				writePostgresGameIncidentFx({
-					database,
-					incident,
-				}),
+			writeIncidentFx: () =>
+				Effect.fail(new Error("Cloud incident files use the signed remote filesystem.")),
 		};
 		const cloud: CloudBackend = {
 			database,
@@ -129,19 +140,11 @@ export const CloudLayer = Layer.effectContext(
 					? "unconfigured"
 					: __SERAKKI_TERMS_VERSION__,
 			readCatalogFx: catalog.readFx,
-			readEditorResourceUrlFx: (input) =>
-				projects
-					.readResourceLocationFx(input)
-					.pipe(
-						Effect.flatMap((location) =>
-							location === null
-								? Effect.succeed(null)
-								: resources.resolveUrlFx(location),
-						),
-					),
 		};
-		const dataContext = yield* Layer.build(ApplicationDataLayer(backend));
-		return Context.add(Context.add(dataContext, CloudBackend, cloud), UserDataCdn, userDataCdn);
+		return Context.make(CloudBackend, cloud).pipe(
+			Context.add(UserDataCdn, userDataCdn),
+			Context.add(UserDataFileSigner, fileSigner),
+		);
 	}),
 );
 

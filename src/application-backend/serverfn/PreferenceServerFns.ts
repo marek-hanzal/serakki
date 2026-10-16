@@ -1,4 +1,4 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
@@ -11,16 +11,16 @@ import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSche
 import { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createServerFn } from "@tanstack/react-start";
-import { runApplicationBackendFn } from "~/application-backend/server/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/server/runLocalBackendFn";
 export const preferencesAccentReadFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				return yield* (yield* AppearancePreferences).readAccentFx;
 			}),
@@ -40,11 +40,11 @@ export const preferencesAccentWriteFn = createServerFn({
 			.strict(),
 	)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				yield* (yield* AppearancePreferences).writeAccentFx(data.accent);
 				return null;
@@ -58,11 +58,11 @@ export const preferencesCheatsReadFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				return yield* (yield* CheatAvailabilityPreferences).readFx;
 			}),
@@ -82,11 +82,11 @@ export const preferencesCheatsWriteFn = createServerFn({
 			.strict(),
 	)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				yield* (yield* CheatAvailabilityPreferences).writeFx(data.available);
 				return null;
@@ -100,11 +100,11 @@ export const preferencesSoundReadFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				return yield* (yield* SoundPreferences).readFx;
 			}),
@@ -125,11 +125,11 @@ export const preferencesSoundWriteFn = createServerFn({
 			.strict(),
 	)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const { channel, volume } = data;
 				yield* (yield* SoundPreferences).writeVolumeFx(channel, volume);
@@ -144,11 +144,11 @@ export const preferencesLastPlayedReadFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				return yield* (yield* LauncherPreferences).readLastPackageIdFx;
 			}),
@@ -168,11 +168,11 @@ export const preferencesLastPlayedWriteFn = createServerFn({
 			.strict(),
 	)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				yield* (yield* LauncherPreferences).writeLastPackageIdFx(data.packageId);
 				return null;

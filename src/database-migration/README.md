@@ -1,32 +1,28 @@
 # Hosted SQL migrations
 
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
-registry. Applied migrations are immutable and independent of current application
-schemas. Add the next numbered migration for every SQL shape change. The initial
-baseline creates the hosted application tables; portable project/save admission
-still follows [`VERSION.md`](../../VERSION.md).
+registry. The pre-release baseline targets fresh databases; removing the old
+payload tables requires a deliberate database reset, not a removal migration or
+compatibility reader. The current registry contains five account-access migrations,
+`0001-license` through `0005-user-terms`. Projects, resources, saves, preferences
+and incidents live in private account-scoped S3 storage.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
 typed query shape. [`../database/fx/withDatabaseTransactionFx.ts`](../database/fx/withDatabaseTransactionFx.ts)
-owns runtime transaction lifetimes and the Effect callback bridge; project/save
-owners retain their own locks and settlement policy. SQL tables use short singular snake_case names and columns
+owns runtime transaction lifetimes and the Effect callback bridge. SQL tables use short singular snake_case names and columns
 use camelCase. The configured application schema is PostgreSQL's current schema
 (normally `public`); dev and prod use the same migrations in separate databases.
 
 | Table | Owner |
 | --- | --- |
-| `project`, `project_seed`, `project_resource` | Canonical authoring snapshots, insert-only seed markers and indexed resource locations |
-| `save_package`, `save` | Per-package save admission and opaque slot bytes/timestamps |
-| `preference`, `incident` | Scalar preferences and latest troubleshooting snapshot |
 | `license`, `user_license` | Resource identities and individual users' access windows |
 | `role`, `user_role` | Application roles and explicit user memberships |
 | `user_terms` | Accepted Terms versions and original acceptance time per Auth account |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
-Identifiers and resource location strings cross PostgreSQL as JSON-encoded text,
-preserving NUL and unpaired UTF-16. Project bodies remain validated
-JSON text; save bodies remain bytea. Query types do not replace canonical domain
-validation or introduce a second gameplay model.
+Application identifiers cross PostgreSQL as JSON-encoded text, preserving NUL
+and unpaired UTF-16. Managed Auth references remain native UUIDs. Query types do
+not replace canonical domain validation or introduce a second gameplay model.
 
 `0001-license` adds a minimal catalog: `license.id` is the exact resource identity,
 stored as JSON text. `user_license` contains only `user`, `license`, `from` and
@@ -96,13 +92,12 @@ listener from opening. Credential-free application builds never run migrations.
 
 Published game packs and storage discovery have no PostgreSQL tables or activation
 lifecycle. Their storage admission is independent of SQL schema history. Authoring
-snapshots and seed markers retain the project repository lifecycle.
+files retain their account-scoped repository lifecycle.
 
 PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
 The selected local role needs `CREATEDB`. Each fixture owns a minimal
 `neon_auth.user(id uuid)` target as well as its application tables; this checks the
 real cross-schema FK without sharing Auth rows or running an authentication service.
 The compiled-runner tests prove fresh/concurrent/repeated admission, retained
-rows, and rollback plus nonzero exit on DDL failure. Repository suites protect
-exact identities, canonical authoring, atomic projections and partial save-slot
-settlement.
+rows, and rollback plus nonzero exit on DDL failure. Account suites protect exact identities and grant/registration settlement;
+portable persistence suites protect authoring files and save slots.

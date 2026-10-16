@@ -8,6 +8,8 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardFx";
+import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
+import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 
 const BrowserHostLayer = Layer.mergeAll(
@@ -22,6 +24,14 @@ const BrowserHostLayer = Layer.mergeAll(
 /** The cloud document installs shared Game and Editor capabilities once; routes borrow child sessions. */
 export const CloudRendererLayer = (apiUrl: string, fetchFn: typeof fetch = fetch) =>
 	HttpBackendLayer.pipe(
+		Layer.provideMerge(
+			Layer.effect(
+				RemoteFileSystem,
+				Effect.flatMap(BackendConnection, (connection) =>
+					createRemoteFileSystemFx(connection),
+				),
+			),
+		),
 		Layer.provideMerge(
 			Layer.effect(
 				BackendConnection,

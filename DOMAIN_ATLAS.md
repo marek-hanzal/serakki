@@ -23,7 +23,7 @@ The densest islands have local maps:
 | Retained scene | Game Scene, Tile Presentation, Rendering and Interaction | [`src/game-scene/README.md`](src/game-scene/README.md) |
 | Authored config | Foundational values, completed Config, source, resources, diagnostics, validation and compiler | [`src/game-config/README.md`](src/game-config/README.md) |
 | Authored relationships | Typed graph facts and bounded relationship queries | [`src/graph/README.md`](src/graph/README.md) |
-| Editor persistence | Project Authoring filesystem repository, transactions, renderer projection, MCP and HTTP/SSE | [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md) |
+| Editor persistence | Project Authoring portable filesystem repositories, direct signed cloud I/O, renderer projection, MCP and local HTTP/SSE | [`electron/main/editor-project/README.md`](electron/main/editor-project/README.md) |
 
 ## Change impact
 

@@ -1,4 +1,4 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { ProjectDataBackend } from "~/project-authoring/service/ProjectDataBackend";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreatio
 import { ProjectResourceMetadataReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 import { createServerFn } from "@tanstack/react-start";
 import { BackendRequest } from "~/application-backend/service/ApplicationBackend";
-import { runApplicationBackendFn } from "~/application-backend/server/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/server/runLocalBackendFn";
 const projectIdSchema = z
 	.object({
 		projectId: IdSchema,
@@ -64,11 +64,11 @@ export const projectStatusFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const ownership = (yield* ProjectDataBackend).ownership;
 				return ownership.type === "ready"
@@ -82,7 +82,6 @@ export const projectStatusFn = createServerFn({
 			}),
 			{
 				settle: false,
-				persistence: false,
 			},
 		),
 	);
@@ -90,11 +89,11 @@ export const projectIdleFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectDataBackend;
 				return yield* backend.awaitIdleFx.pipe(
@@ -115,7 +114,6 @@ export const projectIdleFn = createServerFn({
 			}),
 			{
 				settle: false,
-				persistence: false,
 			},
 		),
 	);
@@ -123,11 +121,11 @@ export const projectListFn = createServerFn({
 	method: "POST",
 })
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectDataBackend;
 				return yield* executeEditorProjectRepositoryFx(
@@ -148,11 +146,11 @@ export const projectReadFn = createServerFn({
 })
 	.validator(projectIdSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectDataBackend;
 				const { projectId } = data;
@@ -181,11 +179,11 @@ export const projectCreateFn = createServerFn({
 })
 	.validator(ProjectCreationSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -215,11 +213,11 @@ export const projectDeleteFn = createServerFn({
 })
 	.validator(projectIdSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -249,11 +247,11 @@ export const projectRefreshFn = createServerFn({
 })
 	.validator(refreshSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectDataBackend;
 				const request = data;
@@ -278,11 +276,11 @@ export const projectConfigFn = createServerFn({
 })
 	.validator(configSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -320,11 +318,11 @@ export const projectItemsUpsertFn = createServerFn({
 })
 	.validator(itemSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -354,11 +352,11 @@ export const projectItemsDeleteFn = createServerFn({
 })
 	.validator(deleteItemSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -388,11 +386,11 @@ export const projectResourcesMetadataFn = createServerFn({
 })
 	.validator(resourceMetadataSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -423,11 +421,11 @@ export const projectResourcesDeleteFn = createServerFn({
 })
 	.validator(resourceSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -458,11 +456,11 @@ export const projectResourcesReplaceFn = createServerFn({
 })
 	.validator(replaceResourceSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -493,11 +491,11 @@ export const projectNotesListFn = createServerFn({
 })
 	.validator(projectIdSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backend = yield* ProjectDataBackend;
 				const { projectId } = data;
@@ -519,11 +517,11 @@ export const projectNotesCreateFn = createServerFn({
 })
 	.validator(createNoteSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -553,11 +551,11 @@ export const projectNotesUpdateFn = createServerFn({
 })
 	.validator(updateNoteSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;
@@ -587,11 +585,11 @@ export const projectNotesDeleteFn = createServerFn({
 })
 	.validator(deleteNoteSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const backendRequest = yield* BackendRequest;
 				const backend = yield* ProjectDataBackend;

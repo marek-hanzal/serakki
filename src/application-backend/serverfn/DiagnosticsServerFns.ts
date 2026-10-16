@@ -1,9 +1,13 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import {
+	localApplicationMiddleware,
+	applicationRequestMiddleware,
+} from "~/application-backend/middleware/applicationRequestMiddleware";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 import { Effect } from "effect";
 import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
 import { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { createServerFn } from "@tanstack/react-start";
+import { runLocalBackendFn } from "~/application-backend/server/runLocalBackendFn";
 import { runApplicationBackendFn } from "~/application-backend/server/runApplicationBackendFn";
 export const diagnosticsBatchFn = createServerFn({
 	method: "POST",
@@ -42,11 +46,11 @@ export const diagnosticsIncidentFn = createServerFn({
 })
 	.validator(GameIncidentWriteSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const delivery = yield* DiagnosticDelivery;
 				yield* delivery.writeIncidentFx(data);

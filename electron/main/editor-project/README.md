@@ -1,6 +1,6 @@
 # Editor persistence map
 
-One application backend or standalone Node CLI process owns the physical Project Repository. The portable tree is canonical; renderer Atoms, drafts, resource URLs, Build descriptors, and Board state are projections. [CONFIG.md](../../../CONFIG.md) owns portable layout and authoring semantics; [VERSION.md](../../../VERSION.md) owns compatibility.
+Desktop uses one application backend or standalone Node CLI process to own the physical Project Repository. Cloud uses the document-owned remote repository over the same portable tree in Bunny S3. The portable tree is canonical; renderer Atoms, drafts, resource URLs, Build descriptors, and Board state are projections. [CONFIG.md](../../../CONFIG.md) owns portable layout and authoring semantics; [VERSION.md](../../../VERSION.md) owns compatibility.
 
 ## Public owners
 
@@ -10,7 +10,8 @@ One application backend or standalone Node CLI process owns the physical Project
 | Typed Start operations and serializable results | [ProjectDataServerFns](../../../src/project-authoring/serverfn/ProjectDataServerFns.ts), [ProjectServerFns](../../../src/project-authoring/serverfn/ProjectServerFns.ts), [EditorProjectTransport](../../../src/project-authoring/type/EditorProjectTransport.ts) |
 | Client repository and payload admission | [createHttpProjectRepositoryFx](../../../src/project-authoring/fx/createHttpProjectRepositoryFx.ts), [ProjectPayloadSchema](../../../src/project-authoring/schema/ProjectPayloadSchema.ts) |
 | Shared Electron/browser data composition | [HttpBackendLayer](../../../src/application-runtime/layer/HttpBackendLayer.ts) |
-| Physical repository | [createFilesystemEditorProjectRepositoryFx](../../../src/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx.ts) |
+| Cloud portable repository and direct file transport | [createRemoteProjectRepositoryFx](../../../src/project-authoring/fx/createRemoteProjectRepositoryFx.ts), [readRemoteProjectFx](../../../src/project-authoring/fx/readRemoteProjectFx.ts), [RemoteFileSystem](../../../src/remote-filesystem/service/RemoteFileSystem.ts) |
+| Physical desktop repository | [createFilesystemEditorProjectRepositoryFx](../../../src/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx.ts) |
 | Discovery and project lifecycle | [createLifecycleOperationsFx](../../../src/project-authoring/filesystem/fx/createLifecycleOperationsFx.ts) |
 | Config, Item, and Resource commits | [createCommitOperationsFx](../../../src/project-authoring/filesystem/fx/createCommitOperationsFx.ts) |
 | Ordered file writes | [writeProjectFileSetFx](../../../src/project-authoring/filesystem/fx/writeProjectFileSetFx.ts) |
@@ -26,7 +27,7 @@ These are behavior/lifecycle links. Prepared config and payload schemas are valu
 
 TSS owns one listener. Start server functions call the captured repository also used by MCP and supported live CLI imports. Requests create neither another store nor another write semaphore. Source compilation stays independent of repository mutation serialization.
 
-Desktop and cloud share typed Start capabilities for CRUD, Notes and Refresh. LocalLayer additionally supplies native Build, uploads and replacement. Desktop additionally selects a local event port, MCP and SFX optimization. Browser Studio omits those capabilities; the landing demo uses its temporary memory repository. Native dialogs, opening folders, and exporting into a selected local directory remain optional host capabilities. UI checks each method's availability. Absent integrations do not acquire listeners or silently install native defaults.
+Desktop and cloud share the ProjectRepository/EditorProjectHost capabilities for CRUD, Notes and Refresh. Desktop uses Start transport; cloud applies ordinary portable file operations directly through signed S3 grants. API signing carries metadata only. Cloud URLs for lazy resources request a fresh signed redirect when consumed; media bodies are never proxied. Transient memory repositories validate each remote mutation, with no retained second project truth. LocalLayer additionally supplies native Build, uploads and replacement. Desktop additionally selects a local event port, MCP and SFX optimization. Browser Studio omits those capabilities; the landing demo uses its temporary memory repository. Native dialogs, opening folders, and exporting into a selected local directory remain optional host capabilities. UI checks each method's availability. Absent integrations do not acquire listeners or silently install native defaults.
 
 Native import and source/build export capture their original renderer binding at IPC entry. Dialog selection runs outside backend admission; the selected repository/output operation rechecks that exact binding and active application revision under the shared backend permit. Accepted work settles before takeover. Source export acquires the source-transfer permit inside this admission, after the dialog, preserving one lock order with HTTP operations.
 
@@ -54,7 +55,7 @@ Dirty conflicts keep the original draft token. Retry asks against freshly read s
 
 Resources retain filename UIDs, semantic types, version tokens, and adjacent title sidecars. Import creates fresh UIDs; replacement preserves identity and type. Ordinary JSON saves do not read unchanged media.
 
-Browser Files use multipart uploads. The backend streams temporary files into existing preparation/commit operations and cleans them after settlement. Native paths do not cross data-client contracts. Ogg/Opus admission and bounded FFmpeg conversion retain their existing owners. Title-only edits change only the sidecar.
+Desktop File imports use multipart uploads. The backend streams temporary files into existing preparation/commit operations and cleans them after settlement. Native paths do not cross data-client contracts. Ogg/Opus admission and bounded FFmpeg conversion retain their existing owners. Title-only edits change only the sidecar.
 
 The /api/media/editor route resolves exact JSON-encoded project/resource IDs and version. Stale versions reject before I/O. [serveResourceFx](../../../src/resource-delivery/fx/serveResourceFx.ts) streams the admitted contained regular file with semantic MIME, HEAD, and byte ranges. Replacement changes only that resource's URL; unrequested files stay unopened. Mounted presentation and Board retain separate resource URL sessions.
 

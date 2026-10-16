@@ -62,6 +62,11 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("admits one cloud host and mounts real translated Editor and Game settings across dashboard navigation with persisted preferences", async () => {
 	Reflect.deleteProperty(window, "serakki");
+	const scrollTo = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTo");
+	Object.defineProperty(Element.prototype, "scrollTo", {
+		configurable: true,
+		value: vi.fn(),
+	});
 	vi.stubGlobal(
 		"ResizeObserver",
 		class {
@@ -104,7 +109,10 @@ it("admits one cloud host and mounts real translated Editor and Game settings ac
 	const waitForViewFn = async (name: string) =>
 		vi.waitFor(async () => {
 			await act(async () => undefined);
-			expect(element.querySelector(`[data-ui="${name}"]`)).not.toBeNull();
+			expect(
+				element.querySelector(`[data-ui="${name}"]`),
+				`Missing ${name} at ${router.state.location.pathname}`,
+			).not.toBeNull();
 		});
 	try {
 		await act(async () => {
@@ -168,6 +176,8 @@ it("admits one cloud host and mounts real translated Editor and Game settings ac
 		expect(cheatReadFn).toHaveBeenCalledOnce();
 		expect(Reflect.get(window, "serakki")).toBeUndefined();
 	} finally {
+		if (scrollTo === undefined) Reflect.deleteProperty(Element.prototype, "scrollTo");
+		else Object.defineProperty(Element.prototype, "scrollTo", scrollTo);
 		await act(async () => root.unmount());
 		await Effect.runPromise(router.options.context.documentRetirementFx);
 		router.history.destroy();

@@ -148,7 +148,7 @@ Lifetime kill-switch reaches this policy through [`item-terminal/settleTerminalI
 
 ### Installed save slots
 
-The existing Runtime Save mutex serializes autosave, manual snapshots and final flush. Installed-game storage keeps `current.serasave`, `manual.serasave`, `5-min.serasave`, `30-min.serasave`, and `4-hour.serasave` in the exact package directory. Each slot publishes its bytes and timestamp together by renaming a temporary file; its filesystem modification time is the persisted snapshot time. A failed replacement leaves that slot's previous bytes and time intact. A save pass is not an aggregate transaction across slots: already-published slots may advance if a later checkpoint fails, and remaining due slots are retryable.
+The existing Runtime Save mutex serializes autosave, manual snapshots and final flush. Installed-game storage keeps `current.serasave`, `manual.serasave`, `5-min.serasave`, `30-min.serasave`, and `4-hour.serasave` in the exact package directory. Desktop replaces a slot by renaming a temporary file; cloud writes the same opaque bytes directly to its account-scoped S3 object. Native modification time or S3 Last-Modified owns checkpoint age. A failed native replacement leaves that slot's previous bytes and time intact. A save pass is not an aggregate transaction across slots: already-published slots may advance if a later checkpoint fails, and remaining due slots are retryable.
 
 Autosave coalesces Runtime changes into bounded time windows, so continuous Tick progress cannot postpone saving indefinitely. Each save reads the latest committed Runtime under the same mutex; event-only transitions never request a save.
 

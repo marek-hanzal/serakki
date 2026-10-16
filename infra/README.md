@@ -132,11 +132,12 @@ and `secretAccessKey`. There is no new copied/SOPS credential. Local preview loa
 these values from the dev Function runtime only after building; the frontend
 build and shared preview proxy inherit no storage credentials or signing keys.
 
-This step provisions and admits access only. Game saves and existing user-data
-writers retain their current owners until the next change. The user prefix can
-contain the existing local layout: `game/saves`, `game/preferences`,
-`game/incidents`, `editor/projects`, and `diagnostics`. Future persistence moves
-target a fresh database baseline, without compatibility readers or removal migrations.
+`POST /api/my/files` signs single operations or batches of at most 64 under the live account prefix. Its 128 KiB request body contains metadata only; direct uploads are bounded to 256 MiB and signatures include Content-Length. Raw browser S3 transfers omit cookies and app headers. GET/HEAD issue fresh signed redirects for lazy media. The browser never receives zone credentials. Provider enforcement of signed upload lengths still requires a live integration check.
+
+The account prefix owns user files under the local namespaces `game/saves`,
+`game/preferences`, `game/incidents` and `editor/projects`. Private file payloads
+are absent from SQL. The pre-release deployment targets a fresh database baseline,
+without compatibility readers or removal migrations.
 
 ## Local setup and first bootstrap
 
@@ -190,7 +191,7 @@ Use `prod` for production. The wrapper selects the workspace, admits the backend
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
 workspace signing secret reach only the API. Managed Auth enables account entry;
-the current data composition still shares persisted data among authenticated users.
+its verified identity selects the user's isolated storage prefix.
 Auth settings and exact trusted origins come from the environment configuration
 and HCL. Dev additionally trusts the declared HTTPS root preview origin;
 production receives no local origins. Removing Auth configuration releases its

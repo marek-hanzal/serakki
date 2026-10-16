@@ -1,11 +1,11 @@
-import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { localApplicationMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import { runApplicationBackendFn } from "~/application-backend/server/runApplicationBackendFn";
+import { runLocalBackendFn } from "~/application-backend/server/runLocalBackendFn";
 const SaveKeySchema = z.strictObject({
 	packageId: IdSchema,
 });
@@ -29,11 +29,11 @@ export const savesReadFn = createServerFn({
 })
 	.validator(SaveReadSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const saves = yield* GameSaveStorage;
 				return yield* saves.readFx(
@@ -50,11 +50,11 @@ export const savesWriteFn = createServerFn({
 })
 	.validator(SaveWriteSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const saves = yield* GameSaveStorage;
 				yield* saves.writeFx(
@@ -75,11 +75,11 @@ export const savesRestoreFn = createServerFn({
 })
 	.validator(SaveRestoreSchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const saves = yield* GameSaveStorage;
 				yield* saves.restoreFx(
@@ -99,11 +99,11 @@ export const savesListFn = createServerFn({
 })
 	.validator(SaveKeySchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const saves = yield* GameSaveStorage;
 				return yield* saves.listFx(data);
@@ -115,11 +115,11 @@ export const savesClearFn = createServerFn({
 })
 	.validator(SaveKeySchema)
 	.middleware([
-		applicationRequestMiddleware,
+		localApplicationMiddleware,
 	])
 	.handler(({ data, context }) =>
-		runApplicationBackendFn(
-			context.applicationRequest,
+		runLocalBackendFn(
+			context.localRequest,
 			Effect.gen(function* () {
 				const saves = yield* GameSaveStorage;
 				yield* saves.clearFx(data);

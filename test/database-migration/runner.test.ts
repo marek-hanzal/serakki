@@ -66,29 +66,27 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					).toBe(true);
 					yield* Effect.tryPromise(() =>
 						database
-							.insertInto("project")
+							.insertInto("license")
 							.values({
 								id: JSON.stringify("kept"),
-								state: "opaque retained snapshot",
-								descriptor: "opaque descriptor",
 							})
 							.execute(),
 					);
 					yield* Effect.tryPromise(() => runRunnerFn(connectionString));
 					const row = yield* Effect.tryPromise(() =>
 						database
-							.selectFrom("project")
-							.select("state")
+							.selectFrom("license")
+							.select("id")
 							.where("id", "=", JSON.stringify("kept"))
 							.executeTakeFirstOrThrow(),
 					);
-					expect(row.state).toBe("opaque retained snapshot");
+					expect(row.id).toBe(JSON.stringify("kept"));
 					const history = yield* Effect.tryPromise(() =>
 						sql<{
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(history.rows[0]?.count).toBe("6");
+					expect(history.rows[0]?.count).toBe("5");
 				}),
 			),
 		);
@@ -103,7 +101,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					});
 					// A conflicting target injects a failure midway through the current migration.
 					yield* Effect.tryPromise(() =>
-						pool.query("CREATE TABLE save_package (id text PRIMARY KEY)"),
+						pool.query("CREATE TABLE user_license (id text PRIMARY KEY)"),
 					);
 					yield* Effect.tryPromise(() =>
 						expect(runRunnerFn(connectionString)).rejects.toThrow(
@@ -113,7 +111,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					const admission = yield* Effect.tryPromise(() =>
 						pool.query<{
 							relation: string | null;
-						}>("SELECT to_regclass('project')::text AS relation"),
+						}>("SELECT to_regclass('license')::text AS relation"),
 					);
 					expect(admission.rows[0]?.relation).toBe(null);
 					const history = yield* Effect.tryPromise(() =>

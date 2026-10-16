@@ -44,6 +44,7 @@ import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
 import { Route as ApiMediaGameRouteImport } from "./@routes/api/media/game"
+import { Route as ApiMyFilesRouteImport } from "./@routes/api/my/files"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
 import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
 import { Route as ApiRegistrationCallbackRouteImport } from "./@routes/api/registration/callback"
@@ -441,6 +442,11 @@ const ApiMediaGameRoute = ApiMediaGameRouteImport.update({
   id: "/api/media/game",
   path: "/api/media/game",
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMyFilesRoute = ApiMyFilesRouteImport.update({
+  id: "/files",
+  path: "/files",
+  getParentRoute: () => ApiMyRoute,
 } as any)
 const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
   id: "/storage",
@@ -1795,6 +1801,7 @@ export interface FileRoutesByFullPath {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2047,6 +2054,7 @@ export interface FileRoutesByTo {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2260,6 +2268,7 @@ export interface FileRoutesById {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2521,6 +2530,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/files"
     | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/registration/callback"
@@ -2773,6 +2783,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/files"
     | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/registration/callback"
@@ -2985,6 +2996,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/files"
     | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/registration/callback"
@@ -3487,6 +3499,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/api/media/game"
       preLoaderRoute: typeof ApiMediaGameRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/api/my/files": {
+      id: "/api/my/files"
+      path: "/files"
+      fullPath: "/api/my/files"
+      preLoaderRoute: typeof ApiMyFilesRouteImport
+      parentRoute: typeof ApiMyRoute
     }
     "/api/my/storage": {
       id: "/api/my/storage"
@@ -6589,10 +6608,12 @@ const ApiMcpRouteWithChildren =
   ApiMcpRoute._addFileChildren(ApiMcpRouteChildren)
 
 interface ApiMyRouteChildren {
+  ApiMyFilesRoute: typeof ApiMyFilesRoute
   ApiMyStorageRoute: typeof ApiMyStorageRoute
 }
 
 const ApiMyRouteChildren: ApiMyRouteChildren = {
+  ApiMyFilesRoute: ApiMyFilesRoute,
   ApiMyStorageRoute: ApiMyStorageRoute,
 }
 

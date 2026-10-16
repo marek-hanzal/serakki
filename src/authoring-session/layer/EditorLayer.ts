@@ -36,8 +36,8 @@ const EditorBoardGameLayer = Layer.effect(
 );
 
 /** One Editor authority with host-provided dependencies and registry-local UI projections. */
+export const EditorSessionLayer = Layer.mergeAll(EditorUnsavedChangesLayer, EditorBoardGameLayer);
 export const EditorLayer = Layer.mergeAll(
 	Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
-	EditorUnsavedChangesLayer,
-	EditorBoardGameLayer,
+	EditorSessionLayer,
 );

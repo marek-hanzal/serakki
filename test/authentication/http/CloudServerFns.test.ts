@@ -42,7 +42,7 @@ it("keeps public health, registration and managed-session admission database-fre
 	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
 	const { EditorMediaHandler } = await import("~/resource-delivery/server/EditorMediaHandler");
 	expect((await EditorMediaHandler(new Request(`${appOrigin}/api/media/editor`))).status).toBe(
-		400,
+		401,
 	);
 	expect(
 		(
@@ -56,7 +56,7 @@ it("keeps public health, registration and managed-session admission database-fre
 				),
 			)
 		).status,
-	).toBe(503);
+	).toBe(401);
 	expect(
 		(
 			await invokeFn(auth.authLoginFn, {

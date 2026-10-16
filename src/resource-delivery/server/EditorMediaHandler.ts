@@ -2,8 +2,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { JsonIdSchema } from "~/resource-delivery/schema/JsonIdSchema";
 import { readLocalBackendFx } from "~/application-backend/layer/LocalLayer";
-import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
-import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import type { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { serveResourceFx } from "~/resource-delivery/fx/serveResourceFx";
 
 const EditorMediaRequestSchema = z.strictObject({
@@ -11,7 +10,16 @@ const EditorMediaRequestSchema = z.strictObject({
 	resourceUid: JsonIdSchema,
 	version: z.string().min(1),
 });
-export const EditorMediaHandler = async (request: Request) => {
+export const EditorMediaHandler = async (
+	request: Request,
+	admitted?: applicationRequestMiddleware.Request,
+) => {
+	const local = Effect.runSync(readLocalBackendFx);
+	// Cloud media uses account-scoped signed redirects; this route only exposes native files.
+	if (local === undefined)
+		return new Response(null, {
+			status: admitted?.type === "cloud" ? 404 : 401,
+		});
 	const parsed = EditorMediaRequestSchema.safeParse(
 		Object.fromEntries(new URL(request.url).searchParams),
 	);
@@ -19,29 +27,7 @@ export const EditorMediaHandler = async (request: Request) => {
 		return new Response(null, {
 			status: 400,
 		});
-	const local = Effect.runSync(readLocalBackendFx);
-	if (local === undefined) {
-		const cloud = await cloudRuntime.runPromise(CloudBackend);
-		if (!cloud.databaseConfigured)
-			return new Response(null, {
-				status: 503,
-			});
-		// Project media retains its existing public grant boundary; game Pack publication owns its own assets.
-		const url = await cloudRuntime.runPromise(cloud.readEditorResourceUrlFx(parsed.data), {
-			signal: request.signal,
-		});
-		return url === null
-			? new Response(null, {
-					status: 404,
-				})
-			: new Response(null, {
-					status: 307,
-					headers: {
-						Location: url,
-						"Cache-Control": "no-store",
-					},
-				});
-	}
+
 	const editor = local.backend.editorProjects;
 	if (editor.type !== "ready")
 		return new Response(null, {

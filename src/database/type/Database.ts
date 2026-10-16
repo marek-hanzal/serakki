@@ -23,36 +23,4 @@ export interface Database {
 		from: ColumnType<Date | null, Date | null | undefined, Date | null>;
 		to: ColumnType<Date | null, Date | null | undefined, Date | null>;
 	};
-	project: {
-		id: string;
-		state: string;
-		descriptor: string;
-	};
-	project_seed: {
-		projectId: string;
-	};
-	project_resource: {
-		projectId: string;
-		resourceId: string;
-		version: string;
-		url: string;
-	};
-	save_package: {
-		id: string;
-	};
-	save: {
-		packageId: string;
-		slot: string;
-		savedAt: ColumnType<string, number, number>;
-		bytes: Buffer;
-	};
-	preference: {
-		id: string;
-		value: string;
-	};
-	incident: {
-		id: string;
-		metadata: string;
-		bytes: Buffer;
-	};
 }
