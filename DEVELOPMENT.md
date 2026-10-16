@@ -209,10 +209,11 @@ This prevents packages from different canonical build runs from being mixed.
 hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and portable project fields.
 
-`argc game-cache-artwork --project game/serakki` prepares only missing 512px
-Artwork derivatives in `.serakki-cache/artwork`; it does not compile config,
-build the application or output directory. The **Media cache** workflow seeds
-Serakki, Mini and web media on `main`; Serakki and Mini also seed Artwork.
+Normal game builds automatically populate and reuse `.serakki-cache/artwork`.
+The **Media cache** workflow directly prepares missing 512px Artwork derivatives
+through the same canonical resource operations, without compiling config or
+building the application or game directory. It seeds original media and Artwork
+for Serakki, Mini and the web project on `main`.
 Exact seed hits are lookup-only and download no media, dependencies or toolchain.
 Only default-branch entries are shared across release tags. Custom projects use
 manual Game validation and populate original-media cache when used.

@@ -687,38 +687,6 @@ game-validate() {
 	tsx src/serakki-cli/serakki.ts "${validate_arguments[@]}"
 }
 
-# @cmd Prepare only missing Artwork derivatives without building a game directory
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
-game-cache-artwork() {
-	SERAKKI_ARTWORK_CACHE_PROJECT="${argc_project:-game/serakki}" tsx --input-type=module <<'NODE'
-import { mkdir, readdir } from "node:fs/promises";
-import { join, resolve } from "node:path";
-import { Effect } from "effect";
-import { ArtworkLimits } from "./src/game-config-resource/constant/ArtworkLimits.ts";
-import { ResourceProcessingConcurrency } from "./src/game-config-resource/constant/ResourceProcessingConcurrency.ts";
-import { createArtworkCacheFn } from "./src/game-config-resource/fn/createArtworkCacheFn.ts";
-import { prepareGameArtworkFx } from "./src/game-config-resource/fx/prepareGameArtworkFx.ts";
-
-const project = resolve(process.env.SERAKKI_ARTWORK_CACHE_PROJECT);
-const cache = createArtworkCacheFn(project);
-await mkdir(cache.directory, { recursive: true });
-const directory = join(project, "artwork");
-const files = (await readdir(directory, { withFileTypes: true }))
-  .filter((file) => file.isFile() && file.name.endsWith(".avif"));
-const prepared = await Effect.runPromise(Effect.forEach(files, (file) =>
-  prepareGameArtworkFx({
-    source: join(directory, file.name),
-    width: ArtworkLimits.packedMaxDimension,
-    cache,
-  }).pipe(Effect.uninterruptible),
-  { concurrency: ResourceProcessingConcurrency },
-));
-const hits = prepared.filter((resource) => resource.cacheHit).length;
-const conversions = prepared.filter((resource) => resource.resized && !resource.cacheHit).length;
-console.log(`Artwork resize cache: ${hits} hits, ${conversions} conversions, ${prepared.length - hits - conversions} unchanged sources.`);
-NODE
-}
-
 # @cmd Build and stage the game directory using the compiled CLI
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 game-build() {
