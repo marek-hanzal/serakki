@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { Deferred, Effect, Exit, Scope } from "effect";
+import { it as effectIt } from "@effect/vitest";
+import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { TestClock } from "effect/testing";
 import { expect, it, vi } from "vitest";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 
@@ -25,6 +27,45 @@ const user = {
 	id: "verified-user",
 	email: "player@example.test",
 };
+
+effectIt.effect(
+	"recovers account admission after capacity rejection but never replays an authenticated mutation",
+	() =>
+		Effect.scoped(
+			Effect.gen(function* () {
+				const requestLoginFn = vi.fn();
+				const fetchFn = vi
+					.fn<typeof fetch>()
+					.mockResolvedValueOnce(
+						new Response(null, {
+							status: 429,
+						}),
+					)
+					.mockResolvedValueOnce(Response.json(user))
+					.mockResolvedValueOnce(
+						new Response(null, {
+							status: 429,
+						}),
+					);
+				const pending = yield* createBrowserAuthFx({
+					fetchFn,
+					requestLoginFn,
+					reloadFn: vi.fn(),
+				}).pipe(Effect.forkChild);
+				yield* TestClock.adjust(1_000);
+				const auth = yield* Fiber.join(pending);
+				expect(auth.user).toEqual(user);
+				const response = yield* Effect.tryPromise(() =>
+					auth.fetchFn("/_serverFn/mutate", {
+						method: "POST",
+					}),
+				);
+				expect(response.status).toBe(429);
+				expect(fetchFn).toHaveBeenCalledTimes(3);
+				expect(requestLoginFn).not.toHaveBeenCalled();
+			}),
+		),
+);
 
 it("denies product acquisition and asks the host to retain its current route after anonymous entry", async () => {
 	const requestLoginFn = vi.fn();

@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { HostedAuthError } from "../error/HostedAuthError";
 import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
 import type { BrowserAuth } from "../type/BrowserAuth";
+import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 
 /** Admission precedes product acquisition; cookies stay at the API and never enter application state. */
 export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
@@ -14,6 +15,20 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	readonly requestLoginFn: (props: { readonly returnToCurrent: boolean }) => void;
 	readonly reloadFn: () => void;
 }) {
+	// Bound each HTTP attempt independently from a provider's Retry-After wait.
+	const timedFetchFn: typeof fetch = (input, init) =>
+		fetchFn(input, {
+			...init,
+			signal: AbortSignal.any([
+				...(init?.signal
+					? [
+							init.signal,
+						]
+					: []),
+				AbortSignal.timeout(15_000),
+			]),
+		});
+	const readFetchFn = yield* createRateLimitRetryFetchFx(timedFetchFn);
 	const controller = yield* Effect.acquireRelease(
 		Effect.sync(() => new AbortController()),
 		(controller) => Effect.sync(() => controller.abort()),
@@ -21,7 +36,11 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	let redirected = false;
 	const authenticatedFetchFn: typeof fetch = async (input, init) => {
 		controller.signal.throwIfAborted();
-		const response = await fetchFn(input, {
+		const method = (
+			init?.method ?? (input instanceof Request ? input.method : "GET")
+		).toUpperCase();
+		const sendFn = method === "GET" || method === "HEAD" ? readFetchFn : timedFetchFn;
+		const response = await sendFn(input, {
 			...init,
 			credentials: "include",
 			cache: "no-store",
@@ -37,7 +56,6 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 							input.signal,
 						]
 					: []),
-				AbortSignal.timeout(15_000),
 			]),
 		});
 		controller.signal.throwIfAborted();

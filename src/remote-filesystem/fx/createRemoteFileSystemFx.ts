@@ -3,6 +3,7 @@ import type { BackendConnection } from "~/backend-connection/service/BackendConn
 import { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
+import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 
 /** Listing XML is an external boundary; invalid or foreign keys cannot become local paths. */
 const readListPageFx = Effect.fn("readRemoteFileListPageFx")(
@@ -63,12 +64,14 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 	dataFetchFn?: typeof fetch,
 ) {
 	const fetchFn = dataFetchFn ?? fetch;
+	const signingFetchFn = yield* createRateLimitRetryFetchFx(connection.fetchFn);
+	const readFetchFn = yield* createRateLimitRetryFetchFx(fetchFn);
 	const requestSigningFx = Effect.fn("requestRemoteFileSigningFx")(function* (
 		input: RemoteFileRequestSchema.Type | readonly RemoteFileRequestSchema.Type[],
 	) {
 		yield* connection.readyFx;
 		return yield* Effect.tryPromise(async (signal) => {
-			const response = await connection.fetchFn(`${connection.baseUrl}/my/files`, {
+			const response = await signingFetchFn(`${connection.baseUrl}/my/files`, {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
@@ -94,7 +97,11 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 		) =>
 			Effect.tryPromise({
 				try: async (signal) => {
-					const response = await fetchFn(access.url, {
+					const sendFn =
+						input.action === "write" || input.action === "remove"
+							? fetchFn
+							: readFetchFn;
+					const response = await sendFn(access.url, {
 						method: access.method,
 						credentials: "omit",
 						cache: "no-store",

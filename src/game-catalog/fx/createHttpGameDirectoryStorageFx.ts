@@ -10,10 +10,10 @@ import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryS
 import { GameDirectoryStorageError } from "~/game-catalog/error/GameDirectoryStorageError";
 /** One typed HTTP catalog transport; native directory selection remains an optional host capability. */
 export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirectoryStorageFx")(
-	(connection: BackendConnection) => {
+	(connection: BackendConnection, readFetchFn: typeof fetch = connection.fetchFn) => {
 		const requestFx = <A>(
 			operation: GameDirectoryStorageError["operation"],
-			requestFn: () => Promise<A>,
+			requestFn: (signal: AbortSignal) => Promise<A>,
 		) =>
 			connection.readyFx.pipe(
 				Effect.andThen(
@@ -30,17 +30,19 @@ export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirecto
 		return Effect.succeed({
 			listFx: requestFx(
 				"list",
-				async () =>
+				async (signal) =>
 					await gamesListFn({
-						fetch: connection.fetchFn,
+						fetch: readFetchFn,
+						signal,
 					}),
 			),
 			readFx: (packageId) =>
 				requestFx(
 					"read",
-					async () =>
+					async (signal) =>
 						await gamesReadFn({
-							fetch: connection.fetchFn,
+							fetch: readFetchFn,
+							signal,
 							data: {
 								packageId,
 							},

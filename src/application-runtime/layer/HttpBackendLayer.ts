@@ -48,6 +48,7 @@ import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createM
 import { AppearanceAccentError } from "~/application-settings/error/AppearanceAccentError";
 import { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 
 /** Shared data capabilities serve both branches; local authoring integrations require the local event port. */
 export const HttpBackendLayer = Layer.unwrap(
@@ -109,8 +110,16 @@ export const HttpBackendLayer = Layer.unwrap(
 						}),
 					)
 		).pipe(Layer.provideMerge(admissionLayer));
+		// Native reads can allocate resource sessions; only stateless cloud Game reads may replay.
+		const gameReadFetchFn =
+			fileSystem === undefined
+				? connection.fetchFn
+				: yield* createRateLimitRetryFetchFx(connection.fetchFn);
 		const dataLayer = Layer.mergeAll(
-			Layer.effect(GameDirectoryStorage, createHttpGameDirectoryStorageFx(connection)),
+			Layer.effect(
+				GameDirectoryStorage,
+				createHttpGameDirectoryStorageFx(connection, gameReadFetchFn),
+			),
 			Layer.effect(
 				GameSaveStorage,
 				fileSystem === undefined
