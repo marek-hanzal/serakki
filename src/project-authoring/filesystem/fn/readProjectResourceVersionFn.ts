@@ -1,8 +1,8 @@
 export namespace readProjectResourceVersionFn {
 	export interface Props {
 		readonly size: number;
-		readonly dev: number;
-		readonly ino: number;
+		readonly dev: bigint;
+		readonly ino: bigint;
 		readonly mtimeMs: number;
 		readonly birthtimeMs: number;
 	}

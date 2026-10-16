@@ -297,6 +297,12 @@ it("keeps arrow navigation visible in the menu without stealing input focus or s
 });
 
 it("virtualizes a large picker and scrolls keyboard selection to an unmounted last result", async () => {
+	const clientHeight = vi
+		.spyOn(HTMLElement.prototype, "clientHeight", "get")
+		.mockImplementation(function (this: HTMLElement) {
+			return this.dataset.ui === "EditorSearchComboboxMenu" ? 160 : 80;
+		});
+	const clientWidth = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
 	const height = vi
 		.spyOn(HTMLElement.prototype, "offsetHeight", "get")
 		.mockImplementation(function (this: HTMLElement) {
@@ -390,6 +396,8 @@ it("virtualizes a large picker and scrolls keyboard selection to an unmounted la
 		);
 		expect(onChangeFn).toHaveBeenCalledExactlyOnceWith("item-999");
 	} finally {
+		clientHeight.mockRestore();
+		clientWidth.mockRestore();
 		height.mockRestore();
 		width.mockRestore();
 		scrollHeight.mockRestore();

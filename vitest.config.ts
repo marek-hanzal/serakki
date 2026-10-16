@@ -50,6 +50,7 @@ export default defineConfig({
 						"test/authentication/http/AuthCallbackDispatch.test.ts",
 						"test/authentication-mail/http/AuthMailDispatch.test.ts",
 						"test/application-backend/server/CloudRequestMethod.test.ts",
+						"test/user-data/http/UserDataFileRedirect.test.ts",
 					],
 				},
 			},
@@ -78,6 +79,7 @@ export default defineConfig({
 						"test/authentication/http/AuthCallbackDispatch.test.ts",
 						"test/authentication-mail/http/AuthMailDispatch.test.ts",
 						"test/application-backend/server/CloudRequestMethod.test.ts",
+						"test/user-data/http/UserDataFileRedirect.test.ts",
 					],
 					// These protocol regressions need Start's native dispatcher and build entries.
 					server: {

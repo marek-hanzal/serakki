@@ -106,6 +106,11 @@ beforeEach(() => {
 	});
 	vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockImplementation(() => width);
 	vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => width);
+	vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (
+		this: HTMLElement,
+	) {
+		return this.getAttribute("data-ui") === "EditorSectionPage" ? 400 : 100;
+	});
 	vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
 		this: HTMLElement,
 	) {

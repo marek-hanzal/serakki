@@ -28,7 +28,7 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 			mtimeMs: Option.getOrUndefined(stat.mtime)?.getTime() ?? 0,
 			birthtimeMs: Option.getOrUndefined(stat.birthtime)?.getTime() ?? 0,
 			dev: stat.dev,
-			ino: Option.getOrUndefined(stat.ino) ?? 0,
+			ino: Option.getOrUndefined(stat.ino) ?? 0n,
 		}),
 	} satisfies ProjectResourceSchema.Type;
 });
