@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -14,7 +14,7 @@ const CallSchema = z.object({
 });
 let root: string;
 beforeEach(async () => {
-	root = await mkdtemp(join(tmpdir(), "serakki-preview-command-"));
+	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-preview-command-")));
 	await prepareFixtureFn(root);
 });
 afterEach(() =>
@@ -50,35 +50,64 @@ const callsFn = async () =>
 		.filter(Boolean)
 		.map((line) => CallSchema.parse(JSON.parse(line)));
 
-it("loads dev credentials only after the image build and cleans all acquired aliases and containers", async () => {
-	const result = await runFn({
-		DATABASE_URL: "inherited-secret",
-		S3_SECRET_ACCESS_KEY: "inherited-s3-secret",
-		SERAKKI_AUTH_SECRET: "inherited-session-secret",
-		SERAKKI_PREMIUM_KEY: "inherited-premium-key",
-		SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
-		STRIPE_SECRET_KEY: "inherited-stripe-secret",
-		STRIPE_PUBLIC_KEY: "inherited-stripe-public",
-		STRIPE_API_KEY: "inherited-stripe-provider-key",
-		STRIPE_ACCOUNT: "inherited-stripe-account",
-	});
-	const calls = await callsFn();
-	const build = calls.findIndex(
-		(call) => call.args[0] === "docker" && call.args.includes("build"),
+const credentialNames = [
+	"DATABASE_URL",
+	"S3_SECRET_ACCESS_KEY",
+	"SERAKKI_AUTH_SECRET",
+	"SERAKKI_PREMIUM_KEY",
+	"SERAKKI_CATALOG_STORAGE",
+	"BUNNYNET_API_KEY",
+	"NEON_API_KEY",
+	"RESEND_API_KEY",
+	"AWS_ACCESS_KEY_ID",
+	"AWS_SECRET_ACCESS_KEY",
+	"STRIPE_SECRET_KEY",
+	"STRIPE_PUBLIC_KEY",
+	"STRIPE_API_KEY",
+	"STRIPE_ACCOUNT",
+];
+
+it("builds before reading dev secrets and confines runtime credentials to migration and the local server", async () => {
+	const result = await runFn(
+		Object.fromEntries(
+			credentialNames.map((name) => [
+				name,
+				`inherited-${name}`,
+			]),
+		),
 	);
-	const state = calls.findIndex((call) => call.args.includes("show"));
-	const up = calls.find((call) => call.args[0] === "docker" && call.args.includes("up"));
-	expect(build).toBeLessThan(state);
-	expect(calls[build]?.env.DATABASE_URL).toBeUndefined();
-	expect(calls[build]?.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
-	expect(calls[build]?.env.SERAKKI_AUTH_SECRET).toBeUndefined();
-	expect(calls[build]?.env.SERAKKI_PREMIUM_KEY).toBeUndefined();
-	expect(calls[build]?.env.SERAKKI_CATALOG_STORAGE).toBeUndefined();
-	expect(up?.env.DATABASE_URL).toBe("postgresql://fixture:database-secret@dev.example.test/app");
-	expect(up?.env.S3_SECRET_ACCESS_KEY).toBe("s3-secret");
-	expect(up?.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
-	expect(up?.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
-	expect(JSON.parse(up?.env.SERAKKI_CATALOG_STORAGE ?? "null")).toEqual(
+	const calls = await callsFn();
+	const builds = calls.filter((call) => call.args[0] === "vite");
+	expect(builds).toHaveLength(2);
+	const stateIndex = calls.findIndex((call) => call.args.includes("show"));
+	for (const build of builds) {
+		expect(calls.indexOf(build)).toBeLessThan(stateIndex);
+		for (const name of credentialNames) expect(build.env[name]).toBeUndefined();
+	}
+	const listener = calls.find((call) => call.args[0] === "srvx");
+	if (listener === undefined) throw new Error("Missing local preview listener.");
+	expect(listener.args).toEqual([
+		"srvx",
+		"--prod",
+		"--host",
+		"127.0.0.1",
+		"--port",
+		"4567",
+		"--static",
+		join(root, ".out/web-build/preview/client"),
+		join(root, ".out/web-build/preview/server/index.mjs"),
+	]);
+	expect(listener.env.DATABASE_URL).toBe(
+		"postgresql://fixture:database-secret@dev.example.test/app",
+	);
+	expect(listener.env.S3_SECRET_ACCESS_KEY).toBe("s3-secret");
+	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
+	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
+	expect(listener.env.APP_ENV).toBe("dev");
+	expect(listener.env.SERAKKI_HOST).toBe("cloud");
+	expect(listener.env.SERAKKI_APP_ORIGIN).toBe("https://serakki.localhost:1355");
+	expect(listener.env.SERAKKI_PUBLIC_ORIGIN).toBe("https://public.dev.example.test");
+	expect(JSON.parse(listener.env.SERAKKI_CATALOG_STORAGE ?? "null")).toEqual(
 		[
 			"public",
 			"premium",
@@ -91,44 +120,45 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 			key: `fixture-${channel}-readonly-key`,
 		})),
 	);
-	expect(up?.env.BUNNYNET_API_KEY).toBeUndefined();
-	expect(up?.env.NEON_API_KEY).toBeUndefined();
-	for (const call of calls.filter((call) =>
-		[
-			"docker",
-			"portless",
-		].includes(call.args[0] ?? ""),
-	)) {
-		expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
-		expect(call.env.STRIPE_PUBLIC_KEY).toBeUndefined();
-		expect(call.env.STRIPE_API_KEY).toBeUndefined();
-		expect(call.env.STRIPE_ACCOUNT).toBeUndefined();
-	}
-	for (const call of calls.filter((call) => call.args[0] === "portless")) {
-		expect(call.env.DATABASE_URL).toBeUndefined();
-		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
-		expect(call.env.SERAKKI_AUTH_SECRET).toBeUndefined();
-		expect(call.env.SERAKKI_PREMIUM_KEY).toBeUndefined();
-		expect(call.env.SERAKKI_CATALOG_STORAGE).toBeUndefined();
-	}
-	expect(result.stdout + result.stderr).not.toContain("database-secret");
-	expect(result.stdout + result.stderr).not.toContain("s3-secret");
-	expect(result.stdout + result.stderr).not.toContain("fixture-session-secret");
-	expect(result.stdout + result.stderr).not.toContain("fixture-premium-key");
-	expect(result.stdout + result.stderr).not.toContain("readonly-key");
-	expect(
-		calls
-			.filter(
-				(call) =>
-					call.args[0] === "portless" &&
-					call.args[1] === "alias" &&
-					call.args[2] === "--remove",
-			)
-			.map((call) => call.args[3]),
-	).toEqual([
-		"serakki",
+	const migration = calls.find((call) => call.args[0] === "migration");
+	expect(migration?.env.DATABASE_URL).toBe(listener.env.DATABASE_URL);
+	if (migration === undefined) throw new Error("Missing preview migration.");
+	expect(calls.indexOf(migration)).toBeLessThan(calls.indexOf(listener));
+	const portless = calls.filter((call) => call.args[0] === "portless");
+	expect(portless.map((call) => call.args.slice(1))).toContainEqual([
+		"proxy",
+		"start",
+		"--https",
+		"--port",
+		"1355",
 	]);
-	expect(calls.at(-1)?.args).toContain("down");
+	expect(portless.at(-1)?.args).toEqual([
+		"portless",
+		"--name",
+		"serakki",
+		"--",
+		"bash",
+		"-c",
+		"_web_preview_run",
+	]);
+	for (const call of portless) {
+		for (const name of credentialNames) expect(call.env[name]).toBeUndefined();
+	}
+	for (const call of [
+		migration,
+		listener,
+	]) {
+		for (const name of credentialNames.slice(5)) expect(call?.env[name]).toBeUndefined();
+	}
+	for (const secret of [
+		"database-secret",
+		"s3-secret",
+		"fixture-session-secret",
+		"fixture-premium-key",
+		"readonly-key",
+		"inherited-",
+	])
+		expect(result.stdout + result.stderr).not.toContain(secret);
 	expect(
 		calls.some(
 			(call) =>
@@ -139,59 +169,76 @@ it("loads dev credentials only after the image build and cleans all acquired ali
 	).toBe(false);
 });
 
-it("does not read cloud state or start containers after a failed image build", async () => {
+it.each([
+	"app",
+	"migration",
+])("does not read dev state or launch Portless after a failed %s build", async (target) => {
 	await expect(
 		runFn({
-			FAIL_PREVIEW_BUILD: "1",
+			FAIL_WEB_BUILD: target,
 		}),
 	).rejects.toThrow();
-	const calls = await callsFn();
 	expect(
-		calls.some(
+		(await callsFn()).some(
 			(call) =>
 				call.args.includes("show") ||
-				call.args.includes("up") ||
-				call.args.includes("alias"),
+				call.args.includes("proxy") ||
+				call.args.includes("--name"),
 		),
 	).toBe(false);
 });
 
-it("removes runtime credentials before cleanup when container startup fails", async () => {
+it("never opens the listener after a failed migration", async () => {
 	await expect(
 		runFn({
-			FAIL_PREVIEW_UP: "1",
+			FAIL_LOCAL_MIGRATION: "1",
 		}),
-	).rejects.toThrow();
+	).rejects.toMatchObject({
+		code: 17,
+	});
 	const calls = await callsFn();
-	const up = calls.findIndex((call) => call.args[0] === "docker" && call.args.includes("up"));
-	expect(up).toBeGreaterThanOrEqual(0);
-	expect(calls[up]?.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
-	expect(calls[up]?.env.SERAKKI_CATALOG_STORAGE).toContain("fixture-premium-readonly-key");
-	const cleanup = calls.slice(up + 1);
-	expect(cleanup.filter((call) => call.args[0] === "portless")).toHaveLength(1);
-	for (const call of cleanup) {
-		expect(call.env.DATABASE_URL).toBeUndefined();
-		expect(call.env.S3_SECRET_ACCESS_KEY).toBeUndefined();
-		expect(call.env.SERAKKI_AUTH_SECRET).toBeUndefined();
-		expect(call.env.SERAKKI_PREMIUM_KEY).toBeUndefined();
-		expect(call.env.SERAKKI_CATALOG_STORAGE).toBeUndefined();
-	}
-	expect(cleanup.at(-1)?.args).toContain("down");
+	expect(calls.some((call) => call.args[0] === "migration")).toBe(true);
+	expect(calls.some((call) => call.args[0] === "srvx")).toBe(false);
 });
 
-it("cleans the single preview's routes and containers after partial startup failure", async () => {
+it("refuses a mismatched proxy origin before decrypting runtime secrets", async () => {
 	await expect(
 		runFn({
-			FAIL_PREVIEW_ALIAS: "serakki",
+			FAIL_PREVIEW_ORIGIN: "1",
 		}),
-	).rejects.toThrow();
-	const calls = await callsFn();
+	).rejects.toThrow("different HTTPS/domain settings");
 	expect(
-		calls
-			.filter((call) => call.args[0] === "portless" && call.args[2] === "--remove")
-			.map((call) => call.args[3]),
-	).toEqual([
-		"serakki",
-	]);
-	expect(calls.at(-1)?.args).toContain("down");
+		(await callsFn()).some(
+			(call) => call.args.includes("show") || call.args.includes("--name"),
+		),
+	).toBe(false);
+});
+
+it("does not load dev secrets when Portless rejects the application route", async () => {
+	await expect(
+		runFn({
+			FAIL_PREVIEW_START: "1",
+		}),
+	).rejects.toMatchObject({
+		code: 17,
+	});
+	expect(
+		(await callsFn()).some(
+			(call) =>
+				call.args.includes("show") ||
+				call.args[0] === "migration" ||
+				call.args[0] === "srvx",
+		),
+	).toBe(false);
+});
+
+it("preserves a failed local server exit through the Portless wrapper", async () => {
+	await expect(
+		runFn({
+			FAIL_PREVIEW_SERVER: "1",
+		}),
+	).rejects.toMatchObject({
+		code: 17,
+	});
+	expect((await callsFn()).at(-1)?.args[0]).toBe("srvx");
 });

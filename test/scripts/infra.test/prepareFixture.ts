@@ -196,7 +196,7 @@ export const prepareFixtureFn = async (root: string) => {
 		"curl",
 		"git",
 		"mise",
-		"docker",
+		"srvx",
 		"portless",
 		"uname",
 		"osascript",

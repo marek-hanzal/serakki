@@ -15,7 +15,7 @@ setup so its dependency cache is restored before installation.
 
 ## Application builds and infrastructure
 
-One root Start app owns public, `/my` and `/desktop` routes. `argc app-build local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc app-build dev|prod` uses the configured document/CDN origins. These builds require no cloud credentials or DATABASE_URL. `argc app-preview` builds and serves the local app on 127.0.0.1:4173. Public pages work without managed Auth; protected products fail closed until Auth/persistence are configured.
+One root Start app owns public, `/my` and `/desktop` routes. `argc app-build local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc app-build dev|prod` uses the configured document/CDN origins. These builds require no cloud credentials or DATABASE_URL. `argc preview-web` is the single web preview command.
 
 `argc app-build local` builds the cloud host for localhost (`SERAKKI_HOST=cloud`); `local` names its build environment. `argc start-build` instead selects `SERAKKI_HOST=local` and emits the native filesystem backend and client under `.output/` for Electron.
 
@@ -23,7 +23,7 @@ One root Start app owns public, `/my` and `/desktop` routes. `argc app-build loc
 
 `infra/README.md` owns Terraform, SOPS, pinned providers and dev/prod configuration. `argc infra-check` uses isolated configuration and mocked plans. `argc deploy dev|prod` explicitly builds and applies the publication graph; `argc web-publish-plan dev|prod` plans an already prepared build. Terraform owns migration → Function deployment and assets → receipt → mutable metadata/HTML → accepted Bunny purges → filtered project cleanup. Local mock/build proofs do not establish hosted delivery or CDN propagation.
 
-`argc preview-web` builds the current checkout in Docker and runs one app against cloud dev under https://serakki.localhost:1355. Its build receives no credentials; the runtime receives dev database/S3/Auth configuration and runs the canonical migration before listening. Existing Docker/Portless and configured Auth trusted origins are required. The command applies no infrastructure and activates no publication. Project/save edits affect dev; the freshly built landing pack stays local under `/__packs`. Ctrl+C retires this run's containers/aliases and retains the shared proxy/cache.
+`argc preview-web` builds the current checkout with the mise toolchain and runs one local Node app against cloud dev under https://serakki.localhost:1355. Its build receives no credentials. Portless owns the loopback port, process lifetime and HTTPS route; only its application child decrypts SOPS and reads the configured dev Terraform state. That child receives dev database/S3/Auth configuration and runs the canonical migration before listening. Portless and configured Auth trusted origins are required on macOS; Docker is not used. The command applies no infrastructure and activates no publication. Project/save edits affect dev; the freshly built landing pack stays local under `/__packs`. Ctrl+C retires this run's server/route and retains the shared proxy/cache. Server and migration output stream directly to the terminal. Restart preview after source or authored input changes; HMR is not required.
 
 For disposable PostgreSQL regressions, `argc web-test-db-start --bin <PostgreSQL bin directory>` starts localhost:55433 with a minimal neon_auth.user fixture; `web-test-db-stop` retires it. It provides no managed Auth service. SQL suites require SERAKKI_TEST_DATABASE_URL and a role with CREATEDB. `argc web-pack-preview` serves prepared public game packs independently; app resources remain in the app build. Use `argc --help` for exact current arguments.
 
@@ -235,6 +235,6 @@ native packaging reuses exact handoffs.
 
 ## Landing inputs and demos
 
-`game/serakki-web` is the website's portable authored project. `argc website-prepare` validates/builds it and emits `.out/website-playground` metadata and prepared public inputs. `argc app-build local` invokes this preparation before the one root build; `argc app-preview` rebuilds before serving. Restart preview after source or authored input changes; HMR is not required.
+`game/serakki-web` is the website's portable authored project. `argc website-prepare` validates/builds it and emits `.out/website-playground` metadata and prepared public inputs. `argc app-build local` invokes this preparation before the one root build; `argc preview-web` rebuilds before serving.
 
 The root build prerenders landing, legal and public Auth documents and emits the product SPA shell. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only site-specific favicons/social formats; it never changes authored sources or the game resource contract.

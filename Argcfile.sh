@@ -1098,18 +1098,6 @@ app-build() (
 	vite build
 )
 
-# @cmd Build and serve the complete local cloud application
-app-preview() (
-	_infra_no_arguments app-preview "$@"
-	app-build local
-	if [[ -n "${DATABASE_URL:-}" ]]; then
-		web-migration-build local
-		node .out/web/local/migration/migrate.mjs
-	fi
-	_web_environment local
-	exec srvx --prod --host 127.0.0.1 --port 4173 --static "$PWD/.out/web-build/local/client" "$PWD/.out/web-build/local/server/index.mjs"
-)
-
 # @cmd Build the standalone SQL migration runner without cloud credentials
 # @arg environment! Target environment: dev, prod, local or preview
 web-migration-build() (
@@ -1120,51 +1108,61 @@ web-migration-build() (
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
-# @cmd Build the root application and migration for Docker preview without credentials
-preview-web-build() (
-	_infra_no_arguments preview-web-build "$@"
-	app-build preview
-	web-migration-build preview
-)
-
-# @cmd Migrate cloud dev and serve one Start application inside Docker
-preview-web-app() (
-	_infra_no_arguments preview-web-app "$@"
-	_web_environment preview
-	node .out/web/preview/migration/migrate.mjs
-	exec srvx --prod --host 0.0.0.0 --port 8080 --static "$PWD/.out/web-build/preview/client" "$PWD/.out/web-build/preview/server/index.mjs"
-)
-
-# @cmd Build and run local HTTPS applications/API in Docker against cloud dev
+# @cmd Build and run the local HTTPS application against cloud dev
 preview-web() (
 	_infra_no_arguments preview-web "$@"
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
-	docker info --format '{{.ServerVersion}}' >/dev/null
-	portless --version >/dev/null
 	_infra_prepare app
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets
 	_infra_require_backend
-	# Image build receives no provider, database or S3 credentials.
-	docker compose -p serakki-preview -f infra/preview/compose.yaml build
-	export -f _web_preview_run _web_preview_cleanup
-	sops exec-env infra/secrets.enc.json 'bash -c _web_preview_run'
+	portless --version >/dev/null
+	# Build before loading secrets; the shared proxy must never inherit runtime credentials.
+	app-build preview
+	web-migration-build preview
+	portless proxy start --https --port 1355
+	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
+		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
+		return 1
+	fi
+	export -f _web_preview_run _web_preview_app _web_environment
+	# Portless owns the port, child lifetime and route cleanup; SOPS runs only in that child.
+	exec portless --name serakki -- bash -c _web_preview_run
 )
 
-_web_preview_cleanup() {
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	local route
-	for route in serakki; do portless alias --remove "$route" >/dev/null 2>&1 || true; done
-	docker compose -p serakki-preview -f infra/preview/compose.yaml down >/dev/null 2>&1 || true
-}
-
-_web_preview_run() (
+_web_preview_run() {
 	set -euo pipefail
 	set +x
-	local runtime name value app_port route
+	# Chrome resolves .localhost itself; Safari and Node use the macOS resolver.
+	if ! node --input-type=module <<'NODE'
+import { lookup } from "node:dns/promises";
+try {
+  const { address } = await lookup("serakki.localhost");
+  if (address !== "127.0.0.1" && address !== "::1") process.exit(1);
+} catch { process.exit(1); }
+NODE
+	then
+		local sync_command
+		sync_command="$(printf '%q ' env "PATH=$PATH" "PORTLESS_STATE_DIR=${PORTLESS_STATE_DIR:-$HOME/.portless}" "$(mise which portless)" hosts sync)"
+		osascript - "$sync_command" <<'APPLESCRIPT'
+on run arguments
+  do shell script (item 1 of arguments) with administrator privileges
+end run
+APPLESCRIPT
+	fi
+	exec sops exec-env --same-process infra/secrets.enc.json 'exec bash -c _web_preview_app'
+}
+
+_web_preview_app() {
+	set -euo pipefail
+	set +x
+	local runtime name value
+	_web_environment preview
+	export APP_ENV=dev
+	printf 'Loading cloud dev runtime configuration...\n'
 	runtime="$(TF_WORKSPACE=dev terraform -chdir=infra/app show -json | jq -ce '
 		select(.values.outputs.environment.value.name == "dev") |
 		.values.root_module.resources |
@@ -1177,47 +1175,11 @@ _web_preview_run() (
 	done
 	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
-	trap _web_preview_cleanup EXIT
-	trap 'exit 130' INT
-	trap 'exit 143' TERM
-	docker compose -p serakki-preview -f infra/preview/compose.yaml up -d --wait
-	# The shared proxy outlives preview; it must never inherit cloud credentials.
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	app_port="$(docker compose -p serakki-preview -f infra/preview/compose.yaml port app 8080)"
-	# One root application owns its preview name; unrelated Portless routes remain untouched.
-	portless proxy start --https --port 1355
-	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
-		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
-		return 1
-	fi
-	for route in serakki; do
-		name="${app_port##*:}"
-		portless alias "$route" "$name"
-	done
-	# Chrome resolves .localhost itself; Safari and Node use the macOS resolver.
-	if ! node --input-type=module <<'NODE'
-import { lookup } from "node:dns/promises";
-try {
-  for (const name of ["serakki"]) {
-    const { address } = await lookup(`${name}.localhost`);
-    if (address !== "127.0.0.1" && address !== "::1") process.exit(1);
-  }
-} catch { process.exit(1); }
-NODE
-	then
-		local sync_command
-		sync_command="$(printf '%q ' env "PATH=$PATH" "PORTLESS_STATE_DIR=${PORTLESS_STATE_DIR:-$HOME/.portless}" "$(mise which portless)" hosts sync)"
-		osascript - "$sync_command" <<'APPLESCRIPT'
-on run arguments
-  do shell script (item 1 of arguments) with administrator privileges
-end run
-APPLESCRIPT
-	fi
-	printf '\nSerakki preview (cloud dev):\n'
-	for route in serakki; do printf '  https://%s.localhost:1355\n' "$route"; done
-	printf '\nCtrl+C stops the preview and removes its routes.\n'
-	docker compose -p serakki-preview -f infra/preview/compose.yaml logs --follow
-)
+	printf 'Running cloud dev database migrations...\n'
+	node .out/web/preview/migration/migrate.mjs
+	printf '\nSerakki preview (cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
+	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/preview/client" "$PWD/.out/web-build/preview/server/index.mjs"
+}
 
 # @cmd Prepare completed official game packs and the candidate catalog
 # @arg environment! Target environment: dev, prod or local

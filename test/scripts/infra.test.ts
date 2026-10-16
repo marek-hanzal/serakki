@@ -857,22 +857,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect(calls.at(-1)?.args).toContain("apply");
 	});
 
-	it("keeps the preview listener behind successful migration execution", async () => {
-		await runFn(
-			"web-migration-build",
-			[
-				"preview",
-			],
-			{
-				FAIL_LOCAL_MIGRATION: "1",
-			},
-		);
-		await expect(runFn("preview-web-app")).rejects.toThrow();
-		const builds = (await callsFn()).filter((call) => call.args[0] === "vite");
-		expect(builds).toHaveLength(1);
-		expect(builds[0]?.args).toContain("src/application-build/config/MigrationViteConfig.ts");
-	});
-
 	it.each([
 		"app",
 		"migration",

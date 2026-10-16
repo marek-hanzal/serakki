@@ -83,8 +83,8 @@ Terraform passes all three channel origins and the sensitive Premium Pull Zone
 `SERAKKI_PREMIUM_ORIGIN`, `SERAKKI_COMMUNITY_ORIGIN` and `SERAKKI_PREMIUM_KEY`.
 Bunny creates the key; there is no additional SOPS input or copied credential.
 The key stays in private Terraform state and the API runtime, never public
-outputs, builds, local publication admission or Portless. Docker preview forwards
-it only to its API container. Premium also blocks its root path and leaves token IP binding
+outputs, builds, local publication admission or Portless. Web preview loads
+it only inside its application child. Premium also blocks its root path and leaves token IP binding
 disabled. Directory scope belongs to each signed token, not a Terraform resource
 per license; SQL remains authoritative for assignments and their time windows.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
@@ -97,7 +97,7 @@ the sidecar contains no game list or mirrored filesystem index.
 Browser builds receive the three base origins as the JSON
 array `VITE_SERAKKI_CATALOG_URLS`; readers discover channel identity from the
 sidecar, never host spelling. Local previews use ports 4178/4179/4180 and keep
-premium project paths closed; Docker preview reads all three deployed dev CDNs.
+premium project paths closed; `argc preview-web` reads all three deployed dev CDNs.
 `web-smoke` verifies each sidecar and the unsigned premium rejection separately.
 
 Terraform supplies `SERAKKI_CATALOG_STORAGE` only to the API runtime: a sensitive
@@ -190,7 +190,7 @@ its owner or test/live prefix. Plan/apply maps SOPS `STRIPE_SECRET_KEY` to the
 provider's `STRIPE_API_KEY` only in the Terraform child. The publishable key is
 currently unused. Each workspace has separate product IDs; prices, Checkout,
 fulfillment, webhooks and tax setup remain application/payment work. Builds,
-publication admission and Docker preview receive no Stripe credentials.
+publication admission and web preview receive no Stripe credentials.
 
 ## Provider installation and pin changes
 

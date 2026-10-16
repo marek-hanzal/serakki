@@ -44,7 +44,8 @@ if (tool === "git") {
 }
 
 if (tool === "sops") {
-	const [operation, file, command] = args;
+	const [operation, ...options] = args;
+	const [file, command] = options.filter((argument) => argument !== "--same-process");
 	if (operation !== "exec-env") process.exit(12);
 	const result = spawnSync(
 		"sh",
@@ -83,6 +84,18 @@ const names = [
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
 	"STRIPE_ACCOUNT",
+	...([
+		"vite",
+		"srvx",
+		"portless",
+	].includes(tool)
+		? [
+				"AWS_SECRET_ACCESS_KEY",
+				"NEON_API_KEY",
+				"DATABASE_URL",
+				"S3_SECRET_ACCESS_KEY",
+			]
+		: []),
 	...(tool === "vite"
 		? [
 				"SERAKKI_APP_ORIGIN",
@@ -94,11 +107,13 @@ const names = [
 				"SERAKKI_COMMUNITY_ORIGIN",
 			]
 		: []),
-	...(tool === "docker" || tool === "portless"
+	...(tool === "srvx" || tool === "portless"
 		? [
-				"NEON_API_KEY",
-				"DATABASE_URL",
-				"S3_SECRET_ACCESS_KEY",
+				"APP_ENV",
+				"SERAKKI_HOST",
+				"SERAKKI_APP_ORIGIN",
+				"SERAKKI_PUBLIC_ORIGIN",
+				"PORT",
 			]
 		: []),
 ];
@@ -213,16 +228,27 @@ if (tool === "terraform" && args.includes("show")) {
 	);
 }
 
-if (tool === "docker") {
-	if (args.includes("build") && process.env.FAIL_PREVIEW_BUILD === "1") process.exit(17);
-	if (args.includes("up") && process.env.FAIL_PREVIEW_UP === "1") process.exit(17);
-	if (args.includes("port")) console.log("127.0.0.1:4567");
+if (tool === "portless" && args[0] === "--name") {
+	if (process.env.FAIL_PREVIEW_START === "1") process.exit(17);
+	const command = args.slice(args.indexOf("--") + 1);
+	const result = spawnSync(command[0], command.slice(1), {
+		stdio: "inherit",
+		env: {
+			...process.env,
+			PORT: "4567",
+		},
+	});
+	process.exit(result.status ?? 13);
 }
 
-if (tool === "portless" && args[0] === "alias" && args[1] === process.env.FAIL_PREVIEW_ALIAS)
-	process.exit(17);
+if (tool === "srvx" && process.env.FAIL_PREVIEW_SERVER === "1") process.exit(17);
 
-if (tool === "portless" && args[0] === "get") console.log("https://serakki.localhost:1355");
+if (tool === "portless" && args[0] === "get")
+	console.log(
+		process.env.FAIL_PREVIEW_ORIGIN === "1"
+			? "http://serakki.localhost:1355"
+			: "https://serakki.localhost:1355",
+	);
 
 if (tool === "terraform" && args.includes("output")) {
 	if (args.at(-1) === "api") {
@@ -278,7 +304,13 @@ if (tool === "vite") {
 	if (target === "migration") {
 		writeFileSync(
 			join(output, "migrate.mjs"),
-			process.env.FAIL_LOCAL_MIGRATION === "1" ? "process.exit(17);" : "process.exit(0);",
+			`import { appendFileSync } from "node:fs";
+const names = ${JSON.stringify(names)};
+appendFileSync(process.env.SERAKKI_INFRA_FIXTURE + "/calls.jsonl", JSON.stringify({
+  args: ["migration"],
+  env: Object.fromEntries(names.filter(name => process.env[name] !== undefined).map(name => [name, process.env[name]]))
+}) + "\\n");
+process.exit(${process.env.FAIL_LOCAL_MIGRATION === "1" ? 17 : 0});`,
 		);
 	} else {
 		writeFileSync(join(output, "index.html"), "<html></html>");
