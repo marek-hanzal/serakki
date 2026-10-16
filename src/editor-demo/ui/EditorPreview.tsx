@@ -1,6 +1,3 @@
-import { Hydrate } from "@tanstack/react-start";
-import { media } from "@tanstack/react-start/hydration";
-import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { EditorDemo } from "~/editor-demo/ui/EditorDemo";
 
 export function EditorPreview() {
@@ -9,9 +6,7 @@ export function EditorPreview() {
 			className="authoring-screen"
 			data-ui="EditorPreview"
 		>
-			<Hydrate when={media(desktopMediaQuery)}>
-				<EditorDemo />
-			</Hydrate>
+			<EditorDemo />
 		</figure>
 	);
 }

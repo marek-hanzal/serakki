@@ -4,9 +4,7 @@ import { SerakkiExperience } from "~/site-home/ui/SerakkiExperience";
 import { FurtherExperiments } from "~/site-home/ui/FurtherExperiments";
 import { HomeStory } from "~/site-home/ui/HomeStory";
 import { AgentInvitation } from "~/site-home/ui/AgentInvitation";
-import { Hydrate } from "@tanstack/react-start";
-import { media } from "@tanstack/react-start/hydration";
-import { desktopMediaQuery, useDesktopViewport } from "~/ui/ui/useDesktopViewport";
+import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { useCallback, useState } from "react";
 import { ProductionDemo } from "~/production-demo/ui/ProductionDemo";
@@ -44,9 +42,7 @@ function DesktopHomeContent() {
 					<HomeStory story="making" />
 				</div>
 				<div className="making-workbench">
-					<Hydrate when={media(desktopMediaQuery)}>
-						<ProductionDemo onStartFn={healBearFn} />
-					</Hydrate>
+					<ProductionDemo onStartFn={healBearFn} />
 					<MakingBear healed={bearHealed} />
 				</div>
 			</section>

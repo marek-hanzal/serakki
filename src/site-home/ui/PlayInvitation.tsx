@@ -1,5 +1,3 @@
-import { Hydrate } from "@tanstack/react-start";
-import { media } from "@tanstack/react-start/hydration";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { BoardDemo } from "~/board-demo/ui/BoardDemo";
 import {
@@ -7,7 +5,6 @@ import {
 	readWebsiteResourceUrlFn,
 } from "~/site-playground/config/websitePlayground";
 import { ScrollArtwork } from "~/scroll-artwork/ui/ScrollArtwork";
-import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { buildingVariants, companionVariants, cropVariants } from "~/site-home/config/homeArtwork";
 import { SceneEdges } from "~/site-home/ui/SceneEdges";
 import { HomeStory } from "~/site-home/ui/HomeStory";
@@ -148,9 +145,7 @@ export function PlayInvitation() {
 					>
 						<span>01</span> Your first move.
 					</div>
-					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo demo="home-01" />
-					</Hydrate>
+					<BoardDemo demo="home-01" />
 				</div>
 				<div className="curiosity-friends">
 					<ScrollArtwork
@@ -166,9 +161,7 @@ export function PlayInvitation() {
 					>
 						<span>02</span> Another possibility.
 					</div>
-					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo demo="home-02" />
-					</Hydrate>
+					<BoardDemo demo="home-02" />
 				</div>
 			</div>
 		</section>

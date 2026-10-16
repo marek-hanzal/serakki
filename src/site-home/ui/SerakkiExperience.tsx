@@ -1,10 +1,7 @@
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "~/scroll-artwork/ui/ScrollArtwork";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { Hydrate } from "@tanstack/react-start";
-import { media } from "@tanstack/react-start/hydration";
 import { BoardDemo } from "~/board-demo/ui/BoardDemo";
-import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { Cog } from "lucide-react";
 
@@ -68,9 +65,7 @@ export function SerakkiExperience() {
 					className="experience-board"
 					id="gameplay"
 				>
-					<Hydrate when={media(desktopMediaQuery)}>
-						<BoardDemo demo="gameplay" />
-					</Hydrate>
+					<BoardDemo demo="gameplay" />
 				</div>
 				<div className="experience-offer">
 					<p className="experience-lead">
