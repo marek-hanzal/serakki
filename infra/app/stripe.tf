@@ -1,4 +1,4 @@
-# The provider reads STRIPE_API_KEY, mapped from SOPS STRIPE_SECRET_KEY by app plan/apply.
+# The provider reads the explicitly supplied SOPS STRIPE_API_KEY; workspace names do not select Stripe modes.
 provider "stripe" {}
 
 locals {

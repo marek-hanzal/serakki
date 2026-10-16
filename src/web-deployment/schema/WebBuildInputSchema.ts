@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
+import { WebDeploymentSchema } from "./WebDeploymentSchema";
 
 const originSchema = z.url().refine((value) => {
 	const url = new URL(value);
@@ -13,10 +14,7 @@ const originSchema = z.url().refine((value) => {
 }, "Expected an HTTP origin without paths or credentials.");
 
 export const WebBuildInputSchema = z.strictObject({
-	environment: z.enum([
-		"dev",
-		"prod",
-	]),
+	environment: WebDeploymentSchema.shape.environment,
 	mode: GameRuntimeEnumSchema,
 	origins: z.strictObject({
 		site: originSchema,

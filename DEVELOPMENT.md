@@ -30,11 +30,11 @@ The last build owns the bytes: do not build/deploy concurrently, and after a
 Terraform build run `argc build-web` again before local preview. Preview does not
 identify or repair a deployment-configured build.
 
-`argc deploy dev|prod` is the hosted deployment entrypoint. Terraform runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
+`argc deploy <workspace>` is the guided hosted deployment entrypoint, including first setup. It prepares that workspace's private age identity, requests missing/rejected account keys, saves them in `infra/secrets.<workspace>.enc.json`, prepares the shared state backend/providers and requested workspace, then runs Terraform mail registration followed by the complete application apply. No credentials fall back to dev, prod or a shared secret file. `argc infra-init <workspace>` performs only the preparation. The supplied `STRIPE_API_KEY` determines the Stripe account/mode independently of the Terraform workspace; setup also preserves and requests `STRIPE_PUBLIC_KEY` for the planned integrated checkout. The complete Terraform graph runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
 
-Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan dev|prod` performs the same compilation and saves a private plan/graph for inspection. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` makes its own current interactive plan and builds once.
+Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` makes its own current interactive plan and builds once.
 
-[`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and dev/prod configuration. The dev deployment is the hosted verification environment. Game and My read the current admitted packs from trusted S3 sources; PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
+[`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Game and My read the current admitted packs from trusted S3 sources; PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
 
 Build and run are explicit separate operations:
 
@@ -47,8 +47,9 @@ argc preview-web
 dev at https://serakki.localhost:1355. Missing server, landing document or SPA
 shell fails with a build instruction before secrets/state access or proxy startup.
 Preview neither builds nor runs migrations. Portless owns the loopback port,
-process lifetime and HTTPS route; only its application child decrypts SOPS and
-reads the configured dev Terraform state. That child receives the deployed dev
+process lifetime and HTTPS route; only its application child decrypts
+`infra/secrets.dev.enc.json` and reads the configured dev Terraform state.
+That child receives the deployed dev
 runtime configuration and opens the prepared Start listener. Portless and
 configured Auth trusted origins are required on macOS; Docker is not used.
 Project/save edits affect dev; the local landing pack stays under `/__packs`.

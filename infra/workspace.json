@@ -19,7 +19,10 @@
 				"enabled": true,
 				"expires_in_minutes": 15,
 				"disable_sign_up": false
-			}
+			},
+			"trusted_origins": [
+				"https://serakki.localhost:1355"
+			]
 		},
 		"dns": {
 			"site": {
@@ -72,7 +75,8 @@
 				"enabled": true,
 				"expires_in_minutes": 15,
 				"disable_sign_up": false
-			}
+			},
+			"trusted_origins": []
 		},
 		"dns": {
 			"site": {

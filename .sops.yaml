@@ -1,3 +1,0 @@
-creation_rules:
-  - path_regex: ^infra/.*\.enc\.json$
-    age: "age1k3js7fupfs9e3gxgwjylsrujxzk7q8m5nyqp0eehk23v99x9tp5q9pkjaq"

@@ -259,7 +259,7 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 
 export namespace prepareWebDeploymentFx {
 	export interface Props {
-		readonly environment: "dev" | "prod";
+		readonly environment: WebDeploymentSchema.Type["environment"];
 		readonly directories: Readonly<Record<keyof WebDeploymentSchema.Type["files"], string>>;
 		readonly programs: Readonly<Record<keyof WebDeploymentSchema.Type["programs"], string>>;
 	}

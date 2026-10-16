@@ -16,14 +16,14 @@ provider "bunnynet" {}
 locals {
   state = jsondecode(file("${path.module}/../backend.json"))
   # Bootstrap inspects the single DNS zone shared by application environments.
-  dns = one(distinct([for config in values(jsondecode(file("${path.module}/../app.json"))) : {
+  dns = one(distinct([for config in values(jsondecode(file("${path.module}/../workspace.json"))) : {
     domain = config.domain
     id     = config.dns_zone_id
   }]))
 }
 
 variable "state_zone_id" {
-  description = "Existing private S3 state zone created by argc infra-bootstrap-create."
+  description = "Private S3 state zone prepared by guided infra-init/deploy."
   type        = number
 }
 

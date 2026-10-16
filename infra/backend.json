@@ -1,4 +1,5 @@
 {
 	"bucket": "serakki-terraform",
-	"region": "de"
+	"region": "de",
+	"zone_id": 1992072
 }

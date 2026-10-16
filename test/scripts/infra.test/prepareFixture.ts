@@ -14,8 +14,11 @@ export const backend = {
 		workspace_key_prefix: "workspaces",
 	},
 };
-const app = {
+const workspaces = {
 	dev: {
+		neon: {
+			org: "fixture-dev-org",
+		},
 		prefix: "fixture",
 		domain: "example.test",
 		dns_zone_id: 925582,
@@ -47,6 +50,9 @@ const app = {
 		},
 	},
 	prod: {
+		neon: {
+			org: "fixture-prod-org",
+		},
 		prefix: "production-fixture",
 		domain: "example.test",
 		dns_zone_id: 925582,
@@ -84,9 +90,15 @@ export const prepareDeployFn = async (root: string) => {
 	await writeFile(join(root, "PRIVACY.md"), "privacy");
 };
 
+export const fixtureIdentityFn = (root: string, environment = "dev") =>
+	`${root}-config/sops/age/serakki.${environment}.agekey`;
+
 export const prepareFixtureFn = async (root: string) => {
 	await mkdir(join(root, "bin"));
 	await mkdir(join(root, "infra/app/.terraform"), {
+		recursive: true,
+	});
+	await mkdir(join(root, "infra/bootstrap/.terraform"), {
 		recursive: true,
 	});
 	await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
@@ -151,9 +163,10 @@ export const prepareFixtureFn = async (root: string) => {
 		JSON.stringify({
 			bucket: "fixture-state",
 			region: "de",
+			zone_id: 7,
 		}),
 	);
-	await writeFile(join(root, "infra/app.json"), JSON.stringify(app));
+	await writeFile(join(root, "infra/workspace.json"), JSON.stringify(workspaces));
 	await writeFile(
 		join(root, "infra/app/.terraform/terraform.tfstate"),
 		JSON.stringify({
@@ -161,22 +174,57 @@ export const prepareFixtureFn = async (root: string) => {
 		}),
 	);
 	await writeFile(
-		join(root, "infra/secrets.enc.json"),
+		join(root, "infra/bootstrap/.terraform/terraform.tfstate"),
 		JSON.stringify({
-			BUNNYNET_API_KEY: "fixture-provider-key",
-			NEON_API_KEY: "fixture-neon-key",
-			RESEND_API_KEY: "fixture-resend-key",
-			STRIPE_SECRET_KEY: "fixture-stripe-secret",
-			STRIPE_PUBLIC_KEY: "fixture-stripe-public",
-			AWS_ACCESS_KEY_ID: "fixture-state",
-			AWS_SECRET_ACCESS_KEY: "fixture-state-secret",
-			AWS_REGION: "de",
-			TF_VAR_state_zone_id: "7",
+			backend: {
+				...backend,
+				config: {
+					...backend.config,
+					key: "bootstrap/terraform.tfstate",
+				},
+			},
 		}),
 	);
+	await writeFile(
+		join(root, ".state-zone.json"),
+		JSON.stringify([
+			{
+				Name: "fixture-state",
+				Id: 7,
+			},
+		]),
+	);
+
+	for (const environment of [
+		"dev",
+		"prod",
+	]) {
+		const prefix = environment === "dev" ? "fixture" : "fixture-prod";
+		await mkdir(join(fixtureIdentityFn(root, environment), ".."), {
+			recursive: true,
+		});
+		await writeFile(
+			fixtureIdentityFn(root, environment),
+			environment === "dev" ? "AGE-SECRET-KEY-FIXTURE\n" : "AGE-SECRET-KEY-PROD-FIXTURE\n",
+		);
+		await writeFile(
+			join(root, `infra/secrets.${environment}.enc.json`),
+			JSON.stringify({
+				BUNNYNET_API_KEY: `${prefix}-provider-key`,
+				NEON_API_KEY: `${prefix}-neon-key`,
+				RESEND_API_KEY: `${prefix}-resend-key`,
+				STRIPE_API_KEY: `${prefix}-stripe-key`,
+				STRIPE_PUBLIC_KEY: `${prefix}-publishable-key`,
+				AWS_ACCESS_KEY_ID: `${prefix}-state`,
+				AWS_SECRET_ACCESS_KEY: `${prefix}-state-secret`,
+				AWS_REGION: "de",
+			}),
+		);
+	}
 	for (const tool of [
 		"npm",
 		"sops",
+		"age-keygen",
 		"terraform",
 		"vite",
 		"tsx",

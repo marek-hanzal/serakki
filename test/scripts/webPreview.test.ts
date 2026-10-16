@@ -5,7 +5,7 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { z } from "zod";
-import { prepareFixtureFn } from "./infra.test/prepareFixture";
+import { fixtureIdentityFn, prepareFixtureFn } from "./infra.test/prepareFixture";
 
 const execFileFn = promisify(execFile);
 const CallSchema = z.object({
@@ -26,12 +26,16 @@ beforeEach(async () => {
 	await writeFile(join(root, ".out/web-build/client/_shell.html"), "prepared app shell");
 	await writeFile(join(root, ".out/web-build/server/index.mjs"), "prepared server");
 });
-afterEach(() =>
-	rm(root, {
+afterEach(async () => {
+	await rm(root, {
 		recursive: true,
 		force: true,
-	}),
-);
+	});
+	await rm(`${root}-config`, {
+		recursive: true,
+		force: true,
+	});
+});
 const runFn = (env: NodeJS.ProcessEnv = {}) => {
 	const child = execFileFn(
 		"bash",
@@ -46,6 +50,8 @@ const runFn = (env: NodeJS.ProcessEnv = {}) => {
 				...env,
 				SERAKKI_MISE_ACTIVE: "1",
 				SERAKKI_INFRA_FIXTURE: root,
+				SOPS_AGE_KEY_FILE: undefined,
+				XDG_CONFIG_HOME: `${root}-config`,
 				PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
 			},
 		},
@@ -86,14 +92,15 @@ const credentialNames = [
 ];
 
 it("runs the prepared application without building or migrating and confines credentials to its server", async () => {
-	const result = await runFn(
-		Object.fromEntries(
+	const result = await runFn({
+		...Object.fromEntries(
 			credentialNames.map((name) => [
 				name,
 				`inherited-${name}`,
 			]),
 		),
-	);
+		TF_WORKSPACE: "prod",
+	});
 	const calls = await callsFn();
 	expect(
 		calls.some(
@@ -101,6 +108,27 @@ it("runs the prepared application without building or migrating and confines cre
 				call.args[0] === "vite" || call.args[0] === "tsx" || call.args[0] === "migration",
 		),
 	).toBe(false);
+	const stateRead = calls.find((call) => call.args.includes("show"));
+	expect(stateRead).toBeDefined();
+	expect(stateRead?.env.TF_WORKSPACE).toBe("dev");
+	expect(stateRead?.env.AWS_ACCESS_KEY_ID).toBe("fixture-state");
+	const sopsCalls = (await readFile(join(root, "sops-calls.jsonl"), "utf8"))
+		.split("\n")
+		.filter(Boolean)
+		.map((line) => JSON.parse(line));
+	expect(sopsCalls.map((call) => call.file)).toEqual([
+		"infra/secrets.dev.enc.json",
+	]);
+	expect(sopsCalls.map((call) => call.key_file)).toEqual([
+		fixtureIdentityFn(root),
+	]);
+	for (const name of [
+		"STRIPE_API_KEY",
+		"STRIPE_PUBLIC_KEY",
+		"STRIPE_SECRET_KEY",
+		"STRIPE_ACCOUNT",
+	])
+		expect(stateRead?.env[name]).toBeUndefined();
 	const listener = calls.find((call) => call.args[0] === "srvx");
 	if (listener === undefined) throw new Error("Missing local preview listener.");
 	expect(listener.args).toEqual([
@@ -188,6 +216,18 @@ it("runs the prepared application without building or migrating and confines cre
 				call.args.includes("activate") ||
 				call.args.includes("stop"),
 		),
+	).toBe(false);
+});
+
+it("refuses a missing dev secret file even when production credentials exist", async () => {
+	await rm(join(root, "infra/secrets.dev.enc.json"));
+	await expect(
+		runFn({
+			TF_WORKSPACE: "prod",
+		}),
+	).rejects.toThrow();
+	expect(
+		(await callsFn()).some((call) => call.args.includes("show") || call.args[0] === "srvx"),
 	).toBe(false);
 });
 

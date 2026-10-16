@@ -10,6 +10,12 @@ afterEach(async () => {
 });
 
 describe("Terraform publication admission", () => {
+	it("retains a newly configured workspace's identity through publication admission", async () => {
+		fixture = await createFixtureFn();
+		const deployment = await fixture.prepareFn("beta");
+		expect(deployment.environment).toBe("beta");
+	});
+
 	it("admits exact body hashes, encoded project ownership for the original compiler outputs", async () => {
 		fixture = await createFixtureFn();
 		const deployment = await fixture.prepareFn();

@@ -16,15 +16,15 @@ deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns
 
 | Owner | Contract |
 | --- | --- |
-| [`backend.json`](backend.json), [`bootstrap/main.tf`](bootstrap/main.tf) | Private S3 state bucket/region; bootstrap imports that existing bucket in workspace `default` and reads the existing DNS zone. |
-| [`app.json`](app.json), [`app/main.tf`](app/main.tf) | Complete `dev`/`prod` settings and exact provider constraints; each consumer selects one environment. Bootstrap and zone-wide audit require the same DNS zone in both blocks. |
+| [`backend.json`](backend.json), [`bootstrap/main.tf`](bootstrap/main.tf) | Shared private S3 state bucket/region and nonsecret `zone_id` binding; bootstrap imports that existing bucket in workspace `default` and reads the existing DNS zone. |
+| [`workspace.json`](workspace.json), [`app/main.tf`](app/main.tf) | Complete settings for each named workspace and exact provider constraints; each consumer selects one configured entry. Environment policy, including `auth.trusted_origins`, is explicit configuration. Bootstrap and zone-wide audit require the same DNS zone across entries. |
 | [`app/storage.tf`](app/storage.tf), [`app/dns.tf`](app/dns.tf) | Storage, CDN, hostnames and DNS; resource IDs/targets come from Terraform rather than copied credentials or CDN names. |
 | [`app/publication.tf`](app/publication.tf) | Admitted static file sets, receipt/metadata/HTML dependency barriers, native Bunny purge actions and filtered project cleanup. |
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Neon Auth/SMTP settings. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, managed Auth enablement, API deployment/domain and migration ordering. |
 | [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources for `serakki-mini`, `serakki` and `studio`. |
 | [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json), [`provider/s3sync.json`](provider/s3sync.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
-| [`secrets.example.json`](secrets.example.json), [`.sops.yaml`](../.sops.yaml) | Credential names and public age recipients; secret values belong only in SOPS ciphertext/private state. |
+| [`secrets.example.json`](secrets.example.json), `secrets.<workspace>.enc.json` | Credential names and each workspace's complete independent ciphertext; its SOPS metadata records the recipient derived from that workspace's private age identity. Secret values belong only in SOPS ciphertext/private state. |
 
 Application workspaces own all website/API/mail DNS records except existing
 `google-site-verification=` TXT records. Zone settings and nameservers stay
@@ -145,71 +145,127 @@ The account prefix owns user files under the local namespaces `game/saves`,
 are absent from SQL. The pre-release deployment targets a fresh database baseline,
 without compatibility readers or removal migrations.
 
-## Local setup and first bootstrap
+## Guided setup and deployment
 
-On a new checkout, install the pinned tools and project dependencies:
+Install the pinned tools and project dependencies with `mise install`. Its
+postinstall hook runs `argc install`; see [setup details](../DEVELOPMENT.md).
+The account, domain and DNS zone in `workspace.json` must already identify the intended
+Bunny/Neon installation. The wizard prepares local tooling and the state backend;
+it does not register a domain or change registrar nameservers.
 
-```sh
-mise install
-```
-
-The mise postinstall hook runs `argc install`, installing JavaScript dependencies
-and the available host provider binaries. This creates no cloud resources and
-needs no provider source checkout or Go. See [setup details](../DEVELOPMENT.md)
-for direct installation and mise hook failure behavior.
-For an existing installation, restore the private age identity before using SOPS;
-keep the existing backend and ciphertext. Only a genuinely new backend uses:
-
-```sh
-argc infra-bootstrap-create
-argc infra-secrets-init
-argc infra-secrets-edit
-argc infra-bootstrap-init
-argc infra-bootstrap-plan
-argc infra-bootstrap-apply
-```
-
-The Bunny CLI profile must already target the intended account. `create` makes
-only the private S3 state zone and is the single exception to Terraform resource
-creation: the backend must exist before initialization. Bootstrap apply imports
-it and reads DNS; it does not recreate either. Missing storage with existing
-metadata/secrets is a recovery case, not permission to create an empty backend.
-
-`infra-secrets-init` prompts privately for Bunny, Neon and full-access Resend keys,
-fetches/checks the state zone's S3 credentials, and encrypts them. Add the Stripe
-entries through `infra-secrets-edit` before a complete application plan/apply.
-Initialization never overwrites existing ciphertext.
-
-Before the first deployment of each environment, run `argc infra-init <environment>`, then use the deployment workflow below.
-Init installs the backend/providers, creates/selects the explicit workspace, and
-interactively applies only the Resend domain/key resources. Registration must
-happen before a complete plan can know the returned DNS cardinality.
-
-## Routine deployment
+The ordinary entrypoint works on a fresh checkout, including a new state backend:
 
 ```sh
 argc deploy dev
 ```
 
-Use `prod` for production. The wrapper selects the workspace, admits the backend and pinned provider bytes, supplies an explicit local toolchain environment, and starts interactive Terraform apply. Terraform invokes the compiler during plan from known configuration; the compiler builds each configured game once, prepares the website, compiles Start/migration and returns admitted original-file inventories as public JSON. HCL owns source/channel selection, origins, Site/CDN placement, the deterministic API ZIP and all remote lifecycle. Builds receive no cloud credentials. There is no destroy command, auto-approve or `prevent_destroy` policy: inspect the plan, including deliberate deletions, before confirming it.
+Use `prod` for production. Both commands accept an explicitly configured workspace,
+not a hardcoded dev/prod pair. To prepare the same prerequisites without deploying
+application services or content, run `argc infra-init <workspace>`. Neither command
+requires a prior Bunny CLI login, hand-edited secret file or separate bootstrap
+commands. Both perform the same guided preparation:
 
-`argc infra-plan <environment>` performs the same build and saves an ignored private binary plan and DOT graph under `.out/terraform/`, without uploading, purging or executing migrations. The build can repeat for every plan. Stable output bytes/configuration and no remote drift produce `No changes`; no source-tree watcher or additional build cache is required. Applying a saved plan does not rebuild and requires its artifacts to remain unchanged; do not overwrite the shared web output before apply. `argc deploy` creates its own current interactive plan, with one compiler invocation.
+1. Verify the pinned host provider bytes, installing or repairing them from
+   verified release assets when needed. Reject a mismatched existing backend.
+2. Prepare this workspace's private age identity. Existing workspace ciphertext
+   with a missing local key requires restoration through hidden input; setup
+   verifies the key against that ciphertext before saving it. A workspace without
+   ciphertext generates its own missing identity even when sibling identities exist.
+3. Read only `infra/secrets.<workspace>.enc.json` and request missing account keys:
+   Bunny, Neon, full-access Resend, the Stripe server API key, and its publishable key.
+   A new workspace starts with no credentials; setup never copies another
+   workspace's values or falls back to a shared secret file.
+   Read-only API checks reject invalid keys; HTTP 401/403 asks for a replacement.
+   Network/service failures stop without treating a valid key as revoked.
+   The final key-selection prompt also supports rotating a still-valid key.
+   The publishable key is stored directly; it cannot authenticate management API probes.
+4. Find or create the shared private S3 state zone, atomically record its nonsecret
+   numeric `zone_id` in `infra/backend.json`, and save the fetched S3 credentials
+   only in this workspace's SOPS file. A missing/different previously bound zone,
+   or an initialized backend without its binding, requires recovery: initialization
+   never substitutes an empty backend.
+5. Initialize the bootstrap backend and run its Terraform apply in `default`,
+   admitting the state zone and configured existing DNS zone. Then initialize
+   the application backend and create/select the requested workspace.
+
+Accepted keys are encrypted, checked and atomically saved individually; interrupted
+setup can resume without recopying them. Before saving a replacement Bunny key,
+setup checks that it still admits the original bound state-zone identity; a valid
+key for another account cannot overwrite the stored working key. Repeated setup reuses the existing identity,
+state zone and workspace. Unchanged keys/S3 credentials do not rewrite ciphertext.
+Rotations and writes affect only the selected workspace's secret file. All keys,
+including Bunny, Neon and Resend, are requested independently for a new workspace;
+the operator may intentionally supply the same account key. Each workspace's
+Bunny key must admit the shared state zone before setup can continue.
+All Terraform changes retain the normal interactive plan review; no auto-approve
+is added. The state-zone creation response and S3 credentials are never printed.
+Creating that zone through Bunny CLI is the sole resource-creation exception:
+Terraform needs its remote backend before it can manage the imported zone.
+
+To add `beta`, first add a complete `beta` object to `infra/workspace.json`: deployment
+prefix/domain, DNS names/zone, regions, Neon organization, mail and Auth settings.
+Choose distinct application hostnames for the new workspace. Commands require a
+safe lowercase workspace name present in that file and reject Terraform's reserved
+`default` workspace. Unknown names fail before secrets or cloud access and list
+the available configured workspaces. Then run `argc deploy beta`, or `argc infra-init beta` to stop
+after preparation. The guide requests beta's keys, creates its encrypted file and
+initializes/selects its Terraform workspace. Configuration and credentials are
+never inferred or cloned from dev/prod; the existing state bucket remains shared.
+
+After preparation, `deploy` performs two application Terraform apply phases:
+
+1. Register/reconcile `resend_domain.mail` and `resend_api_key.auth` through a
+   targeted apply. Resend owns the number and selector names of its returned DNS
+   records; this phase makes the complete set available for the full plan.
+2. Apply the complete application graph, including every returned mail DNS record,
+   verification, storage/CDN, Auth, API, Stripe products and publication.
+
+The preparatory apply also runs on repeated deployment, allowing Resend DNS drift
+and changed settings to reach the next full plan. It prepares no application/game
+build and publishes no DNS. `infra-init` performs neither application apply phase.
+The full graph runs one credential-free compiler during plan, using explicit
+origins, mode and source projects. The compiler builds each configured game once,
+prepares the website, compiles Start/migration and returns admitted original-file
+inventories as public JSON. HCL owns placement and all application deployment
+ordering; the wrapper contains no mail/DNS publication API calls.
+
+Stable output/configuration and no remote drift produce no deployment writes or
+purges, although setup checks and Terraform plans repeat. There is no destroy
+command, auto-approve or `prevent_destroy` policy: inspect each Terraform plan,
+including deliberate deletions, before confirming it.
+
+`argc infra-plan <workspace>` remains read-only with respect to cloud resources.
+It requires an initialized workspace and a Stripe key, compiles the
+full graph and saves an ignored private plan/DOT graph under `.out/terraform/`.
+The first full plan needs Resend registration from `deploy`; it does not silently
+apply mail resources. Applying a saved plan does not rebuild and requires its
+artifacts to remain unchanged; do not overwrite the shared web output before apply.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
 workspace signing secret reach only the API. Managed Auth enables account entry;
 its verified identity selects the user's isolated storage prefix.
-Auth settings and exact trusted origins come from the environment configuration
-and HCL. Dev additionally trusts the declared HTTPS root preview origin;
-production receives no local origins. Removing Auth configuration releases its
+Auth settings and exact additional trusted origins come from workspace configuration:
+`auth.trusted_origins` explicitly contains `https://serakki.localhost:1355` for dev
+and an empty array for prod. Terraform adds the workspace's site and API origins;
+it does not infer additional origins or environment policy from workspace names.
+Removing Auth configuration releases its
 management without resetting remote settings or deleting users; the separate
 Auth resource owns enablement.
 
-Stripe's secret key determines the account and mode; commands do not validate
-its owner or test/live prefix. Plan/apply maps SOPS `STRIPE_SECRET_KEY` to the
-provider's `STRIPE_API_KEY` only in the Terraform child. The publishable key is
-currently unused. Each workspace has separate product IDs; prices, Checkout,
-fulfillment, webhooks and tax setup remain application/payment work. Builds,
-publication admission and web preview receive no Stripe credentials.
+Each workspace's SOPS file stores its own `STRIPE_API_KEY`, passed directly to the
+provider only for that workspace. The supplied key determines the Stripe account
+and mode; workspace names do not assign sandbox/live meaning to that key. The
+wizard checks API access, not account ownership or a key prefix. A
+restricted key with product read/write permissions is sufficient; the operator
+chooses the key. Inherited Stripe overrides are cleared before loading SOPS.
+That file's `STRIPE_PUBLIC_KEY` stores the supplied publishable key for the planned
+integrated Checkout Sessions/Elements frontend. Setup preserves it when any other key changes
+and supports separate rotation through `stripe-public`. Terraform and the existing
+preview/build processes do not receive it; wiring it into the future checkout is
+application work. Setup never infers either key from workspace names or deletes
+other saved entries. Each workspace has separate product IDs; prices,
+Checkout, fulfillment, webhooks and tax setup remain application/payment work.
+Builds, publication admission and web preview receive no Stripe credentials.
 
 [`stripe.json`](stripe.json) feeds the existing `stripe_product.license` resources
 directly. Product keys are stable license identities; `metadata.license` must match
@@ -265,7 +321,8 @@ configuration is cleared.
 To change a pin, publish a new immutable provider release, update its manifest
 and exact HCL constraint, then run `argc infra-provider-install` and
 `argc infra-lock`. Review/commit both lockfiles and the manifest/HCL together;
-run `argc infra-init <environment>` before plan/apply in each initialized checkout.
+the next `argc deploy <workspace>` prepares the updated provider/backend setup automatically;
+`argc infra-init <workspace>` can perform that preparation separately.
 `infra-lock` selects exact constraints directly through `terraform providers lock`
 in isolated roots, without backend initialization or provider execution. A changed
 exact version replaces only that provider's lock entry. Native Terraform verifies
@@ -321,12 +378,12 @@ four-second handler budget fits inside Neon's five-second per-attempt timeout an
 webhook, database state or queue. Removing the Terraform webhook disables it before
 handler teardown and resumes managed mail delivery.
 
-Repeat `infra-init` when changing domain settings, repairing Console-side drift
-or replacing a domain, then inspect the complete plan/apply. Routine unchanged
-domains go directly through deploy.
+The preparatory Terraform phase in `deploy` reconciles changed domain settings,
+Console-side drift and domain replacement before the complete plan/apply.
+Unchanged domains produce no mail-registration writes.
 
 To import an existing DNS record into Terraform state, use `argc infra-dns-import
-<environment> <exact resource address> <record ID>`; it passes Bunny's native
+<workspace> <exact resource address> <record ID>`; it passes Bunny's native
 `zoneID|recordID` identity. Record type changes replace records. Preserve Google
 verification TXT records.
 A normal plan/apply restores missing managed records; unmanaged records have no
@@ -387,32 +444,52 @@ Publication is coordinated across hosts, not atomic. My and cloud Game read the 
 
 ## Credentials, state and recovery
 
-SOPS encrypts `infra/secrets.enc.json` for the public recipient in `.sops.yaml`.
-The private age identity defaults to
-`${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/serakki.agekey`; an explicit
-`SOPS_AGE_KEY_FILE` must reference an existing absolute path outside the repository.
-Back it up privately and restore it on future checkouts; do not generate a new
-identity when the recipient/ciphertext already exists. Commit only ciphertext and
-public recipients. Rotate with `argc infra-secrets-edit`; SOPS owns its temporary
-decrypted editor file through `SOPS_EDITOR`/`EDITOR`.
+SOPS encrypts each `infra/secrets.<workspace>.enc.json` using the public recipient
+derived from that workspace's private age identity and passed explicitly through
+`--age`. Its own SOPS metadata retains that recipient; encryption never falls
+back to a shared recipient or another workspace's identity. Every file owns the
+full Bunny/Neon/Resend/Stripe API and Stripe
+publishable key set, plus credentials for the shared S3 backend. `dev`, `prod` and
+additional configured workspaces never read each other's secret files. There is
+no shared `secrets.enc.json` fallback. The shared backend's numeric zone identity
+belongs in `infra/backend.json`, not in credentials or a `TF_VAR_state_zone_id` entry.
+Each private age identity defaults to
+`${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/serakki.<workspace>.agekey`; an explicit
+`SOPS_AGE_KEY_FILE` must use an absolute path outside the repository.
+Back up each key privately. An operator may explicitly point multiple workspaces
+at the same key, but the default paths and key admission remain independent.
+Guided setup restores a missing identity for existing workspace ciphertext through
+hidden input and verifies decryption before saving. It never generates a replacement
+over that ciphertext. A workspace without ciphertext generates its own missing
+identity; sibling secret files or keys do not change this decision. Commit only ciphertext,
+never private identities. Guided `infra-init`/`deploy` support API-key rotation
+without a file editor.
+`argc infra-secrets-edit <workspace>` remains an advanced direct SOPS editor for
+that workspace's file; SOPS owns its temporary decrypted file through
+`SOPS_EDITOR`/`EDITOR`.
 
 Keys flow through pipes/process environments, not arguments, plaintext tfvars,
 dotenv or logs. S3 application passwords are generated into sensitive state, not
 copied into SOPS. Managed Auth needs no self-hosted `BETTER_AUTH_SECRET`. Database,
 OAuth, session and storage secrets never belong in frontend builds. The Bunny CLI
-profile is used only for state-zone creation/lookup; ordinary operations use SOPS.
+receives the explicitly admitted SOPS account key for state-zone operations,
+so no stored CLI profile is required.
 
-Commands require explicit `dev` or `prod`; only init creates workspaces.
+Commands require an explicit, safe lowercase workspace configured in `workspace.json`;
+guided init/deploy create missing workspaces. Preview remains explicitly dev-only
+and loads only `infra/secrets.dev.enc.json`.
 Backend admission checks bucket, key, region, S3 endpoint and workspace prefix.
 Inherited AWS settings, Terraform debug logging and injected CLI flags are cleared
 before credentials load. State keys are `bootstrap/terraform.tfstate` and
-`workspaces/<environment>/app/terraform.tfstate`; workspaces separate ownership,
-not account permissions. States share backend credentials.
+`workspaces/<workspace>/app/terraform.tfstate`; workspaces separate application
+ownership, not account permissions. Each secret file carries its admitted backend
+credentials; all states still share one bucket, and its credentials do not enforce
+workspace isolation. Never treat Terraform workspaces as an account security boundary.
 
 Run only one Terraform operation at a time across all checkouts/machines.
 `use_lockfile = true` detects an existing lock, but Bunny conditional writes do
 not provide a reliable distributed mutex. For an interrupted operation, first
-verify it has stopped, then use `argc infra-unlock <environment> <lock UUID>` with
+verify it has stopped, then use `argc infra-unlock <workspace> <lock UUID>` with
 the exact diagnostic UUID and Terraform's interactive prompt.
 
 State contains passwords even when marked sensitive. SOPS protects its credential
@@ -425,7 +502,7 @@ remain Terraform-owned.
 ## Formatting and development verification
 
 `argc format` includes Terraform formatting; file/directory filters retain their
-scope. `argc infra-plan <environment>` prepares the reviewable infrastructure and
+scope. `argc infra-plan <workspace>` prepares the reviewable infrastructure and
 publication plan. The dev deployment owns verification of actual provider, TLS,
 CDN, managed Auth and application behavior. Command/install admission regressions
 remain ordinary TypeScript tests under `test/scripts/`.

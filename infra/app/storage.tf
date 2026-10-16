@@ -11,8 +11,8 @@ resource "bunnynet_storage_zone" "app" {
 
   lifecycle {
     precondition {
-      condition     = contains(["dev", "prod"], terraform.workspace)
-      error_message = "Application infrastructure requires the dev or prod workspace."
+      condition     = terraform.workspace != "default" && can(regex("^[a-z][a-z0-9-]*$", terraform.workspace)) && contains(keys(jsondecode(file("${path.module}/../workspace.json"))), terraform.workspace)
+      error_message = "Application infrastructure requires a named workspace configured in workspace.json."
     }
   }
 }

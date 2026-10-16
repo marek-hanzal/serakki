@@ -946,9 +946,9 @@ _web_local_environment() {
 	export SERAKKI_HOST=cloud SERAKKI_WEB_ENVIRONMENT=local
 	export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
 	export SERAKKI_ASSET_ORIGIN="$SERAKKI_APP_ORIGIN"
-	domain="$(jq -er '.dev.domain' infra/app.json)" || return $?
+	domain="$(jq -er '.dev.domain' infra/workspace.json)" || return $?
 	for target in public premium community; do
-		name="$(jq -er --arg target "$target" '.dev.dns[$target].name' infra/app.json)" || return $?
+		name="$(jq -er --arg target "$target" '.dev.dns[$target].name' infra/workspace.json)" || return $?
 		origin="https://$name.$domain"
 		case "$target" in
 			public) export SERAKKI_PUBLIC_ORIGIN="$origin" ;;
@@ -980,7 +980,7 @@ build-web() (
 preview-web() (
 	_infra_no_arguments preview-web "$@"
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
-	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key file
+	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id file
 	for file in .out/web-build/server/index.mjs .out/web-build/client/index.html .out/web-build/client/_shell.html; do
 		if [[ ! -f "$file" ]]; then
 			echo "Missing prepared web application: $file. Run argc build-web first." >&2
@@ -1026,12 +1026,13 @@ on run arguments
 end run
 APPLESCRIPT
 	fi
-	exec sops exec-env --same-process infra/secrets.enc.json 'exec bash -c _web_preview_app'
+	exec sops exec-env --same-process infra/secrets.dev.enc.json 'exec bash -c _web_preview_app'
 }
 
 _web_preview_app() {
 	set -euo pipefail
 	set +x
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	local runtime name value
 	_web_local_environment
 	export APP_ENV=dev
@@ -1055,174 +1056,240 @@ _web_preview_app() {
 	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/client" "$PWD/.out/web-build/server/index.mjs"
 }
 
-# @cmd Create the private S3 zone required before Terraform backend initialization
-infra-bootstrap-create() (
-	_infra_no_arguments infra-bootstrap-create "$@"
-	local _infra_dir _infra_bucket _infra_region _infra_key zone_id
-	_infra_prepare bootstrap || return $?
-	zone_id="$(_infra_state_zone_id)"
-	if [[ -n "$zone_id" ]]; then
-		printf 'State zone already exists: %s (ID %s)\n' "$_infra_bucket" "$zone_id"
+_infra_write_secrets() (
+	local encrypted recipients
+	recipients="$(age-keygen -y "$SOPS_AGE_KEY_FILE")" || return $?
+	encrypted="$(mktemp infra/.secrets.enc.XXXXXX)"
+	trap 'rm -f -- "$encrypted"' EXIT
+	printf '%s' "$_infra_secrets" | sops --config /dev/null encrypt --age "$recipients" --filename-override "infra/secrets.$environment.enc.json" >"$encrypted" || return $?
+	sops decrypt --input-type json --output-type json "$encrypted" >/dev/null || return $?
+	mv "$encrypted" "infra/secrets.$environment.enc.json"
+)
+
+_infra_setup_identity() {
+	local identity
+	_infra_sops_identity || return $?
+	if [[ -f "$SOPS_AGE_KEY_FILE" ]]; then
 		return
 	fi
-	if [[ -e "$_infra_dir/.terraform/terraform.tfstate" || -e infra/secrets.enc.json ]]; then
-		echo 'State zone missing but bootstrap metadata or secrets exist. Recover the original backend.' >&2
-		return 1
+	if [[ -e "infra/secrets.$environment.enc.json" ]]; then
+		printf 'Restore the age private key for workspace %s (hidden input): ' "$environment" >&2
+		IFS= read -rs identity || { printf '\nAn existing age private key is required.\n' >&2; return 1; }
+		printf '\n' >&2
+		if [[ -z "$identity" ]]; then echo 'An existing age private key is required.' >&2; return 1; fi
+		# Admit this workspace's ciphertext before publishing its restored identity.
+		SOPS_AGE_KEY="$identity" SOPS_AGE_KEY_FILE=/dev/null sops decrypt "infra/secrets.$environment.enc.json" >/dev/null || return $?
+		mkdir -p "$(dirname "$SOPS_AGE_KEY_FILE")" || return $?
+		printf '%s\n' "$identity" >"$SOPS_AGE_KEY_FILE" || return $?
+		chmod 600 "$SOPS_AGE_KEY_FILE" || return $?
+	else
+		mkdir -p "$(dirname "$SOPS_AGE_KEY_FILE")" || return $?
+		age-keygen -o "$SOPS_AGE_KEY_FILE" || return $?
 	fi
-	printf 'Creating private S3 state zone: %s (%s)\n' "$_infra_bucket" "$_infra_region"
-	# The creation response can contain passwords; never publish it to the terminal.
-	bunny storage zones create "$_infra_bucket" --region "$(printf '%s' "$_infra_region" | tr '[:lower:]' '[:upper:]')" \
-		--tier hdd --s3 --no-pull-zone --no-link --force --profile "${BUNNYNET_PROFILE:-default}" --output json >/dev/null
-)
+}
 
-# @cmd Encrypt a supplied Bunny API key and import the state zone's S3 credentials
-infra-secrets-init() (
-	_infra_no_arguments infra-secrets-init "$@"
-	set +x
-	umask 077
-	local _infra_bucket _infra_region zone_id recipients encrypted
-	if [[ -e infra/secrets.enc.json ]]; then
-		echo 'Secrets already exist. Use argc infra-secrets-edit.' >&2
+_infra_admit_bunny_account() {
+	local bound zone_id
+	bound="$_infra_zone_id"
+	if [[ -z "$bound" && ! -e infra/bootstrap/.terraform/terraform.tfstate && ! -e infra/app/.terraform/terraform.tfstate ]]; then return; fi
+	if [[ -z "$bound" ]]; then
+		echo 'Existing backend has no configured state-zone identity. Restore infra/backend.json before replacing the Bunny key.' >&2
 		return 1
 	fi
-	if [[ -n "${SOPS_AGE_KEY_FILE:-}" && ! -f "$SOPS_AGE_KEY_FILE" ]]; then
-		echo 'SOPS_AGE_KEY_FILE must point to an existing private age identity.' >&2
+	zone_id="$(_infra_state_zone_id)" || return $?
+	if [[ "$zone_id" != "$bound" ]]; then
+		echo 'Bunny key does not admit the original state zone. Stored credentials are unchanged.' >&2
 		return 1
 	fi
-	_infra_sops_identity || return $?
-	if [[ ! -f "$SOPS_AGE_KEY_FILE" && -e .sops.yaml ]]; then
-		echo 'Restore the existing Serakki age identity before initializing secrets.' >&2
-		return 1
+}
+
+_infra_setup_key() {
+	local name="$1" label="$2" url="$3" header="$4" key status
+	key="$(jq -er --arg name "$name" '.[$name] // "" | select(type == "string")' <<<"$_infra_secrets")" || return $?
+	while :; do
+		if [[ -z "$key" ]]; then
+			printf '%s (hidden input): ' "$label" >&2
+			IFS= read -rs key || { printf '\nMissing %s.\n' "$label" >&2; return 1; }
+			printf '\n' >&2
+			if [[ -z "$key" ]]; then continue; fi
+		fi
+		# Publishable keys configure Stripe.js; they cannot authorize management API probes.
+		if [[ -z "$url" ]]; then break; fi
+		# curl receives credentials only on stdin; neither API bodies nor keys enter diagnostics.
+		status="$(printf 'header = %s\n' "$(printf '%s%s' "$header" "$key" | jq -Rs .)" |
+			curl -q --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 \
+				--config - --url "$url" --output /dev/null --write-out '%{http_code}')" || return $?
+		case "$status" in
+			2??) break ;;
+			401|403) printf '%s was rejected (HTTP %s). Paste a replacement with the required permissions.\n' "$label" "$status" >&2; key= ;;
+			*) printf 'Cannot validate %s (HTTP %s); stored credentials are unchanged.\n' "$label" "$status" >&2; return 1 ;;
+		esac
+	done
+	if [[ "$(jq -r --arg name "$name" '.[$name] // ""' <<<"$_infra_secrets")" != "$key" ]]; then
+		# Account-key rotation must retain access to the original backend before persistence.
+		if [[ "$name" == BUNNYNET_API_KEY ]]; then BUNNYNET_API_KEY="$key" _infra_admit_bunny_account || return $?; fi
+		_infra_secrets="$(SERAKKI_SETUP_KEY="$key" jq --arg name "$name" '.[$name] = env.SERAKKI_SETUP_KEY' <<<"$_infra_secrets")" || return $?
+		_infra_write_secrets || return $?
 	fi
-	_infra_state_config || return $?
-	_infra_environment
-	read -rs -p 'Bunny account API key: ' BUNNYNET_API_KEY
-	printf '\n'
-	: "${BUNNYNET_API_KEY:?Bunny account API key is required}"
+}
+
+_infra_setup_credentials() {
+	local org selection name label url header
+	_infra_setup_identity || return $?
+	_infra_secrets='{}'
+	if [[ -e "infra/secrets.$environment.enc.json" ]]; then
+		_infra_secrets="$(sops decrypt "infra/secrets.$environment.enc.json" | jq -e 'select(type == "object")')" || return $?
+	fi
+	org="$(jq -er --arg environment "$environment" '.[$environment].neon.org' infra/workspace.json)" || return $?
+	_infra_setup_key BUNNYNET_API_KEY 'Bunny account API key' 'https://api.bunny.net/storagezone' 'AccessKey: ' || return $?
+	_infra_setup_key NEON_API_KEY 'Neon organization API key' "https://console.neon.tech/api/v2/projects?org_id=$org" 'Authorization: Bearer ' || return $?
+	_infra_setup_key RESEND_API_KEY 'Resend full-access API key' 'https://api.resend.com/domains' 'Authorization: Bearer ' || return $?
+	_infra_setup_key STRIPE_API_KEY 'Stripe API key' 'https://api.stripe.com/v1/products?limit=1' 'Authorization: Bearer ' || return $?
+	_infra_setup_key STRIPE_PUBLIC_KEY 'Stripe publishable key' '' '' || return $?
+	# Rotation is part of this same guided command, including still-valid keys.
+	while :; do
+		printf 'Update a saved key? [bunny/neon/resend/stripe/stripe-public; Enter to continue]: ' >&2
+		IFS= read -r selection || selection=
+		case "$selection" in
+			'') return ;;
+			bunny) name=BUNNYNET_API_KEY; label='Bunny account API key'; url='https://api.bunny.net/storagezone'; header='AccessKey: ' ;;
+			neon) name=NEON_API_KEY; label='Neon organization API key'; url="https://console.neon.tech/api/v2/projects?org_id=$org"; header='Authorization: Bearer ' ;;
+			resend) name=RESEND_API_KEY; label='Resend full-access API key'; url='https://api.resend.com/domains'; header='Authorization: Bearer ' ;;
+			stripe) name=STRIPE_API_KEY; label='Stripe API key'; url='https://api.stripe.com/v1/products?limit=1'; header='Authorization: Bearer ' ;;
+			stripe-public) name=STRIPE_PUBLIC_KEY; label='Stripe publishable key'; url=; header= ;;
+			*) echo 'Choose bunny, neon, resend, stripe, stripe-public or press Enter.' >&2; continue ;;
+		esac
+		_infra_secrets="$(jq --arg name "$name" 'del(.[$name])' <<<"$_infra_secrets")" || return $?
+		_infra_setup_key "$name" "$label" "$url" "$header" || return $?
+	done
+}
+
+_infra_setup_state() {
+	local zone_id bound credentials updated
 	export BUNNYNET_API_KEY
-	read -rs -p 'Neon organization API key: ' NEON_API_KEY
-	printf '\n'
-	: "${NEON_API_KEY:?Neon organization API key is required}"
-	export NEON_API_KEY
-	read -rs -p 'Resend full-access API key: ' RESEND_API_KEY
-	printf '\n'
-	: "${RESEND_API_KEY:?Resend full-access API key is required}"
-	export RESEND_API_KEY
-	zone_id="$(_infra_state_zone_id)"
+	BUNNYNET_API_KEY="$(jq -er '.BUNNYNET_API_KEY' <<<"$_infra_secrets")" || return $?
+	bound="$_infra_zone_id"
+	zone_id="$(_infra_state_zone_id)" || return $?
 	if [[ -z "$zone_id" ]]; then
-		echo 'State zone missing. Run argc infra-bootstrap-create first.' >&2
+		if [[ -n "$bound" || -e infra/bootstrap/.terraform/terraform.tfstate || -e infra/app/.terraform/terraform.tfstate ]]; then
+			echo 'State zone missing for an existing backend. Restore its account/key/backend; no replacement bucket was created.' >&2
+			return 1
+		fi
+		printf 'Creating private S3 state zone: %s (%s)\n' "$_infra_bucket" "$_infra_region"
+		bunny storage zones create "$_infra_bucket" --region "$(printf '%s' "$_infra_region" | tr '[:lower:]' '[:upper:]')" \
+			--tier hdd --s3 --no-pull-zone --no-link --force --output json >/dev/null || return $?
+		zone_id="$(_infra_state_zone_id)" || return $?
+	fi
+	if [[ ! "$zone_id" =~ ^[1-9][0-9]*$ || ( -n "$bound" && "$bound" != "$zone_id" ) ]]; then
+		echo 'State zone identity differs from the stored backend. Restore the original account/backend.' >&2
 		return 1
 	fi
-	if [[ ! -f "$SOPS_AGE_KEY_FILE" ]]; then
-		mkdir -p "$(dirname "$SOPS_AGE_KEY_FILE")"
-		age-keygen -o "$SOPS_AGE_KEY_FILE"
+	credentials="$(bunny storage zones credentials "$zone_id" --connection s3 --show-secret --no-save-env --output json |
+		jq -e --arg bucket "$_infra_bucket" --arg region "$_infra_region" '
+			select(.accessKeyId == $bucket and .region == $region and (.secretAccessKey | type == "string" and length > 0))')" || return $?
+	updated="$(SERAKKI_STATE_CREDENTIALS="$credentials" jq '
+		(env.SERAKKI_STATE_CREDENTIALS | fromjson) as $s3 |
+		. + {AWS_ACCESS_KEY_ID: $s3.accessKeyId, AWS_SECRET_ACCESS_KEY: $s3.secretAccessKey, AWS_REGION: $s3.region}
+	' <<<"$_infra_secrets")" || return $?
+	if [[ "$(jq -cS . <<<"$updated")" != "$(jq -cS . <<<"$_infra_secrets")" ]]; then
+		_infra_secrets="$updated"
+		_infra_write_secrets || return $?
 	fi
-	if [[ ! -e .sops.yaml ]]; then
-		recipients="$(age-keygen -y "$SOPS_AGE_KEY_FILE" | jq -Rsc 'split("\n") | map(select(length > 0)) | join(",")')"
-		printf 'creation_rules:\n  - path_regex: ^infra/.*\\.enc\\.json$\n    age: %s\n' "$recipients" >.sops.yaml
+	if [[ -z "$bound" ]]; then
+		_infra_bind_state_zone "$zone_id" || return $?
+		_infra_zone_id="$zone_id"
 	fi
-	encrypted="$(mktemp infra/.secrets.enc.XXXXXX)"
-	trap "$(printf 'rm -f -- %q' "$encrypted")" EXIT
-	# Credentials cross stdin and process environments, never arguments or plaintext files.
-	bunny storage zones credentials "$zone_id" --connection s3 --show-secret --no-save-env \
-		--profile "${BUNNYNET_PROFILE:-default}" --output json |
-		jq -e --arg id "$zone_id" --arg bucket "$_infra_bucket" --arg region "$_infra_region" '
-			select(.accessKeyId == $bucket and .region == $region and (.secretAccessKey | type == "string" and length > 0)) |
-			{
-				BUNNYNET_API_KEY: env.BUNNYNET_API_KEY,
-				NEON_API_KEY: env.NEON_API_KEY,
-				RESEND_API_KEY: env.RESEND_API_KEY,
-				AWS_ACCESS_KEY_ID: .accessKeyId,
-				AWS_SECRET_ACCESS_KEY: .secretAccessKey,
-				AWS_REGION: .region,
-				TF_VAR_state_zone_id: $id
-			}
-		' | sops encrypt --filename-override infra/secrets.enc.json >"$encrypted"
-	sops decrypt --input-type json --output-type json "$encrypted" >/dev/null
-	mv "$encrypted" infra/secrets.enc.json
-	printf 'Encrypted: infra/secrets.enc.json\nPrivate age identity: %s\n' "$SOPS_AGE_KEY_FILE"
+	unset BUNNYNET_API_KEY
+}
+
+_infra_bind_state_zone() (
+	local binding
+	binding="$(mktemp infra/.backend.XXXXXX)" || return $?
+	trap 'rm -f -- "$binding"' EXIT
+	jq --argjson id "$1" '.zone_id = $id' infra/backend.json >"$binding" || return $?
+	mv "$binding" infra/backend.json
 )
 
-# @cmd Edit encrypted provider/backend credentials with SOPS
-infra-secrets-edit() (
-	_infra_no_arguments infra-secrets-edit "$@"
+_infra_app_exec() {
+	local workspace="$1" command
+	shift
+	command="$(printf '%q ' terraform -chdir=infra/app "$@")"
+	sops exec-env "infra/secrets.$environment.enc.json" "unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
+}
+
+_infra_setup() {
+	local _infra_secrets _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
 	set +x
 	umask 077
-	_infra_require_secrets || return $?
-	sops edit infra/secrets.enc.json
-)
-
-# @cmd Initialize the bootstrap directly against its private S3 state
-infra-bootstrap-init() (
-	_infra_no_arguments infra-bootstrap-init "$@"
-	local _infra_dir _infra_bucket _infra_region _infra_key
+	_infra_prepare app || return $?
+	if [[ -z "$_infra_zone_id" && ( -e infra/bootstrap/.terraform/terraform.tfstate || -e infra/app/.terraform/terraform.tfstate ) ]]; then
+		echo 'Existing backend has no configured state-zone identity. Restore infra/backend.json before setup.' >&2
+		return 1
+	fi
+	if [[ -e "$_infra_dir/.terraform/terraform.tfstate" ]]; then _infra_require_backend || return $?; fi
 	_infra_prepare bootstrap || return $?
-	_infra_require_secrets || return $?
-	export TF_WORKSPACE=default
-	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
-	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap init -backend-config=.backend.s3.tfbackend'
-)
-
-# @cmd Preview the state-zone import and read the existing DNS zone
-infra-bootstrap-plan() (
-	_infra_no_arguments infra-bootstrap-plan "$@"
-	local _infra_dir _infra_bucket _infra_region _infra_key
-	_infra_prepare bootstrap || return $?
-	_infra_require_secrets || return $?
+	if [[ -e "$_infra_dir/.terraform/terraform.tfstate" ]]; then _infra_require_backend || return $?; fi
+	if ! _infra_provider_config >/dev/null 2>&1 ||
+		{ [[ -d infra/app/.terraform/providers ]] && ! _infra_provider_config "$PWD/infra/app/.terraform/providers" >/dev/null 2>&1; }; then
+		infra-provider-install || return $?
+	fi
+	_infra_setup_credentials || return $?
+	_infra_setup_state || return $?
+	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend" || return $?
+	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap init -backend-config=.backend.s3.tfbackend" || return $?
 	_infra_require_backend || return $?
-	export TF_WORKSPACE=default
-	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap plan'
-)
-
-# @cmd Apply the bootstrap after Terraform's interactive plan review
-infra-bootstrap-apply() (
-	_infra_no_arguments infra-bootstrap-apply "$@"
-	local _infra_dir _infra_bucket _infra_region _infra_key
-	_infra_prepare bootstrap || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	export TF_WORKSPACE=default
-	sops exec-env infra/secrets.enc.json 'terraform -chdir=infra/bootstrap apply'
-)
-
-# @cmd Initialize one workspace and prepare Resend domain/key settings for DNS planning
-# @arg environment! Terraform workspace: dev or prod
-infra-init() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target infra-init "$@" || return $?
+	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap apply" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config || return $?
-	_infra_require_secrets || return $?
-	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend"
-	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=default terraform -chdir=infra/app init -backend-config=.backend.s3.tfbackend && terraform -chdir=infra/app workspace select -or-create $environment"
+	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend" || return $?
+	_infra_app_exec default init -backend-config=.backend.s3.tfbackend || return $?
 	_infra_require_backend || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
-	# Resend owns DNS cardinality; register it before the first complete plan.
-	printf 'Preparing Resend domain and SMTP key for %s; Terraform will show its plan.\n' "$environment"
-	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app apply -target=resend_domain.mail -target=resend_api_key.auth"
+	_infra_app_exec '' workspace select -or-create "$environment"
+}
+
+# @cmd Prepare credentials, shared state and one workspace without deploying the application
+# @arg environment! Workspace configured in infra/workspace.json
+infra-init() (
+	local environment
+	_infra_target infra-init "$@" || return $?
+	_infra_setup
+)
+
+# @cmd Edit one workspace credential file with SOPS; guided init/deploy also support rotation
+# @arg environment! Workspace configured in infra/workspace.json
+infra-secrets-edit() (
+	local environment
+	_infra_target infra-secrets-edit "$@" || return $?
+	_infra_environment
+	set +x
+	umask 077
+	_infra_require_secrets || return $?
+	sops edit "infra/secrets.$environment.enc.json"
 )
 
 # @cmd Preview storage/CDN, DNS, HTTPS and application services for one environment
-# @arg environment! Terraform workspace: dev or prod
+# @arg environment! Workspace configured in infra/workspace.json
 infra-plan() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment plan
+	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment
 	_infra_target infra-plan "$@" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
-	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
+	_infra_app_exec '' workspace select "$environment"
+	_infra_app_exec "$environment" plan "-out=$PWD/.out/terraform/plan-$environment.tfplan"
+	_infra_app_exec "$environment" graph "-plan=$PWD/.out/terraform/plan-$environment.tfplan" >"$PWD/.out/terraform/plan-$environment.tfplan.dot"
 )
 
 # @cmd Adopt one existing Bunny DNS record into a configured Terraform resource
-# @arg environment! Target environment: dev or prod
+# @arg environment! Workspace configured in infra/workspace.json
 # @arg address! Exact bunnynet_dns_record resource address
 # @arg record_id! Existing Bunny record ID
 infra-dns-import() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment address record_id zone arguments
+	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment address record_id zone arguments
 	if [[ "$#" != 3 || "$2" != bunnynet_dns_record.* || ! "$3" =~ ^[1-9][0-9]*$ ]]; then
-		echo 'Usage: argc infra-dns-import <dev|prod> <bunnynet_dns_record address> <record ID>' >&2
+		echo 'Usage: argc infra-dns-import <workspace> <bunnynet_dns_record address> <record ID>' >&2
 		return 2
 	fi
 	address="$2" record_id="$3"
@@ -1231,30 +1298,30 @@ infra-dns-import() (
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	zone="$(jq -er --arg environment "$environment" '.[$environment].dns_zone_id' infra/app.json)" || return $?
+	zone="$(jq -er --arg environment "$environment" '.[$environment].dns_zone_id' infra/workspace.json)" || return $?
 	arguments="$(printf '%q %q' "$address" "$zone|$record_id")"
-	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
+	sops exec-env "infra/secrets.$environment.enc.json" "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
 )
 
-# @cmd Build, plan and publish one environment through Terraform
-# @arg environment! Terraform workspace: dev or prod
+# @cmd Guide setup, build, plan and publication of one environment through Terraform
+# @arg environment! Workspace configured in infra/workspace.json
 deploy() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
+	local environment
 	_infra_target deploy "$@" || return $?
-	_infra_prepare app || return $?
-	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
+	_infra_setup || return $?
+	# Resend returns API-owned DNS cardinality; prepare its existing resource identities first.
+	# Both phases remain Terraform plans/applies. Only the complete graph compiles content.
+	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
+	_infra_app_exec "$environment" apply
 )
 
 # @cmd Release an exact stale state lock after verifying that its operation has stopped
-# @arg environment! Target environment: dev or prod
+# @arg environment! Workspace configured in infra/workspace.json
 # @arg lock_id! UUID from Terraform's lock diagnostic
 infra-unlock() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment lock
+	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment lock
 	if [[ "$#" -ne 2 || ! "$2" =~ ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ ]]; then
-		echo 'Usage: argc infra-unlock <dev|prod> <lock UUID>' >&2
+		echo 'Usage: argc infra-unlock <workspace> <lock UUID>' >&2
 		return 2
 	fi
 	lock="$2"
@@ -1262,7 +1329,7 @@ infra-unlock() (
 	_infra_prepare app || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app force-unlock $lock"
+	sops exec-env "infra/secrets.$environment.enc.json" "TF_WORKSPACE=$environment terraform -chdir=infra/app force-unlock $lock"
 )
 
 # @cmd Download and verify the pinned host provider release binaries
@@ -1345,7 +1412,7 @@ infra-lock() (
 	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-lock.XXXXXX")"
 	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
 	mkdir -p "$directory/infra/bootstrap" "$directory/infra/app"
-	cp infra/backend.json infra/app.json "$directory/infra/"
+	cp infra/backend.json infra/workspace.json "$directory/infra/"
 	for root in bootstrap app; do
 		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
 	done
@@ -1478,29 +1545,35 @@ _infra_state_config() {
 	config="$(jq -er '
 		select(.bucket | type == "string" and test("^[a-z0-9-]+$")) |
 		select(.region | type == "string" and test("^[a-z]+$")) |
-		[.bucket, .region] | @tsv
+		select(.zone_id == null or (.zone_id | type == "number" and . > 0 and floor == .)) |
+		[.bucket, .region, (.zone_id // "")] | @tsv
 	' infra/backend.json)" || return $?
-	IFS=$'\t' read -r _infra_bucket _infra_region <<<"$config"
+	IFS=$'\t' read -r _infra_bucket _infra_region _infra_zone_id <<<"$config"
 }
 
 _infra_state_zone_id() {
-	bunny storage zones list --profile "${BUNNYNET_PROFILE:-default}" --output json |
+	bunny storage zones list --output json |
 		jq -r --arg name "$_infra_bucket" 'first(.[] | select(.Name == $name) | .Id) // ""'
 }
 
 _infra_target() {
 	local task="$1"
 	shift
-	if [[ "$#" -ne 1 || ! "$1" =~ ^(dev|prod)$ ]]; then
-		printf 'Usage: argc %s <dev|prod>\n' "$task" >&2
+	if [[ "$#" -ne 1 || ! "$1" =~ ^[a-z][a-z0-9-]*$ || "$1" == default ]]; then
+		printf 'Usage: argc %s <workspace>\n' "$task" >&2
+		return 2
+	fi
+	if ! jq -e --arg workspace "$1" '.[$workspace] | type == "object"' infra/workspace.json >/dev/null; then
+		printf 'Workspace %s is not configured in infra/workspace.json.\n' "$1" >&2
+		printf 'Available workspaces: %s\n' "$(jq -r 'to_entries | map(select(.key != "default" and (.key | test("^[a-z][a-z0-9-]*$")) and (.value | type == "object")) | .key) | sort | join(", ")' infra/workspace.json)" >&2
 		return 2
 	fi
 	environment="$1"
 }
 
 _infra_require_secrets() {
-	if [[ ! -f infra/secrets.enc.json ]]; then
-		echo 'Run argc infra-bootstrap-create, then argc infra-secrets-init.' >&2
+	if [[ ! -f "infra/secrets.$environment.enc.json" ]]; then
+		printf 'Missing credentials for workspace %s. Run argc infra-init %s or argc deploy %s.\n' "$environment" "$environment" "$environment" >&2
 		return 1
 	fi
 	_infra_sops_identity || return $?
@@ -1508,7 +1581,7 @@ _infra_require_secrets() {
 }
 
 _infra_sops_identity() {
-	export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/serakki.agekey}"
+	export SOPS_AGE_KEY_FILE="${SOPS_AGE_KEY_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/serakki.$environment.agekey}"
 	if [[ "$SOPS_AGE_KEY_FILE" != /* || "$SOPS_AGE_KEY_FILE" == "$PWD/"* ]]; then
 		echo 'The private Serakki age identity must use an absolute path outside the repository.' >&2
 		return 1
@@ -1518,7 +1591,8 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT

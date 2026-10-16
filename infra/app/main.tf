@@ -45,7 +45,7 @@ provider "script" {}
 provider "resend" {}
 
 locals {
-  config       = jsondecode(file("${path.module}/../app.json"))[terraform.workspace]
+  config       = jsondecode(file("${path.module}/../workspace.json"))[terraform.workspace]
   dns          = local.config.dns
   name         = "${local.config.prefix}-${terraform.workspace}"
   distribution = toset(["public", "premium", "community"])

@@ -10,10 +10,10 @@ const filesSchema = z.record(
 );
 
 export const WebDeploymentSchema = z.strictObject({
-	environment: z.enum([
-		"dev",
-		"prod",
-	]),
+	environment: z
+		.string()
+		.regex(/^[a-z][a-z0-9-]*$/)
+		.refine((value) => value !== "default"),
 	files: z.strictObject({
 		application: filesSchema,
 		website: filesSchema,
