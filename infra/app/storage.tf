@@ -171,17 +171,17 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     { type = "OriginUrl", parameter1 = "https://${local.hosts.api}%%{Request.Path}", parameter2 = null, parameter3 = null },
     { type = "OverrideCacheTime", parameter1 = "0", parameter2 = null, parameter3 = null },
     { type = "OverrideBrowserCacheTime", parameter1 = "0", parameter2 = null, parameter3 = null },
+    { type = "SetResponseHeader", parameter1 = "Cache-Control", parameter2 = "no-store", parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "Host", parameter2 = local.hosts.api, parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "X-Forwarded-Host", parameter2 = local.hosts.site, parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "X-Forwarded-Proto", parameter2 = "https", parameter3 = null },
   ]
 
-  # Bunny accepts at most five patterns per trigger; each reserved root owns one OR branch.
+  # Bunny permits five conditions per rule and five patterns per condition; both levels use OR.
   triggers = [for patterns in [
-    ["*/_server", "*/_server?*", "*/_server/*"],
+    ["*/_server", "*/_server?*", "*/_server/*", "*/health", "*/health?*"],
     ["*/api", "*/api?*", "*/api/*"],
     ["*/.well-known", "*/.well-known?*", "*/.well-known/*"],
-    ["*/health", "*/health?*"],
     ["*/register", "*/register?*", "*/register/", "*/register/?*"],
     ["*/login", "*/login?*", "*/login/", "*/login/?*"],
     ] : {

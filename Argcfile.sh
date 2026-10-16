@@ -975,7 +975,7 @@ preview-web() (
 	done
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe
 	_infra_prepare app
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets
@@ -1018,7 +1018,7 @@ APPLESCRIPT
 _web_preview_app() {
 	set -euo pipefail
 	set +x
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe
 	local runtime name value
 	_web_local_environment
 	export APP_ENV=dev
@@ -1029,7 +1029,7 @@ _web_preview_app() {
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_DEFAULT_GAME; do
+	for name in DATABASE_URL NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_DEFAULT_GAME STRIPE_API_KEY; do
 		if ! value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"; then
 			printf 'Missing deployed dev runtime setting: %s. Run argc deploy dev.\n' "$name" >&2
 			return 1
@@ -1037,7 +1037,7 @@ _web_preview_app() {
 		export "$name=$value"
 	done
 	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_VAR_stripe
 	printf '\nSerakki preview (cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
 	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/client" "$PWD/.out/web-build/server/index.mjs"
 }
@@ -1200,7 +1200,7 @@ _infra_app_exec() {
 	local workspace="$1" command
 	shift
 	command="$(printf '%q ' terraform -chdir=infra/app "$@")"
-	sops exec-env "infra/secrets.$environment.enc.json" "unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
+	sops exec-env "infra/secrets.$environment.enc.json" "unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; export TF_VAR_stripe=\$STRIPE_API_KEY; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
 }
 
 _infra_setup() {
@@ -1581,7 +1581,7 @@ _infra_environment() {
 	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
-	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
+	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
 }

@@ -153,6 +153,7 @@ const names = [
 	"TF_DATA_DIR",
 	"TF_VAR_build_environment",
 	"TF_VAR_state_zone_id",
+	"TF_VAR_stripe",
 	"AWS_PROFILE",
 	"AWS_ENDPOINT_URL",
 	"AWS_ACCESS_KEY_ID",
@@ -309,6 +310,7 @@ if (tool === "terraform" && args.includes("show")) {
 							address: "neon_function.api",
 							values: {
 								environment_variables: {
+									STRIPE_API_KEY: "fixture-runtime-stripe-key",
 									SERAKKI_USER_DATA_ORIGIN: "https://user.dev.example.test",
 									SERAKKI_USER_DATA_KEY: "fixture-user-data-key",
 									SERAKKI_USER_DATA_STORAGE:

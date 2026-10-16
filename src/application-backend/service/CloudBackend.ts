@@ -6,6 +6,7 @@ import type { RegistrationAcceptance } from "~/registration/service/Registration
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { PackCatalogError } from "~/pack-catalog/error/PackCatalogError";
 import type { ApplicationBackend } from "./ApplicationBackend";
+import type { StripeCatalog } from "~/stripe/service/StripeCatalog";
 
 export interface CloudBackend {
 	readonly database: Kysely<Database>;
@@ -13,6 +14,7 @@ export interface CloudBackend {
 	readonly acceptance: RegistrationAcceptance;
 	readonly origin: string;
 	readonly databaseConfigured: boolean;
+	readonly stripe: StripeCatalog;
 	readonly backend: Pick<ApplicationBackend, "games" | "diagnostics" | "writeIncidentFx">;
 	readonly readCatalogFx: (
 		url: string,

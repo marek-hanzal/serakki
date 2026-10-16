@@ -1,6 +1,13 @@
 # The provider reads the explicitly supplied SOPS STRIPE_API_KEY; workspace names do not select Stripe modes.
 provider "stripe" {}
 
+variable "stripe" {
+  description = "Server-only Stripe API key from the selected workspace's SOPS credentials."
+  type        = string
+  sensitive   = true
+  nullable    = false
+}
+
 locals {
   stripe_products = jsondecode(file("${path.module}/../stripe.json")).products
 }
@@ -24,6 +31,13 @@ resource "stripe_product" "license" {
     precondition {
       condition     = contains(["public", "premium"], each.value.metadata.type)
       error_message = "Stripe products must declare metadata.type as public or premium."
+    }
+    precondition {
+      condition = (
+        try(each.value.metadata.kind == "serapack" && length(each.value.metadata.pack) > 0, false) ||
+        (each.value.metadata.kind == "service" && !can(each.value.metadata.pack))
+      )
+      error_message = "Stripe products must declare kind as serapack with an exact pack ID, or service without a pack."
     }
   }
 }

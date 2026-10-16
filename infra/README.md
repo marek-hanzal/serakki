@@ -90,7 +90,7 @@ The key stays in private Terraform state and the API runtime, never public
 outputs, builds, local publication admission or Portless. Web preview loads
 it only inside its application child. Premium also blocks its root path and leaves token IP binding
 disabled. Directory scope belongs to each signed token, not a Terraform resource
-per license. Account licenses will be read directly from Stripe; SQL stores only
+per license. Permanent serapack ownership is read directly from Stripe; SQL stores only
 the account-to-Customer association, without license assignments or windows.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
 already exposes the needed settings and sensitive key;
@@ -254,11 +254,11 @@ management without resetting remote settings or deleting users; the separate
 Auth resource owns enablement.
 
 Each workspace's SOPS file stores its own `STRIPE_API_KEY`, passed directly to the
-provider only for that workspace. The supplied key determines the Stripe account
+provider and the server runtime only for that workspace. The supplied key determines the Stripe account
 and mode; workspace names do not assign sandbox/live meaning to that key. The
 wizard checks API access, not account ownership or a key prefix. A
-restricted key with product read/write permissions is sufficient; the operator
-chooses the key. Inherited Stripe overrides are cleared before loading SOPS.
+restricted key needs Product read/write for Terraform and Checkout Session (including line-item),
+PaymentIntent, Charge and Dispute reads for the runtime; the operator chooses the key. Inherited Stripe overrides are cleared before loading SOPS.
 That file's `STRIPE_PUBLIC_KEY` stores the supplied publishable key for the planned
 integrated Checkout Sessions/Elements frontend. Setup preserves it when any other key changes
 and supports separate rotation through `stripe-public`. Terraform and the existing
@@ -266,16 +266,23 @@ preview/build processes do not receive it; wiring it into the future checkout is
 application work. Setup never infers either key from workspace names or deletes
 other saved entries. Each workspace has separate product IDs; prices,
 Checkout, fulfillment, webhooks and tax setup remain application/payment work.
-Builds, publication admission and web preview receive no Stripe credentials.
+Builds and publication admission receive no Stripe credentials. Web preview reads
+the deployed dev Function key into its server child; the shared proxy and browser
+receive none. Terraform passes the selected SOPS key through sensitive `var.stripe`
+to the Function environment; it never enters compiler inputs.
 
 [`stripe.json`](stripe.json) feeds the existing `stripe_product.license` resources
 directly. Product keys are stable license identities; `metadata.license` must match
 the key and `metadata.type` declares `public` or `premium`. Mini is public; Serakki and Studio
 are premium. Terraform owns `metadata.environment` and always supplies its workspace.
-Names, descriptions and `active` use Stripe's native Product fields. No prices,
+`metadata.kind` distinguishes `serapack` from `service`; serapacks also declare
+the exact game identity in `metadata.pack`. Mini and Serakki are serapacks; Studio
+is a service. Names, descriptions and `active` use Stripe's native Product fields. No prices,
 currency, Studio duration or `retention` terms have been chosen in this preparation.
-The JSON is deployment input, not an application catalogue: runtime Stripe reads
-and license fulfillment remain future application work. SQL contains no product
+The JSON is deployment input, not an application catalogue. Runtime reads go
+directly to Stripe through the [Stripe owner](../src/stripe/README.md); completed
+non-refunded serapack purchases prove permanent ownership. Services do not yet
+grant timed access. Checkout and license fulfillment remain future work. SQL contains no product
 catalogue or user license assignments.
 
 Keep sold product identities in the declarations and set `active` to `false` when
@@ -360,7 +367,8 @@ apply without replacing the domain/key/Auth integration.
 Managed Auth magic links use [`app/auth-mail.tf`](app/auth-mail.tf): the native
 `neon_branch_auth_webhook` resource subscribes only to `send.magic_link`, after the
 Function handler and public protocol routing are deployed. The webhook uses the
-native Function URL, so it does not need an inbound browser Origin or login cookie.
+public site's `/api/auth/email` route through Bunny because Neon rejects its own
+infrastructure as a webhook destination. It needs no browser Origin or login cookie.
 Its JWKS signature and freshness are checked against the managed Auth endpoint.
 JWKS uses jose's existing cache and 30-second refresh cooldown. A new key during
 that cooldown can exhaust Neon's immediate retries; unresolved keys return a

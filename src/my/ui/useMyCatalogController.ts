@@ -1,6 +1,10 @@
 import { Effect } from "effect";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
+import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
+import { readHttpStripeLicensesFx } from "~/stripe/fx/readHttpStripeLicensesFx";
+import type { ProductSchema } from "~/stripe/schema/ProductSchema";
+import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 
 export namespace useMyCatalogController {
@@ -24,14 +28,20 @@ export namespace useMyCatalogController {
 				readonly status: "error";
 		  };
 
+	export interface Entry {
+		readonly product?: ProductSchema.Type;
+		readonly pack?: PackCatalogSchema.Type["games"][number] & {
+			readonly catalogUrl: string;
+		};
+		readonly owned?: boolean;
+	}
+
 	export interface Output {
 		readonly channel: PackCatalogSchema.Type["channel"];
 		readonly sources: readonly Source[];
-		readonly games: ReadonlyArray<
-			PackCatalogSchema.Type["games"][number] & {
-				readonly catalogUrl: string;
-			}
-		>;
+		readonly games: readonly Entry[];
+		readonly commerce: "loading" | "ready" | "error";
+		readonly ownership: "loading" | "ready" | "error";
 		readonly errors: ReadonlyArray<
 			Extract<
 				Source,
@@ -54,6 +64,11 @@ export const useMyCatalogController = ({
 	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>("premium");
 	const [sources, setSources] = useState<readonly useMyCatalogController.Source[]>([]);
 	const [attempt, setAttempt] = useState(0);
+	const [products, setProducts] = useState<readonly ProductSchema.Type[]>([]);
+	const [licenses, setLicenses] = useState<readonly LicenseSchema.Type[]>([]);
+	const [commerce, setCommerce] = useState<useMyCatalogController.Output["commerce"]>("loading");
+	const [ownership, setOwnership] =
+		useState<useMyCatalogController.Output["ownership"]>("loading");
 	const active = useRef<AbortController | null>(null);
 	const retryFn = useCallback(() => {
 		active.current?.abort();
@@ -62,6 +77,33 @@ export const useMyCatalogController = ({
 	useEffect(() => {
 		const controller = new AbortController();
 		active.current = controller;
+		setProducts([]);
+		setLicenses([]);
+		setCommerce("loading");
+		setOwnership("loading");
+		void Effect.runPromise(
+			Effect.all(
+				[
+					readHttpStripeCatalogFx(fetchFn).pipe(Effect.result),
+					readHttpStripeLicensesFx(fetchFn).pipe(Effect.result),
+				],
+				{
+					concurrency: 2,
+				},
+			),
+			{
+				signal: controller.signal,
+			},
+		).then(
+			([catalog, account]) => {
+				if (controller.signal.aborted) return;
+				setCommerce(catalog._tag === "Success" ? "ready" : "error");
+				setOwnership(account._tag === "Success" ? "ready" : "error");
+				if (catalog._tag === "Success") setProducts(catalog.success);
+				if (account._tag === "Success") setLicenses(account.success);
+			},
+			() => {},
+		);
 		setSources(
 			catalogUrls.map((url) => ({
 				url,
@@ -116,7 +158,7 @@ export const useMyCatalogController = ({
 		fetchFn,
 		attempt,
 	]);
-	const games = sources.flatMap((source) =>
+	const packs = sources.flatMap((source) =>
 		source.status === "ready" && source.catalog.channel === channel
 			? source.catalog.games.map((game) => ({
 					...game,
@@ -124,10 +166,33 @@ export const useMyCatalogController = ({
 				}))
 			: [],
 	);
+	const games: readonly useMyCatalogController.Entry[] =
+		channel === "community"
+			? packs.map((pack) => ({
+					pack,
+				}))
+			: products
+					.filter((product) => product.type === channel)
+					.map((product) => ({
+						product,
+						pack:
+							product.kind === "serapack"
+								? packs.find((pack) => pack.projectId === product.pack)
+								: undefined,
+						owned:
+							product.kind === "serapack" && ownership === "ready"
+								? licenses.some((license) => license.product === product.id)
+								: undefined,
+					}));
 	const errors = sources.filter((source) => source.status === "error");
-	const loading = sources.some((source) => source.status === "loading");
+	const loading =
+		channel === "community"
+			? sources.some((source) => source.status === "loading")
+			: commerce === "loading";
 	return {
 		games,
+		commerce,
+		ownership,
 		errors,
 		loading,
 		channel,

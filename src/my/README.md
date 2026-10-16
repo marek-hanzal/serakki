@@ -13,12 +13,14 @@ rail owns sign-out. Cloud Game and Studio retain their own settlement and guarde
 return navigation rather than mounting the dashboard rail around their sessions.
 
 [`useMyCatalogController`](ui/useMyCatalogController.ts) owns one cancellable
-pack-discovery generation. Partial source failures preserve successful
-collections; retry and document retirement abort pending reads and discard their
-late results. Catalog discovery retains exact source and project identity and
-uses the published channel metadata for grouping. It does not read account
-licenses or infer ownership from the discovered packs. Stripe account access and
-claim flows are not connected yet.
+catalogue generation. [Stripe](../stripe/README.md) supplies products and purchase
+ownership; storage supplies game versions and covers using the exact `pack`
+identity and channel. Products remain visible without published content; storage
+alone never creates a public or premium offer. Community discovery stays in
+storage and preserves exact source provenance. Catalogue or ownership failures
+are shown separately and never become an empty ownership result. Partial storage
+failures retain other sources. Retry and document retirement abort pending reads
+and discard late results. This projection grants no Game, Studio or media access.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand

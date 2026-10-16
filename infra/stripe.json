@@ -6,7 +6,9 @@
 			"active": true,
 			"metadata": {
 				"license": "serakki-mini",
-				"type": "public"
+				"type": "public",
+				"kind": "serapack",
+				"pack": "serakki-mini"
 			}
 		},
 		"serakki": {
@@ -15,7 +17,9 @@
 			"active": true,
 			"metadata": {
 				"license": "serakki",
-				"type": "premium"
+				"type": "premium",
+				"kind": "serapack",
+				"pack": "serakki"
 			}
 		},
 		"studio": {
@@ -24,7 +28,8 @@
 			"active": true,
 			"metadata": {
 				"license": "studio",
-				"type": "premium"
+				"type": "premium",
+				"kind": "service"
 			}
 		}
 	}

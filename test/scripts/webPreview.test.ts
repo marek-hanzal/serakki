@@ -72,6 +72,7 @@ const runtimeCredentialNames = [
 	"SERAKKI_CATALOG_STORAGE",
 	"SERAKKI_USER_DATA_KEY",
 	"SERAKKI_USER_DATA_STORAGE",
+	"STRIPE_API_KEY",
 ];
 const providerCredentialNames = [
 	"S3_SECRET_ACCESS_KEY",
@@ -83,8 +84,8 @@ const providerCredentialNames = [
 	"AWS_SECRET_ACCESS_KEY",
 	"STRIPE_SECRET_KEY",
 	"STRIPE_PUBLIC_KEY",
-	"STRIPE_API_KEY",
 	"STRIPE_ACCOUNT",
+	"TF_VAR_stripe",
 ];
 const credentialNames = [
 	...runtimeCredentialNames,
@@ -159,6 +160,7 @@ it("runs the prepared application without building or migrating and confines cre
 		projectId: "serakki",
 	});
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
+	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
 	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
 	expect(listener.env.APP_ENV).toBe("dev");
 	expect(listener.env.SERAKKI_HOST).toBe("cloud");
@@ -205,6 +207,7 @@ it("runs the prepared application without building or migrating and confines cre
 		"fixture-user-data-secret",
 		"fixture-session-secret",
 		"fixture-premium-key",
+		"fixture-runtime-stripe-key",
 		"readonly-key",
 		"inherited-",
 	])

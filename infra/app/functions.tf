@@ -15,6 +15,7 @@ resource "neon_function" "api" {
   source_code_hash = data.archive_file.api.output_base64sha256
   environment_variables = {
     APP_ENV                            = terraform.workspace
+    STRIPE_API_KEY                     = var.stripe
     NEON_AUTH_BASE_URL                 = neon_branch_auth.app.base_url
     SERAKKI_AUTH_SECRET                = random_password.auth_session.result
     SERAKKI_AUTH_MAIL_KEY              = resend_api_key.auth.token

@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import { MyCatalog } from "../../../src/my/ui/MyCatalog";
+import type { ProductSchema } from "~/stripe/schema/ProductSchema";
+import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
 
 const rpc = vi.hoisted(() => ({
+	productsFn: vi.fn<() => Promise<ProductSchema.Type[]>>(),
+	licensesFn: vi.fn<() => Promise<LicenseSchema.Type[]>>(),
 	catalogFn:
 		vi.fn<
 			(input: {
@@ -19,6 +23,41 @@ const rpc = vi.hoisted(() => ({
 vi.mock("~/pack-catalog/serverfn/PackCatalogServerFns", () => ({
 	packCatalogFn: rpc.catalogFn,
 }));
+vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
+	stripeCatalogFn: rpc.productsFn,
+	stripeLicensesFn: rpc.licensesFn,
+}));
+
+const products: ProductSchema.Type[] = [
+	{
+		id: "prod_premium",
+		license: "premium-license",
+		kind: "serapack",
+		pack: "shared-game",
+		type: "premium",
+		name: "Premium offer",
+	},
+	{
+		id: "prod_public",
+		license: "public-license",
+		kind: "serapack",
+		pack: "shared-game",
+		type: "public",
+		name: "Public offer",
+	},
+	{
+		id: "prod_studio",
+		license: "studio",
+		kind: "service",
+		type: "premium",
+		name: "Studio offer",
+	},
+];
+
+beforeEach(() => {
+	rpc.productsFn.mockResolvedValue(products);
+	rpc.licensesFn.mockResolvedValue([]);
+});
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -48,7 +87,15 @@ const clickFn = (element: HTMLElement, selector: string) => {
 	button.click();
 };
 
-it("groups actual source metadata independently of host names and preserves pack provenance", async () => {
+it("uses Stripe offers and ownership while preserving exact pack provenance and independent community discovery", async () => {
+	rpc.licensesFn.mockResolvedValue([
+		{
+			license: "premium-license",
+			product: "prod_premium",
+			purchase: "cs_owned",
+			pack: "shared-game",
+		},
+	]);
 	const catalogs = [
 		createCatalogFn("https://premium.example.test/", "public", "Free world"),
 		createCatalogFn("https://community.example.test/", "premium", "Premium world"),
@@ -79,11 +126,15 @@ it("groups actual source metadata independently of host names and preserves pack
 			if (card === null) throw new Error("Missing discovered game.");
 			return card;
 		};
-		expect(readCardFn().textContent).toContain("Premium world");
+		expect(readCardFn().textContent).toContain("Premium offer");
+		expect(readCardFn().textContent).toContain("Owned");
+		expect(element.textContent).toContain("Studio offer");
+		expect(element.textContent).not.toContain("Premium world");
 		expect(readCardFn().getAttribute("data-ui-catalog-url")).toBe(catalogUrls[1]);
 		expect(readCardFn().getAttribute("data-ui-project-id")).toBe("shared-game");
 		await act(async () => clickFn(element, '[data-ui-channel="public"]'));
-		expect(readCardFn().textContent).toContain("Free world");
+		expect(readCardFn().textContent).toContain("Public offer");
+		expect(readCardFn().textContent).toContain("Not owned");
 		expect(readCardFn().getAttribute("data-ui-catalog-url")).toBe(catalogUrls[0]);
 		await act(async () => clickFn(element, '[data-ui-channel="community"]'));
 		expect(readCardFn().textContent).toContain("Community world");
@@ -132,9 +183,9 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 			);
 			await flushFn();
 		});
-		expect(element.querySelector('[data-ui="ArtworkCard"]')?.textContent).toContain(
-			"Available world",
-		);
+		expect(
+			element.querySelector('[data-ui="ArtworkCard"]')?.getAttribute("data-ui-catalog-url"),
+		).toBe(catalogUrls[0]);
 		expect(element.querySelector('[data-ui="MyCatalogError"]')).not.toBeNull();
 		await act(async () => {
 			clickFn(element, '[data-ui="MyCatalogRetry"]');
@@ -152,9 +203,9 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 				resolveFn(createCatalogFn(url, "premium", "Stale world"));
 			await flushFn();
 		});
-		expect(element.querySelector('[data-ui="MyGameCatalog"]')?.textContent).toContain(
-			"Current world",
-		);
+		expect(
+			element.querySelector('[data-ui="ArtworkCard"]')?.getAttribute("data-ui-catalog-url"),
+		).toBe(catalogUrls[0]);
 		expect(element.querySelector('[data-ui="MyGameCatalog"]')?.textContent).not.toContain(
 			"Stale world",
 		);
@@ -166,6 +217,44 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 		await act(() => root.unmount());
 		expect(pending.slice(2)).toHaveLength(2);
 		expect(pending.slice(2).every(({ signal }) => signal.aborted)).toBe(true);
+	} finally {
+		await act(() => root.unmount());
+		element.remove();
+	}
+});
+
+it("never infers offers or missing ownership from a failed Stripe read and admits a successful retry", async () => {
+	rpc.productsFn.mockRejectedValueOnce(new Error("Provider unavailable."));
+	rpc.licensesFn.mockRejectedValueOnce(new Error("Ownership unavailable."));
+	const catalogUrls = [
+		"https://packs.example.test/",
+	];
+	rpc.catalogFn.mockResolvedValue(createCatalogFn(catalogUrls[0], "premium", "Unlisted pack"));
+	const element = document.createElement("div");
+	document.body.append(element);
+	const root = createRoot(element);
+	try {
+		await act(async () => {
+			root.render(
+				<MyCatalog
+					catalogUrls={catalogUrls}
+					fetchFn={fetch}
+				/>,
+			);
+			await flushFn();
+		});
+		expect(element.querySelector('[data-ui="MyProductError"]')).not.toBeNull();
+		expect(element.querySelector('[data-ui="MyLicenseError"]')).not.toBeNull();
+		expect(element.querySelector('[data-ui="ArtworkCard"]')).toBeNull();
+		await act(async () => {
+			clickFn(element, '[data-ui="EditorSectionNavigationAction"] button');
+			await flushFn();
+		});
+		expect(element.querySelector('[data-ui="MyProductError"]')).toBeNull();
+		expect(element.querySelector('[data-ui="MyLicenseError"]')).toBeNull();
+		expect(element.querySelector('[data-ui="ArtworkCard"]')?.textContent).toContain(
+			"Not owned",
+		);
 	} finally {
 		await act(() => root.unmount());
 		element.remove();
