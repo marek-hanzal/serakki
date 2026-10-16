@@ -95,12 +95,6 @@
 	--ak-warning: #f1b45e;
 	--ak-danger: #ff6c9f;
 	--ak-danger-contrast: #310914;
-	--ak-flow-item-surface: #3b2b17;
-	--ak-flow-item-missing-surface: #481b2b;
-	--ak-flow-source-line-surface: #292247;
-	--ak-flow-source-units-surface: #3c2916;
-	--ak-flow-source-merge-surface: #17362b;
-	--ak-flow-source-expiry-surface: #421e2d;
 	--ak-overlay: #090611;
 	--ak-shadow-color: var(--ak-overlay);
 	--ak-overlay-foreground: #fff9ff;
@@ -133,41 +127,21 @@
 		var(--ak-surface)
 	);
 
-	--ak-list-row-surface: color-mix(in srgb, var(--ak-surface-raised) 68%, var(--ak-surface));
-	--ak-list-row-interactive-surface: color-mix(
-		in srgb,
-		var(--ak-accent) 13%,
-		var(--ak-surface-raised)
-	);
-	--ak-list-row-active-surface: color-mix(in srgb, var(--ak-success) 18%, var(--ak-surface));
 	--ak-list-row-active-progress-surface: color-mix(
 		in srgb,
 		var(--ak-success) 34%,
 		var(--ak-surface)
 	);
-	--ak-line-input-delivery-surface: color-mix(in srgb, var(--ak-warning) 14%, var(--ak-surface));
-	--ak-list-row-selected-surface: var(--ak-accent);
-	--ak-list-row-selected-foreground: var(--ak-accent-contrast);
-	--ak-list-row-pending-surface: color-mix(in srgb, var(--ak-info) 20%, var(--ak-surface));
-	--ak-list-row-disabled-surface: color-mix(in srgb, var(--ak-surface) 88%, var(--ak-muted));
-	--ak-list-row-emphasis-border: color-mix(in srgb, var(--ak-accent) 52%, var(--ak-line));
 	--ak-list-row-transition-duration: 200ms;
 	--ak-list-row-transition-easing: cubic-bezier(0.22, 1, 0.36, 1);
 
-	--ak-spotlight-option-surface: transparent;
 	--ak-spotlight-option-hover-surface: color-mix(
 		in srgb,
 		var(--ak-accent) 13%,
 		var(--ak-surface-raised)
 	);
-	--ak-spotlight-option-selected-surface: var(--ak-accent);
 	--ak-spotlight-option-selected-hover-surface: var(--ak-accent-hover);
 	--ak-spotlight-option-selected-foreground: var(--ak-accent-contrast);
-	--ak-spotlight-option-selected-secondary: color-mix(
-		in srgb,
-		var(--ak-accent-contrast) 78%,
-		transparent
-	);
 	--ak-spotlight-option-emphasis-border: color-mix(
 		in srgb,
 		var(--ak-accent) 72%,

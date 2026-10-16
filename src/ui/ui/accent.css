@@ -1,8 +1,4 @@
-:root[data-accent="rose"] {
-	--ak-accent: var(--serakki-accent);
-	--ak-accent-hover: color-mix(in srgb, var(--ak-accent) 75%, white);
-	--ak-accent-contrast: color-mix(in srgb, var(--ak-accent) 15%, var(--ak-canvas));
-}
+/* Rose inherits the shared default; only alternate accent palettes override it. */
 
 :root[data-accent="violet"] {
 	--ak-accent: #a987ff;
