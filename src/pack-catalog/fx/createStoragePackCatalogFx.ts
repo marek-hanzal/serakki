@@ -10,7 +10,7 @@ import type { StoragePackCatalog } from "../service/StoragePackCatalog";
 import { PackCatalogSchema } from "../schema/PackCatalogSchema";
 import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
 
-/** Binds only operator-configured CDN roots to private, read-only storage clients. */
+/** Owns scoped private, read-only storage clients for operator-configured CDN roots. */
 export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx")(function* (
 	input: unknown,
 ) {
@@ -40,16 +40,22 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 			if (clients.has(base.href)) throw new Error("Catalog storage origins must be unique.");
 			return base.href;
 		});
-		const s3 = new S3Client({
-			endpoint: source.endpoint,
-			region: source.region,
-			forcePathStyle: true,
-			maxAttempts: 1,
-			credentials: {
-				accessKeyId: source.bucket,
-				secretAccessKey: source.key,
-			},
-		});
+		const s3 = yield* Effect.acquireRelease(
+			Effect.sync(
+				() =>
+					new S3Client({
+						endpoint: source.endpoint,
+						region: source.region,
+						forcePathStyle: true,
+						maxAttempts: 1,
+						credentials: {
+							accessKeyId: source.bucket,
+							secretAccessKey: source.key,
+						},
+					}),
+			),
+			(client) => Effect.sync(() => client.destroy()),
+		);
 		clients.set(url, {
 			s3,
 			bucket: source.bucket,

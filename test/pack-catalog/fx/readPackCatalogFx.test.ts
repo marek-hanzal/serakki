@@ -1,13 +1,18 @@
 import { createHash } from "node:crypto";
-import { afterEach, expect, it } from "vitest";
-import { Effect, Result } from "effect";
+import { afterEach, beforeEach, expect, it } from "vitest";
+import { Effect, Exit, Result, Scope } from "effect";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { createFixtureFn, packFn } from "./readPackCatalogFx.test/fixture";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
+let scope: Scope.Closeable;
+beforeEach(() => {
+	scope = Effect.runSync(Scope.make());
+});
 afterEach(async () => {
+	await Effect.runPromise(Scope.close(scope, Exit.void));
 	await fixture?.closeFn();
 	fixture = undefined;
 });
@@ -21,7 +26,7 @@ const catalogFx = (endpoint: string) =>
 			bucket: "bucket",
 			key: "fixture-readonly-password",
 		},
-	]);
+	]).pipe(Effect.provideService(Scope.Scope, scope));
 
 it("discovers current manifests through real paginated S3 listing, takes channel from metadata, and observes folder additions/deletions without an index", async () => {
 	fixture = await createFixtureFn();

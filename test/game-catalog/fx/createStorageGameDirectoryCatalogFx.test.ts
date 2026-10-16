@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { Effect } from "effect";
-import { afterEach, expect, it, vi } from "vitest";
+import { Effect, Exit, Scope } from "effect";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
@@ -8,7 +8,12 @@ import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createSto
 import { createFixtureFn, packFn } from "~test/pack-catalog/fx/readPackCatalogFx.test/fixture";
 
 const fixtures: Awaited<ReturnType<typeof createFixtureFn>>[] = [];
+let scope: Scope.Closeable;
+beforeEach(() => {
+	scope = Effect.runSync(Scope.make());
+});
 afterEach(async () => {
+	await Effect.runPromise(Scope.close(scope, Exit.void));
 	await Promise.all(fixtures.splice(0).map((fixture) => fixture.closeFn()));
 	vi.unstubAllGlobals();
 });
@@ -43,7 +48,7 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 	const storage = await Effect.runPromise(
 		createStoragePackCatalogFx([
 			sourceFn(fixture.endpoint),
-		]),
+		]).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
@@ -107,7 +112,7 @@ it("rejects ambiguous project identities across trusted sources instead of selec
 		createStoragePackCatalogFx([
 			sourceFn(premium.endpoint),
 			sourceFn(publicSource.endpoint, "https://public.example.test"),
-		]),
+		]).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
@@ -150,7 +155,7 @@ it("fails closed before exposing a Game when a current pack has invalid resource
 	const storage = await Effect.runPromise(
 		createStoragePackCatalogFx([
 			sourceFn(fixture.endpoint),
-		]),
+		]).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
@@ -195,7 +200,7 @@ it("loads only the requested canonical manifest in trusted sources even when an 
 		createStoragePackCatalogFx([
 			sourceFn(premium.endpoint),
 			sourceFn(community.endpoint, "https://community.example.test"),
-		]),
+		]).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
