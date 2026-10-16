@@ -45,9 +45,9 @@ vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) 
 });
 const build = vi.hoisted(
 	(): {
-		SERAKKI_MODE: "game" | "mini";
+		mode: "game" | "mini";
 	} => ({
-		SERAKKI_MODE: "game",
+		mode: "game",
 	}),
 );
 vi.mock("~/application-build/constant/SerakkiBuild", () => ({
@@ -95,7 +95,7 @@ describe("MainMenu", () => {
 	])(
 		"admits $mode menu actions (saved=$saved, nativeClose=$nativeExit)",
 		async ({ saved, mode, nativeExit = true }) => {
-			build.SERAKKI_MODE = mode;
+			build.mode = mode;
 			let resolveExportFn: ((saved: boolean) => void) | undefined;
 			const exportFn = vi.fn(
 				() =>

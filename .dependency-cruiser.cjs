@@ -1,7 +1,7 @@
 const activeCodePattern = "^(?:src|electron|shared)(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
 const repositoryToolingPattern =
-	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|site-build|application-build/(?:plugin|config))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
+	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|site-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
 const applicationEntrypointPattern =
 	"^src/(?:client|router|server|start|createSerakkiRouterFx|_route)[.]tsx?$";
 const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
@@ -45,6 +45,7 @@ module.exports = {
 					"^src/database-migration/script/migrate[.]ts$",
 					"^src/site-build/main[.]ts$",
 					"^src/web-deployment/script/build[.]ts$",
+					"^src/application-build/script/build[.]ts$",
 					"^src/application-build/config/(?:Cli|Migration)ViteConfig[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:electron[.]vite|vitest)[.]config[.]ts$",

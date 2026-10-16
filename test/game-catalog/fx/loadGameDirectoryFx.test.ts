@@ -8,7 +8,7 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 
 vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 	SerakkiBuild: {
-		SERAKKI_MODE: "mini",
+		mode: "mini",
 	},
 }));
 

@@ -14,13 +14,13 @@ The [hosted My, Game and Studio applications](ARCHITECTURE.md) reuse that engine
 
 ```bash
 mise install
-argc dev
+argc dev --project game/serakki --project game/serakki-mini
 ```
 
 The mise postinstall hook runs `argc install`, which installs JavaScript dependencies
 and the available host Terraform provider binaries. See [setup details](DEVELOPMENT.md).
 
-Run `argc --help` to discover commands and `argc check` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions.
+Run `argc --help` to discover commands and `argc check --project game/serakki --project game/serakki-mini` for the complete repository gate. [`Argcfile.sh`](Argcfile.sh) owns their definitions.
 
 ## Find your way
 

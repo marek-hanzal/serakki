@@ -85,7 +85,10 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 		),
 	);
 	const calls = await callsFn();
-	const builds = calls.filter((call) => call.args[0] === "vite");
+	const builds = calls.filter(
+		(call) =>
+			call.args[0] === "vite" || call.args[1] === "src/application-build/script/build.ts",
+	);
 	expect(builds).toHaveLength(2);
 	const stateIndex = calls.findIndex((call) => call.args.includes("show"));
 	for (const build of builds) {

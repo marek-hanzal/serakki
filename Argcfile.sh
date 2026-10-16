@@ -13,32 +13,26 @@ fi
 
 # @describe Serakki repository commands
 
-export SERAKKI_MODE="${SERAKKI_MODE:-game}"
+application_mode() {
+	case "${argc_mode:-game}" in
+		game|mini) printf '%s\n' "${argc_mode:-game}" ;;
+		*) echo 'Expected application mode game or mini.' >&2; return 2 ;;
+	esac
+}
 
-select_mini() {
-	if [[ -z "${1:-}" ]]; then
-		return 0
+require_projects() {
+	if [[ -z "${argc_project+x}" ]]; then
+		echo 'Select game content explicitly with --project <PATH> (repeat for additional games), or use --skip-game.' >&2
+		return 2
 	fi
-	if [[ ! -d "game/$1" ]]; then
-		echo "Mini project does not exist: game/$1" >&2
-		return 1
+	if [[ "$1" == mini && ${#argc_project[@]} != 1 ]]; then
+		echo 'A Mini distribution accepts only its default game.' >&2
+		return 2
 	fi
-	export SERAKKI_MODE=mini
-	argc_project="game/$1"
 }
 
 run_repo_utils() {
 	tsx src/serakki-utils/serakki-utils.ts "$@"
-}
-
-selected_game_directory() {
-	local directory
-	directory="${argc_project:-game/serakki}/build"
-	if [[ ! -f "$directory/pack.json" ]]; then
-		echo "Expected a built game directory at $directory." >&2
-		return 1
-	fi
-	printf '%s\n' "$directory"
 }
 
 bundled_game_directory() {
@@ -65,49 +59,57 @@ clean_desktop() {
 	rm -rf .out/desktop
 }
 
-build_desktop() {
-	start-build
-	electron-vite build
+build_start() (
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
+	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
+	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
+	prepare_website || return $?
+	tsx src/application-build/script/build.ts start "$1"
+)
+
+build_desktop() (
+	_infra_environment
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
+	build_start "$1"
+	tsx src/application-build/script/build.ts desktop "$1"
 	node --check .out/desktop/build/main/index.js
 	mkdir -p .out/desktop/legal
 	cp EULA.md PRIVACY.md .out/desktop/legal/
-}
+)
 
 stage_game_directories() (
-	local source project argument with_mini=0 silent=0
-	local -a build_arguments build_command projects sources stage_arguments
+	local mode="$1" runner="$2" silent="${3:-0}" project source previous
+	local -a build_arguments build_command sources stage_arguments selected
 	build_command=(node .out/desktop/build/main/cli/serakki.js)
-	for argument in "$@"; do
-		case "$argument" in
-			--source-cli) build_command=(tsx src/serakki-cli/serakki.ts) ;;
-			--with-mini) with_mini=1 ;;
-			--silent) silent=1 ;;
-			*) echo "Unexpected bundled preparation argument: $argument" >&2; return 1 ;;
-		esac
-	done
-	# Failed selection/build must not leave another distribution ready for packaging.
+	if [[ "$runner" == source ]]; then build_command=(tsx src/serakki-cli/serakki.ts); fi
+	# Preparation failure must not leave a previous distribution ready for packaging.
 	rm -rf .out/desktop/game
-	projects=("${argc_project:-game/serakki}")
-	if [[ "$with_mini" == 1 && "$SERAKKI_MODE" == game && "${projects[0]}" == game/serakki ]]; then
-		projects+=(game/serakki-mini)
-	fi
-	for project in "${projects[@]}"; do
-		argc_project=$project
+	for project in "${argc_project[@]}"; do
+		source=$(cd "$project" && pwd -P) || return $?
+		for previous in "${selected[@]:-}"; do
+			if [[ "$source" == "$previous" ]]; then
+				echo "Duplicate project selection: $project" >&2
+				return 2
+			fi
+		done
+		selected+=("$source")
+	done
+	for project in "${argc_project[@]}"; do
 		build_arguments=(game build "$project")
 		if [[ "$silent" == 1 ]]; then build_arguments+=(--silent); fi
 		"${build_command[@]}" "${build_arguments[@]}" || return $?
-		source=$(selected_game_directory) || return $?
+		source="$project/build"
+		if [[ ! -f "$source/pack.json" ]]; then
+			echo "Expected a built game directory at $source." >&2
+			return 1
+		fi
 		sources+=("$source")
 	done
-	stage_arguments=(game-directory stage "${sources[0]}" --output .out/desktop/game)
-	if [[ ${#sources[@]} == 2 ]]; then stage_arguments+=(--additional "${sources[1]}"); fi
+	stage_arguments=(game-directory stage "${sources[0]}" --runtime "$mode" --output .out/desktop/game)
+	for source in "${sources[@]:1}"; do stage_arguments+=(--additional "$source"); done
 	run_repo_utils "${stage_arguments[@]}"
 )
-
-prepare_development() {
-	start-build
-	stage_game_directories --source-cli --with-mini
-}
 
 format_check() {
 	biome format .
@@ -480,9 +482,9 @@ EOF
 }
 
 # @cmd Regenerate the portable game-project JSON Schema
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @option --project! <PATH> Portable project directory
 game-schema() {
-	tsx src/serakki-cli/serakki.ts game schema --output "${argc_project:-game/serakki}/schema.json"
+	tsx src/serakki-cli/serakki.ts game schema --output "$argc_project/schema.json"
 }
 
 # @cmd Synchronize application translations and remove dead static keys
@@ -584,36 +586,40 @@ release() {
 # @cmd Set the repository package version without creating a Git tag
 # @flag --skip-project Leave the game project unchanged when it is absent from a lightweight checkout
 # @arg version! Version to write
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @option --project <PATH> Portable project directory (required unless --skip-project)
 version() {
+	if [[ "${argc_skip_project:-0}" != 1 && -z "${argc_project:-}" ]]; then
+		echo 'Select a project with --project <PATH>, or use --skip-project.' >&2
+		return 2
+	fi
 	local version_backup
 	local -a version_arguments
 	version_backup=$(mktemp -d)
 	cp -p package.json "$version_backup/package.json"
 	cp -p package-lock.json "$version_backup/package-lock.json"
 	if [[ "${argc_skip_project:-0}" != 1 ]]; then
-		cp -p "${argc_project:-game/serakki}/project.json" "$version_backup/project.json"
+		cp -p "$argc_project/project.json" "$version_backup/project.json"
 	fi
 	if ! npm version --allow-same-version --no-git-tag-version "$argc_version"; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" "${argc_project:-game/serakki}/project.json"
-			rm -f "${argc_project:-game/serakki}/project.json.version.pending"
+			cp -p "$version_backup/project.json" "$argc_project/project.json"
+			rm -f "$argc_project/project.json.version.pending"
 		fi
 		rm -R "$version_backup"
 		return 1
 	fi
 	version_arguments=(repository version --repository .)
 	if [[ "${argc_skip_project:-0}" != 1 ]]; then
-		version_arguments+=(--project "${argc_project:-game/serakki}/project.json")
+		version_arguments+=(--project "$argc_project/project.json")
 	fi
 	if ! run_repo_utils "${version_arguments[@]}"; then
 		cp -p "$version_backup/package.json" package.json
 		cp -p "$version_backup/package-lock.json" package-lock.json
 		if [[ "${argc_skip_project:-0}" != 1 ]]; then
-			cp -p "$version_backup/project.json" "${argc_project:-game/serakki}/project.json"
-			rm -f "${argc_project:-game/serakki}/project.json.version.pending"
+			cp -p "$version_backup/project.json" "$argc_project/project.json"
+			rm -f "$argc_project/project.json.version.pending"
 		fi
 		rm -R "$version_backup"
 		return 1
@@ -623,21 +629,16 @@ version() {
 
 # @cmd Start the Electron application in development mode
 # @flag --control Enable the loopback Chromium control endpoint
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @option --mode <MODE> Application mode: game or mini (defaults to game)
+# @option --project* <PATH> Portable projects: default first, then additional games (required)
 dev() {
-	prepare_development
-	SERAKKI_DEV_CONTROL="${argc_control:-0}" electron-vite dev
+	local mode
+	mode=$(application_mode) || return $?
+	require_projects "$mode" || return $?
+	build_start "$mode"
+	stage_game_directories "$mode" source
+	SERAKKI_DEV_CONTROL="${argc_control:-0}" tsx src/application-build/script/build.ts dev "$mode"
 }
-
-# @cmd Build the embedded TanStack Start server and client
-start-build() (
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
-	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
-	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
-	prepare_website || return $?
-	vite build
-)
 
 # @cmd Restore a Serakki Mini development Board snapshot through local MCP
 # @arg arguments~ Scenario name and explicit --reset, optionally --port or --report
@@ -653,36 +654,39 @@ mcp-inspect() {
 		--transport http
 }
 
-# @cmd Build the desktop application without game data
-desktop-build() {
-	build_desktop
-}
-
 # @cmd Validate the authored game without building output
 # @flag --silent Suppress warning diagnostics
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @option --project! <PATH> Portable project directory
 game-validate() {
 	local -a validate_arguments
-	validate_arguments=(game validate "${argc_project:-game/serakki}")
+	validate_arguments=(game validate "$argc_project")
 	if [[ "${argc_silent:-0}" == 1 ]]; then
 		validate_arguments+=(--silent)
 	fi
 	tsx src/serakki-cli/serakki.ts "${validate_arguments[@]}"
 }
 
-# @cmd Build and stage the game directory using the compiled CLI
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
-game-build() {
-	stage_game_directories
+# @cmd Build a portable game directory from current source without preparing a desktop distribution
+# @option --project! <PATH> Portable project directory; writes <PATH>/build
+build-game() {
+	tsx src/serakki-cli/serakki.ts game build "$argc_project"
 }
 
-# @cmd Build Electron and verify the bundled game directory
-# @option --mini <NAME> Build Mini mode from game/<NAME>
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
-build() (
-	select_mini "${argc_mini:-}"
-	desktop-build
-	stage_game_directories --with-mini
+# @cmd Build the desktop application and explicitly selected bundled games
+# @option --mode <MODE> Application mode: game or mini (defaults to game)
+# @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
+# @flag --skip-game Prepare only the application without bundled game content
+build-desktop() (
+	local mode
+	mode=$(application_mode) || return $?
+	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
+	rm -rf .out/desktop/game
+	build_desktop "$mode"
+	if [[ "${argc_skip_game:-0}" == 1 ]]; then
+		mkdir -p .out/desktop/game
+	else
+		stage_game_directories "$mode" compiled
+	fi
 )
 
 assert_desktop() {
@@ -706,7 +710,7 @@ assert_desktop() {
 compiled_desktop_mode() {
 	node --input-type=module <<'NODE'
 import { SerakkiBuild } from "./.out/desktop/build/main/build.js";
-const mode = SerakkiBuild?.SERAKKI_MODE;
+const mode = SerakkiBuild?.mode;
 if (mode !== "game" && mode !== "mini") throw new Error("Invalid compiled application mode.");
 console.log(mode);
 NODE
@@ -724,19 +728,14 @@ prepare_package() {
 # @cmd Build the macOS arm64 preview application without launching it
 # @option --install <DIR?> Replace this mode's Preview.app in this directory (defaults to /Applications); close the installed app first
 # @flag --skip-game Skip bundled game preparation and verification
-# @option --mini <NAME> Build Mini mode from game/<NAME>
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @option --mode <MODE> Application mode: game or mini (defaults to game)
+# @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
 build-macos() (
-	local runtime preview_name output application install_directory output_directory
+	local mode runtime preview_name output application install_directory output_directory
+	mode=$(application_mode) || return $?
+	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	clean_desktop
-	if [[ "${argc_skip_game:-0}" == 1 ]]; then
-		select_mini "${argc_mini:-}"
-		desktop-build
-		echo "Skipping bundled game preparation and verification (--skip-game)."
-		mkdir -p .out/desktop/game
-	else
-		build
-	fi
+	build-desktop
 	assert_desktop
 	runtime=$(compiled_desktop_mode) || return $?
 	if [[ "${argc_skip_game:-0}" != 1 ]]; then
@@ -915,20 +914,25 @@ test() {
 # @flag --skip-game Skip bundled game preparation and verification
 # @flag --skip-tests Run source and build checks without the test suite
 # @flag --silent Suppress bundled game warning diagnostics during game preparation
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
+# @option --mode <MODE> Application mode: game or mini (defaults to game)
+# @option --project* <PATH> Portable projects: default first, then additional games (required unless --skip-game)
 check() {
+	local mode
+	mode=$(application_mode) || return $?
+	if [[ "${argc_skip_game:-0}" != 1 ]]; then require_projects "$mode" || return $?; fi
 	format_check
 	lint_check
-	app-build local
+	build-web local
 	translations_check
 	typecheck
-	build_desktop
+	rm -rf .out/desktop/game
+	build_desktop "$mode"
 	if [[ "${argc_skip_game:-0}" == 1 ]]; then
 		echo "Skipping bundled game preparation and verification (--skip-game)."
 	elif [[ "${argc_silent:-0}" == 1 ]]; then
-		stage_game_directories --with-mini --silent
+		stage_game_directories "$mode" compiled 1
 	else
-		stage_game_directories --with-mini
+		stage_game_directories "$mode" compiled
 	fi
 	dependency_check
 	jscpd
@@ -976,14 +980,17 @@ _web_environment() {
 
 # @cmd Build the root Start client and Node Fetch server without cloud credentials
 # @arg environment! Target environment: dev, prod, local or preview
-app-build() (
-	if [[ "$#" != 1 ]]; then echo 'Usage: argc app-build <dev|prod|local|preview>' >&2; return 2; fi
+# @option --mode <MODE> Application mode: game or mini (defaults to game)
+build-web() (
+	local mode
+	mode=$(application_mode) || return $?
+	if [[ "$#" != 1 ]]; then echo 'Usage: argc build-web <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE
 	_web_environment "$1" || return $?
 	prepare_website || return $?
-	vite build
+	tsx src/application-build/script/build.ts start "$mode"
 )
 
 _web_migration_build() (
@@ -1008,7 +1015,7 @@ preview-web() (
 	_infra_require_backend
 	portless --version >/dev/null
 	# Build before loading secrets; the shared proxy must never inherit runtime credentials.
-	app-build preview
+	build-web preview
 	_web_migration_build preview
 	portless proxy start --https --port 1355
 	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then

@@ -133,7 +133,6 @@ export const createReleaseHarnessFn = async () => {
 					...process.env,
 					PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
 					SERAKKI_RELEASE_TAG: tag,
-					SERAKKI_MODE: env.SERAKKI_RELEASE_MODE ?? "game",
 					SERAKKI_RELEASE_ASSETS: JSON.stringify(assets),
 					SERAKKI_RELEASE_GAMES: JSON.stringify(games),
 					SERAKKI_RELEASE_MODES: JSON.stringify([

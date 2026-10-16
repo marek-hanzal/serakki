@@ -10,7 +10,7 @@ export const Route = createFileRoute("/desktop/_launcher/games")({
 	loader: ({ abortController, context }) =>
 		context.rendererRuntime.runPromise(
 			Effect.exit(
-				SerakkiBuild.SERAKKI_MODE === "mini"
+				SerakkiBuild.mode === "mini"
 					? Effect.succeed<ReadonlyArray<ProjectCandidateSchema.Type>>([])
 					: Effect.flatMap(ProjectRepository, (repository) => repository.listProjectsFx),
 			),

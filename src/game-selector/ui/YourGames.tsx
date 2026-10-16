@@ -189,7 +189,7 @@ export const YourGames = ({ projects, projectCatalogError }: YourGamesProps) => 
 			: !projectActions.deletedProjectIds.has(candidate.project.projectId),
 	);
 
-	const editorAvailable = SerakkiBuild.SERAKKI_MODE === "game";
+	const editorAvailable = SerakkiBuild.mode === "game";
 	const activeContent = (
 		<>
 			<header className="mb-5 flex shrink-0 items-center justify-between gap-4">

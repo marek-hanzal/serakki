@@ -268,10 +268,8 @@ export const YourGamesList = ({
 					...state.games,
 				].sort(
 					(left, right) =>
-						Number(SerakkiBuild.SERAKKI_MODE === "mini" && left.runtime === "game") -
-							Number(
-								SerakkiBuild.SERAKKI_MODE === "mini" && right.runtime === "game",
-							) ||
+						Number(SerakkiBuild.mode === "mini" && left.runtime === "game") -
+							Number(SerakkiBuild.mode === "mini" && right.runtime === "game") ||
 						left.title.localeCompare(right.title) ||
 						left.packageId.localeCompare(right.packageId),
 				)
@@ -331,7 +329,7 @@ export const YourGamesList = ({
 
 					{rows.map(({ key, directory }) => {
 						const locked =
-							SerakkiBuild.SERAKKI_MODE === "mini" && directory?.runtime === "game";
+							SerakkiBuild.mode === "mini" && directory?.runtime === "game";
 						return (
 							<motion.article
 								key={key}

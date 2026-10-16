@@ -42,6 +42,10 @@ describe("installed macOS preview", () => {
 			"obsolete chunk",
 		);
 		await runFn("build-macos", {}, [
+			"--project",
+			"game/serakki",
+			"--project",
+			"game/serakki-mini",
 			"--install",
 			directory,
 		]);
@@ -83,6 +87,10 @@ console.log((await loadFn()).value);`,
 			const { root, runFn } = harness;
 			await expect(
 				runFn("build-macos", {}, [
+					"--project",
+					"game/serakki",
+					"--project",
+					"game/serakki-mini",
 					"--install",
 					directory,
 				]),
@@ -96,6 +104,10 @@ console.log((await loadFn()).value);`,
 		const { root, runFn, callsFn } = harness;
 		const directory = "Installed Applications";
 		await runFn("build-macos", {}, [
+			"--project",
+			"game/serakki",
+			"--project",
+			"game/serakki-mini",
 			"--install",
 			directory,
 		]);
@@ -105,8 +117,10 @@ console.log((await loadFn()).value);`,
 		);
 		const full = await readFile(join(root, fullPack));
 		await runFn("build-macos", {}, [
-			"--mini",
-			"serakki-mini",
+			"--mode",
+			"mini",
+			"--project",
+			"game/serakki-mini",
 			"--install",
 			directory,
 		]);
@@ -157,6 +171,10 @@ console.log((await loadFn()).value);`,
 					[failure]: "1",
 				},
 				[
+					"--project",
+					"game/serakki",
+					"--project",
+					"game/serakki-mini",
 					"--install",
 					"Installed Applications",
 				],

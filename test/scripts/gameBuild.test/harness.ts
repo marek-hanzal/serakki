@@ -20,7 +20,6 @@ export const createBuildHarnessFn = async () => {
 				cwd: root,
 				env: {
 					...process.env,
-					SERAKKI_MODE: "game",
 					SERAKKI_DEV_CONTROL: "",
 					...env,
 					SERAKKI_MISE_ACTIVE: "1",
@@ -69,6 +68,15 @@ if (process.argv.includes("--version")) {
 		"bin/tsx",
 		`#!/usr/bin/env bash
 if [[ "$1" == src/site-build/main.ts ]]; then exit 0; fi
+if [[ "$1" == src/application-build/script/build.ts ]]; then
+  case "$2" in
+    start) vite build "$3" ;;
+    desktop) electron-vite build "$3" ;;
+    dev) electron-vite dev "$3" ;;
+    *) exit 1 ;;
+  esac
+  exit $?
+fi
 if [[ "$1" == src/serakki-cli/serakki.ts ]]; then
   shift
   SERAKKI_TEST_CLI=source node bin/compiled-serakki.js "$@"
@@ -82,14 +90,20 @@ if [[ "$3" == verify ]]; then
   exit 0
 fi
 [[ "$3" == stage ]] || exit 1
-[[ "$5" == --output ]] || exit 1
+[[ "$5" == --runtime && "$7" == --output ]] || exit 1
 [[ -z "\${FAIL_STAGE:-}" ]] || exit 1
-mkdir -p "$6"
-cp -R "$4" "$6/default"
-if [[ "\${7:-}" == --additional ]]; then
-  mkdir -p "$6/additional"
-  cp -R "$8" "$6/additional/serakki-mini"
-fi
+source="$4"
+output="$8"
+mkdir -p "$output"
+cp -R "$source" "$output/default"
+shift 8
+while [[ $# -gt 0 ]]; do
+  [[ "$1" == --additional ]] || exit 1
+  id=$(node -e 'console.log(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).meta.id)' "$2/pack.json")
+  mkdir -p "$output/additional"
+  cp -R "$2" "$output/additional/$id"
+  shift 2
+done
 `,
 		true,
 	);
@@ -111,10 +125,10 @@ touch .output/server/index.mjs .output/public/_shell.html
 		"bin/electron-vite",
 		`#!/usr/bin/env bash
 if [[ "$1" == build ]]; then
-  echo "$SERAKKI_MODE" > compiled-mode
+  echo "$2" > compiled-mode
   mkdir -p .out/desktop/build/main/cli .out/desktop/build/preload
   cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
-  printf 'export const SerakkiBuild = { SERAKKI_MODE: "%s" };\\n' "$SERAKKI_MODE" > .out/desktop/build/main/build.js
+  printf 'export const SerakkiBuild = { mode: "%s" };\\n' "$2" > .out/desktop/build/main/build.js
   touch .out/desktop/build/main/index.js .out/desktop/build/preload/index.cjs
 elif [[ "$1" == dev ]]; then
   printf '%s' "$SERAKKI_DEV_CONTROL" > dev-control
@@ -165,7 +179,7 @@ if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/
 	await writeFn(".out/desktop/build/main/index.js", "");
 	await writeFn(
 		".out/desktop/build/main/build.js",
-		'export const SerakkiBuild = { SERAKKI_MODE: "game" };',
+		'export const SerakkiBuild = { mode: "game" };',
 	);
 	await writeFn(".out/desktop/build/preload/index.cjs", "");
 	await writeFn(".output/public/_shell.html", "");

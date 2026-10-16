@@ -35,6 +35,10 @@ Publication verifies the complete installer matrix,
 deletes internal handoffs, then publishes 12 installers in the source repository.
 Public Mini verifies and publishes the same six Mini installer bytes. Run ownership,
 integrity checks and immutable published assets remain mandatory.
+`build-desktop --mode <mode> --skip-game` compiles each application mode once;
+`build-game --project <path>` builds each canonical game once. Native packaging
+reuses these exact transferred trees, with an explicit runtime for staging and
+compiled metadata for packaging admission.
 Release uses no uploaded Actions artifacts; GitHub Releases own game delivery and
 Bunny owns static web delivery. Draft assets still carry real storage and transfer work.
 

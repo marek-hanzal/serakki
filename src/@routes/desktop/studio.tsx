@@ -56,7 +56,7 @@ const DesktopEditorContainer = () => {
 export const Route = createFileRoute("/desktop/studio")({
 	component: DesktopEditorContainer,
 	beforeLoad: async ({ abortController, context, preload }) => {
-		if (SerakkiBuild.SERAKKI_MODE === "mini") {
+		if (SerakkiBuild.mode === "mini") {
 			throw redirect({
 				to: "/desktop/main-menu",
 				replace: true,

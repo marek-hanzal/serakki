@@ -766,18 +766,25 @@ describe("Bunny infrastructure command admission", () => {
 
 	it("builds the native Start host with current Site metadata and ignores inherited cloud selection", async () => {
 		await prepareDeployFn(root);
-		await runFn("start-build", [], {
-			SERAKKI_HOST: "cloud",
-			SERAKKI_ASSET_ORIGIN: "https://cdn.example.test",
-			SERAKKI_AUTH_SECRET: "inherited-session-secret",
-			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
-			SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
-			SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
-		});
+		await runFn(
+			"build-desktop",
+			[
+				"--skip-game",
+			],
+			{
+				SERAKKI_HOST: "cloud",
+				SERAKKI_ASSET_ORIGIN: "https://cdn.example.test",
+				SERAKKI_AUTH_SECRET: "inherited-session-secret",
+				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+				SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
+				SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
+			},
+		);
 		const calls = await callsFn();
 		expect(calls.map((call) => call.args[0])).toEqual([
 			"tsx",
-			"vite",
+			"tsx",
+			"tsx",
 		]);
 		expect(calls[0]?.args).toContain("src/site-build/main.ts");
 		expect(calls[1]?.env.SERAKKI_HOST).toBe("local");
@@ -796,7 +803,7 @@ describe("Bunny infrastructure command admission", () => {
 	it("keeps the premium signing key out of direct website preparation and build processes", async () => {
 		await prepareDeployFn(root);
 		await runFn(
-			"app-build",
+			"build-web",
 			[
 				"local",
 			],
@@ -886,10 +893,12 @@ describe("Bunny infrastructure command admission", () => {
 		"preview",
 	])("selects %s catalog origins without obtaining cloud credentials", async (environment) => {
 		await prepareDeployFn(root);
-		await runFn("app-build", [
+		await runFn("build-web", [
 			environment,
 		]);
-		const build = (await callsFn()).find((call) => call.args[0] === "vite");
+		const build = (await callsFn()).find(
+			(call) => call.args[1] === "src/application-build/script/build.ts",
+		);
 		const origins =
 			environment === "local"
 				? [

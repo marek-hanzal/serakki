@@ -291,7 +291,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		root: userDataPaths.editor.root,
 	});
 	const games = yield* createFilesystemGameDirectoryCatalogFx({
-		runtime: SerakkiBuild.SERAKKI_MODE,
+		runtime: SerakkiBuild.mode,
 		apiBaseUrl: `${localServer.origin}/api`,
 		bundledRoot: app.isPackaged
 			? join(process.resourcesPath, "game")

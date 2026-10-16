@@ -33,6 +33,8 @@ describe("repository game directory utility boundary", () => {
 			"game-directory",
 			"stage",
 			source,
+			"--runtime",
+			"mini",
 			"--output",
 			output,
 		]);

@@ -13,9 +13,9 @@ import {
 
 const build = vi.hoisted(
 	(): {
-		SERAKKI_MODE: "game" | "mini";
+		mode: "game" | "mini";
 	} => ({
-		SERAKKI_MODE: "game",
+		mode: "game",
 	}),
 );
 vi.mock("~/application-build/constant/SerakkiBuild", () => ({
@@ -23,14 +23,14 @@ vi.mock("~/application-build/constant/SerakkiBuild", () => ({
 }));
 
 afterEach(async () => {
-	build.SERAKKI_MODE = "game";
+	build.mode = "game";
 	await cleanupGameDirectorySelectorTests();
 	vi.restoreAllMocks();
 });
 
 describe("GameDirectorySelector", () => {
 	it("keeps Mini catalog switching available without admitting authoring controls", async () => {
-		build.SERAKKI_MODE = "mini";
+		build.mode = "mini";
 		const catalog: GameDirectoryCatalog = {
 			awaitIdleFx: Effect.void,
 			state: Effect.runSync(
@@ -72,7 +72,7 @@ describe("GameDirectorySelector", () => {
 	});
 
 	it("keeps full packages visible after playable Mini games and blocks their navigation", async () => {
-		build.SERAKKI_MODE = "mini";
+		build.mode = "mini";
 		const descriptorFn = (
 			packageId: string,
 			runtime: GameDirectoryDescriptor["runtime"],

@@ -8,10 +8,10 @@ import { WebDeploymentError } from "../error/WebDeploymentError";
 import type { WebBuildInputSchema } from "../schema/WebBuildInputSchema";
 import { prepareWebDeploymentFx } from "./prepareWebDeploymentFx";
 
-const compileFx = (arguments_: readonly string[], logFile: string) =>
+const compileFx = (command: string, arguments_: readonly string[], logFile: string) =>
 	Effect.scoped(
 		Effect.gen(function* () {
-			const child = yield* ChildProcess.make("vite", arguments_, {
+			const child = yield* ChildProcess.make(command, arguments_, {
 				detached: false,
 				stdin: "ignore",
 				forceKillAfter: "2 seconds",
@@ -63,13 +63,17 @@ export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function
 	});
 	yield* prepareWebsiteFx();
 	yield* compileFx(
+		"tsx",
 		[
-			"build",
+			"src/application-build/script/build.ts",
+			"start",
+			props.mode,
 		],
 		logFile,
 	);
 	const migration = `${outputDirectory}/migration/migrate.mjs`;
 	yield* compileFx(
+		"vite",
 		[
 			"build",
 			"--config",

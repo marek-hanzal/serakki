@@ -1,4 +1,3 @@
-import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
@@ -9,15 +8,8 @@ const sourceAlias = {
 	"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
 };
 
-const serakkiBuild = SerakkiBuildEnvironmentSchema.parse({
-	SERAKKI_MODE: process.env.SERAKKI_MODE,
-});
-
 export default defineConfig({
 	main: {
-		define: {
-			__SERAKKI_BUILD__: JSON.stringify(serakkiBuild),
-		},
 		resolve: {
 			alias: sourceAlias,
 		},

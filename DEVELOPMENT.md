@@ -16,9 +16,9 @@ setup so its dependency cache is restored before installation.
 
 ## Application builds and infrastructure
 
-One root Start app owns public, `/my` and `/desktop` routes. `argc app-build local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc app-build dev|prod` uses the configured document/CDN origins and compiles the application without a prebuilt game catalog. These builds require no cloud credentials or DATABASE_URL. `argc preview-web` is the single web preview command.
+One root Start app owns public, `/my` and `/desktop` routes. `argc build-web local` prepares landing inputs and builds its client plus standard Node Fetch server under `.out/web-build/local/{client,server}`. `argc build-web dev|prod` uses the configured document/CDN origins and compiles the application without a prebuilt game catalog. These builds require no cloud credentials or DATABASE_URL. `argc preview-web` is the single web preview command.
 
-`argc app-build local` builds the cloud host for localhost (`SERAKKI_HOST=cloud`); `local` names its build environment. `argc start-build` instead selects `SERAKKI_HOST=local` and emits the native filesystem backend and client under `.output/` for Electron.
+`argc build-web local` builds the cloud host for localhost (`SERAKKI_HOST=cloud`); `local` names its build environment. `build-desktop` internally builds Start with `SERAKKI_HOST=local` and emits the native filesystem backend and client under `.output/` for Electron. Start compilation is an internal step, not a separate repository command.
 
 `argc deploy dev|prod` is the hosted deployment entrypoint. Terraform runs one credential-free compiler during plan, using explicit origins, mode and source projects. It prepares each official game and the authored website once, builds the root Start application and the standalone migration, then admits the exact output files. HCL maps original compiler paths to Site/CDN/Public/Premium/Community, creates the API ZIP and owns migration, upload, Function deployment, purge and cleanup. There is no intermediate deployment manifest to reuse and no separate web packaging command.
 
@@ -32,7 +32,7 @@ Use `argc --help` for exact current arguments.
 
 ## Local development and CLI
 
-Start with the setup in [`README.md`](README.md). `argc dev --control` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
+Start with the setup in [`README.md`](README.md). `argc dev --control --project game/serakki --project game/serakki-mini` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
 
 `argc format` formats source and Terraform; path filters apply to the selected files or directories. `argc test --project platform` selects the explicit native-boundary TS tests owned by `vitest.config.ts`. The default test run includes all projects once.
 
@@ -65,7 +65,7 @@ Set `SERAKKI_DATA_ROOT` before launching desktop or CLI to replace the default
 preferences, and diagnostics:
 
 ```bash
-argc build-macos
+argc build-macos --project game/serakki --project game/serakki-mini
 SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-macos
 SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-cli -- project list
 ```
@@ -78,21 +78,29 @@ Electron's single-instance admission unchanged.
 
 ## Project selection and previews
 
-Repository commands default to `game/serakki`; `--project <path>` selects another
-portable project. `--mini <name>` selects `game/<name>` and Mini mode for `build`
-or `build-macos`. Build and preview are separate operations:
+Application builds, `dev` and `check` select their immutable mode with
+`--mode game|mini` (default `game`). Mode never selects a project. Native content
+must be selected explicitly: repeat `--project <path>` in order, with the default
+game first and additional games after it. Full builds accept compatible additional
+games; Mini accepts exactly one Mini-compatible default. There are no implicit
+bundled projects. `--skip-game` permits an application-only build/check without
+`--project` and clears previous native staging.
+
+`build-game`, `game-validate` and `game-schema` require one explicit `--project`;
+`version` requires it unless `--skip-project` is selected. The product CLI retains
+its current-directory default. Build and preview are separate operations:
 
 ```bash
-argc build-macos
+argc build-macos --project game/serakki --project game/serakki-mini
 argc preview-macos
 
-argc build-macos --mini serakki-mini
+argc build-macos --mode mini --project game/serakki-mini
 argc preview-macos --app ".out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app"
 
-argc build-macos --install
+argc build-macos --project game/serakki --project game/serakki-mini --install
 argc preview-macos --app "/Applications/Serakki Preview.app"
 
-argc build-macos --mini serakki-mini --install "$HOME/Applications"
+argc build-macos --mode mini --project game/serakki-mini --install "$HOME/Applications"
 argc preview-macos --app "$HOME/Applications/Serakki Mini Preview.app"
 ```
 
@@ -138,10 +146,23 @@ Music and SFX bodies; cache preparation reuses the local npm cache and downloads
 missing packages when needed. Both archives are produced by this one command.
 
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
-for types, and `argc check` for the complete repository gate.
+for types, and `argc check --project game/serakki --project game/serakki-mini` for
+the complete repository gate. `check --skip-game --skip-tests` retains both cloud
+and native application builds while explicitly skipping native game preparation
+and tests.
 
-`argc build` compiles the desktop and prepares the selected game directory.
-`argc game-build` uses the compiled CLI to build and stage only the game.
+The public build commands name their output:
+
+| Command | Output and responsibility |
+| --- | --- |
+| `build-desktop --project PATH [--project PATH ...]` | Compile Start and Electron, then build and admit exactly the selected games in `.out/desktop/game`. |
+| `build-macos --project PATH [--project PATH ...]` | The same preparation plus the verified macOS Preview.app; optional `--install [DIR]`. |
+| `build-cli` | Standalone `.out/cli/serakki.mjs`, independent of desktop and bundled games. |
+| `build-game --project PATH` | Compile `<PATH>/build` from current source, independent of any compiled CLI or desktop staging. |
+| `build-web <local|preview|dev|prod>` | Compile the cloud Start client/server without credentials or publication. |
+
+`build-desktop --skip-game` prepares only the application for release transport.
+It does not reuse previous staged games. `build-game` does not stage a distribution.
 After `argc build-cli`, `argc preview-cli -- game build <directory>` builds an
 optimized copy at
 `<directory>/build/`. The copy retains the portable project format. Artwork
@@ -149,23 +170,28 @@ preparation reuses a best-effort cache keyed only by input bytes; fresh config,
 sidecars and references are validated on every build.
 
 Build stages the default at `.out/desktop/game/default/`; packaging embeds the
-complete tree in the application's `game/` resources. Default full Serakki
-builds also include `game/serakki-mini` under `additional/<encoded-package-id>/`;
-Mini and custom-project builds retain their selected default. Only `default/`
+complete tree in the application's `game/` resources. Every further explicit
+`--project` is staged under `additional/<encoded-package-id>/`; omit additional
+projects to include only the selected default. Only `default/`
 designates the default; additional directories are available through Your games.
 Build stops when preparation or admission fails. Preview never builds or stages content.
 
 Native packaging commands are `argc package-macos`, `argc package-windows`,
 `argc package-linux` (x64 by default), and `argc package-linux --arch arm64`.
-Run `argc build` first, then the selected packaging command. Packaging consumes
+Run `argc build-desktop --project game/serakki --project game/serakki-mini` first, then the selected packaging command. Packaging consumes
 the prepared application and staged games without compiling or staging again;
 missing or invalid inputs fail before the previous installers are removed.
 Packaging reads its runtime from the prepared application's compiled `SerakkiBuild`
-export at `.out/desktop/build/main/build.js`; inherited `SERAKKI_MODE` cannot change
-its admission rules. Missing or invalid compiled mode metadata requires a new Build.
+export at `.out/desktop/build/main/build.js`. The `mode` field is compiled once
+from the explicit argument; packaging accepts no mode override. Start and Electron
+receive that same value through their programmatic compiler APIs, independently
+of Vite's development/production mode. Missing or invalid compiled mode metadata requires a new Build.
 The release workflow transports compiled output and canonical game directories
-using TAR, preserving file modes. Native jobs explicitly stage those directories
-through `argc utils -- game-directory stage <source> --output .out/desktop/game`,
+using TAR, preserving file modes. Linux compiles each application mode once and
+builds each canonical game once into its project build directory. Prepare admits
+that directory against the explicit mode before archiving its staged bytes. Full
+packaging reuses the transferred Mini directory; no platform job rebuilds game content. Native jobs explicitly stage those directories
+through `argc utils -- game-directory stage <source> --runtime <game|mini> --output .out/desktop/game`,
 with `--additional <mini-source>` for full Serakki; no authored project is needed.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
 identities, runtime compatibility with that compiled mode and media integrity before
@@ -278,6 +304,6 @@ native packaging reuses exact handoffs.
 
 ## Landing inputs and demos
 
-`game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc app-build local` invokes this preparation before the one root build; `argc preview-web` rebuilds before serving.
+`game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web local` invokes this preparation before the one root build; `argc preview-web` rebuilds before serving.
 
 The root build prerenders landing, legal and public Auth outcome documents and emits the product SPA shell. Login and registration entry forms render on the server so request admission runs before first paint. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only site-specific favicons/social formats; it never changes authored sources or the game resource contract.

@@ -29,7 +29,6 @@ Effect.gen(function* () {
 	);
 	for (const name of Object.keys(process.env)) delete process.env[name];
 	Object.assign(process.env, toolchain, {
-		SERAKKI_MODE: props.mode,
 		SERAKKI_HOST: "cloud",
 		SERAKKI_WEB_ENVIRONMENT: props.environment,
 		SERAKKI_APP_ORIGIN: props.origins.site,

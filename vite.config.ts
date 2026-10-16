@@ -5,7 +5,6 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { SerakkiBuildEnvironmentSchema } from "./src/application-build/schema/SerakkiBuildEnvironmentSchema.ts";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { termsVersionPluginFn } from "./src/application-build/plugin/termsVersionPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
@@ -25,11 +24,6 @@ export default defineConfig({
 	},
 	publicDir: publicRoot,
 	define: {
-		__SERAKKI_BUILD__: JSON.stringify(
-			SerakkiBuildEnvironmentSchema.parse({
-				SERAKKI_MODE: process.env.SERAKKI_MODE,
-			}),
-		),
 		__WEBSITE_PLAYGROUND__: readFileSync(
 			new URL("./.out/website-playground/data.json", import.meta.url),
 			"utf8",

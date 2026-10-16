@@ -97,7 +97,7 @@ const names = [
 				"S3_SECRET_ACCESS_KEY",
 			]
 		: []),
-	...(tool === "vite"
+	...(tool === "vite" || (tool === "tsx" && args[0] === "src/application-build/script/build.ts")
 		? [
 				"SERAKKI_APP_ORIGIN",
 				"SERAKKI_ASSET_ORIGIN",
@@ -253,7 +253,10 @@ if (tool === "portless" && args[0] === "get")
 			: "https://serakki.localhost:1355",
 	);
 
-if (tool === "vite") {
+if (
+	tool === "vite" ||
+	(tool === "tsx" && args[0] === "src/application-build/script/build.ts" && args[1] === "start")
+) {
 	const configIndex = args.indexOf("--config");
 	const target =
 		configIndex !== -1 && args[configIndex + 1].endsWith("MigrationViteConfig.ts")
@@ -323,4 +326,15 @@ if (tool === "tsx" && args.includes("src/site-build/main.ts")) {
 		recursive: true,
 	});
 	writeFileSync(join(root, ".out/website-playground/pack/website/pack.json"), "{}");
+}
+
+if (
+	tool === "tsx" &&
+	args[0] === "src/application-build/script/build.ts" &&
+	args[1] === "desktop"
+) {
+	mkdirSync(join(root, ".out/desktop/build/main"), {
+		recursive: true,
+	});
+	writeFileSync(join(root, ".out/desktop/build/main/index.js"), "");
 }

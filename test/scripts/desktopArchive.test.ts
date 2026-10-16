@@ -23,7 +23,7 @@ describe("compiled desktop archive", () => {
 				],
 				[
 					".out/desktop/build/main/build.js",
-					Buffer.from('export const SerakkiBuild = { SERAKKI_MODE: "mini" };'),
+					Buffer.from('export const SerakkiBuild = { mode: "mini" };'),
 				],
 				[
 					".out/desktop/build/main/cli/serakki.js",

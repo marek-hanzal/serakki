@@ -80,6 +80,8 @@ const app = {
 };
 export const prepareDeployFn = async (root: string) => {
 	await writeFile(join(root, "vite.config.ts"), "export default {};\n");
+	await writeFile(join(root, "EULA.md"), "license");
+	await writeFile(join(root, "PRIVACY.md"), "privacy");
 };
 
 export const prepareFixtureFn = async (root: string) => {

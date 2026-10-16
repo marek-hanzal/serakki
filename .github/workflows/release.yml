@@ -105,8 +105,6 @@ jobs:
     defaults:
       run:
         shell: bash
-    env:
-      SERAKKI_MODE: ${{ matrix.game.mode }}
     steps:
       - name: Check out release source without games
         uses: actions/checkout@v6
@@ -128,7 +126,7 @@ jobs:
       - name: Use tag version for release artifacts
         run: ./Argcfile.sh version --project "game/${{ matrix.game.project }}" "${SERAKKI_RELEASE_TAG#v}"
       - name: Compile application once for this mode
-        run: ./Argcfile.sh desktop-build
+        run: ./Argcfile.sh build-desktop --mode "${{ matrix.game.mode }}" --skip-game
       - name: Archive compiled application
         run: tar -cf "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" .out/desktop/build .out/desktop/legal .output
       - name: Upload compiled application to release draft
@@ -143,7 +141,9 @@ jobs:
         with:
           project: game/${{ matrix.game.project }}
       - name: Build and verify canonical game directory
-        run: ./Argcfile.sh game-build --project "game/${{ matrix.game.project }}"
+        run: |
+          ./Argcfile.sh build-game --project "game/${{ matrix.game.project }}"
+          ./Argcfile.sh utils -- game-directory stage "game/${{ matrix.game.project }}/build" --runtime "${{ matrix.game.mode }}" --output .out/desktop/game
       - name: Save prepared Artwork
         if: steps.artwork.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
@@ -179,7 +179,6 @@ jobs:
       run:
         shell: bash
     env:
-      SERAKKI_MODE: ${{ matrix.game.mode }}
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
     steps:
       - name: Check out packaging inputs without games
@@ -225,8 +224,8 @@ jobs:
           test -f "$additional/pack.json"
       - name: Stage the canonical game directories
         run: |
-          arguments=(game-directory stage "$GITHUB_WORKSPACE/.release/game/default" --output .out/desktop/game)
-          if [[ "$SERAKKI_MODE" == game ]]; then
+          arguments=(game-directory stage "$GITHUB_WORKSPACE/.release/game/default" --runtime "${{ matrix.game.mode }}" --output .out/desktop/game)
+          if [[ "${{ matrix.game.mode }}" == game ]]; then
             arguments+=(--additional "$GITHUB_WORKSPACE/.release/additional/mini")
           fi
           ./Argcfile.sh utils -- "${arguments[@]}"

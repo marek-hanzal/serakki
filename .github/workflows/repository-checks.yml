@@ -27,9 +27,6 @@ on:
       - VERSION.md
       - assets/README.md
 
-env:
-  SERAKKI_MODE: game
-
 permissions:
   contents: read
 

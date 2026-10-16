@@ -25,8 +25,10 @@ describe("explicit build and preview boundaries", () => {
 	it("opens the selected application without requiring any build tool or authored source", async () => {
 		const { root, runFn } = harness;
 		await runFn("build-macos", {}, [
-			"--mini",
-			"serakki-mini",
+			"--mode",
+			"mini",
+			"--project",
+			"game/serakki-mini",
 		]);
 		const application = ".out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app";
 		for (const file of [

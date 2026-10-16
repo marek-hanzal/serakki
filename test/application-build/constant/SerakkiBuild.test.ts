@@ -4,7 +4,6 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { build } from "vite";
 import { describe, expect, it } from "vitest";
 
 const execFileFn = promisify(execFile);
@@ -38,32 +37,46 @@ describe("compiled application mode", () => {
 			await writeFile(
 				consumer,
 				`import { SerakkiBuild } from ${JSON.stringify(resolve("src/application-build/constant/SerakkiBuild.ts"))};
-export const runtime = SerakkiBuild.SERAKKI_MODE;`,
+export const runtime = SerakkiBuild.mode;`,
 			);
 			const output = join(root, "compiled");
-			await build({
-				...main,
-				configFile: false,
-				logLevel: "silent",
-				define: {
-					...main.define,
-					__SERAKKI_BUILD__: JSON.stringify({
-						SERAKKI_MODE: mode,
-					}),
-				},
-				build: {
-					...main.build,
-					outDir: output,
-					rollupOptions: undefined,
-					rolldownOptions: {
-						...options,
-						input: {
-							build: input.build,
-							consumer,
+			await writeFile(join(root, "package.json"), '{"type":"module"}');
+			await writeFile(
+				join(root, "vite.config.ts"),
+				`export default ${JSON.stringify({
+					logLevel: "silent",
+					ssr: {
+						noExternal: true,
+					},
+					build: {
+						ssr: true,
+						target: "node24",
+						outDir: output,
+						rolldownOptions: {
+							input: {
+								build: input.build,
+								consumer,
+							},
 						},
 					},
+				})};`,
+			);
+			await execFileFn(
+				process.execPath,
+				[
+					resolve("node_modules/tsx/dist/cli.mjs"),
+					resolve("src/application-build/script/build.ts"),
+					"start",
+					mode,
+				],
+				{
+					cwd: root,
+					env: {
+						...process.env,
+						SERAKKI_MODE: "invalid",
+					},
 				},
-			});
+			);
 			await writeFile(join(output, "package.json"), '{"type":"module"}');
 			const { stdout } = await execFileFn(
 				process.execPath,
@@ -72,7 +85,7 @@ export const runtime = SerakkiBuild.SERAKKI_MODE;`,
 					"--eval",
 					`import { SerakkiBuild } from "./build.js";
 import { runtime } from "./consumer.js";
-console.log(JSON.stringify([SerakkiBuild.SERAKKI_MODE, runtime]));`,
+console.log(JSON.stringify([SerakkiBuild.mode, runtime]));`,
 				],
 				{
 					cwd: output,

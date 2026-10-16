@@ -34,7 +34,7 @@ export const loadGameDirectoryFx = Effect.fn("loadGameDirectoryFx")(function* ({
 					),
 				);
 		});
-		const loaded = yield* readGameDirectoryCandidatesFx(candidates, SerakkiBuild.SERAKKI_MODE);
+		const loaded = yield* readGameDirectoryCandidatesFx(candidates, SerakkiBuild.mode);
 		if (loaded === undefined) {
 			return yield* Effect.fail(new Error(`Game ${packageId} is not registered.`));
 		}
