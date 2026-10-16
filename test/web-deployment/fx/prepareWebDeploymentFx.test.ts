@@ -1,7 +1,6 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { WebDeploymentSchema } from "~/web-deployment/schema/WebDeploymentSchema";
 import { checksumFn, createFixtureFn, manifestFn } from "./prepareWebDeploymentFx.test/Fixture";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
@@ -11,32 +10,26 @@ afterEach(async () => {
 });
 
 describe("Terraform publication admission", () => {
-	it("admits exact body hashes, encoded project ownership and the current receipt for all delivery zones", async () => {
+	it("admits exact body hashes, encoded project ownership for the original compiler outputs", async () => {
 		fixture = await createFixtureFn();
-		const previous = `publication-receipts/${"a".repeat(64)}.json`;
-		await fixture.writeFn(
-			`public/${previous}`,
-			JSON.stringify({
-				hash: "a".repeat(64),
-			}),
-		);
-		const destination = await fixture.prepareFn();
-		const deployment = WebDeploymentSchema.parse(
-			JSON.parse(await readFile(destination, "utf8")),
-		);
-		expect(destination).toBe(join(fixture.outputDirectory, "deployment.json"));
-		expect(deployment.receipt).toBe(fixture.receipt);
+		const deployment = await fixture.prepareFn();
 		expect(deployment.files.public[fixture.publicAsset]).toMatchObject({
 			source: join(fixture.outputDirectory, "public", fixture.publicAsset),
 			sha256: checksumFn(fixture.publicBody),
 		});
-		expect(deployment.files.public[previous]).toBeDefined();
 		expect(deployment.projects).toEqual({
 			[`public/${fixture.publicProject}/`]: {
 				target: "public",
 				prefix: `${fixture.publicProject}/assets/`,
 				keep: [
 					fixture.publicAsset.split("/").at(-1),
+				],
+			},
+			["public/site/website-project/"]: {
+				target: "public",
+				prefix: "site/website-project/assets/",
+				keep: [
+					`${checksumFn("website media")}.avif`,
 				],
 			},
 			[`premium/${fixture.premiumProject}/`]: {
@@ -47,12 +40,11 @@ describe("Terraform publication admission", () => {
 				],
 			},
 		});
-		expect(deployment.files.site["index.html"]).toBeDefined();
-		expect(deployment.files.cdn["assets/main.js"]).toBeDefined();
+		expect(deployment.files.application["index.html"]).toBeDefined();
+		expect(deployment.files.application["assets/main.js"]).toBeDefined();
 		expect(deployment.files.community["catalog.json"]).toBeDefined();
-		await expect(readFile(`${destination}.pending`)).rejects.toMatchObject({
-			code: "ENOENT",
-		});
+		expect(deployment.programs.api.sha256).toBe(checksumFn("export default { fetch() {} }; "));
+		expect(deployment.files.website["site/website-project/pack.json"]).toBeDefined();
 	});
 
 	it.each([
@@ -64,11 +56,6 @@ describe("Terraform publication admission", () => {
 		if (failure === "missing") await rm(source);
 		else await writeFile(source, fixture.premiumBody.toUpperCase());
 		await expect(fixture.prepareFn()).rejects.toThrow("Missing or changed pack asset");
-		await expect(
-			readFile(join(fixture.outputDirectory, "deployment.json")),
-		).rejects.toMatchObject({
-			code: "ENOENT",
-		});
 	});
 
 	it("rejects a pack stored under another project's cleanup prefix", async () => {
@@ -105,62 +92,41 @@ describe("Terraform publication admission", () => {
 		await expect(fixture.prepareFn()).rejects.toThrow("Catalog channel does not match premium");
 	});
 
-	it("requires the current publication receipt even when an older receipt is available", async () => {
-		fixture = await createFixtureFn();
-		await fixture.writeFn(
-			`public/publication-receipts/${"a".repeat(64)}.json`,
-			JSON.stringify({
-				hash: "a".repeat(64),
-			}),
-		);
-		await rm(join(fixture.outputDirectory, "public", fixture.receipt));
-		await expect(fixture.prepareFn()).rejects.toThrow("Missing current publication receipt");
-	});
-
-	it("rejects a current receipt whose content identifies another build", async () => {
-		fixture = await createFixtureFn();
-		await fixture.writeFn(
-			`public/${fixture.receipt}`,
-			JSON.stringify({
-				hash: "a".repeat(64),
-			}),
-		);
-		await expect(fixture.prepareFn()).rejects.toThrow(
-			"Publication receipt does not match the build",
-		);
-	});
-
 	it("rejects a missing hosted SPA shell before admitting its HTML", async () => {
 		fixture = await createFixtureFn();
-		await rm(join(fixture.outputDirectory, "site", "_shell.html"));
+		await rm(join(fixture.outputDirectory, "application", "_shell.html"));
 		await expect(fixture.prepareFn()).rejects.toThrow(
 			"Missing root HTML entrypoint or SPA shell",
 		);
 	});
 
-	it("rejects application documents in the asset CDN before granting publication authority", async () => {
+	it("rejects website/public key collisions before Terraform merges their inventories", async () => {
 		fixture = await createFixtureFn();
-		await fixture.writeFn("cdn/index.html", "<html>misrouted document</html>");
-		await expect(fixture.prepareFn()).rejects.toThrow(
-			"Application CDN cannot publish documents",
-		);
-		await expect(
-			readFile(join(fixture.outputDirectory, "deployment.json")),
-		).rejects.toMatchObject({
-			code: "ENOENT",
-		});
+		await fixture.writeFn("website/catalog.json", "would override the public catalog");
+		await expect(fixture.prepareFn()).rejects.toThrow("Website pack collides");
 	});
 
-	it("retires the previous deployment admission when a rebuilt artifact fails validation", async () => {
+	it("rejects a changed website pack body before granting its cleanup ownership", async () => {
 		fixture = await createFixtureFn();
-		const destination = await fixture.prepareFn();
+		await fixture.writeFn(
+			`website/site/website-project/assets/${checksumFn("website media")}.avif`,
+			"changed media",
+		);
+		await expect(fixture.prepareFn()).rejects.toThrow("Missing or changed pack asset");
+	});
+
+	it("rejects a missing API program before returning any publication input", async () => {
+		fixture = await createFixtureFn();
+		await rm(join(fixture.outputDirectory, "api/index.mjs"));
+		await expect(fixture.prepareFn()).rejects.toThrow(
+			"Cannot hash a stable regular deployment file",
+		);
+	});
+
+	it("does not reuse a previous admission after a rebuilt artifact becomes invalid", async () => {
+		fixture = await createFixtureFn();
+		await fixture.prepareFn();
 		await fixture.writeFn(`public/${fixture.publicProject}/pack.json`, "invalid pack JSON");
 		await expect(fixture.prepareFn()).rejects.toThrow("Invalid deployment artifact");
-		await expect(readFile(destination)).rejects.toMatchObject({
-			code: "ENOENT",
-		});
-		await expect(readFile(`${destination}.pending`)).rejects.toMatchObject({
-			code: "ENOENT",
-		});
 	});
 });

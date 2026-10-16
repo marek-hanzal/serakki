@@ -143,18 +143,6 @@ export const prepareFixtureFn = async (root: string) => {
 			}),
 		);
 	}
-	await mkdir(join(root, "node_modules/fflate/esm"), {
-		recursive: true,
-	});
-	for (const file of [
-		"package.json",
-		"esm/index.mjs",
-	]) {
-		await copyFile(
-			resolve("node_modules/fflate", file),
-			join(root, "node_modules/fflate", file),
-		);
-	}
 	await writeFile(join(root, "calls.jsonl"), "");
 	await writeFile(
 		join(root, "infra/backend.json"),

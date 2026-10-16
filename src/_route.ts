@@ -46,7 +46,6 @@ import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
 import { Route as ApiMediaGameRouteImport } from "./@routes/api/media/game"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
 import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
-import { Route as ApiPublicationActivateRouteImport } from "./@routes/api/publication/activate"
 import { Route as ApiRegistrationCallbackRouteImport } from "./@routes/api/registration/callback"
 import { Route as DesktopLauncherAboutRouteImport } from "./@routes/desktop/_launcher/about"
 import { Route as DesktopLauncherGamesRouteImport } from "./@routes/desktop/_launcher/games"
@@ -451,11 +450,6 @@ const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
 const ApiOauthSplatRoute = ApiOauthSplatRouteImport.update({
   id: "/api/oauth/$",
   path: "/api/oauth/$",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicationActivateRoute = ApiPublicationActivateRouteImport.update({
-  id: "/api/publication/activate",
-  path: "/api/publication/activate",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiRegistrationCallbackRoute = ApiRegistrationCallbackRouteImport.update({
@@ -1803,7 +1797,6 @@ export interface FileRoutesByFullPath {
   "/api/media/game": typeof ApiMediaGameRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
-  "/api/publication/activate": typeof ApiPublicationActivateRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
@@ -2056,7 +2049,6 @@ export interface FileRoutesByTo {
   "/api/media/game": typeof ApiMediaGameRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
-  "/api/publication/activate": typeof ApiPublicationActivateRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
@@ -2270,7 +2262,6 @@ export interface FileRoutesById {
   "/api/media/game": typeof ApiMediaGameRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
-  "/api/publication/activate": typeof ApiPublicationActivateRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
   "/desktop/_launcher/about": typeof DesktopLauncherAboutRoute
   "/desktop/_launcher/games": typeof DesktopLauncherGamesRoute
@@ -2532,7 +2523,6 @@ export interface FileRouteTypes {
     | "/api/media/game"
     | "/api/my/storage"
     | "/api/oauth/$"
-    | "/api/publication/activate"
     | "/api/registration/callback"
     | "/desktop/about"
     | "/desktop/games"
@@ -2785,7 +2775,6 @@ export interface FileRouteTypes {
     | "/api/media/game"
     | "/api/my/storage"
     | "/api/oauth/$"
-    | "/api/publication/activate"
     | "/api/registration/callback"
     | "/desktop/about"
     | "/desktop/games"
@@ -2998,7 +2987,6 @@ export interface FileRouteTypes {
     | "/api/media/game"
     | "/api/my/storage"
     | "/api/oauth/$"
-    | "/api/publication/activate"
     | "/api/registration/callback"
     | "/desktop/_launcher/about"
     | "/desktop/_launcher/games"
@@ -3246,7 +3234,6 @@ export interface RootRouteChildren {
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
   ApiOauthSplatRoute: typeof ApiOauthSplatRoute
-  ApiPublicationActivateRoute: typeof ApiPublicationActivateRoute
   ApiRegistrationCallbackRoute: typeof ApiRegistrationCallbackRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
@@ -3513,13 +3500,6 @@ declare module "@tanstack/react-router" {
       path: "/api/oauth/$"
       fullPath: "/api/oauth/$"
       preLoaderRoute: typeof ApiOauthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/publication/activate": {
-      id: "/api/publication/activate"
-      path: "/api/publication/activate"
-      fullPath: "/api/publication/activate"
-      preLoaderRoute: typeof ApiPublicationActivateRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/registration/callback": {
@@ -6642,7 +6622,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,
   ApiOauthSplatRoute: ApiOauthSplatRoute,
-  ApiPublicationActivateRoute: ApiPublicationActivateRoute,
   ApiRegistrationCallbackRoute: ApiRegistrationCallbackRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,

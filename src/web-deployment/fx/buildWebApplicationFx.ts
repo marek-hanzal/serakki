@@ -1,0 +1,97 @@
+import { appendFile, mkdir, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+import { Console, Effect, Stream } from "effect";
+import * as ChildProcess from "effect/process/ChildProcess";
+import { prepareHostedPublicationFx } from "~/hosted-publication/fx/prepareHostedPublicationFx";
+import { prepareWebsiteFx } from "~/site-build/fx/prepareWebsiteFx";
+import { WebDeploymentError } from "../error/WebDeploymentError";
+import type { WebBuildInputSchema } from "../schema/WebBuildInputSchema";
+import { prepareWebDeploymentFx } from "./prepareWebDeploymentFx";
+
+const compileFx = (arguments_: readonly string[], logFile: string) =>
+	Effect.scoped(
+		Effect.gen(function* () {
+			const child = yield* ChildProcess.make("vite", arguments_, {
+				detached: false,
+				stdin: "ignore",
+				forceKillAfter: "2 seconds",
+			});
+			const [, exitCode] = yield* Effect.all(
+				[
+					child.all.pipe(
+						Stream.decodeText,
+						Stream.tap((text) => Effect.tryPromise(() => appendFile(logFile, text))),
+						Stream.runForEach((text) => Console.error(text)),
+					),
+					child.exitCode,
+				],
+				{
+					concurrency: "unbounded",
+				},
+			);
+			if (exitCode !== 0)
+				return yield* Effect.fail(
+					new WebDeploymentError({
+						message: `Web compiler exited with code ${exitCode}; see ${logFile}.`,
+					}),
+				);
+		}),
+	);
+
+/** One disposable compiler process prepares products; HCL owns placement and publication. */
+export const buildWebApplicationFx = Effect.fn("buildWebApplicationFx")(function* (
+	props: WebBuildInputSchema.Type,
+) {
+	const publicationDirectory = resolve(`.out/web-data/${props.environment}`);
+	const applicationDirectory = resolve(`.out/web-build/${props.environment}`);
+	const outputDirectory = resolve(`.out/web/${props.environment}`);
+	const logFile = `${outputDirectory}/build.log`;
+	yield* Effect.tryPromise(async () => {
+		await mkdir(outputDirectory, {
+			recursive: true,
+		});
+		await writeFile(logFile, "");
+	});
+	yield* prepareHostedPublicationFx({
+		sources: props.sources,
+		origins: {
+			public: props.origins.public,
+			premium: props.origins.premium,
+			community: props.origins.community,
+		},
+		outputDirectory: publicationDirectory,
+	});
+	yield* prepareWebsiteFx();
+	yield* compileFx(
+		[
+			"build",
+		],
+		logFile,
+	);
+	const migration = `${outputDirectory}/migration/migrate.mjs`;
+	yield* compileFx(
+		[
+			"build",
+			"--config",
+			"src/application-build/config/MigrationViteConfig.ts",
+			"--outDir",
+			`${outputDirectory}/migration`,
+			"--emptyOutDir",
+		],
+		logFile,
+	);
+	return yield* prepareWebDeploymentFx({
+		environment: props.environment,
+		directories: {
+			application: `${applicationDirectory}/client`,
+			website: resolve(".out/website-playground/pack"),
+			public: `${publicationDirectory}/public`,
+			premium: `${publicationDirectory}/premium`,
+			community: `${publicationDirectory}/community`,
+		},
+		programs: {
+			api: `${applicationDirectory}/server/index.mjs`,
+			migration,
+		},
+	});
+});

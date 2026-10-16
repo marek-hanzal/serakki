@@ -1,4 +1,3 @@
-import { sql } from "kysely";
 import type { Migration } from "kysely/migration";
 
 /** Frozen initial SQL shape; portable project/save payloads retain their domain contracts. */
@@ -35,19 +34,6 @@ export const TablesMigration: Migration = {
 				],
 				(constraint) => constraint.onUpdate("cascade").onDelete("cascade"),
 			)
-			.execute();
-		await db.schema
-			.createTable("publication")
-			.addColumn("id", "boolean", (column) => column.primaryKey())
-			.addColumn("hash", "text", (column) => column.notNull())
-			.addColumn("payload", "text", (column) => column.notNull())
-			.addColumn("descriptors", "text", (column) => column.notNull())
-			.addCheckConstraint("publication_[id]_check", sql`id = true`)
-			.execute();
-		await db.schema
-			.createTable("game")
-			.addColumn("id", "text", (column) => column.primaryKey())
-			.addColumn("payload", "text", (column) => column.notNull())
 			.execute();
 		await db.schema
 			.createTable("save_package")

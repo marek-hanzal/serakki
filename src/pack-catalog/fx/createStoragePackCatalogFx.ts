@@ -2,7 +2,13 @@ import { S3Client } from "@aws-sdk/client-s3";
 import { Effect } from "effect";
 import { CatalogStorageSchema } from "../schema/CatalogStorageSchema";
 import { PackCatalogError } from "../error/PackCatalogError";
-import { readPackCatalogFx } from "./readPackCatalogFx";
+import { readStoragePackSourceFx } from "./readStoragePackSourceFx";
+import { readStorageGamePackFx } from "./readStorageGamePackFx";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import type { StoragePackCatalog } from "../service/StoragePackCatalog";
+import { PackCatalogSchema } from "../schema/PackCatalogSchema";
+import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
 
 /** Binds only operator-configured CDN roots to private, read-only storage clients. */
 export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx")(function* (
@@ -49,31 +55,108 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 			bucket: source.bucket,
 		});
 	}
+	const resolveSourceFx = (url: string) =>
+		Effect.gen(function* () {
+			const canonical = yield* Effect.try({
+				try: () => new URL(url).href,
+				catch: () =>
+					new PackCatalogError({
+						url,
+						reason: "source",
+						message: "Catalog source is invalid.",
+					}),
+			});
+			const source = clients.get(canonical);
+			if (source === undefined)
+				return yield* Effect.fail(
+					new PackCatalogError({
+						url,
+						reason: "source",
+						message: "Catalog source is not configured.",
+					}),
+				);
+			return {
+				url: canonical,
+				...source,
+			};
+		});
+	const readSourceFx = (url: string) =>
+		resolveSourceFx(url).pipe(Effect.flatMap(readStoragePackSourceFx));
 	return {
+		sources: [
+			...clients.keys(),
+		],
+		readSourceFx,
+		readProjectFx: (url: string, projectId: string) =>
+			resolveSourceFx(url).pipe(
+				Effect.flatMap((source) =>
+					Effect.gen(function* () {
+						const id = yield* Effect.try(() => IdSchema.parse(projectId));
+						if (
+							[
+								"catalog",
+								"site",
+							].includes(id)
+						)
+							return yield* Effect.fail(
+								new Error("This namespace is reserved for channel metadata."),
+							);
+						return yield* readStorageGamePackFx({
+							...source,
+							prefix: `${encodeGameProjectFileStemFn(id)}/`,
+						});
+					}).pipe(
+						Effect.mapError(
+							(cause) =>
+								new PackCatalogError({
+									url,
+									reason: "unavailable",
+									message: "Could not read the game pack.",
+									cause,
+								}),
+						),
+					),
+				),
+			),
 		readFx: (url: string) =>
-			Effect.gen(function* () {
-				const canonical = yield* Effect.try({
-					try: () => new URL(url).href,
-					catch: () =>
-						new PackCatalogError({
-							url,
-							reason: "source",
-							message: "Catalog source is invalid.",
-						}),
-				});
-				const source = clients.get(canonical);
-				if (source === undefined)
-					return yield* Effect.fail(
-						new PackCatalogError({
-							url,
-							reason: "source",
-							message: "Catalog source is not configured.",
-						}),
-					);
-				return yield* readPackCatalogFx({
-					url: canonical,
-					...source,
-				});
-			}),
-	};
+			readSourceFx(url).pipe(
+				Effect.flatMap((source) =>
+					Effect.try({
+						try: () =>
+							PackCatalogSchema.parse({
+								url: source.url,
+								channel: source.channel,
+								games: source.packs
+									.map(({ pack, hash, packUrl }) => {
+										const cover = readGamePackCoverFn(pack);
+										return {
+											projectId: pack.projectId,
+											title: pack.config.meta.title,
+											runtime: pack.config.meta.runtime,
+											version: pack.version,
+											hash,
+											packUrl,
+											...(cover === undefined
+												? {}
+												: {
+														coverUrl: new URL(
+															`catalog/${cover.version}.avif`,
+															source.url,
+														).href,
+													}),
+										};
+									})
+									.sort((left, right) => left.title.localeCompare(right.title)),
+							}),
+						catch: (cause) =>
+							new PackCatalogError({
+								url,
+								reason: "unavailable",
+								message: "Could not read the pack catalog.",
+								cause,
+							}),
+					}),
+				),
+			),
+	} satisfies StoragePackCatalog;
 });

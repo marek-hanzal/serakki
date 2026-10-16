@@ -14,7 +14,8 @@ import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { z } from "zod";
-import { WebDeploymentSchema } from "~/web-deployment/schema/WebDeploymentSchema";
+import { createHash } from "node:crypto";
+import { zipSync } from "fflate";
 import { backend, prepareDeployFn, prepareFixtureFn } from "./infra.test/prepareFixture";
 
 const execFileFn = promisify(execFile);
@@ -131,7 +132,7 @@ describe("Bunny infrastructure command admission", () => {
 
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
 		await runFn(
-			"infra-apply",
+			"deploy",
 			[
 				"prod",
 			],
@@ -151,8 +152,6 @@ describe("Bunny infrastructure command admission", () => {
 			},
 		);
 		const calls = await callsFn();
-		expect(calls[0]?.args).toContain("web-deployment");
-		expect(calls[0]?.env).toEqual({});
 		expect(calls.filter((call) => call.args[0] === "-chdir=infra/app")).toEqual([
 			{
 				args: [
@@ -161,25 +160,25 @@ describe("Bunny infrastructure command admission", () => {
 					"select",
 					"prod",
 				],
-				env: {
+				env: expect.objectContaining({
 					AWS_ACCESS_KEY_ID: "fixture-state",
 					BUNNYNET_API_KEY: "fixture-provider-key",
 					RESEND_API_KEY: "fixture-resend-key",
 					STRIPE_API_KEY: "fixture-stripe-secret",
-				},
+				}),
 			},
 			{
 				args: [
 					"-chdir=infra/app",
 					"apply",
 				],
-				env: {
+				env: expect.objectContaining({
 					TF_WORKSPACE: "prod",
 					AWS_ACCESS_KEY_ID: "fixture-state",
 					BUNNYNET_API_KEY: "fixture-provider-key",
 					RESEND_API_KEY: "fixture-resend-key",
 					STRIPE_API_KEY: "fixture-stripe-secret",
-				},
+				}),
 			},
 		]);
 	});
@@ -199,8 +198,6 @@ describe("Bunny infrastructure command admission", () => {
 		);
 		const calls = await callsFn();
 		expect(calls.some((call) => call.args.includes("plan"))).toBe(true);
-		expect(calls[0]?.args).toContain("web-deployment");
-		expect(calls[0]?.env).toEqual({});
 		for (const call of calls.filter((call) => call.args[0] === "-chdir=infra/app")) {
 			expect(call.env.STRIPE_API_KEY).toBe("fixture-stripe-secret");
 			expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
@@ -311,14 +308,14 @@ describe("Bunny infrastructure command admission", () => {
 
 	it("rejects an unsupported workspace and keeps mutating-command help read-only", async () => {
 		await expect(
-			runFn("infra-apply", [
+			runFn("deploy", [
 				"default",
 			]),
 		).rejects.toThrow("<dev|prod>");
 		await runFn("infra-bootstrap-create", [
 			"--help",
 		]);
-		await runFn("infra-apply", [
+		await runFn("deploy", [
 			"--help",
 		]);
 		expect(await callsFn()).toEqual([]);
@@ -328,15 +325,6 @@ describe("Bunny infrastructure command admission", () => {
 		const existing = await readFile(join(root, "infra/secrets.enc.json"), "utf8");
 		await expect(runFn("infra-secrets-init")).rejects.toThrow("Secrets already exist");
 		expect(await readFile(join(root, "infra/secrets.enc.json"), "utf8")).toBe(existing);
-		expect(await callsFn()).toEqual([]);
-	});
-
-	it("refuses the coordinated deploy before cloud access when a hosted configuration is missing", async () => {
-		await expect(
-			runFn("deploy", [
-				"dev",
-			]),
-		).rejects.toThrow("Web deployment is not ready");
 		expect(await callsFn()).toEqual([]);
 	});
 
@@ -526,6 +514,53 @@ describe("Bunny infrastructure command admission", () => {
 		).toEqual([]);
 	});
 
+	it.each([
+		"valid",
+		"corrupt-archive",
+		"changed-binary",
+	])(
+		"admits only pinned ZIP and executable bytes for a %s provider release",
+		async (scenario) => {
+			const archive = zipSync({
+				"terraform-provider-script_v1.0.0": Buffer.from(
+					scenario === "changed-binary" ? "changed" : "fixture-provider",
+				),
+			});
+			await writeFile(join(root, "script-provider.zip"), archive);
+			const manifestPath = join(root, "infra/provider/script.json");
+			const config = JSON.parse(await readFile(manifestPath, "utf8"));
+			config.archives = {
+				darwin_arm64: {
+					url: "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v1.0.0/terraform-provider-script_1.0.0_darwin_arm64.zip",
+					archive_sha256:
+						scenario === "corrupt-archive"
+							? "0".repeat(64)
+							: createHash("sha256").update(archive).digest("hex"),
+					binary_filename: "terraform-provider-script_v1.0.0",
+				},
+			};
+			await writeFile(manifestPath, JSON.stringify(config));
+			const invocation = runFn("infra-provider-install");
+			if (scenario === "valid") await invocation;
+			else
+				await expect(invocation).rejects.toThrow(
+					scenario === "corrupt-archive"
+						? "provider archive missing or changed"
+						: "provider binary missing or changed",
+				);
+			const directory = join(
+				root,
+				".out/terraform/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/darwin_arm64",
+			);
+			expect(await readdir(directory)).toEqual([
+				"terraform-provider-script_v1.0.0",
+			]);
+			expect(
+				await readFile(join(directory, "terraform-provider-script_v1.0.0"), "utf8"),
+			).toBe("fixture-provider");
+		},
+	);
+
 	it("rejects unsupported installation hosts before downloading", async () => {
 		await expect(
 			runFn("infra-provider-install", [], {
@@ -535,7 +570,7 @@ describe("Bunny infrastructure command admission", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("refreshes a changed exact pin from the previous lock with real Terraform and preserves other provider hashes", async () => {
+	it("refreshes a changed pin for every supported host with real Terraform and preserves other provider hashes", async () => {
 		const terraform = (
 			await execFileFn("mise", [
 				"which",
@@ -567,12 +602,32 @@ describe("Bunny infrastructure command admission", () => {
 				?.split("\n}")[0];
 		const manifestPath = join(root, "infra/provider/neon.json");
 		const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+		const crossPlatformDigests: Record<string, string> = {};
+		for (const platform of [
+			"darwin_amd64",
+			"linux_amd64",
+		]) {
+			const bytes = `fixture-provider-${platform}`;
+			crossPlatformDigests[platform] = createHash("sha256").update(bytes).digest("hex");
+			const platformBinary = join(
+				root,
+				`.out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.1.0/${platform}/terraform-provider-neon_v1.1.0`,
+			);
+			await mkdir(join(platformBinary, ".."), {
+				recursive: true,
+			});
+			await writeFile(platformBinary, bytes);
+		}
 		await writeFile(
 			manifestPath,
 			JSON.stringify({
 				...manifest,
 				version: "1.1.0",
 				release: "v1.1.0",
+				sha256: {
+					...manifest.sha256,
+					...crossPlatformDigests,
+				},
 			}),
 		);
 		const binary = join(
@@ -600,6 +655,29 @@ describe("Bunny infrastructure command admission", () => {
 			"s3sync",
 		])
 			expect(providerBlockFn(after, name)).toBe(providerBlockFn(before, name));
+		// Native Terraform must recognize the generated lock for both other hosts
+		// without adding a checksum or executing those foreign binaries.
+		await execFileFn(
+			terraform,
+			[
+				`-chdir=${join(root, "infra/app")}`,
+				"providers",
+				"lock",
+				`-fs-mirror=${join(root, ".out/terraform/mirror")}`,
+				"-platform=darwin_amd64",
+				"-platform=linux_amd64",
+				"marek-hanzal/neon",
+			],
+			{
+				env: {
+					...process.env,
+					TF_CLI_CONFIG_FILE: join(root, ".out/terraform/provider.tfrc"),
+				},
+			},
+		);
+		expect(providerBlockFn(await readFile(lockPath, "utf8"), "neon")).toBe(
+			providerBlockFn(after, "neon"),
+		);
 	});
 
 	it("locks custom providers for the installed host without requiring cross-platform binaries", async () => {
@@ -647,8 +725,7 @@ describe("Bunny infrastructure command admission", () => {
 		).toBe(false);
 	});
 
-	it("keeps a failed Terraform publication fatal after local artifact admission", async () => {
-		await prepareDeployFn(root);
+	it("keeps a failed Terraform publication fatal without compiling outside Terraform", async () => {
 		await expect(
 			runFn(
 				"deploy",
@@ -663,57 +740,10 @@ describe("Bunny infrastructure command admission", () => {
 			code: 17,
 		});
 		const calls = await callsFn();
-		const admission = calls.filter((call) => call.args.includes("web-deployment"));
-		expect(admission).toHaveLength(2);
-		expect(admission.every((call) => Object.keys(call.env).length === 0)).toBe(true);
-		expect(calls.at(-1)?.args).toContain("apply");
-	});
-
-	it.each([
-		"app",
-		"migration",
-	])("keeps failed %s builds ahead of every upload", async (target) => {
-		await prepareDeployFn(root);
-		await expect(
-			runFn(
-				"deploy",
-				[
-					"dev",
-				],
-				{
-					FAIL_WEB_BUILD: target,
-				},
-			),
-		).rejects.toThrow();
-		expect((await callsFn()).some((call) => call.args[0] === "-chdir=infra/app")).toBe(false);
-	});
-
-	it.each([
-		"infra-plan",
-		"infra-apply",
-	])("re-admits prepared files before %s obtains cloud credentials", async (command) => {
-		await prepareDeployFn(root);
-		await runFn("web-build", [
-			"dev",
+		expect(calls.map((call) => call.args[1])).toEqual([
+			"workspace",
+			"apply",
 		]);
-		await writeFile(join(root, "calls.jsonl"), "");
-		await expect(
-			runFn(
-				command,
-				[
-					"dev",
-				],
-				{
-					FAIL_WEB_PREPARE: "1",
-				},
-			),
-		).rejects.toMatchObject({
-			code: 17,
-		});
-		const calls = await callsFn();
-		expect(calls).toHaveLength(1);
-		expect(calls[0]?.args).toContain("web-deployment");
-		expect(calls[0]?.env).toEqual({});
 	});
 
 	it("does not read a changed command file after a long deploy returns", async () => {
@@ -791,148 +821,66 @@ describe("Bunny infrastructure command admission", () => {
 		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_STORAGE === undefined)).toBe(true);
 	});
 
-	it("builds and admits files without credentials before Terraform owns the complete publication", async () => {
-		await prepareDeployFn(root);
-		await runFn(
-			"deploy",
-			[
-				"dev",
-			],
-			{
-				RESEND_API_KEY: "inherited-resend-key",
-				S3SYNC_ACCESS_KEY: "inherited-s3sync-access-key",
-				S3SYNC_SECRET_KEY: "inherited-s3sync-secret-key",
-				SERAKKI_AUTH_SECRET: "inherited-session-secret",
-				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
-				SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
-				STRIPE_SECRET_KEY: "inherited-stripe-secret",
-				STRIPE_PUBLIC_KEY: "inherited-stripe-public",
-				STRIPE_API_KEY: "inherited-stripe-provider-key",
-			},
-		);
-		const calls = await callsFn();
-		const builds = calls.filter((call) =>
-			[
-				"tsx",
-				"vite",
-				"tsc",
-				"depcruise",
-			].includes(call.args[0] ?? ""),
-		);
-		expect(builds.filter((call) => call.args[0] === "vite")).toHaveLength(2);
-		expect(builds.every((call) => call.env.BUNNYNET_API_KEY === undefined)).toBe(true);
-		expect(builds.every((call) => call.env.RESEND_API_KEY === undefined)).toBe(true);
-		expect(builds.every((call) => call.env.S3SYNC_ACCESS_KEY === undefined)).toBe(true);
-		expect(builds.every((call) => call.env.S3SYNC_SECRET_KEY === undefined)).toBe(true);
-		expect(builds.every((call) => call.env.SERAKKI_AUTH_SECRET === undefined)).toBe(true);
-		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
-		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
-		expect(
-			builds.every(
-				(call) =>
-					call.env.STRIPE_SECRET_KEY === undefined &&
-					call.env.STRIPE_PUBLIC_KEY === undefined &&
-					call.env.STRIPE_API_KEY === undefined,
-			),
-		).toBe(true);
-		const admission = calls.filter((call) => call.args.includes("web-deployment"));
-		expect(admission).toHaveLength(2);
-		const directory = join(await realpath(root), ".out/web/dev");
-		for (const call of admission) {
-			expect(call.args).toEqual([
-				"tsx",
-				"src/serakki-utils/serakki-utils.ts",
-				"web-deployment",
-				"--environment",
-				"dev",
-				"--output",
-				directory,
-				"--publication",
-				join(await realpath(root), ".out/web-data/dev/publication.json"),
-			]);
-			expect(call.env).toEqual({});
-		}
-		const applyIndex = calls.findIndex((call) => call.args.includes("apply"));
-		expect(applyIndex).toBe(calls.length - 1);
-		expect(calls[applyIndex]?.env).toMatchObject({
-			TF_WORKSPACE: "dev",
-			BUNNYNET_API_KEY: "fixture-provider-key",
-		});
-		for (const call of admission) expect(calls.indexOf(call)).toBeLessThan(applyIndex);
-		const deployment = WebDeploymentSchema.parse(
-			JSON.parse(await readFile(join(directory, "deployment.json"), "utf8")),
-		);
-		expect(deployment.environment).toBe("dev");
-		expect(deployment.files.public[deployment.receipt]).toBeDefined();
-		expect(deployment.files.public["website/pack.json"]).toBeDefined();
-		expect(deployment.files.public["catalog.json"]).toBeDefined();
-		expect(deployment.files.public["serakki/pack.json"]).toBeUndefined();
-		expect(deployment.files.premium["serakki/pack.json"]).toBeDefined();
-		expect(deployment.files.premium["catalog.json"]).toBeDefined();
-		expect(deployment.files.community["catalog.json"]).toBeDefined();
-		expect(calls.some((call) => call.args.includes("output") || call.args[0] === "bunny")).toBe(
-			false,
-		);
-	});
 	it.each([
 		"dev",
 		"prod",
 	])(
-		"builds and plans %s publication in Terraform using its own origins without rebuilding or applying",
+		"delegates %s compilation and publication to Terraform with an explicit toolchain",
 		async (environment) => {
-			await prepareDeployFn(root);
-			await runFn("web-build", [
-				environment,
-			]);
-			const build = (await callsFn()).find((call) => call.args[0] === "vite");
-			const suffix = environment === "dev" ? ".dev.example.test" : ".example.test";
-			expect(build?.env).toMatchObject({
-				SERAKKI_APP_ORIGIN:
-					environment === "dev" ? "https://dev.example.test" : "https://example.test",
-				SERAKKI_ASSET_ORIGIN: `https://cdn${suffix}`,
-				SERAKKI_HOST: "cloud",
-				SERAKKI_PUBLIC_ORIGIN: `https://public${suffix}`,
-				SERAKKI_PREMIUM_ORIGIN: `https://premium${suffix}`,
-				SERAKKI_COMMUNITY_ORIGIN: `https://community${suffix}`,
-				VITE_SERAKKI_CATALOG_URLS: JSON.stringify([
-					`https://public${suffix}`,
-					`https://premium${suffix}`,
-					`https://community${suffix}`,
-				]),
-			});
-			expect(
-				(await callsFn()).find((call) => call.args.includes("web-publication"))?.args,
-			).toContain(`https://community${suffix}`);
-			await writeFile(join(root, "calls.jsonl"), "");
-			await runFn("infra-plan", [
-				environment,
-			]);
+			await runFn(
+				"deploy",
+				[
+					environment,
+				],
+				{
+					TF_VAR_build_environment: JSON.stringify({
+						NEON_API_KEY: "wrong-build-secret",
+					}),
+					STRIPE_API_KEY: "inherited-stripe-provider-key",
+				},
+			);
 			const calls = await callsFn();
-			const admission = calls.find((call) => call.args.includes("web-deployment"));
-			expect(admission?.env).toEqual({});
-			expect(admission?.args).toContain(environment);
-			const plan = calls.find((call) => call.args.includes("plan"));
-			expect(plan?.args).toContain(
-				`-out=${join(await realpath(root), `.out/terraform/plan-${environment}.tfplan`)}`,
+			expect(calls.map((call) => call.args)).toEqual([
+				[
+					"-chdir=infra/app",
+					"workspace",
+					"select",
+					environment,
+				],
+				[
+					"-chdir=infra/app",
+					"apply",
+				],
+			]);
+			const buildEnvironment = JSON.parse(
+				calls.at(-1)?.env.TF_VAR_build_environment ?? "null",
 			);
-			expect(plan?.env).toMatchObject({
-				TF_WORKSPACE: environment,
-				BUNNYNET_API_KEY: "fixture-provider-key",
-			});
-			expect(calls.findIndex((call) => call.args.includes("plan"))).toBeGreaterThan(
-				calls.findIndex((call) => call === admission),
-			);
-			const deployment = WebDeploymentSchema.parse(
-				JSON.parse(
-					await readFile(join(root, `.out/web/${environment}/deployment.json`), "utf8"),
-				),
-			);
-			expect(deployment.environment).toBe(environment);
-			expect(
-				calls.some((call) => call.args.includes("apply") || call.args[0] === "vite"),
-			).toBe(false);
+			expect(Object.keys(buildEnvironment).sort()).toEqual([
+				"HOME",
+				"PATH",
+				"TMPDIR",
+			]);
+			expect(buildEnvironment.PATH).toContain(join(root, "bin"));
+			expect(calls.at(-1)?.env.TF_WORKSPACE).toBe(environment);
+			expect(calls.at(-1)?.env.BUNNYNET_API_KEY).toBe("fixture-provider-key");
 		},
 	);
+
+	it("plans from source without requiring a previously prepared publication", async () => {
+		await runFn("infra-plan", [
+			"dev",
+		]);
+		const calls = await callsFn();
+		expect(calls.map((call) => call.args[1])).toEqual([
+			"workspace",
+			"plan",
+			"graph",
+		]);
+		expect(calls[1]?.args).toContain(
+			`-out=${join(await realpath(root), ".out/terraform/plan-dev.tfplan")}`,
+		);
+	});
+
 	it.each([
 		"local",
 		"preview",

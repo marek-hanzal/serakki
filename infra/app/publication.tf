@@ -1,15 +1,9 @@
-variable "web_deployment" {
-  description = "Absolute path to the locally admitted, credential-free hosted file manifest."
-  type        = string
-}
-
 locals {
-  publication      = jsondecode(file(var.web_deployment))
   frontend_targets = toset(["site"])
   app_targets      = toset(["site", "cdn"])
   publication_assets = { for target, files in local.publication.files : target => {
     for key, file in files : key => file
-    if !endswith(key, ".html") && !(contains(local.distribution, target) && (key == "catalog.json" || endswith(key, "/pack.json"))) && !(target == "public" && startswith(key, "publication-receipts/"))
+    if !endswith(key, ".html") && !(contains(local.distribution, target) && (key == "catalog.json" || endswith(key, "/pack.json")))
   } }
   publication_discovery = { for target in local.distribution : target => {
     for key, file in local.publication.files[target] : key => file if key == "catalog.json" || endswith(key, "/pack.json")
@@ -22,9 +16,9 @@ locals {
   }]...)
 }
 
-# Admission precedes every static write, including manual infra-apply of prepared files.
+# Product admission comes from the compiler data source before every static write.
 resource "terraform_data" "publication" {
-  input = filesha256(var.web_deployment)
+  input = sha256(jsonencode(local.publication))
   lifecycle {
     precondition {
       condition     = local.publication.environment == terraform.workspace
@@ -109,32 +103,25 @@ resource "s3sync_files" "community_assets" {
   depends_on = [terraform_data.publication]
 }
 
-resource "s3sync_files" "receipt" {
-  provider   = s3sync.public
-  bucket     = bunnynet_storage_zone.app["public"].name
-  files      = { (local.publication.receipt) = local.publication.files.public[local.publication.receipt] }
-  depends_on = [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets]
-}
-
 resource "s3sync_files" "public_discovery" {
   provider   = s3sync.public
   bucket     = bunnynet_storage_zone.app["public"].name
   files      = local.publication_discovery.public
-  depends_on = [s3sync_files.receipt]
+  depends_on = [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets]
 }
 
 resource "s3sync_files" "premium_discovery" {
   provider   = s3sync.premium
   bucket     = bunnynet_storage_zone.app["premium"].name
   files      = local.publication_discovery.premium
-  depends_on = [s3sync_files.receipt]
+  depends_on = [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets]
 }
 
 resource "s3sync_files" "community_discovery" {
   provider   = s3sync.community
   bucket     = bunnynet_storage_zone.app["community"].name
   files      = local.publication_discovery.community
-  depends_on = [s3sync_files.receipt]
+  depends_on = [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.public_assets, s3sync_files.premium_assets, s3sync_files.community_assets]
 }
 
 resource "s3sync_files" "site_html" {
@@ -157,12 +144,13 @@ action "bunnynet_url_cache_purge" "discovery" {
   }
 }
 
-# Re-run on every apply, including recovery after a failed invalidation.
+# Publication changes and drift repairs request invalidation; a tainted failed
+# action retries even when the next compiler result is unchanged.
 # Bunny's URL action acknowledges an asynchronous purge; CDN propagation is eventual.
 resource "terraform_data" "frontend_purge" {
-  for_each         = local.app_targets
-  triggers_replace = [timestamp()]
+  for_each = local.app_targets
   lifecycle {
+    replace_triggered_by = [s3sync_files.site_assets, s3sync_files.cdn_assets, s3sync_files.site_html]
     action_trigger {
       events     = [after_create]
       actions    = [action.bunnynet_pullzone_cache_purge.frontend[each.key]]
@@ -173,9 +161,9 @@ resource "terraform_data" "frontend_purge" {
 }
 
 resource "terraform_data" "discovery_purge" {
-  for_each         = local.publication_urls
-  triggers_replace = [timestamp()]
+  for_each = local.publication_urls
   lifecycle {
+    replace_triggered_by = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery]
     action_trigger {
       events     = [after_create]
       actions    = [action.bunnynet_url_cache_purge.discovery[each.key]]

@@ -4,7 +4,7 @@ import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchem
 import { VersionSchema } from "~/game-version/schema/VersionSchema";
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 
-/** One completed directory file's exact persisted and hosted publication descriptor. */
+/** One admitted compiled Game directory's native or hosted descriptor. */
 export const GameDirectoryFileSchema = z.strictObject({
 	packageId: IdSchema,
 	filename: z.string(),

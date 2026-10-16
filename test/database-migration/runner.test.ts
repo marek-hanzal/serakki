@@ -103,7 +103,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 					});
 					// A conflicting target injects a failure midway through the current migration.
 					yield* Effect.tryPromise(() =>
-						pool.query("CREATE TABLE game (id text PRIMARY KEY)"),
+						pool.query("CREATE TABLE save_package (id text PRIMARY KEY)"),
 					);
 					yield* Effect.tryPromise(() =>
 						expect(runRunnerFn(connectionString)).rejects.toThrow(

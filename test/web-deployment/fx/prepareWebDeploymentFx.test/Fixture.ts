@@ -50,11 +50,6 @@ export const manifestFn = (id: string, media: string, size = Buffer.byteLength(m
 export async function createFixtureFn() {
 	const root = await mkdtemp(join(tmpdir(), "serakki-deployment-"));
 	const outputDirectory = join(root, "web");
-	const publicationFile = join(root, "publication.json");
-	const publication = JSON.stringify({
-		games: [],
-	});
-	const receipt = `publication-receipts/${checksumFn(publication)}.json`;
 	const publicProject = encodeGameProjectFileStemFn("project %A");
 	const premiumProject = "premium-project";
 	const publicBody = "synthetic media";
@@ -68,9 +63,9 @@ export async function createFixtureFn() {
 		});
 		await writeFile(destination, data);
 	};
-	await writeFn("site/index.html", "<html>Serakki</html>");
-	await writeFn("site/_shell.html", "<html>Serakki shell</html>");
-	await writeFn("cdn/assets/main.js", "console.log('Serakki');");
+	await writeFn("application/index.html", "<html>Serakki</html>");
+	await writeFn("application/_shell.html", "<html>Serakki shell</html>");
+	await writeFn("application/assets/main.js", "console.log('Serakki');");
 	for (const channel of [
 		"public",
 		"premium",
@@ -89,16 +84,17 @@ export async function createFixtureFn() {
 	await writeFn(`premium/${premiumProject}/pack.json`, manifestFn(premiumProject, premiumBody));
 	await writeFn(`premium/${premiumAsset}`, premiumBody);
 	await writeFn(
-		`public/${receipt}`,
-		JSON.stringify({
-			hash: checksumFn(publication),
-		}),
+		"website/site/website-project/pack.json",
+		manifestFn("website-project", "website media"),
 	);
-	await writeFile(publicationFile, publication);
+	await writeFn(
+		`website/site/website-project/assets/${checksumFn("website media")}.avif`,
+		"website media",
+	);
+	await writeFn("api/index.mjs", "export default { fetch() {} }; ");
+	await writeFn("migration/migrate.mjs", "console.log('migration');");
 	return {
 		outputDirectory,
-		publicationFile,
-		receipt,
 		publicProject,
 		premiumProject,
 		publicBody,
@@ -110,8 +106,17 @@ export async function createFixtureFn() {
 			Effect.runPromise(
 				prepareWebDeploymentFx({
 					environment: "dev",
-					outputDirectory,
-					publicationFile,
+					directories: {
+						application: join(outputDirectory, "application"),
+						website: join(outputDirectory, "website"),
+						public: join(outputDirectory, "public"),
+						premium: join(outputDirectory, "premium"),
+						community: join(outputDirectory, "community"),
+					},
+					programs: {
+						api: join(outputDirectory, "api/index.mjs"),
+						migration: join(outputDirectory, "migration/migrate.mjs"),
+					},
 				}),
 			),
 		closeFn: () =>

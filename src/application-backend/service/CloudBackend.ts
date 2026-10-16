@@ -23,6 +23,5 @@ export interface CloudBackend {
 		readonly resourceUid: string;
 		readonly version: string;
 	}) => Effect.Effect<string | null, unknown>;
-	readonly activatePublicationFx: (hash: string) => Effect.Effect<void, unknown>;
 }
 export const CloudBackend = Context.Service<CloudBackend>("CloudBackend");

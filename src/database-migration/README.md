@@ -16,7 +16,6 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | Table | Owner |
 | --- | --- |
 | `project`, `project_seed`, `project_resource` | Canonical authoring snapshots, insert-only seed markers and indexed resource locations |
-| `game`, `publication` | Activated immutable game snapshots and catalog metadata |
 | `save_package`, `save` | Per-package save admission and opaque slot bytes/timestamps |
 | `preference`, `incident` | Scalar preferences and latest troubleshooting snapshot |
 | `license`, `user_license` | Resource identities and individual users' access windows |
@@ -25,7 +24,7 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Identifiers and resource location strings cross PostgreSQL as JSON-encoded text,
-preserving NUL and unpaired UTF-16. Project/publication bodies remain validated
+preserving NUL and unpaired UTF-16. Project bodies remain validated
 JSON text; save bodies remain bytea. Query types do not replace canonical domain
 validation or introduce a second gameplay model.
 
@@ -81,7 +80,7 @@ The quotes inside `'"root"'` are the stored JSON identity. Registration explicit
 assigns `user` when the verified account completes setup.
 Adding `root` preserves that membership; the roles have no hierarchy.
 
-`argc web-build dev|prod` builds `migration/migrate.mjs` beside the API archive,
+Terraform's plan-time compiler builds `migration/migrate.mjs` beside the API archive,
 without database or provider credentials. Migration preparation is an internal
 build step. Terraform's script execution resource runs it
 with the direct Neon `DATABASE_URL` before deploying the Function. Kysely owns
@@ -95,10 +94,9 @@ domain. `argc preview-web` loads the dev runtime configuration and runs the buil
 program before starting its local Start listener. A failed migration prevents the
 listener from opening. Credential-free application builds never run migrations.
 
-Game media admission is separate from SQL schema history. Publication activation
-replaces only the completed-game catalog after its static readiness receipt exists;
-it never creates or updates Editor projects. Authoring snapshots and insert-only
-seed markers belong to the project repository and keep their independent lifecycle.
+Published game packs and storage discovery have no PostgreSQL tables or activation
+lifecycle. Their storage admission is independent of SQL schema history. Authoring
+snapshots and seed markers retain the project repository lifecycle.
 
 PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
 The selected local role needs `CREATEDB`. Each fixture owns a minimal

@@ -2,51 +2,14 @@ import { createHash } from "node:crypto";
 import { afterEach, expect, it } from "vitest";
 import { Effect, Result } from "effect";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
-import { createFixtureFn } from "./readPackCatalogFx.test/fixture";
+import { createFixtureFn, packFn } from "./readPackCatalogFx.test/fixture";
 
 let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
 afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
-});
-
-const packFn = (id: string, title = id) => ({
-	projectId: id,
-	version: "1.0",
-	serakki: SerakkiAppVersion,
-	projectRevision: 1,
-	config: GameConfigSchema.parse({
-		meta: {
-			id,
-			title,
-			runtime: "mini",
-			board: {
-				width: 1,
-				height: 1,
-			},
-		},
-		items: {},
-		resources: {
-			hero: "hero",
-		},
-		templates: [],
-		start: {
-			currentSpace: 0,
-			spaces: [],
-		},
-	}),
-	resources: [
-		{
-			uid: "hero",
-			type: "image",
-			title: "Hero",
-			size: 1,
-			version: "a".repeat(64),
-		},
-	],
 });
 
 const catalogFx = (endpoint: string) =>
@@ -76,7 +39,6 @@ it("discovers current manifests through real paginated S3 listing, takes channel
 	fixture.files.set(`${stem}/pack.json`, body);
 	fixture.files.set("catalog/a.avif", "public cover");
 	fixture.files.set("site/landing/pack.json", "landing without a root game manifest");
-	fixture.files.set("publication-receipts/a.json", "not a game");
 	const catalog = await Effect.runPromise(catalogFx(fixture.endpoint));
 	const first = await Effect.runPromise(catalog.readFx("https://public.example.test"));
 	expect(first.channel).toBe("premium");

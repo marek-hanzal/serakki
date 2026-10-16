@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { lstat, readFile, readdir } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep, extname } from "node:path";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -33,8 +33,8 @@ const contentTypes: Readonly<Record<string, string>> = {
 };
 
 const targets = [
-	"site",
-	"cdn",
+	"application",
+	"website",
 	"public",
 	"premium",
 	"community",
@@ -44,10 +44,6 @@ const channels = [
 	"premium",
 	"community",
 ] as const;
-const receiptSchema = z.strictObject({
-	hash: z.string().regex(/^[a-f0-9]{64}$/),
-});
-
 const readJsonFx = <A>(source: string, schema: z.ZodType<A>) =>
 	Effect.gen(function* () {
 		const text = yield* Effect.tryPromise({
@@ -91,17 +87,19 @@ const hashFileFx = (source: string) =>
 			}),
 	});
 
-const readInventoryFx = Effect.fn("readInventoryFx")(function* (outputDirectory: string) {
+const readInventoryFx = Effect.fn("readInventoryFx")(function* (
+	directories: prepareWebDeploymentFx.Props["directories"],
+) {
 	const files: WebDeploymentSchema.Type["files"] = {
-		site: {},
-		cdn: {},
+		application: {},
+		website: {},
 		public: {},
 		premium: {},
 		community: {},
 	};
 	const sizes = new Map<string, number>();
 	for (const target of targets) {
-		const directory = join(outputDirectory, target);
+		const directory = directories[target];
 		const pending = [
 			directory,
 		];
@@ -152,42 +150,34 @@ const readInventoryFx = Effect.fn("readInventoryFx")(function* (outputDirectory:
 /** Product admission stays local; Terraform/provider owns all remote I/O and settlement. */
 export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(function* ({
 	environment,
-	outputDirectory,
-	publicationFile,
+	directories,
+	programs,
 }: prepareWebDeploymentFx.Props) {
+	for (const source of [
+		...Object.values(directories),
+		...Object.values(programs),
+	]) {
+		if (!isAbsolute(source) || resolve(source) !== source)
+			return yield* Effect.fail(
+				new WebDeploymentError({
+					message: "Deployment artifacts require absolute normalized paths.",
+				}),
+			);
+	}
+	const { files, sizes } = yield* readInventoryFx(directories);
 	if (
-		!isAbsolute(outputDirectory) ||
-		resolve(outputDirectory) !== outputDirectory ||
-		!isAbsolute(publicationFile) ||
-		resolve(publicationFile) !== publicationFile
+		files.application["index.html"] === undefined ||
+		files.application["_shell.html"] === undefined
 	)
-		return yield* Effect.fail(
-			new WebDeploymentError({
-				message: "Deployment artifacts require absolute normalized paths.",
-			}),
-		);
-	const output = join(outputDirectory, "deployment.json");
-	yield* Effect.tryPromise({
-		try: () =>
-			rm(output, {
-				force: true,
-			}),
-		catch: () =>
-			new WebDeploymentError({
-				message: "Cannot retire the previous deployment admission.",
-			}),
-	});
-	const { files, sizes } = yield* readInventoryFx(outputDirectory);
-	if (files.site["index.html"] === undefined || files.site["_shell.html"] === undefined)
 		return yield* Effect.fail(
 			new WebDeploymentError({
 				message: "Missing root HTML entrypoint or SPA shell.",
 			}),
 		);
-	if (Object.keys(files.cdn).some((key) => key.endsWith(".html")))
+	if (Object.keys(files.website).some((key) => files.public[key] !== undefined))
 		return yield* Effect.fail(
 			new WebDeploymentError({
-				message: "Application CDN cannot publish documents.",
+				message: "Website pack collides with the public game inventory.",
 			}),
 		);
 	const projects: WebDeploymentSchema.Type["projects"] = {};
@@ -206,7 +196,13 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 					message: `Catalog channel does not match ${target}.`,
 				}),
 			);
-		for (const [key, file] of Object.entries(files[target]).filter(([key]) =>
+	}
+	for (const scope of [
+		...channels,
+		"website",
+	] as const) {
+		const target = scope === "website" ? "public" : scope;
+		for (const [key, file] of Object.entries(files[scope]).filter(([key]) =>
 			key.endsWith("/pack.json"),
 		)) {
 			const pack = yield* readJsonFx(file.source, GamePackSchema);
@@ -222,8 +218,8 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 					resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif";
 				const resourceKey = `${prefix}assets/${resource.version}.${extension}`;
 				if (
-					files[target][resourceKey]?.sha256 !== resource.version ||
-					sizes.get(`${target}/${resourceKey}`) !== resource.size
+					files[scope][resourceKey]?.sha256 !== resource.version ||
+					sizes.get(`${scope}/${resourceKey}`) !== resource.size
 				)
 					return yield* Effect.fail(
 						new WebDeploymentError({
@@ -234,60 +230,37 @@ export const prepareWebDeploymentFx = Effect.fn("prepareWebDeploymentFx")(functi
 			projects[`${target}/${prefix}`] = {
 				target,
 				prefix: `${prefix}assets/`,
-				keep: Object.keys(files[target])
+				keep: Object.keys(files[scope])
 					.filter((key) => key.startsWith(`${prefix}assets/`))
 					.map((key) => key.slice(`${prefix}assets/`.length))
 					.sort(),
 			};
 		}
 	}
-	const publication = yield* hashFileFx(publicationFile);
-	const receipt = `publication-receipts/${publication.sha256}.json`;
-	const receiptFile = files.public[receipt];
-	if (receiptFile === undefined)
-		return yield* Effect.fail(
-			new WebDeploymentError({
-				message: "Missing current publication receipt.",
-			}),
-		);
-	const parsedReceipt = yield* readJsonFx(receiptFile.source, receiptSchema);
-	if (parsedReceipt.hash !== publication.sha256)
-		return yield* Effect.fail(
-			new WebDeploymentError({
-				message: "Publication receipt does not match the build.",
-			}),
-		);
-	const deployment = {
+	const admittedPrograms: WebDeploymentSchema.Type["programs"] = {
+		api: {
+			source: programs.api,
+			sha256: (yield* hashFileFx(programs.api)).sha256,
+			content_type: "text/javascript",
+		},
+		migration: {
+			source: programs.migration,
+			sha256: (yield* hashFileFx(programs.migration)).sha256,
+			content_type: "text/javascript",
+		},
+	};
+	return {
 		environment,
 		files,
+		programs: admittedPrograms,
 		projects,
-		receipt,
 	} satisfies WebDeploymentSchema.Type;
-	yield* Effect.tryPromise({
-		try: async () => {
-			await writeFile(`${output}.pending`, JSON.stringify(deployment));
-			await rename(`${output}.pending`, output);
-		},
-		catch: () =>
-			new WebDeploymentError({
-				message: "Cannot write the admitted Terraform publication inputs.",
-			}),
-	}).pipe(
-		Effect.ensuring(
-			Effect.promise(() =>
-				rm(`${output}.pending`, {
-					force: true,
-				}),
-			),
-		),
-	);
-	return output;
 });
 
 export namespace prepareWebDeploymentFx {
 	export interface Props {
 		readonly environment: "dev" | "prod";
-		readonly outputDirectory: string;
-		readonly publicationFile: string;
+		readonly directories: Readonly<Record<keyof WebDeploymentSchema.Type["files"], string>>;
+		readonly programs: Readonly<Record<keyof WebDeploymentSchema.Type["programs"], string>>;
 	}
 }

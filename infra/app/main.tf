@@ -2,6 +2,10 @@ terraform {
   required_version = "= 1.16.5"
 
   required_providers {
+    archive = {
+      source  = "hashicorp/archive"
+      version = "= 2.8.1"
+    }
     bunnynet = {
       source  = "BunnyWay/bunnynet"
       version = "= 0.19.1"
@@ -12,7 +16,7 @@ terraform {
     }
     script = {
       source  = "marek-hanzal/script"
-      version = "= 0.1.0"
+      version = "= 0.2.0"
     }
     neon = {
       source  = "marek-hanzal/neon"

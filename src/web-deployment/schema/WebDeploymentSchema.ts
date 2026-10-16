@@ -15,13 +15,16 @@ export const WebDeploymentSchema = z.strictObject({
 		"prod",
 	]),
 	files: z.strictObject({
-		site: filesSchema,
-		cdn: filesSchema,
+		application: filesSchema,
+		website: filesSchema,
 		public: filesSchema,
 		premium: filesSchema,
 		community: filesSchema,
 	}),
-	receipt: z.string().regex(/^publication-receipts\/[a-f0-9]{64}\.json$/),
+	programs: z.strictObject({
+		api: filesSchema.valueType,
+		migration: filesSchema.valueType,
+	}),
 	projects: z.record(
 		z.string().min(1),
 		z.strictObject({

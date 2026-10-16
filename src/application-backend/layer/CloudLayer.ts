@@ -6,11 +6,10 @@ import { createS3ProjectResourceStorageFx } from "~/project-authoring/fx/createS
 import { createPostgresProjectRepositoryFx } from "~/project-authoring/fx/createPostgresProjectRepositoryFx";
 import { createPostgresGameSaveStorageFx } from "~/game-persistence/fx/createPostgresGameSaveStorageFx";
 import { createPostgresPreferencesFx } from "~/application-settings/fx/createPostgresPreferencesFx";
-import { createPostgresHostedPublicationFx } from "~/hosted-publication/fx/createPostgresHostedPublicationFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createRegistrationAcceptanceFx } from "~/registration/fx/createRegistrationAcceptanceFx";
+import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
-import { activateHostedPublicationFx } from "~/hosted-publication/fx/activateHostedPublicationFx";
 import { writePostgresGameIncidentFx } from "~/game-incident/fx/writePostgresGameIncidentFx";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
@@ -20,24 +19,6 @@ import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
-declare const __SERAKKI_PUBLICATION_JSON__: string;
-declare const __SERAKKI_PUBLICATION_HASH__: string;
-
-/** This server composition captures the build's exact candidate/hash pair once. */
-const publication:
-	| {
-			readonly candidate: unknown;
-			readonly hash: string;
-	  }
-	| undefined =
-	typeof __SERAKKI_PUBLICATION_JSON__ === "undefined" ||
-	typeof __SERAKKI_PUBLICATION_HASH__ === "undefined"
-		? undefined
-		: {
-				candidate: JSON.parse(__SERAKKI_PUBLICATION_JSON__),
-				hash: __SERAKKI_PUBLICATION_HASH__,
-			};
-
 /** Construction opens no database connection; only a protected operation acquires persistence. */
 export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
@@ -73,7 +54,6 @@ export const CloudLayer = Layer.effectContext(
 			database,
 		});
 		const preferences = yield* createPostgresPreferencesFx(database);
-		const activePublication = yield* createPostgresHostedPublicationFx(database);
 		const auth = yield* createHostedAuthFx({
 			authBaseUrl: env.NEON_AUTH_BASE_URL,
 			cookieSecret: env.SERAKKI_AUTH_SECRET,
@@ -86,6 +66,13 @@ export const CloudLayer = Layer.effectContext(
 		const catalog = yield* createStoragePackCatalogFx(
 			yield* Effect.try(() => JSON.parse(env.SERAKKI_CATALOG_STORAGE ?? "[]")),
 		);
+		const games = yield* createStorageGameDirectoryCatalogFx({
+			storage: catalog,
+			defaultGame: yield* Effect.try(() => {
+				const value = env.SERAKKI_DEFAULT_GAME;
+				return value === undefined ? undefined : JSON.parse(value);
+			}),
+		});
 		const diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx"> = {
 			writeFx: (record) =>
 				Effect.sync(() =>
@@ -107,15 +94,7 @@ export const CloudLayer = Layer.effectContext(
 				),
 		};
 		const backend: ApplicationBackend = {
-			games: {
-				listFx: activePublication.listGamesFx,
-				readFx: activePublication.readGameFx,
-				importFx: () =>
-					Effect.fail(new Error("Native game directories are unavailable in the cloud.")),
-				removeFx: () =>
-					Effect.fail(new Error("Published bundled games cannot be removed.")),
-				releaseResourcesFx: () => Effect.void,
-			},
+			games,
 			saves,
 			...preferences,
 			diagnostics,
@@ -160,18 +139,6 @@ export const CloudLayer = Layer.effectContext(
 								: resources.resolveUrlFx(location),
 						),
 					),
-			activatePublicationFx: (hash) =>
-				Effect.suspend(() =>
-					publication === undefined
-						? Effect.fail(new Error("Publication metadata is unavailable."))
-						: activateHostedPublicationFx({
-								candidate: publication.candidate,
-								expectedHash: publication.hash,
-								requestedHash: hash,
-								publicOrigin: env.SERAKKI_PUBLIC_ORIGIN,
-								persistFx: activePublication.activateFx,
-							}),
-				),
 		};
 		const dataContext = yield* Layer.build(ApplicationDataLayer(backend));
 		return Context.add(Context.add(dataContext, CloudBackend, cloud), UserDataCdn, userDataCdn);

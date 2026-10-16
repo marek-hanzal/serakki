@@ -1,0 +1,45 @@
+diff --git a/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts b/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts
+--- a/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts
++++ b/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts
+@@ -432,7 +432,10 @@
+         // In SPA mode we only want to dehydrate the root match
+         matchesToDehydrate = matchesToDehydrate.slice(0, 1)
+       }
+-      const matches = matchesToDehydrate.map(dehydrateMatch)
++      // Static documents have no request freshness; rebuilds must retain identical bytes.
++      const matches = matchesToDehydrate.map((match) =>
++        dehydrateMatch(router.options.isPrerendering ? { ...match, updatedAt: 0 } : match),
++      )
+ 
+       let manifestToDehydrate: Manifest | undefined = undefined
+       // Only currently matched routes are dehydrated. Other route assets are
+diff --git a/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js b/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
+--- a/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
++++ b/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
+@@ -227,7 +227,10 @@
+ 			dehydrationPhase = "started";
+ 			let matchesToDehydrate = _getRenderedMatches(router.stores.matches.get());
+ 			if (router.isShell()) matchesToDehydrate = matchesToDehydrate.slice(0, 1);
+-			const matches = matchesToDehydrate.map(dehydrateMatch);
++			// Static documents have no request freshness; rebuilds must retain identical bytes.
++			const matches = matchesToDehydrate.map((match) =>
++			  dehydrateMatch(router.options.isPrerendering ? { ...match, updatedAt: 0 } : match),
++			);
+ 			let manifestToDehydrate = void 0;
+ 			if (manifest) {
+ 				const cacheKey = getMatchedRoutesCacheKey(matchesToDehydrate);
+diff --git a/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs b/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs
+--- a/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs
++++ b/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs
+@@ -227,7 +227,10 @@
+ 			dehydrationPhase = "started";
+ 			let matchesToDehydrate = require_load_client._getRenderedMatches(router.stores.matches.get());
+ 			if (router.isShell()) matchesToDehydrate = matchesToDehydrate.slice(0, 1);
+-			const matches = matchesToDehydrate.map(dehydrateMatch);
++			// Static documents have no request freshness; rebuilds must retain identical bytes.
++			const matches = matchesToDehydrate.map((match) =>
++			  dehydrateMatch(router.options.isPrerendering ? { ...match, updatedAt: 0 } : match),
++			);
+ 			let manifestToDehydrate = void 0;
+ 			if (manifest) {
+ 				const cacheKey = getMatchedRoutesCacheKey(matchesToDehydrate);

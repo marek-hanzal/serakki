@@ -1,9 +1,3 @@
-variable "api_archive" {
-  description = "Absolute path to the prebuilt API ZIP; argc web-build creates it before plan/apply."
-  type        = string
-  nullable    = false
-}
-
 resource "neon_branch_auth" "app" {
   project_id    = neon_project.app.id
   branch_id     = neon_project.app.default_branch_id
@@ -17,8 +11,8 @@ resource "neon_function" "api" {
   branch_id        = neon_project.app.default_branch_id
   slug             = "api"
   runtime          = "nodejs24"
-  zip_file_path    = var.api_archive
-  source_code_hash = filebase64sha256(var.api_archive)
+  zip_file_path    = data.archive_file.api.output_path
+  source_code_hash = data.archive_file.api.output_base64sha256
   environment_variables = {
     APP_ENV                  = terraform.workspace
     NEON_AUTH_BASE_URL       = neon_branch_auth.app.base_url
@@ -44,6 +38,7 @@ resource "neon_function" "api" {
     S3_BUCKET            = bunnynet_storage_zone.app["private"].name
     S3_ACCESS_KEY_ID     = bunnynet_storage_zone.app["private"].name
     S3_SECRET_ACCESS_KEY = bunnynet_storage_zone.app["private"].password
+    SERAKKI_DEFAULT_GAME = jsonencode({ source = "https://${local.hosts.premium}", projectId = "serakki" })
     SERAKKI_CATALOG_STORAGE = jsonencode([for channel in ["public", "premium", "community"] : {
       url      = "https://${local.hosts[channel]}"
       endpoint = "https://${bunnynet_storage_zone.app[channel].hostname_s3}"

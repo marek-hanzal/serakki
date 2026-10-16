@@ -37,16 +37,6 @@ export interface Database {
 		version: string;
 		url: string;
 	};
-	publication: {
-		id: boolean;
-		hash: string;
-		payload: string;
-		descriptors: string;
-	};
-	game: {
-		id: string;
-		payload: string;
-	};
 	save_package: {
 		id: string;
 	};

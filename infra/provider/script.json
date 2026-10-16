@@ -1,15 +1,47 @@
 {
 	"source": "marek-hanzal/script",
-	"version": "0.1.0",
-	"commit": "d73b410b0ab8319dabf397e6f4bf5d012433e799",
+	"version": "0.2.0",
+	"commit": "dacbaab3b96b42071350ba9db53a896bc2445e99",
 	"sha256": {
-		"darwin_amd64": "54e2ae1d1a032a998d4666d4fdc805e6f23c4e51dbcde606b41aa58371253698",
-		"darwin_arm64": "829c1c7740cc3b15812d31d729f602d2fa41225c8473d3fa9da75865011ab541",
-		"linux_amd64": "3ad702de3d5bb09825836ae7f8d321e8fa83ae17ea71f3a580e6c7936cf3a1f7",
-		"linux_arm64": "64032517684dd89b92775cb450f916cce27dacff7286ac61e0443a77f048f783",
-		"windows_amd64": "aec7bbc1e0fd8879203075e35cae00d8f2f77ec58661bef6b4d9f4e6e64a0e50",
-		"windows_arm64": "f84d559bc29b69e0e1b7845b609f93b727830a10902d1d06f76b75c3596f4be3"
+		"darwin_amd64": "e115008ecae0a2522ea0f1544b3fdd5e12c500f5d27b2f16ae58b61d9f4fb2e7",
+		"darwin_arm64": "7864af2e25410a6199b7b562706180955fc572a40194e447c4505a647a230375",
+		"linux_amd64": "cfdcc3db28b4692ccdb26a1a3c6f7e0340315968173a70721a0f65d3f62f1aaf",
+		"linux_arm64": "70d29d082a1a8f43a3dc808dcf096734e498db49cdaf1459275b019dbeb09fa7",
+		"windows_amd64": "078d1902f1bd65bc04c43a476e8504179ebdcfbe634e6a7d9ecd0310a8750432",
+		"windows_arm64": "984396cea4cb755c263e4e45cdb9cc85a745ed36c5d72e6fb2db16090ba81760"
 	},
 	"repository": "https://github.com/marek-hanzal/terraform-provider-script",
-	"release": "v0.1.0"
+	"release": "v0.2.0",
+	"archives": {
+		"darwin_amd64": {
+			"url": "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v0.2.0/terraform-provider-script_0.2.0_darwin_amd64.zip",
+			"archive_sha256": "52286dc0d14c6bd11e336096af3e482afe640ee717b5f67e2f4dd43adc17c739",
+			"binary_filename": "terraform-provider-script_v0.2.0"
+		},
+		"darwin_arm64": {
+			"url": "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v0.2.0/terraform-provider-script_0.2.0_darwin_arm64.zip",
+			"archive_sha256": "7dc04ccf52ab73bab3e5d9f27216e71e3bc8fc8d0639349440cc0ed88751cae9",
+			"binary_filename": "terraform-provider-script_v0.2.0"
+		},
+		"linux_amd64": {
+			"url": "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v0.2.0/terraform-provider-script_0.2.0_linux_amd64.zip",
+			"archive_sha256": "b9ea3447bfb5ab8bb067694dacabdda44c739053635bf68e0b47109db4fb16f2",
+			"binary_filename": "terraform-provider-script_v0.2.0"
+		},
+		"linux_arm64": {
+			"url": "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v0.2.0/terraform-provider-script_0.2.0_linux_arm64.zip",
+			"archive_sha256": "66b9ac15aeb675e9fe3c8e558c3c15ece17d3bb8d2e113701705d8a9434d0821",
+			"binary_filename": "terraform-provider-script_v0.2.0"
+		},
+		"windows_amd64": {
+			"url": "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v0.2.0/terraform-provider-script_0.2.0_windows_amd64.zip",
+			"archive_sha256": "0a40bdc1838dbcd7fdaaa968ff3c5ca088383b3db369378aaad4efe0d97ec859",
+			"binary_filename": "terraform-provider-script_v0.2.0.exe"
+		},
+		"windows_arm64": {
+			"url": "https://github.com/marek-hanzal/terraform-provider-script/releases/download/v0.2.0/terraform-provider-script_0.2.0_windows_arm64.zip",
+			"archive_sha256": "33b7ffc8854fb343cc41b99aa06309cf08ab87e1c6f5db6d93bbee4211d4ae53",
+			"binary_filename": "terraform-provider-script_v0.2.0.exe"
+		}
+	}
 }

@@ -634,7 +634,7 @@ start-build() (
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
 	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
-	unset SERAKKI_ASSET_ORIGIN SERAKKI_WEB_PUBLICATION SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
+	unset SERAKKI_ASSET_ORIGIN SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
 	prepare_website || return $?
 	vite build
 )
@@ -972,11 +972,6 @@ _web_environment() {
 	fi
 	export VITE_SERAKKI_CATALOG_URLS
 	VITE_SERAKKI_CATALOG_URLS="$(jq -cn --arg public "$SERAKKI_PUBLIC_ORIGIN" --arg premium "$SERAKKI_PREMIUM_ORIGIN" --arg community "$SERAKKI_COMMUNITY_ORIGIN" '[$public, $premium, $community]')" || return $?
-	if [[ "$environment" == preview || ! -f "$PWD/.out/web-data/$environment/publication.json" ]]; then
-		unset SERAKKI_WEB_PUBLICATION
-	else
-		export SERAKKI_WEB_PUBLICATION="$PWD/.out/web-data/$environment/publication.json"
-	fi
 }
 
 # @cmd Build the root Start client and Node Fetch server without cloud credentials
@@ -1061,7 +1056,7 @@ _web_preview_app() {
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE; do
+	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_DEFAULT_GAME SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE; do
 		value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"
 		export "$name=$value"
 	done
@@ -1072,79 +1067,6 @@ _web_preview_app() {
 	printf '\nSerakki preview (cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
 	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/preview/client" "$PWD/.out/web-build/preview/server/index.mjs"
 }
-
-_web_prepare() (
-	local environment="$1"
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	_web_environment "$environment" || return $?
-	run_repo_utils web-publication --public-origin "$SERAKKI_PUBLIC_ORIGIN" --premium-origin "$SERAKKI_PREMIUM_ORIGIN" --community-origin "$SERAKKI_COMMUNITY_ORIGIN" --output "$PWD/.out/web-data/$environment"
-)
-
-# @cmd Build one root Start application, game packs and the Neon Function archive
-# @arg environment! Target environment: dev or prod
-web-build() (
-	local environment target output build
-	_infra_target web-build "$@" || return $?
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	if [[ ! -f vite.config.ts ]]; then echo "Web deployment is not ready: missing root vite.config.ts. No files were uploaded." >&2; return 1; fi
-	_web_environment "$environment" || return $?
-	output="$PWD/.out/web/$environment"
-	build="$PWD/.out/web-build/$environment"
-	rm -rf "$output"
-	mkdir -p "$output/site" "$output/cdn" "$output/api"
-	_web_prepare "$environment"
-	app-build "$environment"
-	SERAKKI_APP_CLIENT="$build/client" SERAKKI_APP_PUBLICATION="$output" node --input-type=module <<'NODE'
-import { cp, mkdir, readdir } from "node:fs/promises";
-import { dirname, join } from "node:path";
-const source = process.env.SERAKKI_APP_CLIENT;
-const output = process.env.SERAKKI_APP_PUBLICATION;
-for (const file of await readdir(source, { recursive: true, withFileTypes: true })) {
-	if (!file.isFile()) continue;
-	const relative = join(file.parentPath.slice(source.length), file.name);
-	const destination = join(output, /\.(html|md|txt|xml)$/u.test(relative) ? "site" : "cdn", relative);
-	await mkdir(dirname(destination), { recursive: true });
-	await cp(join(file.parentPath, file.name), destination);
-}
-NODE
-	for target in public premium community; do
-		mkdir -p "$output/$target"
-		if [[ -d ".out/web-data/$environment/$target" ]]; then
-			cp -R ".out/web-data/$environment/$target/." "$output/$target/"
-		fi
-	done
-	cp -R .out/website-playground/pack/. "$output/public/"
-	_web_migration_build "$environment"
-	cp "$build/server/index.mjs" "$output/api/index.mjs"
-	SERAKKI_API_BUNDLE="$output/api/index.mjs" node --input-type=module <<'NODE'
-import { readFile, writeFile } from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { zipSync } from "fflate";
-const bundle = await readFile(process.env.SERAKKI_API_BUNDLE);
-const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }] });
-if (archive.length > 32 * 1024 * 1024) throw new Error("Neon Function exceeds the 32 MiB compressed limit.");
-await writeFile(join(dirname(process.env.SERAKKI_API_BUNDLE), "../api.zip"), archive);
-NODE
-	_web_deployment_prepare "$environment"
-)
-
-# @cmd Build hosted targets and publish through Terraform after interactive plan review
-# @arg environment! Target environment: dev or prod
-deploy() (
-	local environment
-	_infra_target deploy "$@" || return $?
-	web-build "$environment"
-	infra-apply "$environment"
-)
-
-_web_deployment_prepare() (
-	local environment="$1"
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
-	run_repo_utils web-deployment --environment "$environment" --output "$PWD/.out/web/$environment" --publication "$PWD/.out/web-data/$environment/publication.json"
-)
 
 # @cmd Create the private S3 zone required before Terraform backend initialization
 infra-bootstrap-create() (
@@ -1302,7 +1224,6 @@ infra-plan() (
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	_web_deployment_prepare "$environment" || return $?
 	plan="$(printf '%q' "$PWD/.out/terraform/plan-$environment.tfplan")"
 	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app plan -out=$plan && TF_WORKSPACE=$environment terraform -chdir=infra/app graph -plan=$plan > $plan.dot"
 )
@@ -1328,16 +1249,15 @@ infra-dns-import() (
 	sops exec-env infra/secrets.enc.json "terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app import $arguments"
 )
 
-# @cmd Apply one environment after Terraform's interactive plan review
+# @cmd Build, plan and publish one environment through Terraform
 # @arg environment! Terraform workspace: dev or prod
-infra-apply() (
+deploy() (
 	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target infra-apply "$@" || return $?
+	_infra_target deploy "$@" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets || return $?
 	_infra_require_backend || return $?
-	_web_deployment_prepare "$environment" || return $?
 	sops exec-env infra/secrets.enc.json "export STRIPE_API_KEY=\"\${STRIPE_SECRET_KEY:-}\"; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY; terraform -chdir=infra/app workspace select $environment && TF_WORKSPACE=$environment terraform -chdir=infra/app apply"
 )
 
@@ -1363,9 +1283,9 @@ infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
-	local config source version repository release platform expected binary asset download cache cache_stage
+	local config source version repository release platform expected binary asset download cache cache_stage archive_url archive_hash archive_binary
 	platform="$(_infra_provider_platform)" || return $?
-	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
+	trap 'if [[ -n "${download:-}" ]]; then rm -f -- "$download" "$download.zip"; fi; if [[ -n "${cache_stage:-}" ]]; then rm -rf -- "$cache_stage"; fi' EXIT
 	for config in infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json; do
 		source="$(jq -er '.source' "$config")" || return $?
 		version="$(jq -er '.version' "$config")" || return $?
@@ -1377,8 +1297,35 @@ infra-provider-install() (
 		mkdir -p "$(dirname "$binary")"
 		download="$(mktemp "$(dirname "$binary")/.download.XXXXXX")"
 		printf 'Downloading %s %s for %s...\n' "$source" "$version" "$platform"
-		curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
-			--output "$download" "$repository/releases/download/$release/${asset}_$platform" || return $?
+		archive_url="$(jq -r --arg platform "$platform" '.archives[$platform].url // empty' "$config")" || return $?
+		if [[ -n "$archive_url" ]]; then
+			archive_hash="$(jq -er --arg platform "$platform" '.archives[$platform].archive_sha256' "$config")" || return $?
+			archive_binary="$(jq -er --arg platform "$platform" '.archives[$platform].binary_filename' "$config")" || return $?
+			curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+				--output "$download.zip" "$archive_url" || return $?
+			if ! python3 - "$download.zip" "$download" "$archive_hash" "$archive_binary" "$source" "$platform" <<'PYARCHIVE'
+import hashlib, pathlib, shutil, sys, zipfile
+archive, destination, expected, binary, source, platform = sys.argv[1:]
+with pathlib.Path(archive).open("rb") as stream:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+    actual = digest.hexdigest()
+if actual != expected:
+    raise SystemExit(f"{source} provider archive missing or changed for {platform}.")
+with zipfile.ZipFile(archive) as package:
+    with package.open(binary) as stream, pathlib.Path(destination).open("wb") as output:
+        shutil.copyfileobj(stream, output)
+PYARCHIVE
+			then
+				rm -f -- "$download" "$download.zip"
+				return 1
+			fi
+			rm -f -- "$download.zip"
+		else
+			curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+				--output "$download" "$repository/releases/download/$release/${asset}_$platform" || return $?
+		fi
 		chmod 755 "$download"
 		_infra_provider_verify "$download" "$expected" "$source" "$platform" || return $?
 		# Publish verified bytes on the same filesystem; failed downloads preserve the installed artifact.
@@ -1400,7 +1347,7 @@ infra-provider-install() (
 	done
 )
 
-# @cmd Refresh registry checksums and preserve custom provider locks using the installed host binaries
+# @cmd Refresh registry and pinned custom provider checksums without backend access
 infra-lock() (
 	_infra_no_arguments infra-lock "$@"
 	local directory root platform source
@@ -1440,10 +1387,32 @@ PYLOCK
 	done
 	terraform -chdir="$directory/infra/app" providers lock \
 		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
-		-platform=windows_amd64 hashicorp/random
+		-platform=windows_amd64 hashicorp/random hashicorp/archive
 	terraform -chdir="$directory/infra/app" providers lock \
 		-platform=darwin_amd64 -platform=darwin_arm64 -platform=linux_amd64 -platform=linux_arm64 \
 		-platform=windows_amd64 -platform=windows_arm64 stripe/stripe
+	python3 - "$directory/infra/app/.terraform.lock.hcl" infra/provider/neon.json infra/provider/script.json infra/provider/resend.json infra/provider/s3sync.json <<'PYPINLOCK'
+import base64, hashlib, json, pathlib, re, sys
+path = pathlib.Path(sys.argv[1])
+lock = path.read_text()
+for filename in sys.argv[2:]:
+    config = json.loads(pathlib.Path(filename).read_text())
+    block = re.search(r'^provider "registry\.terraform\.io/' + re.escape(config["source"]) + r'" \{\n.*?^\}\n', lock, re.M | re.S)
+    if block is None:
+        continue
+    hashes = set(re.findall(r'"(h1:[^"]+)"', block.group()))
+    asset = f'terraform-provider-{config["source"].split("/")[-1]}_v{config["version"]}'
+    # Terraform Hash1 hashes a sorted file inventory. Our custom mirror owns
+    # exactly one canonical executable; its pinned raw SHA supplies that inventory.
+    # The native host lock above independently checks this against installed bytes.
+    for platform in ("darwin_amd64", "darwin_arm64", "linux_amd64"):
+        inventory = f'{config["sha256"][platform]}  {asset}\n'
+        hashes.add("h1:" + base64.b64encode(hashlib.sha256(inventory.encode()).digest()).decode())
+    replacement = "  hashes = [\n" + "".join(f'    "{digest}",\n' for digest in sorted(hashes)) + "  ]"
+    updated = re.sub(r'  hashes = \[\n.*?  \]', replacement, block.group(), flags=re.S)
+    lock = lock[:block.start()] + updated + lock[block.end():]
+path.write_text(lock)
+PYPINLOCK
 	for root in bootstrap app; do
 		cp "$directory/infra/$root/.terraform.lock.hcl" "infra/$root/"
 	done
@@ -1457,8 +1426,8 @@ _infra_prepare() {
 	_infra_dir="$PWD/infra/$1"
 	_infra_key="$1/terraform.tfstate"
 	if [[ "$1" == app ]]; then
-		export TF_VAR_api_archive="$PWD/.out/web/$environment/api.zip"
-		export TF_VAR_web_deployment="$PWD/.out/web/$environment/deployment.json"
+		export TF_VAR_build_environment
+		TF_VAR_build_environment="$(jq -cn --arg path "$PATH" --arg home "$HOME" --arg temporary "${TMPDIR:-/tmp}" '{PATH: $path, HOME: $home, TMPDIR: $temporary}')" || return $?
 	fi
 }
 
@@ -1562,7 +1531,7 @@ _infra_sops_identity() {
 _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive TF_VAR_web_deployment RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT

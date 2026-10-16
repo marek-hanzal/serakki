@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
@@ -19,12 +18,6 @@ const output = fileURLToPath(
 );
 const clientOutput = `${output}/${cloud ? "client" : "public"}`;
 const publicRoot = fileURLToPath(new URL("./.out/website-playground/public", import.meta.url));
-const publication = process.env.SERAKKI_WEB_PUBLICATION
-	? readFileSync(process.env.SERAKKI_WEB_PUBLICATION, "utf8")
-	: JSON.stringify({
-			games: [],
-		});
-
 export default defineConfig({
 	base: `${(process.env.SERAKKI_ASSET_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
 	preview: {
@@ -40,10 +33,6 @@ export default defineConfig({
 		__WEBSITE_PLAYGROUND__: readFileSync(
 			new URL("./.out/website-playground/data.json", import.meta.url),
 			"utf8",
-		),
-		__SERAKKI_PUBLICATION_JSON__: JSON.stringify(publication),
-		__SERAKKI_PUBLICATION_HASH__: JSON.stringify(
-			createHash("sha256").update(publication).digest("hex"),
 		),
 	},
 	resolve: {

@@ -18,7 +18,6 @@ export const PackCatalogSchema = z
 						![
 							"catalog",
 							"site",
-							"publication-receipts",
 						].includes(id),
 					"This namespace is reserved for channel metadata.",
 				),

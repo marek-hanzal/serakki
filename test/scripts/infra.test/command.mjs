@@ -65,6 +65,7 @@ const names = [
 	"TF_LOG",
 	"TF_CLI_ARGS_apply",
 	"TF_DATA_DIR",
+	"TF_VAR_build_environment",
 	"AWS_PROFILE",
 	"AWS_ENDPOINT_URL",
 	"AWS_ACCESS_KEY_ID",
@@ -79,6 +80,7 @@ const names = [
 	"SERAKKI_USER_DATA_KEY",
 	"SERAKKI_USER_DATA_STORAGE",
 	"SERAKKI_USER_DATA_ORIGIN",
+	"SERAKKI_DEFAULT_GAME",
 	"STRIPE_SECRET_KEY",
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
@@ -198,6 +200,10 @@ if (tool === "terraform" && args.includes("show")) {
 										accessKeyId: "fixture-dev-my",
 										secretAccessKey: "fixture-user-data-secret",
 									}),
+									SERAKKI_DEFAULT_GAME: JSON.stringify({
+										source: "https://premium.dev.example.test",
+										projectId: "serakki",
+									}),
 									NEON_AUTH_BASE_URL: "https://auth.example.test",
 									SERAKKI_AUTH_SECRET: "fixture-session-secret",
 									SERAKKI_PREMIUM_KEY: "fixture-premium-key",
@@ -298,86 +304,6 @@ process.exit(${process.env.FAIL_LOCAL_MIGRATION === "1" ? 17 : 0});`,
 	}
 }
 
-if (tool === "tsx" && args.includes("web-publication")) {
-	const output = args[args.indexOf("--output") + 1];
-	const content = "{}";
-	const hash = createHash("sha256").update(content).digest("hex");
-	mkdirSync(join(output, "public/publication-receipts"), {
-		recursive: true,
-	});
-	mkdirSync(join(output, "premium/serakki"), {
-		recursive: true,
-	});
-	writeFileSync(join(output, "premium/serakki/pack.json"), "{}");
-	for (const channel of [
-		"public",
-		"premium",
-		"community",
-	]) {
-		mkdirSync(join(output, channel), {
-			recursive: true,
-		});
-		writeFileSync(
-			join(output, channel, "catalog.json"),
-			JSON.stringify({
-				serakki: "1.0.0",
-				channel,
-			}),
-		);
-	}
-	writeFileSync(join(output, "publication.json"), content);
-	writeFileSync(
-		join(output, "public/publication-receipts", `${hash}.json`),
-		JSON.stringify({
-			hash,
-		}),
-	);
-}
-
-if (tool === "tsx" && args.includes("web-deployment")) {
-	if (process.env.FAIL_WEB_PREPARE === "1") process.exit(17);
-	const output = args[args.indexOf("--output") + 1];
-	const environment = args[args.indexOf("--environment") + 1];
-	const files = {};
-	for (const target of [
-		"site",
-		"cdn",
-		"public",
-		"premium",
-		"community",
-	]) {
-		files[target] = {};
-		const directory = join(output, target);
-		mkdirSync(directory, {
-			recursive: true,
-		});
-		for (const entry of readdirSync(directory, {
-			recursive: true,
-			withFileTypes: true,
-		})) {
-			if (!entry.isFile()) continue;
-			const source = join(entry.parentPath, entry.name);
-			const key = source.slice(directory.length + 1).replaceAll("\\", "/");
-			files[target][key] = {
-				source,
-				sha256: createHash("sha256").update(readFileSync(source)).digest("hex"),
-				content_type: "application/octet-stream",
-			};
-		}
-	}
-	writeFileSync(
-		join(output, "deployment.json"),
-		JSON.stringify({
-			environment,
-			files,
-			receipt: Object.keys(files.public).find((key) =>
-				key.startsWith("publication-receipts/"),
-			),
-			projects: {},
-		}),
-	);
-}
-
 if (tool === "curl") {
 	const url = args.at(-1);
 	if (url.includes("/releases/download/")) {
@@ -386,10 +312,10 @@ if (tool === "curl") {
 			writeFileSync(output, "partial-download");
 			process.exit(22);
 		}
-		writeFileSync(
-			output,
-			process.env.FAIL_PROVIDER_DOWNLOAD === "corrupt" ? "corrupt" : "fixture-provider",
-		);
+		const body = url.endsWith(".zip")
+			? readFileSync(join(root, "script-provider.zip"))
+			: "fixture-provider";
+		writeFileSync(output, process.env.FAIL_PROVIDER_DOWNLOAD === "corrupt" ? "corrupt" : body);
 		process.exit(0);
 	}
 }

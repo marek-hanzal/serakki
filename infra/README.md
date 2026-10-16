@@ -173,8 +173,7 @@ fetches/checks the state zone's S3 credentials, and encrypts them. Add the Strip
 entries through `infra-secrets-edit` before a complete application plan/apply.
 Initialization never overwrites existing ciphertext.
 
-Before the first deployment of each environment, run `argc web-build <environment>`
-and `argc infra-init <environment>`, then use the deployment workflow below.
+Before the first deployment of each environment, run `argc infra-init <environment>`, then use the deployment workflow below.
 Init installs the backend/providers, creates/selects the explicit workspace, and
 interactively applies only the Resend domain/key resources. Registration must
 happen before a complete plan can know the returned DNS cardinality.
@@ -185,19 +184,9 @@ happen before a complete plan can know the returned DNS cardinality.
 argc deploy dev
 ```
 
-Use `prod` for production. Deploy builds the root Start application, Pack content,
-Function ZIP, migration program and credential-free publication inputs; a fresh
-interactive Terraform apply then provisions resources and publishes static files.
-Builds receive no cloud credentials.
-There is no destroy command, auto-approve or `prevent_destroy` policy: inspect the
-plan, including deliberate deletions, before confirming it.
+Use `prod` for production. The wrapper selects the workspace, admits the backend and pinned provider bytes, supplies an explicit local toolchain environment, and starts interactive Terraform apply. Terraform invokes the compiler during plan from known configuration; the compiler builds each configured game once, prepares the website, compiles Start/migration and returns admitted original-file inventories as public JSON. HCL owns source/channel selection, origins, Site/CDN placement, the deterministic API ZIP and all remote lifecycle. Builds receive no cloud credentials. There is no destroy command, auto-approve or `prevent_destroy` policy: inspect the plan, including deliberate deletions, before confirming it.
 
-For a change requiring separate inspection, prepare current artifacts with
-`argc web-build <environment>`, then use `argc infra-plan <environment>` and
-`argc infra-apply <environment>`. Plan saves an ignored private binary plan and
-DOT graph under `.out/terraform/`; apply produces its own fresh interactive plan.
-`infra-plan` refreshes infrastructure and publication
-state for the prepared build without apply, upload or purge.
+`argc infra-plan <environment>` performs the same build and saves an ignored private binary plan and DOT graph under `.out/terraform/`, without uploading, purging or executing migrations. The build can repeat for every plan. Stable output bytes/configuration and no remote drift produce `No changes`; no source-tree watcher or additional build cache is required. Applying a saved plan does not rebuild and requires its artifacts to remain available. `argc deploy` creates its own current interactive plan, with one compiler invocation.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
 workspace signing secret reach only the API. Managed Auth enables account entry;
@@ -254,16 +243,18 @@ and exact HCL constraint, then run `argc infra-provider-install` and
 run `argc infra-init <environment>` before plan/apply in each initialized checkout.
 `infra-lock` selects exact constraints directly through `terraform providers lock`
 in isolated roots, without backend initialization or provider execution. A changed
-exact version replaces only that provider's lock entry. Custom providers lock only
-the installed host platform and preserve existing cross-platform hashes; new
-versions need locking on each supported host whose hash is not yet recorded.
+exact version replaces only that provider's lock entry. Native Terraform verifies
+the installed host; custom lock entries also include macOS amd64/arm64 and Linux
+amd64 hashes derived from the pinned executable SHA and canonical mirror filename.
+The mirror contains exactly that single file, so these are Terraform's normal
+package hashes without downloading other platforms. Existing valid hashes remain.
 Registry providers retain the explicit platform lists in the command. Existing
 six-platform manifest/lock metadata does not require 18 local binaries.
 
 The Neon fork owns Functions, managed Auth configuration and custom domains;
 there is no CLI/local-exec infrastructure fallback. The Resend fork owns typed
 sending/receiving settings, complete returned DNS and bounded verification.
-The standalone Script provider executes prepared JavaScript as described below.
+Script `0.2.0` provides public JSON from a plan-time compiler data source and preserves apply-time migration invocation. Its release ZIP and raw executable are both SHA-256 checked before installation; consumers need no provider checkout or Go.
 S3 Sync `0.1.2` owns file-set diff, AWS SDK transport/retries, acknowledged
 inventory in Terraform state and explicitly filtered cleanup. There is no local
 upload cache or sibling provider source dependency.
@@ -307,25 +298,16 @@ may leave effects, so the program must be idempotent and safe to rerun.
 Successful migration and Auth configuration precede Function deployment. Identical
 Function bytes retain their hash; code/environment changes update the Function in place.
 
-`app-build` uses the root Vite/Start build. Cloud Nitro's standard Fetch preset
-emits the Node entry; dependencies and dynamic imports are inlined into
-`index.mjs`. `web-build` copies that entry into the API publication directory,
-creates a fixed-timestamp root-entry ZIP, and rejects archives above the API's
-32 MiB compressed limit. Development deployment owns hosted runtime verification.
-Neon never compiles the source or installs dependencies during deployment.
-The pinned provider also enforces the archive size limit.
-See the current [Neon Function runtime contract](https://neon.com/blog/neon-functions-backend-logic-next-to-your-data)
-for its Fetch default export and Node.js 24 runtime.
+`app-build` remains the standalone root Vite/Start compiler for local checks and preview. Hosted Terraform instead invokes `infra/build.mjs`, whose repository-only source entrypoint accepts strict JSON inputs on stdin and publishes only an admitted JSON result on stdout. Diagnostic logs use stderr; Vite output is also retained in `.out/web/<environment>/build.log` for local failure diagnosis. The Script provider supplies only explicit PATH/HOME/TMPDIR (optional Windows SystemRoot); the compiler drops ambient overrides and compiles each source once. The data source depends only on known configuration, never changing infrastructure resources, so output hashes and `for_each` keys are available during plan.
 
-`web-build` prepares publication inputs; `infra-plan` and `infra-apply` repeat
-local admission before loading credentials. This `web-deployment` operation
-rehashes all five static target manifests and validates their packs, resource bodies and exact
-current readiness receipt. Its credential-free `deployment.json` contains local
-paths, SHA-256 hashes, content types and cleanup ownership; it performs no remote
-I/O. Terraform owns publication in one dependency graph: ordinary assets across
-all five targets → exact current readiness receipt → three channel catalogs and
-current pack documents → the root frontend HTML set → native Bunny purge actions →
-cleanup. Failed prerequisites block all later publication steps.
+The pinned Router patch under `patches/` serializes prerendered match freshness as
+zero. Static documents are already stale when opened; wall-clock build times must
+not change their HTML hashes. Live request timestamps and loader data retain their
+original values. The patch is applied by normal dependency installation.
+
+Cloud Nitro's standard Fetch preset emits the bundled `index.mjs`. Terraform's Archive provider creates a root-entry ZIP with normalized timestamps/mode; its size postcondition retains the 32 MiB compressed limit, also enforced by Neon. Original API and migration programs are hashed/admitted before publication. Neon does not compile source or install dependencies. The Script resource executes migrations only during apply; its data source never runs SQL or performs cloud writes.
+
+The repository compiler admits original `application`, `website`, `public`, `premium` and `community` file inventories, including exact hashes, pack identities, media lengths and cleanup prefixes. HCL partitions application documents/assets and merges the separately admitted website pack into Public. It uses original file paths without a second staging copy or `deployment.json`. Terraform owns assets → current channel/pack metadata → frontend HTML → native Bunny purge actions → cleanup. Failed prerequisites block every later publication step.
 
 Each S3 Sync resource uses a bulk remote listing and its acknowledged Terraform
 inventory to upload only changed or missing files. AWS SDK for Go v2 owns bounded
@@ -340,18 +322,13 @@ default to one-year edge/browser caching. One hostname-independent
 `UrlExtension = json` rule per channel explicitly overrides CDN TTL to 300 seconds
 (including with Smart Cache enabled), browser TTL to 60 seconds and `Cache-Control`
 to `public, max-age=60` (`private` for Premium). This covers manifests, channel
-sidecars, health and readiness receipts without `immutable`. A complementary
+sidecars and health metadata without `immutable`. A complementary
 non-JSON header rule preserves one-year `public`/`private` caching with `immutable`;
 excluding JSON makes the rules independent of execution order. Cache rules never
 bypass token authentication. The document and application asset zones retain 300/60-second defaults;
 private storage has no CDN.
 
-Every apply requests purges for the document and application asset zones and exact mutable channel
-`catalog.json`/`pack.json` URLs, including unchanged publication. Native Bunny URL
-purges use `async = true`: Terraform waits for request acceptance; CDN propagation
-is eventual. A rejected purge blocks cleanup, and the next apply requests purges
-again. Accepted requests do not prove that every edge already serves the new
-publication. Hashed media caches remain intact.
+Changes to frontend publication resources request Site/CDN purges. Changes to mutable channel resources request the current `catalog.json`/`pack.json` URL purges. A change may invalidate the complete corresponding group to keep the graph simple, but an unchanged apply requests none. Remote drift repairs also count as publication changes. Native Bunny URL purges are asynchronous: Terraform waits for acceptance, not global CDN propagation. A rejected action taints its trigger and blocks cleanup; the next apply retries even with the same build output. Hashed media caches remain intact.
 
 After purge acceptance, a separate S3 Sync prune resource for each published
 project deletes only flat lowercase 64-hex `.avif`/`.ogg` filenames absent from
@@ -359,13 +336,7 @@ its current keep set. Arbitrary files, nested keys, other projects and old front
 bundles are preserved. No pack snapshots are retained; older clients may require
 a refresh. Failed cleanup is retryable through the same Terraform graph.
 
-Publication is coordinated across hosts, not atomic. It currently does **not**
-activate the candidate catalog in PostgreSQL; a separate activation mechanism is
-still missing. The database keeps its prior active publication and expected pack
-hashes; replacing a current pack does not update those values. A client refresh
-cannot settle that deferred Game integration. Completed-pack
-publication never seeds Studio projects or mutates existing authoring data. Do not treat a successful
-upload or readiness receipt as proof that a new catalog is available through API.
+Publication is coordinated across hosts, not atomic. My and cloud Game read the same trusted current S3 packs; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Runtime `SERAKKI_DEFAULT_GAME` selects an exact configured source/project. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
 
 ## Credentials, state and recovery
 

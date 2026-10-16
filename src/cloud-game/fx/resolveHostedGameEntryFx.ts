@@ -15,11 +15,12 @@ export const resolveHostedGameEntryFx = Effect.fn("resolveHostedGameEntryFx")(
 	(entry: resolveHostedGameEntryFx.Props) =>
 		Effect.gen(function* () {
 			const storage = yield* GameDirectoryStorage;
-			const packages = yield* storage.listFx;
 			const selected =
 				entry.packageId === undefined
-					? packages.find((candidate) => candidate.isDefault)
-					: packages.find((candidate) => candidate.packageId === entry.packageId);
+					? (yield* storage.listFx).find((candidate) => candidate.isDefault)
+					: (yield* storage.readFx(entry.packageId)).find(
+							(candidate) => candidate.packageId === entry.packageId,
+						);
 			if (selected === undefined)
 				return yield* Effect.fail(new Error("The requested game is unavailable."));
 			const saves = yield* GameSaveStorage;

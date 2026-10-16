@@ -1,3 +1,5 @@
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createServer } from "node:http";
 import { once } from "node:events";
 
@@ -64,3 +66,52 @@ export async function createFixtureFn() {
 		},
 	};
 }
+
+export const packFn = (id: string, title = id) => ({
+	projectId: id,
+	version: "1.0",
+	serakki: SerakkiAppVersion,
+	projectRevision: 1,
+	config: GameConfigSchema.parse({
+		meta: {
+			id,
+			title,
+			runtime: "mini",
+			board: {
+				width: 1,
+				height: 1,
+			},
+		},
+		items: {},
+		resources: {
+			hero: "hero",
+		},
+		templates: [
+			{
+				uid: "initial",
+				title: "Initial",
+				width: 1,
+				height: 1,
+				board: [],
+			},
+		],
+		start: {
+			currentSpace: 0,
+			spaces: [
+				{
+					space: 0,
+					templateUid: "initial",
+				},
+			],
+		},
+	}),
+	resources: [
+		{
+			uid: "hero",
+			type: "image",
+			title: "Hero",
+			size: 1,
+			version: "a".repeat(64),
+		},
+	],
+});

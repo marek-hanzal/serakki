@@ -118,6 +118,10 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 		accessKeyId: "fixture-dev-my",
 		secretAccessKey: "fixture-user-data-secret",
 	});
+	expect(JSON.parse(listener.env.SERAKKI_DEFAULT_GAME ?? "null")).toEqual({
+		source: "https://premium.dev.example.test",
+		projectId: "serakki",
+	});
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
 	expect(listener.env.APP_ENV).toBe("dev");

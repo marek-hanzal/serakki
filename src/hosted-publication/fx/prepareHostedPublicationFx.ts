@@ -1,5 +1,3 @@
-import { readHostedResourceUrlFn } from "../fn/readHostedResourceUrlFn";
-import { createHash } from "node:crypto";
 import { Effect, FileSystem, Option, Path } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
@@ -7,14 +5,12 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
-import { HostedPublicationSchema } from "../schema/HostedPublicationSchema";
 import { writeHostedPackFx } from "./writeHostedPackFx";
 
 export namespace prepareHostedPublicationFx {
 	export interface Props {
 		readonly sources: readonly {
 			readonly input: string;
-			readonly isDefault: boolean;
 			readonly channel: PackChannelSchema.Type["channel"];
 		}[];
 		readonly origins: {
@@ -77,7 +73,7 @@ const assertDisjointOutputFx = Effect.fn("assertDisjointOutputFx")(function* (
 	}
 });
 
-/** Builds and admits portable games locally; only metadata and immutable media URLs enter the API. */
+/** Builds exact portable games and channel files; discovery reads these current packs directly. */
 export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx")(function* ({
 	sources,
 	origins,
@@ -99,10 +95,6 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 		});
 	if (new Set(Object.values(origins)).size !== 3)
 		return yield* Effect.fail(new Error("Pack channels require separate origins."));
-	if (sources.filter(({ isDefault }) => isDefault).length !== 1)
-		return yield* Effect.fail(
-			new Error("Hosted publication requires exactly one default game."),
-		);
 	const output = path.resolve(outputDirectory);
 	const pending = `${output}.pending`;
 	for (const { input } of sources) {
@@ -118,26 +110,24 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 	yield* fileSystem.makeDirectory(path.join(pending, "public"), {
 		recursive: true,
 	});
-	const games = [];
-	for (const { input, isDefault, channel } of sources) {
+	const projectIds = new Set<string>();
+	for (const { input, channel } of sources) {
 		const built = yield* buildGameDirectoryFx({
 			input,
 		});
 		const directory = yield* readGameDirectoryFx({
 			input: built.build,
 		});
-		const { pack, hash, url } = yield* writeHostedPackFx({
+		const { pack } = yield* writeHostedPackFx({
 			directory,
 			baseUrl: origins[channel],
 			outputDirectory: path.join(pending, channel),
 		});
-		const resources = pack.resources;
 		const stem = encodeGameProjectFileStemFn(pack.projectId);
 		if (
 			[
 				"catalog",
 				"site",
-				"publication-receipts",
 			].includes(stem)
 		)
 			return yield* Effect.fail(
@@ -153,35 +143,10 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 				path.join(pending, channel, "catalog", `${cover.version}.avif`),
 			);
 		}
-		const icon = resources.find(
-			({ uid, type }) => uid === pack.config.resources.icon && type === "artwork",
-		);
-		const iconUrl = icon === undefined ? undefined : readHostedResourceUrlFn(url, icon);
-		games.push({
-			descriptor: {
-				packageId: pack.projectId,
-				filename: url,
-				source: "bundled" as const,
-				isDefault,
-				overridesBundled: false,
-				contentHash: hash,
-				title: pack.config.meta.title,
-				runtime: pack.config.meta.runtime,
-				...(iconUrl === undefined
-					? {}
-					: {
-							iconUrl,
-						}),
-				version: pack.version,
-				serakki: pack.serakki,
-				projectRevision: pack.projectRevision,
-			},
-			packUrl: url,
-		});
+		if (projectIds.has(pack.projectId))
+			return yield* Effect.fail(new Error("Published game identities must be unique."));
+		projectIds.add(pack.projectId);
 	}
-	const publication = {
-		games,
-	};
 	for (const channel of [
 		"premium",
 		"public",
@@ -201,26 +166,13 @@ export const prepareHostedPublicationFx = Effect.fn("prepareHostedPublicationFx"
 			JSON.stringify(metadata),
 		);
 	}
-	yield* Effect.try(() => HostedPublicationSchema.parse(publication));
-	const serialized = JSON.stringify(publication);
-	const hash = createHash("sha256").update(serialized).digest("hex");
-	yield* fileSystem.writeFileString(path.join(pending, "publication.json"), serialized);
-	yield* fileSystem.makeDirectory(path.join(pending, "public", "publication-receipts"), {
-		recursive: true,
-	});
-	yield* fileSystem.writeFileString(
-		path.join(pending, "public", "publication-receipts", `${hash}.json`),
-		JSON.stringify({
-			hash,
-		}),
-	);
 	yield* fileSystem.remove(output, {
 		recursive: true,
 		force: true,
 	});
 	yield* fileSystem.rename(pending, output);
 	return {
-		games: games.length,
+		games: projectIds.size,
 		output,
 	};
 });

@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { PackChannelSchema } from "~/pack-catalog/schema/PackChannelSchema";
+
+const originSchema = z.url().refine((value) => {
+	const url = new URL(value);
+	return (
+		[
+			"https:",
+			"http:",
+		].includes(url.protocol) && url.origin === value
+	);
+}, "Expected an HTTP origin without paths or credentials.");
+
+export const WebBuildInputSchema = z.strictObject({
+	environment: z.enum([
+		"dev",
+		"prod",
+	]),
+	mode: GameRuntimeEnumSchema,
+	origins: z.strictObject({
+		site: originSchema,
+		cdn: originSchema,
+		public: originSchema,
+		premium: originSchema,
+		community: originSchema,
+	}),
+	sources: z
+		.array(
+			z.strictObject({
+				input: z.string().min(1),
+				channel: PackChannelSchema.shape.channel,
+			}),
+		)
+		.min(1),
+});
+
+export type WebBuildInputSchema = typeof WebBuildInputSchema;
+export namespace WebBuildInputSchema {
+	export type Type = z.infer<WebBuildInputSchema>;
+}
