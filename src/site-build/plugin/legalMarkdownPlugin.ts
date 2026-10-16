@@ -10,6 +10,6 @@ export const legalMarkdownPlugin: Plugin = {
 		const file = id.slice(0, -"?legal".length);
 		this.addWatchFile(file);
 		const document = await Effect.runPromise(readLegalMarkdownDocumentFx(file));
-		return `export default ${JSON.stringify(document)};`;
+		return `export const version = ${JSON.stringify(document.version)}; export default ${JSON.stringify(document)};`;
 	},
 };

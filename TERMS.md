@@ -20,7 +20,7 @@ For browser software and content, the applicable EULA forms part of this Service
 
 ## 2. Creating an account and accepting these terms
 
-Account-based access requires registration, verification of your email address and an explicit acceptance step linking to the version of these terms that applies to you. I record the account, accepted version and acceptance time. Merely visiting a website, receiving a sign-in email or opening this document does not constitute acceptance. The [Privacy Policy](https://serakki.dev/privacy/) explains personal-data processing; it is information, not a request for blanket consent.
+Account-based access requires registration, verification of your email address and an explicit acceptance step linking to the version of these terms that applies to you. I record the account and acceptance time. Merely visiting a website, receiving a sign-in email or opening this document does not constitute acceptance. The [Privacy Policy](https://serakki.dev/privacy/) explains personal-data processing; it is information, not a request for blanket consent.
 
 You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and sign-in links, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
 

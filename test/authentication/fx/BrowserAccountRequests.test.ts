@@ -76,7 +76,6 @@ const requests: readonly {
 				input: {
 					email: "player@example.test",
 					terms: true,
-					version: "2026-10-15",
 				},
 			}),
 	},
@@ -130,12 +129,12 @@ for (const { name, requestFx, unavailable } of requests) {
 	);
 }
 
-it.effect("registration server rejection retains the terms failure after shared transport", () =>
+it.effect("registration server rejection becomes unavailable after shared transport", () =>
 	Effect.gen(function* () {
 		const fetchFn = vi.fn<typeof fetch>(
 			async () =>
 				new Response(null, {
-					status: 409,
+					status: 503,
 				}),
 		);
 		const error = yield* requestBrowserRegistrationFx({
@@ -143,12 +142,11 @@ it.effect("registration server rejection retains the terms failure after shared 
 			input: {
 				email: "player@example.test",
 				terms: true,
-				version: "2026-10-15",
 			},
 		}).pipe(Effect.flip);
 		expect(error).toEqual(
 			new RegistrationError({
-				reason: "terms",
+				reason: "unavailable",
 			}),
 		);
 	}),

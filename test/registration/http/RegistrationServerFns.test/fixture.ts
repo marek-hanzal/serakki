@@ -29,10 +29,9 @@ export const createFixtureFx = Effect.gen(function* () {
 		() => import("~/application-backend/service/CloudBackend"),
 	);
 	const cloud = yield* Effect.promise(() => fixture.runtime.runPromise(CloudBackend));
-	const { acceptance, termsVersion } = cloud;
+	const { acceptance } = cloud;
 	fixture.state.receipt = yield* acceptance.issueFx({
 		email: "player@example.test",
-		version: termsVersion,
 	});
 	const agreed = yield* acceptance.readFx(fixture.state.receipt, "player@example.test");
 	const requestRegistrationFn = (body: unknown, origin = appOrigin) =>
@@ -53,6 +52,5 @@ export const createFixtureFx = Effect.gen(function* () {
 		agreed,
 		requestRegistrationFn,
 		completeRegistrationFn,
-		termsVersion,
 	};
 });

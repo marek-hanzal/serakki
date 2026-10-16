@@ -53,7 +53,6 @@ vi.mock("~/site-home/ui/Home", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("hydrates neutral registration before consuming completion from browser search", async () => {
-	vi.stubGlobal("__SERAKKI_TERMS_VERSION__", "2026-10-15");
 	rpc.completeFn.mockResolvedValue({
 		id: "verified-player",
 		email: "player@example.test",
@@ -106,7 +105,6 @@ it("hydrates neutral registration before consuming completion from browser searc
 });
 
 it("retains a typed Studio deep return URL through account search and login submission", async () => {
-	vi.stubGlobal("__SERAKKI_TERMS_VERSION__", "2026-10-15");
 	rpc.loginFn.mockResolvedValue(
 		Response.json({
 			sent: true,

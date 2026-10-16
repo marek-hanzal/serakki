@@ -48,7 +48,6 @@ import { Route as RegisterFinishRouteImport } from "./@routes/register/finish"
 import { Route as RegisterLinkExpiredRouteImport } from "./@routes/register/link-expired"
 import { Route as RegisterReadyRouteImport } from "./@routes/register/ready"
 import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setup-failed"
-import { Route as RegisterTermsUpdatedRouteImport } from "./@routes/register/terms-updated"
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiAuthCallbackRouteImport } from "./@routes/api/auth/callback"
@@ -481,11 +480,6 @@ const RegisterReadyRoute = RegisterReadyRouteImport.update({
 const RegisterSetupFailedRoute = RegisterSetupFailedRouteImport.update({
   id: "/setup-failed",
   path: "/setup-failed",
-  getParentRoute: () => RegisterRoute,
-} as any)
-const RegisterTermsUpdatedRoute = RegisterTermsUpdatedRouteImport.update({
-  id: "/terms-updated",
-  path: "/terms-updated",
   getParentRoute: () => RegisterRoute,
 } as any)
 const RegisterUnavailableRoute = RegisterUnavailableRouteImport.update({
@@ -1921,7 +1915,6 @@ export interface FileRoutesByFullPath {
   "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/ready": typeof RegisterReadyRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
-  "/register/terms-updated": typeof RegisterTermsUpdatedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
   "/editor-demo/": typeof EditorDemoIndexRoute
@@ -2193,7 +2186,6 @@ export interface FileRoutesByTo {
   "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/ready": typeof RegisterReadyRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
-  "/register/terms-updated": typeof RegisterTermsUpdatedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/editor-demo": typeof EditorDemoIndexRoute
   "/login": typeof LoginIndexRoute
@@ -2425,7 +2417,6 @@ export interface FileRoutesById {
   "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/ready": typeof RegisterReadyRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
-  "/register/terms-updated": typeof RegisterTermsUpdatedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
   "/editor-demo/": typeof EditorDemoIndexRoute
@@ -2707,7 +2698,6 @@ export interface FileRouteTypes {
     | "/register/link-expired"
     | "/register/ready"
     | "/register/setup-failed"
-    | "/register/terms-updated"
     | "/register/unavailable"
     | "/desktop/"
     | "/editor-demo/"
@@ -2979,7 +2969,6 @@ export interface FileRouteTypes {
     | "/register/link-expired"
     | "/register/ready"
     | "/register/setup-failed"
-    | "/register/terms-updated"
     | "/register/unavailable"
     | "/editor-demo"
     | "/login"
@@ -3210,7 +3199,6 @@ export interface FileRouteTypes {
     | "/register/link-expired"
     | "/register/ready"
     | "/register/setup-failed"
-    | "/register/terms-updated"
     | "/register/unavailable"
     | "/desktop/"
     | "/editor-demo/"
@@ -3763,13 +3751,6 @@ declare module "@tanstack/react-router" {
       path: "/setup-failed"
       fullPath: "/register/setup-failed"
       preLoaderRoute: typeof RegisterSetupFailedRouteImport
-      parentRoute: typeof RegisterRoute
-    }
-    "/register/terms-updated": {
-      id: "/register/terms-updated"
-      path: "/terms-updated"
-      fullPath: "/register/terms-updated"
-      preLoaderRoute: typeof RegisterTermsUpdatedRouteImport
       parentRoute: typeof RegisterRoute
     }
     "/register/unavailable": {
@@ -7017,7 +6998,6 @@ interface RegisterRouteChildren {
   RegisterLinkExpiredRoute: typeof RegisterLinkExpiredRoute
   RegisterReadyRoute: typeof RegisterReadyRoute
   RegisterSetupFailedRoute: typeof RegisterSetupFailedRoute
-  RegisterTermsUpdatedRoute: typeof RegisterTermsUpdatedRoute
   RegisterUnavailableRoute: typeof RegisterUnavailableRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
 }
@@ -7028,7 +7008,6 @@ const RegisterRouteChildren: RegisterRouteChildren = {
   RegisterLinkExpiredRoute: RegisterLinkExpiredRoute,
   RegisterReadyRoute: RegisterReadyRoute,
   RegisterSetupFailedRoute: RegisterSetupFailedRoute,
-  RegisterTermsUpdatedRoute: RegisterTermsUpdatedRoute,
   RegisterUnavailableRoute: RegisterUnavailableRoute,
   RegisterIndexRoute: RegisterIndexRoute,
 }

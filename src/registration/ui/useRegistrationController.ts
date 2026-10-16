@@ -7,10 +7,7 @@ import { RegistrationError } from "~/registration/error/RegistrationError";
 import { requestBrowserRegistrationFx } from "~/registration/fx/requestBrowserRegistrationFx";
 import type { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 
-declare const __SERAKKI_TERMS_VERSION__: string;
-
 export function useRegistrationController({
-	termsVersion = __SERAKKI_TERMS_VERSION__,
 	search = {},
 }: useRegistrationController.Props): useRegistrationController.Output {
 	const navigateFn = useNavigate();
@@ -31,7 +28,6 @@ export function useRegistrationController({
 		const parsed = RegistrationRequestSchema.safeParse({
 			email: form.get("email"),
 			terms: form.get("terms") === "on",
-			version: termsVersion,
 			return: search.return,
 		});
 		if (!parsed.success) {
@@ -62,10 +58,7 @@ export function useRegistrationController({
 			const failure = readExactCauseFailureFn(exit.cause);
 			if (Option.isSome(failure) && failure.value instanceof RegistrationError)
 				await navigateFn({
-					to:
-						failure.value.reason === "terms"
-							? "/register/terms-updated"
-							: "/register/unavailable",
+					to: "/register/unavailable",
 					search,
 				});
 			else setCauseFn(exit.cause);
@@ -78,18 +71,15 @@ export function useRegistrationController({
 	if (cause !== undefined) throw cause;
 	return {
 		pending,
-		termsVersion,
 		submitFn,
 	};
 }
 export namespace useRegistrationController {
 	export interface Props {
-		readonly termsVersion?: string;
 		readonly search?: RegistrationSearchSchema.Type;
 	}
 	export interface Output {
 		readonly pending: boolean;
-		readonly termsVersion: string;
 		readonly submitFn: (event: SubmitEvent<HTMLFormElement>) => Promise<void>;
 	}
 }

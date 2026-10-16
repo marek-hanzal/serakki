@@ -12,7 +12,6 @@ export interface CloudBackend {
 	readonly auth: HostedAuth;
 	readonly acceptance: RegistrationAcceptance;
 	readonly origin: string;
-	readonly termsVersion: string;
 	readonly databaseConfigured: boolean;
 	readonly backend: Pick<ApplicationBackend, "games" | "diagnostics" | "writeIncidentFx">;
 	readonly readCatalogFx: (

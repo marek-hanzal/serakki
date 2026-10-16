@@ -16,21 +16,11 @@ it("keeps public health, registration and managed-session admission database-fre
 	const sent = await invokeFn(registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,
-		version: "2026-10-15",
 	});
 	expect(sent.status).toBe(200);
 	expect(sent.headers.getSetCookie()).toEqual([
 		expect.stringContaining("__Secure-serakki.registration="),
 	]);
-	expect(
-		(
-			await invokeFn(registration.registrationRequestFn, {
-				email: "player@example.test",
-				terms: true,
-				version: "2026-10-14",
-			})
-		).status,
-	).toBe(409);
 	const callback = await fixture.registrationCallbackFn(
 		new Request(`${appOrigin}/api/registration/callback`, {
 			headers: {
@@ -266,7 +256,6 @@ it("rejects foreign, null and missing mutation origins before managed Auth or da
 					{
 						email: "player@example.test",
 						terms: true,
-						version: "2026-10-15",
 					},
 					request,
 				)

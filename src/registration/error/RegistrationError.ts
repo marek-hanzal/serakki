@@ -1,5 +1,5 @@
 import { Data } from "effect";
 
 export class RegistrationError extends Data.TaggedError("RegistrationError")<{
-	readonly reason: "session" | "acceptance" | "unavailable" | "terms";
+	readonly reason: "session" | "acceptance" | "unavailable";
 }> {}

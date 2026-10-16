@@ -9,31 +9,23 @@ import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 const ReceiptSchema = z
 	.object({
 		email: z.email(),
-		version: z.iso.date(),
 		at: z.iso.datetime(),
 	})
 	.strip();
 
-/** A short-lived receipt carries the checkbox's version/time through Auth without trusting callback input. */
+/** A short-lived receipt carries the checkbox's acceptance time through Auth without trusting callback input. */
 export const createRegistrationAcceptanceFx = Effect.fn("createRegistrationAcceptanceFx")(
 	({ secret, issuer }: { readonly secret: string; readonly issuer: string }) =>
 		Effect.sync(() => {
 			const key = new TextEncoder().encode(secret);
 			return {
-				issueFx: ({
-					email,
-					version,
-				}: {
-					readonly email: string;
-					readonly version: string;
-				}) =>
+				issueFx: ({ email }: { readonly email: string }) =>
 					Effect.gen(function* () {
 						const now = yield* Clock.currentTimeMillis;
 						return yield* Effect.tryPromise({
 							try: () =>
 								new SignJWT({
 									email: email.toLowerCase(),
-									version,
 									at: new Date(now).toISOString(),
 								})
 									.setProtectedHeader({
@@ -67,7 +59,6 @@ export const createRegistrationAcceptanceFx = Effect.fn("createRegistrationAccep
 								if (receipt.email !== email.toLowerCase())
 									throw new Error("Acceptance belongs to another email.");
 								return {
-									version: receipt.version,
 									at: new Date(receipt.at),
 								};
 							},

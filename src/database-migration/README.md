@@ -17,7 +17,7 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | --- | --- |
 | `license`, `user_license` | Resource identities and individual users' access windows |
 | `role`, `user_role` | Application roles and explicit user memberships |
-| `user_terms` | Accepted Terms versions and original acceptance time per Auth account |
+| `user_terms` | Original Terms acceptance time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
@@ -57,12 +57,12 @@ after verifying a live managed-Auth session; retries preserve other memberships.
 Roles grant no licenses. Product API authorization, official-project ownership
 and a root dashboard remain separate work.
 
-`0005-user-terms` adds `user_terms(user, version, at)`. Registration completes the
+`0005-user-terms` adds `user_terms(user, at)`. Registration completes the
 verified user's signed email-bound acceptance and fixed `user` membership in one
-transaction. The user/version primary key retains the first acceptance time on
-retry; Auth deletion cascades the account's acceptance rows. Migrations create
-no acceptance records. My and API derive the presented version from `TERMS.md`
-at build time, and a stale form cannot silently accept a newer version.
+transaction. The user primary key retains the first acceptance time on retry;
+Auth deletion cascades the account's acceptance row. Migrations create no
+acceptance records. Document versions remain presentation metadata from `TERMS.md`;
+registration neither records nor compares them.
 
 `0006-rate-limit` adds `rate_limit(user, expiresAt, requests)` and an expiry index.
 The native Auth UUID primary key bounds each account to one reused window;

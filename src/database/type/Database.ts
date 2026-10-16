@@ -9,7 +9,6 @@ export interface Database {
 	};
 	user_terms: {
 		user: string;
-		version: string;
 		at: ColumnType<Date, Date, never>;
 	};
 	role: {

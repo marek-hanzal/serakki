@@ -21,7 +21,6 @@ const rpc = vi.hoisted(() => ({
 				readonly data: {
 					readonly email: string;
 					readonly terms: true;
-					readonly version: string;
 				};
 				readonly signal?: AbortSignal;
 			}) => Promise<Response>
@@ -83,7 +82,6 @@ it("leaves the form for its own confirmation page and preserves the claim destin
 	await act(() =>
 		root.render(
 			<RegistrationForm
-				termsVersion="2026-10-15"
 				search={{
 					return: "/my/claim/serakki-mini",
 				}}
@@ -104,6 +102,11 @@ it("leaves the form for its own confirmation page and preserves the claim destin
 			}),
 		);
 	});
+	expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
+		email: "player@example.test",
+		terms: true,
+		return: "/my/claim/serakki-mini",
+	});
 	expect(rpc.navigateFn).toHaveBeenCalledWith({
 		to: "/register/check-email",
 		search: {
@@ -121,7 +124,7 @@ it("admits one send at a time and aborts a detached form without publishing its 
 				settleFn = resolve;
 			}),
 	);
-	await act(() => root.render(<RegistrationForm termsVersion="2026-10-15" />));
+	await act(() => root.render(<RegistrationForm />));
 	const form = container.querySelector("form");
 	const email = container.querySelector<HTMLInputElement>('input[name="email"]');
 	const terms = container.querySelector<HTMLInputElement>('input[name="terms"]');
@@ -145,14 +148,7 @@ it("admits one send at a time and aborts a detached form without publishing its 
 	expect(rpc.requestFn).toHaveBeenCalledTimes(1);
 	expect(container.querySelector('[data-ui="RegistrationSent"]')).toBeNull();
 	const signal = rpc.requestFn.mock.calls[0]?.[0]?.signal;
-	await act(() =>
-		root.render(
-			<RegistrationForm
-				key="replacement"
-				termsVersion="2026-10-15"
-			/>,
-		),
-	);
+	await act(() => root.render(<RegistrationForm key="replacement" />));
 	expect(signal?.aborted).toBe(true);
 	await act(() =>
 		settleFn?.(

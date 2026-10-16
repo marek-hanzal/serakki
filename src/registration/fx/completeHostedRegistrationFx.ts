@@ -29,14 +29,7 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 								user: user.id,
 								...agreed,
 							})
-							.onConflict((conflict) =>
-								conflict
-									.columns([
-										"user",
-										"version",
-									])
-									.doNothing(),
-							)
+							.onConflict((conflict) => conflict.column("user").doNothing())
 							.execute(),
 					);
 					yield* assignRoleFx({

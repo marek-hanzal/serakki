@@ -6,7 +6,6 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
-import { termsVersionPluginFn } from "./src/application-build/plugin/termsVersionPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
 import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
 
@@ -52,7 +51,6 @@ export default defineConfig({
 		viteYamlPluginFn(),
 		legalMarkdownPlugin,
 		registrationArtworkPlugin,
-		termsVersionPluginFn(),
 		tanstackStart({
 			serverFns: {
 				base: "/_server",
@@ -90,7 +88,6 @@ export default defineConfig({
 				"/register/check-email",
 				"/register/link-expired",
 				"/register/unavailable",
-				"/register/terms-updated",
 				"/register/finish",
 				"/register/setup-failed",
 				"/register/ready",

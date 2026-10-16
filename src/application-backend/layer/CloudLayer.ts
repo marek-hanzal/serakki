@@ -19,8 +19,6 @@ import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 
-declare const __SERAKKI_TERMS_VERSION__: string;
-
 /** Construction opens no database connection; only a protected operation acquires persistence. */
 export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
@@ -148,10 +146,6 @@ export const CloudLayer = Layer.effectContext(
 			origin,
 			backend,
 			databaseConfigured: Boolean(env.DATABASE_URL),
-			termsVersion:
-				typeof __SERAKKI_TERMS_VERSION__ === "undefined"
-					? "unconfigured"
-					: __SERAKKI_TERMS_VERSION__,
 			readCatalogFx: catalog.readFx,
 		};
 		return Context.make(CloudBackend, cloud).pipe(

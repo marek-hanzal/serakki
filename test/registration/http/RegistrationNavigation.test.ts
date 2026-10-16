@@ -14,7 +14,6 @@ it("fixes all registration destinations server-side and preserves signed accepta
 	const sent = await fixture.invokeFn(fixture.registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,
-		version: "2026-10-15",
 	});
 	expect(sent.status).toBe(200);
 	expect(JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body))).toEqual({
@@ -52,24 +51,20 @@ it("rejects unchecked Terms and caller-supplied identity, roles or destinations 
 		{
 			email: "player@example.test",
 			terms: false,
-			version: "2026-10-15",
 		},
 		{
 			email: "player@example.test",
 			terms: true,
-			version: "2026-10-15",
 			role: "root",
 		},
 		{
 			email: "player@example.test",
 			terms: true,
-			version: "2026-10-15",
 			user: "other",
 		},
 		{
 			email: "player@example.test",
 			terms: true,
-			version: "2026-10-15",
 			callbackURL: "https://foreign.test/",
 		},
 	])
@@ -147,7 +142,6 @@ it("reports unconfigured Auth after rejecting foreign-origin account requests", 
 	const input = {
 		email: "player@example.test",
 		terms: true,
-		version: "2026-10-15",
 	};
 	expect((await fixture.invokeFn(fixture.registration.registrationRequestFn, input)).status).toBe(
 		503,
@@ -203,7 +197,6 @@ it("carries an admitted claim destination through the managed link and completio
 	await fixture.invokeFn(fixture.registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,
-		version: "2026-10-15",
 		return: destination,
 	});
 	const body = JSON.parse(String(fixture.upstreamFn.mock.calls[0]?.[1]?.body));

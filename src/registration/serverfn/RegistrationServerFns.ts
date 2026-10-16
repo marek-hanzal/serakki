@@ -28,7 +28,6 @@ export const registrationRequestFn = createServerFn({
 				auth: cloud.auth,
 				acceptance: cloud.acceptance,
 				input: data,
-				termsVersion: cloud.termsVersion,
 				myOrigin: cloud.origin,
 				apiOrigin: cloud.origin,
 				signal: request.signal,
@@ -40,7 +39,7 @@ export const registrationRequestFn = createServerFn({
 					error: "Registration could not be completed.",
 				},
 				{
-					status: result.failure.reason === "terms" ? 409 : 503,
+					status: 503,
 				},
 			);
 		const { receipt, response } = result.success;

@@ -1,3 +1,4 @@
+import { version } from "../../../TERMS.md?legal";
 import { ArrowUpRight } from "lucide-react";
 import { useId } from "react";
 import { useRegistrationController } from "./useRegistrationController";
@@ -7,7 +8,7 @@ export interface RegistrationFormProps extends useRegistrationController.Props {
 
 export function RegistrationForm(props: RegistrationFormProps) {
 	const id = useId();
-	const { pending, termsVersion, submitFn } = useRegistrationController(props);
+	const { pending, submitFn } = useRegistrationController(props);
 	return (
 		<form
 			className="registration-form"
@@ -55,7 +56,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 						target="_blank"
 						rel="noreferrer"
 					>
-						Terms of Service ({termsVersion})
+						Terms of Service ({version})
 					</Link>{" "}
 					and{" "}
 					<Link

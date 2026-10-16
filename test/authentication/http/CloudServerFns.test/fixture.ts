@@ -53,7 +53,6 @@ export const createCloudFixtureFn = async ({
 		SERAKKI_CATALOG_STORAGE: JSON.stringify(catalog),
 	}))
 		vi.stubEnv(key, value);
-	vi.stubGlobal("__SERAKKI_TERMS_VERSION__", "2026-10-15");
 	const state: {
 		mode: "valid" | "none" | "expired" | "unverified" | "unavailable" | "mismatch";
 		user: string;

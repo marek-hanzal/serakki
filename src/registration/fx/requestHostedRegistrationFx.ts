@@ -6,30 +6,25 @@ import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSch
 import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 import type { RegisteredRouter } from "@tanstack/react-router";
 
-/** Current Terms admission precedes issuing the receipt and sending the managed registration link. */
+/** The signed checkbox time follows the managed registration link to verified account settlement. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
 	router,
 	auth,
 	acceptance,
 	input,
-	termsVersion,
 	myOrigin,
 	apiOrigin,
 	signal,
 }: requestHostedRegistrationFx.Props) {
-	if (input.version !== termsVersion)
-		return yield* Effect.fail(
-			new RegistrationError({
-				reason: "terms",
-			}),
-		);
 	if (!myOrigin || !apiOrigin)
 		return yield* Effect.fail(
 			new RegistrationError({
 				reason: "unavailable",
 			}),
 		);
-	const receipt = yield* acceptance.issueFx(input);
+	const receipt = yield* acceptance.issueFx({
+		email: input.email,
+	});
 	const destination =
 		input.return === undefined
 			? undefined
@@ -78,7 +73,6 @@ export namespace requestHostedRegistrationFx {
 		readonly auth: HostedAuth;
 		readonly acceptance: RegistrationAcceptance;
 		readonly input: RegistrationRequestSchema.Type;
-		readonly termsVersion: string;
 		readonly myOrigin: string | undefined;
 		readonly apiOrigin: string | undefined;
 		readonly signal: AbortSignal;
