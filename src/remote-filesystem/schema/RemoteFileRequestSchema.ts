@@ -27,7 +27,7 @@ export const RemoteFileRequestSchema = z.discriminatedUnion("action", [
 			.number()
 			.int()
 			.nonnegative()
-			.max(256 * 1024 * 1024),
+			.max(32 * 1024 * 1024),
 		contentType: z
 			.string()
 			.min(1)

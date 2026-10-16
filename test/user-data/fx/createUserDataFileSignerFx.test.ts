@@ -129,13 +129,13 @@ it("retains encoded desktop filename stems as literal S3 keys and bounds complet
 		).toBe("Failure");
 });
 
-it("binds accepted upload size to the signature and rejects files above 256MiB", async () => {
+it("binds accepted upload size to the signature and rejects files above 32MiB", async () => {
 	const signer = await createSignerFn();
 	const access = await Effect.runPromise(
 		signer.signFx("alice", {
 			action: "write",
 			path: "large.avif",
-			size: 256 * 1024 * 1024,
+			size: 32 * 1024 * 1024,
 		}),
 	);
 	expect(new URL(access.url).searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;host");
@@ -146,7 +146,7 @@ it("binds accepted upload size to the signature and rejects files above 256MiB",
 					signer.signFx("alice", {
 						action: "write",
 						path: "large.avif",
-						size: 256 * 1024 * 1024 + 1,
+						size: 32 * 1024 * 1024 + 1,
 					}),
 				),
 			)

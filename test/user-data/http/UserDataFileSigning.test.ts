@@ -56,7 +56,7 @@ it("signs only live account operations after inherited admission and rejects fil
 		{
 			action: "write",
 			path: "large.avif",
-			size: 256 * 1024 * 1024 + 1,
+			size: 32 * 1024 * 1024 + 1,
 		},
 		{
 			action: "write",
