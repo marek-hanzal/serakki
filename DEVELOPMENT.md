@@ -21,15 +21,17 @@ One root Start app owns public, `/my` and `/desktop` routes. `argc app-build loc
 
 `argc web-build dev|prod` prepares the existing official game packs, the single app, standalone SQL migration and deterministic provider archive. It stages HTML/text documents to `site`, application code/common assets to `cdn`, and packs to their existing Public/Premium/Community owners. Local publication admission hashes five manifests, verifies packs/opaque bodies and the exact readiness receipt, then emits credential-free deployment.json. No build publishes or activates the SQL catalog.
 
-`infra/README.md` owns Terraform, SOPS, pinned providers and dev/prod configuration. `argc infra-check` uses isolated configuration and mocked plans. `argc deploy dev|prod` explicitly builds and applies the publication graph; `argc web-publish-plan dev|prod` plans an already prepared build. Terraform owns migration → Function deployment and assets → receipt → mutable metadata/HTML → accepted Bunny purges → filtered project cleanup. Local mock/build proofs do not establish hosted delivery or CDN propagation.
+`infra/README.md` owns Terraform, SOPS, pinned providers and dev/prod configuration. `argc deploy dev|prod` explicitly builds and applies the publication graph; `argc infra-plan dev|prod` plans an already prepared build. Terraform owns migration → Function deployment and assets → receipt → mutable metadata/HTML → accepted Bunny purges → filtered project cleanup. The dev deployment is the hosted verification environment.
 
 `argc preview-web` builds the current checkout with the mise toolchain and runs one local Node app against cloud dev under https://serakki.localhost:1355. Its build receives no credentials. Portless owns the loopback port, process lifetime and HTTPS route; only its application child decrypts SOPS and reads the configured dev Terraform state. That child receives dev database/S3/Auth configuration and runs the canonical migration before listening. Portless and configured Auth trusted origins are required on macOS; Docker is not used. The command applies no infrastructure and activates no publication. Project/save edits affect dev; the freshly built landing pack stays local under `/__packs`. Ctrl+C retires this run's server/route and retains the shared proxy/cache. Server and migration output stream directly to the terminal. Restart preview after source or authored input changes; HMR is not required.
 
-For disposable PostgreSQL regressions, `argc web-test-db-start --bin <PostgreSQL bin directory>` starts localhost:55433 with a minimal neon_auth.user fixture; `web-test-db-stop` retires it. It provides no managed Auth service. SQL suites require SERAKKI_TEST_DATABASE_URL and a role with CREATEDB. `argc web-pack-preview` serves prepared public game packs independently; app resources remain in the app build. Use `argc --help` for exact current arguments.
+`argc web-pack-preview` serves prepared public game packs independently; app resources remain in the app build. Use `argc --help` for exact current arguments.
 
 ## Local development and CLI
 
-Start with the setup in [`README.md`](README.md). Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
+Start with the setup in [`README.md`](README.md). `argc dev --control` enables the loopback Chromium control endpoint for Electron development. Make changes, run focused checks, and use a real application build for UI verification. HMR is not required.
+
+`argc format` formats source and Terraform; path filters apply to the selected files or directories. `argc test --project platform` selects the explicit native-boundary TS tests owned by `vitest.config.ts`. The default test run includes all projects once.
 
 `argc dc` checks the dependency graph; `argc jscpd` checks duplicate
 code across `src/`, `electron/` and `shared/` with the same rules used by `argc check`.
@@ -124,7 +126,7 @@ designates the default; additional directories are available through Your games.
 Build and preview stop when preparation or admission fails.
 
 Native packaging commands are `argc package-macos`, `argc package-windows`,
-`argc package-linux`, and `argc package-linux-arm64`. They normally clean and
+`argc package-linux` (x64 by default), and `argc package-linux --arch arm64`. They normally clean and
 compile the desktop. `--reuse-desktop` packages the current compiled output
 without recompilation. Release jobs use `argc desktop-archive <file>` and
 `argc desktop-restore <file>` to transport compiled output, preserving file

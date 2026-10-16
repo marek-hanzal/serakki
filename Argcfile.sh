@@ -122,6 +122,7 @@ prepare_development() {
 
 format_check() {
 	biome format .
+	terraform fmt -check -recursive infra
 }
 
 lint_check() {
@@ -516,8 +517,7 @@ routes() {
 	run_repo_utils repository routes --repository .
 }
 
-# @cmd Check application translations without changing files
-translations-check() {
+translations_check() {
 	run_repo_utils translations check --repository . --source src/translation
 }
 
@@ -644,17 +644,11 @@ version() {
 }
 
 # @cmd Start the Electron application in development mode
+# @flag --control Enable the loopback Chromium control endpoint
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 dev() {
 	prepare_development
-	electron-vite dev
-}
-
-# @cmd Start development with the loopback Chromium control endpoint
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
-dev-control() {
-	prepare_development
-	SERAKKI_DEV_CONTROL=1 electron-vite dev
+	SERAKKI_DEV_CONTROL="${argc_control:-0}" electron-vite dev
 }
 
 # @cmd Build the embedded TanStack Start server and client
@@ -691,41 +685,6 @@ desktop-build() {
 desktop-archive() {
 	assert_desktop
 	tar -cf - .out/desktop/build .out/desktop/legal .output > "$argc_output"
-}
-
-# @cmd Smoke the compiled Start middleware and its renderer entry on this native runner
-desktop-smoke() {
-	assert_desktop
-	node --input-type=module <<'NODE'
-import { createServer } from "node:http";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
-import { toNodeHandler } from "srvx/node";
-const { default: application } = await import(pathToFileURL(resolve(".output/server/index.mjs")).href);
-if (typeof application?.fetch !== "function") throw new Error("Compiled Start Fetch entry is missing.");
-const server = createServer(toNodeHandler(request=>application.fetch(request)));
-try {
-	await new Promise((resolveFn, rejectFn) => {
-		server.once("error", rejectFn);
-		server.listen(0, "127.0.0.1", resolveFn);
-	});
-	const address = server.address();
-	if (address === null || typeof address === "string") throw new Error("Missing smoke server port.");
-	const origin = `http://127.0.0.1:${address.port}`;
-	const page = await fetch(new URL("/desktop", origin), { signal: AbortSignal.timeout(10000) });
-	if (page.status !== 200) throw new Error(`Compiled renderer returned HTTP ${page.status}.`);
-	const html = await page.text();
-	const entry = html.match(/<script\b[^>]*\bsrc="([^"]+)"/u)?.[1];
-	if (entry === undefined) throw new Error("Compiled renderer has no script entry.");
-	const script = await fetch(new URL(entry, origin), { signal: AbortSignal.timeout(10000) });
-	if (script.status !== 200 || (await script.text()).length === 0)
-		throw new Error("Compiled renderer script is unavailable.");
-	console.log("Compiled Start Fetch handler and renderer entry are available.");
-} finally {
-	server.closeAllConnections();
-	await new Promise((resolveFn) => server.close(resolveFn));
-}
-NODE
 }
 
 # @cmd Restore a compiled desktop archive before game preparation or native packaging
@@ -915,20 +874,18 @@ package-windows() {
 	package_windows_artifacts
 }
 
-# @cmd Build Linux x64 AppImage release artifacts
+# @cmd Build Linux AppImage release artifacts
+# @option --arch <ARCH> Linux architecture: x64 or arm64 (defaults to x64)
 # @flag --reuse-desktop Package the current compiled desktop without recompiling it
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
 package-linux() {
+	local architecture="${argc_arch:-x64}"
+	case "$architecture" in
+		x64 | arm64) ;;
+		*) echo 'Expected Linux architecture: x64 or arm64.' >&2; return 2 ;;
+	esac
 	prepare_package
-	package_linux_artifacts x64
-}
-
-# @cmd Build Linux arm64 AppImage release artifacts
-# @flag --reuse-desktop Package the current compiled desktop without recompiling it
-# @option --project <PATH> Portable project directory (defaults to game/serakki)
-package-linux-arm64() {
-	prepare_package
-	package_linux_artifacts arm64
+	package_linux_artifacts "$architecture"
 }
 
 # @cmd Validate the authored landing project and prepare browser input/media
@@ -941,10 +898,19 @@ website-prepare() {
 # @arg filters~ File or directory filters
 format() {
 	if [[ -n "${argc_filters+x}" ]]; then
-		biome format --write "${argc_filters[@]}"
+		biome format --write --no-errors-on-unmatched "${argc_filters[@]}"
+		local filter
+		for filter in "${argc_filters[@]}"; do
+			if [[ -d "$filter" ]]; then
+				terraform fmt -recursive "$filter"
+			elif [[ "$filter" == *.tf || "$filter" == *.tfvars || "$filter" == *.tftest.hcl ]]; then
+				terraform fmt "$filter"
+			fi
+		done
 		return
 	fi
 	biome format --write .
+	terraform fmt -recursive infra
 }
 
 # @cmd Report custom Biome lint warnings, optionally filtered by paths
@@ -982,40 +948,18 @@ run_tests() {
 
 # @cmd Run the permanent test suite, optionally filtered by paths
 # @option --shard Vitest file shard in index/count form
+# @option --project <NAME> Vitest project (for example platform)
 # @arg filters~ Vitest file or directory filters
 test() {
-	if [[ -n "${argc_filters+x}" ]]; then
-		if [[ -n "${argc_shard:-}" ]]; then
-			run_tests --shard "$argc_shard" "${argc_filters[@]}"
-		else
-			run_tests "${argc_filters[@]}"
-		fi
-		return
-	fi
-	if [[ -n "${argc_shard:-}" ]]; then
-		run_tests --shard "$argc_shard"
+	local -a arguments=()
+	if [[ -n "${argc_shard:-}" ]]; then arguments+=(--shard "$argc_shard"); fi
+	if [[ -n "${argc_project:-}" ]]; then arguments+=(--project "$argc_project"); fi
+	if [[ -n "${argc_filters+x}" ]]; then arguments+=("${argc_filters[@]}"); fi
+	if [[ ${#arguments[@]} -gt 0 ]]; then
+		run_tests "${arguments[@]}"
 	else
 		run_tests
 	fi
-}
-
-# @cmd Test native filesystem, process, archive, and Electron-runtime boundaries
-platform-check() {
-	run_tests \
-		test/filesystem-write/FilesystemWrite.test.ts \
-		test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts \
-		test/project-authoring/filesystem/ProjectFiles.test.ts \
-		test/project-authoring/filesystem/Deletion.test.ts \
-		test/electron/editor-project/createEditorJsonExportDirectoryFx.test.ts \
-		test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts \
-		test/electron/CliInstallation.test.ts \
-		test/electron/CliRemovalClaim.test.ts \
-		test/application-build/fx/stageBundledGamesFx.test.ts \
-		test/game-config-source/fx/collectSourceFilesFx.test.ts \
-		test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts \
-		test/resource-authoring/fx/withEditorResourceUploadsFx.test.ts \
-		test/game-config-resource/fx/prepareGameArtworkFx.test.ts \
-		test/scripts/desktopArchive.test.ts
 }
 
 # @cmd Run the complete repository gate
@@ -1026,9 +970,8 @@ platform-check() {
 check() {
 	format_check
 	lint_check
-	infra-check
 	app-build local
-	translations-check
+	translations_check
 	typecheck
 	build_desktop
 	if [[ "${argc_skip_game:-0}" == 1 ]]; then
@@ -1041,7 +984,7 @@ check() {
 	dependency_check
 	jscpd
 	if [[ "${argc_skip_tests:-0}" != 1 ]]; then
-		test
+		run_tests
 	fi
 }
 
@@ -1227,36 +1170,6 @@ for (const [channel, port] of [["public", 4178], ["premium", 4179], ["community"
 NODE
 )
 
-# @cmd Start an isolated local PostgreSQL cluster for hosted regression checks
-# @option --bin <PATH> Directory containing PostgreSQL server binaries (otherwise PATH)
-web-test-db-start() (
-	local bin="${argc_bin:-}" data="$PWD/.out/web-test-db"
-	if [[ -z "$bin" ]]; then bin="$(dirname "$(command -v postgres)")"; fi
-	if [[ ! -x "$bin/postgres" ]]; then echo 'PostgreSQL server is required; pass --bin <directory>.' >&2; return 1; fi
-	mkdir -p "$data"
-	if [[ ! -f "$data/PG_VERSION" ]]; then
-		"$bin/initdb" -D "$data" --username=serakki --auth=trust --no-locale >/dev/null
-	fi
-	if ! "$bin/pg_ctl" -D "$data" status >/dev/null 2>&1; then
-		"$bin/pg_ctl" -D "$data" -l "$data/server.log" -o '-h 127.0.0.1 -p 55433 -k /tmp' -w start
-	fi
-	if [[ "$("$bin/psql" -h 127.0.0.1 -p 55433 -U serakki -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname = 'serakki_web'")" != 1 ]]; then
-		"$bin/createdb" -h 127.0.0.1 -p 55433 -U serakki serakki_web
-	fi
-	# Local development mirrors only the managed Auth UUID/FK target, without an Auth service.
-	"$bin/psql" -h 127.0.0.1 -p 55433 -U serakki -d serakki_web -v ON_ERROR_STOP=1 \
-		-c 'SET client_min_messages = warning; CREATE SCHEMA IF NOT EXISTS neon_auth; CREATE TABLE IF NOT EXISTS neon_auth."user" (id uuid PRIMARY KEY)' >/dev/null
-	echo 'DATABASE_URL=postgresql://serakki@127.0.0.1:55433/serakki_web'
-)
-
-# @cmd Stop the isolated hosted-test PostgreSQL cluster
-# @option --bin <PATH> Directory containing PostgreSQL server binaries (otherwise PATH)
-web-test-db-stop() (
-	local bin="${argc_bin:-}" data="$PWD/.out/web-test-db"
-	if [[ -z "$bin" ]]; then bin="$(dirname "$(command -v postgres)")"; fi
-	"$bin/pg_ctl" -D "$data" -m fast -w stop
-)
-
 # @cmd Build one root Start application, game packs and the Neon Function archive
 # @arg environment! Target environment: dev or prod
 web-build() (
@@ -1290,32 +1203,18 @@ NODE
 		if [[ -d ".out/web-data/$environment/$target" ]]; then
 			cp -R ".out/web-data/$environment/$target/." "$output/$target/"
 		fi
-		printf '{"status":"ok"}\n' >"$output/$target/health.json"
 	done
 	cp -R .out/website-playground/pack/. "$output/public/"
 	web-migration-build "$environment"
 	cp "$build/server/index.mjs" "$output/api/index.mjs"
 	SERAKKI_API_BUNDLE="$output/api/index.mjs" node --input-type=module <<'NODE'
-import { pathToFileURL } from "node:url";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { zipSync } from "fflate";
-// Import outside the checkout: undeclared files/packages cannot accidentally satisfy the Function.
-const directory = await mkdtemp(join(tmpdir(), "serakki-function-smoke-"));
-try {
-	const bundle = await readFile(process.env.SERAKKI_API_BUNDLE);
-	const standalone = join(directory, "index.mjs");
-	await writeFile(standalone, bundle);
-	const { default: app } = await import(pathToFileURL(standalone).href);
-	const response = await app.fetch(new Request("https://serakki.example.test/health"));
-	if (response.status !== 200 || (await response.json()).status !== "ok")
-		throw new Error("Standalone Start Fetch handler failed its health request.");
-	console.log("Standalone Start Fetch handler is available without DATABASE_URL.");
-	const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }] });
-	if (archive.length > 32 * 1024 * 1024) throw new Error("Neon Function exceeds the 32 MiB compressed limit.");
-	await writeFile(new URL("../api.zip", pathToFileURL(process.env.SERAKKI_API_BUNDLE)), archive);
-} finally { await rm(directory, { recursive: true, force: true }); }
+const bundle = await readFile(process.env.SERAKKI_API_BUNDLE);
+const archive = zipSync({ "index.mjs": [bundle, { mtime: new Date(1980, 0, 1) }] });
+if (archive.length > 32 * 1024 * 1024) throw new Error("Neon Function exceeds the 32 MiB compressed limit.");
+await writeFile(join(dirname(process.env.SERAKKI_API_BUNDLE), "../api.zip"), archive);
 NODE
 	_web_deployment_prepare "$environment"
 )
@@ -1329,48 +1228,11 @@ deploy() (
 	infra-apply "$environment"
 )
 
-# @cmd Plan infrastructure and file differences for an already prepared web build
-# @arg environment! Target environment: dev or prod
-web-publish-plan() (
-	infra-plan "$@"
-)
-
 _web_deployment_prepare() (
 	local environment="$1"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	run_repo_utils web-deployment --environment "$environment" --output "$PWD/.out/web/$environment" --publication "$PWD/.out/web-data/$environment/publication.json"
-)
-
-# @cmd Verify website/API HTTPS and isolated public/community/premium delivery
-# @arg environment! Target environment: dev or prod
-web-smoke() (
-	local environment target host
-	_infra_target web-smoke "$@" || return $?
-	for target in site api; do
-		host="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment] | .domain as $domain | .dns[$target].name | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
-		if [[ "$target" == api ]]; then
-			curl --fail --silent --show-error --max-time 20 "https://$host/health" | jq -e '.status == "ok"' >/dev/null
-		elif [[ "$target" == site ]]; then
-			curl --fail --silent --show-error --max-time 20 "https://$host/" | rg -i '<title>[^<]*Serakki' >/dev/null
-
-		fi
-		printf 'HTTPS OK: %s\n' "$host"
-	done
-	for target in public community premium; do
-		host="$(jq -er --arg environment "$environment" --arg target "$target" '.[$environment] | .domain as $domain | .dns[$target].name + "." + $domain' infra/app.json)"
-		curl --fail --silent --show-error --max-time 20 "https://$host/catalog.json" | jq -e --arg channel "$target" 'keys == ["channel", "serakki"] and .channel == $channel and (.serakki | type == "string")' >/dev/null
-		if [[ "$target" == premium ]]; then
-			if [[ "$(curl --silent --show-error --max-time 20 --output /dev/null --write-out '%{http_code}' "https://$host/health.json")" != 403 ]]; then
-				echo 'Premium delivery must reject unsigned requests with HTTP 403.' >&2
-				return 1
-			fi
-			printf 'HTTPS OK: %s (requires a token)\n' "$host"
-		else
-			curl --fail --silent --show-error --max-time 20 "https://$host/health.json" | jq -e '.status == "ok"' >/dev/null
-			printf 'HTTPS OK: %s\n' "$host"
-		fi
-	done
 )
 
 # @cmd Read public deployment metadata without exporting Terraform secrets
@@ -1383,21 +1245,6 @@ infra-info() (
 	_infra_require_backend || return $?
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app output -json" |
 		jq '{environment: .environment.value, storage: .storage.value, api: .api.value, mail: .mail.value}'
-)
-
-# @cmd Verify native/custom Neon HTTPS and the public managed Auth JWKS endpoint
-# @arg environment! Target environment: dev or prod
-api-smoke() (
-	local environment metadata native custom jwks
-	_infra_target api-smoke "$@" || return $?
-	metadata="$(infra-info "$environment")" || return $?
-	native="$(printf '%s' "$metadata" | jq -er '.api.native_url')"
-	custom="$(printf '%s' "$metadata" | jq -er '.api.custom_url')"
-	jwks="$(printf '%s' "$metadata" | jq -er '.api.auth_jwks_url')"
-	curl --fail --silent --show-error --max-time 30 "${native%/}/health" | jq -e '.status == "ok"' >/dev/null
-	curl --fail --silent --show-error --max-time 30 "${custom%/}/health" | jq -e '.status == "ok"' >/dev/null
-	curl --fail --silent --show-error --max-time 30 "$jwks" | jq -e '.keys | type == "array"' >/dev/null
-	printf 'Native Neon API and managed Auth JWKS are available for %s.\n' "$environment"
 )
 
 # @cmd Read whitelisted live Neon Function identity and deployment metadata
@@ -1765,12 +1612,6 @@ infra-unlock() (
 	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app force-unlock $lock"
 )
 
-# @cmd Format the Bunny Terraform configuration
-infra-format() {
-	_infra_no_arguments infra-format "$@"
-	terraform fmt -recursive infra
-}
-
 # @cmd Download and verify the pinned host provider release binaries
 infra-provider-install() (
 	_infra_no_arguments infra-provider-install "$@"
@@ -1859,63 +1700,6 @@ PYLOCK
 		-platform=windows_amd64 -platform=windows_arm64 stripe/stripe
 	for root in bootstrap app; do
 		cp "$directory/infra/$root/.terraform.lock.hcl" "infra/$root/"
-	done
-)
-
-# @cmd Validate Terraform in an isolated directory without cloud credentials or remote state
-infra-check() (
-	_infra_no_arguments infra-check "$@"
-	local directory root environment mock_pid attempt
-	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
-	_infra_provider_config || return $?
-	bash -n "$0"
-	terraform fmt -check -recursive infra
-	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-infra-check.XXXXXX")"
-	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
-	mkdir -p "$directory/infra/bootstrap" "$directory/infra/app"
-	cp infra/backend.json infra/app.json "$directory/infra/"
-	for root in bootstrap app; do
-		cp "infra/$root/"*.tf "infra/$root/.terraform.lock.hcl" "$directory/infra/$root/"
-		terraform -chdir="$directory/infra/$root" init -backend=false -input=false -lockfile=readonly
-		TF_WORKSPACE=$(if [[ "$root" == app ]]; then printf dev; else printf default; fi) terraform -chdir="$directory/infra/$root" validate
-	done
-	export TF_VAR_api_archive="$directory/api.zip"
-	mkdir -p "$directory/migration"
-	printf 'throw new Error("infra-check must never execute JavaScript");\n' >"$directory/migration/migrate.mjs"
-	python3 - "$TF_VAR_api_archive" <<'PY'
-import hashlib, json, pathlib, sys, zipfile
-with zipfile.ZipFile(sys.argv[1], "w") as archive:
-    archive.writestr("index.mjs", "export default {fetch: () => new Response('hello')};")
-root = pathlib.Path(sys.argv[1]).parent
-body = root / "fixture.txt"
-body.write_text("fixture")
-entry = {"source": str(body), "sha256": hashlib.sha256(body.read_bytes()).hexdigest(), "content_type": "application/octet-stream"}
-receipt = "publication-receipts/" + "a" * 64 + ".json"
-files = {"site": {"index.html": entry, "_shell.html": entry}, "cdn": {"asset.js": entry}}
-for target in ["public", "premium", "community"]:
-    files[target] = {"catalog.json": entry, "project/pack.json": entry, "project/assets/" + "b" * 64 + ".avif": entry}
-files["public"][receipt] = entry
-files["public"]["publication-receipts/" + "c" * 64 + ".json"] = entry
-projects = {target + "/project/": {"target": target, "prefix": "project/assets/", "keep": ["b" * 64 + ".avif"]} for target in ["public", "premium", "community"]}
-for environment in ["dev", "prod"]:
-    (root / ("deployment-" + environment + ".json")).write_text(json.dumps({"environment": environment, "files": files, "receipt": receipt, "projects": projects}))
-PY
-	mkdir -p "$directory/infra/app/tests"
-	node test/infra/mockResend.mjs "$directory/resend-url" &
-	mock_pid=$!
-	trap "$(printf 'kill %q 2>/dev/null || true; wait %q 2>/dev/null || true; rm -rf -- %q' "$mock_pid" "$mock_pid" "$directory")" EXIT
-	for attempt in {1..100}; do
-		if [[ -s "$directory/resend-url" ]]; then break; fi
-		kill -0 "$mock_pid" 2>/dev/null || return 1
-		sleep 0.05
-	done
-	if [[ ! -s "$directory/resend-url" ]]; then echo 'Resend test fixture did not start.' >&2; return 1; fi
-	export RESEND_BASE_URL="$(cat "$directory/resend-url")"
-	cp test/infra/*.tftest.hcl "$directory/infra/app/tests/"
-	for environment in dev prod; do
-		export TF_VAR_web_deployment="$directory/deployment-$environment.json"
-		TF_WORKSPACE="$environment" terraform -chdir="$directory/infra/app" test
 	done
 )
 

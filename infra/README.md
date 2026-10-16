@@ -43,7 +43,7 @@ One edge rule permits their exact HTTPS `/catalog.json` URLs and reserved
 HTTPS `/catalog/*.avif` patterns without tokens. The entire `catalog/` namespace belongs to
 public preview artwork; publishers use flat SHA-256 AVIF names and never put
 project content there. Bunny's wildcard is not a single-segment filename guard.
-Project/release/media paths and `health.json` remain protected. The anonymous
+Project manifests and media paths remain protected. The anonymous
 zones cannot read Premium's storage origin. Token issuance
 and license checks follow in a separate application change; origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
@@ -75,8 +75,7 @@ These are supported by the pinned provider's
 [Edge Rule schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md),
 [Pull Zone schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
 and Bunny's [request variable expansion](https://docs.bunny.net/docs/edge-rules-variable-expansion).
-Terraform mock tests prove the declared graph and configuration, not live CDN
-behavior. Shell publication retains the existing non-atomic deployment window.
+The environment plan shows the declared graph and configuration. Publication retains the existing non-atomic deployment window.
 
 Terraform passes all three channel origins and the sensitive Premium Pull Zone
 `token_auth_key` directly into the API as `SERAKKI_PUBLIC_ORIGIN`,
@@ -98,7 +97,6 @@ Browser builds receive the three base origins as the JSON
 array `VITE_SERAKKI_CATALOG_URLS`; readers discover channel identity from the
 sidecar, never host spelling. Local previews use ports 4178/4179/4180 and keep
 premium project paths closed; `argc preview-web` reads all three deployed dev CDNs.
-`web-smoke` verifies each sidecar and the unsigned premium rejection separately.
 
 Terraform supplies `SERAKKI_CATALOG_STORAGE` only to the API runtime: a sensitive
 JSON array pairing each channel URL with its own S3 endpoint, region, bucket and
@@ -106,16 +104,15 @@ read-only password. The API lists current project directories and reads canonica
 `<project>/pack.json` manifests through the native S3 SDK; it does not maintain a
 second catalog in SQL or sidecars. Read-only storage keys permit discovery without
 granting writes or issuing Premium delivery tokens. They stay in private state
-and the API container, never public outputs, builds, local publication admission
-or Portless; failed preview startup clears them before cleanup calls.
+and the application runtime, never public outputs, builds, local publication admission
+or Portless. Preview loads them only in its application child.
 
 ## Local setup and first bootstrap
 
-On a new checkout, install the pinned tools and project dependencies, then validate:
+On a new checkout, install the pinned tools and project dependencies:
 
 ```sh
 mise install
-argc infra-check
 ```
 
 The mise postinstall hook runs `argc install`, installing JavaScript dependencies
@@ -155,8 +152,6 @@ happen before a complete plan can know the returned DNS cardinality.
 
 ```sh
 argc deploy dev
-argc web-smoke dev
-argc api-smoke dev
 ```
 
 Use `prod` for production. Deploy builds the root Start application, Pack content,
@@ -172,9 +167,8 @@ For a change requiring separate inspection, prepare current artifacts with
 DOT graph under `.out/terraform/`; apply produces its own fresh interactive plan.
 Read deployment metadata with `argc infra-info <environment>` or whitelisted live
 Function metadata with `argc api-info <environment>`. These output readers need
-no installed provider binaries. `argc web-publish-plan <environment>` aliases the
-complete `infra-plan` for an already prepared build. It refreshes infrastructure
-and publication state without apply, upload or purge.
+no installed provider binaries. `infra-plan` refreshes infrastructure and publication
+state for the prepared build without apply, upload or purge.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
 workspace signing secret reach only the API. Managed Auth enables account entry;
@@ -385,19 +379,10 @@ keys and encrypted temporary files remain ignored. For certificate propagation
 failures, inspect public DNS and retry plan/apply; hostname/certificate changes
 remain Terraform-owned.
 
-## Evidence and validation
+## Formatting and development verification
 
-`argc infra-format` formats HCL. `argc infra-check` initializes isolated copies
-with the backend disabled, validates, and runs both environment suites without
-cloud credentials or real state. Bunny, Neon, Script, S3 Sync and Stripe are mocked;
-Resend's real binary talks only to a local in-memory HTTP fixture. This protects
-HCL registration, returned DNS cardinality and identity wiring without executing
-migrations or touching a database. Command/install admission regressions run via
-`argc test test/scripts/infra.test.ts`.
-
-Offline checks prove configuration and process boundaries. Release downloads and
-checksum verification prove distribution/byte identity; only host runtime checks
-prove executable compatibility. Live provider acceptance, TLS, deployment and
-application behavior require separate authorized cloud operations. After deploy,
-HTTPS smoke checks include Public/Community health and anonymous denial of Premium
-health; also inspect deep links, MIME types, unknown-path 404 and HTTPS redirects.
+`argc format` includes Terraform formatting; file/directory filters retain their
+scope. `argc infra-plan <environment>` prepares the reviewable infrastructure and
+publication plan. The dev deployment owns verification of actual provider, TLS,
+CDN, managed Auth and application behavior. Command/install admission regressions
+remain ordinary TypeScript tests under `test/scripts/`.

@@ -114,7 +114,9 @@ else exit 1; fi
 	await writeFn(
 		"bin/electron-builder",
 		`#!/usr/bin/env bash
+printf '%s\\n' "$@" > package-arguments
 case "$*" in
+  *--linux*--arm64*) destination=.out/desktop/release/linux-arm64-unpacked/resources ;;
   *--linux*) destination=.out/desktop/release/linux-unpacked/resources ;;
   *) destination=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources ;;
 esac
@@ -173,7 +175,9 @@ describe("repository game directory preparation", () => {
 		);
 	});
 	it("prepares full development using the source CLI and both games", async () => {
-		await runFn("dev-control");
+		await runFn("dev", {}, [
+			"--control",
+		]);
 		expect(await callsFn()).toEqual([
 			{
 				cli: "source",
@@ -259,6 +263,34 @@ describe("repository game directory preparation", () => {
 			),
 		).toBe("exact source bytes");
 		await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
+	});
+	it("packages Linux arm64 in its exact artifact directory without rebuilding", async () => {
+		await runFn("package-linux", {}, [
+			"--arch",
+			"arm64",
+			"--reuse-desktop",
+		]);
+		expect(await readFile(join(root, "package-arguments"), "utf8")).toContain("--arm64");
+		expect(
+			await readFile(
+				join(
+					root,
+					".out/desktop/release/linux-arm64-unpacked/resources/game/default/a.avif",
+				),
+				"utf8",
+			),
+		).toBe("prepared bytes");
+		await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
+	});
+	it("rejects an unsupported Linux architecture before changing the compiled output", async () => {
+		await expect(
+			runFn("package-linux", {}, [
+				"--arch",
+				"invalid",
+			]),
+		).rejects.toThrow("Expected Linux architecture");
+		expect(await readFile(join(root, ".out/desktop/build/main/index.js"), "utf8")).toBe("");
+		await expect(readFile(join(root, "package-arguments"))).rejects.toThrow();
 	});
 	it.each([
 		"TAMPER_GAME",

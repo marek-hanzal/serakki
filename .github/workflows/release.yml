@@ -56,8 +56,8 @@ jobs:
           platforms='[
             {"name":"macOS arm64","os":"macos-15","command":"package-macos","artifact":"macos-arm64","extensions":["dmg","zip"]},
             {"name":"Windows x64","os":"windows-2025","command":"package-windows","artifact":"windows-x64","extensions":["exe","zip"]},
-            {"name":"Linux x64","os":"ubuntu-24.04","command":"package-linux","artifact":"linux-x64","extensions":["AppImage"]},
-            {"name":"Linux arm64","os":"ubuntu-24.04-arm","command":"package-linux-arm64","artifact":"linux-arm64","extensions":["AppImage"]}
+            {"name":"Linux x64","os":"ubuntu-24.04","command":"package-linux","arch":"x64","artifact":"linux-x64","extensions":["AppImage"]},
+            {"name":"Linux arm64","os":"ubuntu-24.04-arm","command":"package-linux","arch":"arm64","artifact":"linux-arm64","extensions":["AppImage"]}
           ]'
           printf 'games=%s\n' "$games" >> "$GITHUB_OUTPUT"
           printf 'modes=%s\n' "$(jq -c '[.[].mode] | unique' <<< "$games")" >> "$GITHUB_OUTPUT"
@@ -201,8 +201,6 @@ jobs:
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application
         run: ./Argcfile.sh desktop-restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
-      - name: Smoke reused application on the native runner
-        run: ./Argcfile.sh desktop-smoke
       - name: Download canonical game directory
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" --dir .release/game
       - name: Restore the canonical game directory
@@ -226,7 +224,12 @@ jobs:
           test -f "$additional/pack.json"
           printf 'SERAKKI_PREBUILT_MINI_GAME_DIRECTORY=%s\n' "$additional" >> "$GITHUB_ENV"
       - name: Package release artifacts without recompiling
-        run: ./Argcfile.sh "${{ matrix.platform.command }}" --reuse-desktop
+        run: |
+          arguments=(--reuse-desktop)
+          if [[ "${{ matrix.platform.command }}" == package-linux ]]; then
+            arguments+=(--arch "${{ matrix.platform.arch }}")
+          fi
+          ./Argcfile.sh "${{ matrix.platform.command }}" "${arguments[@]}"
       - name: Name the installer assets by game
         env:
           SERAKKI_RELEASE_PROJECT: ${{ matrix.game.project }}

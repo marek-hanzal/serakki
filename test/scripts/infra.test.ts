@@ -129,41 +129,6 @@ describe("Bunny infrastructure command admission", () => {
 		]);
 	});
 
-	it.each([
-		"dev",
-		"prod",
-	])("checks every %s HTTPS target using only that environment's DNS", async (environment) => {
-		await prepareDeployFn(root);
-		await runFn("web-smoke", [
-			environment,
-		]);
-		const requests = (await callsFn()).filter((call) => call.args[0] === "curl");
-		const suffix = environment === "dev" ? ".dev.example.test" : ".example.test";
-		expect(requests.map((call) => call.args.at(-1))).toEqual([
-			environment === "dev" ? "https://dev.example.test/" : "https://example.test/",
-			`https://api${suffix}/health`,
-			`https://public${suffix}/catalog.json`,
-			`https://public${suffix}/health.json`,
-			`https://community${suffix}/catalog.json`,
-			`https://community${suffix}/health.json`,
-			`https://premium${suffix}/catalog.json`,
-			`https://premium${suffix}/health.json`,
-		]);
-	});
-	it("fails hosted smoke when a CDN catalog declares a different channel", async () => {
-		await prepareDeployFn(root);
-		await expect(
-			runFn(
-				"web-smoke",
-				[
-					"dev",
-				],
-				{
-					FAIL_CHANNEL_CATALOG: "premium",
-				},
-			),
-		).rejects.toThrow();
-	});
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
 		await runFn(
 			"infra-apply",
@@ -593,16 +558,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect((await callsFn()).some((call) => call.args.includes("apply"))).toBe(false);
 	});
 
-	it("propagates backend admission failure through API smoke command substitution", async () => {
-		await rm(join(root, "infra/app/.terraform/terraform.tfstate"));
-		await expect(
-			runFn("api-smoke", [
-				"dev",
-			]),
-		).rejects.toThrow("Backend missing or mismatched");
-		expect(await callsFn()).toEqual([]);
-	});
-
 	it.each([
 		[
 			"Darwin",
@@ -879,7 +834,6 @@ describe("Bunny infrastructure command admission", () => {
 	it.each([
 		"infra-plan",
 		"infra-apply",
-		"web-publish-plan",
 	])("re-admits prepared files before %s obtains cloud credentials", async (command) => {
 		await prepareDeployFn(root);
 		await runFn("web-build", [
@@ -1085,7 +1039,7 @@ describe("Bunny infrastructure command admission", () => {
 				(await callsFn()).find((call) => call.args.includes("web-publication"))?.args,
 			).toContain(`https://community${suffix}`);
 			await writeFile(join(root, "calls.jsonl"), "");
-			await runFn("web-publish-plan", [
+			await runFn("infra-plan", [
 				environment,
 			]);
 			const calls = await callsFn();

@@ -426,18 +426,6 @@ if (tool === "curl") {
 		);
 		process.exit(0);
 	}
-	if (args.includes("--write-out")) console.log("403");
-	else if (url.endsWith("/catalog.json")) {
-		const channel = new URL(url).hostname.split(".")[0];
-		console.log(
-			JSON.stringify({
-				serakki: "1.0.0",
-				channel: process.env.FAIL_CHANNEL_CATALOG === channel ? "wrong-channel" : channel,
-			}),
-		);
-	} else if (url.endsWith("/health") || url.endsWith("/health.json"))
-		console.log('{"status":"ok"}');
-	else console.log("<title>Serakki My Studio Game</title>");
 }
 
 if (tool === "tsx" && args.includes("src/site-build/main.ts")) {

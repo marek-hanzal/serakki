@@ -51,10 +51,10 @@ jobs:
             command: check
           - name: macOS
             os: macos-15
-            command: platform-check
+            command: test
           - name: Windows
             os: windows-2025
-            command: platform-check
+            command: test
     defaults:
       run:
         shell: bash
@@ -79,10 +79,6 @@ jobs:
       - name: Prepare repository dependencies
         uses: ./.github/actions/dependencies
 
-      - name: Install pinned provider releases
-        if: matrix.command == 'check'
-        run: argc infra-provider-install
-
       - name: Restore prepared website visuals
         if: matrix.command == 'check'
         id: website-media
@@ -95,7 +91,7 @@ jobs:
           if [[ "${{ matrix.command }}" == check ]]; then
             argc check --skip-game --skip-tests
           else
-            argc platform-check
+            argc test --project platform
           fi
 
       - name: Save prepared website visuals

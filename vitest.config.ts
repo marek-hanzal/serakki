@@ -1,8 +1,25 @@
 import { fileURLToPath } from "node:url";
 import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
+
+const platformTests = [
+	"test/filesystem-write/FilesystemWrite.test.ts",
+	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",
+	"test/project-authoring/filesystem/ProjectFiles.test.ts",
+	"test/project-authoring/filesystem/Deletion.test.ts",
+	"test/electron/editor-project/createEditorJsonExportDirectoryFx.test.ts",
+	"test/electron/game-catalog/createFilesystemGameDirectoryCatalogFx.test.ts",
+	"test/electron/CliInstallation.test.ts",
+	"test/electron/CliRemovalClaim.test.ts",
+	"test/application-build/fx/stageBundledGamesFx.test.ts",
+	"test/game-config-source/fx/collectSourceFilesFx.test.ts",
+	"test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts",
+	"test/resource-authoring/fx/withEditorResourceUploadsFx.test.ts",
+	"test/game-config-resource/fx/prepareGameArtworkFx.test.ts",
+	"test/scripts/desktopArchive.test.ts",
+];
 
 export default defineConfig({
 	plugins: [
@@ -19,13 +36,32 @@ export default defineConfig({
 		},
 	},
 	test: {
+		projects: [
+			{
+				extends: true,
+				test: {
+					name: "unit",
+					include: [
+						"test/**/*.test.{ts,tsx}",
+					],
+					exclude: [
+						...configDefaults.exclude,
+						...platformTests,
+					],
+				},
+			},
+			{
+				extends: true,
+				test: {
+					name: "platform",
+					include: platformTests,
+				},
+			},
+		],
 		clearMocks: true,
 		environment: "node",
 		fileParallelism: true,
 		isolate: true,
-		include: [
-			"test/**/*.test.{ts,tsx}",
-		],
 		maxWorkers: "100%",
 		pool: "threads",
 		restoreMocks: true,

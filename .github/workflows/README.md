@@ -18,7 +18,9 @@ commits and package compatibility. Keep current behavior separate from the dated
 | [Media cache](media-cache.yml) | Relevant media/conversion/setup changes on `main`; manual dispatch | 3 Linux warmers: Serakki, Mini, Web. All seed original media and prepare the same Build Artwork cache. Custom projects populate original-media cache when used. |
 | [Release](release.yml) | Explicit dispatch with an existing immutable tag, normally through `argc release` | 13: one plan, two compile/build prepare jobs, eight native packaging cells, source publication, public Mini publication. Development versions follow the complete release path. |
 
-Development branches own source/test/platform validation. `main` seeds caches;
+Development branches own source/test/platform validation. macOS and Windows select
+the Vitest `platform` project through `argc test --project platform`; Linux shards
+run every project once. `main` seeds caches;
 Release trusts the operator's tag and immediately builds, packages and publishes
 without rerunning or waiting for branch gates. Tag pushes alone do not start Release.
 Web publication runs locally through `argc deploy dev|prod`, independently from
@@ -29,7 +31,7 @@ game directories. Native jobs consume exact compiled application and game direct
 that run's unpublished release draft. Publication verifies the complete installer matrix,
 deletes internal handoffs, then publishes 12 installers in the source repository.
 Public Mini verifies and publishes the same six Mini installer bytes. Run ownership,
-integrity checks, native package smoke and immutable published assets remain mandatory.
+integrity checks and immutable published assets remain mandatory.
 Release uses no uploaded Actions artifacts; GitHub Releases own game delivery and
 Bunny owns static web delivery. Draft assets still carry real storage and transfer work.
 
@@ -41,9 +43,8 @@ only source identity; website conversion and dependency caches retain their own 
 The exact formats live in the linked composite actions.
 
 Toolchain setup disables mise hooks so the local postinstall setup cannot run
-before dependency cache restore. Cache misses run `argc install`; the Linux App
-gate also installs provider releases explicitly because a `node_modules` cache
-hit does not restore the separate Terraform mirror.
+before dependency cache restore. Cache misses run `argc install`; source/build
+gates do not install or run a separate Terraform validation pipeline.
 
 | Cache | Identity and invalidation | Restore and save policy |
 | --- | --- | --- |

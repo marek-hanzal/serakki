@@ -83,7 +83,6 @@ export async function createFixtureFn() {
 				channel,
 			}),
 		);
-		await writeFn(`${channel}/health.json`, '{"status":"ok"}');
 	}
 	await writeFn(`public/${publicProject}/pack.json`, manifestFn("project %A", publicBody));
 	await writeFn(`public/${publicAsset}`, publicBody);
