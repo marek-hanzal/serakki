@@ -1,4 +1,5 @@
 import { Effect } from "effect";
+import { z } from "zod";
 import { expect, it, vi } from "vitest";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 
@@ -210,5 +211,71 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 	} finally {
 		await fixture.disposeFn();
 		vi.useRealTimers();
+	}
+});
+
+it("correlates parallel Auth and storage requests across native Start and separate Effect roots", async () => {
+	vi.stubEnv("SERAKKI_USER_DATA_ORIGIN", "https://files.example.test");
+	vi.stubEnv("SERAKKI_USER_DATA_KEY", "private-test-signing-key");
+	const fixture = await createFixtureFn();
+	const output = vi.spyOn(console, "log").mockImplementation(() => {});
+
+	try {
+		const requests = [
+			"first",
+			"second",
+		].map((name) =>
+			fixture.app.fetch(
+				new Request(`${origin}/api/my/storage?path=private-${name}&token=private-token`, {
+					headers: {
+						"X-Request-Id": "forged",
+						Cookie: sessionCookie,
+					},
+				}),
+			),
+		);
+		const responses = await Promise.all(requests);
+		expect(responses.map((response) => response.status)).toEqual([
+			200,
+			200,
+		]);
+		const schema = z.object({
+			message: z.object({
+				operation: z.string(),
+				requestId: z.string(),
+				route: z.string().optional(),
+				status: z.number().optional(),
+			}),
+		});
+		const records = output.mock.calls.map(
+			([line]) => schema.parse(JSON.parse(String(line))).message,
+		);
+		const ids = new Set(records.map((record) => record.requestId));
+		expect(ids.size).toBe(2);
+		for (const requestId of ids) {
+			expect(requestId).toMatch(/^[a-f0-9]{32}$/);
+			expect(
+				records
+					.filter((record) => record.requestId === requestId)
+					.map((record) => record.operation),
+			).toEqual([
+				"auth.session",
+				"bunny.cdn-sign",
+				"http.response",
+			]);
+			expect(
+				records.find(
+					(record) =>
+						record.requestId === requestId && record.operation === "http.response",
+				),
+			).toMatchObject({
+				route: "/api/my/*",
+				status: 200,
+			});
+		}
+		expect(JSON.stringify(output.mock.calls)).not.toMatch(/private-|forged|session_token/);
+	} finally {
+		await fixture.disposeFn();
+		output.mockRestore();
 	}
 });

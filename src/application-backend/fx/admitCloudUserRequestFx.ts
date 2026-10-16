@@ -3,6 +3,7 @@ import type { CloudBackend } from "~/application-backend/service/CloudBackend";
 import type { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
 import { consumeUserRateLimitFx } from "~/user-rate-limit/fx/consumeUserRateLimitFx";
 import { UserRateLimitError } from "~/user-rate-limit/error/UserRateLimitError";
+import { measureCloudOperationFx } from "./measureCloudOperationFx";
 
 /** Session cookies are already renewed; admission precedes every protected domain operation. */
 export const admitCloudUserRequestFx = (cloud: CloudBackend, user: AuthenticatedUserSchema.Type) =>
@@ -18,6 +19,7 @@ export const admitCloudUserRequestFx = (cloud: CloudBackend, user: Authenticated
 				}),
 			)
 	).pipe(
+		(operation) => measureCloudOperationFx("database.request-budget", operation),
 		Effect.mapError(
 			(error) =>
 				new Response(

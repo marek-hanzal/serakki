@@ -10,8 +10,10 @@ import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createSto
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createRegistrationAcceptanceFx } from "~/registration/fx/createRegistrationAcceptanceFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
+import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
 import { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSignerFx";
@@ -25,13 +27,14 @@ import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
 		const env = process.env;
+		const environment = env.APP_ENV ?? "";
 		const stripe = yield* createStripeCatalogFx({
 			key: env.STRIPE_API_KEY,
-			environment: env.APP_ENV ?? "",
+			environment,
 		});
 		const customer = yield* createStripeCustomerFx({
 			key: env.STRIPE_API_KEY,
-			environment: env.APP_ENV ?? "",
+			environment,
 		});
 		const userDataCdn = yield* createUserDataCdnFx({
 			origin: env.SERAKKI_USER_DATA_ORIGIN,
@@ -106,17 +109,41 @@ export const CloudLayer = Layer.effectContext(
 			origin,
 			origins: z.array(z.url()).parse(JSON.parse(env.SERAKKI_AUTH_ORIGINS ?? "[]")),
 			sendFn: (message) =>
-				Effect.runPromise(authMail.sendFx(message), {
-					signal: message.signal,
-				}),
+				Effect.runPromise(
+					measureCloudOperationFx("mail.send", authMail.sendFx(message), {
+						environment,
+					}),
+					{
+						signal: message.signal,
+					},
+				),
 		});
 		const acceptance = yield* createRegistrationAcceptanceFx({
 			secret: env.SERAKKI_AUTH_SECRET ?? "",
 			issuer: origin,
 		});
-		const catalog = yield* createStoragePackCatalogFx(
+		const storageCatalog = yield* createStoragePackCatalogFx(
 			yield* Effect.try(() => JSON.parse(env.SERAKKI_CATALOG_STORAGE ?? "[]")),
 		);
+		const catalog = {
+			sources: storageCatalog.sources,
+			readSourceFx: (url) =>
+				measureCloudOperationFx("bunny.catalog-source", storageCatalog.readSourceFx(url), {
+					environment,
+				}),
+			readProjectFx: (url, projectId) =>
+				measureCloudOperationFx(
+					"bunny.pack",
+					storageCatalog.readProjectFx(url, projectId),
+					{
+						environment,
+					},
+				),
+			readFx: (url) =>
+				measureCloudOperationFx("bunny.catalog", storageCatalog.readFx(url), {
+					environment,
+				}),
+		} satisfies StoragePackCatalog;
 		const games = yield* createStorageGameDirectoryCatalogFx({
 			storage: catalog,
 			defaultGame: yield* Effect.try(() => {
@@ -156,9 +183,40 @@ export const CloudLayer = Layer.effectContext(
 		);
 		const cloud: CloudBackend = {
 			database,
-			stripe,
-			customer,
-			auth,
+			stripe: {
+				readCatalogFx: () =>
+					measureCloudOperationFx("stripe.catalog", stripe.readCatalogFx(), {
+						environment,
+					}),
+				readLicensesFx: (customerId) =>
+					measureCloudOperationFx("stripe.licenses", stripe.readLicensesFx(customerId), {
+						environment,
+					}),
+			},
+			customer: {
+				createFx: (user, until) =>
+					measureCloudOperationFx("stripe.customer", customer.createFx(user, until), {
+						environment,
+					}),
+			},
+			auth: {
+				configured: auth.configured,
+				requestFx: (path, request) =>
+					measureCloudOperationFx("auth.request", auth.requestFx(path, request), {
+						environment,
+						authProvider: "self-hosted",
+					}),
+				readSessionFx: (request) =>
+					measureCloudOperationFx("auth.session", auth.readSessionFx(request), {
+						environment,
+						authProvider: "self-hosted",
+					}),
+				callbackFx: (props) =>
+					measureCloudOperationFx("auth.callback", auth.callbackFx(props), {
+						environment,
+						authProvider: "self-hosted",
+					}),
+			},
 			acceptance,
 			origin,
 			createUserBackendFx,
@@ -167,8 +225,18 @@ export const CloudLayer = Layer.effectContext(
 		};
 		return Context.make(CloudBackend, cloud).pipe(
 			Context.add(AuthMail, authMail),
-			Context.add(UserDataCdn, userDataCdn),
-			Context.add(UserDataFileSigner, fileSigner),
+			Context.add(UserDataCdn, {
+				issueAccessFx: (userId) =>
+					measureCloudOperationFx("bunny.cdn-sign", userDataCdn.issueAccessFx(userId), {
+						environment,
+					}),
+			}),
+			Context.add(UserDataFileSigner, {
+				signFx: (userId, request) =>
+					measureCloudOperationFx("bunny.s3-sign", fileSigner.signFx(userId, request), {
+						environment,
+					}),
+			}),
 		);
 	}),
 );

@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
+import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 
 export const stripeCatalogFn = createServerFn({
 	method: "GET",
@@ -42,12 +43,15 @@ export const stripeLicensesFn = createServerFn({
 		const { cloud, session, request } = applicationRequest;
 		const result = await cloudRuntime.runPromise(
 			Effect.gen(function* () {
-				const mapping = yield* Effect.tryPromise(() =>
-					cloud.database
-						.selectFrom("stripe")
-						.select("customer")
-						.where("user", "=", session.user.id)
-						.executeTakeFirst(),
+				const mapping = yield* measureCloudOperationFx(
+					"database.stripe-customer",
+					Effect.tryPromise(() =>
+						cloud.database
+							.selectFrom("stripe")
+							.select("customer")
+							.where("user", "=", session.user.id)
+							.executeTakeFirst(),
+					),
 				);
 				return mapping === undefined
 					? []

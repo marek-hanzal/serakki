@@ -128,3 +128,27 @@ it("ignores a forged method header without losing request identity or cancellati
 	await app.fetch(request);
 	expect(boundary.decodeFn.mock.calls[1]?.[0]).toBe(request);
 });
+
+it("finishes cloud timing at Response creation without draining a streaming body", async () => {
+	const output = vi.spyOn(console, "log").mockImplementation(() => {});
+	try {
+		const pullFn = vi.fn();
+		const body = new ReadableStream<Uint8Array>(
+			{
+				pull: pullFn,
+			},
+			{
+				highWaterMark: 0,
+			},
+		);
+		const response = new Response(body);
+		boundary.decodeFn.mockResolvedValue(response);
+		expect(await app.fetch(new Request("https://app.example.test/api/health"))).toBe(response);
+		expect(pullFn).not.toHaveBeenCalled();
+		expect(response.bodyUsed).toBe(false);
+		expect(output).toHaveBeenCalledOnce();
+		await body.cancel();
+	} finally {
+		output.mockRestore();
+	}
+});
