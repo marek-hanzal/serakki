@@ -78,6 +78,8 @@ fi
 [[ "$1" == src/serakki-utils/serakki-utils.ts && "$2" == game-directory ]] || exit 1
 if [[ "$3" == verify ]]; then
   [[ -z "\${FAIL_VERIFY:-}" && -f "$4/default/pack.json" ]] || exit 1
+  [[ "$5" == --runtime ]] || exit 1
+  printf '%s\\n' "$6" > verified-mode
   exit 0
 fi
 [[ "$3" == stage ]] || exit 1
@@ -107,6 +109,7 @@ if [[ "$1" == build ]]; then
   echo "$SERAKKI_MODE" > compiled-mode
   mkdir -p .out/desktop/build/main/cli .out/desktop/build/preload
   cp bin/compiled-serakki.js .out/desktop/build/main/cli/serakki.js
+  printf 'export const SerakkiBuild = { SERAKKI_MODE: "%s" };\\n' "$SERAKKI_MODE" > .out/desktop/build/main/build.js
   touch .out/desktop/build/main/index.js .out/desktop/build/preload/index.cjs
 elif [[ "$1" == dev ]]; then
   printf '%s' "$SERAKKI_DEV_CONTROL" > dev-control
@@ -146,6 +149,10 @@ if [[ -n "\${TAMPER_LEGAL:-}" ]]; then printf changed >> "$destination/licenses/
 		true,
 	);
 	await writeFn(".out/desktop/build/main/index.js", "");
+	await writeFn(
+		".out/desktop/build/main/build.js",
+		'export const SerakkiBuild = { SERAKKI_MODE: "game" };',
+	);
 	await writeFn(".out/desktop/build/preload/index.cjs", "");
 	await writeFn(".output/public/_shell.html", "");
 	await writeFn(".out/desktop/legal/EULA.md", "license bytes");
@@ -328,6 +335,8 @@ describe("repository game directory preparation", () => {
 	});
 	it.each([
 		"missing desktop",
+		"missing mode",
+		"invalid mode",
 		"wrong version",
 		"missing game",
 		"invalid game",
@@ -338,6 +347,13 @@ describe("repository game directory preparation", () => {
 			await writeFn(".out/desktop/release/previous.bin", "previous installer");
 			if (failure === "missing desktop")
 				await rm(join(root, ".out/desktop/build/preload/index.cjs"));
+			if (failure === "missing mode")
+				await rm(join(root, ".out/desktop/build/main/build.js"));
+			if (failure === "invalid mode")
+				await writeFn(
+					".out/desktop/build/main/build.js",
+					'export const SerakkiBuild = { SERAKKI_MODE: "invalid" };',
+				);
 			if (failure === "wrong version") await writeFn("package.json", '{"version":"9.9.9"}');
 			if (failure === "missing game")
 				await rm(join(root, ".out/desktop/game/default/pack.json"));
@@ -357,6 +373,44 @@ describe("repository game directory preparation", () => {
 			);
 		},
 	);
+	it.each([
+		[
+			"mini",
+			"game",
+		],
+		[
+			"game",
+			"mini",
+		],
+		[
+			"mini",
+			"invalid",
+		],
+	])(
+		"verifies compiled %s mode independently of inherited %s mode",
+		async (compiled, inherited) => {
+			await runFn("build", {
+				SERAKKI_MODE: compiled,
+			});
+			const built = await callsFn();
+			await runFn("package-linux", {
+				SERAKKI_MODE: inherited,
+			});
+			expect(await readFile(join(root, "verified-mode"), "utf8")).toBe(`${compiled}\n`);
+			expect(await callsFn()).toEqual(built);
+		},
+	);
+	it("packages a Mini selected by build without repeating its mode or building its content again", async () => {
+		await runFn("build", {}, [
+			"--mini",
+			"serakki-mini",
+		]);
+		const built = await callsFn();
+		expect(built).toHaveLength(1);
+		await runFn("package-linux");
+		expect(await readFile(join(root, "verified-mode"), "utf8")).toBe("mini\n");
+		expect(await callsFn()).toEqual(built);
+	});
 	it("builds each game once and reuses the prepared bundle across packaging targets", async () => {
 		await runFn("build");
 		const built = await callsFn();

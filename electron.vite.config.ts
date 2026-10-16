@@ -26,6 +26,7 @@ export default defineConfig({
 			minify: true,
 			outDir: resolve(".out/desktop/build/main"),
 			rollupOptions: {
+				preserveEntrySignatures: "strict",
 				external: [
 					/^@ngrok\/ngrok(?:$|-)/,
 					"fflate",
@@ -34,6 +35,7 @@ export default defineConfig({
 				input: {
 					index: resolve("electron/main/index.ts"),
 					"cli/serakki": resolve("src/serakki-cli/serakki.ts"),
+					build: resolve("src/application-build/constant/SerakkiBuild.ts"),
 				},
 			},
 		},

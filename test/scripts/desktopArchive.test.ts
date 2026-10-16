@@ -22,6 +22,10 @@ describe("compiled desktop archive", () => {
 					Buffer.from("compiled main"),
 				],
 				[
+					".out/desktop/build/main/build.js",
+					Buffer.from('export const SerakkiBuild = { SERAKKI_MODE: "mini" };'),
+				],
+				[
 					".out/desktop/build/main/cli/serakki.js",
 					Buffer.from(
 						'if (!process.argv.includes("--version")) process.exit(1); console.log("serakki-cli v0.5.2-dev.1");',

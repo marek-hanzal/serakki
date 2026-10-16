@@ -37,17 +37,16 @@ const VerifyCommand = Command.make(
 	"verify",
 	{
 		input: Argument.Directory("input"),
+		runtime: Flag.Literals("runtime", [
+			"game",
+			"mini",
+		]),
 	},
-	({ input }) =>
+	({ input, runtime }) =>
 		Effect.gen(function* () {
-			const build = yield* Effect.try(() =>
-				SerakkiBuildEnvironmentSchema.parse({
-					SERAKKI_MODE: process.env.SERAKKI_MODE,
-				}),
-			);
 			yield* verifyBundledGamesFx({
 				input,
-				runtime: build.SERAKKI_MODE,
+				runtime,
 			});
 			yield* Console.log(`Verified bundled games in ${input}.`);
 		}),

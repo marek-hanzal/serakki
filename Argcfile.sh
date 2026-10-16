@@ -683,6 +683,7 @@ build() (
 assert_desktop() {
 	local file actual_version
 	for file in .out/desktop/build/main/index.js .out/desktop/build/main/cli/serakki.js \
+		.out/desktop/build/main/build.js \
 		.out/desktop/build/preload/index.cjs .output/public/_shell.html \
 		.out/desktop/legal/EULA.md .out/desktop/legal/PRIVACY.md .output/server/index.mjs; do
 		if [[ ! -f "$file" ]]; then
@@ -697,10 +698,21 @@ assert_desktop() {
 	fi
 }
 
+compiled_desktop_mode() {
+	node --input-type=module <<'NODE'
+import { SerakkiBuild } from "./.out/desktop/build/main/build.js";
+const mode = SerakkiBuild?.SERAKKI_MODE;
+if (mode !== "game" && mode !== "mini") throw new Error("Invalid compiled application mode.");
+console.log(mode);
+NODE
+}
+
 prepare_package() {
+	local runtime
 	assert_desktop
+	runtime=$(compiled_desktop_mode) || return $?
 	bundled_game_directory >/dev/null
-	run_repo_utils game-directory verify .out/desktop/game
+	run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime"
 	rm -rf .out/desktop/release
 }
 

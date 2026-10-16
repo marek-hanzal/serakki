@@ -48,9 +48,29 @@ describe("repository game directory utility boundary", () => {
 			"game-directory",
 			"verify",
 			output,
+			"--runtime",
+			"mini",
 		];
-		await execFileFn(process.execPath, verificationArguments);
+		await execFileFn(process.execPath, verificationArguments, {
+			env: {
+				...process.env,
+				SERAKKI_MODE: "invalid",
+			},
+		});
 		const pack = join(output, "default/pack.json");
+		const game = JSON.parse(await readFile(pack, "utf8"));
+		game.config.meta.runtime = "game";
+		await writeFile(pack, JSON.stringify(game));
+		await expect(
+			execFileFn(process.execPath, verificationArguments, {
+				env: {
+					...process.env,
+					SERAKKI_MODE: "game",
+				},
+			}),
+		).rejects.toMatchObject({
+			code: 1,
+		});
 		await writeFile(pack, "invalid prepared pack");
 		await expect(execFileFn(process.execPath, verificationArguments)).rejects.toMatchObject({
 			code: 1,

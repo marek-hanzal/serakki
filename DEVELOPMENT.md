@@ -138,14 +138,16 @@ Native packaging commands are `argc package-macos`, `argc package-windows`,
 Run `argc build` first, then the selected packaging command. Packaging consumes
 the prepared application and staged games without compiling or staging again;
 missing or invalid inputs fail before the previous installers are removed.
-Use the same `SERAKKI_MODE` for Build and packaging when preparing Mini.
+Packaging reads its runtime from the prepared application's compiled `SerakkiBuild`
+export at `.out/desktop/build/main/build.js`; inherited `SERAKKI_MODE` cannot change
+its admission rules. Missing or invalid compiled mode metadata requires a new Build.
 The release workflow transports compiled output and canonical game directories
 using TAR, preserving file modes. Native jobs explicitly stage those directories
 through `argc utils -- game-directory stage <source> --output .out/desktop/game`,
 with `--additional <mini-source>` for full Serakki; no authored project is needed.
 Packaging verifies entrypoints, the exact CLI version, bundle layout, package
-identities, runtime compatibility and media integrity before invoking the native
-packager, then byte-compares the packaged games and legal documents.
+identities, runtime compatibility with that compiled mode and media integrity before
+invoking the native packager, then byte-compares the packaged games and legal documents.
 The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
 The release archive transports both files; each native package includes
