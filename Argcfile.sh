@@ -985,6 +985,7 @@ app-build() (
 	if [[ "$#" != 1 ]]; then echo 'Usage: argc app-build <dev|prod|local|preview>' >&2; return 2; fi
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE
 	_web_environment "$1" || return $?
 	prepare_website || return $?
 	vite build
@@ -994,6 +995,7 @@ _web_migration_build() (
 	_infra_environment
 	_web_environment "$1" || return $?
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE
 	vite build --config src/application-build/config/MigrationViteConfig.ts --outDir "$PWD/.out/web/$1/migration" --emptyOutDir
 )
 
@@ -1003,6 +1005,7 @@ preview-web() (
 	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
 	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	_infra_prepare app
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
@@ -1058,7 +1061,7 @@ _web_preview_app() {
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN; do
+	for name in DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY NEON_AUTH_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE; do
 		value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"
 		export "$name=$value"
 	done
@@ -1560,6 +1563,7 @@ _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
 	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_api_archive TF_VAR_web_deployment RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT
 	export TF_INPUT=1

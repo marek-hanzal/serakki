@@ -741,6 +741,8 @@ describe("Bunny infrastructure command admission", () => {
 			SERAKKI_ASSET_ORIGIN: "https://cdn.example.test",
 			SERAKKI_AUTH_SECRET: "inherited-session-secret",
 			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
+			SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
+			SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
 		});
 		const calls = await callsFn();
 		expect(calls.map((call) => call.args[0])).toEqual([
@@ -754,7 +756,9 @@ describe("Bunny infrastructure command admission", () => {
 			calls.every(
 				(call) =>
 					call.env.SERAKKI_AUTH_SECRET === undefined &&
-					call.env.SERAKKI_PREMIUM_KEY === undefined,
+					call.env.SERAKKI_PREMIUM_KEY === undefined &&
+					call.env.SERAKKI_USER_DATA_KEY === undefined &&
+					call.env.SERAKKI_USER_DATA_STORAGE === undefined,
 			),
 		).toBe(true);
 	});
@@ -769,6 +773,8 @@ describe("Bunny infrastructure command admission", () => {
 			{
 				SERAKKI_PREMIUM_KEY: "inherited-premium-key",
 				SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
+				SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
+				SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
 			},
 		);
 		const builds = (await callsFn()).filter((call) =>
@@ -781,6 +787,8 @@ describe("Bunny infrastructure command admission", () => {
 		expect(builds).toHaveLength(2);
 		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_KEY === undefined)).toBe(true);
+		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_STORAGE === undefined)).toBe(true);
 	});
 
 	it("builds and admits files without credentials before Terraform owns the complete publication", async () => {

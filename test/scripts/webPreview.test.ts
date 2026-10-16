@@ -50,12 +50,16 @@ const callsFn = async () =>
 		.filter(Boolean)
 		.map((line) => CallSchema.parse(JSON.parse(line)));
 
-const credentialNames = [
+const runtimeCredentialNames = [
 	"DATABASE_URL",
 	"S3_SECRET_ACCESS_KEY",
 	"SERAKKI_AUTH_SECRET",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
+	"SERAKKI_USER_DATA_KEY",
+	"SERAKKI_USER_DATA_STORAGE",
+];
+const providerCredentialNames = [
 	"BUNNYNET_API_KEY",
 	"NEON_API_KEY",
 	"RESEND_API_KEY",
@@ -65,6 +69,10 @@ const credentialNames = [
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
 	"STRIPE_ACCOUNT",
+];
+const credentialNames = [
+	...runtimeCredentialNames,
+	...providerCredentialNames,
 ];
 
 it("builds before reading dev secrets and confines runtime credentials to migration and the local server", async () => {
@@ -101,6 +109,15 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 		"postgresql://fixture:database-secret@dev.example.test/app",
 	);
 	expect(listener.env.S3_SECRET_ACCESS_KEY).toBe("s3-secret");
+	expect(listener.env.SERAKKI_USER_DATA_ORIGIN).toBe("https://my.dev.example.test");
+	expect(listener.env.SERAKKI_USER_DATA_KEY).toBe("fixture-user-data-key");
+	expect(JSON.parse(listener.env.SERAKKI_USER_DATA_STORAGE ?? "null")).toEqual({
+		endpoint: "https://de-s3.storage.bunnycdn.com",
+		region: "de",
+		bucket: "fixture-dev-my",
+		accessKeyId: "fixture-dev-my",
+		secretAccessKey: "fixture-user-data-secret",
+	});
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
 	expect(listener.env.APP_ENV).toBe("dev");
@@ -148,11 +165,13 @@ it("builds before reading dev secrets and confines runtime credentials to migrat
 		migration,
 		listener,
 	]) {
-		for (const name of credentialNames.slice(5)) expect(call?.env[name]).toBeUndefined();
+		for (const name of providerCredentialNames) expect(call?.env[name]).toBeUndefined();
 	}
 	for (const secret of [
 		"database-secret",
 		"s3-secret",
+		"fixture-user-data-key",
+		"fixture-user-data-secret",
 		"fixture-session-secret",
 		"fixture-premium-key",
 		"readonly-key",

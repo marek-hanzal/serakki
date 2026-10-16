@@ -128,9 +128,9 @@ retain authentication. It grants reads, never storage credentials or writes.
 Terraform supplies `SERAKKI_USER_DATA_ORIGIN`, sensitive `SERAKKI_USER_DATA_KEY`
 and `SERAKKI_USER_DATA_STORAGE` directly to the Node Function. The last value is
 server-only S3 connection JSON with `endpoint`, `region`, `bucket`, `accessKeyId`
-and `secretAccessKey`. There is no new copied/SOPS credential. Local preview's
-current runtime whitelist does not load these values; issuance fails closed with
-503 there until that separate command owner connects them.
+and `secretAccessKey`. There is no new copied/SOPS credential. Local preview loads
+these values from the dev Function runtime only after building; the frontend
+build and shared preview proxy inherit no storage credentials or signing keys.
 
 This step provisions and admits access only. Game saves and existing user-data
 writers retain their current owners until the next change. The user prefix can
