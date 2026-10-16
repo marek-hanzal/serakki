@@ -3,8 +3,8 @@
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
 registry. The pre-release baseline targets fresh databases; removing the old
 payload tables requires a deliberate database reset, not a removal migration or
-compatibility reader. The current registry contains five account-access migrations,
-`0001-license` through `0005-user-terms`. Projects, resources, saves, preferences
+compatibility reader. The current registry contains six account-access and request-admission migrations,
+`0001-license` through `0006-rate-limit`. Projects, resources, saves, preferences
 and incidents live in private account-scoped S3 storage.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
@@ -18,6 +18,7 @@ use camelCase. The configured application schema is PostgreSQL's current schema
 | `license`, `user_license` | Resource identities and individual users' access windows |
 | `role`, `user_role` | Application roles and explicit user memberships |
 | `user_terms` | Accepted Terms versions and original acceptance time per Auth account |
+| `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Application identifiers cross PostgreSQL as JSON-encoded text, preserving NUL
@@ -62,6 +63,13 @@ transaction. The user/version primary key retains the first acceptance time on
 retry; Auth deletion cascades the account's acceptance rows. Migrations create
 no acceptance records. My and API derive the presented version from `TERMS.md`
 at build time, and a stale form cannot silently accept a newer version.
+
+`0006-rate-limit` adds `rate_limit(user, expiresAt, requests)` and an expiry index.
+The native Auth UUID primary key bounds each account to one reused window;
+Auth deletion cascades its row. Runtime admission atomically consumes the shared
+300/minute budget using PostgreSQL time. New windows delete at most 100 rows whose
+last window expired over a day ago, without a cron or runtime DDL. This table
+contains admission metadata only, never project or save payloads.
 
 After deploying the migrations and creating your ordinary Auth account, assign
 your own `root` membership manually using its verified Auth UUID:

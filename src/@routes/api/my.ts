@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { cloudSessionMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
+import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 
 /** Account API children inherit one live session and its exact user identity. */
 export const Route = createFileRoute("/api/my")({
 	server: {
 		middleware: [
-			cloudSessionMiddleware,
+			cloudUserRequestMiddleware,
 		],
 		handlers: {
 			ANY: () =>

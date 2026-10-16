@@ -16,11 +16,14 @@ export const createFixtureFx = Effect.gen(function* () {
 			other,
 		]),
 	);
-	const fixture = yield* Effect.promise(() =>
-		createCloudFixtureFn({
-			connectionString,
-			user,
-		}),
+	const fixture = yield* Effect.acquireRelease(
+		Effect.promise(() =>
+			createCloudFixtureFn({
+				connectionString,
+				user,
+			}),
+		),
+		(fixture) => Effect.promise(() => fixture.runtime.dispose()),
 	);
 	const { CloudBackend } = yield* Effect.promise(
 		() => import("~/application-backend/service/CloudBackend"),

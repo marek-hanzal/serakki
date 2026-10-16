@@ -6,6 +6,7 @@ import type { LocalBackend } from "~/application-backend/service/ApplicationBack
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { readLocalBackendFx } from "~/application-backend/layer/LocalLayer";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
+import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
 
 /** Host selection is process-owned. Account identity is admitted anew for every request. */
 export const applicationHostMiddleware = createMiddleware().server(
@@ -59,10 +60,29 @@ export const applicationHostMiddleware = createMiddleware().server(
 	},
 );
 
+/** Native media keeps its launch grant; cloud product requests spend one verified-account budget. */
+export const applicationRateLimitMiddleware = createMiddleware()
+	.middleware([
+		applicationHostMiddleware,
+	])
+	.server(async ({ context, next: nextFn }) => {
+		const admitted = context.applicationRequest;
+		if (admitted.type === "cloud") {
+			const result = await cloudRuntime.runPromise(
+				admitCloudUserRequestFx(admitted.cloud, admitted.session.user).pipe(Effect.result),
+				{
+					signal: admitted.request.signal,
+				},
+			);
+			if (result._tag === "Failure") throw result.failure;
+		}
+		return nextFn();
+	});
+
 /** The same client capability supplies early rejection and the runner's atomic permit recheck. */
 export const applicationRequestMiddleware = createMiddleware()
 	.middleware([
-		applicationHostMiddleware,
+		applicationRateLimitMiddleware,
 	])
 	.server(({ context, next: nextFn }) => {
 		const admitted = context.applicationRequest;

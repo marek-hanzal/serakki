@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { Effect } from "effect";
 import { afterEach, vi } from "vitest";
 import {
 	NEON_AUTH_SESSION_CHALLENGE_COOKIE_NAME,
@@ -28,14 +29,22 @@ export const createCloudFixtureFn = async ({
 	catalog = [],
 	authConfigured = true,
 	sessionCookies = [],
+	mockUserAdmission = false,
 }: {
 	readonly connectionString?: string;
 	readonly user?: string;
 	readonly catalog?: unknown;
 	readonly authConfigured?: boolean;
 	readonly sessionCookies?: readonly string[];
+	/** Domain-focused unit scenarios may replace admission; DB integration leaves it real. */
+	readonly mockUserAdmission?: boolean;
 } = {}) => {
 	vi.resetModules();
+	vi.doUnmock("~/application-backend/fx/admitCloudUserRequestFx");
+	if (mockUserAdmission)
+		vi.doMock("~/application-backend/fx/admitCloudUserRequestFx", () => ({
+			admitCloudUserRequestFx: () => Effect.void,
+		}));
 	for (const [key, value] of Object.entries({
 		DATABASE_URL: connectionString,
 		SERAKKI_APP_ORIGIN: appOrigin,
@@ -47,12 +56,14 @@ export const createCloudFixtureFn = async ({
 	vi.stubGlobal("__SERAKKI_TERMS_VERSION__", "2026-10-15");
 	const state: {
 		mode: "valid" | "none" | "expired" | "unverified" | "unavailable" | "mismatch";
+		user: string;
 		sendStatus: number;
 		sendFailure: boolean;
 		sendCookies: readonly string[];
 		receipt: string | undefined;
 	} = {
 		mode: "valid",
+		user,
 		sendStatus: 200,
 		sendFailure: false,
 		sendCookies: [],
@@ -105,7 +116,7 @@ export const createCloudFixtureFn = async ({
 		return Response.json(
 			{
 				user: {
-					id: user,
+					id: state.user,
 					email: "player@example.test",
 					emailVerified: state.mode !== "unverified",
 					role: "admin",
@@ -117,7 +128,7 @@ export const createCloudFixtureFn = async ({
 					token: "never-return-to-browser",
 					createdAt: "2026-01-01T00:00:00.000Z",
 					updatedAt: "2026-01-01T00:00:00.000Z",
-					userId: state.mode === "mismatch" ? "other" : user,
+					userId: state.mode === "mismatch" ? "other" : state.user,
 					expiresAt:
 						state.mode === "expired"
 							? "2020-01-01T00:00:00.000Z"

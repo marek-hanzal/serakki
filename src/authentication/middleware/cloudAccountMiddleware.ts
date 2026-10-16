@@ -3,6 +3,7 @@ import { setResponseHeader } from "@tanstack/react-start/server";
 import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
 
 /** Public account entry admits origin and SDK availability without requiring a signed-in user. */
 export const cloudAccountMiddleware = createMiddleware().server(
@@ -58,4 +59,20 @@ export const cloudSessionMiddleware = createMiddleware()
 				user: result.success.user,
 			},
 		});
+	});
+
+/** Auth session lookup stays database-free; account APIs spend budget after live verification. */
+export const cloudUserRequestMiddleware = createMiddleware()
+	.middleware([
+		cloudSessionMiddleware,
+	])
+	.server(async ({ context, next: nextFn }) => {
+		const result = await cloudRuntime.runPromise(
+			admitCloudUserRequestFx(context.cloud, context.user).pipe(Effect.result),
+			{
+				signal: context.request.signal,
+			},
+		);
+		if (result._tag === "Failure") throw result.failure;
+		return nextFn();
 	});

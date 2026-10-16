@@ -8,12 +8,13 @@ import {
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 import { UserDataAccessSchema } from "~/user-data/schema/UserDataAccessSchema";
 
-it("grants only the live account directory without SQL or caller-selected scope", async () => {
+it("grants only the live account directory after admission without caller-selected scope", async () => {
 	vi.stubEnv("SERAKKI_USER_DATA_ORIGIN", "https://my.example.test");
 	vi.stubEnv("SERAKKI_USER_DATA_KEY", "review-only-key");
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn({
 		user: "player-a",
+		mockUserAdmission: true,
 	});
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/storage");
@@ -72,6 +73,7 @@ it("keeps public startup available and fails issuance closed without the runtime
 	vi.stubEnv("SERAKKI_USER_DATA_KEY", "");
 	const fixture = await createCloudFixtureFn({
 		user: "player-a",
+		mockUserAdmission: true,
 	});
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/storage");

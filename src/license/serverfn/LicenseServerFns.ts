@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
-import { cloudSessionMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
+import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 import { claimLicenseFx } from "~/license/fx/claimLicenseFx";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { createServerFn } from "@tanstack/react-start";
@@ -46,7 +46,7 @@ export const licenseClaimFn = createServerFn({
 })
 	.validator(LicenseClaimRequestSchema)
 	.middleware([
-		cloudSessionMiddleware,
+		cloudUserRequestMiddleware,
 	])
 	.handler(async ({ data, context: { cloud, user, request } }) => {
 		if (!cloud.databaseConfigured)

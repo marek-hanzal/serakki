@@ -179,6 +179,7 @@ it("rejects caller identity and role fields at the completion boundary before Au
 it("preserves managed session refresh cookies when a signed-in caller has no valid acceptance receipt", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn({
+		mockUserAdmission: true,
 		connectionString: "postgresql://missing@127.0.0.1:1/missing",
 		sessionCookies: [
 			`${sessionCookie}; Path=/; HttpOnly; Secure`,

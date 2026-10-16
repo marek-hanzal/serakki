@@ -148,9 +148,11 @@ it("authenticates each persistence operation before rejecting its missing databa
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
-it("requires a live session for S3-only catalog reads without acquiring PostgreSQL", async () => {
+it("requires a live session for S3-only catalog reads after user request admission", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
-	const fixture = await createCloudFixtureFn();
+	const fixture = await createCloudFixtureFn({
+		mockUserAdmission: true,
+	});
 	const data = {
 		url: "https://unknown.example.test",
 	};
@@ -201,6 +203,7 @@ it("cancels the actual S3 request when the incoming catalog server-function requ
 	const address = server.address();
 	if (address === null || typeof address === "string") throw new Error("Missing S3 port.");
 	const fixture = await createCloudFixtureFn({
+		mockUserAdmission: true,
 		catalog: [
 			{
 				url: "https://public.example.test",
@@ -300,5 +303,5 @@ it("admits licence claims through the exact session and origin before touching p
 				user: "other-user",
 			})
 		).status,
-	).toBe(400);
+	).toBe(503);
 });

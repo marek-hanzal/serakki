@@ -7,7 +7,7 @@ import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import {
 	cloudAccountMiddleware,
-	cloudSessionMiddleware,
+	cloudUserRequestMiddleware,
 } from "~/authentication/middleware/cloudAccountMiddleware";
 import { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
 import { requestHostedRegistrationFx } from "~/registration/fx/requestHostedRegistrationFx";
@@ -105,7 +105,7 @@ export const registrationCompleteFn = createServerFn({
 	.middleware([
 		registrationCompletionStatusMiddleware,
 		registrationCompletionInputMiddleware,
-		cloudSessionMiddleware,
+		cloudUserRequestMiddleware,
 	])
 	.handler(async ({ context: { cloud, request, session } }) => {
 		if (!cloud.databaseConfigured)
