@@ -6,6 +6,7 @@ export function PrivacyPolicy() {
 	return (
 		<LegalDocument
 			document={serakkiPrivacyPolicy}
+			source="PRIVACY.md"
 			versionLabel="Last updated"
 			footer={
 				<>

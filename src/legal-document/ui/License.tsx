@@ -6,6 +6,7 @@ export function License() {
 	return (
 		<LegalDocument
 			document={serakkiLicense}
+			source="EULA.md"
 			versionLabel="Version"
 			footer={
 				<>

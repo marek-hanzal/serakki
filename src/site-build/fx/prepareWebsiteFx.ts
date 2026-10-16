@@ -1,4 +1,5 @@
-import { cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { copyFile, cp, mkdir, rm, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { resolve, join } from "node:path";
 import { Clock, Effect } from "effect";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
@@ -46,6 +47,22 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 			await cp(resolve("public"), publicRoot, {
 				recursive: true,
 			});
+			const legalRoot = join(publicRoot, "legal");
+			await mkdir(legalRoot, {
+				recursive: true,
+			});
+			await Promise.all(
+				[
+					"EULA.md",
+					"TERMS.md",
+					"PRIVACY.md",
+				].map((name) =>
+					copyFile(
+						fileURLToPath(new URL(`../../../${name}`, import.meta.url)),
+						join(legalRoot, name),
+					),
+				),
+			);
 		},
 		catch: (cause) => cause,
 	});

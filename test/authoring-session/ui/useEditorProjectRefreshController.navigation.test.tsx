@@ -29,6 +29,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
@@ -40,7 +41,11 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("replaces only the refreshed project identity and retains the exact nested route, search, and hash", async () => {
+it.each([
+	"/desktop/studio/$projectId",
+	"/my/studio/$projectId",
+	"/editor-demo/studio/$projectId",
+] as const)("retains refreshed Editor navigation in %s", async (entry) => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "project:old/žluťoučký svět",
 		title: editorTestConfig.meta.title,
@@ -80,7 +85,7 @@ it("replaces only the refreshed project identity and retains the exact nested ro
 	const rootRoute = createRootRoute();
 	const editorRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+		path: entry,
 		component: () => {
 			const { projectId } = editorRoute.useParams();
 			const refresh = useEditorProjectRefreshController({
@@ -138,7 +143,9 @@ it("replaces only the refreshed project identity and retains the exact nested ro
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<TranslationTestProvider>
-						<RouterProvider router={router} />
+						<StudioEntryProvider value={entry}>
+							<RouterProvider router={router} />
+						</StudioEntryProvider>
 					</TranslationTestProvider>
 				</RegistryContext.Provider>,
 			);

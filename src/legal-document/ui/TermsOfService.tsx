@@ -6,6 +6,7 @@ export function TermsOfService() {
 	return (
 		<LegalDocument
 			document={serakkiTerms}
+			source="TERMS.md"
 			versionLabel="Version"
 			footer={
 				<>

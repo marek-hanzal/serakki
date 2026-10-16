@@ -7,10 +7,30 @@
 		text-decoration: underline;
 		text-underline-offset: 3px;
 	}
-	.legal-version {
+	.legal-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px 24px;
 		margin: 24px 0 12px;
+	}
+	.legal-version {
+		margin: 0;
 		color: var(--color-muted-paper);
 		font-size: 14px;
+	}
+	.legal-download {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--color-accent-paper);
+		font-size: 15px;
+	}
+	.legal-download svg {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
 	}
 	blockquote {
 		font-size: 19px;

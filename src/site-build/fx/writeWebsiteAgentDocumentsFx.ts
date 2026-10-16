@@ -8,7 +8,7 @@ import { readLegalMarkdownDocumentFx } from "./readLegalMarkdownDocumentFx";
 import type { LegalDocumentContent } from "~/legal-document/type/LegalDocumentContent";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
-/** Legal text stays on noindex HTML pages; public text references link to the canonical legal documents. */
+/** Public agent references link to the canonical legal pages instead of repeating their text. */
 export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(function* (
 	publicRoot: string,
 ) {

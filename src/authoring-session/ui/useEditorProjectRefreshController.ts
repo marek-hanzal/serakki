@@ -70,18 +70,11 @@ export const useEditorProjectRefreshController = ({
 			.then((fresh) => {
 				if (fresh.projectId === projectId) return;
 				if (
-					!router.matchRoute(
-						{
-							from: studioEntry,
-							to: ".",
-							params: {
-								projectId,
-							},
-						},
-						{
-							fuzzy: true,
-							includeSearch: false,
-						},
+					!router.state.matches.some(
+						(match) =>
+							match.routeId === studioEntry &&
+							"projectId" in match.params &&
+							match.params.projectId === projectId,
 					)
 				)
 					throw new Error("The refreshed Editor project is no longer routed.");
