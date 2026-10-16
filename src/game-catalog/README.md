@@ -5,7 +5,7 @@ Game reads only compiled pack.json and its flat UID-named media; Editor projects
 | Owner | Responsibility |
 | --- | --- |
 | [createFilesystemGameDirectoryCatalogFx](filesystem/fx/createFilesystemGameDirectoryCatalogFx.ts) | Admits bundled/external roots, serializes registration/removal, and captures resource paths for each client load. |
-| [createStorageGameDirectoryCatalogFx](fx/createStorageGameDirectoryCatalogFx.ts) | Reads fresh admitted S3 packs for cloud Game and rejects cross-source identity ambiguity. |
+| [createStorageGameDirectoryCatalogFx](fx/createStorageGameDirectoryCatalogFx.ts) | Reads fresh trusted S3 packs for cloud Game and rejects cross-source identity ambiguity. |
 | [GameServerFns](serverfn/GameServerFns.ts) | Exposes typed Start catalog operations and rejects stale client acquisitions without releasing successor sessions. |
 | [createHttpGameDirectoryStorageFx](fx/createHttpGameDirectoryStorageFx.ts) | Provides the same Effect capability to desktop and browser clients. |
 | [createGameDirectoryCatalogFx](fx/createGameDirectoryCatalogFx.ts) | Owns the client catalog projection and mutation settlement. |
@@ -29,13 +29,14 @@ CloudLayer reads current packs through the same private read-only storage
 capability as [My discovery](../pack-catalog/README.md). Every operation reads
 fresh storage facts. An explicit package read checks only its canonical manifest
 path across configured sources; unrelated games and discovery metadata cannot
-block it. Full listing retains source discovery admission. There is no PostgreSQL
+block it. Full listing retains source discovery. There is no PostgreSQL
 game catalog, embedded build candidate,
-activation endpoint or synchronized index. Server reads admit strict full packs,
-writer major, canonical encoded project identity, semantic config and typed resource
-references, then derive the descriptor and contained immutable media URLs from the
-actual manifest bytes. Premium manifest reads use private S3 credentials rather
-than an anonymous request to its protected CDN.
+activation endpoint or synchronized index. Build/upload validates packs before
+publication into private storage. Server reads decode those trusted packs, check
+writer major and canonical encoded project identity, then derive the descriptor,
+actual byte hash and contained immutable media URLs. They do not repeat full schema,
+semantic config or resource-reference validation. Premium manifest reads use private
+S3 credentials rather than an anonymous request to its protected CDN.
 
 `SERAKKI_DEFAULT_GAME` optionally supplies the exact `{ source, projectId }` pair;
 its source must be an operator-configured origin. A different project cannot

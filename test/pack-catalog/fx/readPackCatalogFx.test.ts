@@ -107,7 +107,7 @@ it("rejects foreign CDN roots before storage I/O, refuses identity mismatches an
 	);
 });
 
-it("admits only current channel metadata and structurally valid manifests with compatible writer major", async () => {
+it("rejects incompatible channel and pack writer majors at the trusted storage boundary", async () => {
 	fixture = await createFixtureFn();
 	const catalog = await Effect.runPromise(catalogFx(fixture.endpoint));
 	for (const metadata of [

@@ -17,7 +17,7 @@ export namespace StoragePackCatalog {
 	}
 }
 
-/** Exact operator-configured origins share one private storage admission boundary. */
+/** Exact operator-configured origins contain packs validated before publication. */
 export interface StoragePackCatalog {
 	readonly sources: readonly string[];
 	readonly readSourceFx: (

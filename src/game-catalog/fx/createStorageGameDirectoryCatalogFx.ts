@@ -56,7 +56,7 @@ const describeGameFn = (
 	};
 };
 
-/** Game consumes current admitted S3 packs; no build snapshot or SQL projection exists. */
+/** Game consumes current trusted S3 packs; no build snapshot or SQL projection exists. */
 export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameDirectoryCatalogFx")(
 	function* ({ storage, defaultGame }: createStorageGameDirectoryCatalogFx.Props) {
 		const selected = yield* Effect.try(() => {

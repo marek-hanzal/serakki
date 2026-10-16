@@ -5,6 +5,8 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
+import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
+import * as GamePackAdmission from "~/game-pack/fx/admitGamePackFx";
 import { createFixtureFn, packFn } from "~test/pack-catalog/fx/readPackCatalogFx.test/fixture";
 
 const fixtures: Awaited<ReturnType<typeof createFixtureFn>>[] = [];
@@ -16,6 +18,7 @@ afterEach(async () => {
 	await Effect.runPromise(Scope.close(scope, Exit.void));
 	await Promise.all(fixtures.splice(0).map((fixture) => fixture.closeFn()));
 	vi.unstubAllGlobals();
+	vi.restoreAllMocks();
 });
 
 const sourceFn = (endpoint: string, url = "https://premium.example.test") => ({
@@ -142,7 +145,7 @@ it("rejects ambiguous project identities across trusted sources instead of selec
 	});
 });
 
-it("fails closed before exposing a Game when a current pack has invalid resources, writer provenance, strict shape or canonical storage identity", async () => {
+it("rejects incompatible writers and another project's manifest without repeating publication validation", async () => {
 	const fixture = await createFixtureFn();
 	fixtures.push(fixture);
 	fixture.files.set(
@@ -163,18 +166,16 @@ it("fails closed before exposing a Game when a current pack has invalid resource
 		}),
 	);
 	const pack = packFn("actual");
+	const parseFn = vi.spyOn(GamePackSchema, "parse");
+	const admitFx = vi.spyOn(GamePackAdmission, "admitGamePackFx");
+	fixture.files.set("actual/pack.json", JSON.stringify(pack));
+	expect((await Effect.runPromise(games.readFx("actual")))[0]?.packageId).toBe("actual");
+	expect(parseFn).not.toHaveBeenCalled();
+	expect(admitFx).not.toHaveBeenCalled();
 	for (const invalid of [
 		{
 			...pack,
-			resources: [],
-		},
-		{
-			...pack,
 			serakki: "999.0.0",
-		},
-		{
-			...pack,
-			extra: true,
 		},
 		{
 			...pack,

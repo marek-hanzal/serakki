@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Effect, Exit } from "effect";
 import { z } from "zod";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -320,28 +320,30 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				return false;
 			return yield* readDisputesFx(charge);
 		});
+	const readCatalogFx = yield* Effect.gen(function* () {
+		const values = yield* readPagesFx("/v1/products", "products", {
+			active: "true",
+		});
+		const licenses = new Set<string>();
+		const products: ProductSchema.Type[] = [];
+		for (const value of values) {
+			const admitted = yield* readProductFx(value);
+			if (admitted === undefined || !admitted.active) continue;
+			if (licenses.has(admitted.product.license)) return yield* Effect.fail(source);
+			licenses.add(admitted.product.license);
+			products.push(admitted.product);
+		}
+		return products;
+	}).pipe(
+		Effect.withSpan("readStripeCatalogFx"),
+		Effect.timeoutOrElse({
+			duration: 15_000,
+			orElse: () => Effect.fail(unavailable),
+		}),
+		Effect.cachedWithTTL((exit) => (Exit.isSuccess(exit) ? "15 minutes" : 0)),
+	);
 	const service: StripeCatalog = {
-		readCatalogFx: Effect.fn("readStripeCatalogFx")(
-			function* () {
-				const values = yield* readPagesFx("/v1/products", "products", {
-					active: "true",
-				});
-				const licenses = new Set<string>();
-				const products: ProductSchema.Type[] = [];
-				for (const value of values) {
-					const admitted = yield* readProductFx(value);
-					if (admitted === undefined || !admitted.active) continue;
-					if (licenses.has(admitted.product.license)) return yield* Effect.fail(source);
-					licenses.add(admitted.product.license);
-					products.push(admitted.product);
-				}
-				return products;
-			},
-			Effect.timeoutOrElse({
-				duration: 15_000,
-				orElse: () => Effect.fail(unavailable),
-			}),
-		),
+		readCatalogFx: () => readCatalogFx,
 		readLicensesFx: Effect.fn("readStripeLicensesFx")(
 			function* (customer) {
 				const admittedCustomer = yield* Effect.try({

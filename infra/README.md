@@ -563,8 +563,11 @@ Neon scheduling before the handler starts. Platform capacity rejections before
 invocation cannot appear in these app logs. `auth.session` covers live identity
 verification; `database.request-budget` measures the separate SQL admission.
 `database.stripe-customer` measures the account's SQL Customer lookup separately.
-`stripe.catalog`, `stripe.licenses` and `stripe.customer` include their complete
-provider operation, including pagination or existing Customer retry/settlement.
+`stripe.catalog` includes the product cache lookup or its complete provider refresh.
+Successful catalogs are reused for 15 minutes per API process; failures and
+interruption are not retained. `stripe.licenses` and `stripe.customer` include their
+complete live provider operation, including pagination or existing Customer
+retry/settlement.
 `stripe.http` covers each Stripe GET through JSON-body settlement; its route is a
 fixed endpoint class without resource IDs or query values. Count these records to
 see how many external requests a provider operation makes.
@@ -572,7 +575,9 @@ see how many external requests a provider operation makes.
 `bunny.catalog`, `bunny.catalog-source` and `bunny.pack` cover storage discovery;
 `bunny.s3.list` measures each native SDK listing page. `bunny.s3.catalog` and
 `bunny.s3.pack` include GET plus the complete bounded body read, while
-`bunny.pack-validate` covers local parsing, admission and hashing.
+`bunny.pack-decode` covers local JSON decoding, compatibility/identity checks and
+hashing of content validated before publication. Storage reads do not repeat full
+game validation.
 `bunny.s3-sign` and `bunny.cdn-sign` measure local grant creation, never file transfer.
 Auth and database operation timings include connection acquisition as well as SQL;
 they do not separate pool wait, connection setup and query execution.
@@ -589,9 +594,10 @@ window and filters. Group by operation and environment, retain failures separate
 and compare count/p50/p95/max in a recorded deployment window with its actual Auth
 provider. Do not pair native `invoke begin`/`invoke end` lines by adjacency: current
 platform logs do not guarantee a request identity under concurrent traffic.
-No Stripe/catalog cache is enabled by this instrumentation; cache decisions follow
-measured uncached latency. Logs use Neon's existing retention, without another
-telemetry service or deployment artifact.
+Only cache misses emit Stripe product `stripe.http` calls; hits still emit
+`stripe.catalog`. The product cache shortens invocation occupancy without removing
+invocations or their live Auth/SQL admission. Logs use Neon's existing retention,
+without another telemetry service or deployment artifact.
 
 ## Formatting and development verification
 

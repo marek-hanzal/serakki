@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 import { Effect, FileSystem, Path, Semaphore } from "effect";
 import { z } from "zod";
 
-import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import type { GameBackend } from "~/game-catalog/service/GameBackend";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
@@ -25,18 +25,7 @@ interface ResourceLocation {
 	readonly type: ResourceTypeSchema.Type;
 }
 
-export interface FilesystemGameDirectoryCatalog {
-	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryFileSchema.Type>, unknown>;
-	readonly readFx: (
-		packageId: string,
-		consumerId?: string,
-	) => Effect.Effect<ReadonlyArray<GameDirectoryStorage.InstalledFile>, unknown>;
-	readonly importFx: (root: string) => Effect.Effect<GameDirectoryFileSchema.Type, unknown>;
-	readonly removeFx: (packageId: string) => Effect.Effect<void, unknown>;
-	readonly releaseResourcesFx: (
-		consumerId: string,
-		ids: ReadonlyArray<string>,
-	) => Effect.Effect<void>;
+export interface FilesystemGameDirectoryCatalog extends GameBackend {
 	readonly releaseConsumerFx: (consumerId: string) => Effect.Effect<void>;
 	readonly closeFx: Effect.Effect<void>;
 	readonly readResourceFn: (
@@ -276,7 +265,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 											resourceUid: JSON.stringify(resource.uid),
 										})}`,
 									})),
-								} satisfies GameDirectoryStorage.InstalledFile;
+								} satisfies GameBackend.InstalledFile;
 							}),
 					);
 				}),

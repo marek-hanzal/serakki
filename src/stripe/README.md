@@ -37,9 +37,22 @@ Names and descriptions come from native Product fields. Unmanaged Products and
 other environments do not enter the catalogue. Malformed managed Products and
 provider failures fail the operation rather than returning an empty catalogue.
 
+The admitted product catalogue uses one native Effect cache per factory/process.
+Only successful reads remain cached, for 15 minutes after completion; failures and
+interrupted reads are not retained. Concurrent callers share the pending read,
+and cancelling one caller leaves it running for the others. Once all waiting
+callers cancel, the shared request is interrupted and the next caller starts
+fresh. Expiry refreshes on demand with the existing 15-second read budget; a failed
+refresh returns its failure rather than stale catalogue data. Each process can
+hold a different catalogue snapshot within this window. No persistent cache or
+invalidation endpoint exists. `stripe.http` timings describe actual requests;
+catalogue cache hits emit no new HTTP timing.
+
 Ownership reads use only the authenticated account's mapped Customer and completed
 one-time Checkout Sessions with `paid` or `no_payment_required` status. Every
 line-item page is read; archived Products still resolve historical purchases.
+These ownership reads, including historical Product lookups, bypass the catalogue
+cache and remain live.
 Any refund, including a partial refund, or a lost dispute revokes all licenses
 from that purchase. Pending and won disputes do not revoke it. Another valid
 purchase can still prove the same ownership. Public access does not itself prove
@@ -56,6 +69,6 @@ time is not payment completion time.
 rate-limited, `no-store` cloud admission. No caller-supplied user or Customer
 selects ownership. The server alone receives `STRIPE_API_KEY`; API failures expose
 no Stripe response bodies, credentials, or customer details. Catalogue and
-ownership are read projections, not a synchronized cache or authorization gate
+ownership are read projections, not a synchronized entitlement store or authorization gate
 for Game, Studio, premium media, or cloud sync. Prices, checkout creation,
 webhooks and purchase writes remain outside this boundary.

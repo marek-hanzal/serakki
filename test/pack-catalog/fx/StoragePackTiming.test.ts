@@ -21,50 +21,48 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-it.effect(
-	"measures each native S3 listing page independently from object reads and admission",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* Effect.acquireRelease(Effect.promise(createFixtureFn), (value) =>
-				Effect.promise(value.closeFn),
-			);
-			fixture.files.set(
-				"catalog.json",
-				JSON.stringify({
-					serakki: SerakkiAppVersion,
-					channel: "public",
-				}),
-			);
-			fixture.files.set("actual/pack.json", JSON.stringify(packFn("actual")));
-			fixture.files.set("catalog/cover.avif", "cover");
-			const catalog = yield* createStoragePackCatalogFx([
-				{
-					url: "https://public.example.test",
-					endpoint: fixture.endpoint,
-					region: "de",
-					bucket: "bucket",
-					key: "fixture-readonly-password",
-				},
-			]);
-			expect((yield* catalog.readFx("https://public.example.test")).games).toHaveLength(1);
-			const serialized = (yield* TestConsole.logLines).map(String);
-			const records = serialized.map((line) => recordSchema.parse(JSON.parse(line)).message);
-			expect(records.map(({ operation }) => operation)).toEqual([
-				"bunny.s3.catalog",
-				"bunny.s3.list",
-				"bunny.s3.list",
-				"bunny.s3.pack",
-				"bunny.pack-validate",
-			]);
-			expect(records.every(({ elapsedMs }) => elapsedMs === 0)).toBe(true);
-			expect(
-				fixture.requests.filter((request) => request.includes("list-type=2")),
-			).toHaveLength(2);
-			expect(serialized.join("\n")).not.toMatch(/fixture-|actual|bucket|example\.test/);
-		}).pipe(Effect.scoped),
+it.effect("measures each native S3 listing page independently from object reads and decoding", () =>
+	Effect.gen(function* () {
+		const fixture = yield* Effect.acquireRelease(Effect.promise(createFixtureFn), (value) =>
+			Effect.promise(value.closeFn),
+		);
+		fixture.files.set(
+			"catalog.json",
+			JSON.stringify({
+				serakki: SerakkiAppVersion,
+				channel: "public",
+			}),
+		);
+		fixture.files.set("actual/pack.json", JSON.stringify(packFn("actual")));
+		fixture.files.set("catalog/cover.avif", "cover");
+		const catalog = yield* createStoragePackCatalogFx([
+			{
+				url: "https://public.example.test",
+				endpoint: fixture.endpoint,
+				region: "de",
+				bucket: "bucket",
+				key: "fixture-readonly-password",
+			},
+		]);
+		expect((yield* catalog.readFx("https://public.example.test")).games).toHaveLength(1);
+		const serialized = (yield* TestConsole.logLines).map(String);
+		const records = serialized.map((line) => recordSchema.parse(JSON.parse(line)).message);
+		expect(records.map(({ operation }) => operation)).toEqual([
+			"bunny.s3.catalog",
+			"bunny.s3.list",
+			"bunny.s3.list",
+			"bunny.s3.pack",
+			"bunny.pack-decode",
+		]);
+		expect(records.every(({ elapsedMs }) => elapsedMs === 0)).toBe(true);
+		expect(fixture.requests.filter((request) => request.includes("list-type=2"))).toHaveLength(
+			2,
+		);
+		expect(serialized.join("\n")).not.toMatch(/fixture-|actual|bucket|example\.test/);
+	}).pipe(Effect.scoped),
 );
 
-it.effect("retains a streamed body failure and never reports it as local validation", () =>
+it.effect("retains a streamed body failure and never reports it as local decoding", () =>
 	Effect.gen(function* () {
 		const failure = new Error("fixture-private-body-failure");
 		const started = yield* Deferred.make<void>();
@@ -123,7 +121,7 @@ it.effect("retains a streamed body failure and never reports it as local validat
 );
 
 it.effect(
-	"includes the streamed object body in external timing before local manifest validation",
+	"includes the streamed object body in external timing before local manifest decoding",
 	() =>
 		Effect.gen(function* () {
 			const started = yield* Deferred.make<void>();
@@ -179,7 +177,7 @@ it.effect(
 					outcome: "success",
 				},
 				{
-					operation: "bunny.pack-validate",
+					operation: "bunny.pack-decode",
 					elapsedMs: 0,
 					outcome: "success",
 				},
@@ -188,7 +186,7 @@ it.effect(
 );
 
 it.effect(
-	"cancels a pending object body and does not begin local validation after interruption",
+	"cancels a pending object body and does not begin local decoding after interruption",
 	() =>
 		Effect.gen(function* () {
 			const started = yield* Deferred.make<void>();

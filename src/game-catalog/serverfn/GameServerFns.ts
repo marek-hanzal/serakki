@@ -2,7 +2,6 @@ import {
 	applicationRequestMiddleware,
 	localApplicationMiddleware,
 } from "~/application-backend/middleware/applicationRequestMiddleware";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { runLocalBackendFn } from "~/application-backend/server/runLocalBackendFn";
 import { GameBackend } from "~/game-catalog/service/GameBackend";
 import { Effect } from "effect";
@@ -50,11 +49,7 @@ export const gamesReadFn = createServerFn({
 				const clientId = backendRequest.clientId;
 				const files = yield* Effect.gen(function* () {
 					const loaded = yield* games.readFx(data.packageId, clientId);
-					if (backendRequest.isClientActiveFn())
-						return loaded.map((file) => ({
-							...file,
-							config: GameConfigSchema.parse(file.config),
-						}));
+					if (backendRequest.isClientActiveFn()) return loaded;
 					yield* games.releaseResourcesFx(
 						clientId,
 						loaded.flatMap(({ resourceSessionId }) =>

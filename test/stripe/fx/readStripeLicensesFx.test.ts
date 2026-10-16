@@ -241,11 +241,15 @@ it.effect(
 				itemFn("li_game", "prod_game"),
 			]);
 			fixture.objects.set("/v1/products/prod_game", productFn("prod_game"));
+			fixture.pages.set("/v1/products", [
+				productFn("prod_game"),
+			]);
 			const catalog = yield* createStripeCatalogFx({
 				key: "fixture-key",
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
+			yield* catalog.readCatalogFx();
 			expect(yield* catalog.readLicensesFx("cus_owner")).toEqual([
 				{
 					license: "prod_game",

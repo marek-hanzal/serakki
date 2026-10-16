@@ -6,7 +6,7 @@ import { createStripeCatalogFx } from "~/stripe/fx/createStripeCatalogFx";
 import { createFixtureFn, productFn } from "./createStripeCatalogFx.test/fixture";
 
 it.effect(
-	"reads every catalogue page and isolates managed products without persisting a snapshot",
+	"reads every catalogue page, isolates managed products and refreshes the admitted catalogue after fifteen minutes",
 	() =>
 		Effect.gen(function* () {
 			const fixture = createFixtureFn();
@@ -63,9 +63,17 @@ it.effect(
 			fixture.pages.set("/v1/products", [
 				productFn("prod_added"),
 			]);
+			yield* TestClock.adjust(15 * 60 * 1_000 - 1);
+			expect((yield* catalog.readCatalogFx()).map((product) => product.id)).toEqual([
+				"prod_public",
+				"prod_studio",
+			]);
+			expect(fixture.requests).toHaveLength(4);
+			yield* TestClock.adjust(1);
 			expect((yield* catalog.readCatalogFx()).map((product) => product.id)).toEqual([
 				"prod_added",
 			]);
+			expect(fixture.requests).toHaveLength(5);
 		}),
 );
 

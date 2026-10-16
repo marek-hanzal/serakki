@@ -8,7 +8,7 @@ source; its host spelling does not identify a channel.
 | --- | --- |
 | [PackChannelSchema](schema/PackChannelSchema.ts) | Storage `catalog.json`: application writer provenance and `premium`, `public` or `community` identity only. |
 | [readStoragePackSourceFx](fx/readStoragePackSourceFx.ts) | Native S3 pagination and fresh source discovery. |
-| [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded admission of one current manifest with its actual byte hash, shared by discovery and exact Game reads. |
+| [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded decoding of one trusted current manifest with its actual byte hash, shared by discovery and exact Game reads. |
 | [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings and private read-only clients shared by My projections and Game reads. Unconfigured roots fail before I/O. Exact project reads do not list or admit unrelated games. |
 | [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Authenticated browser request to the API, cancellation and strict response admission. |
 | [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is transport data, never a stored index. |
@@ -16,16 +16,19 @@ source; its host spelling does not identify a channel.
 These are behavior edges; `CatalogStorageSchema` is private runtime configuration.
 My consumes the public read projection. The API owns session admission and keeps
 all storage keys server-side. [Cloud Game](../game-catalog/fx/createStorageGameDirectoryCatalogFx.ts) consumes
-the same admitted full packs directly, without serializing or storing the My projection.
+the same trusted full packs directly, without serializing or storing the My projection.
 
 The reader lists root directories using paginated `ListObjectsV2` with `/`
 delimiter, then reads each `<encoded-project-id>/pack.json`. Missing current
-manifests omit that directory; denied, corrupt or incompatible manifests fail the
+manifests omit that directory; denied, undecodable or incompatible manifests fail the
 source rather than masquerading as an empty catalog. Channel metadata is bounded
 to 16 KiB and full manifests to 32 MiB, with finite requests and four concurrent
 manifest reads. Exact project ID must match the canonical directory encoder.
-Serakki readers admit writer major only, alongside strict current shapes,
-semantic config and typed resource references.
+Private storage accepts only packs validated at build/upload before publication.
+Readers decode their JSON and check writer major and canonical directory identity,
+then compute the current body hash. They do not repeat full schema, semantic config
+or typed resource validation. The writer owns that admission; native installed
+directories and untrusted pack imports retain their own validation boundaries.
 
 The full current manifest owns the published game. There is one mutable
 `<project>/pack.json`; no pack history or separate title/version descriptor exists.
@@ -47,5 +50,5 @@ purchase evidence. Community discovery uses storage directly. My preserves the
 exact source URL with each pack. Discovery grants no license or gameplay access.
 
 Native installed-directory catalog, Editor projects, game simulation and saves
-retain their existing owners. Cloud Game and My share storage admission; neither
+retain their existing owners. Cloud Game and My share trusted storage reads; neither
 owns an additional catalog snapshot or activation lifecycle.
