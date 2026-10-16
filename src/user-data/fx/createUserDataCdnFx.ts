@@ -1,7 +1,7 @@
 import { createHmac } from "node:crypto";
 import { Clock, Effect } from "effect";
 import { z } from "zod";
-import { IdSchema } from "~/game-value/schema/IdSchema";
+import { readUserDataPrefixFn } from "~/user-data/fn/readUserDataPrefixFn";
 import { UserDataAccessError } from "~/user-data/error/UserDataAccessError";
 import type { UserDataCdn } from "~/user-data/service/UserDataCdn";
 
@@ -35,13 +35,14 @@ export const createUserDataCdnFx = Effect.fn("createUserDataCdnFx")(function* (p
 					}),
 				);
 			// IdSchema retains exact identity; this boundary admits only one unambiguous path segment.
-			if (!IdSchema.safeParse(userId).success || /[^A-Za-z0-9_-]/.test(userId))
+			const storagePrefix = readUserDataPrefixFn(userId);
+			if (storagePrefix === undefined)
 				return yield* Effect.fail(
 					new UserDataAccessError({
 						reason: "identity",
 					}),
 				);
-			const prefix = `/${userId}/`;
+			const prefix = `/${storagePrefix}`;
 			const expiresAt = Math.floor((yield* Clock.currentTimeMillis) / 1000) + 300;
 			// Bunny signs raw parameter values; encoding belongs only to the delivered URL.
 			const signature = createHmac("sha256", configuration.data.key)

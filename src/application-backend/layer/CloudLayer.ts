@@ -5,12 +5,12 @@ import type { Database } from "~/database/type/Database";
 import { S3Client } from "@aws-sdk/client-s3";
 import { z } from "zod";
 import { UserDataStorageConfigurationSchema } from "~/user-data/schema/UserDataStorageConfigurationSchema";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createRegistrationAcceptanceFx } from "~/registration/fx/createRegistrationAcceptanceFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
 import { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
@@ -138,19 +138,23 @@ export const CloudLayer = Layer.effectContext(
 					),
 				),
 		};
-		const backend: Pick<ApplicationBackend, "games" | "diagnostics" | "writeIncidentFx"> = {
-			games,
-			diagnostics,
-			writeIncidentFx: () =>
-				Effect.fail(new Error("Cloud incident files use the signed remote filesystem.")),
-		};
+		const createUserBackendFx = Effect.fn("createUserBackendFx")((_userId: IdSchema.Type) =>
+			Effect.succeed({
+				games,
+				diagnostics,
+				writeIncidentFx: () =>
+					Effect.fail(
+						new Error("Cloud incident files use the signed remote filesystem."),
+					),
+			}),
+		);
 		const cloud: CloudBackend = {
 			database,
 			stripe,
 			auth,
 			acceptance,
 			origin,
-			backend,
+			createUserBackendFx,
 			databaseConfigured: Boolean(env.DATABASE_URL),
 			readCatalogFx: catalog.readFx,
 		};

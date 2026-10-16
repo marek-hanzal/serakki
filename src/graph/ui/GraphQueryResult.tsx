@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
-import { GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
+import { ArrowRight, GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
 import type { EditorGraphQueryState } from "~/graph/ui/useEditorGraphQuery";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -104,7 +104,7 @@ export const GraphQueryResult = ({
 												className="inline-flex items-center gap-2"
 											>
 												{index === 0 ? null : (
-													<span className="text-muted">→</span>
+													<ArrowRight className="size-4 shrink-0 text-muted" />
 												)}
 												<GraphNodeReference
 													id={id}

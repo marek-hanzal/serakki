@@ -50,7 +50,7 @@ locals {
   name         = "${local.config.prefix}-${terraform.workspace}"
   distribution = toset(["public", "premium", "community"])
   public       = setunion(toset(["site", "cdn", "my"]), local.distribution)
-  storage      = setunion(local.public, toset(["private"]))
+  storage      = local.public
   hosts        = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
 }
 
@@ -63,7 +63,7 @@ output "environment" {
 }
 
 output "storage" {
-  description = "S3 connection metadata without passwords. The private zone has no CDN."
+  description = "S3 connection metadata without passwords; the my zone requires account-scoped CDN tokens."
   value = {
     for key, zone in bunnynet_storage_zone.app : key => {
       id       = zone.id

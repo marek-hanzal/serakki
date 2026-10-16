@@ -38,11 +38,6 @@ resource "neon_function" "api" {
       accessKeyId     = bunnynet_storage_zone.app["my"].name
       secretAccessKey = bunnynet_storage_zone.app["my"].password
     })
-    S3_ENDPOINT          = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
-    S3_REGION            = local.config.region
-    S3_BUCKET            = bunnynet_storage_zone.app["private"].name
-    S3_ACCESS_KEY_ID     = bunnynet_storage_zone.app["private"].name
-    S3_SECRET_ACCESS_KEY = bunnynet_storage_zone.app["private"].password
     SERAKKI_DEFAULT_GAME = jsonencode({ source = "https://${local.hosts.premium}", projectId = "serakki" })
     SERAKKI_CATALOG_STORAGE = jsonencode([for channel in ["public", "premium", "community"] : {
       url      = "https://${local.hosts[channel]}"

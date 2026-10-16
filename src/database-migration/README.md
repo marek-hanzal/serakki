@@ -14,8 +14,9 @@ schema remains provider-owned and supplies the user foreign-key target.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
 typed query shape. [`../database/fx/withDatabaseTransactionFx.ts`](../database/fx/withDatabaseTransactionFx.ts)
-owns runtime transaction lifetimes and the Effect callback bridge. SQL tables use short singular snake_case names and columns
-use camelCase. The configured application schema is PostgreSQL's current schema
+owns runtime transaction lifetimes and the Effect callback bridge.
+SQL tables use short singular snake_case names and
+columns use camelCase. The configured application schema is PostgreSQL's current schema
 (normally `public`); dev and prod use the same migrations in separate databases.
 
 | Table | Owner |
@@ -40,8 +41,7 @@ adds the `root` and `user` identities and assigns neither to any account.
 idempotently. [`readUserRolesFx`](../role/fx/readUserRolesFx.ts) queries current
 memberships without defaults or a cache. Registration explicitly assigns `user`
 after verifying a live managed-Auth session; retries preserve other memberships.
-Roles grant no licenses. Product API authorization, official-project ownership
-and a root dashboard remain separate work.
+Roles grant no licenses.
 
 `0003-user-terms` adds `user_terms(user, at)`. Registration completes the
 verified user's signed email-bound acceptance and fixed `user` membership in one
@@ -95,15 +95,14 @@ starts the already prepared Start application without building or migrating. Run
 Credential-free application builds and Terraform plan never run migrations.
 
 Published game packs and storage discovery have no PostgreSQL tables or activation
-lifecycle. Their storage admission is independent of SQL schema history. Authoring
-files retain their account-scoped repository lifecycle.
+lifecycle. Their storage admission is independent of SQL schema history.
 
 PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
 The selected local role needs `CREATEDB`. Each fixture owns a minimal
 `neon_auth.user(id uuid)` target as well as its application tables; this checks the
 real cross-schema FK without sharing Auth rows or running an authentication service.
 The compiled-runner tests prove fresh/concurrent/repeated admission, retained
-rows, and rollback plus nonzero exit on DDL failure. Account suites protect exact role identities and registration settlement;
-portable persistence suites protect authoring files and save slots.
+rows, and rollback plus nonzero exit on DDL failure. Domain suites protect exact
+role identities, registration settlement and request admission.
 The Stripe suite protects exclusive account/Customer ownership under concurrent
 inserts and account-scoped cleanup through the managed Auth foreign key.

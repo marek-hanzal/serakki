@@ -35,7 +35,8 @@ separate domain-publication switch. Import/reconcile pre-existing records before
 Terraform takes ownership; do not replace the DNS zone.
 
 Storage zones are Standard S3 with no replication; delivery uses European CDN
-routing. The private application zone and state bucket have no public CDN.
+routing. The state bucket has no public CDN; the private `my` application zone
+requires account-scoped CDN tokens.
 Completed packs use independent `public`, `premium` and `community` Storage/Pull
 Zones. Public holds Mini and landing packs; Community starts empty. Premium holds
 Serakki and requires tokens by default on both custom and generated Bunny hosts.
@@ -113,7 +114,7 @@ granting writes or issuing Premium delivery tokens. They stay in private state
 and the application runtime, never public outputs, builds, local publication admission
 or Portless. Preview loads them only in its application child.
 
-## Private account data preparation
+## Private account data
 
 The logical `my` S3/Storage/Pull Zone uses physical names `serakki-dev-user` and
 `serakki-prod-user`, serving `user.dev.serakki.dev` and `user.serakki.dev`.
@@ -142,9 +143,11 @@ build and shared preview proxy inherit no storage credentials or signing keys.
 `POST /api/my/files` signs single operations or batches of at most 64 under the live account prefix. Its 128 KiB request body contains metadata only; direct uploads are bounded to 256 MiB and signatures include Content-Length. Raw browser S3 transfers omit cookies and app headers. GET/HEAD issue fresh signed redirects for lazy media. The browser never receives zone credentials. Provider enforcement of signed upload lengths still requires a live integration check.
 
 The account prefix owns user files under the local namespaces `game/saves`,
-`game/preferences`, `game/incidents` and `editor/projects`. Private file payloads
-are absent from SQL. The pre-release deployment targets a fresh database baseline,
-without compatibility readers or removal migrations.
+`game/preferences`, `game/incidents` and `editor/projects`. SQL retains account
+access and request-admission metadata only. The pre-release deployment targets a
+fresh database baseline, without compatibility readers or removal migrations.
+The retired unscoped `private` application zone has no remaining runtime owner;
+Terraform removes it when the operator applies the new configuration.
 
 ## Guided setup and deployment
 
@@ -439,7 +442,7 @@ sidecars and health metadata without `immutable`. A complementary
 non-JSON header rule preserves one-year `public`/`private` caching with `immutable`;
 excluding JSON makes the rules independent of execution order. Cache rules never
 bypass token authentication. The document and application asset zones retain 300/60-second defaults;
-private storage has no CDN.
+the private `my` zone instead requires tokens and uses `no-store` throughout.
 
 Changes to frontend publication resources request Site/CDN purges. Changes to mutable channel resources request the current `catalog.json`/`pack.json` URL purges. A change may invalidate the complete corresponding group to keep the graph simple, but an unchanged apply requests none. Remote drift repairs also count as publication changes. Native Bunny URL purges are asynchronous: Terraform waits for acceptance, not global CDN propagation. A rejected action taints its trigger and blocks cleanup; the next apply retries even with the same build output. Hashed media caches remain intact.
 

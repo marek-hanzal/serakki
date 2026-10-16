@@ -33,12 +33,14 @@ export const runApplicationBackendFn = async <A, E>(
 			isClientActiveFn: () => true,
 		}),
 	);
-	const bound = provided.pipe(
-		Effect.provideService(GameBackend, cloud.backend.games),
-		Effect.provideService(DiagnosticDelivery, {
-			diagnostics: cloud.backend.diagnostics,
-			writeIncidentFx: cloud.backend.writeIncidentFx,
-		}),
+	const bound = Effect.flatMap(cloud.createUserBackendFx(session.user.id), (backend) =>
+		provided.pipe(
+			Effect.provideService(GameBackend, backend.games),
+			Effect.provideService(DiagnosticDelivery, {
+				diagnostics: backend.diagnostics,
+				writeIncidentFx: backend.writeIncidentFx,
+			}),
+		),
 	);
 	const result = await cloudRuntime.runPromise(
 		(options.settle ? Effect.uninterruptible(bound) : bound).pipe(Effect.result),
