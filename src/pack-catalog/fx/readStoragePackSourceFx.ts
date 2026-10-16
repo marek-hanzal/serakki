@@ -6,6 +6,7 @@ import { PackChannelSchema } from "../schema/PackChannelSchema";
 import { PackCatalogError } from "../error/PackCatalogError";
 import { readStoragePackObjectFx } from "./readStoragePackObjectFx";
 import { readStorageGamePackFx } from "./readStorageGamePackFx";
+import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 
 export namespace readStoragePackSourceFx {
 	export interface Props {
@@ -45,7 +46,10 @@ export const readStoragePackSourceFx = ({ url, s3, bucket }: readStoragePackSour
 			location.pathname = `${location.pathname.replace(/\/+$/, "")}/`;
 			return location;
 		});
-		const metadata = yield* readStoragePackObjectFx(s3, bucket, "catalog.json", 16 * 1024);
+		const metadata = yield* measureCloudOperationFx(
+			"bunny.s3.catalog",
+			readStoragePackObjectFx(s3, bucket, "catalog.json", 16 * 1024),
+		);
 		if (metadata === undefined)
 			return yield* Effect.fail(new Error("Channel metadata is missing."));
 		const channel = yield* decodeJsonFx(metadata).pipe(

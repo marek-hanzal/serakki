@@ -9,12 +9,15 @@ import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameP
 import type { StoragePackCatalog } from "../service/StoragePackCatalog";
 import { PackCatalogSchema } from "../schema/PackCatalogSchema";
 import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
+import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 
 /** Owns scoped private, read-only storage clients for operator-configured CDN roots. */
 export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx")(function* (
 	input: unknown,
 ) {
 	const sources = yield* Effect.try(() => CatalogStorageSchema.parse(input));
+	// SDK pagination invokes JavaScript callbacks outside the caller's Effect root.
+	const runPromiseFn = Effect.runPromiseWith(yield* Effect.context());
 	const clients = new Map<
 		string,
 		{
@@ -55,6 +58,26 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 					}),
 			),
 			(client) => Effect.sync(() => client.destroy()),
+		);
+		s3.middlewareStack.add(
+			(nextFn, context) => async (args) => {
+				if (context.commandName !== "ListObjectsV2Command") return nextFn(args);
+				const result = await runPromiseFn(
+					measureCloudOperationFx(
+						"bunny.s3.list",
+						Effect.tryPromise({
+							try: () => nextFn(args),
+							catch: (cause) => cause,
+						}),
+					).pipe(Effect.result),
+				);
+				if (result._tag === "Failure") throw result.failure;
+				return result.success;
+			},
+			{
+				step: "initialize",
+				name: "serakkiCatalogListTiming",
+			},
 		);
 		clients.set(url, {
 			s3,

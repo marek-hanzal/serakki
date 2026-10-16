@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { z } from "zod";
+import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
 import { ProductSchema } from "../schema/ProductSchema";
@@ -109,6 +110,15 @@ const disputeSchema = z.looseObject({
 const readReferenceFn = (value: z.infer<typeof referenceSchema> | null): string | null =>
 	typeof value === "string" || value === null ? value : value.id;
 
+type StripeReadRoute =
+	| "/v1/products"
+	| "/v1/products/*"
+	| "/v1/checkout/sessions"
+	| "/v1/checkout/sessions/*/line_items"
+	| "/v1/payment_intents/*"
+	| "/v1/charges/*"
+	| "/v1/disputes";
+
 /** Captures server configuration; missing credentials fail reads rather than account startup. */
 export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function* (props: {
 	readonly key?: string;
@@ -122,7 +132,11 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 	const unavailable = new StripeError({
 		reason: "unavailable",
 	});
-	const readJsonFx = (path: string, parameters: Readonly<Record<string, string>>) =>
+	const readJsonFx = (
+		path: string,
+		parameters: Readonly<Record<string, string>>,
+		route: StripeReadRoute,
+	) =>
 		Effect.gen(function* () {
 			if (!props.key || !props.environment)
 				return yield* Effect.fail(
@@ -150,23 +164,37 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 					return await response.json();
 				},
 				catch: () => unavailable,
-			});
+			}).pipe((operation) =>
+				measureCloudOperationFx("stripe.http", operation, {
+					method: "GET",
+					route,
+					environment: props.environment,
+				}),
+			);
 		});
-	const readPagesFx = (path: string, parameters: Readonly<Record<string, string>> = {}) =>
+	const readPagesFx = (
+		route: StripeReadRoute,
+		path: string,
+		parameters: Readonly<Record<string, string>> = {},
+	) =>
 		Effect.gen(function* () {
 			const values: unknown[] = [];
 			const cursors = new Set<string>();
 			let cursor: string | undefined;
 			while (true) {
-				const value = yield* readJsonFx(path, {
-					...parameters,
-					limit: "100",
-					...(cursor === undefined
-						? {}
-						: {
-								starting_after: cursor,
-							}),
-				});
+				const value = yield* readJsonFx(
+					path,
+					{
+						...parameters,
+						limit: "100",
+						...(cursor === undefined
+							? {}
+							: {
+									starting_after: cursor,
+								}),
+					},
+					route,
+				);
 				const page = yield* Effect.try({
 					try: () => pageSchema.parse(value),
 					catch: () => source,
@@ -223,7 +251,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 	const readDisputesFx = (charge: z.infer<typeof chargeSchema>) =>
 		Effect.gen(function* () {
 			if (!charge.disputed) return true;
-			const disputes = yield* readPagesFx("disputes", {
+			const disputes = yield* readPagesFx("/v1/disputes", "disputes", {
 				charge: charge.id,
 			});
 			for (const value of disputes) {
@@ -252,6 +280,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 							{
 								"expand[]": "latest_charge",
 							},
+							"/v1/payment_intents/*",
 						)
 					: session.payment_intent;
 			const payment = yield* Effect.try({
@@ -267,7 +296,11 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 			if (payment.latest_charge === null) return yield* Effect.fail(source);
 			const chargeValue =
 				typeof payment.latest_charge === "string"
-					? yield* readJsonFx(`charges/${encodeURIComponent(payment.latest_charge)}`, {})
+					? yield* readJsonFx(
+							`charges/${encodeURIComponent(payment.latest_charge)}`,
+							{},
+							"/v1/charges/*",
+						)
 					: payment.latest_charge;
 			const charge = yield* Effect.try({
 				try: () => chargeSchema.parse(chargeValue),
@@ -290,7 +323,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 	const service: StripeCatalog = {
 		readCatalogFx: Effect.fn("readStripeCatalogFx")(
 			function* () {
-				const values = yield* readPagesFx("products", {
+				const values = yield* readPagesFx("/v1/products", "products", {
 					active: "true",
 				});
 				const licenses = new Set<string>();
@@ -315,7 +348,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 					try: () => IdSchema.parse(customer),
 					catch: () => source,
 				});
-				const values = yield* readPagesFx("checkout/sessions", {
+				const values = yield* readPagesFx("/v1/checkout/sessions", "checkout/sessions", {
 					customer: admittedCustomer,
 					status: "complete",
 					"expand[]": "data.payment_intent.latest_charge",
@@ -344,6 +377,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 						continue;
 					if (!(yield* readPaymentFx(session, admittedCustomer))) continue;
 					const items = yield* readPagesFx(
+						"/v1/checkout/sessions/*/line_items",
 						`checkout/sessions/${encodeURIComponent(session.id)}/line_items`,
 						{
 							"expand[]": "data.price.product",
@@ -362,6 +396,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 									? yield* readJsonFx(
 											`products/${encodeURIComponent(productId)}`,
 											{},
+											"/v1/products/*",
 										)
 									: item.price.product;
 							const product = yield* readProductFx(productValue);
