@@ -286,134 +286,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect(calls.some((call) => call.args.includes("apply"))).toBe(false);
 	});
 
-	it("audits native Pull Zone DNS and rejects unmanaged records or type drift while preserving Google verification", async () => {
-		const record = {
-			Id: 123,
-			Name: "",
-			Type: 7,
-			LinkName: "200",
-			Value: "fixture-site",
-			Ttl: 300,
-			Priority: 0,
-		};
-		const google = {
-			Id: 124,
-			Name: "",
-			Type: 3,
-			Value: "google-site-verification=fixture",
-			Ttl: 3600,
-			Priority: 0,
-		};
-		await writeFile(
-			join(root, "dns-state-dev.json"),
-			JSON.stringify({
-				resources: [],
-			}),
-		);
-		await writeFile(
-			join(root, "dns-state-prod.json"),
-			JSON.stringify({
-				resources: [
-					{
-						mode: "managed",
-						type: "bunnynet_dns_record",
-						name: "public",
-						instances: [
-							{
-								index_key: "site",
-								attributes: {
-									id: 123,
-									zone: 925582,
-									name: "",
-									type: "PullZone",
-									pullzone_id: 200,
-									value: record.Value,
-									ttl: 300,
-									priority: 0,
-								},
-							},
-						],
-					},
-				],
-			}),
-		);
-		await writeFile(
-			join(root, "dns-live.json"),
-			JSON.stringify([
-				record,
-				google,
-				{
-					...record,
-					Id: 125,
-					Name: "old",
-					Value: "unmanaged.example.test",
-				},
-			]),
-		);
-		await expect(runFn("infra-dns-audit")).rejects.toMatchObject({
-			code: 1,
-			stdout: expect.stringContaining('"unmanaged"'),
-		});
-		await writeFile(
-			join(root, "dns-live.json"),
-			JSON.stringify([
-				{
-					...record,
-					Type: 3,
-				},
-				google,
-			]),
-		);
-		await expect(runFn("infra-dns-audit")).rejects.toMatchObject({
-			code: 1,
-			stdout: expect.stringContaining('"drift"'),
-		});
-		await writeFile(
-			join(root, "dns-live.json"),
-			JSON.stringify([
-				{
-					...record,
-					LinkName: "201",
-				},
-				google,
-			]),
-		);
-		await expect(runFn("infra-dns-audit")).rejects.toMatchObject({
-			code: 1,
-			stdout: expect.stringContaining('"drift"'),
-		});
-		await writeFile(
-			join(root, "dns-live.json"),
-			JSON.stringify([
-				record,
-				google,
-			]),
-		);
-		const result = await runFn("infra-dns-audit");
-		expect(JSON.parse(result.stdout)).toMatchObject({
-			managed: 1,
-			google_verification: [
-				{
-					id: "124",
-				},
-			],
-			unmanaged: [],
-			drift: [],
-		});
-		expect(result.stdout).not.toContain("fixture-resend-key");
-	});
-
-	it("refuses zone-wide DNS inspection when environments point to different zones", async () => {
-		const file = join(root, "infra/app.json");
-		const config = JSON.parse(await readFile(file, "utf8"));
-		config.prod.dns_zone_id = 123;
-		await writeFile(file, JSON.stringify(config));
-		await expect(runFn("infra-dns-info")).rejects.toThrow(
-			"Application environments must share one DNS zone",
-		);
-		expect(await callsFn()).toEqual([]);
-	});
-
 	it("rejects a backend with the right bucket/key but another S3 endpoint before Terraform runs", async () => {
 		await writeFile(
 			join(root, "infra/app/.terraform/terraform.tfstate"),
@@ -489,33 +361,18 @@ describe("Bunny infrastructure command admission", () => {
 		).toBe(false);
 	});
 
-	it.each([
-		"infra-info",
-		"api-info",
-		"infra-unlock",
-	])("reads state through %s without installed provider artifacts", async (command) => {
+	it("releases a state lock without installed provider artifacts", async () => {
 		await rm(join(root, ".out/terraform/mirror"), {
 			recursive: true,
 		});
 		await rm(join(root, "infra/app/.terraform/providers"), {
 			recursive: true,
 		});
-		await runFn(
-			command,
-			command === "infra-unlock"
-				? [
-						"dev",
-						"00000000-0000-0000-0000-000000000001",
-					]
-				: [
-						"dev",
-					],
-		);
-		expect(
-			(await callsFn()).some(
-				(call) => call.args.includes("output") || call.args.includes("force-unlock"),
-			),
-		).toBe(true);
+		await runFn("infra-unlock", [
+			"dev",
+			"00000000-0000-0000-0000-000000000001",
+		]);
+		expect((await callsFn()).some((call) => call.args.includes("force-unlock"))).toBe(true);
 	});
 
 	it("repairs only installed custom provider caches without Terraform or backend access", async () => {

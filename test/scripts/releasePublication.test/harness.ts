@@ -86,7 +86,7 @@ export const completeReleaseFn = (names: readonly string[], draft = true) => ({
 });
 
 export const createReleaseHarnessFn = async () => {
-	const root = await mkdtemp(join(tmpdir(), "serakki-release-"));
+	const root = await mkdtemp(join(tmpdir(), "serakki release "));
 	await mkdir(join(root, "bin"));
 	await mkdir(join(root, "changelog"));
 	await writeFile(join(root, "changelog", `${tag}.md`), changelog);
@@ -120,10 +120,12 @@ export const createReleaseHarnessFn = async () => {
 				"-o",
 				"pipefail",
 				"-c",
-				script.replaceAll(
-					"${{ matrix.game.project }}",
-					env.SERAKKI_RELEASE_PROJECT ?? "serakki",
-				),
+				script
+					.replaceAll(
+						"${{ matrix.game.project }}",
+						env.SERAKKI_RELEASE_PROJECT ?? "serakki",
+					)
+					.replaceAll("${{ matrix.game.mode }}", env.SERAKKI_RELEASE_MODE ?? "game"),
 			],
 			{
 				cwd: root,

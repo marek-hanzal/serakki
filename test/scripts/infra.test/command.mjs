@@ -9,10 +9,6 @@ const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
 if (tool === "python3") {
-	if (args.length === 1 && args[0] === "-" && process.env.SERAKKI_API_METADATA) {
-		console.log('{"id":"fixture-api"}');
-		process.exit(0);
-	}
 	const result = spawnSync("python3", args, {
 		stdio: "inherit",
 		env: {
@@ -161,15 +157,6 @@ if (tool === "terraform" && args.includes("apply") && process.env.APPLY_ARGC_APP
 if (tool === "terraform" && args.includes("init") && process.env.FAIL_TERRAFORM_INIT === "1")
 	process.exit(17);
 
-if (tool === "terraform" && args.includes("pull")) {
-	console.log(readFileSync(join(root, `dns-state-${process.env.TF_WORKSPACE}.json`), "utf8"));
-	process.exit(0);
-}
-if (tool === "bunny" && args[0] === "dns" && args.includes("list")) {
-	console.log(readFileSync(join(root, "dns-live.json"), "utf8"));
-	process.exit(0);
-}
-
 if (tool === "terraform" && args.includes("show")) {
 	console.log(
 		JSON.stringify({
@@ -249,39 +236,6 @@ if (tool === "portless" && args[0] === "get")
 			? "http://serakki.localhost:1355"
 			: "https://serakki.localhost:1355",
 	);
-
-if (tool === "terraform" && args.includes("output")) {
-	if (args.at(-1) === "api") {
-		console.log(
-			JSON.stringify({
-				custom_url: "https://api.dev.example.test",
-			}),
-		);
-		process.exit(0);
-	}
-	console.log(
-		JSON.stringify(
-			Object.fromEntries(
-				[
-					"site",
-					"my",
-					"studio",
-					"game",
-					"public",
-					"premium",
-					"community",
-				].map((target, index) => [
-					target,
-					{
-						id: index + 100,
-						bucket: `fixture-${process.env.TF_WORKSPACE}-${target}`,
-						pullzone: index + 10,
-					},
-				]),
-			),
-		),
-	);
-}
 
 if (tool === "vite") {
 	const configIndex = args.indexOf("--config");

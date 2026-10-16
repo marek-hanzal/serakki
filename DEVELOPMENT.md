@@ -2,7 +2,8 @@
 
 [`Argcfile.sh`](Argcfile.sh) owns every repository command; use `argc --help`
 and `argc <command> --help` for current arguments. [`mise.toml`](mise.toml)
-pins the toolchain. There are no repository npm scripts.
+pins the toolchain. npm's `postinstall` only applies pinned dependency patches
+and prepares Electron; repository tasks use argc.
 
 `mise install` runs `argc install` through its postinstall hook. That command
 installs the exact JavaScript dependencies and the pinned Terraform provider
@@ -25,7 +26,7 @@ One root Start app owns public, `/my` and `/desktop` routes. `argc app-build loc
 
 `argc preview-web` builds the current checkout with the mise toolchain and runs one local Node app against cloud dev under https://serakki.localhost:1355. Its build receives no credentials. Portless owns the loopback port, process lifetime and HTTPS route; only its application child decrypts SOPS and reads the configured dev Terraform state. That child receives dev database/S3/Auth configuration and runs the canonical migration before listening. Portless and configured Auth trusted origins are required on macOS; Docker is not used. The command applies no infrastructure and activates no publication. Project/save edits affect dev; the freshly built landing pack stays local under `/__packs`. Ctrl+C retires this run's server/route and retains the shared proxy/cache. Server and migration output stream directly to the terminal. Restart preview after source or authored input changes; HMR is not required.
 
-`argc web-pack-preview` serves prepared public game packs independently; app resources remain in the app build. Use `argc --help` for exact current arguments.
+Use `argc --help` for exact current arguments.
 
 ## Local development and CLI
 
@@ -128,11 +129,11 @@ Build and preview stop when preparation or admission fails.
 Native packaging commands are `argc package-macos`, `argc package-windows`,
 `argc package-linux` (x64 by default), and `argc package-linux --arch arm64`. They normally clean and
 compile the desktop. `--reuse-desktop` packages the current compiled output
-without recompilation. Release jobs use `argc desktop-archive <file>` and
-`argc desktop-restore <file>` to transport compiled output, preserving file
-modes and verifying entrypoints and the exact CLI version. The build also copies
+without recompilation. The release workflow transports compiled output directly
+between its prepare and packaging jobs using TAR, preserving file modes.
+Packaging verifies entrypoints and the exact CLI version. The build also copies
 the canonical `EULA.md` and `PRIVACY.md` unchanged into `.out/desktop/legal/`.
-Archive/restore requires and transports both files; each native package includes
+The release archive transports both files; each native package includes
 them in its `licenses/` resources and verifies their bytes alongside the staged
 game directories. The website pre-renders these same Markdown documents as native HTML.
 Mini has no first-run EULA dialog: the official website presents the notice before
@@ -237,6 +238,6 @@ native packaging reuses exact handoffs.
 
 ## Landing inputs and demos
 
-`game/serakki-web` is the website's portable authored project. `argc website-prepare` validates/builds it and emits `.out/website-playground` metadata and prepared public inputs. `argc app-build local` invokes this preparation before the one root build; `argc preview-web` rebuilds before serving.
+`game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc app-build local` invokes this preparation before the one root build; `argc preview-web` rebuilds before serving.
 
 The root build prerenders landing, legal and public Auth documents and emits the product SPA shell. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only site-specific favicons/social formats; it never changes authored sources or the game resource contract.

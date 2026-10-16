@@ -81,9 +81,9 @@ The quotes inside `'"root"'` are the stored JSON identity. Registration explicit
 assigns `user` when the verified account completes setup.
 Adding `root` preserves that membership; the roles have no hierarchy.
 
-`argc web-build dev|prod` builds `migration/migrate.mjs` beside the API archive.
-`argc web-migration-build dev|prod|local` builds only this artifact, without
-database or provider credentials. Terraform's script execution resource runs it
+`argc web-build dev|prod` builds `migration/migrate.mjs` beside the API archive,
+without database or provider credentials. Migration preparation is an internal
+build step. Terraform's script execution resource runs it
 with the direct Neon `DATABASE_URL` before deploying the Function. Kysely owns
 database history and locking; the execution resource only launches the program.
 A failed migration exits nonzero and stops dependent deployment.

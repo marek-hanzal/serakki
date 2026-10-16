@@ -9,7 +9,7 @@
 		"esbuild": true
 	},
 	"scripts": {
-		"postinstall": "bash Argcfile.sh patch-dependencies && install-electron"
+		"postinstall": "patch-package --error-on-fail && install-electron"
 	},
 	"dependencies": {
 		"@aws-sdk/client-s3": "3.1152.0",

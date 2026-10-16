@@ -190,11 +190,6 @@ install() {
 	fi
 }
 
-# @cmd Apply the pinned dependency patches and fail if a patch no longer applies
-patch-dependencies() {
-	npx --no-install patch-package --error-on-fail
-}
-
 # @cmd Add exact production dependencies and update the lockfile
 # @arg packages+ Dependency packages
 add() {
@@ -489,7 +484,7 @@ Restore Git archive into an empty directory and run:
 
 Extract the npm cache archive at the repository root and install with:
   npm ci --offline --omit=peer --cache=.npm-cache --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-audit --no-fund
-  argc patch-dependencies
+  npx --no-install patch-package --error-on-fail
 EOF
 
 		echo
@@ -657,7 +652,7 @@ start-build() (
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL
 	export SERAKKI_HOST=local SERAKKI_WEB_ENVIRONMENT=local
 	unset SERAKKI_ASSET_ORIGIN SERAKKI_WEB_PUBLICATION SERAKKI_APP_ORIGIN SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN VITE_SERAKKI_CATALOG_URLS
-	website-prepare || return $?
+	prepare_website || return $?
 	vite build
 )
 
@@ -678,22 +673,6 @@ mcp-inspect() {
 # @cmd Build the desktop application without game data
 desktop-build() {
 	build_desktop
-}
-
-# @cmd Archive the compiled desktop for reuse by native packaging jobs
-# @arg output! Tar archive to write
-desktop-archive() {
-	assert_desktop
-	tar -cf - .out/desktop/build .out/desktop/legal .output > "$argc_output"
-}
-
-# @cmd Restore a compiled desktop archive before game preparation or native packaging
-# @arg archive! Tar archive produced by desktop-archive
-desktop-restore() {
-	clean_desktop
-	rm -rf .output
-	tar -xf - < "$argc_archive"
-	assert_desktop
 }
 
 # @cmd Validate the authored game without building output
@@ -888,8 +867,7 @@ package-linux() {
 	package_linux_artifacts "$architecture"
 }
 
-# @cmd Validate the authored landing project and prepare browser input/media
-website-prepare() {
+prepare_website() {
 	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	tsx src/site-build/main.ts
 }
@@ -1037,14 +1015,11 @@ app-build() (
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	_web_environment "$1" || return $?
-	website-prepare || return $?
+	prepare_website || return $?
 	vite build
 )
 
-# @cmd Build the standalone SQL migration runner without cloud credentials
-# @arg environment! Target environment: dev, prod, local or preview
-web-migration-build() (
-	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-migration-build <dev|prod|local|preview>' >&2; return 2; fi
+_web_migration_build() (
 	_infra_environment
 	_web_environment "$1" || return $?
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
@@ -1065,7 +1040,7 @@ preview-web() (
 	portless --version >/dev/null
 	# Build before loading secrets; the shared proxy must never inherit runtime credentials.
 	app-build preview
-	web-migration-build preview
+	_web_migration_build preview
 	portless proxy start --https --port 1355
 	if [[ "$(portless get serakki --no-worktree)" != https://serakki.localhost:1355 ]]; then
 		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
@@ -1124,50 +1099,12 @@ _web_preview_app() {
 	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/preview/client" "$PWD/.out/web-build/preview/server/index.mjs"
 }
 
-# @cmd Prepare completed official game packs and the candidate catalog
-# @arg environment! Target environment: dev, prod or local
-web-prepare() (
-	if [[ "$#" != 1 ]]; then echo 'Usage: argc web-prepare <dev|prod|local>' >&2; return 2; fi
+_web_prepare() (
 	local environment="$1"
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	_web_environment "$environment" || return $?
 	run_repo_utils web-publication --public-origin "$SERAKKI_PUBLIC_ORIGIN" --premium-origin "$SERAKKI_PREMIUM_ORIGIN" --community-origin "$SERAKKI_COMMUNITY_ORIGIN" --output "$PWD/.out/web-data/$environment"
-)
-
-# @cmd Serve prepared local game packs for all hosted previews
-web-pack-preview() (
-	_infra_no_arguments web-pack-preview "$@"
-	if [[ ! -d .out/web-data/local/public ]]; then
-		echo 'Run argc web-prepare local first.' >&2
-		return 1
-	fi
-	node --input-type=module <<'NODE'
-import { serve } from "srvx";
-import { staticMiddleware } from "srvx/static";
-for (const [channel, port] of [["public", 4178], ["premium", 4179], ["community", 4180]]) {
-	const staticFn = staticMiddleware({ dir: `.out/web-data/local/${channel}` });
-	serve({
-		hostname: "127.0.0.1",
-		port,
-		fetch: async (request) => {
-			const path = new URL(request.url).pathname;
-			// Catalog metadata/artwork are public; project and release paths still require admission.
-			const admitted = channel !== "premium" || path === "/catalog.json" || /^\/catalog\/[a-f0-9]{64}\.avif$/.test(path);
-			const response = request.method === "OPTIONS"
-				? new Response(null, { status: 204 })
-				: !admitted
-					? new Response(null, { status: 403 })
-					: await staticFn(request, () => new Response(null, { status: 404 }));
-			response.headers.set("Access-Control-Allow-Origin", "*");
-			response.headers.set("Access-Control-Allow-Methods", "GET,HEAD,PUT,POST,DELETE,PATCH");
-			const requestedHeaders = request.headers.get("Access-Control-Request-Headers");
-			if (requestedHeaders) response.headers.set("Access-Control-Allow-Headers", requestedHeaders);
-			return response;
-		},
-	});
-}
-NODE
 )
 
 # @cmd Build one root Start application, game packs and the Neon Function archive
@@ -1183,7 +1120,7 @@ web-build() (
 	build="$PWD/.out/web-build/$environment"
 	rm -rf "$output"
 	mkdir -p "$output/site" "$output/cdn" "$output/api"
-	web-prepare "$environment"
+	_web_prepare "$environment"
 	app-build "$environment"
 	SERAKKI_APP_CLIENT="$build/client" SERAKKI_APP_PUBLICATION="$output" node --input-type=module <<'NODE'
 import { cp, mkdir, readdir } from "node:fs/promises";
@@ -1205,7 +1142,7 @@ NODE
 		fi
 	done
 	cp -R .out/website-playground/pack/. "$output/public/"
-	web-migration-build "$environment"
+	_web_migration_build "$environment"
 	cp "$build/server/index.mjs" "$output/api/index.mjs"
 	SERAKKI_API_BUNDLE="$output/api/index.mjs" node --input-type=module <<'NODE'
 import { readFile, writeFile } from "node:fs/promises";
@@ -1233,171 +1170,6 @@ _web_deployment_prepare() (
 	_infra_environment
 	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
 	run_repo_utils web-deployment --environment "$environment" --output "$PWD/.out/web/$environment" --publication "$PWD/.out/web-data/$environment/publication.json"
-)
-
-# @cmd Read public deployment metadata without exporting Terraform secrets
-# @arg environment! Target environment: dev or prod
-infra-info() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target infra-info "$@" || return $?
-	_infra_prepare app || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment terraform -chdir=infra/app output -json" |
-		jq '{environment: .environment.value, storage: .storage.value, api: .api.value, mail: .mail.value}'
-)
-
-# @cmd Read whitelisted live Neon Function identity and deployment metadata
-# @arg environment! Target environment: dev or prod
-api-info() (
-	local _infra_dir _infra_bucket _infra_region _infra_key environment
-	_infra_target api-info "$@" || return $?
-	_infra_prepare app || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	export -f _api_info
-	sops exec-env infra/secrets.enc.json "TF_WORKSPACE=$environment bash -c _api_info"
-)
-
-_infra_shared_dns_zone_id() {
-	jq -er 'map({domain, dns_zone_id}) | unique | if length == 1 then .[0].dns_zone_id | select(type == "number" and . > 0) else error("Application environments must share one DNS zone for this command.") end' infra/app.json
-}
-
-# @cmd Read the existing Bunny DNS records for cutover snapshots and mail verification
-infra-dns-info() (
-	_infra_no_arguments infra-dns-info "$@"
-	local zone
-	_infra_environment
-	_infra_require_secrets || return $?
-	zone="$(_infra_shared_dns_zone_id)" || return $?
-	sops exec-env infra/secrets.enc.json "bunny dns records list $zone --output json" | jq 'sort_by(.Id)'
-)
-
-# @cmd Read the environment's live Resend domain and public DNS requirements
-# @arg environment! Target environment: dev or prod
-infra-mail-info() (
-	local environment domain arguments
-	_infra_target infra-mail-info "$@" || return $?
-	_infra_environment
-	_infra_require_secrets || return $?
-	domain="$(jq -er --arg environment "$environment" '.[$environment] | .domain as $domain | .dns.site.name | if . == "" then $domain else . + "." + $domain end' infra/app.json)"
-	arguments="$(printf '_infra_mail_info %q' "$domain")"
-	export -f _infra_mail_info
-	sops exec-env infra/secrets.enc.json "bash -c $(printf '%q' "$arguments")"
-)
-
-_infra_mail_info() {
-	python3 - "$1" <<'PYMAIL'
-import json, os, sys, urllib.error, urllib.parse, urllib.request
-key = os.environ.get("RESEND_API_KEY")
-if not key:
-    raise SystemExit("Add RESEND_API_KEY with Full access using argc infra-secrets-edit.")
-def get(path):
-    request = urllib.request.Request("https://api.resend.com" + path, headers={"Authorization": "Bearer " + key, "User-Agent": "Serakki-Infra/1.0"})
-    try:
-        with urllib.request.urlopen(request, timeout=30) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as error:
-        raise SystemExit(f"Resend inspection failed with HTTP {error.code}.") from None
-domain = sys.argv[1]
-path = "/domains?limit=100"
-while True:
-    page = get(path)
-    domains = page["data"]
-    found = next((entry for entry in domains if entry["name"] == domain), None)
-    if found:
-        detail = get("/domains/" + urllib.parse.quote(found["id"], safe=""))
-        print(json.dumps({field: detail.get(field) for field in ["id", "name", "region", "status", "capabilities", "records"]}, indent=2))
-        break
-    if not page.get("has_more"):
-        print(json.dumps({"name": domain, "status": "absent"}))
-        break
-    if not domains:
-        raise SystemExit("Resend returned an empty page with has_more=true.")
-    next_path = "/domains?limit=100&after=" + urllib.parse.quote(domains[-1]["id"], safe="")
-    if next_path == path:
-        raise SystemExit("Resend repeated its pagination cursor.")
-    path = next_path
-PYMAIL
-}
-
-# @cmd Verify every live DNS record is Terraform-owned, except Google verification TXT records
-infra-dns-audit() (
-	_infra_no_arguments infra-dns-audit "$@"
-	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key
-	_infra_prepare app || return $?
-	_infra_require_secrets || return $?
-	_infra_require_backend || return $?
-	export -f _infra_dns_audit _infra_shared_dns_zone_id
-	sops exec-env infra/secrets.enc.json 'bash -c _infra_dns_audit'
-)
-
-_infra_dns_audit() (
-	set -euo pipefail
-	set +x
-	local directory environment zone
-	directory="$(mktemp -d "${TMPDIR:-/tmp}/serakki-dns-audit.XXXXXX")"
-	trap "$(printf 'rm -rf -- %q' "$directory")" EXIT
-	zone="$(_infra_shared_dns_zone_id)"
-	bunny dns records list "$zone" --output json >"$directory/live.json"
-	for environment in dev prod; do
-		TF_WORKSPACE="$environment" terraform -chdir=infra/app state pull |
-			jq '[.resources[] | select(.mode == "managed" and .type == "bunnynet_dns_record") | . as $resource | .instances[] | {address: ($resource.type + "." + $resource.name + (if has("index_key") then "[" + (.index_key | tojson) + "]" else "" end)), id: (.attributes.id | tostring), zone: .attributes.zone, name: .attributes.name, type: .attributes.type, value: .attributes.value, ttl: .attributes.ttl, priority: .attributes.priority, pullzone_id: .attributes.pullzone_id}]' >"$directory/$environment.json"
-	done
-	python3 - "$directory" "$zone" <<'PYAUDIT'
-import json, pathlib, sys
-root, zone = pathlib.Path(sys.argv[1]), str(sys.argv[2])
-live = {str(record["Id"]): record for record in json.loads((root / "live.json").read_text())}
-types = {"A": 0, "AAAA": 1, "CNAME": 2, "TXT": 3, "MX": 4, "PullZone": 7, "SRV": 8}
-owners, duplicate, missing, drift = {}, [], [], []
-for environment in ["dev", "prod"]:
-    for record in json.loads((root / (environment + ".json")).read_text()):
-        identity = record["id"]
-        owner = environment + ":" + record["address"]
-        if str(record["zone"]) != zone:
-            raise SystemExit("Terraform DNS state points to another zone: " + owner)
-        if identity in owners:
-            duplicate.append({"id": identity, "owners": [owners[identity], owner]})
-        owners[identity] = owner
-        if identity not in live:
-            missing.append({"id": identity, "owner": owner})
-        elif types[record["type"]] != live[identity]["Type"] or any(record[field] != live[identity][remote] for field, remote in [("name", "Name"), ("value", "Value"), ("ttl", "Ttl"), ("priority", "Priority")]) or (record["type"] == "PullZone" and str(record["pullzone_id"]) != str(live[identity].get("LinkName"))):
-            drift.append({"id": identity, "owner": owner})
-google, unmanaged = [], []
-for identity, record in live.items():
-    if identity in owners:
-        continue
-    public = {"id": identity, "name": record["Name"], "value": record["Value"]}
-    if record["Type"] == 3 and record["Value"].startswith("google-site-verification="):
-        google.append(public)
-    else:
-        unmanaged.append(public)
-report = {"managed": len(owners), "google_verification": google, "unmanaged": unmanaged, "missing": missing, "drift": drift, "duplicate_ownership": duplicate}
-print(json.dumps(report, indent=2))
-raise SystemExit(1 if unmanaged or missing or drift or duplicate else 0)
-PYAUDIT
-)
-
-_api_info() (
-	set -euo pipefail
-	set +x
-	local metadata
-	metadata="$(terraform -chdir=infra/app output -json api)" || return $?
-	export SERAKKI_API_METADATA="$metadata"
-	python3 - <<'PY'
-import json, os, urllib.request
-metadata = json.loads(os.environ["SERAKKI_API_METADATA"])
-url = "https://console.neon.tech/api/v2/projects/{project_id}/branches/{branch_id}/functions/api".format(**metadata)
-request = urllib.request.Request(url, headers={"Authorization": "Bearer " + os.environ["NEON_API_KEY"]})
-with urllib.request.urlopen(request, timeout=30) as response:
-    payload = json.load(response)
-function = payload.get("function", payload)
-result = {key: function.get(key) for key in ["id", "slug", "created_at"]}
-for name in ["current_deployment", "active_deployment"]:
-    deployment = function.get(name) or {}
-    result[name] = {key: deployment.get(key) for key in ["id", "created_at", "status"]}
-print(json.dumps(result, indent=2))
-PY
 )
 
 # @cmd Create the private S3 zone required before Terraform backend initialization

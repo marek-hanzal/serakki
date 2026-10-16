@@ -1,18 +1,13 @@
-import { execFile } from "node:child_process";
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { promisify } from "node:util";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-
-const execFileFn = promisify(execFile);
+import { createReleaseHarnessFn, runId } from "./releasePublication.test/harness";
 
 describe("compiled desktop archive", () => {
 	it("restores exact compiled bytes and removes stale native staging from paths containing spaces", async () => {
-		const root = await mkdtemp(join(tmpdir(), "serakki desktop archive "));
+		const harness = await createReleaseHarnessFn();
+		const root = harness.root;
 		try {
-			await copyFile(resolve("Argcfile.sh"), join(root, "Argcfile.sh"));
-			await writeFile(join(root, "package.json"), '{"version":"0.5.2-dev.1"}');
 			const files = new Map([
 				[
 					".out/desktop/legal/EULA.md",
@@ -64,23 +59,12 @@ describe("compiled desktop archive", () => {
 				});
 				await writeFile(join(root, file), bytes);
 			}
-			const archive = join(root, "compiled desktop.tar");
-			const env = {
-				...process.env,
-				SERAKKI_MISE_ACTIVE: "1",
-			};
-			await execFileFn(
-				"bash",
-				[
-					"Argcfile.sh",
-					"desktop-archive",
-					archive,
-				],
-				{
-					cwd: root,
-					env,
-				},
-			);
+			const archive = `internal-${runId}-desktop-game.tar`;
+			await harness.runFn("prepare", "Archive compiled application");
+			await mkdir(join(root, ".release/desktop"), {
+				recursive: true,
+			});
+			await copyFile(join(root, archive), join(root, ".release/desktop", archive));
 			await writeFile(join(root, ".out/desktop/build/main/index.js"), "stale main");
 			await writeFile(join(root, ".output/server/.hidden"), "stale hidden data");
 			const staleFiles = [
@@ -95,18 +79,7 @@ describe("compiled desktop archive", () => {
 				});
 				await writeFile(join(root, file), "stale output");
 			}
-			await execFileFn(
-				"bash",
-				[
-					"Argcfile.sh",
-					"desktop-restore",
-					archive,
-				],
-				{
-					cwd: root,
-					env,
-				},
-			);
+			await harness.runFn("package", "Restore compiled application");
 			for (const [file, bytes] of files)
 				expect(await readFile(join(root, file))).toEqual(bytes);
 			for (const file of staleFiles)

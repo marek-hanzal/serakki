@@ -34,7 +34,7 @@ resource "bunnynet_dns_record" "mail" {
   lifecycle {
     precondition {
       condition     = local.dns.site.name == "" || local.mail_dns_names[each.key] == local.dns.site.name || endswith(local.mail_dns_names[each.key], ".${local.dns.site.name}")
-      error_message = "Resend returned a DNS name outside the environment's mail domain. Inspect argc infra-mail-info before publishing DNS."
+      error_message = "Resend returned a DNS name outside the environment's mail domain. Inspect the Resend domain and returned records before publishing DNS."
     }
   }
 }

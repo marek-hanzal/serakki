@@ -130,7 +130,7 @@ jobs:
       - name: Compile application once for this mode
         run: ./Argcfile.sh desktop-build
       - name: Archive compiled application
-        run: ./Argcfile.sh desktop-archive "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
+        run: tar -cf "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" .out/desktop/build .out/desktop/legal .output
       - name: Upload compiled application to release draft
         run: |
           release=$(gh release view "$SERAKKI_RELEASE_TAG" --json isDraft,name)
@@ -200,7 +200,9 @@ jobs:
       - name: Download compiled application
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar" --dir .release/desktop
       - name: Restore compiled application
-        run: ./Argcfile.sh desktop-restore ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
+        run: |
+          rm -rf .out/desktop .output
+          tar -xf ".release/desktop/internal-$GITHUB_RUN_ID-desktop-${{ matrix.game.mode }}.tar"
       - name: Download canonical game directory
         run: gh release download "$SERAKKI_RELEASE_TAG" --pattern "internal-$GITHUB_RUN_ID-${{ matrix.game.project }}-game.tar" --dir .release/game
       - name: Restore the canonical game directory

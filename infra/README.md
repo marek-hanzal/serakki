@@ -165,9 +165,7 @@ For a change requiring separate inspection, prepare current artifacts with
 `argc web-build <environment>`, then use `argc infra-plan <environment>` and
 `argc infra-apply <environment>`. Plan saves an ignored private binary plan and
 DOT graph under `.out/terraform/`; apply produces its own fresh interactive plan.
-Read deployment metadata with `argc infra-info <environment>` or whitelisted live
-Function metadata with `argc api-info <environment>`. These output readers need
-no installed provider binaries. `infra-plan` refreshes infrastructure and publication
+`infra-plan` refreshes infrastructure and publication
 state for the prepared build without apply, upload or purge.
 
 The API's `DATABASE_URL` comes from Neon; private S3 credentials and the persistent
@@ -215,9 +213,9 @@ A fresh checkout remains mirror-only until init.
 Schema/runtime operations verify the actual initialized host cache artifacts
 under `.terraform/providers`, accept only the local cache/mirror, and write
 `.out/terraform/provider.tfrc`, excluding all four custom addresses from direct
-registry installation. Other providers use the registry. State/output readers,
-DNS audit and force-unlock retain backend/credential admission without provider
-admission. Inherited Terraform CLI configuration is cleared.
+registry installation. Other providers use the registry. `infra-unlock` retains
+backend/credential admission without provider admission. Inherited Terraform CLI
+configuration is cleared.
 
 To change a pin, publish a new immutable provider release, update its manifest
 and exact HCL constraint, then run `argc infra-provider-install` and
@@ -256,15 +254,12 @@ apply without replacing the domain/key/Auth integration.
 
 Repeat `infra-init` when changing domain settings, repairing Console-side drift
 or replacing a domain, then inspect the complete plan/apply. Routine unchanged
-domains go directly through deploy. `argc infra-mail-info <environment>` reads
-public domain, verification and DNS requirements without printing keys.
+domains go directly through deploy.
 
 To import an existing DNS record into Terraform state, use `argc infra-dns-import
 <environment> <exact resource address> <record ID>`; it passes Bunny's native
 `zoneID|recordID` identity. Record type changes replace records. Preserve Google
-verification TXT records. `argc infra-dns-info` reads public live DNS;
-`argc infra-dns-audit` compares both workspace states against the zone and fails
-on other unmanaged records, missing records, drift or duplicate ownership.
+verification TXT records.
 A normal plan/apply restores missing managed records; unmanaged records have no
 automatic restoration guarantee. Recovery must reconcile a reviewed plan rather
 than restore an old full-zone snapshot over newer records.
@@ -283,12 +278,11 @@ Function bytes retain their hash; code/environment changes update the Function i
 
 `app-build` uses the root Vite/Start build. Cloud Nitro's standard Fetch preset
 emits the Node entry; dependencies and dynamic imports are inlined into
-`index.mjs`. `web-build` copies that entry outside the checkout, imports it without
-repository packages, and fetches `/health` without a database before creating the
-fixed-timestamp root-entry ZIP. This checks the actual prebuilt Neon deployment
-shape locally; it does not prove a deployed Neon runtime. Neon never compiles the
-source or installs dependencies during deployment. The pinned provider also
-rejects archives above the API's 32 MiB compressed limit.
+`index.mjs`. `web-build` copies that entry into the API publication directory,
+creates a fixed-timestamp root-entry ZIP, and rejects archives above the API's
+32 MiB compressed limit. Development deployment owns hosted runtime verification.
+Neon never compiles the source or installs dependencies during deployment.
+The pinned provider also enforces the archive size limit.
 See the current [Neon Function runtime contract](https://neon.com/blog/neon-functions-backend-logic-next-to-your-data)
 for its Fetch default export and Node.js 24 runtime.
 
