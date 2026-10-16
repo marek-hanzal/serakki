@@ -45,6 +45,10 @@
 			"cdn": {
 				"name": "cdn.dev",
 				"type": "CNAME"
+			},
+			"my": {
+				"name": "my.dev",
+				"type": "CNAME"
 			}
 		}
 	},
@@ -93,6 +97,10 @@
 			},
 			"cdn": {
 				"name": "cdn",
+				"type": "CNAME"
+			},
+			"my": {
+				"name": "my",
 				"type": "CNAME"
 			}
 		}

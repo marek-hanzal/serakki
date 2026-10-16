@@ -23,17 +23,17 @@ resource "bunnynet_pullzone" "public" {
   name                          = bunnynet_storage_zone.app[each.key].name
   block_post_requests           = each.key != "site"
   block_no_referer              = false
-  cache_enabled                 = true
-  cache_expiration_time         = contains(local.distribution, each.key) ? 31536000 : 300
-  cache_expiration_time_browser = contains(local.distribution, each.key) ? 31536000 : 60
+  cache_enabled                 = each.key != "my"
+  cache_expiration_time         = each.key == "my" ? 0 : contains(local.distribution, each.key) ? 31536000 : 300
+  cache_expiration_time_browser = each.key == "my" ? 0 : contains(local.distribution, each.key) ? 31536000 : 60
   cache_errors                  = false
   log_anonymized                = true
   strip_cookies                 = each.key != "site"
-  cors_enabled                  = contains(["cdn", "public", "premium", "community"], each.key)
-  cors_extensions               = contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["js", "mjs", "css", "woff", "woff2", "avif", "ogg", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
-  token_auth_enabled            = each.key == "premium"
+  cors_enabled                  = contains(["cdn", "public", "premium", "community", "my"], each.key)
+  cors_extensions               = each.key == "my" ? ["json", "serasave", "avif", "ogg", "png", "jpg", "jpeg", "webp", "wav", "mp3"] : contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["js", "mjs", "css", "woff", "woff2", "avif", "ogg", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
+  token_auth_enabled            = contains(["premium", "my"], each.key)
   token_auth_ip_validation      = false
-  block_root_path               = each.key == "premium"
+  block_root_path               = contains(["premium", "my"], each.key)
 
   origin {
     type        = "StorageZone"
@@ -44,6 +44,28 @@ resource "bunnynet_pullzone" "public" {
     tier  = "Standard"
     zones = ["EU"]
   }
+}
+
+# Mutable account files have no public exception, browser cache, or CDN write capability.
+resource "bunnynet_pullzone_edgerule" "user_data_headers" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["my"].id
+  description = "Keep private mutable user data out of browser caches"
+  match_type  = "MatchAll"
+  actions = [
+    { type = "SetResponseHeader", parameter1 = "Cache-Control", parameter2 = "private, no-store", parameter3 = null },
+    { type = "SetResponseHeader", parameter1 = "Referrer-Policy", parameter2 = "no-referrer", parameter3 = null },
+  ]
+  triggers = [{ type = "Url", match_type = "MatchAny", patterns = ["*"], parameter1 = null, parameter2 = null }]
+}
+
+resource "bunnynet_pullzone_edgerule" "user_data_read_only" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["my"].id
+  description = "Reject user data CDN writes"
+  match_type  = "MatchAll"
+  actions     = [{ type = "BlockRequest", parameter1 = null, parameter2 = null, parameter3 = null }]
+  triggers    = [{ type = "RequestMethod", match_type = "MatchNone", patterns = ["GET", "HEAD", "OPTIONS"], parameter1 = null, parameter2 = null }]
 }
 
 resource "bunnynet_pullzone_edgerule" "premium_catalog" {

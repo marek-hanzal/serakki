@@ -30,11 +30,20 @@ resource "neon_function" "api" {
     SERAKKI_PREMIUM_ORIGIN   = "https://${local.hosts.premium}"
     SERAKKI_COMMUNITY_ORIGIN = "https://${local.hosts.community}"
     SERAKKI_PREMIUM_KEY      = bunnynet_pullzone.public["premium"].token_auth_key
-    S3_ENDPOINT              = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
-    S3_REGION                = local.config.region
-    S3_BUCKET                = bunnynet_storage_zone.app["private"].name
-    S3_ACCESS_KEY_ID         = bunnynet_storage_zone.app["private"].name
-    S3_SECRET_ACCESS_KEY     = bunnynet_storage_zone.app["private"].password
+    SERAKKI_USER_DATA_ORIGIN = "https://${local.hosts.my}"
+    SERAKKI_USER_DATA_KEY    = bunnynet_pullzone.public["my"].token_auth_key
+    SERAKKI_USER_DATA_STORAGE = jsonencode({
+      endpoint        = "https://${bunnynet_storage_zone.app["my"].hostname_s3}"
+      region          = local.config.region
+      bucket          = bunnynet_storage_zone.app["my"].name
+      accessKeyId     = bunnynet_storage_zone.app["my"].name
+      secretAccessKey = bunnynet_storage_zone.app["my"].password
+    })
+    S3_ENDPOINT          = "https://${bunnynet_storage_zone.app["private"].hostname_s3}"
+    S3_REGION            = local.config.region
+    S3_BUCKET            = bunnynet_storage_zone.app["private"].name
+    S3_ACCESS_KEY_ID     = bunnynet_storage_zone.app["private"].name
+    S3_SECRET_ACCESS_KEY = bunnynet_storage_zone.app["private"].password
     SERAKKI_CATALOG_STORAGE = jsonencode([for channel in ["public", "premium", "community"] : {
       url      = "https://${local.hosts[channel]}"
       endpoint = "https://${bunnynet_storage_zone.app[channel].hostname_s3}"

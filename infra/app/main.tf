@@ -45,7 +45,7 @@ locals {
   dns          = local.config.dns
   name         = "${local.config.prefix}-${terraform.workspace}"
   distribution = toset(["public", "premium", "community"])
-  public       = setunion(toset(["site", "cdn"]), local.distribution)
+  public       = setunion(toset(["site", "cdn", "my"]), local.distribution)
   storage      = setunion(local.public, toset(["private"]))
   hosts        = { for key, record in local.dns : key => record.name == "" ? local.config.domain : "${record.name}.${local.config.domain}" }
 }

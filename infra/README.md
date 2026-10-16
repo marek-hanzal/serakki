@@ -107,6 +107,37 @@ granting writes or issuing Premium delivery tokens. They stay in private state
 and the application runtime, never public outputs, builds, local publication admission
 or Portless. Preview loads them only in its application child.
 
+## Private account data preparation
+
+The separate `my` S3/Storage/Pull Zone serves `my.dev.serakki.dev` in development
+and `my.serakki.dev` in production. Both its custom hostname and generated Bunny
+hostname require tokens for every path. It has no anonymous catalog exception,
+SPA fallback, CDN write methods, stale delivery, or browser/edge caching.
+Deployment publication and pruning never target this mutable user zone.
+
+[`GET /api/my/storage`](../src/@routes/api/my/storage.ts) inherits the
+[`/api/my` parent's live-session middleware](../src/@routes/api/my.ts).
+The admitted account alone selects the exact
+`/<user-id>/` directory, including its trailing slash. IDs must already be one
+safe ASCII path segment; they are never normalized into another identity.
+[`UserDataCdn`](../src/user-data/service/UserDataCdn.ts) issues Bunny's native
+HMAC-SHA256 directory grant for five minutes using Effect Clock. The returned
+`baseUrl` carries the directory token in its path, so ordinary relative file URLs
+retain authentication. It grants reads, never storage credentials or writes.
+
+Terraform supplies `SERAKKI_USER_DATA_ORIGIN`, sensitive `SERAKKI_USER_DATA_KEY`
+and `SERAKKI_USER_DATA_STORAGE` directly to the Node Function. The last value is
+server-only S3 connection JSON with `endpoint`, `region`, `bucket`, `accessKeyId`
+and `secretAccessKey`. There is no new copied/SOPS credential. Local preview's
+current runtime whitelist does not load these values; issuance fails closed with
+503 there until that separate command owner connects them.
+
+This step provisions and admits access only. Game saves and existing user-data
+writers retain their current owners until the next change. The user prefix can
+contain the existing local layout: `game/saves`, `game/preferences`,
+`game/incidents`, `editor/projects`, and `diagnostics`. Future persistence moves
+target a fresh database baseline, without compatibility readers or removal migrations.
+
 ## Local setup and first bootstrap
 
 On a new checkout, install the pinned tools and project dependencies:

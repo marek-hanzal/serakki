@@ -25,6 +25,7 @@ import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiEventsRouteImport } from "./@routes/api/events"
 import { Route as ApiHealthRouteImport } from "./@routes/api/health"
 import { Route as ApiMcpRouteImport } from "./@routes/api/mcp"
+import { Route as ApiMyRouteImport } from "./@routes/api/my"
 import { Route as DesktopIndexRouteImport } from "./@routes/desktop/index"
 import { Route as DesktopLauncherRouteImport } from "./@routes/desktop/_launcher"
 import { Route as DesktopStudioRouteImport } from "./@routes/desktop/studio"
@@ -43,6 +44,7 @@ import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
 import { Route as ApiMediaGameRouteImport } from "./@routes/api/media/game"
+import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
 import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
 import { Route as ApiPublicationActivateRouteImport } from "./@routes/api/publication/activate"
 import { Route as ApiRegistrationCallbackRouteImport } from "./@routes/api/registration/callback"
@@ -347,6 +349,11 @@ const ApiMcpRoute = ApiMcpRouteImport.update({
   path: "/api/mcp",
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMyRoute = ApiMyRouteImport.update({
+  id: "/api/my",
+  path: "/api/my",
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DesktopIndexRoute = DesktopIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -435,6 +442,11 @@ const ApiMediaGameRoute = ApiMediaGameRouteImport.update({
   id: "/api/media/game",
   path: "/api/media/game",
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
+  id: "/storage",
+  path: "/storage",
+  getParentRoute: () => ApiMyRoute,
 } as any)
 const ApiOauthSplatRoute = ApiOauthSplatRouteImport.update({
   id: "/api/oauth/$",
@@ -1771,6 +1783,7 @@ export interface FileRoutesByFullPath {
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
   "/api/mcp": typeof ApiMcpRouteWithChildren
+  "/api/my": typeof ApiMyRouteWithChildren
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/editor-demo/studio": typeof EditorDemoStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
@@ -1788,6 +1801,7 @@ export interface FileRoutesByFullPath {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/publication/activate": typeof ApiPublicationActivateRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2025,6 +2039,7 @@ export interface FileRoutesByTo {
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
   "/api/mcp": typeof ApiMcpRouteWithChildren
+  "/api/my": typeof ApiMyRouteWithChildren
   "/desktop": typeof DesktopIndexRoute
   "/editor-demo/studio": typeof EditorDemoStudioRouteWithChildren
   "/legal/license": typeof LegalLicenseRoute
@@ -2039,6 +2054,7 @@ export interface FileRoutesByTo {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/publication/activate": typeof ApiPublicationActivateRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2233,6 +2249,7 @@ export interface FileRoutesById {
   "/api/events": typeof ApiEventsRoute
   "/api/health": typeof ApiHealthRoute
   "/api/mcp": typeof ApiMcpRouteWithChildren
+  "/api/my": typeof ApiMyRouteWithChildren
   "/desktop/_launcher": typeof DesktopLauncherRouteWithChildren
   "/desktop/studio": typeof DesktopStudioRouteWithChildren
   "/editor-demo/studio": typeof EditorDemoStudioRouteWithChildren
@@ -2251,6 +2268,7 @@ export interface FileRoutesById {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/publication/activate": typeof ApiPublicationActivateRoute
   "/api/registration/callback": typeof ApiRegistrationCallbackRoute
@@ -2494,6 +2512,7 @@ export interface FileRouteTypes {
     | "/api/events"
     | "/api/health"
     | "/api/mcp"
+    | "/api/my"
     | "/desktop/studio"
     | "/editor-demo/studio"
     | "/legal/license"
@@ -2511,6 +2530,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/publication/activate"
     | "/api/registration/callback"
@@ -2748,6 +2768,7 @@ export interface FileRouteTypes {
     | "/api/events"
     | "/api/health"
     | "/api/mcp"
+    | "/api/my"
     | "/desktop"
     | "/editor-demo/studio"
     | "/legal/license"
@@ -2762,6 +2783,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/publication/activate"
     | "/api/registration/callback"
@@ -2955,6 +2977,7 @@ export interface FileRouteTypes {
     | "/api/events"
     | "/api/health"
     | "/api/mcp"
+    | "/api/my"
     | "/desktop/_launcher"
     | "/desktop/studio"
     | "/editor-demo/studio"
@@ -2973,6 +2996,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/storage"
     | "/api/oauth/$"
     | "/api/publication/activate"
     | "/api/registration/callback"
@@ -3215,6 +3239,7 @@ export interface RootRouteChildren {
   ApiEventsRoute: typeof ApiEventsRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiMcpRoute: typeof ApiMcpRouteWithChildren
+  ApiMyRoute: typeof ApiMyRouteWithChildren
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
   ApiEditorCliImportRoute: typeof ApiEditorCliImportRoute
@@ -3343,6 +3368,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof ApiMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    "/api/my": {
+      id: "/api/my"
+      path: "/api/my"
+      fullPath: "/api/my"
+      preLoaderRoute: typeof ApiMyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     "/desktop/": {
       id: "/desktop/"
       path: "/"
@@ -3468,6 +3500,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/api/media/game"
       preLoaderRoute: typeof ApiMediaGameRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/api/my/storage": {
+      id: "/api/my/storage"
+      path: "/storage"
+      fullPath: "/api/my/storage"
+      preLoaderRoute: typeof ApiMyStorageRouteImport
+      parentRoute: typeof ApiMyRoute
     }
     "/api/oauth/$": {
       id: "/api/oauth/$"
@@ -6569,6 +6608,16 @@ const ApiMcpRouteChildren: ApiMcpRouteChildren = {
 const ApiMcpRouteWithChildren =
   ApiMcpRoute._addFileChildren(ApiMcpRouteChildren)
 
+interface ApiMyRouteChildren {
+  ApiMyStorageRoute: typeof ApiMyStorageRoute
+}
+
+const ApiMyRouteChildren: ApiMyRouteChildren = {
+  ApiMyStorageRoute: ApiMyStorageRoute,
+}
+
+const ApiMyRouteWithChildren = ApiMyRoute._addFileChildren(ApiMyRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoardDemoRoute: BoardDemoRoute,
@@ -6586,6 +6635,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiEventsRoute: ApiEventsRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiMcpRoute: ApiMcpRouteWithChildren,
+  ApiMyRoute: ApiMyRouteWithChildren,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
   ApiEditorCliImportRoute: ApiEditorCliImportRoute,

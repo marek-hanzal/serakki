@@ -320,8 +320,18 @@ const readPropertyFn = (value: unknown, key: string): unknown =>
 
 const readMiddlewareFn = (value: unknown): Middleware[] => (Array.isArray(value) ? value : []);
 
-/** Invokes one explicit native route declaration, including method-scoped middleware. */
+/** Invokes a registered native route with inherited and method-scoped middleware. */
 export const invokeServerRouteTestFn = (route: unknown, request: Request): Promise<Response> => {
+	const middleware: Middleware[] = [];
+	let currentRoute = route;
+	while (currentRoute !== undefined) {
+		const options = readPropertyFn(currentRoute, "options");
+		middleware.unshift(
+			...readMiddlewareFn(readPropertyFn(readPropertyFn(options, "server"), "middleware")),
+		);
+		const getParentRouteFn = readPropertyFn(options, "getParentRoute");
+		currentRoute = typeof getParentRouteFn === "function" ? getParentRouteFn() : undefined;
+	}
 	const server = readPropertyFn(readPropertyFn(route, "options"), "server");
 	const declared = readPropertyFn(server, "handlers");
 	const handlers: unknown =
@@ -345,7 +355,7 @@ export const invokeServerRouteTestFn = (route: unknown, request: Request): Promi
 				{
 					validator: undefined,
 					middleware: [
-						...readMiddlewareFn(readPropertyFn(server, "middleware")),
+						...middleware,
 						...readMiddlewareFn(readPropertyFn(selected, "middleware")),
 					],
 					handlerFn: ({ context }) =>

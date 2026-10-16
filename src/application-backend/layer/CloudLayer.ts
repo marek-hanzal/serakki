@@ -16,6 +16,8 @@ import type { DiagnosticLog } from "~/application-diagnostics/service/Diagnostic
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
 import { ApplicationDataLayer } from "./ApplicationDataLayer";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
+import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
 declare const __SERAKKI_PUBLICATION_JSON__: string;
@@ -40,6 +42,10 @@ const publication:
 export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
 		const env = process.env;
+		const userDataCdn = yield* createUserDataCdnFx({
+			origin: env.SERAKKI_USER_DATA_ORIGIN,
+			key: env.SERAKKI_USER_DATA_KEY,
+		});
 		const origin = env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev";
 		const database = new Kysely<Database>({
 			dialect: new PostgresDialect({
@@ -168,7 +174,7 @@ export const CloudLayer = Layer.effectContext(
 				),
 		};
 		const dataContext = yield* Layer.build(ApplicationDataLayer(backend));
-		return Context.add(dataContext, CloudBackend, cloud);
+		return Context.add(Context.add(dataContext, CloudBackend, cloud), UserDataCdn, userDataCdn);
 	}),
 );
 
