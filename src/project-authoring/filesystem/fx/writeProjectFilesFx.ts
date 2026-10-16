@@ -18,7 +18,7 @@ import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemW
 import { createProjectPathsFx } from "../createProjectPathsFx";
 import type { ProjectPaths } from "../ProjectPaths";
 import { addGitignoreRulesFn } from "../fn/addGitignoreRulesFn";
-import type { ProjectFiles } from "./ProjectFiles";
+import type { ProjectFiles } from "~/project-authoring/filesystem/type/ProjectFiles";
 import { assertProjectFileFx } from "./assertProjectFileFx";
 import { writeProjectFileSetFx } from "./writeProjectFileSetFx";
 

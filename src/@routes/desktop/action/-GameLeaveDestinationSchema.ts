@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 export const GameLeaveDestinationSchema = z.discriminatedUnion("destination", [
 	z
@@ -24,7 +25,7 @@ export const GameLeaveDestinationSchema = z.discriminatedUnion("destination", [
 	z
 		.object({
 			destination: z.literal("game"),
-			packageId: z.string().min(1),
+			packageId: IdSchema,
 		})
 		.strict(),
 ]);

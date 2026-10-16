@@ -47,6 +47,7 @@ export default defineConfig({
 					exclude: [
 						...configDefaults.exclude,
 						...platformTests,
+						"test/authentication/http/AuthCallbackDispatch.test.ts",
 					],
 				},
 			},
@@ -55,6 +56,33 @@ export default defineConfig({
 				test: {
 					name: "platform",
 					include: platformTests,
+				},
+			},
+			{
+				extends: true,
+				resolve: {
+					alias: {
+						"#tanstack-router-entry": fileURLToPath(
+							new URL("./src/router.tsx", import.meta.url),
+						),
+						"#tanstack-start-entry": fileURLToPath(
+							new URL("./src/start.ts", import.meta.url),
+						),
+					},
+				},
+				test: {
+					name: "auth-dispatch",
+					include: [
+						"test/authentication/http/AuthCallbackDispatch.test.ts",
+					],
+					// Start's native dispatcher resolves build entries only in this protocol regression.
+					server: {
+						deps: {
+							inline: [
+								/@tanstack\/(?:react-start(?:-server)?|start-server-core)\//,
+							],
+						},
+					},
 				},
 			},
 		],

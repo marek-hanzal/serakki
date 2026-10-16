@@ -8,7 +8,7 @@ import { RuntimeInstancesInputSchema } from "~/authoring-mcp/schema/RuntimeInsta
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { EditorToolAnnotations } from "./EditorToolAnnotations";
-import { registerGraphToolsFn } from "./registerGraphToolsFn";
+import { registerGraphToolsFx } from "./registerGraphToolsFx";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { createItemMutationResultFn } from "~/authoring-mcp/fn/createItemMutationResultFn";
 // Register the output-only receipt for schema discovery; no tool input imports it.
@@ -64,9 +64,9 @@ import { mutateItemLineFx } from "./mutateItemLineFx";
 import { readArtworkCollectionTextFn } from "./fn/readArtworkCollectionTextFn";
 import { readItemCollectionTextFn } from "./fn/readItemCollectionTextFn";
 import { readSchemaDetailTextFx, schemaDetailResolveDepthLimit } from "./readSchemaDetailTextFx";
-import { registerGameplayDesignToolsFn } from "./registerGameplayDesignTools";
-import { registerNoteToolsFn } from "./registerNoteTools";
-import { registerTemplateToolsFn } from "./registerTemplateTools";
+import { registerGameplayDesignToolsFx } from "./registerGameplayDesignToolsFx";
+import { registerNoteToolsFx } from "./registerNoteToolsFx";
+import { registerTemplateToolsFx } from "./registerTemplateToolsFx";
 import { resolveSchemaId } from "./resolveSchemaId";
 import { parseToolInputJsonFx } from "./parseToolInputJsonFx";
 
@@ -483,7 +483,7 @@ const readCurrentProjectFx = (readProjectContextFn: () => string | undefined) =>
 		return project;
 	});
 
-/** Creates the synchronous server factory required by the MCP HTTP handler. */
+/** Creates the per-request server acquisition consumed by the MCP HTTP handler. */
 export const createServerFx = Effect.fn("createServerFx")(
 	({
 		notifyProjectChangedFn,
@@ -650,7 +650,10 @@ export const createServerFx = Effect.fn("createServerFx")(
 				if (result.status === "failed") return Effect.fail(new Error(result.text));
 				return Effect.succeed(result);
 			};
-			const createServerFn = (requestOrigin: string | undefined) => {
+			const createRequestServerFx = Effect.fn("createRequestServerFx")(function* (
+				requestInfo: Request | undefined,
+			) {
+				const requestOrigin = readPreviewOriginFn(requestInfo);
 				const runToolFn = async (
 					effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
 					signal?: AbortSignal,
@@ -1288,14 +1291,14 @@ export const createServerFx = Effect.fn("createServerFx")(
 						),
 				);
 
-				registerGameplayDesignToolsFn({
+				yield* registerGameplayDesignToolsFx({
 					notifyProjectChangedFn,
 					readProjectFx,
 					repository,
 					runToolFn,
 					server,
 				});
-				registerTemplateToolsFn({
+				yield* registerTemplateToolsFx({
 					notifyProjectChangedFn,
 					readProjectFx,
 					repository,
@@ -1587,7 +1590,7 @@ export const createServerFx = Effect.fn("createServerFx")(
 						}
 					},
 				);
-				registerNoteToolsFn({
+				yield* registerNoteToolsFx({
 					notifyProjectChangedFn,
 					readProjectFx,
 					repository,
@@ -1675,16 +1678,17 @@ export const createServerFx = Effect.fn("createServerFx")(
 							),
 						),
 				);
-				registerGraphToolsFn({
+				yield* registerGraphToolsFx({
 					server,
 					readGraphFx,
 					runToolFn,
 				});
 				return server;
-			};
+			});
+			// The SDK's Promise factory shares the listener-owned runtime with tool callbacks.
 			return {
 				create: ({ requestInfo }: { readonly requestInfo?: Request }) =>
-					createServerFn(readPreviewOriginFn(requestInfo)),
+					runPromiseFn(createRequestServerFx(requestInfo), requestInfo?.signal),
 			} as const;
 		}),
 );

@@ -8,7 +8,7 @@ import {
 	GameProjectGameSchemaReference,
 	GameProjectItemSchemaReference,
 } from "~/game-config-source/constant/GameProjectReference";
-import type { ProjectFiles } from "~/project-authoring/filesystem/fx/ProjectFiles";
+import type { ProjectFiles } from "~/project-authoring/filesystem/type/ProjectFiles";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";

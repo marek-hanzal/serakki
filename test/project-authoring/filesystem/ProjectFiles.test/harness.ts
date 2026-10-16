@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 
-import type { ProjectFiles } from "~/project-authoring/filesystem/fx/ProjectFiles";
+import type { ProjectFiles } from "~/project-authoring/filesystem/type/ProjectFiles";
 import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
 import { writeProjectFilesFx } from "~/project-authoring/filesystem/fx/writeProjectFilesFx";
 

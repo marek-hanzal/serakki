@@ -1,22 +1,12 @@
 import { Effect, Layer } from "effect";
-import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardFx";
 import { Clipboard } from "~/clipboard/service/Clipboard";
 import { createMemoryEditorLayerFx } from "~/editor-entry/fx/createMemoryEditorLayerFx";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { createEditorDemoSeedFx } from "~/editor-demo/fx/createEditorDemoSeedFx";
-
-const writeBrowserDiagnosticFx = (
-	record: ApplicationLogRecordSchema.Type | DiagnosticRecordSchema.Type,
-) =>
-	Effect.sync(() => {
-		if (record.level === "warning") console.warn(record);
-		else if (record.level === "error" || record.level === "fatal") console.error(record);
-	});
+import { WebsiteRendererLayer } from "~/website-runtime/layer/WebsiteRendererLayer";
 
 export namespace createBrowserEditorHostFx {
 	export interface Host {
@@ -50,23 +40,12 @@ export const createBrowserEditorHostFx = Effect.fn("createBrowserEditorHostFx")(
 			),
 		revokeObjectUrlFn: (url) => URL.revokeObjectURL(url),
 	});
-	const diagnostics: ApplicationDiagnostics = {
-		writeApplicationLogFx: writeBrowserDiagnosticFx,
-		writeDiagnosticRecordFx: writeBrowserDiagnosticFx,
-	};
-	const clipboard: Clipboard = {
-		writeTextFx: (text) =>
-			Effect.tryPromise({
-				try: () => navigator.clipboard.writeText(text),
-				catch: (cause) => cause,
-			}),
-	};
 	yield* RendererRuntime.installFx(
 		layer.pipe(
 			Layer.provideMerge(
 				Layer.mergeAll(
-					Layer.succeed(ApplicationDiagnostics, diagnostics),
-					Layer.succeed(Clipboard, clipboard),
+					WebsiteRendererLayer,
+					Layer.effect(Clipboard, createBrowserClipboardFx),
 				),
 			),
 		),

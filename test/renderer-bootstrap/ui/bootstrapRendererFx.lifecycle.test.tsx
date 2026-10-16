@@ -62,7 +62,10 @@ beforeEach(() => {
 	});
 });
 
-it("requests the terminal route before held Game retirement finishes and suppresses late startup publication", async () => {
+it.each([
+	"success",
+	"discard-defect",
+] as const)("retires the replaced document after held Game retirement %s", async (mode) => {
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
 	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/ui/bootstrapRendererFx");
 	const { createSerakkiRouterFx } = await import("~/createSerakkiRouterFx");
@@ -74,6 +77,7 @@ it("requests the terminal route before held Game retirement finishes and suppres
 	const retiring = Deferred.makeUnsafe<void>();
 	const started = Deferred.makeUnsafe<void>();
 	const publishedFn = vi.fn();
+	const reportFailure = vi.spyOn(console, "error").mockImplementation(() => undefined);
 	let completeAdmissionFn: (() => void) | undefined;
 	let replaceFn: (() => void) | undefined;
 	const gameLayer = Layer.effect(
@@ -87,6 +91,11 @@ it("requests the terminal route before held Game retirement finishes and suppres
 				retireFx: Effect.sync(() => events.push("retire-intent")).pipe(
 					Effect.andThen(Deferred.await(retiring)),
 					Effect.andThen(owner.retireFx),
+					Effect.andThen(
+						mode === "discard-defect"
+							? Effect.die(new Error("discard defect"))
+							: Effect.void,
+					),
 				),
 			})),
 		),
@@ -171,11 +180,15 @@ it("requests the terminal route before held Game retirement finishes and suppres
 			"terminal-route",
 			"host-released",
 		]);
+		if (mode === "discard-defect")
+			await vi.waitFor(() => expect(reportFailure).toHaveBeenCalledOnce());
+		else expect(reportFailure).not.toHaveBeenCalled();
 	} finally {
 		completeAdmissionFn?.();
 		Effect.runSync(Deferred.succeed(retiring, undefined));
 		await RendererRuntime.dispose();
 		router.history.destroy();
+		reportFailure.mockRestore();
 	}
 });
 

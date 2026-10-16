@@ -48,8 +48,8 @@ export namespace GameEngineResourceFx {
 }
 
 export interface GameEngineResourceFxService {
-	/** Permanently retires this renderer owner, joining transitions and discarding without a final save. */
-	readonly retireFx: Effect.Effect<void, never, never>;
+	/** Permanently retires this renderer owner; concurrent cleanup joins the exact discard result and Cause. */
+	readonly retireFx: Effect.Effect<void, unknown, never>;
 	/** Reads only the adopted or currently finalizing renderer Game. */
 	readonly currentFx: Effect.Effect<
 		InstalledGameEngineResource | null,

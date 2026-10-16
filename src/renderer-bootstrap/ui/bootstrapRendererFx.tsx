@@ -37,7 +37,7 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 		const onSessionReplacedFn = () => {
 			if (!current) return;
 			current = false;
-			const retirement = Effect.runPromise(
+			const retirement = Effect.runPromiseExit(
 				Option.isSome(gameOwner) ? gameOwner.value.retireFx : Effect.void,
 			);
 
@@ -52,7 +52,14 @@ export const bootstrapRendererFx = Effect.fn("bootstrapRendererFx")((router: Ser
 				retirement,
 				navigation,
 			])
-				.then(() => Effect.runPromise(router.options.context.documentRetirementFx))
+				.then(([retirementExit]) =>
+					Effect.runPromise(
+						(Exit.isFailure(retirementExit)
+							? Effect.failCause(retirementExit.cause)
+							: Effect.void
+						).pipe(Effect.ensuring(router.options.context.documentRetirementFx)),
+					),
+				)
 				.catch((cause) =>
 					console.error("Serakki could not retire its replaced session.", cause),
 				);

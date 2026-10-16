@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/client";
 import { InMemoryTransport, McpServer, type CallToolResult } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { registerGameplayDesignToolsFn } from "~/authoring-mcp/tool/registerGameplayDesignTools";
+import { registerGameplayDesignToolsFx } from "~/authoring-mcp/tool/registerGameplayDesignToolsFx";
 import { EditItemInputSchema } from "~/authoring-mcp/tool/EditItemInputSchema";
 import { editItemFx } from "~/authoring-mcp/tool/editItemFx";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
@@ -22,7 +22,7 @@ const textFn = (response: CallToolResult) =>
 		)
 		.join("\n");
 
-it("discovers typed audio and persists exact playlist/SFX replacements and removals through registered MCP tools", async () => {
+it("acquires audio tools lazily and persists exact playlist/SFX replacements and removals", async () => {
 	const harness = await createProjectTestHarness("serakki-mcp-audio-");
 	const server = new McpServer({
 		name: "audio-test",
@@ -88,7 +88,7 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 					),
 				);
 		const notifyProjectChangedFn = vi.fn();
-		registerGameplayDesignToolsFn({
+		const acquireToolsFx = registerGameplayDesignToolsFx({
 			server,
 			repository,
 			notifyProjectChangedFn,
@@ -121,6 +121,8 @@ it("discovers typed audio and persists exact playlist/SFX replacements and remov
 				}
 			},
 		});
+		expect(server.toolInputSchemaJson("audio_collection")).toBeUndefined();
+		await Effect.runPromise(acquireToolsFx);
 		const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 		await server.connect(serverTransport);
 		await client.connect(clientTransport);

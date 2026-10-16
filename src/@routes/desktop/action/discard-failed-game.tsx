@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
 import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -14,7 +15,7 @@ import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
 const FailedGameDiscardSearchSchema = z
 	.object({
-		packageId: z.string().min(1),
+		packageId: IdSchema,
 	})
 	.strict();
 

@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import { EditorAudioResourceRouteParams } from "~/audio-authoring/route/EditorAudioResourceRouteParams";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
@@ -19,19 +18,7 @@ export const createStudioProjectIdSfxResourceUidSectionIdRouteFn = (
 				].includes(params.sectionId)
 			)
 				throw redirect({
-					to: match(routeId)
-						.with(
-							"/my/studio/$projectId/sfx/$resourceUid/$sectionId",
-							() => "/my/studio/$projectId/sfx/$resourceUid/$sectionId" as const,
-						)
-						.with(
-							"/editor-demo/studio/$projectId/sfx/$resourceUid/$sectionId",
-							() =>
-								"/editor-demo/studio/$projectId/sfx/$resourceUid/$sectionId" as const,
-						)
-						.otherwise(
-							() => "/desktop/studio/$projectId/sfx/$resourceUid/$sectionId" as const,
-						),
+					to: routeId,
 					params: {
 						...params,
 						sectionId: "view",

@@ -1,5 +1,16 @@
 import { match } from "ts-pattern";
-import { Cause, Deferred, Effect, Exit, Fiber, Option, Ref, Scope, Semaphore } from "effect";
+import {
+	Cause,
+	Deferred,
+	Effect,
+	Exit,
+	Fiber,
+	Option,
+	Ref,
+	Result,
+	Scope,
+	Semaphore,
+} from "effect";
 
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
@@ -38,6 +49,8 @@ interface Finalization {
 	readonly resource: InstalledGameEngineResource;
 	readonly operation: "release" | "reset" | "restore";
 	readonly completion: Deferred.Deferred<void, CriticalGameLifecycleError>;
+	/** Exact operation settlement; the public critical error may predate this disposal. */
+	exit: Exit.Exit<void, unknown> | undefined;
 }
 
 interface FailedSaveRecovery {
@@ -141,6 +154,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			});
 			const leaseRecords = new WeakMap<GameEngineLease, LeaseRecord>();
 			let retired = false;
+			let retirementFiber: Fiber.Fiber<void, unknown> | undefined;
 
 			const withLifecycleLockFx = Effect.fn("GameEngineResourceFx.withLifecycleLockFx")(
 				<Result, Error, Requirements>(effect: Effect.Effect<Result, Error, Requirements>) =>
@@ -206,6 +220,11 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				(finalization: Finalization, actionFx: Effect.Effect<void, unknown, never>) =>
 					actionFx.pipe(
 						Effect.exit,
+						Effect.tap((exit) =>
+							Effect.sync(() => {
+								finalization.exit = exit;
+							}),
+						),
 						Effect.flatMap((exit) => canonicalFinalizationExitFx(finalization, exit)),
 						Effect.flatMap((exit) => completeFinalizationFx(finalization, exit)),
 					),
@@ -279,6 +298,13 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 											),
 										} as const;
 									}
+									// biome-ignore lint/plugin/review-if-heavy-block: Earlier guards join exact settled or in-flight ownership; retirement independently denies a new disposal after those identity checks.
+									if (retired) {
+										return {
+											_tag: "Failure" as const,
+											cause: new Error("The renderer Game owner is retired."),
+										};
+									}
 									const completion = yield* Deferred.make<
 										void,
 										CriticalGameLifecycleError
@@ -287,6 +313,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										resource,
 										operation,
 										completion,
+										exit: undefined,
 									} satisfies Finalization;
 									yield* Ref.set(stateRef, {
 										_tag: "Finalizing",
@@ -1292,8 +1319,38 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			)();
 
+			const settleShutdownOperationFx = Effect.fn(
+				"GameEngineResourceFx.settleShutdownOperationFx",
+			)(
+				(exit: Exit.Exit<void, unknown>): Effect.Effect<void, unknown> =>
+					Effect.gen(function* () {
+						const remainingFx = retired ? shutdownFx() : Effect.void;
+						if (Exit.isSuccess(exit)) return yield* remainingFx;
+						const state = yield* withLifecycleLockFx(Ref.get(stateRef));
+						const operationExit =
+							state._tag === "OwnershipFailed"
+								? (state.finalization?.exit ?? exit)
+								: exit;
+						if (Exit.isSuccess(operationExit)) return yield* remainingFx;
+						const cause = operationExit.cause;
+						// Final-save rejection remains frozen and observable through the owner; cleanup defects must also reach Scope disposal.
+						return yield* Cause.hasDies(cause)
+							? remainingFx.pipe(
+									Effect.exit,
+									Effect.flatMap((remainingExit) =>
+										Effect.failCause(
+											Exit.isFailure(remainingExit)
+												? Cause.combine(cause, remainingExit.cause)
+												: cause,
+										),
+									),
+								)
+							: remainingFx;
+					}),
+			);
+
 			const shutdownFx = Effect.fn("GameEngineResourceFx.shutdownFx")(
-				(): Effect.Effect<void> =>
+				(): Effect.Effect<void, unknown> =>
 					Effect.suspend(() =>
 						withLifecycleLockFx(
 							Effect.gen(function* () {
@@ -1325,7 +1382,9 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 											_tag: "Active",
 										},
 										(state) => ({
-											_tag: "Release" as const,
+											_tag: retired
+												? ("Discard" as const)
+												: ("Release" as const),
 											resource: state.resource,
 										}),
 									)
@@ -1389,11 +1448,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										},
 										(decision) =>
 											Effect.exit(decision.waitFx).pipe(
-												Effect.andThen(
-													Effect.suspend(() =>
-														retired ? shutdownFx() : Effect.void,
-													),
-												),
+												Effect.flatMap(settleShutdownOperationFx),
 											),
 									)
 									.with(
@@ -1408,11 +1463,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 												true,
 											).pipe(
 												Effect.exit,
-												Effect.andThen(
-													Effect.suspend(() =>
-														retired ? shutdownFx() : Effect.void,
-													),
-												),
+												Effect.flatMap(settleShutdownOperationFx),
 											),
 									)
 									.with(
@@ -1422,13 +1473,37 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 										(decision) =>
 											// A failed final save leaves a frozen child runtime alive; takeover must release it too.
 											Effect.exit(
-												decision.resource.game.disposeWithoutSaveFx,
+												Effect.suspend(
+													() =>
+														decision.resource.game.disposeWithoutSaveFx,
+												),
 											).pipe(
-												Effect.andThen(
+												Effect.flatMap((exit) =>
 													withLifecycleLockFx(
-														Ref.set(stateRef, {
-															_tag: "Idle",
-															lastFinalized: decision.resource,
+														Effect.gen(function* () {
+															if (Exit.isSuccess(exit)) {
+																yield* Ref.set(stateRef, {
+																	_tag: "Idle",
+																	lastFinalized:
+																		decision.resource,
+																});
+																return;
+															}
+															const state = yield* Ref.get(stateRef);
+															yield* Ref.set(stateRef, {
+																_tag: "OwnershipFailed",
+																error: decision.resource.markCriticalFailureFn(
+																	"engine-ownership",
+																	exit.cause,
+																),
+																finalization:
+																	state._tag === "OwnershipFailed"
+																		? state.finalization
+																		: undefined,
+															});
+															return yield* Effect.failCause(
+																exit.cause,
+															);
 														}),
 													),
 												),
@@ -1442,7 +1517,6 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 									)
 									.exhaustive();
 							}),
-							Effect.catchCause(() => Effect.void),
 						),
 					),
 			);
@@ -1576,7 +1650,24 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				retireFx: Effect.sync(() => {
 					// Mark permanent retirement before React unmount, even while a lifecycle transition holds the lock.
 					retired = true;
-				}).pipe(Effect.andThen(shutdownFx()), Effect.uninterruptible),
+				}).pipe(
+					Effect.andThen(
+						withLifecycleLockFx(
+							Effect.gen(function* () {
+								if (retirementFiber === undefined) {
+									// Explicit retirement and later Scope disposal join one admitted discard attempt.
+									retirementFiber = yield* Effect.forkIn(
+										shutdownFx(),
+										operationScope,
+									);
+								}
+								return retirementFiber;
+							}),
+						),
+					),
+					Effect.flatMap(Fiber.join),
+					Effect.uninterruptible,
+				),
 				currentFx: readCurrentFx(),
 				prepareEditorHandoffFx,
 				acquireLeaseFx,
@@ -1591,7 +1682,16 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			} satisfies GameEngineResourceFxService;
 
 			yield* Effect.addFinalizer(() =>
-				shutdownFx().pipe(Effect.ensuring(Scope.close(operationScope, Exit.void))),
+				Effect.suspend(() => (retired ? service.retireFx : shutdownFx())).pipe(
+					Effect.catchCause((cause) => {
+						const error = Cause.findError(cause);
+						if (Result.isFailure(error)) return Effect.failCause(error.failure);
+						const failure = readExactCauseFailureFn(cause);
+						// Scope cleanup promotes typed rejection without dropping a mixed Cause's sibling defects.
+						return Effect.die(Option.isSome(failure) ? failure.value : cause);
+					}),
+					Effect.ensuring(Scope.close(operationScope, Exit.void)),
+				),
 			);
 			return service;
 		}),

@@ -7,6 +7,14 @@ export const Route = createFileRoute("/api/registration/callback")({
 	server: {
 		handlers: ({ createHandlers }) =>
 			createHandlers({
+				// Start otherwise falls back to GET, which consumes the one-time verifier.
+				HEAD: () =>
+					new Response(null, {
+						status: 405,
+						headers: {
+							Allow: "GET",
+						},
+					}),
 				ANY: () =>
 					new Response(null, {
 						status: 405,

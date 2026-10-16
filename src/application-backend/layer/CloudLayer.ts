@@ -18,24 +18,23 @@ import { ApplicationDataLayer } from "./ApplicationDataLayer";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 
 declare const __SERAKKI_TERMS_VERSION__: string;
+declare const __SERAKKI_PUBLICATION_JSON__: string;
+declare const __SERAKKI_PUBLICATION_HASH__: string;
 
-let publication:
+/** This server composition captures the build's exact candidate/hash pair once. */
+const publication:
 	| {
 			readonly candidate: unknown;
 			readonly hash: string;
 	  }
-	| undefined;
-
-/** The server entry supplies immutable build publication metadata, independently of request URLs. */
-export const configureApplicationServerFn = (input: {
-	readonly publication: unknown;
-	readonly publicationHash: string;
-}) => {
-	publication = {
-		candidate: input.publication,
-		hash: input.publicationHash,
-	};
-};
+	| undefined =
+	typeof __SERAKKI_PUBLICATION_JSON__ === "undefined" ||
+	typeof __SERAKKI_PUBLICATION_HASH__ === "undefined"
+		? undefined
+		: {
+				candidate: JSON.parse(__SERAKKI_PUBLICATION_JSON__),
+				hash: __SERAKKI_PUBLICATION_HASH__,
+			};
 
 /** Construction opens no database connection; only a protected operation acquires persistence. */
 export const CloudLayer = Layer.effectContext(

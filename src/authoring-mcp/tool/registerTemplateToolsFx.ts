@@ -201,7 +201,7 @@ const readDetailTextFx = Effect.fn("readTemplateDetailTextFx")(function* (
 });
 
 /** One discoverable template surface; reads share a snapshot and writes use the Editor repository. */
-export const registerTemplateToolsFn = ({
+export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(function* ({
 	server,
 	readProjectFx,
 	repository,
@@ -219,7 +219,7 @@ export const registerTemplateToolsFn = ({
 	readonly runToolFn: (
 		effect: Effect.Effect<string, unknown, ProjectRepository>,
 	) => Promise<CallToolResult>;
-}) => {
+}) {
 	const runMutationFx = (change: mutateTemplateFx.Change) =>
 		readProjectFx().pipe(
 			Effect.flatMap((project) =>
@@ -343,4 +343,4 @@ export const registerTemplateToolsFn = ({
 				}),
 			),
 	);
-};
+});

@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 export const createStudioProjectIdTemplatesNewSectionIdRouteFn = (
@@ -17,18 +16,7 @@ export const createStudioProjectIdTemplatesNewSectionIdRouteFn = (
 			)
 				return;
 			throw redirect({
-				to: match(routeId)
-					.with(
-						"/my/studio/$projectId/templates/new/$sectionId",
-						() => "/my/studio/$projectId/templates/new/$sectionId" as const,
-					)
-					.with(
-						"/editor-demo/studio/$projectId/templates/new/$sectionId",
-						() => "/editor-demo/studio/$projectId/templates/new/$sectionId" as const,
-					)
-					.otherwise(
-						() => "/desktop/studio/$projectId/templates/new/$sectionId" as const,
-					),
+				to: routeId,
 				params: {
 					...params,
 					sectionId: "general",

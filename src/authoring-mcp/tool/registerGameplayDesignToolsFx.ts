@@ -175,7 +175,7 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 });
 
 /** Registers the project lifecycle and destructive gameplay-design tools as one coherent surface. */
-export const registerGameplayDesignToolsFn = ({
+export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readProjectFx,
 	repository,
@@ -193,7 +193,7 @@ export const registerGameplayDesignToolsFn = ({
 		effect: Effect.Effect<string | CallToolResult, unknown, ProjectRepository>,
 	) => Promise<CallToolResult>;
 	readonly server: McpServer;
-}) => {
+}) {
 	const editProjectInputSchemaId = resolveSchemaId(EditProjectInputSchema);
 	server.registerTool(
 		"audio_collection",
@@ -401,4 +401,4 @@ export const registerGameplayDesignToolsFn = ({
 				),
 			),
 	);
-};
+});

@@ -1,4 +1,3 @@
-import { match } from "ts-pattern";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 
@@ -12,21 +11,7 @@ export const createStudioProjectIdEditorItemsItemUidFormSectionIdRouteFn = (
 		beforeLoad: ({ params }) => {
 			if (readSectionsFn("form").some((section) => section.id === params.sectionId)) return;
 			throw redirect({
-				to: match(routeId)
-					.with(
-						"/my/studio/$projectId/editor/items/$itemUid/form/$sectionId",
-						() =>
-							"/my/studio/$projectId/editor/items/$itemUid/form/$sectionId" as const,
-					)
-					.with(
-						"/editor-demo/studio/$projectId/editor/items/$itemUid/form/$sectionId",
-						() =>
-							"/editor-demo/studio/$projectId/editor/items/$itemUid/form/$sectionId" as const,
-					)
-					.otherwise(
-						() =>
-							"/desktop/studio/$projectId/editor/items/$itemUid/form/$sectionId" as const,
-					),
+				to: routeId,
 				params: {
 					...params,
 					sectionId: "identity",

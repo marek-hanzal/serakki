@@ -214,10 +214,11 @@ describe("editor MCP server", () => {
 	});
 
 	it("serves the active project and clears only the matching context", async () => {
-		let runtimeCalls = 0;
-		const runPromiseFn: createEditorMcpOwnershipFx.Props["runPromiseFn"] = (effect) => {
-			runtimeCalls += 1;
-			return Effect.runPromise(effect);
+		const runtimeToolResults: string[] = [];
+		const runPromiseFn: createEditorMcpOwnershipFx.Props["runPromiseFn"] = async (effect) => {
+			const result = await Effect.runPromise(effect);
+			if (typeof result === "string") runtimeToolResults.push(result);
+			return result;
 		};
 		const { ownership, port, repository } = await createMcpHarness(runPromiseFn);
 		await Effect.runPromise(
@@ -286,7 +287,10 @@ describe("editor MCP server", () => {
 				},
 			],
 		});
-		expect(runtimeCalls).toBe(2);
+		expect(runtimeToolResults).toEqual([
+			expect.stringContaining("Project ID: project-context"),
+			expect.stringContaining("UID: cow"),
+		]);
 		ownership.clearProjectContextFn("project-context");
 		expect(ownership.readProjectContextFn()).toBeUndefined();
 	});

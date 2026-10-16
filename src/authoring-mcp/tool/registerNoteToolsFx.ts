@@ -207,7 +207,7 @@ const describeNoteMutationFn = (action: "created" | "updated", note: NoteSchema.
 		`Updated at ms: ${note.updatedAtMs}`,
 	].join("\n");
 
-export namespace registerNoteToolsFn {
+export namespace registerNoteToolsFx {
 	export interface Props {
 		readonly notifyProjectChangedFn: (projectId: string) => void;
 		readonly readProjectFx: () => Effect.Effect<
@@ -224,13 +224,13 @@ export namespace registerNoteToolsFn {
 }
 
 /** Registers project-scoped note discovery and freshness-guarded mutation tools. */
-export const registerNoteToolsFn = ({
+export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readProjectFx,
 	repository,
 	runToolFn,
 	server,
-}: registerNoteToolsFn.Props) => {
+}: registerNoteToolsFx.Props) {
 	server.registerTool(
 		"note_collection",
 		{
@@ -370,4 +370,4 @@ export const registerNoteToolsFn = ({
 				),
 			),
 	);
-};
+});

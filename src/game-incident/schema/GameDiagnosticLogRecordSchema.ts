@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 import { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
 import { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
 
@@ -36,7 +37,7 @@ const sessionStartedSchema = z.object({
 export const GameDiagnosticSessionStartedDataSchema = z.union([
 	sessionStartedSchema
 		.extend({
-			packageId: z.string().min(1),
+			packageId: IdSchema,
 			contentHash: z.string().min(1),
 			serakki: z.string().min(1),
 			gameVersion: z.string().min(1),
@@ -44,7 +45,7 @@ export const GameDiagnosticSessionStartedDataSchema = z.union([
 		.strict(),
 	sessionStartedSchema
 		.extend({
-			projectId: z.string().min(1),
+			projectId: IdSchema,
 			projectRevision: z.number().int().nonnegative(),
 		})
 		.strict(),

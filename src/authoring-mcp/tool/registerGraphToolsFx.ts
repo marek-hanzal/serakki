@@ -18,7 +18,7 @@ import { readGraphDiscoveryTextFn, readGraphBatchTextFn } from "./fn/readGraphDi
 import { readGraphSchemaTextFn } from "./fn/readGraphSchemaTextFn";
 
 /** MCP exposes compact discovery and selective hydration over one graph capability. */
-export const registerGraphToolsFn = ({
+export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* ({
 	server,
 	readGraphFx,
 	runToolFn,
@@ -26,7 +26,7 @@ export const registerGraphToolsFn = ({
 	readonly server: McpServer;
 	readonly readGraphFx: () => Effect.Effect<ProjectGraphSnapshot, unknown>;
 	readonly runToolFn: (effect: Effect.Effect<string, unknown>) => Promise<CallToolResult>;
-}) => {
+}) {
 	server.registerTool(
 		"graph_schema_json",
 		{
@@ -247,4 +247,4 @@ export const registerGraphToolsFn = ({
 				),
 			),
 	);
-};
+});
