@@ -2,8 +2,18 @@
 
 [`Argcfile.sh`](Argcfile.sh) owns every repository command; use `argc --help`
 and `argc <command> --help` for current arguments. [`mise.toml`](mise.toml)
-pins the toolchain. npm's `postinstall` only applies pinned dependency patches
-and prepares Electron; repository tasks use argc.
+pins the toolchain. npm applies `patchedDependencies` during installation, including
+`--ignore-scripts`, and aborts when a pinned patch cannot apply. `postinstall` only
+prepares Electron; repository tasks use argc.
+
+Electron Builder 26.x uses scoped npm overrides for current ASAR/Universal and
+proxy dependencies, keeping obsolete glob and logging packages out of the tree.
+ASAR 4 and Universal 3 move together because Universal 2 expects ASAR's removed
+default export. The Squirrel peer is optional through `packageExtensions`: our
+Windows target is NSIS, so its unused installer and temporary-file dependencies
+are not installed. These repairs stay local to the packager's dependency tree.
+The small `global-agent` patch retains native Node HTTPS TLS options while its
+upstream 4.1.3 guard only recognizes `secureEndpoint`.
 
 `mise install` runs `argc install` through its postinstall hook. That command
 installs the exact JavaScript dependencies and the pinned Terraform provider

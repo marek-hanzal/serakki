@@ -469,7 +469,6 @@ Restore Git archive into an empty directory and run:
 
 Extract the npm cache archive at the repository root and install with:
   npm ci --offline --omit=peer --cache=.npm-cache --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-audit --no-fund
-  npx --no-install patch-package --error-on-fail
 EOF
 
 		echo

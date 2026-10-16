@@ -1,6 +1,6 @@
-diff --git a/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts b/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts
---- a/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts
-+++ b/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts
+diff --git a/src/ssr/ssr-server.ts b/src/ssr/ssr-server.ts
+--- a/src/ssr/ssr-server.ts
++++ b/src/ssr/ssr-server.ts
 @@ -432,7 +432,10 @@
          // In SPA mode we only want to dehydrate the root match
          matchesToDehydrate = matchesToDehydrate.slice(0, 1)
@@ -13,9 +13,9 @@ diff --git a/node_modules/@tanstack/router-core/src/ssr/ssr-server.ts b/node_mod
  
        let manifestToDehydrate: Manifest | undefined = undefined
        // Only currently matched routes are dehydrated. Other route assets are
-diff --git a/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js b/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
---- a/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
-+++ b/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js
+diff --git a/dist/esm/ssr/ssr-server.js b/dist/esm/ssr/ssr-server.js
+--- a/dist/esm/ssr/ssr-server.js
++++ b/dist/esm/ssr/ssr-server.js
 @@ -227,7 +227,10 @@
  			dehydrationPhase = "started";
  			let matchesToDehydrate = _getRenderedMatches(router.stores.matches.get());
@@ -28,9 +28,9 @@ diff --git a/node_modules/@tanstack/router-core/dist/esm/ssr/ssr-server.js b/nod
  			let manifestToDehydrate = void 0;
  			if (manifest) {
  				const cacheKey = getMatchedRoutesCacheKey(matchesToDehydrate);
-diff --git a/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs b/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs
---- a/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs
-+++ b/node_modules/@tanstack/router-core/dist/cjs/ssr/ssr-server.cjs
+diff --git a/dist/cjs/ssr/ssr-server.cjs b/dist/cjs/ssr/ssr-server.cjs
+--- a/dist/cjs/ssr/ssr-server.cjs
++++ b/dist/cjs/ssr/ssr-server.cjs
 @@ -227,7 +227,10 @@
  			dehydrationPhase = "started";
  			let matchesToDehydrate = require_load_client._getRenderedMatches(router.stores.matches.get());
