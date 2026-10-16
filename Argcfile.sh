@@ -125,22 +125,27 @@ dependency_check() {
 		--output-type err-long
 }
 
-package_macos_artifacts() {
-	local packaged_asar packaged_cli version
+verify_macos_application() {
+	local application packaged_asar packaged_cli version
+	application=$1
 	version=$(desktop_version)
-	packaged_cli=.out/desktop/release/mac-arm64/Serakki.app/Contents/MacOS/serakki-cli
-	packaged_asar=.out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/app.asar
+	packaged_cli="$application/Contents/MacOS/serakki-cli"
+	packaged_asar="$application/Contents/Resources/app.asar"
+	"$packaged_cli" --version | grep -F "$version"
+	verify_packaged_games "$application/Contents/Resources/game"
+	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
+		echo "Packaged application contains JavaScript source maps." >&2
+		return 1
+	fi
+}
+
+package_macos_artifacts() {
 	electron-builder \
 		--config electron-builder.yml \
 		--mac \
 		--arm64 \
 		--publish never
-	"$packaged_cli" --version | grep -F "$version"
-	verify_packaged_games .out/desktop/release/mac-arm64/Serakki.app/Contents/Resources/game
-	if grep -aEq '"[^"]+\.js\.map"' "$packaged_asar"; then
-		echo "Packaged application contains JavaScript source maps." >&2
-		exit 1
-	fi
+	verify_macos_application .out/desktop/release/mac-arm64/Serakki.app
 }
 
 package_windows_artifacts() {
@@ -716,79 +721,97 @@ prepare_package() {
 	rm -rf .out/desktop/release
 }
 
-# @cmd Open the unpacked macOS arm64 application
-# @flag --build Force a rebuild before opening the application
-# @option --install <DIR?> Replace Serakki Preview.app in this directory (defaults to /Applications) and open it; close the installed app first
+# @cmd Build the macOS arm64 preview application without launching it
+# @option --install <DIR?> Replace this mode's Preview.app in this directory (defaults to /Applications); close the installed app first
 # @flag --skip-game Skip bundled game preparation and verification
-# @option --port Port for the local app server (defaults to 32310)
-# @option --mini <NAME> Preview Mini mode from game/<NAME> (always rebuilds the app)
+# @option --mini <NAME> Build Mini mode from game/<NAME>
 # @option --project <PATH> Portable project directory (defaults to game/serakki)
-preview-macos() (
-	local application install_directory desktop_directory
-	if [[ -n "${argc_mini:-}" ]]; then
-		select_mini "$argc_mini"
-		argc_build=1
+build-macos() (
+	local runtime preview_name output application install_directory output_directory
+	clean_desktop
+	if [[ "${argc_skip_game:-0}" == 1 ]]; then
+		select_mini "${argc_mini:-}"
+		desktop-build
+		echo "Skipping bundled game preparation and verification (--skip-game)."
+		mkdir -p .out/desktop/game
+	else
+		build
 	fi
-	application=.out/desktop/release/mac-arm64/Serakki.app
-	if [[ "${argc_build:-0}" == 1 || ! -d "$application" ]]; then
-		clean_desktop
-		build_desktop
-		if [[ "${argc_skip_game:-0}" == 1 ]]; then
-			echo "Skipping bundled game preparation and verification (--skip-game)."
-			mkdir -p .out/desktop/game
-		else
-			stage_game_directories --with-mini
-		fi
-		electron-builder \
-			--config electron-builder.yml \
-			--mac \
-			--arm64 \
-			--dir \
-			--publish never
+	assert_desktop
+	runtime=$(compiled_desktop_mode) || return $?
+	if [[ "${argc_skip_game:-0}" != 1 ]]; then
+		run_repo_utils game-directory verify .out/desktop/game --runtime "$runtime"
 	fi
+	preview_name='Serakki Preview'
+	if [[ "$runtime" == mini ]]; then preview_name='Serakki Mini Preview'; fi
+	output=".out/preview/macos/$runtime"
+	application="$output/mac-arm64/Serakki.app"
+	electron-builder \
+		--config electron-builder.yml \
+		--config.directories.output="$output" \
+		--mac --arm64 --dir --publish never
+	# electron-builder omits empty resources; keep the explicit no-game build verifiable as an empty tree.
+	if [[ "${argc_skip_game:-0}" == 1 ]]; then mkdir -p "$application/Contents/Resources/game"; fi
+	verify_macos_application "$application"
+	# Only the outer bundle name changes; executable metadata and application identity stay canonical.
+	rm -rf "$output/mac-arm64/$preview_name.app"
+	mv "$application" "$output/mac-arm64/$preview_name.app"
+	application="$output/mac-arm64/$preview_name.app"
 	if [[ -n "${argc_install+x}" ]]; then
 		install_directory=${argc_install:-/Applications}
 		mkdir -p "$install_directory"
 		install_directory=$(cd "$install_directory" && pwd -P)
-		desktop_directory=$(cd .out/desktop && pwd -P)
+		output_directory=$(cd .out && pwd -P)
 		case "$install_directory/" in
-		"$desktop_directory/"*)
-			echo "Install preview outside .out/desktop so later builds cannot delete it." >&2
+		"$output_directory/"*)
+			echo "Install preview outside .out so later builds cannot delete it." >&2
 			return 1
 			;;
 		esac
-		rm -rf "$install_directory/Serakki Preview.app"
-		cp -a "$application" "$install_directory/Serakki Preview.app"
-		application="$install_directory/Serakki Preview.app"
+		rm -rf "$install_directory/$preview_name.app"
+		cp -a "$application" "$install_directory/$preview_name.app"
+		application="$install_directory/$preview_name.app"
+	fi
+	printf 'Prepared application: %s\n' "$application"
+)
+
+# @cmd Open a prepared macOS preview application without building or installing
+# @option --app <PATH> Application bundle (defaults to .out/preview/macos/game/mac-arm64/Serakki Preview.app)
+# @option --port Port for the local app server (defaults to 32310)
+preview-macos() {
+	local application="${argc_app:-.out/preview/macos/game/mac-arm64/Serakki Preview.app}"
+	if [[ ! -d "$application" ]]; then
+		echo "Missing prepared application: $application. Run argc build-macos first, or select a built application with --app." >&2
+		return 1
 	fi
 	local launch_arguments=()
 	if [[ -n "${argc_port:-}" ]]; then
 		launch_arguments+=(--port "$argc_port" --serakki-parallel-preview)
-	elif [[ -n "${argc_mini:-}" ]]; then
-		launch_arguments+=(--serakki-parallel-preview)
 	fi
 	if [[ ${#launch_arguments[@]} -gt 0 ]]; then
 		open -n "$application" --args "${launch_arguments[@]}"
 	else
 		open "$application"
 	fi
-)
+}
 
-# @cmd Run the compiled Serakki CLI
-# @flag --build Force a rebuild before running the CLI
+# @cmd Build only the standalone product CLI
+build-cli() {
+	vite build --config src/application-build/config/CliViteConfig.ts
+	node --check .out/cli/serakki.mjs
+}
+
+# @cmd Run the prepared standalone CLI without building
 # @arg arguments~ Arguments passed to serakki-cli
 preview-cli() {
 	local cli
-	cli=.out/desktop/build/main/cli/serakki.js
-	if [[ "${argc_build:-0}" == 1 || ! -f "$cli" ]]; then
-		clean_desktop
-		desktop-build
+	cli=.out/cli/serakki.mjs
+	if [[ ! -f "$cli" ]]; then
+		echo "Missing prepared CLI: $cli. Run argc build-cli first." >&2
+		return 1
 	fi
-	if [[ -n "${argc_arguments+x}" ]]; then
-		node "$cli" "${argc_arguments[@]}"
-		return
-	fi
-	node "$cli"
+	if [[ "${1:-}" == -- ]]; then shift; fi
+	node "$cli" "$@"
 }
 
 # @cmd Verify and package the prepared application as macOS arm64 artifacts

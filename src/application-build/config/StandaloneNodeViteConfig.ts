@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import type { UserConfig } from "vite";
 
-/** Deployment tools are self-contained Node programs built before credentials are loaded. */
+/** Standalone Node programs bundle their dependencies; runtime externals stay explicit. */
 export const StandaloneNodeViteConfig = {
 	envDir: false,
 	publicDir: false,

@@ -38,11 +38,14 @@ Start with the setup in [`README.md`](README.md). `argc dev --control` enables t
 code across `src/`, `electron/` and `shared/` with the same rules used by `argc check`.
 
 ```bash
-argc preview-cli --build -- --help
+argc build-cli
+argc preview-cli -- --help
 argc utils -- --help
 ```
 
-The first command builds the current product CLI. After that build, drill into
+`build-cli` compiles only the product CLI into `.out/cli/serakki.mjs`, independently
+of Start, Electron and bundled game preparation. `preview-cli` runs that exact
+prepared output and fails if it is missing. After an explicit build, drill into
 its commands with `argc preview-cli -- <command> --help`. The CLI defaults to
 the current directory; authoring and resource import are documented in
 [`CONFIG.md`](CONFIG.md). Repository utilities run from source and are excluded
@@ -60,7 +63,8 @@ Set `SERAKKI_DATA_ROOT` before launching desktop or CLI to replace the default
 preferences, and diagnostics:
 
 ```bash
-SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-macos --build
+argc build-macos
+SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-macos
 SERAKKI_DATA_ROOT="$HOME/serakki-sandbox" argc preview-cli -- project list
 ```
 
@@ -73,39 +77,54 @@ Electron's single-instance admission unchanged.
 ## Project selection and previews
 
 Repository commands default to `game/serakki`; `--project <path>` selects another
-portable project. `--mini <name>` selects `game/<name>` and Mini mode for build
-or macOS preview:
+portable project. `--mini <name>` selects `game/<name>` and Mini mode for `build`
+or `build-macos`. Build and preview are separate operations:
 
 ```bash
-argc preview-macos --build
-argc preview-macos --build --install
-argc preview-macos --build --install "$HOME/Applications"
-argc preview-macos --build --mini serakki-mini
-SERAKKI_MODE=mini argc build --project game/serakki-mini
+argc build-macos
+argc preview-macos
+
+argc build-macos --mini serakki-mini
+argc preview-macos --app ".out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app"
+
+argc build-macos --install
+argc preview-macos --app "/Applications/Serakki Preview.app"
+
+argc build-macos --mini serakki-mini --install "$HOME/Applications"
+argc preview-macos --app "$HOME/Applications/Serakki Mini Preview.app"
 ```
 
-Always pass `--build` to preview the current source. Mini launches a fresh
-process and shares regular preview output and user data paths. Use a distinct
-`--port` for concurrent previews; return to the regular application with
-`argc preview-macos --build`. macOS preview accepts `--skip-game` when no
-bundled game is needed. The root Start build still prepares its authored landing inputs from `game/serakki-web`; `--skip-game` skips native game staging, not that source input.
+`build-macos` always compiles the current source, prepares each bundled game once,
+admits the prepared bundle and creates an unpacked macOS arm64 application.
+Full and Mini output remain separate under `.out/preview/macos/game/` and
+`.out/preview/macos/mini/`, named `Serakki Preview.app` and
+`Serakki Mini Preview.app`. Building one mode preserves the other application's
+complete bundle. Both retain the existing application identity and user data paths.
+
+`preview-macos` only opens its selected application. Its default is
+`.out/preview/macos/game/mac-arm64/Serakki Preview.app`; `--app` selects another
+built or installed copy. Missing output fails with a build instruction.
+`--port` passes a distinct local server port and launches a fresh process for a
+parallel preview. To verify current source, explicitly build before previewing.
+
+`build-macos --skip-game` creates an application without bundled games, while
+retaining application, legal and packaged-byte checks. The root Start build still
+prepares authored landing inputs from `game/serakki-web`; this flag skips only
+native game preparation and admission.
 
 Electron opens `/desktop` and installs the launch-scoped trusted cookie. Ordinary browser navigation grants no filesystem access. One local backend admits one active native application session; replacement discards unsaved state and leaves the terminal `/session-replaced` view. Continue opens a new `/desktop` document. Only one process should own a data root; isolated parallel native runs require distinct SERAKKI_DATA_ROOT and ports. Packaged applications retain launch-time `--port` selection.
 
-Use `--install` to copy the complete build bundle to
-`/Applications/Serakki Preview.app`, replacing the previous preview, and launch
-that installed copy. The released `Serakki.app` remains untouched.
-An optional directory selects another location;
-relative directories resolve from the current checkout. Installation inside
-`.out/desktop` is rejected. Installed previews keep their server modules, client
-assets and bundled game directories when later builds or CLI imports clean desktop
-output. Without `--install`, preview still launches from the shared build output.
+`build-macos --install [DIR]` copies the verified complete application to
+`/Applications` by default, replacing only that mode's preview. The regular
+`Serakki.app` and the other preview mode remain intact. Relative installation
+directories resolve from the current checkout. Installation inside `.out` is
+rejected. The command does not launch the installed copy; select it explicitly
+with `preview-macos --app <path>`. Installed previews retain their server modules,
+client assets and bundled games when later builds replace disposable output.
 
-Close the installed application before installing another preview into the same
-directory. The command does not check running processes or ports before replacing
-the bundle; a port clash at startup cannot protect files already replaced.
-Installation preserves the existing application identity, user data and launch
-arguments, including `--port` and Mini mode.
+Close the selected installed preview before replacing it. The build does not
+check running processes or ports. Preview names and output directories are
+separate; application identity and data-directory ownership are unchanged.
 
 ## Checks and packaging
 
@@ -120,8 +139,9 @@ Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
 for types, and `argc check` for the complete repository gate.
 
 `argc build` compiles the desktop and prepares the selected game directory.
-`argc game-build` uses the compiled CLI to build and stage only the game;
-`argc preview-cli --build -- game build <directory>` builds an optimized copy at
+`argc game-build` uses the compiled CLI to build and stage only the game.
+After `argc build-cli`, `argc preview-cli -- game build <directory>` builds an
+optimized copy at
 `<directory>/build/`. The copy retains the portable project format. Artwork
 preparation reuses a best-effort cache keyed only by input bytes; fresh config,
 sidecars and references are validated on every build.
@@ -131,7 +151,7 @@ complete tree in the application's `game/` resources. Default full Serakki
 builds also include `game/serakki-mini` under `additional/<encoded-package-id>/`;
 Mini and custom-project builds retain their selected default. Only `default/`
 designates the default; additional directories are available through Your games.
-Build and preview stop when preparation or admission fails.
+Build stops when preparation or admission fails. Preview never builds or stages content.
 
 Native packaging commands are `argc package-macos`, `argc package-windows`,
 `argc package-linux` (x64 by default), and `argc package-linux --arch arm64`.

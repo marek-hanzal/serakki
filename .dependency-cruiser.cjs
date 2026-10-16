@@ -44,7 +44,7 @@ module.exports = {
 					"^src/serakki-utils/serakki-utils[.]ts$",
 					"^src/database-migration/script/migrate[.]ts$",
 					"^src/site-build/main[.]ts$",
-					"^src/application-build/config/MigrationViteConfig[.]ts$",
+					"^src/application-build/config/(?:Cli|Migration)ViteConfig[.]ts$",
 					"^test/setup[.]ts$",
 					"^(?:electron[.]vite|vitest)[.]config[.]ts$",
 					"[.]worker[.]tsx?$",
