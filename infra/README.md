@@ -72,6 +72,13 @@ Set-Cookie. Dynamic failures return the Function response and cannot become a SP
 shell. Auth receives the same public origin through `SERAKKI_APP_ORIGIN`; the
 technical `api.serakki.dev` hostname does not become a browser RPC interface.
 
+Bunny forwards HEAD to the origin as GET. The same edge rule overwrites
+`X-Serakki-Method` with `%{Request.Method}`. Before Start dispatch, the cloud entry
+restores GET to HEAD only when that header is exactly `HEAD`. Auth routes retain
+their existing `405` handlers, private file routes select stat signatures, and native
+requests ignore the header. It never selects a mutating method. See Bunny's
+[origin request behavior](https://github.com/BunnyWay/documentation/blob/main/cdn/request-headers-to-origin.mdx).
+
 The `/register` and `/login` entry paths also go to Node, with or without query
 parameters. They render on the server rather than prerendering a form. Route
 admission redirects a provider `error` query to a dedicated clean failure document

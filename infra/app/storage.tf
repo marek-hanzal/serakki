@@ -175,6 +175,7 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     { type = "SetRequestHeader", parameter1 = "Host", parameter2 = local.hosts.api, parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "X-Forwarded-Host", parameter2 = local.hosts.site, parameter3 = null },
     { type = "SetRequestHeader", parameter1 = "X-Forwarded-Proto", parameter2 = "https", parameter3 = null },
+    { type = "SetRequestHeader", parameter1 = "X-Serakki-Method", parameter2 = "%%{Request.Method}", parameter3 = null },
   ]
 
   # Bunny permits five conditions per rule and five patterns per condition; both levels use OR.

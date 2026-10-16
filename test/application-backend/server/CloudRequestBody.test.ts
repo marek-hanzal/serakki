@@ -105,3 +105,25 @@ it("passes normal cloud metadata and preserves the native host's independent imp
 	expect(boundary.decodeFn).toHaveBeenCalledTimes(2);
 	expect(boundary.decodeFn.mock.calls[1]?.[0]).toBe(native);
 });
+
+it("restores a cloud HEAD without losing request identity or cancellation and ignores it natively", async () => {
+	const controller = new AbortController();
+	const request = new Request("https://app.example.test/api/my/files?path=game/saves/one", {
+		headers: {
+			Cookie: "session=synthetic",
+			"X-Serakki-Method": "HEAD",
+		},
+		signal: controller.signal,
+	});
+	await app.fetch(request);
+	const incoming = boundary.decodeFn.mock.calls[0]?.[0];
+	expect(incoming.method).toBe("HEAD");
+	expect(incoming.url).toBe(request.url);
+	expect(incoming.headers.get("cookie")).toBe("session=synthetic");
+	expect(request.method).toBe("GET");
+	controller.abort();
+	expect(incoming.signal.aborted).toBe(true);
+	boundary.local = true;
+	await app.fetch(request);
+	expect(boundary.decodeFn.mock.calls[1]?.[0]).toBe(request);
+});
