@@ -4,4 +4,6 @@
 
 Sizes: 16, 32, 48, 64, 128, 180 (Apple touch), 192, 256, 512 and 1024 pixels. ICO contains 16, 32, 48 and 256 pixel frames.
 
-Deployment copies live in `public/` (renderer and native window), `assets/site/` (website favicons and manifest icons), and `electron/resources/icon.png` (1024 px desktop packaging source for macOS, Windows and Linux). Keep those copies synchronized when replacing this source. The full hero logo is separate and remains unchanged.
+Native assets use `assets/icon-512.png` for the Electron window and `electron/resources/icon.png` as the 1024 px desktop packaging source for macOS, Windows and Linux. Keep those copies synchronized when replacing this source. The launcher uses the separate `assets/hero.png`.
+
+Website preparation generates `media/favicon.ico` from the authored `game/serakki-web` Icon resource. Native builds stage the window icon and launcher hero at `/icon-512.png` and `/hero.png`; cloud builds never stage them. `public/` contains only web inputs. No manifest icons are generated.

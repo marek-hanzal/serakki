@@ -59,18 +59,6 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 					quality: 86,
 				})
 				.toFile(join(publicRoot, siteIdentity.miniImagePath.slice(1)));
-			for (const size of [
-				16,
-				32,
-				180,
-				192,
-				512,
-			]) {
-				await sharp(icon.path)
-					.resize(size, size)
-					.png()
-					.toFile(join(mediaRoot, `icon-${size}.png`));
-			}
 			const png = await sharp(icon.path).resize(32, 32).png().toBuffer();
 			const header = Buffer.alloc(22);
 			header.writeUInt16LE(1, 2);

@@ -20,6 +20,7 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 	const projectRoot = resolve("game/serakki-web");
 	const outputRoot = resolve(".out/website-playground");
 	const publicRoot = join(outputRoot, "public");
+	const desktop = process.env.SERAKKI_HOST !== "cloud";
 	const localPack =
 		process.env.SERAKKI_PUBLIC_ORIGIN === undefined ||
 		process.env.SERAKKI_WEB_ENVIRONMENT === "local";
@@ -47,6 +48,14 @@ export const prepareWebsiteFx = Effect.fn("prepareWebsiteFx")(function* () {
 			await cp(resolve("public"), publicRoot, {
 				recursive: true,
 			});
+			if (desktop) {
+				await Promise.all(
+					[
+						"hero.png",
+						"icon-512.png",
+					].map((name) => copyFile(resolve("assets", name), join(publicRoot, name))),
+				);
+			}
 			const legalRoot = join(publicRoot, "legal");
 			await mkdir(legalRoot, {
 				recursive: true,

@@ -42,7 +42,7 @@ export const createMainWindowFx = Effect.fn("createMainWindowFx")(
 				title: SerakkiWindowTitle,
 				icon: app.isPackaged
 					? resolve(process.resourcesPath, "start/public/icon-512.png")
-					: resolve("public/icon-512.png"),
+					: resolve("assets/icon-512.png"),
 				backgroundColor: "#000000",
 				fullscreen: windowMode === "fullscreen",
 				fullscreenable: true,
