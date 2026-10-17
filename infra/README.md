@@ -123,7 +123,7 @@ starts only its prepared application and loads the deployed dev runtime configur
 Terraform supplies `SERAKKI_CATALOG_STORAGE` only to the API runtime: a sensitive
 JSON array pairing each channel URL with its own S3 endpoint, region, bucket and
 read-only password. Separate `SERAKKI_CATALOG_PUBLICATION_STORAGE` write bindings
-serve only explicit Root catalogue publication and exclude private user storage.
+serve only explicit rate-limited catalogue publication and exclude private user storage.
 The API lists current project directories and reads canonical
 `<project>/pack.json` manifests through the native S3 SDK; it does not maintain a
 second gameplay catalogue in SQL. Read-only storage keys permit discovery without
@@ -155,8 +155,13 @@ automatic retry or rollback. Deploy does not overwrite these manually refreshed
 files. Stripe refresh remains part of Terraform deployment.
 
 `POST /api/catalog/refresh` also publishes all three configured sources with a
-fresh reader, after live session, Origin, account budget and current Root-role
-admission. It accepts no request-selected sources or credentials. The endpoint
+fresh reader, without session or role admission. One fixed-key atomic UPSERT in
+the existing pre-auth `auth.rate` table limits this endpoint to one global attempt
+per five minutes across API instances; caller IP headers cannot create new budgets.
+Excess attempts return429 with `Retry-After: 300` before Bunny I/O; unavailable
+limit persistence returns503. Rejections do not extend the window; failures or
+cancellation after admission consume it. The CLI does not spend this public budget.
+The endpoint accepts no request-selected sources or credentials. The endpoint
 returns `{ urls: [...] }` only after uploads settle, or a generic failure; rerun
 on failure. It uses separate runtime-only zone write bindings and performs no
 purge. The Bunny management key remains outside the API. Private user storage

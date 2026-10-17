@@ -15,13 +15,14 @@ source; its host spelling does not identify a channel.
 | [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Credential-free browser read of `catalog/games.json`, bounded cancellation and exact-source DTO admission. |
 | [refreshStoragePackCatalogFx](fx/refreshStoragePackCatalogFx.ts) | Fresh per-call reads admit all configured sources before direct S3 snapshot publication. |
 | [purgePackCatalogFx](fx/purgePackCatalogFx.ts) | CLI-only account authority purges exact published snapshot URLs after uploads settle. |
-| [catalog/refresh](../@routes/api/catalog/refresh.ts) | Root-only POST with live session, Origin, account budget and current role admission; no request-selected sources. |
+| [consumePackCatalogRefreshLimitFx](fx/consumePackCatalogRefreshLimitFx.ts) | One persisted anonymous request budget across all API instances: one attempt per five minutes. |
+| [catalog/refresh](../@routes/api/catalog/refresh.ts) | Open POST with its own global refresh budget; no session, role or request-selected sources. |
 | [createMyCatalogFx](../my/fx/createMyCatalogFx.ts) | Account-bound document presentation cache over exact source URLs, using native Effect caching with five-minute successful freshness. |
 | [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is public discovery data, never gameplay or entitlement authority. |
 
 These are behavior edges; `CatalogStorageSchema` is private runtime configuration.
 Hub consumes the public snapshot directly from each configured CDN root. The
-refresh command and Root-only API publication use separate private write bindings;
+refresh command and rate-limited API publication use separate private write bindings;
 Game retains its read-only keys and live session admission. [Cloud Game](../game-catalog/fx/createStorageGameDirectoryCatalogFx.ts) consumes
 the same trusted full packs directly, without serializing or storing the Hub projection.
 
@@ -49,9 +50,15 @@ reader, admits every source before any upload, writes one `catalog/games.json`
 per source, then requests exact URL purges. This is a manual snapshot: run it
 after deployment or other pack publication/removal. Failures exit; rerun the
 command. `POST /api/catalog/refresh` exposes the same fresh publication operation
-to the current Root account, using live session, Origin and request-budget admission.
-It accepts no source, account or storage configuration from the request. Role
-revocation and role-read failures reject before publication.
+without account admission. It accepts no source, account or storage configuration
+from the request. One atomic PostgreSQL UPSERT in the existing pre-auth `auth.rate`
+table admits one global attempt per five minutes across callers and API instances.
+The fixed `catalog/refresh` key allocates only one reusable row; IP headers and
+cookies cannot select another budget. Rejected requests return429 with
+`Retry-After: 300` before Bunny reads or writes and never extend the window.
+Publication failure or caller cancellation still consumes the admitted window.
+Unavailable limit persistence returns503 without publication. The direct operator
+CLI remains outside this public endpoint budget.
 
 Terraform supplies `SERAKKI_CATALOG_PUBLICATION_STORAGE` only to the API runtime.
 These write bindings exclude private user storage; the separate Game configuration

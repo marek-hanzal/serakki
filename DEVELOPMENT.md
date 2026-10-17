@@ -51,9 +51,9 @@ After the first deploy and whenever game packs change, run
 `argc game-catalog-refresh <workspace>` to read current storage, upload public
 per-source `catalog/games.json` and request exact purges. This command does not
 build or call Neon. It stops on failure; rerun it. Personal licenses remain live
-through the authenticated API. A live Root session can also call
-`POST /api/catalog/refresh`; it publishes the same JSONs without purge and uses
-the current CDN freshness. See [catalogue publication](infra/README.md#public-catalogue-publication).
+through the authenticated API. Open `POST /api/catalog/refresh` also publishes
+the same JSONs without purge. It admits one global attempt per five minutes,
+returns429 with `Retry-After: 300` for excess attempts and uses current CDN freshness. See [catalogue publication](infra/README.md#public-catalogue-publication).
 
 Build and run are explicit separate operations:
 

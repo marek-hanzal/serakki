@@ -15,6 +15,8 @@ owns the shared runtime and migration configuration. Better Auth generates its
 tables in the explicit `auth` schema with native UUID account and session IDs;
 application foreign keys reference `auth.user(id)`. Its `rate` table belongs to
 pre-auth HTTP admission, separately from the application's verified-user budget.
+The public catalogue refresh reuses one fixed `catalog/refresh` key there for its
+global five-minute request budget; no catalogue payload or new schema is stored.
 
 [`../database/type/Database.ts`](../database/type/Database.ts) owns the current
 typed query shape. [`../database/fx/withDatabaseTransactionFx.ts`](../database/fx/withDatabaseTransactionFx.ts)

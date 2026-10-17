@@ -1,42 +1,57 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { cloudUserRequestMiddleware } from "~/authentication/middleware/cloudAccountMiddleware";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
-import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
+import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import {
+	consumePackCatalogRefreshLimitFx,
+	packCatalogRefreshIntervalSeconds,
+} from "~/pack-catalog/fx/consumePackCatalogRefreshLimitFx";
 
-/** Global publication uses current Root membership and server-configured sources only. */
+const responseHeaders = {
+	"Cache-Control": "no-store",
+	"Referrer-Policy": "no-referrer",
+	"X-Content-Type-Options": "nosniff",
+};
+
+/** Anonymous requests share one persisted refresh budget; the request selects no source or account. */
 export const Route = createFileRoute("/api/catalog/refresh")({
 	server: {
-		middleware: [
-			cloudUserRequestMiddleware,
-		],
 		handlers: ({ createHandlers }) =>
 			createHandlers({
 				ANY: () =>
 					new Response(null, {
 						status: 405,
 						headers: {
+							...responseHeaders,
 							Allow: "POST",
 						},
 					}),
 				POST: {
-					handler: async ({ request, context: { cloud, user } }) => {
+					handler: async ({ request }) => {
 						const result = await cloudRuntime.runPromise(
-							readUserRolesFx({
-								database: cloud.database,
-								user: user.id,
-							}).pipe(
-								Effect.flatMap((roles) =>
-									roles.includes("root")
-										? cloud.refreshPackCatalogFx
-										: Effect.fail(
-												new Response("Root role is required.", {
-													status: 403,
-												}),
-											),
-								),
-								Effect.result,
-							),
+							Effect.gen(function* () {
+								const cloud = yield* CloudBackend;
+								if (!cloud.databaseConfigured)
+									return yield* Effect.fail(
+										new Error("Request admission is unavailable."),
+									);
+								const allowed = yield* consumePackCatalogRefreshLimitFx(
+									cloud.database,
+								);
+								if (!allowed)
+									return yield* Effect.fail(
+										new Response("Too many catalog refresh requests.", {
+											status: 429,
+											headers: {
+												...responseHeaders,
+												"Retry-After": String(
+													packCatalogRefreshIntervalSeconds,
+												),
+											},
+										}),
+									);
+								return yield* cloud.refreshPackCatalogFx;
+							}).pipe(Effect.result),
 							{
 								signal: request.signal,
 							},
@@ -46,15 +61,14 @@ export const Route = createFileRoute("/api/catalog/refresh")({
 								? result.failure
 								: new Response("Catalog refresh is unavailable.", {
 										status: 503,
+										headers: responseHeaders,
 									});
 						return Response.json(
 							{
 								urls: result.success,
 							},
 							{
-								headers: {
-									"X-Content-Type-Options": "nosniff",
-								},
+								headers: responseHeaders,
 							},
 						);
 					},
