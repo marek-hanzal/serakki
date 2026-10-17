@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useBearArtworkController } from "~/site-home/ui/useBearArtworkController";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
@@ -12,7 +12,7 @@ export function MobileBear() {
 			className="drop-shadow-[0_14px_28px_color-mix(in_srgb,var(--color-accent)_12.549%,transparent)] absolute w-[94%] h-[94%] right-[-3%] top-0 rotate-[7deg]"
 			data-ui="MobileBear"
 		>
-			<motion.div
+			<m.div
 				className="absolute inset-0"
 				data-ui-pose="healthy"
 				style={{
@@ -27,8 +27,8 @@ export function MobileBear() {
 					alt=""
 					className="object-contain w-full h-full"
 				/>
-			</motion.div>
-			<motion.div
+			</m.div>
+			<m.div
 				className="absolute inset-0"
 				data-ui-pose="corrupted"
 				style={{
@@ -44,7 +44,7 @@ export function MobileBear() {
 					onReadyFn={markLoadedFn}
 					className="object-contain w-full h-full"
 				/>
-			</motion.div>
+			</m.div>
 		</div>
 	);
 }

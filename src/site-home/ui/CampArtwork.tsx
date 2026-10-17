@@ -1,10 +1,10 @@
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { motion } from "motion/react";
+import { create } from "motion/react-m";
 import { useCampArtworkController } from "~/site-home/ui/useCampArtworkController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 
-const MotionArtworkImage = motion.create(ArtworkImage);
+const MotionArtworkImage = create(ArtworkImage);
 
 /** Local wall-clock lighting ends when the camp yields to its next scroll illustration. */
 export function CampArtwork() {

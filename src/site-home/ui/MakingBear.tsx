@@ -1,9 +1,9 @@
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { motion } from "motion/react";
+import { create } from "motion/react-m";
 import { useBearArtworkController } from "~/site-home/ui/useBearArtworkController";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 
-const MotionArtworkImage = motion.create(ArtworkImage);
+const MotionArtworkImage = create(ArtworkImage);
 
 /** A successful cure blends out scroll-driven corruption for this document visit. */
 export function MakingBear({ healed }: { readonly healed: boolean }) {

@@ -2,6 +2,7 @@ import { Hydrate } from "@tanstack/react-start";
 import { lazyRouteComponent, useHydrated } from "@tanstack/react-router";
 import { media } from "@tanstack/react-start/hydration";
 import { useState } from "react";
+import { domAnimation, LazyMotion } from "motion/react";
 import { useHomeFragmentNavigation } from "~/site-home/ui/useHomeFragmentNavigation";
 import {
 	desktopMediaQuery,
@@ -19,33 +20,38 @@ export function Home(props: useHomeFragmentNavigation.Props) {
 	const hydrated = useHydrated();
 	const [hydrateDocument] = useState(() => !hydrated);
 	return (
-		<div
-			className="home overflow-x-clip"
-			data-ui="Home"
+		<LazyMotion
+			features={domAnimation}
+			strict
 		>
-			{hydrateDocument ? (
-				<>
-					<div className="hidden min-[1280px]:block">
-						<Hydrate
-							when={media(desktopMediaQuery)}
-							split={false}
-						>
-							<LazyDesktopHome />
-						</Hydrate>
-					</div>
-					<div className="min-[1280px]:hidden">
-						<Hydrate
-							when={media(mobileMediaQuery)}
-							split={false}
-						>
-							<LazyMobileHome />
-						</Hydrate>
-					</div>
-				</>
-			) : (
-				<NavigatedHome />
-			)}
-		</div>
+			<div
+				className="home overflow-x-clip"
+				data-ui="Home"
+			>
+				{hydrateDocument ? (
+					<>
+						<div className="hidden min-[1280px]:block">
+							<Hydrate
+								when={media(desktopMediaQuery)}
+								split={false}
+							>
+								<LazyDesktopHome />
+							</Hydrate>
+						</div>
+						<div className="min-[1280px]:hidden">
+							<Hydrate
+								when={media(mobileMediaQuery)}
+								split={false}
+							>
+								<LazyMobileHome />
+							</Hydrate>
+						</div>
+					</>
+				) : (
+					<NavigatedHome />
+				)}
+			</div>
+		</LazyMotion>
 	);
 }
 

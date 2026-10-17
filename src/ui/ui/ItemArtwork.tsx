@@ -1,6 +1,7 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { motion } from "motion/react";
+import { domAnimation, LazyMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { twMerge } from "tailwind-merge";
 import { match } from "ts-pattern";
 import type { ComponentProps } from "react";
@@ -87,10 +88,13 @@ export const ItemArtwork = ({
 				{colorFraction === undefined ? (
 					artwork
 				) : (
-					<>
+					<LazyMotion
+						features={domAnimation}
+						strict
+					>
 						{/* Complementary masks add premultiplied color and alpha without doubling translucent pixels.
                         Shadow belongs to the artwork composition, outside both masks and inside any caller frame. */}
-						<motion.span
+						<m.span
 							className="absolute inset-0 grayscale"
 							initial={false}
 							animate={{
@@ -102,8 +106,8 @@ export const ItemArtwork = ({
 							}}
 						>
 							{artwork}
-						</motion.span>
-						<motion.span
+						</m.span>
+						<m.span
 							className="pointer-events-none absolute inset-0 z-20 mix-blend-plus-lighter"
 							initial={false}
 							animate={{
@@ -115,8 +119,8 @@ export const ItemArtwork = ({
 							}}
 						>
 							{artwork}
-						</motion.span>
-					</>
+						</m.span>
+					</LazyMotion>
 				)}
 			</span>
 		</span>
