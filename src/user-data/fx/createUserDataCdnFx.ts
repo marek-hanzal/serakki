@@ -1,9 +1,9 @@
-import { createHmac } from "node:crypto";
-import { Clock, Effect } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 import { readUserDataPrefixFn } from "~/user-data/fn/readUserDataPrefixFn";
 import { UserDataAccessError } from "~/user-data/error/UserDataAccessError";
 import type { UserDataCdn } from "~/user-data/service/UserDataCdn";
+import { issueBunnyDirectoryAccessFx } from "~/resource-delivery/fx/issueBunnyDirectoryAccessFx";
 
 const configurationSchema = z.strictObject({
 	origin: z.url().refine((value) => {
@@ -42,18 +42,11 @@ export const createUserDataCdnFx = Effect.fn("createUserDataCdnFx")(function* (p
 						reason: "identity",
 					}),
 				);
-			const prefix = `/${storagePrefix}`;
-			const expiresAt = Math.floor((yield* Clock.currentTimeMillis) / 1000) + 3600;
-			// Bunny signs raw parameter values; encoding belongs only to the delivered URL.
-			const signature = createHmac("sha256", configuration.data.key)
-				.update(`${prefix}${expiresAt}token_path=${prefix}`)
-				.digest("base64url");
-			const origin = new URL(configuration.data.origin).origin;
-			return {
-				baseUrl: `${origin}/bcdn_token=HS256-${signature}&token_path=${encodeURIComponent(prefix)}&expires=${expiresAt}${prefix}`,
-				prefix,
-				expiresAt,
-			};
+			return yield* issueBunnyDirectoryAccessFx({
+				origin: new URL(configuration.data.origin).origin,
+				key: configuration.data.key,
+				prefix: `/${storagePrefix}`,
+			});
 		}),
 	};
 	return service;

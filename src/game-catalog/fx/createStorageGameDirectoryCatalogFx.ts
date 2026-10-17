@@ -5,6 +5,7 @@ import type { GameDirectoryFileSchema } from "../schema/GameDirectoryFileSchema"
 import type { GameBackend } from "../service/GameBackend";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
+import { issueBunnyDirectoryAccessFx } from "~/resource-delivery/fx/issueBunnyDirectoryAccessFx";
 
 const defaultGameSchema = z.strictObject({
 	source: z.url(),
@@ -15,6 +16,10 @@ export namespace createStorageGameDirectoryCatalogFx {
 	export interface Props {
 		readonly storage: StoragePackCatalog;
 		readonly defaultGame?: unknown;
+		readonly premium?: {
+			readonly origin: string;
+			readonly key: string | undefined;
+		};
 	}
 }
 
@@ -22,6 +27,7 @@ const describeGameFn = (
 	entry: StoragePackCatalog.Pack,
 	source: string,
 	selected: z.infer<typeof defaultGameSchema> | undefined,
+	deliveryPackUrl: string,
 ) => {
 	const { pack, hash, packUrl } = entry;
 	const icon = pack.resources.find(
@@ -39,7 +45,7 @@ const describeGameFn = (
 		...(icon === undefined
 			? {}
 			: {
-					iconUrl: readHostedResourceUrlFn(packUrl, icon),
+					iconUrl: readHostedResourceUrlFn(deliveryPackUrl, icon),
 				}),
 		version: pack.version,
 		serakki: pack.serakki,
@@ -51,14 +57,25 @@ const describeGameFn = (
 		resources: pack.resources.map((resource) => ({
 			uid: resource.uid,
 			type: resource.type,
-			url: readHostedResourceUrlFn(packUrl, resource),
+			url: readHostedResourceUrlFn(deliveryPackUrl, resource),
 		})),
 	};
 };
 
 /** Game consumes current trusted S3 packs; no build snapshot or SQL projection exists. */
 export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameDirectoryCatalogFx")(
-	function* ({ storage, defaultGame }: createStorageGameDirectoryCatalogFx.Props) {
+	function* ({ storage, defaultGame, premium }: createStorageGameDirectoryCatalogFx.Props) {
+		const premiumSource = yield* Effect.try(() => {
+			if (premium === undefined) return undefined;
+			const url = new URL(premium.origin);
+			if (!storage.sources.includes(url.href))
+				throw new Error("Premium CDN requires a configured storage source.");
+			return {
+				url: url.href,
+				origin: url.origin,
+				key: premium.key,
+			};
+		});
 		const selected = yield* Effect.try(() => {
 			if (defaultGame === undefined) return undefined;
 			const value = defaultGameSchema.parse(defaultGame);
@@ -70,6 +87,22 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 				projectId: value.projectId,
 			};
 		});
+		const describeGameFx = (entry: StoragePackCatalog.Pack, source: string) =>
+			Effect.gen(function* () {
+				let deliveryPackUrl = entry.packUrl;
+				if (premiumSource !== undefined && source === premiumSource.url) {
+					if (!premiumSource.key)
+						return yield* Effect.fail(new Error("Premium CDN signing is unavailable."));
+					const directory = new URL(".", entry.packUrl);
+					const access = yield* issueBunnyDirectoryAccessFx({
+						origin: premiumSource.origin,
+						key: premiumSource.key,
+						prefix: directory.pathname,
+					});
+					deliveryPackUrl = `${access.baseUrl}pack.json`;
+				}
+				return describeGameFn(entry, source, selected, deliveryPackUrl);
+			});
 		const readCurrentFx = Effect.gen(function* () {
 			const sources = yield* Effect.forEach(storage.sources, storage.readSourceFx, {
 				concurrency: 3,
@@ -85,7 +118,7 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 							),
 						);
 					ids.add(entry.pack.projectId);
-					games.push(describeGameFn(entry, source.url, selected));
+					games.push(yield* describeGameFx(entry, source.url));
 				}
 			}
 			return games;
@@ -103,10 +136,10 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 							storage
 								.readProjectFx(source, id)
 								.pipe(
-									Effect.map((entry) =>
+									Effect.flatMap((entry) =>
 										entry === undefined
-											? undefined
-											: describeGameFn(entry, source, selected),
+											? Effect.succeed(undefined)
+											: describeGameFx(entry, source),
 									),
 								),
 						{

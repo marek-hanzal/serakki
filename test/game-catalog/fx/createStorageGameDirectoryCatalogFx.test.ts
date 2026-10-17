@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import { Effect, Exit, Scope } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -56,6 +56,10 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
 			storage,
+			premium: {
+				origin: "https://premium.example.test",
+				key: "fixture-cdn-key",
+			},
 			defaultGame: {
 				source: "https://premium.example.test",
 				projectId: id,
@@ -73,13 +77,25 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 	expect(installed).toMatchObject({
 		...first[0],
 		config: pack.config,
-		resources: [
-			{
-				uid: "hero",
-				type: "image",
-				url: `https://premium.example.test/${encodeURIComponent(stem)}/assets/${"a".repeat(64)}.avif`,
-			},
-		],
+	});
+	const mediaUrl = new URL(installed!.resources![0]!.url);
+	const prefix = `/${encodeURIComponent(stem)}/`;
+	const parameters = new URLSearchParams(mediaUrl.pathname.split("/")[1]);
+	const expiresAt = Number(parameters.get("expires"));
+	expect(parameters.get("token_path")).toBe(prefix);
+	expect(expiresAt).toBeGreaterThan(Math.floor(Date.now() / 1000) + 3590);
+	expect(expiresAt).toBeLessThanOrEqual(Math.floor(Date.now() / 1000) + 3600);
+	expect(parameters.get("bcdn_token")).toBe(
+		`HS256-${createHmac("sha256", "fixture-cdn-key")
+			.update(`${prefix}${expiresAt}token_path=${prefix}`)
+			.digest("base64url")}`,
+	);
+	expect(mediaUrl.pathname.endsWith(`${prefix}assets/${"a".repeat(64)}.avif`)).toBe(true);
+	expect(installed?.filename).toBe(`https://premium.example.test${prefix}pack.json`);
+	expect(installed?.resources).toHaveLength(1);
+	expect(installed?.resources?.[0]).toMatchObject({
+		uid: "hero",
+		type: "image",
 	});
 	expect(fetchFn).not.toHaveBeenCalled();
 	fixture.files.set(

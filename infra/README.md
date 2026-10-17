@@ -119,7 +119,11 @@ The key stays in private Terraform state and the API runtime, never public
 outputs, builds, local publication admission or Portless. Web preview loads
 it only inside its application child. Premium also blocks its root path and leaves token IP binding
 disabled. Directory scope belongs to each signed token, not a Terraform resource
-per license. Permanent serapack ownership is read directly from Stripe; SQL stores only
+per license. Cloud Game uses that key to issue one-hour read grants for the
+exact acquired project directory; path-based tokens survive relative image and
+audio URL resolution. The browser receives only those expiring URLs. Public Hub
+cards and immutable published packs retain their ordinary URLs.
+Permanent serapack ownership is read directly from Stripe; SQL stores only
 the account-to-Customer association, without license assignments or windows.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
 already exposes the needed settings and sensitive key;

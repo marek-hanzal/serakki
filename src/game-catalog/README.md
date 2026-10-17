@@ -44,6 +44,15 @@ writer major and canonical encoded project identity, then derive the descriptor,
 actual byte hash and contained immutable media URLs. They do not repeat full schema,
 semantic config or resource-reference validation. Premium manifest reads use private
 S3 credentials rather than an anonymous request to its protected CDN.
+For the explicitly configured Premium origin, Game acquisition signs one exact
+project directory for one hour through `issueBunnyDirectoryAccessFx`. Its token
+lives in the media URL path, so image and audio requests retain it. The canonical
+manifest filename, pack identity and content hash remain unsigned identities;
+Hub snapshots and published packs never contain these temporary grants. Missing
+Premium signing configuration rejects protected acquisition instead of returning
+an unsigned media URL. Public and Community delivery remain ordinary CDN URLs.
+A later Game acquisition issues fresh access; open sessions retain their acquired
+media URLs and do not run a signing timer.
 
 `SERAKKI_DEFAULT_GAME` optionally supplies the exact `{ source, projectId }` pair;
 its source must be an operator-configured origin. A different project cannot

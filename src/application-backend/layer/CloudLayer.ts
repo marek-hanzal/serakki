@@ -151,6 +151,13 @@ export const CloudLayer = Layer.effectContext(
 		} satisfies StoragePackCatalog;
 		const games = yield* createStorageGameDirectoryCatalogFx({
 			storage: catalog,
+			premium:
+				env.SERAKKI_PREMIUM_ORIGIN === undefined
+					? undefined
+					: {
+							origin: env.SERAKKI_PREMIUM_ORIGIN,
+							key: env.SERAKKI_PREMIUM_KEY,
+						},
 			defaultGame: yield* Effect.try(() => {
 				const value = env.SERAKKI_DEFAULT_GAME;
 				return value === undefined ? undefined : JSON.parse(value);
