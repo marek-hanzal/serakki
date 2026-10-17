@@ -1,6 +1,7 @@
 import { ChevronDown, Info } from "lucide-react";
 import { cloneElement, type ReactNode } from "react";
 
+import { segmentedControlClassName } from "~/ui/constant/SegmentedControlClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { ActionMenu, type ActionMenuOption } from "~/ui/ui/ActionMenu";
@@ -22,8 +23,13 @@ export const EditorBooleanToggleGroup = ({
 	readonly options: ReadonlyArray<EditorBooleanToggleGroupOption>;
 }) => (
 	<div
-		className="ak-segmented-control inline-flex h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] w-fit max-w-full min-w-0 self-start overflow-x-auto rounded-lg bg-canvas/70"
-		data-ui="EditorBooleanToggleGroup"
+		className={`${segmentedControlClassName.frame} inline-flex w-fit max-w-full self-start ${segmentedControlClassName.frameSize.default}`}
+		{...readDataUiFn({
+			dataUi: "EditorBooleanToggleGroup",
+			state: {
+				invalid: false,
+			},
+		})}
 	>
 		{options.map((option, optionIndex) => {
 			const overlapClassName = optionIndex === 0 ? "" : "-ml-px";
@@ -31,7 +37,7 @@ export const EditorBooleanToggleGroup = ({
 				<button
 					key={option.value}
 					type="button"
-					className={`ak-segmented-option relative inline-flex h-full min-h-0 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-none border px-3 py-0 text-sm font-semibold ${overlapClassName} ${optionIndex === 0 ? "rounded-l-md" : ""} ${optionIndex === options.length - 1 ? "rounded-r-md" : ""}`}
+					className={`${segmentedControlClassName.option} ${segmentedControlClassName.optionSize.default} ${overlapClassName} ${optionIndex === 0 ? "rounded-l-md" : ""} ${optionIndex === options.length - 1 ? "rounded-r-md" : ""}`}
 					onClick={
 						option.menuOptions === undefined
 							? () => option.onChangeFn(!option.selected)
