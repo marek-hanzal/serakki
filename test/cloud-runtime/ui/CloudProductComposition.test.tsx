@@ -60,7 +60,7 @@ vi.mock("~/my/style/my.css?url", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("admits one cloud host and mounts real translated Editor and Game settings across dashboard navigation with persisted preferences", async () => {
+it("defers persisted preferences until product entry and shares them across real Editor, Game and dashboard navigation", async () => {
 	Reflect.deleteProperty(window, "serakki");
 	const scrollTo = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTo");
 	Object.defineProperty(Element.prototype, "scrollTo", {
@@ -124,8 +124,8 @@ it("admits one cloud host and mounts real translated Editor and Game settings ac
 			);
 		});
 		await waitForViewFn("My");
-		expect(RendererAtomRegistry.get(SoundSettingsAtom)).toEqual(sound);
-		expect(RendererAtomRegistry.get(CheatAvailabilityAtom)).toBe(true);
+		expect(soundReadFn).not.toHaveBeenCalled();
+		expect(cheatReadFn).not.toHaveBeenCalled();
 		expect(RendererAtomRegistry.get(RendererLifecycleOwnerAtom)).toBe(lifecycle);
 		await act(async () => {
 			await router.navigate({
@@ -140,6 +140,10 @@ it("admits one cloud host and mounts real translated Editor and Game settings ac
 		});
 		await waitForViewFn("EditorShell");
 		await waitForViewFn("EditorItemForm");
+		expect(RendererAtomRegistry.get(SoundSettingsAtom)).toEqual(sound);
+		expect(RendererAtomRegistry.get(CheatAvailabilityAtom)).toBe(true);
+		expect(soundReadFn).toHaveBeenCalledOnce();
+		expect(cheatReadFn).toHaveBeenCalledOnce();
 		await act(async () => {
 			await router.navigate({
 				to: "/my/game/$packageId/settings",

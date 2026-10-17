@@ -87,6 +87,7 @@ it.each([
 		component: Outlet,
 	});
 	router.routesById["/my/game"].update({
+		beforeLoad: undefined,
 		component: Outlet,
 	});
 	const rootOptions = {
@@ -176,6 +177,7 @@ it("replaces the default entry with typed package params and preserves the one-s
 		component: Outlet,
 	});
 	router.routesById["/my/game"].update({
+		beforeLoad: undefined,
 		component: Outlet,
 	});
 	const rootOptions = {

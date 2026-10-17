@@ -1,4 +1,4 @@
-import { Effect, Layer, Scope } from "effect";
+import { Effect, Fiber, Layer, Scope } from "effect";
 import { z } from "zod";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
@@ -10,6 +10,7 @@ import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 import { CloudRendererLayer } from "~/cloud-runtime/layer/CloudRendererLayer";
 import { bootstrapHostedGameFx } from "~/cloud-game/fx/bootstrapHostedGameFx";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
+import { bootstrapRendererLifecycleFx } from "~/application-runtime/fx/bootstrapRendererLifecycleFx";
 import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 
 /** Admission selects one document host; later cloud routes borrow the exact account and runtime. */
@@ -20,10 +21,22 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 	readonly context: RootContext;
 	readonly router: AnyRouter;
 }) {
+	// Game and Studio share one lazy producer; route cancellation retires only its waiter.
+	const cloudPreferencesFx = (yield* Effect.cached(
+		Effect.forkIn(
+			Effect.promise((signal) =>
+				RendererRuntime.runPromise(bootstrapHostedGameFx(), {
+					signal,
+				}),
+			),
+			context.documentScope,
+		),
+	)).pipe(Effect.flatMap(Fiber.join));
 	if (RendererRuntime.isInstalledFn())
 		return {
 			cloudAuth: yield* Effect.promise(() => RendererRuntime.runPromise(CloudAccount)),
 			rendererRuntime: router.options.context.rendererRuntime,
+			cloudPreferencesFx,
 		};
 	const scope = yield* Scope.fork(context.documentScope);
 	const auth = yield* createBrowserAuthFx({
@@ -70,7 +83,7 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 						...navigator.languages,
 					],
 				});
-				yield* bootstrapHostedGameFx();
+				yield* bootstrapRendererLifecycleFx();
 			}),
 			{
 				signal,
@@ -85,5 +98,6 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 	return {
 		cloudAuth: auth,
 		rendererRuntime,
+		cloudPreferencesFx,
 	};
 });

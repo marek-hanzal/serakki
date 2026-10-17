@@ -35,6 +35,7 @@ it("preserves exact native parent identities through deep entry, reload and type
 			component: Outlet,
 		});
 		router.routesById["/my/game"].update({
+			beforeLoad: undefined,
 			component: Outlet,
 		});
 		router.update({

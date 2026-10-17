@@ -13,6 +13,7 @@ const probes = vi.hoisted<{
 	editorDemoFx?: RootContext["editorDemoActivationFx"];
 	installed: boolean;
 	authFx?: Effect.Effect<BrowserAuth, unknown>;
+	preferencesFx?: Effect.Effect<void>;
 	authCreateFn?: typeof import("~/authentication/fx/createBrowserAuthFx").createBrowserAuthFx;
 	requestLoginFn?: (props: { readonly returnToCurrent: boolean }) => void;
 	cloudFn: ReturnType<typeof vi.fn<() => void>>;
@@ -59,7 +60,10 @@ vi.mock("~/renderer-bootstrap/ui/activateEditorDemoDocumentFx", () => ({
 	},
 }));
 vi.mock("~/cloud-game/fx/bootstrapHostedGameFx", () => ({
-	bootstrapHostedGameFx: () => Effect.void,
+	bootstrapHostedGameFx: () => probes.preferencesFx ?? Effect.void,
+}));
+vi.mock("~/application-runtime/fx/bootstrapRendererLifecycleFx", () => ({
+	bootstrapRendererLifecycleFx: () => Effect.void,
 }));
 vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
 	authSessionFn: async ({ fetch: fetchFn }: { fetch: typeof fetch }) => {
@@ -117,6 +121,7 @@ beforeEach(() => {
 	probes.requestLoginFn = undefined;
 	probes.installed = false;
 	probes.authCreateFn = undefined;
+	probes.preferencesFx = undefined;
 });
 
 it.each([
@@ -132,6 +137,7 @@ it.each([
 		const retiredFn = vi.fn();
 		const output = {
 			cloudAuth: auth,
+			cloudPreferencesFx: Effect.void,
 			demoProjectId: "cloud.project",
 			rendererRuntime: RendererRuntime,
 		};
@@ -201,6 +207,7 @@ it("document retirement interrupts pending activation and never installs its lat
 		Effect.andThen(Effect.sync(installFn)),
 		Effect.as({
 			cloudAuth: auth,
+			cloudPreferencesFx: Effect.void,
 			rendererRuntime: RendererRuntime,
 		}),
 		Effect.onInterrupt(() => Effect.sync(interruptedFn)),
@@ -220,6 +227,125 @@ it("document retirement interrupts pending activation and never installs its lat
 	expect(interruptedFn).toHaveBeenCalledOnce();
 	expect(installFn).not.toHaveBeenCalled();
 	router.history.destroy();
+});
+
+it.each([
+	{
+		pathname: "/my/game/cloud-game/settings",
+		routeId: "/my/game/$packageId",
+	},
+	{
+		pathname: "/my/studio/cloud.project/notes",
+		routeId: "/my/studio/$projectId",
+	},
+] as const)("awaits lazy preferences before loading $routeId", async ({ pathname, routeId }) => {
+	const scope = Scope.makeUnsafe();
+	const started = Deferred.makeUnsafe<void>();
+	const ready = Deferred.makeUnsafe<void>();
+	const readFn = vi.fn();
+	probes.authFx = Effect.succeed(auth);
+	probes.preferencesFx = Effect.sync(readFn).pipe(
+		Effect.andThen(Deferred.succeed(started, undefined)),
+		Effect.andThen(Deferred.await(ready)),
+	);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	probes.cloudFx = activateCloudDocumentFx({
+		context: router.options.context,
+		router,
+	});
+	const childFn = vi.fn();
+	const loader = router.routesById[routeId].options.loader;
+	router.routesById[routeId].options.loader = childFn;
+	router.update({
+		context: router.options.context,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/dashboard",
+			],
+		}),
+	});
+	try {
+		await router.load();
+		expect(readFn).not.toHaveBeenCalled();
+		router.history.replace(pathname);
+		const loading = router.load();
+		await Effect.runPromise(Deferred.await(started));
+		expect(childFn).not.toHaveBeenCalled();
+		const admitted = await Effect.runPromise(router.options.context.cloudActivationFx);
+		const controller = new AbortController();
+		const cancelledWaiter = Effect.runPromiseExit(admitted.cloudPreferencesFx, {
+			signal: controller.signal,
+		});
+		controller.abort();
+		expect(Exit.isFailure(await cancelledWaiter)).toBe(true);
+		Effect.runSync(Deferred.succeed(ready, undefined));
+		await loading;
+		expect(childFn).toHaveBeenCalledOnce();
+		await Effect.runPromise(admitted.cloudPreferencesFx);
+		expect(readFn).toHaveBeenCalledOnce();
+	} finally {
+		Effect.runSync(Deferred.succeed(ready, undefined));
+		router.routesById[routeId].options.loader = loader;
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+	}
+});
+
+it("document retirement interrupts the shared preference producer and suppresses late publication", async () => {
+	const scope = Scope.makeUnsafe();
+	const started = Deferred.makeUnsafe<void>();
+	const publishedFn = vi.fn();
+	const interruptedFn = vi.fn();
+	let completeFn: (() => void) | undefined;
+	probes.authFx = Effect.succeed(auth);
+	probes.preferencesFx = Deferred.succeed(started, undefined).pipe(
+		Effect.andThen(
+			Effect.promise(
+				() =>
+					new Promise<void>((resolveFn) => {
+						completeFn = resolveFn;
+					}),
+			),
+		),
+		Effect.andThen(Effect.sync(publishedFn)),
+		Effect.onInterrupt(() => Effect.sync(interruptedFn)),
+	);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	try {
+		const admitted = await Effect.runPromise(
+			activateCloudDocumentFx({
+				context: router.options.context,
+				router,
+			}),
+		);
+		const waiting = Effect.runPromiseExit(admitted.cloudPreferencesFx);
+		await Effect.runPromise(Deferred.await(started));
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		expect(Exit.isFailure(await waiting)).toBe(true);
+		completeFn?.();
+		await Promise.resolve();
+		expect(interruptedFn).toHaveBeenCalledOnce();
+		expect(publishedFn).not.toHaveBeenCalled();
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+	}
 });
 
 it("suppresses a late authentication redirect after the admitted cloud route has retired to a public page", async () => {

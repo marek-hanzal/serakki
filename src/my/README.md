@@ -12,6 +12,12 @@ capability through React Context and never enters serialized route data.
 Dashboard, Game and Studio share that identity during same-document navigation.
 Retirement interrupts pending requests and discards their late results.
 
+Hub admission publishes the document lifecycle without reading private sound or
+cheat preferences. Game and Studio await one lazy, document-owned preference
+bootstrap before their routes load or mount. Navigation interrupts only the
+waiter; the shared read settles for later product entries and retires with the
+document.
+
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
 `/my/dashboard`, `/my/dashboard/games` and `/my/dashboard/catalog`; its account

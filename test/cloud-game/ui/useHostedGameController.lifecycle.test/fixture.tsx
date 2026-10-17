@@ -49,6 +49,7 @@ export const mountGameRouteFn = async (returnToMyFn: () => void = () => undefine
 		component: Outlet,
 	});
 	router.routesById["/my/game"].update({
+		beforeLoad: undefined,
 		component: Outlet,
 	});
 	const rootOptions = {

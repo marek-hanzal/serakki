@@ -12,6 +12,7 @@ export interface RootContext {
 		{
 			readonly cloudAuth: BrowserAuth;
 			readonly rendererRuntime: RootContext["rendererRuntime"];
+			readonly cloudPreferencesFx: Effect.Effect<void, unknown>;
 		},
 		unknown
 	>;

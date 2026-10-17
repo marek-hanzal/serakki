@@ -24,6 +24,7 @@ export const Route = createFileRoute("/my")({
 	}): Promise<{
 		readonly cloudAuth: BrowserAuth;
 		readonly rendererRuntime: RootContext["rendererRuntime"];
+		readonly cloudPreferencesFx: Effect.Effect<void, unknown>;
 	}> => {
 		const exit = await Effect.runPromiseExit(context.cloudActivationFx, {
 			signal: abortController.signal,
