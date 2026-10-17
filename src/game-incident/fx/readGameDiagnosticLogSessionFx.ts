@@ -1,11 +1,11 @@
-import { Effect, FileSystem, Option } from "effect";
+import { Effect, FileSystem } from "effect";
 import { join } from "node:path";
 
 import { parseGameDiagnosticLogLineFn } from "~/game-incident/fn/parseGameDiagnosticLogLineFn";
 import { readGameDiagnosticSessionFn } from "~/game-incident/fn/readGameDiagnosticSessionFn";
 import type { GameDiagnosticLogRecord } from "~/game-incident/type/GameDiagnosticLogRecord";
 import type { GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSession";
-import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
+import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
 
 const readDiagnosticLogPathsFx = Effect.fn("readDiagnosticLogPathsFx")(function* (input: string) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -19,35 +19,27 @@ const readDiagnosticLogPathsFx = Effect.fn("readDiagnosticLogPathsFx")(function*
 	if (info.type !== "Directory") {
 		return yield* Effect.fail(new Error("Diagnostic input is not a file or directory."));
 	}
-	const candidates = (yield* fileSystem
-		.readDirectory(input)
-		.pipe(
-			Effect.mapError(() => new Error("Could not list the diagnostic input directory.")),
-		)).filter(
-		(filename) =>
-			filename === DiagnosticLogFiles.session ||
-			filename.startsWith(`${DiagnosticLogFiles.session}.`),
+	const filenames = new Set(
+		yield* fileSystem
+			.readDirectory(input)
+			.pipe(
+				Effect.mapError(() => new Error("Could not list the diagnostic input directory.")),
+			),
 	);
-	const dated = yield* Effect.forEach(candidates, (filename) =>
-		Effect.map(
-			fileSystem
-				.stat(join(input, filename))
-				.pipe(Effect.mapError(() => new Error("Could not inspect a diagnostic log file."))),
-			(info) => ({
-				filename,
-				mtime: Option.match(info.mtime, {
-					onNone: () => 0,
-					onSome: (mtime) => mtime.getTime(),
-				}),
-			}),
-		),
-	);
-	const paths = dated
-		.sort(
-			(left, right) =>
-				left.mtime - right.mtime || left.filename.localeCompare(right.filename),
-		)
-		.map(({ filename }) => join(input, filename));
+	// Copying or republishing an archive changes its mtime; rotation numbers own chronology.
+	const paths = Array.from(
+		{
+			length: DiagnosticLogMaxArchives + 1,
+		},
+		(_, index) => {
+			const archive = DiagnosticLogMaxArchives - index;
+			return archive === 0
+				? DiagnosticLogFiles.session
+				: `${DiagnosticLogFiles.session}.${archive}`;
+		},
+	)
+		.filter((filename) => filenames.has(filename))
+		.map((filename) => join(input, filename));
 	if (paths.length === 0) {
 		return yield* Effect.fail(
 			new Error("No diagnostic JSONL files were found in the diagnostic input."),

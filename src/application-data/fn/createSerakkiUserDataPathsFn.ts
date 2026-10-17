@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
 
 /** Canonical filesystem paths below the selected Serakki data root. */
 export interface SerakkiUserDataPaths {
@@ -25,7 +26,7 @@ export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths
 	const editorRoot = join(root, "editor");
 	return {
 		root,
-		diagnostics: join(root, "diagnostics"),
+		diagnostics: join(root, DiagnosticLogFiles.directory),
 		game: {
 			root: gameRoot,
 			games: join(gameRoot, "games"),

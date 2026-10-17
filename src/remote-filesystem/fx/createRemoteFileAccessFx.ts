@@ -3,6 +3,7 @@ import type { BackendConnection } from "~/backend-connection/service/BackendConn
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 import { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
+import { readRelatedGameFileRequestsFn } from "~/user-data/fn/readRelatedGameFileRequestsFn";
 import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
 
 /** Covers the full ninety-second read retry budget plus transfer admission slack. */
@@ -80,52 +81,68 @@ export const createRemoteFileAccessFx = Effect.fn("createRemoteFileAccessFx")(fu
 			timeToLive: (result) => (Exit.isSuccess(result) ? result.value.timeToLiveMs : 0),
 		},
 	);
+	const signFilesFx = (inputs: readonly RemoteFileRequestSchema.Type[]) =>
+		gate.withPermits(1)(
+			Effect.gen(function* () {
+				yield* connection.readyFx;
+				const expanded = [
+					...inputs,
+				];
+				const keys = new Set(inputs.map(readCacheKeyFn));
+				for (const input of inputs) {
+					for (const related of readRelatedGameFileRequestsFn(input)) {
+						const key = readCacheKeyFn(related);
+						if (key === undefined || keys.has(key)) continue;
+						keys.add(key);
+						expanded.push(related);
+					}
+				}
+				const entries = yield* Effect.forEach(expanded, (input) =>
+					Effect.gen(function* () {
+						const key = readCacheKeyFn(input);
+						const cached =
+							key === undefined ? Option.none() : yield* Cache.getOption(cache, key);
+						return {
+							input,
+							key,
+							access: Option.getOrUndefined(cached)?.access,
+						};
+					}),
+				);
+				const missing = entries.filter((entry) => entry.access === undefined);
+				for (let offset = 0; offset < missing.length; offset += 64) {
+					const chunk = missing.slice(offset, offset + 64);
+					const accesses = yield* requestFx(chunk.map((entry) => entry.input));
+					for (const [index, entry] of chunk.entries()) {
+						entry.access = accesses[index];
+						if (entry.key !== undefined)
+							yield* Cache.set(cache, entry.key, yield* entryFx(accesses[index]));
+					}
+				}
+				return yield* Effect.try(() =>
+					entries.slice(0, inputs.length).map((entry) => {
+						if (entry.access === undefined)
+							throw new Error("Missing remote file grant.");
+						return entry.access;
+					}),
+				);
+			}),
+		);
 	return {
 		signFx: (input) =>
-			gate.withPermits(1)(
-				Effect.gen(function* () {
-					yield* connection.readyFx;
-					const key = readCacheKeyFn(input);
-					if (key !== undefined) return (yield* Cache.get(cache, key)).access;
-					return (yield* requestFx(input))[0];
-				}),
-			),
-		signFilesFx: (inputs) =>
-			gate.withPermits(1)(
-				Effect.gen(function* () {
-					yield* connection.readyFx;
-					const entries = yield* Effect.forEach(inputs, (input) =>
+			readRelatedGameFileRequestsFn(input).length > 0
+				? signFilesFx([
+						input,
+					]).pipe(Effect.map((accesses) => accesses[0]))
+				: gate.withPermits(1)(
 						Effect.gen(function* () {
+							yield* connection.readyFx;
 							const key = readCacheKeyFn(input);
-							const cached =
-								key === undefined
-									? Option.none()
-									: yield* Cache.getOption(cache, key);
-							return {
-								input,
-								key,
-								access: Option.getOrUndefined(cached)?.access,
-							};
+							if (key !== undefined) return (yield* Cache.get(cache, key)).access;
+							return (yield* requestFx(input))[0];
 						}),
-					);
-					const missing = entries.filter((entry) => entry.access === undefined);
-					if (missing.length > 0) {
-						const accesses = yield* requestFx(missing.map((entry) => entry.input));
-						for (const [index, entry] of missing.entries()) {
-							entry.access = accesses[index];
-							if (entry.key !== undefined)
-								yield* Cache.set(cache, entry.key, yield* entryFx(accesses[index]));
-						}
-					}
-					return yield* Effect.try(() =>
-						entries.map((entry) => {
-							if (entry.access === undefined)
-								throw new Error("Missing remote file grant.");
-							return entry.access;
-						}),
-					);
-				}),
-			),
+					),
+		signFilesFx,
 	} satisfies createRemoteFileAccessFx.Output;
 });
 

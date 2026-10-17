@@ -1,5 +1,6 @@
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
+import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
 
 const preferences = [
 	"appearance.accent.json",
@@ -23,6 +24,28 @@ export const isReusableGameFileRequestFn = (request: {
 	readonly path: string;
 	readonly action: string;
 }): boolean => {
+	if (request.path.startsWith(`${DiagnosticLogFiles.directory}/`)) {
+		if (request.action === "list") return false;
+		const name = request.path.slice(DiagnosticLogFiles.directory.length + 1);
+		return (
+			name === DiagnosticLogFiles.lastGame ||
+			[
+				DiagnosticLogFiles.application,
+				DiagnosticLogFiles.localApplication,
+				DiagnosticLogFiles.editorMcp,
+				DiagnosticLogFiles.session,
+			].some(
+				(file) =>
+					name === file ||
+					Array.from(
+						{
+							length: DiagnosticLogMaxArchives,
+						},
+						(_, index) => `${file}.${index + 1}`,
+					).includes(name),
+			)
+		);
+	}
 	const [root, directory, name, file, ...rest] = request.path.split("/");
 	if (root !== "game" || rest.length !== 0) return false;
 	if (request.action === "list")

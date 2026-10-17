@@ -128,7 +128,10 @@ export const HttpBackendLayer = Layer.unwrap(
 							fileSystem,
 						}),
 			),
-			Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection)),
+			Layer.effect(
+				ApplicationDiagnostics,
+				createHttpApplicationDiagnosticsFx(connection, fileSystem),
+			),
 			Layer.effect(
 				GameIncidentStorage,
 				fileSystem === undefined
