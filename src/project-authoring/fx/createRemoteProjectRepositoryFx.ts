@@ -275,6 +275,21 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 			admission
 				.admitWriteFx(operation, operations.withPermits(1)(Effect.uninterruptible(runFx)))
 				.pipe(Effect.mapError((cause) => failureFn(operation, cause)));
+		const readMutationFx = (projectId: string) =>
+			Effect.gen(function* () {
+				const state = yield* requireStateFx(projectId);
+				const scratch = yield* createMemoryProjectRepositoryFx({
+					projects: [
+						state.project,
+					],
+					notes: state.notes,
+					resources: state.sources,
+				});
+				return {
+					state,
+					scratch,
+				};
+			});
 		const mutateFx = <A, B>(
 			operation: ProjectRepositoryOperation,
 			projectId: string,
@@ -286,14 +301,7 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 			writeFx(
 				operation,
 				Effect.gen(function* () {
-					const state = yield* requireStateFx(projectId);
-					const scratch = yield* createMemoryProjectRepositoryFx({
-						projects: [
-							state.project,
-						],
-						notes: state.notes,
-						resources: state.sources,
-					});
+					const { state, scratch } = yield* readMutationFx(projectId);
 					const result = yield* runFx(scratch);
 					const candidates = yield* scratch.listProjectsFx;
 					const candidate = candidates[0];
@@ -460,11 +468,48 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					);
 				}).pipe(Effect.mapError((cause) => failureFn("list-notes", cause))),
 			upsertItemFx: (props) =>
-				mutateFx(
+				writeFx(
 					"upsert-item",
-					props.projectId,
-					(scratch) => scratch.upsertItemFx(props),
-					commitResultFn,
+					Effect.gen(function* () {
+						const { state, scratch } = yield* readMutationFx(props.projectId);
+						const commit = yield* scratch.upsertItemFx(props);
+						// Keep full portable-target validation, but an upsert owns only its Item and marker.
+						const files = yield* prepareFilesFx(
+							state.root,
+							{
+								...state.project,
+								...commit,
+							},
+							state.notes,
+							state.sources,
+						);
+						const writes = yield* Effect.try(() =>
+							[
+								`${state.root}items/${encodeGameProjectFileStemFn(props.item.uid)}.json`,
+								`${state.root}project.json`,
+							].map((path) => {
+								const bytes = files.get(path);
+								if (bytes === undefined)
+									throw new Error(`Missing prepared project file ${path}.`);
+								return {
+									path,
+									bytes,
+								};
+							}),
+						);
+						// Confirm the Item PUT before publishing its revision; neither ACK needs a readback.
+						for (const { path, bytes } of writes) {
+							const before = state.files.get(path);
+							if (
+								before !== undefined &&
+								before.length === bytes.length &&
+								before.every((value, index) => value === bytes[index])
+							)
+								continue;
+							yield* fileSystem.writeFx(path, bytes, "application/json");
+						}
+						return commit;
+					}),
 				),
 			deleteItemFx: (props) =>
 				mutateFx(
