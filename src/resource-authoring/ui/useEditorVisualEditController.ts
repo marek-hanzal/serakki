@@ -19,6 +19,27 @@ import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useE
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+
+interface VisualDraft {
+	readonly identity: string;
+	readonly source: ProjectResourceSchema.Type | undefined;
+	readonly title: string;
+	readonly file?: File;
+}
+
+/** Only an authored or pending draft pins a baseline across canonical publications. */
+const readVisualDraftFn = (
+	draft: VisualDraft | undefined,
+	identity: string,
+	resource: ProjectResourceSchema.Type | undefined,
+	pending: boolean,
+) => {
+	if (draft?.identity !== identity) return;
+	if (pending || draft.file !== undefined || draft.title.trim() !== (draft.source?.title ?? ""))
+		return draft;
+	return draft.source === resource ? draft : undefined;
+};
 
 interface EditEditorVisualCommandProps {
 	readonly expectedRevision: number;
@@ -112,15 +133,24 @@ export const useEditorVisualEditController = ({
 	const mutateFn = useAtomSet(commandAtom, {
 		mode: "promise",
 	});
-	const [baselineTitle, setBaselineTitleFn] = useState(resource?.title ?? "");
-	const [title, setTitleStateFn] = useState(baselineTitle);
-	const [file, setFileStateFn] = useState<File>();
+	const identity = `${type}:${project.projectId}:${resourceUid}`;
+	const [storedDraft, setDraftFn] = useState<VisualDraft>();
+	// Retire the departed entity's user intent; returning to it starts pristine.
+	useLayoutEffect(() => {
+		setDraftFn((current) => (current?.identity === identity ? current : undefined));
+	}, [
+		identity,
+	]);
 	const [saving, setSavingFn] = useState(false);
 	const pendingSaveRef = useRef<(() => boolean) | undefined>(undefined);
 	const commandCurrentRef = useRef<(() => boolean) | undefined>(undefined);
-	const dirty = title.trim() !== baselineTitle || file !== undefined;
+	const draft = readVisualDraftFn(storedDraft, identity, resource, saving || result.waiting);
+	const title = draft?.title ?? resource?.title ?? "";
+	const file = draft?.file;
+	const dirty =
+		draft !== undefined && (title.trim() !== (draft.source?.title ?? "") || file !== undefined);
 	const session = useEditorDraftSession({
-		identity: `${type}:${project.projectId}:${resourceUid}`,
+		identity,
 		token: project.revision,
 		dirty,
 		pending: saving || result.waiting,
@@ -135,14 +165,6 @@ export const useEditorVisualEditController = ({
 		canSave,
 		retainDraft,
 	} = session;
-	useLayoutEffect(() => {
-		if (retainDraft || resource === undefined) return;
-		setBaselineTitleFn(resource.title ?? "");
-		setTitleStateFn(resource.title ?? "");
-	}, [
-		resource?.title,
-		retainDraft,
-	]);
 	const invalidateSaveFn = useCallback(() => {
 		resetSessionFn();
 		pendingSaveRef.current = undefined;
@@ -156,12 +178,24 @@ export const useEditorVisualEditController = ({
 			if (pendingSaveRef.current !== undefined || result.waiting) return;
 			commandCurrentRef.current = undefined;
 			session.clearErrorFn();
-			setTitleStateFn(value);
+			setDraftFn((current) => {
+				const previous = readVisualDraftFn(current, identity, resource, false);
+				const source = previous === undefined ? resource : previous.source;
+				if (value === (source?.title ?? "") && previous?.file === undefined) return;
+				return {
+					identity,
+					source,
+					title: value,
+					file: previous?.file,
+				};
+			});
 			setTitleErrorFn(undefined);
 		},
 		[
 			result.waiting,
 			session.clearErrorFn,
+			identity,
+			resource,
 		],
 	);
 	const setFileFn = useCallback(
@@ -169,11 +203,24 @@ export const useEditorVisualEditController = ({
 			if (pendingSaveRef.current !== undefined || result.waiting) return;
 			commandCurrentRef.current = undefined;
 			session.clearErrorFn();
-			setFileStateFn(value);
+			setDraftFn((current) => {
+				const previous = readVisualDraftFn(current, identity, resource, false);
+				const source = previous === undefined ? resource : previous.source;
+				const title = previous?.title ?? resource?.title ?? "";
+				if (title === (source?.title ?? "") && value === undefined) return;
+				return {
+					identity,
+					source,
+					title,
+					file: value,
+				};
+			});
 		},
 		[
 			result.waiting,
 			session.clearErrorFn,
+			identity,
+			resource,
 		],
 	);
 	const showTitleErrorFn = useCallback((message: string) => {
@@ -254,9 +301,7 @@ export const useEditorVisualEditController = ({
 				return false;
 			}
 			if (!isCurrentFn()) return false;
-			setBaselineTitleFn(nextTitle);
-			setTitleStateFn(nextTitle);
-			setFileStateFn(undefined);
+			setDraftFn(undefined);
 			return true;
 		} finally {
 			if (pendingSaveRef.current === isCurrentFn) {
@@ -314,13 +359,10 @@ export const useEditorVisualEditController = ({
 	]);
 	const resetDraftFn = useCallback(() => {
 		invalidateSaveFn();
-		setBaselineTitleFn(resource?.title ?? "");
-		setTitleStateFn(resource?.title ?? "");
-		setFileStateFn(undefined);
+		setDraftFn(undefined);
 		setTitleErrorFn(undefined);
 	}, [
 		invalidateSaveFn,
-		resource?.title,
 	]);
 	const discardFn = useCallback(async () => {
 		if (pendingSaveRef.current !== undefined || result.waiting) return;

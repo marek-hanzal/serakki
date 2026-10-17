@@ -229,12 +229,20 @@ const mountEditor = async () => {
 	});
 	registries.push(registry);
 	let controller!: useEditorVisualEditController.Output;
-	const Probe = () => {
+	const renders: Array<{
+		readonly title: string;
+		readonly dirty: boolean;
+	}> = [];
+	const Probe = ({ resourceUid = "item-water" }: { readonly resourceUid?: string }) => {
 		controller = useEditorVisualEditController({
 			type: "artwork",
 			filter: "all",
 			query: "",
-			resourceUid: "item-water",
+			resourceUid,
+		});
+		renders.push({
+			title: controller.title,
+			dirty: controller.dirty,
 		});
 		return null;
 	};
@@ -255,14 +263,17 @@ const mountEditor = async () => {
 	);
 	return {
 		read: () => controller,
-		rerender: () =>
+		renders,
+		rerender: (resourceUid = "item-water") =>
 			root.render(
 				createElement(
 					RegistryContext.Provider,
 					{
 						value: registry,
 					},
-					createElement(Probe),
+					createElement(Probe, {
+						resourceUid,
+					}),
 				),
 			),
 		unmount: () => root.render(null),
@@ -410,9 +421,14 @@ it("follows refreshed titles while pristine and discards a draft to the latest c
 			),
 		};
 	};
+	editor.renders.length = 0;
 	await act(async () => {
 		refreshTitle("Fresh water");
 		editor.rerender();
+	});
+	expect(editor.renders[0]).toEqual({
+		title: "Fresh water",
+		dirty: false,
 	});
 	expect(editor.read().title).toBe("Fresh water");
 	expect(editor.read().dirty).toBe(false);
@@ -424,6 +440,41 @@ it("follows refreshed titles while pristine and discards a draft to the latest c
 	expect(editor.read().title).toBe("Draft");
 	await act(async () => editor.read().discardFn());
 	expect(editor.read().title).toBe("Latest water");
+	expect(editor.read().dirty).toBe(false);
+	expect(state.replaceResource).not.toHaveBeenCalled();
+});
+
+it("retires a departed resource draft instead of carrying or resurrecting it through entity changes", async () => {
+	const editor = await mountEditor();
+	await act(async () => {
+		editor.read().setTitleFn("Local water");
+		editor.read().setFileFn(
+			new File([], "replacement.png", {
+				type: "image/png",
+			}),
+		);
+	});
+	const current = projectFn();
+	state.project = {
+		...current,
+		resources: [
+			...current.resources,
+			{
+				uid: "other",
+				title: "Other artwork",
+				type: "artwork",
+				version: "1",
+				size: 1,
+			},
+		],
+	};
+	await act(async () => editor.rerender("other"));
+	expect(editor.read().title).toBe("Other artwork");
+	expect(editor.read().file).toBeUndefined();
+	expect(editor.read().dirty).toBe(false);
+	await act(async () => editor.rerender());
+	expect(editor.read().title).toBe("item-water");
+	expect(editor.read().file).toBeUndefined();
 	expect(editor.read().dirty).toBe(false);
 	expect(state.replaceResource).not.toHaveBeenCalled();
 });

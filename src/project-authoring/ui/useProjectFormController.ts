@@ -8,10 +8,11 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { createProjectFormSchema } from "~/project-authoring/schema/createProjectFormSchema";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { applyProjectFormDraftFn } from "~/project-authoring/fn/applyProjectFormDraftFn";
 import { readProjectFormValuesFn } from "~/project-authoring/fn/readProjectFormValuesFn";
@@ -100,8 +101,32 @@ export const useProjectFormController = ({
 			project,
 		],
 	);
-	const adoptedSourceRef = useRef(canonicalValues);
-	const baseline = adoptedSourceRef.current;
+	const [draftSource, setDraftSourceFn] = useState<ProjectPayloadSchema.Type>();
+	const source = draftSource?.projectId === project.projectId ? draftSource : project;
+	useLayoutEffect(() => {
+		// A committed identity change retires its draft, including a later return to that project.
+		setDraftSourceFn(undefined);
+	}, [
+		project.projectId,
+	]);
+	const baseline = useMemo(
+		() => readProjectFormValuesFn(source),
+		[
+			source,
+		],
+	);
+	// Semantic identity replaces a pristine native Form even after blur; dirty drafts keep their source.
+	const formId = useMemo(
+		() =>
+			JSON.stringify([
+				project.projectId,
+				baseline,
+			]),
+		[
+			project.projectId,
+			baseline,
+		],
+	);
 	const schema = useMemo(
 		() => createProjectFormSchema(project, baseline),
 		[
@@ -121,7 +146,8 @@ export const useProjectFormController = ({
 		mode: "promise",
 	});
 	const form = useAppForm({
-		defaultValues: canonicalValues,
+		formId,
+		defaultValues: baseline,
 		validationLogic: revalidateLogic({
 			mode: "submit",
 			modeAfterSubmission: "change",
@@ -170,15 +196,38 @@ export const useProjectFormController = ({
 			// Persistence survives the draft; completion UI belongs only to its original session.
 			if (!submission.isCurrentFn()) return;
 			submission.succeeded = true;
-			session.settleFn(session.expectedTokenRef.current);
-			const savedValues = readProjectFormValuesFn({
-				config: prepareGameConfigFn(attempt.value),
-			});
-			adoptedSourceRef.current = savedValues;
-			formApi.reset(savedValues);
-			if (submission.notify) await onSavedFn?.();
+			// Accepted normalization settles this draft even when its canonical semantic identity is unchanged.
+			formApi.reset(
+				readProjectFormValuesFn({
+					config: prepareGameConfigFn(attempt.value),
+				}),
+			);
 		},
 	});
+	const currentFormRef = useRef<typeof form>(undefined);
+	useLayoutEffect(() => {
+		// Retained callbacks may admit work only for their still-committed native Form.
+		currentFormRef.current = form;
+		return () => {
+			if (currentFormRef.current === form) currentFormRef.current = undefined;
+		};
+	}, [
+		form,
+	]);
+	useLayoutEffect(() => {
+		// Observe the native authoring owner, including Board's direct setFieldValue calls.
+		// This captures only the original source; native Form remains the sole draft-value owner.
+		const subscription = form.store.subscribe((state) => {
+			setDraftSourceFn((captured) => {
+				if (state.isDefaultValue && !state.isSubmitting) return undefined;
+				return captured?.projectId === source.projectId ? captured : source;
+			});
+		});
+		return () => subscription.unsubscribe();
+	}, [
+		form,
+		source,
+	]);
 	// Recheck a changed project snapshot through the same form-owned validator.
 	useLayoutEffect(() => {
 		void form.validate("change");
@@ -186,7 +235,7 @@ export const useProjectFormController = ({
 		form,
 		schema,
 	]);
-	const dirty = useStore(form.store, (state) => state.isDirty);
+	const dirty = useStore(form.store, (state) => !state.isDefaultValue);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
 	const session = useEditorDraftSession({
 		identity: JSON.stringify([
@@ -197,16 +246,6 @@ export const useProjectFormController = ({
 		dirty,
 		pending: submitting,
 	});
-	useLayoutEffect(() => {
-		if (session.retainDraft || adoptedSourceRef.current === canonicalValues) return;
-		// TanStack keeps touched defaults; pristine publication must adopt values and admission together.
-		adoptedSourceRef.current = canonicalValues;
-		form.reset(canonicalValues);
-	}, [
-		session.retainDraft,
-		canonicalValues,
-		form,
-	]);
 
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
 	const currentValues = useStore(form.store, (state) => state.values);
@@ -217,7 +256,7 @@ export const useProjectFormController = ({
 	});
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
-			if (!dirty || submitting) return false;
+			if (currentFormRef.current !== form || !dirty || submitting) return false;
 			const submission = {
 				isCurrentFn: session.captureFn(),
 				notify,
@@ -244,14 +283,22 @@ export const useProjectFormController = ({
 					}
 				}
 			}
+			if (submission.succeeded) {
+				setDraftSourceFn(undefined);
+				session.settleFn(session.expectedTokenRef.current);
+				if (submission.notify) await onSavedFn?.();
+			}
 			return submission.succeeded;
 		},
 		[
 			dirty,
 			form,
 			onInvalidDestinationFn,
+			onSavedFn,
 			submitting,
 			session.captureFn,
+			session.settleFn,
+			session.expectedTokenRef,
 		],
 	);
 	const saveFn = useCallback(
@@ -267,9 +314,10 @@ export const useProjectFormController = ({
 		],
 	);
 	const discardFn = useCallback(() => {
+		if (currentFormRef.current !== form) return;
 		session.resetFn();
-		adoptedSourceRef.current = canonicalValues;
 		form.reset(canonicalValues);
+		setDraftSourceFn(undefined);
 	}, [
 		canonicalValues,
 		form,

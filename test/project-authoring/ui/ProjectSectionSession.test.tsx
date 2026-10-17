@@ -185,6 +185,7 @@ import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection"
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
 import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -820,6 +821,344 @@ describe("project section form session", () => {
 		).toHaveLength(2);
 	});
 
+	it("retires a captured source across committed project changes without resurrecting an earlier draft", async () => {
+		const original = {
+			...boardSpaceProject,
+			revision: 1,
+		};
+		state.project = original;
+		let controller: useProjectFormController.Output | undefined;
+		const Probe = () => {
+			controller = useProjectFormController({
+				onInvalidDestinationFn: () => undefined,
+			});
+			return null;
+		};
+		const root = createRoot(document.createElement("div"));
+		roots.push(root);
+		const renderFn = () =>
+			root.render(
+				<TranslationTestProvider>
+					<Probe />
+				</TranslationTestProvider>,
+			);
+		const readFn = () => {
+			if (controller === undefined) throw new Error("Missing current project controller.");
+			return controller;
+		};
+		await act(async () => renderFn());
+		await act(async () => readFn().form.setFieldValue("title", "Retired first draft"));
+		const retiredSaveFn = readFn().saveFn;
+		const retiredDiscardFn = readFn().discardFn;
+		const successor = {
+			...original,
+			projectId: "successor",
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(original.config),
+				meta: {
+					...original.config.meta,
+					id: "successor",
+					title: "Successor title",
+				},
+			}),
+		};
+		state.project = successor;
+		await act(async () => renderFn());
+		expect(readFn().form.state.values.title).toBe("Successor title");
+		expect(readFn().isDirty).toBe(false);
+		await act(async () => readFn().form.setFieldValue("title", "Successor draft"));
+		state.project = {
+			...successor,
+			revision: 2,
+			config: {
+				...successor.config,
+				meta: {
+					...successor.config.meta,
+					title: "Published successor",
+				},
+			},
+		};
+		await act(async () => renderFn());
+		expect(readFn().form.state.values.title).toBe("Successor draft");
+		await act(async () => {
+			await expect(retiredSaveFn()).resolves.toBe(false);
+			retiredDiscardFn();
+		});
+		expect(readFn().form.state.values.title).toBe("Successor draft");
+		expect(state.saveConfig).not.toHaveBeenCalled();
+		state.project = {
+			...original,
+			revision: 2,
+			config: {
+				...original.config,
+				meta: {
+					...original.config.meta,
+					title: "Current original",
+				},
+			},
+		};
+		await act(async () => renderFn());
+		expect(readFn().form.state.values.title).toBe("Current original");
+		expect(readFn().isDirty).toBe(false);
+		await act(async () => readFn().form.setFieldValue("title", "Current first draft"));
+		await act(async () => {
+			await expect(retiredSaveFn()).resolves.toBe(false);
+			retiredDiscardFn();
+		});
+		expect(readFn().form.state.values.title).toBe("Current first draft");
+		expect(state.saveConfig).not.toHaveBeenCalled();
+	});
+
+	it("settles an unchanged normalized save before its awaited terminal callback and stays pristine on publication", async () => {
+		const original = {
+			...boardSpaceProject,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(boardSpaceProject.config),
+				meta: {
+					...boardSpaceProject.config.meta,
+					title: "Original",
+				},
+			}),
+		};
+		state.project = original;
+		let releaseTerminalFn = () => {};
+		const terminalGate = new Promise<void>((resolveFn) => {
+			releaseTerminalFn = resolveFn;
+		});
+		const onSavedFn = vi.fn(async () => {
+			await terminalGate;
+		});
+		let controller: useProjectFormController.Output | undefined;
+		const Probe = () => {
+			controller = useProjectFormController({
+				onInvalidDestinationFn: () => undefined,
+				onSavedFn,
+			});
+			return null;
+		};
+		const root = createRoot(document.createElement("div"));
+		roots.push(root);
+		const renderFn = () =>
+			root.render(
+				<TranslationTestProvider>
+					<Probe />
+				</TranslationTestProvider>,
+			);
+		const readFn = () => {
+			if (controller === undefined) throw new Error("Missing normalized save controller.");
+			return controller;
+		};
+		try {
+			await act(async () => renderFn());
+			const form = readFn().form;
+			await act(async () => form.setFieldValue("title", " Original "));
+			expect(readFn().isDirty).toBe(true);
+			let saving: Promise<boolean> | undefined;
+			await act(async () => {
+				saving = readFn().saveFn();
+			});
+			expect(onSavedFn).toHaveBeenCalledOnce();
+			expect(state.saveConfig).toHaveBeenCalledOnce();
+			expect(state.saveConfig.mock.calls[0]?.[0].config.meta.title).toBe("Original");
+			expect(readFn().form).toBe(form);
+			expect(form.state.values.title).toBe("Original");
+			expect(readFn().isDirty).toBe(false);
+			expect(state.unsavedSession?.isDirtyFn()).toBe(false);
+			state.project = {
+				...original,
+				revision: original.revision + 1,
+			};
+			await act(async () => renderFn());
+			expect(readFn().isDirty).toBe(false);
+			expect(state.unsavedSession?.isDirtyFn()).toBe(false);
+			await act(async () => {
+				releaseTerminalFn();
+				await expect(saving).resolves.toBe(true);
+			});
+			expect(state.saveConfig).toHaveBeenCalledOnce();
+		} finally {
+			releaseTerminalFn();
+		}
+	});
+
+	it("pins a direct Board edit before a same-turn canonical publication and confirms its original token", async () => {
+		const original = {
+			...boardSpaceProject,
+			revision: 1,
+		};
+		state.project = original;
+		let session: ReturnType<typeof useProjectFormSession> | undefined;
+		const Probe = () => {
+			session = useProjectFormSession();
+			return <ProjectBoardSection initialSpace={1} />;
+		};
+		state.section = <Probe />;
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		const renderFn = () =>
+			root.render(
+				createElement(TranslationTestProvider, null, createElement(EditorProjectForm)),
+			);
+		const readSessionFn = () => {
+			if (session === undefined) throw new Error("Missing Board form session.");
+			return session;
+		};
+		await act(async () => renderFn());
+		const initialForm = readSessionFn().form;
+		const edit = container.querySelector<HTMLButtonElement>('[data-ui="EditorBoardGrid"]');
+		if (edit === null) throw new Error("Missing Board edit.");
+		await act(async () => {
+			edit.click();
+			state.project = {
+				...original,
+				revision: 2,
+				config: prepareGameConfigFn({
+					...serializeGameConfigFn(original.config),
+					meta: {
+						...original.config.meta,
+						board: {
+							width: 31,
+							height: 31,
+						},
+					},
+				}),
+			};
+			renderFn();
+		});
+		expect(readSessionFn().form).toBe(initialForm);
+		expect(
+			readSessionFn().form.state.values.templates.find(({ uid }) => uid === "second")
+				?.board[0]?.x,
+		).toBe(0);
+		state.saveConfig.mockImplementation(async ({ config }) => {
+			state.project = {
+				...state.project!,
+				revision: 3,
+				config: prepareGameConfigFn(config),
+			};
+			renderFn();
+			return config;
+		});
+		let saving: Promise<boolean> | undefined;
+		await act(async () => {
+			saving = readSessionFn().saveFn();
+		});
+		expect(readSessionFn().confirmation).toBeDefined();
+		expect(state.saveConfig).not.toHaveBeenCalled();
+		await act(async () => {
+			readSessionFn().confirmation?.saveFn();
+			await expect(saving).resolves.toBe(true);
+		});
+		expect(state.saveConfig).toHaveBeenCalledOnce();
+		expect(state.saveConfig.mock.calls[0]?.[0]).toMatchObject({
+			expectedRevision: 2,
+			config: {
+				meta: {
+					board: {
+						width: 31,
+						height: 31,
+					},
+				},
+			},
+		});
+		expect(
+			state.saveConfig.mock.calls[0]?.[0].config.templates?.find(
+				({ uid }) => uid === "second",
+			)?.board[0]?.x,
+		).toBe(0);
+	});
+
+	it("releases a manually reverted draft into a same-revision canonical source before the next save", async () => {
+		const original = {
+			...boardSpaceProject,
+			revision: 1,
+		};
+		state.project = original;
+		let session: ReturnType<typeof useProjectFormSession> | undefined;
+		const Probe = () => {
+			session = useProjectFormSession();
+			return <ProjectGeneralSection />;
+		};
+		state.section = <Probe />;
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		const renderFn = () =>
+			root.render(
+				createElement(TranslationTestProvider, null, createElement(EditorProjectForm)),
+			);
+		const readSessionFn = () => {
+			if (session === undefined) throw new Error("Missing pristine form session.");
+			return session;
+		};
+		const readTitleFn = () => {
+			const title = container.querySelector<HTMLInputElement>('input[name="title"]');
+			if (title === null) throw new Error("Missing project title.");
+			return title;
+		};
+		await act(async () => renderFn());
+		const initialForm = readSessionFn().form;
+		await changeInput(readTitleFn(), "Independent draft");
+		const retiredSaveFn = readSessionFn().saveFn;
+		const retiredDiscardFn = readSessionFn().discardFn;
+		state.project = {
+			...original,
+			config: prepareGameConfigFn({
+				...serializeGameConfigFn(original.config),
+				meta: {
+					...original.config.meta,
+					title: "Refreshed title",
+					board: {
+						width: 31,
+						height: 31,
+					},
+				},
+			}),
+		};
+		await act(async () => renderFn());
+		expect(readTitleFn().value).toBe("Independent draft");
+		await changeInput(readTitleFn(), original.config.meta.title);
+		expect(readSessionFn().form).not.toBe(initialForm);
+		expect(readTitleFn().value).toBe("Refreshed title");
+		expect(readSessionFn().isDirty).toBe(false);
+		expect(state.saveConfig).not.toHaveBeenCalled();
+		await changeInput(readTitleFn(), "Latest draft");
+		await act(async () => {
+			await expect(retiredSaveFn()).resolves.toBe(false);
+			retiredDiscardFn();
+		});
+		expect(readTitleFn().value).toBe("Latest draft");
+		expect(state.saveConfig).not.toHaveBeenCalled();
+		state.saveConfig.mockImplementation(async ({ config }) => {
+			state.project = {
+				...state.project!,
+				revision: 2,
+				config: prepareGameConfigFn(config),
+			};
+			renderFn();
+			return config;
+		});
+		await act(async () => {
+			await expect(readSessionFn().saveFn()).resolves.toBe(true);
+		});
+		expect(state.saveConfig).toHaveBeenCalledOnce();
+		expect(state.saveConfig.mock.calls[0]?.[0]).toMatchObject({
+			expectedRevision: 1,
+			config: {
+				meta: {
+					title: "Latest draft",
+					board: {
+						width: 31,
+						height: 31,
+					},
+				},
+			},
+		});
+	});
+
 	it.each([
 		"edited",
 		"blurred",
@@ -868,14 +1207,17 @@ describe("project section form session", () => {
 					},
 				},
 			});
-			const title = container.querySelector<HTMLInputElement>('input[name="title"]');
-			if (title === null) throw new Error("Missing project title input.");
-			expect(title.value).toBe("First MCP title");
-			if (interaction === "edited") await changeInput(title, "Local project title");
+			const readTitleFn = () => {
+				const title = container.querySelector<HTMLInputElement>('input[name="title"]');
+				if (title === null) throw new Error("Missing project title input.");
+				return title;
+			};
+			expect(readTitleFn().value).toBe("First MCP title");
+			if (interaction === "edited") await changeInput(readTitleFn(), "Local project title");
 			else
 				await act(async () => {
-					title.focus();
-					title.blur();
+					readTitleFn().focus();
+					readTitleFn().blur();
 				});
 			await publishConfig({
 				...project.config,
@@ -888,8 +1230,8 @@ describe("project section form session", () => {
 				},
 			});
 			if (interaction === "blurred") {
-				expect(title.value).toBe("First MCP title");
-				await changeInput(title, "Local project title");
+				expect(readTitleFn().value).toBe("First MCP title");
+				await changeInput(readTitleFn(), "Local project title");
 			}
 			state.saveConfig.mockImplementation(async ({ config, expectedRevision }) => {
 				if (expectedRevision !== project.revision) throw new Error("Stale draft");
@@ -913,7 +1255,7 @@ describe("project section form session", () => {
 					await expect(pendingSave).resolves.toBe(false);
 				});
 				expect(state.saveConfig).not.toHaveBeenCalled();
-				expect(title.value).toBe("Local project title");
+				expect(readTitleFn().value).toBe("Local project title");
 				expect(state.unsavedSession?.isDirtyFn()).toBe(true);
 				expect(container.querySelector('[data-ui="EditorDraftConflictDialog"]')).toBeNull();
 				await act(async () => {
@@ -948,9 +1290,9 @@ describe("project section form session", () => {
 					}),
 				}),
 			);
-			expect(title.value).toBe("Local project title");
+			expect(readTitleFn().value).toBe("Local project title");
 			await act(async () => state.unsavedSession?.discardFn());
-			await changeInput(title, "Saved project title");
+			await changeInput(readTitleFn(), "Saved project title");
 			await act(async () => {
 				await state.unsavedSession?.saveFn();
 			});
@@ -967,7 +1309,7 @@ describe("project section form session", () => {
 					}),
 				}),
 			);
-			await changeInput(title, "Saved again");
+			await changeInput(readTitleFn(), "Saved again");
 			await act(async () => {
 				await state.unsavedSession?.saveFn();
 			});
