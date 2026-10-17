@@ -57,6 +57,7 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 				...request,
 				repository,
 			});
+			yield* repository.awaitIdleFx;
 			yield* Console.log(
 				imported.resources.map(({ uid, title }) => `${title}\t${uid}`).join("\n"),
 			);
