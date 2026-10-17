@@ -1,5 +1,5 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { expect } from "vitest";
@@ -13,10 +13,16 @@ it.effect(
 		Effect.scoped(
 			Effect.gen(function* () {
 				const fixture = yield* createGameGrantFixtureFx();
-				const diagnostics = yield* createHttpApplicationDiagnosticsFx(
-					fixture.connection,
-					fixture.files,
-				);
+				let persisted = yield* Deferred.make<void>();
+				const diagnostics = yield* createHttpApplicationDiagnosticsFx(fixture.connection, {
+					...fixture.files,
+					writeFilesFx: (files) =>
+						Effect.gen(function* () {
+							const completed = persisted;
+							yield* fixture.files.writeFilesFx(files);
+							yield* Deferred.succeed(completed, undefined);
+						}),
+				});
 				yield* diagnostics.writeDiagnosticRecordFx(
 					{
 						level: "info",
@@ -29,10 +35,12 @@ it.effect(
 						flush: true,
 					},
 				);
-				yield* TestClock.adjust(0);
+				// Explicit flush admits a scoped fiber; await its actual storage completion before advancing time.
+				yield* Deferred.await(persisted);
 				const warm = fixture.signingFetchFn.mock.calls.length;
 				expect(warm).toBe(2);
 				for (let index = 1; index <= 11; index++) {
+					persisted = yield* Deferred.make<void>();
 					yield* diagnostics.writeDiagnosticRecordFx({
 						level: "info",
 						category: [
@@ -41,6 +49,7 @@ it.effect(
 						event: `sample-${index}`,
 					});
 					yield* TestClock.adjust(300_000);
+					yield* Deferred.await(persisted);
 				}
 				expect(fixture.signingFetchFn).toHaveBeenCalledTimes(warm);
 				const bytes = fixture.objects.get(
@@ -57,6 +66,7 @@ it.effect(
 				const transfers = fixture.dataFetchFn.mock.calls.length;
 				yield* TestClock.adjust(300_000);
 				expect(fixture.dataFetchFn).toHaveBeenCalledTimes(transfers);
+				persisted = yield* Deferred.make<void>();
 				yield* diagnostics.writeDiagnosticRecordFx(
 					{
 						level: "error",
@@ -69,7 +79,7 @@ it.effect(
 						flush: true,
 					},
 				);
-				yield* TestClock.adjust(0);
+				yield* Deferred.await(persisted);
 				expect(fixture.signingFetchFn).toHaveBeenCalledTimes(warm + 2);
 			}),
 		),

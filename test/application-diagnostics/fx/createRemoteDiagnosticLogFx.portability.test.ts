@@ -207,10 +207,13 @@ it.effect(
 					.map((path) => path.slice("diagnostics/".length))
 					.sort();
 				expect(remoteNames).toEqual(localNames);
-				for (const name of localNames)
-					expect(fixture.objects.get(`diagnostics/${name}`)?.bytes).toEqual(
-						Uint8Array.from(readFileSync(join(directory, name))),
-					);
+				for (const name of localNames) {
+					const remoteFile = fixture.objects.get(`diagnostics/${name}`);
+					if (remoteFile === undefined) throw new Error(`Missing cloud file: ${name}`);
+					expect(
+						Buffer.from(remoteFile.bytes).equals(readFileSync(join(directory, name))),
+					).toBe(true);
+				}
 			}),
 		),
 );
