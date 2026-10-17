@@ -1,9 +1,6 @@
----
-title: "Serakki End User License Agreement"
-version: "2026-10-17"
-description: "License information for Serakki."
-downloadNotice: "By downloading Serakki Mini, you agree to the license. Read it before downloading."
----
+# Serakki End User License Agreement
+
+Version: 2026-10-17
 
 Applies from the Software's first public distribution, subject to the acceptance requirements below.
 

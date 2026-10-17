@@ -1,13 +1,12 @@
-import serakkiLicense from "../../../EULA.md?legal";
+import serakkiLicense from "../../../EULA.md?html";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 import { LegalDocument } from "~/legal-document/ui/LegalDocument";
 
 export function License() {
 	return (
 		<LegalDocument
-			document={serakkiLicense}
+			html={serakkiLicense}
 			source="EULA.md"
-			versionLabel="Version"
 			footer={
 				<>
 					Contact:{" "}

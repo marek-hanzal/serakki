@@ -1,8 +1,6 @@
----
-title: "Serakki Privacy Policy"
-version: "2026-10-17"
-description: "Serakki accounts, essential sessions, hosted projects and saves, local desktop diagnostics and support."
----
+# Serakki Privacy Policy
+
+Last updated: 2026-10-17
 
 > Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications do not upload client diagnostic logs or failure snapshots. The desktop Serakki Mini, full game and Editor keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
 

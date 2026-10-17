@@ -3,31 +3,19 @@ import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { miniDownloadPlatforms } from "~/site-download/config/miniDownloadPlatforms";
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
-import { fileURLToPath } from "node:url";
-import { readLegalMarkdownDocumentFx } from "./readLegalMarkdownDocumentFx";
-import type { LegalDocumentContent } from "~/legal-document/type/LegalDocumentContent";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
 /** Public agent references link to the canonical legal pages instead of repeating their text. */
 export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(function* (
 	publicRoot: string,
 ) {
-	const serakkiLicense = yield* readLegalMarkdownDocumentFx(
-		fileURLToPath(new URL("../../../EULA.md", import.meta.url)),
-	);
-	const serakkiTerms = yield* readLegalMarkdownDocumentFx(
-		fileURLToPath(new URL("../../../TERMS.md", import.meta.url)),
-	);
-	const serakkiPrivacyPolicy = yield* readLegalMarkdownDocumentFx(
-		fileURLToPath(new URL("../../../PRIVACY.md", import.meta.url)),
-	);
 	return yield* Effect.tryPromise({
 		try: async () => {
-			const home = readHomeMarkdownFn(serakkiLicense, serakkiTerms, serakkiPrivacyPolicy);
+			const home = readHomeMarkdownFn();
 			const documents = [
 				[
 					"llms.txt",
-					readLlmsIndexFn(serakkiLicense, serakkiTerms, serakkiPrivacyPolicy),
+					readLlmsIndexFn(),
 				],
 				[
 					"index.md",
@@ -52,11 +40,7 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 	});
 });
 
-function readHomeMarkdownFn(
-	serakkiLicense: LegalDocumentContent,
-	serakkiTerms: LegalDocumentContent,
-	serakkiPrivacyPolicy: LegalDocumentContent,
-) {
+function readHomeMarkdownFn() {
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
@@ -90,7 +74,7 @@ function readHomeMarkdownFn(
 		"## Play online",
 		`[Browse games](${siteIdentity.origin}/my/dashboard/catalog). [Create a free account](${siteIdentity.origin}/register) or [sign in](${siteIdentity.origin}/login). The full Serakki game requires a paid licence.`,
 		"## Download Serakki Mini",
-		`${serakkiLicense.downloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/legal/license).`,
+		`${homeProductFacts.miniDownloadNotice} [License](${siteIdentity.origin}/legal/license).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -102,15 +86,11 @@ function readHomeMarkdownFn(
 		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
 		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
 		"## Legal pages",
-		`- [License](${siteIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${siteIdentity.origin}/legal/terms): ${serakkiTerms.description}\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy): ${serakkiPrivacyPolicy.description}`,
+		`- [License](${siteIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${siteIdentity.origin}/legal/terms)\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy)`,
 	].join("\n\n");
 }
 
-function readLlmsIndexFn(
-	serakkiLicense: LegalDocumentContent,
-	serakkiTerms: LegalDocumentContent,
-	serakkiPrivacyPolicy: LegalDocumentContent,
-) {
+function readLlmsIndexFn() {
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
@@ -118,7 +98,7 @@ function readLlmsIndexFn(
 		"## Product",
 		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): The full game, the original Serakki world, DLC, the Editor, Mini, community worlds, MCP and desktop downloads.`,
 		"## Downloads",
-		`${serakkiLicense.downloadNotice} [License · ${serakkiLicense.version}](${siteIdentity.origin}/legal/license).`,
+		`${homeProductFacts.miniDownloadNotice} [License](${siteIdentity.origin}/legal/license).`,
 		miniDownloadPlatforms
 			.map(
 				(platform) =>
@@ -126,6 +106,6 @@ function readLlmsIndexFn(
 			)
 			.join("\n"),
 		"## Optional",
-		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${siteIdentity.origin}/legal/terms): ${serakkiTerms.description} Available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy): ${serakkiPrivacyPolicy.description} Available as native HTML.`,
+		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${siteIdentity.origin}/legal/terms): Available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy): Available as native HTML.`,
 	].join("\n\n");
 }

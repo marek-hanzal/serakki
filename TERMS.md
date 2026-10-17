@@ -1,8 +1,6 @@
----
-title: "Serakki Terms of Service"
-version: "2026-10-17"
-description: "Terms for Serakki accounts, browser Game, licensed Serapacks and Studio."
----
+# Serakki Terms of Service
+
+Version: 2026-10-17
 
 Applies when presented and accepted as described below. Publishing this document does not establish acceptance or replace an agreement you have already accepted.
 

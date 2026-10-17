@@ -1,13 +1,12 @@
-import serakkiTerms from "../../../TERMS.md?legal";
+import serakkiTerms from "../../../TERMS.md?html";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 import { LegalDocument } from "~/legal-document/ui/LegalDocument";
 
 export function TermsOfService() {
 	return (
 		<LegalDocument
-			document={serakkiTerms}
+			html={serakkiTerms}
 			source="TERMS.md"
-			versionLabel="Version"
 			footer={
 				<>
 					Service and legal contact:{" "}

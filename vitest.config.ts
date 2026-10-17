@@ -1,6 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { Effect } from "effect";
-import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
+import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
@@ -30,7 +30,7 @@ export default defineConfig({
 		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
 	},
 	plugins: [
-		legalMarkdownPlugin,
+		markdownHtmlPlugin,
 		viteYamlPluginFn(),
 		registrationArtworkPlugin,
 	],

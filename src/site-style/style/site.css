@@ -49,6 +49,37 @@
 	p {
 		margin: 0 0 20px;
 	}
+	/* Authored HTML documents share typography without renderer-owned classes. */
+	.site-document {
+		& :is(h1, h2, h3, h4, h5, h6) {
+			margin-bottom: 24px;
+		}
+		& :is(h2, h3, h4, h5, h6) {
+			margin-top: 36px;
+		}
+		& a {
+			text-decoration: underline;
+			text-underline-offset: 0.2em;
+		}
+		& :is(ul, ol) {
+			margin: 0 0 20px;
+			padding-left: 24px;
+		}
+		& ul {
+			list-style: disc;
+		}
+		& ol {
+			list-style: decimal;
+		}
+		& li {
+			margin-block: 12px;
+		}
+		& blockquote {
+			margin: 0 0 20px;
+			padding-left: 24px;
+			border-left: 2px solid var(--color-border-paper);
+		}
+	}
 	figure {
 		margin: 0;
 		flex: 1 1 290px;

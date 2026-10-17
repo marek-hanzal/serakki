@@ -20,7 +20,19 @@ Login and registration forms keep their geometry while requests are pending. Eac
 
 Registration checks the native email identity joined to settled `user_terms` and its Stripe binding before requesting a link. Only a completed account produces `/register/exists`, with sign-in and different-email actions; an unfinished identity may retry confirmation. Database and provider failures retain the unavailable outcome. Login keeps its separate non-disclosing acknowledgement.
 
-Legal pages link to unchanged source copies at `/legal/EULA.md`, `/legal/TERMS.md` and `/legal/PRIVACY.md`. Website preparation copies these canonical files byte-for-byte; same-origin native download links include the document version in the saved filename.
+Legal pages link to unchanged source copies at `/legal/EULA.md`, `/legal/TERMS.md` and `/legal/PRIVACY.md`. Website preparation copies these canonical files byte-for-byte; same-origin native download links retain the source filename.
+
+The generic `.md?html` build loader compiles repository Markdown through
+[`readMarkdownHtmlFx`](../application-build/fx/readMarkdownHtmlFx.ts), retaining
+embedded-HTML exclusion, safe URLs and stable heading anchors. Imports return only
+HTML strings: authored headings and dates live in the Markdown, without frontmatter,
+section objects or a generated table of contents. Shared public `.site-document`
+typography styles the native HTML; [`LegalDocument`](../legal-document/ui/LegalDocument.tsx)
+only owns the page frame, original Markdown download and contact footer. Start
+prerender and hydration consume the same compiled HTML. Canonical Markdown download
+and mail attachment paths remain independent of HTML compilation. Download notice
+copy belongs to [`homeProductFacts`](config/homeProductFacts.ts); route descriptions
+belong to their route heads.
 
 Website media preparation also publishes the account mail's decorative
 [Portal](../authentication-mail/constant/AuthMailArtwork.ts) and

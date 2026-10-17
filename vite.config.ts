@@ -9,7 +9,7 @@ import { defineConfig } from "vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
 import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
-import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
+import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 
 const cloud = process.env.SERAKKI_HOST === "cloud";
 const output = fileURLToPath(new URL(cloud ? "./.out/web-build" : "./.output", import.meta.url));
@@ -53,7 +53,7 @@ export default defineConfig({
 	},
 	plugins: [
 		viteYamlPluginFn(),
-		legalMarkdownPlugin,
+		markdownHtmlPlugin,
 		registrationArtworkPlugin,
 		tanstackStart({
 			serverFns: {

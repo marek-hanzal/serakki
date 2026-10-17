@@ -1,4 +1,4 @@
-import serakkiLicense from "../../../EULA.md?legal";
+import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 
 /** Both installer surfaces give advance notice beside every native download choice. */
 export function DownloadLicenseNotice() {
@@ -8,12 +8,12 @@ export function DownloadLicenseNotice() {
 			className="block mt-[18px] text-[12px] leading-[1.5] text-muted"
 		>
 			<span data-nosnippet="">
-				{serakkiLicense.downloadNotice}{" "}
+				{homeProductFacts.miniDownloadNotice}{" "}
 				<a
 					href="/legal/license/"
 					className="text-inherit font-semibold whitespace-nowrap underline underline-offset-[3px]"
 				>
-					License · {serakkiLicense.version}
+					License
 				</a>
 			</span>
 		</small>

@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import serakkiPrivacyPolicy from "../../../PRIVACY.md?legal";
 import { PrivacyPolicy } from "~/legal-document/ui/PrivacyPolicy";
 import { readPageHeadFn } from "~/site-head/fn/readPageHeadFn";
 
@@ -8,7 +7,7 @@ export const Route = createFileRoute("/legal/privacy")({
 		const pageHead = readPageHeadFn(
 			"/legal/privacy/",
 			"Privacy Policy — Serakki",
-			serakkiPrivacyPolicy.description,
+			"Serakki accounts, essential sessions, hosted projects and saves, local desktop diagnostics and support.",
 		);
 		return {
 			...pageHead,

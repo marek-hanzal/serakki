@@ -1,13 +1,12 @@
-import serakkiPrivacyPolicy from "../../../PRIVACY.md?legal";
+import serakkiPrivacyPolicy from "../../../PRIVACY.md?html";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 import { LegalDocument } from "~/legal-document/ui/LegalDocument";
 
 export function PrivacyPolicy() {
 	return (
 		<LegalDocument
-			document={serakkiPrivacyPolicy}
+			html={serakkiPrivacyPolicy}
 			source="PRIVACY.md"
-			versionLabel="Last updated"
 			footer={
 				<>
 					Privacy contact:{" "}
