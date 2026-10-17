@@ -6,7 +6,7 @@ interface Source {
 	readonly controller: AbortController;
 	playing: boolean;
 	position: number;
-	revision: number;
+	revision: symbol;
 }
 
 /** Owns native streaming reads through later Range failures, replacement and disposal. */
@@ -31,7 +31,7 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 			controller: new AbortController(),
 			playing: false,
 			position: 0,
-			revision: 0,
+			revision: Symbol(),
 		};
 		sources.set(element, source);
 		let first = true;
@@ -51,6 +51,8 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 							const failedFn = () => {
 								if (!active) return;
 								source.position = element.currentTime;
+								// Source failure can reject native play after error listeners start renewal.
+								source.revision = Symbol();
 								cleanupFn();
 								rejectRead(new Error("Native media read failed."));
 							};
@@ -81,6 +83,8 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 								element.addEventListener("loadedmetadata", loadedFn, {
 									once: true,
 								});
+							// Changing src already invokes native load and can abort pending play promises.
+							source.revision = Symbol();
 							element.src = actualUrl;
 							element.load();
 							if (first) {
@@ -105,6 +109,7 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 		loadFn,
 		clearFn,
 		readPlayingIntentFn: (element: HTMLMediaElement) => sources.get(element)?.playing === true,
+		readPlayRevisionFn: (element: HTMLMediaElement) => sources.get(element)?.revision,
 		seekFn: (element: HTMLMediaElement, position: number) => {
 			const source = sources.get(element);
 			if (source !== undefined) source.position = position;
@@ -114,7 +119,7 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 			const source = sources.get(element);
 			if (source !== undefined) {
 				source.playing = true;
-				source.revision += 1;
+				source.revision = Symbol();
 				// The failed source is still attached while access renews; metadata will resume this intent.
 				if (element.error) return Promise.resolve();
 			}
@@ -124,7 +129,7 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 			const source = sources.get(element);
 			if (source !== undefined) {
 				source.playing = false;
-				source.revision += 1;
+				source.revision = Symbol();
 			}
 			element.pause();
 		},

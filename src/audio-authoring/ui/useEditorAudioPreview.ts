@@ -103,7 +103,12 @@ const createActiveAudioFx = Effect.fn("createEditorPreviewAudioFx")(function* ({
 				return loading.then(() => {
 					if (disposed || revision !== playRevision) return;
 					pendingPlay = false;
-					return media.playFn(audio);
+					const playing = media.playFn(audio);
+					const sourceRevision = media.readPlayRevisionFn(audio);
+					return playing.catch((cause) => {
+						// Transport failure/rebind supersedes this attempt without cancelling its play intent.
+						if (media.readPlayRevisionFn(audio) === sourceRevision) throw cause;
+					});
 				});
 			},
 			pauseFn: () => {

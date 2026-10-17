@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 
-import { Clock, Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
-import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
+import { failReadFn, signedSourceFn } from "./useEditorAudioPreview.test/signedSource";
 import {
 	preview,
 	playFn,
@@ -17,71 +15,118 @@ import {
 	urlFn,
 } from "./useEditorAudioPreview.test/fixture";
 
-const signedSourceFn = (delayedRequest = 2) => {
-	let nowMs = 1_000_000;
-	let requests = 0;
-	let interrupted = false;
-	let releaseFn: () => void = () => undefined;
-	const release = new Promise<void>((resolveFn) => {
-		releaseFn = resolveFn;
-	});
-	const clock = Effect.runSync(Clock.Clock);
-	const access = Effect.runSync(
-		createSignedAccessFx({
-			keyFn: (key: string) => key,
-			acquireFx: (keys) =>
-				Effect.gen(function* () {
-					requests += 1;
-					if (requests === delayedRequest)
-						yield* Effect.promise(() => release).pipe(
-							Effect.onInterrupt(() =>
-								Effect.sync(() => {
-									interrupted = true;
-								}),
-							),
-						);
-					return keys.map(() => ({
-						expiresAt: Math.floor(nowMs / 1000) + 3600,
-						url: `https://cdn.test/account/track-${requests}.ogg`,
-					}));
-				}),
-		}).pipe(
-			Effect.provideService(Clock.Clock, {
-				currentTimeMillis: Effect.sync(() => nowMs),
-				currentTimeMillisUnsafe: () => nowMs,
-				currentTimeNanos: Effect.sync(() => BigInt(nowMs) * 1_000_000n),
-				currentTimeNanosUnsafe: () => BigInt(nowMs) * 1_000_000n,
-				monotonicTimeNanos: clock.monotonicTimeNanos,
-				monotonicTimeNanosUnsafe: () => clock.monotonicTimeNanosUnsafe(),
-				sleep: (duration) => clock.sleep(duration),
-			}),
-		),
-	);
-	const url: MediaUrl = {
-		key: "account:preview-project:track@1",
-		useFx: (consumeFx) =>
-			access.useFx("account", (grant) => consumeFx(grant.url), {
-				retryRead: true,
-			}),
-	};
-	return {
-		url,
-		releaseFn,
-		expireFn: () => {
-			nowMs += 3_600_001;
-		},
-		requestsFn: () => requests,
-		interruptedFn: () => interrupted,
-	};
-};
+it.each([
+	"initial",
+	"resume",
+] as const)(
+	"preserves pending %s play and position when renewal aborts the old transport",
+	async (attempt) => {
+		const source = signedSourceFn();
+		let abortPlayFn: (cause: DOMException) => void = () => undefined;
+		const pending = new Promise<void>((_resolveFn, rejectFn) => {
+			abortPlayFn = rejectFn;
+		});
+		if (attempt === "initial") AudioStub.initialPlayResult = pending;
+		setMediaUrlFn("track", source.url);
+		await renderFn();
+		const audio = await playFn();
+		await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
+		if (attempt === "resume") {
+			await act(async () => preview.togglePlaybackFn("track"));
+			audio.playResult = pending;
+			await act(async () => preview.togglePlaybackFn("track"));
+		}
+		audio.playResult = undefined;
+		// Native load rejects pending play promises before the replacement reaches metadata.
+		audio.load.mockImplementation(() => {
+			if (!audio.paused)
+				abortPlayFn(new DOMException("Play interrupted by transport load.", "AbortError"));
+			audio.currentTime = 0;
+			audio.paused = true;
+			audio.error = null;
+		});
+		await act(async () => {
+			audio.currentTime = 4;
+			source.expireFn();
+			failReadFn(audio);
+		});
+		await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
+		await act(async () => source.releaseFn());
+		await vi.waitFor(() => expect(audio.src).toContain("track-2.ogg"));
+		await act(async () => audio.dispatchEvent(new Event("loadedmetadata")));
+		expect(preview.playbackError).toBeUndefined();
+		expect(preview.playing).toBe(true);
+		expect(audio.currentTime).toBe(4);
+		expect(preview.playbackProgress).toBe(0.4);
+		expect(audio.play).toHaveBeenCalledTimes(attempt === "initial" ? 2 : 3);
+		expect(AudioStub.instances).toHaveLength(1);
+	},
+);
 
-const failReadFn = (audio: AudioStub) => {
-	audio.error = {
-		code: 2,
-		message: "Expired source.",
-	};
-	audio.dispatchEvent(new Event("error"));
-};
+it("preserves pending play when an expired source rejects it while the replacement grant waits", async () => {
+	const source = signedSourceFn();
+	let rejectPlayFn: (cause: DOMException) => void = () => undefined;
+	AudioStub.initialPlayResult = new Promise<void>((_resolveFn, rejectFn) => {
+		rejectPlayFn = rejectFn;
+	});
+	AudioStub.initialDuration = Number.NaN;
+	setMediaUrlFn("track", source.url);
+	await renderFn();
+	const audio = await playFn();
+	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
+	await act(async () => {
+		source.expireFn();
+		audio.error = {
+			code: 4,
+			message: "Expired source failed before metadata.",
+		};
+		// Native dedicated source failure fires error before rejecting pending play promises.
+		audio.dispatchEvent(new Event("error"));
+		rejectPlayFn(new DOMException("Failed media source.", "NotSupportedError"));
+	});
+	await vi.waitFor(() => expect(source.requestsFn()).toBe(2));
+	expect(audio.src).toContain("track-1.ogg");
+	expect(preview.playbackError).toBeUndefined();
+	audio.playResult = undefined;
+	await act(async () => source.releaseFn());
+	await vi.waitFor(() => expect(audio.src).toContain("track-2.ogg"));
+	await act(async () => {
+		audio.duration = 10;
+		audio.dispatchEvent(new Event("loadedmetadata"));
+	});
+	expect(preview.playbackError).toBeUndefined();
+	expect(preview.playing).toBe(true);
+	expect(audio.play).toHaveBeenCalledTimes(2);
+	expect(AudioStub.instances).toHaveLength(1);
+});
+
+it.each([
+	"initial",
+	"resume",
+] as const)("reports a current renewable %s play AbortError without retrying", async (attempt) => {
+	const source = signedSourceFn();
+	let rejectPlayFn: (cause: DOMException) => void = () => undefined;
+	const pending = new Promise<void>((_resolveFn, rejectFn) => {
+		rejectPlayFn = rejectFn;
+	});
+	if (attempt === "initial") AudioStub.initialPlayResult = pending;
+	setMediaUrlFn("track", source.url);
+	await renderFn();
+	const audio = await playFn();
+	await vi.waitFor(() => expect(audio.play).toHaveBeenCalledTimes(1));
+	if (attempt === "resume") {
+		await act(async () => preview.togglePlaybackFn("track"));
+		audio.playResult = pending;
+		await act(async () => preview.togglePlaybackFn("track"));
+	}
+	await act(async () =>
+		rejectPlayFn(new DOMException("Current renewable play failed.", "AbortError")),
+	);
+	expect(preview.playing).toBe(false);
+	expect(preview.playbackError).toContain("Current renewable play failed.");
+	expect(audio.play).toHaveBeenCalledTimes(attempt === "initial" ? 1 : 2);
+	expect(source.requestsFn()).toBe(1);
+});
 
 it("keeps one preview through expired grants and preserves its pause, seek and later resume intent", async () => {
 	const source = signedSourceFn();
