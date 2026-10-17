@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+import { readDiagnosticFileContentTypeFn } from "~/application-diagnostics/fn/readDiagnosticFileContentTypeFn";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import type { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
 import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
@@ -166,16 +166,7 @@ export const createRemoteDiagnosticLogFx = Effect.fn("createRemoteDiagnosticLogF
 				return {
 					path: pathFn(name),
 					bytes,
-					contentType: match(name)
-						.when(
-							(value) => value.endsWith(".json"),
-							() => "application/json",
-						)
-						.when(
-							(value) => value.startsWith(DiagnosticLogFiles.session),
-							() => "application/x-ndjson",
-						)
-						.otherwise(() => "text/markdown"),
+					contentType: readDiagnosticFileContentTypeFn(name),
 				};
 			}),
 		);

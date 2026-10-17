@@ -111,16 +111,26 @@ it.each([
 					bucket: "user-files",
 				}),
 			);
-			const metadata: unknown[] = [];
+			const metadata: RemoteFileRequestSchema.Type[] = [];
 			const connection: BackendConnection = {
 				baseUrl: "https://app.example.test/api",
 				clientId: "renderer",
 				readyFx: Effect.void,
 				subscribeSessionReplacedFn: () => () => {},
 				fetchFn: async (_input, init) => {
-					const input = RemoteFileRequestSchema.parse(JSON.parse(String(init?.body)));
-					metadata.push(input);
-					return Response.json(await Effect.runPromise(signer.signFx("alice", input)));
+					const input = RemoteFileRequestSchema.or(RemoteFileRequestSchema.array()).parse(
+						JSON.parse(String(init?.body)),
+					);
+					const requests = Array.isArray(input)
+						? input
+						: [
+								input,
+							];
+					metadata.push(...requests);
+					const accesses = await Effect.runPromise(
+						Effect.forEach(requests, (request) => signer.signFx("alice", request)),
+					);
+					return Response.json(Array.isArray(input) ? accesses : accesses[0]);
 				},
 			};
 			const fileSystem = await Effect.runPromise(createRemoteFileSystemFx(connection));
@@ -131,7 +141,8 @@ it.each([
 			const firstUrl = received?.url;
 			const uploaded = reusable ? Uint8Array.of(4, 5, 6, 7, 8) : bytes;
 			if (reusable) await Effect.runPromise(fileSystem.writeFx(path, uploaded, contentType));
-			expect(metadata).toEqual([
+			expect(metadata).toHaveLength(reusable ? 6 : 1);
+			expect(metadata.filter((request) => request.path === path)).toEqual([
 				{
 					action: "write",
 					path,

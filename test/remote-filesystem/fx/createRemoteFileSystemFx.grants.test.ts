@@ -61,7 +61,7 @@ it.effect(
 				size: 2,
 				modifiedAtMs: 1000,
 			});
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(12);
+			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(11);
 		}),
 );
 
@@ -78,7 +78,7 @@ it.effect(
 			};
 			yield* saves.writeFx(key, Uint8Array.of(1));
 			const initialRequests = fixture.signingFetchFn.mock.calls.length;
-			expect(initialRequests).toBe(3);
+			expect(initialRequests).toBe(1);
 			for (let step = 1; step <= 11; step += 1) {
 				yield* TestClock.adjust(300_000);
 				yield* saves.writeFx(key, new Uint8Array(step + 1).fill(step));

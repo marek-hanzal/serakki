@@ -3,6 +3,7 @@ import { Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it, vi } from "vitest";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
@@ -35,13 +36,17 @@ effectIt.effect(
 							},
 						}),
 					)
-					.mockResolvedValueOnce(
-						Response.json({
-							url: "https://storage.example.test/alice/game/saves/game/current.serasave",
-							method: "PUT",
-							prefix: "alice/",
-							expiresAt: 3600,
-						}),
+					.mockImplementationOnce(async (_input, init) =>
+						Response.json(
+							RemoteFileRequestSchema.array()
+								.parse(JSON.parse(String(init?.body)))
+								.map((request) => ({
+									url: `https://storage.example.test/alice/${request.path}`,
+									method: request.action === "write" ? "PUT" : "GET",
+									prefix: "alice/",
+									expiresAt: 3600,
+								})),
+						),
 					);
 				const dataFetchFn = vi.fn<typeof fetch>(async () => new Response(null));
 				const files = yield* createFilesFx(signingFetchFn, dataFetchFn);
