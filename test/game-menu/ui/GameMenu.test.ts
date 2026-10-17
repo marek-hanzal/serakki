@@ -386,6 +386,17 @@ const pressEscape = async () => {
 	});
 };
 
+const pressQuickActionFn = async (key: "F5" | "F9") => {
+	await act(async () => {
+		window.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key,
+				cancelable: true,
+			}),
+		);
+	});
+};
+
 const finishMotion = async (...indexes: ReadonlyArray<number>) => {
 	await act(async () => {
 		motionTestRuntime.finish(...indexes);
@@ -410,6 +421,151 @@ const buttonByText = (container: ParentNode, text: string) => {
 };
 
 describe("GameMenu", () => {
+	it("does not renew the displayed save failure while a later quick-load waits or settles", async () => {
+		const lookupGate = deferred();
+		const readSavesFn = vi.fn(() => lookupGate.promise);
+		const saveFn = vi.fn();
+		const { container } = await renderMenu({
+			game: {
+				...createGame(
+					Effect.sync(saveFn).pipe(
+						Effect.andThen(Effect.fail(new Error("Manual write rejected"))),
+					),
+				),
+				listSavesFx: Effect.promise(readSavesFn).pipe(
+					Effect.andThen(Effect.fail(new Error("Later read rejected"))),
+				),
+			},
+		});
+		vi.useFakeTimers();
+		try {
+			const noticeFn = () => container.querySelector('[data-ui="GameSaveNotice"]');
+			await pressQuickActionFn("F5");
+			expect(noticeFn()?.textContent).toContain("Manual write rejected");
+			await act(async () => vi.advanceTimersByTimeAsync(3000));
+			await pressQuickActionFn("F9");
+			expect(readSavesFn).toHaveBeenCalledOnce();
+			expect(noticeFn()?.textContent).toContain("Manual write rejected");
+			await act(async () => vi.advanceTimersByTimeAsync(1000));
+			expect(noticeFn()).toBeNull();
+			await pressQuickActionFn("F5");
+			expect(saveFn).toHaveBeenCalledOnce();
+			await act(async () => {
+				lookupGate.resolve();
+				await lookupGate.promise;
+			});
+			expect(noticeFn()).toBeNull();
+			await openMenu(container);
+			expect(container.textContent).toContain("Manual write rejected");
+			expect(buttonByText(container, "Save").disabled).toBe(false);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it.each([
+		[
+			"save",
+			"F5",
+			"Saved.",
+		],
+		[
+			"quick-load failure",
+			"F9",
+			"Save storage unavailable",
+		],
+	] as const)(
+		"restarts the notice lifetime for an identical synchronous %s result",
+		async (_name, key, message) => {
+			const saveFn = vi.fn();
+			const game = {
+				...createGame(Effect.sync(saveFn)),
+				listSavesFx: Effect.fail(new Error("Save storage unavailable")),
+			};
+			const { container } = await renderMenu({
+				game,
+			});
+			vi.useFakeTimers();
+			try {
+				const noticeFn = () => container.querySelector('[data-ui="GameSaveNotice"]');
+				await pressQuickActionFn(key);
+				expect(noticeFn()?.textContent).toContain(message);
+				await act(async () => vi.advanceTimersByTimeAsync(3000));
+				await pressQuickActionFn(key);
+				expect(noticeFn()?.textContent).toContain(message);
+				if (key === "F5") expect(saveFn).toHaveBeenCalledTimes(2);
+				await act(async () => vi.advanceTimersByTimeAsync(1000));
+				expect(noticeFn()?.textContent).toContain(message);
+				await act(async () => vi.advanceTimersByTimeAsync(2999));
+				expect(noticeFn()?.textContent).toContain(message);
+				await act(async () => vi.advanceTimersByTimeAsync(1));
+				expect(noticeFn()).toBeNull();
+			} finally {
+				vi.useRealTimers();
+			}
+		},
+	);
+
+	it("keeps a newer save pending through the old notice deadline and starts expiry at settlement", async () => {
+		const gate = deferred();
+		const saveFn = vi
+			.fn(() => fromPromiseFx(() => gate.promise))
+			.mockReturnValueOnce(Effect.void);
+		const { container } = await renderMenu({
+			game: createGame(Effect.suspend(saveFn)),
+		});
+		vi.useFakeTimers();
+		try {
+			const noticeFn = () => container.querySelector('[data-ui="GameSaveNotice"]');
+			await pressQuickActionFn("F5");
+			expect(noticeFn()?.textContent).toBe("Saved.");
+			await act(async () => vi.advanceTimersByTimeAsync(3000));
+			await pressQuickActionFn("F5");
+			await act(async () => vi.advanceTimersByTimeAsync(6000));
+			expect(noticeFn()?.textContent).toBe("Saving…");
+			await pressQuickActionFn("F5");
+			expect(saveFn).toHaveBeenCalledTimes(2);
+			await act(async () => {
+				gate.resolve();
+				await gate.promise;
+			});
+			expect(noticeFn()?.textContent).toBe("Saved.");
+			await act(async () => vi.advanceTimersByTimeAsync(3999));
+			expect(noticeFn()?.textContent).toBe("Saved.");
+			await act(async () => vi.advanceTimersByTimeAsync(1));
+			expect(noticeFn()).toBeNull();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("does not publish a departed Game's late navigation failure into its replacement", async () => {
+		const gate = deferred();
+		const failure = new Error("Departed Game navigation failed");
+		const mainMenuFn = vi.fn(async () => {
+			await gate.promise;
+			throw failure;
+		});
+		const { container, setGameFn, caughtFn } = await renderMenu({
+			navigation: {
+				mainMenuFn,
+				loadFn: async () => undefined,
+				hardResetFn: async () => undefined,
+			},
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Main Menu").click());
+		expect(mainMenuFn).toHaveBeenCalledOnce();
+		await act(async () => setGameFn(createGame()));
+		await act(async () => {
+			gate.resolve();
+			await mainMenuFn.mock.results[0]?.value.catch(() => undefined);
+		});
+		expect(container.textContent).not.toContain(failure.message);
+		expect(caughtFn).not.toHaveBeenCalled();
+		expect(buttonByText(container, "Save").disabled).toBe(false);
+	});
+
 	it("joins host navigation before admitting another menu action without a router", async () => {
 		const gate = deferred();
 		const mainMenuFn = vi.fn(() => gate.promise);
@@ -518,7 +674,7 @@ describe("GameMenu", () => {
 		});
 	});
 
-	it("reports an absent manual save and keeps the exact game running without navigation", async () => {
+	it("recovers from an absent manual save through quick-save while keeping the exact Game running", async () => {
 		const readSavesFn = vi.fn(() => []);
 		const game = await createLiveGameFn(Effect.sync(readSavesFn));
 		const { container, router } = await renderMenu({
@@ -544,6 +700,10 @@ describe("GameMenu", () => {
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+		await pressQuickActionFn("F5");
+		expect(container.querySelector('[data-ui="GameSaveNotice"]')?.textContent).toBe("Saved.");
+		expect(container.textContent).not.toContain("Manual save is unavailable.");
+		expect(router.state.location.pathname).toBe("/desktop/game/package:menu/board");
 	});
 
 	it("keeps a sole typed save lookup failure recoverable at the mounted quick-load action", async () => {

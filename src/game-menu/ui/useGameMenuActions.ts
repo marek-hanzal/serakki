@@ -3,23 +3,54 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { Cause, Exit, Option } from "effect";
+import { Cause, Clock, Effect, Exit, Option } from "effect";
 import { useEffect, useRef, useState } from "react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { Game } from "~/installed-game/type/Game";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { GameMenuAction, GameMenuPhase } from "~/game-menu/type/GameMenuControl";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
+import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeDeadlineFx";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+interface NavigationFailure {
+	readonly game: Game;
+	readonly error: unknown;
+	readonly noticeExpiresAt: number;
+}
+
+interface Feedback {
+	readonly status: string;
+	readonly noticeExpiresAt?: number;
+}
+
+// This timer projects a settled outcome's deadline without extending command admission.
+const noticeExpiredAtom = Atom.family((deadline: number | undefined) =>
+	RendererCommandRuntime.atom(
+		Effect.gen(function* () {
+			if (deadline !== undefined) {
+				const remaining = deadline - (yield* Clock.currentTimeMillis);
+				if (remaining > 0) yield* Effect.sleep(remaining);
+			}
+			return true;
+		}),
+		{
+			initialValue: false,
+		},
+	).pipe(Atom.setIdleTTL(0)),
+);
+
 export namespace useGameMenuActions {
 	export interface Output {
 		readonly status: string | null;
+		readonly notice: string | null;
 		readonly pending: boolean;
 		readonly actionDisabled: boolean;
 		readonly confirmingReset: boolean;
@@ -65,8 +96,9 @@ export const useGameMenuActions = ({
 	const commandAtom = gameMenuCommandAtom(game);
 	const [commandResult, runCommandFn] = useAtom(commandAtom);
 	const [confirmingReset, setConfirmingResetFn] = useState(false);
-	const [navigationError, setNavigationErrorFn] = useState<unknown>();
+	const [navigationFailure, setNavigationFailureFn] = useState<NavigationFailure>();
 	const [navigationCause, setNavigationCauseFn] = useState<Cause.Cause<unknown>>();
+	const navigationError = navigationFailure?.game === game ? navigationFailure : undefined;
 	const savePending = menu.activeAction === "save";
 	const saveAndExitPending = menu.activeAction === "save-and-exit";
 	const pending = menu.activeAction !== null || commandResult.waiting;
@@ -92,11 +124,12 @@ export const useGameMenuActions = ({
 		return {
 			command: settledCommand.command,
 			error: failure.value,
+			noticeExpiresAt: settledCommand.noticeExpiresAt,
 		};
 	})();
 	const successfulCommand =
 		settledCommand !== undefined && Exit.isSuccess(settledCommand.exit)
-			? settledCommand.command
+			? settledCommand
 			: undefined;
 
 	useEffect(
@@ -122,14 +155,24 @@ export const useGameMenuActions = ({
 		menu.completeActionFn,
 	]);
 
+	const reportNavigationFailureFn = (owner: object | null, error: unknown) => {
+		if (owner === null || ownerRef.current !== owner) return;
+		setNavigationFailureFn({
+			game,
+			error,
+			noticeExpiresAt: RendererRuntime.runSync(readGameMenuNoticeDeadlineFx),
+		});
+	};
+
 	const requestNavigationFn = (
 		action: Exclude<GameMenuAction, "save" | "save-and-exit">,
 		requestFn: () => Promise<unknown>,
 	) => {
 		if (!menu.beginActionFn(action)) return;
-		setNavigationErrorFn(undefined);
+		const owner = ownerRef.current;
+		setNavigationFailureFn(undefined);
 		void requestFn()
-			.catch(setNavigationErrorFn)
+			.catch((error) => reportNavigationFailureFn(owner, error))
 			.finally(() => {
 				menu.completeActionFn(action);
 			});
@@ -147,7 +190,7 @@ export const useGameMenuActions = ({
 			if (Exit.isFailure(exit)) {
 				const failure = readExactCauseFailureFn(exit.cause);
 				if (Option.isSome(failure)) {
-					setNavigationErrorFn(failure.value);
+					reportNavigationFailureFn(owner, failure.value);
 					return;
 				}
 				if (!Cause.hasInterruptsOnly(exit.cause)) game.failStopFn("ui", exit.cause);
@@ -155,7 +198,8 @@ export const useGameMenuActions = ({
 				return;
 			}
 			if (!exit.value.some((save) => save.slot === slot && save.savedAt !== null)) {
-				setNavigationErrorFn(
+				reportNavigationFailureFn(
+					owner,
 					new Error(
 						slot === "manual"
 							? "Manual save is unavailable."
@@ -169,11 +213,13 @@ export const useGameMenuActions = ({
 
 	const requestSaveFn = () => {
 		if (!menu.beginActionFn("save")) return;
+		setNavigationFailureFn(undefined);
 		runCommandFn("save");
 	};
 
 	const requestSaveAndExitFn = () => {
 		if (!menu.beginActionFn("save-and-exit")) return;
+		setNavigationFailureFn(undefined);
 		runCommandFn("save-and-exit");
 	};
 
@@ -193,7 +239,7 @@ export const useGameMenuActions = ({
 		return () => window.removeEventListener("keydown", onKeyDownFn);
 	});
 
-	const status = match({
+	const feedback = match({
 		saveAndExitPending,
 		savePending,
 		commandFailure,
@@ -201,17 +247,22 @@ export const useGameMenuActions = ({
 		activeAction: menu.activeAction,
 		successfulCommand,
 	})
+		.returnType<Feedback | undefined>()
 		.with(
 			{
 				saveAndExitPending: true,
 			},
-			() => "Saving and exiting Serakki…",
+			() => ({
+				status: "Saving and exiting Serakki…",
+			}),
 		)
 		.with(
 			{
 				savePending: true,
 			},
-			() => "Saving…",
+			() => ({
+				status: "Saving…",
+			}),
 		)
 		.with(
 			{
@@ -219,43 +270,66 @@ export const useGameMenuActions = ({
 			},
 			({ commandFailure }) => {
 				const label = commandFailure.command === "save-and-exit" ? "Save and exit" : "Save";
-				return `${label} failed: ${errorMessageFn(commandFailure.error)}`;
+				return {
+					status: `${label} failed: ${errorMessageFn(commandFailure.error)}`,
+					noticeExpiresAt: commandFailure.noticeExpiresAt,
+				};
 			},
 		)
 		.with(
 			{
 				navigationError: P.not(undefined),
 			},
-			({ navigationError }) => `Navigation failed: ${errorMessageFn(navigationError)}`,
+			({ navigationError }) => ({
+				status: `Navigation failed: ${errorMessageFn(navigationError.error)}`,
+				noticeExpiresAt: navigationError.noticeExpiresAt,
+			}),
 		)
 		.with(
 			{
 				activeAction: "load",
 			},
-			() => null,
+			() => undefined,
 		)
 		.with(
 			{
 				activeAction: P.union("settings", "cheats", "main-menu", "hard-reset"),
 			},
-			() => "Opening action page…",
+			() => ({
+				status: "Opening action page…",
+			}),
 		)
 		.with(
 			{
-				successfulCommand: "save-and-exit",
+				successfulCommand: {
+					command: "save-and-exit",
+				},
 			},
-			() => "Save and exit requested.",
+			({ successfulCommand }) => ({
+				status: "Save and exit requested.",
+				noticeExpiresAt: successfulCommand.noticeExpiresAt,
+			}),
 		)
 		.with(
 			{
-				successfulCommand: "save",
+				successfulCommand: {
+					command: "save",
+				},
 			},
-			() => "Saved.",
+			({ successfulCommand }) => ({
+				status: "Saved.",
+				noticeExpiresAt: successfulCommand.noticeExpiresAt,
+			}),
 		)
-		.otherwise(() => null);
+		.otherwise(() => undefined);
+	const expiry = useAtomValue(noticeExpiredAtom(feedback?.noticeExpiresAt));
+	if (AsyncResult.isFailure(expiry) && !expiry.waiting) throw expiry.cause;
+	const expired = AsyncResult.isSuccess(expiry) && expiry.value;
+	const status = feedback?.status ?? null;
 
 	return {
 		status,
+		notice: feedback?.noticeExpiresAt !== undefined && expired ? null : status,
 		pending,
 		actionDisabled,
 		confirmingReset,

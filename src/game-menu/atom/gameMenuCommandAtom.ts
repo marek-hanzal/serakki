@@ -7,6 +7,7 @@ import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameA
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
+import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeDeadlineFx";
 
 type GameMenuCommand = "save" | "save-and-exit";
 
@@ -36,6 +37,7 @@ export const gameMenuCommandAtom = Effect.runSync(
 						return {
 							command,
 							exit,
+							noticeExpiresAt: yield* readGameMenuNoticeDeadlineFx,
 						};
 					}),
 				),

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { match } from "ts-pattern";
 
@@ -21,24 +20,14 @@ export const GameMenu = ({
 		phase,
 		navigation,
 	});
-	const [notice, setNoticeFn] = useState<string | null>(null);
-	useEffect(() => {
-		setNoticeFn(actions.status);
-		if (actions.pending || actions.status === null) return;
-		const timeout = setTimeout(() => setNoticeFn(null), 4000);
-		return () => clearTimeout(timeout);
-	}, [
-		actions.status,
-		actions.pending,
-	]);
 	return match(phase)
 		.with("closed", () =>
-			notice === null ? null : (
+			actions.notice === null ? null : (
 				<div
 					data-ui="GameSaveNotice"
 					className="pointer-events-none absolute bottom-6 left-1/2 z-[90] -translate-x-1/2 rounded-lg border border-line bg-modal px-4 py-2 text-sm text-foreground shadow-lg"
 				>
-					{notice}
+					{actions.notice}
 				</div>
 			),
 		)
