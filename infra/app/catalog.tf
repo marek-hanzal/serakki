@@ -1,0 +1,63 @@
+locals {
+  # Applied Products own these values. Private Stripe fields never enter the artifact.
+  stripe_catalog = [for license, product in stripe_product.license : merge({
+    id      = product.id
+    license = product.metadata.license
+    name    = product.name
+    type    = product.metadata.type
+    kind    = product.metadata.kind
+    }, product.description == null ? {} : {
+    description = product.description
+    }, product.metadata.kind == "serapack" ? {
+    pack = product.metadata.pack
+  } : {}) if product.active && product.metadata.environment == terraform.workspace]
+  stripe_catalog_source = ".out/stripe/${terraform.workspace}/stripe.json"
+  stripe_catalog_script = abspath("${path.module}/stripe-catalog.mjs")
+}
+
+# Product changes defer this disposable local artifact until their apply completes.
+# An unchanged plan recreates missing local outputs without cloud writes or Stripe credentials.
+data "script_output" "stripe_catalog" {
+  script            = local.stripe_catalog_script
+  sha256            = filesha256(local.stripe_catalog_script)
+  working_directory = local.source_directory
+  environment       = var.build_environment
+  timeout_seconds   = 60
+  stdin = jsonencode({
+    output   = "${local.source_directory}/${local.stripe_catalog_source}"
+    products = local.stripe_catalog
+  })
+  depends_on = [stripe_product.license]
+}
+
+resource "s3sync_files" "stripe_catalog" {
+  provider = s3sync.cdn
+  bucket   = bunnynet_storage_zone.app["cdn"].name
+  files = {
+    "catalog/stripe.json" = {
+      source       = local.stripe_catalog_source
+      sha256       = jsondecode(data.script_output.stripe_catalog.stdout).sha256
+      content_type = "application/json"
+    }
+  }
+  depends_on = [bunnynet_pullzone_hostname.public, bunnynet_pullzone_edgerule.catalog_json]
+}
+
+action "bunnynet_url_cache_purge" "stripe_catalog" {
+  config {
+    url        = "https://${bunnynet_pullzone.public["cdn"].name}.${bunnynet_pullzone.public["cdn"].cdn_domain}/catalog/stripe.json"
+    exact_path = true
+  }
+}
+
+resource "terraform_data" "stripe_catalog_purge" {
+  lifecycle {
+    replace_triggered_by = [s3sync_files.stripe_catalog]
+    action_trigger {
+      events     = [after_create]
+      actions    = [action.bunnynet_url_cache_purge.stripe_catalog]
+      on_failure = taint
+    }
+  }
+  depends_on = [s3sync_files.stripe_catalog]
+}

@@ -25,8 +25,11 @@ External registration records only root paths in `game/games/directories.json`; 
 
 The backend captures resource paths for each admitted load and returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
 
-CloudLayer reads current packs through the same private read-only storage
-capability as [Hub discovery](../pack-catalog/README.md). Every operation reads
+CloudLayer reads current packs through private read-only storage bindings. The
+explicit [Hub snapshot refresh](../pack-catalog/README.md) shares that reader with
+separate write bindings. Hub
+reads only the resulting public cards; Game never acquires a resource from that
+snapshot. Every Game operation reads
 fresh manifests. An explicit package read checks only its canonical manifest
 path across configured sources; unrelated games and discovery metadata cannot
 block it and bypasses directory caching. Full discovery reuses successful root

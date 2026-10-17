@@ -148,7 +148,7 @@ resource "s3sync_files" "site_html" {
   provider   = s3sync.site
   bucket     = bunnynet_storage_zone.app["site"].name
   files      = local.publication_html.site
-  depends_on = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery]
+  depends_on = [s3sync_files.public_discovery, s3sync_files.premium_discovery, s3sync_files.community_discovery, terraform_data.stripe_catalog_purge]
 }
 
 action "bunnynet_pullzone_cache_purge" "frontend" {

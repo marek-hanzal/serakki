@@ -70,16 +70,14 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 								expect((await invokeServerRouteTestFn(Route, request)).status).toBe(
 									200,
 								);
-								const catalogRequestFn = () =>
+								const licensesRequestFn = () =>
 									fixture.invokeFn(
-										fixture.catalogFns.packCatalogFn,
-										{
-											url: "https://unknown.example.test",
-										},
+										fixture.stripe.stripeLicensesFn,
+										undefined,
 										fixture.requestFn("GET"),
 									);
-								// Admission spends the shared budget before the catalog rejects its source.
-								expect((await catalogRequestFn()).status).toBe(400);
+								// Live ownership reads spend the same budget as the signed-file HTTP API.
+								expect((await licensesRequestFn()).status).toBe(200);
 								expect(signFx).not.toHaveBeenCalled();
 								expect(
 									(
@@ -104,11 +102,11 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 									})
 									.where("user", "=", user)
 									.execute();
-								expect((await catalogRequestFn()).status).toBe(400);
+								expect((await licensesRequestFn()).status).toBe(200);
 								const responses = [
 									await invokeServerRouteTestFn(Route, request),
 									await invokeServerRouteTestFn(FilesRoute, fileRequestFn()),
-									await catalogRequestFn(),
+									await licensesRequestFn(),
 									await fixture.invokeFn(fixture.saves.savesWriteFn, {
 										packageId: "synthetic",
 										bytes: new Uint8Array([
@@ -145,7 +143,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 								).toEqual([]);
 								// A caller-provided ID never chooses the counter; only the next verified session can change it.
 								fixture.state.user = other;
-								expect((await catalogRequestFn()).status).toBe(400);
+								expect((await licensesRequestFn()).status).toBe(200);
 								expect(
 									(
 										await database

@@ -1,28 +1,26 @@
-import { packCatalogFn } from "~/pack-catalog/serverfn/PackCatalogServerFns";
 import { Effect } from "effect";
 import { PackCatalogError } from "../error/PackCatalogError";
 import { PackCatalogSchema } from "../schema/PackCatalogSchema";
 
-/** Reads one authenticated API projection of a live CDN catalog without fetching gameplay. */
+/** Reads one public channel snapshot directly from Bunny without account or gameplay admission. */
 export const readHttpPackCatalogFx = Effect.fn("readHttpPackCatalogFx")(
 	({ url, fetchFn }: { readonly url: string; readonly fetchFn: typeof fetch }) =>
 		Effect.tryPromise(async (signal) => {
-			const value = await packCatalogFn({
-				data: {
-					url,
-				},
-				fetch: fetchFn,
+			const source = new URL(`${url.replace(/\/+$/u, "")}/`);
+			const response = await fetchFn(new URL("catalog/games.json", source).href, {
+				credentials: "omit",
 				signal,
 			});
-			if (value instanceof Response) {
-				await value.body?.cancel();
-				throw new Error(`The server operation failed (HTTP ${value.status}).`);
+			if (!response.ok) {
+				await response.body?.cancel();
+				throw new Error(`The catalog request failed (HTTP ${response.status}).`);
 			}
-			return PackCatalogSchema.parse(value);
+			const catalog = PackCatalogSchema.parse(await response.json());
+			if (catalog.url !== source.href)
+				throw new Error("The catalog belongs to a different source.");
+			return catalog;
 		}).pipe(
-			// Admission and sequential storage reads share this whole-operation budget;
-			// a single S3 object's ten-second deadline is not the catalog deadline.
-			Effect.timeout("30 seconds"),
+			Effect.timeout("20 seconds"),
 			Effect.mapError(
 				(cause) =>
 					new PackCatalogError({

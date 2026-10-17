@@ -1,4 +1,4 @@
-import { S3Client } from "@aws-sdk/client-s3";
+import type { S3Client } from "@aws-sdk/client-s3";
 import { type Cause, Effect, Exit } from "effect";
 import { CatalogStorageSchema } from "../schema/CatalogStorageSchema";
 import { PackCatalogError } from "../error/PackCatalogError";
@@ -11,6 +11,7 @@ import { PackCatalogSchema } from "../schema/PackCatalogSchema";
 import { readGamePackCoverFn } from "~/game-pack/fn/readGamePackCoverFn";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 import { readStoragePackPrefixesFx } from "./readStoragePackPrefixesFx";
+import { createPackStorageClientFx } from "./createPackStorageClientFx";
 
 /** Owns scoped private, read-only storage clients for operator-configured CDN roots. */
 export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx")(function* (
@@ -45,22 +46,7 @@ export const createStoragePackCatalogFx = Effect.fn("createStoragePackCatalogFx"
 			if (clients.has(base.href)) throw new Error("Catalog storage origins must be unique.");
 			return base.href;
 		});
-		const s3 = yield* Effect.acquireRelease(
-			Effect.sync(
-				() =>
-					new S3Client({
-						endpoint: source.endpoint,
-						region: source.region,
-						forcePathStyle: true,
-						maxAttempts: 1,
-						credentials: {
-							accessKeyId: source.bucket,
-							secretAccessKey: source.key,
-						},
-					}),
-			),
-			(client) => Effect.sync(() => client.destroy()),
-		);
+		const s3 = yield* createPackStorageClientFx(source);
 		s3.middlewareStack.add(
 			(nextFn, context) => async (args) => {
 				if (context.commandName !== "ListObjectsV2Command") return nextFn(args);

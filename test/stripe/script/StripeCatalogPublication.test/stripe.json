@@ -1,0 +1,36 @@
+{
+	"products": {
+		"game": {
+			"name": "Game",
+			"description": "The game.",
+			"active": true,
+			"metadata": {
+				"license": "game",
+				"type": "public",
+				"kind": "serapack",
+				"pack": "game"
+			}
+		},
+		"retired": {
+			"name": "Retired game",
+			"description": "Historical offer.",
+			"active": false,
+			"metadata": {
+				"license": "retired",
+				"type": "premium",
+				"kind": "serapack",
+				"pack": "retired"
+			}
+		},
+		"studio": {
+			"name": "Studio",
+			"description": "The editor.",
+			"active": true,
+			"metadata": {
+				"license": "studio",
+				"type": "premium",
+				"kind": "service"
+			}
+		}
+	}
+}

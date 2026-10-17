@@ -4,59 +4,61 @@ import { TestClock } from "effect/testing";
 import { vi } from "vitest";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { PackCatalogError } from "~/pack-catalog/error/PackCatalogError";
-import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 
-const rpc = vi.hoisted(() => ({
-	readFn: vi.fn<(input: { readonly signal: AbortSignal }) => Promise<PackCatalogSchema.Type>>(),
-}));
-vi.mock("~/pack-catalog/serverfn/PackCatalogServerFns", () => ({
-	packCatalogFn: rpc.readFn,
-}));
+const source = "https://community.example.test/";
+const catalog = {
+	url: source,
+	channel: "community",
+	games: [],
+};
 
 it.effect(
-	"keeps a healthy multi-step catalog projection alive beyond one object deadline but bounds and aborts a stalled request",
+	"reads only the source's public snapshot without credentials and rejects foreign-source data",
 	() =>
 		Effect.gen(function* () {
-			const catalog: PackCatalogSchema.Type = {
-				url: "https://community.example.test/",
-				channel: "community",
-				games: [],
-			};
-			let signal: AbortSignal | undefined;
-			let settleFn: ((value: PackCatalogSchema.Type) => void) | undefined;
-			rpc.readFn.mockImplementation(
-				(input) =>
-					new Promise((resolve, reject) => {
-						signal = input.signal;
-						settleFn = resolve;
-						input.signal.addEventListener("abort", () => reject(input.signal.reason), {
-							once: true,
-						});
+			const fetchFn = vi
+				.fn<typeof fetch>()
+				.mockResolvedValueOnce(Response.json(catalog))
+				.mockResolvedValueOnce(
+					Response.json({
+						...catalog,
+						url: "https://other.example.test/",
 					}),
-			);
-			const readFx = readHttpPackCatalogFx({
-				url: catalog.url,
-				fetchFn: vi.fn<typeof fetch>(),
-			});
-			const healthy = yield* readFx.pipe(Effect.forkChild);
-			yield* TestClock.adjust("12 seconds");
-			expect(signal?.aborted).toBe(false);
-			settleFn?.(catalog);
-			expect(yield* Fiber.join(healthy)).toEqual(catalog);
-
-			const stalled = yield* readFx.pipe(Effect.exit, Effect.forkChild);
-			yield* TestClock.adjust("30 seconds");
-			const exit = yield* Fiber.join(stalled);
-			expect(signal?.aborted).toBe(true);
+				);
+			expect(
+				yield* readHttpPackCatalogFx({
+					url: source,
+					fetchFn,
+				}),
+			).toEqual(catalog);
+			expect(fetchFn.mock.calls[0]?.[0]).toBe(`${source}catalog/games.json`);
+			expect(fetchFn.mock.calls[0]?.[1]?.credentials).toBe("omit");
+			const exit = yield* readHttpPackCatalogFx({
+				url: source,
+				fetchFn,
+			}).pipe(Effect.exit);
 			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit)) {
-				const failure = Cause.findErrorOption(exit.cause);
-				expect(Option.isSome(failure) && failure.value instanceof PackCatalogError).toBe(
-					true,
-				);
-				expect(Option.isSome(failure) ? failure.value.reason : undefined).toBe(
-					"unavailable",
-				);
-			}
 		}),
+);
+
+it.effect("aborts a stalled static catalog request at its complete body deadline", () =>
+	Effect.gen(function* () {
+		let signal: AbortSignal | null | undefined;
+		const fetchFn = vi.fn<typeof fetch>((_input, init) => {
+			signal = init?.signal;
+			return new Promise(() => undefined);
+		});
+		const stalled = yield* readHttpPackCatalogFx({
+			url: source,
+			fetchFn,
+		}).pipe(Effect.exit, Effect.forkChild);
+		yield* TestClock.adjust("20 seconds");
+		const exit = yield* Fiber.join(stalled);
+		expect(signal?.aborted).toBe(true);
+		expect(Exit.isFailure(exit)).toBe(true);
+		if (Exit.isFailure(exit)) {
+			const failure = Cause.findErrorOption(exit.cause);
+			expect(Option.isSome(failure) && failure.value instanceof PackCatalogError).toBe(true);
+		}
+	}),
 );

@@ -40,9 +40,10 @@ requires account-scoped CDN tokens.
 Completed packs use independent `public`, `premium` and `community` Storage/Pull
 Zones. Public holds Mini and landing packs; Community starts empty. Premium holds
 Serakki and requires tokens by default on both custom and generated Bunny hosts.
-One edge rule permits their exact HTTPS `/catalog.json` URLs and reserved
-HTTPS `/catalog/*.avif` patterns without tokens. The entire `catalog/` namespace belongs to
-public preview artwork; publishers use flat SHA-256 AVIF names and never put
+One edge rule permits their exact HTTPS `/catalog.json`, `/catalog/games.json`
+URLs and reserved HTTPS `/catalog/*.avif` patterns without tokens. The `catalog/`
+namespace owns public card projections and preview artwork; publishers use flat
+SHA-256 AVIF names and never put
 project content there. Bunny's wildcard is not a single-segment filename guard.
 Project manifests and media paths remain protected. The anonymous
 zones cannot read Premium's storage origin. Token issuance
@@ -115,18 +116,60 @@ owns the public metadata/artwork exception.
 Every channel publishes its strict `catalog.json` with its channel identity;
 the sidecar contains no game list or mirrored filesystem index.
 Browser builds receive the three base origins as the JSON
-array `VITE_SERAKKI_CATALOG_URLS`; readers discover channel identity from the
-sidecar, never host spelling. The local web build uses all three configured dev CDN origins. `argc preview-web`
+array `VITE_SERAKKI_CATALOG_URLS`; operator readers discover channel identity from the
+sidecar, never host spelling. Browser readers use the published per-source snapshot. The local web build uses all three configured dev CDN origins. `argc preview-web`
 starts only its prepared application and loads the deployed dev runtime configuration.
 
 Terraform supplies `SERAKKI_CATALOG_STORAGE` only to the API runtime: a sensitive
 JSON array pairing each channel URL with its own S3 endpoint, region, bucket and
-read-only password. The API lists current project directories and reads canonical
+read-only password. Separate `SERAKKI_CATALOG_PUBLICATION_STORAGE` write bindings
+serve only explicit Root catalogue publication and exclude private user storage.
+The API lists current project directories and reads canonical
 `<project>/pack.json` manifests through the native S3 SDK; it does not maintain a
-second catalog in SQL or sidecars. Read-only storage keys permit discovery without
+second gameplay catalogue in SQL. Read-only storage keys permit discovery without
 granting writes or issuing Premium delivery tokens. They stay in private state
 and the application runtime, never public outputs, builds, local publication admission
 or Portless. Preview loads them only in its application child.
+
+## Public catalogue publication
+
+The Hub fetches CDN `catalog/stripe.json` and each channel's
+`catalog/games.json` with ordinary credential-free fetch. The latter is the
+strict `PackCatalogSchema` card projection, not a full pack or access grant.
+Premium has an exact public exception for this file and public covers; private
+manifests and media remain protected. The existing root `catalog.json` remains
+only channel metadata.
+
+After the first deployment and every pack publication/removal, refresh all three
+configured sources without rebuilding the app or invoking Neon:
+
+```sh
+argc game-catalog-refresh dev
+```
+
+Use the intended workspace in place of `dev`. The command requires its existing
+initialized backend and SOPS credentials. It reads all current source projections,
+admits all of them before any PUT, uploads the JSONs directly to S3, then requests
+exact URL purges. A failure exits; rerun the same command. There is no queue,
+automatic retry or rollback. Deploy does not overwrite these manually refreshed
+files. Stripe refresh remains part of Terraform deployment.
+
+`POST /api/catalog/refresh` also publishes all three configured sources with a
+fresh reader, after live session, Origin, account budget and current Root-role
+admission. It accepts no request-selected sources or credentials. The endpoint
+returns `{ urls: [...] }` only after uploads settle, or a generic failure; rerun
+on failure. It uses separate runtime-only zone write bindings and performs no
+purge. The Bunny management key remains outside the API. Private user storage
+is never part of this public index. Future publication flows can call the same
+server operation after their own ownership admission.
+
+Both snapshots have five-minute edge and one-minute browser freshness; API
+refresh waits for this freshness rather than requesting a purge. A purge
+invalidates CDN URLs, not an already open browser cache; Hub also retains its
+existing five-minute document presentation cache until expiry or explicit retry.
+Local web builds keep local application assets while reading the deployed dev
+Stripe snapshot through explicit `VITE_SERAKKI_STRIPE_CATALOG_URL`; deployment
+sets that URL to its own CDN. Private licenses keep the authenticated API transport.
 
 ## Private account data
 
@@ -294,9 +337,13 @@ are premium. Terraform owns `metadata.environment` and always supplies its works
 the exact game identity in `metadata.pack`. Mini and Serakki are serapacks; Studio
 is a service. Names, descriptions and `active` use Stripe's native Product fields. No prices,
 currency, Studio duration or `retention` terms have been chosen in this preparation.
-The JSON is deployment input, not an application catalogue. Runtime reads go
-directly to Stripe through the [Stripe owner](../src/stripe/README.md); completed
-non-refunded serapack purchases prove permanent ownership. Services do not yet
+The declarations feed Stripe resources, not the browser. After those resources
+settle, [`app/catalog.tf`](app/catalog.tf) admits active public Product DTOs and
+publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exact
+purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`
+is generated from applied attributes without passing Stripe credentials into the
+web compiler. Personal licenses still read completed, non-refunded purchases
+live through the [Stripe owner](../src/stripe/README.md). Services do not yet
 grant timed access. Checkout and license fulfillment remain future work. SQL contains no product
 catalogue or user license assignments.
 
@@ -489,7 +536,7 @@ its current keep set. Arbitrary files, nested keys, other projects and old front
 bundles are preserved. No pack snapshots are retained; older clients may require
 a refresh. Failed cleanup is retryable through the same Terraform graph.
 
-Publication is coordinated across hosts, not atomic. Hub and cloud Game read the same trusted current S3 packs; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Runtime `SERAKKI_DEFAULT_GAME` selects an exact configured source/project. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
+Publication is coordinated across hosts, not atomic. Cloud Game reads trusted current S3 packs; Hub reads manually published public card snapshots; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Runtime `SERAKKI_DEFAULT_GAME` selects an exact configured source/project. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
 
 ## Credentials, state and recovery
 
@@ -566,9 +613,8 @@ Neon scheduling before the handler starts. Platform capacity rejections before
 invocation cannot appear in these app logs. `auth.session` covers live identity
 verification; `database.request-budget` measures the separate SQL admission.
 `database.stripe-customer` measures the account's SQL Customer lookup separately.
-`stripe.catalog` includes the product cache lookup or its complete provider refresh.
-Successful catalogs are reused for 15 minutes per API process; failures and
-interruption are not retained. `stripe.licenses` and `stripe.customer` include their
+Public product and Hub pack snapshots are CDN reads and produce no Neon
+invocation or Auth/SQL admission. `stripe.licenses` and `stripe.customer` include their
 complete live provider operation, including pagination or existing Customer
 retry/settlement.
 `stripe.http` covers each Stripe GET through JSON-body settlement; its route is a
@@ -586,8 +632,8 @@ native SDK listing page on a refresh; a settled cache hit makes no listing call.
 hashing of content validated before publication. Storage reads do not repeat full
 game validation. Channel metadata and pack manifests are fetched on every
 discovery, including directory-cache hits. This cache saves S3 listing calls and
-time inside an invocation; every request still invokes Neon and performs live
-Auth and SQL admission.
+time inside Game invocations; those requests still perform live Auth and SQL
+admission. Operator snapshot refresh runs outside Neon.
 `bunny.s3-sign` and `bunny.cdn-sign` measure local grant creation, never file transfer.
 Auth and database operation timings include connection acquisition as well as SQL;
 they do not separate pool wait, connection setup and query execution.
@@ -604,9 +650,8 @@ window and filters. Group by operation and environment, retain failures separate
 and compare count/p50/p95/max in a recorded deployment window with its actual Auth
 provider. Do not pair native `invoke begin`/`invoke end` lines by adjacency: current
 platform logs do not guarantee a request identity under concurrent traffic.
-Only cache misses emit Stripe product `stripe.http` calls; hits still emit
-`stripe.catalog`. The product cache shortens invocation occupancy without removing
-invocations or their live Auth/SQL admission. Logs use Neon's existing retention,
+Historical Product lookups during ownership reads still emit `stripe.http`;
+public catalogue browsing does not. Logs use Neon's existing retention,
 without another telemetry service or deployment artifact.
 
 ## Formatting and development verification

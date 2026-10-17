@@ -846,6 +846,7 @@ describe("Bunny infrastructure command admission", () => {
 		await runFn("build-web", [], {
 			SERAKKI_PREMIUM_KEY: "inherited-premium-key",
 			SERAKKI_CATALOG_STORAGE: "inherited-catalog-key",
+			SERAKKI_CATALOG_PUBLICATION_STORAGE: "inherited-catalog-write-key",
 			SERAKKI_USER_DATA_KEY: "inherited-user-data-key",
 			SERAKKI_USER_DATA_STORAGE: "inherited-user-data-storage-secret",
 		});
@@ -859,6 +860,9 @@ describe("Bunny infrastructure command admission", () => {
 		expect(builds).toHaveLength(2);
 		expect(builds.every((call) => call.env.SERAKKI_PREMIUM_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_CATALOG_STORAGE === undefined)).toBe(true);
+		expect(
+			builds.every((call) => call.env.SERAKKI_CATALOG_PUBLICATION_STORAGE === undefined),
+		).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_KEY === undefined)).toBe(true);
 		expect(builds.every((call) => call.env.SERAKKI_USER_DATA_STORAGE === undefined)).toBe(true);
 	});

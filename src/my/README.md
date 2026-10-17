@@ -19,8 +19,9 @@ rail owns sign-out. Cloud Game and Studio retain their own settlement and guarde
 return navigation rather than mounting the dashboard rail around their sessions.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
-presentation cache over the exact configured sources and account-bound fetch
-capability. Native Effect caching shares pending reads and retains successful
+presentation cache over exact configured sources. Public products and game
+cards use plain credential-free CDN fetch; only licenses use the account-bound
+fetch capability. Native Effect caching shares pending reads and retains successful
 products and pack sources for five minutes, ownership for thirty seconds. Failed
 or interrupted reads are not retained. Scope retirement interrupts producers and
 invalidates cached values; the cache never enters SSR or serialized route data.
@@ -32,8 +33,10 @@ published packs. Refresh invalidates successful cached values and refreshes the
 mounted read, cancelling its obsolete waiter. Last-waiter cancellation interrupts
 the shared Effect read. There is no generic query client or query-options layer.
 
-Stripe supplies products and purchase ownership; storage supplies game versions
-and covers using exact pack identity and channel. Products remain visible without
+Terraform publishes applied Stripe offers to CDN `catalog/stripe.json`; the
+manual game-catalog refresh publishes `catalog/games.json` at each source root.
+These static projections supply products, versions and covers using exact pack
+identity and channel. Personal purchase ownership remains live through the API. Products remain visible without
 published content; storage alone never creates a public or premium offer.
 Community discovery preserves exact source provenance. Expected provider/source
 failures remain independent, retain other available data, and never become empty

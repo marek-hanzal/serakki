@@ -27,12 +27,30 @@ const rpc = vi.hoisted(() => ({
 		>(),
 }));
 vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
-	stripeCatalogFn: rpc.productsFn,
 	stripeLicensesFn: rpc.licensesFn,
 }));
-vi.mock("~/pack-catalog/serverfn/PackCatalogServerFns", () => ({
-	packCatalogFn: rpc.catalogFn,
-}));
+
+const publicFetchFn = vi.fn<typeof fetch>(async (input, init): Promise<Response> => {
+	const signal = init?.signal;
+	if (signal == null) throw new Error("Catalog reads require cancellation.");
+	if (String(input).endsWith("/catalog/stripe.json"))
+		return Response.json(
+			await rpc.productsFn({
+				fetch: publicFetchFn,
+				signal,
+			}),
+		);
+	const source = new URL("../../", String(input)).href;
+	return Response.json(
+		await rpc.catalogFn({
+			fetch: publicFetchFn,
+			signal,
+			data: {
+				url: source,
+			},
+		}),
+	);
+});
 
 const source = "https://packs.example.test/";
 const otherSource = "https://other.example.test/";
@@ -46,6 +64,8 @@ const productFn = (id: string): ProductSchema.Type => ({
 });
 
 beforeEach(() => {
+	vi.stubGlobal("fetch", publicFetchFn);
+	publicFetchFn.mockClear();
 	rpc.productsFn.mockReset().mockResolvedValue([]);
 	rpc.licensesFn.mockReset().mockResolvedValue([]);
 	rpc.catalogFn.mockReset().mockImplementation(async ({ data }) => ({
@@ -156,8 +176,16 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 		Effect.gen(function* () {
 			const aliceFetchFn = vi.fn<typeof fetch>();
 			const bobFetchFn = vi.fn<typeof fetch>();
-			rpc.productsFn.mockImplementation(async ({ fetch: fetchFn }) => [
-				productFn(fetchFn === aliceFetchFn ? "alice" : "bob"),
+			rpc.productsFn.mockResolvedValue([
+				productFn("shared"),
+			]);
+			rpc.licensesFn.mockImplementation(async ({ fetch: fetchFn }) => [
+				{
+					license: "shared",
+					product: "shared",
+					pack: "shared",
+					purchase: fetchFn === aliceFetchFn ? "alice" : "bob",
+				},
 			]);
 			const alice = yield* createMyCatalogFx({
 				catalogUrls: [
@@ -176,12 +204,12 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 			const bobSnapshot = yield* bob.readFx;
 			expect(aliceSnapshot.products).toEqual(
 				Result.succeed([
-					productFn("alice"),
+					productFn("shared"),
 				]),
 			);
 			expect(bobSnapshot.products).toEqual(
 				Result.succeed([
-					productFn("bob"),
+					productFn("shared"),
 				]),
 			);
 			expect(aliceSnapshot.sources.map(({ url }) => url)).toEqual([
@@ -198,22 +226,47 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 				]),
 			).toEqual([
 				[
-					aliceFetchFn,
+					publicFetchFn,
 					source,
 				],
 				[
-					bobFetchFn,
+					publicFetchFn,
 					source,
 				],
 				[
-					bobFetchFn,
+					publicFetchFn,
 					otherSource,
 				],
 			]);
+			expect(aliceSnapshot.licenses).toEqual(
+				Result.succeed([
+					{
+						license: "shared",
+						product: "shared",
+						pack: "shared",
+						purchase: "alice",
+					},
+				]),
+			);
+			expect(bobSnapshot.licenses).toEqual(
+				Result.succeed([
+					{
+						license: "shared",
+						product: "shared",
+						pack: "shared",
+						purchase: "bob",
+					},
+				]),
+			);
+			expect(publicFetchFn.mock.calls.every(([, init]) => init?.credentials === "omit")).toBe(
+				true,
+			);
+			expect(aliceFetchFn).not.toHaveBeenCalled();
+			expect(bobFetchFn).not.toHaveBeenCalled();
 			yield* alice.invalidateFx;
 			yield* alice.readFx;
 			expect(yield* bob.readFx).toEqual(bobSnapshot);
-			expect(rpc.productsFn.mock.calls.map(([input]) => input.fetch)).toEqual([
+			expect(rpc.licensesFn.mock.calls.map(([input]) => input.fetch)).toEqual([
 				aliceFetchFn,
 				bobFetchFn,
 				aliceFetchFn,

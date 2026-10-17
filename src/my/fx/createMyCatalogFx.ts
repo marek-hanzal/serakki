@@ -8,9 +8,11 @@ import type { MyCatalog } from "../service/MyCatalog";
 export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 	catalogUrls,
 	fetchFn,
+	publicFetchFn = fetch,
 }: {
 	readonly catalogUrls: readonly string[];
 	readonly fetchFn: typeof fetch;
+	readonly publicFetchFn?: typeof fetch;
 }) {
 	const scope = yield* Effect.scope;
 	const readInScopeFx = <A, E>(readFx: Effect.Effect<A, E>) =>
@@ -19,7 +21,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 			return yield* Fiber.join(fiber).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
 		});
 	const [productsFx, invalidateProductsFx] = yield* Effect.cachedInvalidateWithTTL(
-		readInScopeFx(readHttpStripeCatalogFx(fetchFn)),
+		readInScopeFx(readHttpStripeCatalogFx(publicFetchFn)),
 		(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
 	);
 	const [licensesFx, invalidateLicensesFx] = yield* Effect.cachedInvalidateWithTTL(
@@ -36,7 +38,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 					readInScopeFx(
 						readHttpPackCatalogFx({
 							url,
-							fetchFn,
+							fetchFn: publicFetchFn,
 						}),
 					),
 					(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),

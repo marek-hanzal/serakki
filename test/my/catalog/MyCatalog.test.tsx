@@ -24,13 +24,23 @@ const rpc = vi.hoisted(() => ({
 			}) => Promise<PackCatalogSchema.Type>
 		>(),
 }));
-vi.mock("~/pack-catalog/serverfn/PackCatalogServerFns", () => ({
-	packCatalogFn: rpc.catalogFn,
-}));
 vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
-	stripeCatalogFn: rpc.productsFn,
 	stripeLicensesFn: rpc.licensesFn,
 }));
+
+const publicFetchFn: typeof fetch = async (input, init) => {
+	if (String(input).endsWith("/catalog/stripe.json"))
+		return Response.json(await rpc.productsFn());
+	if (init?.signal == null) throw new Error("Catalog reads require cancellation.");
+	return Response.json(
+		await rpc.catalogFn({
+			data: {
+				url: new URL("../../", String(input)).href,
+			},
+			signal: init.signal,
+		}),
+	);
+};
 
 const fixtures: {
 	readonly scope: Scope.Closeable;
@@ -96,6 +106,7 @@ const products: ProductSchema.Type[] = [
 ];
 
 beforeEach(() => {
+	vi.stubGlobal("fetch", publicFetchFn);
 	rpc.productsFn.mockResolvedValue(products);
 	rpc.licensesFn.mockResolvedValue([]);
 });

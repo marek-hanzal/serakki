@@ -3,8 +3,6 @@ import type { Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import type { RegistrationAcceptance } from "~/registration/service/RegistrationAcceptance";
-import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
-import type { PackCatalogError } from "~/pack-catalog/error/PackCatalogError";
 import type { ApplicationBackend } from "./ApplicationBackend";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { StripeCatalog } from "~/stripe/service/StripeCatalog";
@@ -20,14 +18,12 @@ export interface CloudBackend {
 	readonly stripe: StripeCatalog;
 	readonly customer: StripeCustomer;
 	readonly welcome: WelcomeMail;
+	readonly refreshPackCatalogFx: Effect.Effect<readonly string[], unknown>;
 	readonly createUserBackendFx: (
 		userId: IdSchema.Type,
 	) => Effect.Effect<
 		Pick<ApplicationBackend, "games" | "diagnostics" | "writeIncidentFx">,
 		unknown
 	>;
-	readonly readCatalogFx: (
-		url: string,
-	) => Effect.Effect<PackCatalogSchema.Type, PackCatalogError>;
 }
 export const CloudBackend = Context.Service<CloudBackend>("CloudBackend");

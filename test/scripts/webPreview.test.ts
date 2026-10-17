@@ -70,6 +70,7 @@ const runtimeCredentialNames = [
 	"SERAKKI_AUTH_SECRET",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
+	"SERAKKI_CATALOG_PUBLICATION_STORAGE",
 	"SERAKKI_USER_DATA_KEY",
 	"SERAKKI_USER_DATA_STORAGE",
 	"STRIPE_API_KEY",
@@ -162,6 +163,7 @@ it("runs the prepared application without building or migrating and confines cre
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
 	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
+	expect(listener.env.SERAKKI_CATALOG_PUBLICATION_STORAGE).toBe("fixture-catalog-write-bindings");
 	expect(listener.env.APP_ENV).toBe("dev");
 	expect(listener.env.SERAKKI_HOST).toBe("cloud");
 	expect(listener.env.SERAKKI_APP_ORIGIN).toBe("https://serakki.localhost:1355");
@@ -209,6 +211,7 @@ it("runs the prepared application without building or migrating and confines cre
 		"fixture-premium-key",
 		"fixture-runtime-stripe-key",
 		"readonly-key",
+		"fixture-catalog-write-bindings",
 		"inherited-",
 	])
 		expect(result.stdout + result.stderr).not.toContain(secret);

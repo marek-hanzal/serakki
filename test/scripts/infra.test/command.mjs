@@ -166,6 +166,7 @@ const names = [
 	"SERAKKI_AUTH_SECRET",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
+	"SERAKKI_CATALOG_PUBLICATION_STORAGE",
 	"SERAKKI_USER_DATA_KEY",
 	"SERAKKI_USER_DATA_STORAGE",
 	"SERAKKI_USER_DATA_ORIGIN",
@@ -287,6 +288,11 @@ if (tool === "terraform" && args.includes("init")) {
 }
 
 if (tool === "terraform" && args.includes("show")) {
+	if (process.env.FAIL_TERRAFORM_SHOW === "1") process.exit(17);
+	if (existsSync(join(root, ".catalog-refresh-state.json"))) {
+		console.log(readFileSync(join(root, ".catalog-refresh-state.json"), "utf8"));
+		process.exit(0);
+	}
 	console.log(
 		JSON.stringify({
 			values: {
@@ -333,6 +339,8 @@ if (tool === "terraform" && args.includes("show")) {
 									SERAKKI_AUTH_ORIGINS: "[]",
 									SERAKKI_AUTH_SECRET: "fixture-session-secret",
 									SERAKKI_PREMIUM_KEY: "fixture-premium-key",
+									SERAKKI_CATALOG_PUBLICATION_STORAGE:
+										"fixture-catalog-write-bindings",
 									SERAKKI_CATALOG_STORAGE: JSON.stringify(
 										[
 											"public",
@@ -357,6 +365,11 @@ if (tool === "terraform" && args.includes("show")) {
 			},
 		}),
 	);
+}
+
+if (tool === "tsx" && args[0] === "src/pack-catalog/script/refresh.ts") {
+	writeFileSync(join(root, ".catalog-refresh-input.json"), readFileSync(0, "utf8"));
+	if (process.env.FAIL_CATALOG_REFRESH === "1") process.exit(17);
 }
 
 if (tool === "portless" && args[0] === "--name") {

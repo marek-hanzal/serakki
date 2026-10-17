@@ -823,7 +823,7 @@ package-linux() {
 }
 
 prepare_website() {
-	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	tsx src/site-build/main.ts
 }
 
@@ -932,6 +932,8 @@ _web_local_environment() {
 	export SERAKKI_APP_ORIGIN=https://serakki.localhost:1355
 	export SERAKKI_ASSET_ORIGIN="$SERAKKI_APP_ORIGIN"
 	domain="$(jq -er '.dev.domain' infra/workspace.json)" || return $?
+	name="$(jq -er '.dev.dns.cdn.name' infra/workspace.json)" || return $?
+	export VITE_SERAKKI_STRIPE_CATALOG_URL="https://$name.$domain/catalog/stripe.json"
 	for target in public premium community; do
 		name="$(jq -er --arg target "$target" '.dev.dns[$target].name' infra/workspace.json)" || return $?
 		origin="https://$name.$domain"
@@ -952,7 +954,7 @@ build-web() (
 	local mode
 	mode=$(application_mode) || return $?
 	_infra_environment
-	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	_web_local_environment || return $?
 	# One writer owns this disposable output; failed preparation cannot retain a previous app.
@@ -972,7 +974,7 @@ preview-web() (
 			return 1
 		fi
 	done
-	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
+	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe
 	_infra_prepare app
@@ -1028,7 +1030,7 @@ _web_preview_app() {
 		(map(select(.address == "neon_project.app"))[0].values.connection_uri) as $database |
 		(map(select(.address == "neon_function.api"))[0].values.environment_variables) + {DATABASE_URL: $database}
 	')"
-	for name in DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_AUTH_MAIL_KEY SERAKKI_AUTH_MAIL_SENDER SERAKKI_AUTH_MAIL_NAME SERAKKI_AUTH_ORIGINS SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_DEFAULT_GAME STRIPE_API_KEY; do
+	for name in DATABASE_URL SERAKKI_AUTH_SECRET SERAKKI_AUTH_MAIL_KEY SERAKKI_AUTH_MAIL_SENDER SERAKKI_AUTH_MAIL_NAME SERAKKI_AUTH_ORIGINS SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE SERAKKI_PUBLIC_ORIGIN SERAKKI_PREMIUM_ORIGIN SERAKKI_COMMUNITY_ORIGIN SERAKKI_USER_DATA_ORIGIN SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_DEFAULT_GAME STRIPE_API_KEY; do
 		if ! value="$(jq -er --arg name "$name" '.[$name] | select(type == "string" and length > 0)' <<<"$runtime")"; then
 			printf 'Missing deployed dev runtime setting: %s. Run argc deploy dev.\n' "$name" >&2
 			return 1
@@ -1299,6 +1301,43 @@ deploy() (
 	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
 	_infra_app_exec "$environment" apply
 )
+
+# @cmd Refresh public game catalog JSONs from current storage packs and purge their exact CDN URLs
+# @arg environment! Workspace configured in infra/workspace.json
+game-catalog-refresh() (
+	local environment _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id command
+	_infra_target game-catalog-refresh "$@" || return $?
+	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	export -f _game_catalog_refresh
+	command="$(printf '%q ' bash -c '_game_catalog_refresh "$1"' _ "$environment")"
+	sops exec-env "infra/secrets.$environment.enc.json" "$command"
+)
+
+_game_catalog_refresh() {
+	set -euo pipefail
+	set +x
+	local environment="$1" storage
+	export TF_WORKSPACE="$environment"
+	storage="$(terraform -chdir=infra/app show -json | jq -ce --arg workspace "$environment" '
+		.values as $state |
+		select($state.outputs.environment.value.name == $workspace) |
+		["public", "premium", "community"] | map(. as $channel |
+			($state.root_module.resources | map(select(.address == ("bunnynet_storage_zone.app[\"" + $channel + "\"]")))[0].values) as $zone |
+			{
+				url: ("https://" + $state.outputs.environment.value.hosts[$channel]),
+				endpoint: ("https://" + $zone.hostname_s3),
+				region: ($zone.region | ascii_downcase),
+				bucket: $zone.name,
+				key: $zone.password
+			}
+		)
+	')"
+	unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe
+	printf '%s' "$storage" | tsx src/pack-catalog/script/refresh.ts
+}
 
 # @cmd Release an exact stale state lock after verifying that its operation has stopped
 # @arg environment! Workspace configured in infra/workspace.json
@@ -1577,7 +1616,7 @@ _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
 	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe

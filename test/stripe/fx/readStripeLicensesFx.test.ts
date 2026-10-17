@@ -249,7 +249,6 @@ it.effect(
 				environment: "dev",
 				fetchFn: fixture.fetchFn,
 			});
-			yield* catalog.readCatalogFx();
 			expect(yield* catalog.readLicensesFx("cus_owner")).toEqual([
 				{
 					license: "prod_game",

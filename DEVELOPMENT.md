@@ -44,7 +44,16 @@ identify or repair a deployment-configured build.
 
 Build may repeat on every plan. With deterministic output bytes, unchanged configuration and no remote drift, Terraform plans no deployment writes or purges. Content hashes drive uploads and API deployment; failed purges remain retryable. `argc infra-plan <workspace>` performs the same compilation on an initialized workspace with registered mail and saves a private plan/graph for inspection; it makes no cloud writes. Applying a saved plan needs its local artifacts to remain unchanged; `argc deploy` makes its own current interactive plan and builds once.
 
-[`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Game and Hub read the current admitted packs from trusted S3 sources; PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
+[`infra/README.md`](infra/README.md) owns Terraform, SOPS, pinned providers and workspace configuration. To add `beta`, first provide its complete `infra/workspace.json` entry with explicit origins, DNS, Neon organization and other deployment settings; `argc deploy beta` then requests its own keys and initializes the workspace. An unknown workspace fails before secret or cloud access and lists available configured names. Setup never clones another workspace's configuration or credentials. The dev deployment is the hosted verification environment. Cloud Game reads current admitted packs from trusted S3 sources; Hub reads public static catalogue snapshots. PostgreSQL has no game catalog, publication candidate or storage index. Game content changes require no compiled API catalog or SQL activation.
+
+Terraform publishes active Stripe offers to Bunny after applying Stripe Products.
+After the first deploy and whenever game packs change, run
+`argc game-catalog-refresh <workspace>` to read current storage, upload public
+per-source `catalog/games.json` and request exact purges. This command does not
+build or call Neon. It stops on failure; rerun it. Personal licenses remain live
+through the authenticated API. A live Root session can also call
+`POST /api/catalog/refresh`; it publishes the same JSONs without purge and uses
+the current CDN freshness. See [catalogue publication](infra/README.md#public-catalogue-publication).
 
 Build and run are explicit separate operations:
 

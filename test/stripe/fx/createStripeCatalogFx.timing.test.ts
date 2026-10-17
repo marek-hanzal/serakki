@@ -31,10 +31,6 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const fixture = createFixtureFn();
-			fixture.pages.set("/v1/products", [
-				productFn("prod_private_one"),
-				productFn("prod_private_two"),
-			]);
 			fixture.pages.set("/v1/checkout/sessions", [
 				sessionFn("cs_private", {
 					payment_status: "paid",
@@ -75,7 +71,6 @@ it.effect(
 				fetchFn: fixture.fetchFn,
 			});
 			expect(yield* TestConsole.logLines).toEqual([]);
-			expect(yield* catalog.readCatalogFx()).toHaveLength(2);
 			expect(yield* catalog.readLicensesFx("cus_owner")).toHaveLength(1);
 			const lines = yield* TestConsole.logLines;
 			const records = lines.map(
@@ -83,8 +78,6 @@ it.effect(
 			);
 			expect(records).toHaveLength(fixture.requests.length);
 			expect(records.map((record) => record.route)).toEqual([
-				"/v1/products",
-				"/v1/products",
 				"/v1/checkout/sessions",
 				"/v1/payment_intents/*",
 				"/v1/charges/*",
@@ -119,7 +112,7 @@ it.effect(
 				environment: "dev",
 				fetchFn: () => runPromiseFn(Effect.sleep(11).pipe(Effect.as(response))),
 			});
-			const pending = yield* catalog.readCatalogFx().pipe(Effect.forkChild);
+			const pending = yield* catalog.readLicensesFx("cus_owner").pipe(Effect.forkChild);
 			yield* TestClock.adjust(11);
 			expect(yield* TestConsole.logLines).toEqual([]);
 			yield* TestClock.adjust(37);
@@ -129,7 +122,7 @@ it.effect(
 			expect(recordSchema.parse(JSON.parse(String(lines[0]))).message).toEqual({
 				operation: "stripe.http",
 				method: "GET",
-				route: "/v1/products",
+				route: "/v1/checkout/sessions",
 				elapsedMs: 48,
 				outcome: "success",
 			});
@@ -152,14 +145,14 @@ it.effect(
 					environment: "dev",
 					fetchFn: async () => responseFn(),
 				});
-				const result = yield* catalog.readCatalogFx().pipe(Effect.result);
+				const result = yield* catalog.readLicensesFx("cus_owner").pipe(Effect.result);
 				expect(Result.isFailure(result) && result.failure.reason).toBe("unavailable");
 			}
 			const lines = yield* TestConsole.logLines;
 			expect(lines).toHaveLength(2);
 			for (const line of lines)
 				expect(recordSchema.parse(JSON.parse(String(line))).message).toMatchObject({
-					route: "/v1/products",
+					route: "/v1/checkout/sessions",
 					outcome: "failure",
 				});
 			expect(JSON.stringify(lines)).not.toContain("private");

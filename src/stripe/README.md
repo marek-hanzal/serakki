@@ -1,6 +1,7 @@
 # Stripe products, Customers and ownership
 
-Stripe is the runtime source for offers and completed purchases. Terraform's
+Stripe owns product definitions and completed purchases; Terraform publishes
+the public offer snapshot. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products; application code
 never reads that file and SQL stores only the unique account-to-Customer binding
 in `stripe(user, customer)`. Reading an account without a binding returns no
@@ -28,31 +29,25 @@ or old account without a binding then requires reconciliation and a manual SQL
 binding rather than blind creation. Existing bindings remain usable after that
 window. The completion RPC allows 30s for Auth, SQL and Stripe settlement.
 
-[`createStripeCatalogFx`](fx/createStripeCatalogFx.ts) owns cancellable, bounded,
-paginated native Stripe reads. Product admission requires the exact runtime
-`APP_ENV` in `metadata.environment`, a stable `metadata.license`, and
-`metadata.type` of `public` or `premium`. `metadata.kind` distinguishes
-`serapack` from `service`; a serapack also declares its exact `metadata.pack`.
-Names and descriptions come from native Product fields. Unmanaged Products and
-other environments do not enter the catalogue. Malformed managed Products and
-provider failures fail the operation rather than returning an empty catalogue.
+Terraform's applied active Products publish the public `ProductSchema` projection
+as CDN `catalog/stripe.json`. The separate artifact is admitted after Stripe
+resources settle, uploaded through S3 Sync and purged before frontend HTML
+publication. The web compiler receives neither Stripe credentials nor live
+provider data. Inactive offers are omitted; historical purchase reads can still
+resolve their archived Products. A failed publication stops the deployment and
+can be rerun through the existing workflow.
 
-The admitted product catalogue uses one native Effect cache per factory/process.
-Only successful reads remain cached, for 15 minutes after completion; failures and
-interrupted reads are not retained. Concurrent callers share the pending read,
-and cancelling one caller leaves it running for the others. Once all waiting
-callers cancel, the shared request is interrupted and the next caller starts
-fresh. Expiry refreshes on demand with the existing 15-second read budget; a failed
-refresh returns its failure rather than stale catalogue data. Each process can
-hold a different catalogue snapshot within this window. No persistent cache or
-invalidation endpoint exists. `stripe.http` timings describe actual requests;
-catalogue cache hits emit no new HTTP timing.
+[`readHttpStripeCatalogFx`](fx/readHttpStripeCatalogFx.ts) reads this static JSON
+with ordinary credential-free fetch. Strict DTO admission keeps native/private
+Stripe fields out of presentation. There is no live public product-catalog RPC
+or API-process product cache. [`createStripeCatalogFx`](fx/createStripeCatalogFx.ts)
+retains only bounded live purchase and historical Product reads.
 
 Ownership reads use only the authenticated account's mapped Customer and completed
 one-time Checkout Sessions with `paid` or `no_payment_required` status. Every
 line-item page is read; archived Products still resolve historical purchases.
-These ownership reads, including historical Product lookups, bypass the catalogue
-cache and remain live.
+These ownership reads, including historical Product lookups, remain live and do
+not use the published product snapshot.
 Hub's document-owned Effect cache separately reuses successful product presentation for
 five minutes and ownership presentation for thirty seconds, keyed by the admitted
 account. Failed reads do not receive those freshness windows. This private
@@ -73,7 +68,6 @@ time is not payment completion time.
 [`StripeServerFns`](serverfn/StripeServerFns.ts) uses the existing authenticated,
 rate-limited, `no-store` cloud admission. No caller-supplied user or Customer
 selects ownership. The server alone receives `STRIPE_API_KEY`; API failures expose
-no Stripe response bodies, credentials, or customer details. Catalogue and
-ownership are read projections, not a synchronized entitlement store or authorization gate
+no Stripe response bodies, credentials, or customer details. Ownership and the public catalogue are read projections, not a synchronized entitlement store or authorization gate
 for Game, Studio, premium media, or cloud sync. Prices, checkout creation,
 webhooks and purchase writes remain outside this boundary.

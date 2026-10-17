@@ -30,7 +30,7 @@ resource "bunnynet_pullzone" "public" {
   log_anonymized                = true
   strip_cookies                 = each.key != "site"
   cors_enabled                  = contains(["cdn", "public", "premium", "community", "my"], each.key)
-  cors_extensions               = each.key == "my" ? ["json", "serasave", "avif", "ogg", "png", "jpg", "jpeg", "webp", "wav", "mp3"] : contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["js", "mjs", "css", "woff", "woff2", "avif", "ogg", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
+  cors_extensions               = each.key == "my" ? ["json", "serasave", "avif", "ogg", "png", "jpg", "jpeg", "webp", "wav", "mp3"] : contains(["public", "premium", "community"], each.key) ? ["json", "avif", "ogg", "png", "jpg", "jpeg", "webp"] : each.key == "cdn" ? ["json", "js", "mjs", "css", "woff", "woff2", "avif", "ogg", "png", "jpg", "jpeg", "svg", "webp", "ico"] : []
   token_auth_enabled            = contains(["premium", "my"], each.key)
   token_auth_ip_validation      = false
   block_root_path               = contains(["premium", "my"], each.key)
@@ -90,7 +90,7 @@ resource "bunnynet_pullzone_edgerule" "premium_catalog" {
   enabled     = true
   pullzone    = bunnynet_pullzone.public["premium"].id
   description = "Expose premium catalog metadata and public preview artwork"
-  match_type  = "MatchAll"
+  match_type  = "MatchAny"
 
   actions = [{
     type       = "DisableTokenAuthentication"
@@ -99,18 +99,38 @@ resource "bunnynet_pullzone_edgerule" "premium_catalog" {
     parameter3 = null
   }]
 
-  triggers = [{
+  # Keep each hostname below Bunny's five-pattern limit; either host admits the same public files.
+  triggers = [for host in [
+    local.hosts["premium"],
+    "${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}",
+    ] : {
     type       = "Url"
     match_type = "MatchAny"
     patterns = [
-      "https://${local.hosts["premium"]}/catalog.json",
-      "https://${local.hosts["premium"]}/catalog/*.avif",
-      "https://${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}/catalog.json",
-      "https://${bunnynet_pullzone.public["premium"].name}.${bunnynet_pullzone.public["premium"].cdn_domain}/catalog/*.avif",
+      "https://${host}/catalog.json",
+      "https://${host}/catalog/games.json",
+      "https://${host}/catalog/*.avif",
     ]
     parameter1 = null
     parameter2 = null
   }]
+}
+
+# Public offers use the same short freshness as channel JSON, independently of hashed assets.
+resource "bunnynet_pullzone_edgerule" "catalog_json" {
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["cdn"].id
+  description = "Cache public offer JSON for five minutes at the edge and one minute in browsers"
+  match_type  = "MatchAll"
+  actions = [
+    { type = "OverrideCacheTime", parameter1 = "300", parameter2 = null, parameter3 = null },
+    { type = "OverrideBrowserCacheTime", parameter1 = "60", parameter2 = null, parameter3 = null },
+    { type = "SetResponseHeader", parameter1 = "Cache-Control", parameter2 = "public, max-age=60", parameter3 = null },
+  ]
+  triggers = [
+    { type = "Url", match_type = "MatchAny", patterns = ["https://${local.hosts["cdn"]}/catalog/stripe.json", "https://${bunnynet_pullzone.public["cdn"].name}.${bunnynet_pullzone.public["cdn"].cdn_domain}/catalog/stripe.json"], parameter1 = null, parameter2 = null },
+    { type = "StatusCode", match_type = "MatchAny", patterns = ["200", "304"], parameter1 = null, parameter2 = null },
+  ]
 }
 
 # Explicit edge TTL admits JSON into Smart Cache; browser headers retain each channel's visibility.

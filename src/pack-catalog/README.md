@@ -1,8 +1,8 @@
 # Distribution catalog
 
-Discovery reads current Bunny manifests with a process-local cache of root
-directories. It never maintains a game index, SQL projection or synchronized
-list. A CDN URL identifies a configured storage
+Explicit refresh and cloud Game read current Bunny manifests with a process-local
+cache of root directories. Hub reads the explicitly published public snapshot;
+there is no SQL projection or background synchronization. A CDN URL identifies a configured storage
 source; its host spelling does not identify a channel.
 
 | Owner | Contract |
@@ -12,13 +12,17 @@ source; its host spelling does not identify a channel.
 | [readStoragePackSourceFx](fx/readStoragePackSourceFx.ts) | Cached directory lookup and fresh channel metadata and manifests. |
 | [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded decoding of one trusted current manifest with its actual byte hash, shared by discovery and exact Game reads. |
 | [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings, private read-only clients and one-hour successful directory caches shared by Hub projections and Game reads. Unconfigured roots fail before I/O. Exact project reads bypass listing. |
-| [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Authenticated browser request to the API, cancellation and strict response admission. |
+| [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Credential-free browser read of `catalog/games.json`, bounded cancellation and exact-source DTO admission. |
+| [refreshStoragePackCatalogFx](fx/refreshStoragePackCatalogFx.ts) | Fresh per-call reads admit all configured sources before direct S3 snapshot publication. |
+| [purgePackCatalogFx](fx/purgePackCatalogFx.ts) | CLI-only account authority purges exact published snapshot URLs after uploads settle. |
+| [catalog/refresh](../@routes/api/catalog/refresh.ts) | Root-only POST with live session, Origin, account budget and current role admission; no request-selected sources. |
 | [createMyCatalogFx](../my/fx/createMyCatalogFx.ts) | Account-bound document presentation cache over exact source URLs, using native Effect caching with five-minute successful freshness. |
-| [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is transport data, never a stored index. |
+| [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is public discovery data, never gameplay or entitlement authority. |
 
 These are behavior edges; `CatalogStorageSchema` is private runtime configuration.
-Hub consumes the public read projection. The API owns session admission and keeps
-all storage keys server-side. [Cloud Game](../game-catalog/fx/createStorageGameDirectoryCatalogFx.ts) consumes
+Hub consumes the public snapshot directly from each configured CDN root. The
+refresh command and Root-only API publication use separate private write bindings;
+Game retains its read-only keys and live session admission. [Cloud Game](../game-catalog/fx/createStorageGameDirectoryCatalogFx.ts) consumes
 the same trusted full packs directly, without serializing or storing the Hub projection.
 
 The reader lists root directories using paginated `ListObjectsV2` with `/`
@@ -34,12 +38,31 @@ manifests omit that directory; denied, undecodable or incompatible manifests fai
 source rather than masquerading as an empty catalog. Channel metadata is bounded
 to 16 KiB and full manifests to 32 MiB, with finite requests and four concurrent
 manifest reads. Exact project ID must match the canonical directory encoder.
-The browser gives the complete source projection 30 seconds, including account
-admission and sequential storage reads. Its Effect deadline aborts transport;
-document retirement or an explicit superseding retry cancels it. Ordinary Hub
-navigation reuses successful Effect-cached projections for five minutes; this browser
-window is independent of the API's directory cache. Ten-second limits bound object reads
-and root listing separately from the complete authenticated projection.
+The browser bounds each static JSON read, including its body, to twenty seconds.
+Ordinary Hub navigation reuses successful document projections for five minutes;
+explicit refresh or document retirement invalidates that cache. Source identity
+must match the requested CDN root. No account cookie or authenticated fetch is
+sent to these public files.
+
+`argc game-catalog-refresh <workspace>` reads fresh storage with the existing
+reader, admits every source before any upload, writes one `catalog/games.json`
+per source, then requests exact URL purges. This is a manual snapshot: run it
+after deployment or other pack publication/removal. Failures exit; rerun the
+command. `POST /api/catalog/refresh` exposes the same fresh publication operation
+to the current Root account, using live session, Origin and request-budget admission.
+It accepts no source, account or storage configuration from the request. Role
+revocation and role-read failures reject before publication.
+
+Terraform supplies `SERAKKI_CATALOG_PUBLICATION_STORAGE` only to the API runtime.
+These write bindings exclude private user storage; the separate Game configuration
+remains read-only. The API publishes without purge and receives no Bunny management
+key. Only the CLI performs exact purges after uploads. Failure stops the request;
+rerun it. There is no automatic retry, rollback or background refresh. JSON uses
+five-minute edge and one-minute browser freshness; an open Hub also retains its
+existing five-minute document cache. Neither publication nor purge invalidates
+those browser/document caches. Premium exposes only this DTO and
+public covers, never private manifests or media.
+
 Private storage accepts only packs validated at build/upload before publication.
 Readers decode their JSON and check writer major and canonical directory identity,
 then compute the current body hash. They do not repeat full schema, semantic config
@@ -51,20 +74,20 @@ The full current manifest owns the published game. There is one mutable
 Publication settles project-scoped `assets/<body-hash>.avif|ogg` and public covers
 before making current manifests discoverable, then invalidates metadata and
 removes obsolete project assets. Already acquired clients may need a refresh.
-Removing a current manifest removes that game from discovery. The landing
+Removing a current manifest removes that game on the next operator refresh. The landing
 producer uses reserved `site/<project>/pack.json`, with no root game manifest.
 
-`catalog/` is exclusively public cover art, with flat delivered-body SHA-256 AVIF
-filenames; `catalog` and `site` are reserved channel namespaces. The shared
+`catalog/` owns public cover art with flat delivered-body SHA-256 AVIF
+filenames and the explicitly published `games.json` card projection; `catalog` and `site` are reserved channel namespaces. The shared
 [cover selector](../game-pack/fn/readGamePackCoverFn.ts) prefers project Artwork and
 falls back to the splash Image. Premium's Bunny edge exception exposes channel
 metadata and these covers only; it grants no project media or manifest access.
 The reader returns all discovered games regardless of player licenses. Hub joins
 public and premium content to [Stripe products](../stripe/README.md) using their
 explicit pack and channel identities; Stripe owns the commercial catalogue and
-purchase evidence. Community discovery uses storage directly. Hub preserves the
+purchase evidence. Community discovery uses its published snapshot. Hub preserves the
 exact source URL with each pack. Discovery grants no license or gameplay access.
 
 Native installed-directory catalog, Editor projects, game simulation and saves
-retain their existing owners. Cloud Game and Hub share trusted storage reads; neither
-owns an additional catalog snapshot or activation lifecycle.
+retain their existing owners. Cloud Game and explicit refresh share trusted storage reads. The Hub snapshot
+grants neither acquisition nor an activation lifecycle.

@@ -36,6 +36,7 @@ Effect.gen(function* () {
 		SERAKKI_PUBLIC_ORIGIN: props.origins.public,
 		SERAKKI_PREMIUM_ORIGIN: props.origins.premium,
 		SERAKKI_COMMUNITY_ORIGIN: props.origins.community,
+		VITE_SERAKKI_STRIPE_CATALOG_URL: `${props.origins.cdn}/catalog/stripe.json`,
 		VITE_SERAKKI_CATALOG_URLS: JSON.stringify([
 			props.origins.public,
 			props.origins.premium,

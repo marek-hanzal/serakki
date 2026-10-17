@@ -10,6 +10,7 @@ import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createSto
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createRegistrationAcceptanceFx } from "~/registration/fx/createRegistrationAcceptanceFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
+import { refreshStoragePackCatalogFx } from "~/pack-catalog/fx/refreshStoragePackCatalogFx";
 import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
@@ -29,6 +30,7 @@ export const CloudLayer = Layer.effectContext(
 	Effect.gen(function* () {
 		const env = process.env;
 		const environment = env.APP_ENV ?? "";
+		const catalogPublicationStorage = env.SERAKKI_CATALOG_PUBLICATION_STORAGE ?? "[]";
 		const stripe = yield* createStripeCatalogFx({
 			key: env.STRIPE_API_KEY,
 			environment,
@@ -192,6 +194,16 @@ export const CloudLayer = Layer.effectContext(
 		);
 		const cloud: CloudBackend = {
 			database,
+			refreshPackCatalogFx: measureCloudOperationFx(
+				"bunny.catalog-refresh",
+				Effect.gen(function* () {
+					const storage = yield* Effect.try(() => JSON.parse(catalogPublicationStorage));
+					return yield* refreshStoragePackCatalogFx(storage);
+				}).pipe(Effect.scoped),
+				{
+					environment,
+				},
+			),
 			welcome: {
 				sendFx: (user) =>
 					measureCloudOperationFx("mail.welcome", welcome.sendFx(user), {
@@ -199,10 +211,6 @@ export const CloudLayer = Layer.effectContext(
 					}),
 			},
 			stripe: {
-				readCatalogFx: () =>
-					measureCloudOperationFx("stripe.catalog", stripe.readCatalogFx(), {
-						environment,
-					}),
 				readLicensesFx: (customerId) =>
 					measureCloudOperationFx("stripe.licenses", stripe.readLicensesFx(customerId), {
 						environment,
@@ -236,7 +244,6 @@ export const CloudLayer = Layer.effectContext(
 			origin,
 			createUserBackendFx,
 			databaseConfigured: Boolean(env.DATABASE_URL),
-			readCatalogFx: catalog.readFx,
 		};
 		return Context.make(CloudBackend, cloud).pipe(
 			Context.add(AuthMail, authMail),

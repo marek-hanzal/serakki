@@ -142,34 +142,7 @@ it("authenticates each persistence operation before rejecting its missing databa
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
-it("requires a live session for S3-only catalog reads after user request admission", async () => {
-	const connectFn = vi.spyOn(Pool.prototype, "connect");
-	const fixture = await createCloudFixtureFn({
-		mockUserAdmission: true,
-	});
-	const data = {
-		url: "https://unknown.example.test",
-	};
-	fixture.state.mode = "none";
-	expect(
-		(await fixture.invokeFn(fixture.catalogFns.packCatalogFn, data, fixture.requestFn("GET")))
-			.status,
-	).toBe(401);
-	fixture.state.mode = "valid";
-	const response = await fixture.invokeFn(
-		fixture.catalogFns.packCatalogFn,
-		data,
-		fixture.requestFn("GET"),
-	);
-	expect(response.status).toBe(400);
-	expect(await response.json()).toEqual({
-		error: "Catalog source is not configured.",
-	});
-	expect(response.headers.get("cache-control")).toBe("no-store");
-	expect(connectFn).not.toHaveBeenCalled();
-});
-
-it("cancels the actual S3 request when the incoming catalog server-function request aborts", async () => {
+it("cancels the actual S3 request when the incoming Game discovery request aborts", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const started = Effect.runSync(Deferred.make<void>());
 	const release = Effect.runSync(Deferred.make<void>());
@@ -198,6 +171,7 @@ it("cancels the actual S3 request when the incoming catalog server-function requ
 	if (address === null || typeof address === "string") throw new Error("Missing S3 port.");
 	const fixture = await createCloudFixtureFn({
 		mockUserAdmission: true,
+		connectionString: "postgresql://missing@127.0.0.1:1/missing",
 		catalog: [
 			{
 				url: "https://public.example.test",
@@ -210,11 +184,9 @@ it("cancels the actual S3 request when the incoming catalog server-function requ
 	});
 	const incoming = new AbortController();
 	const pending = fixture.invokeFn(
-		fixture.catalogFns.packCatalogFn,
-		{
-			url: "https://public.example.test",
-		},
-		fixture.requestFn("GET", appOrigin, incoming.signal),
+		fixture.game.gamesListFn,
+		undefined,
+		fixture.requestFn("POST", appOrigin, incoming.signal),
 	);
 	try {
 		await Effect.runPromise(Deferred.await(started));

@@ -52,6 +52,7 @@ import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setu
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiAuthCallbackRouteImport } from "./@routes/api/auth/callback"
+import { Route as ApiCatalogRefreshRouteImport } from "./@routes/api/catalog/refresh"
 import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli-import"
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
@@ -495,6 +496,11 @@ const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
 const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
   id: "/api/auth/callback",
   path: "/api/auth/callback",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCatalogRefreshRoute = ApiCatalogRefreshRouteImport.update({
+  id: "/api/catalog/refresh",
+  path: "/api/catalog/refresh",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEditorCliImportRoute = ApiEditorCliImportRouteImport.update({
@@ -1893,6 +1899,7 @@ export interface FileRoutesByFullPath {
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
+  "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
@@ -2158,6 +2165,7 @@ export interface FileRoutesByTo {
   "/register": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
+  "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
@@ -2386,6 +2394,7 @@ export interface FileRoutesById {
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
   "/api/auth/callback": typeof ApiAuthCallbackRoute
+  "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
@@ -2662,6 +2671,7 @@ export interface FileRouteTypes {
     | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
+    | "/api/catalog/refresh"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
@@ -2927,6 +2937,7 @@ export interface FileRouteTypes {
     | "/register"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
+    | "/api/catalog/refresh"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
@@ -3154,6 +3165,7 @@ export interface FileRouteTypes {
     | "/register/"
     | "/api/artworks/atlas"
     | "/api/auth/callback"
+    | "/api/catalog/refresh"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
     | "/api/media/editor"
@@ -3406,6 +3418,7 @@ export interface RootRouteChildren {
   ApiMyRoute: typeof ApiMyRouteWithChildren
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
   ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
+  ApiCatalogRefreshRoute: typeof ApiCatalogRefreshRoute
   ApiEditorCliImportRoute: typeof ApiEditorCliImportRoute
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
@@ -3719,6 +3732,13 @@ declare module "@tanstack/react-router" {
       path: "/api/auth/callback"
       fullPath: "/api/auth/callback"
       preLoaderRoute: typeof ApiAuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/catalog/refresh": {
+      id: "/api/catalog/refresh"
+      path: "/api/catalog/refresh"
+      fullPath: "/api/catalog/refresh"
+      preLoaderRoute: typeof ApiCatalogRefreshRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/editor/cli-import": {
@@ -6946,6 +6966,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMyRoute: ApiMyRouteWithChildren,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
   ApiAuthCallbackRoute: ApiAuthCallbackRoute,
+  ApiCatalogRefreshRoute: ApiCatalogRefreshRoute,
   ApiEditorCliImportRoute: ApiEditorCliImportRoute,
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,

@@ -39,6 +39,13 @@ resource "neon_function" "api" {
       bucket   = bunnynet_storage_zone.app[channel].name
       key      = bunnynet_storage_zone.app[channel].password_readonly
     }])
+    SERAKKI_CATALOG_PUBLICATION_STORAGE = jsonencode([for channel in ["public", "premium", "community"] : {
+      url      = "https://${local.hosts[channel]}"
+      endpoint = "https://${bunnynet_storage_zone.app[channel].hostname_s3}"
+      region   = local.config.region
+      bucket   = bunnynet_storage_zone.app[channel].name
+      key      = bunnynet_storage_zone.app[channel].password
+    }])
   }
   deployment_timeout = "10m"
 }
