@@ -18,22 +18,26 @@ the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
 rail owns sign-out. Cloud Game and Studio retain their own settlement and guarded
 return navigation rather than mounting the dashboard rail around their sessions.
 
-[`useMyCatalogController`](ui/useMyCatalogController.ts) composes native Suspense
-queries from the [Stripe](../stripe/README.md) and
-[pack catalogue](../pack-catalog/README.md) domain options. The document QueryClient
-deduplicates parallel observers and retains successful products and source
-projections for five minutes, ownership presentation for thirty seconds. Keys
-include the admitted account and exact source URL. Ordinary navigation reuses
-this cache; document retirement cancels pending reads and clears it. Stripe supplies products and purchase
-ownership; storage supplies game versions and covers using the exact `pack`
-identity and channel. Products remain visible without published content; storage
-alone never creates a public or premium offer. Community discovery stays in
-storage and preserves exact source provenance. Catalogue or ownership failures
-are shown separately and never become an empty ownership result. Partial storage
-failures retain other sources. Expected failures do not receive the successful
-freshness window. Explicit retry replaces pending reads without publishing their
-late results. Private queries are excluded from SSR hydration. This projection
-grants no Game, Studio or media access.
+[`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
+presentation cache over the exact configured sources and account-bound fetch
+capability. Native Effect caching shares pending reads and retains successful
+products and pack sources for five minutes, ownership for thirty seconds. Failed
+or interrupted reads are not retained. Scope retirement interrupts producers and
+invalidates cached values; the cache never enters SSR or serialized route data.
+
+[`useMyCatalogController`](ui/useMyCatalogController.ts) uses a shared native
+Effect Atom keyed by that exact capability. Atom/AsyncResult and Suspense own async
+presentation; the controller selects the visible channel and joins offers to
+published packs. Refresh invalidates successful cached values and refreshes the
+mounted read, cancelling its obsolete waiter. Last-waiter cancellation interrupts
+the shared Effect read. There is no generic query client or query-options layer.
+
+Stripe supplies products and purchase ownership; storage supplies game versions
+and covers using exact pack identity and channel. Products remain visible without
+published content; storage alone never creates a public or premium offer.
+Community discovery preserves exact source provenance. Expected provider/source
+failures remain independent, retain other available data, and never become empty
+ownership evidence. This projection grants no Game, Studio or media access.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand

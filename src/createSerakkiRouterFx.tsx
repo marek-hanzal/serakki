@@ -1,10 +1,8 @@
 import { createRouter, createMemoryHistory } from "@tanstack/react-router";
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { Effect, Fiber, Scope } from "effect";
 import { disposeRendererDocumentFx } from "~/application-runtime/fx/disposeRendererDocumentFx";
 import { routeTree } from "~/_route";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import { createDocumentQueryClientFx } from "~/application-shell/fx/createDocumentQueryClientFx";
 import { resolveRouteViewTransitionTypesFx } from "~/application-shell/fx/resolveRouteViewTransitionTypesFx";
 import { waitForVisibleArtworkFx } from "~/site-artwork/fx/waitForVisibleArtworkFx";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
@@ -29,15 +27,13 @@ const observeSkippedViewTransitionFn = (transition: ViewTransition) => {
  */
 export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 	(context: Pick<RootContext, "rendererRuntime"> & Partial<Pick<RootContext, "documentScope">>) =>
-		Effect.gen(function* () {
+		Effect.sync(() => {
 			const documentScope = context.documentScope ?? Scope.makeUnsafe();
-			const queryClient = yield* createDocumentQueryClientFx(documentScope);
 			const supportsTypedViewTransitions =
 				typeof window !== "undefined" &&
 				typeof window.CSS?.supports === "function" &&
 				window.CSS.supports("selector(:active-view-transition-type(serakki))");
 			const routeContext: RootContext = {
-				queryClient,
 				rendererRuntime: context.rendererRuntime,
 				documentScope,
 				documentRetirementFx: Effect.runSync(
@@ -134,13 +130,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					'[data-scroll-restoration-id="editor-section-page"]',
 				],
 			});
-			setupRouterSsrQueryIntegration({
-				router,
-				queryClient,
-				dehydrateOptions: {
-					shouldDehydrateQuery: (query) => query.meta?.ssr !== false,
-				},
-			});
+
 			if (
 				typeof window !== "undefined" &&
 				router

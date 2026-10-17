@@ -155,6 +155,7 @@ it.each([
 it("replaces the default entry with typed package params and preserves the one-shot intent", async () => {
 	const DefaultProbe = () => {
 		const entry = useHostedDefaultGameController();
+		if (entry === undefined) return null;
 		if ("error" in entry) throw entry.error;
 		return (
 			<Navigate

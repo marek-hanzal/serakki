@@ -12,16 +12,15 @@ import {
 } from "@floating-ui/react";
 import { DateTime } from "luxon";
 import { ChevronDown } from "lucide-react";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Exit, Option } from "effect";
+import { useEffect, useState } from "react";
+import { Cause, Exit, Option } from "effect";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { Game } from "~/installed-game/type/Game";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { Button } from "~/ui/ui/Button";
-import { gameSaveListQueryOptions } from "~/game-persistence/query/gameSaveListQueryOptions";
 
 const slots = [
 	{
@@ -57,22 +56,6 @@ export const GameSaveMenu = ({
 	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
 }) => {
 	const [open, setOpenFn] = useState(false);
-	const queryClient = useQueryClient();
-	const resourceId = game.diagnosticSessionId;
-	const options = useMemo(
-		() =>
-			gameSaveListQueryOptions({
-				packageId: game.saveKey.packageId,
-				contentHash: game.directory.contentHash,
-				resourceId,
-				listSavesFx: game.listSavesFx,
-				failStopFn: game.failStopFn,
-			}),
-		[
-			game,
-			resourceId,
-		],
-	);
 	const { context, floatingStyles, refs } = useFloating({
 		open,
 		onOpenChange: setOpenFn,
@@ -93,24 +76,6 @@ export const GameSaveMenu = ({
 			}),
 			useDismiss(context),
 		]);
-	useEffect(() => {
-		if (!open) return;
-		// A suspended picker may retire before its query observer commits.
-		return () => {
-			void queryClient.cancelQueries({
-				queryKey: options.queryKey,
-				exact: true,
-			});
-			queryClient.removeQueries({
-				queryKey: options.queryKey,
-				exact: true,
-			});
-		};
-	}, [
-		open,
-		options,
-		queryClient,
-	]);
 	useEffect(() => {
 		if (disabled) setOpenFn(false);
 	}, [
@@ -135,17 +100,14 @@ export const GameSaveMenu = ({
 						data-ui="GameSaveMenu"
 						{...getFloatingPropsFn()}
 					>
-						<Suspense fallback={<GameSaveSlots disabled />}>
-							<GameSaveQuery
-								game={game}
-								resourceId={resourceId}
-								disabled={disabled}
-								onLoadFn={(slot) => {
-									setOpenFn(false);
-									onLoadFn(slot);
-								}}
-							/>
-						</Suspense>
+						<GameSaveSlots
+							game={game}
+							disabled={disabled}
+							onLoadFn={(slot) => {
+								setOpenFn(false);
+								onLoadFn(slot);
+							}}
+						/>
 					</div>
 				</FloatingPortal>
 			) : null}
@@ -153,102 +115,98 @@ export const GameSaveMenu = ({
 	);
 };
 
-const GameSaveQuery = ({
+/** Each open picker owns its read; closing or replacing Game retires pending work. */
+const GameSaveSlots = ({
 	game,
-	resourceId,
 	disabled,
 	onLoadFn,
 }: {
 	readonly game: Game;
-	readonly resourceId: string;
 	readonly disabled: boolean;
 	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
 }) => {
-	const { data: exit } = useSuspenseQuery(
-		gameSaveListQueryOptions({
-			packageId: game.saveKey.packageId,
-			contentHash: game.directory.contentHash,
-			resourceId,
-			listSavesFx: game.listSavesFx,
-			failStopFn: game.failStopFn,
-		}),
-	);
-	if (Exit.isSuccess(exit))
-		return (
-			<GameSaveSlots
-				saves={exit.value}
-				disabled={disabled}
-				onLoadFn={onLoadFn}
-			/>
-		);
-	const failure = readExactCauseFailureFn(exit.cause);
-	if (Option.isNone(failure)) throw exit.cause;
+	const [lookup, setLookupFn] = useState<{
+		readonly game: Game;
+		readonly exit: Exit.Exit<readonly GameSaveStorage.Slot[], unknown>;
+	}>();
+	useEffect(() => {
+		const controller = new AbortController();
+		void RendererRuntime.runPromiseExit(game.listSavesFx, {
+			signal: controller.signal,
+		}).then((exit) => {
+			if (controller.signal.aborted) return;
+			if (
+				Exit.isFailure(exit) &&
+				Option.isNone(readExactCauseFailureFn(exit.cause)) &&
+				!Cause.hasInterruptsOnly(exit.cause)
+			)
+				game.failStopFn("ui", exit.cause);
+			setLookupFn({
+				game,
+				exit,
+			});
+		});
+		return () => controller.abort();
+	}, [
+		game,
+	]);
+	const exit = lookup?.game === game ? lookup.exit : undefined;
+	const saves = exit !== undefined && Exit.isSuccess(exit) ? exit.value : undefined;
+	let error: string | undefined;
+	if (exit !== undefined && Exit.isFailure(exit)) {
+		const failure = readExactCauseFailureFn(exit.cause);
+		if (Option.isNone(failure)) throw exit.cause;
+		error = failure.value instanceof Error ? failure.value.message : String(failure.value);
+	}
 	return (
-		<GameSaveSlots
-			disabled
-			error={failure.value instanceof Error ? failure.value.message : String(failure.value)}
-		/>
+		<>
+			{slots.map(({ slot, label }) => {
+				const savedAt = saves?.find((save) => save.slot === slot)?.savedAt;
+				return (
+					<Button
+						key={slot}
+						className="h-auto w-full flex-col items-start gap-1 px-3 py-2 text-left shadow-none"
+						disabled={disabled || savedAt == null}
+						onClick={() => onLoadFn(slot)}
+					>
+						<span>
+							{label}
+							{slot === "manual" ? " · F9" : ""}
+						</span>
+						<span className="text-xs text-muted">
+							{match({
+								savedAt,
+								error,
+								saves,
+							})
+								.with(
+									{
+										savedAt: P.number,
+									},
+									({ savedAt }) =>
+										DateTime.fromMillis(savedAt).toRelative({
+											locale: "en",
+											style: "short",
+										}),
+								)
+								.with(
+									{
+										error: P.nonNullable,
+									},
+									() => "Could not check availability",
+								)
+								.with(
+									{
+										saves: undefined,
+									},
+									() => "Checking…",
+								)
+								.otherwise(() => "Not available")}
+						</span>
+					</Button>
+				);
+			})}
+			{error !== undefined ? <p className="px-3 pt-2 text-xs text-danger">{error}</p> : null}
+		</>
 	);
 };
-
-const GameSaveSlots = ({
-	saves,
-	error,
-	disabled,
-	onLoadFn,
-}: {
-	readonly saves?: readonly GameSaveStorage.Slot[];
-	readonly error?: string;
-	readonly disabled: boolean;
-	readonly onLoadFn?: (slot: GameSaveSlotSchema.Type) => void;
-}) => (
-	<>
-		{slots.map(({ slot, label }) => {
-			const savedAt = saves?.find((save) => save.slot === slot)?.savedAt;
-			return (
-				<Button
-					key={slot}
-					className="h-auto w-full flex-col items-start gap-1 px-3 py-2 text-left shadow-none"
-					disabled={disabled || savedAt == null}
-					onClick={() => onLoadFn?.(slot)}
-				>
-					<span>
-						{label}
-						{slot === "manual" ? " · F9" : ""}
-					</span>
-					<span className="text-xs text-muted">
-						{match({
-							savedAt,
-							error,
-							saves,
-						})
-							.with(
-								{
-									savedAt: P.number,
-								},
-								({ savedAt }) =>
-									DateTime.fromMillis(savedAt).toRelative({
-										locale: "en",
-										style: "short",
-									}),
-							)
-							.with(
-								{
-									error: P.nonNullable,
-								},
-								() => "Could not check availability",
-							)
-							.with(
-								{
-									saves: undefined,
-								},
-								() => "Checking…",
-							)
-							.otherwise(() => "Not available")}
-					</span>
-				</Button>
-			);
-		})}
-		{error !== undefined ? <p className="px-3 pt-2 text-xs text-danger">{error}</p> : null}
-	</>
-);

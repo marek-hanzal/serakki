@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
-import { act, Suspense } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, Suspense, useState } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import { Effect, Exit, Scope } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
@@ -29,36 +32,41 @@ vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
 	stripeLicensesFn: rpc.licensesFn,
 }));
 
-import type { useMyCatalogController } from "~/my/ui/useMyCatalogController";
-
-const queryClient = new QueryClient({
-	defaultOptions: {
-		queries: {
-			retry: false,
-			refetchOnWindowFocus: false,
-		},
-	},
-});
-function MyCatalog(
-	props: Omit<useMyCatalogController.Props, "userId"> & {
-		readonly userId?: string;
-	},
-) {
+const fixtures: {
+	readonly scope: Scope.Closeable;
+	readonly registry: AtomRegistry.AtomRegistry;
+}[] = [];
+function MyCatalog(props: {
+	readonly catalogUrls: readonly string[];
+	readonly fetchFn: typeof fetch;
+}) {
+	const [fixture] = useState(() => {
+		const scope = Scope.makeUnsafe();
+		const registry = AtomRegistry.make();
+		const catalog = Effect.runSync(
+			createMyCatalogFx(props).pipe(Effect.provideService(Scope.Scope, scope)),
+		);
+		const fixture = {
+			scope,
+			registry,
+			catalog,
+		};
+		fixtures.push(fixture);
+		return fixture;
+	});
 	return (
-		<QueryClientProvider client={queryClient}>
+		<RegistryContext value={fixture.registry}>
 			<Suspense fallback={<div data-ui="CatalogPending" />}>
-				<MyCatalogView
-					userId={props.userId ?? "alice"}
-					catalogUrls={props.catalogUrls}
-					fetchFn={props.fetchFn}
-				/>
+				<MyCatalogView catalog={fixture.catalog} />
 			</Suspense>
-		</QueryClientProvider>
+		</RegistryContext>
 	);
 }
 afterEach(async () => {
-	await queryClient.cancelQueries();
-	queryClient.clear();
+	for (const { scope, registry } of fixtures.splice(0)) {
+		registry.dispose();
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+	}
 });
 
 const products: ProductSchema.Type[] = [
@@ -227,7 +235,7 @@ it("keeps partial results usable and aborts superseded retries and document reti
 		expect(pending).toHaveLength(2);
 		await act(async () => {
 			clickFn(element, '[data-ui="EditorSectionNavigationAction"] button');
-			await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+			await flushFn();
 		});
 		expect(pending.every(({ signal }) => signal.aborted)).toBe(true);
 		expect(element.querySelector('[data-ui="MyCatalogError"]')).toBeNull();
@@ -248,9 +256,9 @@ it("keeps partial results usable and aborts superseded retries and document reti
 		});
 		expect(pending.slice(2).every(({ signal }) => !signal.aborted)).toBe(true);
 		await act(async () => {
-			await queryClient.cancelQueries();
-			queryClient.clear();
 			root.unmount();
+			for (const { scope } of fixtures)
+				await Effect.runPromise(Scope.close(scope, Exit.void));
 		});
 		expect(pending.slice(2)).toHaveLength(2);
 		expect(pending.slice(2).every(({ signal }) => signal.aborted)).toBe(true);
@@ -285,7 +293,7 @@ it("never infers offers or missing ownership from a failed Stripe read and admit
 		expect(element.querySelector('[data-ui="ArtworkCard"]')).toBeNull();
 		await act(async () => {
 			clickFn(element, '[data-ui="EditorSectionNavigationAction"] button');
-			await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
+			await flushFn();
 		});
 		expect(element.querySelector('[data-ui="MyProductError"]')).toBeNull();
 		expect(element.querySelector('[data-ui="MyLicenseError"]')).toBeNull();

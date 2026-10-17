@@ -1,4 +1,7 @@
 import { Effect, Layer, Scope } from "effect";
+import { z } from "zod";
+import { MyCatalog } from "~/my/service/MyCatalog";
+import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { AnyRouter } from "@tanstack/react-router";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -45,6 +48,17 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 	}).pipe(Effect.provideService(Scope.Scope, scope));
 	yield* RendererRuntime.installFx(
 		CloudRendererLayer("/api", auth.fetchFn).pipe(
+			Layer.provideMerge(
+				Layer.effect(
+					MyCatalog,
+					createMyCatalogFx({
+						fetchFn: auth.fetchFn,
+						catalogUrls: z
+							.array(z.url())
+							.parse(JSON.parse(import.meta.env.VITE_SERAKKI_CATALOG_URLS ?? "[]")),
+					}),
+				),
+			),
 			Layer.provideMerge(Layer.succeed(CloudAccount, auth)),
 		),
 	);

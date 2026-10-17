@@ -64,18 +64,17 @@ Mutable process or document state has one named capability owner. Installation a
 
 One root TanStack Start application serves Electron and cloud. Its native route tree owns all recognition, params, search, links and redirects. `/` and `/legal/...` are public documents; `/login` and `/register` remain public account entry. The authenticated `/my` parent admits the account before its dashboard, Game or Studio children acquire capabilities. `/my/` redirects to `/my/dashboard`. `/desktop` owns the local launcher, with Game and Studio under the same explicit parent. Shared Editor behavior is composed by fresh native file routes and lazy views under `/desktop/studio/$projectId`, `/my/studio/$projectId` and the isolated Editor demo. No mutable route cloning, independent product router, or hostname dispatcher exists.
 
-Each router owns one TanStack QueryClient: isolated per SSR request and shared
-through same-document browser navigation. The native Start integration owns its
-React provider, dehydration, hydration and pending-query streaming. Document
-retirement cancels pending reads and clears the cache. Domain `query/` options
-own presentation freshness and exact account/source/resource keys; `mutation/`
-options invoke existing Effect commands without automatic mutation replay.
-Private account and live-resource queries declare `meta.ssr: false` and never
-enter serialized route hydration. Public prerendered documents acquire no account
-data. Query owns server projections and command pending state; Effect, Installed
-Game and Editor retain resource, transaction and settlement authority. Hub reuses
-successful products and pack sources for five minutes and ownership presentation
-for thirty seconds; each actual ownership request still reads live evidence.
+Hub's document-owned `MyCatalog` capability uses native Effect TTL caching for
+server presentation reads: successful products and exact configured pack sources
+are reusable for five minutes, ownership for thirty seconds. Concurrent reads
+share the same pending operation; failure and interruption receive no successful
+freshness window. Its account-bound fetch capability and source set are fixed at
+cloud document activation. Scope retirement interrupts producers and invalidates
+cached results. React Atom/AsyncResult owns the mounted read's pending/result
+presentation; explicit Refresh invalidates cached values and refreshes that Atom.
+This browser cache never enters route data or SSR hydration and grants no product
+access. Each actual ownership request still reads live evidence. Effect, Installed
+Game and Editor retain resource, transaction and accepted settlement authority.
 
 Start owns internal typed server-function transport and direct canonical schema validation. Standard Start middleware owns request origin, session/account admission and request Context; the Effect operation owns domain dependencies, transactions, interruption and accepted settlement. Account API routes live under `/api/my/...`; the native `/api/my` parent owns live-session admission inherited by every child. `GET /api/my/storage` returns the admitted account's signed CDN base URL. `POST /api/my/files` signs at most 64 account-relative S3 operations; its metadata body is bounded to 128 KiB. File bytes and paginated listings travel directly between browser and Bunny. GET/HEAD on that route issue fresh read/stat redirects for lazy media. Public protocol routes remain outside that parent. Local client identity is checked again after body decoding and after waiting for its admission permit. Protocol boundaries such as streaming media, MCP, OAuth metadata, Auth callbacks and CLI import remain concrete Start server routes with standard Request/Response. Unknown reserved protocol paths return404 and unsupported methods return405, never a UI shell.
 

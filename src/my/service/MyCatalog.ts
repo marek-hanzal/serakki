@@ -1,0 +1,33 @@
+import { Context, type Effect, type Result } from "effect";
+import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
+import type { ProductSchema } from "~/stripe/schema/ProductSchema";
+import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
+import type { StripeError } from "~/stripe/error/StripeError";
+
+/** One admitted document's presentation reads; this capability grants no product access. */
+export interface MyCatalog {
+	readonly readFx: Effect.Effect<MyCatalog.Snapshot>;
+	/** Clears completed projections; the reader/Atom owns pending cancellation. */
+	readonly invalidateFx: Effect.Effect<void>;
+}
+
+export namespace MyCatalog {
+	export type Source =
+		| {
+				readonly url: string;
+				readonly status: "ready";
+				readonly catalog: PackCatalogSchema.Type;
+		  }
+		| {
+				readonly url: string;
+				readonly status: "error";
+		  };
+
+	export interface Snapshot {
+		readonly sources: readonly Source[];
+		readonly products: Result.Result<readonly ProductSchema.Type[], StripeError>;
+		readonly licenses: Result.Result<readonly LicenseSchema.Type[], StripeError>;
+	}
+}
+
+export const MyCatalog = Context.Service<MyCatalog>("serakki/MyCatalog");

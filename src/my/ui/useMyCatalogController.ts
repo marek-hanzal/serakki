@@ -1,29 +1,19 @@
-import { usePrefetchQuery, useQueryClient, useSuspenseQueries } from "@tanstack/react-query";
+import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
+import { Effect } from "effect";
+import * as Atom from "effect/reactivity/Atom";
 import { useState } from "react";
-import { packCatalogQueryOptions } from "~/pack-catalog/query/packCatalogQueryOptions";
-import { stripeCatalogQueryOptions } from "~/stripe/query/stripeCatalogQueryOptions";
-import { stripeLicensesQueryOptions } from "~/stripe/query/stripeLicensesQueryOptions";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
+import type { MyCatalog } from "../service/MyCatalog";
+
+const catalogAtom = Atom.family((catalog: MyCatalog) =>
+	Atom.make(catalog.readFx).pipe(Atom.setIdleTTL(0)),
+);
 
 export namespace useMyCatalogController {
 	export interface Props {
-		readonly userId: IdSchema.Type;
-		readonly catalogUrls: readonly string[];
-		readonly fetchFn: typeof fetch;
+		readonly catalog: MyCatalog;
 	}
-
-	export type Source =
-		| {
-				readonly url: string;
-				readonly status: "ready";
-				readonly catalog: PackCatalogSchema.Type;
-		  }
-		| {
-				readonly url: string;
-				readonly status: "error";
-		  };
 
 	export interface Entry {
 		readonly product?: ProductSchema.Type;
@@ -35,13 +25,13 @@ export namespace useMyCatalogController {
 
 	export interface Output {
 		readonly channel: PackCatalogSchema.Type["channel"];
-		readonly sources: readonly Source[];
+		readonly sources: readonly MyCatalog.Source[];
 		readonly games: readonly Entry[];
 		readonly commerce: "ready" | "error";
 		readonly ownership: "ready" | "error";
 		readonly errors: ReadonlyArray<
 			Extract<
-				Source,
+				MyCatalog.Source,
 				{
 					readonly status: "error";
 				}
@@ -52,67 +42,25 @@ export namespace useMyCatalogController {
 	}
 }
 
-/** Query owns server reads; this controller only selects the visible channel and projects exact offers. */
+/** Atom owns async presentation; the admitted capability owns source identity, TTL and shared reads. */
 export const useMyCatalogController = ({
-	userId,
-	catalogUrls,
-	fetchFn,
+	catalog,
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>("premium");
-	const queryClient = useQueryClient();
-	const catalogOptions = stripeCatalogQueryOptions({
-		userId,
-		fetchFn,
+	const atom = catalogAtom(catalog);
+	const refreshFn = useAtomRefresh(atom);
+	const result = useAtomSuspense(atom, {
+		includeFailure: true,
 	});
-	const licenseOptions = stripeLicensesQueryOptions({
-		userId,
-		fetchFn,
-	});
-	const sourceOptions = catalogUrls.map((url) =>
-		packCatalogQueryOptions({
-			userId,
-			url,
-			fetchFn,
-		}),
-	);
-	// Start the fixed reads before the dynamic source group can suspend.
-	usePrefetchQuery(catalogOptions);
-	usePrefetchQuery(licenseOptions);
-	const collections = useSuspenseQueries({
-		queries: sourceOptions,
-	});
-	const [catalog, account] = useSuspenseQueries({
-		queries: [
-			catalogOptions,
-			licenseOptions,
-		],
-	});
-	const commerce = catalog.data._tag === "Success" ? "ready" : "error";
-	const ownership = account.data._tag === "Success" ? "ready" : "error";
-	const products = catalog.data._tag === "Success" ? catalog.data.success : [];
-	const licenses = account.data._tag === "Success" ? account.data.success : [];
-	const sources: readonly useMyCatalogController.Source[] = collections.map(({ data }, index) =>
-		data._tag === "Success"
-			? {
-					url: catalogUrls[index],
-					status: "ready",
-					catalog: data.success,
-				}
-			: {
-					url: catalogUrls[index],
-					status: "error",
-				},
-	);
+	if (result._tag === "Failure") throw result.cause;
+	const { sources, products: offers, licenses: purchases } = result.value;
+	const commerce = offers._tag === "Success" ? "ready" : "error";
+	const ownership = purchases._tag === "Success" ? "ready" : "error";
+	const products = offers._tag === "Success" ? offers.success : [];
+	const licenses = purchases._tag === "Success" ? purchases.success : [];
 	const retryFn = () => {
-		for (const { queryKey } of [
-			catalogOptions,
-			licenseOptions,
-			...sourceOptions,
-		])
-			void queryClient.refetchQueries({
-				queryKey,
-				exact: true,
-			});
+		Effect.runSync(catalog.invalidateFx);
+		refreshFn();
 	};
 
 	const packs = sources.flatMap((source) =>

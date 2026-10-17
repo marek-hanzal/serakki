@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { QueryClient } from "@tanstack/react-query";
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -26,10 +24,6 @@ vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 const router = createRouter({
 	routeTree: createRootRoute(),
 	history: createMemoryHistory(),
-});
-setupRouterSsrQueryIntegration({
-	router,
-	queryClient: new QueryClient(),
 });
 function Completion() {
 	useRegistrationFinishController({

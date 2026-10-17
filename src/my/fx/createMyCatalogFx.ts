@@ -1,0 +1,95 @@
+import { Effect, Exit, Fiber } from "effect";
+import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
+import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
+import { readHttpStripeLicensesFx } from "~/stripe/fx/readHttpStripeLicensesFx";
+import type { MyCatalog } from "../service/MyCatalog";
+
+/** Native Effect caches share pending reads and retain only successful account/source projections. */
+export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
+	catalogUrls,
+	fetchFn,
+}: {
+	readonly catalogUrls: readonly string[];
+	readonly fetchFn: typeof fetch;
+}) {
+	const scope = yield* Effect.scope;
+	const readInScopeFx = <A, E>(readFx: Effect.Effect<A, E>) =>
+		Effect.gen(function* () {
+			const fiber = yield* Effect.forkIn(readFx, scope);
+			return yield* Fiber.join(fiber).pipe(Effect.ensuring(Fiber.interrupt(fiber)));
+		});
+	const [productsFx, invalidateProductsFx] = yield* Effect.cachedInvalidateWithTTL(
+		readInScopeFx(readHttpStripeCatalogFx(fetchFn)),
+		(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
+	);
+	const [licensesFx, invalidateLicensesFx] = yield* Effect.cachedInvalidateWithTTL(
+		readInScopeFx(readHttpStripeLicensesFx(fetchFn)),
+		(exit) => (Exit.isSuccess(exit) ? "30 seconds" : 0),
+	);
+	const sources = yield* Effect.forEach(
+		[
+			...new Set(catalogUrls),
+		],
+		(url) =>
+			Effect.map(
+				Effect.cachedInvalidateWithTTL(
+					readInScopeFx(
+						readHttpPackCatalogFx({
+							url,
+							fetchFn,
+						}),
+					),
+					(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
+				),
+				([readFx, invalidateFx]) => ({
+					url,
+					readFx,
+					invalidateFx,
+				}),
+			),
+	);
+	const invalidateFx = Effect.all(
+		[
+			invalidateProductsFx,
+			invalidateLicensesFx,
+			...sources.map((source) => source.invalidateFx),
+		],
+		{
+			discard: true,
+		},
+	);
+	yield* Effect.addFinalizer(() => invalidateFx);
+	return {
+		readFx: Effect.all(
+			{
+				products: Effect.result(productsFx),
+				licenses: Effect.result(licensesFx),
+				sources: Effect.forEach(
+					sources,
+					({ url, readFx }) =>
+						Effect.map(
+							Effect.result(readFx),
+							(result): MyCatalog.Source =>
+								result._tag === "Success"
+									? {
+											url,
+											status: "ready",
+											catalog: result.success,
+										}
+									: {
+											url,
+											status: "error",
+										},
+						),
+					{
+						concurrency: "unbounded",
+					},
+				),
+			},
+			{
+				concurrency: "unbounded",
+			},
+		),
+		invalidateFx,
+	} satisfies MyCatalog;
+});

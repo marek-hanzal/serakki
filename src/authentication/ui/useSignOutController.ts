@@ -1,9 +1,9 @@
-import { Cause } from "effect";
-import { useEffect, useRef } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { Cause, Effect, Exit, Option } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useEffect, useRef, useState } from "react";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { HostedAuthError } from "../error/HostedAuthError";
 import type { BrowserAuth } from "../type/BrowserAuth";
-import { signOutMutationOptions } from "../mutation/signOutMutationOptions";
 
 export namespace useSignOutController {
 	export interface Props {
@@ -22,7 +22,9 @@ export function useSignOutController({
 }: useSignOutController.Props): useSignOutController.Output {
 	const activeRef = useRef<AbortController | null>(null);
 	const mountedRef = useRef(false);
-	const mutation = useMutation(signOutMutationOptions);
+	const [result, setResultFn] = useState<AsyncResult.AsyncResult<void, HostedAuthError>>(
+		AsyncResult.initial(),
+	);
 	useEffect(() => {
 		mountedRef.current = true;
 		return () => {
@@ -35,20 +37,27 @@ export function useSignOutController({
 		if (!mountedRef.current || activeRef.current !== null) return;
 		const controller = new AbortController();
 		activeRef.current = controller;
-		await mutation
-			.mutateAsync({
-				signOutFx,
-				signal: controller.signal,
-			})
-			.catch((cause: Cause.Cause<HostedAuthError>) => {
-				if (activeRef.current !== controller && !Cause.hasInterruptsOnly(cause))
-					console.error("Sign out failed to retire.", cause);
-			});
-		if (activeRef.current === controller) activeRef.current = null;
+		setResultFn(AsyncResult.initial(true));
+		const exit = await Effect.runPromiseExit(signOutFx, {
+			signal: controller.signal,
+		});
+		if (activeRef.current !== controller) {
+			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
+				console.error("Sign out failed to retire.", exit.cause);
+			return;
+		}
+		activeRef.current = null;
+		setResultFn(AsyncResult.fromExit(exit));
 	};
+	if (AsyncResult.isFailure(result)) {
+		const failure = readExactCauseFailureFn(result.cause);
+		if (!(Option.isSome(failure) && failure.value instanceof HostedAuthError))
+			throw result.cause;
+	}
+
 	return {
-		pending: mutation.isPending,
-		failed: mutation.isError,
+		pending: result.waiting,
+		failed: AsyncResult.isFailure(result),
 		signOutFn,
 	};
 }

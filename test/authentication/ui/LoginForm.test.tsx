@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { QueryClient } from "@tanstack/react-query";
-import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { LoginPage } from "~/authentication/ui/LoginPage";
@@ -48,10 +46,6 @@ vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 const router = createRouter({
 	routeTree: createRootRoute(),
 	history: createMemoryHistory(),
-});
-setupRouterSsrQueryIntegration({
-	router,
-	queryClient: new QueryClient(),
 });
 function LoginForm(props: useLoginController.Props) {
 	return (
@@ -144,10 +138,6 @@ it("hydrates neutral static login HTML without losing the catalog return or an e
 			],
 		}),
 	});
-	setupRouterSsrQueryIntegration({
-		router: server,
-		queryClient: new QueryClient(),
-	});
 	await server.load();
 	const element = document.createElement("div");
 	element.innerHTML = renderToString(<RouterProvider router={server} />);
@@ -162,10 +152,6 @@ it("hydrates neutral static login HTML without losing the catalog return or an e
 				"/login?return=%2Fmy%2Fdashboard%2Fcatalog",
 			],
 		}),
-	});
-	setupRouterSsrQueryIntegration({
-		router: client,
-		queryClient: new QueryClient(),
 	});
 	await client.load();
 	let hydrated: ReturnType<typeof hydrateRoot> | undefined;

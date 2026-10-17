@@ -4,7 +4,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext } from "@effect/atom-react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -287,7 +286,6 @@ const renderMenu = async ({
 				createElement(GameMenuMount),
 			),
 		);
-	const queryClient = new QueryClient();
 	const rootRoute = createRootRoute({
 		component: Outlet,
 	});
@@ -360,17 +358,11 @@ const renderMenu = async ({
 	roots.push(root);
 	await act(async () => {
 		root.render(
-			createElement(
-				QueryClientProvider,
-				{
-					client: queryClient,
-				},
-				navigation === undefined
-					? createElement(RouterProvider, {
-							router,
-						})
-					: createElement(GamePage),
-			),
+			navigation === undefined
+				? createElement(RouterProvider, {
+						router,
+					})
+				: createElement(GamePage),
 		);
 	});
 	return {
@@ -654,6 +646,35 @@ describe("GameMenu", () => {
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
 	});
 
+	it("reads local save availability while the browser is offline", async () => {
+		const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+		const readSavesFn = vi.fn(() => [
+			{
+				slot: "manual" as const,
+				savedAt: 1_700_000_000_000,
+			},
+		]);
+		try {
+			const { container } = await renderMenu({
+				game: {
+					...createGame(),
+					listSavesFx: Effect.sync(readSavesFn),
+				},
+			});
+			window.dispatchEvent(new Event("offline"));
+			await openMenu(container);
+			await act(async () => buttonByText(container, "Load").click());
+			expect(readSavesFn).toHaveBeenCalledOnce();
+			expect(
+				document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')
+					?.disabled,
+			).toBe(false);
+		} finally {
+			online.mockRestore();
+			window.dispatchEvent(new Event("online"));
+		}
+	});
+
 	it("refreshes save availability after a completed explicit save before reopening the picker", async () => {
 		let savedAt: number | null = null;
 		const readSavesFn = vi.fn(() => [
@@ -742,6 +763,7 @@ describe("GameMenu", () => {
 		const gate = deferred();
 		const cause = Cause.die(new Error("Stale picker lookup"));
 		let reads = 0;
+		let interrupted = false;
 		const available = [
 			{
 				slot: "manual" as const,
@@ -754,6 +776,11 @@ describe("GameMenu", () => {
 				return reads === 1
 					? Effect.promise(() => gate.promise).pipe(
 							Effect.andThen(Effect.failCause(cause)),
+							Effect.onInterrupt(() =>
+								Effect.sync(() => {
+									interrupted = true;
+								}),
+							),
 						)
 					: Effect.succeed(available);
 			}),
@@ -770,6 +797,7 @@ describe("GameMenu", () => {
 			if (retirement === "reopen")
 				await act(async () => buttonByText(container, "Load").click());
 		}
+		expect(interrupted).toBe(true);
 		await act(async () => {
 			gate.resolve();
 			await gate.promise;

@@ -2,10 +2,12 @@ import { Navigate } from "@tanstack/react-router";
 import { useCloudGameNavigation } from "./useCloudGameNavigation";
 import { GameFailure } from "./GameFailure";
 import { useHostedDefaultGameController } from "./useHostedDefaultGameController";
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 
 export const HostedDefaultGame = () => {
 	const entry = useHostedDefaultGameController();
 	const navigation = useCloudGameNavigation();
+	if (entry === undefined) return <LoadingScreen />;
 	if ("packageId" in entry)
 		return (
 			<Navigate

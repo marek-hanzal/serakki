@@ -53,10 +53,10 @@ one-time Checkout Sessions with `paid` or `no_payment_required` status. Every
 line-item page is read; archived Products still resolve historical purchases.
 These ownership reads, including historical Product lookups, bypass the catalogue
 cache and remain live.
-Hub's native Query options separately reuse successful product presentation for
+Hub's document-owned Effect cache separately reuses successful product presentation for
 five minutes and ownership presentation for thirty seconds, keyed by the admitted
 account. Failed reads do not receive those freshness windows. This private
-document cache is excluded from SSR hydration and cleared on document retirement;
+document cache never enters SSR hydration and is invalidated on document retirement;
 it neither changes server admission nor grants access.
 Any refund, including a partial refund, or a lost dispute revokes all licenses
 from that purchase. Pending and won disputes do not revoke it. Another valid
