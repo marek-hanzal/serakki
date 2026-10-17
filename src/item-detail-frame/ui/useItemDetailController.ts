@@ -22,7 +22,7 @@ import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { useItemDetailMusic } from "~/item-detail-frame/ui/useItemDetailMusic";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 
-// Cover the Board's exit, render barrier and arrival before fading its overlay.
+// Keep the closing Detail above the Board handoff before fading its overlay.
 const boardChangeDetailExitDelayMs = 360;
 
 export namespace useItemDetailController {

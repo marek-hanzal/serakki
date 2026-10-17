@@ -32,6 +32,8 @@ const state = vi.hoisted(() => ({
 	hydrate: vi.fn(),
 	refreshVisuals: vi.fn(),
 	present: vi.fn(),
+	flush: vi.fn(),
+	renderBoardFn: (): Promise<void> => Promise.resolve(),
 	textureClose: vi.fn(),
 	captureRender: vi.fn<() => void>(),
 	captureExtract: vi.fn<() => Promise<string>>(),
@@ -69,6 +71,7 @@ const ownerFx = (name: string) =>
 
 export const frames = {
 	closeFx: Effect.void,
+	flushFx: Effect.sync(state.flush),
 	invalidateFx: Effect.void,
 	addBeforeRenderListenerFx: () => Effect.succeed(() => undefined),
 	scheduleFx: () => Effect.succeed(() => undefined),
@@ -214,13 +217,20 @@ vi.mock("~/game-scene/fx/createMainReconcilerFx", () => ({
 		}),
 }));
 vi.mock("~/game-scene/fx/createBoardTransitionPresenterFx", () => ({
-	createBoardTransitionPresenterFx: () =>
-		Effect.map(ownerFx("transition-presenter"), (owner) => ({
-			...owner,
-			presentFn: state.present,
-			isSettledFx: Effect.sync(() => state.boardSettled),
-			setInteractionBlockedFx: () => Effect.void,
-		})),
+	createBoardTransitionPresenterFx: ({
+		renderBoardFn,
+	}: {
+		readonly renderBoardFn: () => Promise<void>;
+	}) =>
+		Effect.map(ownerFx("transition-presenter"), (owner) => {
+			state.renderBoardFn = renderBoardFn;
+			return {
+				...owner,
+				presentFn: state.present,
+				isSettledFx: Effect.sync(() => state.boardSettled),
+				setInteractionBlockedFx: () => Effect.void,
+			};
+		}),
 }));
 
 export const transition: CommittedTransitionSchema.Type = {

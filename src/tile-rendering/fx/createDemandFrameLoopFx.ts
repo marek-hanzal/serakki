@@ -23,86 +23,73 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 			let closed = false;
 			let dirty = false;
 			let nextWorkId = 0;
-			let poisoned = false;
+			let failure:
+				| {
+						readonly cause: unknown;
+				  }
+				| undefined;
 			let queuedFrame: number | null = null;
+			let running = false;
 			const afterRenderWork = new Map<number, () => void>();
 			const beforeRenderListeners = new Map<number, () => void>();
 			const scheduledWork = new Map<number, () => void>();
 
 			const scheduleFn = () => {
-				if (closed || poisoned || document.hidden || queuedFrame !== null) return;
+				if (
+					closed ||
+					failure !== undefined ||
+					running ||
+					document.hidden ||
+					queuedFrame !== null
+				)
+					return;
 				queuedFrame = requestFrameFn(runFrameFn);
 			};
 
-			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: This frame owner runs scheduled work, preparation, rendering, and post-render callbacks in temporal order with shared close and poison guards.
+			// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One frame owns the ordered work, preparation, render and settlement boundary; each close guard prevents callbacks from outliving that owner.
 			const runFrameFn = () => {
-				if (closed || poisoned) return;
-
-				const workIds = Array.from(scheduledWork.keys());
-				for (const workId of workIds) {
-					if (closed || poisoned) return;
-					const runFn = scheduledWork.get(workId);
-					if (runFn === undefined) continue;
-					scheduledWork.delete(workId);
-					try {
-						runFn();
-					} catch (cause) {
-						poisoned = true;
-						dirty = false;
-						afterRenderWork.clear();
-						scheduledWork.clear();
-						queuedFrame = null;
-						reportCriticalFailureFn(cause);
-						return;
-					}
-				}
-				if (closed || poisoned) return;
+				if (closed || failure !== undefined) return;
 				queuedFrame = null;
-				const renderRequested = dirty;
-				dirty = false;
-				if (renderRequested) {
-					for (const listenerFn of beforeRenderListeners.values()) {
-						if (closed || poisoned) return;
-						try {
-							listenerFn();
-						} catch (cause) {
-							poisoned = true;
-							dirty = false;
-							afterRenderWork.clear();
-							beforeRenderListeners.clear();
-							scheduledWork.clear();
-							reportCriticalFailureFn(cause);
-							return;
-						}
-					}
-					try {
-						renderFn();
-					} catch (cause) {
-						poisoned = true;
-						dirty = false;
-						afterRenderWork.clear();
-						beforeRenderListeners.clear();
-						scheduledWork.clear();
-						reportCriticalFailureFn(cause);
-						return;
-					}
-				}
-				const afterRenderWorkIds = Array.from(afterRenderWork.keys());
-				for (const workId of afterRenderWorkIds) {
-					if (closed || poisoned) return;
-					const runFn = afterRenderWork.get(workId);
-					if (runFn === undefined) continue;
-					afterRenderWork.delete(workId);
-					try {
+				running = true;
+				try {
+					const workIds = Array.from(scheduledWork.keys());
+					for (const workId of workIds) {
+						if (closed) return;
+						const runFn = scheduledWork.get(workId);
+						if (runFn === undefined) continue;
+						scheduledWork.delete(workId);
 						runFn();
-					} catch (cause) {
-						poisoned = true;
-						dirty = false;
-						afterRenderWork.clear();
-						scheduledWork.clear();
-						reportCriticalFailureFn(cause);
-						return;
 					}
+					if (closed) return;
+					const renderRequested = dirty;
+					dirty = false;
+					if (renderRequested) {
+						for (const listenerFn of beforeRenderListeners.values()) {
+							if (closed) return;
+							listenerFn();
+						}
+						if (closed) return;
+						renderFn();
+					}
+					const afterRenderWorkIds = Array.from(afterRenderWork.keys());
+					for (const workId of afterRenderWorkIds) {
+						if (closed) return;
+						const runFn = afterRenderWork.get(workId);
+						if (runFn === undefined) continue;
+						afterRenderWork.delete(workId);
+						runFn();
+					}
+				} catch (cause) {
+					failure = {
+						cause,
+					};
+					dirty = false;
+					afterRenderWork.clear();
+					beforeRenderListeners.clear();
+					scheduledWork.clear();
+					reportCriticalFailureFn(cause);
+				} finally {
+					running = false;
 				}
 				if (dirty || scheduledWork.size > 0 || afterRenderWork.size > 0) scheduleFn();
 			};
@@ -123,13 +110,27 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 			return {
 				reportCriticalFailureFn,
 				invalidateFx: Effect.sync(() => {
-					if (closed) return;
+					if (closed || failure !== undefined) return;
 					dirty = true;
 					scheduleFn();
 				}),
+				flushFx: Effect.sync(() => {
+					if (closed) throw new Error("Cannot render a closed scene.");
+					const previousFailure = failure;
+					if (previousFailure !== undefined) throw previousFailure.cause;
+					if (running) throw new Error("Cannot flush a scene during its owned frame.");
+					if (queuedFrame !== null) {
+						cancelFrameFn(queuedFrame);
+						queuedFrame = null;
+					}
+					dirty = true;
+					runFrameFn();
+					if (failure !== undefined) throw failure.cause;
+					if (closed) throw new Error("Scene closed before its render completed.");
+				}),
 				scheduleFx: (workFn) =>
 					Effect.sync(() => {
-						if (closed || poisoned) return () => {};
+						if (closed || failure !== undefined) return () => {};
 						const workId = ++nextWorkId;
 						scheduledWork.set(workId, workFn);
 						scheduleFn();
@@ -139,7 +140,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 					}),
 				addBeforeRenderListenerFx: (listenerFn) =>
 					Effect.sync(() => {
-						if (closed || poisoned) return () => {};
+						if (closed || failure !== undefined) return () => {};
 						const listenerId = ++nextWorkId;
 						beforeRenderListeners.set(listenerId, listenerFn);
 						dirty = true;
@@ -150,7 +151,7 @@ export const createDemandFrameLoopFx = Effect.fn("createDemandFrameLoopFx")(
 					}),
 				scheduleAfterRenderFx: (workFn) =>
 					Effect.sync(() => {
-						if (closed || poisoned) return () => {};
+						if (closed || failure !== undefined) return () => {};
 						const workId = ++nextWorkId;
 						afterRenderWork.set(workId, workFn);
 						dirty = true;

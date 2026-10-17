@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { Effect, Exit, Fiber } from "effect";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
+import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	captureControl,
@@ -21,6 +22,32 @@ afterEach(() => {
 });
 
 describe("settled Board capture", () => {
+	it("does not copy the native update's flushed Board until its transition releases settlement", async () => {
+		const scheduled = useCaptureFramesFn();
+		const actor = createDragActor(createItem("cold-native-board", 0));
+		actor.currentVisual.textureState = "loading";
+		state.actors.set(actor.instanceId, actor);
+		state.boardSettled = false;
+		const runtime = await Effect.runPromise(createFx());
+		const capture = Effect.runFork(runtime.capturePngFx);
+		const rendered = state.renderBoardFn();
+		Effect.runSync(
+			runVisualReadinessFx({
+				kind: "complete",
+				generation: 0,
+				visual: actor.currentVisual,
+			}),
+		);
+		await rendered;
+		expect(state.captureExtract).not.toHaveBeenCalled();
+		expect(capture.pollUnsafe()).toBeUndefined();
+		expect(scheduled.callbacks).toHaveLength(1);
+		state.boardSettled = true;
+		scheduled.runNextFn();
+		expect(await Effect.runPromise(Fiber.join(capture))).toBe("data:image/png;base64,captured");
+		expect(state.captureExtract).toHaveBeenCalledOnce();
+		await Effect.runPromise(runtime.closeFx);
+	});
 	it("records the exact captured frame without allowing a diagnostic failure to reject capture", async () => {
 		const scheduled = useCaptureFramesFn();
 		const diagnostics = vi.fn(() => {

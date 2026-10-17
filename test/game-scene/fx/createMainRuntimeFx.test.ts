@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
+import {
+	createDragActor,
+	createItem,
+} from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 import {
 	closeControl,
@@ -39,6 +44,85 @@ const teardownOrder = [
 ];
 
 describe("main scene ownership", () => {
+	it("waits for every cold Board face then flushes its exact owned frame without browser frames", async () => {
+		const first = createDragActor(createItem("first-cold-face", 0));
+		const second = createDragActor(createItem("second-cold-face", 1));
+		for (const actor of [
+			first,
+			second,
+		]) {
+			actor.currentVisual.textureState = "loading";
+			state.actors.set(actor.instanceId, actor);
+		}
+		const browserFrame = vi.spyOn(window, "requestAnimationFrame");
+		const runtime = await Effect.runPromise(createFx());
+		const rendered = state.renderBoardFn();
+		expect(state.flush).not.toHaveBeenCalled();
+		Effect.runSync(
+			runVisualReadinessFx({
+				kind: "complete",
+				generation: 0,
+				visual: first.currentVisual,
+			}),
+		);
+		await Promise.resolve();
+		expect(state.flush).not.toHaveBeenCalled();
+		Effect.runSync(
+			runVisualReadinessFx({
+				kind: "complete",
+				generation: 0,
+				visual: second.currentVisual,
+			}),
+		);
+		await rendered;
+		expect(state.flush).toHaveBeenCalledOnce();
+		expect(browserFrame).not.toHaveBeenCalled();
+		await Effect.runPromise(runtime.closeFx);
+	});
+	it.each([
+		"fail",
+		"cancel",
+	] as const)("rejects %s of a cold face without acknowledging a Board render", async (kind) => {
+		const actor = createDragActor(createItem("unavailable-face", 0));
+		actor.currentVisual.textureState = "loading";
+		state.actors.set(actor.instanceId, actor);
+		const runtime = await Effect.runPromise(createFx());
+		const rendered = state.renderBoardFn();
+		Effect.runSync(
+			runVisualReadinessFx(
+				kind === "fail"
+					? {
+							kind,
+							generation: 0,
+							visual: actor.currentVisual,
+						}
+					: {
+							kind,
+							visual: actor.currentVisual,
+						},
+			),
+		);
+		await expect(rendered).rejects.toThrow("The Board artwork is unavailable.");
+		expect(state.flush).not.toHaveBeenCalled();
+		await Effect.runPromise(runtime.closeFx);
+	});
+	it("does not flush a retired scene when its cold face becomes ready after close", async () => {
+		const actor = createDragActor(createItem("late-face", 0));
+		actor.currentVisual.textureState = "loading";
+		state.actors.set(actor.instanceId, actor);
+		const runtime = await Effect.runPromise(createFx());
+		const rendered = state.renderBoardFn();
+		await Effect.runPromise(runtime.closeFx);
+		Effect.runSync(
+			runVisualReadinessFx({
+				kind: "complete",
+				generation: 0,
+				visual: actor.currentVisual,
+			}),
+		);
+		await rendered;
+		expect(state.flush).not.toHaveBeenCalled();
+	});
 	it("does not repaint outgoing contents from resize or appearance callbacks", async () => {
 		const runtime = await Effect.runPromise(createFx());
 		vi.clearAllMocks();

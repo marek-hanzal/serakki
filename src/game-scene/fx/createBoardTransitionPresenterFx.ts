@@ -1,143 +1,135 @@
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { type Context, Effect } from "effect";
-import { match } from "ts-pattern";
-
-import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
+import { Effect } from "effect";
 
 interface Props {
 	readonly applyTransitionFn: (
 		transition: CommittedTransitionSchema.Type,
 		mode: "hydrate" | "present" | "board-arrive",
 	) => void;
-	readonly freezeBoardFn: () => void;
 	readonly initialTransition: CommittedTransitionSchema.Type;
-	readonly presentation: PresentationRuntime;
 	readonly readLatestTransitionFn: () => CommittedTransitionSchema.Type;
-	readonly scheduleAfterRenderFn: (workFn: () => void) => () => void;
+	readonly renderBoardFn: () => Promise<void>;
+	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	readonly setInteractionBlockedFn: (blocked: boolean) => void;
 }
 
-/** Sequences one visible Board through exit, render barrier, and arrival. */
+/** Browser owns outgoing pixels; Scene replaces its one live Board inside the native update. */
 export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransitionPresenterFx")(
 	({
 		applyTransitionFn,
-		freezeBoardFn,
 		initialTransition,
-		presentation,
 		readLatestTransitionFn,
-		scheduleAfterRenderFn,
+		renderBoardFn,
+		reportCriticalFailureFn,
 		setInteractionBlockedFn,
 	}: Props) =>
-		Effect.contextWith((context: Context.Context<never>) =>
-			Effect.sync(() => {
-				const runSyncFn = Effect.runSyncWith(context);
-				let closed = false;
-				let phase: "visible" | "exiting" | "barrier" | "entering" = "visible";
-				let visibleSpace = initialTransition.runtime.currentSpace;
-				let highestSequence = initialTransition.sequence;
-				let externalBlocked = false;
-				let effectiveBlocked = false;
-				let pendingReset = false;
-				let cancelBarrierFn: () => void = () => undefined;
+		Effect.sync(() => {
+			let closed = false;
+			let visible = initialTransition;
+			let latest = initialTransition;
+			let pendingReset = false;
+			let externalBlocked = false;
+			let effectiveBlocked = false;
+			let active: {
+				native?: ViewTransition;
+			} | null = null;
 
-				const syncBlockFn = () => {
-					const blocked = externalBlocked || phase !== "visible";
-					if (blocked === effectiveBlocked) return;
-					effectiveBlocked = blocked;
-					setInteractionBlockedFn(blocked);
-				};
-				const hasTemplateResetFn = (transition: CommittedTransitionSchema.Type) =>
-					transition.events.some(
-						(event) =>
-							event.type === "board:template-applied" && event.space === visibleSpace,
-					);
-				const finishEnterFn = () => {
-					if (closed || phase !== "entering") return;
-					phase = "visible";
-					const latest = readLatestTransitionFn();
-					if (latest.runtime.currentSpace !== visibleSpace || pendingReset) {
-						pendingReset = false;
-						startExitFn();
-						return;
-					}
-					// Let ordered delivery carry unseen Template events; only the hidden barrier adopts ahead.
+			const syncBlockFn = () => {
+				const blocked = externalBlocked || active !== null;
+				if (blocked === effectiveBlocked) return;
+				effectiveBlocked = blocked;
+				setInteractionBlockedFn(blocked);
+			};
+			const applyFn = (mode: "hydrate" | "present" | "board-arrive") => {
+				visible = latest;
+				applyTransitionFn(visible, mode);
+			};
+			const processFn = (mode: "hydrate" | "present") => {
+				if (latest.runtime.currentSpace !== visible.runtime.currentSpace || pendingReset) {
+					startFn();
+				} else {
+					if (latest.sequence > visible.sequence) applyFn(mode);
 					syncBlockFn();
-				};
-				const enterLatestFn = () => {
-					if (closed || phase !== "barrier") return;
-					cancelBarrierFn = () => undefined;
-					runSyncFn(presentation.cancelAllFx);
-					const latest = readLatestTransitionFn();
-					highestSequence = Math.max(highestSequence, latest.sequence);
-					visibleSpace = latest.runtime.currentSpace;
+				}
+			};
+			const startFn = () => {
+				const request: {
+					native?: ViewTransition;
+				} = {};
+				active = request;
+				syncBlockFn();
+				const updateFn = async () => {
+					if (closed || active !== request) return;
+					// This is the only read-ahead boundary: outgoing pixels have already been captured.
+					latest = readLatestTransitionFn();
 					pendingReset = false;
-					applyTransitionFn(latest, "board-arrive");
-					phase = "entering";
-					runSyncFn(presentation.enterBoardFx(finishEnterFn));
+					applyFn("board-arrive");
+					await renderBoardFn();
 				};
-				const finishExitFn = () => {
-					if (closed || phase !== "exiting") return;
-					phase = "barrier";
-					cancelBarrierFn = scheduleAfterRenderFn(enterLatestFn);
-				};
-				const startExitFn = () => {
-					if (closed || phase !== "visible") return;
-					phase = "exiting";
-					syncBlockFn();
-					freezeBoardFn();
-					runSyncFn(presentation.exitBoardFx(finishExitFn));
-				};
-				const presentFn = (transition: CommittedTransitionSchema.Type) => {
-					if (closed || transition.sequence <= highestSequence) return;
-					highestSequence = transition.sequence;
-					const reset = hasTemplateResetFn(transition);
-					match(phase)
-						.with("visible", () => {
-							if (transition.runtime.currentSpace !== visibleSpace || reset) {
-								startExitFn();
-								return;
-							}
-							applyTransitionFn(transition, "present");
-						})
-						.with("entering", () => {
-							if (reset) pendingReset = true;
-							if (!pendingReset && transition.runtime.currentSpace === visibleSpace)
-								applyTransitionFn(transition, "present");
-						})
-						.with("exiting", "barrier", () => {})
-						.exhaustive();
-				};
-				const refreshFn = (transition: CommittedTransitionSchema.Type) => {
-					if (closed || transition.sequence < highestSequence) return;
-					if (transition.sequence > highestSequence) {
-						presentFn(transition);
-						return;
-					}
-					if (
-						transition.runtime.currentSpace === visibleSpace &&
-						(phase === "visible" || (phase === "entering" && !pendingReset))
-					) {
-						applyTransitionFn(transition, "hydrate");
+				const finishFn = () => {
+					if (closed || active !== request) return;
+					active = null;
+					try {
+						// Coalesced commits hydrate without replaying hidden gameplay feedback.
+						processFn("hydrate");
+					} catch (cause) {
+						active = request;
+						syncBlockFn();
+						reportCriticalFailureFn(cause);
 					}
 				};
+				const failFn = (cause: unknown) => {
+					if (!closed && active === request) reportCriticalFailureFn(cause);
+				};
+				if (
+					typeof document.startViewTransition === "function" &&
+					window.CSS?.supports("selector(:active-view-transition-type(serakki-board))") &&
+					!document.hidden &&
+					document.activeViewTransition == null
+				) {
+					request.native = document.startViewTransition({
+						types: [
+							"serakki-board",
+						],
+						update: updateFn,
+					});
+					// Skipping animation does not cancel update. Only finished releases admission.
+					void request.native.ready.catch(() => undefined);
+					void request.native.updateCallbackDone.catch(failFn);
+					void request.native.finished.then(finishFn, () => undefined);
+				} else {
+					// A routed transition already owns the document, or native animation is unavailable.
+					void updateFn().then(finishFn, failFn);
+				}
+			};
 
-				return {
-					// The post-exit render barrier has no active tween but is still an unfinished Board change.
-					isSettledFx: Effect.sync(() => !closed && phase === "visible"),
-					presentFn,
-					refreshFn,
-					setInteractionBlockedFx: (blocked: boolean) =>
-						Effect.sync(() => {
-							if (closed) return;
-							externalBlocked = blocked;
-							syncBlockFn();
-						}),
-					closeFx: Effect.sync(() => {
+			return {
+				isSettledFx: Effect.sync(() => !closed && active === null),
+				presentFn: (transition: CommittedTransitionSchema.Type) => {
+					if (closed || transition.sequence <= latest.sequence) return;
+					latest = transition;
+					pendingReset ||= transition.events.some(
+						(event) =>
+							event.type === "board:template-applied" &&
+							event.space === visible.runtime.currentSpace,
+					);
+					if (active === null) processFn("present");
+				},
+				refreshFn: () => {
+					if (!closed && active === null) applyTransitionFn(visible, "hydrate");
+				},
+				setInteractionBlockedFx: (blocked: boolean) =>
+					Effect.sync(() => {
 						if (closed) return;
-						closed = true;
-						cancelBarrierFn();
+						externalBlocked = blocked;
+						syncBlockFn();
 					}),
-				};
-			}),
-		),
+				closeFx: Effect.sync(() => {
+					if (closed) return;
+					closed = true;
+					active?.native?.skipTransition();
+					active = null;
+				}),
+			};
+		}),
 );

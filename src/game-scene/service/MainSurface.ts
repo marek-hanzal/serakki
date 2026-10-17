@@ -1,6 +1,5 @@
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { Context, type Effect } from "effect";
-import type { Container } from "pixi.js";
 
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
@@ -9,7 +8,6 @@ import type { ActorPose } from "~/game-scene/type/ActorPose";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export interface MainSurface extends MainInteractionSurface {
-	readonly boardPresentationLayer: Container;
 	readonly effectLayers: ArtworkEffectLayers;
 	readonly readBoardPoseFx: (
 		location: BoardLocationSchema.Type,

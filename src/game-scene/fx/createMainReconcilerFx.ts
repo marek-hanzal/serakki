@@ -39,7 +39,6 @@ interface MainReconciler {
 	readonly boardArriveFx: (
 		transition: CommittedTransitionSchema.Type,
 	) => Effect.Effect<void, never, never>;
-	readonly freezeFx: Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
@@ -926,16 +925,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 		yield* drag.requestRefreshFx;
 	});
 
-	const freezeFx = Effect.gen(function* () {
-		if (closed) return;
-		yield* presentation.freezeActorsFx([
-			...actorStore.actors.values(),
-			...actorStore.exitingActors,
-		]);
-		// A pending drop may settle, but can no longer reclaim an outgoing physical actor.
-		for (const id of actorStore.actors.keys()) yield* actorStore.releaseActorFx(id);
-	});
-
 	const refreshVisualsFx = Effect.gen(function* () {
 		if (closed) return;
 		for (const actor of actorStore.actors.values()) {
@@ -966,7 +955,6 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				transition,
 			}),
 		boardArriveFx,
-		freezeFx,
 		refreshVisualsFx,
 		closeFx: Effect.sync(() => {
 			closed = true;

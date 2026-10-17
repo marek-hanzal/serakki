@@ -159,6 +159,7 @@ const createDriver = () => {
 			},
 		}).pipe(
 			Effect.provideService(DemandFrameLoop, {
+				flushFx: Effect.void,
 				invalidateFx: Effect.sync(invalidate),
 				reportCriticalFailureFn,
 				addBeforeRenderListenerFx: () => Effect.succeed(() => {}),

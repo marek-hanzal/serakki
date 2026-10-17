@@ -35,6 +35,7 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
+import { whenVisualReadyFx } from "~/tile-rendering/fx/whenVisualReadyFx";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 
 interface CreateMainRuntimeProps {
@@ -239,6 +240,11 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			mode: "hydrate" | "present" | "board-arrive",
 		) => {
 			if (closed) return;
+			if (mode === "board-arrive") {
+				runSyncFn(dragOriginGhosts.clearFx);
+				runSyncFn(dropFeedback.clearFx);
+				runSyncFn(presentation.cancelAllFx);
+			}
 			const previousSize = readBoardSizeFn({
 				runtime: latestTransition.runtime,
 				config: game.config,
@@ -285,16 +291,31 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const transitionPresenter = yield* acquireOwnerFx(
 			createBoardTransitionPresenterFx({
 				applyTransitionFn,
-				freezeBoardFn: () => {
-					runSyncFn(dragOriginGhosts.clearFx);
-					runSyncFn(dropFeedback.clearFx);
-					runSyncFn(reconciler.freezeFx);
-				},
 				initialTransition: latestTransition,
-				presentation,
 				readLatestTransitionFn: game.getTransitionSnapshotFn,
-				scheduleAfterRenderFn: (workFn) =>
-					runSyncFn(application.frames.scheduleAfterRenderFx(workFn)),
+				renderBoardFn: async () => {
+					// Cold artwork settles without a browser frame; native capture suppresses rAF.
+					await Promise.all(
+						Array.from(
+							actorStore.actors.values(),
+							(actor) =>
+								new Promise<void>((resolveFn, rejectFn) => {
+									runSyncFn(
+										whenVisualReadyFx({
+											visual: actor.currentVisual,
+											onReadyFn: resolveFn,
+											onCancelFn: () =>
+												rejectFn(
+													new Error("The Board artwork is unavailable."),
+												),
+										}),
+									);
+								}),
+						),
+					);
+					if (!closed) runSyncFn(application.frames.flushFx);
+				},
+				reportCriticalFailureFn,
 				setInteractionBlockedFn: (blocked) => {
 					// Apply deferred resize/palette to the visible projection before admitting input again.
 					if (!blocked) redrawFn();
@@ -302,8 +323,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				},
 			}),
 		);
-		replayCurrentTransitionFn = () =>
-			transitionPresenter.refreshFn(game.getTransitionSnapshotFn());
+		replayCurrentTransitionFn = () => transitionPresenter.refreshFn();
 
 		const redrawFn = () => {
 			if (closed || !runSyncFn(transitionPresenter.isSettledFx)) return;

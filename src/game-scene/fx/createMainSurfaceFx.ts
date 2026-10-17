@@ -198,7 +198,6 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 			};
 
 			return {
-				boardPresentationLayer,
 				effectLayers,
 				transientActorLayer,
 				closeFx: Effect.sync(() => {

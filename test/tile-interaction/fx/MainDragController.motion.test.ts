@@ -2,6 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
+import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 import {
 	flushMicrotasks,
 	item,
@@ -186,6 +187,44 @@ describe("main drag controller: motion", () => {
 			expect(mounted.onDrop).not.toHaveBeenCalled();
 			expect(mounted.startCursorGrab).not.toHaveBeenCalled();
 			expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
+		},
+	);
+
+	it("discards a queued click when a Board transition blocks interaction after release", async () => {
+		const mounted = mountController();
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("pointerup", pointer(10, 20));
+		Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
+
+		await flushMicrotasks();
+
+		expect(mounted.onActivate).not.toHaveBeenCalled();
+		Effect.runSync(mounted.controller.setInteractionBlockedFx(false));
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("pointerup", pointer(10, 20));
+		await flushMicrotasks();
+		expect(mounted.onActivate).toHaveBeenCalledOnce();
+		Effect.runSync(mounted.controller.closeFx);
+	});
+
+	it.each([
+		"before release",
+		"after release",
+	] as const)(
+		"does not retarget a click to a same-ID actor replaced %s",
+		async (replacementTime) => {
+			const mounted = mountController();
+			mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+			const replacement = createDragActor(item);
+			if (replacementTime === "before release") mounted.actors.set(item.id, replacement);
+			mounted.stage.emit("pointerup", pointer(10, 20));
+			if (replacementTime === "after release") mounted.actors.set(item.id, replacement);
+
+			await flushMicrotasks();
+
+			expect(mounted.onActivate).not.toHaveBeenCalled();
+			expect(mounted.onDrop).not.toHaveBeenCalled();
+			Effect.runSync(mounted.controller.closeFx);
 		},
 	);
 

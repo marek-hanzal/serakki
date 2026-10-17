@@ -447,15 +447,12 @@ const createPresentation = (animator: ActorAnimator) => {
 				}),
 			isTravelingFx: (actor) =>
 				Effect.sync(() => traveling.has(actor) || activeArrivals.has(actor)),
-			exitBoardFx: () => Effect.void,
-			enterBoardFx: () => Effect.void,
 			cancelActorFx: (actor) =>
 				Effect.sync(() => {
 					traveling.delete(actor);
 					if (activeArrivals.delete(actor)) actor.container.eventMode = "static";
 				}),
 			isSettledFx: Effect.succeed(true),
-			freezeActorsFx: () => Effect.void,
 			cancelAllFx: Effect.void,
 			closeFx: Effect.void,
 		} satisfies PresentationRuntime,
@@ -487,7 +484,6 @@ export const createReconcilerHarness = ({
 	const layer = new Container();
 	const transientActorLayer = new Container();
 	const surface = {
-		boardPresentationLayer: layer,
 		effectLayers: {
 			multiply: new RenderLayer(),
 			screen: new RenderLayer(),
@@ -542,6 +538,7 @@ export const createReconcilerHarness = ({
 				},
 				frames: {
 					invalidateFx: Effect.sync(invalidate),
+					flushFx: Effect.void,
 				},
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: This reconciler test only reads stage scale and invalidates frames; a live Pixi Application requires renderer initialization.
 			} as unknown as PixiApplicationOwner,

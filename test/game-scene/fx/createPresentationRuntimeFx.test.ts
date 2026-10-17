@@ -2,14 +2,11 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Container, RenderLayer, Texture } from "pixi.js";
+import { Container } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
-import { MainSurface } from "~/game-scene/service/MainSurface";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
-import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
-import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -28,6 +25,7 @@ const harness = () => {
 	}> = [];
 	const frames = {
 		invalidateFx: Effect.void,
+		flushFx: Effect.void,
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		scheduleFx: () => Effect.succeed(() => {}),
 		scheduleAfterRenderFx: () => Effect.succeed(() => {}),
@@ -69,30 +67,8 @@ const harness = () => {
 			Effect.provideService(DemandFrameLoop, frames),
 		),
 	);
-	const boardPresentationLayer = new Container();
-	const surface = {
-		boardPresentationLayer,
-		effectLayers: {
-			multiply: new RenderLayer(),
-			screen: new RenderLayer(),
-		},
-		transientActorLayer: new Container(),
-		readBoardPoseFx: () => Effect.succeed(null),
-		readActorPoseFx: () => Effect.succeed(null),
-		readTargetFactsFx: () => Effect.die("Unexpected target read."),
-		renderDropFeedbackFx: () => Effect.void,
-		redrawFx: Effect.void,
-		setPaletteFx: () => Effect.void,
-		setTransitionFx: () => Effect.void,
-		closeFx: Effect.void,
-	} satisfies MainSurface;
 	const presentation = Effect.runSync(
-		createPresentationRuntimeFx().pipe(
-			Effect.provideService(ActorAnimator, animator),
-			Effect.provideService(AnimationDriver, animationDriver),
-			Effect.provideService(DemandFrameLoop, frames),
-			Effect.provideService(MainSurface, surface),
-		),
+		createPresentationRuntimeFx().pipe(Effect.provideService(ActorAnimator, animator)),
 	);
 	const createActor = (id: string, ready = true): PixiTileActor => {
 		const actor = createDragActor(createItem(id, 0));
@@ -102,8 +78,6 @@ const harness = () => {
 		return actor;
 	};
 	return {
-		boardPresentationLayer,
-		frames,
 		animator,
 		createActor,
 		presentation,
@@ -112,96 +86,6 @@ const harness = () => {
 };
 
 describe("scene presentation requests", () => {
-	it("freezes the current blend and rejects late artwork publication until outgoing actors are destroyed", async () => {
-		const scene = harness();
-		const actor = scene.createActor("runtime:outgoing");
-		const incoming = {
-			...actor.currentVisual,
-			container: new Container(),
-		} satisfies ActorVisual;
-		incoming.container.alpha = 0;
-		actor.visuals.add(incoming);
-		actor.currentVisual = incoming;
-		const completed = vi.fn();
-		Effect.runSync(
-			scene.presentation.crossfadeArtworkFx({
-				actor,
-				onCompleteFn: completed,
-			}),
-		);
-		scene.tweens[0]?.updateFn(0.4);
-		const blend = [
-			...actor.visuals,
-		].map((visual) => visual.container.alpha);
-		let resolveTexture!: (texture: Texture) => void;
-		const textureResult = new Promise<Texture>((resolve) => {
-			resolveTexture = resolve;
-		});
-		const released = vi.fn();
-		const loading = Effect.runSync(
-			createTileActorFx({
-				frames: scene.frames,
-				item: createItem("runtime:loading", 1),
-				palette: {
-					accent: 0,
-					danger: 0,
-					foreground: 0,
-					gridA: 0,
-					gridB: 0,
-					line: 0,
-					overlay: 0,
-					overlayForeground: 0,
-					success: 0,
-					surface: 0,
-				},
-				textures: {
-					acquireFn: () => ({
-						releaseFn: released,
-						textureFx: Effect.promise(() => textureResult),
-					}),
-					closeFx: Effect.void,
-				},
-			}),
-		);
-		const ready = vi.fn();
-		Effect.runSync(
-			scene.presentation.appearFx({
-				actor: loading,
-				onCompleteFn: ready,
-			}),
-		);
-		const generation = loading.currentVisual.textureGeneration;
-		Effect.runSync(
-			scene.presentation.freezeActorsFx([
-				actor,
-				loading,
-			]),
-		);
-		const texture = new Texture();
-		resolveTexture(texture);
-		await textureResult;
-		await new Promise<void>((resolve) => setTimeout(resolve, 0));
-		for (const tween of scene.tweens) {
-			tween.updateFn(1);
-			tween.completeFn();
-		}
-		expect(
-			[
-				...actor.visuals,
-			].map((visual) => visual.container.alpha),
-		).toEqual(blend);
-		expect(completed).not.toHaveBeenCalled();
-		expect(loading.currentVisual.textureGeneration).toBeGreaterThan(generation);
-		expect(loading.currentVisual.primary.texture).toBe(Texture.EMPTY);
-		expect(ready).not.toHaveBeenCalled();
-		expect(released).not.toHaveBeenCalled();
-		Effect.runSync(destroyTileActorFx(loading));
-		expect(released).toHaveBeenCalledOnce();
-		Effect.runSync(scene.presentation.closeFx);
-		Effect.runSync(scene.animator.closeFx);
-		Effect.runSync(destroyTileActorFx(actor));
-		texture.destroy();
-	});
 	it("retargets artwork from the live blend and settles it on scene cancellation", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:merge");
@@ -515,28 +399,6 @@ describe("scene presentation requests", () => {
 		scene.tweens[0]?.completeFn();
 		scene.tweens[1]?.completeFn();
 		expect(completed).toHaveBeenCalledTimes(kind === "crossfade" ? 1 : 0);
-	});
-
-	it("starts Board entry above the previous Board and ignores the stale exit", () => {
-		const scene = harness();
-		const exitComplete = vi.fn();
-		const enterComplete = vi.fn();
-		Effect.runSync(scene.presentation.exitBoardFx(exitComplete));
-		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
-		scene.tweens[0]?.updateFn(0.5);
-		Effect.runSync(scene.presentation.enterBoardFx(enterComplete));
-		scene.tweens[1]?.updateFn(0);
-		expect(scene.boardPresentationLayer.alpha).toBe(0);
-		expect(scene.boardPresentationLayer.y).toBe(-40);
-		scene.tweens[0]?.completeFn();
-		expect(exitComplete).not.toHaveBeenCalled();
-		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(false);
-		scene.tweens[1]?.updateFn(1);
-		scene.tweens[1]?.completeFn();
-		expect(scene.boardPresentationLayer.alpha).toBe(1);
-		expect(scene.boardPresentationLayer.y).toBe(0);
-		expect(enterComplete).toHaveBeenCalledOnce();
-		expect(Effect.runSync(scene.presentation.isSettledFx)).toBe(true);
 	});
 
 	it("follows a target that moves during travel without a position jump", () => {

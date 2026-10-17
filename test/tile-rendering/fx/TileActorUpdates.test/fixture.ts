@@ -66,6 +66,7 @@ export const createHarnessFn = (
 	const frames = {
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		closeFx: Effect.void,
+		flushFx: Effect.void,
 		invalidateFx: Effect.sync(invalidateFn),
 		reportCriticalFailureFn: vi.fn(),
 		scheduleAfterRenderFx: () => Effect.succeed(() => {}),

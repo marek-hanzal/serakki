@@ -21,7 +21,7 @@ interaction and textures have their own supervised mount lifetime, with one micr
 of retirement grace for development remounts; process disposal joins their cleanup
 without admitting a new command into the closing renderer.
 
-Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, the Board transition presenter's phase (including the render barrier), actor artwork readiness and finite units-color feedback. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Editor Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
+Visible PNG capture belongs to that scene lifetime. After each render it checks the presentation owner's finite requests, native Board transition settlement, actor artwork readiness and finite units-color feedback. It copies the visible canvas only after these owners settle; hover and recurring feedback do not block it. A scene failure or failed artwork rejects capture. The Editor Board caller bounds capture to 15 seconds. Close rejects pending captures before the frame loop discards their callbacks; caller interruption retires only its own capture. The after-render callback synchronously copies the native canvas into a private 2D canvas before browser compositing can clear its back buffer. PNG encoding may then outlive another frame or scene teardown. Capture never renders the scene a second time or creates a temporary GPU target. Close never waits for a frame or native encoding, and a late encoding result cannot publish into a retired capture.
 
 The optional capture diagnostic callback observes the exact visible frame before the pixel copy: canonical current-space identities, scene actor identities, effective alpha, transforms and texture readiness. Desktop bounds and writes this evidence to the session support log; image bytes are excluded. Observation and transport failures cannot change capture settlement.
 
@@ -32,7 +32,7 @@ The optional capture diagnostic callback observes the exact visible frame before
 | Acquisition, teardown, transition subscription | [createMainRuntimeFx.ts](fx/createMainRuntimeFx.ts) |
 | Board geometry, layers, mask and canonical hit testing | [createMainSurfaceFx.ts](fx/createMainSurfaceFx.ts) |
 | Current-space actor identity and visual reconciliation | [createMainReconcilerFx.ts](fx/createMainReconcilerFx.ts) |
-| Space and Template exit, render barrier and arrival | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
+| Space and Template native image transition and admission | [createBoardTransitionPresenterFx.ts](fx/createBoardTransitionPresenterFx.ts) |
 | Replaceable item and Board feedback requests | [createPresentationRuntimeFx.ts](fx/createPresentationRuntimeFx.ts) |
 | Camera fit, pan, zoom and edge navigation | [createBoardCameraFx.ts](fx/createBoardCameraFx.ts) |
 | Semantic visible actors | [readTileActorsFx.ts](../tile-presentation/fx/readTileActorsFx.ts) |
@@ -66,14 +66,19 @@ The optional capture diagnostic callback observes the exact visible frame before
   A surviving actor then travels to its canonical relocation cell. Multiple contacts follow commit
   order, including contacts committed while a flight is active; a target that is also moving waits
   for its incoming contact before departing. A new Board arrival retires pending contact presentation.
-- Space and Template use the same roughly 200 ms sequential transition. Outgoing actors freeze at
-  their current frame; gesture overlays retire and only the Board parent fades and moves for 100 ms.
-  Commits, artwork readiness, resize and palette callbacks cannot change its contents. After a render barrier,
-  the latest snapshot replaces its geometry and actors, the camera fits the new Board immediately,
-  and the whole Board enters for 100 ms with its actors already visible. Only one Board is mounted at a time.
+- Space and Template use one native same-document View Transition with a roughly 200 ms crossfade.
+  The browser retains outgoing pixels. Its update callback replaces the single live Board from
+  the latest committed snapshot and fits the camera immediately. Cold artwork settles before
+  the exact demand frame owner flushes synchronously; waiting for rAF here would deadlock against
+  native rendering suppression. There is no retained outgoing actor set or Board animation clock.
+  A routed transition already owning the document, a hidden document or unavailable native support
+  uses the same replacement without starting another animation. Native skips still join update
+  settlement. Close skips animation and invalidates callbacks without waiting for a frame.
 - Tick and jobs continue in the Engine while a Board is hidden. Their completed results are
-  projected from the latest snapshot when shown; hidden feedback is not replayed. A new Space
-  requested during a transition is coalesced to the latest destination.
+  projected from the latest snapshot when shown; hidden feedback is not replayed. Commits received
+  during native animation coalesce; a new Space or Template gets a subsequent transition, while
+  same-Board changes hydrate when the current transition settles. Drop replay refreshes only the
+  applied receipt, leaving unseen Template events to ordered commit delivery.
 - Interaction is blocked until the Board has settled. Pointer drag, target preview, camera
   gestures and exact drop commands retain their own owners and remain available during ordinary
   item feedback. A pending drop is keyed by its exact generation; late results cannot claim a

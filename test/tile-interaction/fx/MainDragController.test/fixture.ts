@@ -445,6 +445,7 @@ export const mountController = ({
 	const frames = {
 		addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 		closeFx: Effect.void,
+		flushFx: Effect.void,
 		invalidateFx: Effect.void,
 		reportCriticalFailureFn: () => {},
 		scheduleAfterRenderFx: () => Effect.succeed(() => {}),

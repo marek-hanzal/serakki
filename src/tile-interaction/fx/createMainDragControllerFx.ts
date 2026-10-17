@@ -454,12 +454,17 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		if (drag.phase === "pressed") {
 			activeDrag = null;
 			const currentActor = actorStore.actors.get(drag.sourceItem.id);
-			if (currentActor === undefined || currentActor.container.destroyed) return;
+			if (currentActor !== drag.actor || currentActor.container.destroyed) return;
 			void Promise.resolve()
 				.then(() => {
-					if (closed) return;
+					if (closed || interactionBlocked) return;
 					const latestActor = actorStore.actors.get(drag.sourceItem.id);
-					if (latestActor === undefined || isMovingFn(latestActor)) return;
+					if (
+						latestActor !== drag.actor ||
+						latestActor.container.destroyed ||
+						isMovingFn(latestActor)
+					)
+						return;
 					const currentItem = latestActor.item;
 					return onActivateFn(currentItem, drag.activationIntent, application.app.canvas);
 				})

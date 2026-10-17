@@ -45,15 +45,9 @@ export interface PresentationRuntime {
 		readonly readTargetFn: () => PresentationTarget | null;
 		readonly target: PresentationTarget;
 	}) => Effect.Effect<void, never, never>;
-	readonly exitBoardFx: (onCompleteFn: () => void) => Effect.Effect<void, never, never>;
-	readonly enterBoardFx: (onCompleteFn: () => void) => Effect.Effect<void, never, never>;
 	readonly cancelActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly isTravelingFx: (actor: PixiTileActor) => Effect.Effect<boolean, never, never>;
 	readonly cancelAllFx: Effect.Effect<void, never, never>;
-	/** Retires outgoing requests without settling their visible frame; actors are destroyed at arrival. */
-	readonly freezeActorsFx: (
-		actors: readonly PixiTileActor[],
-	) => Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
 

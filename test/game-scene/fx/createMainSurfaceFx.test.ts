@@ -185,6 +185,7 @@ const createApplication = () => {
 		app,
 		stage: app.stage,
 		frames: {
+			flushFx: Effect.void,
 			invalidateFx: Effect.void,
 			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 			scheduleFx: () => Effect.succeed(() => {}),

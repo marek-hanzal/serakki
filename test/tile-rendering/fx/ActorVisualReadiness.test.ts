@@ -131,6 +131,7 @@ const createFrames = () => {
 		frames: {
 			addBeforeRenderListenerFx: () => Effect.succeed(() => {}),
 			closeFx: Effect.void,
+			flushFx: Effect.void,
 			invalidateFx: Effect.sync(invalidate),
 			reportCriticalFailureFn,
 			scheduleAfterRenderFx: () => Effect.succeed(() => {}),
