@@ -11,7 +11,9 @@ A fresh database receives the Better Auth schema and then this baseline. Existin
 databases must be aligned explicitly before running a rewritten pre-release
 baseline; the runner never resets schemas or silently repairs migration history.
 [`../authentication/fn/createAuthOptionsFn.ts`](../authentication/fn/createAuthOptionsFn.ts)
-owns the shared runtime and migration configuration. Better Auth generates its
+owns the shared runtime and migration configuration. The API uses `better-auth/minimal`
+with an explicit PostgreSQL Kysely adapter; this deployment runner retains the full
+Better Auth migration API. Better Auth generates its
 tables in the explicit `auth` schema with native UUID account and session IDs;
 application foreign keys reference `auth.user(id)`. Its `rate` table belongs to
 pre-auth HTTP admission, separately from the application's verified-user budget.

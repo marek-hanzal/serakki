@@ -1,4 +1,5 @@
-import { betterAuth } from "better-auth";
+import { kyselyAdapter } from "@better-auth/kysely-adapter";
+import { betterAuth } from "better-auth/minimal";
 import { APIError } from "better-auth/api";
 import { Clock, Effect } from "effect";
 import { sql, type Kysely } from "kysely";
@@ -103,25 +104,34 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 					}),
 				);
 			return yield* Effect.try({
-				try: () =>
-					betterAuth(
-						createAuthOptionsFn({
-							database,
-							origin,
-							secret,
-							origins,
-							sendFn,
-							admitFn: async ({ email, signal }) => {
-								const admitted = await Effect.runPromise(admitMailFx(email), {
-									signal,
+				try: () => {
+					const options = createAuthOptionsFn({
+						database,
+						origin,
+						secret,
+						origins,
+						sendFn,
+						admitFn: async ({ email, signal }) => {
+							const admitted = await Effect.runPromise(admitMailFx(email), {
+								signal,
+							});
+							if (!admitted)
+								throw new APIError("TOO_MANY_REQUESTS", {
+									message: "Too many email requests. Please try again later.",
 								});
-								if (!admitted)
-									throw new APIError("TOO_MANY_REQUESTS", {
-										message: "Too many email requests. Please try again later.",
-									});
+						},
+					});
+					return betterAuth({
+						...options,
+						database: kyselyAdapter(
+							options.database.db.withSchema(options.database.schemaName),
+							{
+								type: options.database.type,
+								transaction: options.database.transaction,
 							},
-						}),
-					),
+						),
+					});
+				},
 				catch: () =>
 					new HostedAuthError({
 						reason: "unavailable",

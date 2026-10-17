@@ -31,7 +31,7 @@ export const createAuthOptionsFn = ({
 		secret,
 		database: {
 			db: database,
-			type: "postgres",
+			type: "postgres" as const,
 			schemaName: "auth",
 			transaction: true,
 		},
