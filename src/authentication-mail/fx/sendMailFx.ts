@@ -1,7 +1,16 @@
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import { z } from "zod";
 import { MailError } from "../error/MailError";
 import type { MailContent } from "../type/MailContent";
+
+const readRetryAfterFn = (header: string | null, now: number): number | undefined => {
+	if (header === null) return undefined;
+	const value = header.trim();
+	if (/^\d+$/.test(value)) return Number(value) * 1_000;
+	// Bare numbers are not HTTP dates; keep the same admission as the account fetch policy.
+	const date = /[a-z]/i.test(value) ? Date.parse(value) : Number.NaN;
+	return Number.isFinite(date) ? Math.max(0, date - now) : undefined;
+};
 
 /** One direct provider boundary serves Auth and welcome; callers own admission, keys and delivery state. */
 export const sendMailFx = Effect.fn("sendMailFx")(
@@ -23,6 +32,7 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 					}),
 				);
 			const fetchFn = options.fetchFn ?? fetch;
+			const clock = yield* Clock.Clock;
 			yield* Effect.tryPromise({
 				try: async (signal) => {
 					const response = await fetchFn("https://api.resend.com/emails", {
@@ -59,6 +69,11 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 						if (response.status !== 409) await response.body?.cancel();
 						throw new MailError({
 							reason: "unavailable",
+							status: response.status,
+							retryAfter: readRetryAfterFn(
+								response.headers.get("Retry-After"),
+								clock.currentTimeMillisUnsafe(),
+							),
 							retryable:
 								concurrent || response.status === 429 || response.status >= 500,
 						});

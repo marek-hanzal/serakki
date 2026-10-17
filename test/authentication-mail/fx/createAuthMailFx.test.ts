@@ -111,15 +111,24 @@ it("reports sanitized transport failure and keeps the same deduplication key aft
 	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
 	for (const response of [
 		new Response(null, {
-			status: 429,
+			status: 401,
 		}),
 		new Response(null, {
-			status: 503,
+			status: 500,
 		}),
+		Response.json(
+			{
+				name: "concurrent_idempotent_requests",
+			},
+			{
+				status: 409,
+			},
+		),
 		Response.json({
 			unexpected: true,
 		}),
 	]) {
+		const attempts = fixture.fetchFn.mock.calls.length;
 		fixture.fetchFn.mockResolvedValueOnce(response);
 		expect(
 			await Effect.runPromise(fixture.mail.sendFx(fixture.message).pipe(Effect.result)),
@@ -129,6 +138,7 @@ it("reports sanitized transport failure and keeps the same deduplication key aft
 				reason: "unavailable",
 			},
 		});
+		expect(fixture.fetchFn).toHaveBeenCalledTimes(attempts + 1);
 	}
 	fixture.fetchFn.mockRejectedValueOnce(
 		new TypeError(`Lost response for ${fixture.message.url}`),

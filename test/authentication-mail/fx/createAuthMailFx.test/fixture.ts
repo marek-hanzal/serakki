@@ -48,5 +48,13 @@ export const createFixtureFn = async ({
 		message,
 		accepted,
 		fetchFn,
+		readRequestFn: (index: number) => {
+			const [input, init] = fetchFn.mock.calls[index];
+			return {
+				url: String(input),
+				headers: new Headers(init?.headers),
+				wire: String(init?.body),
+			};
+		},
 	};
 };

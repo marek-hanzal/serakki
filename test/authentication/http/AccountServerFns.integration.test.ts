@@ -73,7 +73,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 						fixture.state.sendCookies = [
 							"delivery=rejected; Path=/; HttpOnly; Secure",
 						];
-						const acknowledgements = [];
 						for (const email of [
 							"unknown@example.test",
 							"player@example.test",
@@ -84,22 +83,22 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 									return: destination,
 								}),
 							);
-							expect(response.status).toBe(200);
+							expect(response.status).toBe(
+								email === "player@example.test" ? 503 : 200,
+							);
 							expect(response.headers.getSetCookie()).toEqual([]);
 							expect(response.headers.get("cache-control")).toBe("no-store");
 							expect(response.headers.get("referrer-policy")).toBe("no-referrer");
-							acknowledgements.push({
-								status: response.status,
-								headers: [
-									...response.headers,
-								],
-								body: yield* Effect.promise(() => response.json()),
-							});
+							expect(yield* Effect.promise(() => response.json())).toEqual(
+								email === "player@example.test"
+									? {
+											error: "Authentication is currently unavailable.",
+										}
+									: {
+											sent: true,
+										},
+							);
 						}
-						expect(acknowledgements[0]).toEqual(acknowledgements[1]);
-						expect(acknowledgements[0]?.body).toEqual({
-							sent: true,
-						});
 					}
 					expect(
 						yield* Effect.promise(() =>

@@ -33,6 +33,18 @@ Resend boundary. [`AuthMail`](service/AuthMail.ts) and
 [`WelcomeMail`](service/WelcomeMail.ts) carry no account or delivery state.
 Presentation changes do not grant licenses or alter token admission.
 
+Auth renders and hashes once, then retries only provider HTTP 429 and 503, with at
+most three attempts inside the same four-second overall budget. The 250ms and
+500ms backoffs honor a larger valid `Retry-After` (delay-seconds or HTTP date).
+Missing or malformed headers use that backoff; a cooldown outside the remaining
+budget fails immediately without retrying early. Every attempt retains the exact
+message, token URL and `auth/<sha256 email and token>` key. Cancellation retires
+both waits and active transport. Provider retries neither create another Auth
+request/token nor consume the five-per-fifteen-minute email admission again.
+Exhausted, permanent and other technical failures reach the account page as
+unavailable. Unknown login emails retain their neutral acknowledgement without a
+send; completed registration accounts retain their distinct `exists` outcome.
+
 ## Design and delivery rules
 
 - Write as Marek speaking directly to one player. Use first-person singular for

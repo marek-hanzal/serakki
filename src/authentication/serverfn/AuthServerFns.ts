@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Effect } from "effect";
 import { createServerFn, getRouterInstance } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/react-start/server";
 import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
@@ -31,7 +32,7 @@ export const authLoginFn = createServerFn({
 				status: 503,
 			});
 		const router = await getRouterInstance();
-		const response = await cloudRuntime.runPromise(
+		const result = await cloudRuntime.runPromise(
 			requestHostedLoginFx({
 				router,
 				auth: cloud.auth,
@@ -43,8 +44,21 @@ export const authLoginFn = createServerFn({
 					cloud.origin,
 				],
 				signal: request.signal,
-			}),
+			}).pipe(Effect.result),
+			{
+				signal: request.signal,
+			},
 		);
+		if (result._tag === "Failure")
+			return Response.json(
+				{
+					error: "Authentication is currently unavailable.",
+				},
+				{
+					status: 503,
+				},
+			);
+		const response = result.success;
 		if (response !== undefined && response.headers.getSetCookie().length > 0)
 			setResponseHeader("Set-Cookie", response.headers.getSetCookie());
 		return Response.json({

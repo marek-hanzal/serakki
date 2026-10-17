@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Clock, Duration, Effect, Schedule } from "effect";
 import { z } from "zod";
 import { MailError } from "../error/MailError";
 import type { AuthMail } from "../service/AuthMail";
@@ -19,6 +19,7 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 	const configured = Boolean(options.apiKey && options.sender && options.name);
 	const sendFx: AuthMail["sendFx"] = (message) =>
 		Effect.gen(function* () {
+			const started = yield* Clock.monotonicTimeNanos;
 			if (!configured)
 				return yield* Effect.fail(
 					new MailError({
@@ -93,8 +94,51 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 				content,
 				idempotencyKey: `auth/${key}`,
 				signal: message.signal,
-			});
+			}).pipe(
+				Effect.retry({
+					while: (error) => error.status === 429 || error.status === 503,
+					schedule: Schedule.exponential(250).pipe(
+						Schedule.upTo({
+							times: 2,
+						}),
+						Schedule.setInputType<MailError>(),
+						Schedule.modifyDelay(({ input: error, duration }) =>
+							Effect.gen(function* () {
+								const delay = Math.max(
+									Duration.toMillis(duration),
+									error.retryAfter ?? 0,
+								);
+								const elapsed =
+									Number((yield* Clock.monotonicTimeNanos) - started) / 1_000_000;
+								// Never retry early or start a wait that leaves no time for another attempt.
+								if (delay >= 4_000 - elapsed) return yield* Effect.fail(error);
+								return delay;
+							}),
+						),
+					),
+				}),
+			);
 		}).pipe(
+			// Better Auth passes its request signal separately from the Effect runtime.
+			Effect.raceFirst(
+				Effect.callback<never, MailError>((resumeFn) => {
+					const signal = message.signal;
+					if (signal === undefined) return;
+					const abortFn = () =>
+						resumeFn(
+							Effect.fail(
+								new MailError({
+									reason: "unavailable",
+								}),
+							),
+						);
+					if (signal.aborted) return abortFn();
+					signal.addEventListener("abort", abortFn, {
+						once: true,
+					});
+					return Effect.sync(() => signal.removeEventListener("abort", abortFn));
+				}),
+			),
 			Effect.timeoutOrElse({
 				duration: 4_000,
 				orElse: () =>

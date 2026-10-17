@@ -55,35 +55,28 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 		myOrigin,
 	);
 	errorCallback.searchParams.set("return", destination);
-	const response = yield* auth
-		.requestFx(
-			"sign-in/magic-link",
-			new Request(new URL("/api/auth/login", apiOrigin), {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-					Origin: myOrigin,
-				},
-				body: JSON.stringify({
-					email: input.email,
-					callbackURL: destination,
-					errorCallbackURL: errorCallback.href,
-				}),
-				signal,
+	const response = yield* auth.requestFx(
+		"sign-in/magic-link",
+		new Request(new URL("/api/auth/login", apiOrigin), {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Origin: myOrigin,
+			},
+			body: JSON.stringify({
+				email: input.email,
+				callbackURL: destination,
+				errorCallbackURL: errorCallback.href,
 			}),
-		)
-		.pipe(
-			Effect.catchTag("HostedAuthError", () =>
-				Effect.logWarning("Login delivery unavailable.").pipe(Effect.as(undefined)),
-			),
+			signal,
+		}),
+	);
+	if (!response.ok)
+		return yield* Effect.fail(
+			new HostedAuthError({
+				reason: "unavailable",
+			}),
 		);
-	if (response !== undefined && !response.ok) {
-		yield* Effect.logWarning("Login delivery rejected.").pipe(
-			Effect.annotateLogs("status", response.status),
-		);
-		return undefined;
-	}
-	// Public delivery failures must not reveal whether the account exists.
 	return response;
 });
 

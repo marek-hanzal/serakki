@@ -52,7 +52,7 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 	expect(requestFx).not.toHaveBeenCalled();
 });
 
-it("acknowledges delivery rejection and typed transport failure while preserving successful cookies, defects and interruption", async () => {
+it("propagates delivery rejection and typed failure while preserving successful cookies, defects and interruption", async () => {
 	const database = new Kysely<Database>({
 		dialect: new PostgresDialect({
 			pool: new Pool(),
@@ -88,7 +88,7 @@ it("acknowledges delivery rejection and typed transport failure while preserving
 					status: 429,
 				}),
 			),
-			"acknowledged",
+			"unavailable",
 		],
 		[
 			Effect.succeed(
@@ -96,7 +96,7 @@ it("acknowledges delivery rejection and typed transport failure while preserving
 					status: 503,
 				}),
 			),
-			"acknowledged",
+			"unavailable",
 		],
 		[
 			Effect.fail(
@@ -104,7 +104,7 @@ it("acknowledges delivery rejection and typed transport failure while preserving
 					reason: "unavailable",
 				}),
 			),
-			"acknowledged",
+			"unavailable",
 		],
 		[
 			Effect.die(defect),
@@ -139,10 +139,22 @@ it("acknowledges delivery rejection and typed transport failure while preserving
 			expect(Exit.isFailure(exit) && Cause.hasDies(exit.cause)).toBe(true);
 		} else if (expected === "interrupted") {
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+		} else if (expected === "unavailable") {
+			expect(exit).toMatchObject({
+				_tag: "Failure",
+				cause: expect.anything(),
+			});
+			expect(Exit.isFailure(exit) && Cause.hasFails(exit.cause)).toBe(true);
+			if (Exit.isFailure(exit))
+				expect(Cause.findErrorOption(exit.cause)).toMatchObject({
+					value: {
+						_tag: "HostedAuthError",
+						reason: "unavailable",
+					},
+				});
 		} else {
 			expect(Exit.isSuccess(exit)).toBe(true);
-			if (Exit.isSuccess(exit))
-				expect(exit.value).toBe(expected === "success" ? success : undefined);
+			if (Exit.isSuccess(exit)) expect(exit.value).toBe(success);
 		}
 	}
 });
