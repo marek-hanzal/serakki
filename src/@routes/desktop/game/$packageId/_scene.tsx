@@ -3,6 +3,7 @@ import { RoutedGameMenu } from "~/game-menu/ui/RoutedGameMenu";
 import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
 import { usePackageGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 
 import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 import { GameShell } from "~/game-shell/ui/GameShell";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/_scene")({
 	onLeave: ({ context }) => {
 		void context.rendererRuntime.runPromise(pauseDepartingGameFx(context.gameEngine));
 	},
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const game = usePackageGameEngine();
 		return (
 			<GameIntroductionGate
@@ -31,5 +32,5 @@ export const Route = createFileRoute("/desktop/game/$packageId/_scene")({
 				</PlayableGameResources>
 			</GameIntroductionGate>
 		);
-	},
+	}),
 });
