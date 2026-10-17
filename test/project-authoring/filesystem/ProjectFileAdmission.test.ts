@@ -1,93 +1,66 @@
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
 
-const openHarnesses: Array<Awaited<ReturnType<typeof createProjectFilesHarness>>> = [];
+const harnesses: Array<Awaited<ReturnType<typeof createProjectFilesHarness>>> = [];
 afterEach(async () => {
-	await Promise.all(openHarnesses.splice(0).map((harness) => harness.close()));
+	for (const harness of harnesses.splice(0)) await harness.close();
+});
+const openFn = async () => {
+	const harness = await createProjectFilesHarness();
+	harnesses.push(harness);
+	await harness.write({
+		version: parseVersionFn(editorTestPayload.version),
+		marker: {
+			serakki: SerakkiAppVersion,
+			revision: 1,
+		},
+		config: editorTestPayload.config,
+		resources: editorTestPayload.resources,
+	});
+	const target = join(harness.root, "project.json");
+	return {
+		harness,
+		target,
+		project: JSON.parse(await readFile(target, "utf8")),
+	};
+};
+
+it("rejects missing declared media before admitting the authored snapshot", async () => {
+	const { harness, target, project } = await openFn();
+	project.resources.push({
+		uid: "missing",
+		type: "music",
+		title: "Missing media",
+	});
+	await writeFile(target, JSON.stringify(project));
+	await expect(harness.read()).rejects.toMatchObject({
+		reason: {
+			_tag: "NotFound",
+		},
+	});
 });
 
-describe("Editor project file admission", () => {
-	it("rejects orphaned audio metadata instead of silently dropping it on reopen", async () => {
-		const harness = await createProjectFilesHarness();
-		openHarnesses.push(harness);
-		await harness.write({
-			version: parseVersionFn(editorTestPayload.version),
-			marker: {
-				serakki: SerakkiAppVersion,
-				revision: 1,
-			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
-		});
-		await mkdir(join(harness.root, "music"));
-		await writeFile(
-			join(harness.root, "music", "orphan.json"),
-			JSON.stringify({
-				title: "Dusty Plains",
-			}),
-		);
-		await expect(harness.read()).rejects.toThrow("has no paired resource");
+it("admits only same-major writer provenance without rewriting project bytes", async () => {
+	const { harness, target, project } = await openFn();
+	const major = Number(SerakkiAppVersion.split(".")[0]);
+	project.serakki = `${major}.999.999`;
+	await writeFile(target, JSON.stringify(project));
+	await expect(harness.read()).resolves.toMatchObject({
+		marker: {
+			serakki: project.serakki,
+		},
 	});
-
-	it("rejects a stale root game schema", async () => {
-		const harness = await createProjectFilesHarness();
-		openHarnesses.push(harness);
-		await harness.write({
-			version: parseVersionFn(editorTestPayload.version),
-			marker: {
-				serakki: SerakkiAppVersion,
-				revision: 1,
-			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
-		});
-		await writeFile(join(harness.root, "schema.json"), "{}\n");
-
-		await expect(harness.read()).rejects.toThrow("does not match the current project schema");
+	project.serakki = `${major + 1}.0.0`;
+	const incompatible = JSON.stringify(project);
+	await writeFile(target, incompatible);
+	await expect(harness.read()).rejects.toMatchObject({
+		_tag: "SerakkiVersionIncompatibleError",
+		artifact: "Editor project",
 	});
-
-	it("admits only same-major Editor writer provenance without changing project bytes", async () => {
-		const harness = await createProjectFilesHarness();
-		openHarnesses.push(harness);
-		await harness.write({
-			version: parseVersionFn(editorTestPayload.version),
-			marker: {
-				serakki: SerakkiAppVersion,
-				revision: 1,
-			},
-			config: editorTestPayload.config,
-			resources: editorTestPayload.resources,
-		});
-		const markerPath = join(harness.root, "project.json");
-		const major = SerakkiAppVersion.slice(0, SerakkiAppVersion.indexOf("."));
-		await writeFile(
-			markerPath,
-			`${JSON.stringify({
-				serakki: `${major}.999.999`,
-				revision: 1,
-			})}\n`,
-		);
-		await expect(harness.read()).resolves.toMatchObject({
-			marker: {
-				serakki: `${major}.999.999`,
-				revision: 1,
-			},
-		});
-
-		const incompatible = `${JSON.stringify({
-			serakki: `${Number(major) + 1}.0.0`,
-			revision: 1,
-		})}\n`;
-		await writeFile(markerPath, incompatible);
-		await expect(harness.read()).rejects.toMatchObject({
-			_tag: "SerakkiVersionIncompatibleError",
-			artifact: "Editor project",
-		});
-		await expect(readFile(markerPath, "utf8")).resolves.toBe(incompatible);
-	});
+	await expect(readFile(target, "utf8")).resolves.toBe(incompatible);
 });

@@ -43,19 +43,11 @@ Use the smallest non-derivable payload:
 - a manifest stores lengths/hashes only where byte slicing or integrity requires them;
 - an external field is valid only when its owner and a reader that cannot derive it are both clear.
 
-## Portable project and sidecars
+## Portable project snapshot
 
-[`CONFIG.md`](CONFIG.md) owns the directory layout. External payload ownership is:
+[`CONFIG.md`](CONFIG.md) owns the directory layout. `project.json` is the single strict `ProjectSchema` authoring value: `{ serakki, revision, version, config, resources, notes }`. Config includes the full Item record and owns package identity through `config.meta.id`. Resource inventory entries contain UID, semantic type and title; typed paths `artwork/<uid>.avif`, `image/<uid>.avif`, `music/<uid>.ogg` and `sfx/<uid>.ogg` own original bodies. Notes are keyed by Note ID and contain Markdown, links and ordering/freshness timestamps. Runtime URLs, filesystem paths and stat-based version tokens are never persisted. No separate marker, source fragments, sidecars or schema file is read. Pre-stable older project trees are unsupported; current tracked projects were converted directly.
 
-| File | Payload owner |
-| --- | --- |
-| `project.json` | `{ serakki, revision }`: writer provenance and current project revision. |
-| `schema.json` | Current project JSON Schema with stable `$id` and explicit definitions. |
-| `game.json` | `$schema`, structured output `version`, and complete non-item config; `meta.id` is package identity. |
-| `items/<uid>.json` | `$schema` plus direct `item`; path owns UID, item owns gameplay ID. |
-| `artwork/<id>.avif`, `image/<id>.avif`, `music/<id>.ogg`, `sfx/<id>.ogg` | Typed root owns semantic Resource type, filename owns ID, and extension owns encoding. |
-| `artwork/<id>.json`, `image/<id>.json`, `music/<id>.json`, `sfx/<id>.json` | Resource `{ title }`; paired filename owns the same stable resource ID as the binary body. Editor projects retain adjacent sidecars; Build embeds metadata in pack.json. |
-| `notes/<noteId>.json` | Markdown content, unique immutable `itemUids` and `resourceUids`, and ordering/freshness timestamps; path owns note ID. |
+The shared memory repository owns live authoring truth. Filesystem and Bunny are alternative single persistence targets. Autosave confirms one complete text snapshot, coalesces newer changes and retains failures for retry; a pending snapshot is not a durability acknowledgement. There is no recovery copy or cross-document synchronization. Media changes are best effort across body and JSON writes without aggregate rollback.
 
 The Editor installation catalog stores discovery roots, managed/external ownership, and timestamps only. It never copies canonical project identity or mutable project fields.
 
@@ -71,7 +63,7 @@ Current follows autosave and final save. Each checkpoint initializes on the firs
 
 | Artifact | Contract |
 | --- | --- |
-| Playable directory | Flat `pack.json` plus `<encoded resource UID>.avif`/`.ogg` bodies. `GamePackSchema` owns compiled config, project identity, gameplay version, Serakki writer, source revision and typed resource metadata/body hashes. Exact pack bytes own content identity. No Editor source files, resource sidecars, source-schema references, filesystem paths or CDN URLs are present. Game accepts only this format with no source fallback. Build preserves originals, resizes only oversized Artwork to 512 × 512 with lossless 4:4:4 AVIF, effort 1, and preserves other bodies. Ordinary admission does not open media; explicit export/install/staging verifies all declared bytes. |
+| Playable directory | Flat `pack.json` plus `<encoded resource UID>.avif`/`.ogg` bodies. `GamePackSchema` owns compiled config, project identity, gameplay version, Serakki writer, source revision and typed resource metadata/body hashes. Exact pack bytes own content identity. No Editor source files, source-schema references, filesystem paths or CDN URLs are present. Game accepts only this format with no source fallback. Build preserves originals, resizes only oversized Artwork to 512 × 512 with lossless 4:4:4 AVIF, effort 1, and preserves other bodies. Ordinary admission does not open media; explicit export/install/staging verifies all declared bytes. |
 | Hosted pack | The same compiled `pack.json` bytes at `<project>/pack.json`, with media relocated to `assets/<body-hash>.avif` or `.ogg` within the project. The existing inventory owns UID, type, size and SHA-256; no asset sidecar or URL enters game configuration. Game API and Site share parsing, semantic admission, exact hash and project identity checks. Publication copies exact Build bytes without re-encoding media or reserializing configuration. Current manifests replace prior ones; publication removes obsolete project assets. Older clients may need a refresh after deployment. |
 | Hosted channel | `catalog.json` stores only `{ serakki, channel }`. Live storage folders and each current full `<project>/pack.json` own game discovery; landing packs live under reserved `site/<project>/` and have no root game manifest. No game list, separate format version or database catalog is written by discovery. |
 | Editor build descriptor | `{ projectId, revision, version, contentHash, size, diagnostics }`; disposable result of one directory Build, invalidated by later authored-content changes. Its hash identifies exact pack bytes and their declared media hashes. |

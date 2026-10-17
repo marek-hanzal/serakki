@@ -53,7 +53,7 @@ describe("hosted publication", () => {
 			const alias = path.join(root, "SOURCE");
 			// The regression is specific to case-insensitive filesystems; no aliases are created.
 			if (!(yield* fs.exists(alias))) return;
-			const before = yield* fs.readFileString(path.join(input, "game.json"));
+			const before = yield* fs.readFileString(path.join(input, "project.json"));
 			for (const outputDirectory of [
 				alias,
 				path.join(alias, "publication"),
@@ -75,7 +75,7 @@ describe("hosted publication", () => {
 					}),
 				);
 				expect(Result.isFailure(failure)).toBe(true);
-				expect(yield* fs.readFileString(path.join(input, "game.json"))).toBe(before);
+				expect(yield* fs.readFileString(path.join(input, "project.json"))).toBe(before);
 			}
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
@@ -86,7 +86,7 @@ describe("hosted publication", () => {
 			const path = yield* Path.Path;
 			const root = yield* fs.makeTempDirectoryScoped();
 			const input = yield* writeTestGameProjectFx(path.join(root, "source"), config);
-			const before = yield* fs.readFileString(path.join(input, "game.json"));
+			const before = yield* fs.readFileString(path.join(input, "project.json"));
 			const ancestorFailure = yield* Effect.result(
 				prepareHostedPublicationFx({
 					sources: [
@@ -104,7 +104,7 @@ describe("hosted publication", () => {
 				}),
 			);
 			expect(Result.isFailure(ancestorFailure)).toBe(true);
-			expect(yield* fs.readFileString(path.join(input, "game.json"))).toBe(before);
+			expect(yield* fs.readFileString(path.join(input, "project.json"))).toBe(before);
 			const pendingInput = yield* writeTestGameProjectFx(
 				path.join(root, "publication.pending"),
 				config,
@@ -126,7 +126,7 @@ describe("hosted publication", () => {
 				}),
 			);
 			expect(Result.isFailure(pendingFailure)).toBe(true);
-			expect(yield* fs.readFileString(path.join(pendingInput, "game.json"))).toBe(before);
+			expect(yield* fs.readFileString(path.join(pendingInput, "project.json"))).toBe(before);
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 

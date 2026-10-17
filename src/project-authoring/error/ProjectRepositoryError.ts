@@ -20,6 +20,7 @@ export type ProjectRepositoryOperation =
 	| "open-project-directory"
 	| "optimize-resources"
 	| "read-project"
+	| "read-persistence-status"
 	| "read-project-build"
 	| "replace-config"
 	| "replace-resource"

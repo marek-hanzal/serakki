@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-describe("filesystem Editor project sidecars", () => {
+describe("filesystem Editor embedded Notes", () => {
 	it("rejects stale note updates and deletes without changing the current note", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
@@ -79,22 +79,26 @@ describe("filesystem Editor project sidecars", () => {
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Expected the managed project root.");
-		const notes = join(root, "notes");
-		await mkdir(notes);
-		const writeNote = (stem: string, content: string, timestamp: number) =>
-			writeFile(
-				join(notes, `${stem}.json`),
-				`${JSON.stringify({
-					content,
-					createdAtMs: timestamp,
-					updatedAtMs: timestamp,
-				})}\n`,
-			);
-		await Promise.all([
-			writeNote("%ED%A0%80", "High surrogate", 1),
-			writeNote("%ED%B0%80", "Low surrogate", 2),
-		]);
-
+		const target = join(root, "project.json");
+		const source = JSON.parse(await readFile(target, "utf8"));
+		await writeFile(
+			target,
+			JSON.stringify({
+				...source,
+				notes: {
+					["\ud800"]: {
+						content: "High surrogate",
+						createdAtMs: 1,
+						updatedAtMs: 1,
+					},
+					["\udc00"]: {
+						content: "Low surrogate",
+						createdAtMs: 2,
+						updatedAtMs: 2,
+					},
+				},
+			}),
+		);
 		await Effect.runPromise(repository.refreshProjectFx(project.projectId));
 		expect(await Effect.runPromise(repository.listNotesFx(project.projectId))).toEqual([
 			expect.objectContaining({
@@ -138,14 +142,22 @@ describe("filesystem Editor project sidecars", () => {
 				content: "Editor-owned note",
 			}),
 		);
-		const notePath = join(root, "notes", `${note.noteId}.json`);
-		const noteFile = JSON.parse(await readFile(notePath, "utf8"));
+		await Effect.runPromise(repository.awaitIdleFx);
+		const notePath = join(root, "project.json");
+		const source = JSON.parse(await readFile(notePath, "utf8"));
+		const noteFile = source.notes[note.noteId];
 		await writeFile(
 			notePath,
 			JSON.stringify({
-				...noteFile,
-				content: "Changed on disk",
-				updatedAtMs: noteFile.updatedAtMs + 1,
+				...source,
+				notes: {
+					...source.notes,
+					[note.noteId]: {
+						...noteFile,
+						content: "Changed on disk",
+						updatedAtMs: noteFile.updatedAtMs + 1,
+					},
+				},
 			}),
 		);
 		expect(

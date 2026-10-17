@@ -55,6 +55,10 @@ export const createMemoryProjectResourceUrlsFx = Effect.fn("createMemoryProjectR
 							const source = sources.get(key);
 							if (source === undefined)
 								throw new Error(`Memory resource identity ${key} is not admitted.`);
+							if ("path" in source)
+								throw new Error(
+									"Native resource paths require the native media capability.",
+								);
 							const current = leased.get(key);
 							if (current !== undefined) return current.url;
 							let lease = urls.get(key);

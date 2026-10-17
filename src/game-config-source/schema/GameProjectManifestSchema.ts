@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 
-/** Root marker required before a directory can be opened as a game project. */
+/** Writer provenance and revision shared by complete authoring snapshots. */
 export const GameProjectManifestSchema = z
 	.object({
 		serakki: SerakkiVersionSchema,
@@ -13,7 +13,8 @@ export const GameProjectManifestSchema = z
 		id: "GameProjectManifestSchema",
 		$id: "urn:serakki:schema:game-project-manifest",
 		title: "Serakki game project manifest",
-		description: "The minimal root marker for one portable game project directory.",
+		description:
+			"Writer provenance and revision fields; persisted snapshots use ProjectSchema.",
 	});
 
 export type GameProjectManifestSchema = typeof GameProjectManifestSchema;

@@ -123,9 +123,10 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 	expect(changed.text).toContain("Changed [item:water]");
 	const root = await Effect.runPromise(repository.readProjectRootFx("graph-first"));
 	if (root === null) throw new Error("Missing fixture project root.");
-	const waterPath = join(root, "items", "water.json");
+	await Effect.runPromise(repository.awaitIdleFx);
+	const waterPath = join(root, "project.json");
 	const file = JSON.parse(await readFile(waterPath, "utf8"));
-	file.item.title = "Reloaded without marker change";
+	file.config.items.water.title = "Reloaded without marker change";
 	await writeFile(waterPath, JSON.stringify(file));
 	await Effect.runPromise(repository.refreshProjectFx("graph-first"));
 	const refreshed = graphTextFn(

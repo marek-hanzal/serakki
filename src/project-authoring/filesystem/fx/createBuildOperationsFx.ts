@@ -1,10 +1,11 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { basename, isAbsolute, relative } from "node:path";
-import { isDeepStrictEqual } from "node:util";
 import { FileSystem, Path } from "effect";
 import { Data, Effect, type Semaphore } from "effect";
 
-import type { ProjectState } from "../ProjectState";
+import type { LoadedProjectState } from "../ProjectState";
+import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
+import type { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
 
 import type { EditorBuildRepositoryService } from "~/editor-build/service/EditorBuildRepository";
 import type { ReadEditorBuildProps } from "~/editor-build/service/EditorBuildRepository";
@@ -20,8 +21,6 @@ import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagn
 import { withProjectLockFx } from "./withProjectLockFx";
 import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
-import { writeProjectFileSetFx } from "./writeProjectFileSetFx";
 
 class EditorProjectBuildOperationError extends Data.TaggedError(
 	"EditorProjectBuildOperationError",
@@ -78,10 +77,11 @@ export namespace createBuildOperationsFx {
 	export interface Props {
 		readonly filesystemWrite: FilesystemWrite;
 		readonly operations: Semaphore.Semaphore;
-		readonly states: Map<string, ProjectState>;
+		readonly core: createMemoryProjectRepositoryFx.Repository;
+		readonly autosave: createProjectAutosaveFx.Autosave;
 		readonly readStateFx: (
 			projectId: string,
-		) => Effect.Effect<ProjectState, ProjectRepositoryError, never>;
+		) => Effect.Effect<LoadedProjectState, ProjectRepositoryError, never>;
 	}
 }
 
@@ -90,7 +90,8 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 	filesystemWrite,
 	operations,
 	readStateFx,
-	states,
+	core,
+	autosave,
 }: createBuildOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
@@ -105,142 +106,96 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 		);
 	const saveBuildVersionFx: EditorBuildRepositoryService["saveBuildVersionFx"] = ({
 		projectId,
-		version: candidateVersion,
+		version,
 	}) =>
 		operations.withPermits(1)(
-			Effect.gen(function* () {
-				const version = yield* Effect.try(() => VersionPartsSchema.parse(candidateVersion));
-				const state = yield* readStateFx(projectId);
-				return yield* providePlatformFx(
-					withProjectLockFx(
-						filesystemWrite,
-						state.paths.root,
-						Effect.gen(function* () {
-							const source = yield* fileSystem.readFileString(state.paths.gameFile);
-							const game = yield* Effect.try(() =>
-								GameFileSchema.parse(JSON.parse(source)),
-							);
-							if (isDeepStrictEqual(version, game.version)) {
-								if (!isDeepStrictEqual(version, state.project.version))
-									states.set(projectId, {
-										...state,
-										project: {
-											...state.project,
-											version,
-										},
-									});
-								return VersionPartsSchema.parse(version);
-							}
-							// Version metadata and its in-memory projection settle together without a gameplay revision.
-							return yield* Effect.uninterruptible(
-								Effect.gen(function* () {
-									yield* writeProjectFileSetFx({
-										filesystemWrite,
-										root: state.paths.root,
-										planFx: Effect.succeed({
-											writes: [
-												{
-													target: state.paths.gameFile,
-													bytes: new TextEncoder().encode(
-														`${JSON.stringify(
-															{
-																...game,
-																version,
-															},
-															undefined,
-															"\t",
-														)}\n`,
-													),
-												},
-											],
-										}),
-									});
-									states.set(projectId, {
-										...state,
-										project: {
-											...state.project,
-											version,
-										},
-									});
-									return VersionPartsSchema.parse(version);
-								}),
-							);
-						}),
-					),
-				);
-			}).pipe(
-				Effect.mapError((cause) =>
-					createBuildErrorFn(
-						"save-build-version",
-						`Build version for Editor project ${projectId} could not be saved.`,
-						cause,
+			core
+				.saveBuildVersionFx({
+					projectId,
+					version,
+				})
+				.pipe(
+					Effect.map((project) => VersionPartsSchema.parse(project.version)),
+					Effect.mapError((cause) =>
+						createBuildErrorFn(
+							"save-build-version",
+							`Build version for Editor project ${projectId} could not be saved.`,
+							cause,
+						),
 					),
 				),
-			),
 		);
 
 	const buildProjectFx: EditorBuildRepositoryService["buildProjectFx"] = ({
 		projectId,
 		reuseCurrent,
 	}) =>
-		Effect.gen(function* () {
-			const state = yield* readStateFx(projectId);
-			const previousBuild = builtProjects.get(state.project);
-			if (reuseCurrent && previousBuild !== undefined) return structuredClone(previousBuild);
-			builtProjects.delete(state.project);
-			const build = yield* providePlatformFx(
+		operations
+			.withPermits(1)(
 				Effect.gen(function* () {
-					const visualCache = createArtworkCacheFn(state.paths.root);
-					return yield* buildGameDirectoryFx({
-						input: state.paths.root,
-						visualCache,
-					}).pipe(
-						Effect.mapError((cause) =>
-							cause instanceof GameValidationError
-								? new GameValidationError({
-										diagnostics: GameDiagnosticsSchema.parse(
-											cause.diagnostics.map((diagnostic) =>
-												relativeDiagnosticProvenanceFn(
-													state.paths.root,
-													diagnostic,
+					yield* autosave.awaitIdleFx;
+					const state = yield* readStateFx(projectId);
+					const previousBuild = builtProjects.get(state.project);
+					if (reuseCurrent && previousBuild !== undefined)
+						return structuredClone(previousBuild);
+					builtProjects.delete(state.project);
+					yield* autosave.enqueueFx(state, projectId);
+					yield* autosave.awaitIdleFx;
+					const build = yield* providePlatformFx(
+						Effect.gen(function* () {
+							const visualCache = createArtworkCacheFn(state.paths.root);
+							return yield* buildGameDirectoryFx({
+								input: state.paths.root,
+								visualCache,
+							}).pipe(
+								Effect.mapError((cause) =>
+									cause instanceof GameValidationError
+										? new GameValidationError({
+												diagnostics: GameDiagnosticsSchema.parse(
+													cause.diagnostics.map((diagnostic) =>
+														relativeDiagnosticProvenanceFn(
+															state.paths.root,
+															diagnostic,
+														),
+													),
 												),
-											),
-										),
-									})
-								: cause,
-						),
+											})
+										: cause,
+								),
+							);
+						}),
 					);
+					if (build.packageId !== projectId)
+						return yield* Effect.fail(
+							new EditorProjectBuildOperationError({
+								message: `The built package identity ${build.packageId} does not match Editor project ${projectId}.`,
+							}),
+						);
+					const artifact = EditorProjectBuildSchema.parse({
+						projectId,
+						revision: build.projectRevision,
+						contentHash: build.contentHash,
+						version: build.version,
+						size: build.bytes,
+						diagnostics: GameDiagnosticsSchema.parse(
+							build.diagnostics.map((diagnostic) =>
+								relativeDiagnosticProvenanceFn(state.paths.root, diagnostic),
+							),
+						),
+					});
+					builtProjects.set(state.project, structuredClone(artifact));
+					return artifact;
 				}),
-			);
-			if (build.packageId !== projectId)
-				return yield* Effect.fail(
-					new EditorProjectBuildOperationError({
-						message: `The built package identity ${build.packageId} does not match Editor project ${projectId}.`,
-					}),
-				);
-			const artifact = EditorProjectBuildSchema.parse({
-				projectId,
-				revision: build.projectRevision,
-				contentHash: build.contentHash,
-				version: build.version,
-				size: build.bytes,
-				diagnostics: GameDiagnosticsSchema.parse(
-					build.diagnostics.map((diagnostic) =>
-						relativeDiagnosticProvenanceFn(state.paths.root, diagnostic),
+			)
+			.pipe(
+				Effect.mapError((cause) =>
+					createBuildErrorFn(
+						"build-project",
+						`Editor project ${projectId} could not be built.`,
+						cause,
 					),
 				),
-			});
-			builtProjects.set(state.project, structuredClone(artifact));
-			return artifact;
-		}).pipe(
-			Effect.mapError((cause) =>
-				createBuildErrorFn(
-					"build-project",
-					`Editor project ${projectId} could not be built.`,
-					cause,
-				),
-			),
-		);
+			);
 
 	const withProjectBuildPathFx = <Value, Failure>(
 		{ contentHash, expectedRevision, projectId, requireCurrentProject }: ReadEditorBuildProps,
@@ -248,6 +203,7 @@ export const createBuildOperationsFx = Effect.fn("createBuildOperationsFx")(func
 	) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
+				yield* autosave.awaitIdleFx;
 				const state = yield* readStateFx(projectId);
 				return yield* withProjectLockFx(
 					filesystemWrite,

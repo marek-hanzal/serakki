@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
+import { onTestFinished } from "vitest";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -91,9 +91,11 @@ export const createStorageFn = () => {
 export const createRepositoryFx = (fileSystem: RemoteFileSystem) =>
 	Effect.gen(function* () {
 		const admission = yield* createProjectWriteAdmissionFx;
-		return yield* createRemoteProjectRepositoryFx(fileSystem).pipe(
+		const repository = yield* createRemoteProjectRepositoryFx(fileSystem).pipe(
 			Effect.provideService(ProjectWriteAdmission, admission),
 		);
+		onTestFinished(() => Effect.runPromise(repository.closeFx));
+		return repository;
 	});
 
 export const downloadFn = async (fileSystem: RemoteFileSystem, prefix: string, root: string) => {
@@ -127,41 +129,4 @@ export const uploadFn = async (fileSystem: RemoteFileSystem, prefix: string, roo
 				);
 		}
 	}
-};
-
-export const seedInvalidProjectsFn = async (fileSystem: RemoteFileSystem, prefix: string) => {
-	await Effect.runPromise(
-		fileSystem.writeFx(
-			"editor/projects/000-corrupt/project.json",
-			new TextEncoder().encode("not-json"),
-		),
-	);
-	for (const { path } of await Effect.runPromise(fileSystem.listFx(prefix))) {
-		const bytes = await Effect.runPromise(fileSystem.readFx(path));
-		if (bytes === null) throw new Error(`Missing source fixture: ${path}`);
-		await Effect.runPromise(
-			fileSystem.writeFx(
-				`editor/projects/001-incomplete/${path.slice(prefix.length)}`,
-				bytes,
-			),
-		);
-	}
-	const source = await Effect.runPromise(fileSystem.readFx(`${prefix}game.json`));
-	if (source === null) throw new Error("Missing source game file.");
-	const game = GameFileSchema.parse(JSON.parse(new TextDecoder().decode(source)));
-	await Effect.runPromise(
-		fileSystem.writeFx(
-			"editor/projects/001-incomplete/game.json",
-			new TextEncoder().encode(
-				JSON.stringify({
-					...game,
-					meta: {
-						...game.meta,
-						id: "unrelated-incomplete-project",
-					},
-				}),
-			),
-		),
-	);
-	await Effect.runPromise(fileSystem.removeFx("editor/projects/001-incomplete/image/hero.avif"));
 };

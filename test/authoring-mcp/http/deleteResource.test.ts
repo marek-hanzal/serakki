@@ -1,4 +1,4 @@
-import { access } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("deletes the exact unused resource pair and reconciles Note links, while rejecting referenced IDs and stale replays", async () => {
+it("deletes the exact unused resource and reconciles Note links, while rejecting referenced IDs and stale replays", async () => {
 	const notifyFn = vi.fn();
 	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
 	const project = await Effect.runPromise(
@@ -73,13 +73,14 @@ it("deletes the exact unused resource pair and reconciles Note links, while reje
 	if (saved === null) throw new Error("Missing saved project.");
 	expect(saved.resources.some(({ uid }) => uid === "unused")).toBe(false);
 	expect(saved.revision).toBeGreaterThan(project.revision);
-	for (const suffix of [
-		"avif",
-		"json",
-	])
-		await expect(access(join(root, "artwork", `unused.${suffix}`))).rejects.toMatchObject({
-			code: "ENOENT",
-		});
+	await Effect.runPromise(repository.awaitIdleFx);
+	await expect(access(join(root, "artwork", "unused.avif"))).rejects.toMatchObject({
+		code: "ENOENT",
+	});
+	const snapshot = JSON.parse(await readFile(join(root, "project.json"), "utf8"));
+	expect(snapshot.resources.some(({ uid }: { uid: string }) => uid === "unused")).toBe(false);
+	expect(snapshot.notes[note.noteId].resourceUids).toEqual([]);
+
 	expect(
 		(await Effect.runPromise(repository.listNotesFx(project.projectId))).find(
 			({ noteId }) => noteId === note.noteId,

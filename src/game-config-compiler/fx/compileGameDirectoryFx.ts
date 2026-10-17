@@ -4,7 +4,6 @@ import { Effect } from "effect";
 
 import { compileGameSourcesFx } from "./compileGameSourcesFx";
 import { readGameSourceFilesFx } from "./readGameSourceFilesFx";
-import { readResourceDescriptorsFx } from "~/game-config-resource/fx/readResourceDescriptorsFx";
 import { validateGameResourcesFn } from "~/game-config-validation/fn/validateGameResourcesFn";
 
 export namespace compileGameDirectoryFx {
@@ -29,9 +28,7 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 	const sourceFiles = yield* readGameSourceFilesFx({
 		input,
 	});
-	const resources = yield* readResourceDescriptorsFx({
-		input,
-	});
+	const resources = sourceFiles.resources;
 	const compilation = yield* compileGameSourcesFx(sourceFiles.sources, skipValidation);
 	const diagnostics = [
 		...sourceFiles.diagnostics,
@@ -42,6 +39,7 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 			...compilation,
 			diagnostics,
 			projectIdentity: sourceFiles.projectIdentity,
+			project: sourceFiles.project,
 			resources,
 			json: sourceFiles.sources.length,
 		};
@@ -57,6 +55,7 @@ export const compileGameDirectoryFx = Effect.fn("compileGameDirectoryFx")(functi
 	return {
 		...compilation,
 		projectIdentity: sourceFiles.projectIdentity,
+		project: sourceFiles.project,
 		diagnostics: [
 			...diagnostics,
 			...resourceDiagnostics,

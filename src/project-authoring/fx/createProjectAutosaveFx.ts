@@ -1,0 +1,129 @@
+import type { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
+import { Cause, Effect, Exit, Scope, Semaphore } from "effect";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { Option } from "effect";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
+
+export namespace createProjectAutosaveFx {
+	export interface Autosave {
+		readonly enqueueFx: (
+			snapshot: createMemoryProjectRepositoryFx.Snapshot,
+			previousProjectId: string,
+		) => Effect.Effect<void>;
+		readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError>;
+		readonly readStatusFx: (
+			projectId: string,
+		) => Effect.Effect<ProjectPersistenceStatusSchema.Type>;
+		readonly removeFx: (projectId: string) => Effect.Effect<void>;
+		readonly closeFx: Effect.Effect<void>;
+	}
+	export interface Props {
+		readonly persistFx: (
+			snapshot: createMemoryProjectRepositoryFx.Snapshot,
+			previousProjectId: string,
+		) => Effect.Effect<void, unknown>;
+	}
+}
+
+/** Coalesces accepted snapshots; its owned fiber retries only the latest pending value. */
+export const createProjectAutosaveFx = Effect.fn("createProjectAutosaveFx")(function* ({
+	persistFx,
+}: createProjectAutosaveFx.Props) {
+	const scope = yield* Scope.make();
+	const gate = yield* Semaphore.make(1);
+	const diagnostics = Option.getOrUndefined(yield* Effect.serviceOption(ApplicationDiagnostics));
+	const pending = new Map<
+		string,
+		{
+			readonly snapshot: createMemoryProjectRepositoryFx.Snapshot;
+			readonly previousProjectId: string;
+		}
+	>();
+	const errors = new Map<string, ProjectRepositoryError>();
+	let closed = false;
+	const flushFx = gate.withPermits(1)(
+		Effect.uninterruptible(
+			Effect.gen(function* () {
+				let failure: ProjectRepositoryError | undefined;
+				for (const [projectId, entry] of [
+					...pending,
+				]) {
+					const result = yield* Effect.exit(
+						persistFx(entry.snapshot, entry.previousProjectId),
+					);
+					if (Exit.isSuccess(result)) {
+						if (pending.get(projectId) === entry) pending.delete(projectId);
+						errors.delete(projectId);
+						continue;
+					}
+					const error = new ProjectRepositoryError({
+						operation: "await-idle",
+						message: `Project ${projectId} could not be persisted.`,
+						cause: result.cause,
+					});
+					errors.set(projectId, error);
+					failure ??= error;
+					yield* diagnostics
+						?.writeApplicationLogFx({
+							level: "error",
+							message: error.message,
+							body: Cause.pretty(result.cause),
+						})
+						.pipe(Effect.catch(() => Effect.void)) ??
+						Effect.logError(error.message, result.cause);
+				}
+				if (failure !== undefined) return yield* Effect.fail(failure);
+			}),
+		),
+	);
+	const awaitIdleFx: Effect.Effect<void, ProjectRepositoryError> = Effect.gen(function* () {
+		do {
+			yield* flushFx;
+		} while (pending.size > 0);
+	});
+	yield* Effect.forkIn(
+		Effect.forever(
+			Effect.gen(function* () {
+				yield* Effect.sleep("1 second");
+				yield* flushFx.pipe(Effect.catch(() => Effect.sleep("4 seconds")));
+			}),
+		),
+		scope,
+	);
+	return {
+		enqueueFx: (
+			snapshot: createMemoryProjectRepositoryFx.Snapshot,
+			previousProjectId: string,
+		) =>
+			Effect.sync(() => {
+				if (closed) return;
+				pending.set(snapshot.project.projectId, {
+					snapshot,
+					previousProjectId,
+				});
+			}),
+		awaitIdleFx,
+		readStatusFx: (projectId: string) =>
+			Effect.sync(() => ({
+				pending: pending.has(projectId),
+				...(errors.has(projectId)
+					? {
+							error: errors.get(projectId)?.message,
+						}
+					: {}),
+			})),
+		removeFx: (projectId: string) =>
+			gate.withPermits(1)(
+				Effect.sync(() => {
+					pending.delete(projectId);
+					errors.delete(projectId);
+				}),
+			),
+		closeFx: Effect.gen(function* () {
+			closed = true;
+			yield* Scope.close(scope, Exit.void);
+			yield* awaitIdleFx.pipe(Effect.catch(() => Effect.void));
+		}),
+	} satisfies createProjectAutosaveFx.Autosave;
+});

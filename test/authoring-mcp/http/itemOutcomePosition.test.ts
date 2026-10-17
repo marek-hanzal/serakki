@@ -234,12 +234,11 @@ it("filesystem admission rejects direct invalid upserts and Template shrink with
 		}),
 	);
 	const saved = await readFn();
+	await Effect.runPromise(repository.awaitIdleFx);
 	const root = await Effect.runPromise(repository.readProjectRootFx(before.projectId));
 	if (root === null) throw new Error("Missing project root.");
 	const paths = [
 		"project.json",
-		"game.json",
-		"items/water.json",
 	].map((path) => join(root, path));
 	const bytes = await Promise.all(paths.map((path) => readFile(path)));
 	const publication = await Effect.runPromise(repository.readProjectSnapshotFx(before.projectId));
@@ -292,6 +291,7 @@ it("filesystem admission rejects direct invalid upserts and Template shrink with
 		},
 	});
 	expect(await readFn()).toEqual(saved);
+	await Effect.runPromise(repository.awaitIdleFx);
 	expect(await Promise.all(paths.map((path) => readFile(path)))).toEqual(bytes);
 	expect(
 		await Effect.runPromise(

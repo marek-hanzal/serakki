@@ -60,7 +60,7 @@ describe("compiled game admission", () => {
 					))._tag,
 				).toBe("Failure");
 				yield* writeTestGameDirectoryFx(root, config);
-				yield* fs.writeFileString(path.join(root, "game.json"), "invalid Editor source");
+				yield* fs.writeFileString(path.join(root, "project.json"), "invalid Editor source");
 				yield* fs.remove(path.join(root, "hero.avif"));
 				const readFn = vi.fn(fs.readFile);
 				const discoverFn = vi.fn(fs.readDirectory);

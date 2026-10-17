@@ -1,5 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect, FileSystem } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -24,15 +24,20 @@ it("rejects unreadable Note dates on Refresh and reopening, while retaining the 
 	const project = await harness.createProject(repository);
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Missing project root");
-	await mkdir(join(root, "notes"));
-	const target = join(root, "notes", "note.json");
+	const target = join(root, "project.json");
+	const source = JSON.parse(await readFile(target, "utf8"));
 	const writeNoteFn = (timestamp: number) =>
 		writeFile(
 			target,
 			JSON.stringify({
-				content: "Portable Note",
-				createdAtMs: timestamp,
-				updatedAtMs: timestamp,
+				...source,
+				notes: {
+					note: {
+						content: "Portable Note",
+						createdAtMs: timestamp,
+						updatedAtMs: timestamp,
+					},
+				},
 			}),
 		);
 	await writeNoteFn(dateMaxMs + 1);
@@ -108,7 +113,9 @@ it("rejects exhausted Create, Edit and item/resource unlink freshness before any
 			],
 		}),
 	);
-	const target = join(root, "notes", `${note.noteId}.json`);
+	await Effect.runPromise(repository.awaitIdleFx);
+	const target = join(root, "project.json");
+	const source = JSON.parse(await readFile(target, "utf8"));
 	const body = {
 		content: note.content,
 		itemUids: note.itemUids,
@@ -116,7 +123,15 @@ it("rejects exhausted Create, Edit and item/resource unlink freshness before any
 		createdAtMs: 1,
 		updatedAtMs: dateMaxMs - 1,
 	};
-	await writeFile(target, JSON.stringify(body));
+	await writeFile(
+		target,
+		JSON.stringify({
+			...source,
+			notes: {
+				[note.noteId]: body,
+			},
+		}),
+	);
 	await Effect.runPromise(repository.refreshProjectFx(project.projectId));
 	const finalNote = await Effect.runPromise(
 		repository.updateNoteFx({
@@ -139,6 +154,7 @@ it("rejects exhausted Create, Edit and item/resource unlink freshness before any
 		}),
 	);
 	const published = await Effect.runPromise(repository.readProjectFx(project.projectId));
+	await Effect.runPromise(repository.awaitIdleFx);
 	const bytes = await readFile(target);
 	writeFn.mockClear();
 	writeStringFn.mockClear();

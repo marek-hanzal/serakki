@@ -1,163 +1,92 @@
-import { FileSystem, Path } from "effect";
+import { FileSystem, Path, Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 
 import { readGameSourceFilesFx } from "~/game-config-compiler/fx/readGameSourceFilesFx";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
 describe("readGameSourceFilesFx", () => {
 	it.effect(
-		"rejects missing, orphaned and invalid audio metadata without opening audio bodies",
+		"checks snapshot resource inventory without opening bodies and ignores unlisted files",
 		() =>
 			Effect.gen(function* () {
 				const fileSystem = yield* FileSystem.FileSystem;
 				const path = yield* Path.Path;
 				const input = yield* fileSystem.makeTempDirectoryScoped();
-				for (const directory of [
-					"music",
-					"sfx",
-				])
-					yield* fileSystem.makeDirectory(path.join(input, directory));
-				for (const [relative, source] of [
-					[
-						"music/valid.ogg",
-						"unopened audio",
-					],
-					[
-						"music/valid.json",
-						'{"title":"Dusty Plains"}',
-					],
-					[
-						"music/missing.ogg",
-						"unopened audio",
-					],
-					[
-						"sfx/orphan.json",
-						'{"title":"Lost Bell"}',
-					],
-					[
-						"sfx/invalid.ogg",
-						"unopened audio",
-					],
-					[
-						"sfx/invalid.json",
-						'{"title":"  "}',
-					],
-					[
-						"sfx/malformed.ogg",
-						"unopened audio",
-					],
-					[
-						"sfx/malformed.json",
-						"{bad json",
-					],
-					[
-						"music/unknown.ogg",
-						"unopened audio",
-					],
-					[
-						"music/unknown.json",
-						'{"title":"Track","extra":true}',
-					],
-				] as const)
-					yield* fileSystem.writeFileString(path.join(input, relative), source);
+				yield* writeTestGameProjectFx(input, editorTestPayload.config);
+				const projectPath = path.join(input, "project.json");
+				const project = ProjectSchema.parse(
+					JSON.parse(yield* fileSystem.readFileString(projectPath)),
+				);
+				project.resources.push({
+					uid: "missing",
+					type: "music",
+					title: "Missing music",
+				});
+				yield* fileSystem.writeFileString(projectPath, JSON.stringify(project));
+				yield* fileSystem.writeFileString(
+					path.join(input, "image", "unlisted.avif"),
+					"opaque",
+				);
 				const result = yield* readGameSourceFilesFx({
 					input,
 				}).pipe(
 					Effect.provideService(FileSystem.FileSystem, {
 						...fileSystem,
 						readFileString: (file, options) =>
-							file.endsWith(".ogg")
-								? Effect.die("Audio body read during metadata discovery")
+							file !== projectPath
+								? Effect.die("Body opened during snapshot admission")
 								: fileSystem.readFileString(file, options),
-						readFile: (file) =>
-							file.endsWith(".ogg")
-								? Effect.die("Audio body read during metadata discovery")
-								: fileSystem.readFile(file),
+						readFile: () => Effect.die("Body opened during snapshot admission"),
 					}),
 				);
-				const diagnostics = result.diagnostics.filter(
-					({ source }) =>
-						source?.includes(`${path.sep}music${path.sep}`) ||
-						source?.includes(`${path.sep}sfx${path.sep}`),
-				);
-				expect(diagnostics).toHaveLength(5);
-				expect(diagnostics).toEqual(
-					expect.arrayContaining([
-						expect.objectContaining({
-							source: path.join(input, "music/missing.json"),
-							issueCode: "resource-metadata-missing",
-						}),
-						expect.objectContaining({
-							source: path.join(input, "sfx/orphan.json"),
-							issueCode: "resource-body-missing",
-						}),
-						expect.objectContaining({
-							source: path.join(input, "sfx/invalid.json"),
-							path: [
-								"title",
-							],
-							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-						}),
-						expect.objectContaining({
-							source: path.join(input, "sfx/malformed.json"),
-							code: DiagnosticCodeEnumSchema.enum.SourceJsonInvalid,
-						}),
-						expect.objectContaining({
-							source: path.join(input, "music/unknown.json"),
-							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-						}),
-					]),
-				);
+				expect(result.sources).toHaveLength(1);
+				expect(result.project?.revision).toBe(0);
+				expect(result.resources.some(({ uid }) => uid === "unlisted")).toBe(false);
+				expect(result.diagnostics).toEqual([
+					expect.objectContaining({
+						source: projectPath,
+						issueCode: "resource-body-missing",
+					}),
+				]);
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
-	it.effect("collects JSON syntax and fragment-schema diagnostics across files", () =>
+	it.effect("reports malformed and invalid complete snapshots at project.json", () =>
 		Effect.gen(function* () {
 			const fileSystem = yield* FileSystem.FileSystem;
 			const path = yield* Path.Path;
 			const input = yield* fileSystem.makeTempDirectoryScoped();
-			yield* fileSystem.makeDirectory(path.join(input, "items"), {
-				recursive: true,
-			});
-			yield* fileSystem.writeFileString(
-				path.join(input, "project.json"),
-				JSON.stringify({
-					serakki: SerakkiAppVersion,
-					revision: 1,
-				}),
-			);
-			yield* fileSystem.writeFileString(
-				path.join(input, "schema.json"),
-				JSON.stringify(GameProjectJsonSchema),
-			);
-			yield* fileSystem.writeFileString(path.join(input, "items", "broken.json"), "{ nope");
-			yield* fileSystem.writeFileString(
-				path.join(input, "items", "invalid.json"),
-				JSON.stringify({
-					item: [],
-				}),
-			);
-			const result = yield* readGameSourceFilesFx({
-				input,
-			});
-
-			expect(result.sources).toEqual([]);
-			expect(result.diagnostics).toEqual(
-				expect.arrayContaining([
-					expect.objectContaining({
-						code: DiagnosticCodeEnumSchema.enum.SourceJsonInvalid,
-						source: expect.stringContaining("broken.json"),
+			const projectPath = path.join(input, "project.json");
+			for (const [source, code] of [
+				[
+					"{ nope",
+					DiagnosticCodeEnumSchema.enum.SourceJsonInvalid,
+				],
+				[
+					JSON.stringify({
+						unexpected: true,
 					}),
-					expect.objectContaining({
-						code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-						source: expect.stringContaining("invalid.json"),
-					}),
-				]),
-			);
+					DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+				],
+			]) {
+				yield* fileSystem.writeFileString(projectPath, source);
+				const result = yield* readGameSourceFilesFx({
+					input,
+				});
+				expect(result.sources).toEqual([]);
+				expect(result.diagnostics).toEqual(
+					expect.arrayContaining([
+						expect.objectContaining({
+							code,
+							source: projectPath,
+						}),
+					]),
+				);
+			}
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
 });

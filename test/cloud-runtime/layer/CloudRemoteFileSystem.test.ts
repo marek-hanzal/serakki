@@ -158,6 +158,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 			}),
 		);
 		expect(project.projectId).toBe(editorTestPayload.config.meta.id);
+		await runtime.runPromise(projects.awaitIdleFx);
 		expect(files.get("game/saves/game/manual.serasave")).toEqual(
 			new Uint8Array([
 				1,
@@ -170,7 +171,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 		expect(
 			[
 				...files.keys(),
-			].some((path) => /^editor\/projects\/[^/]+\/game\.json$/.test(path)),
+			].some((path) => /^editor\/projects\/[^/]+\/project\.json$/.test(path)),
 		).toBe(true);
 		expect(metadataFn.mock.calls.every(([, init]) => init?.credentials === "include")).toBe(
 			true,

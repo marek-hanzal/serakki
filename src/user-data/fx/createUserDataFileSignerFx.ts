@@ -11,7 +11,7 @@ import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { readUserDataPrefixFn } from "~/user-data/fn/readUserDataPrefixFn";
-import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
+import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 import type { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 
 /** Public startup remains available without storage; signing fails before any data access. */
@@ -32,7 +32,7 @@ export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx"
 				const prefix = readUserDataPrefixFn(userId);
 				if (prefix === undefined) throw new Error("Invalid account storage identity.");
 				const request = RemoteFileRequestSchema.parse(input);
-				const reusable = isReusableGameFileRequestFn(request);
+				const reusable = isReusableUserFileRequestFn(request);
 				const object = {
 					Bucket: configuration.bucket,
 					Key: `${prefix}${request.path}`,

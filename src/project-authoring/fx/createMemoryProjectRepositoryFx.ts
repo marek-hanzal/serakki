@@ -5,7 +5,6 @@ import { Clock, Effect, Random, Result, Semaphore } from "effect";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
@@ -35,6 +34,8 @@ import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLin
 import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
 import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
+import { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 
 interface MemoryProjectState {
 	readonly project: ProjectPayloadSchema.Type;
@@ -51,17 +52,24 @@ const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?:
 				cause,
 			});
 
-const cloneSourceFn = (source: MemoryProjectResource["source"]): MemoryProjectResource["source"] =>
-	"url" in source
-		? {
-				url: source.url,
-			}
-		: {
-				resource: {
-					...source.resource,
-					bytes: new Uint8Array(source.resource.bytes),
-				},
-			};
+const cloneSourceFn = (
+	source: MemoryProjectResource["source"],
+): MemoryProjectResource["source"] => {
+	if ("url" in source)
+		return {
+			url: source.url,
+		};
+	if ("path" in source)
+		return {
+			path: source.path,
+		};
+	return {
+		resource: {
+			...source.resource,
+			bytes: new Uint8Array(source.resource.bytes),
+		},
+	};
+};
 
 const cloneNotesFn = (notes: readonly NoteSchema.Type[]) =>
 	notes
@@ -94,14 +102,68 @@ const assertItemIdentitiesFx = Effect.fn("assertMemoryProjectItemIdentitiesFx")(
 	}
 });
 
+const assertResourceIdentitiesFx = (
+	resources: readonly ProjectResourceSchema.Type[],
+	operation: ProjectRepositoryOperation = "upsert-resource",
+) =>
+	Effect.gen(function* () {
+		const targets: string[] = [];
+		for (const resource of resources) {
+			if (resource.uid === "." || resource.uid === ".." || /[/\\\0]/.test(resource.uid))
+				return yield* Effect.fail(
+					errorFn(
+						operation,
+						`Resource ${JSON.stringify(resource.uid)} cannot be represented by a source filename.`,
+					),
+				);
+			targets.push(
+				`${resource.type}/${resource.uid}${resource.type === "image" || resource.type === "artwork" ? ".avif" : ".ogg"}`,
+			);
+		}
+		const collision = readPortableProjectFileCollisionFn(targets);
+		if (collision !== undefined)
+			return yield* Effect.fail(
+				errorFn(
+					operation,
+					`Resource files ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide.`,
+				),
+			);
+	});
+
 export namespace createMemoryProjectRepositoryFx {
+	export interface Snapshot {
+		readonly project: ProjectPayloadSchema.Type;
+		readonly notes: readonly NoteSchema.Type[];
+		readonly sources: readonly MemoryProjectResource[];
+	}
 	export interface Props {
 		readonly projects: readonly ProjectPayloadSchema.Type[];
 		readonly notes?: readonly NoteSchema.Type[];
 		readonly resources?: readonly MemoryProjectResource[];
+		readonly onChangeFx?: (
+			snapshot: Snapshot,
+			previousProjectId: string,
+		) => Effect.Effect<void>;
 	}
 
 	export interface Repository extends ProjectRepositoryService {
+		readonly readSnapshotFx: (projectId: string) => Effect.Effect<Snapshot | null>;
+		readonly replaceProjectFx: (
+			snapshot: Snapshot,
+		) => Effect.Effect<void, ProjectRepositoryError>;
+		readonly removeProjectFx: (projectId: string) => Effect.Effect<void>;
+		readonly saveBuildVersionFx: (props: {
+			readonly projectId: string;
+			readonly version: VersionPartsSchema.Type;
+		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
+		readonly upsertResourceSourcesFx: (props: {
+			readonly projectId: string;
+			readonly expectedRevision?: number;
+			readonly resources: readonly {
+				readonly resource: ProjectResourceSchema.Type;
+				readonly source: MemoryProjectResource["source"];
+			}[];
+		}) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
 		/** Detached current resource admission snapshot; sessions may pin it across later writes. */
 		readonly readResourcesFn: () => readonly MemoryProjectResource[];
 	}
@@ -141,6 +203,7 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 			);
 		yield* assertItemIdentitiesFx(project.config, "create-project");
 		yield* assertUniqueLineUidsFx(project.config, "create-project");
+		yield* assertResourceIdentitiesFx(project.resources, "create-project");
 		if (new Set(project.resources.map(({ uid }) => uid)).size !== project.resources.length)
 			return yield* Effect.fail(
 				errorFn(
@@ -155,13 +218,6 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 					"create-project",
 					`Editor project ${project.projectId} has duplicate note IDs.`,
 				),
-			);
-		for (const note of projectNotes)
-			yield* assertProjectNoteLinksFx(
-				project,
-				note.itemUids,
-				note.resourceUids,
-				"create-note",
 			);
 		const sources = new Map<string, MemoryProjectResource["source"]>();
 		for (const resource of project.resources) {
@@ -186,6 +242,13 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 							throw new Error("A memory resource URL must be non-empty.");
 						return {
 							url: source.url,
+						};
+					}
+					if ("path" in source) {
+						if (source.path.length === 0)
+							throw new Error("A native resource path must be non-empty.");
+						return {
+							path: source.path,
 						};
 					}
 					const body = ResourceSchema.parse(source.resource);
@@ -241,6 +304,36 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 		const random = yield* Random.Random;
 		const operations = yield* Semaphore.make(1);
 		const states = yield* admitMemorySeedsFx(props);
+		const snapshotFx = (state: MemoryProjectState) =>
+			Effect.sync(
+				(): createMemoryProjectRepositoryFx.Snapshot => ({
+					project: state.project,
+					notes: state.notes,
+					sources: state.project.resources.map(({ uid, version }) => {
+						const source = state.sources.get(uid);
+						if (source === undefined)
+							throw new Error(`Canonical resource ${uid} has no source.`);
+						return {
+							identity: {
+								projectId: state.project.projectId,
+								resourceUid: uid,
+								version,
+							},
+							source,
+						};
+					}),
+				}),
+			);
+		const publishFx = (
+			state: MemoryProjectState,
+			previousProjectId = state.project.projectId,
+		) =>
+			Effect.gen(function* () {
+				states.delete(previousProjectId);
+				states.set(state.project.projectId, state);
+				yield* props.onChangeFx?.(yield* snapshotFx(state), previousProjectId) ??
+					Effect.void;
+			}).pipe(Effect.uninterruptible);
 		// A repository lifetime prefix and monotone sequence keep deleted/recreated resources
 		// distinct from identities already pinned by older resource sessions.
 		let identitySequence = 0;
@@ -285,6 +378,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			config: GameConfig,
 			projectResources: ProjectPayloadSchema.Type["resources"],
 			resourceDelete?: string,
+			resourceSources: ReadonlyMap<string, MemoryProjectResource["source"]> = state.sources,
 		) {
 			const nextId = config.meta.id;
 			if (nextId !== state.project.projectId && states.has(nextId))
@@ -307,7 +401,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				revision: updatedAtMs,
 				config: {
 					...config,
-					$schema: GameProjectGameSchemaReference,
 				},
 				resources: [
 					...projectResources,
@@ -332,15 +425,14 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				),
 				sources:
 					resourceDelete === undefined
-						? state.sources
+						? resourceSources
 						: new Map(
 								[
-									...state.sources,
+									...resourceSources,
 								].filter(([uid]) => uid !== resourceDelete),
 							),
 			};
-			states.delete(state.project.projectId);
-			states.set(nextId, nextState);
+			yield* publishFx(nextState, state.project.projectId);
 			return project;
 		});
 
@@ -388,7 +480,6 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						revision: nowMs,
 						config: {
 							...admitted.config,
-							$schema: GameProjectGameSchemaReference,
 						},
 						resources: (yield* Effect.forEach(
 							admitted.resources,
@@ -404,7 +495,8 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								),
 						)).sort((left, right) => left.uid.localeCompare(right.uid)),
 					};
-					states.set(projectId, {
+					yield* assertResourceIdentitiesFx(project.resources, "create-project");
+					yield* publishFx({
 						project,
 						notes: [],
 						sources: new Map(
@@ -683,7 +775,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						createdAtMs,
 						updatedAtMs: createdAtMs,
 					});
-					states.set(projectId, {
+					yield* publishFx({
 						...state,
 						notes: cloneNotesFn([
 							note,
@@ -746,7 +838,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 						resourceUids: fields.resourceUids,
 						updatedAtMs: timestamp.success,
 					};
-					states.set(props.projectId, {
+					yield* publishFx({
 						...state,
 						notes: cloneNotesFn([
 							note,
@@ -786,7 +878,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 								`Editor note ${key.noteId} changed after it was read.`,
 							),
 						);
-					states.set(props.projectId, {
+					yield* publishFx({
 						...state,
 						notes: state.notes.filter(({ noteId }) => noteId !== key.noteId),
 					});
@@ -794,6 +886,144 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			);
 
 		return {
+			readSnapshotFx: (projectId) =>
+				operations.withPermits(1)(
+					Effect.suspend(() => {
+						const state = states.get(projectId);
+						return state === undefined ? Effect.succeed(null) : snapshotFx(state);
+					}),
+				),
+			replaceProjectFx: (snapshot) =>
+				operations.withPermits(1)(
+					Effect.gen(function* () {
+						const admitted = yield* admitMemorySeedsFx({
+							projects: [
+								snapshot.project,
+							],
+							notes: snapshot.notes,
+							resources: snapshot.sources,
+						});
+						const state = admitted.get(snapshot.project.projectId);
+						if (state === undefined)
+							return yield* Effect.die(new Error("The admitted project was lost."));
+						states.set(state.project.projectId, state);
+					}),
+				),
+			removeProjectFx: (projectId) =>
+				operations.withPermits(1)(
+					Effect.sync(() => {
+						states.delete(projectId);
+					}),
+				),
+			saveBuildVersionFx: ({ projectId, version: candidate }) =>
+				operations.withPermits(1)(
+					Effect.gen(function* () {
+						const version = yield* Effect.try({
+							try: () => VersionPartsSchema.parse(candidate),
+							catch: (cause) =>
+								errorFn(
+									"save-build-version",
+									"The output version is invalid.",
+									cause,
+								),
+						});
+						const state = yield* readStateFx(projectId, "save-build-version");
+						const project = {
+							...state.project,
+							version,
+						};
+						yield* publishFx({
+							...state,
+							project,
+						});
+						return cloneProjectFn(project);
+					}),
+				),
+			upsertResourceSourcesFx: ({ projectId, expectedRevision, resources: candidates }) =>
+				operations.withPermits(1)(
+					Effect.gen(function* () {
+						const state = yield* readStateFx(projectId, "upsert-resource");
+						if (expectedRevision !== undefined)
+							yield* assertRevisionFx(state, expectedRevision, "upsert-resource");
+						const resources = new Map(
+							state.project.resources.map((resource) => [
+								resource.uid,
+								resource,
+							]),
+						);
+						const sources = new Map(state.sources);
+						const admitted = new Set<string>();
+						for (const candidate of candidates) {
+							const resource = yield* Effect.try({
+								try: () => ProjectResourceSchema.parse(candidate.resource),
+								catch: (cause) =>
+									errorFn("upsert-resource", "The resource is invalid.", cause),
+							});
+							if (admitted.has(resource.uid))
+								return yield* Effect.fail(
+									errorFn(
+										"upsert-resource",
+										`Resource ${resource.uid} is duplicated.`,
+									),
+								);
+							admitted.add(resource.uid);
+							const previous = resources.get(resource.uid);
+							if (previous !== undefined && previous.type !== resource.type)
+								return yield* Effect.fail(
+									errorFn(
+										"upsert-resource",
+										`Resource ${resource.uid} cannot change type.`,
+									),
+								);
+							resources.set(resource.uid, {
+								...resource,
+								version: yield* allocateIdentityFx,
+							});
+							sources.set(resource.uid, cloneSourceFn(candidate.source));
+						}
+						const nextResources = [
+							...resources.values(),
+						];
+						yield* assertResourceIdentitiesFx(nextResources);
+						// Admit lazy native paths and byte-backed sources through the same seed boundary.
+						yield* admitMemorySeedsFx({
+							projects: [
+								{
+									...state.project,
+									resources: nextResources,
+								},
+							],
+							notes: state.notes,
+							resources: yield* Effect.forEach(nextResources, ({ uid, version }) =>
+								Effect.gen(function* () {
+									const source = sources.get(uid);
+									if (source === undefined)
+										return yield* Effect.die(
+											new Error(`Canonical resource ${uid} has no source.`),
+										);
+									return {
+										identity: {
+											projectId,
+											resourceUid: uid,
+											version,
+										},
+										source,
+									};
+								}),
+							),
+						});
+						return cloneProjectFn(
+							yield* commitFx(
+								"upsert-resource",
+								state,
+								state.project.config,
+								nextResources,
+								undefined,
+								sources,
+							),
+						);
+					}),
+				),
 			awaitIdleFx: operations.withPermits(1)(Effect.void),
 			createProjectFx,
 			upsertItemFx,

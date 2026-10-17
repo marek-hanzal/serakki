@@ -71,6 +71,7 @@ export const HttpBackendLayer = Layer.unwrap(
 				: Layer.unwrap(
 						Effect.gen(function* () {
 							const repository = yield* createRemoteProjectRepositoryFx(fileSystem);
+							yield* Effect.addFinalizer(() => repository.closeFx);
 							const urls = yield* createMemoryProjectResourceUrlsFx({
 								readResourcesFn: repository.readResourcesFn,
 								createObjectUrlFn: (resource) =>

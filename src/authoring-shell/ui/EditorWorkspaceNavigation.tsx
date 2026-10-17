@@ -1,4 +1,5 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { EditorPersistenceStatus } from "~/authoring-shell/ui/EditorPersistenceStatus";
 import { useEditorAvailableWorkspaces } from "~/authoring-shell/ui/useEditorAvailableWorkspaces";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
@@ -47,6 +48,7 @@ export const EditorWorkspaceNavigation = ({
 			}}
 			commands={
 				<>
+					<EditorPersistenceStatus projectId={projectId} />
 					{onRefreshFn === undefined ? null : (
 						<Tooltip
 							content={refreshTooltip}

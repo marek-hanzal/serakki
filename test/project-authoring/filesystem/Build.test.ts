@@ -214,7 +214,7 @@ describe("filesystem Editor project build", () => {
 		const reopened = await harness.openRepository();
 		expect(
 			(await Effect.runPromise(reopened.readProjectFx(project.projectId)))?.resources,
-		).toEqual(updated.resources);
+		).toMatchObject(updated.resources.map(({ version: _version, ...resource }) => resource));
 	});
 
 	it("publishes and reads a canonical game directory while ignoring authoring extras", async () => {
@@ -318,7 +318,12 @@ describe("filesystem Editor project build", () => {
 	it("preserves blocking diagnostics with project-relative provenance", async () => {
 		const root = await harness.createExternalProject("project-invalid-resource");
 		await unlink(join(root, "artwork", "item-water.avif"));
-		await unlink(join(root, "artwork", "item-water.json"));
+		const target = join(root, "project.json");
+		const snapshot = JSON.parse(await readFile(target, "utf8"));
+		snapshot.resources = snapshot.resources.filter(
+			(resource: { uid: string }) => resource.uid !== "item-water",
+		);
+		await writeFile(target, JSON.stringify(snapshot));
 		const repository = await harness.openRepository();
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
@@ -337,7 +342,7 @@ describe("filesystem Editor project build", () => {
 			diagnostics: [
 				expect.objectContaining({
 					code: DiagnosticCodeEnumSchema.enum.ResourceMissing,
-					source: "items/water.json",
+					source: "project.json",
 				}),
 			],
 		});
@@ -346,12 +351,14 @@ describe("filesystem Editor project build", () => {
 	it("keeps successful Build warnings project-relative", async () => {
 		const root = await harness.createExternalProject("project-warning");
 		await writeFile(join(root, "artwork", "unused.avif"), createTestAvifBytes());
-		await writeFile(
-			join(root, "artwork", "unused.json"),
-			JSON.stringify({
-				title: "Unused",
-			}),
-		);
+		const target = join(root, "project.json");
+		const source = JSON.parse(await readFile(target, "utf8"));
+		source.resources.push({
+			uid: "unused",
+			type: "artwork",
+			title: "Unused",
+		});
+		await writeFile(target, JSON.stringify(source));
 		const repository = await harness.openRepository();
 		const project = await Effect.runPromise(
 			repository.openProjectFx({
@@ -373,25 +380,13 @@ describe("filesystem Editor project build", () => {
 		);
 	});
 
-	it("builds the saved source even when the mounted Editor projection differs", async () => {
+	it("builds the accepted memory snapshot while external source changes wait for explicit Refresh", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "project.external-change");
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Project root is missing.");
-		const gamePath = join(root, "game.json");
-		const source = JSON.parse(await readFile(gamePath, "utf8"));
-		source.meta.title = "Current saved title";
-		await writeFile(gamePath, `${JSON.stringify(source, undefined, "\t")}\n`);
-		const markerPath = join(root, "project.json");
-		const marker = JSON.parse(await readFile(markerPath, "utf8"));
-		await writeFile(
-			markerPath,
-			`${JSON.stringify({
-				...marker,
-				revision: project.revision + 1,
-			})}\n`,
-		);
-
+		if (root === null) throw new Error("Missing root.");
+		const target = join(root, "project.json");
+		await writeFile(target, "{ externally broken JSON");
 		const artifact = await Effect.runPromise(
 			repository.buildProjectFx({
 				projectId: project.projectId,
@@ -402,58 +397,8 @@ describe("filesystem Editor project build", () => {
 				input: join(root, "build"),
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
-		expect(payload.config.meta.title).toBe("Current saved title");
-		expect(artifact.revision).toBe(project.revision + 1);
-		await expect(
-			Effect.runPromise(
-				repository.withProjectBuildPathFx(
-					{
-						projectId: project.projectId,
-						expectedRevision: artifact.revision,
-						contentHash: artifact.contentHash,
-					},
-					(path) =>
-						readGameDirectoryFx({
-							input: path,
-						}).pipe(Effect.provide(NodeServices.layer)),
-				),
-			),
-		).resolves.toMatchObject({
-			contentHash: artifact.contentHash,
-		});
-	});
-
-	it("rejects invalid saved source and never reuses a previous output after a failed rebuild", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository, "project.invalid-external-change");
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Project root is missing.");
-		await Effect.runPromise(
-			repository.buildProjectFx({
-				projectId: project.projectId,
-			}),
-		);
-		await writeFile(join(root, "game.json"), "{ invalid json");
-
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "build-project",
-		});
-		expect(await readdir(join(root, "build"))).toContain("pack.json");
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-					reuseCurrent: true,
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "build-project",
-		});
+		expect(payload.config.meta.title).toBe(project.title);
+		expect(artifact.revision).toBe(project.revision);
+		expect(JSON.parse(await readFile(target, "utf8")).config.meta.title).toBe(project.title);
 	});
 });

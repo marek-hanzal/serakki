@@ -41,9 +41,9 @@ Always name the layer in architecture prose. “Validation calls input eligibili
 ## Canonical flow
 
 ```text
-project.json + schema.json + game.json + items + typed visual/Music resources
-→ source discovery and strict parsing with provenance
-→ deterministic root/item assembly
+project.json + typed visual/Music resource bodies
+→ strict complete snapshot parsing with project.json provenance
+→ config admission
 → GameConfigSchema parse
 → semantic and typed resource validation
 → blocking-diagnostic gate
@@ -61,17 +61,17 @@ Editor, validation, CLI and Build must not create variants of source compilation
 
 [`serializeGameConfigFn`](fn/serializeGameConfigFn.ts) creates a detached canonical DTO only at a JSON/IPC/write boundary. Its co-located `encodeGameConfigJsonFn` shares the same private canonical composition and returns only JSON, avoiding a detached DTO clone when no object crosses the boundary. Both preserve canonical field and catalog property order; no record mirror is retained alongside the map. A changed configuration creates a replacement snapshot through existing ownership; no-op Editor revision advancement keeps its existing session lifecycle. Map values are owned snapshot definitions, not aliases to a mutable form or wire input. The read-only interface is an ownership contract, not a JavaScript deep-freeze mechanism.
 
-Compiler assembly keeps Item and provider membership in local maps, then publishes the existing source/provenance DTO. Semantic validation prepares that provenance for exact source lookups. Source and Game Config schemas, generated JSON Schema and State formats do not change.
+Compiler assembly keeps Item and provider membership in local maps, then publishes the existing source/provenance DTO. Semantic validation prepares that provenance for exact source lookups. The prepared runtime catalog preserves canonical Game Config and State value shapes.
 
 ## Important invariants
 
 - `game-config` owns values only; it imports no source, validation, compiler, Editor, renderer, route or Electron behavior.
 - [`GameRuntimeEnumSchema`](schema/GameRuntimeEnumSchema.ts) owns the shared `game`/`mini` vocabulary for authored `meta.runtime` and immutable application mode. Game directory runtime admission compares them before native registration/load and gameplay bootstrap.
 - `game-value` owns only reusable scalar schemas and imports no Serakki domain.
-- Source reads exact allowlisted paths. Arbitrary recursive JSON is not game source.
-- Source descriptors derive semantic type from `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Directory Build includes playlist-selected and item-requested Music and every SFX source. Artwork and Image sources are AVIF. CLI and Editor import converts image inputs, checks only square Artwork dimensions and preserves AVIF filenames without decoding their bodies; byte, pixel, maximum-dimension, codec, depth and page-count admission checks are absent. Audio admission retains its own rules. Build trusts imported media: it only resizes oversized Artwork to 512 × 512 with lossless AVIF; smaller Artwork and every Image keep exact source bytes. Config validation never decodes or stages media. Canonical Ogg/Opus bytes are preserved unless the author explicitly optimizes SFX silent edges.
+- Source reads only `project.json` and the body paths declared by its typed resource inventory. Arbitrary recursive JSON is not game source.
+- The snapshot inventory owns exact resource UID, semantic type and title; bodies remain under `artwork/`, `image/`, `music/`, or `sfx/`. The completed config owns the explicit global Music playlist and the mapping from exact SFX events to resources; those events comprise committed gameplay plus explicit presentation interactions without converting UI lifecycle into gameplay history. Validation resolves every assigned ID against the SFX semantic type. Item `music` is an exact Music reference for its open detail; validation and resource usage include it. Directory Build includes playlist-selected and item-requested Music and every SFX source. Artwork and Image sources are AVIF. CLI and Editor import converts image inputs, checks only square Artwork dimensions and preserves AVIF filenames without decoding their bodies; byte, pixel, maximum-dimension, codec, depth and page-count admission checks are absent. Audio admission retains its own rules. Build trusts imported media: it only resizes oversized Artwork to 512 × 512 with lossless AVIF; smaller Artwork and every Image keep exact source bytes. Config validation never decodes or stages media. Canonical Ogg/Opus bytes are preserved unless the author explicitly optimizes SFX silent edges.
 - Audio preparation uses the host-provided `ChildProcessSpawner`. Each FFmpeg analysis or conversion owns its process Scope and bounded diagnostic streams; interruption terminates and awaits that process before temporary output cleanup. Analysis must settle before conversion is admitted. Accepted GUI writes retain their existing uninterruptible lifetime.
-- The generated `schema.json` comes from the current project source-schema union and uses stable references.
+- Generated JSON Schema describes the complete `ProjectSchema` snapshot with stable references; it is authoring tooling, not a required project file.
 - Canonical Items have one immutable `uid`; completed `items` records are keyed by it and authored references use `itemUid`. Runtime instance IDs remain separate. Source assembly rejects duplicate UID providers before publishing a config.
 - Validation extends beyond Zod shape parsing and preserves source/entity provenance.
 - The compiler rejects blocking diagnostics and cannot publish a usable invalid result.

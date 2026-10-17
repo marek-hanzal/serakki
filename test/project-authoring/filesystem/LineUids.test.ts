@@ -43,7 +43,8 @@ it("rejects cross-item line UID collisions before item and config writes change 
 	});
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Expected managed project root");
-	const itemBefore = await readFile(join(root, "items", "water.json"), "utf8");
+	await Effect.runPromise(repository.awaitIdleFx);
+	const itemBefore = await readFile(join(root, "project.json"), "utf8");
 	const current = await Effect.runPromise(repository.readProjectFx(project.projectId));
 	await expect(
 		Effect.runPromise(
@@ -72,10 +73,7 @@ it("rejects cross-item line UID collisions before item and config writes change 
 		),
 	).rejects.toThrow("Line UIDs must be unique across the project");
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(current);
-	expect(await readFile(join(root, "items", "water.json"), "utf8")).toBe(itemBefore);
-	expect(await readdir(join(root, "items"))).toEqual([
-		"water.json",
-	]);
+	expect(await readFile(join(root, "project.json"), "utf8")).toBe(itemBefore);
 	await harness.closeRepository(repository);
 	const reopened = await harness.openRepository();
 	expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toEqual(current);
@@ -141,24 +139,18 @@ it("rejects duplicate UIDs before creating a managed project while allowing each
 
 it("refuses externally authored duplicate line UIDs when opening a project", async () => {
 	const root = await harness.createExternalProject("duplicate-lines");
-	const file = join(root, "items", "water.json");
+	const file = join(root, "project.json");
 	const source = JSON.parse(await readFile(file, "utf8"));
-	source.item.lines = [
+	source.config.items.water.lines = [
 		createLine({
 			uid: "duplicate",
 		}),
 	];
+	source.config.items.other = {
+		...source.config.items.water,
+		uid: "other",
+	};
 	await writeFile(file, JSON.stringify(source));
-	await writeFile(
-		join(root, "items", "other.json"),
-		JSON.stringify({
-			...source,
-			item: {
-				...source.item,
-				uid: "other",
-			},
-		}),
-	);
 	const repository = await harness.openRepository();
 	await expect(
 		Effect.runPromise(
@@ -177,14 +169,14 @@ it("refuses externally authored duplicate line UIDs when opening a project", asy
 					paths: [
 						[
 							"items",
-							"other",
+							"water",
 							"lines",
 							0,
 							"uid",
 						],
 						[
 							"items",
-							"water",
+							"other",
 							"lines",
 							0,
 							"uid",
@@ -195,5 +187,7 @@ it("refuses externally authored duplicate line UIDs when opening a project", asy
 		},
 	});
 	expect(await Effect.runPromise(repository.readProjectFx("duplicate-lines"))).toBeNull();
-	expect(JSON.parse(await readFile(file, "utf8")).item.lines[0].uid).toBe("duplicate");
+	expect(JSON.parse(await readFile(file, "utf8")).config.items.water.lines[0].uid).toBe(
+		"duplicate",
+	);
 });

@@ -1,5 +1,6 @@
 import { Effect, FileSystem, Path } from "effect";
 import sharp from "sharp";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
 
@@ -100,11 +101,14 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 		path.join(input, "music", "unused-theme.ogg"),
 		"unused music",
 	);
-	yield* fileSystem.writeFileString(
-		path.join(input, "music", "unused-theme.json"),
-		JSON.stringify({
-			title: "Unused theme",
-		}),
-	);
+	const projectPath = path.join(input, "project.json");
+	const project = ProjectSchema.parse(JSON.parse(yield* fileSystem.readFileString(projectPath)));
+	project.resources.push({
+		uid: "unused-theme",
+		type: "music",
+		title: "Unused theme",
+	});
+	yield* fileSystem.writeFileString(projectPath, JSON.stringify(project));
+
 	return input;
 });

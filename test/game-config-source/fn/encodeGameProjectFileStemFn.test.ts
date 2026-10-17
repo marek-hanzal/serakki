@@ -1,10 +1,6 @@
-import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { GameProjectItemSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
-import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFileFx";
-import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
 describe("encodeGameProjectFileStemFn", () => {
 	it("preserves canonical filenames for valid project identities", () => {
@@ -53,25 +49,5 @@ describe("encodeGameProjectFileStemFn", () => {
 		expect(encodeGameProjectFileStemFn("\ud800")).not.toBe(
 			encodeGameProjectFileStemFn("\udc00"),
 		);
-	});
-
-	it("keeps canonical item path admission total for every schema-valid UID", () => {
-		const uid = "\ud800";
-		const result = Effect.runSync(
-			parseGameSourceFileFx({
-				path: "/game/items/%ED%A0%80.json",
-				relative: "items/%ED%A0%80.json",
-				source: JSON.stringify({
-					$schema: GameProjectItemSchemaReference,
-					item: {
-						...editorTestPayload.config.items.water,
-						uid,
-					},
-				}),
-			}),
-		);
-
-		expect(result.diagnostics).toEqual([]);
-		expect(result.source?.value.items?.[uid]?.uid).toBe(uid);
 	});
 });

@@ -138,15 +138,15 @@ describe("filesystem audio metadata", () => {
 			});
 			expect(saved.config).toEqual(marked.config);
 			expect(saved.revision).toBeGreaterThan(marked.revision);
-			expect(writes.sort()).toEqual(
-				[
-					join(root, type, "stable-audio.json"),
-					join(root, "project.json"),
-				].sort(),
-			);
+			await Effect.runPromise(repository.awaitIdleFx);
+			expect(writes).toEqual([
+				join(root, "project.json.pending"),
+			]);
 			expect(
-				JSON.parse(await readFile(join(root, type, "stable-audio.json"), "utf8")),
-			).toEqual({
+				JSON.parse(await readFile(join(root, "project.json"), "utf8")).resources,
+			).toContainEqual({
+				uid: "stable-audio",
+				type,
 				title: "Dusty Plains",
 			});
 			await expect(
@@ -168,7 +168,7 @@ describe("filesystem audio metadata", () => {
 						title: " ",
 					}),
 				),
-			).rejects.toThrow("title is invalid");
+			).rejects.toThrow("has invalid metadata");
 			await expect(
 				Effect.runPromise(
 					repository.upsertResourceFilesFx({
@@ -230,9 +230,9 @@ describe("filesystem audio metadata", () => {
 				),
 			).toBe(true);
 			expect(deleted.resources.some(({ uid }) => uid === "stable-audio")).toBe(false);
+			await Effect.runPromise(repository.awaitIdleFx);
 			for (const extension of [
 				"ogg",
-				"json",
 			])
 				await expect(
 					readFile(join(root, type, `stable-audio.${extension}`)),

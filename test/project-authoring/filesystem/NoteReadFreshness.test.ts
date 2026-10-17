@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { dirname, join } from "node:path";
-import { Deferred, Effect, Fiber, FileSystem } from "effect";
+import { join } from "node:path";
+import { Deferred, Effect, FileSystem } from "effect";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import {
@@ -16,48 +16,44 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-it("reads the settled canonical Notes after waiting behind a pending filesystem mutation", async () => {
+it("publishes canonical Notes before the background filesystem write settles", async () => {
 	const native = await Effect.runPromise(
 		FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 	);
-	const writeStarted = Effect.runSync(Deferred.make<void>());
-	const finishWrite = Effect.runSync(Deferred.make<void>());
-	let noteDirectory: string | undefined;
+	const started = Effect.runSync(Deferred.make<void>());
+	const finish = Effect.runSync(Deferred.make<void>());
+	let target: string | undefined;
 	const repository = await harness.openRepository({
 		...native,
 		writeFile: (path, bytes, options) =>
 			Effect.gen(function* () {
-				if (dirname(path) === noteDirectory) {
-					yield* Deferred.succeed(writeStarted, undefined);
-					yield* Deferred.await(finishWrite);
+				if (path === target) {
+					yield* Deferred.succeed(started, undefined);
+					yield* Deferred.await(finish);
 				}
 				return yield* native.writeFile(path, bytes, options);
 			}),
 	});
 	const project = await harness.createProject(repository);
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-	if (root === null) throw new Error("Expected the managed project root.");
-	noteDirectory = join(root, "notes");
-	const writing = Effect.runFork(
+	if (root === null) throw new Error("Expected managed project root.");
+	target = join(root, "project.json.pending");
+	const note = await Effect.runPromise(
 		repository.createNoteFx({
 			projectId: project.projectId,
-			content: "Published after the reader was queued",
+			content: "Accepted before durable storage",
 			itemUids: [],
 			resourceUids: [],
 		}),
 	);
 	try {
-		await Effect.runPromise(Deferred.await(writeStarted));
-		const reading = Effect.runFork(repository.listNotesFx(project.projectId));
-		expect(reading.pollUnsafe()).toBeUndefined();
-		Effect.runSync(Deferred.succeed(finishWrite, undefined));
-		const note = await Effect.runPromise(Fiber.join(writing));
-		expect(await Effect.runPromise(Fiber.join(reading))).toEqual([
+		await Effect.runPromise(Deferred.await(started));
+		expect(await Effect.runPromise(repository.listNotesFx(project.projectId))).toEqual([
 			note,
 		]);
 	} finally {
-		Effect.runSync(Deferred.succeed(finishWrite, undefined));
-		await Effect.runPromise(Fiber.await(writing));
+		Effect.runSync(Deferred.succeed(finish, undefined));
+		await Effect.runPromise(repository.awaitIdleFx);
 	}
 });
 

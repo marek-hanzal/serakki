@@ -1,4 +1,4 @@
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -26,12 +26,9 @@ it("rejects missing or wrong-type Item and root audio references before any file
 	if (root === null) throw new Error("Project root missing.");
 	const water = requireConfigItem(project.config, "water");
 	const files = [
-		"game.json",
 		"project.json",
-		"items/water.json",
 	];
 	const before = await Promise.all(files.map((file) => readFile(join(root, file))));
-	const itemNames = await readdir(join(root, "items"));
 	const candidates = [
 		{
 			item: ItemSchema.parse({
@@ -182,7 +179,6 @@ it("rejects missing or wrong-type Item and root audio references before any file
 			).rejects.toThrow(path);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 	expect(await Promise.all(files.map((file) => readFile(join(root, file))))).toEqual(before);
-	expect(await readdir(join(root, "items"))).toEqual(itemNames);
 	await harness.closeRepository(repository);
 	const reopened = await harness.openRepository();
 	expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toEqual(project);

@@ -45,6 +45,11 @@ const readSignatureFn = (method: string, url: URL, headers: Headers) => {
 
 it.each([
 	{
+		path: "editor/projects/%2E%2E/artwork/%2F.avif",
+		reusable: false,
+		grantCount: 1,
+		nextBytes: undefined,
+		signedHeaders: "content-length;content-type;host",
 		bytes: new Uint8Array([
 			0,
 			1,
@@ -54,17 +59,35 @@ it.each([
 		contentType: "image/avif",
 	},
 	{
+		path: "editor/projects/%2E%2E/artwork/%2F.avif",
+		reusable: false,
+		grantCount: 1,
+		nextBytes: undefined,
+		signedHeaders: "content-length;host",
 		bytes: new Uint8Array(),
 		contentType: undefined,
 	},
 	{
+		path: "game/saves/%2Fgame/current.serasave",
+		reusable: true,
+		grantCount: 6,
+		nextBytes: Uint8Array.of(4, 5, 6, 7, 8),
+		signedHeaders: "content-type;host",
 		bytes: Uint8Array.of(1, 2, 3),
 		contentType: "application/octet-stream",
 	},
+	{
+		path: "editor/projects/%2E%2E/project.json",
+		reusable: true,
+		grantCount: 1,
+		nextBytes: new TextEncoder().encode('{"revision":2,"title":"A larger snapshot"}'),
+		signedHeaders: "content-type;host",
+		bytes: new TextEncoder().encode('{"revision":1}'),
+		contentType: "application/json",
+	},
 ])(
 	"actual fetch supplies the signed byte length automatically and preserves literal escaped filenames ($contentType)",
-	async ({ bytes, contentType }) => {
-		const reusable = contentType === "application/octet-stream";
+	async ({ bytes, contentType, path, reusable, grantCount, nextBytes, signedHeaders }) => {
 		let received:
 			| {
 					readonly method: string;
@@ -134,14 +157,11 @@ it.each([
 				},
 			};
 			const fileSystem = await Effect.runPromise(createRemoteFileSystemFx(connection));
-			const path = reusable
-				? "game/saves/%2Fgame/current.serasave"
-				: "editor/projects/%2E%2E/artwork/%2F.avif";
 			await Effect.runPromise(fileSystem.writeFx(path, bytes, contentType));
 			const firstUrl = received?.url;
-			const uploaded = reusable ? Uint8Array.of(4, 5, 6, 7, 8) : bytes;
+			const uploaded = nextBytes ?? bytes;
 			if (reusable) await Effect.runPromise(fileSystem.writeFx(path, uploaded, contentType));
-			expect(metadata).toHaveLength(reusable ? 6 : 1);
+			expect(metadata).toHaveLength(grantCount);
 			expect(metadata.filter((request) => request.path === path)).toEqual([
 				{
 					action: "write",
@@ -164,17 +184,20 @@ it.each([
 			expect(received.headers.get("content-type")).toBe(contentType ?? null);
 			const url = new URL(received.url, endpoint);
 			expect(url.pathname).toBe(
-				reusable
-					? "/user-files/alice/game/saves/%252Fgame/current.serasave"
-					: "/user-files/alice/editor/projects/%252E%252E/artwork/%252F.avif",
+				`/user-files/alice/${path.split("/").map(encodeURIComponent).join("/")}`,
 			);
-			let expectedHeaders = "content-length;host";
-			if (contentType !== undefined) expectedHeaders = "content-length;content-type;host";
-			if (reusable) expectedHeaders = "content-type;host";
-			expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(expectedHeaders);
+			expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(signedHeaders);
 			expect(readSignatureFn(received.method, url, received.headers)).toBe(
 				url.searchParams.get("X-Amz-Signature"),
 			);
+			if (contentType !== undefined) {
+				const changedType = new Headers(received.headers);
+				changedType.set("content-type", "text/plain");
+				expect(readSignatureFn(received.method, url, changedType)).not.toBe(
+					url.searchParams.get("X-Amz-Signature"),
+				);
+			}
+
 			const changedHeaders = new Headers(received.headers);
 			changedHeaders.set("content-length", "17");
 			if (reusable) {

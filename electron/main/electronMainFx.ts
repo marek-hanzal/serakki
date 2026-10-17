@@ -44,6 +44,7 @@ import {
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
+import { registerEditorProjectQuitFx } from "./editor-project/registerEditorProjectQuitFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const parallelPreview =
@@ -189,11 +190,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			message: "Editor storage ready",
 			body: `Projects: ${userDataPaths.editor.projects}\nCatalog: ${userDataPaths.editor.catalog}`,
 		});
-		yield* Effect.sync(() => {
-			app.once("will-quit", () => {
-				ElectronMainRuntime.runSync(editorProjectServiceOwnership.repository.closeFx);
-			});
-		});
+		yield* registerEditorProjectQuitFx(editorProjectServiceOwnership.repository.closeFx);
 	}
 	const appearancePreferences = yield* createFilesystemAppearancePreferencesFx({
 		root: userDataPaths.game.preferences,

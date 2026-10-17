@@ -47,10 +47,9 @@ describe("resource write admission", () => {
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Project root missing.");
+		await Effect.runPromise(repository.awaitIdleFx);
 		const files = [
-			"game.json",
 			"project.json",
-			"items/water.json",
 			`artwork/${from}.avif`,
 		];
 		const before = await Promise.all(files.map((file) => readFile(join(root, file))));
@@ -84,9 +83,7 @@ describe("resource write admission", () => {
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Project root missing.");
 		const files = [
-			"game.json",
 			"project.json",
-			"items/water.json",
 			"artwork/item-water.avif",
 		];
 		const before = await Promise.all(files.map((file) => readFile(join(root, file))));

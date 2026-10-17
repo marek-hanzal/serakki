@@ -1,4 +1,4 @@
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -87,7 +87,9 @@ describe("filesystem Editor project lifecycle", () => {
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
-		expect(await readdir(join(root, "items"))).toEqual([]);
+		expect(JSON.parse(await readFile(join(root, "project.json"), "utf8")).config.items).toEqual(
+			{},
+		);
 
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
@@ -163,7 +165,7 @@ describe("filesystem Editor project lifecycle", () => {
 			serakki: SerakkiAppVersion,
 			revision: expect.any(Number),
 		});
-		expect(JSON.parse(await readFile(join(root ?? "", "game.json"), "utf8"))).toMatchObject({
+		expect(JSON.parse(await readFile(join(root ?? "", "project.json"), "utf8"))).toMatchObject({
 			version: {
 				major: 1,
 				minor: 0,
@@ -265,7 +267,6 @@ describe("filesystem Editor project lifecycle", () => {
 
 	it("opens an external folder in place and unregisters it without deleting its files", async () => {
 		const root = await harness.createExternalProject();
-		await rm(join(root, ".gitignore"));
 		const repository = await harness.openRepository();
 		const opened = await Effect.runPromise(
 			repository.openProjectFx({
@@ -319,10 +320,10 @@ describe("filesystem Editor project lifecycle", () => {
 				root,
 			}),
 		);
-		const gamePath = join(root, "game.json");
-		const game = GameFileSchema.parse(JSON.parse(await readFile(gamePath, "utf8")));
-		game.meta.id = "renamed-project";
-		game.meta.title = "Changed outside the Editor";
+		const gamePath = join(root, "project.json");
+		const game = ProjectSchema.parse(JSON.parse(await readFile(gamePath, "utf8")));
+		game.config.meta.id = "renamed-project";
+		game.config.meta.title = "Changed outside the Editor";
 		await writeFile(gamePath, `${JSON.stringify(game, null, "\t")}\n`);
 
 		expect((await Effect.runPromise(repository.readProjectFx(opened.projectId)))?.title).toBe(

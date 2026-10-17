@@ -1,6 +1,5 @@
 import { Effect, FileSystem, Option } from "effect";
 
-import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readProjectResourceVersionFn } from "../fn/readProjectResourceVersionFn";
@@ -10,6 +9,7 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 	resourceUid: string,
 	type: ResourceTypeSchema.Type,
 	target: string,
+	title: string,
 ) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const stat = yield* fileSystem.stat(target);
@@ -19,9 +19,7 @@ export const readProjectResourceMetadataFx = Effect.fn("readProjectResourceMetad
 	return {
 		uid: resourceUid,
 		type,
-		...(yield* readResourceMetadataFx(
-			`${target.slice(0, -(type === "artwork" || type === "image" ? 5 : 4))}.json`,
-		)),
+		title,
 		size,
 		version: readProjectResourceVersionFn({
 			size,

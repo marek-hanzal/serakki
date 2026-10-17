@@ -8,7 +8,8 @@ import Ajv2020 from "ajv/dist/2020";
 import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
 import { writeGameProjectJsonSchemaFx } from "~/game-config-source/fx/writeGameProjectJsonSchemaFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { expectNamedJsonSchemaGraph } from "~test/support/expectNamedJsonSchemaGraph";
 
 describe("writeGameProjectJsonSchemaFx", () => {
@@ -22,7 +23,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 				output,
 			});
 			const schema = JSON.parse(yield* fileSystem.readFileString(output));
-			expect(schema.$defs.GameFileSchema.properties.templates).toMatchObject({
+			expect(schema.properties.config.properties.templates).toMatchObject({
 				"x-serakki-canonical-validation": [
 					"unique-template-uids",
 				],
@@ -48,53 +49,65 @@ describe("writeGameProjectJsonSchemaFx", () => {
 				board: [],
 			};
 			const game = {
-				$schema: "./schema.json",
+				serakki: SerakkiAppVersion,
+				revision: 0,
+				resources: [],
+				notes: {},
 				version: {
 					major: 1,
 					minor: 0,
 				},
-				meta: {
-					runtime: "mini",
-					id: "schema-test",
-					title: "Schema test",
-					board: {
-						width: 1,
-						height: 1,
+				config: {
+					items: {},
+					meta: {
+						runtime: "mini",
+						id: "schema-test",
+						title: "Schema test",
+						board: {
+							width: 1,
+							height: 1,
+						},
 					},
+					resources: {
+						hero: "hero",
+					},
+					start: {
+						currentSpace: 0,
+						spaces: [],
+					},
+					templates: [
+						template,
+					],
 				},
-				resources: {
-					hero: "hero",
-				},
-				start: {
-					currentSpace: 0,
-					spaces: [],
-				},
-				templates: [
-					template,
-				],
 			};
-			expect(GameFileSchema.safeParse(game).success).toBe(true);
+			expect(ProjectSchema.safeParse(game).success).toBe(true);
 			expect(validate(game), JSON.stringify(validate.errors)).toBe(true);
 			const duplicate = {
 				...game,
-				templates: [
-					template,
-					{
-						...template,
-						title: "Other",
-					},
-				],
+				config: {
+					...game.config,
+					templates: [
+						template,
+						{
+							...template,
+							title: "Other",
+						},
+					],
+				},
 			};
 			// UID uniqueness is canonical even when complete Template objects differ.
 			expect(validate(duplicate), JSON.stringify(validate.errors)).toBe(true);
-			expect(GameFileSchema.safeParse(duplicate).success).toBe(false);
+			expect(ProjectSchema.safeParse(duplicate).success).toBe(false);
 			const music = {
 				...game,
-				music: {
-					playlist: [
-						"track",
-						"track",
-					],
+				config: {
+					...game.config,
+					music: {
+						playlist: [
+							"track",
+							"track",
+						],
+					},
 				},
 			};
 			expect(validate(music), JSON.stringify(validate.errors)).toBe(false);
@@ -114,7 +127,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 			[
 				GameProjectJsonSchema,
 				"urn:serakki:schema:project",
-				"union",
+				"object",
 			],
 		] as const;
 
@@ -144,7 +157,7 @@ describe("writeGameProjectJsonSchemaFx", () => {
 
 			expect(schema).toMatchObject({
 				$id: "urn:serakki:schema:project",
-				anyOf: expect.any(Array),
+				type: "object",
 			});
 			expect(Object.keys(schema.$defs ?? {})).not.toContain(
 				expect.stringMatching(/^__schema\d+$/),

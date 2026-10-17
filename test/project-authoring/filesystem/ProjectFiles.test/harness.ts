@@ -4,9 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 
-import type { ProjectFiles } from "~/project-authoring/filesystem/type/ProjectFiles";
 import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
-import { writeProjectFilesFx } from "~/project-authoring/filesystem/fx/writeProjectFilesFx";
+import { persistProjectFixtureFx } from "../support/persistProjectFixtureFx";
 
 export const createProjectFilesHarness = async () => {
 	const parent = await mkdtemp(join(tmpdir(), "serakki-editor-files-"));
@@ -16,9 +15,9 @@ export const createProjectFilesHarness = async () => {
 		root,
 		read: () =>
 			Effect.runPromise(readProjectFilesFx(root).pipe(Effect.provide(NodeServices.layer))),
-		write: (next: ProjectFiles, previous?: ProjectFiles) =>
+		write: (next: persistProjectFixtureFx.Files, previous?: persistProjectFixtureFx.Files) =>
 			Effect.runPromise(
-				writeProjectFilesFx({
+				persistProjectFixtureFx({
 					root,
 					previous,
 					next,

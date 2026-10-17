@@ -51,9 +51,9 @@ it.each([
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Project root missing.");
 		const files = [
-			"game.json",
 			"project.json",
 		];
+		await Effect.runPromise(repository.awaitIdleFx);
 		const before = await Promise.all(files.map((file) => readFile(join(root, file))));
 		ownership.setProjectContextFn(project.projectId);
 		await Effect.runPromise(ownership.startLocalFx);
@@ -87,6 +87,7 @@ it.each([
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
 		);
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await Promise.all(files.map((file) => readFile(join(root, file))))).toEqual(before);
 		expect(notify).not.toHaveBeenCalled();
 	},

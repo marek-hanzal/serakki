@@ -13,6 +13,7 @@ import { projectNotesCreateFn } from "~/project-authoring/serverfn/ProjectDataSe
 import { projectDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
 import { projectCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
 import { projectIdleFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectPersistenceStatusFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
 import { Effect } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
@@ -28,6 +29,7 @@ import {
 	ProjectPayloadSchema,
 } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
+import { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 /** Creates the HTTP project capability; availability remains a separate host query. */
 export const createHttpProjectRepositoryFx = Effect.gen(function* () {
@@ -203,6 +205,18 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 						},
 					}),
 				(value) => (value === null ? null : ProjectPayloadSchema.parse(value)),
+			),
+		readPersistenceStatusFx: (projectId) =>
+			callFx(
+				"read-persistence-status",
+				() =>
+					projectPersistenceStatusFn({
+						fetch: connection.fetchFn,
+						data: {
+							projectId,
+						},
+					}),
+				(value) => ProjectPersistenceStatusSchema.nullable().parse(value),
 			),
 		replaceConfigFx: (request) =>
 			writeFx(

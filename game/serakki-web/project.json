@@ -1,4 +1,4593 @@
 {
 	"serakki": "0.5.2-dev.2",
-	"revision": 1791216058530
+	"revision": 1791216058530,
+	"version": {
+		"major": 1,
+		"minor": 0
+	},
+	"config": {
+		"meta": {
+			"id": "serakki-web",
+			"title": "Serakki Web",
+			"runtime": "mini",
+			"board": {
+				"width": 8,
+				"height": 6
+			}
+		},
+		"resources": {
+			"hero": "hero-image",
+			"icon": "fawn"
+		},
+		"music": {
+			"playlist": [
+				"apkai01c677b0y8mq57avdaw",
+				"rqnaxq061p1er16aa7e8hpgx"
+			]
+		},
+		"templates": [
+			{
+				"width": 4,
+				"height": 3,
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "emr4t30fqrib8lmjcwuuuind"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "zbbqibkd1lwabrdebjlfl194"
+					}
+				],
+				"uid": "campfire-demo",
+				"title": "home-01"
+			},
+			{
+				"width": 4,
+				"height": 3,
+				"board": [
+					{
+						"x": 1,
+						"y": 0,
+						"itemUid": "line"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "medicine-jar"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "cotton-fabric"
+					}
+				],
+				"uid": "healing-demo",
+				"title": "line"
+			},
+			{
+				"width": 4,
+				"height": 3,
+				"board": [
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "zoc0wtgn18a9cvfeky41caz0"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "qbv2klas87hu7auweh5evbf9"
+					},
+					{
+						"x": 0,
+						"y": 1,
+						"itemUid": "ldepd31bi8694p7z05oawntb"
+					},
+					{
+						"x": 1,
+						"y": 0,
+						"itemUid": "itpbnm1c824tgpx452j5stoo"
+					}
+				],
+				"uid": "9b3713a1-26ae-4c35-87dd-ba2d3e5e85f3",
+				"title": "home-02"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"board": [
+					{
+						"x": 7,
+						"y": 0,
+						"itemUid": "g3gsuf9jvzrnqjclhydy4buv"
+					},
+					{
+						"x": 7,
+						"y": 5,
+						"itemUid": "j0f291au5ov99xaaxuytng9s"
+					},
+					{
+						"x": 1,
+						"y": 1,
+						"itemUid": "fwb895oqulkvjbycykgfyfmi"
+					},
+					{
+						"x": 3,
+						"y": 1,
+						"itemUid": "u5ahvw3eiii0svsotol76vlm"
+					},
+					{
+						"x": 0,
+						"y": 2,
+						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+					},
+					{
+						"x": 1,
+						"y": 2,
+						"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+					},
+					{
+						"x": 4,
+						"y": 3,
+						"itemUid": "a5odx602tb027ezjaed6fgww"
+					},
+					{
+						"x": 5,
+						"y": 3,
+						"itemUid": "ke9qh1rhgt7s87vu5t6d6w7h"
+					},
+					{
+						"x": 5,
+						"y": 1,
+						"itemUid": "toe7sz9rc0eetf2gn2x196zc"
+					}
+				],
+				"uid": "gameplay-playground",
+				"title": "gameplay"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"board": [
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+					},
+					{
+						"x": 2,
+						"y": 1,
+						"itemUid": "m1giwc789m5v627nmzvkpbiu"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "ft14zypl6q6f7j8knx9hdwel"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "prcez577by3m5hi6u4v7pe4m"
+					}
+				],
+				"uid": "y6343qj3uogoyw7kv2ll45j8",
+				"title": "Ghost Inn Woodland"
+			},
+			{
+				"width": 8,
+				"height": 6,
+				"board": [
+					{
+						"x": 0,
+						"y": 0,
+						"itemUid": "jgnr3oehp7p82cgl1c6xu6s0"
+					},
+					{
+						"x": 2,
+						"y": 2,
+						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+					},
+					{
+						"x": 5,
+						"y": 2,
+						"itemUid": "q9p2cb9pczxujhrm7vmjan4o"
+					},
+					{
+						"x": 2,
+						"y": 4,
+						"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+					},
+					{
+						"x": 6,
+						"y": 4,
+						"itemUid": "x6eunzy161cvuvpfgzlyigku"
+					}
+				],
+				"uid": "ng1z600etliyugp5d98dfioq",
+				"title": "Ghost Inn Guestrooms"
+			}
+		],
+		"start": {
+			"currentSpace": 0,
+			"spaces": [
+				{
+					"space": 0,
+					"templateUid": "gameplay-playground"
+				}
+			]
+		},
+		"items": {
+			"a5odx602tb027ezjaed6fgww": {
+				"uid": "a5odx602tb027ezjaed6fgww",
+				"title": "Innkeeper's Scissors",
+				"description": "Drop onto a woolly sheep to shear it. Drop onto cloth to cut two candle wicks. The scissors stay yours.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"n172xrdxlfrmymkk11enf7by"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "ft14zypl6q6f7j8knx9hdwel"
+						},
+						"action": "use",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "cfznq7k62gylkkvmiwt66jt3"
+					},
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
+						},
+						"action": "use",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "if1zsw3gjjyoow6ke163gtm9",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "remove"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ash": {
+				"uid": "ash",
+				"title": "Loose Ash",
+				"description": "Loose ash scattered around after burning. Collect it into a sack before using it for anything civilized.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ash"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"bkfdzuejije3s3w2zebli81g": {
+				"uid": "bkfdzuejije3s3w2zebli81g",
+				"title": "Illuminated Treasury Chest",
+				"description": "Open with the Inn Treasury Key for enchanted Loom plans, coins and a little surprise.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"mufs149m7ychjiwi093hqctp",
+						"yj9xjziaun0eh1pkgszvjram"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"bristles": {
+				"uid": "bristles",
+				"title": "Boar Bristles",
+				"ui": "simple",
+				"description": "Core item for making other things clean",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"bristles"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "trimmed-dirty-brush"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "brush"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"brush": {
+				"uid": "brush",
+				"title": "Scrubbing Brush",
+				"description": "A sturdy brush waiting for some soapy water before it can do the serious cleaning.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"brush"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"burning-campfire": {
+				"uid": "burning-campfire",
+				"title": "Campfire Burning",
+				"description": "Warm, bright, and temporary. Good for cooking and morale; less good for nearby things with ambitious flammability.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"burning-campfire"
+					]
+				},
+				"lifetime": {
+					"durationMs": 3000,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "expiry-nq73xqq5xq0o2kusvgo6hek9",
+						"title": "Expiry",
+						"description": "Resolves this item’s outcome when its lifetime ends.",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "embers",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"burning-paper": {
+				"uid": "burning-paper",
+				"title": "Burning Paper",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"paper",
+						"flame"
+					]
+				},
+				"lifetime": {
+					"durationMs": 3000,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "expiry-ujbr1vgj1ymehr3gedjdajug",
+						"title": "Expiry",
+						"description": "Resolves this item’s outcome when its lifetime ends.",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "ash",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"campfire": {
+				"uid": "campfire",
+				"title": "Campfire",
+				"description": "A pile of stone and firewood waiting for a spark. Useful for warmth, cooking, and several bad ideas.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"campfire"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"cfznq7k62gylkkvmiwt66jt3": {
+				"uid": "cfznq7k62gylkkvmiwt66jt3",
+				"title": "Shorn Woodland Sheep",
+				"description": "Fresh wool grows back in 12 seconds. This sheep belongs in the woodland.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"vtuybvgkyxlfbgo7w6otxhe9"
+					]
+				},
+				"lifetime": {
+					"durationMs": 12000,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "z3p8ey74dup9wrxxs76khaao",
+						"title": "Regrow fleece",
+						"artwork": "ygse9kz3jsph51dbw7m8lgz1",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "ft14zypl6q6f7j8knx9hdwel",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"cghr4y1g4r9wu4o3bothgcmj": {
+				"uid": "cghr4y1g4r9wu4o3bothgcmj",
+				"title": "Soft Wool",
+				"description": "The Loom spins wool into yarn. Drop a bundle onto cloth to sew a teddy bear.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"jpny4oznvr197ywj959zoufe"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "sn4ym5arwf19ujn6vm2bv842"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "xsble6k1kybumex6ffmtmowu"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"cmuyqd2cceboajekqutu9t2c": {
+				"uid": "cmuyqd2cceboajekqutu9t2c",
+				"title": "Guest Bed with Teddy",
+				"description": "Drop a ghost here to settle it comfortably and earn a small key.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"vbda6m9wc6pgs4jql26wwd2r"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"cotton-fabric": {
+				"uid": "cotton-fabric",
+				"title": "Cotton Fabric",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"cotton-fabric"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"cxr5908p5glxohe514ftoloo": {
+				"uid": "cxr5908p5glxohe514ftoloo",
+				"title": "Inn Carpenter",
+				"description": "Click with a log nearby to saw two planks. Drop one plank onto another to assemble a bed.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"iba83i07gzmwm0f2bow4tqj5"
+					]
+				},
+				"maxQueueSize": 2,
+				"lines": [
+					{
+						"uid": "noz4jbvwhwqtvseuep4gm23z",
+						"title": "Saw two planks",
+						"artwork": "qud54xyf49cxjosjci8qos91",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 4000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "lsmmu2z0mjxy0fennzfk2p27",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Use or send away some of the existing supplies first.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 6
+									}
+								],
+								"type": "disable"
+							}
+						]
+					}
+				]
+			},
+			"cxvzsexaaa0ahkabm9xtmjti": {
+				"uid": "cxvzsexaaa0ahkabm9xtmjti",
+				"title": "Enchanted Loom Plans",
+				"description": "Drop onto an idle Inn Loom to upgrade it. Finish its current job first. The enchantment doubles yarn output.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"yzx6kstg9vxurmf7hi0xqobe",
+						"vzrehnyp64dwd27b34o44h79"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "wcvyartk4ovnb7jnle6mr76h"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "vn0zx5ux88l44xfrn0wab4zj"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"dirty-brush": {
+				"uid": "dirty-brush",
+				"title": "Dirty Scrubbing Brush",
+				"description": "A dirty brush. It cannot clean anything, but it can absolutely make other brushes share the problem.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"dirty-brush"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"dirty-scissors": {
+				"uid": "dirty-scissors",
+				"title": "Dirty Scissors",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"dirty-scissors"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"discovery-grow": {
+				"uid": "discovery-grow",
+				"title": "discovery-01",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ace6be400e7c412eb9bb1043"
+					]
+				},
+				"description": "Grow it."
+			},
+			"discovery-magic": {
+				"uid": "discovery-magic",
+				"title": "discovery-02",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"fcc33a003a2744e4877ebdde"
+					]
+				},
+				"description": "Mill it."
+			},
+			"discovery-meal": {
+				"uid": "discovery-meal",
+				"title": "discovery-03",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"3310e956edbc4f6c87c7ad78"
+					]
+				},
+				"description": "Bake it."
+			},
+			"discovery-trade": {
+				"uid": "discovery-trade",
+				"title": "discovery-04",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"0bc876479331409380708f51"
+					]
+				},
+				"description": "Dig in."
+			},
+			"e16c9tz8ts5v9ccz5gwwzx77": {
+				"uid": "e16c9tz8ts5v9ccz5gwwzx77",
+				"title": "Camp Log",
+				"description": "A log for the fire. First, split it with the axe.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"wood"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"editor-workshop": {
+				"uid": "editor-workshop",
+				"title": "The Department of Good Intentions",
+				"description": "A tiny camp with a three-job queue and a deeply optimistic planning department. Turn a few loose supplies into somewhere to begin.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"workshop"
+					]
+				},
+				"maxQueueSize": 3,
+				"lines": [
+					{
+						"uid": "editor-production-lumber-plan",
+						"title": "A respectable excuse to chop trees",
+						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
+						"artwork": "lumber-camp",
+						"runtimeMs": 3000,
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "paper"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wood"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "lumber-camp",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					},
+					{
+						"uid": "editor-production-stone-plan",
+						"title": "Give that rock a day job",
+						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
+						"artwork": "stonemason-camp",
+						"runtimeMs": 4000,
+						"trigger": "manual",
+						"weight": 1,
+						"default": false,
+						"show": true,
+						"enable": true,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "paper"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "stone"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "stonemason-camp",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"embers": {
+				"uid": "embers",
+				"title": "Campfire Extinguished",
+				"ui": "simple",
+				"description": "No more light here",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"embers"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"empty-bucket": {
+				"uid": "empty-bucket",
+				"title": "Empty Bucket",
+				"description": "A bucket containing absolutely nothing, which is what makes it useful. Water is the obvious idea. The game is under no obligation to stop you there.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"empty-bucket"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"empty-well": {
+				"uid": "empty-well",
+				"title": "Empty Well",
+				"description": "No more water. Yay.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"empty-well"
+					]
+				},
+				"units": {
+					"amount": 1
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"emr4t30fqrib8lmjcwuuuind": {
+				"uid": "emr4t30fqrib8lmjcwuuuind",
+				"title": "Camp Axe",
+				"description": "Drop onto the log to split it into firewood. The axe stays yours.",
+				"keywords": "homepage home demo campfire",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"jvm4risnnw7toddpw3tx98ah"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "e16c9tz8ts5v9ccz5gwwzx77"
+						},
+						"action": "use",
+						"effect": "replace",
+						"result": "zdiftp3pubszy1653s4uw15u"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"f1rloiyod1fsbztwu7bbcslr": {
+				"uid": "f1rloiyod1fsbztwu7bbcslr",
+				"title": "Inn Treasury Key",
+				"description": "Drop onto the illuminated treasury chest to claim the inn's opening gift.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"uu6isy4hlz9jz9e4062q0jkv"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "bkfdzuejije3s3w2zebli81g"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "cxvzsexaaa0ahkabm9xtmjti",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "ld9hkys2vkv0ahyqm32t1ytt",
+												"quantity": {
+													"min": 3,
+													"max": 3
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "remove"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"fawn": {
+				"uid": "fawn",
+				"title": "Fawn",
+				"ui": "simple",
+				"description": "It's cute, isn't it?",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"fawn"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"firewood": {
+				"uid": "firewood",
+				"title": "Firewood",
+				"description": "Wood with a much clearer career plan: burn. Keeps camps warm, fires alive, and eyebrows occasionally negotiable.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"firewood"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "embers"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "ash",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "campfire"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"flint-and-steel": {
+				"uid": "flint-and-steel",
+				"title": "Flint And Steel",
+				"description": "A tiny machine for turning friction into poor decisions. Makes fire. Keep it away from anything you would prefer to remain unburned.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"flint-and-steel"
+					]
+				},
+				"units": {
+					"amount": 24
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "campfire"
+						},
+						"action": "spend",
+						"effect": "replace",
+						"result": "burning-campfire"
+					},
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "paper"
+						},
+						"action": "spend",
+						"effect": "replace",
+						"result": "burning-paper"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ft14zypl6q6f7j8knx9hdwel": {
+				"uid": "ft14zypl6q6f7j8knx9hdwel",
+				"title": "Woolly Sheep",
+				"description": "Shear with scissors for two bundles of wool. Its coat regrows after a short rest.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ygse9kz3jsph51dbw7m8lgz1"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"fwb895oqulkvjbycykgfyfmi": {
+				"uid": "fwb895oqulkvjbycykgfyfmi",
+				"title": "Carpenter Plans",
+				"description": "Click with two logs nearby to build the Carpenter. Building consumes these plans.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"iba83i07gzmwm0f2bow4tqj5",
+						"vzrehnyp64dwd27b34o44h79"
+					]
+				},
+				"units": {
+					"amount": 1
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "ucr2ekuu2rb995p2bvu4lf4g",
+						"title": "Build the Carpenter",
+						"artwork": "iba83i07gzmwm0f2bow4tqj5",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 4000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 2,
+									"max": 2
+								}
+							},
+							{
+								"units": {
+									"cost": 1,
+									"from": "self"
+								},
+								"type": "units",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "fwb895oqulkvjbycykgfyfmi"
+									},
+									"distance": "self"
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "cxr5908p5glxohe514ftoloo",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"g3gsuf9jvzrnqjclhydy4buv": {
+				"uid": "g3gsuf9jvzrnqjclhydy4buv",
+				"title": "Woodland Portal",
+				"description": "Click to visit the woodland. Drop tools or supplies onto this portal to send them there.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"uxaz9eg7nvckhiyqmwbip29g"
+					]
+				},
+				"merge": [
+					{
+						"action": "space",
+						"space": {
+							"type": "inventory",
+							"templateUid": "y6343qj3uogoyw7kv2ll45j8"
+						},
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "do6bjv61e5pdee9or5v7eh32",
+						"title": "Enter woodland",
+						"artwork": "uxaz9eg7nvckhiyqmwbip29g",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "space",
+												"space": {
+													"type": "inventory",
+													"templateUid": "y6343qj3uogoyw7kv2ll45j8"
+												},
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"h2w7v58h7se2hpylq9k8jfm3": {
+				"uid": "h2w7v58h7se2hpylq9k8jfm3",
+				"title": "Woodland Log",
+				"description": "Two logs build the Carpenter. The Carpenter turns each log into two planks.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"hzgy418nxmqmapwtgw8yfit9"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"healing-complete": {
+				"uid": "healing-complete",
+				"title": "Bear healed",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"teddy-bear"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"healing-kit": {
+				"uid": "healing-kit",
+				"title": "Healing Kit",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"healing-kit"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"healing-unlocked": {
+				"uid": "healing-unlocked",
+				"title": "Cure unlocked",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"healing-kit"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"house-plan": {
+				"uid": "house-plan",
+				"title": "House - Tier 1 Blueprint",
+				"description": "Proof on paper that four walls and a roof are somehow a major technological milestone.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"blueprint",
+						"house"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"house": {
+				"uid": "house",
+				"title": "House of Unfinished Ideas",
+				"description": "There is always room for one more questionable plan.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"house"
+					]
+				},
+				"maxQueueSize": 3,
+				"lines": [
+					{
+						"uid": "demo-paper-supply",
+						"title": "Put another idea on paper",
+						"description": "There is always room for one more questionable plan.",
+						"artwork": "paper",
+						"trigger": "manual",
+						"default": true,
+						"weight": 1,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 5000,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "paper",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"if1zsw3gjjyoow6ke163gtm9": {
+				"uid": "if1zsw3gjjyoow6ke163gtm9",
+				"title": "Candle Wick",
+				"description": "Drop onto beeswax to make a candle.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"h2wm2og3o31bsbj1khaltu8m"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "ow8akld4d75sswi5wgkbcl25"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "kmptk68shmkkgcm0f05jblls"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"itpbnm1c824tgpx452j5stoo": {
+				"uid": "itpbnm1c824tgpx452j5stoo",
+				"title": "Sewing Needle",
+				"description": "Drop onto the pillow with coins to sew it shut. The needle stays yours.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"p6na0jakj6ly5t8n8q8k8lyj"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "lypnthu2englrpiffxrq97zw"
+						},
+						"action": "use",
+						"effect": "replace",
+						"result": "nmti3cz4jf1q6p25qg5tjmt6"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"iz7ee22yfrvuv7r4eaay4p6r": {
+				"uid": "iz7ee22yfrvuv7r4eaay4p6r",
+				"title": "Guest's Small Key",
+				"description": "Merge two small keys into the Inn Treasury Key.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"hp8y6dd1q3x354a9ful2as58"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "iz7ee22yfrvuv7r4eaay4p6r"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "f1rloiyod1fsbztwu7bbcslr"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"j0f291au5ov99xaaxuytng9s": {
+				"uid": "j0f291au5ov99xaaxuytng9s",
+				"title": "Ghost Inn",
+				"description": "Two ghosts need beds and teddy bears. Click to visit; drop furniture or a lantern here to deliver it.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"svdp9jh1bebxypwt1zty9447"
+					]
+				},
+				"merge": [
+					{
+						"action": "space",
+						"space": {
+							"type": "inventory",
+							"templateUid": "ng1z600etliyugp5d98dfioq"
+						},
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "ivix8p26gkmr10409mce6m5o",
+						"title": "Visit the Ghost Inn",
+						"artwork": "svdp9jh1bebxypwt1zty9447",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "space",
+												"space": {
+													"type": "inventory",
+													"templateUid": "ng1z600etliyugp5d98dfioq"
+												},
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"jgnr3oehp7p82cgl1c6xu6s0": {
+				"uid": "jgnr3oehp7p82cgl1c6xu6s0",
+				"title": "Homeward Portal",
+				"description": "Click to return home. Drop cargo onto the portal to send it home before you follow.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"f6we97er19p92doqfom7j3ao"
+					]
+				},
+				"merge": [
+					{
+						"action": "space",
+						"space": 0,
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "cj0t9qe7npl4x4g3rijz2j7w",
+						"title": "Return home",
+						"artwork": "f6we97er19p92doqfom7j3ao",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "space",
+												"space": 0,
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"ke9qh1rhgt7s87vu5t6d6w7h": {
+				"uid": "ke9qh1rhgt7s87vu5t6d6w7h",
+				"title": "Innkeeper's Flint and Steel",
+				"description": "Drop onto an unlit candle to light it. This tool is reusable.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"zv8rg1l94n9n07hg0v28qbmj"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "kmptk68shmkkgcm0f05jblls"
+						},
+						"action": "use",
+						"effect": "replace",
+						"result": "yeiapq3xzvi13mid2c1tl0ce"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"kmptk68shmkkgcm0f05jblls": {
+				"uid": "kmptk68shmkkgcm0f05jblls",
+				"title": "Unlit Guest Candle",
+				"description": "Light with flint and steel, then put the burning candle into the lantern.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"bbfzpz7fy46tmir2yy15da5q"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ld9hkys2vkv0ahyqm32t1ytt": {
+				"uid": "ld9hkys2vkv0ahyqm32t1ytt",
+				"title": "Inn Opening Coin",
+				"description": "Drop onto the woodland beehive to order a gift parcel. Spend the opening gift on supplies or toys.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"qourb40ah1634ub0w9xmicue"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "prcez577by3m5hi6u4v7pe4m"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "ow8akld4d75sswi5wgkbcl25",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							},
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "s7lrf44cltn5d438vsoa7vt6",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ldepd31bi8694p7z05oawntb": {
+				"uid": "ldepd31bi8694p7z05oawntb",
+				"title": "Pocket Change",
+				"description": "Try hiding this loose change in the pillow.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"qourb40ah1634ub0w9xmicue"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "zoc0wtgn18a9cvfeky41caz0"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "lypnthu2englrpiffxrq97zw"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"line": {
+				"uid": "line",
+				"title": "Healing workshop",
+				"description": "Good intentions won't fix everything. Pack a Healing Kit and help the bear.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"healing-kit"
+					]
+				},
+				"maxQueueSize": 3,
+				"lines": [
+					{
+						"uid": "healing-pack-kit",
+						"title": "Prepare a Healing Kit",
+						"artwork": "healing-kit",
+						"description": "One medicine jar and one piece of fabric. For whatever's wrong with that bear.",
+						"trigger": "manual",
+						"weight": 1,
+						"default": false,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 3000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "medicine-jar"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cotton-fabric"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "healing-kit",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "healing-unlocked",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Kit prepared. No more packing needed.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-unlocked"
+											},
+											"distance": "far"
+										},
+										"type": "exists"
+									}
+								],
+								"type": "disable"
+							},
+							{
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-complete"
+											},
+											"distance": "far"
+										},
+										"type": "exists"
+									}
+								],
+								"type": "hide"
+							}
+						]
+					},
+					{
+						"uid": "line-start",
+						"title": "Cure the bear",
+						"artwork": "teddy-bear",
+						"description": "Patch him up. Those stitches have seen enough.",
+						"trigger": "manual",
+						"weight": 1,
+						"default": false,
+						"show": true,
+						"enable": false,
+						"runtimeMs": 1000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "healing-kit"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "healing-complete",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Make a Healing Kit first, then click Cure to help the bear.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-unlocked"
+											},
+											"distance": "far"
+										},
+										"type": "exists"
+									}
+								],
+								"type": "enable"
+							},
+							{
+								"hint": "Bear healed. Job done.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "healing-complete"
+											},
+											"distance": "far"
+										},
+										"type": "exists"
+									}
+								],
+								"type": "disable"
+							}
+						]
+					}
+				]
+			},
+			"lsmmu2z0mjxy0fennzfk2p27": {
+				"uid": "lsmmu2z0mjxy0fennzfk2p27",
+				"title": "Bed Planks",
+				"description": "Drop onto another plank to build a guest bed. Two planks also build the Loom.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"qud54xyf49cxjosjci8qos91"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "qnq9ozf02kcos7yx12kuue6z"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"lumber-camp": {
+				"uid": "lumber-camp",
+				"title": "Lumber Camp",
+				"description": "Three seconds of forestry. The tree would like a word.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"lumber-camp"
+					]
+				},
+				"maxQueueSize": 3,
+				"lines": [
+					{
+						"uid": "demo-lumber-supply",
+						"title": "Politely ask a tree for wood",
+						"description": "Three seconds of forestry. The tree would like a word.",
+						"artwork": "wood",
+						"trigger": "manual",
+						"default": true,
+						"weight": 1,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 3000,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "wood",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"lumber-plan": {
+				"uid": "lumber-plan",
+				"title": "Lumber Camp Blueprint",
+				"description": "Plans for a camp dedicated to turning nearby trees into a reliable supply of wood. Forestry, with fewer meetings.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"blueprint",
+						"lumber-camp"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"lypnthu2englrpiffxrq97zw": {
+				"uid": "lypnthu2englrpiffxrq97zw",
+				"title": "Pillow with a Secret",
+				"description": "The coins are inside. A needle could sew the pillow shut.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"qbjp1x12zhgfmvppb4syuatk"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"m1giwc789m5v627nmzvkpbiu": {
+				"uid": "m1giwc789m5v627nmzvkpbiu",
+				"title": "Woodland Tree",
+				"description": "Click to gather two logs. The woodland grows back; take only what your workshops need.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"xx0cuauhcb24ircbz45748x3"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "d083mnds79opl7qxf3jb92z5",
+						"title": "Gather two logs",
+						"artwork": "hzgy418nxmqmapwtgw8yfit9",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 2500,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "h2w7v58h7se2hpylq9k8jfm3",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Use or send away some of the existing supplies first.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "h2w7v58h7se2hpylq9k8jfm3"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 6
+									}
+								],
+								"type": "disable"
+							}
+						]
+					}
+				]
+			},
+			"m2vyde4ms688cb0nht5fse6p": {
+				"uid": "m2vyde4ms688cb0nht5fse6p",
+				"title": "Extinguished Fire Ring",
+				"description": "The campfire has burned out. The stones stay; the firewood is gone.",
+				"keywords": "homepage home demo campfire",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"embers"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"medicine-jar": {
+				"uid": "medicine-jar",
+				"title": "Medicine Jar",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"medicine-jar"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"n31j5lvwmiwct63x5ce2c54n": {
+				"uid": "n31j5lvwmiwct63x5ce2c54n",
+				"title": "Prepared Campfire",
+				"description": "The wood is ready. Drop Flint and Steel onto it to start the fire.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"campfire"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"nmti3cz4jf1q6p25qg5tjmt6": {
+				"uid": "nmti3cz4jf1q6p25qg5tjmt6",
+				"title": "Safely Sewn Pillow",
+				"description": "Perfectly secure. Give it to the puppy for a second opinion.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"cgstb9cjdhsexkntx84eo38o"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "qbv2klas87hu7auweh5evbf9"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "tep897ki7dxw393zs4ad55f2"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ow8akld4d75sswi5wgkbcl25": {
+				"uid": "ow8akld4d75sswi5wgkbcl25",
+				"title": "Candle Wax",
+				"description": "Drop a wick onto this wax to make an unlit candle.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"z1pya02t17lubxl4q8uvdjca"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"paper": {
+				"uid": "paper",
+				"title": "Paper - Tier 1",
+				"description": "Civilization runs on wood, stone, and paperwork. Mostly paperwork. Blueprints, notes, and better ideas all need somewhere to be written.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"paper"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "burning-campfire"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "ash",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"prcez577by3m5hi6u4v7pe4m": {
+				"uid": "prcez577by3m5hi6u4v7pe4m",
+				"title": "Woodland Beehive",
+				"description": "Click to collect beeswax for candles. Please leave the bees their house.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"moawlkbazpdtbr6wbx2m9pn0"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "ixkoll4gvdwmccpilib69hkz",
+						"title": "Collect beeswax",
+						"artwork": "z1pya02t17lubxl4q8uvdjca",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 3000,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "ow8akld4d75sswi5wgkbcl25",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Use or send away some of the existing supplies first.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "ow8akld4d75sswi5wgkbcl25"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 3
+									}
+								],
+								"type": "disable"
+							}
+						]
+					}
+				]
+			},
+			"puppy-with-fawn": {
+				"uid": "puppy-with-fawn",
+				"title": "Beagle Puppy With Fawn",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"puppy-with-fawn"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"puppy": {
+				"uid": "puppy",
+				"title": "Beagle Puppy",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"puppy"
+					]
+				},
+				"units": {
+					"amount": 1
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "fawn"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "puppy-with-fawn"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"q9p2cb9pczxujhrm7vmjan4o": {
+				"uid": "q9p2cb9pczxujhrm7vmjan4o",
+				"title": "Restless Guest",
+				"description": "Drop onto a guest bed. A teddy bear makes all the difference. This guest sometimes wanders.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ms4my3ojmzkbsr9e231z5vne"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "ryajbc1rounp4t93arnnljo3"
+					},
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "cmuyqd2cceboajekqutu9t2c"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "zqo0xkeplk09t3q0d9t9wy2p"
+					}
+				],
+				"interval": {
+					"intervalMs": 8000
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "t8lp4q6baa1lwv963wkrf2rg",
+						"title": "Look for a comfortable bed",
+						"artwork": "ms4my3ojmzkbsr9e231z5vne",
+						"trigger": "clock-interval",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "move",
+												"distance": "close",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"qbv2klas87hu7auweh5evbf9": {
+				"uid": "qbv2klas87hu7auweh5evbf9",
+				"title": "Curious Puppy",
+				"description": "Looks trustworthy. Probably likes pillows.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"puppy"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"qnq9ozf02kcos7yx12kuue6z": {
+				"uid": "qnq9ozf02kcos7yx12kuue6z",
+				"title": "Empty Guest Bed",
+				"description": "A ghost without a teddy bear gets restless and escapes after 18 seconds. Add a teddy first.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"n07vraiq1xtud698apyawsd0"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"qo5hsoqmfmud38gjgqnproro": {
+				"uid": "qo5hsoqmfmud38gjgqnproro",
+				"title": "Soft Yarn",
+				"description": "Drop onto another ball of yarn to weave cloth. Use cloth for teddy bears or candle wicks.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"lve385wg0a74ayd5278jlwre"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "qo5hsoqmfmud38gjgqnproro"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "sn4ym5arwf19ujn6vm2bv842"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"r71h9hunog2bxw9yh1frfmcd": {
+				"uid": "r71h9hunog2bxw9yh1frfmcd",
+				"title": "Warm Campfire",
+				"description": "A warm little campfire. Burns for three seconds, then leaves ash and an extinguished fire ring.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"burning-campfire"
+					]
+				},
+				"lifetime": {
+					"durationMs": 3000,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "fm7nh3vi6p8cxuw52mxwzftm",
+						"title": "Burn out",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "m2vyde4ms688cb0nht5fse6p",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "ud0z5g5c8cda6wsl9tk9o9mk",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"ryajbc1rounp4t93arnnljo3": {
+				"uid": "ryajbc1rounp4t93arnnljo3",
+				"title": "Restless Guest in Bed",
+				"description": "This guest will escape in 18 seconds. Bring a teddy bear before it wakes up.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"i11pavk7k0sccgnwb0bup23f"
+					]
+				},
+				"lifetime": {
+					"durationMs": 18000,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "b83f32b9pa1e90lwmrgvrdin",
+						"title": "Escape the lonely bed",
+						"artwork": "ms4my3ojmzkbsr9e231z5vne",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "qnq9ozf02kcos7yx12kuue6z",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "q9p2cb9pczxujhrm7vmjan4o",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"s7lrf44cltn5d438vsoa7vt6": {
+				"uid": "s7lrf44cltn5d438vsoa7vt6",
+				"title": "Woodland Toy Sheep",
+				"description": "A tiny sheep from the opening gift. Drop it onto a happy guest to trade it for wool.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"byr9fvv3uqe1krtmca94sgsw"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "zqo0xkeplk09t3q0d9t9wy2p"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "cghr4y1g4r9wu4o3bothgcmj",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "keep"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"scissors": {
+				"uid": "scissors",
+				"title": "Scissors",
+				"description": "For wool, paper, bristles, and several things that absolutely did not ask for a haircut.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"scissors"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "dirty-brush"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "dirty-scissors",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "trimmed-dirty-brush"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"sn4ym5arwf19ujn6vm2bv842": {
+				"uid": "sn4ym5arwf19ujn6vm2bv842",
+				"title": "Guestroom Cloth",
+				"description": "Drop wool here to sew a teddy bear. Scissors turn this cloth into two wicks.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"z6sn7h8jwpww0njb3jzcc0id"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"stone-plan": {
+				"uid": "stone-plan",
+				"title": "Stonemason Camp Blueprint",
+				"description": "Plans for making stone somebody's full-time problem. Heavy work, solid results.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"blueprint",
+						"stonemason-camp"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"stone": {
+				"uid": "stone",
+				"title": "Stone - Tier 1",
+				"description": "Heavy, stubborn, useful. Civilization likes to pretend stone becomes architecture through planning rather than lifting.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"stone"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"stonemason-camp": {
+				"uid": "stonemason-camp",
+				"title": "Stonemason Camp",
+				"description": "A determined stone. Ready for its next career.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"stonemason-camp"
+					]
+				},
+				"maxQueueSize": 3,
+				"lines": [
+					{
+						"uid": "demo-stone-supply",
+						"title": "Find a rock with ambition",
+						"description": "A determined stone. Ready for its next career.",
+						"artwork": "stone",
+						"trigger": "manual",
+						"default": true,
+						"weight": 1,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 4000,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "stone",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"tep897ki7dxw393zs4ad55f2": {
+				"uid": "tep897ki7dxw393zs4ad55f2",
+				"title": "Puppy Tearing a Pillow",
+				"description": "Two seconds of enthusiastic destruction. Then a perfectly innocent puppy, cotton wool and two coins.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"eh7x6l2z4jpc43wzxig4zsc0"
+					]
+				},
+				"lifetime": {
+					"durationMs": 2000,
+					"enable": true,
+					"rules": []
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "vmfd704jvuyc8opclp9sauvg",
+						"title": "Finish tearing the pillow",
+						"description": "Return to an innocent puppy and leave the pillow stuffing and coins behind.",
+						"trigger": "item-termination",
+						"terminationCause": "expired",
+						"weight": 1,
+						"default": false,
+						"show": false,
+						"enable": true,
+						"runtimeMs": 0,
+						"input": [],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "qbv2klas87hu7auweh5evbf9",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "ywkzczx3u03bbd0epskakt1n",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											},
+											{
+												"type": "item",
+												"itemUid": "ldepd31bi8694p7z05oawntb",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"toe7sz9rc0eetf2gn2x196zc": {
+				"uid": "toe7sz9rc0eetf2gn2x196zc",
+				"title": "Empty Guest Lantern",
+				"description": "Drop a burning candle here. Send the finished lantern to the Ghost Inn.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"y7mpu8iblvzb8ybvc6u5ljqb"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"trimmed-dirty-brush": {
+				"uid": "trimmed-dirty-brush",
+				"title": "Trimmed Dirty Scrubbing Brush",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"trimmed-dirty-brush"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"u5ahvw3eiii0svsotol76vlm": {
+				"uid": "u5ahvw3eiii0svsotol76vlm",
+				"title": "Loom Plans",
+				"description": "Click with two planks nearby to build the Loom. Building consumes these plans.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"tk77kp9805k5qpy3ndx3e4n0",
+						"vzrehnyp64dwd27b34o44h79"
+					]
+				},
+				"units": {
+					"amount": 1
+				},
+				"maxQueueSize": 1,
+				"lines": [
+					{
+						"uid": "mty2jjz9aqswrkgalwuoygmx",
+						"title": "Build the Loom",
+						"artwork": "tk77kp9805k5qpy3ndx3e4n0",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 5000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "lsmmu2z0mjxy0fennzfk2p27"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 2,
+									"max": 2
+								}
+							},
+							{
+								"units": {
+									"cost": 1,
+									"from": "self"
+								},
+								"type": "units",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "u5ahvw3eiii0svsotol76vlm"
+									},
+									"distance": "self"
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "wcvyartk4ovnb7jnle6mr76h",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"ud0z5g5c8cda6wsl9tk9o9mk": {
+				"uid": "ud0z5g5c8cda6wsl9tk9o9mk",
+				"title": "Campfire Ash",
+				"description": "The fire is out. A little ash is all that is left of the wood.",
+				"keywords": "homepage home demo campfire",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ash"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ur4yte8at9kw8gvn6mnl7yvw": {
+				"uid": "ur4yte8at9kw8gvn6mnl7yvw",
+				"title": "Guest Lantern",
+				"description": "Drop onto the dark treasury chest to reveal its lock. The lantern survives.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"yj9xjziaun0eh1pkgszvjram"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "x6eunzy161cvuvpfgzlyigku"
+						},
+						"action": "use",
+						"effect": "replace",
+						"result": "bkfdzuejije3s3w2zebli81g"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"vn0zx5ux88l44xfrn0wab4zj": {
+				"uid": "vn0zx5ux88l44xfrn0wab4zj",
+				"title": "Enchanted Inn Loom",
+				"description": "Click with wool nearby to spin four balls of yarn in three seconds. Cloth, toys and candles become much easier.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"yzx6kstg9vxurmf7hi0xqobe"
+					]
+				},
+				"maxQueueSize": 2,
+				"lines": [
+					{
+						"uid": "wbjdy44vmzpsghs5dcm7u5i9",
+						"title": "Spin four balls of yarn",
+						"artwork": "lve385wg0a74ayd5278jlwre",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 3000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "qo5hsoqmfmud38gjgqnproro",
+												"quantity": {
+													"min": 4,
+													"max": 4
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Use or send away some of the existing supplies first.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qo5hsoqmfmud38gjgqnproro"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 8
+									}
+								],
+								"type": "disable"
+							}
+						]
+					}
+				]
+			},
+			"water-bucket": {
+				"uid": "water-bucket",
+				"title": "Bucket with Water",
+				"description": "Everybody needs to drink.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"water-bucket"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "empty-well"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "empty-bucket",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "well-with-water-bucket"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"wcvyartk4ovnb7jnle6mr76h": {
+				"uid": "wcvyartk4ovnb7jnle6mr76h",
+				"title": "Inn Loom",
+				"description": "Click with wool nearby to spin two balls of yarn. Merge two balls into cloth.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"tk77kp9805k5qpy3ndx3e4n0"
+					]
+				},
+				"maxQueueSize": 2,
+				"lines": [
+					{
+						"uid": "x088ju52r0yxtwaii8xb060o",
+						"title": "Spin two balls of yarn",
+						"artwork": "lve385wg0a74ayd5278jlwre",
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"runtimeMs": 5000,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "cghr4y1g4r9wu4o3bothgcmj"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "qo5hsoqmfmud38gjgqnproro",
+												"quantity": {
+													"min": 2,
+													"max": 2
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": [
+							{
+								"hint": "Use or send away some of the existing supplies first.",
+								"when": [
+									{
+										"query": {
+											"selector": {
+												"type": "item",
+												"itemUid": "qo5hsoqmfmud38gjgqnproro"
+											},
+											"distance": "far"
+										},
+										"type": "range",
+										"min": 6
+									}
+								],
+								"type": "disable"
+							}
+						]
+					}
+				]
+			},
+			"well-with-water-bucket": {
+				"uid": "well-with-water-bucket",
+				"title": "Empty Well With Water Bucket",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"well-with-water-bucket"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"wood": {
+				"uid": "wood",
+				"title": "Wood - Tier 1",
+				"description": "Freshly liberated from a tree. Basic, versatile, and destined to become almost everything before metal starts showing off.",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"wood"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"workshop": {
+				"uid": "workshop",
+				"title": "The Department of Good Intentions",
+				"description": "A tiny camp with a three-job queue and a deeply optimistic planning department. Turn a few loose supplies into somewhere to begin.",
+				"ui": "default",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"workshop"
+					]
+				},
+				"maxQueueSize": 3,
+				"lines": [
+					{
+						"uid": "production-lumber-plan",
+						"title": "A respectable excuse to chop trees",
+						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
+						"artwork": "lumber-camp",
+						"runtimeMs": 3000,
+						"trigger": "manual",
+						"weight": 1,
+						"default": true,
+						"show": true,
+						"enable": true,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "paper"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "wood"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "lumber-plan",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					},
+					{
+						"uid": "production-stone-plan",
+						"title": "Give that rock a day job",
+						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
+						"artwork": "stonemason-camp",
+						"runtimeMs": 4000,
+						"trigger": "manual",
+						"weight": 1,
+						"default": false,
+						"show": true,
+						"enable": true,
+						"input": [
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "paper"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							},
+							{
+								"type": "materials",
+								"query": {
+									"selector": {
+										"type": "item",
+										"itemUid": "stone"
+									},
+									"distance": "far"
+								},
+								"mode": "consume",
+								"quantity": {
+									"min": 1,
+									"max": 1
+								}
+							}
+						],
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "stone-plan",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"rules": []
+					}
+				]
+			},
+			"x6eunzy161cvuvpfgzlyigku": {
+				"uid": "x6eunzy161cvuvpfgzlyigku",
+				"title": "Dark Treasury Chest",
+				"description": "Illuminate with a lantern before using the Inn Treasury Key. Its opening gift is guaranteed.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"mufs149m7ychjiwi093hqctp",
+						"y7mpu8iblvzb8ybvc6u5ljqb"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"x6imb22ns8s9hz6w0j15ffjp": {
+				"uid": "x6imb22ns8s9hz6w0j15ffjp",
+				"title": "Empty Fire Ring",
+				"description": "This stone circle needs chopped firewood before it can be lit.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"embers"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"xsble6k1kybumex6ffmtmowu": {
+				"uid": "xsble6k1kybumex6ffmtmowu",
+				"title": "Guest Teddy Bear",
+				"description": "Drop onto an empty guest bed. A ghost with a teddy bear stays for the night.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"rq4w315fmv5fypqls9r7pwkg"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "qnq9ozf02kcos7yx12kuue6z"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "cmuyqd2cceboajekqutu9t2c"
+					},
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "ryajbc1rounp4t93arnnljo3"
+						},
+						"action": "consume",
+						"outcome": [
+							{
+								"weight": 1,
+								"rules": [],
+								"roll": [
+									{
+										"type": "guaranteed",
+										"outcome": [
+											{
+												"type": "item",
+												"itemUid": "iz7ee22yfrvuv7r4eaay4p6r",
+												"quantity": {
+													"min": 1,
+													"max": 1
+												},
+												"placement": "drop",
+												"rules": []
+											}
+										]
+									}
+								]
+							}
+						],
+						"effect": "replace",
+						"result": "zqo0xkeplk09t3q0d9t9wy2p"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"yeiapq3xzvi13mid2c1tl0ce": {
+				"uid": "yeiapq3xzvi13mid2c1tl0ce",
+				"title": "Burning Guest Candle",
+				"description": "Drop into an empty lantern. Keep the flame away from your guests' bedding.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"l6og7znbj6ajccytlsqq5inm"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "toe7sz9rc0eetf2gn2x196zc"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "ur4yte8at9kw8gvn6mnl7yvw"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"ywkzczx3u03bbd0epskakt1n": {
+				"uid": "ywkzczx3u03bbd0epskakt1n",
+				"title": "Pillow Fluff",
+				"description": "The pillow has been professionally dismantled. By a puppy.",
+				"keywords": "homepage home demo puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"fhhxmuy75p5rikp1cnagmpgv"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"zbbqibkd1lwabrdebjlfl194": {
+				"uid": "zbbqibkd1lwabrdebjlfl194",
+				"title": "Camp Flint and Steel",
+				"description": "Drop onto a prepared campfire to light it. The flint stays yours.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"flint-and-steel"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "n31j5lvwmiwct63x5ce2c54n"
+						},
+						"action": "use",
+						"effect": "replace",
+						"result": "r71h9hunog2bxw9yh1frfmcd"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"zdiftp3pubszy1653s4uw15u": {
+				"uid": "zdiftp3pubszy1653s4uw15u",
+				"title": "Chopped Firewood",
+				"description": "Drop onto the empty stone fire ring to prepare a campfire.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"firewood"
+					]
+				},
+				"merge": [
+					{
+						"target": {
+							"type": "item",
+							"itemUid": "x6imb22ns8s9hz6w0j15ffjp"
+						},
+						"action": "consume",
+						"effect": "replace",
+						"result": "n31j5lvwmiwct63x5ce2c54n"
+					}
+				],
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"zoc0wtgn18a9cvfeky41caz0": {
+				"uid": "zoc0wtgn18a9cvfeky41caz0",
+				"title": "Secret Pillow",
+				"description": "A soft place to hide some loose change.",
+				"keywords": "homepage home demo campfire puppy secret",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"ztbonhywedoqgmicl8cs9s17"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			},
+			"zqo0xkeplk09t3q0d9t9wy2p": {
+				"uid": "zqo0xkeplk09t3q0d9t9wy2p",
+				"title": "Happy Overnight Guest",
+				"description": "A book, a bed and a teddy bear. This guest is staying, and has left you a small key.",
+				"keywords": "ghost inn gameplay",
+				"ui": "simple",
+				"artwork": {
+					"scale": 1,
+					"default": [
+						"snboherwjymr0kl3jgelidmc"
+					]
+				},
+				"maxQueueSize": 1,
+				"lines": []
+			}
+		}
+	},
+	"resources": [
+		{
+			"uid": "0bc876479331409380708f51",
+			"type": "artwork",
+			"title": "Bread Basket"
+		},
+		{
+			"uid": "17e1939451e24bb9af347a78",
+			"type": "artwork",
+			"title": "world-architect"
+		},
+		{
+			"uid": "2a1c7450664d4465ac60ac0f",
+			"type": "artwork",
+			"title": "world-treasure-chest"
+		},
+		{
+			"uid": "3310e956edbc4f6c87c7ad78",
+			"type": "artwork",
+			"title": "Bakery"
+		},
+		{
+			"uid": "3fde17f645b9404e917d5cfb",
+			"type": "artwork",
+			"title": "world-leprechaun"
+		},
+		{
+			"uid": "5706b2ac743546dbafe9cf22",
+			"type": "artwork",
+			"title": "world-haunted-castle"
+		},
+		{
+			"uid": "ace6be400e7c412eb9bb1043",
+			"type": "artwork",
+			"title": "Grain Field"
+		},
+		{
+			"uid": "acm3g6wxh3r03zlpd0mq0p2q",
+			"type": "artwork",
+			"title": "world-lantern"
+		},
+		{
+			"uid": "amzm63anpq97sy93zwla8bpt",
+			"type": "artwork",
+			"title": "world-bear-chased-by-bees"
+		},
+		{
+			"uid": "ash",
+			"type": "artwork",
+			"title": "Ash"
+		},
+		{
+			"uid": "auvvtiop2y0rfkfi799ss4tw",
+			"type": "artwork",
+			"title": "world-pig"
+		},
+		{
+			"uid": "b672rs5zmz50cvosi6o7uqzl",
+			"type": "artwork",
+			"title": "world-jack-o-lantern"
+		},
+		{
+			"uid": "b7ug0znyqhbyvfjm2jw817f8",
+			"type": "artwork",
+			"title": "world-magic-forge"
+		},
+		{
+			"uid": "b8317e316f3a4bf4862b881f",
+			"type": "artwork",
+			"title": "world-clay-deposit"
+		},
+		{
+			"uid": "bbfzpz7fy46tmir2yy15da5q",
+			"type": "artwork",
+			"title": "Unlit Candle"
+		},
+		{
+			"uid": "bj6emix0b07pjmopat3e4a1u",
+			"type": "artwork",
+			"title": "Trade Portal"
+		},
+		{
+			"uid": "blueprint",
+			"type": "artwork",
+			"title": "Blueprint"
+		},
+		{
+			"uid": "bqszid0gqi6eibro4rxbjp3l",
+			"type": "artwork",
+			"title": "world-goose"
+		},
+		{
+			"uid": "bristles",
+			"type": "artwork",
+			"title": "Bristles"
+		},
+		{
+			"uid": "brush",
+			"type": "artwork",
+			"title": "Brush"
+		},
+		{
+			"uid": "burning-campfire",
+			"type": "artwork",
+			"title": "Burning Campfire"
+		},
+		{
+			"uid": "byr9fvv3uqe1krtmca94sgsw",
+			"type": "artwork",
+			"title": "Toy Sheep"
+		},
+		{
+			"uid": "c4q0a0yvc8t1xnvfaqfaom7i",
+			"type": "artwork",
+			"title": "world-industrial-portal"
+		},
+		{
+			"uid": "c76aeaa882d54ce49a0f7481",
+			"type": "artwork",
+			"title": "world-coal-deposit"
+		},
+		{
+			"uid": "campfire",
+			"type": "artwork",
+			"title": "Campfire"
+		},
+		{
+			"uid": "ccb4888d221d4777a9f7ad62",
+			"type": "artwork",
+			"title": "world-stone-deposit"
+		},
+		{
+			"uid": "cgstb9cjdhsexkntx84eo38o",
+			"type": "artwork",
+			"title": "Sewn Pillow With Coins"
+		},
+		{
+			"uid": "cotton-fabric",
+			"type": "artwork",
+			"title": "Cotton Fabric"
+		},
+		{
+			"uid": "d001yrjh513oop7wixaf4c52",
+			"type": "artwork",
+			"title": "Vegetable Farm"
+		},
+		{
+			"uid": "dirty-brush",
+			"type": "artwork",
+			"title": "Dirty Brush"
+		},
+		{
+			"uid": "dirty-scissors",
+			"type": "artwork",
+			"title": "Dirty Scissors"
+		},
+		{
+			"uid": "e3o19o4sgghh0oiqs2hng50i",
+			"type": "artwork",
+			"title": "world-workshop-portal"
+		},
+		{
+			"uid": "ef1bb8117a4141a186f62ca5",
+			"type": "artwork",
+			"title": "world-sand-deposit"
+		},
+		{
+			"uid": "eh7x6l2z4jpc43wzxig4zsc0",
+			"type": "artwork",
+			"title": "Beagle Puppy Tearing Pillow With Coins"
+		},
+		{
+			"uid": "embers",
+			"type": "artwork",
+			"title": "Embers"
+		},
+		{
+			"uid": "empty-bucket",
+			"type": "artwork",
+			"title": "Empty Bucket"
+		},
+		{
+			"uid": "empty-well",
+			"type": "artwork",
+			"title": "Empty Well"
+		},
+		{
+			"uid": "f6we97er19p92doqfom7j3ao",
+			"type": "artwork",
+			"title": "Homeland Portal"
+		},
+		{
+			"uid": "fa7ht9ovlu9pyy35wia7npvk",
+			"type": "artwork",
+			"title": "world-gem-mine"
+		},
+		{
+			"uid": "fawn",
+			"type": "artwork",
+			"title": "Fawn"
+		},
+		{
+			"uid": "fcc33a003a2744e4877ebdde",
+			"type": "artwork",
+			"title": "Windmill"
+		},
+		{
+			"uid": "fhhxmuy75p5rikp1cnagmpgv",
+			"type": "artwork",
+			"title": "Cotton Wool"
+		},
+		{
+			"uid": "firewood",
+			"type": "artwork",
+			"title": "Firewood"
+		},
+		{
+			"uid": "flame",
+			"type": "artwork",
+			"title": "Flame"
+		},
+		{
+			"uid": "flint-and-steel",
+			"type": "artwork",
+			"title": "Flint And Steel"
+		},
+		{
+			"uid": "gkvdtd3ihxqm96a5qy9v1tyt",
+			"type": "artwork",
+			"title": "world-sheep"
+		},
+		{
+			"uid": "h2wm2og3o31bsbj1khaltu8m",
+			"type": "artwork",
+			"title": "Wick"
+		},
+		{
+			"uid": "hblg6c0kfxdgee9sje6v18jd",
+			"type": "artwork",
+			"title": "world-homeland-portal"
+		},
+		{
+			"uid": "healing-kit",
+			"type": "artwork",
+			"title": "Healing Kit"
+		},
+		{
+			"uid": "hgpfnrpfnmc8cnzmrjkrbk9s",
+			"type": "artwork",
+			"title": "Vegetable Farm"
+		},
+		{
+			"uid": "house",
+			"type": "artwork",
+			"title": "House"
+		},
+		{
+			"uid": "hp8y6dd1q3x354a9ful2as58",
+			"type": "artwork",
+			"title": "Key T1"
+		},
+		{
+			"uid": "hzgy418nxmqmapwtgw8yfit9",
+			"type": "artwork",
+			"title": "Wood T1"
+		},
+		{
+			"uid": "i11pavk7k0sccgnwb0bup23f",
+			"type": "artwork",
+			"title": "Haunted Empty Bed T1"
+		},
+		{
+			"uid": "iba83i07gzmwm0f2bow4tqj5",
+			"type": "artwork",
+			"title": "Carpenter"
+		},
+		{
+			"uid": "il95imeuc8wxke70hp7svo3i",
+			"type": "artwork",
+			"title": "world-forest-portal"
+		},
+		{
+			"uid": "iw6jzk1kk4m9npr3xn8rxsbo",
+			"type": "artwork",
+			"title": "world-ghost"
+		},
+		{
+			"uid": "iwqckw906w8sowfq4c8bvr64",
+			"type": "artwork",
+			"title": "world-sunflowers"
+		},
+		{
+			"uid": "j3ywlmae16dntd8eorwe4hx0",
+			"type": "artwork",
+			"title": "world-puppy-with-fawn"
+		},
+		{
+			"uid": "j8sq5r8nw0o1phxxundp9zyt",
+			"type": "artwork",
+			"title": "world-unicorn"
+		},
+		{
+			"uid": "jluxatxidyrx8d9ghvc6q4z2",
+			"type": "artwork",
+			"title": "Quill"
+		},
+		{
+			"uid": "jpny4oznvr197ywj959zoufe",
+			"type": "artwork",
+			"title": "Wool"
+		},
+		{
+			"uid": "jrrve1f0i88d6ouliwp01bjx",
+			"type": "artwork",
+			"title": "world-bear"
+		},
+		{
+			"uid": "jvm4risnnw7toddpw3tx98ah",
+			"type": "artwork",
+			"title": "Axe"
+		},
+		{
+			"uid": "kisl2z6ylp60ao5ygnizzch3",
+			"type": "artwork",
+			"title": "animal-corrupted"
+		},
+		{
+			"uid": "l6og7znbj6ajccytlsqq5inm",
+			"type": "artwork",
+			"title": "Candle"
+		},
+		{
+			"uid": "ldhxs3csnbls8ubrqs5cvb6o",
+			"type": "artwork",
+			"title": "world-well-fed-beagle"
+		},
+		{
+			"uid": "lfremwucpzdqirzs3558ufhr",
+			"type": "artwork",
+			"title": "world-dirty-pig"
+		},
+		{
+			"uid": "lky7ugpvw7jg8tw2mdediywh",
+			"type": "artwork",
+			"title": "world-cow"
+		},
+		{
+			"uid": "lumber-camp",
+			"type": "artwork",
+			"title": "Lumber Camp"
+		},
+		{
+			"uid": "lv0z0n0xhf1wtiqyhe6s436c",
+			"type": "artwork",
+			"title": "world-corn"
+		},
+		{
+			"uid": "lve385wg0a74ayd5278jlwre",
+			"type": "artwork",
+			"title": "Yarn"
+		},
+		{
+			"uid": "m8wp6s7o1lklr74xh50q8ez5",
+			"type": "artwork",
+			"title": "Farmland Portal"
+		},
+		{
+			"uid": "medicine-jar",
+			"type": "artwork",
+			"title": "Medicine Jar"
+		},
+		{
+			"uid": "moawlkbazpdtbr6wbx2m9pn0",
+			"type": "artwork",
+			"title": "Beehive"
+		},
+		{
+			"uid": "mpwfxuqzbbqhrrn8ohc0qgak",
+			"type": "artwork",
+			"title": "world-british-shorthair"
+		},
+		{
+			"uid": "mr57o401i5f68ncmbph3i7dn",
+			"type": "artwork",
+			"title": "world-bio-waste"
+		},
+		{
+			"uid": "ms4my3ojmzkbsr9e231z5vne",
+			"type": "artwork",
+			"title": "Ghost"
+		},
+		{
+			"uid": "mufs149m7ychjiwi093hqctp",
+			"type": "artwork",
+			"title": "Treasure Chest T2"
+		},
+		{
+			"uid": "n07vraiq1xtud698apyawsd0",
+			"type": "artwork",
+			"title": "Empty Bed T1"
+		},
+		{
+			"uid": "n172xrdxlfrmymkk11enf7by",
+			"type": "artwork",
+			"title": "Scissors"
+		},
+		{
+			"uid": "n7aumsa3a5b5szsib0apr3or",
+			"type": "artwork",
+			"title": "world-mining-portal"
+		},
+		{
+			"uid": "n9bwn5p1z5alveh9q3ihkqlw",
+			"type": "artwork",
+			"title": "world-house"
+		},
+		{
+			"uid": "nb4wfpwi2xnl7g4rfguxhpt5",
+			"type": "artwork",
+			"title": "world-grapes"
+		},
+		{
+			"uid": "nbils2jbsp9104yjpttnui4v",
+			"type": "artwork",
+			"title": "world-golden-goose"
+		},
+		{
+			"uid": "o113ms6anbhn14xsk96qjngb",
+			"type": "artwork",
+			"title": "world-packed-tent"
+		},
+		{
+			"uid": "o5dvr1hsfe14gpaketywnsp3",
+			"type": "artwork",
+			"title": "Food Market"
+		},
+		{
+			"uid": "oj2b1l56u63v3aoyk40ltr96",
+			"type": "artwork",
+			"title": "world-lit-carved-pumpkin"
+		},
+		{
+			"uid": "p6na0jakj6ly5t8n8q8k8lyj",
+			"type": "artwork",
+			"title": "Needle"
+		},
+		{
+			"uid": "paper",
+			"type": "artwork",
+			"title": "Paper"
+		},
+		{
+			"uid": "puppy-with-fawn",
+			"type": "artwork",
+			"title": "Beagle Puppy With Fawn"
+		},
+		{
+			"uid": "puppy",
+			"type": "artwork",
+			"title": "Beagle Puppy"
+		},
+		{
+			"uid": "q8uebke7ojmf4rnfj9a8bsuv",
+			"type": "artwork",
+			"title": "world-faith-cow"
+		},
+		{
+			"uid": "qbjp1x12zhgfmvppb4syuatk",
+			"type": "artwork",
+			"title": "Pillow With Coins"
+		},
+		{
+			"uid": "qourb40ah1634ub0w9xmicue",
+			"type": "artwork",
+			"title": "Coin"
+		},
+		{
+			"uid": "qud54xyf49cxjosjci8qos91",
+			"type": "artwork",
+			"title": "Planks"
+		},
+		{
+			"uid": "rq4w315fmv5fypqls9r7pwkg",
+			"type": "artwork",
+			"title": "Teddy Bear"
+		},
+		{
+			"uid": "rqn6i0bnkkox2uu27m06dcjh",
+			"type": "artwork",
+			"title": "animal"
+		},
+		{
+			"uid": "s54cc2j8ebidupr75mx3cebi",
+			"type": "artwork",
+			"title": "world-beagle"
+		},
+		{
+			"uid": "scissors",
+			"type": "artwork",
+			"title": "Scissors"
+		},
+		{
+			"uid": "ski4atgvci2dfjw8jdjlvrcj",
+			"type": "artwork",
+			"title": "world-well-fed-wolf"
+		},
+		{
+			"uid": "snboherwjymr0kl3jgelidmc",
+			"type": "artwork",
+			"title": "Haunted Bed With Teddy Bear"
+		},
+		{
+			"uid": "stone",
+			"type": "artwork",
+			"title": "Stone"
+		},
+		{
+			"uid": "stonemason-camp",
+			"type": "artwork",
+			"title": "Stonemason Camp"
+		},
+		{
+			"uid": "svdp9jh1bebxypwt1zty9447",
+			"type": "artwork",
+			"title": "Haunted Castle"
+		},
+		{
+			"uid": "t7sy4ei11rpjftbclo5q92rl",
+			"type": "artwork",
+			"title": "world-flying-pig"
+		},
+		{
+			"uid": "teddy-bear",
+			"type": "artwork",
+			"title": "Teddy Bear"
+		},
+		{
+			"uid": "tk77kp9805k5qpy3ndx3e4n0",
+			"type": "artwork",
+			"title": "Weaver"
+		},
+		{
+			"uid": "tniwm277gse7lucm50zuz1t6",
+			"type": "artwork",
+			"title": "Honeyed Fruit Pancake With Cream"
+		},
+		{
+			"uid": "trimmed-dirty-brush",
+			"type": "artwork",
+			"title": "Trimmed Dirty Brush"
+		},
+		{
+			"uid": "tt0x830dfu469du8bj7frbc6",
+			"type": "artwork",
+			"title": "world-food-market"
+		},
+		{
+			"uid": "tt37wckashe8u95126o2xgmq",
+			"type": "artwork",
+			"title": "world-tree"
+		},
+		{
+			"uid": "tuweoiquiydib2pjnroegkc2",
+			"type": "artwork",
+			"title": "world-fighting-british-shorthairs"
+		},
+		{
+			"uid": "tzoce5ms6fh9imt0ue69dx5x",
+			"type": "artwork",
+			"title": "world-amethyst"
+		},
+		{
+			"uid": "u3ududdau6mv644frasrj78m",
+			"type": "artwork",
+			"title": "world-lit-base-camp"
+		},
+		{
+			"uid": "ujvtbs1hqq32mebs8mwxfhw1",
+			"type": "artwork",
+			"title": "agent-gear"
+		},
+		{
+			"uid": "us957f6sry36h5kclt9sthb0",
+			"type": "artwork",
+			"title": "world-wolf"
+		},
+		{
+			"uid": "uu6isy4hlz9jz9e4062q0jkv",
+			"type": "artwork",
+			"title": "Key T2"
+		},
+		{
+			"uid": "uxaz9eg7nvckhiyqmwbip29g",
+			"type": "artwork",
+			"title": "Forest Portal"
+		},
+		{
+			"uid": "uymwgfdazsz3wc2xwmo9k2e0",
+			"type": "artwork",
+			"title": "world-british-shorthair-shorn"
+		},
+		{
+			"uid": "vbda6m9wc6pgs4jql26wwd2r",
+			"type": "artwork",
+			"title": "Bed With Teddy Bear"
+		},
+		{
+			"uid": "vbl5npg14dly4ebo7f5b76b8",
+			"type": "artwork",
+			"title": "Magic Forge"
+		},
+		{
+			"uid": "vemlrk4m82r7hy5g25okfp9n",
+			"type": "artwork",
+			"title": "world-vegetable-farm"
+		},
+		{
+			"uid": "vtuybvgkyxlfbgo7w6otxhe9",
+			"type": "artwork",
+			"title": "Shorn Sheep"
+		},
+		{
+			"uid": "vzrehnyp64dwd27b34o44h79",
+			"type": "artwork",
+			"title": "Blueprint"
+		},
+		{
+			"uid": "w0zbiczqydszmykuseku4va7",
+			"type": "artwork",
+			"title": "world-chicken"
+		},
+		{
+			"uid": "w7zny3j9x0omojhpho2lhzbq",
+			"type": "artwork",
+			"title": "world-shorn-sheep"
+		},
+		{
+			"uid": "water-bucket",
+			"type": "artwork",
+			"title": "Water Bucket"
+		},
+		{
+			"uid": "well-with-water-bucket",
+			"type": "artwork",
+			"title": "Empty Well With Water Bucket"
+		},
+		{
+			"uid": "wkuv3gcfv74i2ridhjc90mag",
+			"type": "artwork",
+			"title": "world-pickaxe"
+		},
+		{
+			"uid": "wood",
+			"type": "artwork",
+			"title": "Wood"
+		},
+		{
+			"uid": "workshop",
+			"type": "artwork",
+			"title": "Workshop"
+		},
+		{
+			"uid": "wuhm1bcy9p1hb18zqb9p70f1",
+			"type": "artwork",
+			"title": "Food Portal"
+		},
+		{
+			"uid": "x1omocio8m2wimcr4osxfv8l",
+			"type": "artwork",
+			"title": "Food Market"
+		},
+		{
+			"uid": "xrrkmcl35f2g7xynbhr46q9j",
+			"type": "artwork",
+			"title": "world-amethyst-cow"
+		},
+		{
+			"uid": "xx0cuauhcb24ircbz45748x3",
+			"type": "artwork",
+			"title": "Tree"
+		},
+		{
+			"uid": "y7mpu8iblvzb8ybvc6u5ljqb",
+			"type": "artwork",
+			"title": "Empty Lantern"
+		},
+		{
+			"uid": "ygse9kz3jsph51dbw7m8lgz1",
+			"type": "artwork",
+			"title": "Sheep"
+		},
+		{
+			"uid": "yj9xjziaun0eh1pkgszvjram",
+			"type": "artwork",
+			"title": "Lantern"
+		},
+		{
+			"uid": "ypdheyh8hg86jodmql7bwoka",
+			"type": "artwork",
+			"title": "world-pumpkin"
+		},
+		{
+			"uid": "ypjcun0hc45xudmjs62lu3v8",
+			"type": "artwork",
+			"title": "Honeyed Fruit Pancake With Cream"
+		},
+		{
+			"uid": "yzx6kstg9vxurmf7hi0xqobe",
+			"type": "artwork",
+			"title": "Magic Textile Workshop"
+		},
+		{
+			"uid": "z07h2v8uvulczfrinhipb5u6",
+			"type": "artwork",
+			"title": "Magic Forge"
+		},
+		{
+			"uid": "z1pya02t17lubxl4q8uvdjca",
+			"type": "artwork",
+			"title": "Beeswax"
+		},
+		{
+			"uid": "z3ee3e8szptcvgr4yfjl4g61",
+			"type": "artwork",
+			"title": "world-beehive"
+		},
+		{
+			"uid": "z4i475pjqi6ux501yo2fdq4v",
+			"type": "artwork",
+			"title": "world-base-camp"
+		},
+		{
+			"uid": "z6sn7h8jwpww0njb3jzcc0id",
+			"type": "artwork",
+			"title": "Wool Cloth"
+		},
+		{
+			"uid": "ztbonhywedoqgmicl8cs9s17",
+			"type": "artwork",
+			"title": "Pillow"
+		},
+		{
+			"uid": "zv8rg1l94n9n07hg0v28qbmj",
+			"type": "artwork",
+			"title": "Flint And Steel"
+		},
+		{
+			"uid": "cc0evfod91i8b8wqfq3r57dp",
+			"type": "image",
+			"title": "Website Gameplay Preview"
+		},
+		{
+			"uid": "hero-image",
+			"type": "image",
+			"title": "hero"
+		},
+		{
+			"uid": "pb129z6dmgsf9uzjima30quh",
+			"type": "image",
+			"title": "Website Editor Preview"
+		},
+		{
+			"uid": "z1rvbj2vr16azqyht4pner6a",
+			"type": "image",
+			"title": "marek"
+		},
+		{
+			"uid": "apkai01c677b0y8mq57avdaw",
+			"type": "music",
+			"title": "The Tavern At The Crossroads 2"
+		},
+		{
+			"uid": "rqnaxq061p1er16aa7e8hpgx",
+			"type": "music",
+			"title": "Open Vowels"
+		}
+	],
+	"notes": {}
 }

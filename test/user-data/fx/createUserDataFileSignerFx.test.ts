@@ -154,12 +154,14 @@ it("binds accepted upload size to the signature and rejects files above 32MiB", 
 	).toBe("Failure");
 });
 
-it("reuses exact known Game objects for an hour without binding PUT to a previous save's size", async () => {
+it("reuses exact Game objects and project snapshots for an hour without binding prior byte lengths", async () => {
 	const signer = await createSignerFn();
 	for (const path of [
 		"game/saves/%2Fgame/current.serasave",
 		"game/saves/game/4-hour.serasave",
 		"game/preferences/sound.music.json",
+		"editor/projects/a/project.json",
+		"editor/projects/%2E%2E/project.json",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {
@@ -193,6 +195,12 @@ it("reuses exact known Game objects for an hour without binding PUT to a previou
 		"diagnostics/support.md.5",
 		"diagnostics/support.jsonl/extra",
 		"editor/projects/game/current.serasave",
+		"editor/projects/a/artwork/one.avif",
+		"editor/projects/a/project.json/extra",
+		"editor/projects/a/nested/project.json",
+		"editor/projects/a/other.json",
+		"editor/projects/project.json",
+		"other/projects/a/project.json",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {
@@ -217,6 +225,64 @@ it("reuses exact known Game objects for an hour without binding PUT to a previou
 				)
 			)._tag,
 		).toBe("Failure");
+	}
+});
+
+it("binds reusable project snapshot grants to exact account, path, method and Content-Type while lists stay short-lived", async () => {
+	const signer = await createSignerFn();
+	const path = "editor/projects/a/project.json";
+	const signatures = new Set<string>();
+	for (const action of [
+		"read",
+		"write",
+		"stat",
+		"remove",
+	] as const) {
+		const request =
+			action === "write"
+				? {
+						action,
+						path,
+						contentType: "application/json",
+					}
+				: {
+						action,
+						path,
+					};
+		const alice = await Effect.runPromise(signer.signFx("alice", request));
+		const bob = await Effect.runPromise(signer.signFx("bob", request));
+		const url = new URL(alice.url);
+		expect(url.pathname).toBe("/account-data/alice/editor/projects/a/project.json");
+		expect(new URL(bob.url).pathname).toBe("/account-data/bob/editor/projects/a/project.json");
+		expect(new URL(bob.url).searchParams.get("X-Amz-Signature")).not.toBe(
+			url.searchParams.get("X-Amz-Signature"),
+		);
+		expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
+		expect(alice.method).toBe(
+			{
+				read: "GET",
+				write: "PUT",
+				stat: "HEAD",
+				remove: "DELETE",
+			}[action],
+		);
+		if (action === "write")
+			expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host");
+		signatures.add(url.searchParams.get("X-Amz-Signature") ?? "");
+	}
+	expect(signatures.size).toBe(4);
+	for (const prefix of [
+		path,
+		"editor/projects/a/",
+		"editor/projects/",
+	]) {
+		const access = await Effect.runPromise(
+			signer.signFx("alice", {
+				action: "list",
+				path: prefix,
+			}),
+		);
+		expect(new URL(access.url).searchParams.get("X-Amz-Expires")).toBe("300");
 	}
 });
 

@@ -47,8 +47,8 @@ describe("filesystem Editor project deletion", () => {
 			).rejects.toThrow("not a currently blocked project");
 		}
 		await Effect.runPromise(repository.dismissInvalidProjectFx(duplicateRoot));
-		await expect(access(join(duplicateRoot, "game.json"))).resolves.toBeUndefined();
-		await expect(access(join(healthyRoot!, "game.json"))).resolves.toBeUndefined();
+		await expect(access(join(duplicateRoot, "project.json"))).resolves.toBeUndefined();
+		await expect(access(join(healthyRoot!, "project.json"))).resolves.toBeUndefined();
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
@@ -66,7 +66,7 @@ describe("filesystem Editor project deletion", () => {
 		const project = await harness.createProject(seed);
 		const root = await Effect.runPromise(seed.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed root missing.");
-		const manifest = join(root, "game.json");
+		const manifest = join(root, "project.json");
 		const original = await readFile(manifest, "utf8");
 		await harness.closeRepository(seed);
 		await writeFile(manifest, "{broken");

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { Effect, FileSystem } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -25,9 +25,7 @@ describe("incremental write admission", () => {
 	it("retains a readable exhausted revision and rejects the next Save before files or publication change", async () => {
 		const root = await harness.createExternalProject("revision-exhaustion");
 		const markerPath = join(root, "project.json");
-		const marker = GameProjectManifestSchema.parse(
-			JSON.parse(await readFile(markerPath, "utf8")),
-		);
+		const marker = ProjectSchema.parse(JSON.parse(await readFile(markerPath, "utf8")));
 		await writeFile(
 			markerPath,
 			JSON.stringify({
@@ -78,8 +76,6 @@ describe("incremental write admission", () => {
 		if (publication?.status !== "changed") throw new Error("Missing admitted publication.");
 		const targets = [
 			markerPath,
-			join(root, "items", "water.json"),
-			join(root, "game.json"),
 		];
 		const bytes = await Promise.all(targets.map((target) => readFile(target)));
 		writeFn.mockClear();
@@ -129,9 +125,7 @@ describe("incremental write admission", () => {
 			const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 			if (root === null) throw new Error("Project root missing.");
 			const files = [
-				"game.json",
 				"project.json",
-				"items/water.json",
 			];
 			const before = await Promise.all(files.map((file) => readFile(join(root, file))));
 			const water = requireConfigItem(project.config, "water");
@@ -193,6 +187,7 @@ describe("incremental write admission", () => {
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Project root missing.");
+		await Effect.runPromise(repository.awaitIdleFx);
 		const marker = await readFile(join(root, "project.json"));
 		await expect(
 			Effect.runPromise(

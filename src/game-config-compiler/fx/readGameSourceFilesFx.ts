@@ -1,19 +1,10 @@
 import { Effect, FileSystem, Path } from "effect";
 
 import { collectSourceFilesFx } from "~/game-config-source/fx/collectSourceFilesFx";
-import { readGameProjectManifestFx } from "~/game-config-source/fx/readGameProjectManifestFx";
-import { readGameProjectSchemaFx } from "~/game-config-source/fx/readGameProjectSchemaFx";
 import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFileFx";
-import {
-	GameProjectManifestFileName,
-	GameProjectSchemaFileName,
-} from "~/game-config-source/constant/GameProjectReference";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
-import { readRequiredGameProjectJsonFx } from "~/game-config-source/fx/readRequiredGameProjectJsonFx";
-import { gameSourceSchemaDiagnosticsFn } from "~/game-config-source/fn/gameSourceSchemaDiagnosticsFn";
 
 export namespace readGameSourceFilesFx {
 	export interface Props {
@@ -21,111 +12,73 @@ export namespace readGameSourceFilesFx {
 	}
 }
 
-const readGameSourceFileFx = Effect.fn("readGameSourceFileFx")(function* ({
-	path,
-	relative,
-}: {
-	readonly path: string;
-	readonly relative: string;
-}) {
-	const fileSystem = yield* FileSystem.FileSystem;
-	return yield* parseGameSourceFileFx({
-		path,
-		relative,
-		source: yield* fileSystem.readFileString(path),
-	});
-});
-
-/** Reads every JSON game source while collecting malformed-source diagnostics. */
+/** Reads the single authoring snapshot and checks declared media paths without reading bodies. */
 export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function* ({
 	input,
 }: readGameSourceFilesFx.Props) {
-	const sourceFiles = yield* collectSourceFilesFx({
+	const files = yield* collectSourceFilesFx({
 		input,
 	});
-	const pathService = yield* Path.Path;
-	const projectGame = pathService.join(sourceFiles.root, "game.json");
-	const manifestDiagnostics = yield* readGameProjectManifestFx(
-		pathService.join(sourceFiles.root, GameProjectManifestFileName),
-	);
-	const schemaDiagnostics = yield* readGameProjectSchemaFx(
-		pathService.join(sourceFiles.root, GameProjectSchemaFileName),
-	);
-	const results = yield* Effect.forEach(sourceFiles.json, (path) =>
-		readGameSourceFileFx({
-			path,
-			relative: pathService.relative(sourceFiles.root, path).replaceAll("\\", "/"),
-		}),
-	);
-	const diagnostics: GameDiagnosticsSchema.Type = [
-		...manifestDiagnostics,
-		...schemaDiagnostics,
-		...(sourceFiles.json.includes(projectGame)
-			? []
-			: [
+	const path = yield* Path.Path;
+	const fileSystem = yield* FileSystem.FileSystem;
+	const projectPath = path.join(files.root, "project.json");
+	const parsed: parseGameSourceFileFx.Result = files.json.includes(projectPath)
+		? yield* parseGameSourceFileFx({
+				path: projectPath,
+				relative: "project.json",
+				source: yield* fileSystem.readFileString(projectPath),
+			})
+		: ({
+				diagnostics: [
 					{
 						code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
 						severity: DiagnosticSeverityEnumSchema.enum.Error,
 						path: [],
-						source: projectGame,
-						message: "The required game.json root could not be read.",
+						source: projectPath,
+						message: "The required project.json snapshot could not be read.",
 						issueCode: "game-project-root-missing",
 					},
-				]),
+				],
+			} satisfies parseGameSourceFileFx.Result);
+	const diagnostics: GameDiagnosticsSchema.Type = [
+		...parsed.diagnostics,
 	];
-	const sources = [];
-	const resourcePaths = new Set(sourceFiles.resources.map(({ path }) => path));
-	const metadataPaths = new Set([
-		...sourceFiles.resourceMetadata,
-		...Array.from(
-			resourcePaths,
-			(path) => `${path.slice(0, -pathService.extname(path).length)}.json`,
+	const project = parsed.project;
+	const resourcePaths = new Set(files.resources.map(({ path }) => path));
+	const resources = (project?.resources ?? []).map((resource) => ({
+		uid: resource.uid,
+		type: resource.type,
+		path: path.join(
+			files.root,
+			resource.type,
+			`${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`,
 		),
-	]);
-	for (const metadataPath of [
-		...metadataPaths,
-	].sort()) {
-		const extension = [
-			"music",
-			"sfx",
-		].includes(pathService.basename(pathService.dirname(metadataPath)))
-			? ".ogg"
-			: ".avif";
-		const resourcePath = `${metadataPath.slice(0, -5)}${extension}`;
-		if (!resourcePaths.has(resourcePath))
-			diagnostics.push({
-				code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
-				severity: DiagnosticSeverityEnumSchema.enum.Error,
-				path: [],
-				source: metadataPath,
-				message: `Resource metadata requires its paired file ${resourcePath}.`,
-				issueCode: "resource-body-missing",
-			});
-		diagnostics.push(
-			...(yield* readRequiredGameProjectJsonFx({
-				path: metadataPath,
-				missingIssueCode: "resource-metadata-missing",
-				missingMessage: `Resource ${resourcePath} requires metadata ${metadataPath}.`,
-				validateFn: (json) => {
-					const result = ResourceMetadataSchema.safeParse(json);
-					return result.success
-						? []
-						: gameSourceSchemaDiagnosticsFn(metadataPath, result.error);
-				},
-			})),
-		);
+	}));
+	for (const resource of resources) {
+		if (resourcePaths.has(resource.path)) continue;
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"resources",
+				resource.uid,
+			],
+			source: projectPath,
+			message: `Resource ${resource.uid} requires its body ${resource.path}.`,
+			issueCode: "resource-body-missing",
+		});
 	}
-	let projectIdentity;
-	for (const result of results) {
-		diagnostics.push(...result.diagnostics);
-		if (result.source !== undefined) sources.push(result.source);
-		if (result.projectIdentity !== undefined) projectIdentity = result.projectIdentity;
-	}
-
 	return {
-		root: sourceFiles.root,
-		sources,
+		root: files.root,
+		sources:
+			parsed.source !== undefined
+				? [
+						parsed.source,
+					]
+				: [],
 		diagnostics,
-		projectIdentity,
-	} as const;
+		project,
+		projectIdentity: parsed.projectIdentity,
+		resources,
+	};
 });

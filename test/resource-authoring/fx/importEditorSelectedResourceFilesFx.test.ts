@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import {
 	createProjectTestHarness,
@@ -56,6 +57,7 @@ describe("explicit Editor file import", () => {
 		expect(imported.resources).toHaveLength(1);
 		const resource = imported.resources[0];
 		expect(resource?.type).toBe("image");
+		await Effect.runPromise(repository.awaitIdleFx);
 		const stored = await readFile(join(root, "image", `${resource?.uid}.avif`));
 		expect(await sharp(stored).metadata()).toMatchObject({
 			format: "heif",
@@ -66,14 +68,17 @@ describe("explicit Editor file import", () => {
 		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
 			await sharp(bytes).ensureAlpha().raw().toBuffer(),
 		);
-		expect(
-			JSON.parse(await readFile(join(root, "image", `${resource?.uid}.json`), "utf8")),
-		).toEqual({
+		const snapshot = ProjectSchema.parse(
+			JSON.parse(await readFile(join(root, "project.json"), "utf8")),
+		);
+		expect(snapshot.resources).toContainEqual({
+			uid: resource?.uid,
+			type: "image",
 			title: "Mini Hero",
 		});
 	});
 
-	it("imports repeated artwork names with separate UIDs and paired titles", async () => {
+	it("imports repeated artwork names with separate UIDs and snapshot titles", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
 		const bytes = createTestPngBytes();
@@ -107,15 +112,19 @@ describe("explicit Editor file import", () => {
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Missing project root.");
 		expect(new Set(imported.resources.map(({ uid }) => uid)).size).toBe(2);
+		await Effect.runPromise(repository.awaitIdleFx);
+		const snapshot = ProjectSchema.parse(
+			JSON.parse(await readFile(join(root, "project.json"), "utf8")),
+		);
 		for (const { uid, title } of imported.resources) {
 			expect(title).toBe("Little Gem");
 			const stored = await readFile(join(root, "artwork", `${uid}.avif`));
 			expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
 				await sharp(bytes).ensureAlpha().raw().toBuffer(),
 			);
-			expect(
-				JSON.parse(await readFile(join(root, "artwork", `${uid}.json`), "utf8")),
-			).toEqual({
+			expect(snapshot.resources).toContainEqual({
+				uid,
+				type: "artwork",
 				title: "Little Gem",
 			});
 		}
@@ -170,6 +179,7 @@ describe("explicit Editor file import", () => {
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Missing project root.");
+		await Effect.runPromise(repository.awaitIdleFx);
 		const stored = await readFile(join(root, "artwork", `${imported.resources[0]?.uid}.avif`));
 		expect(await sharp(stored).metadata()).toMatchObject({
 			format: "heif",

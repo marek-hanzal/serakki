@@ -156,9 +156,10 @@ it("pins operation continuation and hydration to content even after a same-revis
 
 	const root = await Effect.runPromise(repository.readProjectRootFx(config.meta.id));
 	if (root === null) throw new Error("Missing fixture project root.");
-	const path = join(root, "items", "puppy.json");
+	await Effect.runPromise(repository.awaitIdleFx);
+	const path = join(root, "project.json");
 	const document = JSON.parse(await readFile(path, "utf8"));
-	document.item.merge.reverse();
+	document.config.items.puppy.merge.reverse();
 	await writeFile(path, JSON.stringify(document));
 	await Effect.runPromise(repository.refreshProjectFx(config.meta.id));
 	const changed = graphTextFn(

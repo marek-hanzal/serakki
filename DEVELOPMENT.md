@@ -191,13 +191,6 @@ separate; application identity and data-directory ownership are unchanged.
 
 ## Checks and packaging
 
-`argc gpt-snapshot` prepares a source snapshot for web GPT from a clean, named
-Git branch with an `origin` remote. It writes a sparse Git ZIP, a verified offline
-Linux x64 npm cache TAR and a manifest with SHA-256 checksums and restore instructions
-under `.gpt/<commit>-<lock-hash>/`. The Git snapshot omits Serakki's Artwork, Images,
-Music and SFX bodies; cache preparation reuses the local npm cache and downloads
-missing packages when needed. Both archives are produced by this one command.
-
 Run `argc test <paths...>` for focused regression feedback, `argc typecheck`
 for types, and `argc check --project game/serakki --project game/serakki-mini` for
 the complete repository gate. `check --skip-game --skip-tests` retains both cloud
@@ -218,9 +211,9 @@ The public build commands name their output:
 It does not reuse previous staged games. `build-game` does not stage a distribution.
 After `argc build-cli`, `argc preview-cli -- game build <directory>` builds an
 optimized copy at
-`<directory>/build/`. The copy retains the portable project format. Artwork
+`<directory>/build/`. The copy is a playable pack.json plus flat media; the authoring project.json remains unchanged. Artwork
 preparation reuses a best-effort cache keyed only by input bytes; fresh config,
-sidecars and references are validated on every build.
+snapshot metadata and references are validated on every build.
 
 Build stages the default at `.out/desktop/game/default/`; packaging embeds the
 complete tree in the application's `game/` resources. Every further explicit
@@ -346,7 +339,7 @@ Only default-branch entries are shared across release tags. Custom projects use
 manual Game validation and populate original-media cache when used.
 
 Original AVIF/Ogg bodies are cached together per project by exact Git path/mode/blob
-identity. Small JSON, sidecars and Notes always come from the selected checkout.
+identity. The authoring project.json, including resource titles and Notes, always comes from the selected checkout.
 JSON/title/version changes reuse the same binary snapshot. Media changes create a
 new whole snapshot; no per-resource transport cache or stale-source fallback exists.
 

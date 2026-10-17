@@ -1,13 +1,12 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { Cause, Effect, Exit, FileSystem } from "effect";
 import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
@@ -225,16 +224,15 @@ describe("filesystem Editor project writes", () => {
 			}),
 		);
 
-		expect(
-			[
-				...publishedTargets,
-			].sort(),
-		).toEqual(
-			[
-				join(root, "items", `${water.uid}.json`),
-				join(root, "project.json"),
-			].sort(),
-		);
+		expect([
+			...publishedTargets,
+		]).toEqual([]);
+		await Effect.runPromise(repository.awaitIdleFx);
+		expect([
+			...publishedTargets,
+		]).toEqual([
+			join(root, "project.json.pending"),
+		]);
 		expect(pngOperations).toEqual([]);
 		expect(
 			[
@@ -242,11 +240,9 @@ describe("filesystem Editor project writes", () => {
 			].sort(),
 		).toEqual([]);
 		const savedItem = JSON.parse(
-			await Effect.runPromise(
-				nodeFileSystem.readFileString(join(root, "items", `${water.uid}.json`)),
-			),
+			await Effect.runPromise(nodeFileSystem.readFileString(join(root, "project.json"))),
 		);
-		expect(savedItem.item.artwork.scale).toBe(0.65);
+		expect(savedItem.config.items.water.artwork.scale).toBe(0.65);
 		publishedTargets.clear();
 		pngOperations.length = 0;
 		jsonReads.clear();
@@ -264,16 +260,12 @@ describe("filesystem Editor project writes", () => {
 			}),
 		);
 		expect(pngOperations).toEqual([]);
-		expect(
-			[
-				...publishedTargets,
-			].sort(),
-		).toEqual(
-			[
-				join(root, "game.json"),
-				join(root, "project.json"),
-			].sort(),
-		);
+		await Effect.runPromise(repository.awaitIdleFx);
+		expect([
+			...publishedTargets,
+		]).toEqual([
+			join(root, "project.json.pending"),
+		]);
 		expect(
 			[
 				...jsonReads,
@@ -294,7 +286,6 @@ describe("filesystem Editor project writes", () => {
 				expectedRevision: created.revision,
 				config: serializeGameConfigFn({
 					...created.config,
-					$schema: "../schema.json",
 					meta: {
 						...created.config.meta,
 						title: "Compatible title",
@@ -306,7 +297,6 @@ describe("filesystem Editor project writes", () => {
 			major: 1,
 			minor: 0,
 		});
-		expect(compatible.config.$schema).toBe(GameProjectGameSchemaReference);
 
 		const water = editorTestPayload.config.items.water;
 		const itemCommit = await Effect.runPromise(
@@ -406,6 +396,7 @@ describe("filesystem Editor project writes", () => {
 		expect(canonical?.config.itemById.get("water")?.title).toBe("Fresh Water");
 		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect(
 			new Uint8Array(await readFile(join(root, "artwork", `${resource.uid}.avif`))),
 		).toEqual(resourceBytes);
@@ -457,8 +448,13 @@ describe("filesystem Editor project writes", () => {
 			size: bytes.byteLength,
 			type: "image",
 		});
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await readFile(join(root, "image", "hero.avif"))).toEqual(bytes);
-		expect(JSON.parse(await readFile(join(root, "image", "hero.json"), "utf8"))).toEqual({
+		expect(
+			JSON.parse(await readFile(join(root, "project.json"), "utf8")).resources,
+		).toContainEqual({
+			uid: "hero",
+			type: "image",
 			title: "Wide hero",
 		});
 		await expect(
@@ -506,6 +502,7 @@ describe("filesystem Editor project writes", () => {
 		);
 		expect(deleted.config.resources.hero).toBe("backup");
 		expect(deleted.resources.some(({ uid }) => uid === "hero")).toBe(false);
+		await Effect.runPromise(repository.awaitIdleFx);
 		await expect(readFile(join(root, "image", "hero.avif"))).rejects.toMatchObject({
 			code: "ENOENT",
 		});
@@ -535,8 +532,18 @@ describe("filesystem Editor project writes", () => {
 				],
 			}),
 		);
+		await rm(source);
+		const location = await Effect.runPromise(
+			repository.readResourceLocationFx({
+				projectId: project.projectId,
+				resourceUid: "theme",
+			}),
+		);
+		if (location === null) throw new Error("Accepted media has no native location.");
+		expect(await readFile(location.path)).toEqual(bytes);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await readFile(join(root, "music", "theme.ogg"))).toEqual(bytes);
 		await harness.closeRepository(repository);
 

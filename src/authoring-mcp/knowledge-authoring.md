@@ -14,9 +14,9 @@ When a new game image is needed and you can use an image generator, generate it 
 
 Hint: delete_resource refresh_project resourceUid revision Artwork Image Music SFX external files stale cache Refresh disk drafts Board
 
-`delete_resource({ resourceUid, revision })` uses the exact resource UID and latest revision from `project`, `artwork_collection` or `audio_collection`. It deletes the body and JSON sidecar through the ordinary best-effort file plan. Artwork and Image references must first be cleared explicitly; deletion rejects while they are used. Music deletion clears Item Music assignments and global playlist entries; SFX deletion clears matching events. Linked Notes are reconciled. Missing UIDs and stale revisions reject. Success reports UID, type and new revision, publishes the change and resets an existing Board. Prefer this tool to removing resource files externally.
+`delete_resource({ resourceUid, revision })` uses the exact resource UID and latest revision from `project`, `artwork_collection` or `audio_collection`. It removes the inventory entry in the accepted memory commit; autosave publishes the complete snapshot before deleting the obsolete body. Artwork and Image references must first be cleared explicitly; deletion rejects while they are used. Music deletion clears Item Music assignments and global playlist entries; SFX deletion clears matching events. Linked Notes are reconciled. Missing UIDs and stale revisions reject. Success reports UID, type and new revision, publishes the change and resets an existing Board. Prefer this tool to removing resource files externally.
 
-For unavoidable external file edits, stop all Editor/MCP/CLI writes and finish the edits before calling `refresh_project({})`. Close/reopen alone does not guarantee that the process-owned repository catalog was reread. Refresh loads source, resources and Notes from disk, discards **all unsaved Editor drafts** and save errors, and resets Board runtime even if `project.json` revision did not change. It does not write source or merge concurrent edits. Keep the project identity (`meta.id`) unchanged. Navigation, another replacement, invalid disk source or unavailable renderer reject; timeout/cancellation can leave the outcome uncertain, so inspect current source/runtime before retrying. After success, reread `project` and relevant Item/resource discovery before any write or Board command.
+For unavoidable external file edits, stop all Editor/MCP/CLI writes and finish the edits before calling `refresh_project({})`. Close/reopen alone does not guarantee that the process-owned repository catalog was reread. Refresh drains accepted writes, then loads source, resources and Notes from disk, discards **all unsaved Editor drafts** and save errors, and resets Board runtime even if `project.json` revision did not change. It does not merge concurrent edits. Keep the project identity (`meta.id`) unchanged. Navigation, another replacement, invalid disk source or unavailable renderer reject; timeout/cancellation can leave the outcome uncertain, so inspect current source/runtime before retrying. After success, reread `project` and relevant Item/resource discovery before any write or Board command.
 
 ## Project sections, audio and initial Spaces
 
@@ -30,7 +30,7 @@ Find exact audio UIDs with `audio_collection({ type: "music" })` or `audio_colle
 
 `edit_project_layout` changes only fallback/new-Template dimensions, never existing Templates. `set_start_space` assigns an existing Template to one initial Space; reusing it creates independent runtime Items. `remove_start_space` removes the assignment without changing the Template; the unmapped Space starts empty with fallback dimensions. These tools require the current revision from project or Template reads.
 
-`validate_project` checks saved gameplay semantics and resource references using Editor Build rules, returning readable diagnostics; `includeWarnings: false` returns only errors. It does not re-decode stored AVIF bytes. Authoring commits use the revision-guarded best-effort file plan, without aggregate filesystem rollback; an interrupted write can leave an incomplete file.
+`validate_project` checks accepted gameplay semantics and resource references using Editor Build rules, returning readable diagnostics; `includeWarnings: false` returns only errors. It does not re-decode stored AVIF bytes. Authoring commits validate and publish canonical memory under the revision guard. Autosave writes the complete project snapshot in the background; desktop atomically replaces the JSON, while media operations have no aggregate rollback.
 
 ## Chaining committed Item and Line writes
 
@@ -52,7 +52,7 @@ await edit_items({ input: JSON.stringify({
 }) });
 ```
 
-Check `isError` on every call. Errors have no success receipt or revision to chain; a failed filesystem commit can still leave partial files under the existing best-effort policy. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`. Other saved-write tools retain their current text/timestamp acknowledgement.
+Check `isError` on every call. Errors have no success receipt or revision to chain; success confirms the accepted memory commit; background persistence has its own pending/error status and retry. The receipt schema is `urn:serakki:schema:mcp:item-mutation-receipt`. Other saved-write tools retain their current text/timestamp acknowledgement.
 
 ## Item identities, Line replacement and Default transfer
 
@@ -74,13 +74,13 @@ edit_items({ input: JSON.stringify({
 }) });
 ```
 
-Each patch uses the same top-level replacement rules as `edit_item`; nested values are complete replacements. Each Item UID appears once. All candidates are built before authoring validation, so cross-Item changes (including transferring a Line UID or enabling a referenced Units capability) are checked against the final batch state. Invalid/missing Items, invalid references, duplicate targets or stale revisions write nothing and publish no Board reset. Success returns the single new revision and edited UIDs/fields, with one repository commit and one Editor invalidation/Board reset. The file commit remains best-effort without aggregate rollback; inspect source after an interrupted filesystem write.
+Each patch uses the same top-level replacement rules as `edit_item`; nested values are complete replacements. Each Item UID appears once. All candidates are built before authoring validation, so cross-Item changes (including transferring a Line UID or enabling a referenced Units capability) are checked against the final batch state. Invalid/missing Items, invalid references, duplicate targets or stale revisions write nothing and publish no Board reset. Success returns the single new revision and edited UIDs/fields, with one repository commit and one Editor invalidation/Board reset. The accepted snapshot is persisted by the shared background autosave.
 
 Every changed Item requires existing resources of the correct type: default Artwork layers and Line Artwork use Artwork UIDs from `artwork_collection`; Item Music uses Music UIDs from `audio_collection({ type: "music" })`. An Item UID is not an Artwork UID. Missing or wrong-type resource references reject create, edit and Line batches before any write or Board reset, reporting the exact config path and resource UID. An unrelated edit may leave an unchanged unfinished Item; repair that Item's references before saving changes to it.
 
 Every focused Line write requires the latest project revision. Creation accepts a complete UID-free config, assigns a fresh UID and appends the Line. Creating a Default through `create_item_line` automatically disables the previous Default. `replace_item_line` preserves the addressed UID and list position but replaces its complete config: omitted optional fields are removed. It rejects a second Default instead of transferring it automatically. `delete_item_line` removes exactly the addressed UID, rejects missing Lines and preserves remaining identities/order.
 
-`edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed existing Item/Line pair may appear only once; each creation gets a new UID. Transfer Default explicitly by clearing the previous Default and setting the new one in the same batch. Completed Items are admitted before one revision-guarded best-effort file commit, without aggregate filesystem rollback. Invalid operations or a stale revision reject before writing.
+`edit_item_lines` applies 1–20 create/replace/delete operations from one snapshot. Each addressed existing Item/Line pair may appear only once; each creation gets a new UID. Transfer Default explicitly by clearing the previous Default and setting the new one in the same batch. Completed Items are admitted before one revision-guarded memory commit followed by background snapshot persistence. Invalid operations or a stale revision reject before writing.
 
 `item_line_order` requires the complete exact permutation of current Line UIDs and current revision. Unknown, duplicate or missing UIDs reject before writing. It changes order while preserving identities and configs.
 
@@ -88,7 +88,7 @@ Every focused Line write requires the latest project revision. Creation accepts 
 
 Hint: item_delete_impact delete_item force blockers cleanup lifetime timer revision
 
-Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Lines, Merge rules, Lifetime rules and Template placements. Removing a Lifetime rule retains the timer. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded best-effort project write, without aggregate filesystem rollback.
+Read `item_delete_impact` immediately before `delete_item` and copy its exact revision. Safe deletion rejects referenced Items. Force deletion removes the Item and referencing structures listed by that impact: Lines, Merge rules, Lifetime rules and Template placements. Removing a Lifetime rule retains the timer. The preview lists exact reference paths and affected identities; force never infers cleanup from stale state. Cleanup uses one revision-guarded memory commit and persists in the same complete snapshot.
 
 ## Template cells, replacement and deletion
 
@@ -100,7 +100,7 @@ Create, edit and cell edits use serialized input; their exact schemas are `urn:s
 
 `edit_template` patches title, dimensions or complete board. Omitted fields stay unchanged; read `template_read({ format: "json" })` and preserve unchanged cells before replacing board. Shrinking rejects stranded cells. Focused Template writes preserve sibling Templates and start assignments.
 
-`edit_template_cells` accepts 1–100 ordered changes with zero-based coordinates. `place` requires an empty cell; `replace`/`remove` an occupied cell; `move` an occupied source and an empty destination. Every step, Item reference and board bound validates before any write; invalid input rejects the whole batch. The single-Template batch uses one best-effort commit, not filesystem rollback. Across Templates, separate writes can leave the earlier one committed if a later write fails.
+`edit_template_cells` accepts 1–100 ordered changes with zero-based coordinates. `place` requires an empty cell; `replace`/`remove` an occupied cell; `move` an occupied source and an empty destination. Every step, Item reference and board bound validates before any write; invalid input rejects the whole batch. The single-Template batch uses one accepted memory commit and snapshot autosave. Across Templates, separate writes can leave the earlier one committed if a later write fails.
 
 `delete_template` accepts `{ templateUid, revision }`. Read `template_read({ format: "text" })` first; initial-Space assignments, Template outcomes and Inventory destinations block deletion with exact reference paths. Remove or reassign those references explicitly. There is no cascading cleanup or reassignment.
 
@@ -108,7 +108,7 @@ Create, edit and cell edits use serialized input; their exact schemas are `urn:s
 
 Hint: note_collection note_detail create_note edit_note delete_note expectedUpdatedAtMs updatedAtMs Markdown links resourceUids itemUids
 
-Notes are Editor sidecars excluded from game directories; Note writes do not reset Board runtime. `note_collection` lists newest first with bounded previews, exact IDs and freshness timestamps. Item/resource relationship filters intersect with case-insensitive content search before pagination. Linked Items show immutable UIDs and titles; linked resources show IDs and semantic types. `note_detail` returns complete Markdown, all links and timestamps as formatted text.
+Notes live in the authoring snapshot and are excluded from compiled game directories; Note writes do not reset Board runtime. `note_collection` lists newest first with bounded previews, exact IDs and freshness timestamps. Item/resource relationship filters intersect with case-insensitive content search before pagination. Linked Items show immutable UIDs and titles; linked resources show IDs and semantic types. `note_detail` returns complete Markdown, all links and timestamps as formatted text.
 
 Creation supplies Markdown and both complete unique lists of existing Item/resource UIDs; use `[]` for no links. Editing replaces content and both entire link lists, so a previously linked UID omitted from its list becomes unlinked. Editing/deletion require `expectedUpdatedAtMs` copied exactly from the preceding `note_detail` or `note_collection` read. Stale timestamps reject; reread before merging an update. Successful creation/edit reports identity and the new timestamp.
 
@@ -188,7 +188,7 @@ const operations = selections.map(({ itemUid, lineUid }) => {
 await edit_item_lines({ input: JSON.stringify({ revision: snapshot.revision, operations }) });
 ```
 
-**Pitfall:** each item/line pair may appear only once; the batch accepts 1–20 operations. Preserve the complete old Line and replace only `outcome`. Creation and replacement omit config `uid`: creation assigns it, replacement preserves the addressed `lineUid`. Admission validates the batch before one revision-guarded best-effort file commit; it does not promise aggregate filesystem rollback.
+**Pitfall:** each item/line pair may appear only once; the batch accepts 1–20 operations. Preserve the complete old Line and replace only `outcome`. Creation and replacement omit config `uid`: creation assigns it, replacement preserves the addressed `lineUid`. Admission validates the batch before one revision-guarded memory commit; autosave persists the accepted snapshot.
 
 ### Replace a Note without losing links
 
@@ -203,4 +203,4 @@ await edit_note({
 });
 ```
 
-**Pitfall:** Markdown and both link lists are complete replacements. A previous UID missing from its list is unlinked. A stale timestamp requires a fresh read before merging the intended update. Notes are Editor sidecars, excluded from game directories; editing a Note does not reset Board runtime.
+**Pitfall:** Markdown and both link lists are complete replacements. A previous UID missing from its list is unlinked. A stale timestamp requires a fresh read before merging the intended update. Notes live in the authoring snapshot and are excluded from compiled game directories; editing a Note does not reset Board runtime.

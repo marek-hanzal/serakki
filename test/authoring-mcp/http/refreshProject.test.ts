@@ -68,13 +68,13 @@ it("dispatches Refresh to the native owner and rematerializes MCP and graph read
 	const before = graphTextFn(await searchFn());
 	const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 	if (root === null) throw new Error("Missing project root.");
-	const file = join(root, "items", "water.json");
+	await Effect.runPromise(repository.awaitIdleFx);
+	const file = join(root, "project.json");
 	const document = JSON.parse(await readFile(file, "utf8"));
-	// File shape is the canonical single-Item source, not the assembled project config.
-	document.item.title = "Externally changed water";
+	document.config.items.water.title = "Externally changed water";
+	document.resources = document.resources.filter(({ uid }: { uid: string }) => uid !== "unused");
 	await writeFile(file, JSON.stringify(document));
 	await unlink(join(root, "artwork", "unused.avif"));
-	await unlink(join(root, "artwork", "unused.json"));
 	expect(
 		(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.resources,
 	).toHaveLength(3);

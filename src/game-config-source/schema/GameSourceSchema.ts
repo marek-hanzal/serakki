@@ -10,8 +10,8 @@ import { MusicSchema } from "~/game-config/schema/MusicSchema";
 import { SfxSchema } from "~/game-config/schema/SfxSchema";
 
 /**
- * Internal assembly value shared by the canonical `game.json` root and
- * `items/<uid>.json` project files.
+ * Internal compiler input for completed config admission and provenance diagnostics.
+ * Persisted authoring data is admitted only through ProjectSchema.
  */
 export const GameSourceSchema = z
 	.object({

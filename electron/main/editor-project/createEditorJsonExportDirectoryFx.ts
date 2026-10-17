@@ -2,6 +2,7 @@ import { Exit, FileSystem, Path } from "effect";
 import { Effect } from "effect";
 
 import { readEditorJsonExportFx } from "./readEditorJsonExportFx";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
 const copyPortableEditorProjectFx = Effect.fn("copyPortableEditorProjectFx")(function* ({
 	source,
@@ -13,63 +14,16 @@ const copyPortableEditorProjectFx = Effect.fn("copyPortableEditorProjectFx")(fun
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	const canonicalSource = yield* fileSystem.realPath(source);
-	yield* fileSystem.makeDirectory(path.join(target, "items"));
+	const snapshotSource = yield* fileSystem.readFileString(
+		path.join(canonicalSource, "project.json"),
+	);
+	const snapshot = yield* Effect.try(() => ProjectSchema.parse(JSON.parse(snapshotSource)));
 	const files = [
-		"schema.json",
 		"project.json",
-		"game.json",
+		...snapshot.resources.map(({ uid, type }) =>
+			path.join(type, `${uid}.${type === "music" || type === "sfx" ? "ogg" : "avif"}`),
+		),
 	];
-	for (const [directory, extension] of [
-		[
-			"artwork",
-			".avif",
-		],
-		[
-			"artwork",
-			".json",
-		],
-		[
-			"image",
-			".json",
-		],
-		[
-			"image",
-			".avif",
-		],
-		[
-			"music",
-			".ogg",
-		],
-		[
-			"music",
-			".json",
-		],
-		[
-			"sfx",
-			".ogg",
-		],
-		[
-			"sfx",
-			".json",
-		],
-		[
-			"notes",
-			".json",
-		],
-		[
-			"items",
-			".json",
-		],
-	] as const) {
-		const sourceDirectory = path.join(canonicalSource, directory);
-		if (!(yield* fileSystem.exists(sourceDirectory))) continue;
-		const entries = yield* fileSystem.readDirectory(sourceDirectory);
-		files.push(
-			...entries
-				.filter((file) => file.endsWith(extension))
-				.map((file) => path.join(directory, file)),
-		);
-	}
 	files.sort();
 	for (const relative of files) {
 		const sourceFile = path.join(canonicalSource, relative);

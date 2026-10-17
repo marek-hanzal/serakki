@@ -4,13 +4,13 @@ import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateL
 import { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { readRelatedGameFileRequestsFn } from "~/user-data/fn/readRelatedGameFileRequestsFn";
-import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
+import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
 
 const readSigningRequestFn = (
 	request: RemoteFileRequestSchema.Type,
 ): RemoteFileRequestSchema.Type =>
-	request.action === "write" && isReusableGameFileRequestFn(request)
+	request.action === "write" && isReusableUserFileRequestFn(request)
 		? {
 				...request,
 				size: undefined,
@@ -18,7 +18,7 @@ const readSigningRequestFn = (
 		: request;
 
 const readCacheKeyFn = (request: RemoteFileRequestSchema.Type): string | undefined =>
-	isReusableGameFileRequestFn(request)
+	isReusableUserFileRequestFn(request)
 		? JSON.stringify(readSigningRequestFn(request))
 		: undefined;
 

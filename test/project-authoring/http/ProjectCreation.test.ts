@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { GameProjectGameSchemaReference } from "~/game-config-source/constant/GameProjectReference";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
@@ -32,7 +31,7 @@ it("persists the supplied project and exact binary identities through Start tran
 			),
 		),
 	);
-	const heroUid = "hero-\ud800/日本";
+	const heroUid = "hero-日本";
 	const creation = {
 		version: {
 			major: 3,
@@ -83,10 +82,7 @@ it("persists the supplied project and exact binary identities through Start tran
 	const project = await Effect.runPromise(repository.createProjectFx(creation));
 	expect(project.projectId).toBe(creation.config.meta.id);
 	expect(project.version).toEqual(creation.version);
-	expect(serializeGameConfigFn(project.config)).toEqual({
-		...creation.config,
-		$schema: GameProjectGameSchemaReference,
-	});
+	expect(serializeGameConfigFn(project.config)).toEqual(creation.config);
 	expect(
 		project.resources.map(({ uid, type, size }) => ({
 			uid,

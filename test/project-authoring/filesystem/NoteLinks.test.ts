@@ -1,5 +1,5 @@
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -78,9 +78,13 @@ describe("repository note item relationships", () => {
 			),
 		).rejects.toThrow("changed after it was read");
 		const root = await Effect.runPromise(reopened.readProjectRootFx(project.projectId));
-		expect(await readdir(join(root!, "notes"))).toEqual([
-			`${created.noteId}.json`,
-		]);
+		await Effect.runPromise(reopened.awaitIdleFx);
+		expect(
+			JSON.parse(await readFile(join(root!, "project.json"), "utf8")).notes[created.noteId],
+		).toMatchObject({
+			content: unlinked.content,
+			itemUids: [],
+		});
 	});
 
 	it("rejects duplicate and missing item links on both writes before changing stored notes", async () => {

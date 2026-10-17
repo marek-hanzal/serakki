@@ -33,6 +33,7 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/idle": Project.projectIdleFn,
 	"/api/projects/list": Project.projectListFn,
 	"/api/projects/read": Project.projectReadFn,
+	"/api/projects/persistence-status": Project.projectPersistenceStatusFn,
 	"/api/projects/create": Project.projectCreateFn,
 	"/api/projects/delete": Project.projectDeleteFn,
 	"/api/projects/refresh": Project.projectRefreshFn,

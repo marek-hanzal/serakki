@@ -8,7 +8,7 @@ import { Effect, FileSystem } from "effect";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
-import { writeProjectFilesFx } from "~/project-authoring/filesystem/fx/writeProjectFilesFx";
+import { persistProjectFixtureFx } from "./persistProjectFixtureFx";
 import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
@@ -63,7 +63,7 @@ export const createProjectTestHarness = async (temporaryPrefix: string) => {
 			externalSequence += 1;
 			const root = join(temporaryDirectory, `external-${externalSequence}`);
 			await Effect.runPromise(
-				writeProjectFilesFx({
+				persistProjectFixtureFx({
 					root,
 					next: {
 						version: parseVersionFn(editorTestPayload.version),

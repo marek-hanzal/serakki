@@ -69,9 +69,14 @@ it("admits only Artwork title writes and rejects stale replays without changing 
 		type: "text",
 		text: expect.stringContaining(`Revision: ${saved.revision}`),
 	});
-	expect(JSON.parse(await readFile(join(root, "artwork", "item-water.json"), "utf8"))).toEqual({
+	await Effect.runPromise(repository.awaitIdleFx);
+	const snapshot = JSON.parse(await readFile(join(root, "project.json"), "utf8"));
+	expect(snapshot.resources).toContainEqual({
+		uid: input.artworkId,
+		type: "artwork",
 		title: "Water drop",
 	});
+
 	const collection = await client.callTool({
 		name: "artwork_collection",
 		arguments: {},

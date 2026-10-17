@@ -1,17 +1,18 @@
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
+import { Effect, FileSystem, Path, Semaphore } from "effect";
 
-import { Effect, Semaphore } from "effect";
-
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { ProjectState } from "../ProjectState";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
-import { createNoteOperationsFx } from "./createNoteOperationsFx";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
+import { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
+import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { LoadedProjectState, ProjectState } from "../ProjectState";
 import { createProjectCatalogFx } from "./createProjectCatalogFx";
 import { createBuildOperationsFx } from "./createBuildOperationsFx";
 import { createCommitOperationsFx } from "./createCommitOperationsFx";
 import { createLifecycleOperationsFx } from "./createLifecycleOperationsFx";
+import { persistFilesystemProjectSnapshotFx } from "./persistFilesystemProjectSnapshotFx";
 
 export namespace createFilesystemEditorProjectRepositoryFx {
 	export interface Props {
@@ -20,124 +21,210 @@ export namespace createFilesystemEditorProjectRepositoryFx {
 	}
 }
 
-/** Captures the host platform once for one physical Editor repository. */
+/** One shared memory repository, with only native catalog/media/build/persistence at its edge. */
 export const createFilesystemEditorProjectRepositoryFx = Effect.fn(
 	"createFilesystemEditorProjectRepositoryFx",
 )(function* ({ catalogPath, projectsRoot }: createFilesystemEditorProjectRepositoryFx.Props) {
+	const fileSystem = yield* FileSystem.FileSystem;
+	const path = yield* Path.Path;
 	const operations = yield* Semaphore.make(1);
 	const filesystemWrite = yield* createFilesystemWriteFx();
+	const stagingRoot = yield* fileSystem.makeTempDirectory();
 	const states = new Map<string, ProjectState>();
-	// Accepted Project objects are replaced on writes/Refresh, never mutated in place.
-	// Weak keys retain neither unloaded projects nor an independently updated revision counter.
 	const publicationTokens = new WeakMap<ProjectPayloadSchema.Type, symbol>();
-	const catalog = yield* createProjectCatalogFx({
-		catalogPath,
-		projectsRoot,
+	const autosave = yield* createProjectAutosaveFx({
+		persistFx: (snapshot, previousProjectId) =>
+			Effect.gen(function* () {
+				const state =
+					states.get(snapshot.project.projectId) ?? states.get(previousProjectId);
+				if (state === undefined)
+					return yield* Effect.fail(
+						new Error(
+							`Editor project ${snapshot.project.projectId} has no filesystem target.`,
+						),
+					);
+				yield* persistFilesystemProjectSnapshotFx({
+					snapshot,
+					state,
+					filesystemWrite,
+				}).pipe(
+					Effect.provideService(FileSystem.FileSystem, fileSystem),
+					Effect.provideService(Path.Path, path),
+				);
+			}),
 	});
-	const projects = yield* createLifecycleOperationsFx({
-		catalog,
-		filesystemWrite,
-		operations,
-		projectsRoot,
-		states,
-	});
-	const readStateFx = (projectId: string) =>
-		Effect.suspend(() => {
-			const state = states.get(projectId);
-			return state === undefined
-				? Effect.fail(
+	return yield* Effect.gen(function* () {
+		const core = yield* createMemoryProjectRepositoryFx({
+			projects: [],
+			onChangeFx: autosave.enqueueFx,
+		});
+		const readStateFx = (projectId: string) =>
+			Effect.gen(function* () {
+				const state = states.get(projectId);
+				const snapshot = yield* core.readSnapshotFx(projectId);
+				if (state === undefined || snapshot === null)
+					return yield* Effect.fail(
 						new ProjectRepositoryError({
 							operation: "read-project",
 							message: `Editor project ${projectId} does not exist.`,
 						}),
-					)
-				: Effect.succeed(state);
-		});
-	const commits = yield* createCommitOperationsFx({
-		operations,
-		readStateFx,
-		states,
-	});
-	const builds = yield* createBuildOperationsFx({
-		states,
-		filesystemWrite,
-		operations,
-		readStateFx,
-	});
-	const notes = yield* createNoteOperationsFx({
-		filesystemWrite,
-		operations,
-		readStateFx,
-		states,
-	});
-	const readProjectSnapshotFx: OwnedEditorProjectRepository["readProjectSnapshotFx"] = (
-		projectId,
-		knownToken,
-	) =>
-		operations.withPermits(1)(
-			Effect.sync(() => {
-				const project = states.get(projectId)?.project;
-				if (project === undefined) return null;
-				let token = publicationTokens.get(project);
-				if (token === undefined) {
-					token = Symbol();
-					publicationTokens.set(project, token);
-				}
-				if (token === knownToken)
-					return {
-						status: "unchanged",
-						token,
-					};
+					);
 				return {
-					status: "changed",
-					token,
-					project: cloneProjectFn(project),
-				};
-			}),
-		);
-	const repository: OwnedEditorProjectRepository = {
-		awaitIdleFx: operations.withPermits(1)(Effect.void),
-		readProjectSnapshotFx,
-		readResourceLocationFx: ({
-			projectId,
-			resourceUid,
-		}: {
-			readonly projectId: string;
-			readonly resourceUid: string;
-		}) =>
-			operations
-				.withPermits(1)(
+					...state,
+					...snapshot,
+				} satisfies LoadedProjectState;
+			});
+		const catalog = yield* createProjectCatalogFx({
+			catalogPath,
+			projectsRoot,
+		});
+		const projects = yield* createLifecycleOperationsFx({
+			catalog,
+			filesystemWrite,
+			operations,
+			projectsRoot,
+			states,
+			core,
+			autosave,
+			readStateFx,
+		});
+		const commits = yield* createCommitOperationsFx({
+			operations,
+			readStateFx,
+			core,
+			stagingRoot,
+		});
+		const builds = yield* createBuildOperationsFx({
+			filesystemWrite,
+			operations,
+			readStateFx,
+			core,
+			autosave,
+		});
+		const repository: OwnedEditorProjectRepository = {
+			...core,
+			...projects,
+			...commits,
+			...builds,
+			awaitIdleFx: operations.withPermits(1)(
+				core.awaitIdleFx.pipe(Effect.andThen(autosave.awaitIdleFx)),
+			),
+			readPersistenceStatusFx: autosave.readStatusFx,
+			readProjectFx: (projectId) => operations.withPermits(1)(core.readProjectFx(projectId)),
+			listNotesFx: (projectId) => operations.withPermits(1)(core.listNotesFx(projectId)),
+			upsertItemFx: (props) => operations.withPermits(1)(core.upsertItemFx(props)),
+			deleteItemFx: (props) => operations.withPermits(1)(core.deleteItemFx(props)),
+			saveResourceMetadataFx: (props) =>
+				operations.withPermits(1)(core.saveResourceMetadataFx(props)),
+			deleteResourceFx: (props) => operations.withPermits(1)(core.deleteResourceFx(props)),
+			createNoteFx: (props) => operations.withPermits(1)(core.createNoteFx(props)),
+			updateNoteFx: (props) => operations.withPermits(1)(core.updateNoteFx(props)),
+			deleteNoteFx: (props) => operations.withPermits(1)(core.deleteNoteFx(props)),
+			replaceConfigFx: (props) =>
+				operations.withPermits(1)(
 					Effect.gen(function* () {
+						if (props.config.meta.id !== props.projectId) yield* autosave.awaitIdleFx;
+						const state = states.get(props.projectId);
+						const commit = yield* core.replaceConfigFx(props);
+						if (commit.projectId !== props.projectId && state !== undefined) {
+							states.delete(props.projectId);
+							states.set(commit.projectId, state);
+						}
+						return commit;
+					}),
+				),
+			readProjectSnapshotFx: (projectId, knownToken) =>
+				operations.withPermits(1)(
+					Effect.gen(function* () {
+						const snapshot = yield* core.readSnapshotFx(projectId);
+						if (snapshot === null) return null;
+						let token = publicationTokens.get(snapshot.project);
+						if (token === undefined) {
+							token = Symbol();
+							publicationTokens.set(snapshot.project, token);
+						}
+						return token === knownToken
+							? {
+									status: "unchanged" as const,
+									token,
+								}
+							: {
+									status: "changed" as const,
+									token,
+									project: cloneProjectFn(snapshot.project),
+								};
+					}),
+				),
+			readResourceLocationFx: ({ projectId, resourceUid }) =>
+				operations.withPermits(1)(
+					Effect.gen(function* () {
+						const snapshot = yield* core.readSnapshotFx(projectId);
 						const state = states.get(projectId);
-						const resource = state?.project.resources.find(
-							(resource) => resource.uid === resourceUid,
+						const resource = snapshot?.project.resources.find(
+							({ uid }) => uid === resourceUid,
 						);
-						if (state === undefined || resource === undefined) return null;
-						const target = yield* state.paths.resourceFileFx(resource);
+						if (snapshot === null || state === undefined || resource === undefined)
+							return null;
+						const admitted = snapshot.sources.find(
+							({ identity }) =>
+								identity.resourceUid === resourceUid &&
+								identity.version === resource.version,
+						)?.source;
+						const target =
+							admitted !== undefined && "path" in admitted
+								? admitted.path
+								: yield* state.paths.resourceFileFx(resource);
+						const stagingRelative = path.relative(stagingRoot, target);
+						const staged =
+							stagingRelative !== "" &&
+							stagingRelative !== ".." &&
+							!stagingRelative.startsWith(`..${path.sep}`) &&
+							!path.isAbsolute(stagingRelative);
 						return {
-							root: state.paths.root,
+							root: staged ? stagingRoot : state.paths.root,
 							path: target,
 							type: resource.type,
 							version: resource.version,
 							size: resource.size,
 						};
-					}),
-				)
-				.pipe(
-					Effect.mapError(
-						(cause) =>
-							new ProjectRepositoryError({
-								operation: "read-project",
-								message: "Editor resource location could not be resolved.",
-								cause,
-							}),
+					}).pipe(
+						Effect.mapError((cause) =>
+							cause instanceof ProjectRepositoryError
+								? cause
+								: new ProjectRepositoryError({
+										operation: "read-project",
+										message: "Editor resource location could not be resolved.",
+										cause,
+									}),
+						),
 					),
 				),
-		...projects,
-		...builds,
-		...commits,
-		...notes,
-		closeFx: operations.withPermits(1)(Effect.void),
-	} satisfies OwnedEditorProjectRepository;
-	return repository;
+			closeFx: operations.withPermits(1)(
+				autosave.closeFx.pipe(
+					Effect.andThen(
+						fileSystem
+							.remove(stagingRoot, {
+								force: true,
+								recursive: true,
+							})
+							.pipe(Effect.ignore),
+					),
+				),
+			),
+		};
+		return repository;
+	}).pipe(
+		Effect.onError(() =>
+			autosave.closeFx.pipe(
+				Effect.andThen(
+					fileSystem
+						.remove(stagingRoot, {
+							force: true,
+							recursive: true,
+						})
+						.pipe(Effect.ignore),
+				),
+			),
+		),
+	);
 });

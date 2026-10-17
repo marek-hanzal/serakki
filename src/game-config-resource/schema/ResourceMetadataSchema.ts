@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Resource sidecar shared by source files and game directories; the containing identity owns UID. */
+/** Display metadata composed by source snapshot and compiled resource inventories; each containing record owns UID. */
 export const ResourceMetadataSchema = z
 	.object({
 		title: z.string().trim().min(1, "Title is required."),

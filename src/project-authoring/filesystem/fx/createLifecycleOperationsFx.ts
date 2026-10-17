@@ -1,100 +1,34 @@
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { match, P } from "ts-pattern";
+import { createId } from "@paralleldrive/cuid2";
+import { Effect, FileSystem, Path, PlatformError, type Semaphore } from "effect";
+
+import type { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
+import type { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
+import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { match } from "ts-pattern";
-import { createId } from "@paralleldrive/cuid2";
-import { assertUniqueLineUidsFx } from "~/project-authoring/fx/assertUniqueLineUidsFx";
-import { Clock, FileSystem, Path, PlatformError } from "effect";
-import { Effect, type Semaphore } from "effect";
-
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { ProjectState } from "../ProjectState";
+import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import {
+	ProjectRepositoryError,
+	type ProjectRepositoryOperation,
+} from "~/project-authoring/error/ProjectRepositoryError";
+import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
+import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
+import { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
+import type {
+	ProjectRepositoryService,
+	ProjectRepository,
+} from "~/project-authoring/service/ProjectRepository";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { LoadedProjectState, ProjectState } from "../ProjectState";
+import { addGitignoreRulesFn } from "../fn/addGitignoreRulesFn";
 import { createProjectPathsFx } from "../createProjectPathsFx";
 import type { ProjectCatalog } from "./createProjectCatalogFx";
-
-import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
-import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
-import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
-import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
-import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
-import { ProjectCatalogEntrySchema } from "~/project-authoring/schema/ProjectCatalogEntrySchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { cloneProjectFn } from "~/project-authoring/fn/cloneProjectFn";
-import { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
-import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import type { FilesystemWrite } from "~/filesystem-write/service/FilesystemWrite";
 import { readProjectFilesFx } from "./readProjectFilesFx";
-import { readProjectNotesFx } from "./readProjectNotesFx";
 import { withProjectLockFx } from "./withProjectLockFx";
-import { writeProjectFilesFx } from "./writeProjectFilesFx";
 
-interface LifecycleOperations {
-	readonly dismissInvalidProjectFx: (
-		root: string,
-	) => Effect.Effect<void, ProjectRepositoryError, never>;
-
-	readonly createProjectFx: (
-		props: ProjectCreationSchema.Type,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly deleteProjectFx: (
-		projectId: string,
-	) => Effect.Effect<void, ProjectRepositoryError, never>;
-	readonly listProjectsFx: Effect.Effect<
-		ReadonlyArray<ProjectCandidateSchema.Type>,
-		ProjectRepositoryError,
-		never
-	>;
-	readonly openProjectFx: (
-		props: ProjectRepository.OpenProjectProps,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly readProjectFx: (
-		projectId: string,
-	) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
-	readonly readProjectRootFx: (
-		projectId: string,
-	) => Effect.Effect<string | null, ProjectRepositoryError, never>;
-	readonly refreshProjectFx: (
-		projectId: string,
-		options?: ProjectRepository.RefreshProjectOptions,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-}
-
-const materializeDescriptorFn = ({
-	projectId,
-	title,
-	version,
-	createdAtMs,
-	updatedAtMs,
-}: ProjectPayloadSchema.Type): ProjectDescriptorSchema.Type => ({
-	projectId,
-	title,
-	version: {
-		...version,
-	},
-	createdAtMs,
-	updatedAtMs,
-});
-
-const readValidationErrorFn = (cause: unknown) =>
-	cause instanceof Error ? cause.message : String(cause);
-
-const encodeManagedProjectDirectoryStemFn = (projectId: string) =>
-	encodeGameProjectFileStemFn(projectId).replaceAll("%2E", ".");
-
-const errorFn = (
-	operation:
-		| "create-project"
-		| "dismiss-invalid-project"
-		| "delete-project"
-		| "list-projects"
-		| "import-json-directory"
-		| "read-project"
-		| "refresh-project",
-	message: string,
-	cause?: unknown,
-) =>
+const errorFn = (operation: ProjectRepositoryOperation, message: string, cause?: unknown) =>
 	cause instanceof ProjectRepositoryError && cause.operation === operation
 		? cause
 		: new ProjectRepositoryError({
@@ -103,40 +37,6 @@ const errorFn = (
 				cause,
 			});
 
-const materializeProjectFx = Effect.fn("materializeProjectFx")(function* (
-	catalog: ProjectCatalogEntrySchema.Type,
-	filesystemWrite: FilesystemWrite,
-) {
-	return yield* withProjectLockFx(
-		filesystemWrite,
-		catalog.root,
-		Effect.gen(function* () {
-			const paths = yield* createProjectPathsFx(catalog.root);
-			const files = yield* readProjectFilesFx(paths.root);
-			const projectId = files.config.meta.id;
-			const notes = yield* readProjectNotesFx({
-				paths,
-				projectId,
-			});
-			return {
-				catalog,
-				notes,
-				paths,
-				project: {
-					projectId,
-					title: files.config.meta.title,
-					version: files.version,
-					createdAtMs: Math.min(catalog.createdAtMs, files.marker.revision),
-					updatedAtMs: files.marker.revision,
-					revision: files.marker.revision,
-					config: prepareGameConfigFn(files.config),
-					resources: files.resources,
-				},
-			} satisfies ProjectState;
-		}),
-	);
-});
-
 export namespace createLifecycleOperationsFx {
 	export interface Props {
 		readonly catalog: ProjectCatalog;
@@ -144,53 +44,36 @@ export namespace createLifecycleOperationsFx {
 		readonly operations: Semaphore.Semaphore;
 		readonly projectsRoot: string;
 		readonly states: Map<string, ProjectState>;
+		readonly core: createMemoryProjectRepositoryFx.Repository;
+		readonly autosave: createProjectAutosaveFx.Autosave;
+		readonly readStateFx: (
+			projectId: string,
+		) => Effect.Effect<LoadedProjectState, ProjectRepositoryError>;
 	}
 }
 
-/** Owns project discovery, managed creation, direct-folder open, hard refresh, and deletion. */
+/** Owns native locations/catalogs. All accepted authored state lives in the shared core. */
 export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsFx")(function* ({
 	catalog,
 	filesystemWrite,
 	operations,
 	projectsRoot,
 	states,
+	core,
+	autosave,
+	readStateFx,
 }: createLifecycleOperationsFx.Props) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const path = yield* Path.Path;
 	yield* fileSystem.makeDirectory(projectsRoot, {
 		recursive: true,
 	});
-	const managedProjectsRoot = yield* fileSystem.realPath(projectsRoot);
-	const managedProjectStagingRoot = path.join(
-		path.dirname(managedProjectsRoot),
-		".project-staging",
-	);
-	yield* fileSystem.makeDirectory(managedProjectStagingRoot, {
+	const managedRoot = yield* fileSystem.realPath(projectsRoot);
+	const stagingRoot = path.join(path.dirname(managedRoot), ".project-staging");
+	yield* fileSystem.makeDirectory(stagingRoot, {
 		recursive: true,
 	});
-	const lifecycleLock = path.join(managedProjectsRoot, ".projects.lock");
-	const assertSafeCatalogEntryFx = (entry: ProjectCatalogEntrySchema.Type) =>
-		Effect.gen(function* () {
-			const root = yield* fileSystem.realPath(path.resolve(entry.root));
-			if (entry.ownership === "managed") {
-				const relative = path.relative(managedProjectsRoot, root);
-				if (
-					relative === "" ||
-					relative === ".." ||
-					relative.startsWith(`..${path.sep}`) ||
-					path.isAbsolute(relative)
-				)
-					return yield* Effect.fail(
-						new Error(
-							`Managed Editor project root ${entry.root} is outside the managed projects directory.`,
-						),
-					);
-			}
-			return ProjectCatalogEntrySchema.parse({
-				...entry,
-				root,
-			});
-		});
+	const lifecycleLock = path.join(managedRoot, ".projects.lock");
 	const providePlatformFx = <Value, Failure, Requirements>(
 		effect: Effect.Effect<Value, Failure, Requirements>,
 	) =>
@@ -198,79 +81,145 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 			Effect.provideService(FileSystem.FileSystem, fileSystem),
 			Effect.provideService(Path.Path, path),
 		);
-	const materializeFx = (entry: ProjectCatalogEntrySchema.Type) =>
-		assertSafeCatalogEntryFx(entry).pipe(
-			Effect.flatMap((safeEntry) =>
-				providePlatformFx(materializeProjectFx(safeEntry, filesystemWrite)),
-			),
-		);
-	const writeProjectFx = (props: Parameters<typeof writeProjectFilesFx>[0]) =>
-		providePlatformFx(writeProjectFilesFx(props));
-	const materializeCandidateFx = Effect.fn("ProjectCatalog.materializeCandidateFx")(function* (
-		state: ProjectState,
-	) {
-		const iconUid = state.project.config.resources.icon;
-		const iconUrl =
-			iconUid === undefined
-				? undefined
-				: yield* state.paths.artworkFileFx(iconUid).pipe(
-						Effect.flatMap(createVisualThumbnailFx),
-						Effect.catch(() => Effect.succeed(undefined)),
+	const materializeFx = (candidate: ProjectCatalogEntrySchema.Type) =>
+		providePlatformFx(
+			Effect.gen(function* () {
+				const root = yield* fileSystem.realPath(path.resolve(candidate.root));
+				const relative = path.relative(managedRoot, root);
+				const outsideManagedRoot =
+					relative === "" ||
+					relative === ".." ||
+					relative.startsWith(`..${path.sep}`) ||
+					path.isAbsolute(relative);
+				if (candidate.ownership === "managed" && outsideManagedRoot)
+					return yield* Effect.fail(
+						new Error(
+							`Managed Editor project root ${candidate.root} is outside the managed projects directory.`,
+						),
 					);
-		return {
-			type: "valid" as const,
-			ownership: state.catalog.ownership,
-			project: materializeDescriptorFn(state.project),
-			...(iconUrl === undefined
-				? {}
-				: {
-						iconUrl,
+				const entry = ProjectCatalogEntrySchema.parse({
+					...candidate,
+					root,
+				});
+				return yield* withProjectLockFx(
+					filesystemWrite,
+					root,
+					Effect.gen(function* () {
+						const paths = yield* createProjectPathsFx(root);
+						const files = yield* readProjectFilesFx(root);
+						const projectId = files.config.meta.id;
+						const project = {
+							projectId,
+							title: files.config.meta.title,
+							version: files.version,
+							createdAtMs: Math.min(entry.createdAtMs, files.marker.revision),
+							updatedAtMs: files.marker.revision,
+							revision: files.marker.revision,
+							config: prepareGameConfigFn(files.config),
+							resources: files.resources,
+						};
+						const sources = yield* Effect.forEach(project.resources, (resource) =>
+							paths.resourceFileFx(resource).pipe(
+								Effect.map((source) => ({
+									identity: {
+										projectId,
+										resourceUid: resource.uid,
+										version: resource.version,
+									},
+									source: {
+										path: source,
+									},
+								})),
+							),
+						);
+						return {
+							catalog: entry,
+							paths,
+							project,
+							notes: files.notes,
+							sources,
+							persistedResources: new Map(
+								project.resources.map(({ uid, type, version }) => [
+									uid,
+									{
+										type,
+										version,
+									},
+								]),
+							),
+						} satisfies LoadedProjectState;
 					}),
-		};
-	});
+				);
+			}),
+		);
+	const acceptFx = (state: LoadedProjectState, previousId?: string) =>
+		Effect.uninterruptible(
+			Effect.gen(function* () {
+				yield* core.replaceProjectFx(state);
+				if (previousId !== undefined && previousId !== state.project.projectId) {
+					yield* core.removeProjectFx(previousId);
+					states.delete(previousId);
+				}
+				states.set(state.project.projectId, {
+					catalog: state.catalog,
+					paths: state.paths,
+					persistedResources: state.persistedResources,
+				});
+			}),
+		);
+	const candidateFx = (state: LoadedProjectState) =>
+		Effect.gen(function* () {
+			const iconUid = state.project.config.resources.icon;
+			const iconUrl =
+				iconUid === undefined
+					? undefined
+					: yield* state.paths.artworkFileFx(iconUid).pipe(
+							Effect.flatMap(createVisualThumbnailFx),
+							Effect.catch(() => Effect.succeed(undefined)),
+						);
+			return {
+				type: "valid" as const,
+				ownership: state.catalog.ownership,
+				project: readProjectDescriptorFn(state.project),
+				...(iconUrl === undefined
+					? {}
+					: {
+							iconUrl,
+						}),
+			};
+		});
 	const readCandidatesFx = Effect.gen(function* () {
-		const candidates: Array<ProjectCandidateSchema.Type> = [];
-		const listedRoots = new Set<string>();
+		const candidates: ProjectCandidateSchema.Type[] = [];
+		const roots = new Set<string>();
 		for (const entry of catalog.listFn()) {
 			if (entry.dismissed) continue;
 			const mounted = [
-				...states.values(),
+				...states,
 			].find(
-				(state) =>
+				([, state]) =>
 					state.catalog.root === entry.root &&
 					state.catalog.ownership === entry.ownership,
 			);
 			if (mounted !== undefined) {
-				if (listedRoots.has(mounted.paths.root)) {
-					yield* catalog.removeFx(entry.root).pipe(Effect.catch(() => Effect.void));
+				if (roots.has(mounted[1].paths.root)) {
+					yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
 					continue;
 				}
-				listedRoots.add(mounted.paths.root);
-				candidates.push(yield* materializeCandidateFx(mounted));
+				roots.add(mounted[1].paths.root);
+				candidates.push(yield* candidateFx(yield* readStateFx(mounted[0])));
 				continue;
 			}
 			if (!(yield* fileSystem.exists(path.resolve(entry.root)))) {
-				yield* catalog.removeFx(entry.root).pipe(Effect.catch(() => Effect.void));
+				yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
 				continue;
 			}
-			const canonicalRoot = yield* fileSystem.realPath(path.resolve(entry.root));
-			if (listedRoots.has(canonicalRoot)) {
-				yield* catalog.removeFx(entry.root).pipe(Effect.catch(() => Effect.void));
+			const root = yield* fileSystem.realPath(path.resolve(entry.root));
+			if (roots.has(root)) {
+				yield* catalog.removeFx(entry.root).pipe(Effect.ignore);
 				continue;
 			}
-			listedRoots.add(canonicalRoot);
-			const existing = [
-				...states.values(),
-			].find(
-				(state) =>
-					state.paths.root === canonicalRoot &&
-					state.catalog.ownership === entry.ownership,
-			);
-			if (existing !== undefined) {
-				candidates.push(yield* materializeCandidateFx(existing));
-				continue;
-			}
-			const materialized = yield* materializeFx(entry).pipe(
+			roots.add(root);
+			const result = yield* materializeFx(entry).pipe(
 				Effect.map((state) => ({
 					type: "success" as const,
 					state,
@@ -282,24 +231,18 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 					}),
 				),
 			);
-			// biome-ignore lint/plugin/review-if-heavy-block: Catalog candidates use ordered independent guards with different cleanup and error outcomes.
-			if (materialized.type === "failure") {
+			if (result.type === "failure") {
 				candidates.push({
 					type: "invalid",
 					root: entry.root,
 					title: path.basename(entry.root) || entry.root,
-					validationError: readValidationErrorFn(materialized.cause),
+					validationError:
+						result.cause instanceof Error ? result.cause.message : String(result.cause),
 				});
 				continue;
 			}
-			const state = materialized.state;
-			const duplicateRoot = [
-				...states.values(),
-			].some(({ paths }) => paths.root === state.paths.root);
-			if (duplicateRoot) {
-				yield* catalog.removeFx(entry.root).pipe(Effect.catch(() => Effect.void));
-				continue;
-			}
+			const state = result.state;
+			// biome-ignore lint/plugin/review-if-heavy-block: Catalog cleanup, source admission and duplicate roots have independent outcomes rather than variants of one decision.
 			if (states.has(state.project.projectId)) {
 				candidates.push({
 					type: "invalid",
@@ -309,8 +252,17 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				});
 				continue;
 			}
-			states.set(state.project.projectId, state);
-			candidates.push(yield* materializeCandidateFx(state));
+			const accepted = yield* acceptFx(state).pipe(Effect.result);
+			if (accepted._tag === "Failure") {
+				candidates.push({
+					type: "invalid",
+					root: entry.root,
+					title: path.basename(entry.root) || entry.root,
+					validationError: accepted.failure.message,
+				});
+				continue;
+			}
+			candidates.push(yield* candidateFx(state));
 		}
 		return candidates.sort((left, right) =>
 			match([
@@ -335,17 +287,13 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 						{
 							type: "valid",
 						},
-						{
-							type: "invalid",
-						},
+						P._,
 					],
 					() => -1,
 				)
 				.with(
 					[
-						{
-							type: "invalid",
-						},
+						P._,
 						{
 							type: "valid",
 						},
@@ -370,172 +318,127 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 			errorFn("list-projects", "The Editor project catalog could not be refreshed.", cause),
 		),
 	);
-
 	yield* readCandidatesFx;
-
-	const createManagedProjectFx = Effect.fn("createLifecycleOperationsFx.createManagedProjectFx")(
-		function* ({
-			projectId,
-			version,
-			config,
-			resources,
-		}: {
-			readonly projectId: string;
-			readonly version: VersionPartsSchema.Type;
-			readonly config: GameConfigSchema.Type;
-			readonly resources: ReadonlyArray<ResourceSchema.Type>;
-		}) {
-			yield* assertUniqueLineUidsFx(prepareGameConfigFn(config), "create-project");
-			const nowMs = yield* Clock.currentTimeMillis;
-			return yield* operations
-				.withPermits(1)(
-					Effect.gen(function* () {
-						if (states.has(projectId))
-							return yield* Effect.fail(
-								errorFn(
-									"create-project",
-									`Editor project ${projectId} already exists.`,
+	const createProjectFx: ProjectRepositoryService["createProjectFx"] = (props) =>
+		operations.withPermits(1)(
+			Effect.gen(function* () {
+				return yield* filesystemWrite.withLockFx(
+					lifecycleLock,
+					Effect.uninterruptible(
+						Effect.gen(function* () {
+							const directoryName = `${encodeGameProjectFileStemFn(props.config.meta.id).replaceAll("%2E", ".")}-${createId()}`;
+							const pendingRoot = path.join(stagingRoot, directoryName);
+							const root = path.join(managedRoot, directoryName);
+							const entry = ProjectCatalogEntrySchema.parse({
+								root: pendingRoot,
+								ownership: "managed",
+								createdAtMs: 0,
+							});
+							const paths = yield* providePlatformFx(
+								createProjectPathsFx(pendingRoot),
+							);
+							const project = yield* core.createProjectFx(props);
+							states.set(project.projectId, {
+								catalog: entry,
+								paths,
+								persistedResources: new Map(),
+							});
+							return yield* Effect.gen(function* () {
+								yield* fileSystem.makeDirectory(pendingRoot, {
+									recursive: true,
+								});
+								yield* autosave.awaitIdleFx;
+								yield* filesystemWrite.replaceFileFx({
+									lock: paths.lockFile,
+									target: paths.gitignoreFile,
+									bytes: new TextEncoder().encode(addGitignoreRulesFn("")),
+								});
+								yield* fileSystem.rename(pendingRoot, root);
+								const accepted = ProjectCatalogEntrySchema.parse({
+									...entry,
+									root: yield* fileSystem.realPath(root),
+									createdAtMs: project.createdAtMs,
+								});
+								states.set(project.projectId, {
+									catalog: accepted,
+									paths: yield* providePlatformFx(createProjectPathsFx(root)),
+									persistedResources:
+										states.get(project.projectId)?.persistedResources ??
+										new Map(),
+								});
+								yield* catalog.addFx(accepted);
+								const opened = yield* materializeFx(accepted);
+								yield* acceptFx(opened);
+								return cloneProjectFn(opened.project);
+							}).pipe(
+								Effect.onError(() =>
+									Effect.gen(function* () {
+										yield* autosave.removeFx(project.projectId);
+										yield* core.removeProjectFx(project.projectId);
+										states.delete(project.projectId);
+										for (const target of [
+											pendingRoot,
+											root,
+										])
+											yield* fileSystem
+												.remove(target, {
+													force: true,
+													recursive: true,
+												})
+												.pipe(Effect.ignore);
+									}),
 								),
 							);
-						return yield* filesystemWrite.withLockFx(
-							lifecycleLock,
-							Effect.uninterruptible(
-								Effect.gen(function* () {
-									const directoryName = `${encodeManagedProjectDirectoryStemFn(projectId)}-${createId()}`;
-									const pendingRoot = path.join(
-										managedProjectStagingRoot,
-										directoryName,
-									);
-									const root = path.join(managedProjectsRoot, directoryName);
-									return yield* Effect.gen(function* () {
-										yield* fileSystem.makeDirectory(pendingRoot, {
-											recursive: true,
-										});
-										const marker = GameProjectManifestSchema.parse({
-											serakki: SerakkiAppVersion,
-											revision: nowMs,
-										});
-										yield* writeProjectFx({
-											root: pendingRoot,
-											next: {
-												version,
-												marker,
-												config,
-												resources,
-											},
-										});
-										yield* fileSystem.rename(pendingRoot, root);
-										const entry = ProjectCatalogEntrySchema.parse({
-											root: yield* fileSystem.realPath(root),
-											ownership: "managed",
-											createdAtMs: nowMs,
-										});
-										const state = yield* materializeFx(entry);
-										yield* catalog.addFx(entry);
-										states.set(projectId, state);
-										return cloneProjectFn(state.project);
-									}).pipe(
-										Effect.onError(() =>
-											Effect.all(
-												[
-													pendingRoot,
-													root,
-												].map((target) =>
-													fileSystem
-														.remove(target, {
-															force: true,
-															recursive: true,
-														})
-														.pipe(Effect.ignore),
-												),
-												{
-													discard: true,
-												},
-											),
-										),
-									);
-								}),
-							),
-						);
-					}),
-				)
-				.pipe(
-					Effect.mapError((cause) =>
-						errorFn(
-							"create-project",
-							"The Editor project could not be created.",
-							cause,
-						),
+						}),
 					),
 				);
-		},
-	);
-
-	const createProjectFx: LifecycleOperations["createProjectFx"] = ({
-		version: candidateVersion,
-		config: candidateConfig,
-		resources: candidateResources,
+			}).pipe(
+				Effect.mapError((cause) =>
+					errorFn("create-project", "The Editor project could not be created.", cause),
+				),
+			),
+		);
+	const openProjectFx: OwnedEditorProjectRepository["openProjectFx"] = ({
+		root: candidateRoot,
 	}) =>
-		Effect.gen(function* () {
-			const { projectId, version, config, resources } = yield* Effect.try({
-				try: () => {
-					const config = GameConfigSchema.parse(candidateConfig);
-					return {
-						projectId: config.meta.id,
-						version: VersionPartsSchema.parse(candidateVersion),
-						config,
-						resources: ResourceSchema.array().parse(candidateResources),
-					};
-				},
-				catch: (cause) =>
-					errorFn("create-project", "The Editor project is invalid.", cause),
-			});
-			return yield* createManagedProjectFx({
-				projectId,
-				version,
-				config,
-				resources,
-			});
-		});
-
-	const openProjectFx: LifecycleOperations["openProjectFx"] = ({ root: candidateRoot }) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
 				const root = yield* fileSystem.realPath(path.resolve(candidateRoot));
-				const existing = [
-					...states.values(),
-				].find((state) => state.catalog.root === root);
-				if (existing !== undefined) return cloneProjectFn(existing.project);
-				const catalogEntry = catalog.listFn().find((entry) => entry.root === root);
-				const provisionalEntry = ProjectCatalogEntrySchema.parse({
-					root,
-					ownership: catalogEntry?.ownership ?? "external",
-					createdAtMs: catalogEntry?.createdAtMs ?? 0,
-				});
-				const provisionalState = yield* materializeFx(provisionalEntry);
-				const projectId = provisionalState.project.projectId;
-				if (states.has(projectId))
+				const mounted = [
+					...states,
+				].find(([, state]) => state.catalog.root === root);
+				if (mounted !== undefined)
+					return cloneProjectFn((yield* readStateFx(mounted[0])).project);
+				const stored = catalog.listFn().find((entry) => entry.root === root);
+				const state = yield* materializeFx(
+					ProjectCatalogEntrySchema.parse({
+						root,
+						ownership: stored?.ownership ?? "external",
+						createdAtMs: stored?.createdAtMs ?? 0,
+					}),
+				);
+				if (states.has(state.project.projectId))
 					return yield* Effect.fail(
 						errorFn(
 							"import-json-directory",
-							`Editor project ID ${projectId} is already open from another folder.`,
+							`Editor project ID ${state.project.projectId} is already open from another folder.`,
 						),
 					);
 				const entry = ProjectCatalogEntrySchema.parse({
-					...provisionalEntry,
-					createdAtMs: provisionalState.project.updatedAtMs,
+					...state.catalog,
+					createdAtMs: state.project.updatedAtMs,
 				});
-				const state: ProjectState = {
-					...provisionalState,
+				const accepted = {
+					...state,
 					catalog: entry,
 					project: {
-						...provisionalState.project,
+						...state.project,
 						createdAtMs: entry.createdAtMs,
 					},
 				};
 				yield* catalog.addFx(entry);
-				states.set(projectId, state);
-				return cloneProjectFn(state.project);
+				yield* acceptFx(accepted);
+				return cloneProjectFn(accepted.project);
 			}).pipe(
 				Effect.mapError((cause) =>
 					errorFn(
@@ -546,33 +449,18 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				),
 			),
 		);
-
-	const listProjectsFx: LifecycleOperations["listProjectsFx"] =
-		operations.withPermits(1)(readCandidatesFx);
-
-	const readProjectFx: LifecycleOperations["readProjectFx"] = (projectId) =>
-		operations.withPermits(1)(
-			Effect.sync(() => {
-				const state = states.get(projectId);
-				return state === undefined ? null : cloneProjectFn(state.project);
-			}),
-		);
-
-	const readProjectRootFx: LifecycleOperations["readProjectRootFx"] = (projectId) =>
-		operations.withPermits(1)(Effect.sync(() => states.get(projectId)?.paths.root ?? null));
-
-	const refreshProjectFx: LifecycleOperations["refreshProjectFx"] = (projectId, options) =>
+	const refreshProjectFx: OwnedEditorProjectRepository["refreshProjectFx"] = (
+		projectId,
+		options?: ProjectRepository.RefreshProjectOptions,
+	) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
-				const current = states.get(projectId);
-				if (current === undefined)
-					return yield* Effect.fail(
-						errorFn("refresh-project", `Editor project ${projectId} does not exist.`),
-					);
-				const refreshed = yield* materializeFx(current.catalog);
+				yield* autosave.awaitIdleFx;
+				const current = yield* readStateFx(projectId);
+				const state = yield* materializeFx(current.catalog);
 				if (
-					options?.allowProjectIdChange === false &&
-					refreshed.project.projectId !== projectId
+					state.project.projectId !== projectId &&
+					options?.allowProjectIdChange === false
 				)
 					return yield* Effect.fail(
 						errorFn(
@@ -580,19 +468,15 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 							"This Refresh requires the project meta.id to remain unchanged.",
 						),
 					);
-				if (
-					refreshed.project.projectId !== projectId &&
-					states.has(refreshed.project.projectId)
-				)
+				if (state.project.projectId !== projectId && states.has(state.project.projectId))
 					return yield* Effect.fail(
 						errorFn(
 							"refresh-project",
-							`Editor project ID ${refreshed.project.projectId} is already open from another folder.`,
+							`Editor project ID ${state.project.projectId} is already open from another folder.`,
 						),
 					);
-				states.delete(projectId);
-				states.set(refreshed.project.projectId, refreshed);
-				return cloneProjectFn(refreshed.project);
+				yield* acceptFx(state, projectId);
+				return cloneProjectFn(state.project);
 			}).pipe(
 				Effect.mapError((cause) =>
 					errorFn(
@@ -603,69 +487,47 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				),
 			),
 		);
-
-	const dismissInvalidProjectFx: LifecycleOperations["dismissInvalidProjectFx"] = (root) =>
+	const deleteProjectFx: ProjectRepositoryService["deleteProjectFx"] = (projectId) =>
 		operations.withPermits(1)(
 			Effect.gen(function* () {
-				const candidate = (yield* readCandidatesFx).find(
-					(entry) => entry.type === "invalid" && entry.root === root,
-				);
-				if (candidate === undefined)
-					return yield* Effect.fail(
-						errorFn(
-							"dismiss-invalid-project",
-							"The Editor project folder is not a currently blocked project.",
-						),
-					);
-				yield* catalog.dismissFx(root);
-			}).pipe(
-				Effect.mapError((cause) =>
-					errorFn(
-						"dismiss-invalid-project",
-						"The blocked Editor project could not be removed from Recent.",
-						cause,
-					),
-				),
-			),
-		);
-
-	const deleteProjectFx: LifecycleOperations["deleteProjectFx"] = (projectId) =>
-		operations.withPermits(1)(
-			Effect.gen(function* () {
-				const state = states.get(projectId);
-				if (state === undefined)
-					return yield* Effect.fail(
-						errorFn("delete-project", `Editor project ${projectId} does not exist.`),
-					);
+				yield* autosave.awaitIdleFx;
+				const state = yield* readStateFx(projectId);
 				if (state.catalog.ownership === "managed")
 					yield* filesystemWrite.withLockFx(
 						lifecycleLock,
 						Effect.uninterruptible(
-							assertSafeCatalogEntryFx(state.catalog).pipe(
-								// A manually removed root already satisfies physical deletion.
+							fileSystem.realPath(state.paths.root).pipe(
+								Effect.flatMap((root) => {
+									const relative = path.relative(managedRoot, root);
+									return relative === "" ||
+										relative === ".." ||
+										relative.startsWith(`..${path.sep}`) ||
+										path.isAbsolute(relative)
+										? Effect.fail(
+												new Error(
+													"The managed project root is outside the projects directory.",
+												),
+											)
+										: fileSystem.remove(root, {
+												force: true,
+												recursive: true,
+											});
+								}),
 								Effect.catchIf(
 									(cause) =>
 										PlatformError.isPlatformError(cause) &&
 										cause.reason._tag === "NotFound",
 									() => Effect.void,
 								),
-								Effect.andThen(
-									fileSystem.remove(state.paths.root, {
-										force: true,
-										recursive: true,
-									}),
-								),
-								Effect.andThen(Effect.sync(() => states.delete(projectId))),
-								Effect.andThen(
-									catalog.removeFx(state.catalog.root).pipe(Effect.ignore),
-								),
 							),
 						),
 					);
-				else {
-					yield* catalog.removeFx(state.catalog.root);
-					states.delete(projectId);
-				}
+				yield* state.catalog.ownership === "managed"
+					? catalog.removeFx(state.catalog.root).pipe(Effect.ignore)
+					: catalog.removeFx(state.catalog.root);
+				yield* autosave.removeFx(projectId);
+				yield* core.removeProjectFx(projectId);
+				states.delete(projectId);
 			}).pipe(
 				Effect.mapError((cause) =>
 					errorFn(
@@ -676,15 +538,33 @@ export const createLifecycleOperationsFx = Effect.fn("createLifecycleOperationsF
 				),
 			),
 		);
-
+	const dismissInvalidProjectFx: OwnedEditorProjectRepository["dismissInvalidProjectFx"] = (
+		root,
+	) =>
+		operations.withPermits(1)(
+			Effect.gen(function* () {
+				if (
+					!(yield* readCandidatesFx).some(
+						(candidate) => candidate.type === "invalid" && candidate.root === root,
+					)
+				)
+					return yield* Effect.fail(
+						errorFn(
+							"dismiss-invalid-project",
+							"The Editor project folder is not a currently blocked project.",
+						),
+					);
+				yield* catalog.dismissFx(root);
+			}),
+		);
 	return {
 		createProjectFx,
-		dismissInvalidProjectFx,
-		deleteProjectFx,
-		listProjectsFx,
 		openProjectFx,
-		readProjectFx,
-		readProjectRootFx,
 		refreshProjectFx,
-	} satisfies LifecycleOperations;
+		deleteProjectFx,
+		dismissInvalidProjectFx,
+		listProjectsFx: operations.withPermits(1)(readCandidatesFx),
+		readProjectRootFx: (projectId: string) =>
+			operations.withPermits(1)(Effect.sync(() => states.get(projectId)?.paths.root ?? null)),
+	};
 });

@@ -1,6 +1,6 @@
 import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect, FileSystem } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
@@ -37,7 +37,7 @@ describe("filesystem Editor project admission", () => {
 		const brokenRoot = await Effect.runPromise(repository.readProjectRootFx(broken.projectId));
 		if (healthyRoot === null || brokenRoot === null) throw new Error("Managed root missing.");
 		await harness.closeRepository(repository);
-		const brokenFile = join(brokenRoot, "game.json");
+		const brokenFile = join(brokenRoot, "project.json");
 		await writeFile(brokenFile, "{broken");
 		const externalRoot = await harness.createExternalProject("forgotten-external");
 		await writeFile(
@@ -110,7 +110,7 @@ describe("filesystem Editor project admission", () => {
 			JSON.parse(await readFile(harness.catalogPath, "utf8")),
 		);
 		await harness.closeRepository(repository);
-		const brokenFile = join(brokenRoot, "game.json");
+		const brokenFile = join(brokenRoot, "project.json");
 		await writeFile(brokenFile, "{broken");
 		await writeFile(
 			harness.catalogPath,
@@ -160,28 +160,33 @@ describe("filesystem Editor project admission", () => {
 		await expect(access(brokenRoot)).resolves.toBeUndefined();
 	});
 
-	it("admits a repaired invalid sidecar on the next project-list refresh", async () => {
+	it("admits a repaired invalid embedded Note on the next project-list refresh", async () => {
 		harness = await createProjectTestHarness("serakki-project-refresh-");
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "repairable-project");
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed root missing.");
 		await harness.closeRepository(repository);
-		const note = join(root, "notes", "broken.json");
-		await mkdir(join(root, "notes"), {
-			recursive: true,
-		});
-		await writeFile(note, "{broken");
-
+		const target = join(root, "project.json");
+		const source = JSON.parse(await readFile(target, "utf8"));
+		await writeFile(
+			target,
+			JSON.stringify({
+				...source,
+				notes: {
+					broken: {},
+				},
+			}),
+		);
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
 			expect.objectContaining({
 				type: "invalid",
 				root,
-				validationError: expect.stringContaining(note),
+				validationError: expect.stringContaining(target),
 			}),
 		]);
-		await rm(note);
+		await writeFile(target, JSON.stringify(source));
 		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
 			expect.objectContaining({
 				type: "valid",
@@ -195,53 +200,20 @@ describe("filesystem Editor project admission", () => {
 		).toBe(project.projectId);
 	});
 
-	it("reports an invalid note payload before its decodable noncanonical filename", async () => {
-		harness = await createProjectTestHarness("serakki-project-note-precedence-");
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository, "note-precedence-project");
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Managed root missing.");
-		await harness.closeRepository(repository);
-		const note = join(root, "notes", "%62roken.json");
-		await mkdir(join(root, "notes"), {
-			recursive: true,
-		});
-		await writeFile(note, "{}");
-
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
-			expect.objectContaining({
-				type: "invalid",
-				root,
-				validationError: `Editor note ${note} is invalid.`,
-			}),
-		]);
-
-		await writeFile(
-			note,
-			JSON.stringify({
-				content: "Valid payload",
-				createdAtMs: 1,
-				updatedAtMs: 1,
-			}),
-		);
-		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([
-			expect.objectContaining({
-				type: "invalid",
-				root,
-				validationError: "Editor note broken has an invalid filename.",
-			}),
-		]);
-	});
-
-	it("rejects an external project whose sidecars fail complete validation", async () => {
+	it("rejects an external project whose embedded Notes fail complete validation", async () => {
 		harness = await createProjectTestHarness("serakki-project-external-");
 		const root = await harness.createExternalProject("invalid-external");
-		const note = join(root, "notes", "broken.json");
-		await mkdir(join(root, "notes"), {
-			recursive: true,
-		});
-		await writeFile(note, "{broken");
+		const target = join(root, "project.json");
+		const source = JSON.parse(await readFile(target, "utf8"));
+		await writeFile(
+			target,
+			JSON.stringify({
+				...source,
+				notes: {
+					broken: {},
+				},
+			}),
+		);
 		const repository = await harness.openRepository();
 
 		await expect(

@@ -1,6 +1,6 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -17,16 +17,16 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem build version metadata", () => {
-	it("persists only game.json and survives reopen without changing authoring revision or Notes", async () => {
-		const nodeFileSystem = await Effect.runPromise(
+	it("persists output version and Notes in one snapshot without advancing authoring revision", async () => {
+		const native = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
 		);
-		const published: Array<string> = [];
+		const published: string[] = [];
 		const repository = await harness.openRepository({
-			...nodeFileSystem,
-			writeFile: (target, bytes, options) => {
-				published.push(String(target));
-				return nodeFileSystem.writeFile(target, bytes, options);
+			...native,
+			rename: (source, target) => {
+				if (String(target).endsWith("project.json")) published.push(String(target));
+				return native.rename(source, target);
 			},
 		});
 		const project = await harness.createProject(repository);
@@ -40,7 +40,7 @@ describe("filesystem build version metadata", () => {
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Missing root.");
-		const marker = await readFile(join(root, "project.json"));
+		await Effect.runPromise(repository.awaitIdleFx);
 		published.length = 0;
 		const version = {
 			major: 3,
@@ -54,26 +54,23 @@ describe("filesystem build version metadata", () => {
 			}),
 		);
 		expect(saved).toEqual(version);
-		expect(published).toEqual([
-			join(root, "game.json"),
-		]);
-		expect(await readFile(join(root, "project.json"))).toEqual(marker);
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual({
 			...project,
 			version,
 		});
-		expect(await Effect.runPromise(repository.listNotesFx(project.projectId))).toEqual([
-			note,
-		]);
-		await Effect.runPromise(
-			repository.saveBuildVersionFx({
-				projectId: project.projectId,
-				version,
-			}),
-		);
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect(published).toEqual([
-			join(root, "game.json"),
+			join(root, "project.json"),
 		]);
+		expect(JSON.parse(await readFile(join(root, "project.json"), "utf8"))).toMatchObject({
+			version,
+			revision: project.revision,
+			notes: {
+				[note.noteId]: {
+					content: note.content,
+				},
+			},
+		});
 		saved.major = 90;
 		expect(
 			(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.version,
@@ -84,12 +81,16 @@ describe("filesystem build version metadata", () => {
 			...project,
 			version,
 		});
-		const build = await Effect.runPromise(
-			reopened.buildProjectFx({
-				projectId: project.projectId,
-			}),
-		);
-		expect(build).toMatchObject({
+		expect(await Effect.runPromise(reopened.listNotesFx(project.projectId))).toEqual([
+			note,
+		]);
+		await expect(
+			Effect.runPromise(
+				reopened.buildProjectFx({
+					projectId: project.projectId,
+				}),
+			),
+		).resolves.toMatchObject({
 			revision: project.revision,
 			version: "3.7-candidate",
 		});
@@ -129,21 +130,33 @@ describe("filesystem build version metadata", () => {
 		});
 	});
 
-	it("saves output version onto the current game file without discarding its other fields", async () => {
-		const repository = await harness.openRepository();
+	it("retains accepted memory state and retries output version after failed snapshot persistence", async () => {
+		const nodeFileSystem = await Effect.runPromise(
+			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
+		);
+		let fail = false;
+		const repository = await harness.openRepository({
+			...nodeFileSystem,
+			rename: (source, target) => {
+				if (fail && basename(String(target)) === "project.json") {
+					fail = false;
+					return Effect.fail(
+						PlatformError.systemError({
+							_tag: "Unknown",
+							module: "FileSystem",
+							method: "rename",
+							description: "Injected version publication failure",
+						}),
+					);
+				}
+				return nodeFileSystem.rename(source, target);
+			},
+		});
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Missing root.");
-		const target = join(root, "game.json");
-		const game = JSON.parse(await readFile(target, "utf8"));
-		const external = JSON.stringify({
-			...game,
-			meta: {
-				...game.meta,
-				title: "External title",
-			},
-		});
-		await writeFile(target, external);
+		const before = await readFile(join(root, "project.json"));
+		fail = true;
 		await Effect.runPromise(
 			repository.saveBuildVersionFx({
 				projectId: project.projectId,
@@ -153,69 +166,29 @@ describe("filesystem build version metadata", () => {
 				},
 			}),
 		);
-		expect(JSON.parse(await readFile(target, "utf8"))).toMatchObject({
-			meta: {
-				title: "External title",
-			},
+		await expect(Effect.runPromise(repository.awaitIdleFx)).rejects.toMatchObject({
+			operation: "await-idle",
+		});
+		expect(await readFile(join(root, "project.json"))).toEqual(before);
+		await expect(access(join(root, "project.json.pending"))).rejects.toMatchObject({
+			code: "ENOENT",
+		});
+		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual({
+			...project,
 			version: {
 				major: 2,
 				minor: 0,
 			},
 		});
-		expect(
-			(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.version,
-		).toEqual({
-			major: 2,
-			minor: 0,
-		});
-	});
-
-	it("does not publish repository state when the version write fails", async () => {
-		const nodeFileSystem = await Effect.runPromise(
-			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
-		);
-		let fail = false;
-		const repository = await harness.openRepository({
-			...nodeFileSystem,
-			writeFile: (target, bytes, options) => {
-				if (fail && basename(String(target)) === "game.json") {
-					fail = false;
-					return Effect.fail(
-						PlatformError.systemError({
-							_tag: "Unknown",
-							module: "FileSystem",
-							method: "writeFile",
-							description: "Injected version publication failure",
-						}),
-					);
-				}
-				return nodeFileSystem.writeFile(target, bytes, options);
-			},
-		});
-		const project = await harness.createProject(repository);
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Missing root.");
-		const before = await readFile(join(root, "game.json"));
-		fail = true;
-		await expect(
-			Effect.runPromise(
-				repository.saveBuildVersionFx({
-					projectId: project.projectId,
-					version: {
-						major: 2,
-						minor: 0,
-					},
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "save-build-version",
-		});
-		expect(await readFile(join(root, "game.json"))).toEqual(before);
-		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
-			project,
-		);
+		await Effect.runPromise(repository.awaitIdleFx);
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toEqual(project);
+		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toEqual({
+			...project,
+			version: {
+				major: 2,
+				minor: 0,
+			},
+		});
 	});
 });

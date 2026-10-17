@@ -1,11 +1,7 @@
 import { match } from "ts-pattern";
 import { Effect, Path } from "effect";
 
-import {
-	GameProjectManifestFileName,
-	GameProjectSchemaFileName,
-} from "~/game-config-source/constant/GameProjectReference";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
+import { GameProjectManifestFileName } from "~/game-config-source/constant/GameProjectReference";
 import type { ProjectPaths } from "./ProjectPaths";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
@@ -15,12 +11,10 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 ) {
 	const path = yield* Path.Path;
 	const root = path.resolve(projectRoot);
-	const items = path.join(root, "items");
 	const artwork = path.join(root, "artwork");
 	const image = path.join(root, "image");
 	const music = path.join(root, "music");
 	const sfx = path.join(root, "sfx");
-	const notes = path.join(root, "notes");
 
 	const readResourceFileFx = Effect.fn("ProjectPaths.readResourceFileFx")(function* (
 		directory: string,
@@ -64,29 +58,10 @@ export const createProjectPathsFx = Effect.fn("createProjectPathsFx")(function* 
 		gitignoreFile: path.join(root, ".gitignore"),
 		projectFile: path.join(root, GameProjectManifestFileName),
 		lockFile: path.join(root, "editor.lock"),
-		schemaFile: path.join(root, GameProjectSchemaFileName),
-		gameFile: path.join(root, "game.json"),
-		items,
 		artwork,
 		image,
-		notes,
-		itemFileFx: ({ uid }) =>
-			Effect.succeed(path.join(items, `${encodeGameProjectFileStemFn(uid)}.json`)),
 		artworkFileFx: (resourceUid) => readResourceFileFx(artwork, resourceUid, ".avif"),
 		imageFileFx: (resourceUid) => readResourceFileFx(image, resourceUid, ".avif"),
 		resourceFileFx,
-		resourceMetadataFileFx: ({ uid, type }) =>
-			readResourceFileFx(
-				match(type)
-					.with("artwork", () => artwork)
-					.with("image", () => image)
-					.with("music", () => music)
-					.with("sfx", () => sfx)
-					.exhaustive(),
-				uid,
-				".json",
-			),
-		noteFileFx: (noteId) =>
-			Effect.succeed(path.join(notes, `${encodeGameProjectFileStemFn(noteId)}.json`)),
 	} satisfies ProjectPaths;
 });

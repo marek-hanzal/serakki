@@ -1,21 +1,39 @@
 import { z } from "zod";
 
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
-import { ItemFileSchema } from "~/game-config-source/schema/ItemFileSchema";
+import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
+import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
+import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
 
-/** One fragment accepted by the portable game-project JSON Schema. */
-export const ProjectSchema = z
-	.union([
-		GameFileSchema,
-		ItemFileSchema,
-		ResourceMetadataSchema,
-	])
+/** The complete portable authoring snapshot; media bodies remain separate files. */
+export const ProjectSchema = GameProjectManifestSchema.extend({
+	version: VersionPartsSchema,
+	config: GameConfigSchema,
+	resources: z
+		.array(
+			ResourceMetadataSchema.extend({
+				uid: IdSchema.refine(
+					(uid) => uid !== "." && uid !== ".." && !/[\/\\\0]/.test(uid),
+					"Resource UID must be representable as one filename.",
+				),
+				type: ResourceTypeSchema,
+			}),
+		)
+		.refine(
+			(resources) => new Set(resources.map(({ uid }) => uid)).size === resources.length,
+			"Resource UIDs must be unique.",
+		),
+	notes: z.record(IdSchema, NoteFileSchema),
+})
+	.strict()
 	.meta({
 		$id: "urn:serakki:schema:project",
 		title: "Serakki project authoring schema",
 		description:
-			"A strict game.json root, UID-owned item fragment, or Editor audio metadata file.",
+			"One complete authoring project with config, Notes and typed resource metadata.",
 	});
 
 export type ProjectSchema = typeof ProjectSchema;

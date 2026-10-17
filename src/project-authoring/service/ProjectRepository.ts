@@ -9,6 +9,7 @@ import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRe
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
+import type { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
 
 export namespace ProjectRepository {
 	export interface RefreshProjectOptions {
@@ -117,6 +118,10 @@ export interface ProjectRepositoryService {
 	readonly readProjectFx: (
 		projectId: string,
 	) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
+	/** Reads the host's autosave state without waiting for, or accessing, its storage target. */
+	readonly readPersistenceStatusFx?: (
+		projectId: string,
+	) => Effect.Effect<ProjectPersistenceStatusSchema.Type | null, ProjectRepositoryError, never>;
 	readonly replaceConfigFx: (
 		props: ProjectRepository.ReplaceConfigProps,
 	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
@@ -131,7 +136,7 @@ export interface ProjectRepositoryService {
 	) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
 }
 
-/** Sole canonical persistence authority for editor projects. */
+/** Sole canonical state and mutation authority for editor projects. */
 export class ProjectRepository extends Context.Service<
 	ProjectRepository,
 	ProjectRepositoryService

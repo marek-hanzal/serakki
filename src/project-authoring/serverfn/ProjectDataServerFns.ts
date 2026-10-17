@@ -174,6 +174,32 @@ export const projectReadFn = createServerFn({
 			},
 		),
 	);
+export const projectPersistenceStatusFn = createServerFn({
+	method: "POST",
+})
+	.validator(projectIdSchema)
+	.middleware([
+		localApplicationMiddleware,
+	])
+	.handler(({ data, context }) =>
+		runLocalBackendFn(
+			context.localRequest,
+			Effect.gen(function* () {
+				const backend = yield* ProjectDataBackend;
+				return yield* executeEditorProjectRepositoryFx(
+					"read-persistence-status",
+					backend.ownership,
+					backend.diagnostics,
+					Effect.succeed(data.projectId),
+					(repo, projectId) =>
+						repo.readPersistenceStatusFx?.(projectId) ?? Effect.succeed(null),
+				);
+			}),
+			{
+				settle: false,
+			},
+		),
+	);
 export const projectCreateFn = createServerFn({
 	method: "POST",
 })

@@ -6,7 +6,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
 import { installBuiltEditorGameDirectoryFx } from "~/editor-build/fx/installBuiltEditorGameDirectoryFx";
 import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
@@ -36,7 +36,7 @@ const setupFn = async (installedMajor?: number) => {
 			fileSystem.readFileString(path, options).pipe(
 				Effect.tap(() =>
 					Effect.sync(() => {
-						if (path.endsWith("game.json")) sourceReadFn();
+						if (path.endsWith("project.json")) sourceReadFn();
 					}),
 				),
 			),
@@ -99,9 +99,9 @@ const setupFn = async (installedMajor?: number) => {
 	);
 	await Effect.runPromise(catalog.refreshFx);
 	const replaceFromDiskFn = async () => {
-		const path = join(root, "game.json");
-		const config = GameFileSchema.parse(JSON.parse(await readFile(path, "utf8")));
-		config.meta.title = "Replaced content";
+		const path = join(root, "project.json");
+		const config = ProjectSchema.parse(JSON.parse(await readFile(path, "utf8")));
+		config.config.meta.title = "Replaced content";
 		await writeFile(path, JSON.stringify(config));
 		return Effect.runPromise(repository.refreshProjectFx(project.projectId));
 	};

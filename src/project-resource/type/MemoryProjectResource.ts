@@ -10,5 +10,8 @@ export interface MemoryProjectResource {
 		  }
 		| {
 				readonly resource: ResourceSchema.Type;
+		  }
+		| {
+				readonly path: string;
 		  };
 }

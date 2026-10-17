@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
-/** The canonical generated schema shared by project root and item authoring files. */
+/** The generated schema for the complete portable authoring snapshot. */
 export const GameProjectJsonSchema = (() => {
 	const schema = z.toJSONSchema(ProjectSchema, {
 		reused: "inline",

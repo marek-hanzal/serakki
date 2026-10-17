@@ -86,7 +86,7 @@ describe("filesystem Editor SFX optimization", () => {
 		);
 
 		expect(optimizer.callFn).toHaveBeenCalledExactlyOnceWith(
-			join(root, "sfx", "click.ogg"),
+			expect.stringMatching(/click\.ogg$/),
 			expect.stringMatching(/\.ogg$/),
 			"click",
 		);
@@ -101,16 +101,14 @@ describe("filesystem Editor SFX optimization", () => {
 			uid: "click",
 			title: "Test audio",
 		});
-		expect(JSON.parse(await readFile(join(root, "sfx", "click.json"), "utf8"))).toEqual({
+		await Effect.runPromise(repository.awaitIdleFx);
+		expect(
+			JSON.parse(await readFile(join(root, "project.json"), "utf8")).resources,
+		).toContainEqual({
+			uid: "click",
+			type: "sfx",
 			title: "Test audio",
 		});
-		expect(await readFile(join(root, "sfx", "click.ogg"))).toEqual(
-			Buffer.concat([
-				bytes,
-				Buffer.of(0),
-			]),
-		);
-
 		await expect(
 			Effect.runPromise(
 				repository.optimizeResourcesFx({

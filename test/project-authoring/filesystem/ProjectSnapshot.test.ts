@@ -69,9 +69,10 @@ it("conditionally reads accepted native publications without copying or trusting
 	expect(requireConfigItem(next.project.config, "water").title).toBe("Committed");
 	const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 	if (root === null) throw new Error("Project root missing.");
-	const target = join(root, "items", "water.json");
+	await Effect.runPromise(repository.awaitIdleFx);
+	const target = join(root, "project.json");
 	const file = JSON.parse(await readFile(target, "utf8"));
-	file.item.title = "Same-marker replacement";
+	file.config.items.water.title = "Same-marker replacement";
 	await writeFile(target, JSON.stringify(file));
 	await Effect.runPromise(repository.refreshProjectFx(created.projectId));
 	const refreshed = await readFn(next.token);

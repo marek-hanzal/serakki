@@ -5,10 +5,29 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { stampRepositoryProjectsFx } from "~/serakki-utils/fx/stampRepositoryProjectsFx";
 
 let repository = "";
 const packageVersion = "0.9.0-dev.1";
+
+const snapshotFn = (serakki: string, revision: number) => ({
+	serakki,
+	revision,
+	version: {
+		major: 1,
+		minor: 0,
+	},
+	config: editorTestPayload.config,
+	resources: [
+		{
+			uid: "hero",
+			type: "image",
+			title: "Hero",
+		},
+	],
+	notes: {},
+});
 
 beforeEach(async () => {
 	repository = await mkdtemp(join(tmpdir(), "serakki-repository-version-"));
@@ -58,10 +77,7 @@ describe("repository project writer stamping", () => {
 			},
 		}),
 	])("rejects malformed or inconsistent lock data before modifying projects", async (lock) => {
-		const original = JSON.stringify({
-			serakki: "0.8.0",
-			revision: 17,
-		});
+		const original = JSON.stringify(snapshotFn("0.8.0", 17));
 		await writeFile(join(repository, "project.json"), original);
 		await writeFile(join(repository, "package-lock.json"), lock);
 
@@ -84,7 +100,7 @@ describe("repository project writer stamping", () => {
 		"{malformed project",
 		"[]",
 	])("preflights every selected manifest before changing any writer stamp", async (malformed) => {
-		const original = '{"serakki":"0.8.0","revision":17}';
+		const original = JSON.stringify(snapshotFn("0.8.0", 17));
 		await writeFile(join(repository, "first.json"), original);
 		await writeFile(join(repository, "second.json"), malformed);
 
@@ -106,14 +122,9 @@ describe("repository project writer stamping", () => {
 	});
 
 	it("updates only writer provenance across the batch and preserves already stamped bytes", async () => {
-		const original = {
-			serakki: "0.8.0",
-			revision: 17,
-			authored: {
-				retained: true,
-			},
-		};
-		const alreadyStamped = `{"revision":23, "serakki":"${packageVersion}"}`;
+		const original = snapshotFn("0.8.0", 17);
+		const alreadyStamped = JSON.stringify(snapshotFn(packageVersion, 23), undefined, 2);
+
 		await writeFile(join(repository, "first.json"), JSON.stringify(original));
 		await writeFile(join(repository, "second.json"), alreadyStamped);
 

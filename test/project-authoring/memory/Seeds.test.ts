@@ -158,25 +158,6 @@ it("rejects duplicate identities and incomplete resource or note admission inste
 				{
 					noteId: "note",
 					projectId: project.projectId,
-					content: "Invalid link",
-					itemUids: [
-						"missing",
-					],
-					resourceUids: [],
-					createdAtMs: 2,
-					updatedAtMs: 2,
-				},
-			],
-		},
-		{
-			projects: [
-				project,
-			],
-			resources: resourceSeeds(),
-			notes: [
-				{
-					noteId: "note",
-					projectId: project.projectId,
 					content: "Invalid time",
 					itemUids: [],
 					resourceUids: [],

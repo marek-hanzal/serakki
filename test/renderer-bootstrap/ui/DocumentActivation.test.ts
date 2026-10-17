@@ -5,6 +5,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { RootContext } from "~/application-shell/context/RootContext";
+import {
+	ProjectRepository,
+	type ProjectRepositoryService,
+} from "~/project-authoring/service/ProjectRepository";
+import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 
 const probes = vi.hoisted<{
@@ -15,6 +20,8 @@ const probes = vi.hoisted<{
 	authFx?: Effect.Effect<BrowserAuth, unknown>;
 	preferencesFx?: Effect.Effect<void>;
 	authCreateFn?: typeof import("~/authentication/fx/createBrowserAuthFx").createBrowserAuthFx;
+	repository?: ProjectRepositoryService;
+	retireRoutesFx?: Effect.Effect<void>;
 	requestLoginFn?: (props: { readonly returnToCurrent: boolean }) => void;
 	cloudFn: ReturnType<typeof vi.fn<() => void>>;
 	desktopFn: ReturnType<typeof vi.fn<() => void>>;
@@ -91,7 +98,9 @@ vi.mock("~/translation/fx/bootstrapTranslationFx", () => ({
 }));
 vi.mock("~/application-shell/fx/createDocumentRouteSessionFx", () => ({
 	createDocumentRouteSessionFx: ({ context }: { readonly context: RootContext }) =>
-		Effect.succeed(context.rendererRuntime),
+		Effect.addFinalizer(() => probes.retireRoutesFx ?? Effect.void).pipe(
+			Effect.as(context.rendererRuntime),
+		),
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
@@ -102,7 +111,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 			probes.installed = true;
 			return Effect.void;
 		},
-		runPromise: Effect.runPromise,
+		runPromise: (
+			effect: Effect.Effect<unknown, unknown, ProjectRepository>,
+			options?: Effect.RunOptions,
+		) => {
+			const repository = probes.repository;
+			if (repository === undefined) throw new Error("Missing document repository fixture.");
+			return Effect.runPromise(
+				effect.pipe(Effect.provideService(ProjectRepository, repository)),
+				options,
+			);
+		},
 		runSync: Effect.runSync,
 		runPromiseExit: Effect.runPromiseExit,
 	},
@@ -122,6 +141,12 @@ beforeEach(() => {
 	probes.installed = false;
 	probes.authCreateFn = undefined;
 	probes.preferencesFx = undefined;
+	probes.retireRoutesFx = undefined;
+	probes.repository = Effect.runSync(
+		createMemoryProjectRepositoryFx({
+			projects: [],
+		}),
+	);
 });
 
 it.each([
@@ -590,6 +615,73 @@ it("retains a public page after a late 401 and rejects cached cloud reentry with
 		);
 		expect(probes.installFn).toHaveBeenCalledOnce();
 		expect(fetchFn).toHaveBeenCalledTimes(2);
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+		vi.unstubAllGlobals();
+	}
+});
+
+it("retires cloud route producers and flushes accepted project changes before aborting account requests", async () => {
+	const scope = Scope.makeUnsafe();
+	const events: string[] = [];
+	const { createBrowserAuthFx } = await vi.importActual<
+		typeof import("~/authentication/fx/createBrowserAuthFx")
+	>("~/authentication/fx/createBrowserAuthFx");
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	probes.authCreateFn = createBrowserAuthFx;
+	probes.retireRoutesFx = Effect.sync(() => {
+		events.push("routes");
+	});
+	let admitted: BrowserAuth | undefined;
+	let persistenceSignal: AbortSignal | null | undefined;
+	vi.stubGlobal(
+		"fetch",
+		vi.fn<typeof fetch>(async (input, init) => {
+			if (input === "/_serverFn/auth-session") return Response.json(auth.user);
+			expect(input).toBe("/_serverFn/persist");
+			persistenceSignal = init?.signal;
+			expect(persistenceSignal?.aborted).toBe(false);
+			events.push("persist");
+			return new Response(null, {
+				status: 200,
+			});
+		}),
+	);
+	const repository = probes.repository;
+	if (repository === undefined) throw new Error("Missing fixture repository.");
+	probes.repository = {
+		...repository,
+		awaitIdleFx: Effect.promise(async () => {
+			if (admitted === undefined) throw new Error("Cloud account was not admitted.");
+			await admitted.fetchFn("/_serverFn/persist", {
+				method: "POST",
+			});
+		}),
+	};
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	try {
+		const activation = await Effect.runPromise(
+			activateCloudDocumentFx({
+				context: router.options.context,
+				router,
+			}),
+		);
+		admitted = activation.cloudAuth;
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		expect(events).toEqual([
+			"routes",
+			"persist",
+		]);
+		expect(persistenceSignal?.aborted).toBe(true);
+		expect(admitted.isRevokedFn()).toBe(true);
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		router.history.destroy();

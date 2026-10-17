@@ -3,6 +3,7 @@ import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 import sharp from "sharp";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeGameProjectFixtureFx } from "./buildGameDirectoryFx.test/gameProjectFixture";
@@ -50,7 +51,7 @@ describe("directory game build", () => {
 				expect(result).toMatchObject({
 					packageId: "project-game",
 					version: "2.3",
-					json: 2,
+					json: 1,
 					resources: 4,
 				});
 				expect(
@@ -85,12 +86,16 @@ describe("directory game build", () => {
 				const input = yield* writeGameProjectFixtureFx();
 				const source = path.join(input, "artwork", "item-water.avif");
 				yield* fs.copyFile(source, path.join(input, "artwork", "duplicate.avif"));
-				yield* fs.writeFileString(
-					path.join(input, "artwork", "duplicate.json"),
-					JSON.stringify({
-						title: "Duplicate",
-					}),
+				const projectPath = path.join(input, "project.json");
+				const project = ProjectSchema.parse(
+					JSON.parse(yield* fs.readFileString(projectPath)),
 				);
+				project.resources.push({
+					uid: "duplicate",
+					type: "artwork",
+					title: "Duplicate",
+				});
+				yield* fs.writeFileString(projectPath, JSON.stringify(project));
 				const encodeFn = vi.spyOn(sharp.prototype, "toBuffer");
 				const metadataFn = vi.spyOn(sharp.prototype, "metadata");
 				try {
@@ -158,24 +163,29 @@ describe("directory game build", () => {
 				const input = yield* writeGameProjectFixtureFx();
 				const resource = path.join(input, "image", "extra.avif");
 				yield* fs.copyFile(path.join(input, "image", "hero.avif"), resource);
-				yield* fs.writeFileString(
-					path.join(input, "image", "extra.json"),
-					JSON.stringify({
-						title: "Extra",
-					}),
+				const projectPath = path.join(input, "project.json");
+				const project = ProjectSchema.parse(
+					JSON.parse(yield* fs.readFileString(projectPath)),
 				);
+				project.resources.push({
+					uid: "extra",
+					type: "image",
+					title: "Extra",
+				});
+				yield* fs.writeFileString(projectPath, JSON.stringify(project));
 				const initial = yield* buildGameDirectoryFx({
 					input,
 				});
 				yield* fs.remove(resource);
-				yield* fs.remove(path.join(input, "image", "extra.json"));
+				project.resources = project.resources.filter(({ uid }) => uid !== "extra");
+				yield* fs.writeFileString(projectPath, JSON.stringify(project));
 				const current = yield* buildGameDirectoryFx({
 					input,
 				});
 				expect(yield* fs.exists(path.join(current.build, "extra.avif"))).toBe(false);
 				expect(yield* fs.exists(path.join(current.build, "extra.json"))).toBe(false);
 				expect(current.contentHash).not.toBe(initial.contentHash);
-				yield* fs.writeFileString(path.join(input, "game.json"), "{ invalid");
+				yield* fs.writeFileString(path.join(input, "project.json"), "{ invalid");
 				expect(
 					yield* Effect.result(
 						buildGameDirectoryFx({

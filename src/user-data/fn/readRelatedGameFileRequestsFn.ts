@@ -1,6 +1,6 @@
 import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
-import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
+import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 
 const bootstrapPreferencePaths = [
 	"game/preferences/sound.master.json",
@@ -20,7 +20,7 @@ export const readRelatedGameFileRequestsFn = (
 		}));
 	if (
 		request.action !== "write" ||
-		!isReusableGameFileRequestFn(request) ||
+		!isReusableUserFileRequestFn(request) ||
 		!request.path.startsWith("game/saves/")
 	)
 		return [];

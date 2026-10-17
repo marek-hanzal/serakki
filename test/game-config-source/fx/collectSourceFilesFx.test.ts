@@ -23,9 +23,6 @@ describe("collectSourceFilesFx", () => {
 
 			yield* writeFiles(project, [
 				"project.json",
-				"game.json",
-				"items/kept.json",
-				"items/nested/ignored.json",
 				"artwork/kept.avif",
 				"artwork/kept.webp",
 				"artwork/ignored.png",
@@ -33,20 +30,10 @@ describe("collectSourceFilesFx", () => {
 				"image/hero.webp",
 				"image/nested/ignored.avif",
 				"music/theme.ogg",
-				"music/theme.json",
-				"music/nested/ignored.json",
 				"music/ignored.OGG",
 				"music/nested/ignored.ogg",
 				"sfx/job-start.ogg",
-				"sfx/job-start.json",
 				"sfx/ignored.mp3",
-				"assets/obsolete.avif",
-				"resources/obsolete.avif",
-				"notes/ignored.json",
-				"scenarios/ignored.json",
-				"versions/version-1/ignored.json",
-				"objects/hash/ignored.json",
-				"objects/hash/ignored.avif",
 				"ignored.json",
 				"ignored.avif",
 			]);
@@ -54,10 +41,7 @@ describe("collectSourceFilesFx", () => {
 				collectSourceFilesFx({
 					input: directory,
 				}).pipe(
-					Effect.map(({ json, resources, resourceMetadata }) => ({
-						resourceMetadata: resourceMetadata.map((file) =>
-							path.relative(directory, file).split(path.sep).join("/"),
-						),
+					Effect.map(({ json, resources }) => ({
 						json: json.map((file) =>
 							path.relative(directory, file).split(path.sep).join("/"),
 						),
@@ -71,13 +55,8 @@ describe("collectSourceFilesFx", () => {
 			const result = yield* collectRelative(project);
 
 			expect(result).toEqual({
-				resourceMetadata: [
-					"music/theme.json",
-					"sfx/job-start.json",
-				],
 				json: [
-					"game.json",
-					"items/kept.json",
+					"project.json",
 				],
 				resources: [
 					{

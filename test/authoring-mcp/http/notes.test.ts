@@ -100,20 +100,20 @@ describe("editor MCP project notes", () => {
 		expect(detail).toContain(`Updated at ms: ${first.updatedAtMs}`);
 		const root = await Effect.runPromise(repository.readProjectRootFx("note-reading"));
 		if (root === null) throw new Error("Expected project root.");
-		const notePath = join(root, "notes", `${first.noteId}.json`);
+		await Effect.runPromise(repository.awaitIdleFx);
+		const notePath = join(root, "project.json");
 		const file = JSON.parse(await readFile(notePath, "utf8"));
-		await writeFile(
-			notePath,
-			JSON.stringify({
-				...file,
-				itemUids: [
-					"absent-item",
-				],
-				resourceUids: [
-					"absent-resource",
-				],
-			}),
-		);
+		file.notes[first.noteId] = {
+			...file.notes[first.noteId],
+			itemUids: [
+				"absent-item",
+			],
+			resourceUids: [
+				"absent-resource",
+			],
+		};
+		await writeFile(notePath, JSON.stringify(file));
+
 		await Effect.runPromise(repository.refreshProjectFx("note-reading"));
 		const dangling = readTextFn(
 			await client.callTool({

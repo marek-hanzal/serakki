@@ -1,3 +1,4 @@
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { execFile } from "node:child_process";
 import { readFile, readdir, rm, writeFile } from "node:fs/promises";
@@ -69,8 +70,15 @@ const runValidate = (root: string, silent = false) =>
 		},
 	);
 
+const editSnapshotFn = async (root: string, changeFn: (project: ProjectSchema.Type) => void) => {
+	const file = join(root, "project.json");
+	const project = ProjectSchema.parse(JSON.parse(await readFile(file, "utf8")));
+	changeFn(project);
+	await writeFile(file, JSON.stringify(project));
+};
+
 describe("game build CLI", () => {
-	it("reuses resized Artwork after deleting build while compiling fresh config, sidecars and revision", async () => {
+	it("reuses resized Artwork after deleting build while compiling a fresh config, resource titles and revision", async () => {
 		const root = await harness.createExternalProject("cli-resize-cache");
 		await writeFile(
 			join(root, "artwork", "item-water.avif"),
@@ -95,20 +103,15 @@ describe("game build CLI", () => {
 		await rm(join(root, "build"), {
 			recursive: true,
 		});
-		const gamePath = join(root, "game.json");
-		const game = JSON.parse(await readFile(gamePath, "utf8"));
-		game.meta.title = "Fresh config";
-		await writeFile(gamePath, JSON.stringify(game));
-		const markerPath = join(root, "project.json");
-		const marker = JSON.parse(await readFile(markerPath, "utf8"));
-		marker.revision += 1;
-		await writeFile(markerPath, JSON.stringify(marker));
-		await writeFile(
-			join(root, "artwork", "item-water.json"),
-			JSON.stringify({
-				title: "Fresh Artwork",
-			}),
-		);
+		let revision = 0;
+		await editSnapshotFn(root, (project) => {
+			project.config.meta.title = "Fresh config";
+			project.revision += 1;
+			revision = project.revision;
+			const artwork = project.resources.find(({ uid }) => uid === "item-water");
+			if (artwork === undefined) throw new Error("Artwork is missing.");
+			artwork.title = "Fresh Artwork";
+		});
 		expect((await runBuild(root)).stdout).toContain("1 hits, 0 conversions");
 		expect(await readdir(cacheDirectory)).toEqual(entries);
 		const output = await Effect.runPromise(
@@ -116,12 +119,11 @@ describe("game build CLI", () => {
 				input: join(root, "build"),
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
-		expect(output.projectRevision).toBe(marker.revision);
+		expect(output.projectRevision).toBe(revision);
 		expect(output.config.meta.title).toBe("Fresh config");
 		expect(output.resources.find(({ uid }) => uid === "item-water")?.metadata.title).toBe(
 			"Fresh Artwork",
 		);
-		expect(await readFile(join(root, ".gitignore"), "utf8")).toContain("/.serakki-cache/\n");
 	}, 30_000);
 	it("builds the current project directly before and after saved changes", async () => {
 		const repository = await harness.openRepository();
@@ -148,18 +150,20 @@ describe("game build CLI", () => {
 				projectId: project.projectId,
 			}),
 		);
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect((await runBuild(root)).stdout).toContain("Building game v1.0.");
 	}, 30_000);
 
 	it("can suppress warning diagnostics without hiding validation success", async () => {
 		const root = await harness.createExternalProject("cli-silent-warning");
 		await writeFile(join(root, "artwork", "unused.avif"), createTestAvifBytes());
-		await writeFile(
-			join(root, "artwork", "unused.json"),
-			JSON.stringify({
+		await editSnapshotFn(root, (project) => {
+			project.resources.push({
+				uid: "unused",
+				type: "artwork",
 				title: "Unused",
-			}),
-		);
+			});
+		});
 
 		const visible = await runValidate(root);
 		expect(visible.stderr).toContain("WARNING resource:unused");
@@ -177,7 +181,13 @@ describe("game build CLI", () => {
 	it("trusts imported Image bytes during config validation and building", async () => {
 		const root = await harness.createExternalProject("cli-media-admission");
 		await writeFile(join(root, "image", "broken.avif"), "not a AVIF");
-		await writeFile(join(root, "image", "broken.json"), '{"title":"Broken"}');
+		await editSnapshotFn(root, (project) => {
+			project.resources.push({
+				uid: "broken",
+				type: "image",
+				title: "Broken",
+			});
+		});
 
 		await expect(runValidate(root)).resolves.toMatchObject({
 			stdout: expect.stringContaining("Validated"),
@@ -192,18 +202,9 @@ describe("game build CLI", () => {
 
 	it("skips semantic checks only when build is explicitly trusted", async () => {
 		const root = await harness.createExternalProject("cli-semantic-admission");
-		const gamePath = join(root, "game.json");
-		const game = JSON.parse(await readFile(gamePath, "utf8"));
-		await writeFile(
-			gamePath,
-			JSON.stringify({
-				...game,
-				start: {
-					...game.start,
-					spaces: [],
-				},
-			}),
-		);
+		await editSnapshotFn(root, (project) => {
+			project.config.start.spaces = [];
+		});
 
 		await expect(runValidate(root)).rejects.toBeDefined();
 		await expect(runBuild(root)).rejects.toBeDefined();

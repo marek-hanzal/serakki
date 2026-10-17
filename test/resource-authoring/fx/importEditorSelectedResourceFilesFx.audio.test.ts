@@ -62,6 +62,7 @@ it.each([
 			size: bytes.byteLength,
 			type,
 		});
+		await Effect.runPromise(repository.awaitIdleFx);
 		expect(await readFile(join(root, type, `${resource.uid}.ogg`))).toEqual(bytes);
 		expect(await readFile(source)).toEqual(bytes);
 		const published = await Effect.runPromise(repository.readProjectFx(project.projectId));

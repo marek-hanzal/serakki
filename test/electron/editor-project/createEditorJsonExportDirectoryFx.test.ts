@@ -22,18 +22,6 @@ describe("createEditorJsonExportDirectoryFx", () => {
 			yield* fileSystem.makeDirectory(parent);
 			yield* fileSystem.writeFileString(`${parent}/keep.txt`, "ordinary parent content");
 			yield* writeReimportableProjectFx(source, 2, true);
-			yield* fileSystem.writeFileString(
-				`${source}/music/unresolved-waltz.json`,
-				JSON.stringify({
-					title: "Dusty Plains",
-				}),
-			);
-			yield* fileSystem.writeFileString(
-				`${source}/sfx/job-start.json`,
-				JSON.stringify({
-					title: "Workshop Bell",
-				}),
-			);
 			yield* writeExportSourceExtrasFx(source);
 
 			const first = yield* createEditorJsonExportDirectoryFx({
@@ -73,16 +61,20 @@ describe("createEditorJsonExportDirectoryFx", () => {
 			expect(yield* fileSystem.readFileString(`${parent}/keep.txt`)).toBe(
 				"ordinary parent content",
 			);
-			expect(yield* fileSystem.readFileString(`${first.root}/notes/note-one.json`)).toContain(
-				"kept",
+			expect(firstProject.notes).toContainEqual(
+				expect.objectContaining({
+					noteId: "note-one",
+					content: "kept",
+				}),
 			);
+			expect(first.json).toBe(1);
+			expect(yield* fileSystem.exists(`${first.root}/image/unlisted.avif`)).toBe(false);
 			for (const excluded of [
 				"build",
-				"versions",
-				"objects",
-				"scenarios",
+				"unrelated",
+				".serakki-cache",
 				".git",
-				"game.json.tmp",
+				"project.json.tmp",
 				"unrelated.json",
 				".gitignore",
 			])
@@ -103,7 +95,7 @@ describe("createEditorJsonExportDirectoryFx", () => {
 			const failing: FileSystem.FileSystem = {
 				...fileSystem,
 				copyFile: (from, to) =>
-					path.basename(String(from)) === "game.json"
+					path.basename(String(from)) === "project.json"
 						? Effect.fail(filesystemFailure("copyFile"))
 						: fileSystem.copyFile(from, to),
 			};
@@ -136,7 +128,7 @@ describe("createEditorJsonExportDirectoryFx", () => {
 			const failing: FileSystem.FileSystem = {
 				...fileSystem,
 				readFileString: (filePath, options) =>
-					path.basename(String(filePath)) === "game.json" &&
+					path.basename(String(filePath)) === "project.json" &&
 					path.basename(path.dirname(String(filePath))).startsWith("project-one-json-")
 						? Effect.fail(filesystemFailure("readFileString"))
 						: fileSystem.readFileString(filePath, options),
@@ -228,7 +220,7 @@ describe("createEditorJsonExportDirectoryFx", () => {
 			const parent = `${root}/destination`;
 			yield* fileSystem.makeDirectory(parent);
 			yield* writeReimportableProjectFx(source, 7);
-			yield* fileSystem.writeFileString(`${source}/notes\\private.json`, "private");
+			yield* fileSystem.writeFileString(`${source}/private\\data.json`, "private");
 
 			const exported = yield* createEditorJsonExportDirectoryFx({
 				directoryName: "project-one",
@@ -236,7 +228,7 @@ describe("createEditorJsonExportDirectoryFx", () => {
 				source,
 			});
 
-			expect(yield* fileSystem.exists(`${exported.root}/notes\\private.json`)).toBe(false);
+			expect(yield* fileSystem.exists(`${exported.root}/private\\data.json`)).toBe(false);
 			expect((yield* readReimportableProjectFx(exported.root)).marker.revision).toBe(7);
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);

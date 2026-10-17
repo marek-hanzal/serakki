@@ -147,8 +147,10 @@ export const createFixture = async (projectId: string) => {
 				});
 			});
 		},
-		readDiskVersionFn: async () =>
-			JSON.parse(await readFile(join(projectRoot, "game.json"), "utf8")).version,
+		readDiskVersionFn: async () => {
+			await Effect.runPromise(repository.awaitIdleFx);
+			return JSON.parse(await readFile(join(projectRoot, "project.json"), "utf8")).version;
+		},
 		closeFn: async () => {
 			finishReadFn();
 			await act(async () => root.unmount());

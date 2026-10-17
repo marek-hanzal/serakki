@@ -1,15 +1,13 @@
-import { match, P } from "ts-pattern";
 import { Effect } from "effect";
 
-import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
-import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
-import { ItemFileSchema } from "~/game-config-source/schema/ItemFileSchema";
+import type { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
+import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { readSerakkiVersionIncompatibilityFn } from "~/application-version/fn/readSerakkiVersionIncompatibilityFn";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
-import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { gameSourceSchemaDiagnosticsFn } from "~/game-config-source/fn/gameSourceSchemaDiagnosticsFn";
 
 export namespace parseGameSourceFileFx {
@@ -21,6 +19,7 @@ export namespace parseGameSourceFileFx {
 
 	export interface Result {
 		readonly source?: GameSourceFileSchema.Type;
+		readonly project?: ProjectSchema.Type;
 		readonly projectIdentity?: {
 			readonly packageId: string;
 			readonly version: GameVersionSchema.Type;
@@ -29,7 +28,7 @@ export namespace parseGameSourceFileFx {
 	}
 }
 
-/** Parses one in-memory JSON authoring fragment with source-aware diagnostics. */
+/** Admits the complete project snapshot without opening any resource body. */
 export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 	({ path, relative, source }: parseGameSourceFileFx.Props) =>
 		Effect.sync((): parseGameSourceFileFx.Result => {
@@ -50,78 +49,52 @@ export const parseGameSourceFileFx = Effect.fn("parseGameSourceFileFx")(
 					],
 				};
 			}
-
-			if (relative === "game.json") {
-				const parsed = GameFileSchema.safeParse(json);
-				if (!parsed.success)
-					return {
-						diagnostics: gameSourceSchemaDiagnosticsFn(path, parsed.error),
-					};
-				const { version, ...value } = parsed.data;
+			if (relative !== "project.json")
 				return {
-					source: {
-						path,
-						value,
-					},
-					projectIdentity: {
-						packageId: value.meta.id,
-						version: formatVersionFn(version),
-					},
-					diagnostics: [],
+					diagnostics: [
+						{
+							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+							severity: DiagnosticSeverityEnumSchema.enum.Error,
+							path: [],
+							source: path,
+							message: "Expected project.json.",
+							issueCode: "game-project-path",
+						},
+					],
 				};
-			}
-			const parsed = ItemFileSchema.safeParse(json);
+			const parsed = ProjectSchema.safeParse(json);
 			if (!parsed.success)
 				return {
 					diagnostics: gameSourceSchemaDiagnosticsFn(path, parsed.error),
 				};
-			const itemFile = parsed.data;
-			const item = itemFile.item;
-			const segments = relative.split("/");
-			const expectedFilename = `${encodeGameProjectFileStemFn(item.uid)}.json`;
-			const formatError = match(segments)
-				.with(
-					[
-						"items",
-						expectedFilename,
-					],
-					() => undefined,
-				)
-				.with(
-					[
-						"items",
-						P.string,
-					],
-					() =>
-						`Item UID ${JSON.stringify(item.uid)} requires filename ${JSON.stringify(expectedFilename)}.`,
-				)
-				.otherwise(() => "Expected items/<encoded uid>.json.");
-			if (formatError !== undefined) {
+			const incompatibility = readSerakkiVersionIncompatibilityFn(
+				"Editor project",
+				parsed.data.serakki,
+			);
+			if (incompatibility !== undefined)
 				return {
 					diagnostics: [
 						{
 							code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
 							severity: DiagnosticSeverityEnumSchema.enum.Error,
 							path: [
-								"item",
+								"serakki",
 							],
 							source: path,
-							message: formatError,
-							issueCode: "game-project-path",
+							message: incompatibility.message,
+							issueCode: "serakki-version-incompatible",
 						},
 					],
 				};
-			}
-
 			return {
+				project: parsed.data,
 				source: {
 					path,
-					value: {
-						$schema: itemFile.$schema,
-						items: {
-							[itemFile.item.uid]: itemFile.item,
-						},
-					},
+					value: parsed.data.config,
+				},
+				projectIdentity: {
+					packageId: parsed.data.config.meta.id,
+					version: formatVersionFn(parsed.data.version),
 				},
 				diagnostics: [],
 			};

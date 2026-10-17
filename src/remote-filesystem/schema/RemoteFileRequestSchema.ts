@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
+import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 
 const isRelativePathFn = (path: string): boolean =>
 	!/[\\\u0000-\u001f\u007f]/.test(path) &&
@@ -56,7 +56,7 @@ export const RemoteFileRequestSchema = z
 		(request) =>
 			request.action !== "write" ||
 			request.size !== undefined ||
-			isReusableGameFileRequestFn(request),
+			isReusableUserFileRequestFn(request),
 		"Per-operation uploads require their exact byte length.",
 	);
 

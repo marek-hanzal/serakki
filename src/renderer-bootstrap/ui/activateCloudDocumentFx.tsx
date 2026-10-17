@@ -1,5 +1,6 @@
 import { Effect, Fiber, Layer, Scope } from "effect";
 import { z } from "zod";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { AnyRouter } from "@tanstack/react-router";
@@ -40,7 +41,15 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 			cloudPreferencesFx,
 		};
 	const scope = yield* Scope.fork(context.documentScope);
+	const flushProjectsFx = Effect.tryPromise({
+		try: () =>
+			RendererRuntime.runPromise(
+				Effect.flatMap(ProjectRepository, (repository) => repository.awaitIdleFx),
+			),
+		catch: (cause) => cause,
+	});
 	const auth = yield* createBrowserAuthFx({
+		beforeSignOutFx: flushProjectsFx,
 		requestLoginFn: ({ returnToCurrent }) => {
 			if (!RendererRuntime.isInstalledFn()) return;
 			const matches = router.getMatchedRoutes(router.state.location.pathname)[0];
@@ -74,6 +83,18 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 				),
 			),
 			Layer.provideMerge(Layer.succeed(CloudAccount, auth)),
+		),
+	);
+	// LIFO retirement stops route producers, flushes with the admitted account, then aborts auth.
+	yield* Scope.addFinalizer(
+		scope,
+		flushProjectsFx.pipe(
+			Effect.catchCause((cause) =>
+				Effect.logError(
+					"Cloud project persistence failed while retiring the document.",
+					cause,
+				),
+			),
 		),
 	);
 	yield* Effect.promise((signal) =>

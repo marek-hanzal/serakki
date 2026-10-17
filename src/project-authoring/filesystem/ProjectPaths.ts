@@ -8,22 +8,12 @@ export interface ProjectPaths {
 	readonly gitignoreFile: string;
 	readonly projectFile: string;
 	readonly lockFile: string;
-	readonly schemaFile: string;
-	readonly gameFile: string;
-	readonly items: string;
 	readonly artwork: string;
 	readonly image: string;
-	readonly notes: string;
-	readonly itemFileFx: (props: { readonly uid: string }) => Effect.Effect<string, never, never>;
 	readonly artworkFileFx: (resourceUid: string) => Effect.Effect<string, Error, never>;
 	readonly imageFileFx: (resourceUid: string) => Effect.Effect<string, Error, never>;
 	readonly resourceFileFx: (props: {
 		readonly uid: string;
 		readonly type: ResourceTypeSchema.Type;
 	}) => Effect.Effect<string, Error, never>;
-	readonly resourceMetadataFileFx: (props: {
-		readonly uid: string;
-		readonly type: ResourceTypeSchema.Type;
-	}) => Effect.Effect<string, Error, never>;
-	readonly noteFileFx: (noteId: string) => Effect.Effect<string, never, never>;
 }

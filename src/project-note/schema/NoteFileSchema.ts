@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
 
-/** Portable note body whose project identity is owned by its containing directory. */
+/** Portable Note body whose identity is owned by its snapshot record key. */
 export const NoteFileSchema = z
 	.object({
 		content: NoteContentSchema,
@@ -20,7 +20,7 @@ export const NoteFileSchema = z
 	})
 	.meta({
 		id: "EditorProjectNoteFileSchema",
-		description: "One note body stored below its ID-owned notes/<noteId>.json path.",
+		description: "One Note body stored under its ID in project.json.notes.",
 	});
 
 export type NoteFileSchema = typeof NoteFileSchema;

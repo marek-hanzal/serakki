@@ -10,10 +10,12 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	fetchFn = fetch,
 	requestLoginFn,
 	reloadFn,
+	beforeSignOutFx = Effect.void,
 }: {
 	readonly fetchFn?: typeof fetch;
 	readonly requestLoginFn: (props: { readonly returnToCurrent: boolean }) => void;
 	readonly reloadFn: () => void;
+	readonly beforeSignOutFx?: Effect.Effect<void, unknown>;
 }) {
 	// Bound each HTTP attempt independently from a provider's Retry-After wait.
 	const timedFetchFn: typeof fetch = (input, init) =>
@@ -120,25 +122,33 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		}),
 		(removeFn) => Effect.sync(removeFn),
 	);
-	const signOutFx = Effect.tryPromise({
-		try: async (signal) => {
-			const result: unknown = await authLogoutFn({
-				fetch: authenticatedFetchFn,
-				signal,
-			});
-			if (result instanceof Response && !result.ok) throw new Error("Sign out failed.");
-			signal.throwIfAborted();
-			redirected = true;
-			controller.abort();
-			requestLoginFn({
-				returnToCurrent: false,
-			});
-		},
-		catch: () =>
-			new HostedAuthError({
-				reason: "unavailable",
+	const signOutFx = beforeSignOutFx.pipe(
+		Effect.andThen(
+			Effect.tryPromise({
+				try: async (signal) => {
+					const result: unknown = await authLogoutFn({
+						fetch: authenticatedFetchFn,
+						signal,
+					});
+					if (result instanceof Response && !result.ok)
+						throw new Error("Sign out failed.");
+					signal.throwIfAborted();
+					redirected = true;
+					controller.abort();
+					requestLoginFn({
+						returnToCurrent: false,
+					});
+				},
+				catch: (cause) => cause,
 			}),
-	});
+		),
+		Effect.mapError(
+			() =>
+				new HostedAuthError({
+					reason: "unavailable",
+				}),
+		),
+	);
 	return {
 		user,
 		fetchFn: authenticatedFetchFn,

@@ -4,9 +4,7 @@ import { copyFile, writeFile } from "node:fs/promises";
 import { Effect, FileSystem, Path } from "effect";
 import { compileGameDirectoryFx } from "~/game-config-compiler/fx/compileGameDirectoryFx";
 import { assertGameConfigValidFx } from "~/game-config-compiler/fx/assertGameConfigValidFx";
-import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
-import { readResourceMetadataFx } from "~/game-config-resource/fx/readResourceMetadataFx";
 import { readGameResourcePathFn } from "~/game-config-resource/fn/readGameResourcePathFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
@@ -74,9 +72,14 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 	const identity = compilation.projectIdentity;
 	if (identity === undefined)
 		return yield* Effect.fail(new Error("The project has no identity."));
-	const manifestSource = yield* fileSystem.readFileString(path.join(root, "project.json"));
-	const manifest = yield* Effect.try(() =>
-		GameProjectManifestSchema.parse(JSON.parse(manifestSource)),
+	const project = compilation.project;
+	if (project === undefined)
+		return yield* Effect.fail(new Error("The project snapshot is unavailable."));
+	const metadataById = new Map(
+		project.resources.map((resource) => [
+			resource.uid,
+			resource,
+		]),
 	);
 	const build = path.join(root, "build");
 	const cache = visualCache ?? createArtworkCacheFn(root);
@@ -156,9 +159,11 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		(resource) =>
 			Effect.gen(function* () {
 				const target = path.join(build, readGameResourcePathFn(resource));
-				const metadata = yield* readResourceMetadataFx(
-					path.join(path.dirname(resource.path), `${resource.uid}.json`),
-				);
+				const metadata = metadataById.get(resource.uid);
+				if (metadata === undefined)
+					return yield* Effect.fail(
+						new Error(`Resource ${resource.uid} has no project metadata.`),
+					);
 				return {
 					uid: resource.uid,
 					type: resource.type,
@@ -176,8 +181,8 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		GamePackSchema.parse({
 			projectId: config.meta.id,
 			version: identity.version,
-			serakki: manifest.serakki,
-			projectRevision: manifest.revision,
+			serakki: project.serakki,
+			projectRevision: project.revision,
 			config: compiledConfig,
 			resources: inventory,
 		}),
@@ -209,7 +214,7 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		input: root,
 		build,
 		packageId: config.meta.id,
-		projectRevision: manifest.revision,
+		projectRevision: project.revision,
 		version: identity.version,
 		json: compilation.json,
 		resources: resources.length,
