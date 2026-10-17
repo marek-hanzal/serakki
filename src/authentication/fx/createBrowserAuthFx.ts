@@ -87,9 +87,10 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	// Restored/cross-tab documents revalidate on return, without a polling loop or duplicate runtime.
 	yield* Effect.acquireRelease(
 		Effect.sync(() => {
+			let pending: Promise<void> | undefined;
 			const recheckFn = () => {
-				if (!controller.signal.aborted)
-					void Effect.runPromise(checkFx)
+				if (!controller.signal.aborted && pending === undefined)
+					pending = Effect.runPromise(checkFx)
 						.then((current) => {
 							if (controller.signal.aborted || redirected) return;
 							if (current.id === user.id && current.email === user.email) return;
@@ -99,7 +100,11 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 							controller.abort();
 							reloadFn();
 						})
-						.catch(() => undefined);
+						.catch(() => undefined)
+						.finally(() => {
+							// Only overlapping events share a check; later events always read live session state.
+							pending = undefined;
+						});
 			};
 			const restoreFn = (event: PageTransitionEvent) => {
 				if (!event.persisted) return;
