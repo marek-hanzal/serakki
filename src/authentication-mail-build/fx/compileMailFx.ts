@@ -15,6 +15,11 @@ export const compileMailFx = Effect.fn("compileMailFx")((document: string) =>
 				validationLevel: "strict",
 				ignoreIncludes: true,
 				fonts: {},
+				minify: true,
+				minifyOptions: {
+					// Eta owns conditional CSS blocks, so HTML minification must leave CSS intact.
+					minifyCss: false,
+				},
 			});
 			const text = convert(html, {
 				wordwrap: false,

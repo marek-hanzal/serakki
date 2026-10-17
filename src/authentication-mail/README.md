@@ -22,6 +22,10 @@ additionally receive CSS-specific escaping before raw interpolation.
 whitespace in both formats. The build validates Eta syntax in both compiled outputs.
 Only repository-authored templates may contain executable Eta expressions.
 
+MJML minifies HTML during compilation. CSS minification stays disabled because
+Eta evaluates the optional artwork's conditional CSS at send time. Plain text is
+derived from the same minified HTML, before Eta fills either format.
+
 [`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native Better Auth URL and
 recipient. [`createWelcomeMailFx`](fx/createWelcomeMailFx.ts) owns the account key
 and bounded retries. Both call [`sendMailFx`](fx/sendMailFx.ts), the cancellable
