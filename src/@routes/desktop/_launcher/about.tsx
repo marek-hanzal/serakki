@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useEffect, useState } from "react";
 
@@ -29,7 +30,7 @@ const useAboutPortraitImages = (): readonly string[] => {
 };
 
 export const Route = createFileRoute("/desktop/_launcher/about")({
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const portraitUrls = useAboutPortraitImages();
 		const easterEggActive = useAboutEasterEggDelay() && portraitUrls.length > 0;
 
@@ -56,5 +57,5 @@ export const Route = createFileRoute("/desktop/_launcher/about")({
 				<About />
 			</LauncherPageLayout>
 		);
-	},
+	}),
 });

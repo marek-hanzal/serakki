@@ -2,6 +2,7 @@ import { Tx } from "~/translation/ui/Tx";
 import { match } from "ts-pattern";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { LoaderCircle } from "lucide-react";
 import { useEffect } from "react";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 				signal: abortController.signal,
 			},
 		),
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const navigateFn = useNavigate();
 		const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 		const canExit = lifecycle?.requestCloseFx !== undefined;
@@ -297,5 +298,5 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 				</MainMenu>
 			</LauncherPageLayout>
 		);
-	},
+	}),
 });

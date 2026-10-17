@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -38,5 +39,5 @@ export const Route = createFileRoute("/desktop/_launcher/games")({
 				signal: abortController.signal,
 			},
 		),
-	component: YourGames,
+	component: createClientOnlyFn(YourGames),
 });

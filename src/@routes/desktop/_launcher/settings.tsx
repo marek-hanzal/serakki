@@ -1,5 +1,6 @@
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
 import { createFileRoute, Outlet, useNavigate, useRouter } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import { useMemo } from "react";
 
@@ -33,7 +34,7 @@ const tabClassName =
 
 export const Route = createFileRoute("/desktop/_launcher/settings")({
 	/** Composes standalone Settings with history-aware route navigation. */
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const router = useRouter();
 		const navigateFn = useNavigate();
 		const onBackFx = useMemo(() => {
@@ -117,5 +118,5 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 				</ModelProvider>
 			</LauncherPageLayout>
 		);
-	},
+	}),
 });

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { useModelContext } from "~/application-settings/ui/ModelContext";
@@ -24,7 +25,7 @@ const WindowModeOptions: ReadonlyArray<{
 ];
 
 export const Route = createFileRoute("/desktop/_launcher/settings/common")({
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const model = useModelContext();
 		return (
 			<section
@@ -54,5 +55,5 @@ export const Route = createFileRoute("/desktop/_launcher/settings/common")({
 				)}
 			</section>
 		);
-	},
+	}),
 });

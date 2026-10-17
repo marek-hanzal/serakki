@@ -1,4 +1,5 @@
 import { createFileRoute, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useEffect } from "react";
@@ -80,7 +81,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/cheats")({
 			replace: true,
 		});
 	},
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const controller = useDesktopGameCheatsController();
 		return (
 			<PlayableGameResources>
@@ -90,5 +91,5 @@ export const Route = createFileRoute("/desktop/game/$packageId/cheats")({
 				/>
 			</PlayableGameResources>
 		);
-	},
+	}),
 });

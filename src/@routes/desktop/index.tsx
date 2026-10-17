@@ -1,4 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { match } from "ts-pattern";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/desktop/")({
 			});
 		}
 	},
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const lifecycle = useStartupSplashLifecycle();
 		const failureFn = (message: string) => (
 			<div className="grid max-w-lg gap-3 rounded-2xl border border-danger/35 bg-surface p-4 text-center text-foreground shadow-xl">
@@ -113,5 +114,5 @@ export const Route = createFileRoute("/desktop/")({
 				),
 			)
 			.exhaustive();
-	},
+	}),
 });
