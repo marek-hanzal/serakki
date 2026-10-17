@@ -1,3 +1,6 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { Effect } from "effect";
 import { Assets, type Texture } from "pixi.js";
 
@@ -7,13 +10,16 @@ export interface TextureLease {
 }
 
 export interface TextureStore {
-	readonly acquireFn: (url: string) => TextureLease;
+	readonly acquireFn: (url: MediaUrl) => TextureLease;
 	readonly closeFx: Effect.Effect<void, unknown, never>;
 }
 
 interface SharedTextureEntry {
 	readonly load: Promise<Texture>;
-	readonly url: string;
+	readonly key: string;
+	readonly transport: {
+		url: string;
+	};
 	stores: number;
 }
 
@@ -47,25 +53,25 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 
 			const unloadFn = (entry: TextureEntry) => {
 				const shared = entry.shared;
-				if (entries.get(shared.url) !== entry) return;
-				entries.delete(shared.url);
+				if (entries.get(shared.key) !== entry) return;
+				entries.delete(shared.key);
 				shared.stores -= 1;
 				if (shared.stores > 0) return;
-				sharedEntries.delete(shared.url);
+				sharedEntries.delete(shared.key);
 				const unload = shared.load.then(
-					() => Assets.unload(shared.url).then(() => undefined),
+					() => Assets.unload(shared.transport.url).then(() => undefined),
 					() => undefined,
 				);
 				unloads.add(unload);
-				sharedUnloadsByUrl.set(shared.url, unload);
+				sharedUnloadsByUrl.set(shared.key, unload);
 				void unload
 					.catch((cause) => {
 						unloadFailure ??= cause;
 					})
 					.finally(() => {
 						unloads.delete(unload);
-						if (sharedUnloadsByUrl.get(shared.url) === unload)
-							sharedUnloadsByUrl.delete(shared.url);
+						if (sharedUnloadsByUrl.get(shared.key) === unload)
+							sharedUnloadsByUrl.delete(shared.key);
 					});
 			};
 
@@ -81,20 +87,35 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				}
 			};
 
-			const createEntryFn = (url: string) => {
+			const createEntryFn = (source: MediaUrl) => {
+				const url = readMediaUrlKeyFn(source);
 				let shared = sharedEntries.get(url);
 				if (shared === undefined) {
+					const transport = {
+						url,
+					};
 					shared = {
 						load: (sharedUnloadsByUrl.get(url) ?? Promise.resolve())
 							.catch(() => undefined)
 							.then(() =>
-								Assets.load<Texture>({
-									parser: "texture",
-									src: url,
-								}),
+								Effect.runPromise(
+									useMediaUrlFx(source, (actualUrl) =>
+										Effect.tryPromise({
+											try: () => {
+												transport.url = actualUrl;
+												return Assets.load<Texture>({
+													parser: "texture",
+													src: actualUrl,
+												});
+											},
+											catch: (cause) => cause,
+										}),
+									),
+								),
 							),
 						stores: 0,
-						url,
+						key: url,
+						transport,
 					};
 					sharedEntries.set(url, shared);
 				}
@@ -118,9 +139,10 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				return entry;
 			};
 
-			const acquireFn = (url: string): TextureLease => {
+			const acquireFn = (source: MediaUrl): TextureLease => {
+				const url = readMediaUrlKeyFn(source);
 				if (closed) throw new Error("Pixi texture store is closed.");
-				const entry = entries.get(url) ?? createEntryFn(url);
+				const entry = entries.get(url) ?? createEntryFn(source);
 				entry.leases += 1;
 				let released = false;
 				return {

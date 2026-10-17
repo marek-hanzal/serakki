@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { ReactNode } from "react";
 
 import { ItemArtwork, type ItemArtworkProps } from "~/ui/ui/ItemArtwork";
@@ -7,13 +8,13 @@ interface ItemIdentityProps {
 	readonly artworkDataUi?: string;
 	readonly artworkImageClassName?: string;
 	readonly className?: string;
-	readonly compositeUrl?: string;
+	readonly compositeUrl?: MediaUrl;
 	readonly dataUi?: string;
 	readonly description?: ReactNode;
 	readonly eyebrow?: ReactNode;
 	readonly rootTag?: "div" | "span";
 	readonly size?: ItemArtworkProps["size"];
-	readonly sourceUrl: string;
+	readonly sourceUrl: MediaUrl;
 	readonly title: string;
 	readonly titleClassName?: string;
 	readonly titleTag?: "h2" | "h3" | "span";

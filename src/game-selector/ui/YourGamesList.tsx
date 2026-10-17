@@ -1,3 +1,5 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import type { MouseEvent, ReactNode } from "react";
@@ -146,11 +148,11 @@ const GamePreview = ({
 	kind,
 	pending = false,
 }: {
-	readonly iconUrl?: string;
+	readonly iconUrl?: MediaUrl;
 	readonly kind: "directory" | "project";
 	readonly pending?: boolean;
 }) => {
-	const [failedUrl, setFailedUrlFn] = useState<string>();
+	const [failedUrl, setFailedUrlFn] = useState<MediaUrl>();
 	return (
 		<div className="absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35">
 			{match({
@@ -167,11 +169,11 @@ const GamePreview = ({
 				.when(
 					({ iconUrl }) => iconUrl !== undefined && failedUrl !== iconUrl,
 					({ iconUrl }) => (
-						<img
-							src={iconUrl}
+						<MediaImage
+							src={iconUrl ?? ""}
 							alt=""
 							className="size-full object-cover"
-							onError={() => setFailedUrlFn(iconUrl)}
+							onFailureFn={() => setFailedUrlFn(iconUrl)}
 						/>
 					),
 				)

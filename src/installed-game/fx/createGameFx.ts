@@ -1,3 +1,6 @@
+import { createGameMediaUrlsFx } from "~/game-catalog/fx/createGameMediaUrlsFx";
+import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameplaySpeedUpMultiplier } from "~/game-cheat/constant/GameplaySpeedUpMultiplier";
 import { Effect, Exit, Scope, Semaphore } from "effect";
@@ -24,7 +27,7 @@ import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 
 interface GameResourceUrls {
-	readonly getFn: (resourceUid: string) => string;
+	readonly getFn: (resourceUid: string) => MediaUrl;
 	readonly releaseFx: Effect.Effect<void, never, never>;
 }
 
@@ -127,21 +130,10 @@ export const createGameFx = Effect.fn("createGameFx")(function* ({
 			),
 			(session) =>
 				Effect.gen(function* () {
-					const urls = new Map(
-						loaded.payload.resources.map((resource) => [
-							resource.uid,
-							resource.url,
-						]),
+					resourceUrls = yield* createGameMediaUrlsFx(
+						loaded,
+						yield* GameDirectoryStorage,
 					);
-					resourceUrls = {
-						getFn: (resourceUid) => {
-							const url = urls.get(resourceUid);
-							if (url === undefined)
-								throw new Error(`Game resource ${resourceUid} is unavailable.`);
-							return url;
-						},
-						releaseFx: Effect.sync(() => urls.clear()),
-					};
 					const liveResourceUrls = resourceUrls;
 					if (state === undefined && !introductionPending) {
 						// A restored save is already started; only a new state receives the initial command.

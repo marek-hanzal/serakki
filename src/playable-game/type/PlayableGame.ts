@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { GameSession } from "~/game-session/type/GameSession";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
@@ -16,5 +17,5 @@ export interface PlayableGame extends GameSession {
 	/** Immutable semantic catalog available to presentation runtimes. */
 	readonly resources: ReadonlyArray<PlayableResource>;
 	/** Resolves one validated session resource to its renderer object URL. */
-	readonly getResourceUrlFn: (resourceUid: string) => string;
+	readonly getResourceUrlFn: (resourceUid: string) => MediaUrl;
 }

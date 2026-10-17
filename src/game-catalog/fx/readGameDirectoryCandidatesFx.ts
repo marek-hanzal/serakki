@@ -1,3 +1,4 @@
+import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { admitGameRuntimeFx } from "~/game-directory/fx/admitGameRuntimeFx";
 import { GameRuntimeIncompatibleError } from "~/game-directory/error/GameRuntimeIncompatibleError";
@@ -26,6 +27,7 @@ export interface LoadedGameDirectory {
 		readonly serakki: SerakkiVersionSchema.Type;
 		readonly config: GameConfigSchema.Type;
 		readonly resources: ReadonlyArray<LoadedGameDirectoryResource>;
+		readonly resourceAccess?: BunnyDirectoryAccessSchema.Type;
 	};
 }
 
@@ -57,6 +59,10 @@ export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandida
 							serakki: descriptor.serakki,
 							config,
 							resources: file.resources,
+							resourceAccess:
+								file.resourceAccess === undefined
+									? undefined
+									: BunnyDirectoryAccessSchema.parse(file.resourceAccess),
 						},
 					};
 				},

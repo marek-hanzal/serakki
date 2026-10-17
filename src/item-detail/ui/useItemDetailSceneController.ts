@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { Effect, Equal, Exit, Result } from "effect";
 import { useCallback } from "react";
 
@@ -41,8 +42,8 @@ export namespace useItemDetailSceneController {
 		readonly defaultLinePlayReady: boolean;
 		readonly defaultLineAutofillCovered: boolean;
 		readonly title: string;
-		readonly sourceUrl: string;
-		readonly compositeUrl?: string;
+		readonly sourceUrl: MediaUrl;
+		readonly compositeUrl?: MediaUrl;
 		readonly units?: {
 			readonly remaining: number;
 			readonly total: number;

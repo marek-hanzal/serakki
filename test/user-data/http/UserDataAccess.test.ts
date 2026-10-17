@@ -6,7 +6,7 @@ import {
 	appOrigin,
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
-import { UserDataAccessSchema } from "~/user-data/schema/UserDataAccessSchema";
+import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 
 it("grants only the live account directory after admission without caller-selected scope", async () => {
 	vi.stubEnv("SERAKKI_USER_DATA_ORIGIN", "https://my.example.test");
@@ -25,7 +25,7 @@ it("grants only the live account directory after admission without caller-select
 		}),
 	);
 	expect(response.status).toBe(200);
-	const access = UserDataAccessSchema.parse(await response.json());
+	const access = BunnyDirectoryAccessSchema.parse(await response.json());
 	expect(access.prefix).toBe("/player-a/");
 	expect(access.baseUrl).toContain("token_path=%2Fplayer-a%2F");
 	expect(access.baseUrl).not.toContain("player-b");

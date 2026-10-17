@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { Play } from "lucide-react";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -10,7 +11,7 @@ export const ItemLineBackdrop = ({
 	ruleDisabled,
 	playCue,
 }: {
-	readonly sourceUrl: string;
+	readonly sourceUrl: MediaUrl;
 	readonly progress?: number;
 	readonly colorAvailable: boolean;
 	readonly ruleDisabled: boolean;

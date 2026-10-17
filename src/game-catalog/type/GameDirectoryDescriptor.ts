@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
 import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
@@ -10,7 +11,7 @@ export interface GameDirectoryDescriptor {
 	readonly contentHash: string;
 	readonly title: string;
 	readonly runtime: GameRuntimeEnumSchema.Type;
-	readonly iconUrl?: string;
+	readonly iconUrl?: MediaUrl;
 	readonly version: GameVersionSchema.Type;
 	readonly serakki: SerakkiVersionSchema.Type;
 	readonly projectRevision: number;

@@ -1,3 +1,5 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { Effect } from "effect";
 import { RenderLayer, Texture } from "pixi.js";
 import { vi } from "vitest";
@@ -70,9 +72,9 @@ export const createHarnessFn = (
 		scheduleFx: () => Effect.succeed(() => {}),
 	};
 	const textures = {
-		acquireFn: (url: string) => ({
+		acquireFn: (source: MediaUrl) => ({
 			releaseFn: () => {},
-			textureFx: textureFxFn(url),
+			textureFx: textureFxFn(readMediaUrlKeyFn(source)),
 		}),
 		closeFx: Effect.void,
 	};

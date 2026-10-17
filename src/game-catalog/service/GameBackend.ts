@@ -1,3 +1,4 @@
+import type { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { Context } from "effect";
 import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { Effect } from "effect";
@@ -12,6 +13,9 @@ export namespace GameBackend {
 }
 
 export interface GameBackend {
+	readonly renewResourceAccessFx?: (
+		filename: string,
+	) => Effect.Effect<BunnyDirectoryAccessSchema.Type, unknown>;
 	readonly listFx: Effect.Effect<readonly GameDirectoryFileSchema.Type[], unknown>;
 	readonly readFx: (
 		packageId: string,

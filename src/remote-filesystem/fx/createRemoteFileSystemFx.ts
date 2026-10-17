@@ -1,13 +1,10 @@
-import { Clock, Effect } from "effect";
+import { Effect } from "effect";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
-import {
-	createRemoteFileAccessFx,
-	remoteFileAccessRenewalMarginMs,
-} from "~/remote-filesystem/fx/createRemoteFileAccessFx";
+import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 
 /** Listing XML is an external boundary; invalid or foreign keys cannot become local paths. */
 const readListPageFx = Effect.fn("readRemoteFileListPageFx")(
@@ -68,7 +65,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 	dataFetchFn?: typeof fetch,
 ) {
 	const fetchFn = dataFetchFn ?? fetch;
-	const { signFx, signFilesFx } = yield* createRemoteFileAccessFx(connection);
+	const { signFx, signFilesFx, useFx } = yield* createRemoteFileAccessFx(connection);
 	const readFetchFn = yield* createRateLimitRetryFetchFx(fetchFn);
 	const transferFx = Effect.fn("transferRemoteFileFx")(function* <A>(
 		input: RemoteFileRequestSchema.Type,
@@ -76,43 +73,48 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 		readResponseFn: (response: Response) => Promise<A>,
 		body?: Uint8Array,
 	) {
-		// Batch signing and the transfer queue can outlive a cache hit's remaining validity.
-		const now = yield* Clock.currentTimeMillis;
-		const currentAccess =
-			access.expiresAt * 1000 > now + remoteFileAccessRenewalMarginMs
-				? access
-				: yield* signFx(input);
-		return yield* Effect.tryPromise({
-			try: async (signal) => {
-				const sendFn =
-					input.action === "write" || input.action === "remove" ? fetchFn : readFetchFn;
-				const response = await sendFn(currentAccess.url, {
-					method: currentAccess.method,
-					credentials: "omit",
-					cache: "no-store",
-					headers:
-						input.action === "write" && input.contentType !== undefined
-							? {
-									"Content-Type": input.contentType,
-								}
-							: undefined,
-					body: body === undefined ? undefined : Uint8Array.from(body),
-					signal,
-				});
-				if (
-					!response.ok &&
-					!(
-						response.status === 404 &&
-						(input.action === "read" ||
-							input.action === "stat" ||
-							input.action === "remove")
-					)
-				)
-					throw response;
-				return readResponseFn(response);
+		return yield* useFx(
+			input,
+			(currentAccess) =>
+				Effect.tryPromise({
+					try: async (signal) => {
+						const sendFn =
+							input.action === "write" || input.action === "remove"
+								? fetchFn
+								: readFetchFn;
+						const response = await sendFn(currentAccess.url, {
+							method: currentAccess.method,
+							credentials: "omit",
+							cache: "no-store",
+							headers:
+								input.action === "write" && input.contentType !== undefined
+									? {
+											"Content-Type": input.contentType,
+										}
+									: undefined,
+							body: body === undefined ? undefined : Uint8Array.from(body),
+							signal,
+						});
+						if (
+							!response.ok &&
+							!(
+								response.status === 404 &&
+								(input.action === "read" ||
+									input.action === "stat" ||
+									input.action === "remove")
+							)
+						)
+							throw response;
+						return readResponseFn(response);
+					},
+					catch: (cause) => cause,
+				}),
+			{
+				access,
+				retryRead:
+					input.action === "read" || input.action === "stat" || input.action === "list",
 			},
-			catch: (cause) => cause,
-		});
+		);
 	});
 	const requestFx = Effect.fn("requestRemoteFileFx")(function* <A>(
 		input: RemoteFileRequestSchema.Type,

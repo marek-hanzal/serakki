@@ -181,3 +181,30 @@ export const gamesInstallBuildFn = createServerFn({
 			},
 		),
 	);
+
+/** Renewal re-admits the exact configured directory, without replacing the running game's manifest. */
+export const gamesRenewResourcesFn = createServerFn({
+	method: "POST",
+})
+	.validator(
+		z.strictObject({
+			filename: z.url(),
+		}),
+	)
+	.middleware([
+		applicationRequestMiddleware,
+	])
+	.handler(({ data, context }) =>
+		runApplicationBackendFn(
+			context.applicationRequest,
+			Effect.gen(function* () {
+				const games = yield* GameBackend;
+				if (games.renewResourceAccessFx === undefined)
+					return yield* Effect.fail(new Error("Game media renewal is unavailable."));
+				return yield* games.renewResourceAccessFx(data.filename);
+			}),
+			{
+				settle: false,
+			},
+		),
+	);

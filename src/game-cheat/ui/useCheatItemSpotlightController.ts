@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Exit } from "effect";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -18,9 +19,9 @@ const errorMessageFn = (error: unknown) =>
 
 export namespace useCheatItemSpotlightController {
 	export interface Item {
-		readonly compositeUrl?: string;
+		readonly compositeUrl?: MediaUrl;
 		readonly itemUid: string;
-		readonly sourceUrl: string;
+		readonly sourceUrl: MediaUrl;
 		readonly title: string;
 	}
 

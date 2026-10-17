@@ -1,8 +1,16 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import type { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { Context, type Effect } from "effect";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 export namespace GameDirectoryStorage {
+	export interface Media {
+		readonly filename: string;
+		readonly url: string;
+		readonly access: BunnyDirectoryAccessSchema.Type;
+	}
+
 	export interface InstalledFile extends GameDirectoryFileSchema.Type {
 		readonly resourceSessionId?: string;
 		readonly config: unknown;
@@ -16,6 +24,9 @@ export namespace GameDirectoryStorage {
 
 /** Effect-native renderer capability for installed GameDirectory persistence. */
 export interface GameDirectoryStorage {
+	readonly createMediaUrlFx?: (
+		media: GameDirectoryStorage.Media,
+	) => Effect.Effect<MediaUrl, unknown>;
 	readonly listFx: Effect.Effect<ReadonlyArray<GameDirectoryFileSchema.Type>, unknown, never>;
 	readonly readFx: (
 		packageId: string,

@@ -1,3 +1,5 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { motion } from "motion/react";
 import { twMerge } from "tailwind-merge";
 import { match } from "ts-pattern";
@@ -13,12 +15,12 @@ const artworkSizeClassName = {
 
 export interface ItemArtworkProps {
 	readonly className?: string;
-	readonly compositeUrl?: string;
+	readonly compositeUrl?: MediaUrl;
 	readonly dataUi?: string;
 	readonly imageClassName?: string;
 	readonly onImageErrorFn?: () => void;
 	readonly size?: keyof typeof artworkSizeClassName;
-	readonly sourceUrl: string;
+	readonly sourceUrl: MediaUrl;
 	readonly loading?: ComponentProps<"img">["loading"];
 	/** Fraction of the artwork revealed in color from the bottom, with a feathered boundary. */
 	readonly colorFraction?: number;
@@ -45,7 +47,7 @@ export const ItemArtwork = ({
 	const sharedImageClassName = "absolute object-contain";
 	const artwork = (
 		<>
-			<img
+			<MediaImage
 				className={twMerge(
 					sharedImageClassName,
 					layered ? "top-0 left-0 size-3/4" : "inset-0 size-full",
@@ -55,10 +57,10 @@ export const ItemArtwork = ({
 				loading={loading}
 				alt=""
 				draggable={false}
-				onError={onImageErrorFn}
+				onFailureFn={onImageErrorFn}
 			/>
 			{compositeUrl === undefined ? null : (
-				<img
+				<MediaImage
 					className={twMerge(
 						sharedImageClassName,
 						"right-0 bottom-0 z-10 size-3/4",
@@ -68,7 +70,7 @@ export const ItemArtwork = ({
 					loading={loading}
 					alt=""
 					draggable={false}
-					onError={onImageErrorFn}
+					onFailureFn={onImageErrorFn}
 				/>
 			)}
 		</>

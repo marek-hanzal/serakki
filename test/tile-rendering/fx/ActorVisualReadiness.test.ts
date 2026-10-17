@@ -1,3 +1,5 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
@@ -97,7 +99,8 @@ const createControlledTextures = () => {
 	const releases = new Map<string, ReturnType<typeof vi.fn>>();
 	const resolves = new Map<string, (texture: Texture) => void>();
 	const textures = {
-		acquireFn: (url: string) => {
+		acquireFn: (source: MediaUrl) => {
+			const url = readMediaUrlKeyFn(source);
 			const releaseFn = vi.fn();
 			releases.set(url, releaseFn);
 			return {

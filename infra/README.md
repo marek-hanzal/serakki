@@ -121,7 +121,7 @@ it only inside its application child. Premium also blocks its root path and leav
 disabled. Directory scope belongs to each signed token, not a Terraform resource
 per license. Cloud Game uses that key to issue one-hour read grants for the
 exact acquired project directory; path-based tokens survive relative image and
-audio URL resolution. The browser receives only those expiring URLs. Public Hub
+audio URL resolution. The browser receives canonical media URLs with a separate expiring directory grant. Its account-document media capability renews that grant on demand through the authenticated API; warm media loads and playback call Bunny directly. Public Hub
 cards and immutable published packs retain their ordinary URLs.
 Permanent serapack ownership is read directly from Stripe; SQL stores only
 the account-to-Customer association, without license assignments or windows.

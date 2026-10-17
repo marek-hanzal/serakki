@@ -1,3 +1,5 @@
+import { createGameMediaAccessFx } from "~/game-catalog/fx/createGameMediaAccessFx";
+import { gamesRenewResourcesFn } from "~/game-catalog/serverfn/GameServerFns";
 import { gamesInstallBuildFn } from "~/game-catalog/serverfn/GameServerFns";
 import { gamesRegisterFn } from "~/game-catalog/serverfn/GameServerFns";
 import { gamesReleaseFn } from "~/game-catalog/serverfn/GameServerFns";
@@ -10,7 +12,7 @@ import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryS
 import { GameDirectoryStorageError } from "~/game-catalog/error/GameDirectoryStorageError";
 /** One typed HTTP catalog transport; native directory selection remains an optional host capability. */
 export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirectoryStorageFx")(
-	(connection: BackendConnection, readFetchFn: typeof fetch = connection.fetchFn) => {
+	function* (connection: BackendConnection, readFetchFn: typeof fetch = connection.fetchFn) {
 		const requestFx = <A>(
 			operation: GameDirectoryStorageError["operation"],
 			requestFn: (signal: AbortSignal) => Promise<A>,
@@ -27,7 +29,22 @@ export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirecto
 					}),
 				),
 			);
-		return Effect.succeed({
+		const renewResourceAccessFx = (filename: string) =>
+			requestFx("read", (signal) =>
+				gamesRenewResourcesFn({
+					fetch: readFetchFn,
+					signal,
+					data: {
+						filename,
+					},
+				}),
+			);
+		const createMediaUrlFx = yield* createGameMediaAccessFx(
+			renewResourceAccessFx,
+			connection.readyFx,
+		);
+		return {
+			createMediaUrlFx,
 			listFx: requestFx(
 				"list",
 				async (signal) =>
@@ -86,6 +103,6 @@ export const createHttpGameDirectoryStorageFx = Effect.fn("createHttpGameDirecto
 							data: record,
 						}),
 				),
-		} satisfies GameDirectoryStorage);
+		} satisfies GameDirectoryStorage;
 	},
 );

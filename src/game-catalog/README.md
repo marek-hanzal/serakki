@@ -44,22 +44,36 @@ writer major and canonical encoded project identity, then derive the descriptor,
 actual byte hash and contained immutable media URLs. They do not repeat full schema,
 semantic config or resource-reference validation. Premium manifest reads use private
 S3 credentials rather than an anonymous request to its protected CDN.
-For the explicitly configured Premium origin, Game acquisition signs one exact
-project directory for one hour through `issueBunnyDirectoryAccessFx`. Its token
-lives in the media URL path, so image and audio requests retain it. The canonical
-manifest filename, pack identity and content hash remain unsigned identities;
-Hub snapshots and published packs never contain these temporary grants. Missing
-Premium signing configuration rejects protected acquisition instead of returning
-an unsigned media URL. Public and Community delivery remain ordinary CDN URLs.
-A later Game acquisition issues fresh access; open sessions retain their acquired
-media URLs and do not run a signing timer.
+For the explicitly configured Premium origin, acquisition returns one exact project
+[Bunny directory grant](../resource-delivery/schema/BunnyDirectoryAccessSchema.ts)
+separately from the canonical resource URL inventory. The manifest filename,
+content hash and media identities stay fixed for that loaded Game. Hub snapshots
+and published packs never contain temporary grants. Missing signing configuration
+rejects protected acquisition.
+
+[createGameMediaAccessFx](fx/createGameMediaAccessFx.ts) owns one shared directory-access capability per account document, including catalog icons.
+[createGameMediaUrlsFx](fx/createGameMediaUrlsFx.ts) retains stable
+[MediaUrl](../resource-delivery/type/MediaUrl.ts) values. DOM images, Pixi textures
+and native audio resolve their transport URL at the actual load boundary through
+[useMediaUrlFx](../resource-delivery/fx/useMediaUrlFx.ts). They share the same
+[signed-access owner](../signed-access/README.md) as direct S3 save operations.
+Warm reads and playback do not call Neon. Near expiry, concurrent consumers join
+one authenticated renewal for the exact canonical Premium project directory.
+Renewal signs that directory without reading a manifest or replacing the accepted
+configuration, hash or media inventory. Public, Community and native resources
+remain ordinary URLs.
+
+A deferred image or native audio Range failure can outlive the initial URL
+handoff. The read capability then renews and retries with a later grant. Audio
+rebinding preserves its current position and current play/pause intent;
+replacement and disposal cancel old acquisition and listeners. Neither gameplay
+Tick nor autosave owns renewal, and no background signing timer runs.
 
 `SERAKKI_DEFAULT_GAME` optionally supplies the exact `{ source, projectId }` pair;
 its source must be an operator-configured origin. A different project cannot
 inherit default status. The current Game API identifies games by project ID, so
 an identity present in several configured sources rejects admission rather than
-choosing one by scan order. CDN resources need no process-local URL grants;
-each document retains its existing client resource Scope.
+choosing one by scan order. Each loaded Game retains its client resource Scope; release retires its media consumers without retiring the document-wide grant used by other consumers.
 Each URL session belongs to one client and consumer Scope. Scope release and explicit client closure retire the captured paths. An acquisition that completes after its client generation becomes stale releases only its own returned sessions. Connection recovery rereads current state and never replays mutations.
 
 This lifetime owns URL grants only. It does not pin, copy, update, or delete directory files. Game captures config on load; external edits do not hot-reload it. Keep the directory available and unchanged while its media are used.

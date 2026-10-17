@@ -1,3 +1,5 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { Effect } from "effect";
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 
@@ -9,7 +11,7 @@ import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 
 export namespace createArtworkPreviewFx {
 	export interface Artwork {
-		readonly artworkUrls: readonly string[];
+		readonly artworkUrls: readonly MediaUrl[];
 		readonly scale: number;
 		readonly effect?: TileActorVisual["effect"];
 	}
@@ -117,8 +119,8 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 				return yield* Effect.fail(new Error("Preview artwork scale is invalid."));
 			}
 			const key = JSON.stringify([
-				...next.artworkUrls,
-				next.effect?.sourceUrl,
+				...next.artworkUrls.map(readMediaUrlKeyFn),
+				next.effect === undefined ? undefined : readMediaUrlKeyFn(next.effect.sourceUrl),
 			]);
 			if (loadedKey === key) {
 				artwork = next;

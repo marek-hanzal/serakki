@@ -22,7 +22,20 @@ export const listGamesFx = Effect.fn("listGamesFx")(function* () {
 			].sort((left, right) => compareGameDirectorySourcesFn(left.source, right.source));
 			for (const file of ordered) {
 				const descriptor = readGameDirectoryDescriptorFn(file);
-				if (descriptor !== undefined) return descriptor;
+				if (descriptor !== undefined) {
+					if (file.iconUrl === undefined || file.resourceAccess === undefined)
+						return descriptor;
+					if (storage.createMediaUrlFx === undefined)
+						return yield* Effect.fail(new Error("Game media access is unavailable."));
+					return {
+						...descriptor,
+						iconUrl: yield* storage.createMediaUrlFx({
+							filename: file.filename,
+							url: file.iconUrl,
+							access: file.resourceAccess,
+						}),
+					};
+				}
 			}
 			return null;
 		}),

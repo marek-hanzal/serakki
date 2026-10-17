@@ -470,10 +470,11 @@ describe("createGameAudioRuntimeFx", () => {
 			);
 			first.currentTime = 119;
 			first.dispatchEvent(new Event("timeupdate"));
+			await vi.advanceTimersByTimeAsync(0);
 			incoming.dispatchEvent(new Event("error"));
-			await Promise.resolve();
+			await vi.advanceTimersByTimeAsync(0);
 			first.dispatchEvent(new Event("error"));
-			await Promise.resolve();
+			await vi.advanceTimersByTimeAsync(0);
 			const currentSrc = incoming.src;
 			const rampCounts = harness.gains.map(
 				({ gain }) => gain.linearRampToValueAtTime.mock.calls.length,

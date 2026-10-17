@@ -1,3 +1,4 @@
+import type { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { Effect } from "effect";
 import { z } from "zod";
 import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
@@ -27,7 +28,7 @@ const describeGameFn = (
 	entry: StoragePackCatalog.Pack,
 	source: string,
 	selected: z.infer<typeof defaultGameSchema> | undefined,
-	deliveryPackUrl: string,
+	access?: BunnyDirectoryAccessSchema.Type,
 ) => {
 	const { pack, hash, packUrl } = entry;
 	const icon = pack.resources.find(
@@ -45,8 +46,9 @@ const describeGameFn = (
 		...(icon === undefined
 			? {}
 			: {
-					iconUrl: readHostedResourceUrlFn(deliveryPackUrl, icon),
+					iconUrl: readHostedResourceUrlFn(packUrl, icon),
 				}),
+		resourceAccess: access,
 		version: pack.version,
 		serakki: pack.serakki,
 		projectRevision: pack.projectRevision,
@@ -57,7 +59,7 @@ const describeGameFn = (
 		resources: pack.resources.map((resource) => ({
 			uid: resource.uid,
 			type: resource.type,
-			url: readHostedResourceUrlFn(deliveryPackUrl, resource),
+			url: readHostedResourceUrlFn(packUrl, resource),
 		})),
 	};
 };
@@ -87,21 +89,41 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 				projectId: value.projectId,
 			};
 		});
+		const renewResourceAccessFx = (filename: string) =>
+			Effect.gen(function* () {
+				if (premiumSource?.key === undefined || premiumSource.key === "")
+					return yield* Effect.fail(new Error("Premium CDN signing is unavailable."));
+				const directory = yield* Effect.try(() => {
+					const url = new URL(filename);
+					const parts = url.pathname.slice(1).split("/");
+					const projectId = IdSchema.parse(decodeURIComponent(parts[0] ?? ""));
+					const expected = new URL(
+						`${encodeURIComponent(projectId)}/pack.json`,
+						premiumSource.url,
+					);
+					if (
+						filename !== url.href ||
+						parts.length !== 2 ||
+						parts[1] !== "pack.json" ||
+						url.href !== expected.href ||
+						new URL(".", url).pathname === "/"
+					)
+						throw new Error("Invalid Premium game directory.");
+					return new URL(".", url);
+				});
+				return yield* issueBunnyDirectoryAccessFx({
+					origin: premiumSource.origin,
+					key: premiumSource.key,
+					prefix: directory.pathname,
+				});
+			});
 		const describeGameFx = (entry: StoragePackCatalog.Pack, source: string) =>
 			Effect.gen(function* () {
-				let deliveryPackUrl = entry.packUrl;
-				if (premiumSource !== undefined && source === premiumSource.url) {
-					if (!premiumSource.key)
-						return yield* Effect.fail(new Error("Premium CDN signing is unavailable."));
-					const directory = new URL(".", entry.packUrl);
-					const access = yield* issueBunnyDirectoryAccessFx({
-						origin: premiumSource.origin,
-						key: premiumSource.key,
-						prefix: directory.pathname,
-					});
-					deliveryPackUrl = `${access.baseUrl}pack.json`;
-				}
-				return describeGameFn(entry, source, selected, deliveryPackUrl);
+				const access =
+					premiumSource !== undefined && source === premiumSource.url
+						? yield* renewResourceAccessFx(entry.packUrl)
+						: undefined;
+				return describeGameFn(entry, source, selected, access);
 			});
 		const readCurrentFx = Effect.gen(function* () {
 			const sources = yield* Effect.forEach(storage.sources, storage.readSourceFx, {
@@ -124,6 +146,7 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 			return games;
 		});
 		return {
+			renewResourceAccessFx,
 			listFx: readCurrentFx.pipe(
 				Effect.map((games) => games.map(({ descriptor }) => descriptor)),
 			),

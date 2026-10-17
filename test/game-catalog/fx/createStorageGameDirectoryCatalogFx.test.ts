@@ -78,7 +78,7 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 		...first[0],
 		config: pack.config,
 	});
-	const mediaUrl = new URL(installed!.resources![0]!.url);
+	const mediaUrl = new URL(installed!.resourceAccess!.baseUrl);
 	const prefix = `/${encodeURIComponent(stem)}/`;
 	const parameters = new URLSearchParams(mediaUrl.pathname.split("/")[1]);
 	const expiresAt = Number(parameters.get("expires"));
@@ -90,7 +90,10 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 			.update(`${prefix}${expiresAt}token_path=${prefix}`)
 			.digest("base64url")}`,
 	);
-	expect(mediaUrl.pathname.endsWith(`${prefix}assets/${"a".repeat(64)}.avif`)).toBe(true);
+	expect(mediaUrl.pathname.endsWith(prefix)).toBe(true);
+	expect(installed?.resources[0]?.url).toBe(
+		`https://premium.example.test${prefix}assets/${"a".repeat(64)}.avif`,
+	);
 	expect(installed?.filename).toBe(`https://premium.example.test${prefix}pack.json`);
 	expect(installed?.resources).toHaveLength(1);
 	expect(installed?.resources?.[0]).toMatchObject({

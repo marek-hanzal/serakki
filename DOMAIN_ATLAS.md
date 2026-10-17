@@ -186,6 +186,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `application-backend` | Process-selected Layers, native Start admission and connected-client generations | [`applicationRequestMiddleware`](src/application-backend/middleware/applicationRequestMiddleware.ts), [`LocalLayer`](src/application-backend/layer/LocalLayer.ts), [`CloudLayer`](src/application-backend/layer/CloudLayer.ts) |
 | `backend-connection` | Shared desktop/browser HTTP connection and scoped EventSource | [`src/backend-connection/fx/createBackendConnectionFx.ts`](src/backend-connection/fx/createBackendConnectionFx.ts) |
 | `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Editor media | [`serveResourceFx`](src/resource-delivery/fx/serveResourceFx.ts), [`GameMediaHandler`](src/resource-delivery/server/GameMediaHandler.ts), [`EditorMediaHandler`](src/resource-delivery/server/EditorMediaHandler.ts) |
+| `signed-access` | Account/consumer-owned expiring grant cache, shared renewal and transfer admission; no file or gameplay data cache | [`src/signed-access/README.md`](src/signed-access/README.md) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |
 | `electron/contract` | Pure typed renderer/main transport seam | [`electron/contract/SerakkiElectronApi.ts`](electron/contract/SerakkiElectronApi.ts) |

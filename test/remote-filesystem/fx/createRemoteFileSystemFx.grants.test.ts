@@ -174,7 +174,11 @@ it.effect(
 				JSON.parse(String(init?.body)),
 			);
 			expect(requests).toHaveLength(2);
-			expect(requests[1]).toEqual([
+			expect(
+				[
+					requests[1],
+				].flat(),
+			).toEqual([
 				{
 					action: "write",
 					path: editor.path,

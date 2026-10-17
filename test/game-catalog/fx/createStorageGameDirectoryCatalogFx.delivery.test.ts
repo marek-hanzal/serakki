@@ -70,7 +70,7 @@ it.effect(
 					key: "fixture-cdn-key",
 				},
 			});
-			expect((yield* configured.readFx("paid"))[0]?.resources?.[0]?.url).toContain(
+			expect((yield* configured.readFx("paid"))[0]?.resourceAccess?.baseUrl).toContain(
 				"/bcdn_token=HS256-",
 			);
 			expect((yield* configured.readFx("free"))[0]?.resources?.[0]?.url).toBe(
