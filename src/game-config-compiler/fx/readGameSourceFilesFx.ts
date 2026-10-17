@@ -5,6 +5,7 @@ import { parseGameSourceFileFx } from "~/game-config-source/fx/parseGameSourceFi
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
+import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 
 export namespace readGameSourceFilesFx {
 	export interface Props {
@@ -54,6 +55,20 @@ export const readGameSourceFilesFx = Effect.fn("readGameSourceFilesFx")(function
 			`${resource.uid}.${resource.type === "music" || resource.type === "sfx" ? "ogg" : "avif"}`,
 		),
 	}));
+	const collision = readPortableProjectFileCollisionFn(resources.map(({ path }) => path));
+	if (collision !== undefined)
+		diagnostics.push({
+			code: DiagnosticCodeEnumSchema.enum.SourceSchemaInvalid,
+			severity: DiagnosticSeverityEnumSchema.enum.Error,
+			path: [
+				"resources",
+				resources.findIndex(({ path }) => path === collision.target),
+				"uid",
+			],
+			source: projectPath,
+			message: `Resource paths ${JSON.stringify(collision.previous)} and ${JSON.stringify(collision.target)} collide on a portable filesystem.`,
+			issueCode: "resource-path-collision",
+		});
 	for (const resource of resources) {
 		if (resourcePaths.has(resource.path)) continue;
 		diagnostics.push({
