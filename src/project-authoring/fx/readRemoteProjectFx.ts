@@ -6,11 +6,10 @@ import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProje
 import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
 import { ItemFileSchema } from "~/game-config-source/schema/ItemFileSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
-import { decodeGameProjectFileStemFn } from "~/game-config-source/fn/decodeGameProjectFileStemFn";
 import { ResourceMetadataSchema } from "~/game-config-resource/schema/ResourceMetadataSchema";
 import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
-import { NoteSchema } from "~/project-note/schema/NoteSchema";
+import type { NoteSchema } from "~/project-note/schema/NoteSchema";
+import { parseNoteFileFx } from "~/project-note/fx/parseNoteFileFx";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -166,20 +165,13 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 		inventory.filter(({ path }) => path.startsWith(`${root}notes/`) && path.endsWith(".json")),
 		({ path }) =>
 			Effect.gen(function* () {
-				const stem = path.slice(`${root}notes/`.length, -5);
-				const noteId = decodeGameProjectFileStemFn(stem);
-				if (noteId === undefined || encodeGameProjectFileStemFn(noteId) !== stem)
-					return yield* Effect.fail(new Error(`Note ${path} has an invalid identity.`));
-				const body = yield* readJsonFx(path).pipe(
-					Effect.flatMap((value) => Effect.try(() => NoteFileSchema.parse(value))),
-				);
-				return yield* Effect.try(() =>
-					NoteSchema.parse({
-						...body,
-						noteId,
-						projectId: config.meta.id,
-					}),
-				);
+				const value = yield* readJsonFx(path);
+				return yield* parseNoteFileFx({
+					projectId: config.meta.id,
+					file: path,
+					stem: path.slice(`${root}notes/`.length, -".json".length),
+					value,
+				});
 			}),
 		{
 			concurrency: 8,

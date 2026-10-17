@@ -2,9 +2,7 @@ import { FileSystem, Path } from "effect";
 import { Effect } from "effect";
 
 import type { ProjectPaths } from "../ProjectPaths";
-import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
-import { decodeGameProjectFileStemFn } from "~/game-config-source/fn/decodeGameProjectFileStemFn";
-import { NoteSchema } from "~/project-note/schema/NoteSchema";
+import { parseNoteFileFx } from "~/project-note/fx/parseNoteFileFx";
 
 const readJsonFilesFx = Effect.fn("readNoteJsonFilesFx")(function* (directory: string) {
 	const fileSystem = yield* FileSystem.FileSystem;
@@ -46,37 +44,18 @@ export const readProjectNotesFx = Effect.fn("readProjectNotesFx")(function* ({
 	const noteFiles = yield* readJsonFilesFx(paths.notes);
 	const notes = yield* Effect.forEach(noteFiles, ({ file, value }) =>
 		Effect.gen(function* () {
-			const noteId = decodeGameProjectFileStemFn(
-				path.basename(file).slice(0, -".json".length),
-			);
-			if (noteId === undefined)
-				return yield* Effect.fail(
-					new Error(`Editor note ${file} has an invalid filename.`),
-				);
-			const note = yield* Effect.try({
-				try: () => NoteFileSchema.parse(value),
-				catch: (cause) =>
-					new Error(`Editor note ${file} is invalid.`, {
-						cause,
-					}),
+			const note = yield* parseNoteFileFx({
+				projectId,
+				file,
+				stem: path.basename(file).slice(0, -".json".length),
+				value,
 			});
-			const expected = yield* paths.noteFileFx(noteId);
+			const expected = yield* paths.noteFileFx(note.noteId);
 			if (path.resolve(file) !== expected)
 				return yield* Effect.fail(
-					new Error(`Editor note ${noteId} has an invalid filename.`),
+					new Error(`Editor note ${note.noteId} has an invalid filename.`),
 				);
-			return yield* Effect.try({
-				try: () =>
-					NoteSchema.parse({
-						...note,
-						noteId,
-						projectId,
-					}),
-				catch: (cause) =>
-					new Error(`Editor note ${noteId} is invalid.`, {
-						cause,
-					}),
-			});
+			return note;
 		}),
 	);
 	return notes.sort(

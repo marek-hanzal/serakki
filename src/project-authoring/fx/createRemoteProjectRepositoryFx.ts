@@ -3,6 +3,9 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameProjectJsonSchema } from "~/game-config-source/schema/GameProjectJsonSchema";
 import { GameFileSchema } from "~/game-config-source/schema/GameFileSchema";
+import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
+import { admitSerakkiVersionFx } from "~/application-version/fx/admitSerakkiVersionFx";
+import { parseNoteFileFx } from "~/project-note/fx/parseNoteFileFx";
 import {
 	GameProjectGameSchemaReference,
 	GameProjectItemSchemaReference,
@@ -152,7 +155,7 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 						.map(({ path }) => path.slice(0, -"project.json".length)),
 				),
 			);
-		const readStateFx = (projectId: string) =>
+		const readRootFx = (projectId: string) =>
 			Effect.gen(function* () {
 				const roots = yield* readRootsFx;
 				const games = yield* fileSystem.readFilesFx(
@@ -172,8 +175,12 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					return yield* Effect.fail(
 						new Error(`Project ${projectId} has duplicate source directories.`),
 					);
-				const root = matching[0];
-				if (root === undefined) return null;
+				return matching[0] ?? null;
+			});
+		const readStateFx = (projectId: string) =>
+			Effect.gen(function* () {
+				const root = yield* readRootFx(projectId);
+				if (root === null) return null;
 				const state = yield* readRemoteProjectFx(fileSystem, root);
 				admittedSources.set(projectId, state.sources);
 				return state;
@@ -399,10 +406,59 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					Effect.mapError((cause) => failureFn("refresh-project", cause)),
 				),
 			listNotesFx: (projectId) =>
-				requireStateFx(projectId).pipe(
-					Effect.map((state) => state.notes),
-					Effect.mapError((cause) => failureFn("list-notes", cause)),
-				),
+				Effect.gen(function* () {
+					const root = yield* readRootFx(projectId);
+					if (root === null)
+						return yield* Effect.fail(
+							new Error(`Project ${projectId} does not exist.`),
+						);
+					const noteRoot = `${root}notes/`;
+					const notePaths = (yield* fileSystem.listFx(noteRoot))
+						.filter(({ path }) => path.startsWith(noteRoot) && path.endsWith(".json"))
+						.map(({ path }) => path);
+					// Notes still admit the live project writer, without loading or compiling unrelated source.
+					const files = yield* fileSystem.readFilesFx([
+						`${root}project.json`,
+						...notePaths,
+					]);
+					const readSourceFx = (path: string) =>
+						Effect.try(() => {
+							const bytes = files.get(path);
+							if (bytes == null) throw new Error(`Project file ${path} is missing.`);
+							return new TextDecoder().decode(bytes);
+						});
+					const marker = yield* readSourceFx(`${root}project.json`).pipe(
+						Effect.flatMap((source) =>
+							Effect.try(() => GameProjectManifestSchema.parse(JSON.parse(source))),
+						),
+					);
+					yield* admitSerakkiVersionFx("Editor project", marker.serakki);
+					const notes = yield* Effect.forEach(
+						notePaths,
+						(path) =>
+							readSourceFx(path).pipe(
+								Effect.flatMap((source) =>
+									Effect.try((): unknown => JSON.parse(source)),
+								),
+								Effect.flatMap((value) =>
+									parseNoteFileFx({
+										projectId,
+										file: path,
+										stem: path.slice(noteRoot.length, -".json".length),
+										value,
+									}),
+								),
+							),
+						{
+							concurrency: 8,
+						},
+					);
+					return notes.sort(
+						(left, right) =>
+							right.updatedAtMs - left.updatedAtMs ||
+							left.noteId.localeCompare(right.noteId),
+					);
+				}).pipe(Effect.mapError((cause) => failureFn("list-notes", cause))),
 			upsertItemFx: (props) =>
 				mutateFx(
 					"upsert-item",
