@@ -6,7 +6,10 @@ import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFil
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSignerFx";
 
-export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(function* () {
+export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(function* (
+	userId = "alice",
+) {
+	const prefix = `${userId}/`;
 	const clock = yield* Clock.Clock;
 	const client = new S3Client({
 		endpoint: "https://storage.example.test",
@@ -33,7 +36,7 @@ export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(fu
 					: [
 							input,
 						],
-				(request) => signer.signFx("alice", request),
+				(request) => signer.signFx(userId, request),
 			).pipe(Effect.provideService(Clock.Clock, clock)),
 		);
 		return Response.json(Array.isArray(input) ? accesses : accesses[0]);
@@ -48,21 +51,21 @@ export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(fu
 	const dataFetchFn = vi.fn<typeof fetch>(async (input, init) => {
 		const url = new URL(String(input));
 		if (url.searchParams.get("list-type") === "2") {
-			const prefix = (url.searchParams.get("prefix") ?? "").slice("alice/".length);
+			const requestedPrefix = (url.searchParams.get("prefix") ?? "").slice(prefix.length);
 			const contents = [
 				...objects,
 			]
-				.filter(([path]) => path.startsWith(prefix))
+				.filter(([path]) => path.startsWith(requestedPrefix))
 				.map(
 					([path, object]) =>
-						`<Contents><Key>alice/${path}</Key><Size>${object.bytes.byteLength}</Size><LastModified>${new Date(object.modifiedAtMs).toISOString()}</LastModified></Contents>`,
+						`<Contents><Key>${prefix}${path}</Key><Size>${object.bytes.byteLength}</Size><LastModified>${new Date(object.modifiedAtMs).toISOString()}</LastModified></Contents>`,
 				)
 				.join("");
 			return new Response(
 				`<ListBucketResult>${contents}<IsTruncated>false</IsTruncated></ListBucketResult>`,
 			);
 		}
-		const path = decodeURIComponent(url.pathname).slice("/user-files/alice/".length);
+		const path = decodeURIComponent(url.pathname).slice(`/user-files/${prefix}`.length);
 		expect(init?.credentials).toBe("omit");
 		if (init?.method === "PUT") {
 			objects.set(path, {

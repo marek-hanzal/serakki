@@ -4,10 +4,22 @@ import { readDiagnosticFileContentTypeFn } from "~/application-diagnostics/fn/re
 import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
 import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
 
-/** Warm the complete known write lifecycle, even when a checkpoint or rotation is not due yet. */
+const bootstrapPreferencePaths = [
+	"game/preferences/sound.master.json",
+	"game/preferences/sound.music.json",
+	"game/preferences/sound.sfx.json",
+	"game/preferences/cheats.available.json",
+];
+
+/** Warm related grants for product entry and the known save/diagnostic write lifecycles. */
 export const readRelatedGameFileRequestsFn = (
 	request: RemoteFileRequestSchema.Type,
 ): readonly RemoteFileRequestSchema.Type[] => {
+	if (request.action === "read" && bootstrapPreferencePaths.includes(request.path))
+		return bootstrapPreferencePaths.map((path) => ({
+			action: "read",
+			path,
+		}));
 	if (request.action !== "write" || !isReusableGameFileRequestFn(request)) return [];
 	if (request.path.startsWith("game/saves/")) {
 		const directory = request.path.slice(0, request.path.lastIndexOf("/") + 1);
