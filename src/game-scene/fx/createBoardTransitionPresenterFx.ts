@@ -9,7 +9,7 @@ interface Props {
 		transition: CommittedTransitionSchema.Type,
 		mode: "hydrate" | "present" | "board-arrive",
 	) => void;
-	readonly exitVisibleItemsFn: () => void;
+	readonly freezeBoardFn: () => void;
 	readonly initialTransition: CommittedTransitionSchema.Type;
 	readonly presentation: PresentationRuntime;
 	readonly readLatestTransitionFn: () => CommittedTransitionSchema.Type;
@@ -21,7 +21,7 @@ interface Props {
 export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransitionPresenterFx")(
 	({
 		applyTransitionFn,
-		exitVisibleItemsFn,
+		freezeBoardFn,
 		initialTransition,
 		presentation,
 		readLatestTransitionFn,
@@ -51,18 +51,6 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 						(event) =>
 							event.type === "board:template-applied" && event.space === visibleSpace,
 					);
-				const projectVisibleSpaceFn = (
-					transition: CommittedTransitionSchema.Type,
-				): CommittedTransitionSchema.Type =>
-					transition.runtime.currentSpace === visibleSpace
-						? transition
-						: {
-								...transition,
-								runtime: {
-									...transition.runtime,
-									currentSpace: visibleSpace,
-								},
-							};
 				const finishEnterFn = () => {
 					if (closed || phase !== "entering") return;
 					phase = "visible";
@@ -72,7 +60,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 						startExitFn();
 						return;
 					}
-					applyTransitionFn(latest, "hydrate");
+					// Let ordered delivery carry unseen Template events; only the hidden barrier adopts ahead.
 					syncBlockFn();
 				};
 				const enterLatestFn = () => {
@@ -80,6 +68,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					cancelBarrierFn = () => undefined;
 					runSyncFn(presentation.cancelAllFx);
 					const latest = readLatestTransitionFn();
+					highestSequence = Math.max(highestSequence, latest.sequence);
 					visibleSpace = latest.runtime.currentSpace;
 					pendingReset = false;
 					applyTransitionFn(latest, "board-arrive");
@@ -95,7 +84,7 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					if (closed || phase !== "visible") return;
 					phase = "exiting";
 					syncBlockFn();
-					exitVisibleItemsFn();
+					freezeBoardFn();
 					runSyncFn(presentation.exitBoardFx(finishExitFn));
 				};
 				const presentFn = (transition: CommittedTransitionSchema.Type) => {
@@ -105,31 +94,17 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 					match(phase)
 						.with("visible", () => {
 							if (transition.runtime.currentSpace !== visibleSpace || reset) {
-								pendingReset = reset;
-								if (!reset)
-									applyTransitionFn(projectVisibleSpaceFn(transition), "hydrate");
 								startExitFn();
 								return;
 							}
 							applyTransitionFn(transition, "present");
 						})
-						.with("exiting", () => {
-							if (reset) pendingReset = true;
-							// The outgoing Board keeps showing fresh job results until it vanishes.
-							if (!pendingReset)
-								applyTransitionFn(projectVisibleSpaceFn(transition), "hydrate");
-						})
 						.with("entering", () => {
 							if (reset) pendingReset = true;
-							if (pendingReset) return;
-							applyTransitionFn(
-								projectVisibleSpaceFn(transition),
-								transition.runtime.currentSpace === visibleSpace
-									? "present"
-									: "hydrate",
-							);
+							if (!pendingReset && transition.runtime.currentSpace === visibleSpace)
+								applyTransitionFn(transition, "present");
 						})
-						.with("barrier", () => {})
+						.with("exiting", "barrier", () => {})
 						.exhaustive();
 				};
 				const refreshFn = (transition: CommittedTransitionSchema.Type) => {
@@ -138,8 +113,11 @@ export const createBoardTransitionPresenterFx = Effect.fn("createBoardTransition
 						presentFn(transition);
 						return;
 					}
-					if (phase === "visible" || (phase === "entering" && !pendingReset)) {
-						applyTransitionFn(projectVisibleSpaceFn(transition), "hydrate");
+					if (
+						transition.runtime.currentSpace === visibleSpace &&
+						(phase === "visible" || (phase === "entering" && !pendingReset))
+					) {
+						applyTransitionFn(transition, "hydrate");
 					}
 				};
 

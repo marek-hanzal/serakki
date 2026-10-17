@@ -5,6 +5,7 @@ import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 
 export interface DropFeedback {
 	readonly container: Container;
+	readonly clearFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 	readonly renderFx: (props: {
 		readonly color: number;

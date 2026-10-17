@@ -1535,18 +1535,29 @@ describe("main reconciliation / snapshot ownership", () => {
 			y: 130,
 		});
 	});
-	it("keeps outgoing actors alive until the Board barrier", () => {
+	it("retires outgoing identities until the Board barrier replaces them without arrival feedback", () => {
 		const item = createItem("runtime:outgoing", boardLocation);
 		const actor = createActor(item);
 		const harness = createReconcilerHarness({
 			actor,
 		});
 
-		Effect.runSync(harness.reconciler.exitVisibleItemsFx);
+		Effect.runSync(harness.reconciler.freezeFx);
 
-		expect(harness.disappears).toHaveLength(1);
-		expect(harness.actors.get(item.id)).toBe(actor);
+		expect(harness.disappears).toHaveLength(0);
+		expect(harness.actors.has(item.id)).toBe(false);
+		expect(harness.store.exitingActors.has(actor)).toBe(true);
 		expect(actor.container.destroyed).toBe(false);
+		projectionState.main = [
+			item,
+		];
+		Effect.runSync(harness.reconciler.boardArriveFx(transition(2)));
+		expect(actor.container.destroyed).toBe(true);
+		const incoming = harness.actors.get(item.id);
+		expect(incoming).toBeDefined();
+		expect(incoming).not.toBe(actor);
+		expect(incoming?.container.alpha).toBe(1);
+		expect(harness.appears).toHaveLength(0);
 	});
 	it("does not allocate another actor for an identical repeated snapshot", () => {
 		const previous = createItem("runtime:previous", boardLocation);

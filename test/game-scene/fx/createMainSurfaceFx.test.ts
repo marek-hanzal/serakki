@@ -261,6 +261,7 @@ describe("main surface", () => {
 			createMainSurfaceFx({
 				application,
 				dropFeedback: {
+					clearFx: Effect.void,
 					closeFx: Effect.void,
 					container: new Container(),
 					renderFx: () => Effect.void,
@@ -374,6 +375,7 @@ describe("main surface", () => {
 		const dropFeedbackContainer = new Container();
 		const dropFeedbackDisplayObject = dropFeedbackContainer;
 		const dropFeedback = {
+			clearFx: Effect.void,
 			closeFx: Effect.void,
 			container: dropFeedbackContainer,
 			renderFx: () => Effect.void,

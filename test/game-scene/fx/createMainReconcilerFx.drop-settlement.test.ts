@@ -15,7 +15,10 @@ import {
 } from "./createMainReconcilerFx.test/fixture";
 
 describe("main reconciliation / drop settlement", () => {
-	it("does not resurrect a source removed while its drop was pending", async () => {
+	it.each([
+		"removed",
+		"frozen",
+	] as const)("does not reclaim a %s source while its drop was pending", async (retirement) => {
 		const source = createItem("runtime:expired-source", boardLocation);
 		const actor = createActor(source);
 		const harness = createReconcilerHarness({
@@ -42,8 +45,10 @@ describe("main reconciliation / drop settlement", () => {
 				game: {
 					reportCriticalFailureFn,
 				},
-				onSettledDropFn: () =>
-					Effect.runSync(harness.reconciler.reconcileFx(transition(1))),
+				onSettledDropFn: () => {
+					if (retirement === "removed")
+						Effect.runSync(harness.reconciler.reconcileFx(transition(1)));
+				},
 				onDropFn: () => drop,
 				surface: {
 					...harness.surface,
@@ -73,15 +78,26 @@ describe("main reconciliation / drop settlement", () => {
 				sourceItem: source,
 			}),
 		);
-		projectionProbeState.main = [];
-		Effect.runSync(harness.reconciler.reconcileFx(transition(1)));
-		expect(harness.canonicalItems.has(source.id)).toBe(false);
+		if (retirement === "frozen") Effect.runSync(harness.reconciler.freezeFx);
+		else {
+			projectionProbeState.main = [];
+			Effect.runSync(harness.reconciler.reconcileFx(transition(1)));
+		}
 		expect(harness.actors.has(source.id)).toBe(false);
-		expect(harness.disappears).toHaveLength(1);
+		expect(harness.canonicalItems.has(source.id)).toBe(retirement === "frozen");
+		expect(harness.disappears).toHaveLength(retirement === "removed" ? 1 : 0);
 		expect(actor.container.destroyed).toBe(false);
-		expect(harness.detached).toEqual([
-			actor,
-		]);
+		expect(harness.detached).toEqual(
+			retirement === "removed"
+				? [
+						actor,
+					]
+				: [],
+		);
+		const detached = [
+			...harness.detached,
+		];
+		const animations = harness.animations.length;
 
 		resolveDrop({
 			kind: "reject",
@@ -92,12 +108,13 @@ describe("main reconciliation / drop settlement", () => {
 
 		expect(Effect.runSync(harness.dropPresentation.isPendingActorFx(source.id))).toBe(false);
 		expect(harness.actors.has(source.id)).toBe(false);
-		expect(harness.detached).toEqual([
-			actor,
-		]);
+		expect(harness.detached).toEqual(detached);
+		expect(harness.animations).toHaveLength(animations);
 		expect(onReturnSettledFn).toHaveBeenCalledOnce();
 		expect(reportCriticalFailureFn).not.toHaveBeenCalled();
 		harness.disappears[0]?.onCompleteFn?.();
+		if (retirement === "frozen")
+			Effect.runSync(harness.reconciler.boardArriveFx(transition(2)));
 		expect(actor.container.destroyed).toBe(true);
 		Effect.runSync(submission.closeFx);
 		Effect.runSync(harness.reconciler.closeFx);

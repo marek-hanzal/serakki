@@ -455,6 +455,7 @@ const createPresentation = (animator: ActorAnimator) => {
 					if (activeArrivals.delete(actor)) actor.container.eventMode = "static";
 				}),
 			isSettledFx: Effect.succeed(true),
+			freezeActorsFx: () => Effect.void,
 			cancelAllFx: Effect.void,
 			closeFx: Effect.void,
 		} satisfies PresentationRuntime,

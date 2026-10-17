@@ -72,6 +72,22 @@ const createFixtureFn = (captureFn: (container: Container) => void = () => {}) =
 };
 
 describe("drag origin ghosts", () => {
+	it("retires old Board capture and callbacks while remaining reusable for the next Board", () => {
+		const { actor, layer, beforeRenderListeners, tweens, ghosts } = createFixtureFn();
+		Effect.runSync(ghosts.beginFx(actor));
+		Effect.runSync(ghosts.settleFx(actor));
+		const outgoing = layer.children[0];
+		Effect.runSync(ghosts.clearFx);
+		expect(outgoing?.destroyed).toBe(true);
+		expect(beforeRenderListeners.size).toBe(0);
+		Effect.runSync(ghosts.beginFx(actor));
+		const incoming = layer.children[0];
+		tweens[1]?.onCompleteFn?.();
+		expect(incoming?.destroyed).toBe(false);
+		expect(beforeRenderListeners.size).toBe(1);
+		Effect.runSync(ghosts.closeFx);
+		expect(beforeRenderListeners.size).toBe(0);
+	});
 	it("keeps a live non-interactive mirror below actors until settlement completes", () => {
 		const { actor, layer, render, beforeRenderListeners, tweens, ghosts } = createFixtureFn();
 		Effect.runSync(ghosts.beginFx(actor));

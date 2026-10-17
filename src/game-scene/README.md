@@ -66,10 +66,11 @@ The optional capture diagnostic callback observes the exact visible frame before
   A surviving actor then travels to its canonical relocation cell. Multiple contacts follow commit
   order, including contacts committed while a flight is active; a target that is also moving waits
   for its incoming contact before departing. A new Board arrival retires pending contact presentation.
-- Space and Template use the same sequential transition. The visible Board and its items exit
-  together. Until it vanishes, later commits may update that visible Space. After a render barrier,
+- Space and Template use the same roughly 200 ms sequential transition. Outgoing actors freeze at
+  their current frame; gesture overlays retire and only the Board parent fades and moves for 100 ms.
+  Commits, artwork readiness, resize and palette callbacks cannot change its contents. After a render barrier,
   the latest snapshot replaces its geometry and actors, the camera fits the new Board immediately,
-  and the Board fades in with staggered item arrivals. Only one Board is mounted at a time.
+  and the whole Board enters for 100 ms with its actors already visible. Only one Board is mounted at a time.
 - Tick and jobs continue in the Engine while a Board is hidden. Their completed results are
   projected from the latest snapshot when shown; hidden feedback is not replayed. A new Space
   requested during a transition is coalesced to the latest destination.

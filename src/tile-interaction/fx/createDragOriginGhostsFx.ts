@@ -52,7 +52,16 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 		ghost.texture.destroy(true);
 	});
 
+	const clearFx = Effect.gen(function* () {
+		const active = Array.from(ghosts.values());
+		ghosts.clear();
+		yield* Effect.forEach(active, destroyGhostFx, {
+			discard: true,
+		});
+	});
+
 	return {
+		clearFx,
 		beginFx: Effect.fn("DragOriginGhosts.beginFx")((actor) =>
 			Effect.gen(function* () {
 				if (closed || actor.container.destroyed || actor.size <= 0) return;
@@ -158,11 +167,7 @@ export const createDragOriginGhostsFx = Effect.fn("createDragOriginGhostsFx")(fu
 		closeFx: Effect.gen(function* () {
 			if (closed) return;
 			closed = true;
-			const active = Array.from(ghosts.values());
-			ghosts.clear();
-			yield* Effect.forEach(active, destroyGhostFx, {
-				discard: true,
-			});
+			yield* clearFx;
 		}),
 	} satisfies DragOriginGhosts;
 });

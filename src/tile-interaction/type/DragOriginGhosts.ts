@@ -6,5 +6,6 @@ import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 export interface DragOriginGhosts {
 	readonly beginFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly settleFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
+	readonly clearFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }

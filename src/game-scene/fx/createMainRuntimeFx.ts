@@ -252,12 +252,13 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			latestTransition = transition;
 			// Surface hit testing and actor reconciliation must observe one committed snapshot.
 			runSyncFn(surface.setTransitionFx(transition));
+			if (mode !== "present") runSyncFn(surface.redrawFx);
 			if (
 				mode === "board-arrive" ||
 				previousSize.width !== nextSize.width ||
 				previousSize.height !== nextSize.height
 			) {
-				runSyncFn(surface.redrawFx);
+				if (mode === "present") runSyncFn(surface.redrawFx);
 				const nextLayout = readMainLayoutFn({
 					boardHeight: nextSize.height,
 					boardWidth: nextSize.width,
@@ -284,26 +285,32 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 		const transitionPresenter = yield* acquireOwnerFx(
 			createBoardTransitionPresenterFx({
 				applyTransitionFn,
-				exitVisibleItemsFn: () => runSyncFn(reconciler.exitVisibleItemsFx),
+				freezeBoardFn: () => {
+					runSyncFn(dragOriginGhosts.clearFx);
+					runSyncFn(dropFeedback.clearFx);
+					runSyncFn(reconciler.freezeFx);
+				},
 				initialTransition: latestTransition,
 				presentation,
 				readLatestTransitionFn: game.getTransitionSnapshotFn,
 				scheduleAfterRenderFn: (workFn) =>
 					runSyncFn(application.frames.scheduleAfterRenderFx(workFn)),
-				setInteractionBlockedFn: (blocked) =>
-					runSyncFn(camera.setInteractionBlockedFx(blocked)),
+				setInteractionBlockedFn: (blocked) => {
+					// Apply deferred resize/palette to the visible projection before admitting input again.
+					if (!blocked) redrawFn();
+					runSyncFn(camera.setInteractionBlockedFx(blocked));
+				},
 			}),
 		);
 		replayCurrentTransitionFn = () =>
 			transitionPresenter.refreshFn(game.getTransitionSnapshotFn());
 
 		const redrawFn = () => {
-			if (closed) return;
+			if (closed || !runSyncFn(transitionPresenter.isSettledFx)) return;
 			runSyncFn(surface.redrawFx);
 			runSyncFn(reconciler.hydrateFx(latestTransition));
 		};
 
-		runSyncFn(surface.redrawFx);
 		applyTransitionFn(latestTransition, "hydrate");
 		yield* Effect.uninterruptibleMask((restoreFx) =>
 			restoreFx(application.addResizeListenerFx(redrawFn)).pipe(
@@ -316,6 +323,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			if (closed) return;
 			paletteState.current = runSyncFn(readScenePaletteFx(host));
 			runSyncFn(surface.setPaletteFx(paletteState.current));
+			if (!runSyncFn(transitionPresenter.isSettledFx)) return;
 			runSyncFn(surface.redrawFx);
 			runSyncFn(reconciler.refreshVisualsFx);
 		});

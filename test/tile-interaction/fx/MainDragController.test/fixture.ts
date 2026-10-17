@@ -361,6 +361,7 @@ export const mountController = ({
 		beginFx: (ghostActor) => Effect.sync(() => beginOriginGhost(ghostActor)),
 		closeFx: Effect.void,
 		settleFx: (ghostActor) => Effect.sync(() => settleOriginGhost(ghostActor)),
+		clearFx: Effect.void,
 	} satisfies DragOriginGhosts;
 	const game = {
 		getSnapshotFn: () => ({

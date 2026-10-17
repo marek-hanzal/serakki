@@ -39,7 +39,7 @@ interface MainReconciler {
 	readonly boardArriveFx: (
 		transition: CommittedTransitionSchema.Type,
 	) => Effect.Effect<void, never, never>;
-	readonly exitVisibleItemsFx: Effect.Effect<void, never, never>;
+	readonly freezeFx: Effect.Effect<void, never, never>;
 	readonly refreshVisualsFx: Effect.Effect<void, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
@@ -912,47 +912,28 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			yield* actorStore.destroyExitingActorFx(actor);
 		}
 		const items = readItemsFn(transition);
+		latestItems = items;
 		yield* actorStore.replaceCanonicalItemsFx(items);
-		const arrivals: {
-			actor: PixiTileActor;
-			pose: ActorPose;
-		}[] = [];
 		for (const item of items) {
 			const pose = yield* surface.readActorPoseFx(item);
 			if (pose === null) continue;
-			const actor = yield* createActorFx({
-				hidden: true,
+			yield* createActorFx({
+				hidden: false,
 				item,
 				pose,
-			});
-			arrivals.push({
-				actor,
-				pose,
-			});
-		}
-		arrivals.sort(
-			(left, right) =>
-				left.pose.y - right.pose.y ||
-				left.pose.x - right.pose.x ||
-				left.actor.item.id.localeCompare(right.actor.item.id),
-		);
-		for (const [index, arrival] of arrivals.entries()) {
-			yield* presentation.appearFx({
-				actor: arrival.actor,
-				delayMs: 72 + Math.min(index * 7.2, 90),
-				durationMs: 96,
 			});
 		}
 		yield* drag.requestRefreshFx;
 	});
 
-	const exitVisibleItemsFx = Effect.gen(function* () {
+	const freezeFx = Effect.gen(function* () {
 		if (closed) return;
-		for (const actor of actorStore.actors.values())
-			yield* presentation.disappearFx({
-				actor,
-				durationMs: 78,
-			});
+		yield* presentation.freezeActorsFx([
+			...actorStore.actors.values(),
+			...actorStore.exitingActors,
+		]);
+		// A pending drop may settle, but can no longer reclaim an outgoing physical actor.
+		for (const id of actorStore.actors.keys()) yield* actorStore.releaseActorFx(id);
 	});
 
 	const refreshVisualsFx = Effect.gen(function* () {
@@ -985,7 +966,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 				transition,
 			}),
 		boardArriveFx,
-		exitVisibleItemsFx,
+		freezeFx,
 		refreshVisualsFx,
 		closeFx: Effect.sync(() => {
 			closed = true;

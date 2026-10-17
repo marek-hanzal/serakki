@@ -23,7 +23,7 @@ interface ActiveActorRequest {
 const enterDurationMs = 160;
 const exitDurationMs = 130;
 const crossfadeDurationMs = 500;
-const boardDurationMs = 93;
+const boardDurationMs = 100;
 const boardOffsetPx = 40;
 
 /** One owner for replaceable gameplay feedback; rendering and engine truth stay elsewhere. */
@@ -615,6 +615,21 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 					),
 					isTravelingFx: Effect.fn("PresentationRuntime.isTravelingFx")((actor) =>
 						Effect.sync(() => activeBySlot.has(slotFn(actor, "pose"))),
+					),
+					freezeActorsFx: Effect.fn("PresentationRuntime.freezeActorsFx")(
+						function* (actors) {
+							if (closed) return;
+							// Abandon callbacks before stopping channels: cancellation normally settles faces.
+							activeBySlot.clear();
+							for (const actor of actors) {
+								actor.visualTransitionGeneration += 1;
+								for (const visual of actor.visuals) {
+									visual.textureGeneration += 1;
+									visual.readyListeners.clear();
+								}
+								yield* animator.cancelActorFx(actor);
+							}
+						},
 					),
 					cancelAllFx: Effect.gen(function* () {
 						for (const request of new Set(activeBySlot.values()))

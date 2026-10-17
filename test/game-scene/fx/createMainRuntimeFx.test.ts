@@ -39,6 +39,22 @@ const teardownOrder = [
 ];
 
 describe("main scene ownership", () => {
+	it("does not repaint outgoing contents from resize or appearance callbacks", async () => {
+		const runtime = await Effect.runPromise(createFx());
+		vi.clearAllMocks();
+		state.boardSettled = false;
+		state.resizeFn();
+		state.appearanceFn();
+		expect(state.redraw).not.toHaveBeenCalled();
+		expect(state.hydrate).not.toHaveBeenCalled();
+		expect(state.refreshVisuals).not.toHaveBeenCalled();
+		state.boardSettled = true;
+		state.resizeFn();
+		state.appearanceFn();
+		expect(state.hydrate).toHaveBeenCalledOnce();
+		expect(state.refreshVisuals).toHaveBeenCalledOnce();
+		await Effect.runPromise(runtime.closeFx);
+	});
 	it("joins interrupted and concurrent close callers before destroying the application, while route textures survive", async () => {
 		await Effect.runPromise(
 			Effect.gen(function* () {

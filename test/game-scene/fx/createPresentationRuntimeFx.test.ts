@@ -2,12 +2,14 @@ import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { Container, RenderLayer } from "pixi.js";
+import { Container, RenderLayer, Texture } from "pixi.js";
 import { describe, expect, it, vi } from "vitest";
 
 import { createPresentationRuntimeFx } from "~/game-scene/fx/createPresentationRuntimeFx";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
+import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
+import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
@@ -101,6 +103,8 @@ const harness = () => {
 	};
 	return {
 		boardPresentationLayer,
+		frames,
+		animator,
 		createActor,
 		presentation,
 		tweens,
@@ -108,6 +112,96 @@ const harness = () => {
 };
 
 describe("scene presentation requests", () => {
+	it("freezes the current blend and rejects late artwork publication until outgoing actors are destroyed", async () => {
+		const scene = harness();
+		const actor = scene.createActor("runtime:outgoing");
+		const incoming = {
+			...actor.currentVisual,
+			container: new Container(),
+		} satisfies ActorVisual;
+		incoming.container.alpha = 0;
+		actor.visuals.add(incoming);
+		actor.currentVisual = incoming;
+		const completed = vi.fn();
+		Effect.runSync(
+			scene.presentation.crossfadeArtworkFx({
+				actor,
+				onCompleteFn: completed,
+			}),
+		);
+		scene.tweens[0]?.updateFn(0.4);
+		const blend = [
+			...actor.visuals,
+		].map((visual) => visual.container.alpha);
+		let resolveTexture!: (texture: Texture) => void;
+		const textureResult = new Promise<Texture>((resolve) => {
+			resolveTexture = resolve;
+		});
+		const released = vi.fn();
+		const loading = Effect.runSync(
+			createTileActorFx({
+				frames: scene.frames,
+				item: createItem("runtime:loading", 1),
+				palette: {
+					accent: 0,
+					danger: 0,
+					foreground: 0,
+					gridA: 0,
+					gridB: 0,
+					line: 0,
+					overlay: 0,
+					overlayForeground: 0,
+					success: 0,
+					surface: 0,
+				},
+				textures: {
+					acquireFn: () => ({
+						releaseFn: released,
+						textureFx: Effect.promise(() => textureResult),
+					}),
+					closeFx: Effect.void,
+				},
+			}),
+		);
+		const ready = vi.fn();
+		Effect.runSync(
+			scene.presentation.appearFx({
+				actor: loading,
+				onCompleteFn: ready,
+			}),
+		);
+		const generation = loading.currentVisual.textureGeneration;
+		Effect.runSync(
+			scene.presentation.freezeActorsFx([
+				actor,
+				loading,
+			]),
+		);
+		const texture = new Texture();
+		resolveTexture(texture);
+		await textureResult;
+		await new Promise<void>((resolve) => setTimeout(resolve, 0));
+		for (const tween of scene.tweens) {
+			tween.updateFn(1);
+			tween.completeFn();
+		}
+		expect(
+			[
+				...actor.visuals,
+			].map((visual) => visual.container.alpha),
+		).toEqual(blend);
+		expect(completed).not.toHaveBeenCalled();
+		expect(loading.currentVisual.textureGeneration).toBeGreaterThan(generation);
+		expect(loading.currentVisual.primary.texture).toBe(Texture.EMPTY);
+		expect(ready).not.toHaveBeenCalled();
+		expect(released).not.toHaveBeenCalled();
+		Effect.runSync(destroyTileActorFx(loading));
+		expect(released).toHaveBeenCalledOnce();
+		Effect.runSync(scene.presentation.closeFx);
+		Effect.runSync(scene.animator.closeFx);
+		Effect.runSync(destroyTileActorFx(actor));
+		texture.destroy();
+	});
 	it("retargets artwork from the live blend and settles it on scene cancellation", () => {
 		const scene = harness();
 		const actor = scene.createActor("runtime:merge");

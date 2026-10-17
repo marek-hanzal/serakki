@@ -183,12 +183,22 @@ export const createDropFeedbackFx = Effect.fn("createDropFeedbackFx")(
 					if (!completedSynchronously) layer.control = control;
 				});
 
+			const clearFx = Effect.gen(function* () {
+				currentKey = null;
+				for (const layer of layers) {
+					yield* stopLayerFx(layer);
+					layer.graphics.alpha = 0;
+					layer.graphics.clear();
+				}
+			});
+
 			return {
 				container,
+				clearFx,
 				closeFx: Effect.gen(function* () {
 					if (closed) return;
 					closed = true;
-					for (const layer of layers) yield* stopLayerFx(layer);
+					yield* clearFx;
 					if (!container.destroyed) {
 						container.destroy({
 							children: true,
