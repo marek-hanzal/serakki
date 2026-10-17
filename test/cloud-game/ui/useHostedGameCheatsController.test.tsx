@@ -101,8 +101,8 @@ const createHarnessFn = async (available: boolean, settlementFx = Effect.void) =
 	router.routesById["/my"].update({
 		component: Outlet,
 	});
+	router.routesById["/my/game"].options.beforeLoad = undefined;
 	router.routesById["/my/game"].update({
-		beforeLoad: undefined,
 		component: Outlet,
 	});
 	const rootOptions = {
