@@ -399,6 +399,69 @@ it("suppresses a late authentication redirect after the admitted cloud route has
 	}
 });
 
+it("preserves the Welcome continuation on runtime session expiry and treats deliberate sign-out as ordinary login", async () => {
+	const scope = Scope.makeUnsafe();
+	probes.authFx = Effect.succeed(auth);
+	const router = Effect.runSync(
+		createSerakkiRouterFx({
+			rendererRuntime: RendererRuntime,
+			documentScope: scope,
+		}),
+	);
+	const beforeLoadFn = router.routesById["/my"].options.beforeLoad;
+	const loader = router.routesById["/my/welcome"].options.loader;
+	router.routesById["/my"].options.beforeLoad = undefined;
+	router.routesById["/my/welcome"].options.loader = undefined;
+	router.update({
+		context: router.options.context,
+		history: createMemoryHistory({
+			initialEntries: [
+				"/my/welcome?return=%2Fmy%2Fdashboard%2Fcatalog",
+			],
+		}),
+	});
+	const { activateCloudDocumentFx } = await vi.importActual<
+		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+	try {
+		await router.load();
+		await Effect.runPromise(
+			activateCloudDocumentFx({
+				context: router.options.context,
+				router,
+			}),
+		);
+		const navigateFn = vi.spyOn(router, "navigate").mockResolvedValue();
+		probes.requestLoginFn?.({
+			returnToCurrent: true,
+		});
+		expect(navigateFn).toHaveBeenLastCalledWith({
+			to: "/register/link-expired",
+			search: {
+				return: "/my/dashboard/catalog",
+			},
+			replace: true,
+			reloadDocument: true,
+		});
+		probes.requestLoginFn?.({
+			returnToCurrent: false,
+		});
+		expect(navigateFn).toHaveBeenLastCalledWith({
+			to: "/login",
+			search: {
+				return: undefined,
+			},
+			replace: true,
+			reloadDocument: true,
+		});
+	} finally {
+		router.routesById["/my"].options.beforeLoad = beforeLoadFn;
+		router.routesById["/my/welcome"].options.loader = loader;
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		router.history.destroy();
+	}
+});
+
 it("rejects an absent cloud session through the native parent redirect before any child or host admission", async () => {
 	const scope = Scope.makeUnsafe();
 	const { createBrowserAuthFx } = await vi.importActual<

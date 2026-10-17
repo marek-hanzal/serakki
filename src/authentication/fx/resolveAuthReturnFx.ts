@@ -61,7 +61,8 @@ export const resolveAuthReturnFx = Effect.fn("resolveAuthReturnFx")(
 				matches.some(
 					(match) =>
 						match.routeId === router.routesById["/login"].id ||
-						match.routeId === router.routesById["/register"].id,
+						match.routeId === router.routesById["/register"].id ||
+						match.routeId === router.routesById["/my/welcome"].id,
 				);
 			return entry ? fallback : secure.href;
 		}),

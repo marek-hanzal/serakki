@@ -1,12 +1,7 @@
 import { z } from "zod";
 import { match } from "ts-pattern";
 import { createServerFn, createMiddleware, getRouterInstance } from "@tanstack/react-start";
-import {
-	getCookie,
-	setCookie,
-	setResponseHeader,
-	setResponseStatus,
-} from "@tanstack/react-start/server";
+import { setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import {
@@ -31,7 +26,6 @@ export const registrationRequestFn = createServerFn({
 				router,
 				auth: cloud.auth,
 				database: cloud.database,
-				acceptance: cloud.acceptance,
 				input: data,
 				myOrigin: cloud.origin,
 				apiOrigin: cloud.origin,
@@ -53,17 +47,9 @@ export const registrationRequestFn = createServerFn({
 					status: result.failure.reason === "exists" ? 409 : 503,
 				},
 			);
-		const { receipt, response } = result.success;
+		const response = result.success;
 		const cookies = response.headers.getSetCookie();
 		if (cookies.length > 0) setResponseHeader("Set-Cookie", cookies);
-		if (response.ok)
-			setCookie("__Secure-serakki.registration", receipt, {
-				httpOnly: true,
-				secure: true,
-				sameSite: "lax",
-				path: "/",
-				maxAge: 1800,
-			});
 		return Response.json(
 			{
 				sent: true,
@@ -122,8 +108,6 @@ export const registrationCompleteFn = createServerFn({
 			completeHostedRegistrationFx({
 				database: cloud.database,
 				session,
-				acceptance: cloud.acceptance,
-				receipt: getCookie("__Secure-serakki.registration"),
 				customer: cloud.customer,
 				welcome: cloud.welcome,
 			}).pipe(Effect.result),
@@ -138,7 +122,7 @@ export const registrationCompleteFn = createServerFn({
 			]);
 		if (result._tag === "Failure")
 			throw new Response("Account setup could not be completed.", {
-				status: result.failure.reason === "unavailable" ? 503 : 401,
+				status: 503,
 			});
 		return result.success.user;
 	});

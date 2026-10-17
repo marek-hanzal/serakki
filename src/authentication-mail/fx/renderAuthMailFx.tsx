@@ -38,15 +38,14 @@ function MagicLinkEmail({
 				</Button>
 			</Section>
 			<Text className="m-0 mt-6 text-center text-sm leading-[22px] text-muted-paper">
-				Open this link in the browser where you requested it. It expires in 15 minutes and
-				can only be used once.
+				Open this link in any browser. It expires in 15 minutes and can only be used once.
 			</Text>
 			<Text className="m-0 mt-2 text-center text-xs leading-5 text-muted-paper">
 				If you didn’t ask for this email, just ignore it.
 			</Text>
 			<Hr className="my-6 border-border-paper" />
 			<Text className="m-0 text-xs leading-5 text-muted-paper">
-				Button not working? Copy and paste this link into the same browser:
+				Button not working? Copy and paste this link into your browser:
 			</Text>
 			<Text className="m-0 mt-2 text-xs leading-5 break-all">
 				<Link

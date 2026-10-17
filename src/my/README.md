@@ -51,3 +51,14 @@ ownership evidence. This projection grants no Game, Studio or media access.
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand
 and authored account artwork with this dashboard.
+
+[`/my/welcome`](../@routes/my/welcome.tsx) is a hidden account entry, absent from
+the dashboard rail. Native magic-link verification lands here directly, in any
+browser. Its cancellable loader calls registration completion before rendering
+[`MyWelcome`](ui/MyWelcome.tsx); there is no effect-driven fetch in the view.
+Completion records the first verified Welcome time, grants the initial role and
+ensures the existing Stripe Customer binding. A complete account only reads its
+settlement on revisit, without writes or welcome delivery. Success stays on this
+URL; a validated return is a Continue action. Failed sessions and setup leave My
+for the existing public error documents. No registration receipt, cookie, pending
+record, extra protocol route or new hosting rule is involved.

@@ -5,7 +5,7 @@ import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity settlement", () => {
-	it("allows new and unfinished identities to request links but reports a completed email without another send or receipt", async () => {
+	it("allows new and unfinished identities to request links but reports a completed email without another send", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -27,9 +27,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 							}),
 						);
 						expect(response.status).toBe(200);
-						expect(response.headers.getSetCookie()).toEqual([
-							expect.stringContaining("__Secure-serakki.registration="),
-						]);
+						expect(response.headers.getSetCookie()).toEqual([]);
 					}
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
 						200,

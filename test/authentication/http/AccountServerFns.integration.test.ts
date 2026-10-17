@@ -60,7 +60,8 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 					const request = fixture.authRequestFn.mock.calls[0]?.[1];
 					if (request === undefined) throw new Error("Missing Auth request.");
 					const input = yield* Effect.promise(() => request.json());
-					expect(new URL(input.callbackURL).searchParams.get("return")).toBe(destination);
+					expect(input.callbackURL).toBe(destination);
+					expect(new URL(input.errorCallbackURL).pathname).toBe("/login/link-expired");
 					expect(input).not.toHaveProperty("newUserCallbackURL");
 					for (const failure of [
 						429,

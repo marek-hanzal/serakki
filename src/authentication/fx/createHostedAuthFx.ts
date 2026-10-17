@@ -253,34 +253,10 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 				cookies: response.headers.getSetCookie(),
 			};
 		});
-	const callbackFx: HostedAuth["callbackFx"] = ({ request, successUrl, errorUrl }) =>
-		Effect.gen(function* () {
-			// A rejected one-time link cannot be rescued by another account's existing browser cookie.
-			const result = yield* (
-				new URL(request.url).searchParams.has("error")
-					? Effect.fail(
-							new HostedAuthError({
-								reason: "session",
-							}),
-						)
-					: readSessionFx(request)
-			).pipe(Effect.result);
-			const headers = new Headers({
-				Location: result._tag === "Success" ? successUrl : errorUrl,
-				"Cache-Control": "no-store",
-				"Referrer-Policy": "no-referrer",
-			});
-			if (result._tag === "Success")
-				for (const cookie of result.success.cookies) headers.append("Set-Cookie", cookie);
-			return new Response(null, {
-				status: 302,
-				headers,
-			});
-		});
+
 	return {
 		configured,
 		requestFx,
 		readSessionFx,
-		callbackFx,
 	} satisfies HostedAuth;
 });

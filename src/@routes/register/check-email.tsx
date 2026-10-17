@@ -35,8 +35,8 @@ function Notice() {
 		>
 			<p className="m-0">Your account confirmation link is on its way.</p>
 			<p className="m-0">
-				Open it in this browser within 15 minutes to finish creating your account. Check
-				spam if it hasn’t arrived.
+				Open it in any browser within 15 minutes to finish creating your account. Check spam
+				if it hasn’t arrived.
 			</p>
 		</AccountNotice>
 	);

@@ -7,7 +7,7 @@ import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 
 export const origin = "https://dev.serakki.test";
 export const secret = "native-auth-test-secret-at-least-32-characters";
-export const callback = `${origin}/api/auth/callback`;
+export const callback = `${origin}/my/welcome`;
 
 export const createFixtureFx = Effect.gen(function* () {
 	const { database, pool } = yield* createTestPostgresFx({
@@ -51,7 +51,7 @@ export const createFixtureFx = Effect.gen(function* () {
 						email,
 						callbackURL: callback,
 						newUserCallbackURL: callback,
-						errorCallbackURL: callback,
+						errorCallbackURL: `${origin}/register/link-expired`,
 					}),
 				}),
 			),

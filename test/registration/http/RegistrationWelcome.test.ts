@@ -4,7 +4,7 @@ import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration welcome boundary", () => {
-	it("sends only after verified acceptance, role and customer settlement, with one provider key for repeated completion", async () => {
+	it("sends only after verified acceptance, role and customer settlement, without resending on completed revisits", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -26,13 +26,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration welcome bo
 						)).status,
 					).toBe(200);
 					expect(mailFn).not.toHaveBeenCalled();
-					const receipt = state.receipt;
-					state.receipt = undefined;
+					state.mode = "none";
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
 						401,
 					);
 					expect(mailFn).not.toHaveBeenCalled();
-					state.receipt = receipt;
+					state.mode = "valid";
 					stripeFn.mockResolvedValueOnce(
 						new Response(null, {
 							status: 401,
@@ -76,15 +75,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration welcome bo
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
 						200,
 					);
-					expect(mailFn).toHaveBeenCalledTimes(2);
-					const [first, second] = mailFn.mock.calls;
-					expect(new Headers(first[1]?.headers).get("idempotency-key")).toMatch(
-						/^welcome\/[a-f0-9]{64}$/,
-					);
-					expect(new Headers(second[1]?.headers).get("idempotency-key")).toBe(
-						new Headers(first[1]?.headers).get("idempotency-key"),
-					);
-					expect(second[1]?.body).toBe(first[1]?.body);
+					expect(mailFn).toHaveBeenCalledTimes(1);
+					expect(
+						new Headers(mailFn.mock.calls[0]?.[1]?.headers).get("idempotency-key"),
+					).toMatch(/^welcome\/[a-f0-9]{64}$/);
 				}),
 			),
 		);

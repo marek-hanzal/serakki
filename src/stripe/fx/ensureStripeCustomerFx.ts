@@ -43,7 +43,7 @@ export const ensureStripeCustomerFx = Effect.fn("ensureStripeCustomerFx")(
 					catch: () => unavailable,
 				});
 				// The first acceptance predates every creation attempt. Stripe can forget a key
-				// after 24h; a fresh receipt cannot extend this persisted recovery window.
+				// after 24h; revisiting Welcome cannot extend this persisted recovery window.
 				if (terms === undefined) return yield* Effect.fail(unavailable);
 				const id = yield* restoreFx(
 					customer.createFx(user, terms.at.getTime() + 24 * 60 * 60 * 1_000),

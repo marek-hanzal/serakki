@@ -30,7 +30,6 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 				configured: true,
 				requestFx,
 				readSessionFx: () => Effect.die("Unexpected session read"),
-				callbackFx: () => Effect.die("Unexpected callback exchange"),
 			},
 			input: {
 				email: "player@example.test",
@@ -124,7 +123,6 @@ it("acknowledges delivery rejection and typed transport failure while preserving
 					configured: true,
 					requestFx: () => proxy,
 					readSessionFx: () => Effect.die("Unexpected session read"),
-					callbackFx: () => Effect.die("Unexpected callback exchange"),
 				},
 				input: {
 					email: "player@example.test",

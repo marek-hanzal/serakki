@@ -48,8 +48,13 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 			myOrigin,
 		).href,
 	});
-	const callback = new URL("/api/auth/callback", apiOrigin);
-	callback.searchParams.set("return", destination);
+	const errorCallback = new URL(
+		router.buildLocation({
+			to: "/login/link-expired",
+		}).href,
+		myOrigin,
+	);
+	errorCallback.searchParams.set("return", destination);
 	const response = yield* auth
 		.requestFx(
 			"sign-in/magic-link",
@@ -61,8 +66,8 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 				},
 				body: JSON.stringify({
 					email: input.email,
-					callbackURL: callback.href,
-					errorCallbackURL: callback.href,
+					callbackURL: destination,
+					errorCallbackURL: errorCallback.href,
 				}),
 				signal,
 			}),

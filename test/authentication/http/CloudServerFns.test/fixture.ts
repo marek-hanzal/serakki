@@ -57,14 +57,12 @@ export const createCloudFixtureFn = async ({
 		sendStatus: number;
 		sendFailure: boolean;
 		sendCookies: readonly string[];
-		receipt: string | undefined;
 	} = {
 		mode: "valid",
 		user,
 		sendStatus: 200,
 		sendFailure: false,
 		sendCookies: [],
-		receipt: undefined,
 	};
 	const sessionFn = vi.fn<HostedAuth["readSessionFx"]>((request) =>
 		Effect.suspend(() => {
@@ -131,30 +129,6 @@ export const createCloudFixtureFn = async ({
 				configured: authConfigured,
 				requestFx: authRequestFn,
 				readSessionFx: sessionFn,
-				callbackFx: ({ request, successUrl, errorUrl }) =>
-					Effect.gen(function* () {
-						const result = yield* (
-							new URL(request.url).searchParams.has("error")
-								? Effect.fail(
-										new HostedAuthError({
-											reason: "session",
-										}),
-									)
-								: sessionFn(request)
-						).pipe(Effect.result);
-						const headers = new Headers({
-							Location: result._tag === "Success" ? successUrl : errorUrl,
-							"Cache-Control": "no-store",
-							"Referrer-Policy": "no-referrer",
-						});
-						if (result._tag === "Success")
-							for (const cookie of result.success.cookies)
-								headers.append("Set-Cookie", cookie);
-						return new Response(null, {
-							status: 302,
-							headers,
-						});
-					}),
 			} satisfies HostedAuth),
 	}));
 	const [
@@ -167,8 +141,6 @@ export const createCloudFixtureFn = async ({
 		preferences,
 		clients,
 		stripe,
-		authCallback,
-		registrationCallback,
 		health,
 	] = await Promise.all([
 		import("~/application-backend/layer/CloudLayer"),
@@ -180,8 +152,6 @@ export const createCloudFixtureFn = async ({
 		import("~/application-backend/serverfn/PreferenceServerFns"),
 		import("~/application-backend/serverfn/ClientServerFns"),
 		import("~/stripe/serverfn/StripeServerFns"),
-		import("~/@routes/api/auth/callback"),
-		import("~/@routes/api/registration/callback"),
 		import("~/@routes/health"),
 	]);
 	runtimes.push(runtime.cloudRuntime);
@@ -209,16 +179,12 @@ export const createCloudFixtureFn = async ({
 					: {
 							Origin: origin,
 						}),
-				Cookie: `${sessionCookie}; __Secure-serakki.registration=${state.receipt ?? ""}`,
+				Cookie: sessionCookie,
 			},
 			signal,
 		});
 	const invokeFn = (serverFnFn: unknown, data?: unknown, request = requestFn()) =>
 		invokeServerFunctionTestFn(serverFnFn, request, data);
-	const authCallbackFn = (request: Request) =>
-		invokeServerRouteTestFn(authCallback.Route, request);
-	const registrationCallbackFn = (request: Request) =>
-		invokeServerRouteTestFn(registrationCallback.Route, request);
 	const healthFn = () =>
 		invokeServerRouteTestFn(health.Route, new Request(`${appOrigin}/health`));
 
@@ -237,8 +203,6 @@ export const createCloudFixtureFn = async ({
 		preferences,
 		clients,
 		stripe,
-		authCallbackFn,
-		registrationCallbackFn,
 		healthFn,
 		runtime: runtime.cloudRuntime,
 	};

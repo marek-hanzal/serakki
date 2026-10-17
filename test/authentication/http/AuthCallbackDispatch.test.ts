@@ -34,8 +34,6 @@ it("rejects HEAD before Auth admission at every native one-time protocol address
 	try {
 		for (const path of [
 			"/api/auth/magic-link/verify?token=synthetic-one-time-token",
-			"/api/auth/callback",
-			"/api/registration/callback",
 		]) {
 			const response = await fetchFn(
 				new Request(new URL(path, origin), {
@@ -115,7 +113,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 								link = url;
 							},
 						});
-						const callback = `${origin}/api/auth/callback`;
+						const callback = `${origin}/my/welcome`;
 						const requested = yield* auth.requestFx(
 							"sign-in/magic-link",
 							new Request(`${origin}/api/auth/sign-in/magic-link`, {
@@ -152,19 +150,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							.map((cookie) => cookie.split(";")[0])
 							.join("; ");
 						expect(cookies).toContain("serakki.session_token=");
-						const completed = yield* Effect.promise(async () =>
-							dispatch.fetchFn(
-								new Request(callback, {
-									headers: {
-										Cookie: cookies,
-									},
-								}),
-							),
-						);
-						expect(completed.status).toBe(302);
-						expect(completed.headers.get("location")).toBe(`${origin}/my/dashboard`);
-						expect(completed.headers.get("cache-control")).toBe("no-store");
-						expect(completed.headers.get("referrer-policy")).toBe("no-referrer");
 						const replay = yield* Effect.promise(async () =>
 							dispatch.fetchFn(new Request(verify)),
 						);

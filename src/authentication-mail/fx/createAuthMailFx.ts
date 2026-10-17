@@ -55,16 +55,9 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 							throw new Error("Invalid callback origin.");
 					}
 					const callback = new URL(url.searchParams.get("callbackURL") ?? "");
-					if (
-						![
-							"/api/auth/callback",
-							"/api/registration/callback",
-						].includes(callback.pathname)
-					)
-						throw new Error("Invalid callback path.");
 					return {
 						url,
-						registration: callback.pathname === "/api/registration/callback",
+						registration: callback.pathname === "/my/welcome",
 					};
 				},
 				catch: () =>

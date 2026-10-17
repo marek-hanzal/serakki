@@ -8,7 +8,6 @@ import { UserDataStorageConfigurationSchema } from "~/user-data/schema/UserDataS
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createStorageGameDirectoryCatalogFx } from "~/game-catalog/fx/createStorageGameDirectoryCatalogFx";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
-import { createRegistrationAcceptanceFx } from "~/registration/fx/createRegistrationAcceptanceFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { refreshStoragePackCatalogFx } from "~/pack-catalog/fx/refreshStoragePackCatalogFx";
 import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
@@ -129,10 +128,6 @@ export const CloudLayer = Layer.effectContext(
 					},
 				),
 		});
-		const acceptance = yield* createRegistrationAcceptanceFx({
-			secret: env.SERAKKI_AUTH_SECRET ?? "",
-			issuer: origin,
-		});
 		const storageCatalog = yield* createStoragePackCatalogFx(
 			yield* Effect.try(() => JSON.parse(env.SERAKKI_CATALOG_STORAGE ?? "[]")),
 		);
@@ -234,13 +229,7 @@ export const CloudLayer = Layer.effectContext(
 						environment,
 						authProvider: "self-hosted",
 					}),
-				callbackFx: (props) =>
-					measureCloudOperationFx("auth.callback", auth.callbackFx(props), {
-						environment,
-						authProvider: "self-hosted",
-					}),
 			},
-			acceptance,
 			origin,
 			createUserBackendFx,
 			databaseConfigured: Boolean(env.DATABASE_URL),

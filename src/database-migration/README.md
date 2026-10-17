@@ -28,7 +28,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | Table | Owner |
 | --- | --- |
 | `role`, `user_role` | Application roles and explicit user memberships |
-| `user_terms` | Original Terms acceptance time per Auth account |
+| `user_terms` | First verified Welcome settlement time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `migration`, `migration_lock` | Kysely migration history and admission |
@@ -50,8 +50,10 @@ after verifying a live Auth session; retries preserve other memberships.
 Roles grant no licenses.
 
 `0003-user-terms` adds `user_terms(user, at)`. Registration completes the
-verified user's signed email-bound acceptance and fixed `user` membership in one
-transaction. The user primary key retains the first acceptance time on retry;
+verified user's Terms record and fixed `user` membership in one transaction at
+first Welcome settlement. The user primary key retains that first time on retry;
+no registration receipt or pending-registration record is stored. Completed
+accounts skip these writes, including any regrant of revoked membership;
 Auth deletion cascades the account's acceptance row. Migrations create no
 acceptance records. Document versions remain presentation metadata from `TERMS.md`;
 registration neither records nor compares them.

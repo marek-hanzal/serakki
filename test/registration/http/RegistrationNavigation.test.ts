@@ -6,7 +6,7 @@ import {
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
-it("fixes all registration destinations server-side and preserves signed acceptance without inventing an OAuth challenge", async () => {
+it("sends registration directly to Welcome without any browser-local registration state", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn({
 		registrationRegistered: false,
@@ -18,30 +18,12 @@ it("fixes all registration destinations server-side and preserves signed accepta
 	expect(sent.status).toBe(200);
 	expect(await fixture.authRequestFn.mock.calls[0]?.[1].json()).toEqual({
 		email: "player@example.test",
-		callbackURL: `${appOrigin}/api/registration/callback`,
-		newUserCallbackURL: `${appOrigin}/api/registration/callback`,
-		errorCallbackURL: `${appOrigin}/api/registration/callback`,
+		callbackURL: `${appOrigin}/my/welcome`,
+		newUserCallbackURL: `${appOrigin}/my/welcome`,
+		errorCallbackURL: `${appOrigin}/register/link-expired`,
 	});
 	const cookies = sent.headers.getSetCookie();
-	expect(cookies).toHaveLength(1);
-	expect(cookies[0]).toContain("__Secure-serakki.registration=");
-	for (const cookie of cookies) {
-		expect(cookie).toContain("SameSite=Lax");
-		expect(cookie).toContain("HttpOnly");
-		expect(cookie).not.toContain("Domain=");
-		expect(cookie).not.toContain("Partitioned");
-	}
-	expect(
-		(
-			await fixture.registrationCallbackFn(
-				new Request(`${appOrigin}/api/registration/callback`, {
-					headers: {
-						Cookie: sessionCookie,
-					},
-				}),
-			)
-		).headers.get("location"),
-	).toBe(`${appOrigin}/register/finish`);
+	expect(cookies).toEqual([]);
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
@@ -74,7 +56,7 @@ it("rejects unchecked Terms and caller-supplied identity, roles or destinations 
 	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
-it("rejects callback sessions without a current verified identity even when Auth responds successfully", async () => {
+it("rejects completion without a current verified identity before unavailable persistence", async () => {
 	const fixture = await createCloudFixtureFn();
 	for (const mode of [
 		"none",
@@ -84,10 +66,8 @@ it("rejects callback sessions without a current verified identity even when Auth
 		"unavailable",
 	] as const) {
 		fixture.state.mode = mode;
-		const response = await fixture.registrationCallbackFn(
-			new Request(`${appOrigin}/api/registration/callback`),
-		);
-		expect(response.headers.get("location")).toBe(`${appOrigin}/register/link-expired`);
+		const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn);
+		expect(response.status).toBe(mode === "unavailable" ? 503 : 401);
 		expect(response.headers.getSetCookie()).toEqual([]);
 	}
 });
@@ -127,8 +107,7 @@ it("rejects caller identity and role fields at the completion boundary before Au
 	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 
-it("preserves session refresh cookies when a signed-in caller has no valid acceptance receipt", async () => {
-	const connectFn = vi.spyOn(Pool.prototype, "connect");
+it("preserves session refresh cookies when account settlement fails", async () => {
 	const fixture = await createCloudFixtureFn({
 		mockUserAdmission: true,
 		connectionString: "postgresql://missing@127.0.0.1:1/missing",
@@ -137,13 +116,12 @@ it("preserves session refresh cookies when a signed-in caller has no valid accep
 		],
 	});
 	const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn);
-	expect(response.status).toBe(401);
+	expect(response.status).toBe(503);
 	expect(response.headers.getSetCookie()).toEqual(
 		expect.arrayContaining([
 			expect.stringContaining(sessionCookie),
 		]),
 	);
-	expect(connectFn).not.toHaveBeenCalled();
 });
 
 it("carries an admitted catalog destination through the Auth link and completion document", async () => {
@@ -158,14 +136,10 @@ it("carries an admitted catalog destination through the Auth link and completion
 	});
 	const body = await fixture.authRequestFn.mock.calls[0]?.[1].json();
 	expect(new URL(body.callbackURL).searchParams.get("return")).toBe(destination);
-	const response = await fixture.registrationCallbackFn(
-		new Request(body.callbackURL, {
-			headers: {
-				Cookie: sessionCookie,
-			},
-		}),
-	);
-	const next = new URL(response.headers.get("location") ?? "");
-	expect(next.pathname).toBe("/register/finish");
+	const next = new URL(body.callbackURL);
+	expect(next.pathname).toBe("/my/welcome");
 	expect(next.searchParams.get("return")).toBe(destination);
+	const error = new URL(body.errorCallbackURL);
+	expect(error.pathname).toBe("/register/link-expired");
+	expect(error.searchParams.get("return")).toBe(destination);
 });

@@ -29,7 +29,8 @@ function Notice() {
 				<>
 					<Link
 						className={accountControlClassName.primary}
-						to="/register/finish"
+						to="/my/welcome"
+						preload={false}
 						search={{
 							return: hydrated ? search.return : undefined,
 						}}

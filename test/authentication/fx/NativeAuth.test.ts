@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createFixtureFx, callback, origin, secret } from "./NativeAuth.test/fixture";
 
-it("rejects unconfigured Auth and provider errors without acquiring persistence or contacting a provider", async () => {
+it("rejects unconfigured Auth without acquiring persistence or contacting a provider", async () => {
 	const fetchFn = vi.fn<typeof fetch>();
 	vi.stubGlobal("fetch", fetchFn);
 	const auth = await Effect.runPromise(
@@ -22,19 +22,6 @@ it("rejects unconfigured Auth and provider errors without acquiring persistence 
 			reason: "unavailable",
 		},
 	});
-	const rejected = await Effect.runPromise(
-		auth.callbackFx({
-			request: new Request(`${callback}?error=INVALID_TOKEN`, {
-				headers: {
-					Cookie: "unrelated-browser-account",
-				},
-			}),
-			successUrl: `${origin}/my/dashboard`,
-			errorUrl: `${origin}/login/link-expired`,
-		}),
-	);
-	expect(rejected.headers.get("location")).toBe(`${origin}/login/link-expired`);
-	expect(rejected.headers.getSetCookie()).toEqual([]);
 	expect(fetchFn).not.toHaveBeenCalled();
 });
 
@@ -302,19 +289,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 								fixture.requestFn(bobCookie),
 							);
 							expect(bobSession.user.email).toBe("bob@example.test");
-							const rejected = yield* fixture.auth.callbackFx({
-								request: new Request(`${callback}?error=INVALID_TOKEN`, {
-									headers: {
-										Cookie: aliceCookie,
-									},
-								}),
-								successUrl: `${origin}/my/dashboard`,
-								errorUrl: `${origin}/login/link-expired`,
-							});
-							expect(rejected.headers.get("location")).toBe(
-								`${origin}/login/link-expired`,
-							);
-							expect(rejected.headers.getSetCookie()).toEqual([]);
 							const replay = yield* Effect.promise(() =>
 								fixture.verifyFn(bob.message!, aliceCookie),
 							);
@@ -323,6 +297,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 									"error",
 								),
 							).toBe("INVALID_TOKEN");
+							expect(new URL(replay.headers.get("location") ?? "").pathname).toBe(
+								"/register/link-expired",
+							);
 							expect(replay.headers.getSetCookie()).toEqual([]);
 						}),
 					),

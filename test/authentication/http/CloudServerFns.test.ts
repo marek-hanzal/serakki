@@ -4,7 +4,7 @@ import { Pool } from "pg";
 import { Deferred, Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { appOrigin, sessionCookie, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
+import { appOrigin, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
 
 it("keeps public startup database-free and applies session admission before unavailable persistence", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
@@ -32,14 +32,6 @@ it("keeps public startup database-free and applies session admission before unav
 	expect(sent.headers.getSetCookie()).toEqual([]);
 	expect(authRequestFn).not.toHaveBeenCalled();
 	connectFn.mockClear();
-	const callback = await fixture.registrationCallbackFn(
-		new Request(`${appOrigin}/api/registration/callback`, {
-			headers: {
-				Cookie: sessionCookie,
-			},
-		}),
-	);
-	expect(callback.headers.get("location")).toBe(`${appOrigin}/register/finish`);
 	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
 	const { EditorMediaHandler } = await import("~/resource-delivery/server/EditorMediaHandler");
 	expect((await EditorMediaHandler(new Request(`${appOrigin}/api/media/editor`))).status).toBe(

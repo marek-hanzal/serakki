@@ -50,7 +50,7 @@ Presentation changes do not grant licenses or alter token admission.
   appearance. The action currently links to the Hub catalog; claim routing is deferred.
 - Escape interpolated HTML. The native one-time URL remains exact in both links
   and plain text; the renderer does not shorten, wrap or fetch it. State its
-  15-minute lifetime, single use and the same-browser instruction.
+  15-minute lifetime and single use. The link works in any browser.
 - The website's Portal decorates magic links; the Base Camp gives welcome its own
   composition behind the heading and paper card. A dark
   gradient protects the heading; the card remains opaque. The image owns no
@@ -104,7 +104,7 @@ behavior and [`TERMS.md`](../../TERMS.md).
 [`EULA.md`](../../EULA.md), [`TERMS.md`](../../TERMS.md) and
 [`PRIVACY.md`](../../PRIVACY.md) directly as raw text and encodes their exact bytes
 for Resend. The same build publishes these unchanged files on the website. Document
-versions remain presentation metadata; registration keeps its original acceptance
+versions remain presentation metadata; registration keeps the first verified Welcome settlement
 time. Do not introduce document snapshots, copied bodies in the database,
 historical versions or extra acceptance claims.
 
@@ -114,8 +114,8 @@ failures, HTTP 429, 5xx and Resend's concurrent-idempotent-request 409 are trans
 configuration, authorization and changed-payload conflicts are not retried.
 Every attempt retains the same content, attachments and `welcome/<sha256 user ID>`
 key. Resend retains [idempotency keys for 24 hours](https://resend.com/docs/dashboard/emails/idempotency-keys).
-The registration receipt lasts 30 minutes and completed accounts cannot request a
-fresh registration receipt. Ordinary login has no welcome hook.
+Completed accounts skip welcome delivery on every Welcome revisit. Concurrent
+first completions retain the same provider key. Ordinary login has no welcome hook.
 
 Delivery is best effort in the completion request, with no database delivery record,
 queue or background worker. Exhausted mail failure is logged without recipient or

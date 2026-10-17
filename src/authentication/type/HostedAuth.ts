@@ -12,11 +12,6 @@ export interface HostedAuth {
 	readonly readSessionFx: (
 		request: Request,
 	) => Effect.Effect<HostedAuth.Session, HostedAuthError>;
-	readonly callbackFx: (props: {
-		readonly request: Request;
-		readonly successUrl: string;
-		readonly errorUrl: string;
-	}) => Effect.Effect<Response, HostedAuthError>;
 }
 
 export namespace HostedAuth {

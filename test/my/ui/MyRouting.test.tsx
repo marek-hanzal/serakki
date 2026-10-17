@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { createRoot, hydrateRoot } from "react-dom/client";
-import { renderToReadableStream } from "react-dom/server";
+import { createRoot } from "react-dom/client";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { expect, it, vi } from "vitest";
 import { getRouter } from "~/router";
@@ -87,104 +86,6 @@ it.each([
 		}
 	},
 );
-
-it("hydrates the finishing document and navigates to the ready route only after verified account settlement", async () => {
-	let settleFn: ((value: { readonly id: string; readonly email: string }) => void) | undefined;
-	rpc.completeFn.mockImplementationOnce(
-		() =>
-			new Promise((resolveFn) => {
-				settleFn = resolveFn;
-			}),
-	);
-	const serverRouter = getRouter();
-	serverRouter.update({
-		context: serverRouter.options.context,
-		origin: window.location.origin,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/register/finish",
-			],
-		}),
-	});
-	await serverRouter.load();
-	const stream = await renderToReadableStream(<RouterProvider router={serverRouter} />);
-	await stream.allReady;
-	const html = await new Response(stream).text();
-	document.open();
-	document.write(`<!doctype html>${html}`);
-	document.close();
-	expect(serverRouter.state.matches.at(-1)?.routeId).toBe("/register/finish");
-	expect(rpc.completeFn).not.toHaveBeenCalled();
-	const router = getRouter();
-	router.update({
-		context: router.options.context,
-		origin: window.location.origin,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/register/finish",
-			],
-		}),
-	});
-	await router.load();
-	// Native absolute href navigation leaves the document; jsdom cannot perform that browser boundary.
-	const navigateFn = vi.spyOn(router, "navigate").mockResolvedValue();
-	const recoverFn = vi.fn();
-	const root = hydrateRoot(document, <RouterProvider router={router} />, {
-		onRecoverableError: recoverFn,
-	});
-	try {
-		await vi.waitFor(async () => {
-			await act(async () => {
-				await new Promise((resolveFn) => setTimeout(resolveFn, 0));
-			});
-			expect(rpc.completeFn).toHaveBeenCalledExactlyOnceWith({
-				fetch: globalThis.fetch,
-				signal: expect.any(AbortSignal),
-			});
-		});
-		expect(router.state.matches.at(-1)?.routeId).toBe("/register/finish");
-		expect(navigateFn).not.toHaveBeenCalled();
-		expect(recoverFn).not.toHaveBeenCalled();
-		if (!settleFn) throw new Error("Registration completion did not start.");
-		await act(async () => {
-			settleFn?.({
-				id: "verified-player",
-				email: "player@example.test",
-			});
-		});
-		const destination = new URL("/register/ready", window.location.origin);
-		await vi.waitFor(() => {
-			expect(navigateFn).toHaveBeenCalledExactlyOnceWith({
-				href: destination.href,
-				replace: true,
-			});
-		});
-		// Admit the destination as the next browser document, using the same real route tree.
-		const nextRouter = getRouter();
-		nextRouter.update({
-			context: nextRouter.options.context,
-			origin: destination.origin,
-			history: createMemoryHistory({
-				initialEntries: [
-					destination.pathname,
-				],
-			}),
-		});
-		try {
-			await nextRouter.load();
-			expect(nextRouter.state.matches.at(-1)?.routeId).toBe("/register/ready");
-			expect(nextRouter.state.location.pathname).toBe("/register/ready");
-		} finally {
-			nextRouter.history.destroy();
-		}
-		expect(recoverFn).not.toHaveBeenCalled();
-		expect(rpc.completeFn).toHaveBeenCalledOnce();
-	} finally {
-		await act(() => root.unmount());
-		serverRouter.history.destroy();
-		router.history.destroy();
-	}
-});
 
 it("retains a typed Studio deep return URL through account search and login submission", async () => {
 	rpc.loginFn.mockResolvedValue(

@@ -44,9 +44,9 @@ it("rejects foreign origins, URL credentials and Router-recognized account entry
 		"https://my.serakki.test/login/",
 		"https://my.serakki.test/login?return=example",
 		"https://my.serakki.test/register/",
-		"https://my.serakki.test/register/finish",
+		"https://my.serakki.test/my/welcome",
 		"https://my.serakki.test/%6cogin/?return=example#anything",
-		"https://my.serakki.test/%72egister/finish",
+		"https://my.serakki.test/%6dy/welcome",
 		"https://my.serakki.test/LOGIN/",
 	])
 		expect(
@@ -75,7 +75,7 @@ it("binds relative Router return locations to the application origin without all
 	).toBe(`https://my.serakki.test${location}`);
 	for (const value of [
 		"/login?return=/my/dashboard",
-		"/register/finish",
+		"/my/welcome",
 		"//my.serakki.test/my/dashboard",
 	]) {
 		expect(

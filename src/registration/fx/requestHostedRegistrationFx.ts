@@ -5,15 +5,13 @@ import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
-import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 import type { RegisteredRouter } from "@tanstack/react-router";
 
-/** The signed checkbox time follows the registration link to verified account settlement. */
+/** The submitted Terms intent leads directly to verified account settlement on Welcome. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
 	router,
 	auth,
 	database,
-	acceptance,
 	input,
 	myOrigin,
 	apiOrigin,
@@ -47,9 +45,6 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 				reason: "exists",
 			}),
 		);
-	const receipt = yield* acceptance.issueFx({
-		email: input.email,
-	});
 	const destination =
 		input.return === undefined
 			? undefined
@@ -61,15 +56,27 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 					],
 					fallback: new URL(
 						router.buildLocation({
-							to: "/register/ready",
+							to: "/my/dashboard/catalog",
 						}).href,
 						myOrigin,
 					).href,
 				});
-	const callback = new URL("/api/registration/callback", apiOrigin);
+	const callback = new URL(
+		router.buildLocation({
+			to: "/my/welcome",
+		}).href,
+		myOrigin,
+	);
+	const errorCallback = new URL(
+		router.buildLocation({
+			to: "/register/link-expired",
+		}).href,
+		myOrigin,
+	);
 	if (destination !== undefined) callback.searchParams.set("return", destination);
+	if (destination !== undefined) errorCallback.searchParams.set("return", destination);
 	const callbackURL = callback.href;
-	const response = yield* auth.requestFx(
+	return yield* auth.requestFx(
 		"sign-in/magic-link",
 		new Request(new URL("/api/registration", apiOrigin), {
 			signal,
@@ -82,14 +89,10 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 				email: input.email,
 				callbackURL,
 				newUserCallbackURL: callbackURL,
-				errorCallbackURL: callbackURL,
+				errorCallbackURL: errorCallback.href,
 			}),
 		}),
 	);
-	return {
-		receipt,
-		response,
-	};
 });
 
 export namespace requestHostedRegistrationFx {
@@ -97,7 +100,6 @@ export namespace requestHostedRegistrationFx {
 		readonly router: RegisteredRouter;
 		readonly auth: HostedAuth;
 		readonly database: Kysely<Database>;
-		readonly acceptance: RegistrationAcceptance;
 		readonly input: RegistrationRequestSchema.Type;
 		readonly myOrigin: string | undefined;
 		readonly apiOrigin: string | undefined;

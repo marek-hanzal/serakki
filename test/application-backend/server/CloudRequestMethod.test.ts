@@ -43,15 +43,6 @@ const createFixtureFn = async () => {
 				requestFx: () => {
 					throw new Error("Unexpected token operation.");
 				},
-				callbackFx: ({ errorUrl }: Parameters<HostedAuth["callbackFx"]>[0]) =>
-					Effect.succeed(
-						new Response(null, {
-							status: 302,
-							headers: {
-								Location: errorUrl,
-							},
-						}),
-					),
 			} satisfies HostedAuth),
 	}));
 	const [{ default: app }, { cloudRuntime }] = await Promise.all([
@@ -65,13 +56,11 @@ const createFixtureFn = async () => {
 	};
 };
 
-it("rejects native auth HEAD and ignores forged method headers on callback GET requests", async () => {
+it("rejects native auth HEAD before touching a one-time token", async () => {
 	const fixture = await createFixtureFn();
 	try {
 		for (const path of [
 			"/api/auth/magic-link/verify",
-			"/api/auth/callback",
-			"/api/registration/callback",
 		]) {
 			const response = await fixture.app.fetch(
 				new Request(`${origin}${path}?token=synthetic-token`, {
@@ -82,30 +71,6 @@ it("rejects native auth HEAD and ignores forged method headers on callback GET r
 			expect.soft(response.headers.get("allow")).toBe("GET");
 			expect.soft(response.headers.get("location")).toBeNull();
 			expect.soft(response.headers.getSetCookie()).toEqual([]);
-		}
-		expect(fixture.sessionFn).not.toHaveBeenCalled();
-		for (const [path, destination] of [
-			[
-				"/api/auth/callback",
-				"/login/link-expired",
-			],
-			[
-				"/api/registration/callback",
-				"/register/link-expired",
-			],
-		]) {
-			const response = await fixture.app.fetch(
-				new Request(`${origin}${path}?error=synthetic`, {
-					headers: {
-						"X-Serakki-Method": "HEAD",
-					},
-				}),
-			);
-			expect(response.status).toBe(302);
-			const location = new URL(response.headers.get("location") ?? "");
-			expect(location.origin).toBe(origin);
-			expect(location.pathname).toBe(destination);
-			expect(response.headers.getSetCookie()).toEqual([]);
 		}
 		expect(fixture.sessionFn).not.toHaveBeenCalled();
 	} finally {

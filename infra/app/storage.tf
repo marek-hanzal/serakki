@@ -227,7 +227,7 @@ resource "bunnynet_pullzone_edgerule" "auth_head" {
   actions     = [{ type = "BlockRequest", parameter1 = null, parameter2 = null, parameter3 = null }]
   triggers = [
     { type = "RequestMethod", match_type = "MatchAny", patterns = ["HEAD"], parameter1 = null, parameter2 = null },
-    { type = "Url", match_type = "MatchAny", patterns = ["*/api/auth/*", "*/api/registration/callback*"], parameter1 = null, parameter2 = null },
+    { type = "Url", match_type = "MatchAny", patterns = ["*/api/auth/*"], parameter1 = null, parameter2 = null },
   ]
 }
 

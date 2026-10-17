@@ -185,7 +185,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration Customer s
 		);
 	});
 
-	it("does not extend an unresolved operation with a fresh receipt and lets an existing binding recover an old account", async () => {
+	it("does not extend an unresolved operation by revisiting Welcome and lets an existing binding recover an old account", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {

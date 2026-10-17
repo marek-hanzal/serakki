@@ -57,15 +57,6 @@ export const createFixtureFx = Effect.gen(function* () {
 		if (url.hostname === "api.resend.com") return mailFn(input, init);
 		return Promise.reject(new Error("Unexpected outbound request."));
 	});
-	const { CloudBackend } = yield* Effect.promise(
-		() => import("~/application-backend/service/CloudBackend"),
-	);
-	const cloud = yield* Effect.promise(() => fixture.runtime.runPromise(CloudBackend));
-	const { acceptance } = cloud;
-	fixture.state.receipt = yield* acceptance.issueFx({
-		email: "player@example.test",
-	});
-	const agreed = yield* acceptance.readFx(fixture.state.receipt, "player@example.test");
 	const requestRegistrationFn = (body: unknown, origin = appOrigin) =>
 		fixture.invokeFn(
 			fixture.registration.registrationRequestFn,
@@ -82,8 +73,6 @@ export const createFixtureFx = Effect.gen(function* () {
 		pool,
 		user,
 		other,
-		acceptance,
-		agreed,
 		requestRegistrationFn,
 		completeRegistrationFn,
 	};

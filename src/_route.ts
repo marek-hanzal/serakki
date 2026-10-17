@@ -42,16 +42,14 @@ import { Route as MyIndexRouteImport } from "./@routes/my/index"
 import { Route as MyDashboardRouteImport } from "./@routes/my/dashboard"
 import { Route as MyGameRouteImport } from "./@routes/my/game"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
+import { Route as MyWelcomeRouteImport } from "./@routes/my/welcome"
 import { Route as RegisterIndexRouteImport } from "./@routes/register/index"
 import { Route as RegisterCheckEmailRouteImport } from "./@routes/register/check-email"
 import { Route as RegisterExistsRouteImport } from "./@routes/register/exists"
-import { Route as RegisterFinishRouteImport } from "./@routes/register/finish"
 import { Route as RegisterLinkExpiredRouteImport } from "./@routes/register/link-expired"
-import { Route as RegisterReadyRouteImport } from "./@routes/register/ready"
 import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setup-failed"
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
-import { Route as ApiAuthCallbackRouteImport } from "./@routes/api/auth/callback"
 import { Route as ApiCatalogRefreshRouteImport } from "./@routes/api/catalog/refresh"
 import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli-import"
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
@@ -61,7 +59,6 @@ import { Route as ApiMyFilesRouteImport } from "./@routes/api/my/files"
 import { Route as ApiMyStatRouteImport } from "./@routes/api/my/stat"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
 import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
-import { Route as ApiRegistrationCallbackRouteImport } from "./@routes/api/registration/callback"
 import { Route as DesktopLauncherAboutRouteImport } from "./@routes/desktop/_launcher/about"
 import { Route as DesktopLauncherGamesRouteImport } from "./@routes/desktop/_launcher/games"
 import { Route as DesktopLauncherMainMenuRouteImport } from "./@routes/desktop/_launcher/main-menu"
@@ -448,6 +445,11 @@ const MyStudioRoute = MyStudioRouteImport.update({
   path: "/studio",
   getParentRoute: () => MyRoute,
 } as any)
+const MyWelcomeRoute = MyWelcomeRouteImport.update({
+  id: "/welcome",
+  path: "/welcome",
+  getParentRoute: () => MyRoute,
+} as any)
 const RegisterIndexRoute = RegisterIndexRouteImport.update({
   id: "/",
   path: "/",
@@ -463,19 +465,9 @@ const RegisterExistsRoute = RegisterExistsRouteImport.update({
   path: "/exists",
   getParentRoute: () => RegisterRoute,
 } as any)
-const RegisterFinishRoute = RegisterFinishRouteImport.update({
-  id: "/finish",
-  path: "/finish",
-  getParentRoute: () => RegisterRoute,
-} as any)
 const RegisterLinkExpiredRoute = RegisterLinkExpiredRouteImport.update({
   id: "/link-expired",
   path: "/link-expired",
-  getParentRoute: () => RegisterRoute,
-} as any)
-const RegisterReadyRoute = RegisterReadyRouteImport.update({
-  id: "/ready",
-  path: "/ready",
   getParentRoute: () => RegisterRoute,
 } as any)
 const RegisterSetupFailedRoute = RegisterSetupFailedRouteImport.update({
@@ -491,11 +483,6 @@ const RegisterUnavailableRoute = RegisterUnavailableRouteImport.update({
 const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
   id: "/api/artworks/atlas",
   path: "/api/artworks/atlas",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAuthCallbackRoute = ApiAuthCallbackRouteImport.update({
-  id: "/api/auth/callback",
-  path: "/api/auth/callback",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCatalogRefreshRoute = ApiCatalogRefreshRouteImport.update({
@@ -541,11 +528,6 @@ const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
 const ApiOauthSplatRoute = ApiOauthSplatRouteImport.update({
   id: "/api/oauth/$",
   path: "/api/oauth/$",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiRegistrationCallbackRoute = ApiRegistrationCallbackRouteImport.update({
-  id: "/api/registration/callback",
-  path: "/api/registration/callback",
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesktopLauncherAboutRoute = DesktopLauncherAboutRouteImport.update({
@@ -1885,11 +1867,10 @@ export interface FileRoutesByFullPath {
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/game": typeof MyGameRouteWithChildren
   "/my/studio": typeof MyStudioRouteWithChildren
+  "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
-  "/register/finish": typeof RegisterFinishRoute
   "/register/link-expired": typeof RegisterLinkExpiredRoute
-  "/register/ready": typeof RegisterReadyRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
@@ -1898,7 +1879,6 @@ export interface FileRoutesByFullPath {
   "/my/": typeof MyIndexRoute
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
-  "/api/auth/callback": typeof ApiAuthCallbackRoute
   "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
@@ -1908,7 +1888,6 @@ export interface FileRoutesByFullPath {
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
-  "/api/registration/callback": typeof ApiRegistrationCallbackRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -2152,11 +2131,10 @@ export interface FileRoutesByTo {
   "/login/link-expired": typeof LoginLinkExpiredRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/studio": typeof MyStudioRouteWithChildren
+  "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
-  "/register/finish": typeof RegisterFinishRoute
   "/register/link-expired": typeof RegisterLinkExpiredRoute
-  "/register/ready": typeof RegisterReadyRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/editor-demo": typeof EditorDemoIndexRoute
@@ -2164,7 +2142,6 @@ export interface FileRoutesByTo {
   "/my": typeof MyIndexRoute
   "/register": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
-  "/api/auth/callback": typeof ApiAuthCallbackRoute
   "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
@@ -2174,7 +2151,6 @@ export interface FileRoutesByTo {
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
-  "/api/registration/callback": typeof ApiRegistrationCallbackRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -2380,11 +2356,10 @@ export interface FileRoutesById {
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/game": typeof MyGameRouteWithChildren
   "/my/studio": typeof MyStudioRouteWithChildren
+  "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
-  "/register/finish": typeof RegisterFinishRoute
   "/register/link-expired": typeof RegisterLinkExpiredRoute
-  "/register/ready": typeof RegisterReadyRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
@@ -2393,7 +2368,6 @@ export interface FileRoutesById {
   "/my/": typeof MyIndexRoute
   "/register/": typeof RegisterIndexRoute
   "/api/artworks/atlas": typeof ApiArtworksAtlasRoute
-  "/api/auth/callback": typeof ApiAuthCallbackRoute
   "/api/catalog/refresh": typeof ApiCatalogRefreshRoute
   "/api/editor/cli-import": typeof ApiEditorCliImportRoute
   "/api/mcp/status": typeof ApiMcpStatusRoute
@@ -2403,7 +2377,6 @@ export interface FileRoutesById {
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
-  "/api/registration/callback": typeof ApiRegistrationCallbackRoute
   "/desktop/_launcher/about": typeof DesktopLauncherAboutRoute
   "/desktop/_launcher/games": typeof DesktopLauncherGamesRoute
   "/desktop/_launcher/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -2657,11 +2630,10 @@ export interface FileRouteTypes {
     | "/my/dashboard"
     | "/my/game"
     | "/my/studio"
+    | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
-    | "/register/finish"
     | "/register/link-expired"
-    | "/register/ready"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/desktop/"
@@ -2670,7 +2642,6 @@ export interface FileRouteTypes {
     | "/my/"
     | "/register/"
     | "/api/artworks/atlas"
-    | "/api/auth/callback"
     | "/api/catalog/refresh"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
@@ -2680,7 +2651,6 @@ export interface FileRouteTypes {
     | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
-    | "/api/registration/callback"
     | "/desktop/about"
     | "/desktop/games"
     | "/desktop/main-menu"
@@ -2924,11 +2894,10 @@ export interface FileRouteTypes {
     | "/login/link-expired"
     | "/login/unavailable"
     | "/my/studio"
+    | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
-    | "/register/finish"
     | "/register/link-expired"
-    | "/register/ready"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/editor-demo"
@@ -2936,7 +2905,6 @@ export interface FileRouteTypes {
     | "/my"
     | "/register"
     | "/api/artworks/atlas"
-    | "/api/auth/callback"
     | "/api/catalog/refresh"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
@@ -2946,7 +2914,6 @@ export interface FileRouteTypes {
     | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
-    | "/api/registration/callback"
     | "/desktop/about"
     | "/desktop/games"
     | "/desktop/main-menu"
@@ -3151,11 +3118,10 @@ export interface FileRouteTypes {
     | "/my/dashboard"
     | "/my/game"
     | "/my/studio"
+    | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
-    | "/register/finish"
     | "/register/link-expired"
-    | "/register/ready"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/desktop/"
@@ -3164,7 +3130,6 @@ export interface FileRouteTypes {
     | "/my/"
     | "/register/"
     | "/api/artworks/atlas"
-    | "/api/auth/callback"
     | "/api/catalog/refresh"
     | "/api/editor/cli-import"
     | "/api/mcp/status"
@@ -3174,7 +3139,6 @@ export interface FileRouteTypes {
     | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
-    | "/api/registration/callback"
     | "/desktop/_launcher/about"
     | "/desktop/_launcher/games"
     | "/desktop/_launcher/main-menu"
@@ -3417,13 +3381,11 @@ export interface RootRouteChildren {
   ApiMcpRoute: typeof ApiMcpRouteWithChildren
   ApiMyRoute: typeof ApiMyRouteWithChildren
   ApiArtworksAtlasRoute: typeof ApiArtworksAtlasRoute
-  ApiAuthCallbackRoute: typeof ApiAuthCallbackRoute
   ApiCatalogRefreshRoute: typeof ApiCatalogRefreshRoute
   ApiEditorCliImportRoute: typeof ApiEditorCliImportRoute
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
   ApiOauthSplatRoute: typeof ApiOauthSplatRoute
-  ApiRegistrationCallbackRoute: typeof ApiRegistrationCallbackRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
   ApiAuthMagicLinkVerifyRoute: typeof ApiAuthMagicLinkVerifyRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
@@ -3664,6 +3626,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyStudioRouteImport
       parentRoute: typeof MyRoute
     }
+    "/my/welcome": {
+      id: "/my/welcome"
+      path: "/welcome"
+      fullPath: "/my/welcome"
+      preLoaderRoute: typeof MyWelcomeRouteImport
+      parentRoute: typeof MyRoute
+    }
     "/register/": {
       id: "/register/"
       path: "/"
@@ -3685,25 +3654,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof RegisterExistsRouteImport
       parentRoute: typeof RegisterRoute
     }
-    "/register/finish": {
-      id: "/register/finish"
-      path: "/finish"
-      fullPath: "/register/finish"
-      preLoaderRoute: typeof RegisterFinishRouteImport
-      parentRoute: typeof RegisterRoute
-    }
     "/register/link-expired": {
       id: "/register/link-expired"
       path: "/link-expired"
       fullPath: "/register/link-expired"
       preLoaderRoute: typeof RegisterLinkExpiredRouteImport
-      parentRoute: typeof RegisterRoute
-    }
-    "/register/ready": {
-      id: "/register/ready"
-      path: "/ready"
-      fullPath: "/register/ready"
-      preLoaderRoute: typeof RegisterReadyRouteImport
       parentRoute: typeof RegisterRoute
     }
     "/register/setup-failed": {
@@ -3725,13 +3680,6 @@ declare module "@tanstack/react-router" {
       path: "/api/artworks/atlas"
       fullPath: "/api/artworks/atlas"
       preLoaderRoute: typeof ApiArtworksAtlasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/auth/callback": {
-      id: "/api/auth/callback"
-      path: "/api/auth/callback"
-      fullPath: "/api/auth/callback"
-      preLoaderRoute: typeof ApiAuthCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/catalog/refresh": {
@@ -3795,13 +3743,6 @@ declare module "@tanstack/react-router" {
       path: "/api/oauth/$"
       fullPath: "/api/oauth/$"
       preLoaderRoute: typeof ApiOauthSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/registration/callback": {
-      id: "/api/registration/callback"
-      path: "/api/registration/callback"
-      fullPath: "/api/registration/callback"
-      preLoaderRoute: typeof ApiRegistrationCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/desktop/_launcher/about": {
@@ -6883,6 +6824,7 @@ interface MyRouteChildren {
   MyDashboardRoute: typeof MyDashboardRouteWithChildren
   MyGameRoute: typeof MyGameRouteWithChildren
   MyStudioRoute: typeof MyStudioRouteWithChildren
+  MyWelcomeRoute: typeof MyWelcomeRoute
   MyIndexRoute: typeof MyIndexRoute
 }
 
@@ -6890,6 +6832,7 @@ const MyRouteChildren: MyRouteChildren = {
   MyDashboardRoute: MyDashboardRouteWithChildren,
   MyGameRoute: MyGameRouteWithChildren,
   MyStudioRoute: MyStudioRouteWithChildren,
+  MyWelcomeRoute: MyWelcomeRoute,
   MyIndexRoute: MyIndexRoute,
 }
 
@@ -6898,9 +6841,7 @@ const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)
 interface RegisterRouteChildren {
   RegisterCheckEmailRoute: typeof RegisterCheckEmailRoute
   RegisterExistsRoute: typeof RegisterExistsRoute
-  RegisterFinishRoute: typeof RegisterFinishRoute
   RegisterLinkExpiredRoute: typeof RegisterLinkExpiredRoute
-  RegisterReadyRoute: typeof RegisterReadyRoute
   RegisterSetupFailedRoute: typeof RegisterSetupFailedRoute
   RegisterUnavailableRoute: typeof RegisterUnavailableRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
@@ -6909,9 +6850,7 @@ interface RegisterRouteChildren {
 const RegisterRouteChildren: RegisterRouteChildren = {
   RegisterCheckEmailRoute: RegisterCheckEmailRoute,
   RegisterExistsRoute: RegisterExistsRoute,
-  RegisterFinishRoute: RegisterFinishRoute,
   RegisterLinkExpiredRoute: RegisterLinkExpiredRoute,
-  RegisterReadyRoute: RegisterReadyRoute,
   RegisterSetupFailedRoute: RegisterSetupFailedRoute,
   RegisterUnavailableRoute: RegisterUnavailableRoute,
   RegisterIndexRoute: RegisterIndexRoute,
@@ -6965,13 +6904,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMcpRoute: ApiMcpRouteWithChildren,
   ApiMyRoute: ApiMyRouteWithChildren,
   ApiArtworksAtlasRoute: ApiArtworksAtlasRoute,
-  ApiAuthCallbackRoute: ApiAuthCallbackRoute,
   ApiCatalogRefreshRoute: ApiCatalogRefreshRoute,
   ApiEditorCliImportRoute: ApiEditorCliImportRoute,
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,
   ApiOauthSplatRoute: ApiOauthSplatRoute,
-  ApiRegistrationCallbackRoute: ApiRegistrationCallbackRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
   ApiAuthMagicLinkVerifyRoute: ApiAuthMagicLinkVerifyRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,

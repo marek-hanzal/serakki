@@ -24,7 +24,7 @@ If the verified email changes while creation is unresolved, Stripe rejects the
 parameter mismatch; reconciliation is required instead of creating with a new key.
 Stripe can forget an idempotency key after 24h: each attempt must fit inside 24h
 from the first persisted Terms acceptance, a conservative lower bound of its
-creation time. A fresh receipt cannot extend that window. An unresolved operation
+creation time. Revisiting Welcome cannot extend that window. An unresolved operation
 or old account without a binding then requires reconciliation and a manual SQL
 binding rather than blind creation. Existing bindings remain usable after that
 window. The completion RPC allows 30s for Auth, SQL and Stripe settlement.

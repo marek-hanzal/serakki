@@ -573,7 +573,7 @@ that workspace's file; SOPS owns its temporary decrypted file through
 
 Keys flow through pipes/process environments, not arguments, plaintext tfvars,
 dotenv or logs. S3 application passwords are generated into sensitive state, not
-copied into SOPS. The stable generated `SERAKKI_AUTH_SECRET` signs native Auth sessions and registration receipts. Database,
+copied into SOPS. The stable generated `SERAKKI_AUTH_SECRET` signs native Auth sessions. Database,
 OAuth, session and storage secrets never belong in frontend builds. The Bunny CLI
 receives the explicitly admitted SOPS account key for state-zone operations,
 so no stored CLI profile is required.

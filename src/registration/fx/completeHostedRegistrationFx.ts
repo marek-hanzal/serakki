@@ -1,12 +1,10 @@
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import type { Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import { withDatabaseTransactionFx } from "~/database/fx/withDatabaseTransactionFx";
 import { assignRoleFx } from "~/role/fx/assignRoleFx";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
-import { RegistrationError } from "../error/RegistrationError";
 import { RegistrationCompletionError } from "../error/RegistrationCompletionError";
-import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import { ensureStripeCustomerFx } from "~/stripe/fx/ensureStripeCustomerFx";
 import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
@@ -15,14 +13,22 @@ import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistrationFx")(function* ({
 	database,
 	session,
-	acceptance,
-	receipt,
 	customer,
 	welcome,
 }: completeHostedRegistrationFx.Props) {
 	const { user, cookies } = session;
-	yield* Effect.gen(function* () {
-		const agreed = yield* acceptance.readFx(receipt, user.email);
+	const completed = yield* Effect.gen(function* () {
+		const existing = yield* Effect.tryPromise(() =>
+			database
+				.selectFrom("user_terms")
+				.innerJoin("stripe", "stripe.user", "user_terms.user")
+				.select("user_terms.user")
+				.where("user_terms.user", "=", user.id)
+				.executeTakeFirst(),
+		);
+		// A revisit must not restore a revoked role or repeat welcome delivery.
+		if (existing !== undefined) return true;
+		const now = yield* Clock.currentTimeMillis;
 		yield* withDatabaseTransactionFx({
 			database,
 			runFx: (transaction) =>
@@ -32,7 +38,7 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 							.insertInto("user_terms")
 							.values({
 								user: user.id,
-								...agreed,
+								at: new Date(now),
 							})
 							.onConflict((conflict) => conflict.column("user").doNothing())
 							.execute(),
@@ -51,27 +57,25 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 			customer,
 			user,
 		});
+		return false;
 	}).pipe(
 		Effect.mapError(
 			(cause) =>
 				new RegistrationCompletionError({
-					reason:
-						cause instanceof RegistrationError && cause.reason === "acceptance"
-							? "acceptance"
-							: "unavailable",
 					cookies,
 					cause,
 				}),
 		),
 	);
 	// Welcome is best effort after account settlement; mail outages must not undo a usable account.
-	yield* welcome
-		.sendFx(user)
-		.pipe(
-			Effect.catchTag("MailError", () =>
-				Effect.logWarning("Registration welcome mail unavailable."),
-			),
-		);
+	if (!completed)
+		yield* welcome
+			.sendFx(user)
+			.pipe(
+				Effect.catchTag("MailError", () =>
+					Effect.logWarning("Registration welcome mail unavailable."),
+				),
+			);
 	return {
 		user,
 		cookies,
@@ -82,8 +86,6 @@ export namespace completeHostedRegistrationFx {
 	export interface Props {
 		readonly database: Kysely<Database>;
 		readonly session: HostedAuth.Session;
-		readonly acceptance: RegistrationAcceptance;
-		readonly receipt: string | undefined;
 		readonly customer: StripeCustomer;
 		readonly welcome: WelcomeMail;
 	}
