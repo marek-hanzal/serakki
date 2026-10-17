@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { AccountMailTemplates } from "../constant/AccountMailTemplates";
 import { LegalMailAttachments } from "../constant/LegalMailAttachments";
 import { WelcomeMailLinks } from "../constant/WelcomeMailLinks";
 import { MailError } from "../error/MailError";
@@ -24,7 +23,7 @@ export const renderWelcomeMailFx = Effect.fn("renderWelcomeMailFx")(
 						reason: "unavailable",
 					}),
 			});
-			const rendered = yield* renderAccountMailTemplateFx(AccountMailTemplates.welcome, {
+			const rendered = yield* renderAccountMailTemplateFx("welcome", {
 				...props,
 				...links,
 			});

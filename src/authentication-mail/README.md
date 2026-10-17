@@ -10,10 +10,17 @@ Vitest configuration. The same strict
 compiled output and its immutable runtime constant. Invalid MJML fails the build;
 the server never imports the compiler or HTML-to-text conversion.
 
-Mustache fills these six fixed HTML/text templates at send time. HTML values use
-its default escaping; plain text uses a per-render identity escape. User values
-are never templates and cannot expand template sections. Decorative background
-URLs additionally receive CSS-specific escaping before interpolation.
+Eta fills these six fixed HTML/text templates at send time through its `eta/core`
+entrypoint. Two private instances keep HTML escaping enabled and plain-text
+escaping disabled without changing configuration between requests. Their caches
+contain only the three fixed message names, never account values or rendered mail.
+User values are render data, never template source. Decorative background URLs
+additionally receive CSS-specific escaping before raw interpolation.
+
+[`AccountMailTemplateConfig`](constant/AccountMailTemplateConfig.ts) owns curly
+`{{` / `}}` delimiters that survive MJML and HTML-to-text compilation, and preserves
+whitespace in both formats. The build validates Eta syntax in both compiled outputs.
+Only repository-authored templates may contain executable Eta expressions.
 
 [`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native Better Auth URL and
 recipient. [`createWelcomeMailFx`](fx/createWelcomeMailFx.ts) owns the account key
@@ -82,7 +89,7 @@ Presentation changes do not grant licenses or alter token admission.
   Validate client rendering separately from local browser previews.
 
 Use the maintained [`mjml` package](https://mjml.io/documentation/) for build-time
-compilation and [`mustache`](https://github.com/janl/mustache.js) for runtime values.
+compilation and [`eta`](https://eta.js.org/docs/4.x.x/api/overview) for runtime values.
 Vite's ordinary `define` supplies the compiled templates; no generated file or
 compiler plugin is required. Native MJML validation is strict and includes are
 disabled. Plain text excludes decorative imagery and preview content while keeping

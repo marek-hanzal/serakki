@@ -1,13 +1,30 @@
 import { Effect } from "effect";
-import Mustache from "mustache";
+import { Eta } from "eta/core";
+import { AccountMailTemplateConfig } from "../constant/AccountMailTemplateConfig";
+import { AccountMailTemplates } from "../constant/AccountMailTemplates";
 import { MailError } from "../error/MailError";
 import type { AccountMailTemplatesSchema } from "../schema/AccountMailTemplatesSchema";
 
-/** Mustache only caches the six immutable template strings, never rendered account data. */
+const htmlRenderer = new Eta({
+	...AccountMailTemplateConfig,
+	autoEscape: true,
+});
+const textRenderer = new Eta({
+	...AccountMailTemplateConfig,
+	autoEscape: false,
+});
+
+/** Eta caches only the six build-owned templates; account values are separate render data. */
 export const renderAccountMailTemplateFx = Effect.fn("renderAccountMailTemplateFx")(
-	(template: AccountMailTemplatesSchema.Template, props: renderAccountMailTemplateFx.Props) =>
+	(template: keyof AccountMailTemplatesSchema.Type, props: renderAccountMailTemplateFx.Props) =>
 		Effect.try({
 			try: () => {
+				const name = `@${template}`;
+				const content = AccountMailTemplates[template];
+				if (!htmlRenderer.templatesSync.get(name))
+					htmlRenderer.loadTemplate(name, content.html);
+				if (!textRenderer.templatesSync.get(name))
+					textRenderer.loadTemplate(name, content.text);
 				const values = {
 					name: props.name,
 					email: props.email,
@@ -21,10 +38,8 @@ export const renderAccountMailTemplateFx = Effect.fn("renderAccountMailTemplateF
 					),
 				};
 				return {
-					html: Mustache.render(template.html, values),
-					text: Mustache.render(template.text, values, undefined, {
-						escape: (value: string) => value,
-					}),
+					html: htmlRenderer.render(name, values),
+					text: textRenderer.render(name, values),
 				};
 			},
 			catch: () =>

@@ -10,10 +10,10 @@ export const createAccountMailDocumentFn = ({
 	variant,
 	content,
 }: createAccountMailDocumentFn.Props): string => {
-	const background = `{{#artworkCssUrl}}background-image: linear-gradient(90deg, #1c1223 0%, rgba(28,18,35,0.92) 30%, rgba(28,18,35,0.25) 65%, rgba(28,18,35,0.05) 100%), url('{{{artworkCssUrl}}}');
+	const background = `{{ if (it.artworkCssUrl) { }}background-image: linear-gradient(90deg, #1c1223 0%, rgba(28,18,35,0.92) 30%, rgba(28,18,35,0.25) 65%, rgba(28,18,35,0.05) 100%), url('{{~ it.artworkCssUrl }}');
 				background-repeat: no-repeat;
 				background-position: ${variant === "auth" ? "center, calc(50% + 210px) 12px" : "center, calc(50% + 235px) 32px"};
-				background-size: ${variant === "auth" ? "100% 100%, 660px 660px" : "100% 100%, 720px 720px"};{{/artworkCssUrl}}`;
+				background-size: ${variant === "auth" ? "100% 100%, 660px 660px" : "100% 100%, 720px 720px"};{{ } }}`;
 
 	return `<mjml lang="en">
 		<mj-head>

@@ -1,5 +1,4 @@
 import { Effect } from "effect";
-import { AccountMailTemplates } from "../constant/AccountMailTemplates";
 import type { MailContent } from "../type/MailContent";
 import { renderAccountMailTemplateFx } from "./renderAccountMailTemplateFx";
 
@@ -8,7 +7,7 @@ export const renderAuthMailFx = Effect.fn("renderAuthMailFx")((props: renderAuth
 	Effect.gen(function* () {
 		const action = props.registration ? "Confirm your email" : "Sign in";
 		const rendered = yield* renderAccountMailTemplateFx(
-			props.registration ? AccountMailTemplates.registration : AccountMailTemplates.login,
+			props.registration ? "registration" : "login",
 			props,
 		);
 		return {

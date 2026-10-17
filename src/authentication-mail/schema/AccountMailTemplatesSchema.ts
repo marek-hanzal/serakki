@@ -15,5 +15,4 @@ export const AccountMailTemplatesSchema = z.strictObject({
 export type AccountMailTemplatesSchema = typeof AccountMailTemplatesSchema;
 export namespace AccountMailTemplatesSchema {
 	export type Type = z.infer<AccountMailTemplatesSchema>;
-	export type Template = z.infer<typeof templateSchema>;
 }
