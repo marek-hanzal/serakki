@@ -9,8 +9,6 @@ bun.lock
 bun.lockb
 game/schema.json
 node_modules
-.npm-cache/
-serakki-npm-cache-linux-x64-*.tgz
 npm-debug.log*
 pnpm-debug.log*
 pnpm-lock.yaml
@@ -18,7 +16,6 @@ yarn-debug.log*
 yarn-error.log*
 yarn.lock
 
-.gpt/
 .playwright-cli/
 
 # Terraform metadata, state and plans can contain storage credentials.

@@ -13,7 +13,6 @@ on:
       - web/site/**
       - changelog/**
       - obs/**
-      - .gpt/**
       - AGENTS.md
       - ARCHITECTURE.md
       - CODE_GRAMMAR.md
