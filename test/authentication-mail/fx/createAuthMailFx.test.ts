@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect } from "vitest";
 import { it } from "@effect/vitest";
 import { Deferred, Effect, Fiber } from "effect";
@@ -23,12 +24,14 @@ it("sends the native public link unchanged and deduplicates repeated delivery wi
 		].join(" "),
 	).not.toContain(fixture.message.token);
 	expect(first.body.text).toContain(fixture.message.url);
-	expect(first.body.html).toContain(fixture.message.url.replaceAll("&", "&amp;"));
 	expect(first.body.html).toContain("https://cdn.dev.serakki.test/media/serakki-mail-portal.png");
 	expect(first.body.html).not.toContain(`${origin}/media/`);
 	expect(
-		Array.from(String(first.body.html).matchAll(/href="([^"]*)"/g), (match) =>
-			match[1].replaceAll("&amp;", "&"),
+		Array.from(
+			new DOMParser()
+				.parseFromString(String(first.body.html), "text/html")
+				.querySelectorAll("a"),
+			(link) => link.getAttribute("href"),
 		),
 	).toEqual([
 		fixture.message.url,
@@ -55,10 +58,13 @@ it("escapes the sender identity before inserting it into the HTML document", asy
 		name: 'Serakki <img src="x" onerror="alert(1)"> & friends',
 	});
 	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
-	const html = String(fixture.accepted[0].body.html);
-	expect(html).not.toContain("<img");
-	expect(html).toContain(
-		"Serakki &lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt; &amp; friends",
+	const document = new DOMParser().parseFromString(
+		String(fixture.accepted[0].body.html),
+		"text/html",
+	);
+	expect(document.querySelector("img, script, [onerror]")).toBeNull();
+	expect(document.body.textContent).toContain(
+		'Serakki <img src="x" onerror="alert(1)"> & friends',
 	);
 });
 

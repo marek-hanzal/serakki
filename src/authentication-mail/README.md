@@ -1,10 +1,19 @@
 # Serakki account mail
 
-[`renderAuthMailFx`](fx/renderAuthMailFx.tsx) and
-[`renderWelcomeMailFx`](fx/renderWelcomeMailFx.tsx) own their English subjects and
-React Email content. [`AccountMailLayout`](template/AccountMailLayout.tsx) owns the
-shared canvas, heading, paper card and compact footer. React Email renders HTML
-and derives plain text from the same content.
+[`renderAuthMailFx`](fx/renderAuthMailFx.ts) and
+[`renderWelcomeMailFx`](fx/renderWelcomeMailFx.ts) own their English subjects and
+runtime values. The repository-only
+[`compileAccountMailTemplatesFx`](../authentication-mail-build/fx/compileAccountMailTemplatesFx.ts)
+compiles three local MJML documents and derives their plain text during Vite and
+Vitest configuration. The same strict
+[`AccountMailTemplatesSchema`](schema/AccountMailTemplatesSchema.ts) admits the
+compiled output and its immutable runtime constant. Invalid MJML fails the build;
+the server never imports the compiler or HTML-to-text conversion.
+
+Mustache fills these six fixed HTML/text templates at send time. HTML values use
+its default escaping; plain text uses a per-render identity escape. User values
+are never templates and cannot expand template sections. Decorative background
+URLs additionally receive CSS-specific escaping before interpolation.
 
 [`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native Better Auth URL and
 recipient. [`createWelcomeMailFx`](fx/createWelcomeMailFx.ts) owns the account key
@@ -35,11 +44,11 @@ Presentation changes do not grant licenses or alter token admission.
   page owns current release information.
 - Use the public site's plum canvas, paper card, pink action and text wordmark.
   Email HTML contains resolved hex colors from the [brand palette](../serakki-brand/style/tokens.css),
-  React Email components and pixel-based Tailwind utilities compiled to inline
-  styles. The library owns email markup and Outlook button handling. The private
-  template is server mail presentation, not browser `ui/`. It imports no browser
-  UI, stylesheet or web font. Rounded corners are decorative.
-- Keep a single fluid column, capped at 560px, using React Email's Container.
+  MJML components and explicit pixel dimensions compiled to email markup and inline
+  styles. MJML owns the table layout and Outlook button handling. Templates are
+  repository build inputs, not browser `ui/`. They import no browser UI, stylesheet
+  or web font. Rounded corners are decorative.
+- Keep a single fluid column with a 560px paper card inside MJML's padded canvas.
   Phone clients use the same column without a separate composition. Check the
   rendered desktop and narrow layouts with the real, long callback URL.
 - One message has one purpose and one primary action. Registration confirms the
@@ -72,14 +81,13 @@ Presentation changes do not grant licenses or alter token admission.
   existing email request limit. A provider acceptance is not inbox delivery.
   Validate client rendering separately from local browser previews.
 
-Use the maintained [`react-email` package](https://react.email/docs/getting-started/updating-react-email),
-which consolidates components and rendering. This follows the React Email approach
-used in `zbav-se.me`, with Serakki's own presentation. Its
-[`render` and `toPlainText`](https://react.email/docs/utilities/render) own output
-generation. Resend documents
+Use the maintained [`mjml` package](https://mjml.io/documentation/) for build-time
+compilation and [`mustache`](https://github.com/janl/mustache.js) for runtime values.
+Vite's ordinary `define` supplies the compiled templates; no generated file or
+compiler plugin is required. Native MJML validation is strict and includes are
+disabled. Plain text excludes decorative imagery and preview content while keeping
+complete action URLs. Resend documents
 [tracking considerations for transactional mail](https://resend.com/blog/top-10-email-deliverability-tips).
-The backend dependency graph is also checked by `tsconfig.electron.json`; its JSX
-mode admits this server-rendered template without importing browser UI.
 
 ## Registration follow-up policy
 

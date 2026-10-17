@@ -1,8 +1,12 @@
 import { fileURLToPath } from "node:url";
+import { Effect } from "effect";
 import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
 import { configDefaults, defineConfig } from "vitest/config";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
+import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
+
+const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
 
 const platformTests = [
 	"test/filesystem-write/FilesystemWrite.test.ts",
@@ -22,6 +26,9 @@ const platformTests = [
 ];
 
 export default defineConfig({
+	define: {
+		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
+	},
 	plugins: [
 		legalMarkdownPlugin,
 		viteYamlPluginFn(),

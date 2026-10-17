@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { readFile } from "node:fs/promises";
 import { expect } from "vitest";
 import { it } from "@effect/vitest";
@@ -35,7 +36,12 @@ it("attaches the three canonical legal files byte-for-byte and keeps the same op
 	expect(first.body.html).toContain(
 		"https://cdn.dev.serakki.test/media/serakki-mail-welcome.png",
 	);
-	expect(first.body.html).toContain("https://dev.serakki.test/my/dashboard/catalog");
+	expect(
+		new DOMParser()
+			.parseFromString(first.body.html, "text/html")
+			.querySelector("a")
+			?.getAttribute("href"),
+	).toBe("https://dev.serakki.test/my/dashboard/catalog");
 	expect(first.body.text).toContain("https://dev.serakki.test/my/dashboard/catalog");
 	await Effect.runPromise(
 		fixture.mail.sendFx({

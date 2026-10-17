@@ -3,16 +3,19 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
+import { Effect } from "effect";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { viteYamlPluginFn } from "./src/application-build/plugin/viteYamlPluginFn.ts";
 import { registrationArtworkPlugin } from "./src/application-build/plugin/registrationArtworkPlugin.ts";
+import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/fx/compileAccountMailTemplatesFx.ts";
 import { legalMarkdownPlugin } from "./src/site-build/plugin/legalMarkdownPlugin.ts";
 
 const cloud = process.env.SERAKKI_HOST === "cloud";
 const output = fileURLToPath(new URL(cloud ? "./.out/web-build" : "./.output", import.meta.url));
 const clientOutput = `${output}/${cloud ? "client" : "public"}`;
 const publicRoot = fileURLToPath(new URL("./.out/website-playground/public", import.meta.url));
+const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
 export default defineConfig({
 	base: `${(process.env.SERAKKI_ASSET_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
 	preview: {
@@ -20,6 +23,7 @@ export default defineConfig({
 	},
 	publicDir: publicRoot,
 	define: {
+		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
 		__WEBSITE_PLAYGROUND__: readFileSync(
 			new URL("./.out/website-playground/data.json", import.meta.url),
 			"utf8",
