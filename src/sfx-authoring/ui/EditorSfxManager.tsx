@@ -5,6 +5,7 @@ import { EditorResourceOptimization } from "~/resource-authoring/service/EditorR
 import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match } from "ts-pattern";
 import { useState } from "react";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import {
 	ChevronRight,
 	CircleCheck,
@@ -29,7 +30,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 
 /** Renders the project SFX library over the shared audio authoring surface. */
-export const EditorSfxManager = () => {
+export const EditorSfxManager = createClientOnlyFn(() => {
 	const translator = useTranslator();
 	const optimizationCapability = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorResourceOptimization)),
@@ -135,7 +136,7 @@ export const EditorSfxManager = () => {
 			}
 		/>
 	);
-};
+});
 
 /** Slots remain visible independently of library search and usage filters. */
 const EditorSfxSlots = ({

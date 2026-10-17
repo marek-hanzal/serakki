@@ -1,5 +1,6 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useState } from "react";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
 import { Plus, PanelsTopLeft, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -34,7 +35,7 @@ const templateFilters = [
 	},
 ] as const;
 
-export const Templates = () => {
+export const Templates = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 
 	const project = useEditorProject();
@@ -238,4 +239,4 @@ export const Templates = () => {
 			</div>
 		</EditorSectionPage>
 	);
-};
+});

@@ -1,5 +1,6 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { ListMusic, LoaderCircle } from "lucide-react";
+import { createClientOnlyFn } from "@tanstack/react-start";
 
 import { EditorAudioResourceManager } from "~/audio-authoring/ui/EditorAudioResourceManager";
 import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionBar";
@@ -11,7 +12,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Tooltip } from "~/ui/ui/Tooltip";
 
 /** Renders Music-specific playlist selection over the shared audio library. */
-export const EditorMusicManager = () => {
+export const EditorMusicManager = createClientOnlyFn(() => {
 	const translator = useTranslator();
 	const controller = useEditorMusicManagerController();
 	const viewOptions = [
@@ -86,4 +87,4 @@ export const EditorMusicManager = () => {
 			}
 		/>
 	);
-};
+});
