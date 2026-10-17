@@ -15,6 +15,9 @@ Customer metadata contains no reverse user ID. An account is complete only after
 this binding exists; an unfinished account can request another confirmation link.
 HTTP runs outside the SQL transaction. Once Stripe returns an ID, persistence is
 uninterruptible so disconnecting the browser does not discard that result.
+Concurrent inserts tolerate either unique-key conflict, then reread the account
+binding and require the exact returned Customer. A different binding or a Customer
+owned by another account fails closed; settlement never replaces or borrows it.
 
 Creation uses Effect with two retries, exponential jitter starting at 500ms,
 a 4s attempt timeout and 15s total budget. Network errors, 409, 429 and 5xx retry;

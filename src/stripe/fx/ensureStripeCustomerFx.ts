@@ -56,7 +56,8 @@ export const ensureStripeCustomerFx = Effect.fn("ensureStripeCustomerFx")(
 								user: user.id,
 								customer: id,
 							})
-							.onConflict((conflict) => conflict.column("user").doNothing())
+							// Both unique keys may race; only the exact stored pair is accepted below.
+							.onConflict((conflict) => conflict.doNothing())
 							.execute(),
 					catch: () => unavailable,
 				});
