@@ -20,6 +20,7 @@ Desktop uses one application backend or standalone Node CLI process to own the p
 | Snapshot-local search | [createEditorProjectSearchFx](../../../src/project-search/fx/createEditorProjectSearchFx.ts) |
 | Upload and binary replacement | [EditorResourceFiles](../../../src/resource-authoring/service/EditorResourceFiles.ts), [withEditorResourceUploadsFx](../../../src/resource-authoring/fx/withEditorResourceUploadsFx.ts) |
 | Versioned image/audio delivery | [ProjectResourceUrls](../../../src/project-resource/service/ProjectResourceUrls.ts), [EditorMediaHandler](../../../src/resource-delivery/server/EditorMediaHandler.ts) |
+| Canonical resource URL projection and mounted presentation leases | [createProjectResourceUrlStoreFx](../../../src/authoring-session/fx/createProjectResourceUrlStoreFx.ts), [ResourceUrlSession](../../../src/authoring-session/ui/ResourceUrlSession.tsx) |
 | Native dialogs and local export | [registerEditorProjectIpcFx](ipc/registerEditorProjectIpcFx.ts), [EditorProjectTransfer](../../../src/project-authoring/service/EditorProjectTransfer.ts), [EditorProjectDirectoryHost](../../../src/project-authoring/service/EditorProjectDirectoryHost.ts), [EditorBuildExport](../../../src/editor-build/service/EditorBuildExport.ts) |
 
 These are behavior/lifecycle links. Prepared config and payload schemas are value contracts; HTTP types do not grant filesystem authority.

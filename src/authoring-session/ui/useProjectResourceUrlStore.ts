@@ -1,55 +1,41 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import { useContext, useLayoutEffect, useState } from "react";
 import { Effect, Exit, Scope } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createProjectResourceUrlStoreFx } from "~/authoring-session/fx/createProjectResourceUrlStoreFx";
 
 export namespace useProjectResourceUrlStore {
 	export interface Props {
-		readonly projectId: string;
-		readonly resources: ProjectPayloadSchema.Type["resources"];
+		readonly initialProject: ProjectPayloadSchema.Type;
 	}
 }
 
-/** The keyed provider owns one session Scope and retires its projection before closing leases. */
+/** The keyed provider admits URL sessions after commit and retains them until its users stop. */
 export const useProjectResourceUrlStore = ({
-	projectId,
-	resources,
+	initialProject,
 }: useProjectResourceUrlStore.Props): createProjectResourceUrlStoreFx.Output => {
+	const registry = useContext(RegistryContext);
 	const [store] = useState(() =>
-		RendererRuntime.runSync(createProjectResourceUrlStoreFx(projectId)),
+		RendererRuntime.runSync(
+			createProjectResourceUrlStoreFx({
+				registry,
+				initialProject,
+			}),
+		),
 	);
-	const sessionRef = useRef<ProjectResourceUrls.Session | undefined>(undefined);
 	useLayoutEffect(() => {
-		const { scope, session } = RendererRuntime.runSync(
-			Effect.gen(function* () {
-				const resourceUrls = yield* ProjectResourceUrls;
-				const scope = yield* Scope.make();
-				const session = yield* resourceUrls.openSessionFx.pipe(
-					Effect.provideService(Scope.Scope, scope),
-					Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))),
-				);
-				return {
-					scope,
-					session,
-				};
-			}).pipe(Effect.uninterruptible),
+		const scope = RendererRuntime.runSync(Scope.make());
+		RendererRuntime.runSync(
+			store.mountFx.pipe(
+				Effect.provideService(Scope.Scope, scope),
+				Effect.onError((cause) => Scope.close(scope, Exit.failCause(cause))),
+			),
 		);
-		sessionRef.current = session;
 		return () => {
-			sessionRef.current = undefined;
-			store.disposeFn();
 			RendererRuntime.runFork(Scope.close(scope, Exit.void));
 		};
 	}, [
-		store,
-	]);
-	useLayoutEffect(() => {
-		const session = sessionRef.current;
-		if (session !== undefined) store.syncFn(resources, session);
-	}, [
-		resources,
 		store,
 	]);
 	return store;

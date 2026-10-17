@@ -22,7 +22,8 @@ vi.mock("~/project-authoring/fx/readProjectFx", () => ({
 	readProjectFx: () => Effect.succeed(state.project),
 }));
 
-vi.mock("@effect/atom-react", () => ({
+vi.mock("@effect/atom-react", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	scheduleTask: vi.fn(),
 	useAtomSet: () => state.saveItem,
 	useAtomValue: () => state.canonical,

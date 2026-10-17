@@ -1,8 +1,11 @@
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 // @vitest-environment jsdom
 
-import { act, createElement, useMemo, StrictMode } from "react";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import { Effect, Layer } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { act, createElement, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,29 +14,14 @@ import {
 	useResourceUrl,
 	useResourceUrls,
 } from "~/authoring-session/ui/ResourceUrlSession";
-import { Effect, Layer } from "effect";
+import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
-
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
-
-const state = vi.hoisted(
-	(): {
-		projectId: string;
-		resources: ProjectPayloadSchema.Type["resources"];
-	} => ({
-		projectId: "project-one",
-		resources: [],
-	}),
-);
-
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		resources: state.resources,
-		projectId: state.projectId,
-	}),
-}));
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -83,44 +71,50 @@ beforeEach(() => {
 });
 
 const roots: Array<ReturnType<typeof createRoot>> = [];
-
+const registries: AtomRegistry.AtomRegistry[] = [];
 afterEach(async () => {
 	await act(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
+	for (const registry of registries.splice(0)) registry.dispose();
 	document.body.replaceChildren();
-	state.resources = [];
-	state.projectId = "project-one";
 	vi.restoreAllMocks();
 });
 
 const UrlProbe = ({ resourceUid }: { readonly resourceUid: string }) =>
 	createElement("output", null, useResourceUrl(resourceUid));
-
-const UrlMapProbe = ({ resourceUids }: { readonly resourceUids: ReadonlyArray<string> }) => {
-	const stableIds = useMemo(
-		() => resourceUids,
-		[
-			resourceUids,
-		],
-	);
-	return createElement(
+const UrlMapProbe = ({ resourceUids }: { readonly resourceUids: ReadonlyArray<string> }) =>
+	createElement(
 		"output",
 		null,
 		[
-			...useResourceUrls(stableIds).entries(),
+			...useResourceUrls(resourceUids),
 		]
 			.map(([id, url]) => `${id}:${url}`)
 			.join("|"),
 	);
-};
-
 const resourceFn = (uid: string, version = "1"): ProjectResourceSchema.Type => ({
 	uid,
 	title: uid,
 	version,
 	type: "artwork",
 	size: 1024,
+});
+const projectFn = (
+	resources: ProjectPayloadSchema.Type["resources"],
+	projectId = "project-one",
+): ProjectPayloadSchema.Type => ({
+	projectId,
+	title: projectId,
+	revision: 1,
+	createdAtMs: 1,
+	updatedAtMs: 1,
+	version: {
+		major: 1,
+		minor: 0,
+	},
+	config: prepareGameConfigFn(editorTestConfig),
+	resources,
 });
 const urlFn = (resourceUid: string, version = "1", projectId = "project-one") =>
 	readProjectResourceUrlFn({
@@ -129,27 +123,50 @@ const urlFn = (resourceUid: string, version = "1", projectId = "project-one") =>
 		resourceUid,
 		version,
 	});
+const probesFn = (resourceUids: ReadonlyArray<string>) =>
+	resourceUids.map((resourceUid) =>
+		createElement(UrlProbe, {
+			key: resourceUid,
+			resourceUid,
+		}),
+	);
 
-const mountFn = () => {
+const mountFn = (loaded: ProjectPayloadSchema.Type) => {
+	const registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	registries.push(registry);
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
+	const contentFn = (children: ReactNode, project: ProjectPayloadSchema.Type) =>
+		createElement(
+			RegistryContext.Provider,
+			{
+				value: registry,
+			},
+			createElement(
+				EditorProjectProvider,
+				{
+					loaded: project,
+				},
+				createElement(ProjectResourceUrlProvider, null, children),
+			),
+		);
 	return {
 		container,
-		renderFn: (resourceUids: ReadonlyArray<string>) =>
+		root,
+		renderFn: (children: ReactNode, project = loaded, strict = false) =>
 			root.render(
-				createElement(
-					ProjectResourceUrlProvider,
-					null,
-					...resourceUids.map((resourceUid) =>
-						createElement(UrlProbe, {
-							key: resourceUid,
-							resourceUid,
-						}),
-					),
-				),
+				strict
+					? createElement(StrictMode, null, contentFn(children, project))
+					: contentFn(children, project),
 			),
+		publishFn: (project: ProjectPayloadSchema.Type) =>
+			registry.set(EditorProjectAtom(project.projectId), {
+				project,
+			}),
 	};
 };
 
@@ -157,15 +174,18 @@ describe("ProjectResourceUrlProvider", () => {
 	it("shares browser-cache URLs across unmounts without loading or copying image bodies", async () => {
 		const createObjectUrl = vi.spyOn(URL, "createObjectURL");
 		const fetchFn = vi.spyOn(globalThis, "fetch");
-		state.resources = [
-			resourceFn("hero"),
-			resourceFn("unused"),
-		];
-		const { container, renderFn } = mountFn();
-		await act(async () =>
-			renderFn([
-				"hero",
+		const { container, renderFn } = mountFn(
+			projectFn([
+				resourceFn("hero"),
+				resourceFn("unused"),
 			]),
+		);
+		await act(async () =>
+			renderFn(
+				probesFn([
+					"hero",
+				]),
+			),
 		);
 		const firstUrl = container.textContent;
 		expect(firstUrl).toBe(urlFn("hero"));
@@ -179,9 +199,11 @@ describe("ProjectResourceUrlProvider", () => {
 		]);
 		await act(async () => renderFn([]));
 		await act(async () =>
-			renderFn([
-				"hero",
-			]),
+			renderFn(
+				probesFn([
+					"hero",
+				]),
+			),
 		);
 		expect(container.textContent).toBe(firstUrl);
 		expect(leases).toEqual([
@@ -193,98 +215,162 @@ describe("ProjectResourceUrlProvider", () => {
 		expect(fetchFn).not.toHaveBeenCalled();
 	});
 
-	it("invalidates only a replaced asset and clears removed resources from mounted consumers", async () => {
-		const { container, renderFn } = mountFn();
-		state.resources = [
-			resourceFn("hero"),
-			resourceFn("overlay"),
-		];
-		await act(async () =>
-			renderFn([
-				"hero",
-				"overlay",
+	it("invalidates only a replaced asset and clears removed resources without a parent rerender", async () => {
+		const { container, renderFn, publishFn } = mountFn(
+			projectFn([
+				resourceFn("hero"),
+				resourceFn("overlay"),
 			]),
+		);
+		await act(async () =>
+			renderFn(
+				probesFn([
+					"hero",
+					"overlay",
+				]),
+			),
 		);
 		expect(container.textContent).toBe(urlFn("hero") + urlFn("overlay"));
-		state.resources = [
-			resourceFn("hero", "2"),
-			resourceFn("overlay"),
-		];
 		await act(async () =>
-			renderFn([
-				"hero",
-				"overlay",
-			]),
+			publishFn(
+				projectFn([
+					resourceFn("hero", "2"),
+					resourceFn("overlay"),
+				]),
+			),
 		);
 		expect(container.textContent).toBe(urlFn("hero", "2") + urlFn("overlay"));
-		state.resources = [
-			resourceFn("overlay"),
-		];
+		expect(identities.map(({ resourceUid, version }) => `${resourceUid}:${version}`)).toEqual([
+			"hero:1",
+			"overlay:1",
+			"hero:2",
+		]);
 		await act(async () =>
-			renderFn([
-				"hero",
-				"overlay",
-			]),
+			publishFn(
+				projectFn([
+					resourceFn("overlay"),
+				]),
+			),
 		);
 		expect(container.textContent).toBe(urlFn("overlay"));
 	});
 
 	it("resolves only requested metadata and never reuses another project's asset identity", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		const resourceUids = [
-			"hero",
-			"overlay",
-			"missing",
-		];
-		state.resources = [
+		const resources = [
 			resourceFn("hero"),
 			resourceFn("overlay"),
 			resourceFn("unused"),
 		];
-		const renderFn = () =>
-			root.render(
-				createElement(
-					ProjectResourceUrlProvider,
-					null,
-					createElement(UrlMapProbe, {
-						resourceUids,
-					}),
-				),
-			);
-		await act(async () => renderFn());
+		const { container, renderFn } = mountFn(projectFn(resources));
+		const probe = createElement(UrlMapProbe, {
+			resourceUids: [
+				"hero",
+				"overlay",
+				"missing",
+			],
+		});
+		await act(async () => renderFn(probe));
 		expect(container.textContent).toBe(`hero:${urlFn("hero")}|overlay:${urlFn("overlay")}`);
-		state.projectId = "project-two";
-		await act(async () => renderFn());
+		await act(async () => renderFn(probe, projectFn(resources, "project-two")));
 		expect(container.textContent).toBe(
 			`hero:${urlFn("hero", "1", "project-two")}|overlay:${urlFn("overlay", "1", "project-two")}`,
 		);
 	});
+
+	it("does not return the previous consumer identity during a UID change render", async () => {
+		const { renderFn } = mountFn(
+			projectFn([
+				resourceFn("hero"),
+				resourceFn("overlay"),
+			]),
+		);
+		const seen: Array<string | undefined> = [];
+		const Probe = ({ uid }: { readonly uid: string | undefined }) => {
+			const url = useResourceUrl(uid);
+			seen.push(url);
+			return createElement("output", null, url);
+		};
+		await act(async () =>
+			renderFn(
+				createElement(Probe, {
+					uid: "hero",
+				}),
+			),
+		);
+		expect(seen.at(-1)).toBe(urlFn("hero"));
+		seen.length = 0;
+		await act(async () =>
+			renderFn(
+				createElement(Probe, {
+					uid: "overlay",
+				}),
+			),
+		);
+		expect(seen[0]).toBeUndefined();
+		expect(seen.at(-1)).toBe(urlFn("overlay"));
+		seen.length = 0;
+		await act(async () =>
+			renderFn(
+				createElement(Probe, {
+					uid: undefined,
+				}),
+			),
+		);
+		expect(seen[0]).toBeUndefined();
+	});
+
+	it("keeps a requested map snapshot stable when another consumer's URL changes", async () => {
+		const { renderFn, publishFn } = mountFn(
+			projectFn([
+				resourceFn("hero"),
+				resourceFn("overlay"),
+			]),
+		);
+		const requestedIds = [
+			"overlay",
+		];
+		const seen: ReadonlyMap<string, string>[] = [];
+		const Probe = () => {
+			seen.push(useResourceUrls(requestedIds));
+			return null;
+		};
+		const children = [
+			createElement(Probe, {
+				key: "map",
+			}),
+			createElement(UrlProbe, {
+				key: "hero",
+				resourceUid: "hero",
+			}),
+		];
+		await act(async () => renderFn(children));
+		const initial = seen.at(-1);
+		await act(async () =>
+			publishFn(
+				projectFn([
+					resourceFn("hero", "2"),
+					resourceFn("overlay"),
+				]),
+			),
+		);
+		await act(async () => renderFn(children));
+		expect(seen.at(-1)).toBe(initial);
+	});
 });
 
 it("opens URL leases only for committed effects and reacquires after StrictMode replay", async () => {
-	state.resources = [
-		resourceFn("hero"),
-	];
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	roots.push(root);
+	const { container, root, renderFn } = mountFn(
+		projectFn([
+			resourceFn("hero"),
+		]),
+	);
 	await act(async () =>
-		root.render(
-			createElement(
-				StrictMode,
-				null,
-				createElement(
-					ProjectResourceUrlProvider,
-					null,
-					createElement(UrlProbe, {
-						resourceUid: "hero",
-					}),
-				),
-			),
+		renderFn(
+			createElement(UrlProbe, {
+				resourceUid: "hero",
+			}),
+			undefined,
+			true,
 		),
 	);
 	expect(container.textContent).toBe(urlFn("hero"));

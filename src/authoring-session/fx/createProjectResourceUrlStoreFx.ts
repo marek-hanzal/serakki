@@ -1,102 +1,165 @@
-import { Effect } from "effect";
+import { Effect, Exit, Scope } from "effect";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import type { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 
 export namespace createProjectResourceUrlStoreFx {
+	export interface Props {
+		readonly registry: AtomRegistry.AtomRegistry;
+		readonly initialProject: ProjectPayloadSchema.Type;
+	}
+
+	export interface Receipt {
+		readonly url: string;
+		readonly version: string;
+	}
+
 	export interface Output {
 		readonly readFn: (resourceUid: string) => string | undefined;
+		readonly readSnapshotFn: () => ReadonlyMap<string, Receipt>;
 		readonly subscribeFn: (resourceUid: string, listenerFn: () => void) => () => void;
-		readonly syncFn: (
-			resources: ProjectPayloadSchema.Type["resources"],
-			session: ProjectResourceUrls.Session,
-		) => void;
-		readonly disposeFn: () => void;
+		readonly mountFx: Effect.Effect<void, never, Scope.Scope | ProjectResourceUrls>;
 	}
 }
 
-/** One project URL projection; leases and versions remain owned by its resource session. */
-export const createProjectResourceUrlStoreFx = (projectId: string) =>
+interface MountedResourceUrls {
+	readonly scope: Scope.Closeable;
+	readonly resourceUrls: ProjectResourceUrls;
+	admission?: {
+		readonly resources: ProjectPayloadSchema.Type["resources"];
+		readonly session: ProjectResourceUrls.Session;
+	};
+}
+
+/** Acquired URL receipts are local; resource descriptors always come from the canonical Atom. */
+export const createProjectResourceUrlStoreFx = ({
+	registry,
+	initialProject,
+}: createProjectResourceUrlStoreFx.Props) =>
 	Effect.sync((): createProjectResourceUrlStoreFx.Output => {
-		let resourcesById = new Map<string, ProjectResourceSchema.Type>();
-		const urls = new Map<
+		const projectAtom = EditorProjectAtom(initialProject.projectId);
+		let snapshot: Exit.Exit<ReadonlyMap<string, createProjectResourceUrlStoreFx.Receipt>> =
+			Exit.succeed(new Map());
+		const listenersById = new Map<
 			string,
-			{
-				readonly url: string;
-				readonly version: string;
-			}
+			Set<{
+				readonly notifyFn: () => void;
+			}>
 		>();
-		let session: ProjectResourceUrls.Session | undefined;
-		const listenersById = new Map<string, Set<() => void>>();
-		const createUrlFn = (resource: ProjectResourceSchema.Type) => {
-			if (session === undefined) return;
-			const url = session.readUrlFn({
-				projectId,
-				resourceUid: resource.uid,
-				version: resource.version,
+		let mounted: MountedResourceUrls | undefined;
+		const reconcileFx = (
+			owner: MountedResourceUrls,
+			urls: ReadonlyMap<string, createProjectResourceUrlStoreFx.Receipt>,
+		) =>
+			Effect.gen(function* () {
+				const resources = (registry.get(projectAtom) ?? initialProject).resources;
+				const nextUrls = new Map(urls);
+				let changed = false;
+				for (const resourceUid of listenersById.keys()) {
+					const resource = resources.find((entry) => entry.uid === resourceUid);
+					const previous = urls.get(resourceUid);
+					if (resource === undefined) {
+						if (previous === undefined) continue;
+						nextUrls.delete(resourceUid);
+					} else {
+						if (previous?.version === resource.version) continue;
+						if (owner.admission?.resources !== resources) {
+							const scope = yield* Scope.fork(owner.scope);
+							const session = yield* owner.resourceUrls.openSessionFx.pipe(
+								Effect.provideService(Scope.Scope, scope),
+								Effect.onError((cause) =>
+									Scope.close(scope, Exit.failCause(cause)),
+								),
+							);
+							// Admission pins this exact source snapshot. Older sessions retain URLs
+							// still used by the DOM until the provider itself retires.
+							owner.admission = {
+								resources,
+								session,
+							};
+						}
+						const url = owner.admission.session.readUrlFn({
+							projectId: initialProject.projectId,
+							resourceUid,
+							version: resource.version,
+						});
+						nextUrls.set(resourceUid, {
+							url,
+							version: resource.version,
+						});
+					}
+					changed = true;
+				}
+				return changed ? nextUrls : urls;
 			});
-			urls.set(resource.uid, {
-				url,
-				version: resource.version,
-			});
-			return url;
+		// Native settlement is the only snapshot, including defects raised outside React callbacks.
+		const reconcileFn = (owner: MountedResourceUrls) => {
+			if (mounted !== owner || Exit.isFailure(snapshot)) return;
+			const previous = snapshot.value;
+			const settled = Effect.runSyncExit(reconcileFx(owner, previous));
+			if (Exit.isSuccess(settled) && settled.value === previous) return;
+			snapshot = settled;
+			const changedListeners = new Set<() => void>();
+			for (const [resourceUid, listeners] of listenersById) {
+				if (
+					Exit.isSuccess(settled) &&
+					previous.get(resourceUid) === settled.value.get(resourceUid)
+				)
+					continue;
+				for (const listener of listeners) changedListeners.add(listener.notifyFn);
+			}
+			for (const listenerFn of changedListeners) listenerFn();
+		};
+		const readSnapshotFn = () => {
+			if (Exit.isFailure(snapshot)) throw snapshot.cause;
+			return snapshot.value;
 		};
 		return {
-			readFn: (resourceUid) => urls.get(resourceUid)?.url,
+			readFn: (resourceUid) => readSnapshotFn().get(resourceUid)?.url,
+			readSnapshotFn,
 			subscribeFn: (resourceUid, listenerFn) => {
 				let listeners = listenersById.get(resourceUid);
 				if (listeners === undefined) {
 					listeners = new Set();
 					listenersById.set(resourceUid, listeners);
 				}
-				listeners.add(listenerFn);
-				if (!urls.has(resourceUid)) {
-					const resource = resourcesById.get(resourceUid);
-					if (resource !== undefined) createUrlFn(resource);
-				}
+				// Each subscription has its own receipt, including repeated callback identities.
+				const subscription = {
+					notifyFn: listenerFn,
+				};
+				listeners.add(subscription);
+				if (mounted !== undefined) reconcileFn(mounted);
 				return () => {
-					const currentListeners = listenersById.get(resourceUid);
-					currentListeners?.delete(listenerFn);
-					if (currentListeners !== undefined && currentListeners.size > 0) return;
+					listeners.delete(subscription);
+					if (listeners.size > 0 || listenersById.get(resourceUid) !== listeners) return;
 					listenersById.delete(resourceUid);
-					urls.delete(resourceUid);
+					if (Exit.isFailure(snapshot) || !snapshot.value.has(resourceUid)) return;
+					const nextUrls = new Map(snapshot.value);
+					nextUrls.delete(resourceUid);
+					snapshot = Exit.succeed(nextUrls);
 				};
 			},
-			syncFn: (nextResources, nextSession) => {
-				session = nextSession;
-				resourcesById = new Map(
-					nextResources.map((resource) => [
-						resource.uid,
-						resource,
-					]),
+			mountFx: Effect.gen(function* () {
+				const resourceUrls = yield* ProjectResourceUrls;
+				const scope = yield* Scope.make();
+				const owner: MountedResourceUrls = {
+					scope,
+					resourceUrls,
+				};
+				let unsubscribeFn: (() => void) | undefined;
+				yield* Effect.addFinalizer((exit) =>
+					Effect.sync(() => {
+						unsubscribeFn?.();
+						if (mounted !== owner) return;
+						mounted = undefined;
+						listenersById.clear();
+						snapshot = Exit.succeed(new Map());
+					}).pipe(Effect.andThen(Scope.close(scope, exit))),
 				);
-				const changedListeners = new Set<() => void>();
-				for (const [resourceUid, listeners] of listenersById) {
-					const resource = resourcesById.get(resourceUid);
-					const url = urls.get(resourceUid);
-					if (resource === undefined) {
-						if (url === undefined) continue;
-						urls.delete(resourceUid);
-						for (const listenerFn of listeners) changedListeners.add(listenerFn);
-						continue;
-					}
-					if (url === undefined) {
-						createUrlFn(resource);
-						for (const listenerFn of listeners) changedListeners.add(listenerFn);
-						continue;
-					}
-					if (url.version === resource.version) continue;
-					urls.delete(resourceUid);
-					createUrlFn(resource);
-					for (const listenerFn of listeners) changedListeners.add(listenerFn);
-				}
-				for (const listenerFn of changedListeners) listenerFn();
-			},
-			disposeFn: () => {
-				session = undefined;
-				urls.clear();
-				listenersById.clear();
-				resourcesById.clear();
-			},
+				mounted = owner;
+				unsubscribeFn = registry.subscribe(projectAtom, () => reconcileFn(owner));
+				reconcileFn(owner);
+			}).pipe(Effect.uninterruptible),
 		};
 	});

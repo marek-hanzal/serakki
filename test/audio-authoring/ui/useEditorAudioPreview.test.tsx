@@ -1,10 +1,17 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect, Layer } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
 import { act, useMemo } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -13,32 +20,15 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { EditorProjectProvider, useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 
-const state = vi.hoisted(
-	(): {
-		resources: ProjectResourceSchema.Type[];
-		master: number;
-	} => ({
-		resources: [],
-		master: 80,
-	}),
-);
-vi.mock("@effect/atom-react", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@effect/atom-react")>()),
-	useAtomValue: () => ({
-		master: state.master,
-	}),
-}));
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
-	useEditorProject: () => ({
-		resources: state.resources,
-		projectId: "preview-project",
-	}),
-}));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 let root: Root | undefined;
+let registry: AtomRegistry.AtomRegistry;
+let loaded: ProjectPayloadSchema.Type;
 let preview: useEditorAudioPreview.Output;
 const resourceFn = (
 	uid: string,
@@ -59,13 +49,12 @@ const urlFn = (resourceUid: string, version = "1") =>
 		version,
 	});
 const Probe = ({ type }: { type: "music" | "sfx" }) => {
+	const { resources } = useEditorProject();
 	const resourceUids = useMemo(
 		() =>
-			state.resources
-				.filter((resource) => resource.type === type)
-				.map((resource) => resource.uid),
+			resources.filter((resource) => resource.type === type).map((resource) => resource.uid),
 		[
-			state.resources,
+			resources,
 			type,
 		],
 	);
@@ -78,10 +67,23 @@ const Probe = ({ type }: { type: "music" | "sfx" }) => {
 const renderFn = async (type: "music" | "sfx" = "music") =>
 	act(async () =>
 		root?.render(
-			<ProjectResourceUrlProvider>
-				<Probe type={type} />
-			</ProjectResourceUrlProvider>,
+			<RegistryContext.Provider value={registry}>
+				<EditorProjectProvider loaded={loaded}>
+					<ProjectResourceUrlProvider>
+						<Probe type={type} />
+					</ProjectResourceUrlProvider>
+				</EditorProjectProvider>
+			</RegistryContext.Provider>,
 		),
+	);
+const publishResourcesFn = (resources: ProjectPayloadSchema.Type["resources"]) =>
+	act(async () =>
+		registry.set(EditorProjectAtom(loaded.projectId), {
+			project: {
+				...loaded,
+				resources,
+			},
+		}),
 	);
 const playFn = async (uid = "track") => {
 	await act(async () => preview.togglePlaybackFn(uid));
@@ -131,11 +133,29 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 beforeEach(() => {
-	state.master = 80;
-	state.resources = [
-		resourceFn("track"),
-		resourceFn("other"),
-	];
+	registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	registry.set(SoundSettingsAtom, {
+		...defaultSoundSettings,
+		master: 80,
+	});
+	loaded = {
+		projectId: "preview-project",
+		title: "Preview project",
+		revision: 1,
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		config: prepareGameConfigFn(editorTestConfig),
+		resources: [
+			resourceFn("track"),
+			resourceFn("other"),
+		],
+	};
 	AudioStub.instances = [];
 	AudioStub.initialPlayResult = undefined;
 	vi.stubGlobal("Audio", AudioStub);
@@ -146,6 +166,7 @@ beforeEach(() => {
 afterEach(async () => {
 	await act(async () => root?.unmount());
 	root = undefined;
+	registry.dispose();
 	document.body.replaceChildren();
 	vi.unstubAllGlobals();
 });
@@ -211,8 +232,7 @@ describe("Editor audio preview resource ownership", () => {
 			audio.dispatchEvent(new Event("play"));
 		});
 		expect(preview.playbackError).toBeDefined();
-		state.resources = [];
-		await renderFn();
+		await publishResourcesFn([]);
 		expectDisposedFn(audio);
 		expectResetFn();
 		await act(async () => {
@@ -226,17 +246,19 @@ describe("Editor audio preview resource ownership", () => {
 	});
 
 	it("retires a replaced SFX version and lazily uses the new URL on explicit play", async () => {
-		state.resources = [
-			resourceFn("track", "1", "sfx"),
-		];
+		loaded = {
+			...loaded,
+			resources: [
+				resourceFn("track", "1", "sfx"),
+			],
+		};
 		await renderFn("sfx");
 		await act(async () => preview.setVolumeFn(30));
 		const first = await playFn();
 		expect(first.src).toBe(urlFn("track"));
-		state.resources = [
+		await publishResourcesFn([
 			resourceFn("track", "2", "sfx"),
-		];
-		await renderFn("sfx");
+		]);
 		expectDisposedFn(first);
 		expectResetFn();
 		expect(AudioStub.instances).toHaveLength(1);
@@ -255,18 +277,16 @@ describe("Editor audio preview resource ownership", () => {
 	it("keeps an unchanged active URL across catalog publications and unrelated resource changes", async () => {
 		await renderFn();
 		const audio = await playFn();
-		state.resources = [
-			...state.resources.map((resource) => ({
+		await publishResourcesFn([
+			...loaded.resources.map((resource) => ({
 				...resource,
 				title: "Renamed",
 			})),
 			resourceFn("new"),
-		];
-		await renderFn();
-		state.resources = [
+		]);
+		await publishResourcesFn([
 			resourceFn("track"),
-		];
-		await renderFn();
+		]);
 		expect(AudioStub.instances).toHaveLength(1);
 		expect(audio.pause).not.toHaveBeenCalled();
 		expect(audio.play).toHaveBeenCalledTimes(1);
