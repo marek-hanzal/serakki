@@ -9,7 +9,6 @@ import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNaviga
 import { useEditorItemSpotlightController } from "~/authoring-shell/ui/useEditorItemSpotlightController";
 import { useEditorShellCommands } from "~/authoring-shell/ui/useEditorShellCommands";
 import { useEditorWorkspaceShortcuts } from "~/authoring-shell/ui/useEditorWorkspaceShortcuts";
-import { useEditorWorkspaceTransition } from "~/authoring-shell/ui/useEditorWorkspaceTransition";
 
 const EditorShellExitContext = createContext<useEditorShellCommands.Output["exit"] | undefined>(
 	undefined,
@@ -25,12 +24,9 @@ export const useEditorShellExit = (): useEditorShellCommands.Output["exit"] => {
 /** Keeps editor-wide navigation stable while child tools replace only the content surface. */
 export const EditorShell = ({ children }: PropsWithChildren) => {
 	const project = useEditorProject();
-	const activeWorkspace = useEditorActiveWorkspace(project.projectId);
+	const { activeWorkspace, transitioningWorkspace } = useEditorActiveWorkspace(project.projectId);
 	const navigationBlocker = useEditorNavigationBlocker();
 	const commands = useEditorShellCommands({
-		projectId: project.projectId,
-	});
-	const transition = useEditorWorkspaceTransition({
 		projectId: project.projectId,
 	});
 	const shortcutsEnabled =
@@ -63,7 +59,7 @@ export const EditorShell = ({ children }: PropsWithChildren) => {
 					refreshDisabled={commands.refresh.disabled}
 					refreshPending={commands.refresh.pending}
 					refreshTooltip={commands.refresh.tooltip}
-					transitioningWorkspace={transition.workspace}
+					transitioningWorkspace={transitioningWorkspace}
 				/>
 				<main
 					className="min-h-0 min-w-0 overflow-hidden bg-[var(--ak-editor-background)]"

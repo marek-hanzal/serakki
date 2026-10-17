@@ -135,7 +135,7 @@ const ActiveWorkspaceProbe = () =>
 		{
 			"data-ui": "ActiveWorkspaceProbe",
 		},
-		useEditorActiveWorkspace("editor-test"),
+		useEditorActiveWorkspace("editor-test").activeWorkspace,
 	);
 
 const OuterBackProbe = () => {
@@ -377,6 +377,8 @@ describe("EditorShell", () => {
 				},
 			});
 		});
+		expect(readActiveWorkspace(container)).toBe("project");
+		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("true");
 		let artworkNavigation!: Promise<void>;
 		await act(async () => {
 			artworkNavigation = router.navigate({
@@ -388,6 +390,8 @@ describe("EditorShell", () => {
 		});
 
 		expect(readActiveWorkspace(container)).toBe("artwork");
+		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
+		expect(readLink(container, "artwork").getAttribute("data-ui-transitioning")).toBe("true");
 		await act(async () => {
 			artwork.resolve();
 			await artworkNavigation;
@@ -396,6 +400,7 @@ describe("EditorShell", () => {
 		});
 		expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/artwork");
 		expect(readActiveWorkspace(container)).toBe("artwork");
+		expect(readLink(container, "artwork").getAttribute("data-ui-transitioning")).toBe("false");
 	});
 
 	it("keeps Close usable after refresh rejects while exit is waiting for writes", async () => {
@@ -487,11 +492,14 @@ describe("EditorShell", () => {
 			dirty: true,
 		});
 		const { container, owner } = await renderRouter(router);
+		const acceptedWorkspace = readActiveWorkspace(container);
 		await act(async () => {
 			readLink(container, "project").click();
 			await Promise.resolve();
 		});
 		await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
+		expect(readActiveWorkspace(container)).toBe(acceptedWorkspace);
+		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
 		await act(async () => owner.decideFn("cancel"));
 
 		expect(router.state.location.pathname).toBe(

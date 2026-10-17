@@ -1,5 +1,10 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useMatchRoute } from "@tanstack/react-router";
+import {
+	type ParsedLocation,
+	resolvePath,
+	useRouter,
+	useRouterState,
+} from "@tanstack/react-router";
 import {
 	Boxes,
 	PanelsTopLeft,
@@ -108,25 +113,41 @@ export const EditorWorkspaceRoutes = [
 
 export type EditorWorkspaceId = (typeof EditorWorkspaceRoutes)[number]["id"];
 
+export namespace useEditorActiveWorkspace {
+	export interface Output {
+		readonly activeWorkspace: EditorWorkspaceId | undefined;
+		readonly transitioningWorkspace: EditorWorkspaceId | undefined;
+	}
+}
+
 /** Projects accepted pending navigation over the currently committed editor workspace. */
-export const useEditorActiveWorkspace = (projectId: string): EditorWorkspaceId | undefined => {
+export const useEditorActiveWorkspace = (projectId: string): useEditorActiveWorkspace.Output => {
 	const studioEntry = useStudioEntry();
-
-	const matchRouteFn = useMatchRoute();
-	const readWorkspaceFn = (pending: boolean) =>
-		EditorWorkspaceRoutes.find(
-			({ matchTo }) =>
-				matchRouteFn({
-					from: studioEntry,
-					fuzzy: true,
-					includeSearch: false,
-					params: {
-						projectId,
-					},
-					pending,
-					to: matchTo,
-				}) !== false,
+	const router = useRouter();
+	const readWorkspaceFn = (location: ParsedLocation) => {
+		// Native parsed matches preserve the project's custom route-ID decoding.
+		const matches = router.matchRoutes(location);
+		return EditorWorkspaceRoutes.find(({ matchTo }) =>
+			matches.some(
+				(match) =>
+					match.routeId === resolvePath(studioEntry, matchTo) &&
+					"projectId" in match.params &&
+					match.params.projectId === projectId,
+			),
 		)?.id;
+	};
 
-	return readWorkspaceFn(true) ?? readWorkspaceFn(false);
+	return useRouterState({
+		select: (state) => {
+			// Presented matches can still belong to the old workspace while a loader waits.
+			const transitioningWorkspace =
+				state.status === "pending" ? readWorkspaceFn(state.location) : undefined;
+			return {
+				activeWorkspace:
+					transitioningWorkspace ??
+					readWorkspaceFn(state.resolvedLocation ?? state.location),
+				transitioningWorkspace,
+			};
+		},
+	});
 };
