@@ -71,13 +71,16 @@ it("binds exact account, object operation and listing pagination into expiring U
 	expect(url.searchParams.get("prefix")).toBe("alice/editor/projects/");
 	expect(url.searchParams.get("continuation-token")).toBe("opaque+/=");
 	expect(url.searchParams.get("list-type")).toBe("2");
+	expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
+	expect(page.method).toBe("GET");
 	const sibling = await Effect.runPromise(
 		signer.signFx("alice-other", {
 			action: "list",
-			path: "",
+			path: "editor/projects/",
+			continuationToken: "opaque+/=",
 		}),
 	);
-	expect(new URL(sibling.url).searchParams.get("prefix")).toBe("alice-other/");
+	expect(new URL(sibling.url).searchParams.get("prefix")).toBe("alice-other/editor/projects/");
 	expect(new URL(sibling.url).searchParams.get("X-Amz-Signature")).not.toBe(
 		url.searchParams.get("X-Amz-Signature"),
 	);
@@ -228,7 +231,7 @@ it("reuses exact Game objects and project snapshots for an hour without binding 
 	}
 });
 
-it("binds reusable project snapshot grants to exact account, path, method and Content-Type while lists stay short-lived", async () => {
+it("binds project snapshots to account, method and Content-Type while non-catalog lists stay short-lived", async () => {
 	const signer = await createSignerFn();
 	const path = "editor/projects/a/project.json";
 	const signatures = new Set<string>();
@@ -274,7 +277,9 @@ it("binds reusable project snapshot grants to exact account, path, method and Co
 	for (const prefix of [
 		path,
 		"editor/projects/a/",
-		"editor/projects/",
+		"editor/projects",
+		"editor/projects-other/",
+		"editor/",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {

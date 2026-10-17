@@ -89,7 +89,8 @@ it("reads paginated S3 inventory directly and retains relative desktop paths and
 		);
 	});
 	const { fileSystem, signingFetchFn } = await createFixtureFn(dataFetchFn);
-	expect(await Effect.runPromise(fileSystem.listFx("editor/projects/"))).toEqual([
+	const inventory = await Effect.runPromise(fileSystem.listFx("editor/projects/"));
+	expect(inventory).toEqual([
 		{
 			path: "editor/projects/a/Žába & me.json",
 			size: 3,
@@ -103,6 +104,8 @@ it("reads paginated S3 inventory directly and retains relative desktop paths and
 			etag: '"game"',
 		},
 	]);
+	expect(await Effect.runPromise(fileSystem.listFx("editor/projects/"))).toEqual(inventory);
+	expect(dataFetchFn).toHaveBeenCalledTimes(4);
 	expect(signingFetchFn.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
 		{
 			action: "list",

@@ -57,7 +57,7 @@ it.effect(
 );
 
 it.effect(
-	"keeps media size-bound, listing grants uncached and snapshot Content-Type separate",
+	"keeps media size-bound, per-project listing grants uncached and snapshot Content-Type separate",
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
@@ -91,6 +91,49 @@ it.effect(
 						([url]) => new URL(String(url)).searchParams.get("X-Amz-Expires") === "300",
 					),
 			).toBe(true);
+		}),
+);
+
+it.effect(
+	"reuses the project catalog grant while fetching fresh contents and renews before expiry",
+	() =>
+		Effect.gen(function* () {
+			const fixture = yield* createGameGrantFixtureFx();
+			const prefix = "editor/projects/";
+			fixture.objects.set(path, {
+				bytes: Uint8Array.of(1),
+				modifiedAtMs: 0,
+			});
+			expect((yield* fixture.files.listFx(prefix)).map(({ path }) => path)).toEqual([
+				path,
+			]);
+			fixture.objects.delete(path);
+			const replacement = `${prefix}project-two/project.json`;
+			fixture.objects.set(replacement, {
+				bytes: Uint8Array.of(2, 3),
+				modifiedAtMs: 1000,
+			});
+			expect(yield* fixture.files.listFx(prefix)).toEqual([
+				{
+					path: replacement,
+					size: 2,
+					modifiedAtMs: 1000,
+				},
+			]);
+			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
+			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
+			const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
+			expect(String(fixture.dataFetchFn.mock.calls[1]?.[0])).toBe(originalUrl);
+			expect(new URL(originalUrl).searchParams.get("X-Amz-Expires")).toBe("3600");
+			for (const [, init] of fixture.dataFetchFn.mock.calls) {
+				expect(init?.cache).toBe("no-store");
+				expect(init?.credentials).toBe("omit");
+			}
+			yield* TestClock.adjust(3_481_000);
+			yield* fixture.files.listFx(prefix);
+			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
+			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(3);
+			expect(String(fixture.dataFetchFn.mock.calls[2]?.[0])).not.toBe(originalUrl);
 		}),
 );
 

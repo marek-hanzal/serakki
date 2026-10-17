@@ -9,14 +9,15 @@ const preferences = [
 	"launcher.last-package.json",
 ];
 
-/** Fixed Game objects, save inventories and exact authoring snapshots receive reusable grants. */
+/** Fixed Game objects, save inventories, the project catalog and exact snapshots receive reusable grants. */
 export const isReusableUserFileRequestFn = (request: {
 	readonly path: string;
 	readonly action: string;
 }): boolean => {
 	const [root, directory, name, file, ...rest] = request.path.split("/");
 	if (rest.length !== 0) return false;
-	if (root === "editor")
+	if (root === "editor") {
+		if (request.action === "list") return request.path === "editor/projects/";
 		return (
 			directory === "projects" &&
 			name !== "" &&
@@ -29,6 +30,7 @@ export const isReusableUserFileRequestFn = (request: {
 				"remove",
 			].includes(request.action)
 		);
+	}
 	if (root !== "game") return false;
 	if (request.action === "list")
 		return directory === "saves" && name !== "" && name !== undefined && file === "";
