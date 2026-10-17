@@ -14,11 +14,16 @@ import {
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { useResourceUrls } from "~/authoring-session/ui/ResourceUrlSession";
+import { createMediaElementSourcesFx } from "~/resource-delivery/fx/createMediaElementSourcesFx";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 interface ActiveAudio {
 	readonly audio: HTMLAudioElement;
 	readonly resourceUid: string;
-	readonly url: string;
+	readonly url: MediaUrl;
+	readonly playFn: () => Promise<void>;
+	readonly pauseFn: () => void;
+	readonly readPlayingIntentFn: () => boolean;
 	readonly subscribeFn: (notifyFn: () => void) => () => void;
 	readonly seekFx: (progress: number) => Effect.Effect<void>;
 	readonly disposeFx: Effect.Effect<void>;
@@ -46,17 +51,30 @@ const createActiveAudioFx = Effect.fn("createEditorPreviewAudioFx")(function* ({
 	url,
 	volume,
 	initialProgress,
+	onFailureFn,
 }: {
 	readonly resourceUid: string;
-	readonly url: string;
+	readonly url: MediaUrl;
 	readonly volume: number;
 	readonly initialProgress?: number;
+	readonly onFailureFn: () => void;
 }) {
+	const media = typeof url === "string" ? undefined : yield* createMediaElementSourcesFx();
 	return yield* Effect.sync((): ActiveAudio => {
-		const audio = new Audio(url);
+		const audio = new Audio(typeof url === "string" ? url : undefined);
 		audio.volume = volume;
 		const listeners = new Set<() => void>();
 		let pendingProgress = initialProgress;
+		let loading: Promise<void> | undefined;
+		let pendingPlay = false;
+		let playRevision = 0;
+		let disposed = false;
+		const failedFn = () => {
+			loading = undefined;
+			pendingPlay = false;
+			media?.clearFn(audio);
+			onFailureFn();
+		};
 		const notifyFn = () => {
 			if (
 				pendingProgress !== undefined &&
@@ -65,7 +83,8 @@ const createActiveAudioFx = Effect.fn("createEditorPreviewAudioFx")(function* ({
 			) {
 				const progress = pendingProgress;
 				pendingProgress = undefined;
-				audio.currentTime = audio.duration * progress;
+				if (media === undefined) audio.currentTime = audio.duration * progress;
+				else media.seekFn(audio, audio.duration * progress);
 			}
 			for (const listenerFn of listeners) listenerFn();
 		};
@@ -75,6 +94,28 @@ const createActiveAudioFx = Effect.fn("createEditorPreviewAudioFx")(function* ({
 			audio,
 			resourceUid,
 			url,
+			playFn: () => {
+				if (media === undefined) return audio.play();
+				// Before the first grant resolves, no native play exists to carry this pending command.
+				pendingPlay = true;
+				const revision = ++playRevision;
+				loading ??= media.loadFn(audio, url, failedFn);
+				return loading.then(() => {
+					if (disposed || revision !== playRevision) return;
+					pendingPlay = false;
+					return media.playFn(audio);
+				});
+			},
+			pauseFn: () => {
+				pendingPlay = false;
+				playRevision += 1;
+				if (media === undefined) audio.pause();
+				else media.pauseFn(audio);
+			},
+			readPlayingIntentFn: () => {
+				if (media === undefined) return !audio.paused;
+				return pendingPlay || (media.readPlayingIntentFn(audio) && !audio.ended);
+			},
 			subscribeFn: (notifyFn) => {
 				listeners.add(notifyFn);
 				return () => {
@@ -83,17 +124,28 @@ const createActiveAudioFx = Effect.fn("createEditorPreviewAudioFx")(function* ({
 			},
 			seekFx: (progress) =>
 				Effect.sync(() => {
-					if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-					pendingProgress = undefined;
-					audio.currentTime = audio.duration * progress;
+					if (
+						media === undefined &&
+						(!Number.isFinite(audio.duration) || audio.duration <= 0)
+					)
+						return;
+					pendingProgress = progress;
 					notifyFn();
 				}),
-			disposeFx: Effect.sync(() => {
-				for (const event of mediaEvents) audio.removeEventListener(event, notifyFn);
-				listeners.clear();
-				audio.pause();
-				audio.removeAttribute("src");
-				audio.load();
+			disposeFx: Effect.gen(function* () {
+				yield* Effect.sync(() => {
+					disposed = true;
+					pendingPlay = false;
+					playRevision += 1;
+					for (const event of mediaEvents) audio.removeEventListener(event, notifyFn);
+					listeners.clear();
+				});
+				yield* media?.closeFx ?? Effect.void;
+				yield* Effect.sync(() => {
+					audio.pause();
+					audio.removeAttribute("src");
+					audio.load();
+				});
 			}),
 		});
 	});
@@ -205,8 +257,9 @@ export const useEditorAudioPreview = ({
 		};
 		return () => {
 			const audio = active?.audio;
-			const failed = audio !== undefined && audio.error !== null;
-			const playing = audio !== undefined && !audio.paused && !audio.ended && !failed;
+			const nativeFailure = audio !== undefined && audio.error !== null;
+			const failed = nativeFailure && typeof active?.url === "string";
+			const playing = audio !== undefined && !audio.paused && !audio.ended && !nativeFailure;
 			const progress =
 				audio !== undefined && Number.isFinite(audio.duration) && audio.duration > 0
 					? Math.max(0, Math.min(1, audio.currentTime / audio.duration))
@@ -238,11 +291,11 @@ export const useEditorAudioPreview = ({
 	const resourceLabel = type === "music" ? "Music" : "SFX";
 	const playAudioFn = (active: ActiveAudio) => {
 		const generation = ++playbackGenerationRef.current;
-		void active.audio.play().catch((cause) => {
+		void active.playFn().catch((cause) => {
 			// Only this still-owned play attempt may settle; pause/resume/retirement supersede it.
 			if (owner.value.active !== active || playbackGenerationRef.current !== generation)
 				return;
-			active.audio.pause();
+			active.pauseFn();
 			owner.set({
 				...owner.value,
 				playbackError: String(cause),
@@ -259,12 +312,21 @@ export const useEditorAudioPreview = ({
 			return;
 		}
 		disposeActiveFn();
-		const active = RendererRuntime.runSync(
+		const active: ActiveAudio = RendererRuntime.runSync(
 			createActiveAudioFx({
 				resourceUid,
 				url,
 				volume: (owner.value.volume / 100) * (registry.get(SoundSettingsAtom).master / 100),
 				initialProgress,
+				onFailureFn: () => {
+					if (owner.value.active !== active) return;
+					playbackGenerationRef.current += 1;
+					active.pauseFn();
+					owner.set({
+						...owner.value,
+						playbackError: `${resourceLabel} ${resourceUid} could not be played.`,
+					});
+				},
 			}),
 		);
 		owner.set({
@@ -285,10 +347,10 @@ export const useEditorAudioPreview = ({
 			startPlaybackFn(resourceUid);
 			return;
 		}
-		if (active.audio.paused) playAudioFn(active);
+		if (!active.readPlayingIntentFn()) playAudioFn(active);
 		else {
 			playbackGenerationRef.current += 1;
-			active.audio.pause();
+			active.pauseFn();
 		}
 	};
 	const seekPlaybackFn = (resourceUid: string, nextProgress: number) => {

@@ -3,6 +3,7 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 export namespace createProjectResourceUrlStoreFx {
 	export interface Props {
@@ -11,12 +12,12 @@ export namespace createProjectResourceUrlStoreFx {
 	}
 
 	export interface Receipt {
-		readonly url: string;
+		readonly url: MediaUrl;
 		readonly version: string;
 	}
 
 	export interface Output {
-		readonly readFn: (resourceUid: string) => string | undefined;
+		readonly readFn: (resourceUid: string) => MediaUrl | undefined;
 		readonly readSnapshotFn: () => ReadonlyMap<string, Receipt>;
 		readonly subscribeFn: (resourceUid: string, listenerFn: () => void) => () => void;
 		readonly mountFx: Effect.Effect<void, never, Scope.Scope | ProjectResourceUrls>;

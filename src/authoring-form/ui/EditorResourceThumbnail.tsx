@@ -1,3 +1,5 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { AudioLines, ImageOff } from "lucide-react";
@@ -23,22 +25,23 @@ export const EditorResourceThumbnail = ({
 	const resource = project.resources.find(({ uid }) => uid === resourceUid);
 	const audio = resource?.type === "music" || resource?.type === "sfx";
 	const url = useResourceUrl(audio ? undefined : resourceUid);
-	const [failedUrl, setFailedUrlFn] = useState<string>();
+	const [failedUrlKey, setFailedUrlKeyFn] = useState<string>();
+	const urlKey = url === undefined ? undefined : readMediaUrlKeyFn(url);
 	let preview: ReactNode;
 	if (audio) {
 		preview = <AudioLines className="size-5 text-muted" />;
-	} else if (url === undefined || failedUrl === url) {
+	} else if (url === undefined || failedUrlKey === urlKey) {
 		preview = (
 			<ImageOff className={size === "input" ? "size-4 text-subtle" : "size-6 text-subtle"} />
 		);
 	} else {
 		preview = (
-			<img
+			<MediaImage
 				src={url}
 				alt=""
 				className="size-full object-contain"
 				draggable={false}
-				onError={() => setFailedUrlFn(url)}
+				onFailureFn={() => setFailedUrlKeyFn(urlKey)}
 			/>
 		);
 	}

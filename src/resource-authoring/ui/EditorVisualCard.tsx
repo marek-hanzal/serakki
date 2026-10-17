@@ -1,3 +1,4 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Image as ImageIcon } from "lucide-react";
@@ -68,7 +69,7 @@ export const EditorVisualCard = ({
 					{url === undefined ? (
 						<ImageIcon className="size-8 text-subtle" />
 					) : (
-						<img
+						<MediaImage
 							src={url}
 							alt=""
 							className="absolute inset-0 size-full object-contain"

@@ -22,6 +22,8 @@ import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHtt
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -81,8 +83,10 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 
-const UrlProbe = ({ resourceUid }: { readonly resourceUid: string }) =>
-	createElement("output", null, useResourceUrl(resourceUid));
+const UrlProbe = ({ resourceUid }: { readonly resourceUid: string }) => {
+	const url = useResourceUrl(resourceUid);
+	return createElement("output", null, url === undefined ? undefined : readMediaUrlKeyFn(url));
+};
 const UrlMapProbe = ({ resourceUids }: { readonly resourceUids: ReadonlyArray<string> }) =>
 	createElement(
 		"output",
@@ -284,11 +288,15 @@ describe("ProjectResourceUrlProvider", () => {
 				resourceFn("overlay"),
 			]),
 		);
-		const seen: Array<string | undefined> = [];
+		const seen: Array<MediaUrl | undefined> = [];
 		const Probe = ({ uid }: { readonly uid: string | undefined }) => {
 			const url = useResourceUrl(uid);
 			seen.push(url);
-			return createElement("output", null, url);
+			return createElement(
+				"output",
+				null,
+				url === undefined ? undefined : readMediaUrlKeyFn(url),
+			);
 		};
 		await act(async () =>
 			renderFn(
@@ -329,7 +337,7 @@ describe("ProjectResourceUrlProvider", () => {
 		const requestedIds = [
 			"overlay",
 		];
-		const seen: ReadonlyMap<string, string>[] = [];
+		const seen: ReadonlyMap<string, MediaUrl>[] = [];
 		const Probe = () => {
 			seen.push(useResourceUrls(requestedIds));
 			return null;

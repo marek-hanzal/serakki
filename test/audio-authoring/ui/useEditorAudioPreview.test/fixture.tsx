@@ -22,6 +22,7 @@ import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSe
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectProvider, useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -29,6 +30,15 @@ let root: Root | undefined;
 export let registry: AtomRegistry.AtomRegistry;
 export let loaded: ProjectPayloadSchema.Type;
 export let preview: useEditorAudioPreview.Output;
+const mediaUrls = new Map<string, MediaUrl>();
+const mediaKeyFn = (resourceUid: string, version: string) =>
+	JSON.stringify([
+		resourceUid,
+		version,
+	]);
+export const setMediaUrlFn = (resourceUid: string, url: MediaUrl, version = "1") => {
+	mediaUrls.set(mediaKeyFn(resourceUid, version), url);
+};
 export const resourceFn = (
 	uid: string,
 	version = "1",
@@ -93,8 +103,20 @@ beforeAll(() => {
 		RendererRuntime.installFx(
 			Layer.effect(
 				ProjectResourceUrls,
-				createHttpProjectResourceUrlsFx({
-					baseUrl: "http://localhost/api",
+				Effect.gen(function* () {
+					const local = yield* createHttpProjectResourceUrlsFx({
+						baseUrl: "http://localhost/api",
+					});
+					return {
+						openSessionFx: local.openSessionFx.pipe(
+							Effect.map((session) => ({
+								readUrlFn: (identity: ProjectResourceUrls.Identity) =>
+									mediaUrls.get(
+										mediaKeyFn(identity.resourceUid, identity.version),
+									) ?? session.readUrlFn(identity),
+							})),
+						),
+					} satisfies ProjectResourceUrls;
 				}),
 			),
 		),
@@ -103,6 +125,7 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 
 beforeEach(() => {
+	mediaUrls.clear();
 	registry = AtomRegistry.make({
 		scheduleTask,
 	});

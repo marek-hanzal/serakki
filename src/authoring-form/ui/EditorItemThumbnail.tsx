@@ -1,3 +1,4 @@
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
@@ -108,8 +109,8 @@ export const EditorItemThumbnail = ({
 	const foregroundUrl = useResourceUrl(resourceUids[1]);
 	const [failedImageKey, setFailedImageKeyFn] = useState<string>();
 	const imageKey = JSON.stringify([
-		backgroundUrl,
-		foregroundUrl,
+		backgroundUrl === undefined ? undefined : readMediaUrlKeyFn(backgroundUrl),
+		foregroundUrl === undefined ? undefined : readMediaUrlKeyFn(foregroundUrl),
 	]);
 	const ready =
 		backgroundUrl !== undefined &&

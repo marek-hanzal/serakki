@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchema";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import type { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 export namespace createMemoryProjectResourceUrlsFx {
 	export interface Props {
@@ -14,7 +15,7 @@ export namespace createMemoryProjectResourceUrlsFx {
 }
 
 interface ResourceUrlLease {
-	readonly url: string;
+	readonly url: MediaUrl;
 	readonly owned: boolean;
 	consumers: number;
 }
@@ -65,7 +66,7 @@ export const createMemoryProjectResourceUrlsFx = Effect.fn("createMemoryProjectR
 							if (lease === undefined) {
 								const owned = "resource" in source;
 								const url = owned ? createObjectUrlFn(source.resource) : source.url;
-								if (url.length === 0)
+								if (typeof url === "string" && url.length === 0)
 									throw new Error(
 										`Memory resource identity ${key} has an empty URL.`,
 									);
@@ -89,7 +90,8 @@ export const createMemoryProjectResourceUrlsFx = Effect.fn("createMemoryProjectR
 								lease.consumers -= 1;
 								if (lease.consumers !== 0) continue;
 								urls.delete(key);
-								if (lease.owned) revokeObjectUrlFn(lease.url);
+								if (lease.owned && typeof lease.url === "string")
+									revokeObjectUrlFn(lease.url);
 							}
 							leased.clear();
 							sources.clear();

@@ -10,11 +10,12 @@ import {
 import type { createProjectResourceUrlStoreFx } from "~/authoring-session/fx/createProjectResourceUrlStoreFx";
 import { useProjectResourceUrlStore } from "~/authoring-session/ui/useProjectResourceUrlStore";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 const ResourceUrlContext = createContext<createProjectResourceUrlStoreFx.Output | undefined>(
 	undefined,
 );
-const emptyResourceUrls: ReadonlyMap<string, string> = new Map();
+const emptyResourceUrls: ReadonlyMap<string, MediaUrl> = new Map();
 
 const ResourceUrlProvider = ({
 	children,
@@ -89,7 +90,7 @@ export const useResourceUrls = (resourceUids: ReadonlyArray<string>) => {
 		let snapshot = emptyResourceUrls;
 		return () => {
 			const receipts = store?.readSnapshotFn();
-			const urls = new Map<string, string>();
+			const urls = new Map<string, MediaUrl>();
 			for (const resourceUid of requestedIds) {
 				const url = receipts?.get(resourceUid)?.url;
 				if (url !== undefined) urls.set(resourceUid, url);

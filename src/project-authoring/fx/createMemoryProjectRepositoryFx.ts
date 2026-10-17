@@ -238,8 +238,16 @@ const admitMemorySeedsFx = Effect.fn("admitMemoryEditorSeedsFx")(function* ({
 			const admittedSource = yield* Effect.try({
 				try: () => {
 					if ("url" in source) {
-						if (typeof source.url !== "string" || source.url.length === 0)
-							throw new Error("A memory resource URL must be non-empty.");
+						if (
+							typeof source.url === "string"
+								? source.url.length === 0
+								: source.url === null ||
+									source.url.key.length === 0 ||
+									typeof source.url.useFx !== "function"
+						)
+							throw new Error(
+								"A memory resource requires a media URL or read capability.",
+							);
 						return {
 							url: source.url,
 						};

@@ -1,3 +1,4 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -142,11 +143,13 @@ export const EditorVisualEdit = ({
 					}
 				>
 					{replacementCapability?.replaceResourceFx === undefined ? (
-						<img
-							src={controller.currentUrl}
-							className="max-h-64 object-contain"
-							alt=""
-						/>
+						controller.currentUrl !== undefined && (
+							<MediaImage
+								src={controller.currentUrl}
+								className="max-h-64 object-contain"
+								alt=""
+							/>
+						)
 					) : (
 						<EditorVisualDropZone
 							dataUi={artwork ? "EditorArtworkImageDropZone" : "EditorImageDropZone"}

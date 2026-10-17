@@ -24,6 +24,10 @@ Current users:
   [Remote filesystem](../remote-filesystem/fx/createRemoteFileSystemFx.ts) checks
   through this capability immediately before each actual transfer, including
   transfers delayed behind another batch's acquisition or cooldown.
+- [Studio media access](../user-data/fx/createUserDataMediaAccessFx.ts) shares one
+  account-directory CDN grant across stored Editor media for the active document.
+  Exact account/path/version media keys remain independent of renewed URLs;
+  imported blob previews and desktop filesystem URLs keep their existing lifecycle.
 - [Game media access](../game-catalog/fx/createGameMediaAccessFx.ts) shares project grants across catalog icons and loaded Games for one account document.
   [Game media URLs](../game-catalog/fx/createGameMediaUrlsFx.ts) keep the accepted
   immutable media identity separate from a renewable project-directory grant.

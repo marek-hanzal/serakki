@@ -57,6 +57,7 @@ it("shares one live inventory across discovered projects and reads a new invento
 	const repository = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
 	const lists = vi.spyOn(storage.fileSystem, "listFx");
 	const reads = vi.spyOn(storage.fileSystem, "readFx");
+	const mediaUrls = vi.spyOn(storage.fileSystem, "urlFx");
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
 	expect(
 		catalog
@@ -88,6 +89,24 @@ it("shares one live inventory across discovered projects and reads a new invento
 	).toMatchObject({
 		size: hero.bytes.byteLength,
 		version: `${hero.bytes.byteLength}:${hero.modifiedAtMs}:${hero.etag}`,
+	});
+	expect(mediaUrls).toHaveBeenCalledWith(
+		`${alpha}image/hero.avif`,
+		`${hero.bytes.byteLength}:${hero.modifiedAtMs}:${hero.etag}`,
+	);
+	expect(
+		repository
+			.readResourcesFn()
+			.find(
+				({ identity }) => identity.projectId === "alpha" && identity.resourceUid === "hero",
+			)?.source,
+	).toMatchObject({
+		url: {
+			key: JSON.stringify([
+				`${alpha}image/hero.avif`,
+				`${hero.bytes.byteLength}:${hero.modifiedAtMs}:${hero.etag}`,
+			]),
+		},
 	});
 	const gamma = await seedProjectFn(storage.fileSystem, "gamma");
 	const next = await Effect.runPromise(repository.listProjectsFx);

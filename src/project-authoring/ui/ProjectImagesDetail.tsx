@@ -1,3 +1,4 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { CircleHelp } from "lucide-react";
 
@@ -29,7 +30,7 @@ export const ProjectImagesDetail = ({
 				{heroUrl === undefined ? (
 					<span className="font-mono text-sm text-muted">{heroResourceUid}</span>
 				) : (
-					<img
+					<MediaImage
 						className="max-h-[45dvh] w-full max-w-3xl object-contain"
 						src={heroUrl}
 						alt=""

@@ -73,6 +73,7 @@ it("shares one HTTP connection and write authority while resolving media against
 				}),
 			),
 		);
+		if (typeof url !== "string") throw new Error("Desktop must retain its native media URL.");
 		expect(url.startsWith("http://127.0.0.1:33440/api/")).toBe(true);
 		const parsed = new URL(url);
 		expect(JSON.parse(parsed.searchParams.get("projectId")!)).toBe("project-\ud800");

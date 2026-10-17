@@ -4,7 +4,7 @@ export class AudioStub extends EventTarget {
 	static instances: AudioStub[] = [];
 	static initialPlayResult: Promise<void> | undefined;
 	static initialDuration = 10;
-	readonly src: string;
+	src: string;
 	paused = true;
 	ended = false;
 	error: {
@@ -15,11 +15,17 @@ export class AudioStub extends EventTarget {
 	duration = AudioStub.initialDuration;
 	volume = 1;
 	playResult?: Promise<void>;
-	readonly load = vi.fn();
-	readonly removeAttribute = vi.fn();
+	readonly load = vi.fn(() => {
+		this.currentTime = 0;
+		this.paused = true;
+		this.error = null;
+	});
+	readonly removeAttribute = vi.fn((name: string) => {
+		if (name === "src") this.src = "";
+	});
 	readonly playVolumes: number[] = [];
 
-	constructor(src: string) {
+	constructor(src = "") {
 		super();
 		this.src = src;
 		this.playResult = AudioStub.initialPlayResult;

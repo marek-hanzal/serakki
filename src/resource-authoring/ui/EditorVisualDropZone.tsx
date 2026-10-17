@@ -1,3 +1,5 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { type DragEvent, useLayoutEffect, useRef, useState } from "react";
 
 import { Tx } from "~/translation/ui/Tx";
@@ -12,7 +14,7 @@ export const EditorVisualDropZone = ({
 	file,
 	onFileFn,
 }: {
-	readonly currentUrl?: string;
+	readonly currentUrl?: MediaUrl;
 	readonly dataUi: string;
 	readonly error?: string;
 	readonly file?: File;
@@ -79,7 +81,7 @@ export const EditorVisualDropZone = ({
 							<Tx label="Preparing image preview…" />
 						</span>
 					) : (
-						<img
+						<MediaImage
 							src={previewUrl}
 							alt=""
 							className="max-h-64 max-w-full object-contain"

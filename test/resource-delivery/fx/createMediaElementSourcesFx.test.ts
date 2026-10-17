@@ -8,7 +8,7 @@ import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 it.effect(
-	"renews an expired native stream at its current position and honors a pause made during renewal",
+	"renews an expired native stream and honors pause and seek commands made during renewal",
 	() =>
 		Effect.gen(function* () {
 			const clock = yield* Clock.Clock;
@@ -59,10 +59,11 @@ it.effect(
 			element.dispatchEvent(new Event("error"));
 			yield* Deferred.await(renewalStarted);
 			sources.pauseFn(element);
+			sources.seekFn(element, 101);
 			yield* Deferred.succeed(renewalReleased, undefined);
 			yield* Deferred.await(rebound);
 			element.dispatchEvent(new Event("loadedmetadata"));
-			expect(element.currentTime).toBe(77);
+			expect(element.currentTime).toBe(101);
 			expect(element.src).toBe("https://cdn.test/2.ogg");
 			expect(play).toHaveBeenCalledTimes(1);
 			expect(failed).not.toHaveBeenCalled();

@@ -51,9 +51,14 @@ it("sends file bytes only to the exact signed S3 object without application head
 		etag: '"asset-v2"',
 	});
 	await Effect.runPromise(fileSystem.removeFx(path));
-	const url = await Effect.runPromise(fileSystem.urlFx(path));
-	expect(new URL(url).pathname).toBe("/api/my/files");
-	expect(new URL(url).searchParams.get("path")).toBe(path);
+	const url = await Effect.runPromise(fileSystem.urlFx(path, "v2"));
+	expect(url).toMatchObject({
+		key: JSON.stringify([
+			"alice",
+			path,
+			"v2",
+		]),
+	});
 	expect(dataFetchFn).toHaveBeenCalledTimes(4);
 	expect(signingFetchFn.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
 		{

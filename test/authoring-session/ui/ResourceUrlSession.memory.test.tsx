@@ -130,7 +130,7 @@ const Probe = () => {
 	const resources = useResourceUrls(resourceUids);
 	return (
 		<>
-			<output data-kind="scalar">{scalar}</output>
+			<output data-kind="scalar">{typeof scalar === "string" ? scalar : scalar?.key}</output>
 			<output data-kind="collection">
 				{[
 					...resources,

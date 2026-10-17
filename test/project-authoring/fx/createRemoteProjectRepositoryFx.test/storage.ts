@@ -79,7 +79,14 @@ export const createStorageFn = () => {
 					}))
 					.sort((left, right) => left.path.localeCompare(right.path)),
 			),
-		urlFx: (path) => Effect.succeed(`https://files.example.test/${path}`),
+		urlFx: (path, version) =>
+			Effect.succeed({
+				key: JSON.stringify([
+					path,
+					version,
+				]),
+				useFx: (consumeFx) => consumeFx(`https://files.example.test/${path}`),
+			}),
 	};
 	return {
 		files,

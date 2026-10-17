@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import type { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 const identity: ProjectResourceUrls.Identity = {
 	projectId: "project",
@@ -91,18 +92,26 @@ describe("memory project resource URL leases", () => {
 			projectId: "renamed",
 			version: "version-2",
 		};
+		const consumeFn = vi.fn();
+		const media: MediaUrl = {
+			key: "renamed:picture:version-2",
+			useFx: (readFx) => {
+				consumeFn();
+				return readFx("https://private.test/image.avif");
+			},
+		};
 		admitted = [
 			{
 				identity: renamed,
 				source: {
-					url: "/media/new.png",
+					url: media,
 				},
 			},
 		];
 		const after = openFn(urls);
 		try {
 			expect(before.session.readUrlFn(identity)).toBe("blob:old");
-			expect(after.session.readUrlFn(renamed)).toBe("/media/new.png");
+			expect(after.session.readUrlFn(renamed)).toBe(media);
 			expect(() => after.session.readUrlFn(identity)).toThrow("not admitted");
 			expect(() =>
 				after.session.readUrlFn({
@@ -115,7 +124,7 @@ describe("memory project resource URL leases", () => {
 			try {
 				expect(() => deleted.session.readUrlFn(renamed)).toThrow("not admitted");
 				expect(before.session.readUrlFn(identity)).toBe("blob:old");
-				expect(after.session.readUrlFn(renamed)).toBe("/media/new.png");
+				expect(after.session.readUrlFn(renamed)).toBe(media);
 			} finally {
 				await closeFn(deleted.scope);
 			}
@@ -124,5 +133,6 @@ describe("memory project resource URL leases", () => {
 			await closeFn(after.scope);
 		}
 		expect(revokeObjectUrlFn).toHaveBeenCalledExactlyOnceWith("blob:old");
+		expect(consumeFn).not.toHaveBeenCalled();
 	});
 });

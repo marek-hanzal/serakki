@@ -6,6 +6,7 @@ import { createBrowserAccountFixtureFn } from "./BrowserAccountAdmission.test/fi
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { appOrigin } from "./CloudServerFns.test/fixture";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
 it.each([
 	false,
@@ -157,37 +158,45 @@ it("does not sign out B from A's old document", async () => {
 });
 
 it.each([
-	"GET",
-	"HEAD",
-])("binds lazy media %s URLs to A without requiring custom fetch headers", async (method) => {
+	false,
+	true,
+])("binds lazy CDN media to A and rejects B acquisition with warm grant=%s", async (warm) => {
 	const fixture = await createBrowserAccountFixtureFn();
 	try {
 		const url = await Effect.runPromise(
-			fixture.files.urlFx("editor/projects/a/music/theme.ogg"),
+			fixture.files.urlFx("editor/projects/a/music/theme.ogg", "version-A"),
 		);
-		const requestFn = () =>
-			new Request(url, {
-				method,
-				headers: {
-					Cookie: fixture.cloud.requestFn("GET").headers.get("cookie") ?? "",
-				},
-			});
-		const valid = await invokeServerRouteTestFn(fixture.Route, requestFn());
-		expect(valid.status).toBe(307);
-		expect(new URL(valid.headers.get("location") ?? "").pathname).toBe(
-			"/users/account-A/editor/projects/a/music/theme.ogg",
-		);
+		expect(fixture.mediaGrantFx).not.toHaveBeenCalled();
+		const consumeFn = vi.fn((value: string) => Effect.succeed(value));
+		const readFx = useMediaUrlFx(url, consumeFn);
+		if (warm) {
+			const first = new URL(await Effect.runPromise(readFx));
+			expect(first.origin).toBe("https://private.example.test");
+			expect(first.pathname.endsWith("/account-A/editor/projects/a/music/theme.ogg")).toBe(
+				true,
+			);
+			expect(first.search).toBe("");
+			expect(fixture.mediaGrantFx.mock.calls.map(([account]) => account)).toEqual([
+				"account-A",
+			]);
+		}
 		fixture.cloud.state.user = "account-B";
+		if (warm) {
+			await Effect.runPromise(readFx);
+			expect(fixture.mediaGrantFx).toHaveBeenCalledOnce();
+			fixture.advanceClockFn(3_601_000);
+		}
+		consumeFn.mockClear();
+		fixture.mediaGrantFx.mockClear();
 		fixture.signFx.mockClear();
 		fixture.budgetFx.mockClear();
-		const changed = await invokeServerRouteTestFn(fixture.Route, requestFn());
-		expect(changed.status).toBe(409);
-		expect(changed.headers.has("location")).toBe(false);
-		expect(changed.headers.getSetCookie()).toEqual([
-			"renewed=session; Path=/; HttpOnly; Secure",
-		]);
+		expect((await Effect.runPromise(readFx.pipe(Effect.result)))._tag).toBe("Failure");
+		expect(consumeFn).not.toHaveBeenCalled();
+		expect(fixture.mediaGrantFx).not.toHaveBeenCalled();
 		expect(fixture.signFx).not.toHaveBeenCalled();
 		expect(fixture.budgetFx).not.toHaveBeenCalled();
+		expect(fixture.auth.isRevokedFn()).toBe(true);
+		expect(fixture.reloadFn).toHaveBeenCalledOnce();
 	} finally {
 		await fixture.closeFn();
 	}

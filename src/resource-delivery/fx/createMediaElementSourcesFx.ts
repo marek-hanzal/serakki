@@ -5,6 +5,7 @@ import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 interface Source {
 	readonly controller: AbortController;
 	playing: boolean;
+	position: number;
 	revision: number;
 }
 
@@ -29,11 +30,11 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 		const source: Source = {
 			controller: new AbortController(),
 			playing: false,
+			position: 0,
 			revision: 0,
 		};
 		sources.set(element, source);
 		let first = true;
-		let position = 0;
 		let assigned = false;
 		return new Promise<void>((resolve, reject) => {
 			const loadFx = useMediaUrlFx(url, (actualUrl) =>
@@ -49,7 +50,7 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 							};
 							const failedFn = () => {
 								if (!active) return;
-								position = element.currentTime;
+								source.position = element.currentTime;
 								cleanupFn();
 								rejectRead(new Error("Native media read failed."));
 							};
@@ -59,7 +60,7 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 							};
 							const loadedFn = () => {
 								if (first) return;
-								element.currentTime = position;
+								element.currentTime = source.position;
 								if (source.playing) {
 									const revision = source.revision;
 									void element.play().catch(() => {
@@ -103,11 +104,19 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 	return {
 		loadFn,
 		clearFn,
+		readPlayingIntentFn: (element: HTMLMediaElement) => sources.get(element)?.playing === true,
+		seekFn: (element: HTMLMediaElement, position: number) => {
+			const source = sources.get(element);
+			if (source !== undefined) source.position = position;
+			element.currentTime = position;
+		},
 		playFn: (element: HTMLMediaElement) => {
 			const source = sources.get(element);
 			if (source !== undefined) {
 				source.playing = true;
 				source.revision += 1;
+				// The failed source is still attached while access renews; metadata will resume this intent.
+				if (element.error) return Promise.resolve();
 			}
 			return element.play();
 		},

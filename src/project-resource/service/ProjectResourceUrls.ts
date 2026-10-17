@@ -1,4 +1,5 @@
 import { Context, type Effect, type Scope } from "effect";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 /** Resolves already-admitted resource identities without reading their bodies. */
 export interface ProjectResourceUrls {
@@ -14,8 +15,8 @@ export namespace ProjectResourceUrls {
 	}
 
 	export interface Session {
-		/** Synchronously resolves a stable URL; any host URL catalog is admitted before opening. */
-		readonly readUrlFn: (identity: Identity) => string;
+		/** Resolves stable media identity synchronously; temporary grants are acquired at load time. */
+		readonly readUrlFn: (identity: Identity) => MediaUrl;
 	}
 }
 

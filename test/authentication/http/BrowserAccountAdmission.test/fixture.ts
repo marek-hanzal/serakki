@@ -8,6 +8,8 @@ import {
 
 /** Real BrowserAuth, Start declarations, account middleware, signer and filesystem; only transport/session are synthetic. */
 export const createBrowserAccountFixtureFn = async (user = "account-A") => {
+	vi.stubEnv("SERAKKI_USER_DATA_ORIGIN", "https://private.example.test");
+	vi.stubEnv("SERAKKI_USER_DATA_KEY", "synthetic-cdn-key");
 	vi.stubEnv(
 		"SERAKKI_USER_DATA_STORAGE",
 		JSON.stringify({
@@ -29,9 +31,13 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 	const budgetFx = vi.spyOn(admission, "admitCloudUserRequestFx");
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/files");
+	const { Route: storageRoute } = await import("~/@routes/api/my/storage");
 	const { UserDataFileSigner } = await import("~/user-data/service/UserDataFileSigner");
 	const signer = await cloud.runtime.runPromise(UserDataFileSigner);
 	const signFx = vi.spyOn(signer, "signFx");
+	const { UserDataCdn } = await import("~/user-data/service/UserDataCdn");
+	const cdn = await cloud.runtime.runPromise(UserDataCdn);
+	const mediaGrantFx = vi.spyOn(cdn, "issueAccessFx");
 	const { createBrowserAuthFx } = await import("~/authentication/fx/createBrowserAuthFx");
 	const { createRemoteFileSystemFx } = await import(
 		"~/remote-filesystem/fx/createRemoteFileSystemFx"
@@ -57,6 +63,8 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 		requests.push(incoming);
 		if (new URL(incoming.url).pathname === "/api/my/files")
 			return invokeServerRouteTestFn(Route, incoming);
+		if (new URL(incoming.url).pathname === "/api/my/storage")
+			return invokeServerRouteTestFn(storageRoute, incoming);
 		if (holdSession) {
 			holdSession = false;
 			sessionStartedFn();
@@ -116,6 +124,7 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 		auth,
 		files,
 		signFx,
+		mediaGrantFx,
 		puts,
 		reloadFn,
 		requestLoginFn,

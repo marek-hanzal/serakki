@@ -1,4 +1,5 @@
 import { Context, type Effect } from "effect";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 /** Paths are relative to the admitted account directory and keep the desktop file layout. */
 export interface RemoteFileSystem {
@@ -18,7 +19,7 @@ export interface RemoteFileSystem {
 	readonly removeFilesFx: (paths: readonly string[]) => Effect.Effect<void, unknown>;
 	readonly listFx: (prefix: string) => Effect.Effect<readonly RemoteFileSystem.File[], unknown>;
 	readonly statFx: (path: string) => Effect.Effect<RemoteFileSystem.Stat | null, unknown>;
-	readonly urlFx: (path: string) => Effect.Effect<string, unknown>;
+	readonly urlFx: (path: string, version: string) => Effect.Effect<MediaUrl, unknown>;
 }
 
 export namespace RemoteFileSystem {

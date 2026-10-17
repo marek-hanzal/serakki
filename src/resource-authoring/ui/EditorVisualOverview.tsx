@@ -1,3 +1,5 @@
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useState } from "react";
 
@@ -19,12 +21,12 @@ export const EditorVisualOverview = ({
 	readonly detailsDataUi: string;
 	readonly previewDataUi: string;
 	readonly resource: ProjectResourceSchema.Type;
-	readonly url?: string;
+	readonly url?: MediaUrl;
 }) => {
 	const translator = useTranslator();
 	const [dimensions, setDimensionsFn] = useState<{
 		readonly height: number;
-		readonly url: string;
+		readonly url: MediaUrl;
 		readonly width: number;
 	}>();
 	const currentDimensions = dimensions?.url === url ? dimensions : undefined;
@@ -64,7 +66,7 @@ export const EditorVisualOverview = ({
 					</p>
 				) : (
 					<div className="grid size-[min(80cqh,100cqw)] place-items-center overflow-hidden rounded-2xl border-2 border-accent bg-canvas/70">
-						<img
+						<MediaImage
 							src={url}
 							alt={`${resource.uid} preview`}
 							className="size-full object-contain"

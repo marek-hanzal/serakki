@@ -1,3 +1,4 @@
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
@@ -95,7 +96,7 @@ export namespace useEditorVisualEditController {
 	export interface Output {
 		readonly confirmation?: useEditorDraftSession.Confirmation;
 		readonly titleError?: string;
-		readonly currentUrl?: string;
+		readonly currentUrl?: MediaUrl;
 		readonly dirty: boolean;
 		readonly discardFn: () => Promise<void>;
 		readonly error: unknown;

@@ -91,6 +91,7 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 		fileSystem
 			.urlFx(
 				`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`,
+				resource.version,
 			)
 			.pipe(
 				Effect.map(
@@ -101,7 +102,7 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 							version: resource.version,
 						},
 						source: {
-							url: `${url}${url.includes("?") ? "&" : "?"}version=${encodeURIComponent(resource.version)}`,
+							url,
 						},
 					}),
 				),

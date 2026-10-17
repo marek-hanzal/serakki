@@ -4,6 +4,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
+import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { failedCreationProject as project } from "~test/editor-board/fx/createEditorBoardGameResourceFx.release.test/failedCreationProject";
@@ -50,51 +53,86 @@ afterEach(async () => {
 	for (const game of games.splice(0)) await Effect.runPromise(game.disposeWithoutSaveFx);
 });
 
-it("retains the Board URL lease after an independent presentation lease closes", async () => {
-	const released: number[] = [];
-	let nextLease = 0;
-	const urls: ProjectResourceUrls = {
-		openSessionFx: Effect.acquireRelease(
-			Effect.sync(() => ++nextLease),
-			(id) =>
-				Effect.sync(() => {
-					released.push(id);
-				}),
-		).pipe(
-			Effect.map((id) => ({
-				readUrlFn: ({ projectId, resourceUid, version }) => {
-					if (released.includes(id)) throw new Error("Released lease");
-					return `test:${projectId}/${resourceUid}/${version}`;
-				},
-			})),
-		),
-	};
-	const presentationScope = Effect.runSync(Scope.make());
-	await Effect.runPromise(
-		urls.openSessionFx.pipe(Effect.provideService(Scope.Scope, presentationScope)),
-	);
-	const game = await Effect.runPromise(
-		createEditorBoardGameFx({
-			project,
-		}).pipe(
-			Effect.provideService(ProjectResourceUrls, urls),
-			Effect.provideService(ApplicationDiagnostics, diagnostics),
-		),
-	);
-	games.push(game);
-	expect(nextLease).toBe(2);
-	await Effect.runPromise(Scope.close(presentationScope, Exit.void));
-	expect(released).toEqual([
-		1,
-	]);
-	expect(game.getResourceUrlFn("item-water")).toBe(`test:${project.projectId}/item-water/1`);
-	await Effect.runPromise(game.disposeWithoutSaveFx);
-	expect(released).toEqual([
-		1,
-		2,
-	]);
-	expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
-});
+it.each([
+	"native",
+	"renewable",
+] as const)(
+	"retains the Board %s media lease after an independent presentation lease closes",
+	async (mode) => {
+		const released: number[] = [];
+		const consumedFn = vi.fn();
+		const readFn = vi.fn();
+		let nextLease = 0;
+		const urls: ProjectResourceUrls = {
+			openSessionFx: Effect.acquireRelease(
+				Effect.sync(() => ++nextLease),
+				(id) =>
+					Effect.sync(() => {
+						released.push(id);
+					}),
+			).pipe(
+				Effect.map((id) => ({
+					readUrlFn: ({ projectId, resourceUid, version }) => {
+						if (released.includes(id)) throw new Error("Released lease");
+						readFn({
+							projectId,
+							resourceUid,
+							version,
+						});
+						const key = `test:${projectId}/${resourceUid}/${version}`;
+						const source: MediaUrl =
+							mode === "native"
+								? key
+								: {
+										key,
+										useFx: (consumeFx) =>
+											Effect.sync(consumedFn).pipe(
+												Effect.andThen(consumeFx(key)),
+											),
+									};
+						return source;
+					},
+				})),
+			),
+		};
+		const presentationScope = Effect.runSync(Scope.make());
+		await Effect.runPromise(
+			urls.openSessionFx.pipe(Effect.provideService(Scope.Scope, presentationScope)),
+		);
+		const game = await Effect.runPromise(
+			createEditorBoardGameFx({
+				project,
+			}).pipe(
+				Effect.provideService(ProjectResourceUrls, urls),
+				Effect.provideService(ApplicationDiagnostics, diagnostics),
+			),
+		);
+		games.push(game);
+		expect(nextLease).toBe(2);
+		await Effect.runPromise(Scope.close(presentationScope, Exit.void));
+		expect(released).toEqual([
+			1,
+		]);
+		const media = game.getResourceUrlFn("item-water");
+		expect(readMediaUrlKeyFn(media)).toBe(`test:${project.projectId}/item-water/1`);
+		expect(readFn).toHaveBeenCalledExactlyOnceWith({
+			projectId: project.projectId,
+			resourceUid: "item-water",
+			version: "1",
+		});
+		expect(consumedFn).not.toHaveBeenCalled();
+		expect(await Effect.runPromise(useMediaUrlFx(media, (url) => Effect.succeed(url)))).toBe(
+			`test:${project.projectId}/item-water/1`,
+		);
+		expect(consumedFn).toHaveBeenCalledTimes(mode === "renewable" ? 1 : 0);
+		await Effect.runPromise(game.disposeWithoutSaveFx);
+		expect(released).toEqual([
+			1,
+			2,
+		]);
+		expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
+	},
+);
 
 it("rolls back the URL lease after failed Board bootstrap and retains the original failure", async () => {
 	const failure = new Error("Board bootstrap rejected");
