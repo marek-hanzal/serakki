@@ -160,10 +160,6 @@ it("reuses exact known Game objects for an hour without binding PUT to a previou
 		"game/saves/%2Fgame/current.serasave",
 		"game/saves/game/4-hour.serasave",
 		"game/preferences/sound.music.json",
-		"game/incidents/latest/save.serasave",
-		"diagnostics/support.jsonl",
-		"diagnostics/support.md.4",
-		"diagnostics/last-game.json",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {
@@ -189,6 +185,10 @@ it("reuses exact known Game objects for an hour without binding PUT to a previou
 		"game/saves/game/current.serasave/extra",
 		"game/preferences/custom.json",
 		"game/incidents/other/save.serasave",
+		"diagnostics/last-game.json",
+		"diagnostics/support.md.4",
+		"diagnostics/support.jsonl",
+		"game/incidents/latest/save.serasave",
 		"diagnostics/other.json",
 		"diagnostics/support.md.5",
 		"diagnostics/support.jsonl/extra",

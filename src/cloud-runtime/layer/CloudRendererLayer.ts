@@ -11,8 +11,17 @@ import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardF
 import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 
 const BrowserHostLayer = Layer.mergeAll(
+	Layer.succeed(ApplicationDiagnostics, {
+		writeApplicationLogFx: () => Effect.void,
+		writeDiagnosticRecordFx: () => Effect.void,
+	}),
+	Layer.succeed(GameIncidentStorage, {
+		writeFx: () => Effect.void,
+	}),
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx),
 	Layer.effect(Clipboard, createBrowserClipboardFx),

@@ -8,9 +8,6 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
-const diagnosticPath = `${DiagnosticLogFiles.directory}/${DiagnosticLogFiles.session}`;
 
 const clientLifetime = vi.hoisted(() => ({
 	clientOpenFn: vi.fn(async () => undefined),
@@ -106,43 +103,6 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 		const sound = await runtime.runPromise(SoundPreferences);
 		const projects = await runtime.runPromise(ProjectRepository);
 		const admission = await runtime.runPromise(ProjectWriteAdmission);
-		const diagnostics = await runtime.runPromise(ApplicationDiagnostics);
-		await runtime.runPromise(
-			diagnostics.writeDiagnosticRecordFx(
-				{
-					level: "info",
-					category: [
-						"game",
-					],
-					event: "session-started",
-				},
-				{
-					flush: true,
-				},
-			),
-		);
-		await vi.waitFor(() => expect(files.has(diagnosticPath)).toBe(true));
-		const diagnosticSigningRequests = metadataFn.mock.calls.length;
-		await runtime.runPromise(
-			diagnostics.writeDiagnosticRecordFx(
-				{
-					level: "error",
-					category: [
-						"game",
-					],
-					event: "session-failed",
-				},
-				{
-					flush: true,
-				},
-			),
-		);
-		await vi.waitFor(() =>
-			expect(
-				new TextDecoder().decode(files.get(diagnosticPath)).trim().split("\n"),
-			).toHaveLength(2),
-		);
-		expect(metadataFn.mock.calls.length).toBe(diagnosticSigningRequests);
 		const release = await runtime.runPromise(
 			admission.acquireReplacementFx("refresh-project", () => false),
 		);

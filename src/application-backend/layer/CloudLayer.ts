@@ -11,7 +11,6 @@ import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { createStoragePackCatalogFx } from "~/pack-catalog/fx/createStoragePackCatalogFx";
 import { refreshStoragePackCatalogFx } from "~/pack-catalog/fx/refreshStoragePackCatalogFx";
 import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
-import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 import { createUserDataCdnFx } from "~/user-data/fx/createUserDataCdnFx";
@@ -157,34 +156,14 @@ export const CloudLayer = Layer.effectContext(
 				return value === undefined ? undefined : JSON.parse(value);
 			}),
 		});
-		const diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx"> = {
-			writeFx: (record) =>
-				Effect.sync(() =>
-					console.info(
-						JSON.stringify({
-							source: "game",
-							record,
-						}),
-					),
-				),
-			writeApplicationFx: (record) =>
-				Effect.sync(() =>
-					console.info(
-						JSON.stringify({
-							source: "application",
-							record,
-						}),
-					),
-				),
-		};
 		const createUserBackendFx = Effect.fn("createUserBackendFx")((_userId: IdSchema.Type) =>
 			Effect.succeed({
 				games,
-				diagnostics,
-				writeIncidentFx: () =>
-					Effect.fail(
-						new Error("Cloud incident files use the signed remote filesystem."),
-					),
+				diagnostics: {
+					writeFx: () => Effect.void,
+					writeApplicationFx: () => Effect.void,
+				},
+				writeIncidentFx: () => Effect.void,
 			}),
 		);
 		const cloud: CloudBackend = {

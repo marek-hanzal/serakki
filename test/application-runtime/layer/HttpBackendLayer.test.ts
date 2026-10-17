@@ -13,12 +13,25 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+
+const DiagnosticsLayer = Layer.mergeAll(
+	Layer.succeed(ApplicationDiagnostics, {
+		writeApplicationLogFx: () => Effect.void,
+		writeDiagnosticRecordFx: () => Effect.void,
+	}),
+	Layer.succeed(GameIncidentStorage, {
+		writeFx: () => Effect.void,
+	}),
+);
 
 it("shares one HTTP connection and write authority while resolving media against that exact API", async () => {
 	const fixture = createProjectApiFixtureFn();
 	const registry = AtomRegistry.make();
 	const runtime = ManagedRuntime.make(
 		HttpBackendLayer.pipe(
+			Layer.provideMerge(DiagnosticsLayer),
 			Layer.provideMerge(
 				Layer.succeed(BackendConnection, {
 					...fixture.connection,
@@ -81,6 +94,7 @@ it("adds desktop MCP and optimization only with the local event port and release
 	const registry = AtomRegistry.make();
 	const runtime = ManagedRuntime.make(
 		HttpBackendLayer.pipe(
+			Layer.provideMerge(DiagnosticsLayer),
 			Layer.provideMerge(
 				Layer.succeed(BackendConnection, {
 					...fixture.connection,

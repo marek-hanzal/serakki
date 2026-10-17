@@ -24,11 +24,6 @@ import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalo
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { createHttpGameSaveStorageFx } from "~/game-persistence/fx/createHttpGameSaveStorageFx";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
-import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
-import { createRemoteGameIncidentStorageFx } from "~/installed-game/fx/createRemoteGameIncidentStorageFx";
-import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
 import { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { createHttpLastPlayedPackageFx } from "~/installed-game/fx/createHttpLastPlayedPackageFx";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
@@ -125,18 +120,6 @@ export const HttpBackendLayer = Layer.unwrap(
 				fileSystem === undefined
 					? createHttpGameSaveStorageFx(connection)
 					: createRemoteGameSaveStorageFx({
-							fileSystem,
-						}),
-			),
-			Layer.effect(
-				ApplicationDiagnostics,
-				createHttpApplicationDiagnosticsFx(connection, fileSystem),
-			),
-			Layer.effect(
-				GameIncidentStorage,
-				fileSystem === undefined
-					? createHttpGameIncidentStorageFx(connection)
-					: createRemoteGameIncidentStorageFx({
 							fileSystem,
 						}),
 			),

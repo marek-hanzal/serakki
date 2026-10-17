@@ -28,6 +28,20 @@ import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySele
 import { createElectronGameDirectorySelectionFx } from "~/game-catalog/fx/createElectronGameDirectorySelectionFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { createElectronDiagnosticsFilesFx } from "~/application-diagnostics/fx/createElectronDiagnosticsFilesFx";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
+import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
+
+const DesktopDiagnosticsLayer = Layer.unwrap(
+	Effect.gen(function* () {
+		const connection = yield* BackendConnection;
+		return Layer.mergeAll(
+			Layer.effect(ApplicationDiagnostics, createHttpApplicationDiagnosticsFx(connection)),
+			Layer.effect(GameIncidentStorage, createHttpGameIncidentStorageFx(connection)),
+		);
+	}),
+);
 
 // Every native getter runs after host acquisition, never while modules or command Atoms load.
 const NativeHostLayer = Layer.mergeAll(
@@ -84,6 +98,7 @@ const NativeHostLayer = Layer.mergeAll(
 /** Electron contributes OS capabilities; all client data operations use the shared HTTP Layer. */
 export const ElectronRendererLayer = (apiUrl: string) =>
 	HttpBackendLayer.pipe(
+		Layer.provideMerge(DesktopDiagnosticsLayer),
 		Layer.provideMerge(
 			Layer.effect(
 				BackendConnection,
