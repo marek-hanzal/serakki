@@ -4,6 +4,7 @@ import { mobileMediaQuery } from "~/ui/ui/useDesktopViewport";
 const mobileSectionAnchors: Readonly<Record<string, string | undefined>> = {
 	game: "mobile-game",
 	editor: "mobile-editor",
+	serakki: "mobile-serakki",
 };
 
 export namespace useHomeFragmentNavigation {

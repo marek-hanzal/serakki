@@ -28,6 +28,9 @@ export const createFixtureFx = Effect.gen(function* () {
 	);
 	vi.stubEnv("STRIPE_API_KEY", "fixture-stripe-key");
 	vi.stubEnv("APP_ENV", "fixture");
+	vi.stubEnv("SERAKKI_AUTH_MAIL_KEY", "fixture-mail-key");
+	vi.stubEnv("SERAKKI_AUTH_MAIL_SENDER", "auth@dev.serakki.test");
+	vi.stubEnv("SERAKKI_AUTH_MAIL_NAME", "Serakki Dev");
 	const fixture = yield* Effect.acquireRelease(
 		Effect.promise(() =>
 			createCloudFixtureFn({
@@ -43,11 +46,16 @@ export const createFixtureFx = Effect.gen(function* () {
 			object: "customer",
 		}),
 	);
+	const mailFn = vi.fn<typeof fetch>(async () =>
+		Response.json({
+			id: "resend-welcome",
+		}),
+	);
 	vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
 		const url = new URL(input instanceof Request ? input.url : String(input));
-		return url.hostname === "api.stripe.com"
-			? stripeFn(input, init)
-			: Promise.reject(new Error("Unexpected outbound request."));
+		if (url.hostname === "api.stripe.com") return stripeFn(input, init);
+		if (url.hostname === "api.resend.com") return mailFn(input, init);
+		return Promise.reject(new Error("Unexpected outbound request."));
 	});
 	const { CloudBackend } = yield* Effect.promise(
 		() => import("~/application-backend/service/CloudBackend"),
@@ -69,6 +77,7 @@ export const createFixtureFx = Effect.gen(function* () {
 	return {
 		...fixture,
 		stripeFn,
+		mailFn,
 		database,
 		pool,
 		user,

@@ -1,9 +1,9 @@
 import { Context, type Effect } from "effect";
-import type { AuthMailError } from "../error/AuthMailError";
+import type { MailError } from "../error/MailError";
 
 /** Branded mail transport never owns accounts, one-time token admission or delivery state. */
 export interface AuthMail {
-	readonly sendFx: (message: AuthMail.Message) => Effect.Effect<void, AuthMailError>;
+	readonly sendFx: (message: AuthMail.Message) => Effect.Effect<void, MailError>;
 }
 export const AuthMail = Context.Service<AuthMail>("AuthMail");
 export namespace AuthMail {

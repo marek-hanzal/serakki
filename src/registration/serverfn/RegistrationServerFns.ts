@@ -125,6 +125,7 @@ export const registrationCompleteFn = createServerFn({
 				acceptance: cloud.acceptance,
 				receipt: getCookie("__Secure-serakki.registration"),
 				customer: cloud.customer,
+				welcome: cloud.welcome,
 			}).pipe(Effect.result),
 			{
 				signal: request.signal,

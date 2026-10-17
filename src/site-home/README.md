@@ -22,9 +22,10 @@ Registration checks the native email identity joined to settled `user_terms` and
 
 Legal pages link to unchanged source copies at `/legal/EULA.md`, `/legal/TERMS.md` and `/legal/PRIVACY.md`. Website preparation copies these canonical files byte-for-byte; same-origin native download links include the document version in the saved filename.
 
-Website media preparation also publishes the account mail's decorative Portal as
-a transparent PNG under its [shared asset contract](../authentication-mail/constant/AuthMailArtwork.ts).
-It derives from the same authored role as the registration scene; email clients
+Website media preparation also publishes the account mail's decorative
+[Portal](../authentication-mail/constant/AuthMailArtwork.ts) and
+[Base Camp](../authentication-mail/constant/WelcomeMailArtwork.ts) as transparent PNGs.
+They derive from the existing authored website roles; email clients
 may omit the background without affecting their content or layout.
 
 Better Auth sends success and failure to Serakki's callback. Provider errors are

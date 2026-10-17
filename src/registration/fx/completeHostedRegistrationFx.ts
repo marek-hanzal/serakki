@@ -9,6 +9,7 @@ import { RegistrationCompletionError } from "../error/RegistrationCompletionErro
 import type { RegistrationAcceptance } from "../service/RegistrationAcceptance";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import { ensureStripeCustomerFx } from "~/stripe/fx/ensureStripeCustomerFx";
+import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 
 /** Only the current verified caller settles Terms and its fixed default role in one database transaction. */
 export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistrationFx")(function* ({
@@ -17,6 +18,7 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 	acceptance,
 	receipt,
 	customer,
+	welcome,
 }: completeHostedRegistrationFx.Props) {
 	const { user, cookies } = session;
 	yield* Effect.gen(function* () {
@@ -62,6 +64,14 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 				}),
 		),
 	);
+	// Welcome is best effort after account settlement; mail outages must not undo a usable account.
+	yield* welcome
+		.sendFx(user)
+		.pipe(
+			Effect.catchTag("MailError", () =>
+				Effect.logWarning("Registration welcome mail unavailable."),
+			),
+		);
 	return {
 		user,
 		cookies,
@@ -75,5 +85,6 @@ export namespace completeHostedRegistrationFx {
 		readonly acceptance: RegistrationAcceptance;
 		readonly receipt: string | undefined;
 		readonly customer: StripeCustomer;
+		readonly welcome: WelcomeMail;
 	}
 }

@@ -1,9 +1,10 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { AuthMailError } from "../error/AuthMailError";
+import { MailError } from "../error/MailError";
 import type { AuthMail } from "../service/AuthMail";
 import { renderAuthMailFx } from "./renderAuthMailFx";
 import { AuthMailArtwork } from "../constant/AuthMailArtwork";
+import { sendMailFx } from "./sendMailFx";
 
 /** Better Auth supplies the public one-time link; Resend deduplicates identical delivery attempts. */
 export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options: {
@@ -15,13 +16,12 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 	readonly callbackOrigins?: readonly string[];
 	readonly fetchFn?: typeof fetch;
 }) {
-	const fetchFn = options.fetchFn ?? fetch;
 	const configured = Boolean(options.apiKey && options.sender && options.name);
 	const sendFx: AuthMail["sendFx"] = (message) =>
 		Effect.gen(function* () {
 			if (!configured)
 				return yield* Effect.fail(
-					new AuthMailError({
+					new MailError({
 						reason: "unavailable",
 					}),
 				);
@@ -68,7 +68,7 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 					};
 				},
 				catch: () =>
-					new AuthMailError({
+					new MailError({
 						reason: "link",
 					}),
 			});
@@ -82,7 +82,7 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 						),
 					).toString("hex"),
 				catch: () =>
-					new AuthMailError({
+					new MailError({
 						reason: "unavailable",
 					}),
 			});
@@ -94,49 +94,19 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 				artworkUrl: new URL(AuthMailArtwork.path, options.assetOrigin ?? options.origin)
 					.href,
 			});
-			yield* Effect.tryPromise({
-				try: async (signal) => {
-					const response = await fetchFn("https://api.resend.com/emails", {
-						method: "POST",
-						signal:
-							message.signal === undefined
-								? signal
-								: AbortSignal.any([
-										signal,
-										message.signal,
-									]),
-						headers: {
-							Authorization: `Bearer ${options.apiKey}`,
-							"Content-Type": "application/json",
-							"Idempotency-Key": `auth/${key}`,
-						},
-						body: JSON.stringify({
-							from: `${options.name} <${options.sender}>`,
-							to: [
-								message.email,
-							],
-							...content,
-						}),
-					});
-					if (!response.ok) {
-						await response.body?.cancel();
-						throw new Error("Mail was not accepted.");
-					}
-					z.object({
-						id: z.string().min(1),
-					}).parse(await response.json());
-				},
-				catch: () =>
-					new AuthMailError({
-						reason: "unavailable",
-					}),
+			yield* sendMailFx({
+				...options,
+				recipient: message.email,
+				content,
+				idempotencyKey: `auth/${key}`,
+				signal: message.signal,
 			});
 		}).pipe(
 			Effect.timeoutOrElse({
 				duration: 4_000,
 				orElse: () =>
 					Effect.fail(
-						new AuthMailError({
+						new MailError({
 							reason: "unavailable",
 						}),
 					),

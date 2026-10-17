@@ -20,6 +20,7 @@ import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSig
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
+import { createWelcomeMailFx } from "~/authentication-mail/fx/createWelcomeMailFx";
 import { createStripeCatalogFx } from "~/stripe/fx/createStripeCatalogFx";
 import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 
@@ -48,6 +49,13 @@ export const CloudLayer = Layer.effectContext(
 			sender: env.SERAKKI_AUTH_MAIL_SENDER,
 			name: env.SERAKKI_AUTH_MAIL_NAME,
 			callbackOrigins: z.array(z.url()).parse(JSON.parse(env.SERAKKI_AUTH_ORIGINS ?? "[]")),
+		});
+		const welcome = yield* createWelcomeMailFx({
+			origin,
+			assetOrigin: env.SERAKKI_ASSET_ORIGIN,
+			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
+			sender: env.SERAKKI_AUTH_MAIL_SENDER,
+			name: env.SERAKKI_AUTH_MAIL_NAME,
 		});
 		const database = new Kysely<Database>({
 			dialect: new PostgresDialect({
@@ -184,6 +192,12 @@ export const CloudLayer = Layer.effectContext(
 		);
 		const cloud: CloudBackend = {
 			database,
+			welcome: {
+				sendFx: (user) =>
+					measureCloudOperationFx("mail.welcome", welcome.sendFx(user), {
+						environment,
+					}),
+			},
 			stripe: {
 				readCatalogFx: () =>
 					measureCloudOperationFx("stripe.catalog", stripe.readCatalogFx(), {

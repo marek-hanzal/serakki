@@ -1,11 +1,17 @@
 # Serakki account mail
 
-[`renderAuthMailFx`](fx/renderAuthMailFx.tsx) owns the English magic-link subject
-and React Email template. React Email renders HTML and derives plain text from
-that same content. [`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native
-Better Auth URL and recipient, then sends that content through Resend.
-[`AuthMail`](service/AuthMail.ts) carries no account or delivery state. Changing
-presentation does not change token admission, account settlement or licensing.
+[`renderAuthMailFx`](fx/renderAuthMailFx.tsx) and
+[`renderWelcomeMailFx`](fx/renderWelcomeMailFx.tsx) own their English subjects and
+React Email content. [`AccountMailLayout`](template/AccountMailLayout.tsx) owns the
+shared canvas, heading, paper card and compact footer. React Email renders HTML
+and derives plain text from the same content.
+
+[`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native Better Auth URL and
+recipient. [`createWelcomeMailFx`](fx/createWelcomeMailFx.ts) owns the account key
+and bounded retries. Both call [`sendMailFx`](fx/sendMailFx.ts), the cancellable
+Resend boundary. [`AuthMail`](service/AuthMail.ts) and
+[`WelcomeMail`](service/WelcomeMail.ts) carry no account or delivery state.
+Presentation changes do not grant licenses or alter token admission.
 
 ## Design and delivery rules
 
@@ -19,12 +25,13 @@ presentation does not change token admission, account settlement or licensing.
   Phone clients use the same column without a separate composition. Check the
   rendered desktop and narrow layouts with the real, long callback URL.
 - One message has one purpose and one primary action. Registration confirms the
-  email; login signs in. The preview line describes that action and its expiry.
-  Keep a complete, copyable fallback link and matching plain text.
+  email; login signs in; welcome opens the My catalog. Magic links keep a complete,
+  copyable fallback URL and an expiry in their preview. All messages retain plain text.
 - Escape interpolated HTML. The native one-time URL remains exact in both links
   and plain text; the renderer does not shorten, wrap or fetch it. State its
   15-minute lifetime, single use and the same-browser instruction.
-- The website's Portal fills the canvas behind the heading and paper card. A dark
+- The website's Portal decorates magic links; the Base Camp gives welcome its own
+  composition behind the heading and paper card. A dark
   gradient protects the heading; the card remains opaque. The image owns no
   dimensions, padding or content: absent, blocked or unsupported imagery leaves
   the same complete layout, without a placeholder. Keep it a CSS background,
@@ -32,8 +39,9 @@ presentation does not change token admission, account settlement or licensing.
   visual priority; safety belongs beside its instructions, with one compact
   recipient/author line in the footer. Preserve full HTML and plain-text content;
   decorative rendering needs no client-specific compatibility machinery.
-- [`AuthMailArtwork`](constant/AuthMailArtwork.ts) owns the shared asset path,
-  authored role and output size. Website preparation publishes a transparent PNG
+- [`AuthMailArtwork`](constant/AuthMailArtwork.ts) and
+  [`WelcomeMailArtwork`](constant/WelcomeMailArtwork.ts) own their asset paths,
+  authored roles and output sizes. Website preparation publishes transparent PNGs
   from the existing validated Artwork; the transport resolves its absolute URL
   against `SERAKKI_ASSET_ORIGIN`, where Terraform publishes PNG media. Local
   callers without a separate asset host use their Auth origin. The image URL is
@@ -54,25 +62,42 @@ mode admits this server-rendered template without importing browser UI.
 
 ## Registration follow-up policy
 
-Only magic links are implemented. The next increment sends one combined welcome
-and legal-copy message after successful registration settlement. A normal signup
+[`completeHostedRegistrationFx`](../registration/fx/completeHostedRegistrationFx.ts)
+sends one combined welcome and legal-copy message after successful Terms, default
+role and Stripe customer settlement. A normal signup
 therefore receives two messages: confirmation, then welcome with documents.
 Ordinary logins receive only their requested magic link. Do not add a separate
 welcome series, one email per document, or automatic reminder messages.
 
-The welcome explains the free account, My and browser Game access. Individual
-Serapacks retain their own licenses; the full Serakki world and browser Studio
-are paid products. Offline Mini downloads are a separate offer. Ground that copy
-in current product behavior and [`TERMS.md`](../../TERMS.md).
+The welcome introduces free Mini, the My catalog and independent offline downloads.
+[`WelcomeMailLinks`](constant/WelcomeMailLinks.ts) owns the catalog and full-game
+destinations; download URLs reuse the website's current platform configuration.
+Individual Serapacks retain their own licenses. The full Serakki world requires a
+separate paid license and remains in development; Studio is included with the
+desktop game, while Cloud Studio has its own license. Mail copy uses Studio as the
+product name. Catalog navigation itself grants no license;
+online acquisition still awaits Stripe integration. Ground copy in current product
+behavior and [`TERMS.md`](../../TERMS.md).
 
-Attach the canonical Markdown documents currently published on the website,
-including [`TERMS.md`](../../TERMS.md) and [`PRIVACY.md`](../../PRIVACY.md), directly
-from the same prepared legal files. Website preparation already preserves their
-exact bytes. Document versions remain presentation metadata; registration keeps
-its original acceptance time. Do not introduce document snapshots, copied bodies
-in the database, historical versions or extra acceptance claims.
+[`LegalMailAttachments`](constant/LegalMailAttachments.ts) imports the canonical
+[`EULA.md`](../../EULA.md), [`TERMS.md`](../../TERMS.md) and
+[`PRIVACY.md`](../../PRIVACY.md) directly as raw text and encodes their exact bytes
+for Resend. The same build publishes these unchanged files on the website. Document
+versions remain presentation metadata; registration keeps its original acceptance
+time. Do not introduce document snapshots, copied bodies in the database,
+historical versions or extra acceptance claims.
 
-The follow-up must be idempotent per completed registration, survive a temporary
-send failure and leave the verified account usable. Its delivery lifecycle is
-part of that future increment; the current direct Auth transport has no queue or
-delivery tracking.
+Welcome renders once, then makes at most three one-second transport attempts with
+250ms and 500ms backoffs, inside a four-second overall budget. Network/lost-response
+failures, HTTP 429, 5xx and Resend's concurrent-idempotent-request 409 are transient;
+configuration, authorization and changed-payload conflicts are not retried.
+Every attempt retains the same content, attachments and `welcome/<sha256 user ID>`
+key. Resend retains [idempotency keys for 24 hours](https://resend.com/docs/dashboard/emails/idempotency-keys).
+The registration receipt lasts 30 minutes and completed accounts cannot request a
+fresh registration receipt. Ordinary login has no welcome hook.
+
+Delivery is best effort in the completion request, with no database delivery record,
+queue or background worker. Exhausted mail failure is logged without recipient or
+provider details and does not fail account completion. Request cancellation also
+cancels mail transport. There is no automatic catch-up after that request ends;
+provider acceptance is not proof of inbox delivery.

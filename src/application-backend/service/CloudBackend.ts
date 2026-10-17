@@ -9,6 +9,7 @@ import type { ApplicationBackend } from "./ApplicationBackend";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { StripeCatalog } from "~/stripe/service/StripeCatalog";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
+import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 
 export interface CloudBackend {
 	readonly database: Kysely<Database>;
@@ -18,6 +19,7 @@ export interface CloudBackend {
 	readonly databaseConfigured: boolean;
 	readonly stripe: StripeCatalog;
 	readonly customer: StripeCustomer;
+	readonly welcome: WelcomeMail;
 	readonly createUserBackendFx: (
 		userId: IdSchema.Type,
 	) => Effect.Effect<

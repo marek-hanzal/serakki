@@ -7,6 +7,7 @@ import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/Res
 import type { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 import { AuthMailArtwork } from "~/authentication-mail/constant/AuthMailArtwork";
+import { WelcomeMailArtwork } from "~/authentication-mail/constant/WelcomeMailArtwork";
 
 export namespace writeWebsiteMediaFx {
 	export interface Props {
@@ -46,13 +47,20 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		try: async () => {
 			const socialArtwork = resources.get(images["world-unicorn"]);
 			const icon = resources.get(config.resources.icon ?? "");
-			const mailArtwork = resources.get(images[AuthMailArtwork.role]);
-			if (socialArtwork === undefined || icon === undefined || mailArtwork === undefined)
-				throw new Error("Website requires its Unicorn, mail Portal and Icon roles.");
-			await sharp(mailArtwork.path)
-				.resize(AuthMailArtwork.pixels, AuthMailArtwork.pixels)
-				.png()
-				.toFile(join(publicRoot, AuthMailArtwork.path.slice(1)));
+			if (socialArtwork === undefined || icon === undefined)
+				throw new Error("Website requires its Unicorn and Icon roles.");
+			for (const mail of [
+				AuthMailArtwork,
+				WelcomeMailArtwork,
+			]) {
+				const artwork = resources.get(images[mail.role]);
+				if (artwork === undefined)
+					throw new Error(`Website requires its ${mail.role} mail artwork.`);
+				await sharp(artwork.path)
+					.resize(mail.pixels, mail.pixels)
+					.png()
+					.toFile(join(publicRoot, mail.path.slice(1)));
+			}
 			await sharp(socialArtwork.path)
 				.resize(1200, 630, {
 					fit: "contain",
