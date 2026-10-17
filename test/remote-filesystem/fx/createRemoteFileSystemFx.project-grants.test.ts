@@ -5,6 +5,7 @@ import { it } from "@effect/vitest";
 import { expect } from "vitest";
 
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
+import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
 const path = "editor/projects/project-one/project.json";
@@ -57,7 +58,7 @@ it.effect(
 );
 
 it.effect(
-	"keeps media size-bound, per-project listing grants uncached and snapshot Content-Type separate",
+	"keeps media size-bound, nested listing grants uncached and snapshot Content-Type separate",
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
@@ -82,7 +83,7 @@ it.effect(
 				contentType: "image/avif",
 			});
 			for (let count = 0; count < 2; count += 1)
-				yield* fixture.files.listFx("editor/projects/project-one/");
+				yield* fixture.files.listFx("editor/projects/project-one/image/");
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(6);
 			expect(
 				fixture.dataFetchFn.mock.calls
@@ -94,47 +95,132 @@ it.effect(
 		}),
 );
 
-it.effect(
-	"reuses the project catalog grant while fetching fresh contents and renews before expiry",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			const prefix = "editor/projects/";
-			fixture.objects.set(path, {
-				bytes: Uint8Array.of(1),
-				modifiedAtMs: 0,
-			});
-			expect((yield* fixture.files.listFx(prefix)).map(({ path }) => path)).toEqual([
-				path,
-			]);
-			fixture.objects.delete(path);
-			const replacement = `${prefix}project-two/project.json`;
-			fixture.objects.set(replacement, {
-				bytes: Uint8Array.of(2, 3),
-				modifiedAtMs: 1000,
-			});
-			expect(yield* fixture.files.listFx(prefix)).toEqual([
-				{
-					path: replacement,
-					size: 2,
+for (const prefix of [
+	"editor/projects/",
+	"editor/projects/project-one/",
+])
+	it.effect(
+		`reuses only the grant for ${prefix} while fetching fresh contents and renewing before expiry`,
+		() =>
+			Effect.gen(function* () {
+				const fixture = yield* createGameGrantFixtureFx();
+				fixture.objects.set(path, {
+					bytes: Uint8Array.of(1),
+					modifiedAtMs: 0,
+				});
+				expect((yield* fixture.files.listFx(prefix)).map(({ path }) => path)).toEqual([
+					path,
+				]);
+				fixture.objects.delete(path);
+				const replacement = "editor/projects/project-one/image/replacement.avif";
+				fixture.objects.set(replacement, {
+					bytes: Uint8Array.of(2, 3),
 					modifiedAtMs: 1000,
-				},
-			]);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
-			const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
-			expect(String(fixture.dataFetchFn.mock.calls[1]?.[0])).toBe(originalUrl);
-			expect(new URL(originalUrl).searchParams.get("X-Amz-Expires")).toBe("3600");
-			for (const [, init] of fixture.dataFetchFn.mock.calls) {
-				expect(init?.cache).toBe("no-store");
-				expect(init?.credentials).toBe("omit");
-			}
-			yield* TestClock.adjust(3_481_000);
-			yield* fixture.files.listFx(prefix);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(3);
-			expect(String(fixture.dataFetchFn.mock.calls[2]?.[0])).not.toBe(originalUrl);
-		}),
+				});
+				expect(yield* fixture.files.listFx(prefix)).toEqual([
+					{
+						path: replacement,
+						size: 2,
+						modifiedAtMs: 1000,
+					},
+				]);
+				expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
+				expect(fixture.dataFetchFn).toHaveBeenCalledTimes(2);
+				const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);
+				expect(String(fixture.dataFetchFn.mock.calls[1]?.[0])).toBe(originalUrl);
+				expect(new URL(originalUrl).searchParams.get("X-Amz-Expires")).toBe("3600");
+				expect(new URL(originalUrl).searchParams.get("prefix")).toBe(`alice/${prefix}`);
+				for (const [, init] of fixture.dataFetchFn.mock.calls) {
+					expect(init?.cache).toBe("no-store");
+					expect(init?.credentials).toBe("omit");
+				}
+				yield* TestClock.adjust(3_481_000);
+				yield* fixture.files.listFx(prefix);
+				expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
+				expect(fixture.dataFetchFn).toHaveBeenCalledTimes(3);
+				expect(String(fixture.dataFetchFn.mock.calls[2]?.[0])).not.toBe(originalUrl);
+			}),
+	);
+
+it.effect("keeps project directory and continuation pages distinct within shared signing", () =>
+	Effect.gen(function* () {
+		const fixture = yield* createGameGrantFixtureFx();
+		const access = yield* createRemoteFileAccessFx(fixture.connection);
+		const request = {
+			action: "list",
+			path: "editor/projects/project-one/",
+		} as const;
+		const first = yield* access.signFx(request);
+		const page = yield* access.signFx({
+			...request,
+			continuationToken: "page+/=",
+		});
+		const sibling = yield* access.signFx({
+			...request,
+			path: "editor/projects/project-two/",
+		});
+		expect(new URL(page.url).searchParams.get("continuation-token")).toBe("page+/=");
+		expect(new URL(sibling.url).searchParams.get("prefix")).toBe(
+			"alice/editor/projects/project-two/",
+		);
+		expect(
+			new Set([
+				first.url,
+				page.url,
+				sibling.url,
+			]).size,
+		).toBe(3);
+		expect((yield* access.signFx(request)).url).toBe(first.url);
+		expect(
+			(yield* access.signFx({
+				...request,
+				continuationToken: "page+/=",
+			})).url,
+		).toBe(page.url);
+		expect(
+			(yield* access.signFx({
+				...request,
+				path: "editor/projects/project-two/",
+			})).url,
+		).toBe(sibling.url);
+		expect(fixture.signingFetchFn).toHaveBeenCalledTimes(3);
+	}),
+);
+
+it.effect("shares concurrent project listings but isolates accounts and retired documents", () =>
+	Effect.gen(function* () {
+		const prefix = "editor/projects/project-one/";
+		const alice = yield* createGameGrantFixtureFx("alice");
+		const bob = yield* createGameGrantFixtureFx("bob");
+		yield* Effect.all(
+			[
+				alice.files.listFx(prefix),
+				alice.files.listFx(prefix),
+			],
+			{
+				concurrency: "unbounded",
+			},
+		);
+		yield* bob.files.listFx(prefix);
+		expect(alice.signingFetchFn).toHaveBeenCalledTimes(1);
+		expect(alice.dataFetchFn).toHaveBeenCalledTimes(2);
+		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
+		const aliceUrl = new URL(String(alice.dataFetchFn.mock.calls[0]?.[0]));
+		const bobUrl = new URL(String(bob.dataFetchFn.mock.calls[0]?.[0]));
+		expect(aliceUrl.searchParams.get("prefix")).toBe(`alice/${prefix}`);
+		expect(bobUrl.searchParams.get("prefix")).toBe(`bob/${prefix}`);
+		expect(bobUrl.searchParams.get("X-Amz-Signature")).not.toBe(
+			aliceUrl.searchParams.get("X-Amz-Signature"),
+		);
+		const successor = yield* createRemoteFileSystemFx(alice.connection, alice.dataFetchFn);
+		yield* successor.listFx(prefix);
+		expect(alice.signingFetchFn).toHaveBeenCalledTimes(2);
+		alice.retireFn();
+		expect((yield* Effect.result(alice.files.listFx(prefix)))._tag).toBe("Failure");
+		expect(alice.dataFetchFn).toHaveBeenCalledTimes(3);
+		yield* bob.files.listFx(prefix);
+		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
+	}),
 );
 
 it.effect("does not carry snapshot grants between accounts or document lifetimes", () =>

@@ -37,7 +37,7 @@ it.effect(
 				"game/saves/",
 				"game/saves/game",
 				"game/saves/game/nested/",
-				"editor/projects/project-one/",
+				"editor/projects/project-one/image/",
 			]) {
 				const other = yield* access.signFx({
 					action: "list",
