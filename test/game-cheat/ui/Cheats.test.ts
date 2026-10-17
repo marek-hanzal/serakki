@@ -2,7 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect } from "effect";
+import { Deferred, Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Game } from "~/installed-game/type/Game";
 import { Cheats } from "~/game-cheat/ui/Cheats";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
+import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
@@ -84,15 +85,17 @@ afterEach(async () => {
 });
 
 describe("Cheats", () => {
-	it("renders and mutates the authoritative save-scoped Speed up option", async () => {
+	it("keeps Cheats blocked between canonical publication and command settlement", async () => {
 		const config = createJobTestConfig();
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(config),
 			tickIntervalMs: 60_000,
 		});
+		let completionFx: Effect.Effect<void> = Effect.void;
 		const game: Game = {
 			diagnosticSessionId: crypto.randomUUID(),
 			...session,
+			runFx: (effect) => session.runFx(effect).pipe(Effect.tap(() => completionFx)),
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),
 			prepareRestoreFx: () => Effect.succeed(Effect.void),
@@ -119,6 +122,13 @@ describe("Cheats", () => {
 		const root = createRoot(container);
 		roots.push(root);
 		const registry = makeRegistry();
+		const waitForSavedFn = (action: Exclude<updateGameCheatsAtom.Command["action"], "exit">) =>
+			vi.waitFor(() =>
+				expect(registry.get(updateGameCheatsAtom(game))).toEqual({
+					kind: "saved",
+					action,
+				}),
+			);
 		await act(async () => {
 			root.render(
 				createElement(
@@ -143,19 +153,41 @@ describe("Cheats", () => {
 		expect(enable.checked).toBe(false);
 		expect(speedUp.disabled).toBe(true);
 
-		await act(async () => enable.click());
-		await vi.waitFor(() => expect(session.getSnapshotFn().cheats.enabled).toBe(true));
+		await act(async () => {
+			enable.click();
+			await waitForSavedFn("cheat-mode");
+		});
+		expect(session.getSnapshotFn().cheats.enabled).toBe(true);
 		expect(session.getSnapshotFn().cheats.everEnabled).toBe(true);
 		expect(speedUp.disabled).toBe(false);
-		expect(container.textContent).toContain("Cheat mode saved.");
 
-		await act(async () => speedUp.click());
-		await vi.waitFor(() => expect(session.getSnapshotFn().cheats.speedUpGameplay).toBe(true));
+		const releaseCompletion = Effect.runSync(Deferred.make<void>());
+		// Runtime publication precedes the command's yield and UI settlement.
+		completionFx = Deferred.await(releaseCompletion);
+		await act(async () => {
+			speedUp.click();
+			await vi.waitFor(() =>
+				expect(session.getSnapshotFn().cheats.speedUpGameplay).toBe(true),
+			);
+		});
+		expect(registry.get(updateGameCheatsAtom(game))).toEqual({
+			kind: "pending",
+			action: "speed-up-gameplay",
+		});
 		expect(speedUp.checked).toBe(true);
-		expect(container.textContent).toContain("Speed up saved.");
+		expect(enable.disabled).toBe(true);
+		expect(speedUp.disabled).toBe(true);
+		await act(async () => {
+			Effect.runSync(Deferred.succeed(releaseCompletion, undefined));
+			await waitForSavedFn("speed-up-gameplay");
+		});
+		expect(enable.disabled).toBe(false);
+		expect(speedUp.disabled).toBe(false);
 
-		await act(async () => enable.click());
-		await vi.waitFor(() => expect(session.getSnapshotFn().cheats.enabled).toBe(false));
+		await act(async () => {
+			enable.click();
+			await waitForSavedFn("cheat-mode");
+		});
 		expect(session.getSnapshotFn().cheats).toEqual({
 			enabled: false,
 			everEnabled: true,
