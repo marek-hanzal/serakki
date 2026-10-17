@@ -1,5 +1,6 @@
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -18,41 +19,10 @@ type MainMenuExitCommandState =
 	  }
 	| {
 			readonly kind: "requested";
-	  }
-	| {
-			readonly kind: "fatal";
-			readonly cause: Cause.Cause<unknown>;
 	  };
 
-const MainMenuExitCommandStateAtom = Atom.make<MainMenuExitCommandState>({
-	kind: "idle",
-}).pipe(Atom.keepAlive);
-
-const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =>
-	Effect.gen(function* () {
-		const exit = yield* Effect.exit(requestRendererCloseFx);
-		if (Exit.isFailure(exit)) {
-			if (Cause.hasInterruptsOnly(exit.cause)) {
-				return yield* Effect.failCause(exit.cause);
-			}
-			const failure = readExactCauseFailureFn(exit.cause);
-			if (Option.isNone(failure)) {
-				yield* Atom.set(MainMenuExitCommandStateAtom, {
-					kind: "fatal",
-					cause: exit.cause,
-				});
-				return yield* Effect.failCause(exit.cause);
-			}
-			yield* Atom.set(MainMenuExitCommandStateAtom, {
-				kind: "error",
-				error: failure.value,
-			});
-			return;
-		}
-		yield* Atom.set(MainMenuExitCommandStateAtom, {
-			kind: "requested",
-		});
-	}),
+const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn(
+	(_input: void) => requestRendererCloseFx,
 ).pipe(Atom.keepAlive);
 
 /**
@@ -60,17 +30,37 @@ const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn((_input: void) =
  * Native exit pending/error state remains registry-owned across remounts.
  */
 export const MainMenuExitCommandAtom = Atom.writable(
-	(get) => {
-		const state = get(MainMenuExitCommandStateAtom);
-		if (state.kind === "fatal") throw state.cause;
-		return state;
+	(get): MainMenuExitCommandState => {
+		const result = get(MainMenuExitCommandRunnerAtom);
+		if (
+			result.waiting ||
+			(AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause))
+		)
+			return {
+				kind: "pending",
+			};
+		if (AsyncResult.isSuccess(result))
+			return {
+				kind: "requested",
+			};
+		if (!AsyncResult.isFailure(result))
+			return {
+				kind: "idle",
+			};
+		const failure = readExactCauseFailureFn(result.cause);
+		if (Option.isNone(failure)) throw result.cause;
+		return {
+			kind: "error",
+			error: failure.value,
+		};
 	},
 	(context) => {
-		const state = context.get(MainMenuExitCommandStateAtom);
-		if (state.kind === "pending" || state.kind === "fatal") return;
-		context.set(MainMenuExitCommandStateAtom, {
-			kind: "pending",
-		});
+		const result = context.get(MainMenuExitCommandRunnerAtom);
+		if (
+			result.waiting ||
+			(AsyncResult.isFailure(result) && Option.isNone(readExactCauseFailureFn(result.cause)))
+		)
+			return;
 		context.set(MainMenuExitCommandRunnerAtom, undefined);
 	},
 ).pipe(Atom.keepAlive);

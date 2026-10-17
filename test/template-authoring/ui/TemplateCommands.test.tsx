@@ -235,7 +235,7 @@ it("claims admission synchronously, borrows host identity and settles an admitte
 	expect(state.navigateFn).not.toHaveBeenCalled();
 });
 
-it("reports the exact nonrecoverable Cause when an admitted draft save fails after retirement", async () => {
+it("claims one draft save and reports its exact nonrecoverable Cause after retirement", async () => {
 	const gate = Effect.runSync(Deferred.make<void>());
 	const cause = Cause.combine(
 		Cause.fail(expected),
@@ -250,8 +250,10 @@ it("reports the exact nonrecoverable Cause when an admitted draft save fails aft
 	let pending!: Promise<boolean>;
 	await act(async () => {
 		pending = form.saveFn();
+		expect(await form.saveFn()).toBe(false);
 	});
 	expect(state.writeFn).toHaveBeenCalledOnce();
+	expect(form.saving).toBe(true);
 	await act(async () => root.render(null));
 	Effect.runSync(Deferred.succeed(gate, undefined));
 	await act(async () => {

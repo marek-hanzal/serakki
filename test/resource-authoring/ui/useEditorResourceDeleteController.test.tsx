@@ -88,6 +88,8 @@ it("pins one confirmed deletion and suppresses late navigation after its resourc
 		});
 		expect(departedFn).not.toHaveBeenCalled();
 		expect(successorDepartedFn).not.toHaveBeenCalled();
+		expect(readControllerFn().deleting).toBe(false);
+		expect(readControllerFn().error).toBeUndefined();
 	} finally {
 		settleFn?.();
 		await act(async () => root.unmount());

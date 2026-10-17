@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
 
 import type {
 	GameMenuAction,
@@ -30,26 +31,43 @@ export namespace useGameMenuController {
 export const useGameMenuController = ({
 	keyboardEnabled = true,
 }: useGameMenuController.Props): useGameMenuController.Output => {
-	const stateRef = useRef<GameMenuState>(initialState);
-	const [state, setStateFn] = useState<GameMenuState>(initialState);
-	const publishFn = useCallback((next: GameMenuState) => {
-		const current = stateRef.current;
-		if (current.phase === next.phase && current.activeAction === next.activeAction) return;
-		stateRef.current = next;
-		setStateFn(next);
-	}, []);
+	const [owner] = useState(() => AtomRef.make<GameMenuState>(initialState));
+	const readStateFn = useCallback(
+		() => owner.value,
+		[
+			owner,
+		],
+	);
+	const subscribeFn = useCallback(
+		(notifyFn: () => void) => owner.subscribe(notifyFn),
+		[
+			owner,
+		],
+	);
+	const state = useSyncExternalStore(subscribeFn, readStateFn, readStateFn);
+	const publishFn = useCallback(
+		(next: GameMenuState) => {
+			const current = owner.value;
+			if (current.phase === next.phase && current.activeAction === next.activeAction) return;
+			owner.set(next);
+		},
+		[
+			owner,
+		],
+	);
 	const openFn = useCallback(() => {
-		const current = stateRef.current;
+		const current = owner.value;
 		if (current.activeAction !== null || current.phase !== "closed") return;
 		publishFn({
 			...current,
 			phase: "entering",
 		});
 	}, [
+		owner,
 		publishFn,
 	]);
 	const closeFn = useCallback(() => {
-		const current = stateRef.current;
+		const current = owner.value;
 		if (
 			current.activeAction !== null ||
 			current.phase === "closed" ||
@@ -62,31 +80,34 @@ export const useGameMenuController = ({
 			phase: "exiting",
 		});
 	}, [
+		owner,
 		publishFn,
 	]);
 	const openForSystemPauseFn = useCallback(() => {
-		const current = stateRef.current;
+		const current = owner.value;
 		if (current.phase !== "closed" && current.phase !== "exiting") return;
 		publishFn({
 			...current,
 			phase: "entering",
 		});
 	}, [
+		owner,
 		publishFn,
 	]);
 	const toggleFn = useCallback(() => {
-		const current = stateRef.current;
+		const current = owner.value;
 		if (current.activeAction !== null || current.phase === "exiting") return;
 		publishFn({
 			...current,
 			phase: current.phase === "closed" ? "entering" : "exiting",
 		});
 	}, [
+		owner,
 		publishFn,
 	]);
 	const beginActionFn = useCallback(
 		(action: GameMenuAction) => {
-			const current = stateRef.current;
+			const current = owner.value;
 			if (current.activeAction !== null) return false;
 			if (
 				current.phase !== "open" &&
@@ -100,12 +121,13 @@ export const useGameMenuController = ({
 			return true;
 		},
 		[
+			owner,
 			publishFn,
 		],
 	);
 	const completeActionFn = useCallback(
 		(action: GameMenuAction) => {
-			const current = stateRef.current;
+			const current = owner.value;
 			if (current.activeAction !== action) return;
 			publishFn({
 				...current,
@@ -113,23 +135,26 @@ export const useGameMenuController = ({
 			});
 		},
 		[
+			owner,
 			publishFn,
 		],
 	);
 	const completeEnterFn = useCallback(() => {
-		const current = stateRef.current;
+		const current = owner.value;
 		if (current.phase !== "entering") return;
 		publishFn({
 			...current,
 			phase: "open",
 		});
 	}, [
+		owner,
 		publishFn,
 	]);
 	const completeExitFn = useCallback(() => {
-		if (stateRef.current.phase !== "exiting") return;
+		if (owner.value.phase !== "exiting") return;
 		publishFn(initialState);
 	}, [
+		owner,
 		publishFn,
 	]);
 
@@ -137,7 +162,7 @@ export const useGameMenuController = ({
 		if (!keyboardEnabled) return;
 		const onKeyDownFn = (event: KeyboardEvent) => {
 			if (event.key !== "Escape" || event.defaultPrevented) return;
-			const current = stateRef.current;
+			const current = owner.value;
 			if (current.activeAction !== null || current.phase === "exiting") {
 				event.preventDefault();
 				return;
@@ -148,6 +173,7 @@ export const useGameMenuController = ({
 		window.addEventListener("keydown", onKeyDownFn);
 		return () => window.removeEventListener("keydown", onKeyDownFn);
 	}, [
+		owner,
 		keyboardEnabled,
 		toggleFn,
 	]);

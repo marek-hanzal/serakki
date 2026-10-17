@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Cause, Effect, Layer } from "effect";
+import { Cause, Deferred, Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
@@ -62,6 +62,38 @@ afterEach(async () => {
 });
 
 describe("hard reset Cause admission", () => {
+	it("keeps an accepted reset pending across remount and successful native settlement", async () => {
+		const release = Effect.runSync(Deferred.make<void>());
+		let completeFn: () => void = () => undefined;
+		const completed = new Promise<void>((resolveFn) => {
+			completeFn = resolveFn;
+		});
+		hardResetFx.mockReturnValue(
+			Deferred.await(release).pipe(Effect.ensuring(Effect.sync(() => completeFn()))),
+		);
+		const registry = AtomRegistry.make({
+			scheduleTask,
+		});
+		registries.push(registry);
+		const unmountFn = registry.mount(SettingsHardResetAtom);
+		registry.set(SettingsHardResetAtom, undefined);
+		registry.set(SettingsHardResetAtom, undefined);
+		await vi.waitFor(() => expect(hardResetFx).toHaveBeenCalledOnce());
+		unmountFn();
+		registry.mount(SettingsHardResetAtom);
+		registry.set(SettingsHardResetAtom, undefined);
+		expect(registry.get(SettingsHardResetAtom)).toEqual({
+			kind: "pending",
+		});
+		Effect.runSync(Deferred.succeed(release, undefined));
+		await completed;
+		expect(registry.get(SettingsHardResetAtom)).toEqual({
+			kind: "pending",
+		});
+		registry.set(SettingsHardResetAtom, undefined);
+		expect(hardResetFx).toHaveBeenCalledOnce();
+	});
+
 	it.each([
 		Cause.die(new Error("Reset defect")),
 		Cause.combine(

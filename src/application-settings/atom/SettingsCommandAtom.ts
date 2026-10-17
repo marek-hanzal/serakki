@@ -1,5 +1,6 @@
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { match } from "ts-pattern";
 
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
@@ -45,95 +46,43 @@ export type SettingsCommandState =
 			readonly label: "Cheat tools" | "Window";
 	  };
 
-type SettingsCommandResult =
-	| SettingsCommandState
+const SettingsCommandRequestAtom = Atom.make<
 	| {
-			readonly kind: "fatal";
-			readonly cause: Cause.Cause<unknown>;
-	  };
-
-const SettingsCommandStateAtom = Atom.make<SettingsCommandResult>({
-	kind: "idle",
-}).pipe(Atom.keepAlive);
+			readonly command: SettingsCommand;
+	  }
+	| undefined
+>(undefined).pipe(Atom.keepAlive);
 
 /**
  * Runs the one command admitted synchronously by SettingsCommandAtom.
  * The runner remains registry-owned across React remounts and is interrupted by registry disposal.
  */
-const SettingsCommandRunnerAtom = Atom.fn(
-	(command: SettingsCommand, get) =>
-		Effect.gen(function* () {
-			const runFx = match(command)
-				.with(
-					{
-						action: "cheat-tools",
-					},
-					({ available }) => get.setResult(setCheatAvailabilityAtom, available),
-				)
-				.with(
-					{
-						action: "window-mode",
-					},
-					({ mode }) => get.setResult(setWindowModeAtom, mode),
-				)
-				.with(
-					{
-						action: "exit",
-					},
-					({ runFx }) => runFx,
-				)
-				.exhaustive();
-			const result = yield* Effect.exit(runFx);
-			if (Exit.isFailure(result)) {
-				if (Cause.hasInterruptsOnly(result.cause)) {
-					return yield* Effect.failCause(result.cause);
-				}
-				const failure = readExactCauseFailureFn(result.cause);
-				if (Option.isNone(failure)) {
-					yield* Atom.set(SettingsCommandStateAtom, {
-						kind: "fatal",
-						cause: result.cause,
-					});
-					return yield* Effect.failCause(result.cause);
-				}
-				const error = failure.value;
-				yield* Atom.set(
-					SettingsCommandStateAtom,
-					command.action === "exit"
-						? {
-								kind: "navigation-error",
-								error,
-							}
-						: {
-								kind: "save-error",
-								label: match(command.action)
-									.with("cheat-tools", () => "Cheat tools" as const)
-									.with("window-mode", () => "Window" as const)
-									.exhaustive(),
-								error,
-							},
-				);
-				return;
-			}
-			yield* Atom.set(
-				SettingsCommandStateAtom,
-				command.action === "exit"
-					? {
-							kind: "idle",
-						}
-					: {
-							kind: "saved",
-							label: match(command.action)
-								.with("cheat-tools", () => "Cheat tools" as const)
-								.with("window-mode", () => "Window" as const)
-								.exhaustive(),
-						},
-			);
-		}),
-	{
-		concurrent: true,
-	},
-).pipe(Atom.keepAlive);
+const SettingsCommandRunnerAtom = Atom.make((get) => {
+	const request = get(SettingsCommandRequestAtom);
+	if (request === undefined) return Effect.never;
+	return Effect.gen(function* () {
+		return yield* match(request.command)
+			.with(
+				{
+					action: "cheat-tools",
+				},
+				({ available }) => get.setResult(setCheatAvailabilityAtom, available),
+			)
+			.with(
+				{
+					action: "window-mode",
+				},
+				({ mode }) => get.setResult(setWindowModeAtom, mode),
+			)
+			.with(
+				{
+					action: "exit",
+				},
+				({ runFx }) => runFx,
+			)
+			.exhaustive();
+	});
+}).pipe(Atom.keepAlive);
 
 /**
  * The sole Settings command authority.
@@ -143,18 +92,55 @@ const SettingsCommandRunnerAtom = Atom.fn(
  * keepAlive retains pending and settled state across React remounts until registry disposal.
  */
 export const SettingsCommandAtom = Atom.writable(
-	(get) => {
-		const state = get(SettingsCommandStateAtom);
-		if (state.kind === "fatal") throw state.cause;
-		return state;
+	(get): SettingsCommandState => {
+		const command = get(SettingsCommandRequestAtom)?.command;
+		if (command === undefined)
+			return {
+				kind: "idle",
+			};
+		const result = get(SettingsCommandRunnerAtom);
+		const unresolved = AsyncResult.isInitial(result) || result.waiting;
+		const interrupted = AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause);
+		if (unresolved || interrupted)
+			return {
+				kind: "pending",
+				action: command.action,
+			};
+		if (AsyncResult.isFailure(result)) {
+			const failure = readExactCauseFailureFn(result.cause);
+			if (Option.isNone(failure)) throw result.cause;
+			return command.action === "exit"
+				? {
+						kind: "navigation-error",
+						error: failure.value,
+					}
+				: {
+						kind: "save-error",
+						label: command.action === "cheat-tools" ? "Cheat tools" : "Window",
+						error: failure.value,
+					};
+		}
+		return command.action === "exit"
+			? {
+					kind: "idle",
+				}
+			: {
+					kind: "saved",
+					label: command.action === "cheat-tools" ? "Cheat tools" : "Window",
+				};
 	},
 	(context, command: SettingsCommand) => {
-		const state = context.get(SettingsCommandStateAtom);
-		if (state.kind === "pending" || state.kind === "fatal") return;
-		context.set(SettingsCommandStateAtom, {
-			kind: "pending",
-			action: command.action,
+		if (context.get(SettingsCommandRequestAtom) !== undefined) {
+			const result = context.get(SettingsCommandRunnerAtom);
+			if (AsyncResult.isInitial(result) || result.waiting) return;
+			if (
+				AsyncResult.isFailure(result) &&
+				Option.isNone(readExactCauseFailureFn(result.cause))
+			)
+				return;
+		}
+		context.set(SettingsCommandRequestAtom, {
+			command,
 		});
-		context.set(SettingsCommandRunnerAtom, command);
 	},
 ).pipe(Atom.keepAlive);

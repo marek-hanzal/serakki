@@ -74,6 +74,11 @@ afterEach(async () => {
 });
 
 it("leaves the form for its own confirmation page and preserves the catalog destination", async () => {
+	let leaveFn!: () => void;
+	const leaving = new Promise<void>((resolveFn) => {
+		leaveFn = resolveFn;
+	});
+	rpc.navigateFn.mockReturnValueOnce(leaving);
 	rpc.requestFn.mockResolvedValue(
 		Response.json({
 			sent: true,
@@ -113,6 +118,19 @@ it("leaves the form for its own confirmation page and preserves the catalog dest
 			return: "/my/dashboard/catalog",
 		},
 	});
+	const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]');
+	expect(submit?.disabled).toBe(true);
+	await act(() => {
+		form.dispatchEvent(
+			new Event("submit", {
+				bubbles: true,
+				cancelable: true,
+			}),
+		);
+	});
+	expect(rpc.requestFn).toHaveBeenCalledOnce();
+	await act(() => leaveFn());
+	expect(submit?.disabled).toBe(false);
 	expect(rpc.completeFn).not.toHaveBeenCalled();
 });
 

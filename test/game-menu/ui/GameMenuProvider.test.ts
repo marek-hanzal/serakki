@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { act, createElement, StrictMode } from "react";
+import { act, createElement, StrictMode, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -20,6 +20,26 @@ afterEach(async () => {
 });
 
 describe("GameMenuProvider", () => {
+	it("projects a host pause received during child mount before passive subscriptions", async () => {
+		const container = document.createElement("div");
+		const root = createRoot(container);
+		roots.push(root);
+		const Probe = () => {
+			const menu = useGameMenuControl();
+			useLayoutEffect(
+				() => menu.openForSystemPauseFn(),
+				[
+					menu.openForSystemPauseFn,
+				],
+			);
+			return menu.phase;
+		};
+		await act(async () =>
+			root.render(createElement(GameMenuProvider, null, createElement(Probe))),
+		);
+		expect(container.textContent).toBe("entering");
+	});
+
 	it("serializes same-tick lifecycle and action claims under StrictMode", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);

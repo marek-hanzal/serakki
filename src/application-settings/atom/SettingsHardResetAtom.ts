@@ -1,7 +1,8 @@
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 type HardResetState =
@@ -17,42 +18,46 @@ type HardResetState =
 			readonly cause: Cause.Cause<unknown>;
 	  };
 
-const stateAtom = Atom.make<HardResetState>({
-	kind: "idle",
-}).pipe(Atom.keepAlive);
-
 const runnerAtom = RendererCommandRuntime.fn((_: void) =>
 	Effect.gen(function* () {
 		const userData = yield* ApplicationUserData;
-		const result = yield* Effect.exit(userData.hardResetFx);
-		if (Exit.isFailure(result)) {
-			if (Cause.hasInterruptsOnly(result.cause)) return yield* Effect.failCause(result.cause);
-			const failure = readExactCauseFailureFn(result.cause);
-			if (Option.isNone(failure)) {
-				yield* Atom.set(stateAtom, {
-					kind: "fatal",
-					cause: result.cause,
-				});
-				return yield* Effect.failCause(result.cause);
-			}
-			yield* Atom.set(stateAtom, {
-				kind: "error",
-				error: failure.value,
-			});
-		}
-		// Successful admission remains pending until Electron replaces this process.
+		return yield* userData.hardResetFx;
 	}),
 ).pipe(Atom.keepAlive);
 
 /** Admits one confirmed destructive reset, including across Dev page remounts. */
 export const SettingsHardResetAtom = Atom.writable(
-	(get) => get(stateAtom),
+	(get) =>
+		AsyncResult.match(get(runnerAtom), {
+			onInitial: ({ waiting }): HardResetState => ({
+				kind: waiting ? "pending" : "idle",
+			}),
+			// Successful admission remains pending until Electron replaces this process.
+			onSuccess: (): HardResetState => ({
+				kind: "pending",
+			}),
+			onFailure: (result): HardResetState => {
+				if (result.waiting || Cause.hasInterruptsOnly(result.cause))
+					return {
+						kind: "pending",
+					};
+				const failure = readExactCauseFailureFn(result.cause);
+				return Option.isSome(failure)
+					? {
+							kind: "error",
+							error: failure.value,
+						}
+					: {
+							kind: "fatal",
+							cause: result.cause,
+						};
+			},
+		}),
 	(context) => {
-		const state = context.get(stateAtom);
-		if (state.kind === "pending" || state.kind === "fatal") return;
-		context.set(stateAtom, {
-			kind: "pending",
-		});
+		const result = context.get(runnerAtom);
+		if (result.waiting || AsyncResult.isSuccess(result)) return;
+		if (AsyncResult.isFailure(result) && Option.isNone(readExactCauseFailureFn(result.cause)))
+			return;
 		context.set(runnerAtom, undefined);
 	},
 ).pipe(Atom.keepAlive);

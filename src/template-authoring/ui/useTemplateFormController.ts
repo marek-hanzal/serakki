@@ -5,14 +5,8 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import {
-	useCallback,
-	useLayoutEffect,
-	useRef,
-	useState,
-	type Dispatch,
-	type SetStateAction,
-} from "react";
+import { useCallback, useLayoutEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
@@ -72,8 +66,8 @@ export const useTemplateFormController = ({
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const [attemptedSave, setAttemptedSaveFn] = useState(false);
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
-	const [saving, setSavingFn] = useState(false);
-	const pending = useRef(false);
+	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<"save">();
+	const saving = active !== null;
 	const dirty = JSON.stringify(value) !== JSON.stringify(savedValue);
 	const missing =
 		!initial.isNew &&
@@ -110,7 +104,7 @@ export const useTemplateFormController = ({
 		savedValue,
 	]);
 	const saveDraftFn = useCallback(async () => {
-		if (pending.current) return false;
+		if (readActiveFn() !== null) return false;
 		const parsed = TemplateSchema.safeParse(value);
 		if (!parsed.success) {
 			setAttemptedSaveFn(true);
@@ -118,8 +112,7 @@ export const useTemplateFormController = ({
 			return false;
 		}
 		const isCurrentFn = session.captureFn();
-		pending.current = true;
-		setSavingFn(true);
+		if (!claimFn("save")) return false;
 		setErrorFn(undefined);
 		try {
 			if (missing)
@@ -209,8 +202,7 @@ export const useTemplateFormController = ({
 			}
 			return false;
 		} finally {
-			pending.current = false;
-			if (isCurrentFn()) setSavingFn(false);
+			releaseFn("save");
 		}
 	}, [
 		missing,
@@ -221,6 +213,9 @@ export const useTemplateFormController = ({
 		initial.isNew,
 		session.settleFn,
 		session.expectedTokenRef,
+		claimFn,
+		releaseFn,
+		readActiveFn,
 	]);
 	useLayoutEffect(() => {
 		if (session.retainDraft || missing) return;

@@ -1,10 +1,11 @@
-import { Cause, Effect, Exit } from "effect";
+import { Cause, Effect, Fiber, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { match } from "ts-pattern";
 
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { makeExactGameAtomFamilyFx } from "~/game-presentation/fx/makeExactGameAtomFamilyFx";
-import { settleRendererCommandFailureFx } from "~/game-presentation/fx/settleRendererCommandFailureFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 
@@ -51,94 +52,114 @@ export namespace updateGameCheatsAtom {
  */
 export const updateGameCheatsAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game: PlayableGame) => {
-		const stateAtom = Atom.make<updateGameCheatsAtom.State>({
-			kind: "idle",
-		}).pipe(Atom.setIdleTTL(0));
-		const fatalCauseAtom = Atom.make<Cause.Cause<unknown> | undefined>(undefined).pipe(
-			Atom.setIdleTTL(0),
-		);
-		const runnerAtom = Atom.fn(
-			(command: updateGameCheatsAtom.Command) =>
-				Effect.gen(function* () {
-					const commandFx = match(command)
-						.with(
-							{
-								action: "cheat-mode",
-							},
-							({ enabled }) =>
-								game.runFx(
-									setCheatEnabledFx({
-										enabled,
-									}),
-								),
-						)
-						.with(
-							{
-								action: "speed-up-gameplay",
-							},
-							({ enabled }) =>
-								game.runFx(
-									setSpeedUpGameplayFx({
-										enabled,
-									}),
-								),
-						)
-						.with(
-							{
-								action: "exit",
-							},
-							({ runFx }) => runFx,
-						)
-						.exhaustive();
-					// Retain the admitted surface through this turn so same-tick Back cannot
-					// overtake a synchronously completed Game mutation.
-					const exit = yield* Effect.exit(
-						commandFx.pipe(Effect.andThen(Effect.yieldNow)),
-					);
-					if (Exit.isFailure(exit)) {
-						return yield* settleRendererCommandFailureFx({
-							cause: exit.cause,
-							game,
-							onFailureFx: (failure) =>
-								Atom.set(stateAtom, {
-									kind: "error",
-									action: command.action,
-									error: failure,
+		const requestAtom = Atom.make<
+			| {
+					readonly command: updateGameCheatsAtom.Command;
+			  }
+			| undefined
+		>(undefined).pipe(Atom.setIdleTTL(0));
+		const runnerAtom = Atom.make((get) => {
+			const request = get(requestAtom);
+			if (request === undefined) return Effect.never;
+			return Effect.gen(function* () {
+				const commandFx = match(request.command)
+					.with(
+						{
+							action: "cheat-mode",
+						},
+						({ enabled }) =>
+							game.runFx(
+								setCheatEnabledFx({
+									enabled,
 								}),
-							setFatalCauseFx: (cause) => Atom.set(fatalCauseAtom, cause),
-						});
-					}
-					yield* Atom.set(
-						stateAtom,
-						command.action === "exit"
-							? {
-									kind: "idle",
-								}
-							: {
-									kind: "saved",
-									action: command.action,
-								},
-					);
+							),
+					)
+					.with(
+						{
+							action: "speed-up-gameplay",
+						},
+						({ enabled }) =>
+							game.runFx(
+								setSpeedUpGameplayFx({
+									enabled,
+								}),
+							),
+					)
+					.with(
+						{
+							action: "exit",
+						},
+						({ runFx }) => runFx,
+					)
+					.exhaustive();
+				// Retain the admitted surface through this turn so same-tick Back cannot
+				// overtake a synchronously completed Game mutation.
+				return yield* commandFx.pipe(Effect.andThen(Effect.yieldNow));
+			}).pipe(
+				Effect.tapCause((cause) =>
+					Effect.sync(() => {
+						if (
+							!Cause.hasInterruptsOnly(cause) &&
+							Option.isNone(readExactCauseFailureFn(cause))
+						)
+							game.failStopFn("ui", cause);
+					}),
+				),
+				// Atom flushes its producer synchronously; the child preserves the command's host yield.
+				Effect.forkChild({
+					startImmediately: true,
 				}),
-			{
-				concurrent: true,
-			},
-		).pipe(Atom.setIdleTTL(0));
+				Effect.flatMap(Fiber.join),
+			);
+		}).pipe(Atom.setIdleTTL(0));
 
 		return Atom.writable(
-			(get) => {
-				get(runnerAtom);
-				const fatalCause = get(fatalCauseAtom);
-				if (fatalCause !== undefined) throw fatalCause;
-				return get(stateAtom);
+			(get): updateGameCheatsAtom.State => {
+				const request = get(requestAtom);
+				if (request === undefined)
+					return {
+						kind: "idle",
+					};
+				const result = get(runnerAtom);
+				const unresolved = AsyncResult.isInitial(result) || result.waiting;
+				const interrupted =
+					AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause);
+				if (unresolved || interrupted)
+					return {
+						kind: "pending",
+						action: request.command.action,
+					};
+				if (AsyncResult.isFailure(result)) {
+					const failure = readExactCauseFailureFn(result.cause);
+					if (Option.isNone(failure)) throw result.cause;
+					return {
+						kind: "error",
+						action: request.command.action,
+						error: failure.value,
+					};
+				}
+				return request.command.action === "exit"
+					? {
+							kind: "idle",
+						}
+					: {
+							kind: "saved",
+							action: request.command.action,
+						};
 			},
 			(context, command: updateGameCheatsAtom.Command) => {
-				if (context.get(stateAtom).kind === "pending") return;
-				context.set(stateAtom, {
-					kind: "pending",
-					action: command.action,
+				if (context.get(requestAtom) !== undefined) {
+					const result = context.get(runnerAtom);
+					if (AsyncResult.isInitial(result) || result.waiting) return;
+					if (
+						AsyncResult.isFailure(result) &&
+						Option.isNone(readExactCauseFailureFn(result.cause))
+					)
+						return;
+				}
+				context.set(requestAtom, {
+					command,
 				});
-				context.set(runnerAtom, command);
 			},
 		).pipe(Atom.setIdleTTL(0));
 	}),

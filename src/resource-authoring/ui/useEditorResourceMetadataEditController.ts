@@ -3,7 +3,8 @@ import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
+import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
@@ -51,8 +52,8 @@ export const useEditorResourceMetadataEditController = ({
 	const [baselineTitle, setBaselineTitleFn] = useState(resource.title ?? "");
 	const [title, setTitleStateFn] = useState(baselineTitle);
 	const [titleError, setTitleErrorFn] = useState<string>();
-	const [saving, setSavingFn] = useState(false);
-	const pendingRef = useRef(false);
+	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<"save">();
+	const saving = active !== null;
 	const dirty = title.trim() !== baselineTitle;
 	const session = useEditorDraftSession({
 		identity: `resource:${project.projectId}:${type}:${resource.uid}`,
@@ -82,18 +83,18 @@ export const useEditorResourceMetadataEditController = ({
 	]);
 	const setTitleFn = useCallback(
 		(value: string) => {
-			if (pendingRef.current) return;
+			if (readActiveFn() !== null) return;
 			setTitleStateFn(value);
 			setTitleErrorFn(undefined);
 			clearErrorFn();
 		},
 		[
 			clearErrorFn,
+			readActiveFn,
 		],
 	);
 	const resetFn = useCallback(() => {
 		resetSessionFn();
-		setSavingFn(false);
 		setTitleStateFn(canonical?.title ?? "");
 		setBaselineTitleFn(canonical?.title ?? "");
 		setTitleErrorFn(undefined);
@@ -103,7 +104,7 @@ export const useEditorResourceMetadataEditController = ({
 	]);
 	const persistFn = useCallback(async () => {
 		const isCurrentFn = captureFn();
-		if (!isCurrentFn() || !isDirtyFn() || !canSave || pendingRef.current) return false;
+		if (!isCurrentFn() || !isDirtyFn() || !canSave || readActiveFn() !== null) return false;
 		const parsed = ResourceMetadataSchema.safeParse({
 			title,
 		});
@@ -111,8 +112,7 @@ export const useEditorResourceMetadataEditController = ({
 			setTitleErrorFn(parsed.error.issues[0]?.message);
 			return false;
 		}
-		pendingRef.current = true;
-		setSavingFn(true);
+		if (!claimFn("save")) return false;
 		setTitleErrorFn(undefined);
 		try {
 			const attempt = await saveWithConfirmationFn({
@@ -157,8 +157,7 @@ export const useEditorResourceMetadataEditController = ({
 		} catch {
 			return false;
 		} finally {
-			pendingRef.current = false;
-			if (isCurrentFn()) setSavingFn(false);
+			releaseFn("save");
 		}
 	}, [
 		captureFn,
@@ -171,6 +170,9 @@ export const useEditorResourceMetadataEditController = ({
 		title,
 		project.projectId,
 		resource.uid,
+		claimFn,
+		releaseFn,
+		readActiveFn,
 	]);
 	const leaveFn = useCallback(async () => {
 		if (admission.isNavigationBlockedFn()) return;
@@ -220,12 +222,13 @@ export const useEditorResourceMetadataEditController = ({
 		persistFn,
 	]);
 	const discardFn = useCallback(async () => {
-		if (pendingRef.current) return;
+		if (readActiveFn() !== null) return;
 		resetFn();
 		await leaveFn();
 	}, [
 		leaveFn,
 		resetFn,
+		readActiveFn,
 	]);
 	useEditorUnsavedChangesRegistration({
 		id: `resource:${project.projectId}:${resource.uid}`,

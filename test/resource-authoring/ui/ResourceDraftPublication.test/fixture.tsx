@@ -198,6 +198,7 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		owner,
 		router,
 		writeFn,
+		unmountFn: () => act(async () => root.unmount()),
 		collectionPath: `/desktop/studio/${loaded.projectId}/${collection}`,
 		publishFn: async (title?: string) => {
 			current = {

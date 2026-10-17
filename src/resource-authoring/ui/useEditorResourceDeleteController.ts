@@ -1,5 +1,6 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Cause, Effect, Exit, Option } from "effect";
+import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -34,10 +35,22 @@ export const useEditorResourceDeleteController = ({
 	onDeletedFn,
 }: useEditorResourceDeleteController.Props): useEditorResourceDeleteController.Output => {
 	const [confirming, setConfirmingFn] = useState(false);
-	const [result, setResultFn] = useState<AsyncResult.AsyncResult<void, unknown>>(
-		AsyncResult.initial(),
+	const [resultRef] = useState(() =>
+		AtomRef.make<AsyncResult.AsyncResult<void, unknown>>(AsyncResult.initial()),
 	);
-	const pendingRef = useRef(false);
+	const readResultFn = useCallback(
+		() => resultRef.value,
+		[
+			resultRef,
+		],
+	);
+	const subscribeResultFn = useCallback(
+		(listenerFn: () => void) => resultRef.subscribe(listenerFn),
+		[
+			resultRef,
+		],
+	);
+	const result = useSyncExternalStore(subscribeResultFn, readResultFn, readResultFn);
 	const sessionRef = useRef(0);
 	useLayoutEffect(
 		() => () => {
@@ -49,18 +62,21 @@ export const useEditorResourceDeleteController = ({
 		],
 	);
 	const openFn = useCallback(() => {
-		if (canDelete && !pendingRef.current) setConfirmingFn(true);
+		if (canDelete && !resultRef.value.waiting) setConfirmingFn(true);
 	}, [
 		canDelete,
+		resultRef,
 	]);
 	const cancelFn = useCallback(() => {
-		if (!pendingRef.current) setConfirmingFn(false);
-	}, []);
+		if (!resultRef.value.waiting) setConfirmingFn(false);
+	}, [
+		resultRef,
+	]);
 	const confirmFn = useCallback(async () => {
-		if (!confirming || !canDelete || pendingRef.current) return;
+		if (!confirming || !canDelete || resultRef.value.waiting) return;
 		const session = sessionRef.current;
-		pendingRef.current = true;
-		setResultFn(AsyncResult.initial(true));
+		const pending = AsyncResult.initial<void, unknown>(true);
+		resultRef.set(pending);
 		try {
 			const exit = await RendererRuntime.runPromiseExit(
 				deleteEditorResourceFx({
@@ -72,7 +88,7 @@ export const useEditorResourceDeleteController = ({
 					},
 				}).pipe(Effect.asVoid),
 			);
-			if (sessionRef.current === session) setResultFn(AsyncResult.fromExit(exit));
+			if (sessionRef.current === session) resultRef.set(AsyncResult.fromExit(exit));
 			else if (
 				Exit.isFailure(exit) &&
 				!Cause.hasInterruptsOnly(exit.cause) &&
@@ -80,7 +96,8 @@ export const useEditorResourceDeleteController = ({
 			)
 				console.error("Retired resource deletion failed.", exit.cause);
 		} finally {
-			pendingRef.current = false;
+			// Retirement releases this claim without publishing its outcome into a successor.
+			if (resultRef.value === pending) resultRef.set(AsyncResult.initial());
 		}
 	}, [
 		canDelete,
@@ -89,6 +106,7 @@ export const useEditorResourceDeleteController = ({
 		projectId,
 		expectedRevision,
 		resourceUid,
+		resultRef,
 	]);
 	return {
 		confirming,

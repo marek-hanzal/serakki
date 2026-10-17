@@ -76,6 +76,46 @@ it("keeps a rejected audio metadata draft editable and clears its session error 
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
 });
 
+it("claims one metadata save before React commits, locks the draft and settles its write after retirement", async () => {
+	fixture = await mountResourceFn("music");
+	await editTitleFn("Accepted title");
+	const writeFn = fixture.writeFn.getMockImplementation();
+	if (writeFn === undefined) throw new Error("Missing metadata write capability.");
+	let releaseFn!: () => void;
+	const gate = new Promise<void>((resolveFn) => {
+		releaseFn = resolveFn;
+	});
+	const settledFn = vi.fn();
+	fixture.writeFn.mockImplementationOnce(async (request) => {
+		await gate;
+		const result = await writeFn(request);
+		settledFn();
+		return result;
+	});
+	const originalPath = fixture.router.state.location.pathname;
+	let saving: Promise<boolean> | undefined;
+	try {
+		await act(async () => {
+			saving = pageFn().saveFn();
+			expect(await pageFn().saveFn()).toBe(false);
+			controls.title?.onChangeFn("Unaccepted edit");
+			await pageFn().discardFn();
+		});
+		expect(fixture.writeFn).toHaveBeenCalledOnce();
+		expect(pageFn().saving).toBe(true);
+		expect(controls.title?.value).toBe("Accepted title");
+		expect(fixture.router.state.location.pathname).toBe(originalPath);
+		await fixture.unmountFn();
+		releaseFn();
+		expect(await saving).toBe(false);
+		expect(settledFn).toHaveBeenCalledOnce();
+		expect(fixture.router.state.location.pathname).toBe(originalPath);
+	} finally {
+		releaseFn();
+		await saving;
+	}
+});
+
 it.each([
 	"artwork",
 	"image",

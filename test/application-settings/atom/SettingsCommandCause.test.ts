@@ -188,9 +188,13 @@ const expectThrownCauseFn = (readFn: () => unknown, cause: Cause.Cause<RendererL
 for (const owner of owners) {
 	describe(`${owner} public command Cause boundary`, () => {
 		it("admits retry only after one isolated typed rejection", async () => {
-			const probe = createProbeFn(owner, Effect.fail(rejection));
+			const cause = Cause.fail(rejection);
+			const probe = createProbeFn(owner, Effect.failCause(cause));
 			probe.runFn();
 			await vi.waitFor(() => expect(probe.readFn()).toEqual(probe.errorState));
+			expect(probe.readRunnerCausesFn()).toEqual([
+				cause,
+			]);
 			probe.setOutcomeFn(Effect.void);
 			probe.runFn();
 			await vi.waitFor(() => expect(probe.readFn()).toEqual(probe.settledState));
@@ -233,3 +237,12 @@ for (const owner of owners) {
 		});
 	});
 }
+
+it("allows another native exit request after the previous request was accepted", async () => {
+	const probe = createProbeFn("main-menu-exit", Effect.void);
+	probe.runFn();
+	await vi.waitFor(() => expect(probe.readFn()).toEqual(probe.settledState));
+	probe.runFn();
+	await vi.waitFor(() => expect(probe.countCallsFn()).toBe(2));
+	expect(probe.readFn()).toEqual(probe.settledState);
+});
