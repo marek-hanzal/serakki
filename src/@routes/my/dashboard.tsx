@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { MyDocument } from "~/my/ui/MyDocument";
 import stylesheetUrl from "~/my/style/my.css?url";
@@ -16,5 +17,5 @@ export const Route = createFileRoute("/my/dashboard")({
 			},
 		],
 	}),
-	component: MyDocument,
+	component: createClientOnlyFn(MyDocument),
 });

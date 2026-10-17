@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
@@ -57,7 +58,7 @@ const EditorBoardReady = ({ resource }: { readonly resource: EditorGameResource 
 	);
 };
 export const StudioProjectIdBoardView = {
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const project = useEditorProject();
 		const state = useAtomValue(EditorBoardGameAtom);
 		if (state.type === "fatal") throw state.cause;
@@ -119,5 +120,5 @@ export const StudioProjectIdBoardView = {
 				</section>
 			</EditorSectionPage>
 		);
-	},
+	}),
 };

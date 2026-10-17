@@ -1,9 +1,10 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Outlet, useParams } from "@tanstack/react-router";
 import { ProjectDetail } from "~/project-authoring/ui/ProjectDetail";
 import { readProjectSectionIdFn } from "~/project-authoring/fn/readProjectSectionIdFn";
 
 export const StudioProjectIdProjectDetailView = {
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const params = useParams({
 			strict: false,
 		});
@@ -13,5 +14,5 @@ export const StudioProjectIdProjectDetailView = {
 				<Outlet />
 			</ProjectDetail>
 		);
-	},
+	}),
 };

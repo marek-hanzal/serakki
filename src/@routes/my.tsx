@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -25,17 +26,30 @@ export const Route = createFileRoute("/my")({
 		readonly cloudAuth: BrowserAuth;
 		readonly rendererRuntime: RootContext["rendererRuntime"];
 		readonly cloudPreferencesFx: Effect.Effect<void, unknown>;
-	}> => {
-		const exit = await Effect.runPromiseExit(context.cloudActivationFx, {
-			signal: abortController.signal,
-		});
-		if (Exit.isFailure(exit)) {
-			const failure = readExactCauseFailureFn(exit.cause);
-			if (
-				Option.isSome(failure) &&
-				failure.value instanceof HostedAuthError &&
-				failure.value.reason === "session"
-			)
+	}> =>
+		createClientOnlyFn(async () => {
+			const exit = await Effect.runPromiseExit(context.cloudActivationFx, {
+				signal: abortController.signal,
+			});
+			if (Exit.isFailure(exit)) {
+				const failure = readExactCauseFailureFn(exit.cause);
+				if (
+					Option.isSome(failure) &&
+					failure.value instanceof HostedAuthError &&
+					failure.value.reason === "session"
+				)
+					throw redirect({
+						to: "/login",
+						search: {
+							return: location.href,
+						},
+						reloadDocument: true,
+						replace: true,
+					});
+				throw Option.isSome(failure) ? failure.value : exit.cause;
+			}
+			const admitted = exit.value;
+			if (admitted.cloudAuth.isRevokedFn())
 				throw redirect({
 					to: "/login",
 					search: {
@@ -44,19 +58,7 @@ export const Route = createFileRoute("/my")({
 					reloadDocument: true,
 					replace: true,
 				});
-			throw Option.isSome(failure) ? failure.value : exit.cause;
-		}
-		const admitted = exit.value;
-		if (admitted.cloudAuth.isRevokedFn())
-			throw redirect({
-				to: "/login",
-				search: {
-					return: location.href,
-				},
-				reloadDocument: true,
-				replace: true,
-			});
-		return admitted;
-	},
-	component: () => <MyLayout auth={Route.useRouteContext().cloudAuth} />,
+			return admitted;
+		})(),
+	component: createClientOnlyFn(() => <MyLayout auth={Route.useRouteContext().cloudAuth} />),
 });

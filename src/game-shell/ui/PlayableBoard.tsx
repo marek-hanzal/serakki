@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { useCallback } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -8,34 +9,36 @@ import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 
 /** Shared Board gameplay leaf with its exact cheat presentation. */
-export const PlayableBoard = ({
-	cheatAlwaysAvailable,
-	onBoardRuntimeReadyFn,
-}: {
-	readonly cheatAlwaysAvailable?: boolean;
-	readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
-}) => {
-	const game = useGameEngine();
-	const { interaction } = usePixiGameRuntime();
-	const cancelInteractionFn = useCallback(() => {
-		RendererRuntime.runSync(interaction.cancelFx);
-	}, [
-		interaction.cancelFx,
-	]);
+export const PlayableBoard = createClientOnlyFn(
+	({
+		cheatAlwaysAvailable,
+		onBoardRuntimeReadyFn,
+	}: {
+		readonly cheatAlwaysAvailable?: boolean;
+		readonly onBoardRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
+	}) => {
+		const game = useGameEngine();
+		const { interaction } = usePixiGameRuntime();
+		const cancelInteractionFn = useCallback(() => {
+			RendererRuntime.runSync(interaction.cancelFx);
+		}, [
+			interaction.cancelFx,
+		]);
 
-	return (
-		<>
-			<div
-				className="size-full min-h-0 min-w-0"
-				data-ui="GameBoardLayout"
-			>
-				<PixiBoardSurface onRuntimeReadyFn={onBoardRuntimeReadyFn} />
-			</div>
-			<CheatItemSpotlight
-				alwaysAvailable={cheatAlwaysAvailable}
-				game={game}
-				onBeforeOpenFn={cancelInteractionFn}
-			/>
-		</>
-	);
-};
+		return (
+			<>
+				<div
+					className="size-full min-h-0 min-w-0"
+					data-ui="GameBoardLayout"
+				>
+					<PixiBoardSurface onRuntimeReadyFn={onBoardRuntimeReadyFn} />
+				</div>
+				<CheatItemSpotlight
+					alwaysAvailable={cheatAlwaysAvailable}
+					game={game}
+					onBeforeOpenFn={cancelInteractionFn}
+				/>
+			</>
+		);
+	},
+);

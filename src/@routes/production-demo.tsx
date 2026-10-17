@@ -1,8 +1,11 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { activateWebsiteDocumentFx } from "~/website-runtime/fx/activateWebsiteDocumentFx";
 import { lazy } from "react";
-const LiveProductionDetail = lazy(() => import("~/production-demo/ui/LiveProductionDetail"));
+const LiveProductionDetail = lazy(
+	createClientOnlyFn(() => import("~/production-demo/ui/LiveProductionDetail")),
+);
 import stylesheetUrl from "~/main.css?url";
 function useProductionStarted() {
 	return () =>
@@ -34,6 +37,6 @@ export const Route = createFileRoute("/production-demo")({
 			},
 		],
 	}),
-	beforeLoad: () => Effect.runSync(activateWebsiteDocumentFx),
-	component: ProductionDocument,
+	beforeLoad: createClientOnlyFn(() => Effect.runSync(activateWebsiteDocumentFx)),
+	component: createClientOnlyFn(ProductionDocument),
 });

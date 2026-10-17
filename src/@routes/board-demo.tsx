@@ -1,12 +1,15 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { activateWebsiteDocumentFx } from "~/website-runtime/fx/activateWebsiteDocumentFx";
 import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
 import { lazy } from "react";
-const NativeBoard = lazy(() =>
-	import("~/board-demo/ui/NativeBoard").then((module) => ({
-		default: module.NativeBoard,
-	})),
+const NativeBoard = lazy(
+	createClientOnlyFn(() =>
+		import("~/board-demo/ui/NativeBoard").then((module) => ({
+			default: module.NativeBoard,
+		})),
+	),
 );
 import stylesheetUrl from "~/board-demo/style/board-demo.css?url";
 export const Route = createFileRoute("/board-demo")({
@@ -26,9 +29,9 @@ export const Route = createFileRoute("/board-demo")({
 			},
 		],
 	}),
-	beforeLoad: () => Effect.runSync(activateWebsiteDocumentFx),
+	beforeLoad: createClientOnlyFn(() => Effect.runSync(activateWebsiteDocumentFx)),
 	validateSearch: (search) => ({
 		board: websiteBoardSlots.find((slot) => slot === search.board) ?? "home-01",
 	}),
-	component: () => <NativeBoard demo={Route.useSearch().board} />,
+	component: createClientOnlyFn(() => <NativeBoard demo={Route.useSearch().board} />),
 });

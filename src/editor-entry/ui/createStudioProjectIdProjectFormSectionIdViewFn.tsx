@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { ProjectIntroductionSection } from "~/project-authoring/ui/ProjectIntroductionSection";
 import { getRouteApi } from "@tanstack/react-router";
@@ -6,35 +7,37 @@ import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSectio
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { readProjectSectionIdFn } from "~/project-authoring/fn/readProjectSectionIdFn";
 
-export const createStudioProjectIdProjectFormSectionIdViewFn = (
-	routeId:
-		| "/desktop/studio/$projectId/project/form/$sectionId"
-		| "/my/studio/$projectId/project/form/$sectionId"
-		| "/editor-demo/studio/$projectId/project/form/$sectionId",
-) => {
-	return {
-		component: () => {
-			const { sectionId } = getRouteApi(routeId).useParams();
-			const { avatar, space } = getRouteApi(routeId).useSearch();
-			return match(readProjectSectionIdFn(sectionId))
-				.with("introduction", () => {
-					return <ProjectIntroductionSection />;
-				})
-				.with("general", () => {
-					return <ProjectGeneralSection />;
-				})
-				.with("images", () => {
-					return <ProjectImagesSection initialAvatarIndex={avatar} />;
-				})
-				.with("board", () => {
-					return (
-						<ProjectBoardSection
-							key={space}
-							initialSpace={space}
-						/>
-					);
-				})
-				.exhaustive();
-		},
-	};
-};
+export const createStudioProjectIdProjectFormSectionIdViewFn = createClientOnlyFn(
+	(
+		routeId:
+			| "/desktop/studio/$projectId/project/form/$sectionId"
+			| "/my/studio/$projectId/project/form/$sectionId"
+			| "/editor-demo/studio/$projectId/project/form/$sectionId",
+	) => {
+		return {
+			component: () => {
+				const { sectionId } = getRouteApi(routeId).useParams();
+				const { avatar, space } = getRouteApi(routeId).useSearch();
+				return match(readProjectSectionIdFn(sectionId))
+					.with("introduction", () => {
+						return <ProjectIntroductionSection />;
+					})
+					.with("general", () => {
+						return <ProjectGeneralSection />;
+					})
+					.with("images", () => {
+						return <ProjectImagesSection initialAvatarIndex={avatar} />;
+					})
+					.with("board", () => {
+						return (
+							<ProjectBoardSection
+								key={space}
+								initialSpace={space}
+							/>
+						);
+					})
+					.exhaustive();
+			},
+		};
+	},
+);

@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { PlayableBoard } from "~/game-shell/ui/PlayableBoard";
 import { useAtomValue } from "@effect/atom-react";
 import { useCallback } from "react";
@@ -24,5 +25,5 @@ const EditorPlayableBoard = () => {
 	);
 };
 export const StudioProjectIdBoardIndexView = {
-	component: EditorPlayableBoard,
+	component: createClientOnlyFn(EditorPlayableBoard),
 };

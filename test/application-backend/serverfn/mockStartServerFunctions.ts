@@ -86,7 +86,9 @@ const executeHandlerFn = async (entry: Entry, input: unknown) => {
 	return runFn(0, {});
 };
 
-vi.mock("@tanstack/react-start", () => ({
+vi.mock("@tanstack/react-start", async (importOriginal) => ({
+	createClientOnlyFn: (await importOriginal<typeof import("@tanstack/react-start")>())
+		.createClientOnlyFn,
 	getRouterInstance: () => {
 		const current = state.storage?.getStore();
 		if (current === undefined) throw new Error("No test Start request.");

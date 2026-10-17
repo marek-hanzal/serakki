@@ -1,16 +1,19 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { getRouteApi } from "@tanstack/react-router";
 import { EditorImageUsage } from "~/image-authoring/ui/EditorImageUsage";
 
-export const createStudioProjectIdImagesResourceUidDetailUsageViewFn = (
-	routeId:
-		| "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
-		| "/my/studio/$projectId/images/$resourceUid/detail/usage"
-		| "/editor-demo/studio/$projectId/images/$resourceUid/detail/usage",
-) => {
-	return {
-		component: () => {
-			const { resourceUid } = getRouteApi(routeId).useParams();
-			return <EditorImageUsage resourceUid={resourceUid} />;
-		},
-	};
-};
+export const createStudioProjectIdImagesResourceUidDetailUsageViewFn = createClientOnlyFn(
+	(
+		routeId:
+			| "/desktop/studio/$projectId/images/$resourceUid/detail/usage"
+			| "/my/studio/$projectId/images/$resourceUid/detail/usage"
+			| "/editor-demo/studio/$projectId/images/$resourceUid/detail/usage",
+	) => {
+		return {
+			component: () => {
+				const { resourceUid } = getRouteApi(routeId).useParams();
+				return <EditorImageUsage resourceUid={resourceUid} />;
+			},
+		};
+	},
+);

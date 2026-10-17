@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -151,7 +152,8 @@ const EditorBuildContent = () => {
 		</EditorSectionPage>
 	);
 };
-export const StudioProjectIdBuildView = () =>
+export const StudioProjectIdBuildView = createClientOnlyFn(() =>
 	Option.isNone(RendererRuntime.runSync(Effect.serviceOption(EditorBuildRepository))) ? null : (
 		<EditorBuildContent />
-	);
+	),
+);

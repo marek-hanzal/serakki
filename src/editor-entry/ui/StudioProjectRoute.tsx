@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
@@ -38,35 +39,49 @@ export const createStudioProjectRoute = (
 		},
 		loader: {
 			handler: ({ abortController, context, params }) =>
-				context.rendererRuntime.runPromise(readEditorProjectSourceFx(params.projectId), {
-					signal: abortController.signal,
-				}),
+				createClientOnlyFn(() =>
+					context.rendererRuntime.runPromise(
+						readEditorProjectSourceFx(params.projectId),
+						{
+							signal: abortController.signal,
+						},
+					),
+				)(),
 			staleReloadMode: "blocking",
 		},
-		onEnter: ({ context, loaderData }) => {
-			if (typeof window === "undefined") return;
-			void context.rendererRuntime
-				.runPromise(syncRoutedEditorBoardGameFx(loaderData))
-				.catch((cause) =>
-					console.error("Serakki editor Board game could not be synchronized.", cause),
-				);
-		},
-		onStay: ({ context, loaderData }) => {
-			if (typeof window === "undefined") return;
-			void context.rendererRuntime
-				.runPromise(syncRoutedEditorBoardGameFx(loaderData))
-				.catch((cause) =>
-					console.error("Serakki editor Board game could not be synchronized.", cause),
-				);
-		},
-		onLeave: ({ context }) => {
-			if (typeof window === "undefined") return;
-			void context.rendererRuntime
-				.runPromise(releaseCurrentEditorBoardGameFx)
-				.catch((cause) =>
-					console.error("Serakki editor Board game could not be released.", cause),
-				);
-		},
+		onEnter: ({ context, loaderData }) =>
+			createClientOnlyFn(() => {
+				if (typeof window === "undefined") return;
+				void context.rendererRuntime
+					.runPromise(syncRoutedEditorBoardGameFx(loaderData))
+					.catch((cause) =>
+						console.error(
+							"Serakki editor Board game could not be synchronized.",
+							cause,
+						),
+					);
+			})(),
+		onStay: ({ context, loaderData }) =>
+			createClientOnlyFn(() => {
+				if (typeof window === "undefined") return;
+				void context.rendererRuntime
+					.runPromise(syncRoutedEditorBoardGameFx(loaderData))
+					.catch((cause) =>
+						console.error(
+							"Serakki editor Board game could not be synchronized.",
+							cause,
+						),
+					);
+			})(),
+		onLeave: ({ context }) =>
+			createClientOnlyFn(() => {
+				if (typeof window === "undefined") return;
+				void context.rendererRuntime
+					.runPromise(releaseCurrentEditorBoardGameFx)
+					.catch((cause) =>
+						console.error("Serakki editor Board game could not be released.", cause),
+					);
+			})(),
 		shouldReload: ({ cause }) => cause === "enter",
 	});
 };

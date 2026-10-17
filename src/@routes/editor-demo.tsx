@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
@@ -28,16 +29,17 @@ export const Route = createFileRoute("/editor-demo")({
 	}): Promise<{
 		readonly demoProjectId: string;
 		readonly rendererRuntime: RootContext["rendererRuntime"];
-	}> => {
-		return Effect.runPromise(context.editorDemoActivationFx, {
-			signal: abortController.signal,
-		});
-	},
-	component: () => (
+	}> =>
+		createClientOnlyFn(async () => {
+			return Effect.runPromise(context.editorDemoActivationFx, {
+				signal: abortController.signal,
+			});
+		})(),
+	component: createClientOnlyFn(() => (
 		<TranslationContext.Provider value={translator}>
 			<Canvas>
 				<Outlet />
 			</Canvas>
 		</TranslationContext.Provider>
-	),
+	)),
 });

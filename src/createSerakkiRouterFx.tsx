@@ -1,4 +1,5 @@
 import { createRouter, createMemoryHistory } from "@tanstack/react-router";
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect, Fiber, Scope } from "effect";
 import { disposeRendererDocumentFx } from "~/application-runtime/fx/disposeRendererDocumentFx";
 import { routeTree } from "~/_route";
@@ -43,7 +44,9 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					Effect.cached(
 						Effect.forkIn(
 							Effect.promise(
-								() => import("~/renderer-bootstrap/ui/activateCloudDocumentFx"),
+								createClientOnlyFn(
+									() => import("~/renderer-bootstrap/ui/activateCloudDocumentFx"),
+								),
 							).pipe(
 								Effect.flatMap(({ activateCloudDocumentFx }) =>
 									activateCloudDocumentFx({
@@ -60,8 +63,12 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					Effect.cached(
 						Effect.forkIn(
 							Effect.promise(
-								() =>
-									import("~/renderer-bootstrap/ui/activateEditorDemoDocumentFx"),
+								createClientOnlyFn(
+									() =>
+										import(
+											"~/renderer-bootstrap/ui/activateEditorDemoDocumentFx"
+										),
+								),
 							).pipe(
 								Effect.flatMap(({ activateEditorDemoDocumentFx }) =>
 									activateEditorDemoDocumentFx({
@@ -78,7 +85,10 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 					Effect.cached(
 						Effect.forkIn(
 							Effect.promise(
-								() => import("~/renderer-bootstrap/ui/activateDesktopDocumentFx"),
+								createClientOnlyFn(
+									() =>
+										import("~/renderer-bootstrap/ui/activateDesktopDocumentFx"),
+								),
 							).pipe(
 								Effect.flatMap(({ activateDesktopDocumentFx }) =>
 									activateDesktopDocumentFx({

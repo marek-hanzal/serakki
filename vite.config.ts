@@ -103,6 +103,7 @@ export default defineConfig({
 		nitro({
 			preset: "standard",
 			node: true,
+			minify: true,
 			publicAssets: [
 				{
 					dir: publicRoot,

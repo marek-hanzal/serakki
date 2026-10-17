@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
@@ -9,7 +10,7 @@ import { Tx } from "~/translation/ui/Tx";
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
-export const StudioProjectIdNotesView = () => {
+export const StudioProjectIdNotesView = createClientOnlyFn(() => {
 	const entry = useStudioEntry();
 	const project = useEditorProject();
 	const collection = useProjectNotes(project.projectId);
@@ -49,4 +50,4 @@ export const StudioProjectIdNotesView = () => {
 			/>
 		</EditorSectionPage>
 	);
-};
+});

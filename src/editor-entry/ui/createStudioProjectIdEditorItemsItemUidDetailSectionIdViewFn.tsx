@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { match } from "ts-pattern";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
 import { LifetimeDetail } from "~/item-authoring/ui/LifetimeDetail";
@@ -18,98 +19,100 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
-export const createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn = (
-	routeId:
-		| "/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId"
-		| "/my/studio/$projectId/editor/items/$itemUid/detail/$sectionId"
-		| "/editor-demo/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
-) => {
-	const ItemNotes = ({ itemUid }: { readonly itemUid: string }) => {
-		const project = useEditorProject();
-		const collection = useProjectNotes(project.projectId);
-		return (
-			<ProjectNotes
-				defaultResourceUids={[]}
-				collection={collection}
-				notes={collection.notes.filter((note) => note.itemUids.includes(itemUid))}
-				requiredCurrentItemUid={itemUid}
-				defaultItemUids={[
-					itemUid,
-				]}
-			/>
-		);
-	};
-	return {
-		component: () => {
-			const { itemUid, sectionId } = getRouteApi(routeId).useParams();
-			const search = getRouteApi(routeId).useSearch();
-			const navigateFn = useNavigate({
-				from: routeId,
-			});
-			const item = useItemByUid(itemUid);
-			const section = readSectionIdFn(sectionId);
-			if (section === "notes")
-				return (
-					<ItemNotes
-						key={itemUid}
-						itemUid={itemUid}
-					/>
-				);
-			if (item === undefined) return <NotFound uid={itemUid} />;
-			return match(section)
-				.with("identity", () => {
-					return <IdentityDetail item={item} />;
-				})
-				.with("artwork", () => {
+export const createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn = createClientOnlyFn(
+	(
+		routeId:
+			| "/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId"
+			| "/my/studio/$projectId/editor/items/$itemUid/detail/$sectionId"
+			| "/editor-demo/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+	) => {
+		const ItemNotes = ({ itemUid }: { readonly itemUid: string }) => {
+			const project = useEditorProject();
+			const collection = useProjectNotes(project.projectId);
+			return (
+				<ProjectNotes
+					defaultResourceUids={[]}
+					collection={collection}
+					notes={collection.notes.filter((note) => note.itemUids.includes(itemUid))}
+					requiredCurrentItemUid={itemUid}
+					defaultItemUids={[
+						itemUid,
+					]}
+				/>
+			);
+		};
+		return {
+			component: () => {
+				const { itemUid, sectionId } = getRouteApi(routeId).useParams();
+				const search = getRouteApi(routeId).useSearch();
+				const navigateFn = useNavigate({
+					from: routeId,
+				});
+				const item = useItemByUid(itemUid);
+				const section = readSectionIdFn(sectionId);
+				if (section === "notes")
 					return (
-						<EditorRootCard dataUi="EditorItemArtworkDetailCard">
-							<ArtworkDetail
-								item={item}
-								layout="detail"
-							/>
-						</EditorRootCard>
-					);
-				})
-				.with("lifetime", () => {
-					return <LifetimeDetail item={item} />;
-				})
-				.with("units", () => {
-					return <UnitsDetail item={item} />;
-				})
-				.with("interval", () => {
-					return <IntervalDetail item={item} />;
-				})
-				.with("production", () => {
-					return <ProductionDetail item={item} />;
-				})
-				.with("merges", () => {
-					return <MergesCollectionDetail item={item} />;
-				})
-				.with("chain", () => {
-					return <ItemChain itemUid={item.uid} />;
-				})
-				.with("connections", () => {
-					const filter = search.filter ?? "all";
-					return (
-						<ConnectionsSection
-							filter={filter}
-							itemUid={item.uid}
-							onFilterChangeFn={(nextFilter) =>
-								void navigateFn({
-									replace: true,
-									search: (current) => ({
-										...current,
-										filter: nextFilter,
-									}),
-								})
-							}
+						<ItemNotes
+							key={itemUid}
+							itemUid={itemUid}
 						/>
 					);
-				})
-				.with("delete", () => {
-					return <DeleteSection item={item} />;
-				})
-				.exhaustive();
-		},
-	};
-};
+				if (item === undefined) return <NotFound uid={itemUid} />;
+				return match(section)
+					.with("identity", () => {
+						return <IdentityDetail item={item} />;
+					})
+					.with("artwork", () => {
+						return (
+							<EditorRootCard dataUi="EditorItemArtworkDetailCard">
+								<ArtworkDetail
+									item={item}
+									layout="detail"
+								/>
+							</EditorRootCard>
+						);
+					})
+					.with("lifetime", () => {
+						return <LifetimeDetail item={item} />;
+					})
+					.with("units", () => {
+						return <UnitsDetail item={item} />;
+					})
+					.with("interval", () => {
+						return <IntervalDetail item={item} />;
+					})
+					.with("production", () => {
+						return <ProductionDetail item={item} />;
+					})
+					.with("merges", () => {
+						return <MergesCollectionDetail item={item} />;
+					})
+					.with("chain", () => {
+						return <ItemChain itemUid={item.uid} />;
+					})
+					.with("connections", () => {
+						const filter = search.filter ?? "all";
+						return (
+							<ConnectionsSection
+								filter={filter}
+								itemUid={item.uid}
+								onFilterChangeFn={(nextFilter) =>
+									void navigateFn({
+										replace: true,
+										search: (current) => ({
+											...current,
+											filter: nextFilter,
+										}),
+									})
+								}
+							/>
+						);
+					})
+					.with("delete", () => {
+						return <DeleteSection item={item} />;
+					})
+					.exhaustive();
+			},
+		};
+	},
+);

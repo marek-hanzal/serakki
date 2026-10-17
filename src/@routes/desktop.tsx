@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { Canvas } from "~/ui/ui/Canvas";
@@ -31,12 +32,13 @@ export const Route = createFileRoute("/desktop")({
 		abortController,
 	}): Promise<{
 		readonly rendererRuntime: RootContext["rendererRuntime"];
-	}> => {
-		return Effect.runPromise(context.desktopActivationFx, {
-			signal: abortController.signal,
-		});
-	},
-	component: () => (
+	}> =>
+		createClientOnlyFn(async () => {
+			return Effect.runPromise(context.desktopActivationFx, {
+				signal: abortController.signal,
+			});
+		})(),
+	component: createClientOnlyFn(() => (
 		<div
 			className="h-dvh min-h-0"
 			data-ui="DesktopLayout"
@@ -49,7 +51,7 @@ export const Route = createFileRoute("/desktop")({
 				</Canvas>
 			</TranslationContext.Provider>
 		</div>
-	),
+	)),
 	errorComponent: ({ error }) =>
 		error instanceof RendererGraphicsUnavailableError ? (
 			<GraphicsUnavailablePage onCloseFn={() => window.serakki.lifecycle.forceCloseFn()} />

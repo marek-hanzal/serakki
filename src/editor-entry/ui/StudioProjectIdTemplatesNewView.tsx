@@ -1,9 +1,10 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { useParams } from "@tanstack/react-router";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { TemplateForm } from "~/template-authoring/ui/TemplateForm";
 
 export const StudioProjectIdTemplatesNewView = {
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const project = useEditorProject();
 		const params = useParams({
 			strict: false,
@@ -14,5 +15,5 @@ export const StudioProjectIdTemplatesNewView = {
 				section={params.sectionId === "board" ? "board" : "general"}
 			/>
 		);
-	},
+	}),
 };
