@@ -10,6 +10,7 @@ import { act, createElement, Fragment } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
 import type { EditorProjectHost as EditorProjectHostContext } from "~/project-authoring/service/EditorProjectHost";
@@ -19,32 +20,14 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const deletion = vi.hoisted(() => ({
 	run: vi.fn(),
+	readFx: vi.fn<() => EffectModule.Effect<readonly [], ProjectRepositoryError>>(),
 }));
-const navigation = vi.hoisted(() => {
-	let router:
-		| {
-				readonly invalidate: () => Promise<void>;
-		  }
-		| undefined;
-	return {
-		invalidate: vi.fn<() => Promise<void>>(),
-		navigate: vi.fn(async () => undefined),
-		router,
-	};
-});
-navigation.router = {
-	invalidate: navigation.invalidate,
-};
-
-vi.mock("@tanstack/react-router", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@tanstack/react-router")>()),
-	useNavigate: () => navigation.navigate,
-	useRouter: () => navigation.router,
-}));
-
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Effect } = await import("effect");
 	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
+	const { ProjectRepositoryError } = await import(
+		"~/project-authoring/error/ProjectRepositoryError"
+	);
 	const { EditorProjectHost } = await import("~/project-authoring/service/EditorProjectHost");
 	const { createTestEditorProjectHostFx } = await import(
 		"~test/support/fx/createTestEditorProjectHostFx"
@@ -76,7 +59,17 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	);
 	const repository = {
 		...UnavailableEditorProjectRepository,
-		deleteProjectFx: (projectId: string) => Effect.sync(() => deletion.run(projectId)),
+		listProjectsFx: Effect.suspend(() => deletion.readFx()),
+		deleteProjectFx: (projectId: string) =>
+			Effect.try({
+				try: () => deletion.run(projectId),
+				catch: (cause) =>
+					new ProjectRepositoryError({
+						operation: "delete-project",
+						message: "Second delete failed",
+						cause,
+					}),
+			}),
 	};
 	return {
 		RendererRuntime: {
@@ -130,8 +123,7 @@ afterEach(async () => {
 	});
 	for (const registry of registries.splice(0)) registry.dispose();
 	deletion.run.mockReset();
-	navigation.invalidate.mockReset();
-	navigation.navigate.mockClear();
+	deletion.readFx.mockReset();
 	vi.unstubAllGlobals();
 	document.body.replaceChildren();
 });
@@ -164,15 +156,19 @@ describe("editor project deletion lifecycle", () => {
 					},
 				},
 			});
-			const refreshFailure = new Error("Recent loader failed");
+			const refreshFailure = new ProjectRepositoryError({
+				operation: "list-projects",
+				message: "Recent loader failed",
+			});
 			deletion.run
 				.mockImplementationOnce(() => undefined)
 				.mockImplementationOnce(() => {
 					throw new Error("Second delete failed");
 				});
-			navigation.invalidate
-				.mockRejectedValueOnce(refreshFailure)
-				.mockResolvedValueOnce(undefined);
+			deletion.readFx
+				.mockReturnValueOnce(EffectModule.succeed([]))
+				.mockReturnValueOnce(EffectModule.fail(refreshFailure))
+				.mockReturnValue(EffectModule.succeed([]));
 			const registry = AtomRegistry.make({
 				defaultIdleTTL: 400,
 				scheduleTask,
@@ -251,6 +247,16 @@ describe("editor project deletion lifecycle", () => {
 				);
 			});
 
+			await vi.waitFor(() =>
+				expect(container.querySelector("output")?.textContent).toBe(
+					"idle|visible|clean|command-clean",
+				),
+			);
+			await vi.waitFor(() =>
+				expect(
+					container.querySelector<HTMLButtonElement>("#refresh-projects")?.disabled,
+				).toBe(false),
+			);
 			const deleteButton = container.querySelector("#delete-project");
 			if (!(deleteButton instanceof HTMLButtonElement)) throw new Error("Delete missing.");
 			await act(async () => deleteButton.click());
@@ -263,7 +269,22 @@ describe("editor project deletion lifecycle", () => {
 			expect(deletion.run).toHaveBeenCalledWith(
 				mode === "delete" ? "project-one" : "/projects/one",
 			);
-			expect(navigation.invalidate).toHaveBeenCalledOnce();
+			expect(deletion.readFx).toHaveBeenCalledTimes(2);
+			await act(async () => root.render(null));
+			await act(async () =>
+				root.render(
+					createElement(
+						RegistryContext.Provider,
+						{
+							value: registry,
+						},
+						createElement(Probe),
+					),
+				),
+			);
+			expect(container.querySelector("output")?.textContent).toBe(
+				"idle|hidden|refresh-error|command-clean",
+			);
 			const deleteSecondButton = container.querySelector("#delete-second-project");
 			if (!(deleteSecondButton instanceof HTMLButtonElement))
 				throw new Error("Second delete missing.");
@@ -277,7 +298,7 @@ describe("editor project deletion lifecycle", () => {
 			expect(deletion.run).toHaveBeenLastCalledWith(
 				mode === "delete" ? "project-two" : "/projects/two",
 			);
-			expect(navigation.invalidate).toHaveBeenCalledOnce();
+			expect(deletion.readFx).toHaveBeenCalledTimes(2);
 
 			const refreshButton = container.querySelector("#refresh-projects");
 			if (!(refreshButton instanceof HTMLButtonElement)) throw new Error("Refresh missing.");
@@ -287,7 +308,7 @@ describe("editor project deletion lifecycle", () => {
 					"idle|visible|clean|command-error",
 				),
 			);
-			expect(navigation.invalidate).toHaveBeenCalledTimes(2);
+			expect(deletion.readFx).toHaveBeenCalledTimes(3);
 			expect(deletion.run).toHaveBeenCalledTimes(2);
 		},
 	);

@@ -1,32 +1,22 @@
-import { match, P } from "ts-pattern";
-import { Cause, Effect, Exit, Option } from "effect";
+import { match } from "ts-pattern";
+import { Effect, Exit, Fiber, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace ProjectCatalogCommandAtom {
-	export type Action =
-		| "create"
-		| "dismiss-invalid-project"
-		| "delete-project"
-		| "import-json"
-		| "open-project-folder";
-
-	export type Command =
+	export type Command = (
 		| {
-				readonly action: "create";
-				readonly projectId: string;
-		  }
-		| {
-				readonly action: "delete-project";
+				readonly action: "create" | "delete-project";
 				readonly projectId: string;
 		  }
 		| {
@@ -35,203 +25,171 @@ export namespace ProjectCatalogCommandAtom {
 		| {
 				readonly action: "open-project-folder" | "dismiss-invalid-project";
 				readonly root: string;
-		  };
+		  }
+	) & {
+		readonly identity?: object;
+	};
 
-	export type RefreshEvent =
-		| {
-				readonly action: "refresh-started";
-		  }
-		| {
-				readonly action: "refresh-complete";
-		  };
-
-	export type Input = Command | RefreshEvent;
-
-	export type ReadyState =
-		| {
-				readonly kind: "ready";
-				readonly action: "dismiss-invalid-project";
-				readonly root: string;
-		  }
-		| {
-				readonly kind: "ready";
-				readonly action: "create" | "import-json";
-				readonly project: ProjectDescriptorSchema.Type;
-		  }
-		| {
-				readonly kind: "ready";
-				readonly action: "delete-project";
-				readonly projectId: string;
-		  };
-
-	export type State =
-		| {
-				readonly kind: "idle";
-		  }
-		| {
-				readonly kind: "pending";
-				readonly action: Action;
-		  }
-		| ReadyState
-		| {
-				readonly kind: "refreshing";
-				readonly action: Action;
-		  }
-		| {
-				readonly kind: "error";
-				readonly error: unknown;
-		  };
+	export type Action = Command["action"];
+	export interface Request {
+		readonly command: Command;
+		readonly identity: object;
+	}
+	export interface State {
+		readonly request: Request | undefined;
+		readonly result: AsyncResult.AsyncResult<object | undefined, Error>;
+	}
 }
 
-const ProjectCatalogCommandStateAtom = Atom.make<ProjectCatalogCommandAtom.State>({
-	kind: "idle",
-}).pipe(Atom.keepAlive);
+const RequestAtom = Atom.make<ProjectCatalogCommandAtom.Request | undefined>(undefined).pipe(
+	Atom.keepAlive,
+);
 
-const publishCommandFailureFx = (cause: Cause.Cause<unknown>) =>
-	Cause.hasInterruptsOnly(cause)
-		? Effect.failCause(cause)
-		: Atom.set(ProjectCatalogCommandStateAtom, {
-				kind: "error",
-				error: Option.getOrElse(readExactCauseFailureFn(cause), () => cause),
-			});
-
-const ProjectCatalogCommandRunnerAtom = RendererCommandRuntime.fn(
-	(command: ProjectCatalogCommandAtom.Command) =>
-		Effect.gen(function* () {
-			const editorProjectRepository = yield* ProjectRepository;
-			const transfer = Option.getOrUndefined(
-				yield* Effect.serviceOption(EditorProjectTransfer),
-			);
-			const directories = Option.getOrUndefined(
-				yield* Effect.serviceOption(EditorProjectDirectories),
-			);
-			if (command.action === "delete-project") {
-				const result = yield* Effect.exit(
-					editorProjectRepository.deleteProjectFx(command.projectId),
-				);
-				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
-				yield* Atom.set(ProjectCatalogCommandStateAtom, {
-					kind: "ready",
+const RunnerAtom = RendererCommandRuntime.atom((get) => {
+	const request = get(RequestAtom);
+	if (request === undefined) return Effect.succeed(undefined);
+	return Effect.gen(function* () {
+		const repository = yield* ProjectRepository;
+		const reload = yield* match(request.command)
+			.with(
+				{
+					action: "create",
+				},
+				({ projectId }) => createFreshProjectFx(projectId).pipe(Effect.as(true)),
+			)
+			.with(
+				{
 					action: "delete-project",
-					projectId: command.projectId,
-				});
-				return;
-			}
-			if (command.action === "dismiss-invalid-project") {
-				const result = yield* Effect.exit(
-					directories?.dismissInvalidProjectFx?.(command.root) ??
-						Effect.fail(
-							new ProjectRepositoryError({
-								operation: "dismiss-invalid-project",
-								message: "Removing blocked projects is unavailable in this Editor.",
-							}),
-						),
-				);
-				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
-				yield* Atom.set(ProjectCatalogCommandStateAtom, {
-					kind: "ready",
+				},
+				({ projectId }) =>
+					Effect.gen(function* () {
+						yield* repository.deleteProjectFx(projectId);
+						yield* Atom.set(ProjectCatalogAtom, {
+							action: "delete-project",
+							projectId,
+						});
+						return true;
+					}),
+			)
+			.with(
+				{
 					action: "dismiss-invalid-project",
-					root: command.root,
-				});
-				return;
-			}
-			if (command.action === "open-project-folder") {
-				const directoryHost = yield* EditorProjectDirectoryHost;
-				const result = yield* Effect.exit(
-					directoryHost.openProjectDirectoryFx?.(command.root) ??
-						Effect.fail(
-							new ProjectRepositoryError({
-								operation: "open-project-directory",
-								message: "Opening project folders is unavailable in this Editor.",
-							}),
-						),
-				);
-				if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
-				yield* Atom.set(ProjectCatalogCommandStateAtom, {
-					kind: "idle",
-				});
-				return;
-			}
-			const operation =
-				command.action === "create"
-					? createFreshProjectFx(command.projectId)
-					: (transfer?.importJsonDirectoryFx ??
-						Effect.fail(
-							new ProjectRepositoryError({
-								operation: "import-json-directory",
-								message: "Importing project source is unavailable in this Editor.",
-							}),
-						));
-			const result = yield* Effect.exit(operation);
-			if (Exit.isFailure(result)) return yield* publishCommandFailureFx(result.cause);
-			if (result.value === null) {
-				yield* Atom.set(ProjectCatalogCommandStateAtom, {
-					kind: "idle",
-				});
-				return;
-			}
-			yield* Atom.set(ProjectCatalogCommandStateAtom, {
-				kind: "ready",
-				action: command.action,
-				project: result.value,
-			});
-		}),
-	{
-		concurrent: true,
-	},
-).pipe(Atom.keepAlive);
-
-const isCommandActiveFn = (state: ProjectCatalogCommandAtom.State) =>
-	state.kind === "pending" || state.kind === "ready" || state.kind === "refreshing";
-
-/** Owns one synchronous project catalog command across React remounts. */
-export const ProjectCatalogCommandAtom = Atom.writable(
-	(get) => get(ProjectCatalogCommandStateAtom),
-	(context, input: ProjectCatalogCommandAtom.Input) => {
-		const state = context.get(ProjectCatalogCommandStateAtom);
-		match(input)
-			.with(
-				{
-					action: "refresh-started",
 				},
-				() => {
-					if (state.kind !== "ready") return;
-					context.set(ProjectCatalogCommandStateAtom, {
-						kind: "refreshing",
-						action: state.action,
-					});
-				},
+				({ root }) =>
+					Effect.gen(function* () {
+						const directories = Option.getOrUndefined(
+							yield* Effect.serviceOption(EditorProjectDirectories),
+						);
+						yield* directories?.dismissInvalidProjectFx?.(root) ??
+							Effect.fail(
+								new ProjectRepositoryError({
+									operation: "dismiss-invalid-project",
+									message:
+										"Removing blocked projects is unavailable in this Editor.",
+								}),
+							);
+						yield* Atom.set(ProjectCatalogAtom, {
+							action: "dismiss-invalid-project",
+							root,
+						});
+						return true;
+					}),
 			)
 			.with(
 				{
-					action: "refresh-complete",
+					action: "import-json",
 				},
-				() => {
-					if (state.kind !== "refreshing") return;
-					context.set(ProjectCatalogCommandStateAtom, {
-						kind: "idle",
-					});
-				},
+				() =>
+					Effect.gen(function* () {
+						const transfer = Option.getOrUndefined(
+							yield* Effect.serviceOption(EditorProjectTransfer),
+						);
+						const project = yield* transfer?.importJsonDirectoryFx ??
+							Effect.fail(
+								new ProjectRepositoryError({
+									operation: "import-json-directory",
+									message:
+										"Importing project source is unavailable in this Editor.",
+								}),
+							);
+						return project !== null;
+					}),
 			)
 			.with(
 				{
-					action: P.union(
-						"create",
-						"delete-project",
-						"dismiss-invalid-project",
-						"open-project-folder",
-						"import-json",
-					),
+					action: "open-project-folder",
 				},
-				(input) => {
-					if (isCommandActiveFn(state)) return;
-					context.set(ProjectCatalogCommandStateAtom, {
-						kind: "pending",
-						action: input.action,
-					});
-					context.set(ProjectCatalogCommandRunnerAtom, input);
-				},
+				({ root }) =>
+					Effect.gen(function* () {
+						const host = yield* EditorProjectDirectoryHost;
+						yield* host.openProjectDirectoryFx?.(root) ??
+							Effect.fail(
+								new ProjectRepositoryError({
+									operation: "open-project-directory",
+									message:
+										"Opening project folders is unavailable in this Editor.",
+								}),
+							);
+						return false;
+					}),
 			)
 			.exhaustive();
+		if (reload) {
+			yield* Atom.set(ProjectCatalogAtom, {
+				action: "refresh",
+			});
+			const refreshed = yield* Effect.exit(
+				Atom.getResult(ProjectCatalogAtom, {
+					suspendOnWaiting: true,
+				}),
+			);
+			// The write is accepted. A typed read failure belongs to the read result; retry rereads only.
+			if (
+				Exit.isFailure(refreshed) &&
+				Option.isNone(readExactCauseFailureFn(refreshed.cause))
+			)
+				return yield* Effect.failCause(refreshed.cause);
+		}
+		return request.identity;
+	}).pipe(
+		Effect.onExit(() => Effect.yieldNow),
+		// The child owns its yield; a synchronous registry read cannot flush admission away.
+		Effect.forkChild({
+			startImmediately: true,
+		}),
+		Effect.flatMap(Fiber.join),
+	);
+}).pipe(Atom.keepAlive);
+
+/** Owns mutation → canonical reread → settlement, independently of the initiating route. */
+export const ProjectCatalogCommandAtom = Atom.writable(
+	(get): ProjectCatalogCommandAtom.State => ({
+		request: get(RequestAtom),
+		result: get(RunnerAtom),
+	}),
+	(
+		context,
+		command:
+			| ProjectCatalogCommandAtom.Command
+			| {
+					readonly action: "refresh";
+			  },
+	) => {
+		const result = context.get(RunnerAtom);
+		if (result.waiting) return;
+		if (AsyncResult.isFailure(result) && Option.isNone(readExactCauseFailureFn(result.cause)))
+			return;
+		const catalog = context.get(ProjectCatalogAtom);
+		if (catalog.waiting) return;
+		if (AsyncResult.isFailure(catalog) && Option.isNone(readExactCauseFailureFn(catalog.cause)))
+			return;
+		if (command.action === "refresh") {
+			context.set(ProjectCatalogAtom, command);
+			return;
+		}
+		context.set(RequestAtom, {
+			command,
+			identity: command.identity ?? {},
+		});
 	},
 ).pipe(Atom.keepAlive);

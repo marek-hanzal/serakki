@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
@@ -56,6 +56,7 @@ interface YourGamesListProps {
 	readonly collection: "games" | "projects";
 	readonly actionCards: ReactNode;
 	readonly blocked: boolean;
+	readonly readBlockedFn?: () => boolean;
 	readonly projects: ReadonlyArray<ProjectCandidateSchema.Type>;
 	readonly state: GameDirectoryCatalog.State;
 	readonly importCard: useGameDirectorySelectorActions.ImportCard;
@@ -76,21 +77,27 @@ interface YourGamesListProps {
 const CatalogOpenLink = ({
 	children,
 	blocked,
+	readBlockedFn,
 	id,
 	kind,
 	navigation,
 }: {
 	readonly children: ReactNode;
 	readonly blocked: boolean;
+	readonly readBlockedFn?: () => boolean;
 	readonly id: string;
 	readonly kind: "game" | "project";
 	readonly navigation?: YourGamesList.Navigation;
 }) => {
+	const blockNavigationFn = (event: MouseEvent<HTMLAnchorElement>) => {
+		if (blocked || readBlockedFn?.() === true) event.preventDefault();
+	};
 	if (navigation !== undefined) {
 		const href = kind === "game" ? navigation.gameHrefFn(id) : navigation.projectHrefFn(id);
 		return (
 			<a
 				href={blocked ? undefined : href}
+				onClick={blockNavigationFn}
 				className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
 				{...readDataUiFn({
 					dataUi: "YourGamesCardOpen",
@@ -110,6 +117,7 @@ const CatalogOpenLink = ({
 				packageId: id,
 			}}
 			preload={false}
+			onClick={blockNavigationFn}
 			disabled={blocked}
 			className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline"
 			data-ui="YourGamesCardOpen"
@@ -123,6 +131,7 @@ const CatalogOpenLink = ({
 				projectId: id,
 			}}
 			preload={false}
+			onClick={blockNavigationFn}
 			disabled={blocked}
 			className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline"
 			data-ui="YourGamesCardOpen"
@@ -182,12 +191,14 @@ const GamePreview = ({
 const GameDirectoryCardContent = ({
 	directory,
 	blocked,
+	readBlockedFn,
 	locked,
 	onRemoveFn,
 	navigation,
 }: {
 	readonly directory: GameDirectoryDescriptor;
 	readonly blocked: boolean;
+	readonly readBlockedFn?: () => boolean;
 	readonly locked: boolean;
 	readonly onRemoveFn?: (packageId: string) => void;
 	readonly navigation?: YourGamesList.Navigation;
@@ -197,6 +208,7 @@ const GameDirectoryCardContent = ({
 			id={directory.packageId}
 			kind="game"
 			blocked={blocked || locked}
+			readBlockedFn={readBlockedFn}
 			navigation={navigation}
 		>
 			<GamePreview
@@ -249,6 +261,7 @@ export const YourGamesList = ({
 	collection,
 	actionCards,
 	blocked,
+	readBlockedFn,
 	projects,
 	state,
 	importCard,
@@ -401,6 +414,7 @@ export const YourGamesList = ({
 											<GameDirectoryCardContent
 												directory={directory}
 												blocked={blocked}
+												readBlockedFn={readBlockedFn}
 												locked={locked}
 												onRemoveFn={onRemoveGameDirectoryFn}
 												navigation={navigation}
@@ -464,6 +478,7 @@ export const YourGamesList = ({
 								id={candidate.project.projectId}
 								kind="project"
 								blocked={blocked}
+								readBlockedFn={readBlockedFn}
 								navigation={navigation}
 							>
 								<GamePreview

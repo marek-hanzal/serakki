@@ -1,59 +1,54 @@
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Exit, Option, type Cause } from "effect";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { Effect, Fiber, Option } from "effect";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import {
-	GameDirectorySelectionAvailableAtom,
-	selectGameDirectoryImportFileAtom,
-} from "~/game-selector/atom/selectGameDirectoryImportFileAtom";
-import { importGameDirectoryFileAtom } from "~/game-selector/atom/importGameDirectoryFileAtom";
-import { refreshGameDirectoryCatalogAtom } from "~/game-selector/atom/refreshGameDirectoryCatalogAtom";
-import { removeGameDirectoryAtom } from "~/game-selector/atom/removeGameDirectoryAtom";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectorySelection } from "~/game-catalog/service/GameDirectorySelection";
+import { GameDirectorySelectionAvailableAtom } from "~/game-selector/atom/GameDirectorySelectionAvailableAtom";
 import { useGames } from "~/game-selector/ui/useGames";
-import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
-type BusyAction = "import" | "refresh" | "remove";
-type ActiveAction = BusyAction | "exit";
+type SelectorCommandFx = Effect.Effect<void, unknown, GameDirectoryCatalog>;
 
-/** Owns selector actions, exit navigation, mounted guards, and Escape lifecycle. */
-export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = {}) => {
+/** Owns one mounted selector's complete commands; catalog mutation settlement stays canonical. */
+export const useGameDirectorySelectorActions = ({
+	externallyBlocked = false,
+	readExternallyBlockedFn,
+}: useGameDirectorySelectorActions.Props = {}): useGameDirectorySelectorActions.Output => {
 	const { state } = useGames();
+	const registry = useContext(RegistryContext);
 	const directorySelection = useAtomValue(GameDirectorySelectionAvailableAtom);
 	const canImport = AsyncResult.isSuccess(directorySelection) && directorySelection.value;
-	// Promise-mode command results are atom-wide, so the selector claims one exclusive action
-	// before invoking a setter and owns the complete awaited catalog or storage action.
-	const selectFileFn = useAtomSet(selectGameDirectoryImportFileAtom, {
-		mode: "promiseExit",
-	});
-	const importFileFn = useAtomSet(importGameDirectoryFileAtom, {
-		mode: "promise",
-	});
-	const removeFn = useAtomSet(removeGameDirectoryAtom, {
-		mode: "promise",
-	});
-	const refreshFn = useAtomSet(refreshGameDirectoryCatalogAtom, {
-		mode: "promise",
-	});
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const mountedRef = useRef(false);
 	const importSequenceRef = useRef(0);
 	const [importCard, setImportCardFn] =
 		useState<useGameDirectorySelectorActions.ImportCard>(null);
-	const [actionError, setActionErrorFn] = useState<unknown>();
-	const [actionCause, setActionCauseFn] = useState<Cause.Cause<unknown>>();
-	const { active, claimFn, releaseFn } = useExclusiveAction<ActiveAction>();
-	if (actionCause !== undefined) throw actionCause;
-
-	const settleAuxiliaryFailureFn = useCallback((cause: Cause.Cause<unknown>) => {
-		if (!mountedRef.current) return;
-		const failure = readExactCauseFailureFn(cause);
-		if (Option.isSome(failure)) setActionErrorFn(failure.value);
-		else setActionCauseFn(cause);
-	}, []);
+	const [commandAtom] = useState(() =>
+		RendererCommandRuntime.fn((runFx: SelectorCommandFx) =>
+			runFx.pipe(
+				// A synchronous native result still retains this turn's selector admission.
+				Effect.onExit(() => Effect.yieldNow),
+				Effect.forkChild({
+					startImmediately: true,
+				}),
+				Effect.flatMap(Fiber.join),
+			),
+		).pipe(Atom.setIdleTTL(0)),
+	);
+	const [result, runCommandFn] = useAtom(commandAtom);
+	let actionError: unknown;
+	if (!result.waiting && AsyncResult.isFailure(result)) {
+		const failure = readExactCauseFailureFn(result.cause);
+		if (Option.isNone(failure)) throw result.cause;
+		actionError = failure.value;
+	}
 
 	useEffect(() => {
 		mountedRef.current = true;
@@ -62,26 +57,44 @@ export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = 
 		};
 	}, []);
 
-	const requestMainMenuFn = useCallback(() => {
-		if (externallyBlocked || state.type === "loading" || !claimFn("exit")) return;
-		setActionErrorFn(undefined);
-		void (async () => {
-			try {
-				await navigateFn({
-					to: "/desktop/main-menu",
-				});
-			} catch (error) {
-				if (mountedRef.current) setActionErrorFn(error);
-			} finally {
-				releaseFn("exit");
-			}
-		})();
+	const readBlockedFn = useCallback(() => {
+		if (!mountedRef.current || externallyBlocked) return true;
+		if (readExternallyBlockedFn?.() === true) return true;
+		const current = registry.get(commandAtom);
+		if (current.waiting) return true;
+		if (AsyncResult.isFailure(current) && Option.isNone(readExactCauseFailureFn(current.cause)))
+			return true;
+		const catalogState = registry.get(CatalogAtom);
+		return catalogState.type === "loading" || catalogState.type === "fatal";
 	}, [
-		claimFn,
 		externallyBlocked,
+		readExternallyBlockedFn,
+		registry,
+		commandAtom,
+	]);
+	const requestFn = useCallback(
+		(runFx: SelectorCommandFx) => {
+			if (readBlockedFn()) return;
+			runCommandFn(runFx);
+		},
+		[
+			readBlockedFn,
+			runCommandFn,
+		],
+	);
+	const requestMainMenuFn = useCallback(() => {
+		requestFn(
+			Effect.tryPromise({
+				try: () =>
+					navigateFn({
+						to: "/desktop/main-menu",
+					}),
+				catch: (cause) => cause,
+			}),
+		);
+	}, [
+		requestFn,
 		navigateFn,
-		releaseFn,
-		state.type,
 	]);
 
 	useEffect(() => {
@@ -96,98 +109,80 @@ export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = 
 		requestMainMenuFn,
 	]);
 
-	const uploadFn = useCallback(async () => {
-		if (externallyBlocked || state.type === "loading" || !claimFn("import")) {
-			return;
-		}
-		setActionErrorFn(undefined);
-		try {
-			const selection = await selectFileFn(undefined);
-			if (Exit.isFailure(selection)) {
-				settleAuxiliaryFailureFn(selection.cause);
-				return;
-			}
-			const sourcePath = selection.value;
-			if (sourcePath === null || !mountedRef.current) return;
-			const sequence = ++importSequenceRef.current;
-			setImportCardFn({
-				type: "pending",
-				sequence,
-				existingPackageIds:
-					state.type === "ready"
-						? state.games.map((directory) => directory.packageId)
-						: [],
-			});
-			const directory = await importFileFn(sourcePath);
-			if (mountedRef.current) {
+	const uploadFn = useCallback(() => {
+		requestFn(
+			Effect.gen(function* () {
+				const selection = yield* GameDirectorySelection;
+				if (selection.selectImportDirectoryFx === undefined)
+					return yield* Effect.fail(
+						new Error("GameDirectory file selection is unavailable."),
+					);
+				const sourcePath = yield* selection.selectImportDirectoryFx;
+				if (sourcePath === null || !mountedRef.current) return;
+				const sequence = ++importSequenceRef.current;
 				setImportCardFn({
-					type: "complete",
+					type: "pending",
 					sequence,
-					packageId: directory.packageId,
+					existingPackageIds:
+						state.type === "ready"
+							? state.games.map((directory) => directory.packageId)
+							: [],
 				});
-			}
-		} catch (error) {
-			if (mountedRef.current) setActionErrorFn(error);
-		} finally {
-			if (mountedRef.current) {
-				setImportCardFn((current) => (current?.type === "pending" ? null : current));
-			}
-			releaseFn("import");
-		}
+				const catalog = yield* GameDirectoryCatalog;
+				const directory = yield* catalog.importFileFx(sourcePath);
+				if (mountedRef.current)
+					setImportCardFn({
+						type: "complete",
+						sequence,
+						packageId: directory.packageId,
+					});
+			}).pipe(
+				Effect.ensuring(
+					Effect.sync(() => {
+						if (mountedRef.current)
+							setImportCardFn((current) =>
+								current?.type === "pending" ? null : current,
+							);
+					}),
+				),
+			),
+		);
 	}, [
-		claimFn,
-		externallyBlocked,
-		importFileFn,
-		selectFileFn,
-		settleAuxiliaryFailureFn,
-		releaseFn,
+		requestFn,
 		state,
 	]);
-
-	const runBusyActionFn = useCallback(
-		(action: Exclude<BusyAction, "import">, operationFn: () => Promise<unknown>) => {
-			if (externallyBlocked || state.type === "loading" || !claimFn(action)) return;
-			setActionErrorFn(undefined);
-			void operationFn()
-				.catch((error: unknown) => {
-					if (mountedRef.current) setActionErrorFn(error);
-				})
-				.finally(() => releaseFn(action));
+	const removeGameDirectoryFn = useCallback(
+		(packageId: string) => {
+			requestFn(
+				GameDirectoryCatalog.pipe(Effect.flatMap((catalog) => catalog.removeFx(packageId))),
+			);
 		},
 		[
-			claimFn,
-			externallyBlocked,
-			releaseFn,
-			state.type,
+			requestFn,
 		],
 	);
-
-	const removeGameDirectoryFn = useCallback(
-		(packageId: string) => runBusyActionFn("remove", () => removeFn(packageId)),
-		[
-			removeFn,
-			runBusyActionFn,
-		],
-	);
-
-	const refreshGamesFn = useCallback(
-		() =>
-			runBusyActionFn("refresh", async () => {
-				await refreshFn();
-				await router.invalidate();
+	const refreshGamesFn = useCallback(() => {
+		requestFn(
+			Effect.gen(function* () {
+				const catalog = yield* GameDirectoryCatalog;
+				yield* catalog.refreshFx;
+				yield* Effect.tryPromise({
+					try: () => router.invalidate(),
+					catch: (cause) => cause,
+				});
 			}),
-		[
-			refreshFn,
-			router,
-			runBusyActionFn,
-		],
-	);
+		);
+	}, [
+		requestFn,
+		router,
+	]);
 
 	return {
 		state,
 		canImport,
 		importCard,
-		blocked: externallyBlocked || active !== null || state.type === "loading",
+		blocked: externallyBlocked || result.waiting || state.type === "loading",
+		readBlockedFn,
 		actionError,
 		uploadFn,
 		removeGameDirectoryFn,
@@ -197,6 +192,24 @@ export const useGameDirectorySelectorActions = ({ externallyBlocked = false } = 
 };
 
 export namespace useGameDirectorySelectorActions {
+	export interface Props {
+		readonly externallyBlocked?: boolean;
+		readonly readExternallyBlockedFn?: () => boolean;
+	}
+
+	export interface Output {
+		readonly state: GameDirectoryCatalog.State;
+		readonly canImport: boolean;
+		readonly importCard: ImportCard;
+		readonly blocked: boolean;
+		readonly readBlockedFn: () => boolean;
+		readonly actionError?: unknown;
+		readonly uploadFn: () => void;
+		readonly removeGameDirectoryFn: (packageId: string) => void;
+		readonly refreshGamesFn: () => void;
+		readonly requestMainMenuFn: () => void;
+	}
+
 	/** Presentation identity only; package data stays in the authoritative catalog. */
 	export type ImportCard =
 		| {

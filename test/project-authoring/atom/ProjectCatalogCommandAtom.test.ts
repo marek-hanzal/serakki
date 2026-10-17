@@ -2,12 +2,15 @@ import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect as EffectModule, type Context as ContextModule } from "effect";
+import { Cause, Effect as EffectModule, type Context as ContextModule } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -16,24 +19,15 @@ const capabilities = vi.hoisted(
 	(): {
 		mode: "native" | "absent" | "export-only";
 		deleted: string[];
+		readFx?: EffectModule.Effect<readonly [], ProjectRepositoryError>;
+		deleteFx?: EffectModule.Effect<void, ProjectRepositoryError>;
+		readFn: () => void;
 	} => ({
 		mode: "native",
 		deleted: [],
+		readFn: vi.fn(),
 	}),
 );
-
-const navigation = vi.hoisted(() => ({
-	invalidate: vi.fn<() => Promise<void>>(async () => undefined),
-	navigate: vi.fn(),
-}));
-
-vi.mock("@tanstack/react-router", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@tanstack/react-router")>()),
-	useNavigate: () => navigation.navigate,
-	useRouter: () => ({
-		invalidate: navigation.invalidate,
-	}),
-}));
 
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const { Context, Effect } = await import("effect");
@@ -55,9 +49,14 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	);
 	const repository = {
 		...UnavailableEditorProjectRepository,
+		listProjectsFx: Effect.suspend(() => {
+			capabilities.readFn();
+			return capabilities.readFx ?? Effect.succeed<readonly []>([]);
+		}),
 		deleteProjectFx: (id: string) =>
-			Effect.sync(() => {
+			Effect.suspend(() => {
 				capabilities.deleted.push(id);
+				return capabilities.deleteFx ?? Effect.void;
 			}),
 	};
 	const transfer = Effect.runSync(
@@ -108,22 +107,65 @@ vi.mock("~/project-authoring/fx/createFreshProjectFx", async () => {
 const registries: AtomRegistry.AtomRegistry[] = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
 
-const makeRegistry = () => {
+beforeEach(() => {
+	capabilities.mode = "native";
+	capabilities.readFx = undefined;
+	capabilities.deleteFx = undefined;
+	capabilities.deleted.length = 0;
+	vi.mocked(capabilities.readFn).mockClear();
+});
+const makeRegistry = async () => {
 	const registry = AtomRegistry.make({
 		defaultIdleTTL: 400,
 		scheduleTask,
 	});
 	registries.push(registry);
-	registry.mount(ProjectCatalogCommandAtom);
+	registry.get(ProjectCatalogCommandAtom);
+	await vi.waitFor(() =>
+		expect(
+			AsyncResult.isSuccess(registry.get(ProjectCatalogAtom)) &&
+				!registry.get(ProjectCatalogAtom).waiting,
+		).toBe(true),
+	);
 	return registry;
 };
-
-const waitForState = async (
-	registry: AtomRegistry.AtomRegistry,
-	predicate: (state: ProjectCatalogCommandAtom.State) => boolean,
-) => {
-	await vi.waitFor(() => expect(predicate(registry.get(ProjectCatalogCommandAtom))).toBe(true));
+const waitForSettlement = async (registry: AtomRegistry.AtomRegistry) => {
+	await vi.waitFor(() =>
+		expect(registry.get(ProjectCatalogCommandAtom).result.waiting).toBe(false),
+	);
 	return registry.get(ProjectCatalogCommandAtom);
+};
+const mountActions = async (registry: AtomRegistry.AtomRegistry) => {
+	let actions: ReturnType<typeof useProjectCatalogActions> | undefined;
+	const Probe = () => {
+		actions = useProjectCatalogActions();
+		return null;
+	};
+	const root = createRoot(document.createElement("div"));
+	roots.push(root);
+	const mountFn = () =>
+		act(async () =>
+			root.render(
+				createElement(
+					RegistryContext.Provider,
+					{
+						value: registry,
+					},
+					createElement(Probe),
+				),
+			),
+		);
+	await mountFn();
+	const readFn = () => {
+		if (actions === undefined) throw new Error("Missing catalog actions.");
+		return actions;
+	};
+	return {
+		root,
+		mountFn,
+		readFn,
+		unmountFn: () => act(async () => root.render(null)),
+	};
 };
 
 afterEach(async () => {
@@ -131,68 +173,55 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 	});
 	for (const registry of registries.splice(0)) registry.dispose();
-	capabilities.mode = "native";
-	capabilities.deleted.length = 0;
-	navigation.invalidate.mockReset().mockResolvedValue(undefined);
 	vi.unstubAllGlobals();
-	navigation.navigate.mockReset();
 	document.body.replaceChildren();
 });
 
 describe("ProjectCatalogCommandAtom", () => {
-	it("keeps domain work and catalog refresh settlement in one synchronous authority", async () => {
-		const registry = makeRegistry();
-
+	it("keeps a synchronous mutation and reread claimed for the entire admitting tick", async () => {
+		const registry = await makeRegistry();
+		const identity = {};
 		registry.set(ProjectCatalogCommandAtom, {
 			action: "create",
-			projectId: "project-created",
+			projectId: "created",
+			identity,
 		});
-		const ready = await waitForState(registry, (state) => state.kind === "ready");
-		expect(ready).toMatchObject({
-			kind: "ready",
-			action: "create",
-			project: {
-				projectId: "project-created",
-			},
-		});
-
 		registry.set(ProjectCatalogCommandAtom, {
-			action: "refresh-started",
+			action: "delete-project",
+			projectId: "ignored",
 		});
-		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "refreshing",
-			action: "create",
-		});
-
 		registry.set(ProjectCatalogCommandAtom, {
-			action: "create",
-			projectId: "ignored-while-busy",
+			action: "refresh",
 		});
-		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "refreshing",
-			action: "create",
-		});
-
+		expect(registry.get(ProjectCatalogCommandAtom).request?.identity).toBe(identity);
+		expect(registry.get(ProjectCatalogCommandAtom).result.waiting).toBe(true);
+		expect(capabilities.deleted).toEqual([]);
+		expect(capabilities.readFn).toHaveBeenCalledTimes(2);
+		const settled = await waitForSettlement(registry);
+		expect(AsyncResult.isSuccess(settled.result) && settled.result.value).toBe(identity);
 		registry.set(ProjectCatalogCommandAtom, {
-			action: "refresh-complete",
+			action: "delete-project",
+			projectId: "next",
 		});
-		expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-			kind: "idle",
-		});
+		await waitForSettlement(registry);
+		expect(capabilities.deleted).toEqual([
+			"next",
+		]);
+		expect(capabilities.readFn).toHaveBeenCalledTimes(3);
 	});
 
 	it.each([
 		"create",
 		"import-json",
 	] as const)(
-		"refreshes after %s without opening Editor and settles after the list unmounts",
-		async (mode) => {
+		"settles %s and its actual repository reread after the initiating UI retires",
+		async (action) => {
 			vi.stubGlobal("serakki", {
 				editor: {
 					importJsonDirectoryFn: async () => ({
 						type: "success",
 						value: {
-							projectId: "project-created",
+							projectId: "created",
 							title: "Imported",
 							version: {
 								major: 1,
@@ -204,129 +233,144 @@ describe("ProjectCatalogCommandAtom", () => {
 					}),
 				},
 			});
-			const registry = makeRegistry();
-			let resolveRefresh: (() => void) | undefined;
-			navigation.invalidate.mockReturnValue(
-				new Promise<void>((resolve) => {
-					resolveRefresh = resolve;
-				}),
+			const registry = await makeRegistry();
+			let settleFn: (() => void) | undefined;
+			capabilities.readFx = EffectModule.promise(
+				() =>
+					new Promise<readonly []>((resolveFn) => {
+						settleFn = () => resolveFn([]);
+					}),
 			);
-			const Probe = () => {
-				const actions = useProjectCatalogActions();
-				return createElement(
-					"button",
-					{
-						onClick: () =>
-							mode === "create"
-								? actions.createProjectFn("project-created")
-								: actions.importJsonDirectoryFn?.(),
-						type: "button",
-					},
-					actions.active ?? "idle",
-				);
-			};
-			const container = document.createElement("div");
-			document.body.append(container);
-			const root = createRoot(container);
-			roots.push(root);
-			await act(async () => {
-				root.render(
-					createElement(
-						RegistryContext.Provider,
-						{
-							value: registry,
-						},
-						createElement(Probe),
-					),
-				);
-			});
-			const button = container.querySelector("button");
-			if (!(button instanceof HTMLButtonElement)) throw new Error("Probe button missing.");
-			await act(async () => button.click());
-
-			await vi.waitFor(() => expect(navigation.invalidate).toHaveBeenCalledTimes(1));
-			expect(navigation.navigate).not.toHaveBeenCalled();
-			expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-				kind: "refreshing",
-				action: mode,
-			});
-
-			await act(async () => root.unmount());
-			roots.splice(roots.indexOf(root), 1);
-			resolveRefresh?.();
-
-			await vi.waitFor(() =>
-				expect(registry.get(ProjectCatalogCommandAtom)).toEqual({
-					kind: "idle",
-				}),
+			const view = await mountActions(registry);
+			const retiredActions = view.readFn();
+			await act(async () =>
+				action === "create"
+					? retiredActions.createProjectFn("created")
+					: retiredActions.importJsonDirectoryFn?.(),
 			);
+			await vi.waitFor(() => expect(capabilities.readFn).toHaveBeenCalledTimes(2));
+			expect(view.readFn().active).toBe(action);
+			await view.unmountFn();
+			retiredActions.deleteProjectFn("retired");
+			expect(capabilities.deleted).toEqual([]);
+			settleFn?.();
+			const settled = await waitForSettlement(registry);
+			expect(AsyncResult.isSuccess(settled.result)).toBe(true);
+			await view.mountFn();
+			expect(view.readFn().completedIdentity).toBe(settled.request?.identity);
+			retiredActions.deleteProjectFn("still-retired");
+			expect(capabilities.deleted).toEqual([]);
 		},
 	);
+
+	it("keeps pure interruption terminal and closed through remount and refresh attempts", async () => {
+		const registry = await makeRegistry();
+		capabilities.deleteFx = EffectModule.interrupt;
+		const view = await mountActions(registry);
+		await act(async () => view.readFn().deleteProjectFn("interrupted"));
+		const settled = await waitForSettlement(registry);
+		expect(
+			AsyncResult.isFailure(settled.result) && Cause.hasInterruptsOnly(settled.result.cause),
+		).toBe(true);
+		expect(view.readFn().active).toBe("delete-project");
+		expect(view.readFn().blocked).toBe(true);
+		expect(view.readFn().error).toBeUndefined();
+		await view.unmountFn();
+		await view.mountFn();
+		await act(async () => {
+			view.readFn().deleteProjectFn("blocked");
+			view.readFn().refreshProjectsFn();
+		});
+		expect(view.readFn().active).toBe("delete-project");
+		expect(view.readFn().readBlockedFn()).toBe(true);
+		expect(capabilities.deleted).toEqual([
+			"interrupted",
+		]);
+		expect(capabilities.readFn).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		Cause.die(new Error("Catalog deletion defect")),
+		Cause.combine(
+			Cause.fail(
+				new ProjectRepositoryError({
+					operation: "delete-project",
+					message: "Expected rejection",
+				}),
+			),
+			Cause.die("Publication defect"),
+		),
+	])("preserves the full fatal Cause and rejects subsequent commands %#", async (cause) => {
+		const registry = await makeRegistry();
+		capabilities.deleteFx = EffectModule.failCause(cause);
+		registry.set(ProjectCatalogCommandAtom, {
+			action: "delete-project",
+			projectId: "failed",
+		});
+		const settled = await waitForSettlement(registry);
+		expect(AsyncResult.isFailure(settled.result) && settled.result.cause).toBe(cause);
+		registry.set(ProjectCatalogCommandAtom, {
+			action: "delete-project",
+			projectId: "blocked",
+		});
+		registry.set(ProjectCatalogCommandAtom, {
+			action: "refresh",
+		});
+		expect(capabilities.deleted).toEqual([
+			"failed",
+		]);
+		expect(capabilities.readFn).toHaveBeenCalledOnce();
+	});
 });
 
 describe("optional project host admission", () => {
 	it("keeps canonical create/delete commands and hides unavailable host actions", async () => {
 		capabilities.mode = "absent";
-		navigation.navigate.mockResolvedValue(undefined);
-		const registry = makeRegistry();
-		let actions: ReturnType<typeof useProjectCatalogActions> | undefined;
-		const Probe = () => {
-			actions = useProjectCatalogActions();
-			return null;
-		};
-		const root = createRoot(document.createElement("div"));
-		roots.push(root);
-		await act(async () =>
-			root.render(
-				createElement(
-					RegistryContext.Provider,
-					{
-						value: registry,
-					},
-					createElement(Probe),
-				),
-			),
-		);
-		expect(actions?.importJsonDirectoryFn).toBeUndefined();
-		expect(actions?.openProjectFolderFn).toBeUndefined();
-		expect(actions?.dismissInvalidProjectFn).toBeUndefined();
-		await act(async () => actions?.createProjectFn("without-native-host"));
-		await vi.waitFor(() => expect(navigation.invalidate).toHaveBeenCalledTimes(1));
-		expect(navigation.navigate).not.toHaveBeenCalled();
-		await vi.waitFor(() => expect(registry.get(ProjectCatalogCommandAtom).kind).toBe("idle"));
-		await act(async () => actions?.deleteProjectFn("without-native-host"));
-		await vi.waitFor(() =>
-			expect(capabilities.deleted).toEqual([
-				"without-native-host",
-			]),
-		);
-		await vi.waitFor(() => expect(registry.get(ProjectCatalogCommandAtom).kind).toBe("idle"));
+		const registry = await makeRegistry();
+		const view = await mountActions(registry);
+		expect(view.readFn().importJsonDirectoryFn).toBeUndefined();
+		expect(view.readFn().openProjectFolderFn).toBeUndefined();
+		expect(view.readFn().dismissInvalidProjectFn).toBeUndefined();
+		await act(async () => view.readFn().createProjectFn("without-native-host"));
+		await waitForSettlement(registry);
+		await act(async () => view.readFn().deleteProjectFn("without-native-host"));
+		await waitForSettlement(registry);
+		expect(capabilities.deleted).toEqual([
+			"without-native-host",
+		]);
+		expect(capabilities.readFn).toHaveBeenCalledTimes(3);
 	});
 
 	it.each([
 		"absent",
 		"export-only",
-	] as const)("settles forced import without admitting a missing method (%s)", async (mode) => {
-		capabilities.mode = mode;
-		const registry = makeRegistry();
-		registry.set(ProjectCatalogCommandAtom, {
-			action: "import-json",
-		});
-		const result = await waitForState(registry, (state) => state.kind === "error");
-		expect(result).toMatchObject({
-			kind: "error",
-			error: {
-				_tag: "EditorProjectRepositoryError",
-				operation: "import-json-directory",
-			},
-		});
-		registry.set(ProjectCatalogCommandAtom, {
-			action: "delete-project",
-			projectId: "still-editable",
-		});
-		await waitForState(registry, (state) => state.kind === "ready");
-		expect(capabilities.deleted).toEqual([
-			"still-editable",
-		]);
-	});
+	] as const)(
+		"rejects forced import with a typed failure and permits a later command (%s)",
+		async (mode) => {
+			capabilities.mode = mode;
+			const registry = await makeRegistry();
+			registry.set(ProjectCatalogCommandAtom, {
+				action: "import-json",
+			});
+			const settled = await waitForSettlement(registry);
+			expect(
+				AsyncResult.isFailure(settled.result) && Cause.findError(settled.result.cause),
+			).toEqual(
+				expect.objectContaining({
+					success: expect.objectContaining({
+						_tag: "EditorProjectRepositoryError",
+						operation: "import-json-directory",
+					}),
+				}),
+			);
+			registry.set(ProjectCatalogCommandAtom, {
+				action: "delete-project",
+				projectId: "still-editable",
+			});
+			await waitForSettlement(registry);
+			expect(capabilities.deleted).toEqual([
+				"still-editable",
+			]);
+		},
+	);
 });

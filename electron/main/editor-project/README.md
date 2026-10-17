@@ -6,6 +6,7 @@ Desktop uses one application backend or standalone Node CLI process to own the p
 
 | Concern | Owner |
 | --- | --- |
+| Launcher catalog read and accepted mutation → reread settlement | [ProjectCatalogAtom](../../../src/project-authoring/atom/ProjectCatalogAtom.ts), [ProjectCatalogCommandAtom](../../../src/project-authoring/atom/ProjectCatalogCommandAtom.ts) |
 | Project operations, failures, and state | [ProjectRepository](../../../src/project-authoring/service/ProjectRepository.ts) |
 | Typed Start operations and serializable results | [ProjectDataServerFns](../../../src/project-authoring/serverfn/ProjectDataServerFns.ts), [ProjectServerFns](../../../src/project-authoring/serverfn/ProjectServerFns.ts), [EditorProjectTransport](../../../src/project-authoring/type/EditorProjectTransport.ts) |
 | Client repository and payload admission | [createHttpProjectRepositoryFx](../../../src/project-authoring/fx/createHttpProjectRepositoryFx.ts), [ProjectPayloadSchema](../../../src/project-authoring/schema/ProjectPayloadSchema.ts) |

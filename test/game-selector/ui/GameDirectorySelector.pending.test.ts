@@ -5,6 +5,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import {
+	buttonByText,
 	cleanupGameDirectorySelectorTests,
 	renderGameDirectorySelector,
 } from "~test/game-selector/ui/GameDirectorySelector.test/fixture";
@@ -67,6 +68,16 @@ describe("GameDirectorySelector pending actions", () => {
 
 		await act(async () => {
 			removeButton.click();
+			playLink.click();
+			importButton.click();
+			buttonByText(container, "Back").click();
+			document.body.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "e",
+					bubbles: true,
+				}),
+			);
+			container.querySelector<HTMLButtonElement>('[data-ui="YourGamesPanelSwitch"]')?.click();
 			await Promise.resolve();
 		});
 
@@ -75,6 +86,11 @@ describe("GameDirectorySelector pending actions", () => {
 		expect(removeButton.disabled).toBe(true);
 		expect(playLink.getAttribute("data-ui-disabled")).toBe("true");
 		expect(importButton.disabled).toBe(true);
+		expect(
+			container
+				.querySelector('[data-ui="YourGamesPanel"][data-ui-active="true"]')
+				?.getAttribute("data-ui-collection"),
+		).toBe("games");
 		await act(async () => {
 			document.body.dispatchEvent(
 				new KeyboardEvent("keydown", {
