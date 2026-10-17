@@ -71,6 +71,12 @@ export const createGameGrantFixtureFx = Effect.fn("createGameGrantFixtureFx")(fu
 			});
 			return new Response(null);
 		}
+		if (init?.method === "DELETE") {
+			objects.delete(path);
+			return new Response(null, {
+				status: 204,
+			});
+		}
 		const object = objects.get(path);
 		return new Response(
 			init?.method === "HEAD" || object === undefined ? null : Uint8Array.from(object.bytes),

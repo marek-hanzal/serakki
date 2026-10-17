@@ -109,12 +109,15 @@ it.effect(
 					diagnostics: log,
 				});
 				const batches: DiagnosticBatchSchema.Type[] = [];
+				const responses: Promise<Response>[] = [];
 				const fetchFn = vi.fn<typeof fetch>(async (input, init) => {
 					const request = new Request(input, init);
 					batches.push(
 						DiagnosticBatchSchema.parse(fromJSON(await request.clone().json())),
 					);
-					return app.fetch(request);
+					const response = Promise.resolve(app.fetch(request));
+					responses.push(response);
+					return response;
 				});
 				const diagnostics = yield* createHttpApplicationDiagnosticsFx({
 					baseUrl: "https://data.serakki.test/api",
@@ -171,6 +174,8 @@ it.effect(
 						}),
 					}),
 				);
+				// Request admission precedes completion of the asynchronous backend log writes.
+				yield* Effect.promise(() => Promise.all(responses));
 				const parsed = yield* readGameDiagnosticLogSessionFx({
 					input: directory,
 					requestedSessionId: installed.sessionId,

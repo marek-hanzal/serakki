@@ -1,6 +1,8 @@
 import { diagnosticsBatchFn } from "~/application-backend/serverfn/DiagnosticsServerFns";
 import { Effect, Semaphore } from "effect";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
+import { createRemoteDiagnosticLogFx } from "~/application-diagnostics/fx/createRemoteDiagnosticLogFx";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import {
 	type DiagnosticBatchSchema,
@@ -13,8 +15,10 @@ interface PendingRecord {
 }
 /** One scoped sender batches a bounded diagnostic tail; lifecycle and fatal flushes share its write lock. */
 export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicationDiagnosticsFx")(
-	function* (connection: BackendConnection) {
+	function* (connection: BackendConnection, fileSystem?: RemoteFileSystem) {
 		const scope = yield* Effect.scope;
+		const remote =
+			fileSystem === undefined ? undefined : yield* createRemoteDiagnosticLogFx(fileSystem);
 		const writes = yield* Semaphore.make(1);
 		const encoder = new TextEncoder();
 		const emptyBytes = encoder.encode(
@@ -60,6 +64,12 @@ export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicati
 				// A submitted batch is retired before I/O; failures never replay it or absorb newer records.
 				pending = [];
 				pendingBytes = emptyBytes;
+				if (remote !== undefined)
+					return remote
+						.writeBatchFx({
+							records,
+						})
+						.pipe(Effect.catch(reportFailureFx));
 				return connection.readyFx.pipe(
 					Effect.andThen(
 						Effect.tryPromise({
