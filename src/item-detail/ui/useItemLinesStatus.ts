@@ -1,5 +1,5 @@
 import { Equal, Exit } from "effect";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
@@ -8,7 +8,7 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { readItemDetailQueueFx } from "~/item-detail-read/fx/readItemDetailQueueFx";
 import { readItemLineStatusesFn } from "~/item-detail-read/fn/readItemLineStatusesFn";
 
-/** Debounces presentation only; commands and admission always use current runtime truth. */
+/** Projects exact-line work from the latest committed runtime without delaying its identities. */
 export const useItemLinesStatus = (ownerItemId?: IdSchema.Type) => {
 	const game = useGameEngine();
 	const selectorFn = useCallback(
@@ -28,24 +28,5 @@ export const useItemLinesStatus = (ownerItemId?: IdSchema.Type) => {
 			ownerItemId,
 		],
 	);
-	const current = useRuntimeSelector(game, selectorFn, Equal.equals);
-	const [settled, setSettledFn] = useState({
-		ownerItemId,
-		statuses: current,
-	});
-	useEffect(() => {
-		const timeout = setTimeout(
-			() =>
-				setSettledFn({
-					ownerItemId,
-					statuses: current,
-				}),
-			200,
-		);
-		return () => clearTimeout(timeout);
-	}, [
-		ownerItemId,
-		current,
-	]);
-	return settled.ownerItemId === ownerItemId ? settled.statuses : current;
+	return useRuntimeSelector(game, selectorFn, Equal.equals);
 };

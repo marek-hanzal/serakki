@@ -51,7 +51,7 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly status?: readItemLineStatusesFn.Status;
 }
 
-/** Progress follows the live job's captured duration, independently of debounced status. */
+/** Keeps ticking progress separate from the line's work identity and availability. */
 const ItemLineProgressBackdrop = ({
 	ownerItemId,
 	lineUid,

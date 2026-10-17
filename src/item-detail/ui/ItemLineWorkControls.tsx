@@ -49,7 +49,7 @@ const WorkGroup = ({ children }: { readonly children: ReactNode }) => {
 	);
 };
 
-/** Reads the displayed job's live time without waiting for debounced line status. */
+/** Scopes live countdown updates to the displayed job. */
 const ItemLineCountdown = ({ jobId }: Pick<useItemLineWorkController.Props, "jobId">) => {
 	const game = useGameEngine();
 	const selectorFn = useCallback(

@@ -20,7 +20,7 @@ export namespace readItemLineStatusesFn {
 	}
 }
 
-/** Summarizes exact-line work without ticking time values that would continually postpone a debounce. */
+/** Projects work identity and availability; countdowns subscribe to ticking time separately. */
 export const readItemLineStatusesFn = (
 	queue: readItemDetailQueueFx.Result,
 ): readonly readItemLineStatusesFn.Status[] => {

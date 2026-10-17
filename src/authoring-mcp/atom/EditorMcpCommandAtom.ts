@@ -1,5 +1,6 @@
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { match } from "ts-pattern";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -56,121 +57,149 @@ type RunnerCommand = Exclude<
 	}
 >;
 
-const StateAtom = Atom.make<EditorMcpCommandAtom.State>({
-	kind: "uninitialized",
-}).pipe(Atom.keepAlive);
+interface OverviewPublication {
+	readonly overview: EditorMcpOverviewSchema.Type;
+	readonly identity: object;
+}
 
-const RunnerAtom = RendererCommandRuntime.fn(
-	(command: RunnerCommand) =>
-		Effect.gen(function* () {
-			const operation = Effect.gen(function* () {
-				const mcp = Option.getOrUndefined(yield* Effect.serviceOption(EditorMcp));
-				if (mcp === undefined)
-					return yield* Effect.fail(new Error("MCP is unavailable in this Editor."));
-				return yield* match(command)
-					.with(
-						{
-							type: "read",
-						},
-						() =>
-							mcp.readOverviewFx.pipe(
-								Effect.map((overview) => ({
-									overview,
-								})),
-							),
-					)
-					.with(
-						{
-							type: "configure",
-						},
-						({ configuration }) =>
-							mcp.configureFx(configuration).pipe(
-								Effect.map((overview) => ({
-									overview,
-								})),
-							),
-					)
-					.with(
-						{
-							type: "execute",
-						},
-						({ command: requestedCommand }) => mcp.executeCommandFx(requestedCommand),
-					)
-					.exhaustive();
-			});
-			const result = yield* Effect.exit(operation);
-			if (Exit.isSuccess(result)) {
-				yield* Atom.set(StateAtom, {
-					kind: "ready",
-					...result.value,
-				});
-				return;
-			}
-			if (Cause.hasInterruptsOnly(result.cause)) return yield* Effect.failCause(result.cause);
-			const exact = readExactCauseFailureFn(result.cause);
-			const failure = Option.isSome(exact) ? exact.value : result.cause;
-			const current = yield* Atom.get(StateAtom);
-			yield* Atom.set(StateAtom, {
-				kind: "error",
-				...(current.kind === "ready" ||
-				current.kind === "pending" ||
-				current.kind === "error"
-					? {
-							overview: current.overview,
-						}
-					: {}),
-				message: failure instanceof Error ? failure.message : String(failure),
-			});
-		}),
-	{
-		concurrent: false,
-	},
-).pipe(Atom.keepAlive);
+const OverviewAtom = Atom.make<OverviewPublication | undefined>(undefined).pipe(Atom.keepAlive);
+const RequestAtom = Atom.make<
+	| {
+			readonly command: RunnerCommand;
+			readonly publicationIdentity: object | undefined;
+	  }
+	| undefined
+>(undefined).pipe(Atom.keepAlive);
+
+const RunnerAtom = RendererCommandRuntime.atom((get) => {
+	const request = get(RequestAtom);
+	if (request === undefined) return Effect.never;
+	return Effect.gen(function* () {
+		const { command } = request;
+		const result = yield* Effect.gen(function* () {
+			const mcp = Option.getOrUndefined(yield* Effect.serviceOption(EditorMcp));
+			if (mcp === undefined)
+				return yield* Effect.fail(new Error("MCP is unavailable in this Editor."));
+			return yield* match(command)
+				.with(
+					{
+						type: "read",
+					},
+					() =>
+						mcp.readOverviewFx.pipe(
+							Effect.map((overview) => ({
+								overview,
+							})),
+						),
+				)
+				.with(
+					{
+						type: "configure",
+					},
+					({ configuration }) =>
+						mcp.configureFx(configuration).pipe(
+							Effect.map((overview) => ({
+								overview,
+							})),
+						),
+				)
+				.with(
+					{
+						type: "execute",
+					},
+					({ command: requestedCommand }) => mcp.executeCommandFx(requestedCommand),
+				)
+				.exhaustive();
+		});
+		// Nontracking publication keeps SSE updates from rerunning an admitted command.
+		// Its response is usable only if no publication overtook its admission snapshot.
+		yield* Atom.update(OverviewAtom, (current) =>
+			current?.identity === request.publicationIdentity
+				? {
+						overview: result.overview,
+						identity: {},
+					}
+				: current,
+		);
+	});
+}).pipe(Atom.keepAlive);
 
 /** Owns MCP configuration and lifecycle command settlement across its routed tabs. */
 export const EditorMcpCommandAtom = Atom.writable(
-	(get) => get(StateAtom),
+	(get): EditorMcpCommandAtom.State => {
+		const publication = get(OverviewAtom);
+		const overview = publication?.overview;
+		const request = get(RequestAtom);
+		if (request === undefined)
+			return overview === undefined
+				? {
+						kind: "uninitialized",
+					}
+				: {
+						kind: "ready",
+						overview,
+					};
+		const result = get(RunnerAtom);
+		const unresolved = AsyncResult.isInitial(result) || result.waiting;
+		const interrupted = AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause);
+		if (unresolved || interrupted)
+			return overview === undefined
+				? {
+						kind: "loading",
+					}
+				: {
+						kind: "pending",
+						action:
+							request.command.type === "execute"
+								? request.command.command
+								: request.command.type,
+						overview,
+					};
+		if (AsyncResult.isFailure(result)) {
+			const failure = readExactCauseFailureFn(result.cause);
+			if (Option.isNone(failure)) throw result.cause;
+			return {
+				kind: "error",
+				message:
+					failure.value instanceof Error ? failure.value.message : String(failure.value),
+				...(overview === undefined
+					? {}
+					: {
+							overview,
+						}),
+			};
+		}
+		return overview === undefined
+			? {
+					kind: "uninitialized",
+				}
+			: {
+					kind: "ready",
+					overview,
+				};
+	},
 	(context, command: EditorMcpCommandAtom.Command) => {
-		const state = context.get(StateAtom);
 		if (command.type === "synchronize") {
-			if (state.kind === "pending") {
-				context.set(StateAtom, {
-					...state,
-					overview: command.overview,
-				});
-				return;
-			}
-			context.set(StateAtom, {
-				kind: "ready",
+			context.set(OverviewAtom, {
 				overview: command.overview,
+				identity: {},
 			});
 			return;
 		}
-		if (state.kind === "loading" || state.kind === "pending") return;
-		if (command.type === "read") {
-			const overview = "overview" in state ? state.overview : undefined;
-			context.set(
-				StateAtom,
-				overview === undefined
-					? {
-							kind: "loading",
-						}
-					: {
-							kind: "pending",
-							action: "read",
-							overview,
-						},
-			);
-		} else {
-			if (state.kind === "uninitialized") return;
-			const overview = "overview" in state ? state.overview : undefined;
-			if (overview === undefined) return;
-			context.set(StateAtom, {
-				kind: "pending",
-				action: command.type === "configure" ? "configure" : command.command,
-				overview,
-			});
+		if (context.get(RequestAtom) !== undefined) {
+			const result = context.get(RunnerAtom);
+			if (AsyncResult.isInitial(result) || result.waiting) return;
+			if (
+				AsyncResult.isFailure(result) &&
+				Option.isNone(readExactCauseFailureFn(result.cause))
+			)
+				return;
 		}
-		context.set(RunnerAtom, command);
+		const publication = context.get(OverviewAtom);
+		if (command.type !== "read" && publication === undefined) return;
+		context.set(RequestAtom, {
+			command,
+			publicationIdentity: publication?.identity,
+		});
 	},
 ).pipe(Atom.keepAlive);

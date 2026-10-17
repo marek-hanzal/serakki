@@ -21,14 +21,19 @@ vi.mock("~/item-detail-read/fx/readItemDetailQueueFx", () => ({
 	readItemDetailQueueFx: state.readQueueFx,
 }));
 
-it("settles bursts once without being starved by running clock ticks and drops old-owner pending updates", async () => {
+it("projects current job and request identities during continuous work and drops the previous owner", async () => {
 	vi.useFakeTimers();
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
-	const transition = Atom.make({
+	const transition = Atom.make<{
 		runtime: {
-			phase: "idle",
+			jobId?: string;
+			requestId?: string;
+			remainingMs: number;
+		};
+	}>({
+		runtime: {
 			remainingMs: 1000,
 		},
 	});
@@ -40,19 +45,20 @@ it("settles bursts once without being starved by running clock ticks and drops o
 		Effect.succeed({
 			kind: "available",
 			active:
-				runtime.phase === "running" && itemId === "owner:a"
+				runtime.jobId !== undefined && itemId === "owner:a"
 					? [
 							{
+								jobId: runtime.jobId,
 								lineUid: "line",
 								status: "running",
 							},
 						]
 					: [],
 			request:
-				runtime.phase === "waiting" && itemId === "owner:a"
+				runtime.requestId !== undefined && itemId === "owner:a"
 					? [
 							{
-								requestId: "request",
+								requestId: runtime.requestId,
 								lineUid: "line",
 								status: "waiting-inputs",
 							},
@@ -76,11 +82,12 @@ it("settles bursts once without being starved by running clock ticks and drops o
 				</RegistryContext.Provider>,
 			),
 		);
-	const updateFn = (phase: string, remainingMs = 1000) =>
+	const updateFn = (jobId: string | undefined, requestId: string, remainingMs = 1000) =>
 		act(async () => {
 			registry.set(transition, {
 				runtime: {
-					phase,
+					jobId,
+					requestId,
 					remainingMs,
 				},
 			});
@@ -91,16 +98,21 @@ it("settles bursts once without being starved by running clock ticks and drops o
 		});
 	try {
 		await renderFn("owner:a");
-		await updateFn("waiting");
-		await advanceFn(50);
-		await updateFn("running");
-		await advanceFn(100);
-		await updateFn("running", 900);
-		await advanceFn(99);
-		expect(displayed).toEqual([]);
-		await advanceFn(1);
-		expect(displayed[0]?.state).toBe("running");
-		await updateFn("waiting");
+		for (let sequence = 1; sequence <= 6; sequence += 1) {
+			await updateFn(`job:${sequence}`, `request:${sequence}`, 1000 - sequence * 100);
+			await advanceFn(100);
+		}
+		expect(displayed).toEqual([
+			{
+				lineUid: "line",
+				state: "running",
+				queued: 1,
+				jobId: "job:6",
+				requestId: "request:6",
+			},
+		]);
+		await updateFn(undefined, "request:waiting");
+		expect(displayed[0]?.state).toBe("waiting-inputs");
 		await renderFn("owner:b");
 		expect(displayed).toEqual([]);
 		await advanceFn(250);

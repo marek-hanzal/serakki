@@ -31,19 +31,29 @@ export const useEditorMcpOverviewController = (): useEditorMcpOverviewController
 	useEffect(() => {
 		const mcp = Option.getOrUndefined(RendererRuntime.runSync(Effect.serviceOption(EditorMcp)));
 		if (mcp === undefined) return;
-		dispatchFn({
-			type: "read",
-		});
 		const controller = new AbortController();
 		void RendererRuntime.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					yield* mcp.subscribeOverviewFx((overview) =>
-						dispatchFn({
-							type: "synchronize",
-							overview,
-						}),
-					);
+					yield* mcp
+						.subscribeOverviewFx((overview) => {
+							if (!controller.signal.aborted)
+								dispatchFn({
+									type: "synchronize",
+									overview,
+								});
+						})
+						.pipe(
+							Effect.onExit(() =>
+								Effect.sync(() => {
+									// Subscribe before seeding; a failed subscription still permits a finite read.
+									if (!controller.signal.aborted)
+										dispatchFn({
+											type: "read",
+										});
+								}),
+							),
+						);
 					yield* Effect.never;
 				}),
 			),
