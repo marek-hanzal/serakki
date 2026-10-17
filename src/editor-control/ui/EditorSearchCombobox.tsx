@@ -14,15 +14,7 @@ import {
 	useFloating,
 	useInteractions,
 } from "@floating-ui/react";
-import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-	type ReactNode,
-} from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
@@ -90,26 +82,41 @@ export const EditorSearchCombobox = ({
 }: EditorSearchComboboxProps) => {
 	const selectedOption = options.find((option) => option.id === value);
 	const selectedPreview = renderSelectedPreviewFn?.(selectedOption);
-	const selectedLabel = displaySelectedLabel
-		? (options.find((option) => option.id === value)?.label ?? value)
-		: value;
+	const selectedLabel = displaySelectedLabel ? (selectedOption?.label ?? value) : value;
 	const translator = useTranslator();
-	const [query, setQueryFn] = useState(selectedLabel);
-	const [open, setOpenFn] = useState(false);
-	const [activeIndex, setActiveIndexFn] = useState(0);
+	// Undefined is closed; only an open search owns a draft, including the empty query.
+	const [search, setSearchFn] = useState<string>();
+	const open = search !== undefined && !disabled;
+	const query = search === undefined || disabled ? selectedLabel : search;
+	const [cursor, setCursorFn] = useState<{
+		readonly results: object;
+		readonly index: number;
+	}>();
 	const keyboardScrollPendingRef = useRef(false);
+	const committedChooseRef = useRef<((option: EditorSearchOption) => void) | undefined>(
+		undefined,
+	);
 	const handleOpenChangeFn = useCallback(
 		(nextOpen: boolean) => {
-			setOpenFn(nextOpen);
-			if (!nextOpen) {
+			if (nextOpen) {
+				if (!disabled) setSearchFn((current) => current ?? "");
+			} else {
+				committedChooseRef.current = undefined;
 				keyboardScrollPendingRef.current = false;
-				setQueryFn(selectedLabel);
+				setSearchFn(undefined);
+				setCursorFn(undefined);
 			}
 		},
 		[
-			selectedLabel,
+			disabled,
 		],
 	);
+	useLayoutEffect(() => {
+		if (disabled) handleOpenChangeFn(false);
+	}, [
+		disabled,
+		handleOpenChangeFn,
+	]);
 	const { context, elements, floatingStyles, refs } = useFloating({
 		open,
 		onOpenChange: handleOpenChangeFn,
@@ -191,6 +198,25 @@ export const EditorSearchCombobox = ({
 			optionsById,
 		],
 	);
+	const resultKey = useMemo(
+		() =>
+			JSON.stringify([
+				searchQuery,
+				matches.map(({ id }) => id),
+			]),
+		[
+			searchQuery,
+			matches,
+		],
+	);
+	// Revisiting an earlier query/result order starts a new cursor lifetime too.
+	const results = useMemo(
+		() => ({}),
+		[
+			resultKey,
+		],
+	);
+	const activeIndex = cursor?.results === results ? cursor.index : 0;
 	// Small result sets retain natural flow; large catalogs mount only the menu viewport.
 	const virtualized = matches.length > 20;
 	const getScrollElementFn = useCallback(
@@ -217,6 +243,14 @@ export const EditorSearchCombobox = ({
 		overscan: 3,
 	});
 	const virtualOptions = virtualizer.getVirtualItems();
+	useLayoutEffect(() => {
+		if (open && virtualized) virtualizer.scrollToOffset(0);
+	}, [
+		results,
+		open,
+		virtualized,
+		virtualizer,
+	]);
 	useLayoutEffect(() => {
 		const menu = elements.floating;
 		if (!open || menu === null || !keyboardScrollPendingRef.current) return;
@@ -249,44 +283,37 @@ export const EditorSearchCombobox = ({
 		virtualizer,
 	]);
 
-	useEffect(() => {
-		setQueryFn(selectedLabel);
-	}, [
-		selectedLabel,
-	]);
-	useEffect(() => {
-		setActiveIndexFn(0);
-		if (virtualized) virtualizer.scrollToOffset(0);
-	}, [
-		searchQuery,
-		virtualized,
-		virtualizer,
-	]);
-
 	const chooseFn = useCallback(
-		(option: EditorSearchOption) => {
-			if (searchPending) return;
+		(option: EditorSearchOption): void => {
+			if (committedChooseRef.current !== chooseFn) return;
+			if (disabled || !open || searchPending || !matches.includes(option)) return;
+			handleOpenChangeFn(false);
 			onChangeFn(option.id);
-			setQueryFn(displaySelectedLabel ? option.label : option.id);
-			setOpenFn(false);
 		},
 		[
-			displaySelectedLabel,
+			disabled,
+			open,
+			matches,
+			handleOpenChangeFn,
 			onChangeFn,
 			searchPending,
 		],
 	);
-	const beginSearchFn = () => {
-		if (disabled) return;
-		if (!open && query === selectedLabel) setQueryFn("");
-		setOpenFn(true);
-	};
+	useLayoutEffect(() => {
+		// Only the exact committed menu may choose; close and unmount retire this capability.
+		committedChooseRef.current = chooseFn;
+		return () => {
+			committedChooseRef.current = undefined;
+		};
+	}, [
+		chooseFn,
+	]);
+	const beginSearchFn = () => handleOpenChangeFn(true);
 	const updateQueryFn = (nextQuery: string) => {
 		if (disabled) return;
 		keyboardScrollPendingRef.current = false;
-		setQueryFn(nextQuery);
+		setSearchFn(nextQuery);
 		onInputChangeFn?.(nextQuery);
-		setOpenFn(true);
 	};
 
 	const resultOptions = useMemo(
@@ -319,7 +346,10 @@ export const EditorSearchCombobox = ({
 								onMouseDown={(event) => event.preventDefault()}
 								onMouseEnter={() => {
 									keyboardScrollPendingRef.current = false;
-									setActiveIndexFn(index);
+									setCursorFn({
+										results,
+										index,
+									});
 								}}
 								onClick={() => chooseFn(option)}
 								{...readDataUiFn({
@@ -380,6 +410,7 @@ export const EditorSearchCombobox = ({
 			virtualized,
 			virtualOptions,
 			virtualizer,
+			results,
 		],
 	);
 
@@ -428,18 +459,29 @@ export const EditorSearchCombobox = ({
 						onClick={beginSearchFn}
 						onFocus={beginSearchFn}
 						onKeyDown={(event) => {
+							if (disabled) return;
 							match(event.key)
 								.with("Escape", () => {
+									// Native search clearing would emit another input and reopen the draft.
+									event.preventDefault();
 									handleOpenChangeFn(false);
 								})
 								.with("ArrowDown", "ArrowUp", () => {
 									event.preventDefault();
 									keyboardScrollPendingRef.current = true;
-									setOpenFn(true);
-									setActiveIndexFn((current) => {
-										if (matches.length === 0) return 0;
+									handleOpenChangeFn(true);
+									setCursorFn((current) => {
+										const index =
+											current?.results === results ? current.index : 0;
 										const offset = event.key === "ArrowDown" ? 1 : -1;
-										return (current + offset + matches.length) % matches.length;
+										return {
+											results,
+											index:
+												matches.length === 0
+													? 0
+													: (index + offset + matches.length) %
+														matches.length,
+										};
 									});
 								})
 								.with("Enter", () => {
