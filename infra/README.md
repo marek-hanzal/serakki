@@ -63,7 +63,17 @@ Storage Zone has no document fallback and enables CORS for JavaScript, CSS, font
 and shared application media. Vite emits direct CDN asset URLs; no Node redirect
 is involved in an asset request.
 
-Before Storage, the site's priority-zero `start_server` Edge Rule forwards
+The site's priority-zero `desktop_protocols` Edge Rules return403 for the twelve
+exact paths in [`storage.tf`](app/storage.tf): MCP and its status, desktop events,
+CLI import, the six configured MCP OAuth endpoints, and the two MCP OAuth metadata
+addresses. HTTP/HTTPS and both the public hostname and native Bunny alias are
+covered. URL triggers ignore query strings; ordinary query values containing a
+desktop URL cannot trigger this block. No path prefix or entire API/metadata
+namespace is blocked. The cache-layer `BlockRequest` runs before origin access;
+these rejected requests do not invoke Neon. Native backend guards still own
+direct-origin rejection. See Bunny's [URL matching contract](https://bunny.net/docs/cdn/edge-rules/trigger-path).
+
+Before Storage, the site's priority-one `start_server` Edge Rule forwards
 `/_server`, `/api`, `/.well-known` (including descendants) and `/health`, with
 query strings admitted on every root, to the technical Neon Function
 origin using the native `OriginUrl` action and `%{Request.Path}` (including query).
@@ -72,6 +82,9 @@ public forwarded host/protocol. The site Pull Zone accepts POST and preserves
 Set-Cookie. Dynamic failures return the Function response and cannot become a SPA
 shell. Auth receives the same public origin through `SERAKKI_APP_ORIGIN`; the
 technical `api.serakki.dev` hostname does not become a browser RPC interface.
+Its creation depends on the desktop blocks, so the existing publication barrier
+also waits for those rules. Auth verification, typed RPC, health, catalog refresh,
+private file signing and other ordinary API requests keep their dynamic routing.
 
 Bunny forwards HEAD to the origin as GET. Request-header actions run at the
 proxy/origin layer, after that normalization; neither dynamic nor fixed method

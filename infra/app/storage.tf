@@ -231,13 +231,55 @@ resource "bunnynet_pullzone_edgerule" "auth_head" {
   ]
 }
 
+locals {
+  desktop_protocol_paths = [
+    "/api/mcp",
+    "/api/mcp/status",
+    "/api/events",
+    "/api/editor/cli-import",
+    "/api/oauth/authorize",
+    "/api/oauth/token",
+    "/api/oauth/register",
+    "/api/oauth/revoke",
+    "/api/oauth/consent",
+    "/api/oauth/confirm",
+    "/.well-known/oauth-authorization-server/api/oauth",
+    "/.well-known/oauth-protected-resource/api/mcp",
+  ]
+}
+
+# Full URLs keep path prefixes and desktop URLs inside ordinary query values out of this block.
+# Bunny ignores query strings in URL triggers. Split by scheme to keep each rule below 5 x 5 patterns.
+resource "bunnynet_pullzone_edgerule" "desktop_protocols" {
+  for_each = toset(["http", "https"])
+
+  enabled     = true
+  pullzone    = bunnynet_pullzone.public["site"].id
+  description = "Reject exact desktop-only protocol endpoints (${each.key})"
+  match_type  = "MatchAny"
+  priority    = 0
+  actions     = [{ type = "BlockRequest", parameter1 = null, parameter2 = null, parameter3 = null }]
+
+  triggers = [for patterns in chunklist(flatten([for host in [
+    local.hosts.site,
+    "${bunnynet_pullzone.public["site"].name}.${bunnynet_pullzone.public["site"].cdn_domain}",
+    ] : [for path in local.desktop_protocol_paths : "${each.key}://${host}${path}"]
+    ]), 5) : {
+    type       = "Url"
+    match_type = "MatchAny"
+    patterns   = patterns
+    parameter1 = null
+    parameter2 = null
+  }]
+}
+
 # Dynamic requests never reach Storage's document fallback or a shared cache.
 resource "bunnynet_pullzone_edgerule" "start_server" {
   enabled     = true
   pullzone    = bunnynet_pullzone.public["site"].id
   description = "Forward Start RPC and public protocols to the Node Function"
   match_type  = "MatchAny"
-  priority    = 0
+  priority    = 1
 
   actions = [
     { type = "OriginUrl", parameter1 = "https://${local.hosts.api}%%{Request.Path}", parameter2 = null, parameter3 = null },
@@ -261,4 +303,6 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     parameter1 = null
     parameter2 = null
   }]
+
+  depends_on = [bunnynet_pullzone_edgerule.desktop_protocols]
 }
