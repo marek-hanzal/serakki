@@ -4,7 +4,11 @@ import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 
 export const origin = "https://dev.serakki.test";
 
-export const createFixtureFn = async () => {
+export const createFixtureFn = async ({
+	name = "Serakki Dev",
+}: {
+	readonly name?: string;
+} = {}) => {
 	const accepted: {
 		readonly headers: Headers;
 		readonly body: Record<string, unknown>;
@@ -22,9 +26,10 @@ export const createFixtureFn = async () => {
 	const mail = await Effect.runPromise(
 		createAuthMailFx({
 			origin,
+			assetOrigin: "https://cdn.dev.serakki.test",
 			apiKey: "restricted-synthetic-key",
 			sender: "auth@dev.serakki.test",
-			name: "Serakki Dev",
+			name,
 			fetchFn,
 		}),
 	);

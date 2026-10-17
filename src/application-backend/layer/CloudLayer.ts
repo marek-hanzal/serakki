@@ -43,6 +43,7 @@ export const CloudLayer = Layer.effectContext(
 		const origin = env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev";
 		const authMail = yield* createAuthMailFx({
 			origin,
+			assetOrigin: env.SERAKKI_ASSET_ORIGIN,
 			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
 			sender: env.SERAKKI_AUTH_MAIL_SENDER,
 			name: env.SERAKKI_AUTH_MAIL_NAME,

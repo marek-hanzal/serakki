@@ -1,0 +1,78 @@
+# Serakki account mail
+
+[`renderAuthMailFx`](fx/renderAuthMailFx.tsx) owns the English magic-link subject
+and React Email template. React Email renders HTML and derives plain text from
+that same content. [`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native
+Better Auth URL and recipient, then sends that content through Resend.
+[`AuthMail`](service/AuthMail.ts) carries no account or delivery state. Changing
+presentation does not change token admission, account settlement or licensing.
+
+## Design and delivery rules
+
+- Use the public site's plum canvas, paper card, pink action and text wordmark.
+  Email HTML contains resolved hex colors from the [brand palette](../serakki-brand/style/tokens.css),
+  React Email components and pixel-based Tailwind utilities compiled to inline
+  styles. The library owns email markup and Outlook button handling. The private
+  template is server mail presentation, not browser `ui/`. It imports no browser
+  UI, stylesheet or web font. Rounded corners are decorative.
+- Keep a single fluid column, capped at 560px, using React Email's Container.
+  Phone clients use the same column without a separate composition. Check the
+  rendered desktop and narrow layouts with the real, long callback URL.
+- One message has one purpose and one primary action. Registration confirms the
+  email; login signs in. The preview line describes that action and its expiry.
+  Keep a complete, copyable fallback link and matching plain text.
+- Escape interpolated HTML. The native one-time URL remains exact in both links
+  and plain text; the renderer does not shorten, wrap or fetch it. State its
+  15-minute lifetime, single use and the same-browser instruction.
+- The website's Portal fills the canvas behind the heading and paper card. A dark
+  gradient protects the heading; the card remains opaque. The image owns no
+  dimensions, padding or content: absent, blocked or unsupported imagery leaves
+  the same complete layout, without a placeholder. Keep it a CSS background,
+  with no attachment or essential information. The centered action remains the
+  visual priority; safety belongs beside its instructions, with one compact
+  recipient/author line in the footer. Preserve full HTML and plain-text content;
+  decorative rendering needs no client-specific compatibility machinery.
+- [`AuthMailArtwork`](constant/AuthMailArtwork.ts) owns the shared asset path,
+  authored role and output size. Website preparation publishes a transparent PNG
+  from the existing validated Artwork; the transport resolves its absolute URL
+  against `SERAKKI_ASSET_ORIGIN`, where Terraform publishes PNG media. Local
+  callers without a separate asset host use their Auth origin. The image URL is
+  common to all accounts and contains no email, token or tracking parameters.
+- [`infra/app/mail.tf`](../../infra/app/mail.tf) disables open and click tracking.
+  Retain the cancellable four-second send budget, hashed idempotency key and
+  existing email request limit. A provider acceptance is not inbox delivery.
+  Validate client rendering separately from local browser previews.
+
+Use the maintained [`react-email` package](https://react.email/docs/getting-started/updating-react-email),
+which consolidates components and rendering. This follows the React Email approach
+used in `zbav-se.me`, with Serakki's own presentation. Its
+[`render` and `toPlainText`](https://react.email/docs/utilities/render) own output
+generation. Resend documents
+[tracking considerations for transactional mail](https://resend.com/blog/top-10-email-deliverability-tips).
+The backend dependency graph is also checked by `tsconfig.electron.json`; its JSX
+mode admits this server-rendered template without importing browser UI.
+
+## Registration follow-up policy
+
+Only magic links are implemented. The next increment sends one combined welcome
+and legal-copy message after successful registration settlement. A normal signup
+therefore receives two messages: confirmation, then welcome with documents.
+Ordinary logins receive only their requested magic link. Do not add a separate
+welcome series, one email per document, or automatic reminder messages.
+
+The welcome explains the free account, My and browser Game access. Individual
+Serapacks retain their own licenses; the full Serakki world and browser Studio
+are paid products. Offline Mini downloads are a separate offer. Ground that copy
+in current product behavior and [`TERMS.md`](../../TERMS.md).
+
+Attach the canonical Markdown documents currently published on the website,
+including [`TERMS.md`](../../TERMS.md) and [`PRIVACY.md`](../../PRIVACY.md), directly
+from the same prepared legal files. Website preparation already preserves their
+exact bytes. Document versions remain presentation metadata; registration keeps
+its original acceptance time. Do not introduce document snapshots, copied bodies
+in the database, historical versions or extra acceptance claims.
+
+The follow-up must be idempotent per completed registration, survive a temporary
+send failure and leave the verified account usable. Its delivery lifecycle is
+part of that future increment; the current direct Auth transport has no queue or
+delivery tracking.

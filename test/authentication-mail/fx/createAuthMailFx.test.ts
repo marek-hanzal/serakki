@@ -24,6 +24,16 @@ it("sends the native public link unchanged and deduplicates repeated delivery wi
 	).not.toContain(fixture.message.token);
 	expect(first.body.text).toContain(fixture.message.url);
 	expect(first.body.html).toContain(fixture.message.url.replaceAll("&", "&amp;"));
+	expect(first.body.html).toContain("https://cdn.dev.serakki.test/media/serakki-mail-portal.png");
+	expect(first.body.html).not.toContain(`${origin}/media/`);
+	expect(
+		Array.from(String(first.body.html).matchAll(/href="([^"]*)"/g), (match) =>
+			match[1].replaceAll("&amp;", "&"),
+		),
+	).toEqual([
+		fixture.message.url,
+		fixture.message.url,
+	]);
 	expect(first.body.subject).toBe("Confirm your email — Serakki Dev");
 	expect(first.body.from).toBe("Serakki Dev <auth@dev.serakki.test>");
 	const next = new URL(fixture.message.url);
@@ -37,6 +47,18 @@ it("sends the native public link unchanged and deduplicates repeated delivery wi
 	);
 	expect(fixture.accepted[2].headers.get("idempotency-key")).not.toBe(
 		first.headers.get("idempotency-key"),
+	);
+});
+
+it("escapes the sender identity before inserting it into the HTML document", async () => {
+	const fixture = await createFixtureFn({
+		name: 'Serakki <img src="x" onerror="alert(1)"> & friends',
+	});
+	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
+	const html = String(fixture.accepted[0].body.html);
+	expect(html).not.toContain("<img");
+	expect(html).toContain(
+		"Serakki &lt;img src=&quot;x&quot; onerror=&quot;alert(1)&quot;&gt; &amp; friends",
 	);
 });
 
@@ -121,7 +143,7 @@ it("reports sanitized transport failure and keeps the same deduplication key aft
 
 it.effect("bounds transport to four seconds and aborts its in-flight fetch", () =>
 	Effect.gen(function* () {
-		const fixture = yield* Effect.promise(createFixtureFn);
+		const fixture = yield* Effect.promise(() => createFixtureFn());
 		const started = yield* Deferred.make<void>();
 		let signal: AbortSignal | null | undefined;
 		fixture.fetchFn.mockImplementationOnce((_input, init) => {

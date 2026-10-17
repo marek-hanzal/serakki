@@ -2,23 +2,13 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { AuthMailError } from "../error/AuthMailError";
 import type { AuthMail } from "../service/AuthMail";
-
-const escapeHtmlFn = (value: string): string =>
-	value.replace(
-		/[&<>"']/g,
-		(character) =>
-			({
-				"&": "&amp;",
-				"<": "&lt;",
-				">": "&gt;",
-				'"': "&quot;",
-				"'": "&#39;",
-			})[character] ?? character,
-	);
+import { renderAuthMailFx } from "./renderAuthMailFx";
+import { AuthMailArtwork } from "../constant/AuthMailArtwork";
 
 /** Better Auth supplies the public one-time link; Resend deduplicates identical delivery attempts. */
 export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options: {
 	readonly origin: string;
+	readonly assetOrigin?: string;
 	readonly apiKey: string | undefined;
 	readonly sender: string | undefined;
 	readonly name: string | undefined;
@@ -96,9 +86,14 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 						reason: "unavailable",
 					}),
 			});
-			const action = registration ? "Confirm your email" : "Sign in";
-			const subject = `${action} — ${options.name}`;
-			const text = `${options.name}\n\n${action} by opening this link in the browser where you requested it:\n${url.href}\n\nThis link expires in 15 minutes. If you did not request it, ignore this email.`;
+			const content = yield* renderAuthMailFx({
+				name: options.name ?? "Serakki",
+				email: message.email,
+				url: url.href,
+				registration,
+				artworkUrl: new URL(AuthMailArtwork.path, options.assetOrigin ?? options.origin)
+					.href,
+			});
 			yield* Effect.tryPromise({
 				try: async (signal) => {
 					const response = await fetchFn("https://api.resend.com/emails", {
@@ -120,9 +115,7 @@ export const createAuthMailFx = Effect.fn("createAuthMailFx")(function* (options
 							to: [
 								message.email,
 							],
-							subject,
-							text,
-							html: `<html><body style="font-family:system-ui,sans-serif;color:#29251e;max-width:560px;margin:auto;padding:32px"><h1>${escapeHtmlFn(options.name ?? "")}</h1><p>${action} to continue to Serakki.</p><p><a href="${escapeHtmlFn(url.href)}" style="display:inline-block;padding:14px 24px;background:#34495e;color:white;border-radius:6px;text-decoration:none">${action}</a></p><p>Open this link in the browser where you requested it. It expires in 15 minutes.</p><p>If you did not request this email, you can ignore it.</p></body></html>`,
+							...content,
 						}),
 					});
 					if (!response.ok) {
