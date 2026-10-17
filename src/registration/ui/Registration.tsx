@@ -21,7 +21,7 @@ export function Registration({ form }: { readonly form: ReactNode }) {
 						data-ui="RegistrationWorld"
 						className="relative isolate h-[650px] max-[1280px]:h-auto max-[1280px]:px-6 max-[1280px]:pt-4.5 max-[1280px]:text-center"
 					>
-						<h1 className="relative z-2 m-0 rotate-[-4deg] pt-[46px] pl-6 font-display text-[87px] leading-[1.02] font-[750] tracking-[-0.055em] text-shadow-[2px_3px_0_var(--color-accent-paper)] max-[1280px]:z-1 max-[1280px]:mt-[11px] max-[1280px]:rotate-[-3deg] max-[1280px]:p-0 max-[1280px]:text-[clamp(44px,10.8vw,64px)] max-[1280px]:leading-[0.98] max-[1280px]:text-shadow-none">
+						<h1 className="relative z-2 m-0 rotate-[-4deg] pl-6 font-display text-[87px] leading-[1.02] font-[750] tracking-[-0.055em] text-shadow-[2px_3px_0_var(--color-accent-paper)] max-[1280px]:z-1 max-[1280px]:mt-[11px] max-[1280px]:rotate-[-3deg] max-[1280px]:p-0 max-[1280px]:text-[clamp(44px,10.8vw,64px)] max-[1280px]:leading-[0.98] max-[1280px]:text-shadow-none">
 							Your next
 							<br className="max-[1280px]:hidden" />
 							<em className="ml-[122px] inline-block text-[104px] text-accent not-italic text-shadow-[2px_3px_0_var(--color-ink)] max-[1280px]:ml-[55px] max-[1280px]:block max-[1280px]:[font-size:inherit] max-[1280px]:text-shadow-none">
