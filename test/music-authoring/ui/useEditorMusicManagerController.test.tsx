@@ -14,7 +14,13 @@ beforeAll(() => {
 });
 afterAll(() => RendererRuntime.dispose());
 
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import type * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { AudioStub } from "~test/audio-authoring/ui/useEditorAudioPreview.test/AudioStub";
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,33 +30,30 @@ const state = vi.hoisted(
 		importMusicFn: ReturnType<typeof vi.fn>;
 		playlistMusicFn: ReturnType<typeof vi.fn>;
 		setCall: number;
-		valueCall: number;
 		detailMusic: string | undefined;
 	} => ({
 		importMusicFn: vi.fn(),
 		playlistMusicFn: vi.fn(),
 		setCall: 0,
-		valueCall: 0,
 		detailMusic: undefined,
 	}),
 );
 
-vi.mock("@effect/atom-react", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@effect/atom-react")>()),
-	useAtomSet: () =>
-		[
-			state.importMusicFn,
-			state.playlistMusicFn,
-		][state.setCall++ % 2],
-	useAtomValue: () =>
-		state.valueCall++ % 3 === 1
-			? {
-					master: 80,
-					music: 100,
-					sfx: 100,
-				}
-			: AsyncResult.initial(),
-}));
+vi.mock("@effect/atom-react", async (importOriginal) => {
+	const original = await importOriginal<typeof import("@effect/atom-react")>();
+	return {
+		...original,
+		useAtomSet: () =>
+			[
+				state.importMusicFn,
+				state.playlistMusicFn,
+			][state.setCall++ % 2],
+		useAtomValue: (atom: Atom.Atom<unknown>) =>
+			atom === SoundSettingsAtom
+				? original.useAtomValue(SoundSettingsAtom)
+				: AsyncResult.initial(),
+	};
+});
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => {
 	const useEditorProject = () =>
@@ -126,34 +129,8 @@ import { useEditorMusicManagerController } from "~/music-authoring/ui/useEditorM
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-class AudioStub extends EventTarget {
-	static instances: AudioStub[] = [];
-	readonly src: string;
-	paused = true;
-	currentTime = 0;
-	duration = 120;
-	volume = 1;
-	readonly load = vi.fn();
-	readonly removeAttribute = vi.fn();
-
-	constructor(src: string) {
-		super();
-		this.src = src;
-		AudioStub.instances.push(this);
-	}
-
-	readonly play = vi.fn(async () => {
-		this.paused = false;
-		this.dispatchEvent(new Event("play"));
-	});
-
-	readonly pause = vi.fn(() => {
-		this.paused = true;
-		this.dispatchEvent(new Event("pause"));
-	});
-}
-
 let root: ReturnType<typeof createRoot> | undefined;
+let registry: AtomRegistry.AtomRegistry;
 let controller: ReturnType<typeof useEditorMusicManagerController> | undefined;
 
 const Probe = () => {
@@ -165,19 +142,34 @@ beforeEach(async () => {
 	state.importMusicFn.mockReset();
 	state.playlistMusicFn.mockReset();
 	state.setCall = 0;
-	state.valueCall = 0;
 	state.detailMusic = undefined;
+	registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	registry.set(SoundSettingsAtom, {
+		...defaultSoundSettings,
+		master: 80,
+	});
 	AudioStub.instances = [];
+	AudioStub.initialPlayResult = undefined;
+	AudioStub.initialDuration = 120;
 	vi.stubGlobal("Audio", AudioStub);
 	const container = document.createElement("div");
 	document.body.append(container);
 	root = createRoot(container);
-	await act(async () => root?.render(<Probe />));
+	await act(async () =>
+		root?.render(
+			<RegistryContext.Provider value={registry}>
+				<Probe />
+			</RegistryContext.Provider>,
+		),
+	);
 });
 
 afterEach(async () => {
 	await act(async () => root?.unmount());
 	root = undefined;
+	registry.dispose();
 	controller = undefined;
 	document.body.replaceChildren();
 	vi.unstubAllGlobals();
@@ -227,7 +219,13 @@ describe("useEditorMusicManagerController", () => {
 
 	it("keeps item-only music out of Unused without adding it to the global playlist", async () => {
 		state.detailMusic = "battle-march";
-		await act(async () => root?.render(<Probe />));
+		await act(async () =>
+			root?.render(
+				<RegistryContext.Provider value={registry}>
+					<Probe />
+				</RegistryContext.Provider>,
+			),
+		);
 		await act(async () => controller?.setViewFn("unused"));
 		expect(controller?.music).toEqual([]);
 		expect(controller?.playlistResourceUids.has("battle-march")).toBe(false);

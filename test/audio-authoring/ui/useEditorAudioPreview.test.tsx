@@ -1,94 +1,22 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
 
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect, Layer } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { act } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
-import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-
-import { act, useMemo } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-
 import { AudioStub } from "./useEditorAudioPreview.test/AudioStub";
-import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
-import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectProvider, useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
+import {
+	loaded,
+	preview,
+	registry,
+	resourceFn,
+	urlFn,
+	renderFn,
+	publishResourcesFn,
+	playFn,
+	setInitialResourcesFn,
+	unmountFn,
+} from "./useEditorAudioPreview.test/fixture";
 
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
-let root: Root | undefined;
-let registry: AtomRegistry.AtomRegistry;
-let loaded: ProjectPayloadSchema.Type;
-let preview: useEditorAudioPreview.Output;
-const resourceFn = (
-	uid: string,
-	version = "1",
-	type: "music" | "sfx" = "music",
-): ProjectResourceSchema.Type => ({
-	uid,
-	version,
-	type,
-	title: uid,
-	size: 100,
-});
-const urlFn = (resourceUid: string, version = "1") =>
-	readProjectResourceUrlFn({
-		apiBaseUrl: "http://localhost/api",
-		projectId: "preview-project",
-		resourceUid,
-		version,
-	});
-const Probe = ({ type }: { type: "music" | "sfx" }) => {
-	const { resources } = useEditorProject();
-	const resourceUids = useMemo(
-		() =>
-			resources.filter((resource) => resource.type === type).map((resource) => resource.uid),
-		[
-			resources,
-			type,
-		],
-	);
-	preview = useEditorAudioPreview({
-		resourceUids,
-		type,
-	});
-	return null;
-};
-const renderFn = async (type: "music" | "sfx" = "music") =>
-	act(async () =>
-		root?.render(
-			<RegistryContext.Provider value={registry}>
-				<EditorProjectProvider loaded={loaded}>
-					<ProjectResourceUrlProvider>
-						<Probe type={type} />
-					</ProjectResourceUrlProvider>
-				</EditorProjectProvider>
-			</RegistryContext.Provider>,
-		),
-	);
-const publishResourcesFn = (resources: ProjectPayloadSchema.Type["resources"]) =>
-	act(async () =>
-		registry.set(EditorProjectAtom(loaded.projectId), {
-			project: {
-				...loaded,
-				resources,
-			},
-		}),
-	);
-const playFn = async (uid = "track") => {
-	await act(async () => preview.togglePlaybackFn(uid));
-	return AudioStub.instances.at(-1)!;
-};
 const pendingPlayFn = async (attempt: "initial" | "resume") => {
 	let rejectPlayFn!: (cause: DOMException) => void;
 	const pending = new Promise<void>((_resolveFn, rejectFn) => {
@@ -118,60 +46,25 @@ const expectResetFn = () => {
 	expect(preview.playbackProgress).toBe(0);
 	expect(preview.playbackError).toBeUndefined();
 };
-beforeAll(() => {
-	Effect.runSync(
-		RendererRuntime.installFx(
-			Layer.effect(
-				ProjectResourceUrls,
-				createHttpProjectResourceUrlsFx({
-					baseUrl: "http://localhost/api",
-				}),
-			),
-		),
-	);
-});
-afterAll(() => RendererRuntime.dispose());
-
-beforeEach(() => {
-	registry = AtomRegistry.make({
-		scheduleTask,
-	});
-	registry.set(SoundSettingsAtom, {
-		...defaultSoundSettings,
-		master: 80,
-	});
-	loaded = {
-		projectId: "preview-project",
-		title: "Preview project",
-		revision: 1,
-		createdAtMs: 1,
-		updatedAtMs: 1,
-		version: {
-			major: 1,
-			minor: 0,
-		},
-		config: prepareGameConfigFn(editorTestConfig),
-		resources: [
-			resourceFn("track"),
-			resourceFn("other"),
-		],
-	};
-	AudioStub.instances = [];
-	AudioStub.initialPlayResult = undefined;
-	vi.stubGlobal("Audio", AudioStub);
-	const container = document.createElement("div");
-	document.body.append(container);
-	root = createRoot(container);
-});
-afterEach(async () => {
-	await act(async () => root?.unmount());
-	root = undefined;
-	registry.dispose();
-	document.body.replaceChildren();
-	vi.unstubAllGlobals();
-});
-
 describe("Editor audio preview resource ownership", () => {
+	it("keeps the native audio body opaque while publishing playback ownership and volume", async () => {
+		const readOwnerDocumentFn = vi.fn(() => null);
+		class NativeAudioStub extends AudioStub {}
+		Object.defineProperty(NativeAudioStub.prototype, "ownerDocument", {
+			enumerable: true,
+			get: readOwnerDocumentFn,
+		});
+		vi.stubGlobal("Audio", NativeAudioStub);
+		await renderFn();
+		const audio = await playFn();
+		await act(async () => preview.setVolumeFn(35));
+		await act(async () => preview.togglePlaybackFn("track"));
+		await act(async () => preview.togglePlaybackFn("track"));
+		expect(audio.play).toHaveBeenCalledTimes(2);
+		expect(audio.volume).toBeCloseTo(0.28);
+		expect(readOwnerDocumentFn).not.toHaveBeenCalled();
+	});
+
 	it.each([
 		"initial",
 		"resume",
@@ -228,6 +121,10 @@ describe("Editor audio preview resource ownership", () => {
 		expect(preview.playing).toBe(true);
 		expect(preview.playbackProgress).toBe(0.5);
 		await act(async () => {
+			audio.error = {
+				code: 3,
+				message: "Invalid preview.",
+			};
 			audio.dispatchEvent(new Event("error"));
 			audio.dispatchEvent(new Event("play"));
 		});
@@ -240,19 +137,16 @@ describe("Editor audio preview resource ownership", () => {
 			audio.dispatchEvent(new Event("error"));
 		});
 		expectResetFn();
-		await act(async () => root?.unmount());
-		root = undefined;
+		await unmountFn();
 		expectDisposedFn(audio);
 	});
 
 	it("retires a replaced SFX version and lazily uses the new URL on explicit play", async () => {
-		loaded = {
-			...loaded,
-			resources: [
-				resourceFn("track", "1", "sfx"),
-			],
-		};
+		setInitialResourcesFn([
+			resourceFn("track", "1", "sfx"),
+		]);
 		await renderFn("sfx");
+		const retained = preview;
 		await act(async () => preview.setVolumeFn(30));
 		const first = await playFn();
 		expect(first.src).toBe(urlFn("track"));
@@ -262,7 +156,8 @@ describe("Editor audio preview resource ownership", () => {
 		expectDisposedFn(first);
 		expectResetFn();
 		expect(AudioStub.instances).toHaveLength(1);
-		const second = await playFn();
+		await act(async () => retained.togglePlaybackFn("track"));
+		const second = AudioStub.instances.at(-1)!;
 		expect(second.src).toBe(urlFn("track", "2"));
 		expect(second.volume).toBeCloseTo(0.24);
 		expect(preview.playing).toBe(true);
@@ -274,8 +169,9 @@ describe("Editor audio preview resource ownership", () => {
 		expect(preview.playbackError).toBeUndefined();
 	});
 
-	it("keeps an unchanged active URL across catalog publications and unrelated resource changes", async () => {
+	it("keeps retained controls valid for an unchanged active URL across unrelated publications", async () => {
 		await renderFn();
+		const retained = preview;
 		const audio = await playFn();
 		await publishResourcesFn([
 			...loaded.resources.map((resource) => ({
@@ -287,9 +183,12 @@ describe("Editor audio preview resource ownership", () => {
 		await publishResourcesFn([
 			resourceFn("track"),
 		]);
+		await act(async () => retained.togglePlaybackFn("track"));
+		expect(preview.playing).toBe(false);
+		await act(async () => retained.togglePlaybackFn("track"));
 		expect(AudioStub.instances).toHaveLength(1);
-		expect(audio.pause).not.toHaveBeenCalled();
-		expect(audio.play).toHaveBeenCalledTimes(1);
+		expect(audio.pause).toHaveBeenCalledTimes(1);
+		expect(audio.play).toHaveBeenCalledTimes(2);
 		expect(preview.activeResourceUid).toBe("track");
 		expect(preview.playing).toBe(true);
 	});
@@ -312,9 +211,103 @@ describe("Editor audio preview resource ownership", () => {
 		});
 		expect(preview.playing).toBe(true);
 		expect(preview.playbackError).toBeUndefined();
-		await act(async () => root?.unmount());
-		root = undefined;
+		await unmountFn();
 		expectDisposedFn(second);
 		expect(first.load).toHaveBeenCalledTimes(1);
+	});
+
+	it("reads native playback fields on an ordinary render before their next media event", async () => {
+		await renderFn();
+		const audio = await playFn();
+		audio.currentTime = 2;
+		await act(async () => audio.dispatchEvent(new Event("timeupdate")));
+		expect(preview.playbackProgress).toBe(0.2);
+		audio.currentTime = 9;
+		audio.duration = 30;
+		audio.paused = true;
+		await renderFn();
+		expect(preview.playbackProgress).toBe(0.3);
+		expect(preview.playing).toBe(false);
+		audio.error = {
+			code: 3,
+			message: "Native decode failed.",
+		};
+		await renderFn();
+		expect(preview.playbackError).toBeDefined();
+		audio.error = null;
+		audio.paused = false;
+		await renderFn();
+		expect(preview.playbackError).toBeUndefined();
+		expect(preview.playing).toBe(true);
+	});
+
+	it("waits for finite metadata before an initial seek and publishes explicit seek and ended state", async () => {
+		AudioStub.initialDuration = Number.NaN;
+		await renderFn();
+		await act(async () => preview.seekPlaybackFn("track", 0.5));
+		const audio = AudioStub.instances.at(-1)!;
+		expect(audio.currentTime).toBe(0);
+		expect(preview.playbackProgress).toBe(0);
+		audio.duration = Number.POSITIVE_INFINITY;
+		await act(async () => audio.dispatchEvent(new Event("durationchange")));
+		expect(audio.currentTime).toBe(0);
+		audio.duration = 20;
+		await act(async () => audio.dispatchEvent(new Event("loadedmetadata")));
+		expect(audio.currentTime).toBe(10);
+		expect(preview.playbackProgress).toBe(0.5);
+		// The stub emits no timeupdate when currentTime is assigned.
+		await act(async () => preview.seekPlaybackFn("track", 0.75));
+		expect(audio.currentTime).toBe(15);
+		expect(preview.playbackProgress).toBe(0.75);
+		audio.currentTime = 20;
+		audio.ended = true;
+		await act(async () => audio.dispatchEvent(new Event("ended")));
+		expect(preview.playbackProgress).toBe(1);
+		expect(preview.playing).toBe(false);
+	});
+
+	it("rejects retained controls after a type change or unmount without acquiring another body", async () => {
+		await renderFn();
+		const music = preview;
+		await publishResourcesFn([
+			resourceFn("track", "2", "sfx"),
+		]);
+		await renderFn("sfx");
+		await act(async () => {
+			music.setVolumeFn(20);
+			music.togglePlaybackFn("track");
+			music.seekPlaybackFn("track", 0.5);
+		});
+		expect(AudioStub.instances).toHaveLength(0);
+		expect(preview.volume).toBe(100);
+		const sfx = preview;
+		const audio = await playFn();
+		expect(audio.src).toBe(urlFn("track", "2"));
+		await unmountFn();
+		await act(async () => {
+			sfx.togglePlaybackFn("track");
+			sfx.seekPlaybackFn("track", 0.5);
+		});
+		expect(AudioStub.instances).toHaveLength(1);
+		expectDisposedFn(audio);
+	});
+
+	it("applies same-turn master and preview volume to the first native play call", async () => {
+		await renderFn();
+		const retained = preview;
+		await act(async () => {
+			registry.set(SoundSettingsAtom, {
+				...registry.get(SoundSettingsAtom),
+				master: 40,
+			});
+			retained.setVolumeFn(25);
+			retained.togglePlaybackFn("track");
+			// This receipt precedes React's layout effects and cannot be repaired afterward.
+			expect(AudioStub.instances[0]?.playVolumes).toEqual([
+				0.1,
+			]);
+		});
+		expect(preview.volume).toBe(25);
+		expect(AudioStub.instances[0]?.volume).toBeCloseTo(0.1);
 	});
 });

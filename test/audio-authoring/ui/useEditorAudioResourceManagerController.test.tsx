@@ -10,7 +10,13 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import type * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { AudioStub } from "~test/audio-authoring/ui/useEditorAudioPreview.test/AudioStub";
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -18,24 +24,22 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 const state = vi.hoisted(() => ({
 	importResourcesFn: vi.fn(),
 	setCall: 0,
-	valueCall: 0,
 }));
 
-vi.mock("@effect/atom-react", async (importOriginal) => ({
-	...(await importOriginal<typeof import("@effect/atom-react")>()),
-	useAtomSet: () =>
-		[
-			state.importResourcesFn,
-		][state.setCall++ % 1],
-	useAtomValue: () =>
-		state.valueCall++ % 2 === 1
-			? {
-					master: 80,
-					music: 100,
-					sfx: 100,
-				}
-			: AsyncResult.initial(),
-}));
+vi.mock("@effect/atom-react", async (importOriginal) => {
+	const original = await importOriginal<typeof import("@effect/atom-react")>();
+	return {
+		...original,
+		useAtomSet: () =>
+			[
+				state.importResourcesFn,
+			][state.setCall++ % 1],
+		useAtomValue: (atom: Atom.Atom<unknown>) =>
+			atom === SoundSettingsAtom
+				? original.useAtomValue(SoundSettingsAtom)
+				: AsyncResult.initial(),
+	};
+});
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => {
 	const useEditorProject = () =>
@@ -84,34 +88,8 @@ import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/us
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-class AudioStub extends EventTarget {
-	static instances: AudioStub[] = [];
-	readonly src: string;
-	paused = true;
-	currentTime = 0;
-	duration = 1;
-	volume = 1;
-	readonly load = vi.fn();
-	readonly removeAttribute = vi.fn();
-
-	constructor(src: string) {
-		super();
-		this.src = src;
-		AudioStub.instances.push(this);
-	}
-
-	readonly play = vi.fn(async () => {
-		this.paused = false;
-		this.dispatchEvent(new Event("play"));
-	});
-
-	readonly pause = vi.fn(() => {
-		this.paused = true;
-		this.dispatchEvent(new Event("pause"));
-	});
-}
-
 let root: ReturnType<typeof createRoot> | undefined;
+let registry: AtomRegistry.AtomRegistry;
 let controller: ReturnType<typeof useEditorAudioResourceManagerController> | undefined;
 
 const Probe = () => {
@@ -129,18 +107,33 @@ const Probe = () => {
 beforeEach(async () => {
 	state.importResourcesFn.mockReset();
 	state.setCall = 0;
-	state.valueCall = 0;
+	registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	registry.set(SoundSettingsAtom, {
+		...defaultSoundSettings,
+		master: 80,
+	});
 	AudioStub.instances = [];
+	AudioStub.initialPlayResult = undefined;
+	AudioStub.initialDuration = 1;
 	vi.stubGlobal("Audio", AudioStub);
 	const container = document.createElement("div");
 	document.body.append(container);
 	root = createRoot(container);
-	await act(async () => root?.render(<Probe />));
+	await act(async () =>
+		root?.render(
+			<RegistryContext.Provider value={registry}>
+				<Probe />
+			</RegistryContext.Provider>,
+		),
+	);
 });
 
 afterEach(async () => {
 	await act(async () => root?.unmount());
 	root = undefined;
+	registry.dispose();
 	controller = undefined;
 	document.body.replaceChildren();
 	vi.unstubAllGlobals();
