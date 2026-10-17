@@ -175,6 +175,34 @@ describe("useCopyButtonController", () => {
 		expect(controller.copied).toBe(false);
 	});
 
+	it("ignores an obsolete native defect without replacing the newer successful feedback", async () => {
+		let rejectOldFn: ((cause: Error) => void) | undefined;
+		writeTextFx.mockImplementationOnce(() =>
+			Effect.promise(
+				() =>
+					new Promise<void>((_resolveFn, rejectFn) => {
+						rejectOldFn = rejectFn;
+					}),
+			),
+		);
+		await renderFn("item-id");
+		let oldWrite: Promise<void> | undefined;
+		await act(async () => {
+			oldWrite = controller.copyFn();
+		});
+		await act(async () => controller.copyFn());
+		expect(controller.copied).toBe(true);
+		await act(async () => {
+			rejectOldFn?.(new Error("Obsolete clipboard defect"));
+			await oldWrite;
+		});
+		expect(controller.copied).toBe(true);
+		expect(controller.error).toBeUndefined();
+		expect(vi.getTimerCount()).toBe(1);
+		await act(async () => vi.advanceTimersByTime(3_000));
+		expect(controller.copied).toBe(false);
+	});
+
 	it("clears feedback on value change and ignores writes settling after replacement or unmount", async () => {
 		await renderFn("item-id");
 		await act(async () => controller.copyFn());

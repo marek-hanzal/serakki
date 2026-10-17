@@ -1,6 +1,7 @@
 import { match } from "ts-pattern";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -24,10 +25,6 @@ type CliState<Status> =
 			readonly kind: "error";
 			readonly message: string;
 			readonly status?: Status;
-	  }
-	| {
-			readonly kind: "fatal";
-			readonly cause: Cause.Cause<unknown>;
 	  };
 
 type CliStatus =
@@ -65,84 +62,95 @@ export const createCliCommandAtomFx = Effect.fn("createCliCommandAtomFx")(
 		}: CreateCliCommandAtomFxProps<Status, Requirements>,
 	) =>
 		Effect.sync(() => {
-			const stateAtom = Atom.make<CliState<Status>>({
-				kind: "uninitialized",
-			}).pipe(Atom.keepAlive);
-			const runnerAtom = runtime
-				.fn(
-					(command: CliCommand, get) =>
-						Effect.gen(function* () {
-							const priorState = get(stateAtom);
-							const result = yield* Effect.exit(
-								match(command)
-									.with("read", readFx)
-									.with("install", installFx)
-									.with("replace", replaceFx)
-									.with("uninstall", uninstallFx)
-									.exhaustive(),
-							);
-							if (Exit.isSuccess(result)) {
-								yield* Atom.set(stateAtom, {
-									kind: "ready",
-									status: result.value,
-								});
-								return;
-							}
-							if (Cause.hasInterruptsOnly(result.cause)) {
-								return yield* Effect.failCause(result.cause);
-							}
-							const exactFailure = readExactCauseFailureFn(result.cause);
-							if (Option.isNone(exactFailure)) {
-								yield* Atom.set(stateAtom, {
-									kind: "fatal",
-									cause: result.cause,
-								});
-								return yield* Effect.failCause(result.cause);
-							}
-							const failure = exactFailure.value;
-							yield* Atom.set(stateAtom, {
-								kind: "error",
-								message:
-									failure instanceof Error ? failure.message : String(failure),
-								...(priorState.kind === "pending"
-									? {
-											status: priorState.status,
-										}
-									: {}),
-							});
-						}),
-					{
-						concurrent: false,
-					},
-				)
+			// Request identity makes an accepted retry rerun even when its command is unchanged.
+			const requestAtom = Atom.make<
+				| {
+						readonly command: CliCommand;
+				  }
+				| undefined
+			>(undefined).pipe(Atom.keepAlive);
+			const resultAtom = runtime
+				.atom((get) => {
+					const request = get(requestAtom);
+					if (request === undefined) return Effect.never;
+					return match(request.command)
+						.with("read", readFx)
+						.with("install", installFx)
+						.with("replace", replaceFx)
+						.with("uninstall", uninstallFx)
+						.exhaustive();
+				})
 				.pipe(Atom.keepAlive);
 
 			return Atom.writable(
-				(get) => {
-					const state = get(stateAtom);
-					if (state.kind === "fatal") throw state.cause;
-					return state;
+				(get): CliState<Status> => {
+					const request = get(requestAtom);
+					if (request === undefined)
+						return {
+							kind: "uninitialized",
+						};
+					const result = get(resultAtom);
+					const status = AsyncResult.value(result);
+					const unresolved = AsyncResult.isInitial(result) || result.waiting;
+					const interrupted =
+						AsyncResult.isFailure(result) && Cause.hasInterruptsOnly(result.cause);
+					if (unresolved || interrupted) {
+						return request.command === "read" || Option.isNone(status)
+							? {
+									kind: "loading",
+								}
+							: {
+									kind: "pending",
+									action: request.command,
+									status: status.value,
+								};
+					}
+					if (AsyncResult.isSuccess(result))
+						return {
+							kind: "ready",
+							status: result.value,
+						};
+					const failure = readExactCauseFailureFn(result.cause);
+					if (Option.isNone(failure)) throw result.cause;
+					return {
+						kind: "error",
+						message:
+							failure.value instanceof Error
+								? failure.value.message
+								: String(failure.value),
+						...(Option.isSome(status)
+							? {
+									status: status.value,
+								}
+							: {}),
+					};
 				},
 				(context, command: CliCommand) => {
-					const state = context.get(stateAtom);
-					if (state.kind === "fatal") return;
-					if (command === "read") {
-						if (state.kind !== "uninitialized" && state.kind !== "error") return;
-						if (state.kind === "error" && state.status !== undefined) return;
-						context.set(stateAtom, {
-							kind: "loading",
-						});
-					} else {
-						if (state.kind !== "ready" && state.kind !== "error") return;
-						if (state.status === undefined || !admitsMutationFn(command, state.status))
+					const request = context.get(requestAtom);
+					const result = request === undefined ? undefined : context.get(resultAtom);
+					if (result !== undefined) {
+						if (AsyncResult.isInitial(result) || result.waiting) return;
+						if (
+							AsyncResult.isFailure(result) &&
+							Option.isNone(readExactCauseFailureFn(result.cause))
+						)
 							return;
-						context.set(stateAtom, {
-							kind: "pending",
-							action: command,
-							status: state.status,
-						});
 					}
-					context.set(runnerAtom, command);
+					const status =
+						result === undefined ? Option.none<Status>() : AsyncResult.value(result);
+					if (command === "read") {
+						if (
+							result !== undefined &&
+							(!AsyncResult.isFailure(result) || Option.isSome(status))
+						)
+							return;
+					} else {
+						if (Option.isNone(status) || !admitsMutationFn(command, status.value))
+							return;
+					}
+					context.set(requestAtom, {
+						command,
+					});
 				},
 			).pipe(Atom.keepAlive);
 		}),

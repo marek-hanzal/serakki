@@ -1,4 +1,5 @@
-import { Cause, Effect, Exit, Option } from "effect";
+import { Effect, Exit, Option } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Clipboard } from "~/clipboard/service/Clipboard";
@@ -20,14 +21,14 @@ export namespace useCopyButtonController {
 export const useCopyButtonController = ({
 	value,
 }: useCopyButtonController.Props): useCopyButtonController.Output => {
-	const [copied, setCopiedFn] = useState(false);
-	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
+	const [result, setResultFn] = useState<AsyncResult.AsyncResult<void, unknown>>(
+		AsyncResult.initial(),
+	);
 	const requestRef = useRef(0);
 	const timeoutRef = useRef<number>(undefined);
 
 	useLayoutEffect(() => {
-		setCopiedFn(false);
-		setFailureFn(undefined);
+		setResultFn(AsyncResult.initial());
 		return () => {
 			requestRef.current += 1;
 			window.clearTimeout(timeoutRef.current);
@@ -39,8 +40,7 @@ export const useCopyButtonController = ({
 	const copyFn = async () => {
 		const request = ++requestRef.current;
 		window.clearTimeout(timeoutRef.current);
-		setCopiedFn(false);
-		setFailureFn(undefined);
+		setResultFn(AsyncResult.initial(true));
 		const exit = await RendererRuntime.runPromiseExit(
 			Effect.gen(function* () {
 				const clipboard = yield* Clipboard;
@@ -48,24 +48,22 @@ export const useCopyButtonController = ({
 			}),
 		);
 		if (request !== requestRef.current) return;
-		if (Exit.isSuccess(exit)) {
-			setCopiedFn(true);
-			timeoutRef.current = window.setTimeout(() => setCopiedFn(false), 3_000);
-		} else {
-			setFailureFn(exit.cause);
-		}
+		setResultFn(AsyncResult.fromExit(exit));
+		if (Exit.isSuccess(exit))
+			timeoutRef.current = window.setTimeout(() => setResultFn(AsyncResult.initial()), 3_000);
 	};
-	const exactFailure = failure === undefined ? Option.none() : readExactCauseFailureFn(failure);
 	let error: string | undefined;
-	if (Option.isSome(exactFailure)) {
+	if (AsyncResult.isFailure(result)) {
+		const exactFailure = readExactCauseFailureFn(result.cause);
+		if (Option.isNone(exactFailure)) throw result.cause;
 		error =
 			exactFailure.value instanceof Error
 				? exactFailure.value.message
 				: String(exactFailure.value);
-	} else if (failure !== undefined) throw failure;
+	}
 
 	return {
-		copied,
+		copied: AsyncResult.isSuccess(result),
 		copyFn,
 		error,
 	};

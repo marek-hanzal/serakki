@@ -7,6 +7,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
+import { createCliCommandAtomFx } from "~/application-settings/fx/createCliCommandAtomFx";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
@@ -140,7 +142,16 @@ describe("Settings CLI command", () => {
 		registry.set(CliCommandAtom, "read");
 		await vi.waitFor(() => expect(registry?.get(CliCommandAtom).kind).toBe("ready"));
 		registry.set(CliCommandAtom, "install");
+		registry.set(CliCommandAtom, "install");
 		await vi.waitFor(() => expect(installFn).toHaveBeenCalledOnce());
+		expect(registry.get(CliCommandAtom)).toEqual({
+			kind: "pending",
+			action: "install",
+			status: {
+				type: "not-installed",
+				commandPath: "/tmp/serakki-cli",
+			},
+		});
 		releaseFn();
 		registry.mount(CliCommandAtom);
 		registry.set(CliCommandAtom, "install");
@@ -170,5 +181,49 @@ describe("Settings CLI command", () => {
 			}),
 		);
 		expect(installFn).toHaveBeenCalledTimes(2);
+	});
+
+	it("keeps installation dormant until admission and interrupts it on registry disposal", async () => {
+		let interrupted = false;
+		const status = {
+			type: "not-installed",
+		} as const;
+		const readFn = vi.fn(() => Effect.succeed(status));
+		const installFn = vi.fn(() =>
+			Effect.never.pipe(
+				Effect.onInterrupt(() =>
+					Effect.sync(() => {
+						interrupted = true;
+					}),
+				),
+			),
+		);
+		const command = Effect.runSync(
+			createCliCommandAtomFx(RendererCommandRuntime, {
+				readFx: readFn,
+				installFx: installFn,
+				replaceFx: () => Effect.succeed(status),
+				uninstallFx: () => Effect.succeed(status),
+			}),
+		);
+		registry = AtomRegistry.make({
+			scheduleTask,
+		});
+		registry.mount(command);
+		expect(registry.get(command)).toEqual({
+			kind: "uninitialized",
+		});
+		expect(readFn).not.toHaveBeenCalled();
+		registry.set(command, "install");
+		expect(installFn).not.toHaveBeenCalled();
+		registry.set(command, "read");
+		await vi.waitFor(() => expect(registry?.get(command).kind).toBe("ready"));
+		registry.set(command, "read");
+		expect(readFn).toHaveBeenCalledOnce();
+		registry.set(command, "install");
+		await vi.waitFor(() => expect(installFn).toHaveBeenCalledOnce());
+		registry.dispose();
+		await vi.waitFor(() => expect(interrupted).toBe(true));
+		expect(registry.getNodes().size).toBe(0);
 	});
 });
