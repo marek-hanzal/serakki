@@ -26,31 +26,30 @@ function WelcomeEmail({
 			email={email}
 			title="Make yourself"
 			emphasis="at home."
-			preview="Your Serakki account is ready. Start with Mini, a free merge and crafting adventure."
+			preview="You’re in. Serakki Mini is my welcome gift to you."
 			artworkUrl={artworkUrl}
 			variant="welcome"
 		>
 			<Text className="m-0 mb-6 text-base leading-[26px]">
-				Your account is ready. We’re glad you’re here — there’s a whole world of
-				combinations waiting to surprise you.
+				You’re in. Thanks for giving Serakki a try. I’ve got something for you.
 			</Text>
 			<Heading
 				as="h2"
 				className="m-0 mb-3 text-[28px] leading-8 font-bold tracking-[-0.5px]"
 			>
-				Start with Mini. It’s free.
+				Your first world is on me.
 			</Heading>
 			<Text className="m-0 mb-6 text-base leading-[26px]">
-				Serakki Mini is a complete merge and crafting adventure. Try a combination, follow a
-				discovery, and see where it takes you.
+				Meet Serakki Mini: an interactive discovery game in a compact world with a story of
+				its own.
 			</Text>
 			<Section className="mb-6 rounded-xl bg-[#efe3ed]">
 				<Text className="m-0 px-5 pt-4 pb-2 text-base leading-6 font-bold">
-					Your games, together in My
+					It starts with “just five minutes.”
 				</Text>
 				<Text className="m-0 px-5 pb-4 text-sm leading-[22px]">
-					My brings the game catalog and your licenses together. Take a look around and
-					find your next world.
+					Claim Mini for free in Serakki Hub. One recipe leads to another, and suddenly
+					you’ve got a whole list of things you want to try.
 				</Text>
 			</Section>
 			<Section className="text-center">
@@ -58,14 +57,15 @@ function WelcomeEmail({
 					href={dashboardUrl}
 					className="rounded-lg bg-accent px-6 py-4 text-base leading-[22px] font-bold text-ink no-underline"
 				>
-					Open My catalog
+					🎁 Claim Serakki Mini
 				</Button>
 			</Section>
 			<Text className="m-0 mt-6 mb-2 text-center text-sm leading-[22px] font-bold">
-				Take Mini offline, too.
+				Mini travels with you.
 			</Text>
 			<Text className="m-0 mb-3 text-center text-sm leading-[22px] text-muted-paper">
-				Download it for your computer and play without an internet connection.
+				Download a copy for your computer. Once it’s installed, the internet can take the
+				day off.
 			</Text>
 			<Text className="m-0 text-center text-sm leading-[22px]">
 				{miniDownloadPlatforms.map((platform, index) => (
@@ -75,7 +75,7 @@ function WelcomeEmail({
 							href={platform.href}
 							className="font-bold text-link-paper underline"
 						>
-							{platform.name === "Mac" ? "macOS · Apple Silicon" : platform.name}
+							{platform.name === "Mac" ? "macOS" : platform.name}
 						</Link>
 					</span>
 				))}
@@ -85,15 +85,11 @@ function WelcomeEmail({
 				as="h2"
 				className="m-0 mb-3 text-[26px] leading-8 font-bold tracking-[-0.5px]"
 			>
-				Curious what comes next?
+				Beyond Mini
 			</Heading>
 			<Text className="m-0 mb-3 text-base leading-[26px]">
-				The full Serakki goes further: a bigger world of combinations, dungeons and rare
-				discoveries, plus Studio to make worlds of your own.
-			</Text>
-			<Text className="m-0 mb-4 text-sm leading-[22px] text-muted-paper">
-				The full game requires a separate paid license and is still in development. Your
-				free account is a place to begin.
+				There’s premium content, too: the full Serakki brings dungeons, rare discoveries and
+				more combinations. Studio comes with it, so you can make worlds with your own rules.
 			</Text>
 			<Text className="m-0 text-sm leading-[22px]">
 				<Link
@@ -105,11 +101,11 @@ function WelcomeEmail({
 			</Text>
 			<Hr className="my-7 border-border-paper" />
 			<Text className="m-0 mb-2 text-sm leading-[22px] font-bold">
-				The paperwork, all in one place.
+				Some very official loot.
 			</Text>
 			<Text className="m-0 text-xs leading-5 text-muted-paper">
-				We’ve attached the current Terms of Service, application license and Privacy Policy
-				as Markdown files for your records.
+				I’ve attached the Terms of Service, application license and Privacy Policy. Your own
+				copies, so you don’t have to go digging for them later.
 			</Text>
 		</AccountMailLayout>
 	);

@@ -15,6 +15,24 @@ Presentation changes do not grant licenses or alter token admission.
 
 ## Design and delivery rules
 
+- Write as Marek speaking directly to one player. Use first-person singular for
+  author actions (`I`, `I'm`, `I've`), never a corporate `we`, `our` or `us`.
+  Address the player informally; languages with a formality distinction use the
+  informal singular. Keep sentences concrete and direct, with personal warmth
+  rather than promotional filler. Current templates remain in English.
+- Lead with interactive discovery. Mini has a compact world and its own lore;
+  describe curiosity, interaction and its story. Merge and crafting describe
+  specific mechanics, never the game's headline genre.
+- Give each welcome section one job: personal greeting, the free Mini gift,
+  a playful claim invitation, offline downloads, then an optional premium teaser
+  and attached documents. Do not repeat the same invitation to start, combine or
+  discover in the greeting, heading and description.
+- The claim teaser sells curiosity and free Mini. Hub names the destination;
+  account, catalog and license administration do not belong in this invitation.
+- Keep the full-game teaser introductory and evergreen: mention optional premium
+  content, Serakki and Studio without prices, purchase prompts, development status
+  or release dates. Offers and purchases belong in the account; the linked product
+  page owns current release information.
 - Use the public site's plum canvas, paper card, pink action and text wordmark.
   Email HTML contains resolved hex colors from the [brand palette](../serakki-brand/style/tokens.css),
   React Email components and pixel-based Tailwind utilities compiled to inline
@@ -25,8 +43,11 @@ Presentation changes do not grant licenses or alter token admission.
   Phone clients use the same column without a separate composition. Check the
   rendered desktop and narrow layouts with the real, long callback URL.
 - One message has one purpose and one primary action. Registration confirms the
-  email; login signs in; welcome opens the My catalog. Magic links keep a complete,
+  email; login signs in; welcome offers free Mini. Magic links keep a complete,
   copyable fallback URL and an expiry in their preview. All messages retain plain text.
+- The welcome action uses a decorative gift emoji beside the complete
+  `Claim Serakki Mini` label. It requires no downloaded icon; the client owns its
+  appearance. The action currently links to the Hub catalog; claim routing is deferred.
 - Escape interpolated HTML. The native one-time URL remains exact in both links
   and plain text; the renderer does not shorten, wrap or fetch it. State its
   15-minute lifetime, single use and the same-browser instruction.
@@ -69,11 +90,11 @@ therefore receives two messages: confirmation, then welcome with documents.
 Ordinary logins receive only their requested magic link. Do not add a separate
 welcome series, one email per document, or automatic reminder messages.
 
-The welcome introduces free Mini, the My catalog and independent offline downloads.
+The welcome introduces free Mini, the Hub catalog and independent offline downloads.
 [`WelcomeMailLinks`](constant/WelcomeMailLinks.ts) owns the catalog and full-game
 destinations; download URLs reuse the website's current platform configuration.
 Individual Serapacks retain their own licenses. The full Serakki world requires a
-separate paid license and remains in development; Studio is included with the
+separate paid license; Studio is included with the
 desktop game, while Cloud Studio has its own license. Mail copy uses Studio as the
 product name. Catalog navigation itself grants no license;
 online acquisition still awaits Stripe integration. Ground copy in current product

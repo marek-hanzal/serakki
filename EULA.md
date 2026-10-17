@@ -1,6 +1,6 @@
 ---
 title: "Serakki End User License Agreement"
-version: "2026-10-15"
+version: "2026-10-17"
 description: "License information for Serakki."
 downloadNotice: "By downloading Serakki Mini, you agree to the license. Read it before downloading."
 ---
@@ -17,7 +17,7 @@ This agreement is between you and Marek Hanzal, a self-employed individual (sole
 
 The desktop full Serakki game and paid DLC require a valid entitlement from me, Steam or another distributor expressly authorized by me. This agreement does not grant access to the desktop full game, its Editor or paid content merely because you downloaded Mini. It does not promise future features, DLC or release dates, or include separately priced DLC in a base-game purchase.
 
-The hosted My, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/terms/), which govern accounts and hosted access. A Serakki account is free, and the browser Game has no separate access fee. Individual Serapacks have their own access terms: Mini is free; the full Serakki world and other paid content require the relevant valid license. Playing a Serapack does not grant browser Studio access, which requires a separate Studio license. A desktop or store purchase includes hosted access only where expressly stated in its offer. The separate browser Studio license does not remove the desktop Editor entitlement included with a lawfully obtained desktop full-game edition.
+The hosted Hub, Game and Studio applications are also subject to the [Terms of Service](https://serakki.dev/legal/terms), which govern accounts and hosted access. A Serakki account is free, and the browser Game has no separate access fee. Individual Serapacks have their own access terms: Mini is free; the full Serakki world and other paid content require the relevant valid license. Playing a Serapack does not grant browser Studio access, which requires a separate Studio license. A desktop or store purchase includes hosted access only where expressly stated in its offer. The separate browser Studio license does not remove the desktop Editor entitlement included with a lawfully obtained desktop full-game edition.
 
 The interactive Boards and limited Editor preview on my website are free to use within the functionality offered there as part of the product presentation. Using them does not grant an entitlement to the installed full game, its Editor, paid content or reuse of official assets.
 

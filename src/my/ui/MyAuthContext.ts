@@ -5,6 +5,6 @@ export const MyAuthContext = createContext<BrowserAuth | undefined>(undefined);
 
 export function useMyAuth(): BrowserAuth {
 	const auth = use(MyAuthContext);
-	if (auth === undefined) throw new Error("My dashboard requires its admitted account.");
+	if (auth === undefined) throw new Error("Hub requires its admitted account.");
 	return auth;
 }

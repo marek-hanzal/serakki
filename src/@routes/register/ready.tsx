@@ -33,7 +33,7 @@ export const Route = createFileRoute("/register/ready")({
 						className={accountControlClassName.secondary}
 						to="/my/dashboard"
 					>
-						Open My Serakki
+						Open Serakki Hub
 					</Link>
 				</>
 			}

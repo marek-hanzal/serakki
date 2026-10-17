@@ -1,24 +1,24 @@
 ---
 title: "Serakki Privacy Policy"
-version: "2026-10-16"
+version: "2026-10-17"
 description: "Serakki accounts, essential sessions, hosted projects and saves, local desktop diagnostics and support."
 ---
 
-> Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and My, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications also send technical diagnostics for troubleshooting. The desktop Serakki Mini, full game and Editor keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
+> Serakki does not use advertising trackers or visitor analytics. Hosted accounts use essential sign-in sessions, and Hub, Game and Studio store the account, license, project, save and settings data needed to provide their functions. Hosted applications also send technical diagnostics for troubleshooting. The desktop Serakki Mini, full game and Editor keep their files and diagnostics locally unless you choose to share them. This policy explains these different uses and your rights.
 
 ## 1. Who is responsible
 
 I am Marek Hanzal, a self-employed individual (sole trader), identification number (IČO) 87911418, with my business address at Mezirolí 309, 362 25 Nová Role, Czechia. You can contact me about privacy at support@serakki.dev or by post at this address.
 
-I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev and its hosted My, Game and Studio applications, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
+I am the controller of personal data processed to provide Serakki accounts and hosted applications, handle enquiries and support, protect the Service and meet legal obligations. This policy covers serakki.dev and its hosted Hub, Game and Studio applications, their supporting hosted functions, Serakki Mini, the full desktop Serakki game and its Editor. External hosting, stores and communication platforms have their own responsibilities and privacy notices.
 
 ## 2. Website previews and essential sign-in storage
 
-Serakki has no visitor analytics, advertising trackers, tracking pixels, fingerprinting or session recording. The public presentation pages do not set cookies or store visitor profiles in local storage, session storage or IndexedDB. Fonts and illustrations are served with the website, without external embeds. Account registration and sign-in are provided through My, separately from the presentation pages.
+Serakki has no visitor analytics, advertising trackers, tracking pixels, fingerprinting or session recording. The public presentation pages do not set cookies or store visitor profiles in local storage, session storage or IndexedDB. Fonts and illustrations are served with the website, without external embeds. Account registration and sign-in are provided through Hub, separately from the presentation pages.
 
 Interactive previews run in your browser. Their temporary project and gameplay state stays in memory and is discarded when the page reloads or the preview closes. Your browser may cache ordinary website files; this is not a visitor profile or tracking database maintained by me.
 
-Authenticated use of My, Game and Studio uses essential session cookies and technical session information to verify sign-in, protect the account and authorize requests. These are necessary for the account functions you request, not advertising or analytics. Blocking or clearing them can prevent sign-in or end your session. Session expiry and sign-out end access through the affected session; they do not delete the account or its stored content. Necessary technical storage is not treated as consent to optional tracking.
+Authenticated use of Hub, Game and Studio uses essential session cookies and technical session information to verify sign-in, protect the account and authorize requests. These are necessary for the account functions you request, not advertising or analytics. Blocking or clearing them can prevent sign-in or end your session. Session expiry and sign-out end access through the affected session; they do not delete the account or its stored content. Necessary technical storage is not treated as consent to optional tracking.
 
 ## 3. Hosting and downloads
 
@@ -26,7 +26,7 @@ The website and hosted application files, including development deployments, are
 
 Neon hosts the API and PostgreSQL. Better Auth runs in that API; account and session records, Terms acceptance, roles and the association with a Stripe Customer are stored in PostgreSQL. Private projects, Notes, saves, settings and resource objects use account-scoped Bunny Storage with protected delivery. Product and purchase-derived license information is read from Stripe. Bunny and Neon process the network, request and service information needed to deliver and secure these functions, which can include IP addresses and technical client information. IP anonymisation of Bunny CDN logs is not a claim that all providers receive no IP addresses or that all Service data is anonymous.
 
-My, Game and Studio associate private account content with its account and authorize access accordingly. Other visitors do not receive access to your private projects or saves merely by registering or knowing a content identifier. I and the providers needed to operate the Service can process that content for the purposes described here. Content you choose to share is available to its intended recipients under the permissions you grant. These hosted functions are separate from the temporary landing-page previews.
+Hub, Game and Studio associate private account content with its account and authorize access accordingly. Other visitors do not receive access to your private projects or saves merely by registering or knowing a content identifier. I and the providers needed to operate the Service can process that content for the purposes described here. Content you choose to share is available to its intended recipients under the permissions you grant. These hosted functions are separate from the temporary landing-page previews.
 
 Hosted Game sends bounded technical diagnostics and can store a failure snapshot, including game configuration and save state, for troubleshooting. Such records can contain account or session identifiers, authored names, content and gameplay state. They are not guaranteed anonymous. This automatic hosted reporting is separate from the local desktop diagnostics and voluntary support export described below.
 
@@ -44,7 +44,7 @@ Without the email address and verification needed for sign-in, I cannot provide 
 
 Account records include the time you accepted the Terms of Service. License records identify the relevant Serapack or Studio entitlement, its source, status and applicable validity period. If you provide purchase or redemption evidence to resolve an entitlement problem, I process that evidence only as needed to verify the entitlement and handle the request. Creating an account does not, by itself, create a purchase or marketing subscription.
 
-Game stores saves and gameplay progress under your account. Studio stores your projects, Notes and associated resources. My uses account, catalog and license information to present your dashboard and available products. Sound, appearance and other Service settings are associated with the account where they are saved remotely. Projects, saves and diagnostic snapshots can contain information you author, including personal data you place in them; avoid including unnecessary sensitive information about yourself or others.
+Game stores saves and gameplay progress under your account. Studio stores your projects, Notes and associated resources. Hub uses account, catalog and license information to present your dashboard and available products. Sound, appearance and other Service settings are associated with the account where they are saved remotely. Projects, saves and diagnostic snapshots can contain information you author, including personal data you place in them; avoid including unnecessary sensitive information about yourself or others.
 
 Session and license checks determine technical access to the requested product based on the account and recorded entitlement. If a record or access decision appears incorrect, contact support@serakki.dev for review. A license is not an advertising profile. The Service does not sell your hosted content or use it for advertising.
 

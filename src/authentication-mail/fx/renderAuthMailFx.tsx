@@ -26,8 +26,8 @@ function MagicLinkEmail({
 		>
 			<Text className="m-0 mb-7 text-base leading-[26px]">
 				{registration
-					? "A world of possibilities is waiting. Confirm your email to finish creating your Serakki account."
-					: "Ready to see where your next idea takes you? Use the link below to sign in to your Serakki account."}
+					? "One more step. Confirm your email to finish creating your Serakki account."
+					: "Here’s your sign-in link. Use it to open your Serakki account."}
 			</Text>
 			<Section className="text-center">
 				<Button
@@ -42,7 +42,7 @@ function MagicLinkEmail({
 				can only be used once.
 			</Text>
 			<Text className="m-0 mt-2 text-center text-xs leading-5 text-muted-paper">
-				If you did not request this email, you can safely ignore it.
+				If you didn’t ask for this email, just ignore it.
 			</Text>
 			<Hr className="my-6 border-border-paper" />
 			<Text className="m-0 text-xs leading-5 text-muted-paper">

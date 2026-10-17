@@ -21,7 +21,7 @@ export const MyProfile = ({ user }: { readonly user: AuthenticatedUserSchema.Typ
 					<UserRound className="size-7" />
 				</div>
 				<div>
-					<h2 className="text-[1.375rem] font-semibold">Your place in Serakki</h2>
+					<h2 className="text-[1.375rem] font-semibold">Your Serakki Hub</h2>
 					<p className="mt-[0.35rem] text-sm leading-[1.5] text-muted">
 						Your account, games and discoveries.
 					</p>

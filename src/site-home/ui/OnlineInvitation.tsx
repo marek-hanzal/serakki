@@ -14,9 +14,9 @@ export function OnlineInvitation({ fullGameHref }: { readonly fullGameHref: stri
 			<div className="grid grid-cols-[minmax(0,_1fr)_380px] items-center gap-[70px] max-[1280px]:grid-cols-1 max-[1280px]:gap-[20px]">
 				<div>
 					<h2 className="mt-0 mx-0 mb-[28px] text-[64px] max-[1280px]:text-[clamp(34px,9.5vw,48px)] max-[1280px]:leading-[1.08] max-[1280px]:text-balance">
-						Your games.
+						Welcome to
 						<br />
-						<em className="inline-block">One account.</em>
+						<em className="inline-block">Serakki Hub.</em>
 					</h2>
 					<p className="max-w-[580px] text-[20px] leading-[1.7] text-muted max-[1280px]:text-[17px]">
 						Create your account, choose your game, and play in your browser. No

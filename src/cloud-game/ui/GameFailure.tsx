@@ -18,7 +18,7 @@ export const GameFailure = ({
 				{error instanceof Error ? error.message : String(error)}
 			</p>
 			<Button onClick={reloadFn}>Reload game</Button>
-			<Button onClick={returnToMyFn}>Return to My</Button>
+			<Button onClick={returnToMyFn}>Return to Hub</Button>
 		</section>
 	</main>
 );

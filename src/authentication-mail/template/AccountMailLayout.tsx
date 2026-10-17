@@ -123,7 +123,7 @@ export function AccountMailLayout({
 								<Column className="px-6 pt-5">
 									<Text className="m-0 text-center text-[11px] leading-[18px]">
 										For <span className="break-all">{email}</span>
-										{" · "}Made by Marek Hanzal.
+										{" · "}From Marek Hanzal.
 									</Text>
 								</Column>
 							</Row>

@@ -11,14 +11,14 @@ source; its host spelling does not identify a channel.
 | [readStoragePackPrefixesFx](fx/readStoragePackPrefixesFx.ts) | Complete native S3 pagination with a cumulative ten-second deadline. |
 | [readStoragePackSourceFx](fx/readStoragePackSourceFx.ts) | Cached directory lookup and fresh channel metadata and manifests. |
 | [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded decoding of one trusted current manifest with its actual byte hash, shared by discovery and exact Game reads. |
-| [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings, private read-only clients and one-hour successful directory caches shared by My projections and Game reads. Unconfigured roots fail before I/O. Exact project reads bypass listing. |
+| [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings, private read-only clients and one-hour successful directory caches shared by Hub projections and Game reads. Unconfigured roots fail before I/O. Exact project reads bypass listing. |
 | [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Authenticated browser request to the API, cancellation and strict response admission. |
 | [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is transport data, never a stored index. |
 
 These are behavior edges; `CatalogStorageSchema` is private runtime configuration.
-My consumes the public read projection. The API owns session admission and keeps
+Hub consumes the public read projection. The API owns session admission and keeps
 all storage keys server-side. [Cloud Game](../game-catalog/fx/createStorageGameDirectoryCatalogFx.ts) consumes
-the same trusted full packs directly, without serializing or storing the My projection.
+the same trusted full packs directly, without serializing or storing the Hub projection.
 
 The reader lists root directories using paginated `ListObjectsV2` with `/`
 delimiter. Effect shares one pending complete listing per configured source and
@@ -56,12 +56,12 @@ filenames; `catalog` and `site` are reserved channel namespaces. The shared
 [cover selector](../game-pack/fn/readGamePackCoverFn.ts) prefers project Artwork and
 falls back to the splash Image. Premium's Bunny edge exception exposes channel
 metadata and these covers only; it grants no project media or manifest access.
-The reader returns all discovered games regardless of player licenses. My joins
+The reader returns all discovered games regardless of player licenses. Hub joins
 public and premium content to [Stripe products](../stripe/README.md) using their
 explicit pack and channel identities; Stripe owns the commercial catalogue and
-purchase evidence. Community discovery uses storage directly. My preserves the
+purchase evidence. Community discovery uses storage directly. Hub preserves the
 exact source URL with each pack. Discovery grants no license or gameplay access.
 
 Native installed-directory catalog, Editor projects, game simulation and saves
-retain their existing owners. Cloud Game and My share trusted storage reads; neither
+retain their existing owners. Cloud Game and Hub share trusted storage reads; neither
 owns an additional catalog snapshot or activation lifecycle.

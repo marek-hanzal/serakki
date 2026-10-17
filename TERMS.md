@@ -1,6 +1,6 @@
 ---
 title: "Serakki Terms of Service"
-version: "2026-10-15"
+version: "2026-10-17"
 description: "Terms for Serakki accounts, browser Game, licensed Serapacks and Studio."
 ---
 
@@ -12,15 +12,15 @@ Applies when presented and accepted as described below. Publishing this document
 
 These terms are between you and Marek Hanzal, a self-employed individual (sole trader) registered in the Czech Trade Licensing Register (živnostenský rejstřík), business identification number (IČO) 87911418, VAT identification number (DIČ) CZ9012100042, with a business address at Mezirolí 309, 362 25 Nová Role, Czechia. In these terms, "I", "me" and "my" refer to the service provider. Contact for service enquiries, statutory complaints and legal requests: support@serakki.dev.
 
-The "Service" means the hosted Serakki account and applications: My at my.serakki.dev, Game at game.serakki.dev, and Studio at studio.serakki.dev, together with their supporting hosted functions. My provides your account dashboard and access to available products; Game runs compatible Serapacks; Studio provides browser-based world authoring within its offered features.
+The "Service" means the hosted Serakki account and applications: Serakki Hub, Game and Studio at serakki.dev, together with their supporting hosted functions. Hub provides your account dashboard and access to available products; Game runs compatible Serapacks; Studio provides browser-based world authoring within its offered features.
 
-The [End User License Agreement](https://serakki.dev/license/) ("EULA") governs the software and content permissions it grants. These terms govern hosted access, accounts and service operation. Applicable purchase terms determine the product, price, duration and entitlements you obtain. They do not cancel an entitlement already granted under another agreement. Mandatory law takes priority over conflicting wording in any of these documents.
+The [End User License Agreement](https://serakki.dev/legal/license) ("EULA") governs the software and content permissions it grants. These terms govern hosted access, accounts and service operation. Applicable purchase terms determine the product, price, duration and entitlements you obtain. They do not cancel an entitlement already granted under another agreement. Mandatory law takes priority over conflicting wording in any of these documents.
 
 For browser software and content, the applicable EULA forms part of this Service agreement and is linked above for you to read before acceptance. Accepting these terms does not, by itself, replace an agreement governing a desktop copy you already obtained.
 
 ## 2. Creating an account and accepting these terms
 
-Account-based access requires registration, verification of your email address and an explicit acceptance step linking to the version of these terms that applies to you. I record the account and acceptance time. Merely visiting a website, receiving a sign-in email or opening this document does not constitute acceptance. The [Privacy Policy](https://serakki.dev/privacy/) explains personal-data processing; it is information, not a request for blanket consent.
+Account-based access requires registration, verification of your email address and an explicit acceptance step linking to the version of these terms that applies to you. I record the account and acceptance time. Merely visiting a website, receiving a sign-in email or opening this document does not constitute acceptance. The [Privacy Policy](https://serakki.dev/legal/privacy) explains personal-data processing; it is information, not a request for blanket consent.
 
 You must have the legal capacity to enter this agreement, or the authorization of your parent or legal guardian where required by law. Provide an email address you control and keep the information needed to operate your account accurate. Protect access to your mailbox and sign-in links, and contact support@serakki.dev if you suspect unauthorized access. Do not share, sell or transfer your account or another person's credentials except where an applicable agreement or mandatory law permits it.
 
@@ -103,7 +103,7 @@ Account data, projects and saves are retained and deleted according to the purpo
 
 ## 11. Privacy and communications
 
-The [Privacy Policy](https://serakki.dev/privacy/) explains account information, sessions, hosted content, technical diagnostics, recipients, retention and your rights. The Service uses the technical storage necessary to provide sign-in and requested functions. It does not treat acceptance of these terms as consent to advertising, optional tracking or unrelated uses of your data.
+The [Privacy Policy](https://serakki.dev/legal/privacy) explains account information, sessions, hosted content, technical diagnostics, recipients, retention and your rights. The Service uses the technical storage necessary to provide sign-in and requested functions. It does not treat acceptance of these terms as consent to advertising, optional tracking or unrelated uses of your data.
 
 I may send messages needed to verify and secure your account, provide requested access, handle complaints and explain material service or contractual changes. These service messages are separate from marketing. No marketing subscription is created by accepting these terms.
 

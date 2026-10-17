@@ -6,7 +6,7 @@ export const Route = createFileRoute("/my/dashboard")({
 	head: () => ({
 		meta: [
 			{
-				title: "Serakki My",
+				title: "Serakki Hub",
 			},
 		],
 		links: [

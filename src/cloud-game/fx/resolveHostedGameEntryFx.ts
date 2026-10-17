@@ -10,7 +10,7 @@ export namespace resolveHostedGameEntryFx {
 	}
 }
 
-/** Direct entry resolves the same explicit default as My without acquiring another product. */
+/** Direct entry resolves the same explicit default as Hub without acquiring another product. */
 export const resolveHostedGameEntryFx = Effect.fn("resolveHostedGameEntryFx")(
 	(entry: resolveHostedGameEntryFx.Props) =>
 		Effect.gen(function* () {

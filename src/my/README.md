@@ -1,4 +1,10 @@
-# Cloud account dashboard
+# Serakki Hub
+
+Hub is the public name of Serakki's account dashboard, catalog and games area.
+Use **Serakki Hub** on first introduction and **Hub** in navigation and copy.
+`my`, its existing route paths, module names and `data-ui` identities remain
+internal implementation names. Ordinary possessive labels such as "My Games"
+do not name the application. Game and Studio retain their own product names.
 
 The document owner admits the account in its Effect Scope before cloud host
 acquisition. [`MyLayout`](ui/MyLayout.tsx) provides that exact [`BrowserAuth`](../authentication/type/BrowserAuth.ts)

@@ -52,7 +52,7 @@ its bindings, with no content migration or compatibility alias.
 
 The root Start app publishes documents on `serakki.dev` (`dev.serakki.dev` in dev)
 and its application assets on `cdn.serakki.dev` (`cdn.dev.serakki.dev` in dev).
-`site` and `cdn` replace the former My/Game/Studio deployment units. Game content
+`site` and `cdn` replace the former Hub/Game/Studio deployment units. Game content
 stays in the independent Public/Premium/Community owners above.
 
 The `site` Storage Zone serves actual prerendered documents first, then its emitted
@@ -486,7 +486,7 @@ its current keep set. Arbitrary files, nested keys, other projects and old front
 bundles are preserved. No pack snapshots are retained; older clients may require
 a refresh. Failed cleanup is retryable through the same Terraform graph.
 
-Publication is coordinated across hosts, not atomic. My and cloud Game read the same trusted current S3 packs; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Runtime `SERAKKI_DEFAULT_GAME` selects an exact configured source/project. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
+Publication is coordinated across hosts, not atomic. Hub and cloud Game read the same trusted current S3 packs; PostgreSQL contains no game catalog, storage index or publication state. There is no `publication.json`, compiled API game list, readiness receipt or activation endpoint. Runtime `SERAKKI_DEFAULT_GAME` selects an exact configured source/project. Full Game admission verifies schema, writer, exact identity and actual pack hash; source ambiguity fails explicitly. Native installed games, private authoring projects and user persistence retain their independent owners.
 
 ## Credentials, state and recovery
 
