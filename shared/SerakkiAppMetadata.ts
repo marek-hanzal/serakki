@@ -1,4 +1,4 @@
-import packageJson from "../package.json";
+import { version } from "../package.json";
 
 /** Build metadata sourced exclusively from the root package manifest. */
-export const SerakkiAppVersion = packageJson.version;
+export const SerakkiAppVersion = version;
