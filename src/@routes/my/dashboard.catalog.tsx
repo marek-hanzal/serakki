@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { lazy } from "react";
+import { lazy, Suspense } from "react";
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { z } from "zod";
 import { useMyAuth } from "~/my/ui/MyAuthContext";
 
@@ -17,10 +18,14 @@ export const Route = createFileRoute("/my/dashboard/catalog")({
 });
 
 function CatalogPage() {
+	const auth = useMyAuth();
 	return (
-		<MyCatalog
-			catalogUrls={catalogUrls}
-			fetchFn={useMyAuth().fetchFn}
-		/>
+		<Suspense fallback={<LoadingScreen />}>
+			<MyCatalog
+				userId={auth.user.id}
+				catalogUrls={catalogUrls}
+				fetchFn={auth.fetchFn}
+			/>
+		</Suspense>
 	);
 }

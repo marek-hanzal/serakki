@@ -14,13 +14,12 @@ export function LoginForm(props: useLoginController.Props) {
 			onSubmit={(event) => void submitFn(event)}
 		>
 			<h2 className={accountControlClassName.heading}>
-				Welcome <em className="text-accent-paper not-italic">back.</em>
+				Welcome back.
+				<br />
+				<em className="text-accent-paper not-italic">Come on in.</em>
 			</h2>
-			<p className={accountControlClassName.intro}>
-				Sign in with a link sent to your email. No password to remember.
-			</p>
 			<label
-				className={accountControlClassName.emailLabel}
+				className={`${accountControlClassName.emailLabel} mt-7`}
 				htmlFor={`${id}-email`}
 			>
 				Your email
@@ -30,6 +29,7 @@ export function LoginForm(props: useLoginController.Props) {
 				id={`${id}-email`}
 				type="email"
 				name="email"
+				placeholder="you@example.com"
 				autoComplete="email"
 				required
 				disabled={pending}

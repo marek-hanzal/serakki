@@ -27,6 +27,7 @@ export const createResource = async (
 	});
 	sessions.push(session);
 	const game = {
+		diagnosticSessionId: crypto.randomUUID(),
 		...session,
 		config: prepareGameConfigFn(testGameDirectoryConfig),
 		resources: [],

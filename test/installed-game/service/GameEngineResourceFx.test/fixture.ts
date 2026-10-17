@@ -40,6 +40,7 @@ export const makeResource = ({
 }) =>
 	Effect.runSync(
 		createGameEngineResourceFx<Game>({
+			diagnosticSessionId: crypto.randomUUID(),
 			directory: {
 				packageId,
 				contentHash: `content:${packageId}`,

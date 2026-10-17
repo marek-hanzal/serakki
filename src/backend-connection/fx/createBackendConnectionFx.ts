@@ -4,15 +4,17 @@ import { EventSource } from "eventsource";
 import { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 
-/** Finite HTTP owns the session; desktop may additionally acquire a local event channel. */
+/** Host composition selects native client ownership independently from the optional local event channel. */
 export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(function* ({
 	baseUrl,
+	localClient,
 	clientId = crypto.randomUUID(),
 	fetchFn = fetch,
 	bindClientFn,
 	localEvents = false,
 }: {
 	readonly baseUrl: string;
+	readonly localClient: boolean;
 	readonly clientId?: string;
 	readonly fetchFn?: typeof fetch;
 	readonly bindClientFn?: (clientId: string) => Promise<void>;
@@ -103,15 +105,16 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 	// Opening can claim the server session before a response or SSE connection exists.
 	yield* Effect.addFinalizer(() =>
 		Effect.promise(async () => {
-			const closing = closed
-				? undefined
-				: clientCloseFn({
-						fetch: (input, init) =>
-							requestFn(input, {
-								...init,
-								keepalive: true,
-							}),
-					}).catch(() => undefined);
+			const closing =
+				!localClient || closed
+					? undefined
+					: clientCloseFn({
+							fetch: (input, init) =>
+								requestFn(input, {
+									...init,
+									keepalive: true,
+								}),
+						}).catch(() => undefined);
 			closed = true;
 			generation = undefined;
 			source?.close();
@@ -124,14 +127,16 @@ export const createBackendConnectionFx = Effect.fn("createBackendConnectionFx")(
 		}),
 	);
 	if (bindClientFn !== undefined) yield* Effect.tryPromise(() => bindClientFn(clientId));
-	// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
-	const opening = yield* Effect.tryPromise(async (signal) => {
-		await clientOpenFn({
-			fetch: requestFn,
-			signal,
-		});
-	}).pipe(Effect.forkScoped);
-	yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
+	if (localClient) {
+		// Opening belongs to this renderer UUID once; an SSE retry can only resume that same owner.
+		const opening = yield* Effect.tryPromise(async (signal) => {
+			await clientOpenFn({
+				fetch: requestFn,
+				signal,
+			});
+		}).pipe(Effect.forkScoped);
+		yield* Fiber.join(opening).pipe(Effect.onInterrupt(() => Fiber.interrupt(opening)));
+	}
 	if (localEvents)
 		yield* Effect.sync(() => {
 			const eventSource = new EventSource(`${baseUrl}/events`, {

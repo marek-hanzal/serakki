@@ -1,10 +1,10 @@
 /** Approved product facts shared by independent desktop and mobile compositions. */
 export const homeProductFacts = {
 	playActions: [
-		"Merge.",
-		"Craft.",
-		"Build.",
 		"Discover.",
+		"Build.",
+		"Craft.",
+		"Merge.",
 	],
 	miniBoundary:
 		"Mini is a complete, compact merge and crafting game with its own content and community worlds. Download it to play offline. Serakki goes bigger, with the original Serakki world and the Editor.",

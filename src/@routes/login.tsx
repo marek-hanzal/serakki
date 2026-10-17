@@ -2,29 +2,19 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { LoginSearchSchema } from "~/authentication/schema/LoginSearchSchema";
 import { Registration } from "~/registration/ui/Registration";
 import stylesheetUrl from "~/registration/style/registration.css?url";
+import { readAccountEntryErrorRedirectFn } from "~/authentication/fn/readAccountEntryErrorRedirectFn";
 
 export const Route = createFileRoute("/login")({
 	validateSearch: LoginSearchSchema,
 	beforeLoad: ({ location, search }) => {
-		if (Object.hasOwn(location.search, "error"))
-			throw redirect({
-				to: "/login/link-expired",
-				search: {
-					return: search.return,
-				},
-				replace: true,
-				headers: {
-					"Cache-Control": "no-store",
-					"Referrer-Policy": "no-referrer",
-				},
-			});
+		const failedEntry = readAccountEntryErrorRedirectFn(
+			"/login",
+			location.search,
+			search.return,
+		);
+		if (failedEntry) throw redirect(failedEntry);
 	},
 	head: () => ({
-		meta: [
-			{
-				title: "Sign in — Serakki",
-			},
-		],
 		links: [
 			{
 				rel: "stylesheet",

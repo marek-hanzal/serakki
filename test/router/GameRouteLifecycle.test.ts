@@ -36,6 +36,7 @@ const createGame = (
 	disposeFx: Game["disposeFx"] = Effect.void,
 	subscribeEventsFn: Game["subscribeEventsFn"] = () => () => undefined,
 ): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId: "package-route",
 		contentHash: "content-route",

@@ -37,6 +37,7 @@ export const CloudRendererLayer = (apiUrl: string, fetchFn: typeof fetch = fetch
 				BackendConnection,
 				createBackendConnectionFx({
 					baseUrl: apiUrl,
+					localClient: false,
 					fetchFn,
 				}).pipe(Effect.orDie),
 			),

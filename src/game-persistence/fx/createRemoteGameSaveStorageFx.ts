@@ -96,11 +96,13 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 			withKeyFx("restore", key, (directory) => replaceFx(directory, "current", bytes)),
 		listFx: (key) =>
 			withKeyFx("list", key, (directory) =>
-				Effect.forEach(GameSaveSlotSchema.options, (slot) =>
-					timestampFx(directory, slot).pipe(
-						Effect.map((savedAt) => ({
+				fileSystem.listFx(directory).pipe(
+					Effect.map((files) =>
+						GameSaveSlotSchema.options.map((slot) => ({
 							slot,
-							savedAt,
+							savedAt:
+								files.find((file) => file.path === `${directory}${slot}.serasave`)
+									?.modifiedAtMs ?? null,
 						})),
 					),
 				),

@@ -216,6 +216,7 @@ export const renderSettings = async (
 			tickIntervalMs: 60_000,
 		});
 		const createdGame: Game = {
+			diagnosticSessionId: crypto.randomUUID(),
 			...session,
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),

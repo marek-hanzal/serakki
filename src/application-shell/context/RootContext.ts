@@ -1,4 +1,5 @@
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+import type { QueryClient } from "@tanstack/react-query";
 import type { Effect, Exit, Scope } from "effect";
 
 /**
@@ -6,6 +7,7 @@ import type { Effect, Exit, Scope } from "effect";
  * Each product entry admits the required services; individual Effect programs retain their requirements.
  */
 export interface RootContext {
+	readonly queryClient: QueryClient;
 	readonly documentScope: Scope.Closeable;
 	readonly documentRetirementFx: Effect.Effect<void, never>;
 	readonly cloudActivationFx: Effect.Effect<

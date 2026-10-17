@@ -13,6 +13,7 @@ source; its host spelling does not identify a channel.
 | [readStorageGamePackFx](fx/readStorageGamePackFx.ts) | Bounded decoding of one trusted current manifest with its actual byte hash, shared by discovery and exact Game reads. |
 | [createStoragePackCatalogFx](fx/createStoragePackCatalogFx.ts) | Exact trusted CDN-to-storage bindings, private read-only clients and one-hour successful directory caches shared by Hub projections and Game reads. Unconfigured roots fail before I/O. Exact project reads bypass listing. |
 | [readHttpPackCatalogFx](fx/readHttpPackCatalogFx.ts) | Authenticated browser request to the API, cancellation and strict response admission. |
+| [packCatalogQueryOptions](query/packCatalogQueryOptions.ts) | Private document presentation cache, keyed by admitted account and exact source URL, with five-minute successful freshness. |
 | [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is transport data, never a stored index. |
 
 These are behavior edges; `CatalogStorageSchema` is private runtime configuration.
@@ -35,7 +36,9 @@ to 16 KiB and full manifests to 32 MiB, with finite requests and four concurrent
 manifest reads. Exact project ID must match the canonical directory encoder.
 The browser gives the complete source projection 30 seconds, including account
 admission and sequential storage reads. Its Effect deadline aborts transport;
-route retirement cancels it immediately. Ten-second limits bound object reads
+document retirement or an explicit superseding retry cancels it. Ordinary Hub
+navigation reuses successful Query projections for five minutes; this browser
+window is independent of the API's directory cache. Ten-second limits bound object reads
 and root listing separately from the complete authenticated projection.
 Private storage accepts only packs validated at build/upload before publication.
 Readers decode their JSON and check writer major and canonical directory identity,

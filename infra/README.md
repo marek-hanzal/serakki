@@ -83,10 +83,13 @@ the cache layer with403; native Auth handlers return405.
 See Bunny's [execution layers](https://bunny.net/docs/cdn/edge-rules/ordering) and
 [origin request behavior](https://github.com/BunnyWay/documentation/blob/main/cdn/request-headers-to-origin.mdx).
 
-The `/register` and `/login` entry paths also go to Node, with or without query
-parameters. They render on the server rather than prerendering a form. Route
-admission redirects a provider `error` query to a dedicated clean failure document
-before any form can be displayed. Standalone outcome documents remain static.
+The `/register` and `/login` entry paths are prerendered static documents, including
+query variants; Bunny never forwards these page loads to Node. An early document
+script hides a failed entry and replaces it with its clean link-error document,
+retaining only one serialized return value and suppressing the provider-query
+referrer. Native route admission keeps the same guard for client navigation and
+server fallback. Entry forms hydrate neutral HTML before binding the return
+destination. Only link requests, callbacks and account operations invoke Node.
 
 These are supported by the pinned provider's
 [Edge Rule schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md),

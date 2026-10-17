@@ -19,6 +19,7 @@ const createGame = ({
 	readonly packageId?: string;
 	readonly disposeWithoutSaveFx?: Game["disposeWithoutSaveFx"];
 } = {}): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId,
 		contentHash: "content:acquire",

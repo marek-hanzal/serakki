@@ -3,7 +3,7 @@ import { Clock, Deferred, Effect, Option } from "effect";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { createRemoteGameSaveStorageFx } from "~/game-persistence/fx/createRemoteGameSaveStorageFx";
@@ -60,7 +60,16 @@ const createFilesFn = () => {
 						}
 					: null;
 			}),
-		listFx: () => Effect.die("Unexpected list."),
+		listFx: (prefix) =>
+			Effect.sync(() =>
+				Array.from(files)
+					.filter(([path]) => path.startsWith(prefix))
+					.map(([path, file]) => ({
+						path,
+						size: file.bytes.byteLength,
+						modifiedAtMs: file.modifiedAtMs,
+					})),
+			),
 		urlFx: () => Effect.die("Unexpected URL."),
 	};
 	return {
@@ -83,6 +92,75 @@ const atFx = <A, E>(nowMs: number, effect: Effect.Effect<A, E>) =>
 	});
 
 describe("remote game save files", () => {
+	it("reads all save timestamps with one package inventory and admits only exact slot files", async () => {
+		const storage = createFilesFn();
+		for (const [path, modifiedAtMs] of [
+			[
+				"game/saves/exact/manual.serasave",
+				12,
+			],
+			[
+				"game/saves/exact/current.serasave",
+				34,
+			],
+			[
+				"game/saves/exact/nested/5-min.serasave",
+				56,
+			],
+			[
+				"game/saves/exact/30-min.serasave.backup",
+				78,
+			],
+			[
+				"game/saves/exact-other/4-hour.serasave",
+				90,
+			],
+		] as const)
+			storage.files.set(path, {
+				bytes: Uint8Array.of(1),
+				modifiedAtMs,
+			});
+		const listFx = vi.fn(storage.fileSystem.listFx);
+		const saves = await Effect.runPromise(
+			createRemoteGameSaveStorageFx({
+				fileSystem: {
+					...storage.fileSystem,
+					listFx,
+					statFx: () => Effect.die("Timestamp lookup must use the package inventory."),
+				},
+			}),
+		);
+		expect(
+			await Effect.runPromise(
+				saves.listFx({
+					packageId: "exact",
+				}),
+			),
+		).toEqual([
+			{
+				slot: "current",
+				savedAt: 34,
+			},
+			{
+				slot: "manual",
+				savedAt: 12,
+			},
+			{
+				slot: "5-min",
+				savedAt: null,
+			},
+			{
+				slot: "30-min",
+				savedAt: null,
+			},
+			{
+				slot: "4-hour",
+				savedAt: null,
+			},
+		]);
+		expect(listFx).toHaveBeenCalledExactlyOnceWith("game/saves/exact/");
+	});
+
 	it("downloads into the desktop save tree without conversion and preserves exact package isolation", async () => {
 		const root = await mkdtemp(join(tmpdir(), "serakki-remote-saves-"));
 		const storage = createFilesFn();

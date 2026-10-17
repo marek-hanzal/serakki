@@ -8,8 +8,8 @@ The root Start application owns public `/`, `/legal/license`, `/legal/terms`, `/
 | [Registration](../registration/ui/Registration.tsx) | Login, registration and their outcomes share one stable paper frame; CSS selects its desktop/mobile placement before first paint. |
 | [DesktopHome](ui/DesktopHome.tsx), [MobileHome](ui/MobileHome.tsx) | Authored product story and the placement of existing visual owners. |
 | [homeProductFacts](config/homeProductFacts.ts) | Mini is free and available to download for offline play; online license acquisition awaits Stripe integration. The full paid game and its included Editor remain in development. Steam has no link or price until supplied by the owner. |
-| [siteIdentity](../site-head/config/siteIdentity.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Canonical document origin and build-base asset URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage and its CDN image. |
-| [SiteHeader](../site-shell/ui/SiteHeader.tsx), [SiteShell](../site-shell/ui/SiteShell.tsx) | One server-rendered header for landing, legal and account documents, with fixed logo/navigation geometry; the shell owns the landing/legal footer. Product layouts do not consume these public owners. |
+| [siteIdentity](../site-head/config/siteIdentity.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Canonical document origin and build-base asset URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage with its CDN image, login and registration. Root documents default to noindex; only these three leaves opt into indexing. |
+| [SiteHeader](../site-shell/ui/SiteHeader.tsx), [SiteFooter](../site-shell/ui/SiteFooter.tsx), [SiteShell](../site-shell/ui/SiteShell.tsx) | One server-rendered header and footer for landing, legal and account documents, with shared logo/navigation geometry. The shell owns landing/legal composition. Product layouts do not consume these public owners. |
 | [prepareWebsiteFx](../site-build/fx/prepareWebsiteFx.ts) | Current authored Serakki Web inputs, exact resource references and staged public media. |
 
 Board, production and Editor demos are iframe documents in the same build at `/board-demo`, `/production-demo` and `/editor-demo`. Each owns its document runtime and cleanup. The Editor frame uses native TanStack memory history for tool navigation; it provides temporary authoring without native filesystem, Build or MCP capabilities. Production frame communication checks exact source, origin and message identity before starting its landing animation. Public composition never mounts a demo runtime into its own document. The desktop root owns media hydration once; nested demo frames retain their dimensions through hydration and near-viewport admission, including the 744px workshop frame.
@@ -31,9 +31,13 @@ may omit the background without affecting their content or layout.
 Better Auth sends success and failure to Serakki's callback. Provider errors are
 rejected before any session lookup and become a clean link-error document. Account
 route admission also normalizes an incoming provider `error` query to that document,
-retaining only the return destination. `/register` and `/login` render on the server,
-with Bunny forwarding both entry paths to Node. They have no prerendered form to
-flash before a failed-link redirect, including in the native local preview.
+retaining only the return destination. `/register` and `/login` prerender neutral
+forms, served directly by Bunny even with search parameters. The root document
+[AccountEntryErrorScript](../registration/ui/AccountEntryErrorScript.tsx) hides a
+failed entry before paint and replaces it with the clean notice, suppressing its
+referrer and preserving one serialized return query for native schema admission.
+Normal entry loads invoke no Neon Function; hydration binds the return destination
+without replacing the form or its draft.
 
 The landing and registration completion link to `/my/dashboard/catalog`. Hub admission preserves this destination through login or registration. Catalogue navigation grants no license; acquisition awaits Stripe integration.
 

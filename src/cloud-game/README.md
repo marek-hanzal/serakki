@@ -7,6 +7,13 @@ navigation. [`GameSearchSchema`](schema/GameSearchSchema.ts) owns the one-shot
 `newGame` intent. Consuming it replaces typed search without retiring the package
 session.
 
+[`hostedDefaultGameQueryOptions`](query/hostedDefaultGameQueryOptions.ts)
+owns the document-scoped default lookup's 60-second freshness; its admitted view
+uses Suspense and typed replacement navigation. Ordinary explicit package entry
+acquires its installed resource directly. The `newGame` path retains a fresh
+metadata/save check before offering destructive confirmation; that admission and
+the live installed resource never become query-cache state.
+
 [`useCloudGameNavigation`](ui/useCloudGameNavigation.ts) supplies typed return
 navigation to `/my/dashboard` directly to the two cloud entry views.
 [`useHostedGameController`](ui/useHostedGameController.ts) binds each keyed

@@ -36,6 +36,7 @@ const makeRegistry = () => {
 };
 
 const createGame = (explicitSaveFx: Effect.Effect<void, unknown> = Effect.void): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId: "package:menu",
 		contentHash: "content:menu",

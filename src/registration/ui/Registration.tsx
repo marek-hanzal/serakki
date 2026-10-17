@@ -1,5 +1,5 @@
 import { SiteHeader } from "~/site-shell/ui/SiteHeader";
-import { Link } from "@tanstack/react-router";
+import { SiteFooter } from "~/site-shell/ui/SiteFooter";
 import { companion, kit, lantern, portal } from "virtual:registration-artwork";
 import type { ReactNode } from "react";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
@@ -9,12 +9,12 @@ export function Registration({ form }: { readonly form: ReactNode }) {
 	return (
 		<div
 			data-ui="Registration"
-			className="min-h-svh overflow-clip pt-(--site-header-height) font-body text-base leading-[1.6] text-paper"
+			className="flex min-h-svh flex-col overflow-clip pt-(--site-header-height) font-body text-base leading-[1.6] text-paper"
 		>
 			<SiteHeader />
-			<main>
+			<main className="flex flex-1 flex-col">
 				<section
-					className="mx-auto grid min-h-[calc(100svh_-_var(--site-header-height)_-_68px)] w-280 grid-cols-[605px_450px] items-center gap-[65px] pt-[15px] pb-[65px] max-[1280px]:block max-[1280px]:min-h-0 max-[1280px]:w-[min(100%,620px)] max-[1280px]:pt-0 max-[1280px]:pb-[38px]"
+					className="mx-auto grid w-280 flex-1 grid-cols-[605px_450px] items-center gap-[65px] pt-[15px] pb-[65px] max-[1280px]:block max-[1280px]:w-[min(100%,620px)] max-[1280px]:pt-0 max-[1280px]:pb-[38px]"
 					data-ui="RegistrationLayout"
 				>
 					<div
@@ -77,15 +77,7 @@ export function Registration({ form }: { readonly form: ReactNode }) {
 					</div>
 				</section>
 			</main>
-			<footer className="mx-auto flex w-[min(1120px,100%_-_48px)] items-center justify-between gap-6 border-t border-border-dark py-[25px] text-[11px] text-muted max-[1280px]:w-[calc(100%_-_40px)] max-[1280px]:flex-col max-[1280px]:gap-3 max-[1280px]:py-6 max-[1280px]:text-center">
-				<p className="m-0">A world of possibilities. Your place in Serakki.</p>
-				<nav className="flex gap-[22px] max-[1280px]:gap-4.5 max-[1280px]:text-[10px]">
-					<Link to="/legal/terms">Terms of Service</Link>
-					<Link to="/legal/license">License</Link>
-					<Link to="/legal/privacy">Privacy Policy</Link>
-				</nav>
-				<span>Made by Marek Hanzal.</span>
-			</footer>
+			<SiteFooter />
 		</div>
 	);
 }

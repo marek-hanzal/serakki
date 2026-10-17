@@ -52,6 +52,7 @@ const deferred = () => {
 };
 
 const createGame = (disposeFx: Game["disposeFx"]): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId,
 		contentHash: "content-exit",

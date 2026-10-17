@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, Suspense } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
-import { MyCatalog } from "../../../src/my/ui/MyCatalog";
+import { MyCatalog as MyCatalogView } from "../../../src/my/ui/MyCatalog";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
 
@@ -27,6 +28,38 @@ vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
 	stripeCatalogFn: rpc.productsFn,
 	stripeLicensesFn: rpc.licensesFn,
 }));
+
+import type { useMyCatalogController } from "~/my/ui/useMyCatalogController";
+
+const queryClient = new QueryClient({
+	defaultOptions: {
+		queries: {
+			retry: false,
+			refetchOnWindowFocus: false,
+		},
+	},
+});
+function MyCatalog(
+	props: Omit<useMyCatalogController.Props, "userId"> & {
+		readonly userId?: string;
+	},
+) {
+	return (
+		<QueryClientProvider client={queryClient}>
+			<Suspense fallback={<div data-ui="CatalogPending" />}>
+				<MyCatalogView
+					userId={props.userId ?? "alice"}
+					catalogUrls={props.catalogUrls}
+					fetchFn={props.fetchFn}
+				/>
+			</Suspense>
+		</QueryClientProvider>
+	);
+}
+afterEach(async () => {
+	await queryClient.cancelQueries();
+	queryClient.clear();
+});
 
 const products: ProductSchema.Type[] = [
 	{
@@ -146,7 +179,7 @@ it("uses Stripe offers and ownership while preserving exact pack provenance and 
 	}
 });
 
-it("keeps partial results usable and aborts superseded retries and retired discovery", async () => {
+it("keeps partial results usable and aborts superseded retries and document retirement", async () => {
 	const catalogUrls = [
 		"https://one.example.test/",
 		"https://two.example.test/",
@@ -194,7 +227,7 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 		expect(pending).toHaveLength(2);
 		await act(async () => {
 			clickFn(element, '[data-ui="EditorSectionNavigationAction"] button');
-			await flushFn();
+			await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
 		});
 		expect(pending.every(({ signal }) => signal.aborted)).toBe(true);
 		expect(element.querySelector('[data-ui="MyCatalogError"]')).toBeNull();
@@ -214,7 +247,11 @@ it("keeps partial results usable and aborts superseded retries and retired disco
 			await flushFn();
 		});
 		expect(pending.slice(2).every(({ signal }) => !signal.aborted)).toBe(true);
-		await act(() => root.unmount());
+		await act(async () => {
+			await queryClient.cancelQueries();
+			queryClient.clear();
+			root.unmount();
+		});
 		expect(pending.slice(2)).toHaveLength(2);
 		expect(pending.slice(2).every(({ signal }) => signal.aborted)).toBe(true);
 	} finally {
@@ -248,7 +285,7 @@ it("never infers offers or missing ownership from a failed Stripe read and admit
 		expect(element.querySelector('[data-ui="ArtworkCard"]')).toBeNull();
 		await act(async () => {
 			clickFn(element, '[data-ui="EditorSectionNavigationAction"] button');
-			await flushFn();
+			await vi.waitFor(() => expect(queryClient.isFetching()).toBe(0));
 		});
 		expect(element.querySelector('[data-ui="MyProductError"]')).toBeNull();
 		expect(element.querySelector('[data-ui="MyLicenseError"]')).toBeNull();

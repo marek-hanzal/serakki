@@ -91,6 +91,7 @@ describe("Cheats", () => {
 			tickIntervalMs: 60_000,
 		});
 		const game: Game = {
+			diagnosticSessionId: crypto.randomUUID(),
 			...session,
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),
@@ -171,6 +172,7 @@ describe("Cheats", () => {
 			tickIntervalMs: 60_000,
 		});
 		const game: Game = {
+			diagnosticSessionId: crypto.randomUUID(),
 			...session,
 			manualSaveFx: Effect.void,
 			listSavesFx: Effect.succeed([]),

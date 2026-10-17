@@ -89,6 +89,7 @@ export const ElectronRendererLayer = (apiUrl: string) =>
 				BackendConnection,
 				createBackendConnectionFx({
 					baseUrl: apiUrl,
+					localClient: true,
 					bindClientFn: (clientId) => window.serakki.backend.bindClientFn(clientId),
 					localEvents: true,
 				}).pipe(Effect.orDie),

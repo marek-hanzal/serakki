@@ -33,6 +33,7 @@ const makeTestGameFx = Effect.fn("makeRuntimeSelectorTestGameFx")(
 		Effect.gen(function* () {
 			const transitions = yield* makeTestGameTransitionFieldsFx(runtime);
 			const game = {
+				diagnosticSessionId: crypto.randomUUID(),
 				directory: {
 					packageId,
 					contentHash: `content:${packageId}`,

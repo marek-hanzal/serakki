@@ -18,6 +18,7 @@ it("rejects a native raw session failure before publishing a backend connection"
 	try {
 		const result = await Effect.runPromiseExit(
 			createBackendConnectionFx({
+				localClient: true,
 				baseUrl: "https://app.example.test/api",
 				fetchFn,
 			}).pipe(Effect.provideService(Scope.Scope, scope)),
@@ -45,6 +46,7 @@ it("rejects a native raw persistence failure instead of reporting the save mutat
 	try {
 		const connection = await Effect.runPromise(
 			createBackendConnectionFx({
+				localClient: true,
 				baseUrl: "https://app.example.test/api",
 				fetchFn,
 			}).pipe(Effect.provideService(Scope.Scope, scope)),

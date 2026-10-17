@@ -1,19 +1,19 @@
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, type SubmitEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
 import { RegistrationError } from "~/registration/error/RegistrationError";
-import { requestBrowserRegistrationFx } from "~/registration/fx/requestBrowserRegistrationFx";
+import { registrationMutationOptions } from "~/registration/mutation/registrationMutationOptions";
 import type { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 
 export function useRegistrationController({
 	search = {},
 }: useRegistrationController.Props): useRegistrationController.Output {
 	const navigateFn = useNavigate();
-	const [pending, setPendingFn] = useState(false);
+	const mutation = useMutation(registrationMutationOptions);
 	const activeRef = useRef<AbortController | null>(null);
-	const [cause, setCauseFn] = useState<Cause.Cause<RegistrationError>>();
 	useEffect(
 		() => () => {
 			activeRef.current?.abort();
@@ -39,41 +39,39 @@ export function useRegistrationController({
 		}
 		const controller = new AbortController();
 		activeRef.current = controller;
-		setPendingFn(true);
-		const exit = await Effect.runPromiseExit(
-			requestBrowserRegistrationFx({
+		await mutation
+			.mutateAsync({
 				input: parsed.data,
-			}),
-			{
 				signal: controller.signal,
-			},
-		);
-		if (activeRef.current !== controller) return;
-		if (Exit.isSuccess(exit)) {
-			await navigateFn({
-				to: "/register/check-email",
-				search,
-			});
-		} else {
-			const failure = readExactCauseFailureFn(exit.cause);
-			if (Option.isSome(failure) && failure.value instanceof RegistrationError)
-				await navigateFn({
-					to:
-						failure.value.reason === "exists"
-							? "/register/exists"
-							: "/register/unavailable",
-					search,
-				});
-			else setCauseFn(exit.cause);
-		}
+			})
+			.then(
+				async () => {
+					if (activeRef.current !== controller) return;
+					await navigateFn({
+						to: "/register/check-email",
+						search,
+					});
+				},
+				async (cause: Cause.Cause<RegistrationError>) => {
+					if (activeRef.current !== controller) return;
+					const failure = readExactCauseFailureFn(cause);
+					if (!(Option.isSome(failure) && failure.value instanceof RegistrationError))
+						return;
+					await navigateFn({
+						to:
+							failure.value.reason === "exists"
+								? "/register/exists"
+								: "/register/unavailable",
+						search,
+					});
+				},
+			);
 		if (activeRef.current === controller) {
 			activeRef.current = null;
-			setPendingFn(false);
 		}
 	};
-	if (cause !== undefined) throw cause;
 	return {
-		pending,
+		pending: mutation.isPending,
 		submitFn,
 	};
 }

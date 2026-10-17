@@ -76,9 +76,10 @@ export default defineConfig({
 				crawlLinks: false,
 				failOnError: true,
 			},
-			// Entry forms stay server-rendered so failed-link admission precedes their HTML.
 			pages: [
 				"/",
+				"/login",
+				"/register",
 				"/legal/license",
 				"/legal/terms",
 				"/legal/privacy",

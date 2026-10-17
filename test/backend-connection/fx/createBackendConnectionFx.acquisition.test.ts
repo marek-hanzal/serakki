@@ -102,6 +102,7 @@ it.each([
 			await Effect.runPromise(Deferred.await(entered));
 			const acquisition = Effect.runFork(
 				createBackendConnectionFx({
+					localClient: true,
 					baseUrl: server.baseUrl,
 					clientId: idB,
 				}).pipe(Scope.provide(scope)),
@@ -170,6 +171,7 @@ it("releases an accepted opening when its acquisition is interrupted before the 
 		});
 		const acquisition = Effect.runFork(
 			createBackendConnectionFx({
+				localClient: true,
 				baseUrl: server.baseUrl,
 				clientId: idB,
 			}).pipe(Scope.provide(scope)),

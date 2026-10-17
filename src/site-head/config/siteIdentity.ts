@@ -1,8 +1,8 @@
 export const siteIdentity = {
 	origin: "https://serakki.dev",
-	homeTitle: "Serakki — Merge, Craft, Play",
+	homeTitle: "Serakki — Discover, Build, Craft, Merge",
 	description:
-		"Merge, craft, build and discover unexpected combinations. Claim free Serakki Mini for your online account or download it for Windows, macOS and Linux. The full Serakki game requires a paid licence.",
+		"Discover, build, craft and merge in a world of unexpected combinations. Claim free Serakki Mini for your online account or download it for Windows, macOS and Linux. The full Serakki game requires a paid licence.",
 	socialImagePath: "/media/serakki-board-social.png",
 	assetBaseUrl: new URL(import.meta.env?.BASE_URL ?? "/", "https://serakki.dev").href,
 	socialImageWidth: 1664,

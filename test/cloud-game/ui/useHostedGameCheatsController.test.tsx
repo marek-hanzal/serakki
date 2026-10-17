@@ -62,6 +62,7 @@ const createHarnessFn = async (available: boolean, settlementFx = Effect.void) =
 	);
 	let admittedCommands = 0;
 	const game = {
+		diagnosticSessionId: crypto.randomUUID(),
 		...session,
 		config,
 		resources: [],

@@ -27,6 +27,7 @@
 		0 10px 22px -4px color-mix(in srgb, var(--color-accent-paper) 60%, transparent),
 		0 24px 44px color-mix(in srgb, var(--color-accent-paper) 51%, transparent);
 	--radius-account-control: 8px;
+	--shadow-action: 0 5px 0 var(--color-accent-paper);
 	--shadow-account-panel-desktop: 0 15px 65px -25px
 		color-mix(in srgb, var(--color-accent-paper) 65%, transparent);
 	--shadow-account-panel-mobile: 0 16px 45px -20px

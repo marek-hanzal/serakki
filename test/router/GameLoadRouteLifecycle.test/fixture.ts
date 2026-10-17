@@ -34,6 +34,7 @@ export const createGame = ({
 	readonly createdPackageId?: string;
 	readonly disposeWithoutSaveFx?: Game["disposeWithoutSaveFx"];
 } = {}): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId: createdPackageId,
 		contentHash: "content-route-load",

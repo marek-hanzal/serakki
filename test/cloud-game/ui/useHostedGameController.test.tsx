@@ -2,6 +2,7 @@
 import type { RootRouteOptions } from "@tanstack/react-router";
 import {
 	createMemoryHistory,
+	Navigate,
 	RouterProvider,
 	Outlet,
 	useParams,
@@ -57,7 +58,10 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("retains one installed session while one-shot search and child routes change", async () => {
+it.each([
+	false,
+	true,
+])("retains one installed session while child routes change with newGame=%s", async (newGame) => {
 	const retainedResource = {
 		session: "same exact resource",
 	};
@@ -99,7 +103,7 @@ it("retains one installed session while one-shot search and child routes change"
 			packageId: "~exact.game",
 		},
 		search: {
-			newGame: true,
+			newGame: newGame ? true : undefined,
 		},
 	});
 	router.update({
@@ -140,7 +144,7 @@ it("retains one installed session while one-shot search and child routes change"
 			kind: "playing",
 			resource: retainedResource,
 		});
-		expect(probes.resolveFn).toHaveBeenCalledTimes(1);
+		expect(probes.resolveFn).toHaveBeenCalledTimes(newGame ? 1 : 0);
 		expect(probes.acquireFx).toHaveBeenCalledTimes(1);
 		expect(probes.acquireFx).toHaveBeenCalledWith("~exact.game");
 	} finally {
@@ -150,8 +154,20 @@ it("retains one installed session while one-shot search and child routes change"
 
 it("replaces the default entry with typed package params and preserves the one-shot intent", async () => {
 	const DefaultProbe = () => {
-		useHostedDefaultGameController();
-		return null;
+		const entry = useHostedDefaultGameController();
+		if ("error" in entry) throw entry.error;
+		return (
+			<Navigate
+				to="/my/game/$packageId/board"
+				params={{
+					packageId: entry.packageId,
+				}}
+				search={{
+					newGame: entry.newGame,
+				}}
+				replace
+			/>
+		);
 	};
 	const router = getRouter();
 	router.routesById["/my"].options.beforeLoad = undefined;

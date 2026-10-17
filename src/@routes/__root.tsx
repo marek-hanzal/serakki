@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { DownloadPlatformScript } from "~/site-download/ui/DownloadPlatformScript";
 import { NavigationProgress } from "~/application-shell/ui/NavigationProgress";
+import { AccountEntryErrorScript } from "~/registration/ui/AccountEntryErrorScript";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
 	return (
@@ -11,6 +12,7 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
 			suppressHydrationWarning
 		>
 			<head>
+				<AccountEntryErrorScript />
 				<DownloadPlatformScript />
 				<HeadContent />
 			</head>
@@ -33,6 +35,11 @@ export const Route = createRootRouteWithContext<RootContext>()({
 			{
 				name: "viewport",
 				content: "width=device-width, initial-scale=1",
+			},
+			// Only the landing and account entry leaves opt into indexing, including in the SPA shell.
+			{
+				name: "robots",
+				content: "noindex",
 			},
 		],
 		links: [

@@ -9,10 +9,11 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
-vi.mock("~/application-backend/serverfn/ClientServerFns", () => ({
-	clientOpenFn: async () => undefined,
-	clientCloseFn: async () => undefined,
+const clientLifetime = vi.hoisted(() => ({
+	clientOpenFn: vi.fn(async () => undefined),
+	clientCloseFn: vi.fn(async () => undefined),
 }));
+vi.mock("~/application-backend/serverfn/ClientServerFns", () => clientLifetime);
 
 it("selects direct remote persistence while keeping authenticated app fetch out of Bunny CORS requests", async () => {
 	const files = new Map<string, Uint8Array>();
@@ -188,4 +189,6 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 	} finally {
 		await runtime.dispose();
 	}
+	expect(clientLifetime.clientOpenFn).not.toHaveBeenCalled();
+	expect(clientLifetime.clientCloseFn).not.toHaveBeenCalled();
 });

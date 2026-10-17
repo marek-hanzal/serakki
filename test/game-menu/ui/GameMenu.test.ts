@@ -4,6 +4,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RegistryContext } from "@effect/atom-react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -99,6 +100,7 @@ const createGame = (
 	flushSaveFx: Game["flushSaveFx"] = Effect.void,
 	cheatEnabled = false,
 ): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	directory: {
 		packageId: "package:menu",
 		contentHash: "content:menu",
@@ -285,6 +287,7 @@ const renderMenu = async ({
 				createElement(GameMenuMount),
 			),
 		);
+	const queryClient = new QueryClient();
 	const rootRoute = createRootRoute({
 		component: Outlet,
 	});
@@ -357,11 +360,17 @@ const renderMenu = async ({
 	roots.push(root);
 	await act(async () => {
 		root.render(
-			navigation === undefined
-				? createElement(RouterProvider, {
-						router,
-					})
-				: createElement(GamePage),
+			createElement(
+				QueryClientProvider,
+				{
+					client: queryClient,
+				},
+				navigation === undefined
+					? createElement(RouterProvider, {
+							router,
+						})
+					: createElement(GamePage),
+			),
 		);
 	});
 	return {
@@ -643,6 +652,39 @@ describe("GameMenu", () => {
 		expect(caughtFn).not.toHaveBeenCalled();
 		expect(game.getFatalErrorFn()).toBeNull();
 		expect(await Effect.runPromise(game.runFx(Effect.succeed("running")))).toBe("running");
+	});
+
+	it("refreshes save availability after a completed explicit save before reopening the picker", async () => {
+		let savedAt: number | null = null;
+		const readSavesFn = vi.fn(() => [
+			{
+				slot: "manual" as const,
+				savedAt,
+			},
+		]);
+		const game = {
+			...createGame(),
+			listSavesFx: Effect.sync(readSavesFn),
+			manualSaveFx: Effect.sync(() => {
+				savedAt = 1_700_000_000_000;
+			}),
+		};
+		const { container } = await renderMenu({
+			game,
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Load").click());
+		expect(
+			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
+		).toBe(true);
+		await act(async () => buttonByText(container, "Load").click());
+		await act(async () => buttonByText(container, "Save").click());
+		await vi.waitFor(() => expect(container.textContent).toContain("Saved."));
+		await act(async () => buttonByText(container, "Load").click());
+		expect(
+			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
+		).toBe(false);
+		expect(readSavesFn).toHaveBeenCalledTimes(2);
 	});
 
 	it.each([

@@ -68,6 +68,7 @@ it("keeps finite requests usable across SSE reconnect while rejecting obsolete l
 	try {
 		const connection = await Effect.runPromise(
 			createBackendConnectionFx({
+				localClient: true,
 				baseUrl,
 				localEvents: true,
 			}).pipe(Scope.provide(scope)),
@@ -132,6 +133,7 @@ it("fails only local event readiness for a rejected stream while finite HTTP rem
 	try {
 		const connection = await Effect.runPromise(
 			createBackendConnectionFx({
+				localClient: true,
 				baseUrl: "https://data.serakki.test/api",
 				localEvents: true,
 				fetchFn: async (input) =>
@@ -215,6 +217,7 @@ it.each([
 		try {
 			const connection = await Effect.runPromise(
 				createBackendConnectionFx({
+					localClient: true,
 					baseUrl,
 					localEvents: replacement === "event",
 				}).pipe(Scope.provide(scope)),
@@ -275,6 +278,7 @@ it("rejects a finite response body that completes after scope disposal without a
 	const requests: string[] = [];
 	const connection = await Effect.runPromise(
 		createBackendConnectionFx({
+			localClient: true,
 			baseUrl: "https://data.serakki.test/api",
 			fetchFn: async (input) => {
 				requests.push(String(input));

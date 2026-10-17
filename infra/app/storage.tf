@@ -215,7 +215,7 @@ resource "bunnynet_pullzone_edgerule" "auth_head" {
 resource "bunnynet_pullzone_edgerule" "start_server" {
   enabled     = true
   pullzone    = bunnynet_pullzone.public["site"].id
-  description = "Forward Start RPC, account entry and public protocols to the Node Function"
+  description = "Forward Start RPC and public protocols to the Node Function"
   match_type  = "MatchAny"
   priority    = 0
 
@@ -234,8 +234,6 @@ resource "bunnynet_pullzone_edgerule" "start_server" {
     ["*/_server", "*/_server?*", "*/_server/*", "*/health", "*/health?*"],
     ["*/api", "*/api?*", "*/api/*"],
     ["*/.well-known", "*/.well-known?*", "*/.well-known/*"],
-    ["*/register", "*/register?*", "*/register/", "*/register/?*"],
-    ["*/login", "*/login?*", "*/login/", "*/login/?*"],
     ] : {
     type       = "Url"
     match_type = "MatchAny"

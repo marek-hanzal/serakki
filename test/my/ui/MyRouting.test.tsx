@@ -52,6 +52,42 @@ vi.mock("~/site-home/ui/Home", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
+it.each([
+	"/login",
+	"/register",
+])(
+	"rejects a failed %s client navigation before mounting the entry form and preserves only its return",
+	async (entry) => {
+		const destination = "/my/studio/a/editor/items/list?raw=a+b%20c#notes";
+		const query = new URLSearchParams({
+			error: "INVALID_TOKEN",
+			error_description: "private",
+			return: destination,
+		});
+		const router = getRouter();
+		router.update({
+			context: router.options.context,
+			history: createMemoryHistory({
+				initialEntries: [
+					`${entry}?${query}`,
+				],
+			}),
+		});
+		try {
+			await router.load();
+			await vi.waitFor(() =>
+				expect(router.state.location.pathname).toBe(`${entry}/link-expired`),
+			);
+			expect(router.state.matches.at(-1)?.search).toEqual({
+				return: destination,
+			});
+			expect(rpc.loginFn).not.toHaveBeenCalled();
+		} finally {
+			router.history.destroy();
+		}
+	},
+);
+
 it("hydrates the finishing document and navigates to the ready route only after verified account settlement", async () => {
 	let settleFn: ((value: { readonly id: string; readonly email: string }) => void) | undefined;
 	rpc.completeFn.mockImplementationOnce(

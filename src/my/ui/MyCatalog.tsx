@@ -1,4 +1,4 @@
-import { BookOpen, Gamepad2, Gem, Globe2, LoaderCircle, UsersRound, Wrench } from "lucide-react";
+import { BookOpen, Gamepad2, Gem, Globe2, UsersRound, Wrench } from "lucide-react";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
@@ -31,7 +31,7 @@ const channels = [
 /** Stripe owns the offer and purchase; storage contributes playable content metadata. */
 export const MyCatalog = (props: useMyCatalogController.Props) => {
 	const controller = useMyCatalogController(props);
-	const { games, errors, loading } = controller;
+	const { games, errors } = controller;
 	return (
 		<EditorSectionPage
 			contentClassName="data-[ui-content-mode=scroll]:pb-3"
@@ -105,11 +105,10 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 				{games.length === 0 ? (
 					<Status
 						dataUi="MyCatalogStatus"
-						icon={loading ? LoaderCircle : BookOpen}
-						iconSpin={loading}
+						icon={BookOpen}
 						size="large"
 						variant="flat"
-						title={loading ? "Loading games…" : "No games to show"}
+						title="No games to show"
 						description={
 							errors.length > 0
 								? "Refresh the catalog to retry the unavailable collections."
@@ -142,11 +141,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 												{match(owned)
 													.with(true, () => "Owned")
 													.with(false, () => "Not owned")
-													.with(undefined, () =>
-														controller.ownership === "loading"
-															? "Checking ownership…"
-															: "Ownership unavailable",
-													)
+													.with(undefined, () => "Ownership unavailable")
 													.exhaustive()}
 											</span>
 										)}

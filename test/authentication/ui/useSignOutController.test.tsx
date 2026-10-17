@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, Component, type PropsWithChildren } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { Cause, Deferred, Effect } from "effect";
 import { expect, it, vi } from "vitest";
@@ -47,19 +48,25 @@ it.each([
 		return null;
 	};
 	const caughtFn = vi.fn();
+	const queryClient = new QueryClient();
 	const root = createRoot(document.createElement("div"), {
 		onCaughtError: caughtFn,
 	});
 	try {
 		await act(() =>
 			root.render(
-				<FailureBoundary>
-					<Probe />
-				</FailureBoundary>,
+				<QueryClientProvider client={queryClient}>
+					<FailureBoundary>
+						<Probe />
+					</FailureBoundary>
+				</QueryClientProvider>,
 			),
 		);
 		await act(() => controller?.signOutFn());
-		expect(caughtFn).toHaveBeenCalledOnce();
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(caughtFn).toHaveBeenCalledOnce();
+		});
 		expect(caughtFn.mock.calls[0]?.[0]).toEqual(cause);
 	} finally {
 		await act(() => root.unmount());
@@ -78,15 +85,25 @@ it("claims sign-out synchronously and lets only an expected failure offer retry"
 		return null;
 	};
 	const root = createRoot(document.createElement("div"));
+	const queryClient = new QueryClient();
 	let first: Promise<void> | undefined;
 	try {
-		await act(() => root.render(<Probe />));
+		await act(() =>
+			root.render(
+				<QueryClientProvider client={queryClient}>
+					<Probe />
+				</QueryClientProvider>,
+			),
+		);
 		await act(() => {
 			first = controller?.signOutFn();
 			void controller?.signOutFn();
 		});
 		expect(admissionFn).toHaveBeenCalledOnce();
-		expect(controller?.pending).toBe(true);
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(controller?.pending).toBe(true);
+		});
 		await act(async () => {
 			Effect.runSync(
 				Deferred.fail(
@@ -98,8 +115,11 @@ it("claims sign-out synchronously and lets only an expected failure offer retry"
 			);
 			await first;
 		});
-		expect(controller?.pending).toBe(false);
-		expect(controller?.failed).toBe(true);
+		await vi.waitFor(async () => {
+			await act(async () => undefined);
+			expect(controller?.pending).toBe(false);
+			expect(controller?.failed).toBe(true);
+		});
 	} finally {
 		await act(() => root.unmount());
 	}
@@ -128,18 +148,27 @@ it("retires pending sign-out before its late success can reach a replacement", a
 		return null;
 	};
 	const root = createRoot(document.createElement("div"));
+	const queryClient = new QueryClient();
 	let first: Promise<void> | undefined;
 	try {
-		await act(() => root.render(<Probe requestFx={signOutFx} />));
+		await act(() =>
+			root.render(
+				<QueryClientProvider client={queryClient}>
+					<Probe requestFx={signOutFx} />
+				</QueryClientProvider>,
+			),
+		);
 		await act(() => {
 			first = controller?.signOutFn();
 		});
 		await act(() =>
 			root.render(
-				<Probe
-					key="replacement"
-					requestFx={Effect.void}
-				/>,
+				<QueryClientProvider client={queryClient}>
+					<Probe
+						key="replacement"
+						requestFx={Effect.void}
+					/>
+				</QueryClientProvider>,
 			),
 		);
 		expect(signal?.aborted).toBe(true);

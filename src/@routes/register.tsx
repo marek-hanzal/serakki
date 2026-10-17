@@ -2,33 +2,19 @@ import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 import { Registration } from "~/registration/ui/Registration";
 import stylesheetUrl from "~/registration/style/registration.css?url";
+import { readAccountEntryErrorRedirectFn } from "~/authentication/fn/readAccountEntryErrorRedirectFn";
 
 export const Route = createFileRoute("/register")({
 	validateSearch: RegistrationSearchSchema,
 	beforeLoad: ({ location, search }) => {
-		if (Object.hasOwn(location.search, "error"))
-			throw redirect({
-				to: "/register/link-expired",
-				search: {
-					return: search.return,
-				},
-				replace: true,
-				headers: {
-					"Cache-Control": "no-store",
-					"Referrer-Policy": "no-referrer",
-				},
-			});
+		const failedEntry = readAccountEntryErrorRedirectFn(
+			"/register",
+			location.search,
+			search.return,
+		);
+		if (failedEntry) throw redirect(failedEntry);
 	},
 	head: () => ({
-		meta: [
-			{
-				title: "Create your account — Serakki",
-			},
-			{
-				name: "description",
-				content: "Create your free Serakki account. Your next what if starts here.",
-			},
-		],
 		links: [
 			{
 				rel: "stylesheet",

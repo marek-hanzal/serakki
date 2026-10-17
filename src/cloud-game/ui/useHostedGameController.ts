@@ -84,21 +84,23 @@ export const useHostedGameController = ({
 				Effect.gen(function* () {
 					const session = yield* createCloudGameSessionFx();
 					sessionRef.current = session;
-					const selected = yield* resolveHostedGameEntryFx({
-						packageId,
-						newGame: initialNewGame.current,
-					});
-					if (selected.confirmNewGame) {
-						setStateFn({
-							kind: "confirm-new",
-							packageId: selected.packageId,
-							title: selected.title,
+					if (initialNewGame.current) {
+						const selected = yield* resolveHostedGameEntryFx({
+							packageId,
+							newGame: true,
 						});
-						yield* Effect.never;
-						return;
+						if (selected.confirmNewGame) {
+							setStateFn({
+								kind: "confirm-new",
+								packageId: selected.packageId,
+								title: selected.title,
+							});
+							yield* Effect.never;
+							return;
+						}
+						yield* Effect.promise(consumeResetIntentFn);
 					}
-					if (initialNewGame.current) yield* Effect.promise(consumeResetIntentFn);
-					const resource = yield* session.acquireFx(selected.packageId);
+					const resource = yield* session.acquireFx(packageId);
 					if (!controller.signal.aborted)
 						setStateFn({
 							kind: "playing",

@@ -9,6 +9,8 @@ import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotS
 
 /** One loaded game instance exclusively owned by its package route resource. */
 export interface Game extends PlayableGame {
+	/** Identifies this exact installed session across presentation reads and command diagnostics. */
+	readonly diagnosticSessionId: string;
 	readonly manualSaveFx: Effect.Effect<void, unknown>;
 	readonly listSavesFx: Effect.Effect<readonly GameSaveStorage.Slot[], unknown>;
 	/** Validates and pins the selected bytes before any live session is discarded. */

@@ -1,23 +1,20 @@
-import { Effect } from "effect";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
-import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
-import { readHttpStripeLicensesFx } from "~/stripe/fx/readHttpStripeLicensesFx";
+import { usePrefetchQuery, useQueryClient, useSuspenseQueries } from "@tanstack/react-query";
+import { useState } from "react";
+import { packCatalogQueryOptions } from "~/pack-catalog/query/packCatalogQueryOptions";
+import { stripeCatalogQueryOptions } from "~/stripe/query/stripeCatalogQueryOptions";
+import { stripeLicensesQueryOptions } from "~/stripe/query/stripeLicensesQueryOptions";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
-import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 
 export namespace useMyCatalogController {
 	export interface Props {
+		readonly userId: IdSchema.Type;
 		readonly catalogUrls: readonly string[];
 		readonly fetchFn: typeof fetch;
 	}
 
 	export type Source =
-		| {
-				readonly url: string;
-				readonly status: "loading";
-		  }
 		| {
 				readonly url: string;
 				readonly status: "ready";
@@ -40,8 +37,8 @@ export namespace useMyCatalogController {
 		readonly channel: PackCatalogSchema.Type["channel"];
 		readonly sources: readonly Source[];
 		readonly games: readonly Entry[];
-		readonly commerce: "loading" | "ready" | "error";
-		readonly ownership: "loading" | "ready" | "error";
+		readonly commerce: "ready" | "error";
+		readonly ownership: "ready" | "error";
 		readonly errors: ReadonlyArray<
 			Extract<
 				Source,
@@ -50,114 +47,74 @@ export namespace useMyCatalogController {
 				}
 			>
 		>;
-		readonly loading: boolean;
 		readonly onChannelChangeFn: (channel: PackCatalogSchema.Type["channel"]) => void;
 		readonly retryFn: () => void;
 	}
 }
 
-/** Owns one discovery generation; retirement aborts every source before another can publish. */
+/** Query owns server reads; this controller only selects the visible channel and projects exact offers. */
 export const useMyCatalogController = ({
+	userId,
 	catalogUrls,
 	fetchFn,
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>("premium");
-	const [sources, setSources] = useState<readonly useMyCatalogController.Source[]>([]);
-	const [attempt, setAttempt] = useState(0);
-	const [products, setProducts] = useState<readonly ProductSchema.Type[]>([]);
-	const [licenses, setLicenses] = useState<readonly LicenseSchema.Type[]>([]);
-	const [commerce, setCommerce] = useState<useMyCatalogController.Output["commerce"]>("loading");
-	const [ownership, setOwnership] =
-		useState<useMyCatalogController.Output["ownership"]>("loading");
-	const active = useRef<AbortController | null>(null);
-	const retryFn = useCallback(() => {
-		active.current?.abort();
-		setAttempt((current) => current + 1);
-	}, []);
-	useEffect(() => {
-		const controller = new AbortController();
-		active.current = controller;
-		setProducts([]);
-		setLicenses([]);
-		setCommerce("loading");
-		setOwnership("loading");
-		void Effect.runPromise(
-			Effect.all(
-				[
-					readHttpStripeCatalogFx(fetchFn).pipe(Effect.result),
-					readHttpStripeLicensesFx(fetchFn).pipe(Effect.result),
-				],
-				{
-					concurrency: 2,
-				},
-			),
-			{
-				signal: controller.signal,
-			},
-		).then(
-			([catalog, account]) => {
-				if (controller.signal.aborted) return;
-				setCommerce(catalog._tag === "Success" ? "ready" : "error");
-				setOwnership(account._tag === "Success" ? "ready" : "error");
-				if (catalog._tag === "Success") setProducts(catalog.success);
-				if (account._tag === "Success") setLicenses(account.success);
-			},
-			() => {},
-		);
-		setSources(
-			catalogUrls.map((url) => ({
-				url,
-				status: "loading",
-			})),
-		);
-		for (const url of catalogUrls) {
-			void Effect.runPromise(
-				readHttpPackCatalogFx({
-					url,
-					fetchFn,
-				}),
-				{
-					signal: controller.signal,
-				},
-			).then(
-				(catalog) => {
-					if (controller.signal.aborted) return;
-					setSources((current) =>
-						current.map((source) =>
-							source.url === url
-								? {
-										url,
-										status: "ready",
-										catalog,
-									}
-								: source,
-						),
-					);
-				},
-				() => {
-					if (controller.signal.aborted) return;
-					setSources((current) =>
-						current.map((source) =>
-							source.url === url
-								? {
-										url,
-										status: "error",
-									}
-								: source,
-						),
-					);
-				},
-			);
-		}
-		return () => {
-			controller.abort();
-			if (active.current === controller) active.current = null;
-		};
-	}, [
-		catalogUrls,
+	const queryClient = useQueryClient();
+	const catalogOptions = stripeCatalogQueryOptions({
+		userId,
 		fetchFn,
-		attempt,
-	]);
+	});
+	const licenseOptions = stripeLicensesQueryOptions({
+		userId,
+		fetchFn,
+	});
+	const sourceOptions = catalogUrls.map((url) =>
+		packCatalogQueryOptions({
+			userId,
+			url,
+			fetchFn,
+		}),
+	);
+	// Start the fixed reads before the dynamic source group can suspend.
+	usePrefetchQuery(catalogOptions);
+	usePrefetchQuery(licenseOptions);
+	const collections = useSuspenseQueries({
+		queries: sourceOptions,
+	});
+	const [catalog, account] = useSuspenseQueries({
+		queries: [
+			catalogOptions,
+			licenseOptions,
+		],
+	});
+	const commerce = catalog.data._tag === "Success" ? "ready" : "error";
+	const ownership = account.data._tag === "Success" ? "ready" : "error";
+	const products = catalog.data._tag === "Success" ? catalog.data.success : [];
+	const licenses = account.data._tag === "Success" ? account.data.success : [];
+	const sources: readonly useMyCatalogController.Source[] = collections.map(({ data }, index) =>
+		data._tag === "Success"
+			? {
+					url: catalogUrls[index],
+					status: "ready",
+					catalog: data.success,
+				}
+			: {
+					url: catalogUrls[index],
+					status: "error",
+				},
+	);
+	const retryFn = () => {
+		for (const { queryKey } of [
+			catalogOptions,
+			licenseOptions,
+			...sourceOptions,
+		])
+			void queryClient.refetchQueries({
+				queryKey,
+				exact: true,
+			});
+	};
+
 	const packs = sources.flatMap((source) =>
 		source.status === "ready" && source.catalog.channel === channel
 			? source.catalog.games.map((game) => ({
@@ -185,16 +142,11 @@ export const useMyCatalogController = ({
 								: undefined,
 					}));
 	const errors = sources.filter((source) => source.status === "error");
-	const loading =
-		channel === "community"
-			? sources.some((source) => source.status === "loading")
-			: commerce === "loading";
 	return {
 		games,
 		commerce,
 		ownership,
 		errors,
-		loading,
 		channel,
 		sources,
 		onChannelChangeFn: setChannel,

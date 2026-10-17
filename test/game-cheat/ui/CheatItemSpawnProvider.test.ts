@@ -56,6 +56,7 @@ const makeRegistry = () => {
 };
 
 const makeGame = (session: GameSession, suffix: string): Game => ({
+	diagnosticSessionId: crypto.randomUUID(),
 	...session,
 	manualSaveFx: Effect.void,
 	listSavesFx: Effect.succeed([]),

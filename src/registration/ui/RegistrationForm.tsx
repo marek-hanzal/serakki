@@ -1,5 +1,4 @@
 import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
-import { version } from "../../../TERMS.md?legal";
 import { ArrowUpRight } from "lucide-react";
 import { useId } from "react";
 import { useRegistrationController } from "./useRegistrationController";
@@ -21,11 +20,8 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				<br />
 				<em className="text-accent-paper not-italic">at home.</em>
 			</h2>
-			<p className={accountControlClassName.intro}>
-				Start with your email. We’ll send you a link to confirm it.
-			</p>
 			<label
-				className={accountControlClassName.emailLabel}
+				className={`${accountControlClassName.emailLabel} mt-7`}
 				htmlFor={`${id}-email`}
 			>
 				Your email
@@ -42,10 +38,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				required
 				disabled={pending}
 			/>
-			<p className="mt-[9px] mb-0 text-[11px] text-muted-paper">
-				Just a link. No password to remember.
-			</p>
-			<label className="mt-6 flex cursor-pointer items-start gap-2.5 text-xs leading-[1.65] max-[1280px]:mt-[21px]">
+			<label className="mt-6 flex cursor-pointer items-start gap-2.5 text-[17px] leading-[1.5] max-[1280px]:mt-[21px]">
 				<input
 					className="mt-0.5 size-[17px] shrink-0 accent-accent-paper"
 					name="terms"
@@ -61,7 +54,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 						target="_blank"
 						rel="noreferrer"
 					>
-						Terms of Service ({version})
+						Terms of Service
 					</Link>{" "}
 					and{" "}
 					<Link
@@ -76,7 +69,6 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				</span>
 			</label>
 			<p className="mt-2.5 mr-0 mb-[23px] ml-[27px] text-sm leading-[1.6] text-ink">
-				Read how we handle your data in our{" "}
 				<Link
 					className={accountControlClassName.link}
 					to="/legal/privacy"
@@ -85,7 +77,6 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				>
 					Privacy Policy
 				</Link>
-				.
 			</p>
 			<button
 				className={accountControlClassName.primary}
@@ -107,8 +98,6 @@ export function RegistrationForm(props: RegistrationFormProps) {
 					Sign in
 				</Link>
 				.
-				<br />
-				Your account is free. Games and Studio have their own licenses.
 			</p>
 		</form>
 	);

@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useRouter } from "@tanstack/react-router";
-import { Cause, Effect, Exit, Option } from "effect";
+import { Cause, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 import { RegistrationError } from "../error/RegistrationError";
-import { completeBrowserRegistrationFx } from "../fx/completeBrowserRegistrationFx";
+import { completeRegistrationMutationOptions } from "../mutation/completeRegistrationMutationOptions";
 import type { RegistrationSearchSchema } from "../schema/RegistrationSearchSchema";
 
 export function useRegistrationFinishController({
@@ -15,37 +15,26 @@ export function useRegistrationFinishController({
 	const navigateFn = useNavigate();
 	const router = useRouter();
 	const activeRef = useRef<AbortController | null>(null);
-	const [cause, setCauseFn] = useState<Cause.Cause<RegistrationError>>();
+	const { mutateAsync: completeFn } = useMutation(completeRegistrationMutationOptions);
 	useEffect(() => {
 		const controller = new AbortController();
 		activeRef.current = controller;
-		const operation = Effect.gen(function* () {
-			yield* completeBrowserRegistrationFx({});
-			return yield* resolveAuthReturnFx({
-				router,
-				value: search.return,
-				origins: [
-					window.location.origin,
-				],
-				fallback: new URL(
-					router.buildLocation({
-						to: "/register/ready",
-					}).href,
-					window.location.origin,
-				).href,
-			});
-		});
-		void Effect.runPromiseExit(operation, {
+		void completeFn({
+			router,
+			destination: search.return,
+			origin: window.location.origin,
 			signal: controller.signal,
-		}).then(async (exit) => {
-			if (activeRef.current !== controller) return;
-			if (Exit.isSuccess(exit)) {
+		}).then(
+			async (href) => {
+				if (activeRef.current !== controller) return;
 				await navigateFn({
-					href: exit.value,
+					href,
 					replace: true,
 				});
-			} else {
-				const failure = readExactCauseFailureFn(exit.cause);
+			},
+			async (cause: Cause.Cause<RegistrationError>) => {
+				if (activeRef.current !== controller) return;
+				const failure = readExactCauseFailureFn(cause);
 				if (Option.isSome(failure) && failure.value instanceof RegistrationError)
 					await navigateFn({
 						to:
@@ -55,17 +44,16 @@ export function useRegistrationFinishController({
 						search,
 						replace: true,
 					});
-				else setCauseFn(exit.cause);
-			}
-		});
+			},
+		);
 		return () => {
 			controller.abort();
 			activeRef.current = null;
 		};
 	}, [
+		completeFn,
 		navigateFn,
 		router,
 		search.return,
 	]);
-	if (cause !== undefined) throw cause;
 }
