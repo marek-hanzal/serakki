@@ -52,7 +52,7 @@ export const Route = createFileRoute("/desktop")({
 			</TranslationContext.Provider>
 		</div>
 	)),
-	errorComponent: ({ error }) =>
+	errorComponent: createClientOnlyFn(({ error }) =>
 		error instanceof RendererGraphicsUnavailableError ? (
 			<GraphicsUnavailablePage onCloseFn={() => window.serakki.lifecycle.forceCloseFn()} />
 		) : (
@@ -61,4 +61,5 @@ export const Route = createFileRoute("/desktop")({
 				onCloseFn={() => window.serakki?.lifecycle.forceCloseFn()}
 			/>
 		),
+	),
 });

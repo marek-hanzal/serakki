@@ -1,3 +1,4 @@
+import { ActionLoadingMinimumDurationMs } from "~/launcher/constant/ActionLoadingMinimumDurationMs";
 import { useEffect, useState } from "react";
 
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
@@ -5,8 +6,6 @@ import { LauncherScene } from "~/launcher/ui/LauncherScene";
 const pendingProgressTransitionMs = 220;
 const actionProgressViewTransitionName = "serakki-action-progress";
 const initialProgress = 12;
-/** Keeps route admission and its progress curve on the same readable minimum duration. */
-export const ActionLoadingMinimumDurationMs = 2_500;
 const pendingStages = [
 	{
 		at: 0.08,

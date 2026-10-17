@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -37,8 +38,8 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: () => <ActionLoadingScreen label="Loading your save…" />,
-	errorComponent: ({ error }) => {
+	pendingComponent: createClientOnlyFn(() => <ActionLoadingScreen label="Loading your save…" />),
+	errorComponent: createClientOnlyFn(({ error }) => {
 		const router = useRouter();
 		const { packageId } = Route.useParams();
 		const { gameEngineResource } = Route.useRouteContext();
@@ -61,5 +62,5 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 				}}
 			/>
 		);
-	},
+	}),
 });

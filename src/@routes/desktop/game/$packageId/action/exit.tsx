@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
@@ -31,11 +32,13 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/exit")({
 	pendingMs: 0,
 	// runActionRouteFx owns the visible hold; a second router timer would delay hidden shutdown.
 	pendingMinMs: 0,
-	pendingComponent: () => <ActionLoadingScreen label="Saving and exiting Serakki…" />,
-	component: () => (
+	pendingComponent: createClientOnlyFn(() => (
+		<ActionLoadingScreen label="Saving and exiting Serakki…" />
+	)),
+	component: createClientOnlyFn(() => (
 		<ActionLoadingScreen
 			completed
 			label="Saving and exiting Serakki…"
 		/>
-	),
+	)),
 });

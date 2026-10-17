@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import { ActionLoadingMinimumDurationMs } from "~/launcher/ui/ActionLoadingScreen";
+import { ActionLoadingMinimumDurationMs } from "~/launcher/constant/ActionLoadingMinimumDurationMs";
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 
 const waitForVisibleActionHoldFx = () =>

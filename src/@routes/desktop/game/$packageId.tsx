@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
@@ -58,7 +59,7 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 			gameEngineResource: resource,
 		};
 	},
-	component: () => {
+	component: createClientOnlyFn(() => {
 		const { gameEngine, gameEngineResource } = Route.useRouteContext();
 		const controlledClose =
 			useMatch({
@@ -76,5 +77,5 @@ export const Route = createFileRoute("/desktop/game/$packageId")({
 				</PackageGameEngineProvider>
 			</GameCriticalFailureBoundary>
 		);
-	},
+	}),
 });

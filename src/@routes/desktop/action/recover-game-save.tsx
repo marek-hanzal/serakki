@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import {
 	createFileRoute,
 	redirect,
@@ -41,8 +42,10 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: () => <ActionLoadingScreen label="Clearing failed save…" />,
-	errorComponent: (props: ErrorComponentProps) => {
+	pendingComponent: createClientOnlyFn(() => (
+		<ActionLoadingScreen label="Clearing failed save…" />
+	)),
+	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
 		const router = useRouter();
 		return (
 			<ActionErrorPage
@@ -55,5 +58,5 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 				title="Save recovery failed"
 			/>
 		);
-	},
+	}),
 });

@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-router";
 import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
 import { useMemo } from "react";
@@ -54,7 +55,7 @@ const DesktopEditorContainer = () => {
 
 /** Desktop entry joins installed ownership; active Games still leave through their final-save route. */
 export const Route = createFileRoute("/desktop/studio")({
-	component: DesktopEditorContainer,
+	component: createClientOnlyFn(DesktopEditorContainer),
 	beforeLoad: async ({ abortController, context, preload }) => {
 		if (SerakkiBuild.mode === "mini") {
 			throw redirect({

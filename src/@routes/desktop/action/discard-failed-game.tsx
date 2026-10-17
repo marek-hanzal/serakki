@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import {
 	createFileRoute,
 	redirect,
@@ -37,8 +38,10 @@ export const Route = createFileRoute("/desktop/action/discard-failed-game")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: () => <ActionLoadingScreen label="Leaving failed game…" />,
-	errorComponent: (props: ErrorComponentProps) => {
+	pendingComponent: createClientOnlyFn(() => (
+		<ActionLoadingScreen label="Leaving failed game…" />
+	)),
+	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
 		const router = useRouter();
 		return (
 			<ActionErrorPage
@@ -51,5 +54,5 @@ export const Route = createFileRoute("/desktop/action/discard-failed-game")({
 				title="Game exit failed"
 			/>
 		);
-	},
+	}),
 });

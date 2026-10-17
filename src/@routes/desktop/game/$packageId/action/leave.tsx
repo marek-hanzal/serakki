@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
@@ -89,5 +90,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/leave")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: () => <ActionLoadingScreen label="Saving and leaving game…" />,
+	pendingComponent: createClientOnlyFn(() => (
+		<ActionLoadingScreen label="Saving and leaving game…" />
+	)),
 });

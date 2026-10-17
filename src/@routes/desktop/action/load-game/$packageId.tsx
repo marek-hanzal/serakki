@@ -1,3 +1,4 @@
+import { createClientOnlyFn } from "@tanstack/react-start";
 import { Result } from "effect";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
@@ -136,8 +137,8 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 	},
 	pendingMs: 0,
 	pendingMinMs: 2_500,
-	pendingComponent: () => <ActionLoadingScreen label="Loading game…" />,
-	errorComponent: (props: ErrorComponentProps) => {
+	pendingComponent: createClientOnlyFn(() => <ActionLoadingScreen label="Loading game…" />),
+	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
 		const { packageId } = Route.useParams();
 		return (
 			<GameEngineErrorView
@@ -145,5 +146,5 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 				packageId={packageId}
 			/>
 		);
-	},
+	}),
 });
