@@ -10,6 +10,11 @@ import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSys
 import { readPortableProjectFileCollisionFn } from "~/project-authoring/fn/readPortableProjectFileCollisionFn";
 
 export namespace readRemoteProjectFx {
+	/** Preloaded values belong only to the caller's current discovery operation. */
+	export interface Source {
+		readonly snapshot?: ProjectSchema.Type;
+		readonly inventory?: readonly RemoteFileSystem.File[];
+	}
 	export interface Project {
 		readonly root: string;
 		readonly project: ProjectPayloadSchema.Type;
@@ -22,10 +27,10 @@ export namespace readRemoteProjectFx {
 export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 	fileSystem: RemoteFileSystem,
 	root: string,
-	provided?: ProjectSchema.Type,
+	provided?: readRemoteProjectFx.Source,
 ) {
 	const snapshot =
-		provided ??
+		provided?.snapshot ??
 		(yield* fileSystem.readFx(`${root}project.json`).pipe(
 			Effect.flatMap((bytes) =>
 				Effect.try(() => {
@@ -35,7 +40,7 @@ export const readRemoteProjectFx = Effect.fn("readRemoteProjectFx")(function* (
 			),
 		));
 	yield* admitSerakkiVersionFx("Editor project", snapshot.serakki);
-	const inventory = yield* fileSystem.listFx(root);
+	const inventory = provided?.inventory ?? (yield* fileSystem.listFx(root));
 	const paths = snapshot.resources.map(
 		(resource) =>
 			`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`,

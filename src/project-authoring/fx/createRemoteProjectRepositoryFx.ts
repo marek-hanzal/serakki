@@ -112,7 +112,10 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 			const paths = entries
 				.filter(({ path }) => /^editor\/projects\/[^/]+\/project\.json$/.test(path))
 				.map(({ path }) => path);
-			return paths;
+			return {
+				paths,
+				inventory: entries,
+			};
 		});
 		const installFx = (snapshot: readRemoteProjectFx.Project) =>
 			Effect.gen(function* () {
@@ -137,14 +140,22 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				);
 				return snapshot.project;
 			});
-		const admitFx = (root: string, provided?: ProjectSchema.Type) =>
-			readRemoteProjectFx(fileSystem, root, provided).pipe(Effect.flatMap(installFx));
+		const admitFx = (
+			root: string,
+			inventory: readonly RemoteFileSystem.File[],
+			snapshot?: ProjectSchema.Type,
+		) =>
+			readRemoteProjectFx(fileSystem, root, {
+				snapshot,
+				inventory: inventory.filter(({ path }) => path.startsWith(root)),
+			}).pipe(Effect.flatMap(installFx));
 		const ensureFx = (projectId: string) =>
 			Effect.gen(function* () {
 				const current = yield* core.readProjectFx(projectId);
 				if (current !== null) return current;
 				const owned = new Set(roots.values());
-				const paths = (yield* discoverFx).filter(
+				const discovery = yield* discoverFx;
+				const paths = discovery.paths.filter(
 					(path) => !owned.has(path.slice(0, -"project.json".length)),
 				);
 				const files =
@@ -173,7 +184,9 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 						new Error(`Project ${projectId} has duplicate source directories.`),
 					);
 				const found = candidates[0];
-				return found === undefined ? null : yield* admitFx(found.root, found.snapshot);
+				return found === undefined
+					? null
+					: yield* admitFx(found.root, discovery.inventory, found.snapshot);
 			});
 		const runFx = <A>(
 			operation: ProjectRepositoryOperation,
@@ -244,13 +257,14 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				"list-projects",
 				Effect.gen(function* () {
 					const known = new Set(roots.values());
-					const paths = (yield* discoverFx).filter(
+					const discovery = yield* discoverFx;
+					const paths = discovery.paths.filter(
 						(path) => !known.has(path.slice(0, -"project.json".length)),
 					);
 					const invalid = [];
 					for (const path of paths) {
 						const root = path.slice(0, -"project.json".length);
-						const result = yield* Effect.result(admitFx(root));
+						const result = yield* Effect.result(admitFx(root, discovery.inventory));
 						if (result._tag === "Failure")
 							invalid.push({
 								type: "invalid" as const,
