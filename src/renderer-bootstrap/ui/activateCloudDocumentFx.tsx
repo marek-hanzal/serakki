@@ -70,7 +70,7 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 		reloadFn: () => window.location.reload(),
 	}).pipe(Effect.provideService(Scope.Scope, scope));
 	yield* RendererRuntime.installFx(
-		CloudRendererLayer("/api", auth.fetchFn).pipe(
+		CloudRendererLayer("/api", auth.user.id, auth.fetchFn).pipe(
 			Layer.provideMerge(
 				Layer.effect(
 					MyCatalog,

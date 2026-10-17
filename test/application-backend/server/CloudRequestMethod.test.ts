@@ -2,15 +2,24 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { expect, it, vi } from "vitest";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
+import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 
 // Native identity and SQL budgets have independent proofs; isolate actual HTTP method dispatch.
 vi.mock("~/application-backend/fx/admitCloudUserRequestFx", () => ({
 	admitCloudUserRequestFx: () => Effect.void,
 }));
 const origin = "https://dev.serakki.test";
-const sessionCookie = "__Secure-serakki.session_token=synthetic-session";
+const accountHeaders = {
+	Cookie: "__Secure-serakki.session_token=synthetic-session",
+	[DocumentAccountHeader]: encodeURIComponent(JSON.stringify("alice")),
+};
+// Native Start retains its router across fixture imports; every injected Auth owner reads the same test session.
+const sessionState = vi.hoisted(() => ({
+	user: "alice",
+}));
 const createFixtureFn = async () => {
 	vi.resetModules();
+	sessionState.user = "alice";
 	for (const [key, value] of Object.entries({
 		DATABASE_URL: "",
 		SERAKKI_APP_ORIGIN: origin,
@@ -29,7 +38,7 @@ const createFixtureFn = async () => {
 	const sessionFn = vi.fn<HostedAuth["readSessionFx"]>(() =>
 		Effect.succeed({
 			user: {
-				id: "alice",
+				id: sessionState.user,
 				email: "player@example.test",
 			},
 			cookies: [],
@@ -51,6 +60,7 @@ const createFixtureFn = async () => {
 	]);
 	return {
 		app,
+		state: sessionState,
 		sessionFn,
 		disposeFn: () => cloudRuntime.dispose(),
 	};
@@ -78,6 +88,49 @@ it("rejects native auth HEAD before touching a one-time token", async () => {
 	}
 });
 
+it("rejects stale document headers and lazy GET/HEAD constraints through native Start before issuing any B grant", async () => {
+	const fixture = await createFixtureFn();
+	try {
+		fixture.state.user = "bob";
+		for (const method of [
+			"GET",
+			"HEAD",
+			"POST",
+		]) {
+			const query = new URLSearchParams({
+				path: "editor/projects/a/music/theme.ogg",
+				[DocumentAccountHeader]: accountHeaders[DocumentAccountHeader],
+			});
+			const request = new Request(`${origin}/api/my/files?${query}`, {
+				method,
+				headers:
+					method === "POST"
+						? {
+								...accountHeaders,
+								Origin: origin,
+							}
+						: {
+								Cookie: accountHeaders.Cookie,
+							},
+				body:
+					method === "POST"
+						? JSON.stringify({
+								action: "write",
+								path: "game/saves/game/current.serasave",
+								size: 1,
+							})
+						: undefined,
+			});
+			const response = await fixture.app.fetch(request);
+			expect(response.status).toBe(409);
+			expect(response.headers.get(DocumentAccountHeader)).toBe("changed");
+			expect(response.headers.get("location")).toBeNull();
+		}
+	} finally {
+		await fixture.disposeFn();
+	}
+});
+
 it("signs the explicit stat address as HEAD and keeps forged headers from changing file GET or metadata POST", async () => {
 	vi.useFakeTimers({
 		toFake: [
@@ -92,7 +145,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 			new Request(url, {
 				method: "HEAD",
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 				},
 			}),
 		);
@@ -100,7 +153,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 		const statGet = await fixture.app.fetch(
 			new Request(statUrl, {
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 				},
 			}),
 		);
@@ -108,21 +161,21 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 			new Request(statUrl, {
 				method: "HEAD",
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 				},
 			}),
 		);
 		const get = await fixture.app.fetch(
 			new Request(url, {
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 				},
 			}),
 		);
 		const forged = await fixture.app.fetch(
 			new Request(url, {
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 					"X-Serakki-Method": "HEAD",
 				},
 			}),
@@ -146,7 +199,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 			new Request(statUrl, {
 				method: "POST",
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 					Origin: origin,
 				},
 			}),
@@ -157,7 +210,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 			new Request(`${origin}/api/my/files`, {
 				method: "POST",
 				headers: {
-					Cookie: sessionCookie,
+					...accountHeaders,
 					Origin: origin,
 					"X-Serakki-Method": "HEAD",
 				},
@@ -194,7 +247,7 @@ it("correlates parallel Auth and storage requests across native Start and separa
 				new Request(`${origin}/api/my/storage?path=private-${name}&token=private-token`, {
 					headers: {
 						"X-Request-Id": "forged",
-						Cookie: sessionCookie,
+						...accountHeaders,
 					},
 				}),
 			),

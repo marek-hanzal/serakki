@@ -47,7 +47,9 @@ export const createFixtureFn = async (dataFetchFn: typeof fetch) => {
 		fetchFn: signingFetchFn,
 		subscribeSessionReplacedFn: () => () => {},
 	};
-	const fileSystem = await Effect.runPromise(createRemoteFileSystemFx(connection, dataFetchFn));
+	const fileSystem = await Effect.runPromise(
+		createRemoteFileSystemFx(connection, dataFetchFn, "alice"),
+	);
 	return {
 		fileSystem,
 		signingFetchFn,

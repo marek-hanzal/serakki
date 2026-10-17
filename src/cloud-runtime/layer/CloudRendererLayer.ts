@@ -13,6 +13,7 @@ import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFil
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 const BrowserHostLayer = Layer.mergeAll(
 	Layer.succeed(ApplicationDiagnostics, {
@@ -31,13 +32,17 @@ const BrowserHostLayer = Layer.mergeAll(
 	),
 );
 /** The cloud document installs shared Game and Editor capabilities once; routes borrow child sessions. */
-export const CloudRendererLayer = (apiUrl: string, fetchFn: typeof fetch = fetch) =>
+export const CloudRendererLayer = (
+	apiUrl: string,
+	accountId: IdSchema.Type,
+	fetchFn: typeof fetch = fetch,
+) =>
 	HttpBackendLayer.pipe(
 		Layer.provideMerge(
 			Layer.effect(
 				RemoteFileSystem,
 				Effect.flatMap(BackendConnection, (connection) =>
-					createRemoteFileSystemFx(connection),
+					createRemoteFileSystemFx(connection, undefined, accountId),
 				),
 			),
 		),

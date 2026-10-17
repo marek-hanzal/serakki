@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
+import { assertDocumentAccountFx } from "../fx/assertDocumentAccountFx";
 
 /** Public account entry admits origin and Auth availability without requiring a signed-in user. */
 export const cloudAccountMiddleware = createMiddleware().server(
@@ -61,10 +62,26 @@ export const cloudSessionMiddleware = createMiddleware()
 		});
 	});
 
-/** Account APIs spend their database budget after live session verification. */
-export const cloudUserRequestMiddleware = createMiddleware()
+/** Protected document operations bind their original account before budget or domain admission. */
+export const cloudDocumentSessionMiddleware = createMiddleware()
 	.middleware([
 		cloudSessionMiddleware,
+	])
+	.server(async ({ context, next: nextFn }) => {
+		const result = await cloudRuntime.runPromise(
+			assertDocumentAccountFx(context.request, context.user).pipe(Effect.result),
+			{
+				signal: context.request.signal,
+			},
+		);
+		if (result._tag === "Failure") throw result.failure;
+		return nextFn();
+	});
+
+/** Account APIs retain renewal → document constraint → budget → protected work ordering. */
+export const cloudUserRequestMiddleware = createMiddleware()
+	.middleware([
+		cloudDocumentSessionMiddleware,
 	])
 	.server(async ({ context, next: nextFn }) => {
 		const result = await cloudRuntime.runPromise(

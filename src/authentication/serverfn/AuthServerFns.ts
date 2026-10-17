@@ -5,6 +5,7 @@ import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 import {
 	cloudAccountMiddleware,
 	cloudSessionMiddleware,
+	cloudDocumentSessionMiddleware,
 } from "~/authentication/middleware/cloudAccountMiddleware";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
@@ -58,7 +59,7 @@ export const authLogoutFn = createServerFn({
 })
 	.validator(LogoutRequestSchema)
 	.middleware([
-		cloudAccountMiddleware,
+		cloudDocumentSessionMiddleware,
 	])
 	.handler(async ({ context: { cloud, request } }) => {
 		const response = await cloudRuntime.runPromise(

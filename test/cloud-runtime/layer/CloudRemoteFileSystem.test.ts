@@ -97,7 +97,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 				});
 	});
 	vi.stubGlobal("fetch", dataFn);
-	const runtime = ManagedRuntime.make(CloudRendererLayer("/api", authenticatedFetchFn));
+	const runtime = ManagedRuntime.make(CloudRendererLayer("/api", "alice", authenticatedFetchFn));
 	try {
 		const saves = await runtime.runPromise(GameSaveStorage);
 		const sound = await runtime.runPromise(SoundPreferences);

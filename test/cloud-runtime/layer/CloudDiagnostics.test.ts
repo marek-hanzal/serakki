@@ -20,7 +20,9 @@ it.effect(
 				});
 				vi.stubGlobal("fetch", storageFetchFn);
 				yield* Effect.addFinalizer(() => Effect.sync(() => vi.unstubAllGlobals()));
-				const context = yield* Layer.build(CloudRendererLayer("/api", appFetchFn));
+				const context = yield* Layer.build(
+					CloudRendererLayer("/api", "synthetic", appFetchFn),
+				);
 				const diagnostics = Context.get(context, ApplicationDiagnostics);
 				const incidents = Context.get(context, GameIncidentStorage);
 				yield* diagnostics.writeApplicationLogFx({

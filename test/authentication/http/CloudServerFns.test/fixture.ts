@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { Effect } from "effect";
 import { afterEach, vi } from "vitest";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import {
 	invokeServerFunctionTestFn,
@@ -180,6 +181,7 @@ export const createCloudFixtureFn = async ({
 							Origin: origin,
 						}),
 				Cookie: sessionCookie,
+				[DocumentAccountHeader]: encodeURIComponent(JSON.stringify(state.user)),
 			},
 			signal,
 		});

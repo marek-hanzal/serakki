@@ -5,6 +5,8 @@ import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteF
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
+import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Listing XML is an external boundary; invalid or foreign keys cannot become local paths. */
 const readListPageFx = Effect.fn("readRemoteFileListPageFx")(
@@ -63,6 +65,7 @@ const readListPageFx = Effect.fn("readRemoteFileListPageFx")(
 export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(function* (
 	connection: BackendConnection,
 	dataFetchFn?: typeof fetch,
+	documentAccount?: IdSchema.Type,
 ) {
 	const fetchFn = dataFetchFn ?? fetch;
 	const { signFx, signFilesFx, useFx } = yield* createRemoteFileAccessFx(connection);
@@ -291,9 +294,17 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 		urlFx: (path) =>
 			connection.readyFx.pipe(
 				Effect.andThen(
-					Effect.try(
-						() => `${connection.baseUrl}/my/files?path=${encodeURIComponent(path)}`,
-					),
+					Effect.try(() => {
+						if (documentAccount === undefined)
+							throw new Error("Lazy private media requires its document account.");
+						const query = new URLSearchParams({
+							path,
+							[DocumentAccountHeader]: encodeURIComponent(
+								JSON.stringify(documentAccount),
+							),
+						});
+						return `${connection.baseUrl}/my/files?${query}`;
+					}),
 				),
 			),
 	};

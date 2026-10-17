@@ -39,7 +39,9 @@ it("opens Dev on the real browser host without mounting unavailable native comma
 		configurable: true,
 		get: readNativeFn,
 	});
-	Effect.runSync(RendererRuntime.installFx(CloudRendererLayer("https://data.serakki.test/api")));
+	Effect.runSync(
+		RendererRuntime.installFx(CloudRendererLayer("https://data.serakki.test/api", "synthetic")),
+	);
 	await RendererRuntime.runPromise(Effect.void);
 	const Dev = Route.options.component;
 	if (Dev === undefined) throw new Error("Missing Dev route component.");

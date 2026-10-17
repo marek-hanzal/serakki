@@ -82,6 +82,16 @@ The cloud entry admits at most 16 MiB of actual request-body bytes before Start 
 
 Electron main opens its loopback listener, installs the LocalLayer's filesystem projects, game directories, saves, native Build/import and MCP capabilities, then opens the native window. The listener admits no product request before that installation. CloudLayer supplies account admission, self-hosted Better Auth, catalog access and the server-only S3 signer. CloudRendererLayer supplies RemoteFileSystem; the desktop host retains native filesystem capabilities. Host composition selects these implementations; request paths cannot select a different host or account. Request identity is request scoped, never a mutable process user. Public server startup and account documents open no database connection. Auth operations require PostgreSQL; live session verification, renewal and sign-out use the owned `auth` schema with cookie caching disabled. Login and registration link requests query that same account identity. Registration rejects only an identity with settled `user_terms` and a Stripe Customer binding; an unfinished account can request another confirmation link. A completed account receives its own outcome with sign-in and different-email actions. Provider delivery failures remain unavailable responses. Protected cloud operations, including S3-only catalog and storage access, require PostgreSQL request admission and fail closed when it is unavailable.
 
+Cloud product HTTP/RPC requests, Welcome completion and sign-out constrain the live
+session to the document's originally admitted account before budget or domain work.
+The expected identity never grants access or chooses an account. Browser fetch carries
+the constraint in a header; lazy private media GET/HEAD URLs retain it in the query.
+Mismatch rejects issuance. Authenticated fetch observing that rejection retires its
+capability into a fresh document; a native media rejection waits for the next focus
+check or private fetch to trigger that handoff. Public session lookup and
+login/registration link requests need no admitted identity.
+Already-issued S3 grants retain their existing expiry contract.
+
 Stripe owns product definitions and purchase evidence. Terraform publishes the
 public catalogue from applied active Product attributes to Bunny; ownership reads
 completed one-time Checkout Sessions and historical Products live. PostgreSQL stores only

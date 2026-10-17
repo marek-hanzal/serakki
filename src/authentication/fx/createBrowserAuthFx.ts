@@ -4,6 +4,8 @@ import { HostedAuthError } from "../error/HostedAuthError";
 import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
 import type { BrowserAuth } from "../type/BrowserAuth";
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
+import { DocumentAccountHeader } from "../constant/DocumentAccountHeader";
+import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 /** Admission precedes product acquisition; cookies stay at the API and never enter application state. */
 export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
@@ -36,14 +38,23 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		(controller) => Effect.sync(() => controller.abort()),
 	);
 	let redirected = false;
-	const authenticatedFetchFn: typeof fetch = async (input, init) => {
+	const accountRequestFn = async (
+		input: RequestInfo | URL,
+		init?: RequestInit,
+		accountId?: IdSchema.Type,
+	) => {
 		controller.signal.throwIfAborted();
+		const headers = new Headers(input instanceof Request ? input.headers : undefined);
+		new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
+		if (accountId !== undefined)
+			headers.set(DocumentAccountHeader, encodeURIComponent(JSON.stringify(accountId)));
 		const method = (
 			init?.method ?? (input instanceof Request ? input.method : "GET")
 		).toUpperCase();
 		const sendFn = method === "GET" || method === "HEAD" ? readFetchFn : timedFetchFn;
 		const response = await sendFn(input, {
 			...init,
+			headers,
 			credentials: "include",
 			cache: "no-store",
 			signal: AbortSignal.any([
@@ -61,6 +72,12 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 			]),
 		});
 		controller.signal.throwIfAborted();
+		if (response.status === 409 && response.headers.get(DocumentAccountHeader) === "changed") {
+			redirected = true;
+			controller.abort();
+			reloadFn();
+			controller.signal.throwIfAborted();
+		}
 		if (response.status === 401 && !redirected) {
 			redirected = true;
 			controller.abort();
@@ -70,11 +87,12 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		}
 		return response;
 	};
+	const sessionFetchFn: typeof fetch = (input, init) => accountRequestFn(input, init);
 	const checkFx = Effect.tryPromise({
 		try: async () => {
 			return AuthenticatedUserSchema.parse(
 				await authSessionFn({
-					fetch: authenticatedFetchFn,
+					fetch: sessionFetchFn,
 				}),
 			);
 		},
@@ -86,6 +104,8 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 					}),
 	});
 	const user = yield* checkFx;
+	const authenticatedFetchFn: typeof fetch = (input, init) =>
+		accountRequestFn(input, init, user.id);
 	// Restored/cross-tab documents revalidate on return, without a polling loop or duplicate runtime.
 	yield* Effect.acquireRelease(
 		Effect.sync(() => {

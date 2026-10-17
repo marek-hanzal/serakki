@@ -7,6 +7,7 @@ import { CloudBackend } from "~/application-backend/service/CloudBackend";
 import { readLocalBackendFx } from "~/application-backend/layer/LocalLayer";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
+import { assertDocumentAccountFx } from "~/authentication/fx/assertDocumentAccountFx";
 
 /** Host selection is process-owned. Account identity is admitted anew for every request. */
 export const applicationHostMiddleware = createMiddleware().server(
@@ -45,6 +46,13 @@ export const applicationHostMiddleware = createMiddleware().server(
 				setResponseHeader("Set-Cookie", [
 					...admission.success.cookies,
 				]);
+			const document = await cloudRuntime.runPromise(
+				assertDocumentAccountFx(request, admission.success.user).pipe(Effect.result),
+				{
+					signal: request.signal,
+				},
+			);
+			if (document._tag === "Failure") throw document.failure;
 			applicationRequest = {
 				type: "cloud",
 				cloud,
