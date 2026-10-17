@@ -63,11 +63,6 @@ export function Registration({ form }: { readonly form: ReactNode }) {
 								✧
 							</span>
 						</div>
-						<p className="m-0 absolute -bottom-1 left-12.5 text-sm leading-[1.65] text-muted max-[1280px]:hidden">
-							A curious world. Unexpected discoveries.
-							<br />
-							And a place to make yourself at home.
-						</p>
 					</div>
 					<div className="relative isolate mt-5 min-h-170 rounded-[60px_14px_50px_14px] bg-paper px-[43px] pt-11 pb-8 shadow-account-panel-desktop max-[1280px]:mx-auto max-[1280px]:mt-0 max-[1280px]:w-[min(100%_-_32px,460px)] max-[1280px]:rounded-[42px_10px_34px_10px] max-[1280px]:p-[25px] max-[1280px]:pt-[26px] max-[1280px]:shadow-account-panel-mobile">
 						<ArtworkImage

@@ -33,6 +33,10 @@ manifests omit that directory; denied, undecodable or incompatible manifests fai
 source rather than masquerading as an empty catalog. Channel metadata is bounded
 to 16 KiB and full manifests to 32 MiB, with finite requests and four concurrent
 manifest reads. Exact project ID must match the canonical directory encoder.
+The browser gives the complete source projection 30 seconds, including account
+admission and sequential storage reads. Its Effect deadline aborts transport;
+route retirement cancels it immediately. Ten-second limits bound object reads
+and root listing separately from the complete authenticated projection.
 Private storage accepts only packs validated at build/upload before publication.
 Readers decode their JSON and check writer major and canonical directory identity,
 then compute the current body hash. They do not repeat full schema, semantic config
