@@ -60,6 +60,22 @@ const editTitleFn = async (title: string) => {
 	await act(async () => control.onChangeFn(title));
 };
 
+it("keeps a rejected audio metadata draft editable and clears its session error on the next edit", async () => {
+	fixture = await mountResourceFn("music");
+	const originalPath = fixture.router.state.location.pathname;
+	await editTitleFn("Local title");
+	fixture.writeFn.mockRejectedValueOnce(new Error("Metadata write unavailable."));
+	await act(async () => expect(await pageFn().saveFn()).toBe(false));
+	expect(pageFn().error).toBeDefined();
+	expect(pageFn().saving).toBe(false);
+	expect(controls.title?.value).toBe("Local title");
+	expect(fixture.router.state.location.pathname).toBe(originalPath);
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
+	await editTitleFn("Revised local title");
+	expect(pageFn().error).toBeUndefined();
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
+});
+
 it.each([
 	"artwork",
 	"image",

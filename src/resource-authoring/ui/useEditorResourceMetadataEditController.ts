@@ -51,7 +51,6 @@ export const useEditorResourceMetadataEditController = ({
 	const [baselineTitle, setBaselineTitleFn] = useState(resource.title ?? "");
 	const [title, setTitleStateFn] = useState(baselineTitle);
 	const [titleError, setTitleErrorFn] = useState<string>();
-	const [error, setErrorFn] = useState<unknown>();
 	const [saving, setSavingFn] = useState(false);
 	const pendingRef = useRef(false);
 	const dirty = title.trim() !== baselineTitle;
@@ -64,6 +63,7 @@ export const useEditorResourceMetadataEditController = ({
 	});
 	const {
 		captureFn,
+		clearErrorFn,
 		resetFn: resetSessionFn,
 		settleFn,
 		isDirtyFn,
@@ -80,19 +80,23 @@ export const useEditorResourceMetadataEditController = ({
 		retainDraft,
 		canonical?.title,
 	]);
-	const setTitleFn = useCallback((value: string) => {
-		if (pendingRef.current) return;
-		setTitleStateFn(value);
-		setTitleErrorFn(undefined);
-		setErrorFn(undefined);
-	}, []);
+	const setTitleFn = useCallback(
+		(value: string) => {
+			if (pendingRef.current) return;
+			setTitleStateFn(value);
+			setTitleErrorFn(undefined);
+			clearErrorFn();
+		},
+		[
+			clearErrorFn,
+		],
+	);
 	const resetFn = useCallback(() => {
 		resetSessionFn();
 		setSavingFn(false);
 		setTitleStateFn(canonical?.title ?? "");
 		setBaselineTitleFn(canonical?.title ?? "");
 		setTitleErrorFn(undefined);
-		setErrorFn(undefined);
 	}, [
 		resetSessionFn,
 		canonical?.title,
@@ -109,7 +113,6 @@ export const useEditorResourceMetadataEditController = ({
 		}
 		pendingRef.current = true;
 		setSavingFn(true);
-		setErrorFn(undefined);
 		setTitleErrorFn(undefined);
 		try {
 			const attempt = await saveWithConfirmationFn({
@@ -151,8 +154,7 @@ export const useEditorResourceMetadataEditController = ({
 			setBaselineTitleFn(parsed.data.title);
 			setTitleStateFn(parsed.data.title);
 			return true;
-		} catch (cause) {
-			if (isCurrentFn()) setErrorFn(cause);
+		} catch {
 			return false;
 		} finally {
 			pendingRef.current = false;
@@ -252,7 +254,7 @@ export const useEditorResourceMetadataEditController = ({
 		title,
 		setTitleFn,
 		titleError,
-		error,
+		error: session.error,
 		dirty,
 		saving,
 		saveFn,

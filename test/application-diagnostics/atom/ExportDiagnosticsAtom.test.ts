@@ -14,8 +14,10 @@ const makeRegistryFn = () => {
 		scheduleTask,
 	});
 	registries.push(registry);
-	registry.mount(ExportDiagnosticsAtom);
-	return registry;
+	return {
+		registry,
+		releaseFn: registry.mount(ExportDiagnosticsAtom),
+	};
 };
 
 beforeAll(() =>
@@ -35,10 +37,40 @@ afterEach(() => {
 });
 
 describe("diagnostics export Cause admission", () => {
+	it("keeps one admitted export across remounts and interrupts it on registry disposal", async () => {
+		let interrupted = false;
+		exportFx.mockReturnValue(
+			Effect.never.pipe(
+				Effect.onInterrupt(() =>
+					Effect.sync(() => {
+						interrupted = true;
+					}),
+				),
+			),
+		);
+		const { registry, releaseFn } = makeRegistryFn();
+		registry.set(ExportDiagnosticsAtom, undefined);
+		registry.set(ExportDiagnosticsAtom, undefined);
+		await vi.waitFor(() => expect(exportFx).toHaveBeenCalledOnce());
+		expect(registry.get(ExportDiagnosticsAtom)).toEqual({
+			kind: "pending",
+		});
+		releaseFn();
+		registry.mount(ExportDiagnosticsAtom);
+		registry.set(ExportDiagnosticsAtom, undefined);
+		expect(registry.get(ExportDiagnosticsAtom)).toEqual({
+			kind: "pending",
+		});
+		expect(exportFx).toHaveBeenCalledOnce();
+		registry.dispose();
+		await vi.waitFor(() => expect(interrupted).toBe(true));
+		expect(registry.getNodes().size).toBe(0);
+	});
+
 	it("allows retry only after an isolated typed native failure", async () => {
 		const error = new Error("Export rejected");
 		exportFx.mockReturnValueOnce(Effect.fail(error)).mockReturnValue(Effect.succeed(false));
-		const registry = makeRegistryFn();
+		const { registry } = makeRegistryFn();
 		registry.set(ExportDiagnosticsAtom, undefined);
 		await vi.waitFor(() =>
 			expect(registry.get(ExportDiagnosticsAtom)).toEqual({
@@ -64,7 +96,7 @@ describe("diagnostics export Cause admission", () => {
 		Cause.combine(Cause.fail(new Error("Export rejected")), Cause.interrupt()),
 	])("retains a fatal Cause and refuses reopening export admission: %s", async (cause) => {
 		exportFx.mockReturnValue(Effect.failCause(cause));
-		const registry = makeRegistryFn();
+		const { registry } = makeRegistryFn();
 		registry.set(ExportDiagnosticsAtom, undefined);
 		await vi.waitFor(() =>
 			expect(registry.get(ExportDiagnosticsAtom)).toEqual({
@@ -78,7 +110,7 @@ describe("diagnostics export Cause admission", () => {
 
 	it("keeps pure interruption pending rather than reopening admission", async () => {
 		exportFx.mockReturnValue(Effect.interrupt);
-		const registry = makeRegistryFn();
+		const { registry } = makeRegistryFn();
 		registry.set(ExportDiagnosticsAtom, undefined);
 		await vi.waitFor(() => expect(exportFx).toHaveBeenCalledOnce());
 		await RendererRuntime.runPromise(Effect.yieldNow);

@@ -1,7 +1,11 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Cause, Effect, Exit, Option } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { deleteEditorResourceFx } from "~/resource-authoring/fx/deleteEditorResourceFx";
+import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useEditorResourceDeleteController {
 	export interface Props {
@@ -30,8 +34,9 @@ export const useEditorResourceDeleteController = ({
 	onDeletedFn,
 }: useEditorResourceDeleteController.Props): useEditorResourceDeleteController.Output => {
 	const [confirming, setConfirmingFn] = useState(false);
-	const [deleting, setDeletingFn] = useState(false);
-	const [error, setErrorFn] = useState<unknown>();
+	const [result, setResultFn] = useState<AsyncResult.AsyncResult<void, unknown>>(
+		AsyncResult.initial(),
+	);
 	const pendingRef = useRef(false);
 	const sessionRef = useRef(0);
 	useLayoutEffect(
@@ -55,10 +60,9 @@ export const useEditorResourceDeleteController = ({
 		if (!confirming || !canDelete || pendingRef.current) return;
 		const session = sessionRef.current;
 		pendingRef.current = true;
-		setDeletingFn(true);
-		setErrorFn(undefined);
+		setResultFn(AsyncResult.initial(true));
 		try {
-			await RendererRuntime.runPromise(
+			const exit = await RendererRuntime.runPromiseExit(
 				deleteEditorResourceFx({
 					projectId: projectId,
 					expectedRevision: expectedRevision,
@@ -66,13 +70,17 @@ export const useEditorResourceDeleteController = ({
 					onDeletedFn: async () => {
 						if (sessionRef.current === session) await onDeletedFn();
 					},
-				}),
+				}).pipe(Effect.asVoid),
 			);
-		} catch (cause) {
-			if (sessionRef.current === session) setErrorFn(cause);
+			if (sessionRef.current === session) setResultFn(AsyncResult.fromExit(exit));
+			else if (
+				Exit.isFailure(exit) &&
+				!Cause.hasInterruptsOnly(exit.cause) &&
+				Option.isNone(readExactCauseFailureFn(exit.cause))
+			)
+				console.error("Retired resource deletion failed.", exit.cause);
 		} finally {
 			pendingRef.current = false;
-			if (sessionRef.current === session) setDeletingFn(false);
 		}
 	}, [
 		canDelete,
@@ -84,8 +92,8 @@ export const useEditorResourceDeleteController = ({
 	]);
 	return {
 		confirming,
-		deleting,
-		error,
+		deleting: result.waiting,
+		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
 		openFn,
 		cancelFn,
 		confirmFn,

@@ -1,20 +1,25 @@
 // @vitest-environment jsdom
-import { Effect } from "effect";
-import { act } from "react";
+import { Cause, Effect } from "effect";
+import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { useEditorResourceDeleteController } from "~/resource-authoring/ui/useEditorResourceDeleteController";
 import type { deleteEditorResourceFx } from "~/resource-authoring/fx/deleteEditorResourceFx";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 const lower = vi.hoisted(() => ({
-	deleteFx: vi.fn<(props: Parameters<typeof deleteEditorResourceFx>[0]) => Effect.Effect<void>>(),
+	deleteFx:
+		vi.fn<
+			(props: Parameters<typeof deleteEditorResourceFx>[0]) => Effect.Effect<void, unknown>
+		>(),
 }));
 vi.mock("~/resource-authoring/fx/deleteEditorResourceFx", () => ({
 	deleteEditorResourceFx: lower.deleteFx,
 }));
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
-		runPromise: Effect.runPromise,
+		runPromiseExit: Effect.runPromiseExit,
+		runSync: Effect.runSync,
 	},
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -90,9 +95,12 @@ it("pins one confirmed deletion and suppresses late navigation after its resourc
 });
 
 it("rechecks resource eligibility after confirmation opens and preserves a failed deletion for retry", async () => {
-	const failure = new Error("Resource deletion rejected.");
+	const failure = new ProjectRepositoryError({
+		operation: "delete-resource",
+		message: "Resource deletion rejected.",
+	});
 	const departedFn = vi.fn(async () => undefined);
-	lower.deleteFx.mockReturnValueOnce(Effect.die(failure)).mockImplementation((props) =>
+	lower.deleteFx.mockReturnValueOnce(Effect.fail(failure)).mockImplementation((props) =>
 		Effect.promise(async () => {
 			await props.onDeletedFn?.();
 		}),
@@ -129,5 +137,133 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		expect(readControllerFn().error).toBeUndefined();
 	} finally {
 		await act(async () => root.unmount());
+	}
+});
+
+class FailureBoundary extends Component<
+	PropsWithChildren,
+	{
+		readonly failed: boolean;
+	}
+> {
+	state = {
+		failed: false,
+	};
+	static getDerivedStateFromError() {
+		return {
+			failed: true,
+		};
+	}
+	render() {
+		return this.state.failed ? null : this.props.children;
+	}
+}
+
+it.each([
+	Cause.die(new Error("Deletion defect")),
+	Cause.interrupt(),
+	Cause.combine(
+		Cause.fail(
+			new ProjectRepositoryError({
+				operation: "delete-resource",
+				message: "Rejected",
+			}),
+		),
+		Cause.die(new Error("Publication defect")),
+	),
+])(
+	"preserves the complete nonrecoverable deletion Cause at its mounted boundary: %s",
+	async (cause) => {
+		lower.deleteFx.mockReturnValue(Effect.failCause(cause));
+		let controller: useEditorResourceDeleteController.Output | undefined;
+		const Probe = () => {
+			controller = useEditorResourceDeleteController({
+				projectId: "exact.project",
+				expectedRevision: 7,
+				resourceUid: "image",
+				canDelete: true,
+				onDeletedFn: async () => undefined,
+			});
+			return null;
+		};
+		const caughtFn = vi.fn();
+		const root = createRoot(document.createElement("div"), {
+			onCaughtError: caughtFn,
+		});
+		try {
+			await act(() =>
+				root.render(
+					<FailureBoundary>
+						<Probe />
+					</FailureBoundary>,
+				),
+			);
+			await act(() => controller?.openFn());
+			await act(() => controller?.confirmFn());
+			expect(caughtFn).toHaveBeenCalledOnce();
+			expect(caughtFn.mock.calls[0]?.[0]).toEqual(cause);
+		} finally {
+			await act(() => root.unmount());
+		}
+	},
+);
+
+it("settles an accepted deletion after retirement and reports its unexpected Cause", async () => {
+	let settleFn: (() => void) | undefined;
+	const accepted = new Promise<void>((resolveFn) => {
+		settleFn = resolveFn;
+	});
+	const cause = Cause.combine(
+		Cause.fail(
+			new ProjectRepositoryError({
+				operation: "delete-resource",
+				message: "Rejected",
+			}),
+		),
+		Cause.die(new Error("Retired publication defect")),
+	);
+	const settledFn = vi.fn();
+	const departedFn = vi.fn(async () => undefined);
+	lower.deleteFx.mockReturnValue(
+		Effect.promise(() => accepted).pipe(
+			Effect.andThen(Effect.sync(settledFn)),
+			Effect.andThen(Effect.failCause(cause)),
+			Effect.uninterruptible,
+		),
+	);
+	let controller: useEditorResourceDeleteController.Output | undefined;
+	const Probe = () => {
+		controller = useEditorResourceDeleteController({
+			projectId: "exact.project",
+			expectedRevision: 7,
+			resourceUid: "image",
+			canDelete: true,
+			onDeletedFn: departedFn,
+		});
+		return null;
+	};
+	const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
+	const root = createRoot(document.createElement("div"));
+	let deletion: Promise<void> | undefined;
+	try {
+		await act(() => root.render(<Probe />));
+		await act(() => controller?.openFn());
+		await act(() => {
+			deletion = controller?.confirmFn();
+		});
+		await act(() => root.unmount());
+		settleFn?.();
+		await deletion;
+		expect(settledFn).toHaveBeenCalledOnce();
+		expect(departedFn).not.toHaveBeenCalled();
+		expect(diagnostic).toHaveBeenCalledExactlyOnceWith(
+			"Retired resource deletion failed.",
+			cause,
+		);
+	} finally {
+		settleFn?.();
+		await deletion;
+		await act(() => root.unmount());
+		diagnostic.mockRestore();
 	}
 });
