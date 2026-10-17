@@ -34,7 +34,7 @@ it("grants only the live account directory after admission without caller-select
 	expect(connectFn).not.toHaveBeenCalled();
 	const now = Math.floor(Date.now() / 1000);
 	expect(access.expiresAt).toBeGreaterThan(now);
-	expect(access.expiresAt).toBeLessThanOrEqual(now + 300);
+	expect(access.expiresAt).toBeLessThanOrEqual(now + 3600);
 
 	for (const mode of [
 		"none",

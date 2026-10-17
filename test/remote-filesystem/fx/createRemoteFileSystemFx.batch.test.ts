@@ -76,6 +76,7 @@ it("rejects a partial batch grant before sending any file to an unpaired URL", a
 				url: "https://storage.example.test/alice/a",
 				method: "GET",
 				prefix: "alice/",
+				expiresAt: Math.floor(Date.now() / 1000) + 300,
 			},
 		]),
 	);

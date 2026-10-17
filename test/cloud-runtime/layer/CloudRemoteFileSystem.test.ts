@@ -39,6 +39,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 			return {
 				url: target.href,
 				prefix: "alice/",
+				expiresAt: Math.floor(Date.now() / 1000) + 3600,
 				method: match(action)
 					.with("write", () => "PUT")
 					.with("remove", () => "DELETE")

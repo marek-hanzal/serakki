@@ -57,9 +57,14 @@ it.each([
 		bytes: new Uint8Array(),
 		contentType: undefined,
 	},
+	{
+		bytes: Uint8Array.of(1, 2, 3),
+		contentType: "application/octet-stream",
+	},
 ])(
 	"actual fetch supplies the signed byte length automatically and preserves literal escaped filenames ($contentType)",
 	async ({ bytes, contentType }) => {
+		const reusable = contentType === "application/octet-stream";
 		let received:
 			| {
 					readonly method: string;
@@ -119,14 +124,22 @@ it.each([
 				},
 			};
 			const fileSystem = await Effect.runPromise(createRemoteFileSystemFx(connection));
-			await Effect.runPromise(
-				fileSystem.writeFx("editor/projects/%2E%2E/artwork/%2F.avif", bytes, contentType),
-			);
+			const path = reusable
+				? "game/saves/%2Fgame/current.serasave"
+				: "editor/projects/%2E%2E/artwork/%2F.avif";
+			await Effect.runPromise(fileSystem.writeFx(path, bytes, contentType));
+			const firstUrl = received?.url;
+			const uploaded = reusable ? Uint8Array.of(4, 5, 6, 7, 8) : bytes;
+			if (reusable) await Effect.runPromise(fileSystem.writeFx(path, uploaded, contentType));
 			expect(metadata).toEqual([
 				{
 					action: "write",
-					path: "editor/projects/%2E%2E/artwork/%2F.avif",
-					size: bytes.byteLength,
+					path,
+					...(reusable
+						? {}
+						: {
+								size: bytes.byteLength,
+							}),
 					...(contentType === undefined
 						? {}
 						: {
@@ -135,26 +148,34 @@ it.each([
 				},
 			]);
 			if (received === undefined) throw new Error("Direct upload did not reach the server.");
-			expect(new Uint8Array(received.bytes)).toEqual(bytes);
-			expect(received.headers.get("content-length")).toBe(String(bytes.byteLength));
+			expect(new Uint8Array(received.bytes)).toEqual(uploaded);
+			expect(received.headers.get("content-length")).toBe(String(uploaded.byteLength));
 			expect(received.headers.get("content-type")).toBe(contentType ?? null);
 			const url = new URL(received.url, endpoint);
 			expect(url.pathname).toBe(
-				"/user-files/alice/editor/projects/%252E%252E/artwork/%252F.avif",
+				reusable
+					? "/user-files/alice/game/saves/%252Fgame/current.serasave"
+					: "/user-files/alice/editor/projects/%252E%252E/artwork/%252F.avif",
 			);
-			expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(
-				contentType === undefined
-					? "content-length;host"
-					: "content-length;content-type;host",
-			);
+			let expectedHeaders = "content-length;host";
+			if (contentType !== undefined) expectedHeaders = "content-length;content-type;host";
+			if (reusable) expectedHeaders = "content-type;host";
+			expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe(expectedHeaders);
 			expect(readSignatureFn(received.method, url, received.headers)).toBe(
 				url.searchParams.get("X-Amz-Signature"),
 			);
 			const changedHeaders = new Headers(received.headers);
-			changedHeaders.set("content-length", "5");
-			expect(readSignatureFn(received.method, url, changedHeaders)).not.toBe(
-				url.searchParams.get("X-Amz-Signature"),
-			);
+			changedHeaders.set("content-length", "17");
+			if (reusable) {
+				expect(received.url).toBe(firstUrl);
+				expect(readSignatureFn(received.method, url, changedHeaders)).toBe(
+					url.searchParams.get("X-Amz-Signature"),
+				);
+			} else {
+				expect(readSignatureFn(received.method, url, changedHeaders)).not.toBe(
+					url.searchParams.get("X-Amz-Signature"),
+				);
+			}
 		} finally {
 			client.destroy();
 			server.closeIdleConnections();

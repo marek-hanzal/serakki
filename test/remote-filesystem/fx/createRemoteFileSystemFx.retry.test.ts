@@ -40,6 +40,7 @@ effectIt.effect(
 							url: "https://storage.example.test/alice/game/saves/game/current.serasave",
 							method: "PUT",
 							prefix: "alice/",
+							expiresAt: 3600,
 						}),
 					);
 				const dataFetchFn = vi.fn<typeof fetch>(async () => new Response(null));
@@ -84,6 +85,7 @@ effectIt.effect("retries a direct file read without repeating its settled signin
 				url: "https://storage.example.test/alice/file.json",
 				method: "GET",
 				prefix: "alice/",
+				expiresAt: 3600,
 			}),
 		);
 		const dataFetchFn = vi
@@ -115,6 +117,7 @@ it.each([
 			url: "https://storage.example.test/alice/file.json",
 			method: action === "write" ? "PUT" : "DELETE",
 			prefix: "alice/",
+			expiresAt: Math.floor(Date.now() / 1000) + 300,
 		}),
 	);
 	const dataFetchFn = vi.fn<typeof fetch>(

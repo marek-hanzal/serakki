@@ -43,7 +43,7 @@ export const createUserDataCdnFx = Effect.fn("createUserDataCdnFx")(function* (p
 					}),
 				);
 			const prefix = `/${storagePrefix}`;
-			const expiresAt = Math.floor((yield* Clock.currentTimeMillis) / 1000) + 300;
+			const expiresAt = Math.floor((yield* Clock.currentTimeMillis) / 1000) + 3600;
 			// Bunny signs raw parameter values; encoding belongs only to the delivered URL.
 			const signature = createHmac("sha256", configuration.data.key)
 				.update(`${prefix}${expiresAt}token_path=${prefix}`)

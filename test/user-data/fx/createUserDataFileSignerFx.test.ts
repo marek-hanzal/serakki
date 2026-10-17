@@ -154,6 +154,66 @@ it("binds accepted upload size to the signature and rejects files above 32MiB", 
 	).toBe("Failure");
 });
 
+it("reuses exact known Game objects for an hour without binding PUT to a previous save's size", async () => {
+	const signer = await createSignerFn();
+	for (const path of [
+		"game/saves/%2Fgame/current.serasave",
+		"game/saves/game/4-hour.serasave",
+		"game/preferences/sound.music.json",
+		"game/incidents/latest/save.serasave",
+	]) {
+		const access = await Effect.runPromise(
+			signer.signFx("alice", {
+				action: "write",
+				path,
+				contentType: "application/octet-stream",
+			}),
+		);
+		const url = new URL(access.url);
+		expect(url.searchParams.get("X-Amz-Expires")).toBe("3600");
+		expect(url.searchParams.get("X-Amz-SignedHeaders")).toBe("content-type;host");
+		const signedAt = url.searchParams.get("X-Amz-Date") ?? "";
+		const instant = Date.parse(
+			signedAt.replace(
+				/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,
+				"$1-$2-$3T$4:$5:$6Z",
+			),
+		);
+		expect(access.expiresAt).toBe(instant / 1000 + 3600);
+	}
+	for (const path of [
+		"game/saves/game/custom.serasave",
+		"game/saves/game/current.serasave/extra",
+		"game/preferences/custom.json",
+		"game/incidents/other/save.serasave",
+		"editor/projects/game/current.serasave",
+	]) {
+		const access = await Effect.runPromise(
+			signer.signFx("alice", {
+				action: "write",
+				path,
+				size: 3,
+			}),
+		);
+		expect(new URL(access.url).searchParams.get("X-Amz-Expires")).toBe("300");
+		expect(new URL(access.url).searchParams.get("X-Amz-SignedHeaders")).toBe(
+			"content-length;host",
+		);
+		expect(
+			(
+				await Effect.runPromise(
+					Effect.result(
+						signer.signFx("alice", {
+							action: "write",
+							path,
+						}),
+					),
+				)
+			)._tag,
+		).toBe("Failure");
+	}
+});
+
 it("rejects paths and account identities that could escape or reinterpret the admitted directory", async () => {
 	const signer = await createSignerFn();
 	for (const path of [

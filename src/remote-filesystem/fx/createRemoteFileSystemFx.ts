@@ -1,9 +1,13 @@
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
+import type { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
+import {
+	createRemoteFileAccessFx,
+	remoteFileAccessRenewalMarginMs,
+} from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 
 /** Listing XML is an external boundary; invalid or foreign keys cannot become local paths. */
 const readListPageFx = Effect.fn("readRemoteFileListPageFx")(
@@ -64,71 +68,52 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 	dataFetchFn?: typeof fetch,
 ) {
 	const fetchFn = dataFetchFn ?? fetch;
-	const signingFetchFn = yield* createRateLimitRetryFetchFx(connection.fetchFn);
+	const { signFx, signFilesFx } = yield* createRemoteFileAccessFx(connection);
 	const readFetchFn = yield* createRateLimitRetryFetchFx(fetchFn);
-	const requestSigningFx = Effect.fn("requestRemoteFileSigningFx")(function* (
-		input: RemoteFileRequestSchema.Type | readonly RemoteFileRequestSchema.Type[],
+	const transferFx = Effect.fn("transferRemoteFileFx")(function* <A>(
+		input: RemoteFileRequestSchema.Type,
+		access: RemoteFileAccessSchema.Type,
+		readResponseFn: (response: Response) => Promise<A>,
+		body?: Uint8Array,
 	) {
-		yield* connection.readyFx;
-		return yield* Effect.tryPromise(async (signal) => {
-			const response = await signingFetchFn(`${connection.baseUrl}/my/files`, {
-				method: "POST",
-				headers: {
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify(input),
-				signal,
-			});
-			if (!response.ok) throw response;
-			const result: unknown = await response.json();
-			return result;
+		// Batch signing and the transfer queue can outlive a cache hit's remaining validity.
+		const now = yield* Clock.currentTimeMillis;
+		const currentAccess =
+			access.expiresAt * 1000 > now + remoteFileAccessRenewalMarginMs
+				? access
+				: yield* signFx(input);
+		return yield* Effect.tryPromise({
+			try: async (signal) => {
+				const sendFn =
+					input.action === "write" || input.action === "remove" ? fetchFn : readFetchFn;
+				const response = await sendFn(currentAccess.url, {
+					method: currentAccess.method,
+					credentials: "omit",
+					cache: "no-store",
+					headers:
+						input.action === "write" && input.contentType !== undefined
+							? {
+									"Content-Type": input.contentType,
+								}
+							: undefined,
+					body: body === undefined ? undefined : Uint8Array.from(body),
+					signal,
+				});
+				if (
+					!response.ok &&
+					!(
+						response.status === 404 &&
+						(input.action === "read" ||
+							input.action === "stat" ||
+							input.action === "remove")
+					)
+				)
+					throw response;
+				return readResponseFn(response);
+			},
+			catch: (cause) => cause,
 		});
 	});
-	const signFx = (input: RemoteFileRequestSchema.Type) =>
-		requestSigningFx(input).pipe(
-			Effect.flatMap((result) => Effect.try(() => RemoteFileAccessSchema.parse(result))),
-		);
-	const transferFx = Effect.fn("transferRemoteFileFx")(
-		<A>(
-			input: RemoteFileRequestSchema.Type,
-			access: RemoteFileAccessSchema.Type,
-			readResponseFn: (response: Response) => Promise<A>,
-			body?: Uint8Array,
-		) =>
-			Effect.tryPromise({
-				try: async (signal) => {
-					const sendFn =
-						input.action === "write" || input.action === "remove"
-							? fetchFn
-							: readFetchFn;
-					const response = await sendFn(access.url, {
-						method: access.method,
-						credentials: "omit",
-						cache: "no-store",
-						headers:
-							input.action === "write" && input.contentType !== undefined
-								? {
-										"Content-Type": input.contentType,
-									}
-								: undefined,
-						body: body === undefined ? undefined : Uint8Array.from(body),
-						signal,
-					});
-					if (
-						!response.ok &&
-						!(
-							response.status === 404 &&
-							(input.action === "read" ||
-								input.action === "stat" ||
-								input.action === "remove")
-						)
-					)
-						throw response;
-					return readResponseFn(response);
-				},
-				catch: (cause) => cause,
-			}),
-	);
 	const requestFx = Effect.fn("requestRemoteFileFx")(function* <A>(
 		input: RemoteFileRequestSchema.Type,
 		readResponseFn: (response: Response) => Promise<A>,
@@ -151,10 +136,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 		const results: A[] = [];
 		for (let offset = 0; offset < files.length; offset += 64) {
 			const chunk = files.slice(offset, offset + 64);
-			const raw = yield* requestSigningFx(chunk.map((file) => file.request));
-			const accesses = yield* Effect.try(() =>
-				RemoteFileAccessSchema.array().length(chunk.length).parse(raw),
-			);
+			const accesses = yield* signFilesFx(chunk.map((file) => file.request));
 			const transferred = yield* Effect.forEach(
 				chunk,
 				(file, index) =>

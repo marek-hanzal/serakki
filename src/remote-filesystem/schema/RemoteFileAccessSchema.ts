@@ -10,6 +10,7 @@ export const RemoteFileAccessSchema = z.strictObject({
 		"HEAD",
 	]),
 	prefix: z.string().min(1).endsWith("/"),
+	expiresAt: z.number().int().nonnegative(),
 });
 
 export type RemoteFileAccessSchema = typeof RemoteFileAccessSchema;

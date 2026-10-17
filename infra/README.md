@@ -191,7 +191,7 @@ The admitted account alone selects the exact
 `/<user-id>/` directory, including its trailing slash. IDs must already be one
 safe ASCII path segment; they are never normalized into another identity.
 [`UserDataCdn`](../src/user-data/service/UserDataCdn.ts) issues Bunny's native
-HMAC-SHA256 directory grant for five minutes using Effect Clock. The returned
+HMAC-SHA256 directory grant for one hour using Effect Clock. The returned
 `baseUrl` carries the directory token in its path, so ordinary relative file URLs
 retain authentication. It grants reads, never storage credentials or writes.
 
@@ -202,7 +202,9 @@ and `secretAccessKey`. There is no new copied/SOPS credential. Local preview loa
 these values from the dev Function runtime only after building; the frontend
 build and shared preview proxy inherit no storage credentials or signing keys.
 
-`POST /api/my/files` signs single operations or batches of at most 64 under the live account prefix. Its 128 KiB request body contains metadata only; direct uploads are bounded to 32 MiB and signatures include Content-Length. Raw browser S3 transfers omit cookies and app headers. GET issues a read grant; native HEAD and the explicit stat route issue HEAD grants. Public file HEAD first follows the same-origin metadata redirect described above. The browser never receives zone credentials. Provider enforcement of signed upload lengths still requires a live integration check.
+`POST /api/my/files` signs single operations or batches of at most 64 under the live account prefix. Its 128 KiB request body contains metadata only. [`isReusableGameFileRequestFn`](../src/user-data/fn/isReusableGameFileRequestFn.ts) limits one-hour grants to the five exact save slots per package, six scalar preferences, fixed latest-incident files and exact package-save listing prefixes. Reusable writes sign Content-Type when supplied but omit Content-Length; Game's local save/decoding limits retain their own owners. Other operations, including Editor, retain five-minute signatures with exact upload lengths bounded to 32 MiB. Raw browser S3 transfers omit cookies and app headers. GET issues a read grant; native HEAD and the explicit stat route issue HEAD grants. Public file HEAD first follows the same-origin metadata redirect described above. The browser never receives zone credentials. Provider enforcement of signed Editor upload lengths still requires a live integration check.
+
+The document-owned RemoteFileSystem reuses only these Game grants, with a bounded Effect cache and two-minute renewal margin against server-issued expiry. Operation, object, Content-Type and listing pagination retain exact identities. Every file transfer and listing still reaches Bunny, so checkpoint timestamps remain fresh. Ordinary warmed autosaves need no signing/admission request until a grant needs renewal. New files/operations, renewal, diagnostics and other application APIs may still invoke the Function. Blocking renewal or signing out does not revoke an already-issued grant before expiry; quotas and generic prefix write credentials are not implemented.
 
 The account prefix owns user files under the local namespaces `game/saves`,
 `game/preferences`, `game/incidents` and `editor/projects`. SQL retains account

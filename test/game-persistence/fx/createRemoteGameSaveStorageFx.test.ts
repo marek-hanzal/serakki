@@ -208,6 +208,96 @@ describe("remote game save files", () => {
 		}
 	});
 
+	it("commits current before one fresh inventory and batches only exact due checkpoints", async () => {
+		const storage = createFilesFn();
+		const directory = "game/saves/batched/";
+		const bytes = Uint8Array.of(3, 2, 1);
+		const nowMs = 1_000_000;
+		for (const file of [
+			"30-min.serasave",
+			"nested/5-min.serasave",
+			"4-hour.serasave.backup",
+		])
+			storage.files.set(`${directory}${file}`, {
+				bytes: Uint8Array.of(9),
+				modifiedAtMs: nowMs - 1,
+			});
+		const listFx = vi.fn((prefix: string) =>
+			Effect.sync(() => {
+				expect(storage.files.get(`${directory}current.serasave`)?.bytes).toEqual(bytes);
+			}).pipe(Effect.andThen(storage.fileSystem.listFx(prefix))),
+		);
+		const writeFilesFx = vi.fn(storage.fileSystem.writeFilesFx);
+		const saves = await Effect.runPromise(
+			createRemoteGameSaveStorageFx({
+				fileSystem: {
+					...storage.fileSystem,
+					listFx,
+					writeFilesFx,
+					statFx: () =>
+						Effect.die("Checkpoint lookup must use one fresh package inventory."),
+				},
+			}),
+		);
+		const key = {
+			packageId: "batched",
+		};
+		await Effect.runPromise(atFx(nowMs, saves.writeFx(key, bytes)));
+		expect(listFx).toHaveBeenCalledExactlyOnceWith(directory);
+		expect(writeFilesFx).toHaveBeenCalledExactlyOnceWith([
+			{
+				path: `${directory}5-min.serasave`,
+				bytes,
+				contentType: "application/octet-stream",
+			},
+			{
+				path: `${directory}4-hour.serasave`,
+				bytes,
+				contentType: "application/octet-stream",
+			},
+		]);
+		await Effect.runPromise(atFx(nowMs + 1, saves.writeFx(key, bytes)));
+		expect(listFx).toHaveBeenCalledTimes(2);
+		expect(writeFilesFx).toHaveBeenCalledOnce();
+		await Effect.runPromise(saves.writeFx(key, Uint8Array.of(4), "manual"));
+		await Effect.runPromise(saves.restoreFx(key, Uint8Array.of(5)));
+		expect(listFx).toHaveBeenCalledTimes(2);
+		expect(writeFilesFx).toHaveBeenCalledOnce();
+	});
+
+	it.each([
+		"current",
+		"inventory",
+	] as const)("does not start checkpoints when %s fails", async (phase) => {
+		const storage = createFilesFn();
+		const key = {
+			packageId: "failed",
+		};
+		const currentPath = "game/saves/failed/current.serasave";
+		if (phase === "current") storage.rejected.add(currentPath);
+		const listFx = vi.fn(() => Effect.fail(new Error("Inventory unavailable.")));
+		const writeFilesFx = vi.fn(storage.fileSystem.writeFilesFx);
+		const saves = await Effect.runPromise(
+			createRemoteGameSaveStorageFx({
+				fileSystem: {
+					...storage.fileSystem,
+					listFx,
+					writeFilesFx,
+				},
+			}),
+		);
+		const bytes = Uint8Array.of(7);
+		await expect(Effect.runPromise(saves.writeFx(key, bytes))).rejects.toMatchObject({
+			_tag: "GameSaveStorageError",
+			operation: "write",
+		});
+		expect(listFx).toHaveBeenCalledTimes(phase === "current" ? 0 : 1);
+		expect(storage.files.get(currentPath)?.bytes).toEqual(
+			phase === "current" ? undefined : bytes,
+		);
+		expect(writeFilesFx).not.toHaveBeenCalled();
+	});
+
 	it("keeps checkpoint cadence across fresh capabilities and retries a failed due checkpoint", async () => {
 		const storage = createFilesFn();
 		const key = {
@@ -243,24 +333,26 @@ describe("remote game save files", () => {
 		expect((await Effect.runPromise(saves.listFx(key))).slice(1)).toEqual(before.slice(1));
 	});
 
-	it("settles an admitted write before clearing the same capability", async () => {
+	it("settles the checkpoint batch before clearing all five slots in one batch", async () => {
 		const storage = createFilesFn();
 		const entered = Effect.runSync(Deferred.make<void>());
 		const release = Effect.runSync(Deferred.make<void>());
 		const removed = Effect.runSync(Deferred.make<void>());
+		const removeFilesFx = vi.fn((paths: readonly string[]) =>
+			Deferred.succeed(removed, undefined).pipe(
+				Effect.andThen(storage.fileSystem.removeFilesFx(paths)),
+			),
+		);
 		const saves = await Effect.runPromise(
 			createRemoteGameSaveStorageFx({
 				fileSystem: {
 					...storage.fileSystem,
-					writeFx: (path, bytes, contentType) =>
+					writeFilesFx: (files) =>
 						Deferred.succeed(entered, undefined).pipe(
 							Effect.andThen(Deferred.await(release)),
-							Effect.andThen(storage.fileSystem.writeFx(path, bytes, contentType)),
+							Effect.andThen(storage.fileSystem.writeFilesFx(files)),
 						),
-					removeFx: (path) =>
-						Deferred.succeed(removed, undefined).pipe(
-							Effect.andThen(storage.fileSystem.removeFx(path)),
-						),
+					removeFilesFx,
 				},
 			}),
 		);
@@ -269,12 +361,22 @@ describe("remote game save files", () => {
 		};
 		const write = Effect.runPromise(saves.writeFx(key, Uint8Array.of(1)));
 		await Effect.runPromise(Deferred.await(entered));
+		expect(storage.files.get("game/saves/settlement/current.serasave")?.bytes).toEqual(
+			Uint8Array.of(1),
+		);
 		const clear = Effect.runPromise(saves.clearFx(key));
 		expect(Option.isNone(await Effect.runPromise(Deferred.poll(removed)))).toBe(true);
 		Effect.runSync(Deferred.succeed(release, undefined));
 		await Promise.all([
 			write,
 			clear,
+		]);
+		expect(removeFilesFx).toHaveBeenCalledExactlyOnceWith([
+			"game/saves/settlement/current.serasave",
+			"game/saves/settlement/manual.serasave",
+			"game/saves/settlement/5-min.serasave",
+			"game/saves/settlement/30-min.serasave",
+			"game/saves/settlement/4-hour.serasave",
 		]);
 		expect(await Effect.runPromise(saves.readFx(key))).toBeNull();
 	});

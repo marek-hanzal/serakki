@@ -12,19 +12,19 @@ it.effect("signs one exact account directory with bounded expiry and relative-fi
 		const access = yield* cdn.issueAccessFx("alice");
 		expect(access).toEqual({
 			prefix: "/alice/",
-			expiresAt: 300,
+			expiresAt: 3600,
 			baseUrl:
-				"https://my.example.test/bcdn_token=HS256-eE5L5aC0-o0lK02eOQNtmqpDv7-6hX7hqGfQ95TUuzs&token_path=%2Falice%2F&expires=300/alice/",
+				"https://my.example.test/bcdn_token=HS256-Ua66eGp8pJjcYgfm259crQ2asGuyr12V1PThh-zUueE&token_path=%2Falice%2F&expires=3600/alice/",
 		});
 		expect(new URL("game/saves/package/current.serasave", access.baseUrl).href).toBe(
 			`${access.baseUrl}game/saves/package/current.serasave`,
 		);
 		const sibling = yield* cdn.issueAccessFx("alice-other");
 		expect(sibling.prefix).toBe("/alice-other/");
-		expect(sibling.baseUrl).not.toContain("eE5L5aC0-o0lK02eOQNtmqpDv7-6hX7hqGfQ95TUuzs");
+		expect(sibling.baseUrl).not.toContain("Ua66eGp8pJjcYgfm259crQ2asGuyr12V1PThh-zUueE");
 		yield* TestClock.adjust(1000);
 		const renewed = yield* cdn.issueAccessFx("alice");
-		expect(renewed.expiresAt).toBe(301);
+		expect(renewed.expiresAt).toBe(3601);
 		expect(renewed.baseUrl).not.toBe(access.baseUrl);
 	}),
 );

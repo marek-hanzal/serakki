@@ -39,12 +39,6 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 			);
 	const pathFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
 		Effect.try(() => `${directory}${GameSaveSlotSchema.parse(slot)}.serasave`);
-	const timestampFx = (directory: string, slot: GameSaveSlotSchema.Type) =>
-		Effect.gen(function* () {
-			const path = yield* pathFx(directory, slot);
-			const stat = yield* fileSystem.statFx(path);
-			return stat?.modifiedAtMs ?? null;
-		});
 	const replaceFx = (directory: string, slot: GameSaveSlotSchema.Type, bytes: Uint8Array) =>
 		Effect.gen(function* () {
 			const path = yield* pathFx(directory, slot);
@@ -73,23 +67,34 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 							new Error("Only current and manual save slots accept writes."),
 						);
 					const nowMs = yield* Clock.currentTimeMillis;
+					// Current must be durable before inventory or checkpoint failure rejects this save.
 					yield* replaceFx(directory, slot, bytes);
 					if (slot === "manual") return;
-					for (const checkpoint of [
-						"5-min",
-						"30-min",
-						"4-hour",
-					] as const) {
-						const savedAt = yield* timestampFx(directory, checkpoint);
-						if (
-							isGameSaveCheckpointDueFn({
-								slot: checkpoint,
-								savedAt,
-								nowMs,
-							})
-						)
-							yield* replaceFx(directory, checkpoint, bytes);
-					}
+					const files = yield* fileSystem.listFx(directory);
+					const dueCheckpoints = (
+						[
+							"5-min",
+							"30-min",
+							"4-hour",
+						] as const
+					).filter((checkpoint) =>
+						isGameSaveCheckpointDueFn({
+							slot: checkpoint,
+							savedAt:
+								files.find(
+									(file) => file.path === `${directory}${checkpoint}.serasave`,
+								)?.modifiedAtMs ?? null,
+							nowMs,
+						}),
+					);
+					if (dueCheckpoints.length === 0) return;
+					yield* fileSystem.writeFilesFx(
+						dueCheckpoints.map((checkpoint) => ({
+							path: `${directory}${checkpoint}.serasave`,
+							bytes,
+							contentType: "application/octet-stream",
+						})),
+					);
 				}),
 			),
 		restoreFx: (key, bytes) =>
@@ -109,11 +114,9 @@ export const createRemoteGameSaveStorageFx = Effect.fn("createRemoteGameSaveStor
 			),
 		clearFx: (key) =>
 			withKeyFx("clear", key, (directory) =>
-				Effect.forEach(GameSaveSlotSchema.options, (slot) =>
-					pathFx(directory, slot).pipe(
-						Effect.flatMap((path) => fileSystem.removeFx(path)),
-					),
-				).pipe(Effect.asVoid),
+				fileSystem.removeFilesFx(
+					GameSaveSlotSchema.options.map((slot) => `${directory}${slot}.serasave`),
+				),
 			),
 	} satisfies GameSaveStorage;
 });

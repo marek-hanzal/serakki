@@ -7,10 +7,11 @@ import {
 	type S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { Effect } from "effect";
+import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { readUserDataPrefixFn } from "~/user-data/fn/readUserDataPrefixFn";
+import { isReusableGameFileRequestFn } from "~/user-data/fn/isReusableGameFileRequestFn";
 import type { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 
 /** Public startup remains available without storage; signing fails before any data access. */
@@ -23,13 +24,15 @@ export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx"
 		| undefined,
 ) {
 	const signer: UserDataFileSigner = {
-		signFx: Effect.fn("signUserDataFileFx")((userId, input) =>
-			Effect.tryPromise(async () => {
+		signFx: Effect.fn("signUserDataFileFx")(function* (userId, input) {
+			const now = yield* Clock.currentTimeMillis;
+			return yield* Effect.tryPromise(async () => {
 				if (configuration === undefined)
 					throw new Error("User file storage is unavailable.");
 				const prefix = readUserDataPrefixFn(userId);
 				if (prefix === undefined) throw new Error("Invalid account storage identity.");
 				const request = RemoteFileRequestSchema.parse(input);
+				const reusable = isReusableGameFileRequestFn(request);
 				const object = {
 					Bucket: configuration.bucket,
 					Key: `${prefix}${request.path}`,
@@ -37,7 +40,8 @@ export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx"
 				if (new TextEncoder().encode(object.Key).byteLength > 1024)
 					throw new Error("Account file key exceeds the S3 byte limit.");
 				const options = {
-					expiresIn: 300,
+					expiresIn: reusable ? 3600 : 300,
+					signingDate: new Date(now),
 				};
 				const url = await match(request)
 					.with(
@@ -61,12 +65,16 @@ export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx"
 								new PutObjectCommand({
 									...object,
 									ContentType: write.contentType,
-									ContentLength: write.size,
+									ContentLength: reusable ? undefined : write.size,
 								}),
 								{
 									...options,
 									signableHeaders: new Set([
-										"content-length",
+										...(reusable
+											? []
+											: [
+													"content-length",
+												]),
 										...(write.contentType === undefined
 											? []
 											: [
@@ -124,9 +132,10 @@ export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx"
 					url,
 					method,
 					prefix,
+					expiresAt: Math.floor(now / 1000) + options.expiresIn,
 				};
-			}),
-		),
+			});
+		}),
 	};
 	return signer;
 });
