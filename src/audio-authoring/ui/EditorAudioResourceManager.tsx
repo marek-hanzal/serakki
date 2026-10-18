@@ -34,7 +34,6 @@ interface EditorAudioResourceManagerProps {
 	readonly onResourceDragStartFn?: (event: DragEvent<HTMLLIElement>, resourceUid: string) => void;
 	readonly onResourceDragEndFn?: () => void;
 	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
-	readonly resourceMutationBlocked?: boolean;
 	readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 	readonly secondaryActions?: ReactNode;
 	readonly secondaryNavigation: ReactNode;
@@ -49,7 +48,6 @@ export const EditorAudioResourceManager = ({
 	onResourceDragStartFn,
 	onResourceDragEndFn,
 	renderResourceActionFn,
-	resourceMutationBlocked = false,
 	resources,
 	secondaryActions,
 	secondaryNavigation,
@@ -94,7 +92,7 @@ export const EditorAudioResourceManager = ({
 				data-action={`import ${controller.type}`}
 				className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 				cursorIntent={controller.importPending ? "progress" : undefined}
-				disabled={controller.importPending || resourceMutationBlocked}
+				disabled={controller.importDisabled}
 				data-ui={`${dataUiPrefix}Import`}
 				onClick={controller.openFilesImportFn}
 			>
@@ -201,7 +199,7 @@ export const EditorAudioResourceManager = ({
 					accept="audio/*,.aac,.flac,.m4a,.mp3,.ogg,.opus,.wav,.webm"
 					multiple
 					data-ui={`${dataUiPrefix}ImportInput`}
-					disabled={controller.importPending || resourceMutationBlocked}
+					disabled={controller.importDisabled}
 					onChange={controller.onFilesChangeFn}
 				/>
 				<div

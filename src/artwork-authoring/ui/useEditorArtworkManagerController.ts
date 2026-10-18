@@ -2,7 +2,7 @@ import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectRe
 import { match } from "ts-pattern";
 import type { ChangeEventHandler, RefObject } from "react";
 
-import { useEditorVisualImport } from "~/resource-authoring/ui/useEditorVisualImport";
+import { useEditorResourceImport } from "~/resource-authoring/ui/useEditorResourceImport";
 import { useEditorArtworkLibrary } from "~/artwork-authoring/ui/useEditorArtworkLibrary";
 
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
@@ -38,7 +38,7 @@ export const useEditorArtworkManagerController = ({
 		filter,
 		query,
 	});
-	const resourceImport = useEditorVisualImport({
+	const resourceImport = useEditorResourceImport({
 		projectId: library.projectId,
 		type: "artwork",
 	});

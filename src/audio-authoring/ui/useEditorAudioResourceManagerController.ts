@@ -1,25 +1,21 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as Atom from "effect/reactivity/Atom";
-import { type ChangeEventHandler, type RefObject, useMemo, useRef, useState } from "react";
+import { type ChangeEventHandler, type RefObject, useMemo, useState } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
-
-import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import { useEditorResourceImport } from "~/resource-authoring/ui/useEditorResourceImport";
 
 export namespace useEditorAudioResourceManagerController {
 	export type ResourceType = "music" | "sfx";
 
 	export interface Props {
 		readonly type: ResourceType;
+		readonly isImportBlockedFn?: () => boolean;
 	}
 
 	export interface Output extends useEditorAudioPreview.Output {
 		readonly filesInputRef: RefObject<HTMLInputElement | null>;
+		readonly importDisabled: boolean;
 		readonly importError?: unknown;
 		readonly importPending: boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
@@ -35,27 +31,15 @@ export namespace useEditorAudioResourceManagerController {
 /** Owns one typed audio library and one lazily loaded Editor preview player. */
 export const useEditorAudioResourceManagerController = ({
 	type,
+	isImportBlockedFn,
 }: useEditorAudioResourceManagerController.Props): useEditorAudioResourceManagerController.Output => {
 	const project = useEditorProject();
 	const search = useEditorProjectSearch();
-	const filesInputRef = useRef<HTMLInputElement>(null);
-	// Presentation belongs to this library; admitted persistence keeps its Effect-owned lifetime.
-	const importEditorAudioAtom = useMemo(
-		() =>
-			RendererCommandRuntime.fn(({ files }: Pick<importEditorResourcesFx.Props, "files">) =>
-				importEditorResourcesFx({
-					files,
-					projectId: project.projectId,
-					type,
-				}),
-			).pipe(Atom.withLabel("EditorAudioImport"), Atom.setIdleTTL(0)),
-		[
-			project.projectId,
-			type,
-		],
-	);
-	const importResult = useAtomValue(importEditorAudioAtom);
-	const importResourcesFn = useAtomSet(importEditorAudioAtom);
+	const resourceImport = useEditorResourceImport({
+		projectId: project.projectId,
+		type,
+		isImportBlockedFn,
+	});
 	const [query, setQueryFn] = useState("");
 	const allResources = useMemo(
 		() => project.resources.filter((resource) => resource.type === type),
@@ -78,29 +62,20 @@ export const useEditorAudioResourceManagerController = ({
 			allResources,
 		],
 	);
-	const importPending = importResult.waiting;
-	const importError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(importResult));
 
 	const preview = useEditorAudioPreview({
 		resourceUids,
 		type,
 	});
-	const onFilesChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {
-		const files = Array.from(event.currentTarget.files ?? []);
-		event.currentTarget.value = "";
-		if (files.length === 0) return;
-		importResourcesFn({
-			files,
-		});
-	};
 
 	return {
 		activeResourceUid: preview.activeResourceUid,
-		filesInputRef,
-		importError,
-		importPending,
-		onFilesChangeFn,
-		openFilesImportFn: () => filesInputRef.current?.click(),
+		filesInputRef: resourceImport.filesInputRef,
+		importDisabled: resourceImport.importDisabled,
+		importError: resourceImport.importError,
+		importPending: resourceImport.importPending,
+		onFilesChangeFn: resourceImport.onFilesChangeFn,
+		openFilesImportFn: resourceImport.openFilesImportFn,
 		playbackError: preview.playbackError,
 		playbackProgress: preview.playbackProgress,
 		playing: preview.playing,

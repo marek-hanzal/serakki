@@ -15,13 +15,15 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
-export namespace useEditorVisualImport {
+export namespace useEditorResourceImport {
 	export interface Props {
 		readonly projectId: string;
-		readonly type: "artwork" | "image";
+		readonly type: ResourceTypeSchema.Type;
+		readonly isImportBlockedFn?: () => boolean;
 	}
 	export interface Output {
 		readonly filesInputRef: RefObject<HTMLInputElement | null>;
@@ -34,15 +36,17 @@ export namespace useEditorVisualImport {
 	}
 }
 
-/** Owns the visual catalog's picker lease; accepted imports retain their Effect-owned settlement. */
-export const useEditorVisualImport = ({
+/** Owns the resource catalog's picker lease; accepted imports retain their Effect-owned settlement. */
+export const useEditorResourceImport = ({
 	projectId,
 	type,
-}: useEditorVisualImport.Props): useEditorVisualImport.Output => {
+	isImportBlockedFn,
+}: useEditorResourceImport.Props): useEditorResourceImport.Output => {
 	const registry = use(RegistryContext);
 	const router = useRouter();
 	const studioEntry = useStudioEntry();
 	const navigation = useEditorShellNavigation();
+	const importBlocked = isImportBlockedFn?.() ?? false;
 	const filesInputRef = useRef<HTMLInputElement>(null);
 	// Command presentation belongs to this project visit, never to a successor library.
 	const commandAtom = useMemo(
@@ -79,6 +83,7 @@ export const useEditorVisualImport = ({
 			router,
 			studioEntry,
 			navigation.enabled,
+			importBlocked,
 		],
 	);
 	useLayoutEffect(() => {
@@ -95,12 +100,13 @@ export const useEditorVisualImport = ({
 			!owner.active ||
 			!navigation.enabled ||
 			!navigation.canNavigateFn() ||
+			isImportBlockedFn?.() ||
 			registry.get(commandAtom).waiting
 		)
 			return false;
 		const routeId = resolvePath(
 			studioEntry,
-			type === "artwork" ? "./artwork/" : "./images/",
+			`./${type === "image" ? "images" : type}/`,
 			"preserve",
 		);
 		return router
@@ -130,7 +136,7 @@ export const useEditorVisualImport = ({
 	};
 	return {
 		filesInputRef,
-		importDisabled: !navigation.enabled || result.waiting,
+		importDisabled: !navigation.enabled || importBlocked || result.waiting,
 		importPending: result.waiting,
 		importError: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
 		importedCount:

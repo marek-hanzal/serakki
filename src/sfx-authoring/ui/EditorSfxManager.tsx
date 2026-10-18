@@ -101,7 +101,6 @@ export const EditorSfxManager = createClientOnlyFn(() => {
 			sidePanel={<EditorSfxSlots controller={controller} />}
 			extraError={controller.assignmentError ?? controller.optimizeError}
 			renderResourceActionFn={renderResourceActionFn}
-			resourceMutationBlocked={controller.optimizePending}
 			resources={controller.sfx}
 			secondaryActions={
 				optimizationCapability === undefined ? null : (

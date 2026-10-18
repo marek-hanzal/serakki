@@ -11,9 +11,7 @@ beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import type * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
 import { AudioStub } from "~test/audio-authoring/ui/useEditorAudioPreview.test/AudioStub";
@@ -21,25 +19,17 @@ import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({
-	importResourcesFn: vi.fn(),
-	setCall: 0,
+vi.mock("~/resource-authoring/ui/useEditorResourceImport", () => ({
+	useEditorResourceImport: () => ({
+		filesInputRef: {
+			current: null,
+		},
+		importDisabled: false,
+		importPending: false,
+		onFilesChangeFn: () => undefined,
+		openFilesImportFn: () => undefined,
+	}),
 }));
-
-vi.mock("@effect/atom-react", async (importOriginal) => {
-	const original = await importOriginal<typeof import("@effect/atom-react")>();
-	return {
-		...original,
-		useAtomSet: () =>
-			[
-				state.importResourcesFn,
-			][state.setCall++ % 1],
-		useAtomValue: (atom: Atom.Atom<unknown>) =>
-			atom === SoundSettingsAtom
-				? original.useAtomValue(SoundSettingsAtom)
-				: AsyncResult.initial(),
-	};
-});
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => {
 	const useEditorProject = () =>
@@ -96,17 +86,10 @@ const Probe = () => {
 	controller = useEditorAudioResourceManagerController({
 		type: "sfx",
 	});
-	return (
-		<input
-			type="file"
-			onChange={controller.onFilesChangeFn}
-		/>
-	);
+	return null;
 };
 
 beforeEach(async () => {
-	state.importResourcesFn.mockReset();
-	state.setCall = 0;
 	registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -140,48 +123,10 @@ afterEach(async () => {
 });
 
 describe("useEditorAudioResourceManagerController", () => {
-	it("owns SFX import, name filtering and lazy preview", async () => {
+	it("owns SFX name filtering and lazy preview", async () => {
 		expect(controller?.resources.map(({ uid }) => uid)).toEqual([
 			"job-start",
 		]);
-
-		const file = new File(
-			[
-				new Uint8Array([
-					1,
-				]),
-			],
-			"coin.mp3",
-			{
-				type: "audio/mpeg",
-			},
-		);
-		const input = document.querySelector("input");
-		if (!(input instanceof HTMLInputElement)) throw new Error("Expected SFX file input.");
-		Object.defineProperty(input, "files", {
-			configurable: true,
-			value: [
-				file,
-			],
-		});
-		Object.defineProperty(input, "value", {
-			configurable: true,
-			writable: true,
-			value: "coin.mp3",
-		});
-		await act(async () =>
-			input.dispatchEvent(
-				new Event("change", {
-					bubbles: true,
-				}),
-			),
-		);
-		expect(state.importResourcesFn).toHaveBeenCalledWith({
-			files: [
-				file,
-			],
-		});
-		expect(input.value).toBe("");
 
 		await act(async () => controller?.togglePlaybackFn("job-start"));
 		expect(AudioStub.instances[0]?.src).toContain("resourceUid=job-start");

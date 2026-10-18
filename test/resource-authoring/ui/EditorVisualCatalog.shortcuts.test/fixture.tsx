@@ -10,7 +10,7 @@ import {
 	useParams,
 } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { act } from "react";
+import { act, type ChangeEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 
@@ -19,6 +19,9 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
+import { EditorMusicManager } from "~/music-authoring/ui/EditorMusicManager";
+import { EditorSfxManager } from "~/sfx-authoring/ui/EditorSfxManager";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { createStudioProjectIdArtworkRouteFn } from "~/editor-entry/ui/createStudioProjectIdArtworkRouteFn";
 import { createStudioProjectIdImagesRouteFn } from "~/editor-entry/ui/createStudioProjectIdImagesRouteFn";
@@ -64,13 +67,15 @@ export const createFixtureFn = async ({
 	filterLoaderFn,
 	outsideLoaderFn,
 	importGateFn,
+	optimizeGateFn,
 }: {
-	readonly family: "artwork" | "images";
+	readonly family: "artwork" | "images" | "music" | "sfx";
 	readonly initialPath?: string;
 	readonly projectLoaderFn?: (projectId: string) => Promise<void> | undefined;
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly importGateFn?: () => Promise<void>;
+	readonly optimizeGateFn?: () => Promise<void>;
 }) => {
 	const project = {
 		projectId: "visual-a",
@@ -83,7 +88,23 @@ export const createFixtureFn = async ({
 		updatedAtMs: 1,
 		revision: 1,
 		config: prepareGameConfigFn(editorTestPayload.config),
-		resources: editorTestResources,
+		resources: [
+			...editorTestResources,
+			{
+				uid: "sample-music",
+				title: "Sample music",
+				type: "music" as const,
+				size: 10,
+				version: "1",
+			},
+			{
+				uid: "sample-sfx",
+				title: "Sample SFX",
+				type: "sfx" as const,
+				size: 10,
+				version: "1",
+			},
+		],
 	};
 	const releases = [
 		"visual-a",
@@ -145,6 +166,11 @@ export const createFixtureFn = async ({
 			};
 		},
 	);
+	const replaceConfigFn = vi.fn();
+	const optimizeResourcesFn = vi.fn(async () => {
+		await optimizeGateFn?.();
+		throw new Error("Optimizer failed.");
+	});
 	vi.stubGlobal("serakki", {
 		file: {
 			readPathFn: (file: File) => `/selected/${file.name}`,
@@ -156,6 +182,9 @@ export const createFixtureFn = async ({
 			awaitIdleFn,
 			refreshProjectFn,
 			importResourcesFn,
+			replaceConfigFn,
+			optimizeResourcesFn,
+			onOptimizeResourcesProgressFn: () => () => undefined,
 			listNotesFn: async () => ({
 				type: "success",
 				value: [],
@@ -177,9 +206,11 @@ export const createFixtureFn = async ({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
 		component: () => (
-			<EditorShell>
-				<Outlet />
-			</EditorShell>
+			<ProjectResourceUrlProvider>
+				<EditorShell>
+					<Outlet />
+				</EditorShell>
+			</ProjectResourceUrlProvider>
 		),
 		loader: ({ params }) => projectLoaderFn?.(params.projectId),
 	});
@@ -213,9 +244,33 @@ export const createFixtureFn = async ({
 		}),
 		loader: ({ deps }) => filterLoaderFn?.(deps.filter),
 	});
+	const music = createRoute({
+		getParentRoute: () => editor,
+		path: "music",
+	});
+	const sfx = createRoute({
+		getParentRoute: () => editor,
+		path: "sfx",
+	});
+	const musicIndex = createRoute({
+		getParentRoute: () => music,
+		path: "/",
+		component: EditorMusicManager,
+	});
+	const sfxIndex = createRoute({
+		getParentRoute: () => sfx,
+		path: "/",
+		component: EditorSfxManager,
+	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([
+				music.addChildren([
+					musicIndex,
+				]),
+				sfx.addChildren([
+					sfxIndex,
+				]),
 				artwork.addChildren([
 					artworkIndex,
 				]),
@@ -269,6 +324,8 @@ export const createFixtureFn = async ({
 		awaitIdleFn,
 		refreshProjectFn,
 		importResourcesFn,
+		replaceConfigFn,
+		optimizeResourcesFn,
 		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
 		exitFn: () => buttonFn("EditorExit").click(),
@@ -295,4 +352,42 @@ export const createFixtureFn = async ({
 			vi.unstubAllGlobals();
 		},
 	};
+};
+
+export const selectionFn = (
+	input: HTMLInputElement,
+	files: ReadonlyArray<File> = [
+		new File(
+			[
+				"test",
+			],
+			"selected.ogg",
+			{
+				type: "audio/ogg",
+			},
+		),
+	],
+) => {
+	Object.defineProperty(input, "files", {
+		configurable: true,
+		value: files,
+	});
+	const event = new Event("change");
+	return {
+		bubbles: event.bubbles,
+		cancelable: event.cancelable,
+		currentTarget: input,
+		defaultPrevented: event.defaultPrevented,
+		eventPhase: event.eventPhase,
+		isTrusted: event.isTrusted,
+		nativeEvent: event,
+		preventDefault: () => event.preventDefault(),
+		isDefaultPrevented: () => event.defaultPrevented,
+		stopPropagation: () => event.stopPropagation(),
+		isPropagationStopped: () => false,
+		persist: () => undefined,
+		target: input,
+		timeStamp: event.timeStamp,
+		type: event.type,
+	} satisfies ChangeEvent<HTMLInputElement>;
 };

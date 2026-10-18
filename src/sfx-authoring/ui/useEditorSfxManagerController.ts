@@ -1,9 +1,9 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useMemo, useState } from "react";
+import { use, useCallback, useMemo, useState } from "react";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -53,12 +53,21 @@ export namespace useEditorSfxManagerController {
 /** Adds one-resource-per-Game-interaction assignment to the shared SFX audio library. */
 export const useEditorSfxManagerController = (): useEditorSfxManagerController.Output => {
 	const project = useEditorProject();
+	const registry = use(RegistryContext);
+	const optimizationAtom = EditorResourceOptimizationAtom(project.projectId);
+	const isImportBlockedFn = useCallback(
+		() => registry.get(optimizationAtom).kind === "optimizing",
+		[
+			registry,
+			optimizationAtom,
+		],
+	);
 	const audio = useEditorAudioResourceManagerController({
 		type: "sfx",
+		isImportBlockedFn,
 	});
 	const assignmentResult = useAtomValue(assignEditorSfxAtom);
 	const assignSfxFn = useAtomSet(assignEditorSfxAtom);
-	const optimizationAtom = EditorResourceOptimizationAtom(project.projectId);
 	const optimizationState = useAtomValue(optimizationAtom);
 	const optimizeResourcesFn = useAtomSet(optimizationAtom);
 	const [assigningEvent, setAssigningEventFn] = useState<SfxEventEnumSchema.Type>();
@@ -151,6 +160,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 		assignmentError,
 		assignmentPending,
 		filesInputRef: audio.filesInputRef,
+		importDisabled: audio.importDisabled,
 		importError: audio.importError,
 		importPending: audio.importPending,
 		onFilesChangeFn: audio.onFilesChangeFn,

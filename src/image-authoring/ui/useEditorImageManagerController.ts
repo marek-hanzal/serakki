@@ -3,7 +3,7 @@ import { type ChangeEventHandler, type RefObject, useMemo } from "react";
 
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { useEditorVisualImport } from "~/resource-authoring/ui/useEditorVisualImport";
+import { useEditorResourceImport } from "~/resource-authoring/ui/useEditorResourceImport";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
@@ -38,7 +38,7 @@ export const useEditorImageManagerController = ({
 	const project = useEditorProject();
 	const search = useEditorProjectSearch();
 	const notes = useProjectNotes(project.projectId);
-	const resourceImport = useEditorVisualImport({
+	const resourceImport = useEditorResourceImport({
 		projectId: project.projectId,
 		type: "image",
 	});

@@ -19,6 +19,10 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -127,7 +131,8 @@ export const mountFn = async (type: "music" | "sfx") => {
 		return (
 			<input
 				type="file"
-				disabled={controller.importPending}
+				ref={controller.filesInputRef}
+				disabled={controller.importDisabled}
 				onChange={controller.onFilesChangeFn}
 			/>
 		);
@@ -143,7 +148,9 @@ export const mountFn = async (type: "music" | "sfx") => {
 			return (
 				<EditorProjectProvider loaded={project}>
 					<ProjectResourceUrlProvider>
-						<Outlet />
+						<EditorShell>
+							<Outlet />
+						</EditorShell>
 					</ProjectResourceUrlProvider>
 				</EditorProjectProvider>
 			);
@@ -152,18 +159,30 @@ export const mountFn = async (type: "music" | "sfx") => {
 	const music = createRoute({
 		getParentRoute: () => projectRoute,
 		path: "music",
-		component: () => <Library type="music" />,
 	});
 	const sfx = createRoute({
 		getParentRoute: () => projectRoute,
 		path: "sfx",
+	});
+	const musicIndex = createRoute({
+		getParentRoute: () => music,
+		path: "/",
+		component: () => <Library type="music" />,
+	});
+	const sfxIndex = createRoute({
+		getParentRoute: () => sfx,
+		path: "/",
 		component: () => <Library type="sfx" />,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			projectRoute.addChildren([
-				music,
-				sfx,
+				music.addChildren([
+					musicIndex,
+				]),
+				sfx.addChildren([
+					sfxIndex,
+				]),
 			]),
 		]),
 		history: createMemoryHistory({
@@ -179,7 +198,17 @@ export const mountFn = async (type: "music" | "sfx") => {
 	await act(async () =>
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
-				<RouterProvider router={router} />
+				<TranslationTestProvider>
+					<EditorHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<HotkeysProvider>
+							<RouterProvider router={router} />
+						</HotkeysProvider>
+					</EditorHostNavigationProvider>
+				</TranslationTestProvider>
 			</RegistryContext.Provider>,
 		),
 	);
@@ -205,6 +234,7 @@ export const mountFn = async (type: "music" | "sfx") => {
 			}),
 		importFn: () =>
 			act(async () => {
+				readFn().openFilesImportFn();
 				const expectedCallCount = imports.length + 1;
 				const input = host.querySelector("input");
 				if (input === null) throw new Error("Missing import input.");

@@ -27,14 +27,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 const state = vi.hoisted(
 	(): {
-		importMusicFn: ReturnType<typeof vi.fn>;
 		playlistMusicFn: ReturnType<typeof vi.fn>;
-		setCall: number;
 		detailMusic: string | undefined;
 	} => ({
-		importMusicFn: vi.fn(),
 		playlistMusicFn: vi.fn(),
-		setCall: 0,
 		detailMusic: undefined,
 	}),
 );
@@ -43,17 +39,25 @@ vi.mock("@effect/atom-react", async (importOriginal) => {
 	const original = await importOriginal<typeof import("@effect/atom-react")>();
 	return {
 		...original,
-		useAtomSet: () =>
-			[
-				state.importMusicFn,
-				state.playlistMusicFn,
-			][state.setCall++ % 2],
+		useAtomSet: () => state.playlistMusicFn,
 		useAtomValue: (atom: Atom.Atom<unknown>) =>
 			atom === SoundSettingsAtom
 				? original.useAtomValue(SoundSettingsAtom)
 				: AsyncResult.initial(),
 	};
 });
+
+vi.mock("~/resource-authoring/ui/useEditorResourceImport", () => ({
+	useEditorResourceImport: () => ({
+		filesInputRef: {
+			current: null,
+		},
+		importDisabled: false,
+		importPending: false,
+		onFilesChangeFn: () => undefined,
+		openFilesImportFn: () => undefined,
+	}),
+}));
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => {
 	const useEditorProject = () =>
@@ -139,9 +143,7 @@ const Probe = () => {
 };
 
 beforeEach(async () => {
-	state.importMusicFn.mockReset();
 	state.playlistMusicFn.mockReset();
-	state.setCall = 0;
 	state.detailMusic = undefined;
 	registry = AtomRegistry.make({
 		scheduleTask,

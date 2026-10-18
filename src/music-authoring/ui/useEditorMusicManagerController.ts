@@ -101,6 +101,7 @@ export const useEditorMusicManagerController = (): useEditorMusicManagerControll
 	return {
 		activeResourceUid: audio.activeResourceUid,
 		filesInputRef: audio.filesInputRef,
+		importDisabled: audio.importDisabled,
 		importError: audio.importError,
 		importPending: audio.importPending,
 		music,

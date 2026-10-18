@@ -39,7 +39,6 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 
 const state = vi.hoisted(() => ({
 	assignSfxFn: vi.fn(),
-	importSfxFn: vi.fn(),
 	optimizeResourcesFn: vi.fn(),
 	setCall: 0,
 	valueCall: 0,
@@ -49,21 +48,32 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	useAtomSet: () =>
 		[
-			state.importSfxFn,
 			state.assignSfxFn,
 			state.optimizeResourcesFn,
-		][state.setCall++ % 3],
+		][state.setCall++ % 2],
 	useAtomValue: () =>
-		match(state.valueCall++ % 4)
-			.with(1, () => ({
+		match(state.valueCall++ % 3)
+			.with(0, () => ({
 				master: 100,
 				music: 10,
 				sfx: 5,
 			}))
-			.with(3, () => ({
+			.with(2, () => ({
 				kind: "idle",
 			}))
 			.otherwise(() => AsyncResult.initial()),
+}));
+
+vi.mock("~/resource-authoring/ui/useEditorResourceImport", () => ({
+	useEditorResourceImport: () => ({
+		filesInputRef: {
+			current: null,
+		},
+		importDisabled: false,
+		importPending: false,
+		onFilesChangeFn: () => undefined,
+		openFilesImportFn: () => undefined,
+	}),
 }));
 
 vi.mock("~/resource-authoring/atom/EditorResourceOptimizationAtom", () => ({
@@ -135,7 +145,6 @@ const Probe = () => {
 
 beforeEach(async () => {
 	state.assignSfxFn.mockReset();
-	state.importSfxFn.mockReset();
 	state.optimizeResourcesFn.mockReset();
 	state.setCall = 0;
 	state.valueCall = 0;
