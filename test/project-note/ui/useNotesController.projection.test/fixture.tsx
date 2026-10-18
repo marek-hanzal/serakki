@@ -40,7 +40,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-export const createFixtureFn = async () => {
+export const createFixtureFn = async (note: NoteSchema.Type = initialNote) => {
 	vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 	const registry = AtomRegistry.make({
 		scheduleTask,
@@ -56,7 +56,7 @@ export const createFixtureFn = async () => {
 	const runFn = vi.fn<useProjectNotes.Output["runFn"]>(async () => undefined);
 	const state = {
 		notes: [
-			initialNote,
+			note,
 		],
 		pending: false,
 		scoped: true,
@@ -91,7 +91,7 @@ export const createFixtureFn = async () => {
 		return controller;
 	};
 	await renderFn();
-	await act(async () => readFn().startEditFn(initialNote));
+	await act(async () => readFn().startEditFn(note));
 	return {
 		state,
 		owner,

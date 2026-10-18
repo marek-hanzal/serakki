@@ -225,3 +225,32 @@ it("retains the admitted pristine tuple through conflict confirmation after a sc
 	});
 	expect(f.readFn().editingNoteId).toBeUndefined();
 });
+
+it("releases both unlink actions after cancelling a note whose valid ID is no-edit", async () => {
+	const note = {
+		...initialNote,
+		noteId: "no-edit",
+	};
+	const f = await createFixtureFn(note);
+	await act(async () => f.readFn().cancelEditFn());
+	expect(f.readFn().editingNoteId).toBeUndefined();
+	await act(async () => f.readFn().unlinkFn(note, "water"));
+	await act(async () => f.readFn().unlinkResourceFn(note, "asset-water"));
+	expect(f.runFn).toHaveBeenCalledTimes(2);
+	expect(f.runFn).toHaveBeenNthCalledWith(1, {
+		action: "update",
+		noteId: "no-edit",
+		content: note.content,
+		itemUids: [],
+		resourceUids: note.resourceUids,
+		expectedUpdatedAtMs: 1,
+	});
+	expect(f.runFn).toHaveBeenNthCalledWith(2, {
+		action: "update",
+		noteId: "no-edit",
+		content: note.content,
+		itemUids: note.itemUids,
+		resourceUids: [],
+		expectedUpdatedAtMs: 1,
+	});
+});

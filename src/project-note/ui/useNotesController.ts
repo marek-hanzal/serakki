@@ -112,10 +112,14 @@ export const useNotesController = ({
 		newContent.length > 0 ||
 		!sameUidsFn(newItemUids, defaultItemUids) ||
 		!sameUidsFn(newResourceUids, defaultResourceUids);
+	const editingIdentity = JSON.stringify([
+		identity,
+		selectedNoteId,
+	]);
 	const canonicalEditingNote = collection.notes.find((note) => note.noteId === selectedNoteId);
 	// Only pending work needs a temporal snapshot; pristine fields otherwise read the live source.
 	const retainedNote = useEditorRetainedSource(
-		`${identity}:${selectedNoteId ?? "no-edit"}`,
+		editingIdentity,
 		pending ? undefined : canonicalEditingNote,
 	);
 	const editingNote = editDraft?.source ?? retainedNote;
@@ -158,7 +162,7 @@ export const useNotesController = ({
 		missing: scopeUnavailable || !linksAvailableFn(newItemUids, newResourceUids),
 	});
 	const editSession = useEditorDraftSession({
-		identity: `${identity}:${editingNoteId ?? "no-edit"}`,
+		identity: editingIdentity,
 		token: canonicalEditingNote?.updatedAtMs ?? editingNote?.updatedAtMs ?? 0,
 		dirty: editDirty,
 		pending,
