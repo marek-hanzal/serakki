@@ -10,7 +10,8 @@ import {
 } from "./useEditorBuildArtifactController";
 import { useEditorBuildInstallController } from "./useEditorBuildInstallController";
 import { useEditorBuildSaveController } from "./useEditorBuildSaveController";
-import { useState } from "react";
+import { use, useLayoutEffect, useMemo, useState } from "react";
+import { RegistryContext } from "@effect/atom-react";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
@@ -56,8 +57,27 @@ export namespace useEditorBuildController {
 
 /** Composes build, external save, and installation without duplicating artifact truth. */
 export const useEditorBuildController = (): useEditorBuildController.Output => {
+	const registry = use(RegistryContext);
 	const project = useEditorProject();
 	const [storedDraft, setDraftFn] = useState<VersionDraft>();
+	// Publication retires its callbacks, while dirty intent retains its original source below.
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			project,
+			registry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	const draft =
 		storedDraft?.projectId === project.projectId &&
 		formatVersionFn(storedDraft.version) !== formatVersionFn(project.version)
@@ -68,8 +88,10 @@ export const useEditorBuildController = (): useEditorBuildController.Output => {
 	const version = draft?.version ?? project.version;
 	const changeVersionFn = (
 		updateFn: (value: VersionPartsSchema.Type) => VersionPartsSchema.Type,
-	) =>
+	) => {
+		if (!owner.active) return;
 		setDraftFn((current) => {
+			if (!owner.active) return current;
 			const active = current?.projectId === project.projectId ? current : undefined;
 			const source = active?.source ?? project.version;
 			const next = updateFn(active?.version ?? project.version);
@@ -83,6 +105,7 @@ export const useEditorBuildController = (): useEditorBuildController.Output => {
 						version: next,
 					};
 		});
+	};
 	const validated = VersionPartsSchema.safeParse(version);
 	const canBuild = validated.success;
 	const artifactController = useEditorBuildArtifactController({

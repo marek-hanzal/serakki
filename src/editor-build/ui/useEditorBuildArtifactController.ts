@@ -1,6 +1,7 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { use, useLayoutEffect, useMemo } from "react";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { match, P } from "ts-pattern";
@@ -86,6 +87,7 @@ export const useEditorBuildArtifactController = ({
 	version,
 	project,
 }: useEditorBuildArtifactController.Props): useEditorBuildArtifactController.Output => {
+	const registry = use(RegistryContext);
 	const buildAtom = BuildCommandAtoms.build(project.projectId);
 	const buildResult = useAtomValue(buildAtom);
 	const runBuildFn = useAtomSet(buildAtom);
@@ -95,6 +97,27 @@ export const useEditorBuildArtifactController = ({
 	const built =
 		AsyncResult.isSuccess(buildResult) && !buildResult.waiting ? buildResult.value : undefined;
 	const replacementEpoch = useAtomValue(EditorProjectReplacementEpochAtom(project.projectId));
+	// This rendered intent can admit work only until its source or version is superseded.
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			project,
+			version,
+			canBuild,
+			replacementEpoch,
+			registry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	const artifact =
 		built?.mountedRevision === project.revision &&
 		built.mountedReplacementEpoch === replacementEpoch &&
@@ -136,7 +159,7 @@ export const useEditorBuildArtifactController = ({
 	return {
 		artifact,
 		buildFn: () => {
-			if (!canBuild) return;
+			if (!owner.active || !canBuild || registry.get(buildAtom).waiting) return;
 			runBuildFn({
 				version,
 			});
@@ -145,7 +168,7 @@ export const useEditorBuildArtifactController = ({
 		buildPending: buildResult.waiting,
 		buildStatus,
 		dismissValidationFn: () => {
-			if (artifact === undefined) return;
+			if (!owner.active || artifact === undefined) return;
 			setDismissedValidationFn({
 				contentHash: artifact.contentHash,
 				revision: artifact.revision,
