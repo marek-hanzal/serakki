@@ -1,197 +1,277 @@
 // @vitest-environment jsdom
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { Deferred, Effect } from "effect";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
-import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
+import type { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
+import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-const state = vi.hoisted(() => ({
-	game: {},
-	clearFx: vi.fn(),
-	cancelFx: vi.fn(),
-}));
-vi.mock("~/game-presentation/ui/useGameEngine", () => ({
-	useGameEngine: () => state.game,
-}));
-vi.mock("~/production-job/fx/clearItemJobQueueFx", () => ({
-	clearItemJobQueueFx: state.clearFx,
-}));
-vi.mock("~/production-job/fx/cancelItemJobFx", () => ({
-	cancelItemJobFx: state.cancelFx,
-}));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runSync: Effect.runSync,
+import { base, runtime, state, renderController } from "./useItemLineWorkController.test/fixture";
+
+it.each([
+	"clear",
+	"abort",
+] as const)(
+	"excludes duplicate and opposite commands in the same stack after %s",
+	async (first) => {
+		const ready = Effect.runSync(Deferred.make<void>());
+		const interruptedFn = vi.fn();
+		const firstFx = first === "clear" ? state.clearFx : state.cancelFx;
+		const otherFx = first === "clear" ? state.cancelFx : state.clearFx;
+		firstFx.mockReturnValue(
+			Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
+		);
+		const { readFn } = await renderController();
+		await act(async () => {
+			const output = readFn();
+			(first === "clear" ? output.clearFn : output.cancelJobFn)();
+			output.clearFn();
+			output.cancelJobFn();
+		});
+		expect(firstFx).toHaveBeenCalledTimes(1);
+		expect(otherFx).not.toHaveBeenCalled();
+		expect(interruptedFn).not.toHaveBeenCalled();
+		expect(readFn().clearDisabled).toBe(true);
+		expect(readFn().cancelJobDisabled).toBe(true);
+		await act(async () => {
+			Effect.runSync(Deferred.succeed(ready, undefined));
+		});
+		await act(async () => (first === "clear" ? readFn().cancelJobFn : readFn().clearFn)());
+		expect(otherFx).toHaveBeenCalledTimes(1);
 	},
-}));
+);
 
-it("keeps line clearing separate from exact active job cancellation across stale identities", async () => {
-	const registry = AtomRegistry.make({
-		scheduleTask,
+it("reads canonical eligibility before React catches up and keeps Clear-only Simple controls", async () => {
+	const { readFn, publishFn, renderFn } = await renderController();
+	await act(async () => readFn().cancelJobFn());
+	expect(state.cancelFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+		jobId: "first",
 	});
-	const runtime = {
-		items: [
-			{
-				id: "owner:a",
-				location: {
-					scope: "board",
+	await act(async () => {
+		const old = readFn();
+		publishFn({
+			...runtime,
+			jobs: [
+				{
+					...runtime.jobs[0]!,
+					id: "next",
 				},
-				item: {
-					ui: "default",
+			],
+			jobQueue: [],
+		});
+		old.clearFn();
+		old.cancelJobFn();
+	});
+	expect(state.clearFx).not.toHaveBeenCalled();
+	expect(state.cancelFx).toHaveBeenCalledTimes(1);
+	await act(async () => publishFn(runtime));
+	await act(async () => {
+		const old = readFn();
+		publishFn({
+			...runtime,
+			jobs: runtime.jobs.map((job) => ({
+				...job,
+				lineUid: "other",
+			})),
+			jobQueue: runtime.jobQueue.map((request) => ({
+				...request,
+				lineUid: "other",
+			})),
+		});
+		old.clearFn();
+		old.cancelJobFn();
+	});
+	expect(state.clearFx).not.toHaveBeenCalled();
+	expect(state.cancelFx).toHaveBeenCalledTimes(1);
+	await act(async () => publishFn(runtime));
+	await act(async () => {
+		const old = readFn();
+		publishFn({
+			...runtime,
+			items: [
+				{
+					id: "owner:a",
+					location: {
+						scope: "job",
+					},
 				},
-			},
-		],
-		jobs: [
-			{
-				id: "first",
-				ownerItemId: "owner:a",
-				lineUid: "line:a",
-			},
-		],
-	};
-	const pending = {
-		id: "pending",
+			],
+		});
+		old.clearFn();
+		old.cancelJobFn();
+	});
+	expect(state.clearFx).not.toHaveBeenCalled();
+	expect(state.cancelFx).toHaveBeenCalledTimes(1);
+	await act(async () => publishFn(runtime));
+	await renderFn({
+		...base,
+		jobId: undefined,
+	});
+	await act(async () => {
+		readFn().clearFn();
+		readFn().cancelJobFn();
+	});
+	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
 		lineUid: "line:a",
-	};
-	const transition = Atom.make({
-		runtime: {
-			...runtime,
-			jobQueue: [
-				pending,
-			],
-		},
 	});
+	expect(state.cancelFx).toHaveBeenCalledTimes(1);
+});
+
+it("retains exact Abort settlement and mutual admission across job, metadata and disabled changes", async () => {
+	const ready = Effect.runSync(Deferred.make<void, ItemNotOnBoardError>());
+	const interruptedFn = vi.fn();
+	state.cancelFx.mockReturnValue(
+		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
+	);
+	const { game, readFn, renderFn, publishFn } = await renderController();
+	await act(async () => readFn().cancelJobFn());
+	await act(async () =>
+		publishFn({
+			...runtime,
+			jobs: [
+				{
+					...runtime.jobs[0]!,
+					id: "next",
+				},
+			],
+		}),
+	);
 	state.game = {
-		committedTransitionAtom: transition,
-		runFx: (effect: Effect.Effect<void>) => effect,
+		...game,
 	};
-	state.clearFx.mockReturnValue(Effect.void);
-	state.cancelFx.mockReturnValue(Effect.void);
-	let output: useItemLineWorkController.Output | undefined;
-	const Probe = ({ jobId, disabled }: { jobId: string; disabled: boolean }) => {
-		output = useItemLineWorkController({
-			ownerItemId: "owner:a",
-			lineUid: "line:a",
-			jobId,
-			disabled,
-		});
-		return null;
-	};
-	const root = createRoot(document.createElement("div"));
-	const renderFn = (jobId: string, disabled = false) =>
-		act(async () =>
-			root.render(
-				<RegistryContext.Provider value={registry}>
-					<Probe
-						jobId={jobId}
-						disabled={disabled}
-					/>
-				</RegistryContext.Provider>,
+	await renderFn({
+		...base,
+		jobId: "next",
+		disabled: true,
+	});
+	await renderFn({
+		...base,
+		jobId: "next",
+	});
+	expect(readFn().clearDisabled).toBe(true);
+	expect(readFn().cancelJobDisabled).toBe(true);
+	await act(async () => {
+		readFn().clearFn();
+		readFn().cancelJobFn();
+	});
+	expect(state.clearFx).not.toHaveBeenCalled();
+	expect(state.cancelFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+		jobId: "first",
+	});
+	expect(interruptedFn).not.toHaveBeenCalled();
+	await act(async () => {
+		Effect.runSync(
+			Deferred.fail(
+				ready,
+				new ItemNotOnBoardError({
+					itemId: "owner:a",
+					location: {
+						scope: "job",
+						jobId: "first",
+						inputIndex: 0,
+					},
+				}),
 			),
 		);
-	try {
-		await renderFn("first");
-		await act(async () => output!.clearFn());
-		expect(state.clearFx).toHaveBeenLastCalledWith({
-			ownerItemId: "owner:a",
-			lineUid: "line:a",
-		});
+	});
+	expect(readFn().clearDisabled).toBe(false);
+	await act(async () => readFn().clearFn());
+	expect(state.clearFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+		lineUid: "line:a",
+	});
+	expect(interruptedFn).not.toHaveBeenCalled();
+});
 
-		await act(async () => output!.cancelJobFn());
-		expect(state.cancelFx).toHaveBeenLastCalledWith({
-			ownerItemId: "owner:a",
-			jobId: "first",
-		});
-		await act(async () =>
-			registry.set(transition, {
-				runtime: {
-					...runtime,
-					jobQueue: [
-						pending,
-					],
-					jobs: [
-						{
-							id: "next",
-							ownerItemId: "owner:a",
-							lineUid: "line:a",
-						},
-					],
-				},
-			}),
-		);
-		expect(output!.cancelJobDisabled).toBe(true);
-		await act(async () => output!.cancelJobFn());
-		expect(state.cancelFx).toHaveBeenCalledTimes(1);
-		await act(async () => output!.clearFn());
-		expect(state.clearFx).toHaveBeenCalledTimes(2);
-		await renderFn("next", true);
-		await act(async () => output!.clearFn());
-		expect(state.clearFx).toHaveBeenCalledTimes(2);
-		await act(async () => output!.cancelJobFn());
-		expect(state.cancelFx).toHaveBeenCalledTimes(1);
-		await renderFn("next");
-		await act(async () => output!.cancelJobFn());
-		expect(state.cancelFx).toHaveBeenLastCalledWith({
-			ownerItemId: "owner:a",
+it("retires stored callbacks on owner, line, job, disabled and session replacement and unmount", async () => {
+	const { game, createGameFn, readFn, renderFn, unmountFn } = await renderController();
+	const retired: useItemLineWorkController.Output[] = [];
+	for (const props of [
+		{
+			...base,
+			ownerItemId: "owner:b",
+		},
+		{
+			...base,
+			lineUid: "line:b",
+		},
+		{
+			...base,
 			jobId: "next",
-		});
-		await act(async () =>
-			registry.set(transition, {
-				runtime: {
-					...runtime,
-					jobs: [
-						{
-							id: "next",
-							ownerItemId: "owner:a",
-							lineUid: "other",
-						},
-					],
-					jobQueue: [
-						{
-							...pending,
-							lineUid: "other",
-						},
-					],
-				},
-			}),
-		);
-		expect(output!.cancelJobDisabled).toBe(true);
-		expect(output!.clearDisabled).toBe(true);
-		await act(async () => {
-			output!.clearFn();
-			output!.cancelJobFn();
-		});
-		expect(state.clearFx).toHaveBeenCalledTimes(2);
-		expect(state.cancelFx).toHaveBeenCalledTimes(2);
-		await renderFn("first");
-		await act(async () =>
-			registry.set(transition, {
-				runtime: {
-					...runtime,
-					jobQueue: [
-						pending,
-					],
-				},
-			}),
-		);
-		state.clearFx.mockReturnValueOnce(Effect.never);
-		await act(async () => output!.clearFn());
-		expect(output!.clearDisabled).toBe(true);
-		expect(output!.cancelJobDisabled).toBe(true);
-		await act(async () => {
-			output!.clearFn();
-			output!.cancelJobFn();
-		});
-		expect(state.clearFx).toHaveBeenCalledTimes(3);
-		expect(state.cancelFx).toHaveBeenCalledTimes(2);
-	} finally {
-		await act(async () => root.unmount());
-		registry.dispose();
+		},
+		{
+			...base,
+			disabled: true,
+		},
+		{
+			...base,
+			ownerItemId: undefined,
+		},
+		base,
+	]) {
+		retired.push(readFn());
+		await renderFn(props);
 	}
+	retired.push(readFn());
+	state.game = createGameFn();
+	await renderFn();
+	game.getSnapshotFn.mockClear().mockImplementation(() => {
+		throw new Error("Disposed Game read");
+	});
+	await act(async () => {
+		for (const old of retired) {
+			old.clearFn();
+			old.cancelJobFn();
+		}
+	});
+	expect(game.getSnapshotFn).not.toHaveBeenCalled();
+	expect(state.clearFx).not.toHaveBeenCalled();
+	expect(state.cancelFx).not.toHaveBeenCalled();
+	await act(async () => readFn().clearFn());
+	expect(state.clearFx).toHaveBeenCalledTimes(1);
+	const last = readFn();
+	await unmountFn();
+	await act(async () => {
+		last.clearFn();
+		last.cancelJobFn();
+	});
+	expect(state.clearFx).toHaveBeenCalledTimes(1);
+	expect(state.cancelFx).not.toHaveBeenCalled();
+});
+
+it("does not let late old-session settlement unlock a successor command", async () => {
+	const oldReady = Effect.runSync(Deferred.make<void>());
+	const newReady = Effect.runSync(Deferred.make<void>());
+	const settledFn = vi.fn();
+	state.cancelFx.mockReturnValueOnce(
+		Deferred.await(oldReady).pipe(
+			Effect.tap(() => Effect.sync(settledFn)),
+			Effect.uninterruptible,
+		),
+	);
+	state.clearFx.mockReturnValueOnce(Deferred.await(newReady));
+	const { createGameFn, readFn, renderFn } = await renderController();
+	await act(async () => readFn().cancelJobFn());
+	state.game = createGameFn();
+	await renderFn();
+	await act(async () => readFn().clearFn());
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(oldReady, undefined));
+	});
+	expect(settledFn).toHaveBeenCalledTimes(1);
+	expect(readFn().clearDisabled).toBe(true);
+	expect(readFn().cancelJobDisabled).toBe(true);
+	await act(async () => {
+		readFn().cancelJobFn();
+		readFn().clearFn();
+	});
+	expect(state.cancelFx).toHaveBeenCalledTimes(1);
+	expect(state.clearFx).toHaveBeenCalledTimes(1);
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(newReady, undefined));
+	});
+	expect(readFn().clearDisabled).toBe(false);
 });

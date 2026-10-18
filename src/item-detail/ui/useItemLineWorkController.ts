@@ -1,7 +1,8 @@
-import { useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect, Equal } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useMemo } from "react";
+import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
+import { match } from "ts-pattern";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
@@ -26,6 +27,16 @@ export namespace useItemLineWorkController {
 	}
 }
 
+type WorkCommand =
+	| {
+			readonly type: "clear";
+			readonly target: clearItemJobQueueFx.Props;
+	  }
+	| {
+			readonly type: "abort";
+			readonly target: cancelItemJobFx.Props;
+	  };
+
 /** Clears one line's pending work and cancels only the displayed active job identity. */
 export const useItemLineWorkController = ({
 	ownerItemId,
@@ -34,6 +45,7 @@ export const useItemLineWorkController = ({
 	disabled,
 }: useItemLineWorkController.Props): useItemLineWorkController.Output => {
 	const game = useGameEngine();
+	const registry = useContext(RegistryContext);
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const owner = runtime.items.find((item) => item.id === ownerItemId);
@@ -58,44 +70,83 @@ export const useItemLineWorkController = ({
 	);
 	const state = useRuntimeSelector(game, selectorFn, Equal.equals);
 	const commandAtom = useMemo(
-		() => Atom.fn((props: cancelItemJobFx.Props) => game.runFx(cancelItemJobFx(props))),
+		() =>
+			Atom.fn((command: WorkCommand) =>
+				game.runFx(
+					match(command)
+						.with(
+							{
+								type: "clear",
+							},
+							({ target }) => clearItemJobQueueFx(target).pipe(Effect.asVoid),
+						)
+						.with(
+							{
+								type: "abort",
+							},
+							({ target }) => cancelItemJobFx(target).pipe(Effect.asVoid),
+						)
+						.exhaustive(),
+				),
+			),
 		[
-			game,
+			game.committedTransitionAtom,
 			ownerItemId,
 			lineUid,
-			jobId,
 		],
 	);
-	const [result, cancelJobFn] = useAtom(commandAtom);
+	const [result, submitFn] = useAtom(commandAtom);
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
-	const clearAtom = useMemo(
-		() => Atom.fn((props: clearItemJobQueueFx.Props) => game.runFx(clearItemJobQueueFx(props))),
+	// Retiring a displayed job's callbacks must not retire an accepted line command's settlement.
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
 		[
-			game,
-			ownerItemId,
-			lineUid,
+			commandAtom,
+			jobId,
+			disabled,
 		],
 	);
-	const [clearResult, clearQueueFn] = useAtom(clearAtom);
-	Effect.runSync(readSettledAsyncResultErrorFx(clearResult));
-	const unavailable = disabled || !state.controllable || result.waiting || clearResult.waiting;
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
+	const unavailable = disabled || !state.controllable || result.waiting;
 	const clearDisabled = unavailable || !state.queued;
 	const cancelJobDisabled = unavailable || !state.present;
 	return {
 		clearDisabled,
 		cancelJobDisabled,
 		clearFn: () => {
-			if (clearDisabled || ownerItemId === undefined) return;
-			clearQueueFn({
-				ownerItemId,
-				lineUid,
+			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (registry.get(commandAtom).waiting) return;
+			const current = selectorFn(game.getSnapshotFn());
+			if (!current.controllable || !current.queued) return;
+			submitFn({
+				type: "clear",
+				target: {
+					ownerItemId,
+					lineUid,
+				},
 			});
 		},
 		cancelJobFn: () => {
-			if (cancelJobDisabled || ownerItemId === undefined || jobId === undefined) return;
-			cancelJobFn({
-				ownerItemId,
-				jobId,
+			if (!admission.active || disabled || ownerItemId === undefined || jobId === undefined)
+				return;
+			if (registry.get(commandAtom).waiting) return;
+			const current = selectorFn(game.getSnapshotFn());
+			if (!current.controllable || !current.present) return;
+			submitFn({
+				type: "abort",
+				target: {
+					ownerItemId,
+					jobId,
+				},
 			});
 		},
 	};
