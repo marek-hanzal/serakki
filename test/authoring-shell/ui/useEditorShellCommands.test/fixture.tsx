@@ -123,6 +123,7 @@ export const renderFn = async ({
 		onDiscardFn();
 		dirty = false;
 	});
+	let commands: useEditorShellCommands.Output | undefined;
 	const Probe = () => {
 		const { projectId } = projectRoute.useParams();
 		useEditorUnsavedChangesRegistration({
@@ -133,7 +134,7 @@ export const renderFn = async ({
 			ownsRouteFn: () => false,
 			saveFn,
 		});
-		const commands = useEditorShellCommands({
+		commands = useEditorShellCommands({
 			projectId,
 		});
 		return createElement("button", {
@@ -210,6 +211,10 @@ export const renderFn = async ({
 	if (button === null) throw new Error("Missing shell exit probe.");
 	return {
 		button,
+		readCommandsFn: () => {
+			if (commands === undefined) throw new Error("Missing shell commands.");
+			return commands;
+		},
 		router,
 		discardFn,
 		saveFn,

@@ -2,7 +2,8 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { useAtomSet } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
@@ -49,19 +50,32 @@ export const useEditorShellCommands = ({
 	const waitForProjectWritesFn = useAtomSet(waitForEditorProjectWritesCommandAtom, {
 		mode: "promise",
 	});
-	const [exitPending, setExitPendingFn] = useState(false);
-	const lifetimeRef = useRef<AbortController | undefined>(undefined);
-	// Retirement revokes this shell's handoff without canceling the accepted writes it joins.
-	useLayoutEffect(() => {
-		const lifetime = new AbortController();
-		lifetimeRef.current = lifetime;
-		setExitPendingFn(false);
-		return () => lifetime.abort();
+	const lifetime = useMemo(() => {
+		const pending = AtomRef.make(false);
+		return {
+			pending,
+			signal: AbortSignal.abort(),
+			readPendingFn: () => pending.value,
+			subscribePendingFn: (notifyFn: () => void) => pending.subscribe(notifyFn),
+		};
 	}, [
 		projectId,
 		owner,
 		hostNavigation,
 	]);
+	// One visit owns synchronous admission and its UI projection; retirement only revokes handoff.
+	useLayoutEffect(() => {
+		const controller = new AbortController();
+		lifetime.signal = controller.signal;
+		return () => controller.abort();
+	}, [
+		lifetime,
+	]);
+	const exitPending = useSyncExternalStore(
+		lifetime.subscribePendingFn,
+		lifetime.readPendingFn,
+		lifetime.readPendingFn,
+	);
 	const refresh = useEditorProjectRefreshController({
 		blocked: exitPending,
 		projectId,
@@ -69,10 +83,11 @@ export const useEditorShellCommands = ({
 
 	const closeFn = useCallback(
 		async (reason: "exit" | "back") => {
-			const signal = lifetimeRef.current?.signal;
-			if (signal === undefined || signal.aborted) return;
-			if (exitPending || refresh.pending || writeAdmission.isNavigationBlockedFn()) return;
-			setExitPendingFn(true);
+			const signal = lifetime.signal;
+			if (signal.aborted) return;
+			if (lifetime.pending.value || refresh.pending || writeAdmission.isNavigationBlockedFn())
+				return;
+			lifetime.pending.set(true);
 			try {
 				if (!(await owner.requestLeaveFn()) || signal.aborted) return;
 				while (true) {
@@ -89,11 +104,11 @@ export const useEditorShellCommands = ({
 			} catch {
 				// A failed write wait or host leave keeps the Editor available for another attempt.
 			} finally {
-				if (!signal.aborted) setExitPendingFn(false);
+				if (!signal.aborted) lifetime.pending.set(false);
 			}
 		},
 		[
-			exitPending,
+			lifetime,
 			refresh.pending,
 			writeAdmission,
 			owner,
