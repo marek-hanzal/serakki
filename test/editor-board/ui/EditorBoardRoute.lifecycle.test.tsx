@@ -7,6 +7,7 @@ import { act, useLayoutEffect, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
+import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
@@ -50,18 +51,17 @@ vi.mock("~/authoring-shell/ui/EditorSectionPage", () => ({
 vi.mock("~/editor-board/ui/EditorBoardToolbar", () => ({
 	EditorBoardToolbar: () => null,
 }));
-vi.mock("~/game-shell/ui/PlayableGameResources", () => ({
-	PlayableGameResources: ({ children }: PropsWithChildren) => (
-		<GameAudioContext.Provider
-			value={{
-				playSfxEventFn: () => undefined,
-				requestDetailMusicFn: () => undefined,
-			}}
-		>
-			{children}
-		</GameAudioContext.Provider>
-	),
-}));
+vi.mock("~/game-shell/ui/PlayableGameResources", () => {
+	const control = {
+		playSfxEventFn: () => undefined,
+		requestDetailMusicFn: () => undefined,
+	};
+	return {
+		PlayableGameResources: ({ children }: PropsWithChildren) => (
+			<GameAudioContext.Provider value={control}>{children}</GameAudioContext.Provider>
+		),
+	};
+});
 vi.mock("~/game-shell/ui/GameShell", async () => {
 	const { ItemDetailProvider } = await import("~/item-detail-frame/ui/ItemDetailProvider");
 	const { useGameEngine } = await import("~/game-presentation/ui/useGameEngine");
@@ -101,8 +101,25 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 		),
 	);
 	await Effect.runPromise(owner.syncFx(project));
+	await Effect.runPromise(owner.setModeFx("manual"));
 	const first = Effect.runSync(SubscriptionRef.get(owner.state));
 	if (first.type !== "ready") throw new Error("Initial Board is missing.");
+	const templateUid = project.config.start.spaces[0]?.templateUid;
+	if (templateUid === undefined) throw new Error("Initial Board template is missing.");
+	await Effect.runPromise(
+		first.resource.game.runFx(
+			applyBoardTemplateFx({
+				templateUid,
+			}),
+		),
+	);
+	expect(first.resource.game.getTransitionSnapshotFn().events).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				type: "board:template-applied",
+			}),
+		]),
+	);
 	const firstItem = first.resource.game.getSnapshotFn().items[0];
 	if (firstItem === undefined) throw new Error("Initial Board item is missing.");
 	const registry = AtomRegistry.make({
@@ -161,8 +178,29 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 			},
 		});
 		await act(async () => {
+			await Effect.runPromise(
+				advanced.resource.game.runFx(
+					applyBoardTemplateFx({
+						templateUid,
+					}),
+				),
+			);
+		});
+		expect(readControlFn().state).toMatchObject({
+			phase: "exiting",
+			restoreFocus: false,
+			exitDelayMs: 360,
+		});
+		const closing = Effect.runPromise(
+			readControlFn().closeFx({
+				exitDelayMs: 360,
+				restoreFocus: false,
+			}),
+		);
+		await act(async () => {
 			await Effect.runPromise(owner.resetFx(project, advanced.resource.game));
 		});
+		await closing;
 		const reset = Effect.runSync(SubscriptionRef.get(owner.state));
 		if (reset.type !== "ready") throw new Error("Reset Board is missing.");
 		expect(reset.resource.game.diagnosticSessionId).not.toBe(

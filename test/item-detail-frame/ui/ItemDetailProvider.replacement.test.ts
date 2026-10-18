@@ -25,6 +25,12 @@ const renderObservedDetail = async () => {
 		getSnapshotFn: () => runtime,
 		subscribeTransitionsFn: (listenerFn) => {
 			listeners.add(listenerFn);
+			listenerFn({
+				sequence: 0,
+				previousRuntime: null,
+				runtime,
+				events: [],
+			});
 			return () => listeners.delete(listenerFn);
 		},
 	});

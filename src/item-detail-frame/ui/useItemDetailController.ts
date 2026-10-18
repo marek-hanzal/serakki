@@ -50,6 +50,7 @@ export const useItemDetailController = ({
 	const owner = useMemo(
 		() => ({
 			controller: RendererRuntime.runSync(createItemDetailControllerFx()),
+			subscribeTransitionsFn: game.subscribeTransitionsFn,
 			active: false,
 		}),
 		[
@@ -158,10 +159,15 @@ export const useItemDetailController = ({
 	]);
 	useLayoutEffect(() => {
 		let active = true;
-		let observedSpace = game.getSnapshotFn().currentSpace;
-		const unsubscribeFn = game.subscribeTransitionsFn((transition) => {
+		let observedSpace: number | undefined;
+		const unsubscribeFn = owner.subscribeTransitionsFn((transition) => {
 			if (!active || !owner.active) return;
 			const nextSpace = transition.runtime.currentSpace;
+			if (observedSpace === undefined) {
+				// The atomically captured replay seeds this listener; its events are historical.
+				observedSpace = nextSpace;
+				return;
+			}
 			const spaceChanged = nextSpace !== observedSpace;
 			observedSpace = nextSpace;
 			const currentBoardReset = transition.events.some(
@@ -199,7 +205,6 @@ export const useItemDetailController = ({
 			unsubscribeFn();
 		};
 	}, [
-		game,
 		controller,
 		owner,
 		closeFn,
