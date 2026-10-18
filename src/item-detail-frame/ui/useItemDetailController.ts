@@ -1,8 +1,9 @@
 import { useAtom } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { resolveItemDetailTargetFn } from "~/item-detail-read/fn/resolveItemDetailTargetFn";
 import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
@@ -28,6 +29,7 @@ const boardChangeDetailExitDelayMs = 360;
 export namespace useItemDetailController {
 	export interface Props {
 		readonly game: GameEngine;
+		readonly gameMenu?: GameMenuControl;
 	}
 
 	export interface Output {
@@ -41,12 +43,50 @@ export namespace useItemDetailController {
  */
 export const useItemDetailController = ({
 	game,
+	gameMenu,
 }: useItemDetailController.Props): useItemDetailController.Output => {
 	const { playSfxEventFn } = useGameAudioControl();
-	const [controller] = useState(() => RendererRuntime.runSync(createItemDetailControllerFx()));
+	// Editor metadata changes replace the Game wrapper while retaining this exact session's Atom.
+	const owner = useMemo(
+		() => ({
+			controller: RendererRuntime.runSync(createItemDetailControllerFx()),
+			active: false,
+		}),
+		[
+			game.committedTransitionAtom,
+		],
+	);
+	const { controller } = owner;
+	const readMenuPhaseFn = gameMenu?.readPhaseFn;
+	const subscribeMenuFn = gameMenu?.subscribeFn;
+	const isCurrentFn = useCallback(
+		() => owner.active,
+		[
+			owner,
+		],
+	);
+	const canOpenFn = useCallback(
+		() => owner.active && (readMenuPhaseFn === undefined || readMenuPhaseFn() === "closed"),
+		[
+			owner,
+			readMenuPhaseFn,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			// Retire every retained capability before settling this exact Game's close waiters.
+			owner.active = false;
+			RendererRuntime.runSync(controller.resetFx);
+		};
+	}, [
+		owner,
+		controller,
+	]);
 	const openTargetFx = useCallback(
 		(target: ItemDetailTarget) =>
 			Effect.gen(function* () {
+				if (!canOpenFn()) return false;
 				const phase = controller.getSnapshotFn().phase;
 				const opened = yield* controller.openTargetFx(target);
 				if (opened && (phase === "closed" || phase === "exiting")) {
@@ -56,12 +96,14 @@ export const useItemDetailController = ({
 			}),
 		[
 			controller,
+			canOpenFn,
 			playSfxEventFn,
 		],
 	);
 	const closeFx = useCallback(
 		(props?: CloseItemDetailProps) =>
 			Effect.suspend(() => {
+				if (!owner.active) return Effect.void;
 				const phase = controller.getSnapshotFn().phase;
 				if (phase !== "closed" && phase !== "exiting") {
 					playSfxEventFn(PresentationSfxEventEnumSchema.enum.ItemDetailClosed);
@@ -70,6 +112,7 @@ export const useItemDetailController = ({
 			}),
 		[
 			controller,
+			owner,
 			playSfxEventFn,
 		],
 	);
@@ -84,9 +127,34 @@ export const useItemDetailController = ({
 	);
 	const [closeResult, closeFn] = useAtom(closeAtom);
 	RendererRuntime.runSync(readSettledAsyncResultErrorFx(closeResult));
-	useEffect(() => {
+	useLayoutEffect(() => {
+		if (subscribeMenuFn === undefined || readMenuPhaseFn === undefined) return;
+		const preemptFn = () => {
+			if (
+				!owner.active ||
+				readMenuPhaseFn() === "closed" ||
+				controller.getSnapshotFn().phase === "closed"
+			)
+				return;
+			closeFn({
+				restoreFocus: false,
+			});
+		};
+		const unsubscribeFn = subscribeMenuFn(preemptFn);
+		preemptFn();
+		return unsubscribeFn;
+	}, [
+		controller,
+		owner,
+		readMenuPhaseFn,
+		subscribeMenuFn,
+		closeFn,
+	]);
+	useLayoutEffect(() => {
+		let active = true;
 		let observedSpace = game.getSnapshotFn().currentSpace;
-		return game.subscribeTransitionsFn((transition) => {
+		const unsubscribeFn = game.subscribeTransitionsFn((transition) => {
+			if (!active || !owner.active) return;
 			const nextSpace = transition.runtime.currentSpace;
 			const spaceChanged = nextSpace !== observedSpace;
 			observedSpace = nextSpace;
@@ -120,9 +188,14 @@ export const useItemDetailController = ({
 				}),
 			);
 		});
+		return () => {
+			active = false;
+			unsubscribeFn();
+		};
 	}, [
 		game,
 		controller,
+		owner,
 		closeFn,
 	]);
 	const snapshot = useSyncExternalStore(
@@ -135,6 +208,7 @@ export const useItemDetailController = ({
 	const openItemDetailFx = useCallback(
 		({ itemId, origin = null }: OpenItemDetailProps) =>
 			Effect.suspend(() => {
+				if (!canOpenFn()) return Effect.succeed(false);
 				const runtime = game.getSnapshotFn();
 				const resolved = resolveItemDetailTargetFn({
 					itemId,
@@ -149,6 +223,8 @@ export const useItemDetailController = ({
 			}),
 		[
 			game,
+			canOpenFn,
+			controller,
 			openTargetFx,
 		],
 	);
@@ -156,6 +232,7 @@ export const useItemDetailController = ({
 	const openItemDefinitionDetailFx = useCallback(
 		({ itemUid, origin = null }: OpenItemDefinitionDetailProps) =>
 			Effect.suspend(() => {
+				if (!canOpenFn()) return Effect.succeed(false);
 				const item = game.config.itemById.get(itemUid);
 				if (item === undefined) return Effect.succeed(false);
 				return openTargetFx({
@@ -166,12 +243,15 @@ export const useItemDetailController = ({
 			}),
 		[
 			game,
+			canOpenFn,
+			controller,
 			openTargetFx,
 		],
 	);
 
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
+			if (!owner.active) return;
 			const current = controller.getSnapshotFn();
 			if (event.key !== "Escape" || current.phase === "closed") return;
 			event.preventDefault();
@@ -184,32 +264,48 @@ export const useItemDetailController = ({
 		return () => window.removeEventListener("keydown", onKeyDownFn, true);
 	}, [
 		controller,
+		owner,
 		closeFn,
 	]);
 
-	useEffect(
-		() => () => {
-			RendererRuntime.runSync(controller.resetFx);
-		},
+	const completeEnterFx = useCallback(
+		(generation: number) =>
+			Effect.suspend(() =>
+				owner.active ? controller.completeEnterFx(generation) : Effect.void,
+			),
 		[
+			owner,
+			controller,
+		],
+	);
+	const completeExitFx = useCallback(
+		(generation: number) =>
+			Effect.suspend(() =>
+				owner.active ? controller.completeExitFx(generation) : Effect.void,
+			),
+		[
+			owner,
 			controller,
 		],
 	);
 
 	const control = useMemo<ItemDetailControl>(
 		() => ({
+			isCurrentFn,
 			state: snapshot,
 			openItemDetailFx,
 			openItemDefinitionDetailFx,
 			closeAtom,
 			closeFx,
-			completeEnterFx: controller.completeEnterFx,
-			completeExitFx: controller.completeExitFx,
+			completeEnterFx,
+			completeExitFx,
 		}),
 		[
 			closeAtom,
 			closeFx,
-			controller,
+			isCurrentFn,
+			completeEnterFx,
+			completeExitFx,
 			openItemDefinitionDetailFx,
 			openItemDetailFx,
 			snapshot,

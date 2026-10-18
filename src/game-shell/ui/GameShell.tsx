@@ -1,12 +1,10 @@
-import { type PropsWithChildren, type ReactNode, useEffect } from "react";
+import { type PropsWithChildren, type ReactNode } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { usePackageGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
-import { useCloseItemDetail } from "~/item-detail-frame/ui/useCloseItemDetail";
-import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { ItemDetailModal } from "~/item-detail/ui/ItemDetailModal";
 import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
 import { RouteBackdrop } from "~/application-shell/ui/RouteBackdrop";
@@ -18,30 +16,6 @@ type GameShellRoutePresentation = "embedded" | "embedded-transition" | "fullscre
 
 const gameBoardViewTransitionName = "serakki-game-board";
 const editorGameBoardViewTransitionName = "serakki-editor-game-board";
-
-/** Keeps the shell's higher overlay from competing with its owned Item Detail. */
-const ItemDetailOverlayPrecedence = () => {
-	const gameMenu = useGameMenuControl();
-	const itemDetail = useItemDetailControl();
-	const closeItemDetailFn = useCloseItemDetail();
-	useEffect(() => {
-		if (
-			gameMenu.phase === "closed" ||
-			gameMenu.phase === "exiting" ||
-			itemDetail.state.phase === "closed"
-		) {
-			return;
-		}
-		closeItemDetailFn({
-			restoreFocus: false,
-		});
-	}, [
-		closeItemDetailFn,
-		gameMenu.phase,
-		itemDetail.state.phase,
-	]);
-	return null;
-};
 
 const GameSceneBackdrop = ({
 	routePresentation,
@@ -100,11 +74,14 @@ const GameShellLayers = ({
 	readonly menu?: ReactNode;
 	readonly routePresentation: GameShellRoutePresentation;
 }>) => {
+	const gameMenu = useGameMenuControl();
 	return (
 		<>
-			<ItemDetailProvider game={game}>
+			<ItemDetailProvider
+				game={game}
+				gameMenu={gameMenu}
+			>
 				<PixiGameProvider>
-					<ItemDetailOverlayPrecedence />
 					<GameTileScene routePresentation={routePresentation}>{children}</GameTileScene>
 					<ItemDetailModal />
 				</PixiGameProvider>

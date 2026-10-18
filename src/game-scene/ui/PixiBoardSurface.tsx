@@ -1,7 +1,7 @@
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { useAtom } from "@effect/atom-react";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect } from "react";
 
 import { useTileCommands } from "~/tile-interaction/ui/useTileCommands";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
@@ -39,19 +39,11 @@ export const PixiBoardSurface = ({
 		],
 	);
 	const { runDropFn } = useTileCommands(game);
-	const itemDetail = useItemDetailControl();
+	const { openItemDetailFx } = useItemDetailControl();
 	const { textures } = usePixiGameRuntime();
 	const [enqueueLineState, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
-	const controlsRef = useRef({
-		itemDetail,
-	});
-	controlsRef.current = {
-		itemDetail,
-	};
-
 	const activateFn = useCallback(
 		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
-			const { itemDetail: currentItemDetail } = controlsRef.current;
 			if (
 				intent !== "detail" &&
 				item.location.scope === "board" &&
@@ -65,7 +57,7 @@ export const PixiBoardSurface = ({
 				return;
 			}
 			RendererRuntime.runSync(
-				currentItemDetail.openItemDetailFx({
+				openItemDetailFx({
 					itemId: item.id,
 					origin,
 				}),
@@ -73,6 +65,7 @@ export const PixiBoardSurface = ({
 		},
 		[
 			enqueueLineFn,
+			openItemDetailFx,
 		],
 	);
 

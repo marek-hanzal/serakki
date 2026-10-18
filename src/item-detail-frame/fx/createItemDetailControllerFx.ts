@@ -210,7 +210,6 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 		resetFx: Effect.gen(function* () {
 			yield* resolveExitCompletionFx();
 			state = closedState;
-			nextGeneration = 0;
 		}),
 	};
 });

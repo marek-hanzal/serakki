@@ -2,7 +2,7 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { act, createElement, useEffect } from "react";
+import { act, createElement, type ReactNode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
@@ -69,13 +69,13 @@ const Probe = ({ onControl }: { readonly onControl: (control: ItemDetailControl)
 	return null;
 };
 
-export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
+const createGameFn = async () => {
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(testGameDirectoryConfig),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
-	const providerGame = Effect.runSync(
+	return Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
 			config: prepareGameConfigFn(testGameDirectoryConfig),
@@ -83,6 +83,13 @@ export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
 			getResourceUrlFn: (id: string) => id,
 		}),
 	).game;
+};
+
+export const renderProvider = async (
+	initialGame: Partial<GameEngine> = {},
+	children?: ReactNode,
+) => {
+	const providerGame = await createGameFn();
 	let control: ItemDetailControl | undefined;
 	const playSfxEventFn = vi.fn();
 	const requestDetailMusicFn = vi.fn();
@@ -113,6 +120,7 @@ export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
 							control = next;
 						},
 					}),
+					children,
 				),
 			),
 		);
@@ -123,6 +131,9 @@ export const renderProvider = async (initialGame: Partial<GameEngine> = {}) => {
 			return control;
 		},
 		playSfxEventFn,
+		createGameFn,
+		game: providerGame,
 		render,
+		unmount: () => root.render(null),
 	};
 };

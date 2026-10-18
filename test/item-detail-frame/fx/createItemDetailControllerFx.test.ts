@@ -67,6 +67,12 @@ describe("Item Detail frame controller", () => {
 		expect(controller.getSnapshotFn()).toEqual({
 			phase: "closed",
 		});
+		Effect.runSync(controller.openTargetFx(runtimeTarget()));
+		const reopened = controller.getSnapshotFn();
+		if (reopened.phase !== "entering") throw new Error("Expected reopened state.");
+		Effect.runSync(controller.completeEnterFx(entering.generation));
+		expect(controller.getSnapshotFn().phase).toBe("entering");
+		expect(reopened.generation).toBeGreaterThan(entering.generation);
 	});
 
 	it("lets an immediate close preempt a delayed Board-change exit", async () => {

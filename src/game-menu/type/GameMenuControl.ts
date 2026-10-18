@@ -13,6 +13,9 @@ export type GameMenuAction =
 export interface GameMenuControl {
 	readonly phase: GameMenuPhase;
 	readonly activeAction: GameMenuAction | null;
+	/** Reads and observes canonical menu admission before React publishes its projection. */
+	readonly readPhaseFn: () => GameMenuPhase;
+	readonly subscribeFn: (notifyFn: () => void) => () => void;
 	readonly openFn: () => void;
 	/** Host pause must reopen an exiting menu without cancelling an accepted action. */
 	readonly openForSystemPauseFn: () => void;

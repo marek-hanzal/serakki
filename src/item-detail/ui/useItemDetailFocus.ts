@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
 import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
+import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
 
 export namespace useItemDetailFocus {
@@ -28,6 +29,7 @@ export const useItemDetailFocus = ({
 	restoreFocus,
 	focusKey,
 }: useItemDetailFocus.Props): useItemDetailFocus.Output => {
+	const { isCurrentFn } = useItemDetailControl();
 	const overlayRef = useRef<HTMLDivElement>(null);
 	const originRef = useRef(origin);
 	const restoreFocusRef = useRef(restoreFocus);
@@ -46,7 +48,7 @@ export const useItemDetailFocus = ({
 			preventScroll: true,
 		});
 		return () => {
-			if (!restoreFocusRef.current) return;
+			if (!isCurrentFn() || !restoreFocusRef.current) return;
 			const latestOrigin = originRef.current;
 			// biome-ignore-start lint/plugin/review-long-condition: Restore the previous Board target only while it remains connected, interactive, and visible after Detail closes.
 			if (
@@ -69,7 +71,9 @@ export const useItemDetailFocus = ({
 				preventScroll: true,
 			});
 		};
-	}, []);
+	}, [
+		isCurrentFn,
+	]);
 
 	useEffect(() => {
 		if (phase !== "open") return;

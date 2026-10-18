@@ -152,6 +152,43 @@ const renderShell = async () => {
 };
 
 describe("Playable Game shell overlay precedence", () => {
+	it("rejects runtime and definition opens in the same tick throughout Game Menu motion", async () => {
+		const { readGameMenu, readItemDetail } = await renderShell();
+		const detail = readItemDetail();
+		const assertBlockedFn = () => {
+			expect(
+				Effect.runSync(
+					detail.openItemDetailFx({
+						itemId: "runtime:first",
+					}),
+				),
+			).toBe(false);
+			expect(
+				Effect.runSync(
+					detail.openItemDefinitionDetailFx({
+						itemUid: "water",
+					}),
+				),
+			).toBe(false);
+		};
+		await act(async () => {
+			readGameMenu().openFn();
+			assertBlockedFn();
+			readGameMenu().completeEnterFn();
+			assertBlockedFn();
+			readGameMenu().closeFn();
+			assertBlockedFn();
+			readGameMenu().completeExitFn();
+			expect(
+				Effect.runSync(
+					detail.openItemDetailFx({
+						itemId: "runtime:first",
+					}),
+				),
+			).toBe(true);
+		});
+	});
+
 	it("yields Item Detail to Game Menu without returning focus to the Board", async () => {
 		const { readGameMenu, readItemDetail } = await renderShell();
 		await act(async () => {

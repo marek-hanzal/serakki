@@ -9,9 +9,11 @@ interface ItemDetailProviderProps extends useItemDetailController.Props {}
 export const ItemDetailProvider = ({
 	children,
 	game,
+	gameMenu,
 }: PropsWithChildren<ItemDetailProviderProps>) => {
 	const { control } = useItemDetailController({
 		game,
+		gameMenu,
 	});
 	return <ItemDetailContext.Provider value={control}>{children}</ItemDetailContext.Provider>;
 };

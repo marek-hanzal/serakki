@@ -55,6 +55,8 @@ export interface OpenItemDefinitionDetailProps {
 
 /** Canvas-local owner for one exact Item Detail modal. */
 export interface ItemDetailControl {
+	/** True only while this exact Game's Detail owner is committed. */
+	readonly isCurrentFn: () => boolean;
 	readonly state: ItemDetailState;
 	readonly openItemDetailFx: (props: OpenItemDetailProps) => Effect.Effect<boolean, never, never>;
 	readonly openItemDefinitionDetailFx: (

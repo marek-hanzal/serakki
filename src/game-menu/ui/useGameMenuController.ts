@@ -44,6 +44,12 @@ export const useGameMenuController = ({
 			owner,
 		],
 	);
+	const readPhaseFn = useCallback(
+		() => owner.value.phase,
+		[
+			owner,
+		],
+	);
 	const state = useSyncExternalStore(subscribeFn, readStateFn, readStateFn);
 	const publishFn = useCallback(
 		(next: GameMenuState) => {
@@ -182,6 +188,8 @@ export const useGameMenuController = ({
 		() => ({
 			phase: state.phase,
 			activeAction: state.activeAction,
+			readPhaseFn,
+			subscribeFn,
 			openFn,
 			openForSystemPauseFn,
 			closeFn,
@@ -200,6 +208,8 @@ export const useGameMenuController = ({
 			openFn,
 			openForSystemPauseFn,
 			state,
+			readPhaseFn,
+			subscribeFn,
 			toggleFn,
 		],
 	);

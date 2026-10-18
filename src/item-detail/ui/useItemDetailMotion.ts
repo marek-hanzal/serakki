@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback } from "react";
 import { match } from "ts-pattern";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -45,24 +45,13 @@ export const useItemDetailMotion = ({
 	state,
 }: useItemDetailMotion.Props): useItemDetailMotion.Output => {
 	const itemDetail = useItemDetailControl();
-	const completedPhaseRef = useRef<ItemDetailState["phase"] | null>(null);
-
-	useEffect(() => {
-		completedPhaseRef.current = null;
-	}, [
-		state.phase,
-		state.generation,
-	]);
-
 	const completeMotionPhaseFn = useCallback(() => {
-		if (completedPhaseRef.current === state.phase) return;
 		match(state)
 			.with(
 				{
 					phase: "entering",
 				},
 				({ generation }) => {
-					completedPhaseRef.current = state.phase;
 					RendererRuntime.runSync(itemDetail.completeEnterFx(generation));
 				},
 			)
@@ -77,7 +66,6 @@ export const useItemDetailMotion = ({
 					phase: "exiting",
 				},
 				({ generation }) => {
-					completedPhaseRef.current = state.phase;
 					RendererRuntime.runSync(itemDetail.completeExitFx(generation));
 				},
 			)
