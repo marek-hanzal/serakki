@@ -61,12 +61,19 @@ it("sends file bytes only to the exact signed S3 object without application head
 	});
 	expect(dataFetchFn).toHaveBeenCalledTimes(4);
 	expect(signingFetchFn.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
-		{
-			action: "write",
-			size: 3,
-			path,
-			contentType: "image/avif",
-		},
+		[
+			{
+				action: "write",
+				size: 3,
+				path,
+				contentType: "image/avif",
+			},
+			{
+				action: "write",
+				path: "editor/projects/a/project.json",
+				contentType: "application/json",
+			},
+		],
 		{
 			action: "read",
 			path,

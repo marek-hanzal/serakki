@@ -9,8 +9,8 @@ const bootstrapPreferencePaths = [
 	"game/preferences/cheats.available.json",
 ];
 
-/** Warm related grants for product entry and the known save write lifecycle. */
-export const readRelatedGameFileRequestsFn = (
+/** Warm related grants without starting the dependent file transfers. */
+export const readRelatedUserFileRequestsFn = (
 	request: RemoteFileRequestSchema.Type,
 ): readonly RemoteFileRequestSchema.Type[] => {
 	if (request.action === "read" && bootstrapPreferencePaths.includes(request.path))
@@ -18,6 +18,20 @@ export const readRelatedGameFileRequestsFn = (
 			action: "read",
 			path,
 		}));
+	const mediaRoot =
+		request.action === "write"
+			? /^(editor\/projects\/[^/]+\/)(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.exec(
+					request.path,
+				)?.[1]
+			: undefined;
+	if (mediaRoot !== undefined)
+		return [
+			{
+				action: "write",
+				path: `${mediaRoot}project.json`,
+				contentType: "application/json",
+			},
+		];
 	if (
 		request.action !== "write" ||
 		!isReusableUserFileRequestFn(request) ||

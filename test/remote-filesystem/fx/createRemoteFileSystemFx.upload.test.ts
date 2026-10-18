@@ -47,7 +47,7 @@ it.each([
 	{
 		path: "editor/projects/%2E%2E/artwork/%2F.avif",
 		reusable: false,
-		grantCount: 1,
+		grantCount: 2,
 		nextBytes: undefined,
 		signedHeaders: "content-length;content-type;host",
 		bytes: new Uint8Array([
@@ -61,7 +61,7 @@ it.each([
 	{
 		path: "editor/projects/%2E%2E/artwork/%2F.avif",
 		reusable: false,
-		grantCount: 1,
+		grantCount: 2,
 		nextBytes: undefined,
 		signedHeaders: "content-length;host",
 		bytes: new Uint8Array(),

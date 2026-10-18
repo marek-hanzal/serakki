@@ -21,6 +21,8 @@ Current users:
 
 - [Remote file access](../remote-filesystem/fx/createRemoteFileAccessFx.ts) owns
   exact S3 request identity and the known Game save/preference prefetch cohort.
+  Studio media uploads warm their exact project's JSON write grant in the same
+  signing batch; transfers still write media before publishing the JSON.
   [Remote filesystem](../remote-filesystem/fx/createRemoteFileSystemFx.ts) checks
   through this capability immediately before each actual transfer, including
   transfers delayed behind another batch's acquisition or cooldown.

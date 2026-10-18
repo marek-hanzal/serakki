@@ -3,7 +3,7 @@ import type { BackendConnection } from "~/backend-connection/service/BackendConn
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 import { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
-import { readRelatedGameFileRequestsFn } from "~/user-data/fn/readRelatedGameFileRequestsFn";
+import { readRelatedUserFileRequestsFn } from "~/user-data/fn/readRelatedUserFileRequestsFn";
 import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 import { createSignedAccessFx } from "~/signed-access/fx/createSignedAccessFx";
 
@@ -67,7 +67,7 @@ export const createRemoteFileAccessFx = Effect.fn("createRemoteFileAccessFx")(fu
 			];
 			const keys = new Set(inputs.map(readCacheKeyFn));
 			for (const input of inputs)
-				for (const related of readRelatedGameFileRequestsFn(input)) {
+				for (const related of readRelatedUserFileRequestsFn(input)) {
 					const key = readCacheKeyFn(related);
 					if (key === undefined || keys.has(key)) continue;
 					keys.add(key);
@@ -77,7 +77,7 @@ export const createRemoteFileAccessFx = Effect.fn("createRemoteFileAccessFx")(fu
 		});
 	return {
 		signFx: (input) =>
-			readRelatedGameFileRequestsFn(input).length > 0
+			readRelatedUserFileRequestsFn(input).length > 0
 				? signFilesFx([
 						input,
 					]).pipe(Effect.map(([value]) => value))
