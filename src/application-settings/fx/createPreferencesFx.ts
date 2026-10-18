@@ -73,6 +73,8 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 						const next = yield* Effect.try(() =>
 							PreferencesSchema.parse(patchFn(previous)),
 						);
+						// Schema-normalized JSON is compared only after earlier writes have settled.
+						if (JSON.stringify(previous) === JSON.stringify(next)) return;
 						yield* persistSnapshotFx(next, {
 							writeFx: (bytes) =>
 								bytes.byteLength > maxPreferenceBytes
