@@ -5,10 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { createFilesystemSoundPreferencesFx } from "~/application-settings/fx/createFilesystemSoundPreferencesFx";
-import { createFilesystemAppearancePreferencesFx } from "~/application-settings/fx/createFilesystemAppearancePreferencesFx";
-import { createFilesystemCheatPreferencesFx } from "~/application-settings/fx/createFilesystemCheatPreferencesFx";
-import { createFilesystemLauncherPreferencesFx } from "~/installed-game/fx/createFilesystemLauncherPreferencesFx";
+import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
 import { createHttpSoundPreferencesFx } from "~/application-settings/fx/createHttpSoundPreferencesFx";
 import { createHttpAppearanceAccentPreferencesFx } from "~/application-settings/fx/createHttpAppearanceAccentPreferencesFx";
 import { createHttpCheatAvailabilityPreferencesFx } from "~/application-settings/fx/createHttpCheatAvailabilityPreferencesFx";
@@ -17,19 +14,8 @@ it("uses the same HTTP preference capabilities from an independent browser API o
 	const root = await mkdtemp(join(tmpdir(), "serakki-preference-api-"));
 	try {
 		const services = await Effect.runPromise(
-			Effect.all({
-				soundPreferences: createFilesystemSoundPreferencesFx({
-					root,
-				}),
-				appearancePreferences: createFilesystemAppearancePreferencesFx({
-					root,
-				}),
-				cheatPreferences: createFilesystemCheatPreferencesFx({
-					root,
-				}),
-				launcherPreferences: createFilesystemLauncherPreferencesFx({
-					root,
-				}),
+			createFilesystemPreferencesFx({
+				root,
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		const app = createDataApiTestFn({

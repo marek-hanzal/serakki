@@ -1,14 +1,5 @@
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 
-const preferences = [
-	"appearance.accent.json",
-	"cheats.available.json",
-	"sound.master.json",
-	"sound.music.json",
-	"sound.sfx.json",
-	"launcher.last-package.json",
-];
-
 /** Fixed Game objects, exact inventories and project snapshots receive reusable grants. */
 export const isReusableUserFileRequestFn = (request: {
 	readonly path: string;
@@ -36,9 +27,15 @@ export const isReusableUserFileRequestFn = (request: {
 		);
 	}
 	if (root !== "game") return false;
+	if (request.path === "game/preferences.json")
+		return [
+			"read",
+			"write",
+			"stat",
+			"remove",
+		].includes(request.action);
 	if (request.action === "list")
 		return directory === "saves" && name !== "" && name !== undefined && file === "";
-	if (directory === "preferences") return file === undefined && preferences.includes(name);
 	return (
 		directory === "saves" &&
 		name !== "" &&

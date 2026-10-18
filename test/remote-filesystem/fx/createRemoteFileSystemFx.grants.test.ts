@@ -153,7 +153,7 @@ it.effect(
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
 			const game = {
-				path: "game/preferences/sound.music.json",
+				path: "game/preferences.json",
 				contentType: "application/json",
 				bytes: Uint8Array.of(1),
 			};
@@ -260,13 +260,13 @@ it.effect(
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
 			const warm = {
-				path: "game/preferences/sound.music.json",
+				path: "game/preferences.json",
 				bytes: Uint8Array.of(1),
 				contentType: "application/json",
 			};
 			const fresh = {
 				...warm,
-				path: "game/preferences/sound.sfx.json",
+				path: "editor/projects/fresh/project.json",
 			};
 			yield* fixture.files.writeFx(warm.path, warm.bytes, warm.contentType);
 			const originalUrl = String(fixture.dataFetchFn.mock.calls[0]?.[0]);

@@ -166,7 +166,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 			]),
 		);
 		expect(
-			JSON.parse(new TextDecoder().decode(files.get("game/preferences/sound.music.json"))),
+			JSON.parse(new TextDecoder().decode(files.get("game/preferences.json"))).sound.music,
 		).toBe(25);
 		expect(
 			[

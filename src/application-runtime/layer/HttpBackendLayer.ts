@@ -57,6 +57,7 @@ export const HttpBackendLayer = Layer.unwrap(
 				? undefined
 				: yield* createRemotePreferencesFx({
 						fileSystem,
+						readyFx: connection.readyFx,
 					});
 		const admissionLayer = Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx);
 		const projectLayer = (

@@ -20,13 +20,10 @@ import type { ApplicationLogRecordSchema } from "~/application-diagnostics/schem
 import { createMainWindowFx } from "./createMainWindowFx";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
 import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
-import { createFilesystemAppearancePreferencesFx } from "~/application-settings/fx/createFilesystemAppearancePreferencesFx";
-import { createFilesystemCheatPreferencesFx } from "~/application-settings/fx/createFilesystemCheatPreferencesFx";
-import { createFilesystemLauncherPreferencesFx } from "~/installed-game/fx/createFilesystemLauncherPreferencesFx";
+import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
 import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
 import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
-import { createFilesystemSoundPreferencesFx } from "~/application-settings/fx/createFilesystemSoundPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
@@ -192,19 +189,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		});
 		yield* registerEditorProjectQuitFx(editorProjectServiceOwnership.repository.closeFx);
 	}
-	const appearancePreferences = yield* createFilesystemAppearancePreferencesFx({
-		root: userDataPaths.game.preferences,
-	});
-	const cheatPreferences = yield* createFilesystemCheatPreferencesFx({
-		root: userDataPaths.game.preferences,
-	});
-	const launcherPreferences = yield* createFilesystemLauncherPreferencesFx({
-		root: userDataPaths.game.preferences,
+	const preferences = yield* createFilesystemPreferencesFx({
+		root: userDataPaths.game.root,
 	});
 	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
-		root: userDataPaths.game.preferences,
-	});
-	const soundPreferences = yield* createFilesystemSoundPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
 	const mainContext = yield* Effect.context<
@@ -322,12 +310,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		editorProjects: editorProjectServiceOwnership,
 		releaseClientFn,
 		runPromiseFn: runBackendPromiseFn,
-		preferences: {
-			appearancePreferences,
-			cheatPreferences,
-			soundPreferences,
-			launcherPreferences,
-		},
+		preferences,
 		diagnosticsBackend: {
 			diagnostics,
 			writeIncidentFx: (incident) =>

@@ -2,22 +2,18 @@ import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteF
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 
-const bootstrapPreferencePaths = [
-	"game/preferences/sound.master.json",
-	"game/preferences/sound.music.json",
-	"game/preferences/sound.sfx.json",
-	"game/preferences/cheats.available.json",
-];
-
 /** Warm related grants without starting the dependent file transfers. */
 export const readRelatedUserFileRequestsFn = (
 	request: RemoteFileRequestSchema.Type,
 ): readonly RemoteFileRequestSchema.Type[] => {
-	if (request.action === "read" && bootstrapPreferencePaths.includes(request.path))
-		return bootstrapPreferencePaths.map((path) => ({
-			action: "read",
-			path,
-		}));
+	if (request.action === "read" && request.path === "game/preferences.json")
+		return [
+			{
+				action: "write",
+				path: request.path,
+				contentType: "application/json",
+			},
+		];
 	const mediaRoot =
 		request.action === "write"
 			? /^(editor\/projects\/[^/]+\/)(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.exec(

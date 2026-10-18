@@ -9,6 +9,7 @@ import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/f
 const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
 
 const platformTests = [
+	"test/application-settings/fx/createFilesystemPreferencesFx.test.ts",
 	"test/filesystem-write/FilesystemWrite.test.ts",
 	"test/game-persistence/fx/createFilesystemGameSaveFilesFx.test.ts",
 	"test/project-authoring/filesystem/ProjectFiles.test.ts",

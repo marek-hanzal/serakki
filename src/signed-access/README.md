@@ -20,7 +20,8 @@ never receive automatic replay. No timer polls or renews idle access.
 Current users:
 
 - [Remote file access](../remote-filesystem/fx/createRemoteFileAccessFx.ts) owns
-  exact S3 request identity and the known Game save/preference prefetch cohort.
+  exact S3 request identity and the known Game save and shared preference prefetch cohort.
+  The first shared preference read warms its exact JSON PUT alongside the GET.
   Studio media uploads warm their exact project's JSON write grant in the same
   signing batch; transfers still write media before publishing the JSON.
   [Remote filesystem](../remote-filesystem/fx/createRemoteFileSystemFx.ts) checks

@@ -176,7 +176,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `site-build` | Authored website preparation, metadata and media staging for the one root build | [`prepareWebsiteFx`](src/site-build/fx/prepareWebsiteFx.ts) |
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
-| `application-settings` | Accent, Cheat availability and Settings | [`src/application-settings/atom/SettingsCommandAtom.ts`](src/application-settings/atom/SettingsCommandAtom.ts) |
+| `application-settings` | Shared preferences snapshot, serialized field changes and Settings | [`src/application-settings/fx/createPreferencesFx.ts`](src/application-settings/fx/createPreferencesFx.ts) |
 | `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`createDocumentRouteSessionFx`](src/application-shell/fx/createDocumentRouteSessionFx.ts), [`src/createSerakkiRouterFx.tsx`](src/createSerakkiRouterFx.tsx) |
 | `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/ui/bootstrapRendererFx.tsx`](src/renderer-bootstrap/ui/bootstrapRendererFx.tsx) |
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](src/launcher/ui/LauncherScene.tsx) |

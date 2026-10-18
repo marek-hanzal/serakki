@@ -96,9 +96,7 @@ it.each([
 	try {
 		fixture.cloud.state.user = "account-B";
 		const path =
-			kind === "project"
-				? "editor/projects/a/project.json"
-				: "game/preferences/sound.music.json";
+			kind === "project" ? "editor/projects/a/project.json" : "game/preferences.json";
 		const result = await Effect.runPromise(
 			fixture.files.writeFx(path, Uint8Array.of(65), "application/json").pipe(Effect.result),
 		);

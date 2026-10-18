@@ -165,7 +165,7 @@ it("reuses exact Game objects and project snapshots for an hour without binding 
 	for (const path of [
 		"game/saves/%2Fgame/current.serasave",
 		"game/saves/game/4-hour.serasave",
-		"game/preferences/sound.music.json",
+		"game/preferences.json",
 		"editor/projects/a/project.json",
 		"editor/projects/%2E%2E/project.json",
 	]) {
