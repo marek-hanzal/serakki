@@ -21,6 +21,14 @@ const state = vi.hoisted(() => ({
 	),
 }));
 
+// These isolated surfaces have no Shell; navigation admission is exercised by the actual-Shell suite.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: false,
+		canNavigateFn: () => false,
+	}),
+}));
+
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
 		projectId: "project",

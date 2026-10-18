@@ -36,6 +36,14 @@ const projectAtom = EditorProjectAtom(projectId);
 const itemPath = "/desktop/studio/project-one/editor/items/water/detail/delete";
 const listPath = "/desktop/studio/project-one/editor/items/list";
 
+// These isolated surfaces have no Shell; navigation admission is exercised by the actual-Shell suite.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: false,
+		canNavigateFn: () => false,
+	}),
+}));
+
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => {
 		const project = useAtomValue(projectAtom);

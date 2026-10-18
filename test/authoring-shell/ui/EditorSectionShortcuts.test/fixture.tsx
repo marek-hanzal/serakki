@@ -1,0 +1,275 @@
+import { RegistryContext } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Outlet,
+	RouterProvider,
+	useParams,
+	useSearch,
+} from "@tanstack/react-router";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { vi } from "vitest";
+
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
+import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
+import {
+	editorTestPayload,
+	editorTestResources,
+} from "~test/project-authoring/support/editorTestPayload";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const ItemProbe = ({ destination }: { readonly destination: "detail" | "form" }) => {
+	const { projectId, itemUid } = useParams({
+		strict: false,
+	});
+	if (projectId === undefined || itemUid === undefined) throw new Error("Missing Item identity.");
+	const search = useSearch({
+		strict: false,
+	});
+	useItemSectionShortcuts({
+		projectId,
+		itemUid,
+		destination,
+		enabled: true,
+		sections: readSectionsFn(destination),
+		search:
+			destination === "form"
+				? {
+						defaultTitle: search.defaultTitle,
+						create: search.create,
+						resourceUid: search.resourceUid,
+					}
+				: undefined,
+	});
+	return <Outlet />;
+};
+const ProjectProbe = ({ destination }: { readonly destination: "detail" | "form" }) => {
+	const { projectId } = useParams({
+		strict: false,
+	});
+	if (projectId === undefined) throw new Error("Missing Project identity.");
+	useProjectSectionShortcuts({
+		projectId,
+		destination,
+	});
+	return <Outlet />;
+};
+
+export const createFixtureFn = async ({
+	initialPath,
+	sectionLoaderFn,
+	outsideLoaderFn,
+}: {
+	readonly initialPath: string;
+	readonly sectionLoaderFn?: () => Promise<void>;
+	readonly outsideLoaderFn?: () => Promise<void>;
+}) => {
+	const project = {
+		projectId: "section-a",
+		title: "Section",
+		version: {
+			major: 1,
+			minor: 0,
+		},
+		createdAtMs: 1,
+		updatedAtMs: 1,
+		revision: 1,
+		config: prepareGameConfigFn(editorTestPayload.config),
+		resources: editorTestResources,
+	};
+	const releases = [
+		"section-a",
+		"section-b",
+	].map((projectId) => {
+		const atom = EditorProjectAtom(projectId);
+		const releaseFn = RendererAtomRegistry.mount(atom);
+		RendererAtomRegistry.set(atom, {
+			replacement: {
+				...project,
+				projectId,
+			},
+		});
+		return releaseFn;
+	});
+	const awaitIdleFn = vi.fn(async () => ({
+		type: "success" as const,
+		value: undefined,
+	}));
+	const refreshProjectFn = vi.fn(async () => ({
+		type: "success" as const,
+		value: serializeProjectFn({
+			...project,
+			revision: 2,
+		}),
+	}));
+	vi.stubGlobal("serakki", {
+		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
+		},
+		editor: {
+			awaitIdleFn,
+			refreshProjectFn,
+		},
+	});
+	const unsaved = RendererRuntime.runSync(EditorUnsavedChanges);
+	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
+	const leaveFn = vi.fn(async () => undefined);
+	const rootRoute = createRootRoute();
+	const editorRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId",
+		component: () => (
+			<EditorShell>
+				<Outlet />
+			</EditorShell>
+		),
+		validateSearch: (search) => ({
+			defaultTitle: typeof search.defaultTitle === "string" ? search.defaultTitle : undefined,
+			create: search.create === true ? true : undefined,
+			resourceUid: typeof search.resourceUid === "string" ? search.resourceUid : undefined,
+		}),
+	});
+	const itemRoute = createRoute({
+		getParentRoute: () => editorRoute,
+		path: "editor/items/$itemUid",
+		component: Outlet,
+	});
+	const itemDetail = createRoute({
+		getParentRoute: () => itemRoute,
+		path: "detail",
+		component: () => <ItemProbe destination="detail" />,
+	});
+	const itemForm = createRoute({
+		getParentRoute: () => itemRoute,
+		path: "form",
+		component: () => <ItemProbe destination="form" />,
+	});
+	const projectRoute = createRoute({
+		getParentRoute: () => editorRoute,
+		path: "project",
+		component: Outlet,
+	});
+	const projectDetail = createRoute({
+		getParentRoute: () => projectRoute,
+		path: "detail",
+		component: () => <ProjectProbe destination="detail" />,
+	});
+	const projectForm = createRoute({
+		getParentRoute: () => projectRoute,
+		path: "form",
+		component: () => <ProjectProbe destination="form" />,
+	});
+	const sectionRoute = (
+		parent: typeof itemDetail | typeof itemForm | typeof projectDetail | typeof projectForm,
+	) =>
+		createRoute({
+			getParentRoute: () => parent,
+			path: "$sectionId",
+			component: () => null,
+			loader: ({ params }) =>
+				params.sectionId === "artwork" || params.sectionId === "board"
+					? sectionLoaderFn?.()
+					: undefined,
+		});
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			editorRoute.addChildren([
+				itemRoute.addChildren([
+					itemDetail.addChildren([
+						sectionRoute(itemDetail),
+					]),
+					itemForm.addChildren([
+						sectionRoute(itemForm),
+					]),
+				]),
+				projectRoute.addChildren([
+					projectDetail.addChildren([
+						sectionRoute(projectDetail),
+					]),
+					projectForm.addChildren([
+						sectionRoute(projectForm),
+					]),
+				]),
+				createRoute({
+					getParentRoute: () => editorRoute,
+					path: "notes",
+					component: () => null,
+				}),
+			]),
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/outside",
+				component: () => null,
+				loader: outsideLoaderFn,
+			}),
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				initialPath,
+			],
+		}),
+		defaultPendingMs: 60000,
+	});
+	await router.load();
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	await act(async () =>
+		root.render(
+			<RegistryContext.Provider value={RendererAtomRegistry}>
+				<TranslationTestProvider>
+					<EditorHostNavigationProvider
+						value={{
+							leaveFn,
+						}}
+					>
+						<RouterProvider router={router} />
+					</EditorHostNavigationProvider>
+				</TranslationTestProvider>
+			</RegistryContext.Provider>,
+		),
+	);
+	const buttonFn = (dataUi: string) => {
+		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${dataUi}"]`);
+		if (button === null) throw new Error(`Missing ${dataUi}.`);
+		return button;
+	};
+	return {
+		router,
+		unsaved,
+		admission,
+		awaitIdleFn,
+		refreshProjectFn,
+		leaveFn,
+		exitFn: () => buttonFn("EditorExit").click(),
+		refreshFn: () => buttonFn("EditorProjectRefresh").click(),
+		isPendingFn: () => buttonFn("EditorExit").disabled,
+		navigateFn: (href: string) =>
+			act(async () => {
+				await router.navigate({
+					href,
+				});
+			}),
+		closeFn: async () => {
+			await act(async () => root.unmount());
+			await RendererRuntime.runPromise(releaseCurrentEditorBoardGameFx);
+			for (const releaseFn of releases) releaseFn();
+			host.remove();
+			vi.unstubAllGlobals();
+		},
+	};
+};

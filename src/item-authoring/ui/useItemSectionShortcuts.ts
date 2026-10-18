@@ -1,6 +1,9 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-import { useNavigate } from "@tanstack/react-router";
+import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
+import { useLayoutEffect, useMemo } from "react";
+
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 
 import type { SectionDescriptor } from "~/item-authoring/type/Section";
 
@@ -29,12 +32,65 @@ export const useItemSectionShortcuts = ({
 	sections,
 }: useItemSectionShortcuts.Props) => {
 	const studioEntry = useStudioEntry();
+	const router = useRouter();
+	const navigation = useEditorShellNavigation();
+	const admitted = enabled && navigation.enabled;
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			projectId,
+			itemUid,
+			destination,
+			search?.defaultTitle,
+			search?.create,
+			search?.resourceUid,
+			admitted,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 
 	const navigateFn = useNavigate();
 	useSectionShortcuts({
-		enabled,
+		enabled: admitted,
 		options: sections,
 		onSelectFn: (section) => {
+			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
+			const routeId = resolvePath(
+				studioEntry,
+				destination === "detail"
+					? "./editor/items/$itemUid/detail"
+					: "./editor/items/$itemUid/form",
+				"preserve",
+			);
+			// A waiting target can retire this Item or form seed before React commits its replacement.
+			if (
+				!router
+					.matchRoutes(router.state.location)
+					.some(
+						(match) =>
+							match.routeId === routeId &&
+							"projectId" in match.params &&
+							match.params.projectId === projectId &&
+							"itemUid" in match.params &&
+							match.params.itemUid === itemUid &&
+							(destination !== "form" ||
+								(match.search.defaultTitle === search?.defaultTitle &&
+									match.search.create === search?.create &&
+									match.search.resourceUid === search?.resourceUid)),
+					)
+			)
+				return;
 			void navigateFn({
 				from: studioEntry,
 				to:

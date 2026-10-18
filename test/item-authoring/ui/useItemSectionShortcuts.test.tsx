@@ -11,6 +11,28 @@ const state = vi.hoisted(() => ({
 
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => state.navigateFn,
+	resolvePath: (_parent: string, path: string) => `/desktop/studio/$projectId/${path.slice(2)}`,
+	useRouter: () => ({
+		state: {
+			location: {},
+		},
+		matchRoutes: () => [
+			{
+				routeId: "/desktop/studio/$projectId/editor/items/$itemUid/detail",
+				params: {
+					projectId: "project-id",
+					itemUid: "item-uid",
+				},
+			},
+		],
+	}),
+}));
+
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
 }));
 
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";

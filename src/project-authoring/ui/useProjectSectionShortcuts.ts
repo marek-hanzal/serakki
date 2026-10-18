@@ -1,6 +1,9 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-import { useNavigate } from "@tanstack/react-router";
+import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
+import { useLayoutEffect, useMemo } from "react";
+
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 
 import { ProjectSections } from "~/project-authoring/type/ProjectSections";
 
@@ -17,11 +20,51 @@ export const useProjectSectionShortcuts = ({
 	destination = "detail",
 }: useProjectSectionShortcuts.Props) => {
 	const studioEntry = useStudioEntry();
+	const router = useRouter();
+	const navigation = useEditorShellNavigation();
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			projectId,
+			destination,
+			navigation.enabled,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 
 	const navigateFn = useNavigate();
 	useSectionShortcuts({
+		enabled: navigation.enabled,
 		options: ProjectSections,
 		onSelectFn: (section) => {
+			if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return;
+			const routeId = resolvePath(
+				studioEntry,
+				destination === "detail" ? "./project/detail" : "./project/form",
+				"preserve",
+			);
+			if (
+				!router
+					.matchRoutes(router.state.location)
+					.some(
+						(match) =>
+							match.routeId === routeId &&
+							"projectId" in match.params &&
+							match.params.projectId === projectId,
+					)
+			)
+				return;
 			void navigateFn({
 				from: studioEntry,
 				to:

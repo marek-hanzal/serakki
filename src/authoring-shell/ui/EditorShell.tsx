@@ -1,4 +1,4 @@
-import { createContext, type PropsWithChildren, useContext } from "react";
+import { createContext, type PropsWithChildren, useContext, useMemo } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorItemSpotlight } from "~/authoring-shell/ui/EditorItemSpotlight";
@@ -13,6 +13,24 @@ import { useEditorWorkspaceShortcuts } from "~/authoring-shell/ui/useEditorWorks
 const EditorShellExitContext = createContext<useEditorShellCommands.Output["exit"] | undefined>(
 	undefined,
 );
+
+export namespace useEditorShellNavigation {
+	export interface Output {
+		readonly enabled: boolean;
+		readonly canNavigateFn: () => boolean;
+	}
+}
+
+const EditorShellNavigationContext = createContext<useEditorShellNavigation.Output | undefined>(
+	undefined,
+);
+
+/** Routed shortcuts borrow the Shell's live command and popup admission. */
+export const useEditorShellNavigation = (): useEditorShellNavigation.Output => {
+	const navigation = useContext(EditorShellNavigationContext);
+	if (navigation === undefined) throw new Error("Editor shell navigation is not configured.");
+	return navigation;
+};
 
 /** Descendant outer Back controls borrow the shell's exact guarded exit and pending state. */
 export const useEditorShellExit = (): useEditorShellCommands.Output["exit"] => {
@@ -36,45 +54,59 @@ export const EditorShell = ({ children }: PropsWithChildren) => {
 		enabled: shortcutsEnabled,
 		projectId: project.projectId,
 	});
+	const navigation = useMemo(
+		() => ({
+			enabled: shortcutsEnabled && !itemSpotlight.open,
+			canNavigateFn: () => commands.canNavigateFn() && !itemSpotlight.isOpenFn(),
+		}),
+		[
+			shortcutsEnabled,
+			itemSpotlight.open,
+			commands.canNavigateFn,
+			itemSpotlight.isOpenFn,
+		],
+	);
 	useEditorWorkspaceShortcuts({
-		canNavigateFn: () => commands.canNavigateFn() && !itemSpotlight.isOpenFn(),
-		enabled: shortcutsEnabled && !itemSpotlight.open,
+		canNavigateFn: navigation.canNavigateFn,
+		enabled: navigation.enabled,
 		projectId: project.projectId,
 	});
 
 	return (
-		<EditorShellExitContext.Provider value={commands.exit}>
-			<div
-				className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-[var(--ak-editor-background)] text-foreground"
-				data-ui="EditorShell"
-				style={{
-					viewTransitionName: "serakki-editor-shell",
-				}}
-			>
-				<EditorWorkspaceNavigation
-					activeWorkspace={activeWorkspace}
-					exitDisabled={commands.exit.disabled}
-					exitPending={commands.exit.pending}
-					onExitFn={commands.exit.closeFn}
-					onRefreshFn={commands.refresh.refreshFn}
-					projectId={project.projectId}
-					refreshDisabled={commands.refresh.disabled}
-					refreshPending={commands.refresh.pending}
-					refreshTooltip={commands.refresh.tooltip}
-					transitioningWorkspace={transitioningWorkspace}
-				/>
-				<main
-					className="min-h-0 min-w-0 overflow-hidden bg-[var(--ak-editor-background)]"
-					data-ui="EditorContent"
+		<EditorShellNavigationContext value={navigation}>
+			<EditorShellExitContext.Provider value={commands.exit}>
+				<div
+					className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-[var(--ak-editor-background)] text-foreground"
+					data-ui="EditorShell"
 					style={{
-						viewTransitionName: "serakki-editor-content",
+						viewTransitionName: "serakki-editor-shell",
 					}}
 				>
-					{children}
-				</main>
-				{itemSpotlight.open ? <EditorItemSpotlight {...itemSpotlight} /> : null}
-				<EditorUnsavedChangesDialog />
-			</div>
-		</EditorShellExitContext.Provider>
+					<EditorWorkspaceNavigation
+						activeWorkspace={activeWorkspace}
+						exitDisabled={commands.exit.disabled}
+						exitPending={commands.exit.pending}
+						onExitFn={commands.exit.closeFn}
+						onRefreshFn={commands.refresh.refreshFn}
+						projectId={project.projectId}
+						refreshDisabled={commands.refresh.disabled}
+						refreshPending={commands.refresh.pending}
+						refreshTooltip={commands.refresh.tooltip}
+						transitioningWorkspace={transitioningWorkspace}
+					/>
+					<main
+						className="min-h-0 min-w-0 overflow-hidden bg-[var(--ak-editor-background)]"
+						data-ui="EditorContent"
+						style={{
+							viewTransitionName: "serakki-editor-content",
+						}}
+					>
+						{children}
+					</main>
+					{itemSpotlight.open ? <EditorItemSpotlight {...itemSpotlight} /> : null}
+					<EditorUnsavedChangesDialog />
+				</div>
+			</EditorShellExitContext.Provider>
+		</EditorShellNavigationContext>
 	);
 };

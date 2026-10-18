@@ -18,6 +18,14 @@ type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
 };
 
+// Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
+
 vi.mock("~/project-authoring/fx/readProjectFx", () => ({
 	readProjectFx: () => Effect.succeed(state.project),
 }));
@@ -35,6 +43,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 		...original,
 		useLocation: () => "/desktop/studio/editor-test/editor/items/item/detail/identity",
 		useNavigate: () => state.navigate,
+		useRouter: () => sectionRouter,
 	};
 });
 
@@ -117,6 +126,22 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 		},
 	}),
 }));
+
+const sectionRouter = {
+	state: {
+		location: {},
+	},
+	matchRoutes: () => [
+		{
+			routeId: "/desktop/studio/$projectId/editor/items/$itemUid/form",
+			params: {
+				projectId: state.project?.projectId,
+				itemUid: "item:water",
+			},
+			search: {},
+		},
+	],
+};
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
