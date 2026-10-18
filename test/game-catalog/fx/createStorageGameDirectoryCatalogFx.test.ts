@@ -60,19 +60,15 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 				origin: "https://premium.example.test",
 				key: "fixture-cdn-key",
 			},
-			defaultGame: {
-				source: "https://premium.example.test",
-				projectId: id,
-			},
 		}),
 	);
 	const first = await Effect.runPromise(games.listFx);
 	expect(first).toHaveLength(1);
 	expect(first[0]).toMatchObject({
 		packageId: id,
-		isDefault: true,
 		contentHash: createHash("sha256").update(body).digest("hex"),
 	});
+	expect(first[0]).not.toHaveProperty("isDefault");
 	const installed = (await Effect.runPromise(games.readFx(id)))[0];
 	expect(installed).toMatchObject({
 		...first[0],
@@ -147,21 +143,6 @@ it("rejects ambiguous project identities across trusted sources instead of selec
 	await expect(Effect.runPromise(games.readFx("same"))).rejects.toThrow(
 		"unique across configured sources",
 	);
-	await expect(
-		Effect.runPromise(
-			createStorageGameDirectoryCatalogFx({
-				storage,
-				defaultGame: {
-					source: "https://foreign.test",
-					projectId: "same",
-				},
-			}),
-		),
-	).rejects.toMatchObject({
-		cause: expect.objectContaining({
-			message: "The default Game requires a configured storage source.",
-		}),
-	});
 });
 
 it("rejects incompatible writers and another project's manifest without repeating publication validation", async () => {

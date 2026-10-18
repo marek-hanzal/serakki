@@ -19,7 +19,7 @@ export const HostedGameApp = () => {
 	});
 	const navigation = useCloudGameNavigation();
 	const entry = useSearch({
-		from: "/my/game",
+		from: "/my/game/$packageId",
 	});
 	const { returnToMyFn, reloadFn } = navigation;
 	return (

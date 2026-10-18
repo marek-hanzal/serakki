@@ -51,8 +51,13 @@ across all channels, with one card per Product even when several Features are gr
 A withdrawn or unavailable offer keeps its owned card under the granted Product code;
 missing catalog metadata never removes ownership or invents a pack identity.
 Pack metadata retains the Product's channel and exact source provenance.
-Premium, Free and Community remain discovery tabs. Tab changes project the same
-snapshot without fetching again. The old catalog URL redirects to `/my/serapacks`
+Premium, Free and Community remain discovery tabs. Play links use the selected
+published pack's exact identity and the already accepted entitlement snapshot;
+hover never preloads Game or its private data. Owned official packs expose Play
+when their runtime is granted; community entries require the full runtime. Game
+acquisition retains its own admission. Missing metadata or unavailable ownership never
+selects a substitute. Game exit returns to `/my/serapacks`.
+Tab changes project the same snapshot without fetching again. The old catalog URL redirects to `/my/serapacks`
 while retaining Checkout search for the canonical route's loader. Refresh first reconciles current entitlements through the shared Stripe synchronizer,
 then invalidates successful cached values and refreshes the mounted SQL/CDN read.
 A failed reconciliation remains visible and preserves the previous SQL snapshot. Last-waiter cancellation interrupts

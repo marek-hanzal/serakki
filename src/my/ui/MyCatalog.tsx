@@ -6,8 +6,9 @@ import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ArtworkCard } from "~/ui/ui/ArtworkCard";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { PrimaryButtonLink } from "~/ui/ui/Button";
 import { Status } from "~/ui/ui/Status";
-import { match } from "ts-pattern";
+import { match, P } from "ts-pattern";
 import { useMyCatalogController } from "./useMyCatalogController";
 import { Checkout } from "./Checkout";
 
@@ -146,7 +147,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 						className="grid grid-cols-3 gap-3"
 						data-ui="MyCatalogGrid"
 					>
-						{games.map(({ product, pack, owned, entitlement }) => (
+						{games.map(({ product, pack, owned, entitlement, playable }) => (
 							<ArtworkCard
 								key={
 									product?.id ??
@@ -157,16 +158,45 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 								data-ui-catalog-url={pack?.catalogUrl}
 								data-ui-project-id={pack?.projectId}
 								label={product?.name ?? pack?.title ?? entitlement?.code ?? ""}
-								details={
-									product !== undefined &&
-									product.prices.length > 0 &&
-									owned === false ? (
-										<Checkout
-											catalog={props.catalog}
-											product={product}
-										/>
-									) : undefined
-								}
+								details={match({
+									playable,
+									pack,
+									product,
+									owned,
+								})
+									.with(
+										{
+											playable: true,
+											pack: P.nonNullable,
+										},
+										({ pack }) => (
+											<PrimaryButtonLink
+												data-action={`play serapack ${pack.projectId}`}
+												to="/my/game/$packageId/board"
+												params={{
+													packageId: pack.projectId,
+												}}
+												search={{}}
+												preload={false}
+											>
+												Play
+											</PrimaryButtonLink>
+										),
+									)
+									.with(
+										{
+											product: P.nonNullable,
+											owned: false,
+										},
+										({ product }) =>
+											product.prices.length > 0 ? (
+												<Checkout
+													catalog={props.catalog}
+													product={product}
+												/>
+											) : undefined,
+									)
+									.otherwise(() => undefined)}
 								description={
 									<span className="block">
 										{product === undefined && entitlement !== undefined

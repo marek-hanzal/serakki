@@ -39,7 +39,6 @@ import { Route as LoginCheckEmailRouteImport } from "./@routes/login/check-email
 import { Route as LoginUnavailableRouteImport } from "./@routes/login/unavailable"
 import { Route as MyIndexRouteImport } from "./@routes/my/index"
 import { Route as MyDashboardRouteImport } from "./@routes/my/dashboard"
-import { Route as MyGameRouteImport } from "./@routes/my/game"
 import { Route as MyProfileRouteImport } from "./@routes/my/profile"
 import { Route as MySerapacksRouteImport } from "./@routes/my/serapacks"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
@@ -72,7 +71,6 @@ import { Route as DesktopStudioProjectIdRouteImport } from "./@routes/desktop/st
 import { Route as EditorDemoStudioProjectIdRouteImport } from "./@routes/editor-demo/studio/$projectId"
 import { Route as MyDashboardIndexRouteImport } from "./@routes/my/dashboard.index"
 import { Route as MyDashboardCatalogRouteImport } from "./@routes/my/dashboard.catalog"
-import { Route as MyGameIndexRouteImport } from "./@routes/my/game/index"
 import { Route as MyGamePackageIdRouteImport } from "./@routes/my/game/$packageId"
 import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
@@ -431,11 +429,6 @@ const MyDashboardRoute = MyDashboardRouteImport.update({
   path: "/dashboard",
   getParentRoute: () => MyRoute,
 } as any)
-const MyGameRoute = MyGameRouteImport.update({
-  id: "/game",
-  path: "/game",
-  getParentRoute: () => MyRoute,
-} as any)
 const MyProfileRoute = MyProfileRouteImport.update({
   id: "/profile",
   path: "/profile",
@@ -599,15 +592,10 @@ const MyDashboardCatalogRoute = MyDashboardCatalogRouteImport.update({
   path: "/catalog",
   getParentRoute: () => MyDashboardRoute,
 } as any)
-const MyGameIndexRoute = MyGameIndexRouteImport.update({
-  id: "/",
-  path: "/",
-  getParentRoute: () => MyGameRoute,
-} as any)
 const MyGamePackageIdRoute = MyGamePackageIdRouteImport.update({
-  id: "/$packageId",
-  path: "/$packageId",
-  getParentRoute: () => MyGameRoute,
+  id: "/game/$packageId",
+  path: "/game/$packageId",
+  getParentRoute: () => MyRoute,
 } as any)
 const MyStudioIndexRoute = MyStudioIndexRouteImport.update({
   id: "/",
@@ -1870,7 +1858,6 @@ export interface FileRoutesByFullPath {
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
-  "/my/game": typeof MyGameRouteWithChildren
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/studio": typeof MyStudioRouteWithChildren
@@ -1910,7 +1897,6 @@ export interface FileRoutesByFullPath {
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
   "/my/dashboard/": typeof MyDashboardIndexRoute
-  "/my/game/": typeof MyGameIndexRoute
   "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
@@ -2168,7 +2154,6 @@ export interface FileRoutesByTo {
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio": typeof DesktopStudioIndexRoute
   "/my/dashboard": typeof MyDashboardIndexRoute
-  "/my/game": typeof MyGameIndexRoute
   "/my/studio": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
@@ -2360,7 +2345,6 @@ export interface FileRoutesById {
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
-  "/my/game": typeof MyGameRouteWithChildren
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/studio": typeof MyStudioRouteWithChildren
@@ -2400,7 +2384,6 @@ export interface FileRoutesById {
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
   "/my/dashboard/": typeof MyDashboardIndexRoute
-  "/my/game/": typeof MyGameIndexRoute
   "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
@@ -2635,7 +2618,6 @@ export interface FileRouteTypes {
     | "/login/check-email"
     | "/login/unavailable"
     | "/my/dashboard"
-    | "/my/game"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/studio"
@@ -2675,7 +2657,6 @@ export interface FileRouteTypes {
     | "/my/studio/home"
     | "/desktop/studio/"
     | "/my/dashboard/"
-    | "/my/game/"
     | "/my/studio/"
     | "/api/artworks/$id/preview"
     | "/api/board/screenshots/$image"
@@ -2933,7 +2914,6 @@ export interface FileRouteTypes {
     | "/my/studio/home"
     | "/desktop/studio"
     | "/my/dashboard"
-    | "/my/game"
     | "/my/studio"
     | "/api/artworks/$id/preview"
     | "/api/board/screenshots/$image"
@@ -3124,7 +3104,6 @@ export interface FileRouteTypes {
     | "/login/check-email"
     | "/login/unavailable"
     | "/my/dashboard"
-    | "/my/game"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/studio"
@@ -3164,7 +3143,6 @@ export interface FileRouteTypes {
     | "/my/studio/home"
     | "/desktop/studio/"
     | "/my/dashboard/"
-    | "/my/game/"
     | "/my/studio/"
     | "/api/artworks/$id/preview"
     | "/api/board/screenshots/$image"
@@ -3615,13 +3593,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyDashboardRouteImport
       parentRoute: typeof MyRoute
     }
-    "/my/game": {
-      id: "/my/game"
-      path: "/game"
-      fullPath: "/my/game"
-      preLoaderRoute: typeof MyGameRouteImport
-      parentRoute: typeof MyRoute
-    }
     "/my/profile": {
       id: "/my/profile"
       path: "/profile"
@@ -3846,19 +3817,12 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyDashboardCatalogRouteImport
       parentRoute: typeof MyDashboardRoute
     }
-    "/my/game/": {
-      id: "/my/game/"
-      path: "/"
-      fullPath: "/my/game/"
-      preLoaderRoute: typeof MyGameIndexRouteImport
-      parentRoute: typeof MyGameRoute
-    }
     "/my/game/$packageId": {
       id: "/my/game/$packageId"
-      path: "/$packageId"
+      path: "/game/$packageId"
       fullPath: "/my/game/$packageId"
       preLoaderRoute: typeof MyGamePackageIdRouteImport
-      parentRoute: typeof MyGameRoute
+      parentRoute: typeof MyRoute
     }
     "/my/studio/": {
       id: "/my/studio/"
@@ -6375,37 +6339,6 @@ const MyDashboardRouteWithChildren = MyDashboardRoute._addFileChildren(
   MyDashboardRouteChildren,
 )
 
-interface MyGamePackageIdRouteChildren {
-  MyGamePackageIdBoardRoute: typeof MyGamePackageIdBoardRoute
-  MyGamePackageIdCheatsRoute: typeof MyGamePackageIdCheatsRoute
-  MyGamePackageIdSettingsRoute: typeof MyGamePackageIdSettingsRoute
-  MyGamePackageIdIndexRoute: typeof MyGamePackageIdIndexRoute
-}
-
-const MyGamePackageIdRouteChildren: MyGamePackageIdRouteChildren = {
-  MyGamePackageIdBoardRoute: MyGamePackageIdBoardRoute,
-  MyGamePackageIdCheatsRoute: MyGamePackageIdCheatsRoute,
-  MyGamePackageIdSettingsRoute: MyGamePackageIdSettingsRoute,
-  MyGamePackageIdIndexRoute: MyGamePackageIdIndexRoute,
-}
-
-const MyGamePackageIdRouteWithChildren = MyGamePackageIdRoute._addFileChildren(
-  MyGamePackageIdRouteChildren,
-)
-
-interface MyGameRouteChildren {
-  MyGamePackageIdRoute: typeof MyGamePackageIdRouteWithChildren
-  MyGameIndexRoute: typeof MyGameIndexRoute
-}
-
-const MyGameRouteChildren: MyGameRouteChildren = {
-  MyGamePackageIdRoute: MyGamePackageIdRouteWithChildren,
-  MyGameIndexRoute: MyGameIndexRoute,
-}
-
-const MyGameRouteWithChildren =
-  MyGameRoute._addFileChildren(MyGameRouteChildren)
-
 interface MyStudioProjectIdArtworkResourceUidDetailRouteChildren {
   MyStudioProjectIdArtworkResourceUidDetailDeleteRoute: typeof MyStudioProjectIdArtworkResourceUidDetailDeleteRoute
   MyStudioProjectIdArtworkResourceUidDetailNotesRoute: typeof MyStudioProjectIdArtworkResourceUidDetailNotesRoute
@@ -6837,24 +6770,42 @@ const MyStudioRouteWithChildren = MyStudioRoute._addFileChildren(
   MyStudioRouteChildren,
 )
 
+interface MyGamePackageIdRouteChildren {
+  MyGamePackageIdBoardRoute: typeof MyGamePackageIdBoardRoute
+  MyGamePackageIdCheatsRoute: typeof MyGamePackageIdCheatsRoute
+  MyGamePackageIdSettingsRoute: typeof MyGamePackageIdSettingsRoute
+  MyGamePackageIdIndexRoute: typeof MyGamePackageIdIndexRoute
+}
+
+const MyGamePackageIdRouteChildren: MyGamePackageIdRouteChildren = {
+  MyGamePackageIdBoardRoute: MyGamePackageIdBoardRoute,
+  MyGamePackageIdCheatsRoute: MyGamePackageIdCheatsRoute,
+  MyGamePackageIdSettingsRoute: MyGamePackageIdSettingsRoute,
+  MyGamePackageIdIndexRoute: MyGamePackageIdIndexRoute,
+}
+
+const MyGamePackageIdRouteWithChildren = MyGamePackageIdRoute._addFileChildren(
+  MyGamePackageIdRouteChildren,
+)
+
 interface MyRouteChildren {
   MyDashboardRoute: typeof MyDashboardRouteWithChildren
-  MyGameRoute: typeof MyGameRouteWithChildren
   MyProfileRoute: typeof MyProfileRoute
   MySerapacksRoute: typeof MySerapacksRoute
   MyStudioRoute: typeof MyStudioRouteWithChildren
   MyWelcomeRoute: typeof MyWelcomeRoute
   MyIndexRoute: typeof MyIndexRoute
+  MyGamePackageIdRoute: typeof MyGamePackageIdRouteWithChildren
 }
 
 const MyRouteChildren: MyRouteChildren = {
   MyDashboardRoute: MyDashboardRouteWithChildren,
-  MyGameRoute: MyGameRouteWithChildren,
   MyProfileRoute: MyProfileRoute,
   MySerapacksRoute: MySerapacksRoute,
   MyStudioRoute: MyStudioRouteWithChildren,
   MyWelcomeRoute: MyWelcomeRoute,
   MyIndexRoute: MyIndexRoute,
+  MyGamePackageIdRoute: MyGamePackageIdRouteWithChildren,
 }
 
 const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)

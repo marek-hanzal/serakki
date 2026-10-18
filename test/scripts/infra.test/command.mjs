@@ -179,7 +179,6 @@ const names = [
 	"SERAKKI_USER_DATA_KEY",
 	"SERAKKI_USER_DATA_STORAGE",
 	"SERAKKI_USER_DATA_ORIGIN",
-	"SERAKKI_DEFAULT_GAME",
 	"STRIPE_SECRET_KEY",
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
@@ -341,10 +340,6 @@ if (tool === "terraform" && args.includes("show")) {
 													accessKeyId: "fixture-dev-user",
 													secretAccessKey: "fixture-user-data-secret",
 												}),
-									SERAKKI_DEFAULT_GAME: JSON.stringify({
-										source: "https://premium.dev.example.test",
-										projectId: "serakki",
-									}),
 									SERAKKI_AUTH_MAIL_KEY: "synthetic-mail-key",
 									SERAKKI_AUTH_MAIL_SENDER: "auth@example.test",
 									SERAKKI_AUTH_MAIL_NAME: "Serakki Test",

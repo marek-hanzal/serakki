@@ -2,7 +2,6 @@
 import type { RootRouteOptions } from "@tanstack/react-router";
 import {
 	createMemoryHistory,
-	Navigate,
 	RouterProvider,
 	Outlet,
 	useParams,
@@ -29,7 +28,6 @@ vi.mock("~/registration/ui/Registration", () => ({
 	Registration: () => null,
 }));
 import { useHostedGameController } from "../../../src/cloud-game/ui/useHostedGameController";
-import { useHostedDefaultGameController } from "../../../src/cloud-game/ui/useHostedDefaultGameController";
 
 const probes = vi.hoisted(() => ({
 	acquireFx: vi.fn(),
@@ -69,7 +67,7 @@ it.each([
 	let controller: useHostedGameController.Output | undefined;
 	const Probe = () => {
 		const entry = useSearch({
-			from: "/my/game",
+			from: "/my/game/$packageId",
 		});
 		const { packageId } = useParams({
 			from: "/my/game/$packageId",
@@ -86,10 +84,7 @@ it.each([
 	router.routesById["/my"].update({
 		component: Outlet,
 	});
-	router.routesById["/my/game"].options.beforeLoad = undefined;
-	router.routesById["/my/game"].update({
-		component: Outlet,
-	});
+	router.routesById["/my/game/$packageId"].options.beforeLoad = undefined;
 	const rootOptions = {
 		component: () => <Outlet />,
 		shellComponent: ({ children }) => children,
@@ -148,76 +143,6 @@ it.each([
 		expect(probes.resolveFn).toHaveBeenCalledTimes(newGame ? 1 : 0);
 		expect(probes.acquireFx).toHaveBeenCalledTimes(1);
 		expect(probes.acquireFx).toHaveBeenCalledWith("~exact.game");
-	} finally {
-		await act(async () => root.unmount());
-	}
-});
-
-it("replaces the default entry with typed package params and preserves the one-shot intent", async () => {
-	const DefaultProbe = () => {
-		const entry = useHostedDefaultGameController();
-		if (entry === undefined) return null;
-		if ("error" in entry) throw entry.error;
-		return (
-			<Navigate
-				to="/my/game/$packageId/board"
-				params={{
-					packageId: entry.packageId,
-				}}
-				search={{
-					newGame: entry.newGame,
-				}}
-				replace
-			/>
-		);
-	};
-	const router = getRouter();
-	router.routesById["/my"].options.beforeLoad = undefined;
-	router.routesById["/my"].update({
-		component: Outlet,
-	});
-	router.routesById["/my/game"].options.beforeLoad = undefined;
-	router.routesById["/my/game"].update({
-		component: Outlet,
-	});
-	const rootOptions = {
-		component: () => <Outlet />,
-		shellComponent: ({ children }) => children,
-	} satisfies RootRouteOptions;
-	router.routeTree.update(rootOptions);
-	router.routesById["/my/game/"].update({
-		component: DefaultProbe,
-	});
-	router.routesById["/my/game/$packageId"].update({
-		component: () => null,
-	});
-	router.update({
-		context: router.options.context,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/my/game?newGame=true",
-			],
-		}),
-	});
-	const root = createRoot(document.createElement("div"));
-	try {
-		await act(async () => {
-			await router.load();
-			root.render(<RouterProvider router={router} />);
-		});
-		await act(async () => {
-			await vi.waitFor(() =>
-				expect(
-					router.state.matches.find((match) => match.routeId === "/my/game/$packageId")
-						?.params.packageId,
-				).toBe("~exact.game"),
-			);
-		});
-		expect(router.state.location.search).toMatchObject({
-			newGame: true,
-		});
-		expect(probes.resolveFn).toHaveBeenCalledExactlyOnceWith({});
-		expect(probes.acquireFx).not.toHaveBeenCalled();
 	} finally {
 		await act(async () => root.unmount());
 	}

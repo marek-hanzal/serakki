@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { act, Suspense, useState } from "react";
 import { RegistryContext } from "@effect/atom-react";
+import { RouterContextProvider } from "@tanstack/react-router";
+import { getRouter } from "~/router";
 import { Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
@@ -49,6 +51,7 @@ const publicFetchFn: typeof fetch = async (input, init) => {
 const fixtures: {
 	readonly scope: Scope.Closeable;
 	readonly registry: AtomRegistry.AtomRegistry;
+	readonly router: ReturnType<typeof getRouter>;
 }[] = [];
 function MyCatalog(props: {
 	readonly catalogUrls: readonly string[];
@@ -65,24 +68,28 @@ function MyCatalog(props: {
 			scope,
 			registry,
 			catalog,
+			router: getRouter(),
 		};
 		fixtures.push(fixture);
 		return fixture;
 	});
 	return (
-		<RegistryContext value={fixture.registry}>
-			<Suspense fallback={<div data-ui="CatalogPending" />}>
-				<MyCatalogView
-					catalog={fixture.catalog}
-					initialChannel={props.initialChannel ?? "premium"}
-				/>
-			</Suspense>
-		</RegistryContext>
+		<RouterContextProvider router={fixture.router}>
+			<RegistryContext value={fixture.registry}>
+				<Suspense fallback={<div data-ui="CatalogPending" />}>
+					<MyCatalogView
+						catalog={fixture.catalog}
+						initialChannel={props.initialChannel ?? "premium"}
+					/>
+				</Suspense>
+			</RegistryContext>
+		</RouterContextProvider>
 	);
 }
 afterEach(async () => {
-	for (const { scope, registry } of fixtures.splice(0)) {
+	for (const { scope, registry, router } of fixtures.splice(0)) {
 		registry.dispose();
+		router.history.destroy();
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}
 });

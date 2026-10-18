@@ -34,7 +34,6 @@ resource "neon_function" "api" {
       accessKeyId     = bunnynet_storage_zone.app["my"].name
       secretAccessKey = bunnynet_storage_zone.app["my"].password
     })
-    SERAKKI_DEFAULT_GAME = jsonencode({ source = "https://${local.hosts.premium}", projectId = "serakki" })
     SERAKKI_CATALOG_STORAGE = jsonencode([for channel in ["public", "premium", "community"] : {
       url      = "https://${local.hosts[channel]}"
       endpoint = "https://${bunnynet_storage_zone.app[channel].hostname_s3}"

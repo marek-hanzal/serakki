@@ -69,9 +69,8 @@ rebinding preserves its current position and current play/pause intent;
 replacement and disposal cancel old acquisition and listeners. Neither gameplay
 Tick nor autosave owns renewal, and no background signing timer runs.
 
-`SERAKKI_DEFAULT_GAME` optionally supplies the exact `{ source, projectId }` pair;
-its source must be an operator-configured origin. A different project cannot
-inherit default status. The current Game API identifies games by project ID, so
+Cloud entry always supplies the selected project ID; no runtime default selection
+or Mini fallback exists. The current Game API identifies games by project ID, so
 an identity present in several configured sources rejects admission rather than
 choosing one by scan order. Each loaded Game retains its client resource Scope; release retires its media consumers without retiring the document-wide grant used by other consumers.
 Each URL session belongs to one client and consumer Scope. Scope release and explicit client closure retire the captured paths. An acquisition that completes after its client generation becomes stale releases only its own returned sessions. Connection recovery rereads current state and never replays mutations.

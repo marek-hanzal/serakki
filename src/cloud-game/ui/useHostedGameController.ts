@@ -87,7 +87,6 @@ export const useHostedGameController = ({
 					if (initialNewGame.current) {
 						const selected = yield* resolveHostedGameEntryFx({
 							packageId,
-							newGame: true,
 						});
 						if (selected.confirmNewGame) {
 							setStateFn({

@@ -101,10 +101,7 @@ const createHarnessFn = async (available: boolean, settlementFx = Effect.void) =
 	router.routesById["/my"].update({
 		component: Outlet,
 	});
-	router.routesById["/my/game"].options.beforeLoad = undefined;
-	router.routesById["/my/game"].update({
-		component: Outlet,
-	});
+	router.routesById["/my/game/$packageId"].options.beforeLoad = undefined;
 	const rootOptions = {
 		component: () => (
 			<RegistryContext.Provider value={registry}>

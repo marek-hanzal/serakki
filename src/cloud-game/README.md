@@ -7,15 +7,15 @@ navigation. [`GameSearchSchema`](schema/GameSearchSchema.ts) owns the one-shot
 `newGame` intent. Consuming it replaces typed search without retiring the package
 session.
 
-[`useHostedDefaultGameController`](ui/useHostedDefaultGameController.ts) binds
-one abortable default-metadata read to its mounted view. Typed replacement
-navigation enters the selected package. Ordinary explicit package entry acquires
-its installed resource directly. The `newGame` path retains a fresh metadata/save
-check before destructive confirmation; admission and the live installed resource
-remain owned by their Effect lifecycle.
+Hub's Serapack selection links directly to the exact package Board. The package
+route owns search validation and awaits the document's preference bootstrap,
+then acquires its installed resource directly; there is no cloud default or full
+catalog scan. The `newGame` path retains a fresh exact-package metadata/save check
+before destructive confirmation; admission and the live installed resource remain
+owned by their Effect lifecycle.
 
 [`useCloudGameNavigation`](ui/useCloudGameNavigation.ts) supplies typed return
-navigation to `/my/dashboard` directly to the two cloud entry views.
+navigation to `/my/serapacks` directly to the cloud package view.
 [`useHostedGameController`](ui/useHostedGameController.ts) binds each keyed
 package view's waiter and continuation to its exact AbortSignal. Accepted reset,
 restore, recovery and release operations retain canonical Installed Game

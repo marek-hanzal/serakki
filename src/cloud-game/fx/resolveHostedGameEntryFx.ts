@@ -5,30 +5,24 @@ import type { IdSchema } from "~/game-value/schema/IdSchema";
 
 export namespace resolveHostedGameEntryFx {
 	export interface Props {
-		readonly packageId?: IdSchema.Type;
-		readonly newGame?: boolean;
+		readonly packageId: IdSchema.Type;
 	}
 }
 
-/** Direct entry resolves the same explicit default as Hub without acquiring another product. */
+/** Destructive entry checks only the selected package and its saves before asking for confirmation. */
 export const resolveHostedGameEntryFx = Effect.fn("resolveHostedGameEntryFx")(
 	(entry: resolveHostedGameEntryFx.Props) =>
 		Effect.gen(function* () {
 			const storage = yield* GameDirectoryStorage;
-			const selected =
-				entry.packageId === undefined
-					? (yield* storage.listFx).find((candidate) => candidate.isDefault)
-					: (yield* storage.readFx(entry.packageId)).find(
-							(candidate) => candidate.packageId === entry.packageId,
-						);
+			const selected = (yield* storage.readFx(entry.packageId)).find(
+				(candidate) => candidate.packageId === entry.packageId,
+			);
 			if (selected === undefined)
 				return yield* Effect.fail(new Error("The requested game is unavailable."));
 			const saves = yield* GameSaveStorage;
-			const slots = entry.newGame
-				? yield* saves.listFx({
-						packageId: selected.packageId,
-					})
-				: [];
+			const slots = yield* saves.listFx({
+				packageId: selected.packageId,
+			});
 			return {
 				packageId: selected.packageId,
 				title: selected.title,

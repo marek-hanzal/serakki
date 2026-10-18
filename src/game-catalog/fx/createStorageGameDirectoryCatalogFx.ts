@@ -1,6 +1,5 @@
 import type { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
 import { Effect } from "effect";
-import { z } from "zod";
 import type { StoragePackCatalog } from "~/pack-catalog/service/StoragePackCatalog";
 import type { GameDirectoryFileSchema } from "../schema/GameDirectoryFileSchema";
 import type { GameBackend } from "../service/GameBackend";
@@ -8,15 +7,9 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { issueBunnyDirectoryAccessFx } from "~/resource-delivery/fx/issueBunnyDirectoryAccessFx";
 
-const defaultGameSchema = z.strictObject({
-	source: z.url(),
-	projectId: IdSchema,
-});
-
 export namespace createStorageGameDirectoryCatalogFx {
 	export interface Props {
 		readonly storage: StoragePackCatalog;
-		readonly defaultGame?: unknown;
 		readonly premium?: {
 			readonly origin: string;
 			readonly key: string | undefined;
@@ -26,8 +19,6 @@ export namespace createStorageGameDirectoryCatalogFx {
 
 const describeGameFn = (
 	entry: StoragePackCatalog.Pack,
-	source: string,
-	selected: z.infer<typeof defaultGameSchema> | undefined,
 	access?: BunnyDirectoryAccessSchema.Type,
 ) => {
 	const { pack, hash, packUrl } = entry;
@@ -38,7 +29,6 @@ const describeGameFn = (
 		packageId: pack.projectId,
 		filename: packUrl,
 		source: "bundled",
-		isDefault: selected?.source === source && selected.projectId === pack.projectId,
 		overridesBundled: false,
 		contentHash: hash,
 		title: pack.config.meta.title,
@@ -66,7 +56,7 @@ const describeGameFn = (
 
 /** Game consumes current trusted S3 packs; no build snapshot or SQL projection exists. */
 export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameDirectoryCatalogFx")(
-	function* ({ storage, defaultGame, premium }: createStorageGameDirectoryCatalogFx.Props) {
+	function* ({ storage, premium }: createStorageGameDirectoryCatalogFx.Props) {
 		const premiumSource = yield* Effect.try(() => {
 			if (premium === undefined) return undefined;
 			const url = new URL(premium.origin);
@@ -76,17 +66,6 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 				url: url.href,
 				origin: url.origin,
 				key: premium.key,
-			};
-		});
-		const selected = yield* Effect.try(() => {
-			if (defaultGame === undefined) return undefined;
-			const value = defaultGameSchema.parse(defaultGame);
-			const source = new URL(value.source).href;
-			if (!storage.sources.includes(source))
-				throw new Error("The default Game requires a configured storage source.");
-			return {
-				source,
-				projectId: value.projectId,
 			};
 		});
 		const renewResourceAccessFx = (filename: string) =>
@@ -123,7 +102,7 @@ export const createStorageGameDirectoryCatalogFx = Effect.fn("createStorageGameD
 					premiumSource !== undefined && source === premiumSource.url
 						? yield* renewResourceAccessFx(entry.packUrl)
 						: undefined;
-				return describeGameFn(entry, source, selected, access);
+				return describeGameFn(entry, access);
 			});
 		const readCurrentFx = Effect.gen(function* () {
 			const sources = yield* Effect.forEach(storage.sources, storage.readSourceFx, {

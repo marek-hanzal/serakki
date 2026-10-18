@@ -34,10 +34,7 @@ it("preserves exact native parent identities through deep entry, reload and type
 		router.routesById["/my"].update({
 			component: Outlet,
 		});
-		router.routesById["/my/game"].options.beforeLoad = undefined;
-		router.routesById["/my/game"].update({
-			component: Outlet,
-		});
+		router.routesById["/my/game/$packageId"].options.beforeLoad = undefined;
 		router.update({
 			context: router.options.context,
 			history: createMemoryHistory({

@@ -4,6 +4,7 @@ import { useContext, useMemo } from "react";
 import { useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useState } from "react";
+import { match } from "ts-pattern";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { MyCatalog } from "../service/MyCatalog";
@@ -23,8 +24,10 @@ export namespace useMyCatalogController {
 		readonly entitlement?: EntitlementSchema.Type;
 		readonly pack?: PackCatalogSchema.Type["games"][number] & {
 			readonly catalogUrl: string;
+			readonly channel: PackCatalogSchema.Type["channel"];
 		};
 		readonly owned?: boolean;
+		readonly playable: boolean;
 	}
 
 	export interface Output {
@@ -77,6 +80,7 @@ export const useMyCatalogController = ({
 	const ownership = purchases._tag === "Success" ? "ready" : "error";
 	const products = offers._tag === "Success" ? offers.success : [];
 	const entitlements = purchases._tag === "Success" ? purchases.success : [];
+	const features = new Set(entitlements.map(({ feature }) => feature));
 	const ownedProducts = new Map(
 		entitlements.map((entitlement) => [
 			entitlement.product,
@@ -110,7 +114,7 @@ export const useMyCatalogController = ({
 						product,
 						entitlement: ownedProducts.get(product.id),
 					}));
-	const games: readonly useMyCatalogController.Entry[] =
+	const entries =
 		channel === "community"
 			? packs
 					.filter((pack) => pack.channel === "community")
@@ -126,6 +130,27 @@ export const useMyCatalogController = ({
 					),
 					owned: ownership === "ready" ? entitlement !== undefined : undefined,
 				}));
+	// The accepted Hub snapshot presents entry actions; Game acquisition retains its own admission.
+	const games: readonly useMyCatalogController.Entry[] = entries.map((entry) => {
+		const playable = match(entry.pack)
+			.with(undefined, () => false)
+			.with(
+				{
+					channel: "community",
+				},
+				() => features.has("serakki"),
+			)
+			.otherwise(
+				(pack) =>
+					"owned" in entry &&
+					entry.owned === true &&
+					features.has(pack.runtime === "mini" ? "mini" : "serakki"),
+			);
+		return {
+			...entry,
+			playable,
+		};
+	});
 	const errors = sources.filter((source) => source.status === "error");
 	return {
 		refreshing: refreshResult.waiting,

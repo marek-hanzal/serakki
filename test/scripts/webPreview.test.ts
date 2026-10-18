@@ -158,10 +158,6 @@ it("runs the prepared application without building or migrating and confines cre
 		accessKeyId: "fixture-dev-user",
 		secretAccessKey: "fixture-user-data-secret",
 	});
-	expect(JSON.parse(listener.env.SERAKKI_DEFAULT_GAME ?? "null")).toEqual({
-		source: "https://premium.dev.example.test",
-		projectId: "serakki",
-	});
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
 	expect(listener.env.STRIPE_PUBLIC_KEY).toBe("pk_test_fixture");

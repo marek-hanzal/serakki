@@ -53,7 +53,6 @@ it("admits explicit Game entry through its exact package read without full disco
 		Effect.runPromise(
 			resolveHostedGameEntryFx({
 				packageId,
-				newGame: true,
 			}).pipe(
 				Effect.provideService(GameDirectoryStorage, games),
 				Effect.provideService(GameSaveStorage, saves),

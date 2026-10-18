@@ -169,10 +169,6 @@ export const CloudLayer = Layer.effectContext(
 							origin: env.SERAKKI_PREMIUM_ORIGIN,
 							key: env.SERAKKI_PREMIUM_KEY,
 						},
-			defaultGame: yield* Effect.try(() => {
-				const value = env.SERAKKI_DEFAULT_GAME;
-				return value === undefined ? undefined : JSON.parse(value);
-			}),
 		});
 		const createUserBackendFx = Effect.fn("createUserBackendFx")((_userId: IdSchema.Type) =>
 			Effect.succeed({

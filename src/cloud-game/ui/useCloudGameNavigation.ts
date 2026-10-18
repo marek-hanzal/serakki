@@ -8,7 +8,7 @@ export function useCloudGameNavigation() {
 	const returnToMyFn = useCallback(
 		() =>
 			router.navigate({
-				to: "/my/dashboard",
+				to: "/my/serapacks",
 			}),
 		[
 			router,
