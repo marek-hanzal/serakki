@@ -47,7 +47,7 @@ export const EditorMcpServer = ({
 		.otherwise(() => undefined);
 	return (
 		<div
-			className="grid items-start gap-6 md:grid-cols-2"
+			className="grid grid-cols-2 items-start gap-6"
 			data-ui="EditorMcpTransports"
 		>
 			<EditorRootCard dataUi="EditorMcpLocalTransport">

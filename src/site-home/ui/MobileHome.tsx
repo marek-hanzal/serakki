@@ -133,18 +133,21 @@ function MobileHero() {
 			<div className="mobile-hero-scene relative isolate w-[min(100%,_520px)] mt-[10px] mb-0 aspect-square mx-auto">
 				<MobileVisitArtwork
 					className="drop-shadow-[0_12px_20px_color-mix(in_srgb,var(--color-workshop-glow)_14.51%,transparent)] w-[94%] h-[94%] left-[7%] top-[-3%] rotate-[-7deg]"
-					{...portal}
+					hostRef={portal.hostRef}
+					artwork={portal.artwork}
 					loading="eager"
 					fetchPriority="high"
 				/>
 				<MobileVisitArtwork
 					className="w-[46%] h-[46%] left-[-5%] bottom-[20%] rotate-[-3deg]"
-					{...camp}
+					hostRef={camp.hostRef}
+					artwork={camp.artwork}
 					loading="eager"
 				/>
 				<MobileVisitArtwork
 					className="w-[24%] h-[24%] right-[1.5%] bottom-[20%]"
-					{...detail}
+					hostRef={detail.hostRef}
+					artwork={detail.artwork}
 					loading="eager"
 				/>
 				<h1
@@ -294,7 +297,8 @@ function MobileCuriosity() {
 				/>
 				<MobileVisitArtwork
 					className="mobile-companions w-[78%] h-[78%] top-[-7%] right-[-2%]"
-					{...companions}
+					hostRef={companions.hostRef}
+					artwork={companions.artwork}
 				/>
 				<ArtworkImage
 					className="w-[32%] h-[32%] bottom-[2%] left-[-4%] rotate-[-8deg] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
