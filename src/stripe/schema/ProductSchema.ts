@@ -2,7 +2,8 @@ import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PriceSchema } from "./PriceSchema";
 
-const fields = {
+/** Public offer projection. Applications include base content; additional content is a serapack. */
+export const ProductSchema = z.strictObject({
 	id: IdSchema,
 	license: IdSchema,
 	name: z.string().min(1),
@@ -17,24 +18,23 @@ const fields = {
 						PriceSchema.shape.currency.options.length &&
 					new Set(prices.map((price) => price.id)).size === prices.length),
 		),
+	discount: z
+		.strictObject({
+			id: IdSchema,
+			name: z.string().min(1),
+			percent: z.number().int().min(1).max(100),
+		})
+		.nullable(),
 	type: z.enum([
 		"public",
 		"premium",
 	]),
-};
-
-/** Public catalogue projection; Stripe secrets and native object internals stay server-side. */
-export const ProductSchema = z.discriminatedUnion("kind", [
-	z.strictObject({
-		...fields,
-		kind: z.literal("serapack"),
-		pack: IdSchema,
-	}),
-	z.strictObject({
-		...fields,
-		kind: z.literal("service"),
-	}),
-]);
+	kind: z.enum([
+		"application",
+		"serapack",
+	]),
+	pack: IdSchema,
+});
 
 export type ProductSchema = typeof ProductSchema;
 export namespace ProductSchema {

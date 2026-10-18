@@ -124,8 +124,9 @@ per license. Cloud Game uses that key to issue one-hour read grants for the
 exact acquired project directory; path-based tokens survive relative image and
 audio URL resolution. The browser receives canonical media URLs with a separate expiring directory grant. Its account-document media capability renews that grant on demand through the authenticated API; warm media loads and playback call Bunny directly. Public Hub
 cards and immutable published packs retain their ordinary URLs.
-Permanent serapack ownership is read directly from Stripe; SQL stores only
-the account-to-Customer association, without license assignments or windows.
+Permanent application/content ownership is read directly from Stripe. SQL stores
+the account-to-Customer association and additive processed license history;
+live ownership reads do not consume that history yet.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
 already exposes the needed settings and sensitive key;
 its [edge rule resource](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md)
@@ -347,8 +348,8 @@ integrated Checkout Sessions/Elements frontend. Setup preserves it when any othe
 and supports separate rotation through `stripe-public`. Terraform and the existing
 preview/build processes do not receive it; wiring it into the future checkout is
 application work. Setup never infers either key from workspace names or deletes
-other saved entries. Each workspace has separate product IDs; prices,
-Checkout, fulfillment, webhooks and tax setup remain application/payment work.
+other saved entries. Each workspace has separate product IDs; Checkout,
+fulfillment, webhooks and tax setup remain application/payment work.
 Builds and publication admission receive no Stripe credentials. Web preview reads
 the deployed dev Function key into its server child; the shared proxy and browser
 receive none. Terraform passes the selected SOPS key through sensitive `var.stripe`
@@ -356,29 +357,40 @@ to the Function environment; it never enters compiler inputs.
 
 [`stripe.json`](stripe.json) feeds the existing `stripe_product.license` resources
 directly. Product keys are stable license identities; `metadata.license` must match
-the key and `metadata.type` declares `public` or `premium`. Mini is public; Serakki and Studio
-are premium. Terraform owns `metadata.environment` and always supplies its workspace.
-`metadata.kind` distinguishes `serapack` from `service`; serapacks also declare
-the exact game identity in `metadata.pack`. Mini and Serakki are serapacks; Studio
-is a service. Names, descriptions and `active` use Stripe's native Product fields.
+the key and `metadata.type` declares `public` or `premium`. Mini is public; Serakki
+is premium and includes Studio under the same license. Terraform owns
+`metadata.environment` and always supplies its workspace. `metadata.kind`
+distinguishes `application` from additional `serapack` content; both declare their
+exact base content identity in `metadata.pack`. Names, descriptions and `active`
+use Stripe's native Product fields. [Product scope](../PRODUCT.md) defines both editions.
 Every Product explicitly declares `prices`: Mini has `eur: 0` and `usd: 0`, in
-integer cents. Serakki and Studio have empty maps, meaning no configured offer.
+integer cents. Serakki declares 2400 in each currency. An empty map means no offer.
 A nonempty map must contain both supported currencies with nonnegative integer
 amounts; omitted currencies, nulls and string amounts fail rather than becoming
 free. `stripe_price.license["<license>/<currency>"]` creates one native one-time
 Price per entry and binds it to the Product. The provider replaces immutable
 amount/currency terms; replacement creates the new Price before archiving the old
-one. The `stripe_prices` output exposes the applied IDs. Studio duration and
-`retention` terms remain undecided.
+one. The `stripe_prices` output exposes the applied IDs.
+
+Each Product also declares a `discounts` map keyed by stable promotion names and
+one selected `discount` key, or `null` for regular pricing. Serakki prepares
+`early-birds` at 75% and `early-access` at 25%; `early-birds` is currently selected,
+giving 6 EUR/USD from regular 24 EUR/USD. Switching to `early-access` gives 18 in
+each currency. `stripe_coupon.license["<license>/<discount>"]` prepares each native
+Coupon with exact Product scope and no global redemption cap. Both Coupons retain
+their identity when the selector changes. The `stripe_discounts` output exposes
+their applied IDs. Undefined selectors and malformed percentages fail admission.
 The declarations feed Stripe resources, not the browser. After those resources
 settle, [`app/catalog.tf`](app/catalog.tf) automatically assembles active public
-Product DTOs, including their applied Price IDs, currencies and amounts, and
+Product DTOs, including their applied Price IDs, currencies, regular amounts and
+only the selected applied Coupon's ID/name/percentage (or `discount: null`), and
 publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exact
 purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`
-is generated from applied Product and Price attributes without passing Stripe credentials into the
+is generated from applied Product, Price and Coupon attributes without passing Stripe credentials into the
 web compiler. Personal licenses still read completed, non-refunded purchases
-live through the [Stripe owner](../src/stripe/README.md). Services do not yet
-grant timed access. Checkout and license fulfillment remain future work. SQL contains
+live through the [Stripe owner](../src/stripe/README.md). Checkout creation must use
+the selected server-trusted Coupon automatically; callers cannot supply a price
+or coupon. That entrypoint and license fulfillment remain future work. SQL contains
 the Customer binding and an additive `stripe_license` history table prepared by
 `0004-stripe-license`; the prepared synchronizer has no HTTP entrypoint and live
 ownership reads do not use that history yet. There is
@@ -386,9 +398,8 @@ no SQL product catalogue.
 
 Keep sold product identities in the declarations and set `active` to `false` when
 retiring an offer; removing a key asks Terraform to delete its resource. New prices
-and offers can add history over time. An ordinary temporary discount can use a
-separate Stripe Coupon/Promotion Code instead of another Product; those resources
-are not implemented here. Product metadata is mutable, so future fulfillment must
+and offers can add history over time. Named native Coupons express temporary
+discounts on the same Product. Product metadata is mutable, so future fulfillment must
 retain the purchased terms rather than reinterpret an old purchase from today's
 metadata. Do not recycle a sold identity for different license rights.
 

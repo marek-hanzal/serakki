@@ -80,12 +80,9 @@ export const useMyCatalogController = ({
 					.filter((product) => product.type === channel)
 					.map((product) => ({
 						product,
-						pack:
-							product.kind === "serapack"
-								? packs.find((pack) => pack.projectId === product.pack)
-								: undefined,
+						pack: packs.find((pack) => pack.projectId === product.pack),
 						owned:
-							product.kind === "serapack" && ownership === "ready"
+							ownership === "ready"
 								? licenses.some((license) => license.product === product.id)
 								: undefined,
 					}));

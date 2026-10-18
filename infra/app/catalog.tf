@@ -6,6 +6,12 @@ locals {
     name    = product.name
     type    = product.metadata.type
     kind    = product.metadata.kind
+    pack    = product.metadata.pack
+    discount = local.stripe_products[license].discount == null ? null : {
+      id      = stripe_coupon.license["${license}/${local.stripe_products[license].discount}"].id
+      name    = stripe_coupon.license["${license}/${local.stripe_products[license].discount}"].name
+      percent = stripe_coupon.license["${license}/${local.stripe_products[license].discount}"].percent_off
+    }
     prices = [for key, price in stripe_price.license : {
       id       = price.id
       currency = price.currency
@@ -13,9 +19,7 @@ locals {
     } if local.stripe_prices[key].license == license && price.active]
     }, product.description == null ? {} : {
     description = product.description
-    }, product.metadata.kind == "serapack" ? {
-    pack = product.metadata.pack
-  } : {}) if product.active && product.metadata.environment == terraform.workspace]
+  }) if product.active && product.metadata.environment == terraform.workspace]
   stripe_catalog_source = ".out/stripe/${terraform.workspace}/stripe.json"
   stripe_catalog_script = abspath("${path.module}/stripe-catalog.mjs")
 }
@@ -32,7 +36,7 @@ data "script_output" "stripe_catalog" {
     output   = "${local.source_directory}/${local.stripe_catalog_source}"
     products = local.stripe_catalog
   })
-  depends_on = [stripe_product.license, stripe_price.license]
+  depends_on = [stripe_product.license, stripe_price.license, stripe_coupon.license]
 }
 
 resource "s3sync_files" "stripe_catalog" {

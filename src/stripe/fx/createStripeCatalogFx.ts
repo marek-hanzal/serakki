@@ -27,15 +27,11 @@ const recordedProductSchema = ownershipSchema.extend({
 	id: IdSchema,
 	object: z.literal("product"),
 });
-// Current offer prices never participate in historical ownership admission.
-const ownedProductSchema = z.discriminatedUnion("kind", [
-	ProductSchema.options[0].omit({
-		prices: true,
-	}),
-	ProductSchema.options[1].omit({
-		prices: true,
-	}),
-]);
+// Historical ownership never depends on today's offer prices or automatic discount.
+const ownedProductSchema = ProductSchema.omit({
+	prices: true,
+	discount: true,
+});
 const productSchema = z.looseObject({
 	id: IdSchema,
 	object: z.literal("product"),
@@ -486,8 +482,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				for (const purchase of purchases) {
 					for (const productId of purchase.products) {
 						const product = projected.get(productId);
-						// Services need explicit offer terms; they cannot become permanent through an absent expiry.
-						if (product === undefined || product.kind !== "serapack") continue;
+						if (product === undefined) continue;
 						const license = yield* Effect.try({
 							try: () =>
 								LicenseSchema.parse({

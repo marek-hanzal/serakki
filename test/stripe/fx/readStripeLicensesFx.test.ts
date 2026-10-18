@@ -11,18 +11,15 @@ import {
 } from "./createStripeCatalogFx.test/fixture";
 
 it.effect(
-	"owns free and archived serapacks from every purchase and item page while services and unpaid sessions grant nothing",
+	"owns free applications and archived content across purchase pages while unpaid sessions grant nothing",
 	() =>
 		Effect.gen(function* () {
 			const fixture = createFixtureFn();
 			const mini = productFn("prod_mini", {
 				license: "mini",
+				kind: "application",
 				type: "public",
 				pack: "mini",
-			});
-			const studio = productFn("prod_studio", {
-				license: "studio",
-				kind: "service",
 			});
 			const foreign = productFn("prod_foreign", {
 				environment: "prod",
@@ -36,7 +33,6 @@ it.effect(
 			};
 			fixture.pages.set("/v1/products", [
 				mini,
-				studio,
 				foreign,
 				archived,
 			]);
@@ -53,7 +49,6 @@ it.effect(
 			]);
 			fixture.pages.set("/v1/checkout/sessions/cs_free/line_items", [
 				itemFn("li_free", mini.id),
-				itemFn("li_service", studio.id),
 				itemFn("li_foreign", foreign.id),
 			]);
 			fixture.pages.set("/v1/checkout/sessions/cs_paid/line_items", [
@@ -145,6 +140,57 @@ it.effect("any refund excludes its purchase while another clean payment retains 
 			),
 		).toBe(false);
 	}),
+);
+
+it.effect(
+	"both promotion prices and the regular price prove the same full application ownership",
+	() =>
+		Effect.gen(function* () {
+			for (const amount of [
+				600,
+				1800,
+				2400,
+			]) {
+				const fixture = createFixtureFn();
+				fixture.pages.set("/v1/products", [
+					productFn("prod_full", {
+						license: "serakki",
+						kind: "application",
+						pack: "serakki",
+					}),
+				]);
+				fixture.pages.set("/v1/checkout/sessions", [
+					sessionFn("cs_full", {
+						payment_status: "paid",
+						amount_total: amount,
+						payment_intent: paymentFn("pi_full"),
+					}),
+				]);
+				fixture.pages.set("/v1/checkout/sessions/cs_full/line_items", [
+					itemFn("li_full", "prod_full"),
+				]);
+				const catalog = yield* createStripeCatalogFx({
+					key: "fixture-key",
+					environment: "dev",
+					fetchFn: fixture.fetchFn,
+				});
+				expect(yield* catalog.readLicensesFx("cus_owner")).toEqual([
+					{
+						license: "serakki",
+						product: "prod_full",
+						purchase: "cs_full",
+						pack: "serakki",
+					},
+				]);
+				expect(yield* catalog.readOutcomesFx("cus_owner")).toEqual([
+					{
+						product: "prod_full",
+						license: "serakki",
+						state: "active",
+					},
+				]);
+			}
+		}),
 );
 
 it.effect("refuses mismatched customer payment evidence and foreign sessions", () =>

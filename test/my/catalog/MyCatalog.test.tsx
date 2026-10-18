@@ -83,28 +83,22 @@ const products: ProductSchema.Type[] = [
 	{
 		id: "prod_premium",
 		license: "premium-license",
-		kind: "serapack",
+		kind: "application",
 		pack: "shared-game",
 		type: "premium",
 		name: "Premium offer",
 		prices: [],
+		discount: null,
 	},
 	{
 		id: "prod_public",
 		license: "public-license",
-		kind: "serapack",
+		kind: "application",
 		pack: "shared-game",
 		type: "public",
 		name: "Public offer",
 		prices: [],
-	},
-	{
-		id: "prod_studio",
-		license: "studio",
-		kind: "service",
-		type: "premium",
-		name: "Studio offer",
-		prices: [],
+		discount: null,
 	},
 ];
 
@@ -183,7 +177,6 @@ it("uses Stripe offers and ownership while preserving exact pack provenance and 
 		};
 		expect(readCardFn().textContent).toContain("Premium offer");
 		expect(readCardFn().textContent).toContain("Owned");
-		expect(element.textContent).toContain("Studio offer");
 		expect(element.textContent).not.toContain("Premium world");
 		expect(readCardFn().getAttribute("data-ui-catalog-url")).toBe(catalogUrls[1]);
 		expect(readCardFn().getAttribute("data-ui-project-id")).toBe("shared-game");

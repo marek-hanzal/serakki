@@ -4,12 +4,32 @@ mock_provider "stripe" {
   }
 }
 override_resource {
-  target = stripe_price.license["game/eur"]
-  values = { id = "price_eur", type = "one_time" }
+  target = stripe_product.license["serakki"]
+  values = { id = "prod_full" }
 }
 override_resource {
-  target = stripe_price.license["game/usd"]
-  values = { id = "price_usd", type = "one_time" }
+  target = stripe_price.license["serakki-mini/eur"]
+  values = { id = "price_mini_eur", type = "one_time" }
+}
+override_resource {
+  target = stripe_price.license["serakki-mini/usd"]
+  values = { id = "price_mini_usd", type = "one_time" }
+}
+override_resource {
+  target = stripe_price.license["serakki/eur"]
+  values = { id = "price_full_eur", type = "one_time" }
+}
+override_resource {
+  target = stripe_price.license["serakki/usd"]
+  values = { id = "price_full_usd", type = "one_time" }
+}
+override_resource {
+  target = stripe_coupon.license["serakki/early-birds"]
+  values = { id = "coupon_birds" }
+}
+override_resource {
+  target = stripe_coupon.license["serakki/early-access"]
+  values = { id = "coupon_access" }
 }
 mock_provider "script" {
   mock_data "script_output" {
@@ -53,21 +73,42 @@ run "published_product_projection" {
     target = [s3sync_files.stripe_catalog]
   }
   assert {
-    condition = jsondecode(data.script_output.stripe_catalog.stdin).products == [
-      { id = "prod_applied", license = "game", name = "Game", description = "The game.", type = "public", kind = "serapack", pack = "game", prices = [{ id = "price_eur", currency = "eur", amount = local.stripe_products["game"].prices["eur"] }, { id = "price_usd", currency = "usd", amount = local.stripe_products["game"].prices["usd"] }] },
-      { id = "prod_applied", license = "studio", name = "Studio", description = "The editor.", type = "premium", kind = "service", prices = [] },
-    ]
+    condition = jsonencode(jsondecode(data.script_output.stripe_catalog.stdin).products) == jsonencode([
+      {
+        id     = "prod_full", license = "serakki", name = "Serakki", description = local.stripe_products["serakki"].description, type = "premium", kind = "application", pack = "serakki",
+        prices = [{ id = "price_full_eur", currency = "eur", amount = local.stripe_products["serakki"].prices["eur"] }, { id = "price_full_usd", currency = "usd", amount = local.stripe_products["serakki"].prices["usd"] }],
+        discount = local.stripe_products["serakki"].discount == null ? null : {
+          id      = local.stripe_products["serakki"].discount == "early-birds" ? "coupon_birds" : "coupon_access"
+          name    = local.stripe_products["serakki"].discounts[local.stripe_products["serakki"].discount].name
+          percent = local.stripe_products["serakki"].discounts[local.stripe_products["serakki"].discount].percent
+        }
+      },
+      {
+        id     = "prod_applied", license = "serakki-mini", name = "Serakki Mini", description = local.stripe_products["serakki-mini"].description, type = "public", kind = "application", pack = "serakki-mini", discount = null,
+        prices = [{ id = "price_mini_eur", currency = "eur", amount = 0 }, { id = "price_mini_usd", currency = "usd", amount = 0 }]
+      },
+    ])
     error_message = "Inactive Products and native/private fields must not enter the applied public DTO artifact."
   }
   assert {
-    condition = length(stripe_price.license) == 2 && alltrue([
+    condition = length(stripe_price.license) == 4 && alltrue([
       for key, price in stripe_price.license :
-      price.product == stripe_product.license["game"].id &&
+      price.product == stripe_product.license[local.stripe_prices[key].license].id &&
       price.currency == split("/", key)[1] &&
-      price.unit_amount == local.stripe_products["game"].prices[price.currency] && price.billing_scheme == "per_unit" &&
+      price.unit_amount == local.stripe_products[local.stripe_prices[key].license].prices[price.currency] && price.billing_scheme == "per_unit" &&
       price.active && length(price.recurring) == 0
     ])
-    error_message = "Only the explicitly priced Product may have one-time EUR/USD Prices; explicit zero must survive provider planning."
+    error_message = "Both editions need exact one-time EUR/USD prices; Mini zero and the full price must survive provider planning."
+  }
+  assert {
+    condition = length(stripe_coupon.license) == 2 && alltrue([
+      for key, coupon in stripe_coupon.license :
+      coupon.applies_to[0].products == tolist(["prod_full"]) &&
+      coupon.percent_off == local.stripe_discounts[key].percent &&
+      coupon.name == local.stripe_discounts[key].name &&
+      coupon.duration == "once"
+    ])
+    error_message = "Both named discounts must remain prepared and apply only to full Serakki."
   }
   assert {
     condition     = s3sync_files.stripe_catalog.files["catalog/stripe.json"].source == ".out/stripe/dev/stripe.json" && s3sync_files.stripe_catalog.files["catalog/stripe.json"].sha256 == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"

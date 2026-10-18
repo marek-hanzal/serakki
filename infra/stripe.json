@@ -8,34 +8,39 @@
 				"eur": 0,
 				"usd": 0
 			},
+			"discounts": {},
+			"discount": null,
 			"metadata": {
 				"license": "serakki-mini",
 				"type": "public",
-				"kind": "serapack",
+				"kind": "application",
 				"pack": "serakki-mini"
 			}
 		},
 		"serakki": {
 			"name": "Serakki",
-			"description": "Access to the full Serakki game.",
+			"description": "The full Serakki game with Studio, community serapacks and access to acquire additional DLC.",
 			"active": true,
-			"prices": {},
+			"prices": {
+				"eur": 2400,
+				"usd": 2400
+			},
+			"discounts": {
+				"early-birds": {
+					"name": "Early Birds",
+					"percent": 75
+				},
+				"early-access": {
+					"name": "Early Access",
+					"percent": 25
+				}
+			},
+			"discount": "early-birds",
 			"metadata": {
 				"license": "serakki",
 				"type": "premium",
-				"kind": "serapack",
+				"kind": "application",
 				"pack": "serakki"
-			}
-		},
-		"studio": {
-			"name": "Serakki Studio",
-			"description": "Access to Serakki Studio for creating and editing game projects.",
-			"active": true,
-			"prices": {},
-			"metadata": {
-				"license": "studio",
-				"type": "premium",
-				"kind": "service"
 			}
 		}
 	}

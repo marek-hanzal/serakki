@@ -1,4 +1,4 @@
-import { BookOpen, Gamepad2, Gem, Globe2, UsersRound, Wrench } from "lucide-react";
+import { BookOpen, Gamepad2, Gem, Globe2, UsersRound } from "lucide-react";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
@@ -142,7 +142,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 										{pack === undefined ? null : (
 											<span className="block">{pack.version}</span>
 										)}
-										{product?.kind !== "serapack" ? null : (
+										{product === undefined ? null : (
 											<span
 												className="block"
 												data-ui="MyProductOwnership"
@@ -159,13 +159,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 								artwork={
 									<span className="relative grid aspect-square w-66 max-w-full place-items-center">
 										{pack?.coverUrl === undefined ? (
-											match(product?.kind)
-												.with("service", () => (
-													<Wrench className="size-12 text-subtle" />
-												))
-												.otherwise(() => (
-													<Gamepad2 className="size-12 text-subtle" />
-												))
+											<Gamepad2 className="size-12 text-subtle" />
 										) : (
 											<img
 												src={pack.coverUrl}

@@ -21,7 +21,8 @@ it.effect("reads only public product DTOs from the static asset origin without c
 					amount: 0,
 				},
 			],
-			kind: "serapack",
+			discount: null,
+			kind: "application",
 			pack: "game",
 			type: "premium",
 		};

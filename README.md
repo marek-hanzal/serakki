@@ -28,6 +28,7 @@ Run `argc --help` to discover commands and `argc check --project game/serakki --
 | --- | --- |
 | Development, previews, packaging, and releases | [`DEVELOPMENT.md`](DEVELOPMENT.md) |
 | GitHub Actions, cache policy, and measured tradeoffs | [`.github/workflows/README.md`](.github/workflows/README.md) |
+| Products and included content | [`PRODUCT.md`](PRODUCT.md) |
 | Gameplay rules | [`GAME.MD`](GAME.MD) |
 | Game projects, Editor authoring, validation, and CLI import/build | [`CONFIG.md`](CONFIG.md) |
 | Runtime, Electron, persistence, security, and delivery | [`ARCHITECTURE.md`](ARCHITECTURE.md) |

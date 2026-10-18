@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** One permanent game ownership proof derived from a completed Stripe purchase. */
+/** One permanent application or content ownership proof; pack identifies its included base content. */
 export const LicenseSchema = z.strictObject({
 	license: IdSchema,
 	product: IdSchema,

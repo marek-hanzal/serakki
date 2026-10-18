@@ -13,11 +13,7 @@ export const productFn = (id: string, metadata: Record<string, string> = {}): Na
 		license: id,
 		type: "premium",
 		kind: "serapack",
-		...(metadata.kind === "service"
-			? {}
-			: {
-					pack: id,
-				}),
+		pack: id,
 		...metadata,
 	},
 });

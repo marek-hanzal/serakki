@@ -46,7 +46,7 @@ Every Product declares a `prices` map: a complete `eur`/`usd` pair creates one
 native one-time Stripe Price per currency; an explicit empty map means no offer,
 never a free offer. Partial currency pairs, nulls, strings, negatives and fractional
 cents fail Terraform admission. Mini declares zero in both currencies; Serakki
-and Studio retain empty maps until their prices are chosen. The native provider
+declares 2400 in both. The native provider
 preserves configured zero amounts and replaces immutable Price terms when changed;
 replacement creates the new Price before archiving the previous one.
 
@@ -59,6 +59,26 @@ to zero. There is no manually maintained second catalogue, live browser Price
 lookup, automatic currency conversion or Mini-specific pricing branch. Historical
 ownership admission omits current offer prices entirely: a past purchase remains
 readable even when today's offer is absent or changes.
+
+The two current Products are applications: `serakki-mini` and `serakki`. Each
+declares its included base content in `metadata.pack`; additional content uses
+the `serapack` kind. Studio belongs to the `serakki` application license and has
+no separate Product. [Product scope](../../PRODUCT.md) owns what each edition grants.
+
+Each Product declares named `discounts` and one `discount` key, or `null` for the
+regular price. Terraform prepares native Coupons at stable `license/discount`
+addresses, scoped to that exact applied Product ID. Serakki defines Early Birds
+75% and Early Access 25%; Early Birds is currently selected. Both base currencies
+are 2400 cents, so those offers are 600 and 1800 cents respectively. Changing the
+selector preserves Product, Price and license identities. Undefined selectors,
+blank names and nonnumeric, noninteger or out-of-range percentages fail admission.
+
+Publication waits for Products, Prices and Coupons. The public DTO includes only
+the selected applied Coupon's ID, name and percentage, or explicit `discount: null`;
+its Price amounts remain the regular amounts. `stripe_discounts` exposes all
+prepared native Coupon IDs. The future Checkout owner must select this trusted
+server-configured coupon automatically; it must not accept a browser-supplied
+price or coupon. No Checkout creator or promotion-code entry is implemented here.
 
 [`readHttpStripeCatalogFx`](fx/readHttpStripeCatalogFx.ts) reads this static JSON
 with ordinary credential-free fetch. Strict DTO admission keeps native/private
@@ -90,11 +110,11 @@ fails closed. Refunds are checked before dispute reads. Another valid
 purchase can still prove the same ownership. Public access does not itself prove
 ownership: a free game will eventually require a completed zero-cost order.
 
-The current [`LicenseSchema`](schema/LicenseSchema.ts) proves permanent serapack
-ownership only. Services appear in the catalogue but do not grant permanent
-licenses. Timed Studio terms, `from`, `to`, and `retention` await the offer and
-checkout design. Those terms must be captured on the purchase; mutable current
-Product metadata must never reinterpret historical duration. Session creation
+The current [`LicenseSchema`](schema/LicenseSchema.ts) proves permanent application
+or serapack ownership. Its pack identifies the included base content, not the whole
+application's feature set. Historical admission omits both current prices and
+discounts. Ownership evidence is the same for a discounted or regular purchase;
+the synchronizer does not interpret the application's capabilities. Session creation
 time is not payment completion time.
 
 `0004-stripe-license` prepares `stripe_license(customer, product, license, at, state)`.
@@ -145,7 +165,7 @@ an RPC, a webhook or existing ownership reads; no live synchronization starts.
 
 The planned first Checkout validation is a zero-cost `serakki-mini` claim, granting
 only Mini and its Mini desktop download. The full-game purchase is intended to
-cover full web play, Editor and the full desktop application. Official expansion
+cover full web play, Studio and the full desktop application. Official expansion
 packs can have their own paid or free offers. These purchase promises do not
 determine service terms or change access gates;
 the history records exact Stripe Product/license evidence independently of that

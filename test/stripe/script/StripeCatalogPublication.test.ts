@@ -33,7 +33,7 @@ const eventSchema = z.looseObject({
 });
 
 it.skipIf(!nativeProvidersAvailable)(
-	"publishes applied public catalog DTOs with a bounded Premium token exception",
+	"publishes both editions with scoped named discounts and switches the automatic offer without changing ownership IDs",
 	async () => {
 		const repository = resolve(".");
 		const directory = await mkdtemp(join(tmpdir(), "serakki-stripe-publication-"));
@@ -61,10 +61,7 @@ it.skipIf(!nativeProvidersAvailable)(
 					join(module, "catalog.tftest.hcl"),
 				),
 			]);
-			await copyFile(
-				join(import.meta.dirname, "StripeCatalogPublication.test/stripe.json"),
-				join(directory, "stripe.json"),
-			);
+			await copyFile(join(repository, "infra/stripe.json"), join(directory, "stripe.json"));
 			await writeFile(
 				join(directory, "workspace.json"),
 				JSON.stringify({
@@ -112,29 +109,40 @@ it.skipIf(!nativeProvidersAvailable)(
 					env: environment,
 				},
 			);
-			const result = await execFileFn(
-				"terraform",
-				[
-					`-chdir=${module}`,
-					"test",
-					"-verbose",
-					"-json",
-				],
-				{
-					env: environment,
-					maxBuffer: 16 * 1024 * 1024,
-				},
-			).catch((error: unknown) => {
-				const details =
-					error !== null && typeof error === "object" && "stdout" in error
-						? String(error.stdout)
-								.trim()
-								.split("\n")
-								.map((line) => eventSchema.parse(JSON.parse(line)))
-								.filter((event) => event.type === "diagnostic")
-						: error;
-				throw new Error(JSON.stringify(details));
-			});
+			const testOfferFn = (file?: string) =>
+				execFileFn(
+					"terraform",
+					[
+						`-chdir=${module}`,
+						"test",
+						"-verbose",
+						"-json",
+						...(file === undefined
+							? []
+							: [
+									`-filter=${file}`,
+								]),
+					],
+					{
+						env: environment,
+						maxBuffer: 16 * 1024 * 1024,
+					},
+				).catch((error: unknown) => {
+					const details =
+						error !== null && typeof error === "object" && "stdout" in error
+							? String(error.stdout)
+									.trim()
+									.split("\n")
+									.map((line) => eventSchema.parse(JSON.parse(line)))
+									.filter(
+										(event) =>
+											event.type === "diagnostic" &&
+											event["@level"] === "error",
+									)
+							: error;
+					throw new Error(JSON.stringify(details));
+				});
+			const result = await testOfferFn();
 			const events = result.stdout
 				.trim()
 				.split("\n")
@@ -161,52 +169,65 @@ it.skipIf(!nativeProvidersAvailable)(
 			const source = z
 				.looseObject({
 					products: z.looseObject({
-						game: z.looseObject({
+						serakki: z.looseObject({
 							prices: z.record(z.string(), z.unknown()),
 						}),
 					}),
 				})
 				.parse(JSON.parse(await readFile(join(directory, "stripe.json"), "utf8")));
-			const writePricesFn = async (prices: Readonly<Record<string, unknown>>) =>
+			const writeOfferFn = async (offer: Readonly<Record<string, unknown>>) =>
 				writeFile(
 					join(directory, "stripe.json"),
 					JSON.stringify({
 						...source,
 						products: {
 							...source.products,
-							game: {
-								...source.products.game,
-								prices,
+							retired: {
+								name: "Retired content",
+								description: "An inactive offer.",
+								active: false,
+								prices: {},
+								discounts: {},
+								discount: null,
+								metadata: {
+									license: "retired",
+									type: "premium",
+									kind: "serapack",
+									pack: "retired",
+								},
+							},
+							serakki: {
+								...source.products.serakki,
+								...offer,
 							},
 						},
 					}),
 				);
-			// Paid offers retain independently configured amounts; the public artifact must not hardcode zero or FX.
-			await writePricesFn({
-				eur: 900,
-				usd: 1100,
-			});
-			await execFileFn(
-				"terraform",
-				[
-					`-chdir=${module}`,
-					"test",
-					"-filter=catalog.tftest.hcl",
-					"-json",
-				],
-				{
-					env: environment,
-					maxBuffer: 16 * 1024 * 1024,
+			for (const discount of [
+				"early-access",
+				null,
+			]) {
+				await writeOfferFn({
+					discount,
+				});
+				await testOfferFn("catalog.tftest.hcl");
+			}
+			// Currency amounts stay independently configured; switching a promotion never replaces base Prices.
+			await writeOfferFn({
+				prices: {
+					eur: 900,
+					usd: 1100,
 				},
-			);
+			});
+			await testOfferFn("catalog.tftest.hcl");
 			await writeFile(
-				join(module, "invalid-prices.tftest.hcl"),
+				join(module, "invalid-offer.tftest.hcl"),
 				`mock_provider "stripe" {}
 variables { stripe = "unused-mock-key" }
 run "invalid_offer" {
   command = plan
-  plan_options { target = [stripe_product.license["game"]] }
-  expect_failures = [stripe_product.license["game"]]
+  plan_options { target = [stripe_product.license["serakki"]] }
+  expect_failures = [stripe_product.license["serakki"]]
 }
 `,
 			);
@@ -231,20 +252,50 @@ run "invalid_offer" {
 					usd: 0,
 				},
 			]) {
-				await writePricesFn(prices);
-				await execFileFn(
-					"terraform",
-					[
-						`-chdir=${module}`,
-						"test",
-						"-filter=invalid-prices.tftest.hcl",
-						"-json",
-					],
-					{
-						env: environment,
-						maxBuffer: 16 * 1024 * 1024,
+				await writeOfferFn({
+					prices,
+				});
+				await testOfferFn("invalid-offer.tftest.hcl");
+			}
+			for (const offer of [
+				{
+					discount: "missing",
+				},
+				{
+					discounts: {
+						"early-birds": {
+							name: "Early Birds",
+							percent: "75",
+						},
 					},
-				);
+				},
+				{
+					discounts: {
+						"early-birds": {
+							name: "Early Birds",
+							percent: 0,
+						},
+					},
+				},
+				{
+					discounts: {
+						"early-birds": {
+							name: "Early Birds",
+							percent: 101,
+						},
+					},
+				},
+				{
+					discounts: {
+						"early-birds": {
+							name: "",
+							percent: 75,
+						},
+					},
+				},
+			]) {
+				await writeOfferFn(offer);
+				await testOfferFn("invalid-offer.tftest.hcl");
 			}
 		} finally {
 			await rm(directory, {
@@ -253,5 +304,5 @@ run "invalid_offer" {
 			});
 		}
 	},
-	60_000,
+	120_000,
 );
