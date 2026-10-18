@@ -1,5 +1,5 @@
 import type { BetterAuthOptions } from "better-auth";
-import { magicLink } from "better-auth/plugins";
+import { magicLink } from "better-auth/plugins/magic-link";
 import { createAuthMiddleware } from "better-auth/api";
 import type { Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
