@@ -62,7 +62,6 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				type: "idle",
 			});
 			const manualMode = yield* SubscriptionRef.make(false);
-			let isManual = false;
 			let current: EditorBoardGameResource.Resource | undefined;
 			let sceneCapture:
 				| {
@@ -78,10 +77,13 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 			const createResourceFx =
 				dependencies.createResourceFx ??
 				((project: ProjectPayloadSchema.Type) =>
-					createEditorBoardGameFx({
-						project,
-						startPaused: isManual,
-					}).pipe(
+					SubscriptionRef.get(manualMode).pipe(
+						Effect.flatMap((startPaused) =>
+							createEditorBoardGameFx({
+								project,
+								startPaused,
+							}),
+						),
 						Effect.provideService(ApplicationDiagnostics, diagnostics),
 						Effect.provideService(ProjectResourceUrls, resourceUrls),
 						Effect.provideService(Clock.Clock, clock),
@@ -201,7 +203,6 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 							}
 							current = undefined;
 						}
-						isManual = false;
 						yield* SubscriptionRef.set(manualMode, false);
 						yield* SubscriptionRef.set(state, {
 							type: "idle",
@@ -211,7 +212,7 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				.pipe(Effect.withSpan("EditorBoardGameResourceFx.releaseCurrentFx"));
 
 			const readModeFn = (): EditorBoardModeSchema.Type => {
-				if (isManual) return "manual";
+				if (SubscriptionRef.getUnsafe(manualMode)) return "manual";
 				return current?.game.getSnapshotFn().cheats.speedUpGameplay
 					? "speed_up"
 					: "default";
@@ -223,7 +224,6 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 					const game = current.game;
 					if (mode === "manual") {
 						yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.pause)));
-						isManual = true;
 						yield* SubscriptionRef.set(manualMode, true);
 						return;
 					}
@@ -233,9 +233,11 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 						}),
 					);
 					yield* game.runFx(GameLoopFx.pipe(Effect.flatMap((loop) => loop.resume)));
-					isManual = false;
 					yield* SubscriptionRef.set(manualMode, false);
-				});
+				}).pipe(
+					// Once admitted, playback and its Manual owner settle before replacement or release.
+					Effect.uninterruptible,
+				);
 			const setModeFx: EditorBoardGameResource["setModeFx"] = (mode) =>
 				lifecycle.withPermits(1)(setModeOwnedFx(mode));
 			const runCommandsFx: EditorBoardGameResource["runCommandsFx"] = (
