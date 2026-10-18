@@ -15,6 +15,11 @@ it("grants only the live account directory after admission without caller-select
 	const fixture = await createCloudFixtureFn({
 		user: "player-a",
 		mockUserAdmission: true,
+		features: [
+			"studio",
+			"mini",
+			"serakki",
+		],
 	});
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/storage");
@@ -26,8 +31,8 @@ it("grants only the live account directory after admission without caller-select
 	);
 	expect(response.status).toBe(200);
 	const access = BunnyDirectoryAccessSchema.parse(await response.json());
-	expect(access.prefix).toBe("/player-a/");
-	expect(access.baseUrl).toContain("token_path=%2Fplayer-a%2F");
+	expect(access.prefix).toBe("/player-a/editor/");
+	expect(access.baseUrl).toContain("token_path=%2Fplayer-a%2Feditor%2F");
 	expect(access.baseUrl).not.toContain("player-b");
 	expect(response.headers.get("cache-control")).toContain("no-store");
 	expect(response.headers.get("referrer-policy")).toBe("no-referrer");
@@ -74,6 +79,11 @@ it("keeps public startup available and fails issuance closed without the runtime
 	const fixture = await createCloudFixtureFn({
 		user: "player-a",
 		mockUserAdmission: true,
+		features: [
+			"studio",
+			"mini",
+			"serakki",
+		],
 	});
 	await import("~/_route");
 	const { Route } = await import("~/@routes/api/my/storage");

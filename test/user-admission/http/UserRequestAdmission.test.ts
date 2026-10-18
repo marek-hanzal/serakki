@@ -29,6 +29,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 							);
 							const fixture = await createCloudFixtureFn({
 								connectionString,
+								features: [
+									"serakki",
+									"studio",
+								],
 								user,
 								sessionCookies: [
 									"renewed=session; Path=/; HttpOnly; Secure",

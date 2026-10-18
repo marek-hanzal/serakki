@@ -5,6 +5,20 @@ import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 
 // Native identity and SQL budgets have independent proofs; isolate actual HTTP method dispatch.
+vi.mock("~/entitlement/fx/readEntitlementsFx", () => ({
+	readEntitlementsFx: () =>
+		Effect.succeed(
+			[
+				"studio",
+				"serakki",
+			].map((feature) => ({
+				product: "prod_fixture",
+				code: "fixture",
+				feature,
+			})),
+		),
+}));
+
 vi.mock("~/application-backend/fx/admitCloudUserRequestFx", () => ({
 	admitCloudUserRequestFx: () => Effect.void,
 }));
@@ -118,7 +132,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 	vi.setSystemTime(new Date("2026-10-16T18:00:00.000Z"));
 	const fixture = await createFixtureFn();
 	try {
-		const url = `${origin}/api/my/files?path=game/saves/one.serasave`;
+		const url = `${origin}/api/my/files?path=game/saves/one/current.serasave`;
 		const native = await fixture.app.fetch(
 			new Request(url, {
 				method: "HEAD",
@@ -127,7 +141,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 				},
 			}),
 		);
-		const statUrl = `${origin}/api/my/stat?path=game/saves/one.serasave`;
+		const statUrl = `${origin}/api/my/stat?path=game/saves/one/current.serasave`;
 		const statGet = await fixture.app.fetch(
 			new Request(statUrl, {
 				headers: {
@@ -171,7 +185,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 		expect(forged.headers.get("location")).toBe(get.headers.get("location"));
 		expect(get.headers.get("location")).not.toBe(native.headers.get("location"));
 		expect(new URL(statGet.headers.get("location") ?? "").pathname).toBe(
-			"/users/alice/game/saves/one.serasave",
+			"/users/alice/game/saves/one/current.serasave",
 		);
 		const rejected = await fixture.app.fetch(
 			new Request(statUrl, {
@@ -194,7 +208,7 @@ it("signs the explicit stat address as HEAD and keeps forged headers from changi
 				},
 				body: JSON.stringify({
 					action: "write",
-					path: "game/saves/one.serasave",
+					path: "game/saves/one/current.serasave",
 					size: 3,
 				}),
 			}),
@@ -256,6 +270,7 @@ it("correlates parallel Auth and storage requests across native Start and separa
 					.map((record) => record.operation),
 			).toEqual([
 				"auth.session",
+				"database.entitlements",
 				"bunny.cdn-sign",
 				"http.response",
 			]);

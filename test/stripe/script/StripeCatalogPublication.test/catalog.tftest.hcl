@@ -203,9 +203,9 @@ run "native_feature_assignments" {
   command = apply
   plan_options { target = [stripe_product_feature.access] }
   assert {
-    condition = length(stripe_entitlements_feature.access) == 5 && toset(keys(stripe_product_feature.access)) == toset([
-      "serakki-mini/mini", "serakki-mini/desktop-mini",
-      "serakki/serakki", "serakki/studio", "serakki/desktop-serakki"
+    condition = length(stripe_entitlements_feature.access) == 7 && toset(keys(stripe_product_feature.access)) == toset([
+      "serakki-mini/mini", "serakki-mini/desktop-mini", "serakki-mini/serapack-mini",
+      "serakki/serakki", "serakki/serapack-serakki", "serakki/studio", "serakki/desktop-serakki"
       ]) && alltrue([
       for key, assignment in stripe_product_feature.access : assignment.product == stripe_product.license[local.stripe_product_features[key].code].id && assignment.entitlement_feature == stripe_entitlements_feature.access[local.stripe_product_features[key].feature].id
     ])

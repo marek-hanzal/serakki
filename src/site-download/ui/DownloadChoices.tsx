@@ -5,7 +5,7 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { miniDownloadPlatforms } from "~/site-download/config/miniDownloadPlatforms";
 import { DownloadLicenseNotice } from "~/site-download/ui/DownloadLicenseNotice";
 
-/** Native installer links stay usable before hydration and without a release API request. */
+/** Static platform links enter the protected Hub download surface without a release API read. */
 export function DownloadChoices() {
 	return (
 		<div

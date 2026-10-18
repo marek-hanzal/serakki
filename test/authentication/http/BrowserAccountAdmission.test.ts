@@ -113,6 +113,7 @@ it("constrains the real typed private RPC before reading B account data", async 
 	try {
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await fixture.cloud.runtime.runPromise(CloudBackend);
+		vi.mocked(cloud.readEntitlementsFx).mockRestore();
 		const readFn = vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 			rows: [],
 		});
@@ -292,6 +293,7 @@ it("pins exact non-ASCII and unpaired-surrogate account IDs and merges Request/i
 	try {
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await fixture.cloud.runtime.runPromise(CloudBackend);
+		vi.mocked(cloud.readEntitlementsFx).mockRestore();
 		vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 			rows: [],
 		});

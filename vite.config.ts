@@ -26,8 +26,8 @@ export default defineConfig({
 		format: "es",
 	},
 	define: {
-		"import.meta.env.VITE_SERAKKI_PUBLIC_ORIGIN": JSON.stringify(
-			process.env.SERAKKI_PUBLIC_ORIGIN ?? "https://public.serakki.dev",
+		"import.meta.env.VITE_SERAKKI_APP_ORIGIN": JSON.stringify(
+			process.env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev",
 		),
 		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
 		__WEBSITE_PLAYGROUND__: readFileSync(

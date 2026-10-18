@@ -5,6 +5,7 @@ import { DiagnosticDelivery } from "~/application-diagnostics/service/Diagnostic
 import type { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { runLocalRequestFn } from "./runLocalBackendFn";
+import { EntitlementError } from "~/entitlement/error/EntitlementError";
 
 /** The framework has admitted identity; the Effect runtime owns execution and settlement. */
 export const runApplicationBackendFn = async <A, E>(
@@ -48,6 +49,12 @@ export const runApplicationBackendFn = async <A, E>(
 			signal: request.signal,
 		},
 	);
-	if (result._tag === "Failure") throw result.failure;
+	if (result._tag === "Failure") {
+		if (result.failure instanceof EntitlementError)
+			throw new Response(result.failure.message, {
+				status: result.failure.reason === "forbidden" ? 403 : 503,
+			});
+		throw result.failure;
+	}
 	return result.success;
 };

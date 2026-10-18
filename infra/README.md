@@ -57,7 +57,7 @@ Each edition publishes independently and purges its six exact URLs after success
 completion. Fixed filenames make this a non-atomic update across installers; a
 failed apply can leave some complete installers from the newer release until retry.
 Browser caches revalidate these mutable URLs. Premium retains its existing token
-requirement; Public remains public. Download admission and UI wiring are separate.
+requirement; Public remains public. Hub download links go through the protected `POST /api/my/download` route: fresh SQL admits the edition-specific desktop Feature before a public Mini redirect or exact-file one-hour Premium signature.
 
 `argc deploy-downloads dev` publishes only this Terraform slice without building or
 replacing the app/DB. Script resources record invocations rather than continuously

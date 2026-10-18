@@ -12,8 +12,8 @@ const createFixtureFx = Effect.gen(function* () {
 	const fetchFn = vi.fn<typeof fetch>(
 		async (): Promise<Response> =>
 			Response.json({
-				baseUrl: `https://private.example.test/lease-${fetchFn.mock.calls.length}/alice/`,
-				prefix: "/alice/",
+				baseUrl: `https://private.example.test/lease-${fetchFn.mock.calls.length}/alice/editor/`,
+				prefix: "/alice/editor/",
 				expiresAt: Math.floor(clock.currentTimeMillisUnsafe() / 1000) + 3600,
 			}),
 	);
@@ -185,7 +185,7 @@ it.effect(
 			fixture.fetchFn.mockResolvedValueOnce(
 				Response.json({
 					baseUrl: "https://other.example.test/lease/alice/",
-					prefix: "/alice/",
+					prefix: "/alice/editor/",
 					expiresAt: 7200,
 				}),
 			);

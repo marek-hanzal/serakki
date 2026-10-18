@@ -23,6 +23,10 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 	const cloud = await createCloudFixtureFn({
 		user,
 		mockUserAdmission: true,
+		features: [
+			"serakki",
+			"studio",
+		],
 		sessionCookies: [
 			"renewed=session; Path=/; HttpOnly; Secure",
 		],

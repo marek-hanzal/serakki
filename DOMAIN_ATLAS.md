@@ -163,6 +163,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `serakki-brand` | Immutable public Serakki palette and typography shared by landing and Hub account pages; no product layout or behavior | [`style/tokens.css`](src/serakki-brand/style/tokens.css) |
 | `hosted-publication` | Exact hosted pack/media preparation and resource URL derivation | [`prepareHostedPublicationFx`](src/hosted-publication/fx/prepareHostedPublicationFx.ts), [`readHostedResourceUrlFn`](src/hosted-publication/fn/readHostedResourceUrlFn.ts) |
 | `game-pack` | Immutable hosted project manifest and shared integrity-checked reader | [`GamePackSchema`](src/game-pack/schema/GamePackSchema.ts), [`readGamePackFx`](src/game-pack/fx/readGamePackFx.ts) |
+| `desktop-download` | Exact installer matrix and current SQL desktop admission before public or signed CDN delivery | [`issueDesktopDownloadFx`](src/desktop-download/fx/issueDesktopDownloadFx.ts), [`download route`](src/@routes/api/my/download.ts) |
 | `entitlement` | Current account/Customer Product parents and granted Features; protected read/reconciliation | [`src/entitlement/README.md`](src/entitlement/README.md) |
 | `stripe` | Native purchase/Feature reading, Customer binding, locked entitlement synchronization and payment webhooks | [`src/stripe/README.md`](src/stripe/README.md) |
 | `database` | Current hosted query shape and Effect-aware transaction lifecycle | [`Database`](src/database/type/Database.ts), [`withDatabaseTransactionFx`](src/database/fx/withDatabaseTransactionFx.ts) |

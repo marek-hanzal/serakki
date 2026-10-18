@@ -34,6 +34,10 @@ const probes = vi.hoisted<{
 	editorDemoFn: vi.fn(),
 	installFn: vi.fn(),
 }));
+vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+	requireStudioFn: vi.fn(async () => null),
+}));
+
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
 	readWebsiteImageSourceFn: () => "",

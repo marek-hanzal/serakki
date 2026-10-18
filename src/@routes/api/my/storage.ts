@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
+import { CloudBackend } from "~/application-backend/service/CloudBackend";
+import { requireEntitlementFx } from "~/entitlement/fx/requireEntitlementFx";
+import { EntitlementError } from "~/entitlement/error/EntitlementError";
 
 /** Native route admission owns account identity; the request selects no directory. */
 export const Route = createFileRoute("/api/my/storage")({
@@ -25,16 +28,27 @@ export const Route = createFileRoute("/api/my/storage")({
 				GET: {
 					handler: async ({ request, context: { user } }) => {
 						const result = await cloudRuntime.runPromise(
-							Effect.flatMap(UserDataCdn, (cdn) => cdn.issueAccessFx(user.id)).pipe(
-								Effect.result,
-							),
+							Effect.gen(function* () {
+								const cloud = yield* CloudBackend;
+								yield* requireEntitlementFx(
+									cloud.readEntitlementsFx(user.id),
+									"studio",
+								);
+								return yield* Effect.flatMap(UserDataCdn, (cdn) =>
+									cdn.issueAccessFx(user.id),
+								);
+							}).pipe(Effect.result),
 							{
 								signal: request.signal,
 							},
 						);
 						if (result._tag === "Failure")
 							return new Response("User data access is unavailable.", {
-								status: 503,
+								status:
+									result.failure instanceof EntitlementError &&
+									result.failure.reason === "forbidden"
+										? 403
+										: 503,
 							});
 						return Response.json(result.success, {
 							headers: {

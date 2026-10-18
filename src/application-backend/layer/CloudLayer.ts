@@ -143,10 +143,14 @@ export const CloudLayer = Layer.effectContext(
 		);
 		const catalog = {
 			sources: storageCatalog.sources,
-			readSourceFx: (url) =>
-				measureCloudOperationFx("bunny.catalog-source", storageCatalog.readSourceFx(url), {
-					environment,
-				}),
+			readSourceFx: (url, projects) =>
+				measureCloudOperationFx(
+					"bunny.catalog-source",
+					storageCatalog.readSourceFx(url, projects),
+					{
+						environment,
+					},
+				),
 			readProjectFx: (url, projectId) =>
 				measureCloudOperationFx(
 					"bunny.pack",
@@ -160,26 +164,48 @@ export const CloudLayer = Layer.effectContext(
 					environment,
 				}),
 		} satisfies StoragePackCatalog;
-		const games = yield* createStorageGameDirectoryCatalogFx({
-			storage: catalog,
-			premium:
-				env.SERAKKI_PREMIUM_ORIGIN === undefined
-					? undefined
-					: {
-							origin: env.SERAKKI_PREMIUM_ORIGIN,
-							key: env.SERAKKI_PREMIUM_KEY,
-						},
-		});
-		const createUserBackendFx = Effect.fn("createUserBackendFx")((_userId: IdSchema.Type) =>
-			Effect.succeed({
+		const readUserEntitlementsFx = (user: string) =>
+			measureCloudOperationFx(
+				"database.entitlements",
+				readEntitlementsFx({
+					database,
+					user,
+				}),
+				{
+					environment,
+				},
+			);
+		const createUserBackendFx = Effect.fn("createUserBackendFx")(function* (
+			userId: IdSchema.Type,
+		) {
+			const games = yield* createStorageGameDirectoryCatalogFx({
+				storage: catalog,
+				readEntitlementsFx: Effect.suspend(() => cloud.readEntitlementsFx(userId)),
+				communitySource:
+					env.SERAKKI_COMMUNITY_ORIGIN === undefined
+						? undefined
+						: new URL(env.SERAKKI_COMMUNITY_ORIGIN).href,
+				miniGame: {
+					source: env.SERAKKI_PUBLIC_ORIGIN ?? "https://public.serakki.dev",
+					projectId: "serakki-mini",
+				},
+				premium:
+					env.SERAKKI_PREMIUM_ORIGIN === undefined
+						? undefined
+						: {
+								origin: env.SERAKKI_PREMIUM_ORIGIN,
+								key: env.SERAKKI_PREMIUM_KEY,
+							},
+			});
+			return {
 				games,
 				diagnostics: {
 					writeFx: () => Effect.void,
 					writeApplicationFx: () => Effect.void,
 				},
 				writeIncidentFx: () => Effect.void,
-			}),
-		);
+			};
+		});
 		const cloud: CloudBackend = {
 			database,
 			checkout: {
@@ -221,17 +247,7 @@ export const CloudLayer = Layer.effectContext(
 						environment,
 					}),
 			},
-			readEntitlementsFx: (user) =>
-				measureCloudOperationFx(
-					"database.entitlements",
-					readEntitlementsFx({
-						database,
-						user,
-					}),
-					{
-						environment,
-					},
-				),
+			readEntitlementsFx: readUserEntitlementsFx,
 			syncEntitlementsFx: (user) =>
 				measureCloudOperationFx(
 					"stripe.entitlement-sync",

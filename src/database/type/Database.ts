@@ -1,7 +1,14 @@
-import type { ColumnType } from "kysely";
+import type { ColumnType, Generated } from "kysely";
 
 /** Better Auth owns accounts and roles; application references stay UUIDs and Stripe Customers stay text. */
 export interface Database {
+	user_download: {
+		id: Generated<string>;
+		user: string;
+		url: string;
+		source: string;
+		at: ColumnType<Date, Date | undefined, never>;
+	};
 	stripe: {
 		user: string;
 		customer: string;

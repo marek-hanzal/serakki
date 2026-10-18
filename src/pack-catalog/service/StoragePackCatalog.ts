@@ -22,6 +22,10 @@ export interface StoragePackCatalog {
 	readonly sources: readonly string[];
 	readonly readSourceFx: (
 		url: string,
+		projects?: {
+			readonly include?: readonly string[];
+			readonly exclude?: readonly string[];
+		},
 	) => Effect.Effect<StoragePackCatalog.Source, PackCatalogError>;
 	readonly readProjectFx: (
 		url: string,

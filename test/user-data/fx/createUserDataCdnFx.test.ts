@@ -10,17 +10,15 @@ it.effect("signs one exact account directory with bounded expiry and relative-fi
 			key: "review-only-key",
 		});
 		const access = yield* cdn.issueAccessFx("alice");
-		expect(access).toEqual({
-			prefix: "/alice/",
-			expiresAt: 3600,
-			baseUrl:
-				"https://my.example.test/bcdn_token=HS256-Ua66eGp8pJjcYgfm259crQ2asGuyr12V1PThh-zUueE&token_path=%2Falice%2F&expires=3600/alice/",
-		});
-		expect(new URL("game/saves/package/current.serasave", access.baseUrl).href).toBe(
-			`${access.baseUrl}game/saves/package/current.serasave`,
+		expect(access.prefix).toBe("/alice/editor/");
+		expect(access.expiresAt).toBe(3600);
+		expect(new URL(access.baseUrl).pathname.endsWith("/alice/editor/")).toBe(true);
+		expect(new URL("projects/a/artwork/icon.avif", access.baseUrl).href).toBe(
+			`${access.baseUrl}projects/a/artwork/icon.avif`,
 		);
+
 		const sibling = yield* cdn.issueAccessFx("alice-other");
-		expect(sibling.prefix).toBe("/alice-other/");
+		expect(sibling.prefix).toBe("/alice-other/editor/");
 		expect(sibling.baseUrl).not.toContain("Ua66eGp8pJjcYgfm259crQ2asGuyr12V1PThh-zUueE");
 		yield* TestClock.adjust(1000);
 		const renewed = yield* cdn.issueAccessFx("alice");

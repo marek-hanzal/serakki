@@ -21,6 +21,11 @@ it("signs only live account operations after inherited admission and rejects fil
 	const options = {
 		user: "alice",
 		mockUserAdmission: true,
+		features: [
+			"studio",
+			"mini",
+			"serakki",
+		],
 	};
 	const fixture = await createCloudFixtureFn(options);
 	await import("~/_route");
@@ -137,11 +142,11 @@ it("signs only live account operations after inherited admission and rejects fil
 		requestFn([
 			{
 				action: "read",
-				path: "a.json",
+				path: "editor/projects/a/a.json",
 			},
 			{
 				action: "remove",
-				path: "b.json",
+				path: "editor/projects/a/b.json",
 			},
 		]),
 	);
@@ -163,7 +168,7 @@ it("signs only live account operations after inherited admission and rejects fil
 						},
 						() => ({
 							action: "read",
-							path: "a.json",
+							path: "editor/projects/a/a.json",
 						}),
 					),
 				),
@@ -218,6 +223,11 @@ it("keeps public startup available while unconfigured signing fails closed", asy
 	const options = {
 		user: "alice",
 		mockUserAdmission: true,
+		features: [
+			"studio",
+			"mini",
+			"serakki",
+		],
 	};
 	const fixture = await createCloudFixtureFn(options);
 	await import("~/_route");
@@ -232,7 +242,7 @@ it("keeps public startup available while unconfigured signing fails closed", asy
 					headers: fixture.requestFn().headers,
 					body: JSON.stringify({
 						action: "list",
-						path: "",
+						path: "editor/projects/",
 					}),
 				}),
 			)

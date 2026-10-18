@@ -51,6 +51,25 @@ it.effect(
 				readFx: () => Effect.die("Game must not read the public Hub projection."),
 			};
 			const games = yield* createStorageGameDirectoryCatalogFx({
+				miniGame: {
+					source: storage.sources[0] ?? "https://empty.test",
+					projectId: "serakki-mini",
+				},
+				readEntitlementsFx: Effect.succeed(
+					[
+						"serakki",
+						"serapack-actual",
+						"serapack-same",
+						"serapack-game",
+						"serapack-paid",
+						"serapack-free",
+						"serapack-Game / % A\0\ud800",
+					].map((feature) => ({
+						product: "prod_fixture",
+						code: "fixture",
+						feature,
+					})),
+				),
 				storage,
 				premium: {
 					origin: premium,
@@ -64,6 +83,25 @@ it.effect(
 				`${publicSource}free/assets/${"a".repeat(64)}.avif`,
 			);
 			const configured = yield* createStorageGameDirectoryCatalogFx({
+				miniGame: {
+					source: storage.sources[0] ?? "https://empty.test",
+					projectId: "serakki-mini",
+				},
+				readEntitlementsFx: Effect.succeed(
+					[
+						"serakki",
+						"serapack-actual",
+						"serapack-same",
+						"serapack-game",
+						"serapack-paid",
+						"serapack-free",
+						"serapack-Game / % A\0\ud800",
+					].map((feature) => ({
+						product: "prod_fixture",
+						code: "fixture",
+						feature,
+					})),
+				),
 				storage,
 				premium: {
 					origin: premium,

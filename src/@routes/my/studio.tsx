@@ -5,6 +5,7 @@ import {
 	type EditorHostNavigation,
 } from "~/authoring-shell/ui/EditorHostNavigation";
 import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
+import { requireStudioFn } from "~/entitlement/serverfn/EntitlementServerFns";
 function useCloudEditorNavigation(): EditorHostNavigation {
 	const router = useRouter();
 	return useMemo(
@@ -32,5 +33,10 @@ function CloudStudioLayout() {
 	);
 }
 export const Route = createFileRoute("/my/studio")({
+	beforeLoad: ({ context, abortController }) =>
+		requireStudioFn({
+			fetch: context.cloudAuth.fetchFn,
+			signal: abortController.signal,
+		}),
 	component: CloudStudioLayout,
 });

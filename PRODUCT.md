@@ -12,9 +12,7 @@ other serapacks or DLC, and does not provide Studio functionality.
 Mini is a complete game. Internally we call it the demo; its player-facing name
 is **Serakki Mini**.
 
-The exact official-content restriction is a product requirement awaiting
-implementation. Current [runtime admission](src/game-directory/fx/admitGameRuntimeFx.ts)
-checks `mini`/`game` compatibility, not content identity or origin.
+Hosted Game admits Mini only from its exact configured public origin and `serakki-mini` identity. Native [runtime admission](src/game-directory/fx/admitGameRuntimeFx.ts) currently checks `mini`/`game` compatibility; native content-identity enforcement remains separate work.
 
 ## Serakki
 
@@ -34,15 +32,19 @@ content; paid DLC is purchased separately from Serakki.
 ## Features
 
 Native Stripe Product Features express the included capabilities. Mini provides
-`mini` and `desktop-mini`; Serakki provides `serakki`, `studio` and
-`desktop-serakki`. Each desktop Feature grants downloads of its own edition and
+`mini`, `serapack-mini` and `desktop-mini`; Serakki provides `serakki`,
+`serapack-serakki`, `studio` and `desktop-serakki`. Runtime Features (`mini`,
+`serakki`) authorize their application, content Features authorize their exact
+official serapack, and `studio` authorizes authoring. Hosted official content
+requires both its runtime and content Features; community content requires the
+full runtime. Other official packs use `serapack-<projectId>`; Mini maps its
+`serakki-mini` project to `serapack-mini`. Each desktop Feature grants downloads of its own edition and
 is included by default. Studio is not sold separately.
 One-time purchases produce our current per-account entitlements from these native
 attachments. Open and won disputes retain access; a final lost dispute or any refund invalidates
 that purchase. Only currently granted Features are stored as entitlements. Another valid source may
 still grant the same Feature. This model does not require subscriptions.
-These are product rights; full runtime capability enforcement remains separate
-from the current Hub ownership presentation.
+Hosted Game checks live SQL before protected manifest reads and directory-grant issuance or renewal. Studio checks before entry and private file/media grants. Save grants require the corresponding runtime; shared account preferences require only account admission. Already issued grants keep their existing expiry. Desktop downloads check the current `desktop-mini` or `desktop-serakki` SQL Feature before issuing a destination. The server records the user, canonical CDN URL, reported source page and database time before returning it. Mini uses its public CDN object; Serakki receives an exact-file one-hour signed URL.
 
 ## Prices
 

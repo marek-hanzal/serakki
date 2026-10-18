@@ -19,6 +19,7 @@
 			},
 			"features": [
 				"mini",
+				"serapack-mini",
 				"desktop-mini"
 			]
 		},
@@ -50,12 +51,19 @@
 			},
 			"features": [
 				"serakki",
+				"serapack-serakki",
 				"studio",
 				"desktop-serakki"
 			]
 		}
 	},
 	"features": {
+		"serapack-mini": {
+			"name": "Serakki Mini content"
+		},
+		"serapack-serakki": {
+			"name": "Serakki base content"
+		},
 		"mini": {
 			"name": "Serakki Mini"
 		},

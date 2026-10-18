@@ -23,6 +23,10 @@ const probes = vi.hoisted<{
 	hostFn: vi.fn(),
 	authFn: vi.fn(),
 }));
+vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+	requireStudioFn: vi.fn(async () => null),
+}));
+
 vi.mock("~/cloud-runtime/layer/CloudRendererLayer", () => ({
 	CloudRendererLayer: () => {
 		probes.hostFn();

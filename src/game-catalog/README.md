@@ -25,6 +25,8 @@ External registration records only root paths in `game/games/directories.json`; 
 
 The backend captures resource paths for each admitted load and returns HTTP `/api/media/game` URLs. Exact resource identities cross the UTF-8 query boundary as JSON strings. The concrete Start media route serves contained regular files with media MIME, HEAD, byte ranges, and streaming.
 
+CloudLayer binds each Game capability to the admitted account. Every read/list/renewal reads current SQL entitlements before protected work, with no Stripe request. Mini requires `mini` and `serapack-mini` for its exact public-origin/`serakki-mini` pair. Other official packs require `serakki` plus `serapack-<projectId>`; community packs require `serakki`. Discovery filters authorized canonical prefixes before reading manifests. Renewal verifies the same content Feature for its exact Premium directory without loading the manifest. Missing grants fail closed; any source Product can grant the required Feature. Cloud descriptors designate no default; Hub supplies the selected package identity. Native filesystem catalogs and download delivery retain their owners.
+
 CloudLayer reads current packs through private read-only storage bindings. The
 explicit [Hub snapshot refresh](../pack-catalog/README.md) shares that reader with
 separate write bindings. Hub

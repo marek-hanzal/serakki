@@ -35,6 +35,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Banned account admissio
 						);
 						const fixture = await createCloudFixtureFn({
 							connectionString,
+							features: [
+								"serakki",
+								"studio",
+							],
 							user,
 						});
 						try {

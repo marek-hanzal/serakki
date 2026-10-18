@@ -7,6 +7,7 @@ import { PackCatalogError } from "../error/PackCatalogError";
 import { readStoragePackObjectFx } from "./readStoragePackObjectFx";
 import { readStorageGamePackFx } from "./readStorageGamePackFx";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
+import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 
 export namespace readStoragePackSourceFx {
 	export interface Props {
@@ -14,6 +15,10 @@ export namespace readStoragePackSourceFx {
 		readonly s3: S3Client;
 		readonly bucket: string;
 		readonly readPrefixesFx: Effect.Effect<readonly string[], Cause.UnknownError>;
+		readonly projects?: {
+			readonly include?: readonly string[];
+			readonly exclude?: readonly string[];
+		};
 	}
 }
 
@@ -32,6 +37,7 @@ export const readStoragePackSourceFx = ({
 	s3,
 	bucket,
 	readPrefixesFx,
+	projects,
 }: readStoragePackSourceFx.Props) =>
 	Effect.gen(function* () {
 		const base = yield* Effect.try(() => {
@@ -64,8 +70,18 @@ export const readStoragePackSourceFx = ({
 		const incompatible = readSerakkiVersionIncompatibilityFn("Pack catalog", channel.serakki);
 		if (incompatible !== undefined) return yield* Effect.fail(incompatible);
 		const prefixes = yield* measureCloudOperationFx("bunny.listing", readPrefixesFx);
+		const excluded = new Set(
+			(projects?.exclude ?? []).map((id) => `${encodeGameProjectFileStemFn(id)}/`),
+		);
+		const included =
+			projects?.include === undefined
+				? undefined
+				: new Set(projects.include.map((id) => `${encodeGameProjectFileStemFn(id)}/`));
 		const discovered = yield* Effect.forEach(
-			prefixes,
+			prefixes.filter(
+				(prefix) =>
+					!excluded.has(prefix) && (included === undefined || included.has(prefix)),
+			),
 			(prefix) =>
 				readStorageGamePackFx({
 					url: base.href,

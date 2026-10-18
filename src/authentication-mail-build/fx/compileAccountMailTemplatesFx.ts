@@ -10,7 +10,7 @@ export const compileAccountMailTemplatesFx = Effect.fn("compileAccountMailTempla
 	Effect.gen(function* () {
 		const otp = yield* compileMailFx(createAuthMailDocumentFn());
 		const welcome = yield* compileMailFx(
-			createWelcomeMailDocumentFn(process.env.SERAKKI_PUBLIC_ORIGIN),
+			createWelcomeMailDocumentFn(process.env.SERAKKI_APP_ORIGIN),
 		);
 		return yield* Effect.try({
 			try: () =>

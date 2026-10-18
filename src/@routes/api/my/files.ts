@@ -6,6 +6,8 @@ import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 import { redirectUserFileFx } from "~/user-data/fx/redirectUserFileFx";
+import { requireUserFileEntitlementsFx } from "~/user-data/fx/requireUserFileEntitlementsFx";
+import { EntitlementError } from "~/entitlement/error/EntitlementError";
 
 const requestSchema = RemoteFileRequestSchema.or(RemoteFileRequestSchema.array().min(1).max(64));
 
@@ -65,22 +67,31 @@ export const Route = createFileRoute("/api/my/files")({
 									input.data,
 								];
 						const result = await cloudRuntime.runPromise(
-							Effect.flatMap(UserDataFileSigner, (signer) =>
-								Effect.forEach(
-									operations,
-									(operation) => signer.signFx(user.id, operation),
-									{
-										concurrency: 8,
-									},
+							requireUserFileEntitlementsFx(user.id, operations).pipe(
+								Effect.andThen(
+									Effect.flatMap(UserDataFileSigner, (signer) =>
+										Effect.forEach(
+											operations,
+											(operation) => signer.signFx(user.id, operation),
+											{
+												concurrency: 8,
+											},
+										),
+									),
 								),
-							).pipe(Effect.result),
+								Effect.result,
+							),
 							{
 								signal: request.signal,
 							},
 						);
 						if (result._tag === "Failure")
 							return new Response("User file storage is unavailable.", {
-								status: 503,
+								status:
+									result.failure instanceof EntitlementError &&
+									result.failure.reason === "forbidden"
+										? 403
+										: 503,
 							});
 						return Response.json(
 							Array.isArray(input.data) ? result.success : result.success[0],

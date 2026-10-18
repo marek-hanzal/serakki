@@ -28,7 +28,9 @@ export const createCloudFixtureFn = async ({
 	sessionCookies = [],
 	mockUserAdmission = false,
 	registrationRegistered,
+	features,
 }: {
+	readonly features?: readonly string[];
 	readonly connectionString?: string;
 	readonly user?: string;
 	readonly catalog?: unknown;
@@ -171,6 +173,20 @@ export const createCloudFixtureFn = async ({
 		import("~/@routes/health"),
 	]);
 	runtimes.push(runtime.cloudRuntime);
+	if (features !== undefined) {
+		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
+		const cloud = await runtime.cloudRuntime.runPromise(CloudBackend);
+		vi.spyOn(cloud, "readEntitlementsFx").mockImplementation(() =>
+			Effect.succeed(
+				features.map((feature) => ({
+					product: "prod_fixture",
+					code: "fixture",
+					feature,
+				})),
+			),
+		);
+	}
+
 	if (registrationRegistered !== undefined) {
 		const { CloudBackend } = await import("~/application-backend/service/CloudBackend");
 		const cloud = await runtime.cloudRuntime.runPromise(CloudBackend);

@@ -39,6 +39,7 @@ import { Route as LoginCheckEmailRouteImport } from "./@routes/login/check-email
 import { Route as LoginUnavailableRouteImport } from "./@routes/login/unavailable"
 import { Route as MyIndexRouteImport } from "./@routes/my/index"
 import { Route as MyDashboardRouteImport } from "./@routes/my/dashboard"
+import { Route as MyDownloadsRouteImport } from "./@routes/my/downloads"
 import { Route as MyProfileRouteImport } from "./@routes/my/profile"
 import { Route as MySerapacksRouteImport } from "./@routes/my/serapacks"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
@@ -54,6 +55,7 @@ import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli
 import { Route as ApiMcpStatusRouteImport } from "./@routes/api/mcp/status"
 import { Route as ApiMediaEditorRouteImport } from "./@routes/api/media/editor"
 import { Route as ApiMediaGameRouteImport } from "./@routes/api/media/game"
+import { Route as ApiMyDownloadRouteImport } from "./@routes/api/my/download"
 import { Route as ApiMyFilesRouteImport } from "./@routes/api/my/files"
 import { Route as ApiMyStatRouteImport } from "./@routes/api/my/stat"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
@@ -429,6 +431,11 @@ const MyDashboardRoute = MyDashboardRouteImport.update({
   path: "/dashboard",
   getParentRoute: () => MyRoute,
 } as any)
+const MyDownloadsRoute = MyDownloadsRouteImport.update({
+  id: "/downloads",
+  path: "/downloads",
+  getParentRoute: () => MyRoute,
+} as any)
 const MyProfileRoute = MyProfileRouteImport.update({
   id: "/profile",
   path: "/profile",
@@ -503,6 +510,11 @@ const ApiMediaGameRoute = ApiMediaGameRouteImport.update({
   id: "/api/media/game",
   path: "/api/media/game",
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMyDownloadRoute = ApiMyDownloadRouteImport.update({
+  id: "/download",
+  path: "/download",
+  getParentRoute: () => ApiMyRoute,
 } as any)
 const ApiMyFilesRoute = ApiMyFilesRouteImport.update({
   id: "/files",
@@ -1858,6 +1870,7 @@ export interface FileRoutesByFullPath {
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
+  "/my/downloads": typeof MyDownloadsRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/studio": typeof MyStudioRouteWithChildren
@@ -1877,6 +1890,7 @@ export interface FileRoutesByFullPath {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/download": typeof ApiMyDownloadRoute
   "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
@@ -2122,6 +2136,7 @@ export interface FileRoutesByTo {
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
+  "/my/downloads": typeof MyDownloadsRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/welcome": typeof MyWelcomeRoute
@@ -2139,6 +2154,7 @@ export interface FileRoutesByTo {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/download": typeof ApiMyDownloadRoute
   "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
@@ -2345,6 +2361,7 @@ export interface FileRoutesById {
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
+  "/my/downloads": typeof MyDownloadsRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/studio": typeof MyStudioRouteWithChildren
@@ -2364,6 +2381,7 @@ export interface FileRoutesById {
   "/api/mcp/status": typeof ApiMcpStatusRoute
   "/api/media/editor": typeof ApiMediaEditorRoute
   "/api/media/game": typeof ApiMediaGameRoute
+  "/api/my/download": typeof ApiMyDownloadRoute
   "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
@@ -2618,6 +2636,7 @@ export interface FileRouteTypes {
     | "/login/check-email"
     | "/login/unavailable"
     | "/my/dashboard"
+    | "/my/downloads"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/studio"
@@ -2637,6 +2656,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/download"
     | "/api/my/files"
     | "/api/my/stat"
     | "/api/my/storage"
@@ -2882,6 +2902,7 @@ export interface FileRouteTypes {
     | "/legal/terms"
     | "/login/check-email"
     | "/login/unavailable"
+    | "/my/downloads"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/welcome"
@@ -2899,6 +2920,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/download"
     | "/api/my/files"
     | "/api/my/stat"
     | "/api/my/storage"
@@ -3104,6 +3126,7 @@ export interface FileRouteTypes {
     | "/login/check-email"
     | "/login/unavailable"
     | "/my/dashboard"
+    | "/my/downloads"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/studio"
@@ -3123,6 +3146,7 @@ export interface FileRouteTypes {
     | "/api/mcp/status"
     | "/api/media/editor"
     | "/api/media/game"
+    | "/api/my/download"
     | "/api/my/files"
     | "/api/my/stat"
     | "/api/my/storage"
@@ -3593,6 +3617,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyDashboardRouteImport
       parentRoute: typeof MyRoute
     }
+    "/my/downloads": {
+      id: "/my/downloads"
+      path: "/downloads"
+      fullPath: "/my/downloads"
+      preLoaderRoute: typeof MyDownloadsRouteImport
+      parentRoute: typeof MyRoute
+    }
     "/my/profile": {
       id: "/my/profile"
       path: "/profile"
@@ -3697,6 +3728,13 @@ declare module "@tanstack/react-router" {
       fullPath: "/api/media/game"
       preLoaderRoute: typeof ApiMediaGameRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    "/api/my/download": {
+      id: "/api/my/download"
+      path: "/download"
+      fullPath: "/api/my/download"
+      preLoaderRoute: typeof ApiMyDownloadRouteImport
+      parentRoute: typeof ApiMyRoute
     }
     "/api/my/files": {
       id: "/api/my/files"
@@ -6790,6 +6828,7 @@ const MyGamePackageIdRouteWithChildren = MyGamePackageIdRoute._addFileChildren(
 
 interface MyRouteChildren {
   MyDashboardRoute: typeof MyDashboardRouteWithChildren
+  MyDownloadsRoute: typeof MyDownloadsRoute
   MyProfileRoute: typeof MyProfileRoute
   MySerapacksRoute: typeof MySerapacksRoute
   MyStudioRoute: typeof MyStudioRouteWithChildren
@@ -6800,6 +6839,7 @@ interface MyRouteChildren {
 
 const MyRouteChildren: MyRouteChildren = {
   MyDashboardRoute: MyDashboardRouteWithChildren,
+  MyDownloadsRoute: MyDownloadsRoute,
   MyProfileRoute: MyProfileRoute,
   MySerapacksRoute: MySerapacksRoute,
   MyStudioRoute: MyStudioRouteWithChildren,
@@ -6842,12 +6882,14 @@ const ApiMcpRouteWithChildren =
   ApiMcpRoute._addFileChildren(ApiMcpRouteChildren)
 
 interface ApiMyRouteChildren {
+  ApiMyDownloadRoute: typeof ApiMyDownloadRoute
   ApiMyFilesRoute: typeof ApiMyFilesRoute
   ApiMyStatRoute: typeof ApiMyStatRoute
   ApiMyStorageRoute: typeof ApiMyStorageRoute
 }
 
 const ApiMyRouteChildren: ApiMyRouteChildren = {
+  ApiMyDownloadRoute: ApiMyDownloadRoute,
   ApiMyFilesRoute: ApiMyFilesRoute,
   ApiMyStatRoute: ApiMyStatRoute,
   ApiMyStorageRoute: ApiMyStorageRoute,

@@ -80,6 +80,8 @@ Completed Checkout returns reconcile before their SQL reread to cover webhook la
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 
+[`MyDownloads`](ui/MyDownloads.tsx) at `/my/downloads` presents both desktop editions and reuses Checkout for missing grants. The shared DesktopDownloadButton binds the document account and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server appends the canonical unsigned CDN URL, admitted user, reported source pathname and DB time to `user_download` before returning a destination. Failed audit writes prevent issuance. This records requests, not completed transfers. No signed destination is retained by the UI or its catalog cache. Public site and welcome-mail links enter this Hub page.
+
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand
 and authored account artwork with this dashboard.

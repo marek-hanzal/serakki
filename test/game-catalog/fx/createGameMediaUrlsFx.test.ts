@@ -21,6 +21,25 @@ it.effect(
 				reads = 0,
 				renewals = 0;
 			const backend = yield* createStorageGameDirectoryCatalogFx({
+				miniGame: {
+					source: source,
+					projectId: "serakki-mini",
+				},
+				readEntitlementsFx: Effect.succeed(
+					[
+						"serakki",
+						"serapack-actual",
+						"serapack-same",
+						"serapack-game",
+						"serapack-paid",
+						"serapack-free",
+						"serapack-Game / % A\0\ud800",
+					].map((feature) => ({
+						product: "prod_fixture",
+						code: "fixture",
+						feature,
+					})),
+				),
 				premium: {
 					origin: source,
 					key: "fixture-key",

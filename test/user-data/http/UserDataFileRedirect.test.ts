@@ -30,6 +30,13 @@ vi.mock("~/authentication/middleware/cloudAccountMiddleware", async (importOrigi
 	};
 });
 
+vi.mock("~/user-data/fx/requireUserFileEntitlementsFx", async () => {
+	const { Effect } = await import("effect");
+	return {
+		requireUserFileEntitlementsFx: () => Effect.void,
+	};
+});
+
 vi.mock("~/application-backend/layer/CloudLayer", async () => {
 	const { ManagedRuntime, Layer } = await import("effect");
 	const { S3Client } = await import("@aws-sdk/client-s3");

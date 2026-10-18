@@ -158,9 +158,14 @@ it("cancels the actual S3 request when the incoming Game discovery request abort
 	await once(server, "listening");
 	const address = server.address();
 	if (address === null || typeof address === "string") throw new Error("Missing S3 port.");
+	vi.stubEnv("SERAKKI_PUBLIC_ORIGIN", "https://public.example.test");
+	vi.stubEnv("SERAKKI_COMMUNITY_ORIGIN", "https://public.example.test");
 	const fixture = await createCloudFixtureFn({
 		mockUserAdmission: true,
 		connectionString: "postgresql://missing@127.0.0.1:1/missing",
+		features: [
+			"serakki",
+		],
 		catalog: [
 			{
 				url: "https://public.example.test",

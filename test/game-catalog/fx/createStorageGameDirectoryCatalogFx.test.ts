@@ -9,6 +9,23 @@ import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import * as GamePackAdmission from "~/game-pack/fx/admitGamePackFx";
 import { createFixtureFn, packFn } from "~test/pack-catalog/fx/readPackCatalogFx.test/fixture";
 
+const readEntitlementsFx = Effect.succeed(
+	[
+		"serakki",
+		"serapack-actual",
+		"serapack-catalog",
+		"serapack-same",
+		"serapack-game",
+		"serapack-paid",
+		"serapack-free",
+		"serapack-Game / % A\0\ud800",
+	].map((feature) => ({
+		product: "prod_fixture",
+		code: "fixture",
+		feature,
+	})),
+);
+
 const fixtures: Awaited<ReturnType<typeof createFixtureFn>>[] = [];
 let scope: Scope.Closeable;
 beforeEach(() => {
@@ -29,7 +46,7 @@ const sourceFn = (endpoint: string, url = "https://premium.example.test") => ({
 	key: "fixture-readonly-password",
 });
 
-it("loads current Premium packs through private S3 without CDN fetch or SQL, retaining exact identities, actual byte hashes and project-contained resources", async () => {
+it("loads current Premium packs through private S3 without CDN fetch, retaining exact identities, actual byte hashes and project-contained resources", async () => {
 	const fixture = await createFixtureFn();
 	fixtures.push(fixture);
 	fixture.files.set(
@@ -55,6 +72,11 @@ it("loads current Premium packs through private S3 without CDN fetch or SQL, ret
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
+			miniGame: {
+				source: storage.sources[0] ?? "https://empty.test",
+				projectId: "serakki-mini",
+			},
+			readEntitlementsFx: readEntitlementsFx,
 			storage,
 			premium: {
 				origin: "https://premium.example.test",
@@ -134,6 +156,11 @@ it("rejects ambiguous project identities across trusted sources instead of selec
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
+			miniGame: {
+				source: storage.sources[0] ?? "https://empty.test",
+				projectId: "serakki-mini",
+			},
+			readEntitlementsFx: readEntitlementsFx,
 			storage,
 		}),
 	);
@@ -162,6 +189,11 @@ it("rejects incompatible writers and another project's manifest without repeatin
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
+			miniGame: {
+				source: storage.sources[0] ?? "https://empty.test",
+				projectId: "serakki-mini",
+			},
+			readEntitlementsFx: readEntitlementsFx,
 			storage,
 		}),
 	);
@@ -205,6 +237,11 @@ it("loads only the requested canonical manifest in trusted sources even when an 
 	);
 	const games = await Effect.runPromise(
 		createStorageGameDirectoryCatalogFx({
+			miniGame: {
+				source: storage.sources[0] ?? "https://empty.test",
+				projectId: "serakki-mini",
+			},
+			readEntitlementsFx: readEntitlementsFx,
 			storage,
 		}),
 	);

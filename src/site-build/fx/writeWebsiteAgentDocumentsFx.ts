@@ -11,11 +11,11 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 ) {
 	return yield* Effect.tryPromise({
 		try: async () => {
-			const home = readHomeMarkdownFn(process.env.SERAKKI_PUBLIC_ORIGIN);
+			const home = readHomeMarkdownFn(process.env.SERAKKI_APP_ORIGIN);
 			const documents = [
 				[
 					"llms.txt",
-					readLlmsIndexFn(process.env.SERAKKI_PUBLIC_ORIGIN),
+					readLlmsIndexFn(process.env.SERAKKI_APP_ORIGIN),
 				],
 				[
 					"index.md",
@@ -40,8 +40,8 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 	});
 });
 
-function readHomeMarkdownFn(publicOrigin?: string) {
-	const miniDownloadPlatforms = createMiniDownloadPlatformsFn(publicOrigin);
+function readHomeMarkdownFn(origin?: string) {
+	const miniDownloadPlatforms = createMiniDownloadPlatformsFn(origin);
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
@@ -82,7 +82,7 @@ function readHomeMarkdownFn(publicOrigin?: string) {
 					`- [${platform.name}: ${platform.format}](${platform.href})\n- [${platform.name}: ${platform.alternativeLabel}](${platform.alternativeHref})`,
 			)
 			.join("\n"),
-		"The Mac downloads are for Apple Silicon (ARM64). Windows downloads are x64. Linux has x64 and ARM64 AppImages. These links resolve the latest published Mini release; the full game is not offered as a download here.",
+		"The Mac downloads are for Apple Silicon (ARM64). Windows downloads are x64. Linux has x64 and ARM64 AppImages. Download links open Serakki Hub, where the account needs the edition's desktop entitlement.",
 		"## Creator and community",
 		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
 		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
@@ -91,8 +91,8 @@ function readHomeMarkdownFn(publicOrigin?: string) {
 	].join("\n\n");
 }
 
-function readLlmsIndexFn(publicOrigin?: string) {
-	const miniDownloadPlatforms = createMiniDownloadPlatformsFn(publicOrigin);
+function readLlmsIndexFn(origin?: string) {
+	const miniDownloadPlatforms = createMiniDownloadPlatformsFn(origin);
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,

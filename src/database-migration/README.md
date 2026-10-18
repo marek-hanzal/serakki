@@ -3,7 +3,7 @@
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
 registry. The pre-release baseline contains `0001-user-terms` through
 `0004-entitlement` for Terms acceptance, request admission, billing identity and the
-current Product/entitlement projection. Projects, resources, saves, preferences and incidents
+current Product/entitlement projection; additive `0005-user-download` records admitted desktop download requests. Projects, resources, saves, preferences and incidents
 live in private account-scoped S3 storage. Product definitions and purchase evidence
 belong to Stripe; PostgreSQL contains no product catalogue. The shared synchronizer
 replaces the Customer's Product/entitlement set under the Customer row lock. Webhooks
@@ -38,6 +38,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `product` | Current observed native Products per exact Auth account/Stripe Customer pair |
 | `entitlement` | Current granted Feature keys, bound to the exact parent Product |
+| `user_download` | Admitted desktop download requests: Auth user, canonical CDN URL, reported source pathname and DB-clock time; no signed token or transfer-completion claim |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Stripe Customer IDs are ordinary text. These rows contain account and admission
@@ -140,3 +141,5 @@ Domain suites protect native Admin permissions, registration role/Terms settleme
 five-minute cache renewal, durable logout and live ban admission.
 The Stripe suite protects exclusive account/Customer ownership under concurrent
 inserts and account-scoped cleanup through the Auth foreign key.
+
+`0005-user-download` adds the append-only `user_download(id, user, url, source, at)` audit. A generated bigint key preserves distinct requests; `(user, at)` indexes account history. The native Auth UUID FK cascades account deletion. `at` defaults to `clock_timestamp()` after download admission. Issuance appends the canonical full CDN URL without its temporary bearer token before returning either public or signed access. This additive migration preserves existing account and entitlement data.
