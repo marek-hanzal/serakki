@@ -46,6 +46,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 let fixture: Awaited<ReturnType<typeof mountResourceFn>> | undefined;
 afterEach(async () => {
 	await fixture?.cleanupFn();
+	vi.restoreAllMocks();
 	fixture = undefined;
 	controls.page = undefined;
 	controls.title = undefined;
@@ -114,6 +115,83 @@ it("claims one metadata save before React commits, locks the draft and settles i
 		releaseFn();
 		await saving;
 	}
+});
+
+it("keeps whitespace while typing an audio name but never revives it after canonical replacement", async () => {
+	fixture = await mountResourceFn("sfx");
+	await editTitleFn("Recording ");
+	expect(controls.title?.value).toBe("Recording ");
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+	await editTitleFn("Recording remix");
+	expect(controls.title?.value).toBe("Recording remix");
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
+	await editTitleFn("Recording");
+	await editTitleFn("Recording ");
+	await fixture.publishFn("Peer recording");
+	expect(controls.title?.value).toBe("Peer recording");
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+	await fixture.publishFn("Recording");
+	expect(controls.title?.value).toBe("Recording");
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+});
+
+it("pins a same-turn audio edit until explicit revert, then saves against current metadata", async () => {
+	fixture = await mountResourceFn("music");
+	await act(async () => {
+		controls.title?.onChangeFn("Local title");
+		await fixture?.publishFn("Peer recording");
+	});
+	expect(controls.title?.value).toBe("Local title");
+	let saving!: Promise<boolean>;
+	await act(async () => {
+		saving = pageFn().saveFn();
+	});
+	expect(fixture.writeFn).not.toHaveBeenCalled();
+	const cancel = fixture.host.querySelector<HTMLButtonElement>(
+		'[data-ui="EditorDraftConflictDialog"] button',
+	);
+	if (cancel === null) throw new Error("Missing audio conflict confirmation.");
+	await act(async () => cancel.click());
+	expect(await saving).toBe(false);
+	await editTitleFn("Recording");
+	expect(controls.title?.value).toBe("Peer recording");
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+	vi.spyOn(fixture.router, "navigate").mockResolvedValue(undefined);
+	await editTitleFn("Fresh title");
+	await act(async () => expect(await pageFn().saveFn()).toBe(true));
+	expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			expectedRevision: 2,
+			title: "Fresh title",
+		}),
+	);
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+});
+
+it("projects accepted normalized audio metadata and later publication while terminal navigation waits", async () => {
+	fixture = await mountResourceFn("music");
+	let releaseFn!: () => void;
+	const gate = new Promise<void>((resolveFn) => {
+		releaseFn = resolveFn;
+	});
+	const navigateFn = vi.spyOn(fixture.router, "navigate").mockImplementation(async () => gate);
+	await editTitleFn("  Accepted title  ");
+	let saving!: Promise<boolean>;
+	try {
+		await act(async () => {
+			saving = pageFn().saveFn();
+		});
+		expect(navigateFn).toHaveBeenCalledOnce();
+		expect(controls.title?.value).toBe("Accepted title");
+		expect(pageFn().saving).toBe(false);
+		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+		await fixture.publishFn("Publication after accepted save");
+		expect(controls.title?.value).toBe("Publication after accepted save");
+		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
+	} finally {
+		releaseFn();
+	}
+	expect(await saving).toBe(true);
 });
 
 it.each([

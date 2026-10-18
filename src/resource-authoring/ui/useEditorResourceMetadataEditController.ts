@@ -3,7 +3,7 @@ import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useLayoutEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -14,6 +14,22 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+
+interface TitleDraft {
+	readonly source: ProjectResourceSchema.Type;
+	readonly title: string;
+}
+
+/** Raw whitespace is editing intent only while its exact canonical source remains current. */
+const readTitleDraftFn = (
+	draft: TitleDraft | undefined,
+	canonical: ProjectResourceSchema.Type | undefined,
+	pending: boolean,
+) => {
+	if (draft === undefined) return;
+	if (pending || draft.title.trim() !== (draft.source.title ?? "")) return draft;
+	return draft.source === canonical ? draft : undefined;
+};
 
 export namespace useEditorResourceMetadataEditController {
 	export interface Props {
@@ -49,12 +65,13 @@ export const useEditorResourceMetadataEditController = ({
 	const canonical = project.resources.find(
 		(candidate) => candidate.uid === resource.uid && candidate.type === type,
 	);
-	const [baselineTitle, setBaselineTitleFn] = useState(resource.title ?? "");
-	const [title, setTitleStateFn] = useState(baselineTitle);
+	const [storedDraft, setDraftFn] = useState<TitleDraft>();
 	const [titleError, setTitleErrorFn] = useState<string>();
 	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<"save">();
 	const saving = active !== null;
-	const dirty = title.trim() !== baselineTitle;
+	const draft = readTitleDraftFn(storedDraft, canonical, saving);
+	const title = draft?.title ?? canonical?.title ?? resource.title ?? "";
+	const dirty = draft !== undefined && title.trim() !== (draft.source.title ?? "");
 	const session = useEditorDraftSession({
 		identity: `resource:${project.projectId}:${type}:${resource.uid}`,
 		token: project.revision,
@@ -72,35 +89,35 @@ export const useEditorResourceMetadataEditController = ({
 		canSave,
 		retainDraft,
 	} = session;
-	// Pristine forms follow canonical metadata; an authored draft keeps its original CAS revision.
-	useLayoutEffect(() => {
-		if (retainDraft || canonical === undefined) return;
-		setTitleStateFn(canonical.title ?? "");
-		setBaselineTitleFn(canonical.title ?? "");
-	}, [
-		retainDraft,
-		canonical?.title,
-	]);
 	const setTitleFn = useCallback(
 		(value: string) => {
 			if (readActiveFn() !== null) return;
-			setTitleStateFn(value);
+			setDraftFn((current) => {
+				const source =
+					readTitleDraftFn(current, canonical, false)?.source ?? canonical ?? resource;
+				return value === (source.title ?? "")
+					? undefined
+					: {
+							source,
+							title: value,
+						};
+			});
 			setTitleErrorFn(undefined);
 			clearErrorFn();
 		},
 		[
+			canonical,
+			resource,
 			clearErrorFn,
 			readActiveFn,
 		],
 	);
 	const resetFn = useCallback(() => {
 		resetSessionFn();
-		setTitleStateFn(canonical?.title ?? "");
-		setBaselineTitleFn(canonical?.title ?? "");
+		setDraftFn(undefined);
 		setTitleErrorFn(undefined);
 	}, [
 		resetSessionFn,
-		canonical?.title,
 	]);
 	const persistFn = useCallback(async () => {
 		const isCurrentFn = captureFn();
@@ -151,8 +168,7 @@ export const useEditorResourceMetadataEditController = ({
 			});
 			if (!attempt.saved || !isCurrentFn()) return false;
 			settleFn(attempt.value.revision);
-			setBaselineTitleFn(parsed.data.title);
-			setTitleStateFn(parsed.data.title);
+			setDraftFn(undefined);
 			return true;
 		} catch {
 			return false;
