@@ -17,6 +17,8 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const boardState = vi.hoisted(
 	(): {
 		close: ReturnType<typeof vi.fn<() => void>>;
+		unsubscribeMenu: ReturnType<typeof vi.fn<() => void>>;
+		unsubscribeDetail: ReturnType<typeof vi.fn<() => void>>;
 		createProps: CreateMainRuntimeProps | null;
 		navigate: ReturnType<typeof vi.fn<() => Promise<void>>>;
 		openItemDetail: ReturnType<typeof vi.fn<(props: unknown) => void>>;
@@ -37,6 +39,8 @@ const boardState = vi.hoisted(
 		cancelAcquisition: ReturnType<typeof vi.fn<() => void>>;
 	} => ({
 		close: vi.fn(),
+		unsubscribeMenu: vi.fn(),
+		unsubscribeDetail: vi.fn(),
 		createProps: null,
 		navigate: vi.fn(() => Promise.resolve()),
 		openItemDetail: vi.fn(),
@@ -87,6 +91,8 @@ vi.mock("~/tile-interaction/atom/TileDefaultLineCommandAtom", () => ({
 vi.mock("~/game-menu/ui/GameMenuProvider", () => ({
 	useGameMenuControl: () => ({
 		phase: "closed",
+		readPhaseFn: () => "closed",
+		subscribeFn: () => boardState.unsubscribeMenu,
 	}),
 }));
 
@@ -95,6 +101,8 @@ vi.mock("~/item-detail-frame/ui/useItemDetailControl", () => ({
 		state: {
 			phase: "closed",
 		},
+		readPhaseFn: () => "closed",
+		subscribeFn: () => boardState.unsubscribeDetail,
 		openItemDetailFx: (props: unknown) =>
 			Effect.sync(() => {
 				boardState.openItemDetail(props);
@@ -158,6 +166,8 @@ afterEach(async () => {
 		await Promise.resolve();
 	});
 	boardState.close.mockReset();
+	boardState.unsubscribeMenu.mockReset();
+	boardState.unsubscribeDetail.mockReset();
 	boardState.createProps = null;
 	boardState.navigate.mockClear();
 	boardState.openItemDetail.mockClear();
@@ -174,7 +184,15 @@ afterEach(async () => {
 });
 
 describe("PixiBoardSurface", () => {
-	it("retires runtime registration and closes the scene even when both unregister callbacks fail", async () => {
+	it("detaches both overlay observers and closes the scene even when all unregister callbacks fail", async () => {
+		const menuDefect = new Error("Menu unsubscribe");
+		const detailDefect = new Error("Detail unsubscribe");
+		boardState.unsubscribeMenu.mockImplementationOnce(() => {
+			throw menuDefect;
+		});
+		boardState.unsubscribeDetail.mockImplementationOnce(() => {
+			throw detailDefect;
+		});
 		const interactionDefect = new Error("interaction unregister");
 		const runtimeDefect = new Error("runtime unregister");
 		const closeDefect = new Error("scene close");
@@ -195,6 +213,8 @@ describe("PixiBoardSurface", () => {
 			for (const root of roots.splice(0)) root.unmount();
 			await RendererRuntime.runPromise(Effect.yieldNow);
 		});
+		expect(boardState.unsubscribeMenu).toHaveBeenCalledOnce();
+		expect(boardState.unsubscribeDetail).toHaveBeenCalledOnce();
 		expect(boardState.unregisterInteraction).toHaveBeenCalledOnce();
 		expect(unregisterRuntimeFn).toHaveBeenCalledOnce();
 		expect(boardState.close).toHaveBeenCalledOnce();
@@ -205,6 +225,8 @@ describe("PixiBoardSurface", () => {
 			expect(
 				loggedCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
 			).toEqual([
+				menuDefect,
+				detailDefect,
 				interactionDefect,
 				runtimeDefect,
 				closeDefect,

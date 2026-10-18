@@ -1,5 +1,5 @@
 import { Cause, Effect, Exit } from "effect";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
@@ -23,18 +23,19 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 	readonly game: GameEngine;
 	readonly onRuntimeReadyFn?: (runtime: Runtime) => () => void;
 }) => {
-	const gameMenu = useGameMenuControl();
-	const itemDetail = useItemDetailControl();
+	const { readPhaseFn: readMenuPhaseFn, subscribeFn: subscribeMenuFn } = useGameMenuControl();
+	const { readPhaseFn: readDetailPhaseFn, subscribeFn: subscribeDetailFn } =
+		useItemDetailControl();
 	const { interaction } = usePixiGameRuntime();
-	const blocked = gameMenu.phase !== "closed" || itemDetail.state.phase !== "closed";
-	const blockedRef = useRef(blocked);
-	blockedRef.current = blocked;
 	const hostRef = useRef<HTMLDivElement>(null);
-	const runtimeRef = useRef<Runtime | null>(null);
 	useLayoutEffect(() => {
 		const host = hostRef.current;
 		if (host === null) return;
 		const controller = new AbortController();
+		// Acquisition rollback may retire the scene before its React surface unmounts.
+		let released = false;
+		let unsubscribeMenuFn: () => void = () => undefined;
+		let unsubscribeDetailFn: () => void = () => undefined;
 		let unregisterInteractionFn: () => void = () => undefined;
 		let unregisterRuntimeFn: () => void = () => undefined;
 		void RendererRuntime.runPromiseExit(
@@ -43,22 +44,39 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 					const created = yield* Effect.acquireRelease(
 						createRuntimeFx(host),
 						(runtime) =>
-							Effect.sync(unregisterInteractionFn).pipe(
+							Effect.sync(() => {
+								released = true;
+							}).pipe(
+								Effect.ensuring(Effect.sync(unsubscribeMenuFn)),
+								Effect.ensuring(Effect.sync(unsubscribeDetailFn)),
+								Effect.ensuring(Effect.sync(unregisterInteractionFn)),
 								Effect.ensuring(Effect.sync(unregisterRuntimeFn)),
-								Effect.ensuring(
-									Effect.sync(() => {
-										if (runtimeRef.current === runtime)
-											runtimeRef.current = null;
-									}),
-								),
 								Effect.ensuring(runtime.closeFx),
 							),
 						{
 							interruptible: true,
 						},
 					);
-					runtimeRef.current = created;
-					yield* created.setInteractionBlockedFx(blockedRef.current);
+					const syncBlockedFx = Effect.suspend(() =>
+						controller.signal.aborted || released
+							? Effect.void
+							: created.setInteractionBlockedFx(
+									readMenuPhaseFn() !== "closed" ||
+										readDetailPhaseFn() !== "closed",
+								),
+					);
+					const syncBlockedFn = () => {
+						const exit = RendererRuntime.runSyncExit(syncBlockedFx);
+						if (Exit.isFailure(exit))
+							game.reportCriticalFailureFn("game-presentation", exit.cause);
+					};
+					// Observe exact owners; a retired callback can never update a successor scene.
+					yield* Effect.sync(() => {
+						unsubscribeMenuFn = subscribeMenuFn(syncBlockedFn);
+						unsubscribeDetailFn = subscribeDetailFn(syncBlockedFn);
+					});
+					// Acquisition may have outlived several overlay transitions.
+					yield* syncBlockedFx;
 					unregisterInteractionFn = yield* interaction.registerFx(() =>
 						RendererRuntime.runSync(created.cancelInteractionFx),
 					);
@@ -82,16 +100,12 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 		game,
 		interaction,
 		onRuntimeReadyFn,
-	]);
-	useEffect(() => {
-		const runtime = runtimeRef.current;
-		if (runtime !== null) RendererRuntime.runSync(runtime.setInteractionBlockedFx(blocked));
-	}, [
-		blocked,
+		readMenuPhaseFn,
+		readDetailPhaseFn,
+		subscribeMenuFn,
+		subscribeDetailFn,
 	]);
 	return {
-		blocked,
 		hostRef,
-		runtimeRef,
 	};
 };
