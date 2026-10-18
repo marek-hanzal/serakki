@@ -1,11 +1,10 @@
-import { FileSystem } from "effect";
-import { Effect } from "effect";
+import { Effect, FileSystem } from "effect";
 import { join } from "node:path";
 import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import type { PreferenceError } from "~/application-settings/error/PreferenceError";
-import { readFilesystemPreferenceFx } from "~/application-settings/fx/readFilesystemPreferenceFx";
-import { writeFilesystemPreferenceFx } from "~/application-settings/fx/writeFilesystemPreferenceFx";
+import { PreferenceError } from "~/application-settings/error/PreferenceError";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
+
+const encoder = new TextEncoder();
 
 /** Effect-native filesystem capability for the global native window mode. */
 export interface WindowPreferences {
@@ -35,30 +34,48 @@ export const createFilesystemWindowPreferencesFx = Effect.fn("createFilesystemWi
 		);
 		const writeModeFx = Effect.fn("FilesystemWindowPreferences.writeModeFx")(
 			(mode: WindowModeSchema.Type) =>
-				writeFilesystemPreferenceFx({
-					filesystemWrite,
-					lock: join(root, ".window-mode.lock"),
-					target: path,
-					value: mode,
-					operation: "persist the window mode preference",
-					serializeFn: (value) => JSON.stringify(WindowModeSchema.parse(value)),
-				}),
+				Effect.try({
+					try: () => JSON.stringify(WindowModeSchema.parse(mode)),
+					catch: (cause) => cause,
+				}).pipe(
+					Effect.flatMap((serialized) =>
+						filesystemWrite.replaceFileFx({
+							lock: join(root, ".window-mode.lock"),
+							target: path,
+							bytes: encoder.encode(serialized),
+						}),
+					),
+					Effect.mapError(
+						(cause) =>
+							new PreferenceError({
+								operation: "persist the window mode preference",
+								cause,
+							}),
+					),
+				),
 		);
 
 		return {
-			readModeFx: readFilesystemPreferenceFx({
-				fileSystem,
-				path,
-				fallback: "default" as const,
-				operation: "read the window mode preference",
-				parseFn: (stored) => {
+			readModeFx: fileSystem.readFileString(path).pipe(
+				Effect.map((stored) => {
 					try {
-						return WindowModeSchema.safeParse(JSON.parse(stored)).data;
+						return WindowModeSchema.safeParse(JSON.parse(stored)).data ?? "default";
 					} catch {
-						return undefined;
+						return "default" as const;
 					}
-				},
-			}),
+				}),
+				Effect.catchIf(
+					(cause) => cause.reason._tag === "NotFound",
+					() => Effect.succeed("default" as const),
+				),
+				Effect.mapError(
+					(cause) =>
+						new PreferenceError({
+							operation: "read the window mode preference",
+							cause,
+						}),
+				),
+			),
 			writeModeFx,
 		} satisfies WindowPreferences;
 	},
