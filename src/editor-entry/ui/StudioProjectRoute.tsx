@@ -57,9 +57,10 @@ export const createStudioProjectRoute = (
 				)(),
 			staleReloadMode: "blocking",
 		},
-		onEnter: ({ context, loaderData }) =>
-			createClientOnlyFn(() => {
-				if (typeof window === "undefined") return;
+		onEnter: ({ context, loaderData }) => {
+			// Router lifecycle also runs during SSR; stop before invoking the throwing client-only stub.
+			if (typeof window === "undefined") return;
+			return createClientOnlyFn(() => {
 				void context.rendererRuntime
 					.runPromise(syncRoutedEditorBoardGameFx(loaderData))
 					.catch((cause) =>
@@ -68,10 +69,11 @@ export const createStudioProjectRoute = (
 							cause,
 						),
 					);
-			})(),
-		onStay: ({ context, loaderData }) =>
-			createClientOnlyFn(() => {
-				if (typeof window === "undefined") return;
+			})();
+		},
+		onStay: ({ context, loaderData }) => {
+			if (typeof window === "undefined") return;
+			return createClientOnlyFn(() => {
 				void context.rendererRuntime
 					.runPromise(syncRoutedEditorBoardGameFx(loaderData))
 					.catch((cause) =>
@@ -80,16 +82,18 @@ export const createStudioProjectRoute = (
 							cause,
 						),
 					);
-			})(),
-		onLeave: ({ context }) =>
-			createClientOnlyFn(() => {
-				if (typeof window === "undefined") return;
+			})();
+		},
+		onLeave: ({ context }) => {
+			if (typeof window === "undefined") return;
+			return createClientOnlyFn(() => {
 				void context.rendererRuntime
 					.runPromise(releaseCurrentEditorBoardGameFx)
 					.catch((cause) =>
 						console.error("Serakki editor Board game could not be released.", cause),
 					);
-			})(),
+			})();
+		},
 		shouldReload: ({ cause }) => cause === "enter",
 	});
 };
