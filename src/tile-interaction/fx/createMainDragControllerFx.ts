@@ -1,9 +1,10 @@
-import { Effect } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
 import { match } from "ts-pattern";
 import type { FederatedPointerEvent } from "pixi.js";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { removeCheatItemFx as removeEngineCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
+import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
@@ -83,20 +84,6 @@ interface ActiveDrag extends createMainDragPreviewFx.State {
 	phase: "dragging" | "pressed";
 	movementHold: DragMovementHold | null;
 }
-const removeCheatItemFx = Effect.fn("createMainDragControllerFx.removeCheatItemFx")(
-	({ game, sourceItem }: { readonly game: GameEngine; readonly sourceItem: TileActorItem }) =>
-		game
-			.runFx(
-				removeEngineCheatItemFx({
-					itemId: sourceItem.id,
-					revision: sourceItem.revision,
-				}),
-			)
-			.pipe(
-				Effect.as(true),
-				Effect.catch(() => Effect.succeed(false)),
-			),
-);
 
 /**
  * Owns one main-scene pointer gesture from press through activation or drop release.
@@ -555,13 +542,18 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		event.stopImmediatePropagation();
 		cancelDragFn(drag);
 		void runPromiseFn(
-			removeCheatItemFx({
-				game,
-				sourceItem,
-			}),
-		).catch((cause) => {
-			if (closed) return;
-			game.reportCriticalFailureFn("game-presentation", cause);
+			game
+				.runFx(
+					removeCheatItemFx({
+						itemId: sourceItem.id,
+						revision: sourceItem.revision,
+					}),
+				)
+				.pipe(Effect.exit),
+		).then((exit) => {
+			if (closed || Exit.isSuccess(exit) || Cause.hasInterruptsOnly(exit.cause)) return;
+			if (Option.isSome(readExactCauseFailureFn(exit.cause))) return;
+			game.reportCriticalFailureFn("game-presentation", exit.cause);
 		});
 	};
 

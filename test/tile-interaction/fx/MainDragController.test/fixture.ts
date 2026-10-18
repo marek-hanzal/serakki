@@ -89,15 +89,21 @@ vi.mock("~/tile-interaction/fx/createDragMovementHoldFx", () => ({
 		}),
 }));
 
-const removalState = vi.hoisted(() => ({
-	remove: vi.fn(),
-}));
+const removalState = vi.hoisted(
+	(): {
+		remove: ReturnType<typeof vi.fn<(props: unknown) => void>>;
+		resultFx: Effect.Effect<void, unknown> | undefined;
+	} => ({
+		remove: vi.fn(),
+		resultFx: undefined,
+	}),
+);
 
 vi.mock("~/game-cheat/fx/removeCheatItemFx", () => ({
 	removeCheatItemFx: (props: unknown) =>
 		Effect.sync(() => {
 			removalState.remove(props);
-		}),
+		}).pipe(Effect.andThen(removalState.resultFx ?? Effect.void)),
 }));
 
 vi.mock("~/tile-interaction/fx/readTileDropPreviewFx", () => ({
@@ -204,9 +210,11 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 
 export const mountController = ({
 	cheatsEnabled = false,
+	removeResultFx,
 	targetItems = [],
 }: {
 	readonly cheatsEnabled?: boolean;
+	readonly removeResultFx?: Effect.Effect<void, unknown>;
 	readonly targetItems?: ReadonlyArray<TileActorItem>;
 } = {}) => {
 	previewState.kind = "move";
@@ -215,6 +223,7 @@ export const mountController = ({
 	previewState.readsByActorId.clear();
 	previewState.readPreviewFn = null;
 	removalState.remove.mockClear();
+	removalState.resultFx = removeResultFx;
 	movementHoldState.acquire.mockClear();
 	movementHoldState.release.mockClear();
 	movementHoldState.releaseEffects.clear();
