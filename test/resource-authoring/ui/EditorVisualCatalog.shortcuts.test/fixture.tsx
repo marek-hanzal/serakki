@@ -27,6 +27,7 @@ import { createStudioProjectIdImagesIndexViewFn } from "~/editor-entry/ui/create
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import {
 	editorTestPayload,
@@ -62,16 +63,18 @@ export const createFixtureFn = async ({
 	projectLoaderFn,
 	filterLoaderFn,
 	outsideLoaderFn,
+	importGateFn,
 }: {
 	readonly family: "artwork" | "images";
 	readonly initialPath?: string;
 	readonly projectLoaderFn?: (projectId: string) => Promise<void> | undefined;
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly outsideLoaderFn?: () => Promise<void>;
+	readonly importGateFn?: () => Promise<void>;
 }) => {
 	const project = {
 		projectId: "visual-a",
-		title: "View",
+		title: editorTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -107,13 +110,52 @@ export const createFixtureFn = async ({
 			revision: 2,
 		}),
 	}));
+	const importResourcesFn = vi.fn(
+		async (props: {
+			readonly projectId: string;
+			readonly type: ResourceTypeSchema.Type;
+			readonly files: ReadonlyArray<{
+				readonly name: string;
+				readonly path: string;
+			}>;
+		}) => {
+			await importGateFn?.();
+			return {
+				type: "success" as const,
+				value: {
+					project: serializeProjectFn({
+						...project,
+						projectId: props.projectId,
+						revision: 2,
+						resources: [
+							...project.resources,
+							{
+								uid: "imported-resource",
+								title: "Imported",
+								type: props.type,
+								size: 1,
+								version: "2",
+							},
+						],
+					}),
+					resourceUids: [
+						"imported-resource",
+					],
+				},
+			};
+		},
+	);
 	vi.stubGlobal("serakki", {
+		file: {
+			readPathFn: (file: File) => `/selected/${file.name}`,
+		},
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
 		},
 		editor: {
 			awaitIdleFn,
 			refreshProjectFn,
+			importResourcesFn,
 			listNotesFn: async () => ({
 				type: "success",
 				value: [],
@@ -226,6 +268,7 @@ export const createFixtureFn = async ({
 		host,
 		awaitIdleFn,
 		refreshProjectFn,
+		importResourcesFn,
 		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
 		exitFn: () => buttonFn("EditorExit").click(),

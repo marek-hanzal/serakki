@@ -167,7 +167,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
 				cursorIntent={busy ? "progress" : undefined}
 				data-ui="EditorArtworkImport"
-				disabled={busy}
+				disabled={controller.importDisabled}
 				onClick={controller.openFilesImportFn}
 			>
 				<Images className="size-4" />
@@ -194,7 +194,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 						multiple
 						className="hidden"
 						data-ui="EditorArtworkImportInput"
-						disabled={busy}
+						disabled={controller.importDisabled}
 						onChange={controller.onFilesChangeFn}
 					/>
 					<SearchInput

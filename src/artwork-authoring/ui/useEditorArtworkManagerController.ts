@@ -1,14 +1,8 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match } from "ts-pattern";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as Atom from "effect/reactivity/Atom";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { type ChangeEventHandler, type RefObject, useRef } from "react";
+import type { ChangeEventHandler, RefObject } from "react";
 
-import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import { useEditorVisualImport } from "~/resource-authoring/ui/useEditorVisualImport";
 import { useEditorArtworkLibrary } from "~/artwork-authoring/ui/useEditorArtworkLibrary";
 
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
@@ -25,6 +19,7 @@ export namespace useEditorArtworkManagerController {
 		readonly catalogState?: CatalogState;
 		readonly filesInputRef: RefObject<HTMLInputElement | null>;
 		readonly importError?: unknown;
+		readonly importDisabled: boolean;
 		readonly importPending: boolean;
 		readonly notesLoading: boolean;
 		readonly notesError?: unknown;
@@ -35,14 +30,6 @@ export namespace useEditorArtworkManagerController {
 	}
 }
 
-const importEditorArtworkCommandAtom = RendererCommandRuntime.fn(
-	(variables: Omit<importEditorResourcesFx.Props, "type">) =>
-		importEditorResourcesFx({
-			...variables,
-			type: "artwork",
-		}),
-).pipe(Atom.withLabel("EditorArtworkImport"), Atom.setIdleTTL(0));
-
 export const useEditorArtworkManagerController = ({
 	filter,
 	query,
@@ -51,15 +38,10 @@ export const useEditorArtworkManagerController = ({
 		filter,
 		query,
 	});
-	const filesInputRef = useRef<HTMLInputElement>(null);
-	const result = useAtomValue(importEditorArtworkCommandAtom);
-	const importResourcesFn = useAtomSet(importEditorArtworkCommandAtom);
-	const importPending = result.waiting;
-	const importError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
-	const importedCount =
-		AsyncResult.isSuccess(result) && !importPending
-			? result.value.resourceUids.length
-			: undefined;
+	const resourceImport = useEditorVisualImport({
+		projectId: library.projectId,
+		type: "artwork",
+	});
 	const catalogState = match({
 		library,
 		filter,
@@ -89,29 +71,18 @@ export const useEditorArtworkManagerController = ({
 			() => "unused-empty",
 		)
 		.otherwise(() => "no-matches");
-	const openFilesImportFn = () => {
-		filesInputRef.current?.click();
-	};
-	const onFilesChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {
-		const files = Array.from(event.currentTarget.files ?? []);
-		event.currentTarget.value = "";
-		if (files.length === 0) return;
-		importResourcesFn({
-			files,
-			projectId: library.projectId,
-		});
-	};
 
 	return {
 		catalogState,
-		filesInputRef,
-		importError,
-		importPending,
+		filesInputRef: resourceImport.filesInputRef,
+		importError: resourceImport.importError,
+		importPending: resourceImport.importPending,
+		importDisabled: resourceImport.importDisabled,
 		notesLoading: library.notesLoading,
 		notesError: library.notesError,
-		importedCount,
-		onFilesChangeFn,
-		openFilesImportFn,
+		importedCount: resourceImport.importedCount,
+		onFilesChangeFn: resourceImport.onFilesChangeFn,
+		openFilesImportFn: resourceImport.openFilesImportFn,
 		resources: library.resources,
 	};
 };

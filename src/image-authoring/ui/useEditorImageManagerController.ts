@@ -1,16 +1,12 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { type ChangeEventHandler, type RefObject, useMemo, useRef } from "react";
+import { type ChangeEventHandler, type RefObject, useMemo } from "react";
 
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { importEditorImagesAtom } from "~/image-authoring/atom/importEditorImagesAtom";
+import { useEditorVisualImport } from "~/resource-authoring/ui/useEditorVisualImport";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 
 export namespace useEditorImageManagerController {
 	export interface Props {
@@ -22,6 +18,7 @@ export namespace useEditorImageManagerController {
 		readonly empty: boolean;
 		readonly fileInputRef: RefObject<HTMLInputElement | null>;
 		readonly importError?: unknown;
+		readonly importDisabled: boolean;
 		readonly importedCount?: number;
 		readonly importPending: boolean;
 		readonly notesError?: unknown;
@@ -41,9 +38,10 @@ export const useEditorImageManagerController = ({
 	const project = useEditorProject();
 	const search = useEditorProjectSearch();
 	const notes = useProjectNotes(project.projectId);
-	const fileInputRef = useRef<HTMLInputElement>(null);
-	const result = useAtomValue(importEditorImagesAtom);
-	const importImagesFn = useAtomSet(importEditorImagesAtom);
+	const resourceImport = useEditorVisualImport({
+		projectId: project.projectId,
+		type: "image",
+	});
 	const usedResourceUids = useMemo(
 		() =>
 			new Set(
@@ -81,29 +79,18 @@ export const useEditorImageManagerController = ({
 		rankedResources,
 		usedResourceUids,
 	]);
-	const onFilesChangeFn: ChangeEventHandler<HTMLInputElement> = (event) => {
-		const files = Array.from(event.currentTarget.files ?? []);
-		event.currentTarget.value = "";
-		if (files.length === 0) return;
-		importImagesFn({
-			files,
-			projectId: project.projectId,
-		});
-	};
 
 	return {
 		empty: !project.resources.some(({ type }) => type === "image"),
-		fileInputRef,
-		importError: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
-		importedCount:
-			AsyncResult.isSuccess(result) && !result.waiting
-				? result.value.resourceUids.length
-				: undefined,
-		importPending: result.waiting,
+		fileInputRef: resourceImport.filesInputRef,
+		importError: resourceImport.importError,
+		importedCount: resourceImport.importedCount,
+		importPending: resourceImport.importPending,
+		importDisabled: resourceImport.importDisabled,
 		notesError: filter === "with-note" ? notes.error : undefined,
 		notesLoading: filter === "with-note" && notes.loading,
-		onFilesChangeFn,
-		openImportFn: () => fileInputRef.current?.click(),
+		onFilesChangeFn: resourceImport.onFilesChangeFn,
+		openImportFn: resourceImport.openFilesImportFn,
 		resources,
 		usedResourceUids,
 	};

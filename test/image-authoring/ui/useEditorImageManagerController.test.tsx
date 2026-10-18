@@ -25,6 +25,18 @@ const state = vi.hoisted(() => {
 		notes,
 	};
 });
+// Ranking owns neither the picker lease nor the command; the visual import lifecycle suite does.
+vi.mock("~/resource-authoring/ui/useEditorVisualImport", () => ({
+	useEditorVisualImport: () => ({
+		filesInputRef: {
+			current: null,
+		},
+		importDisabled: false,
+		importPending: false,
+		onFilesChangeFn: () => undefined,
+		openFilesImportFn: () => undefined,
+	}),
+}));
 vi.mock("~/project-note/ui/useProjectNotes", () => ({
 	useProjectNotes: () => ({
 		notes: state.notes,

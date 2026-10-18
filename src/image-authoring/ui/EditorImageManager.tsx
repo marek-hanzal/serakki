@@ -158,7 +158,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
 				data-ui="EditorImageImport"
 				cursorIntent={controller.importPending ? "progress" : undefined}
-				disabled={controller.importPending}
+				disabled={controller.importDisabled}
 				onClick={controller.openImportFn}
 			>
 				<ImagePlus className="size-4" />
@@ -184,7 +184,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 						multiple
 						className="hidden"
 						data-ui="EditorImageImportInput"
-						disabled={controller.importPending}
+						disabled={controller.importDisabled}
 						onChange={controller.onFilesChangeFn}
 					/>
 					<SearchInput
