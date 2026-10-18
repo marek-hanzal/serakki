@@ -3,12 +3,17 @@ import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema"
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
 import type { StripeError } from "~/stripe/error/StripeError";
+import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
+import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 
 /** One admitted document's presentation reads; this capability grants no product access. */
 export interface MyCatalog {
 	readonly readFx: Effect.Effect<MyCatalog.Snapshot>;
 	/** Clears completed projections; the reader/Atom owns pending cancellation. */
 	readonly invalidateFx: Effect.Effect<void>;
+	readonly createCheckoutFx: (
+		input: CheckoutRequestSchema.Type,
+	) => Effect.Effect<CheckoutSchema.Type, StripeError>;
 }
 
 export namespace MyCatalog {

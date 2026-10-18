@@ -37,7 +37,7 @@ returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$proj
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game
 cards use plain credential-free CDN fetch; only licenses use the account-bound
-fetch capability. Native Effect caching shares pending reads and retains successful
+fetch capability; Mini Checkout uses that same account-bound transport. Native Effect caching shares pending reads and retains successful
 products and pack sources for five minutes, ownership for thirty seconds. Failed
 or interrupted reads are not retained. Scope retirement interrupts producers and
 invalidates cached values; the cache never enters SSR or serialized route data.
@@ -56,7 +56,12 @@ identity and channel. Personal purchase ownership remains live through the API. 
 published content; storage alone never creates a public or premium offer.
 Community discovery preserves exact source provenance. Expected provider/source
 failures remain independent, retain other available data, and never become empty
-ownership evidence. This projection grants no Game, Studio or media access.
+ownership evidence. The Free tab offers Mini through hosted Checkout with an
+explicit EUR/USD choice. The scoped command owns pending/error presentation,
+prevents same-tick resubmission and suppresses navigation after retirement.
+Checkout-return route admission invalidates both completed projections and the
+exact document's [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself
+proves no payment. This projection grants no Game, Studio or media access.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand

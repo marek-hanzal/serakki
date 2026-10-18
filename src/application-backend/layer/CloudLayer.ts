@@ -22,6 +22,8 @@ import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 import { createWelcomeMailFx } from "~/authentication-mail/fx/createWelcomeMailFx";
 import { createStripeCatalogFx } from "~/stripe/fx/createStripeCatalogFx";
 import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
+import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
+import { handleStripeWebhookFx } from "~/stripe/fx/handleStripeWebhookFx";
 
 /** Construction opens no database connection; only a protected operation acquires persistence. */
 export const CloudLayer = Layer.effectContext(
@@ -42,6 +44,13 @@ export const CloudLayer = Layer.effectContext(
 			key: env.SERAKKI_USER_DATA_KEY,
 		});
 		const origin = env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev";
+		const checkout = yield* createStripeCheckoutFx({
+			key: env.STRIPE_API_KEY,
+			environment,
+			origin,
+			offers: env.SERAKKI_STRIPE_OFFERS,
+		});
+		const stripeWebhookSecret = env.STRIPE_WEBHOOK_SECRET;
 		const authMail = yield* createAuthMailFx({
 			origin,
 			assetOrigin: env.SERAKKI_ASSET_ORIGIN,
@@ -175,6 +184,29 @@ export const CloudLayer = Layer.effectContext(
 		);
 		const cloud: CloudBackend = {
 			database,
+			checkout: {
+				createFx: (customer, request) =>
+					measureCloudOperationFx(
+						"stripe.checkout",
+						checkout.createFx(customer, request),
+						{
+							environment,
+						},
+					),
+			},
+			stripeWebhookFx: (request) =>
+				measureCloudOperationFx(
+					"stripe.webhook",
+					handleStripeWebhookFx({
+						request,
+						secret: stripeWebhookSecret,
+						database,
+						source: stripe,
+					}),
+					{
+						environment,
+					},
+				),
 			refreshPackCatalogFx: measureCloudOperationFx(
 				"bunny.catalog-refresh",
 				Effect.gen(function* () {

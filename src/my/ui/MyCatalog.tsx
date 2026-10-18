@@ -9,6 +9,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 import { match } from "ts-pattern";
 import { useMyCatalogController } from "./useMyCatalogController";
+import { MiniCheckout } from "./MiniCheckout";
 
 const channels = [
 	{
@@ -136,6 +137,16 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 								data-ui-catalog-url={pack?.catalogUrl}
 								data-ui-project-id={pack?.projectId}
 								label={product?.name ?? pack?.title ?? ""}
+								details={
+									product?.license === "serakki-mini" &&
+									product.kind === "application" &&
+									product.prices.length === 2 &&
+									product.prices.every((price) => price.amount === 0) &&
+									product.discount === null &&
+									owned === false ? (
+										<MiniCheckout catalog={props.catalog} />
+									) : undefined
+								}
 								description={
 									<span className="block">
 										{product?.description}

@@ -6,6 +6,7 @@ import type { ApplicationBackend } from "./ApplicationBackend";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { StripeCatalog } from "~/stripe/service/StripeCatalog";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
+import type { StripeCheckout } from "~/stripe/service/StripeCheckout";
 import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 
 export interface CloudBackend {
@@ -15,6 +16,8 @@ export interface CloudBackend {
 	readonly databaseConfigured: boolean;
 	readonly stripe: StripeCatalog;
 	readonly customer: StripeCustomer;
+	readonly checkout: StripeCheckout;
+	readonly stripeWebhookFx: (request: Request) => Effect.Effect<Response>;
 	readonly welcome: WelcomeMail;
 	readonly refreshPackCatalogFx: Effect.Effect<readonly string[], unknown>;
 	readonly createUserBackendFx: (

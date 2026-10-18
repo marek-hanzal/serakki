@@ -34,6 +34,7 @@ resource "stripe_product" "license" {
   description = each.value.description
   active      = each.value.active
   shippable   = false
+  tax_code    = each.value.tax_code
   metadata = merge(each.value.metadata, {
     environment = terraform.workspace
   })
@@ -111,6 +112,19 @@ resource "stripe_coupon" "license" {
   lifecycle {
     create_before_destroy = true
   }
+}
+
+# The endpoint URL is configuration, not a Function output: its secret must be available before deployment.
+resource "stripe_webhook_endpoint" "licenses" {
+  url         = "https://${local.hosts.api}/api/stripe/webhook"
+  api_version = "2026-09-30.endive"
+  enabled_events = [
+    "checkout.session.completed",
+    "checkout.session.async_payment_succeeded",
+    "checkout.session.async_payment_failed",
+  ]
+  description = "Serakki ${terraform.workspace} license synchronization"
+  metadata    = { environment = terraform.workspace }
 }
 
 output "stripe_products" {

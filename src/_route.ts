@@ -59,6 +59,7 @@ import { Route as ApiMyFilesRouteImport } from "./@routes/api/my/files"
 import { Route as ApiMyStatRouteImport } from "./@routes/api/my/stat"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
 import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
+import { Route as ApiStripeWebhookRouteImport } from "./@routes/api/stripe/webhook"
 import { Route as DesktopLauncherAboutRouteImport } from "./@routes/desktop/_launcher/about"
 import { Route as DesktopLauncherGamesRouteImport } from "./@routes/desktop/_launcher/games"
 import { Route as DesktopLauncherMainMenuRouteImport } from "./@routes/desktop/_launcher/main-menu"
@@ -530,6 +531,11 @@ const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
 const ApiOauthSplatRoute = ApiOauthSplatRouteImport.update({
   id: "/api/oauth/$",
   path: "/api/oauth/$",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
+  id: "/api/stripe/webhook",
+  path: "/api/stripe/webhook",
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesktopLauncherAboutRoute = DesktopLauncherAboutRouteImport.update({
@@ -1900,6 +1906,7 @@ export interface FileRoutesByFullPath {
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
+  "/api/stripe/webhook": typeof ApiStripeWebhookRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -2164,6 +2171,7 @@ export interface FileRoutesByTo {
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
+  "/api/stripe/webhook": typeof ApiStripeWebhookRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
   "/desktop/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -2392,6 +2400,7 @@ export interface FileRoutesById {
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
   "/api/oauth/$": typeof ApiOauthSplatRoute
+  "/api/stripe/webhook": typeof ApiStripeWebhookRoute
   "/desktop/_launcher/about": typeof DesktopLauncherAboutRoute
   "/desktop/_launcher/games": typeof DesktopLauncherGamesRoute
   "/desktop/_launcher/main-menu": typeof DesktopLauncherMainMenuRoute
@@ -2668,6 +2677,7 @@ export interface FileRouteTypes {
     | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
+    | "/api/stripe/webhook"
     | "/desktop/about"
     | "/desktop/games"
     | "/desktop/main-menu"
@@ -2932,6 +2942,7 @@ export interface FileRouteTypes {
     | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
+    | "/api/stripe/webhook"
     | "/desktop/about"
     | "/desktop/games"
     | "/desktop/main-menu"
@@ -3159,6 +3170,7 @@ export interface FileRouteTypes {
     | "/api/my/stat"
     | "/api/my/storage"
     | "/api/oauth/$"
+    | "/api/stripe/webhook"
     | "/desktop/_launcher/about"
     | "/desktop/_launcher/games"
     | "/desktop/_launcher/main-menu"
@@ -3408,6 +3420,7 @@ export interface RootRouteChildren {
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
   ApiOauthSplatRoute: typeof ApiOauthSplatRoute
+  ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
   ApiAuthMagicLinkVerifyRoute: typeof ApiAuthMagicLinkVerifyRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
@@ -3765,6 +3778,13 @@ declare module "@tanstack/react-router" {
       path: "/api/oauth/$"
       fullPath: "/api/oauth/$"
       preLoaderRoute: typeof ApiOauthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/api/stripe/webhook": {
+      id: "/api/stripe/webhook"
+      path: "/api/stripe/webhook"
+      fullPath: "/api/stripe/webhook"
+      preLoaderRoute: typeof ApiStripeWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/desktop/_launcher/about": {
@@ -6949,6 +6969,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,
   ApiOauthSplatRoute: ApiOauthSplatRoute,
+  ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
   ApiAuthMagicLinkVerifyRoute: ApiAuthMagicLinkVerifyRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,

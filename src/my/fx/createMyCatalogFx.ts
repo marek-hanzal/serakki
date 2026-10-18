@@ -2,6 +2,7 @@ import { Effect, Exit, Fiber } from "effect";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
 import { readHttpStripeLicensesFx } from "~/stripe/fx/readHttpStripeLicensesFx";
+import { createHttpStripeCheckoutFx } from "~/stripe/fx/createHttpStripeCheckoutFx";
 import type { MyCatalog } from "../service/MyCatalog";
 
 /** Native Effect caches share pending reads and retain only successful account/source projections. */
@@ -62,6 +63,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 	);
 	yield* Effect.addFinalizer(() => invalidateFx);
 	return {
+		createCheckoutFx: (input) => readInScopeFx(createHttpStripeCheckoutFx(fetchFn, input)),
 		readFx: Effect.all(
 			{
 				products: Effect.result(productsFx),

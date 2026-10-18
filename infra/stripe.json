@@ -4,6 +4,7 @@
 			"name": "Serakki Mini",
 			"description": "Access to the Serakki Mini game.",
 			"active": true,
+			"tax_code": "txcd_10201000",
 			"prices": {
 				"eur": 0,
 				"usd": 0
@@ -21,6 +22,7 @@
 			"name": "Serakki",
 			"description": "The full Serakki game with Studio, community serapacks and access to acquire additional DLC.",
 			"active": true,
+			"tax_code": "txcd_10201000",
 			"prices": {
 				"eur": 2400,
 				"usd": 2400

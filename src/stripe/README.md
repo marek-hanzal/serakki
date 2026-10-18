@@ -60,6 +60,12 @@ lookup, automatic currency conversion or Mini-specific pricing branch. Historica
 ownership admission omits current offer prices entirely: a past purchase remains
 readable even when today's offer is absent or changes.
 
+Both editions explicitly declare native `tax_code: txcd_10201000` (downloaded
+video games, one-time purchase with permanent rights). Terraform applies that
+classification before Checkout; Managed Payments remains under the Stripe account
+policy instead of being disabled to bypass eligibility. Tax codes are not part of
+the public offer DTO.
+
 The two current Products are applications: `serakki-mini` and `serakki`. Each
 declares its included base content in `metadata.pack`; additional content uses
 the `serapack` kind. Studio belongs to the `serakki` application license and has
@@ -76,9 +82,10 @@ blank names and nonnumeric, noninteger or out-of-range percentages fail admissio
 Publication waits for Products, Prices and Coupons. The public DTO includes only
 the selected applied Coupon's ID, name and percentage, or explicit `discount: null`;
 its Price amounts remain the regular amounts. `stripe_discounts` exposes all
-prepared native Coupon IDs. The future Checkout owner must select this trusted
-server-configured coupon automatically; it must not accept a browser-supplied
-price or coupon. No Checkout creator or promotion-code entry is implemented here.
+prepared native Coupon IDs. A future paid Checkout must select that trusted
+server-configured coupon automatically. The first implemented Checkout accepts
+only Mini with an explicit zero Price and no discount; callers supply neither
+Price IDs nor Coupons.
 
 [`readHttpStripeCatalogFx`](fx/readHttpStripeCatalogFx.ts) reads this static JSON
 with ordinary credential-free fetch. Strict DTO admission keeps native/private
@@ -108,7 +115,7 @@ closed inquiries retain ownership. A later change from lost to won restores the
 purchase on the next fresh ownership read. Missing or foreign dispute evidence
 fails closed. Refunds are checked before dispute reads. Another valid
 purchase can still prove the same ownership. Public access does not itself prove
-ownership: a free game will eventually require a completed zero-cost order.
+ownership: a free application requires a completed zero-cost order.
 
 The current [`LicenseSchema`](schema/LicenseSchema.ts) proves permanent application
 or serapack ownership. Its pack identifies the included base content, not the whole
@@ -122,7 +129,7 @@ Each row records one processed Customer/Product outcome; the latest `at` owns th
 current recorded outcome for that pair, while older rows retain our processing
 history. The database generates `at` with `clock_timestamp()` at insertion.
 `license` is required and nonblank, has no default and references no local catalogue;
-an eventual writer must explicitly supply the Stripe code or an explicit diagnostic
+the writer must explicitly supply the Stripe code or an explicit diagnostic
 placeholder when metadata is missing. Unknown products and codes remain recordable.
 [`LicenseStateSchema`](schema/LicenseStateSchema.ts) owns `active`, `hold` and `inactive`;
 these are recorded outcomes, not an access-policy decision. The Customer foreign key
@@ -160,21 +167,48 @@ from the complete fresh read receive an `inactive` observation. Every successful
 refresh records our observation, even if unchanged; no event-ID receipt or raw
 event/snapshot is stored. Provider or SQL failure rolls back the entire refresh,
 preserves the previous history and releases the lock. SQL errors expose only the
-ordinary sanitized Stripe failure. This operation is not wired into CloudLayer,
-an RPC, a webhook or existing ownership reads; no live synchronization starts.
+ordinary sanitized Stripe failure. The signed webhook invokes this same operation;
+existing live ownership reads remain independent of the recorded history.
 
-The planned first Checkout validation is a zero-cost `serakki-mini` claim, granting
-only Mini and its Mini desktop download. The full-game purchase is intended to
-cover full web play, Studio and the full desktop application. Official expansion
-packs can have their own paid or free offers. These purchase promises do not
-determine service terms or change access gates;
-the history records exact Stripe Product/license evidence independently of that
-future policy. Mini's real Checkout and webhook round trip remains a later gate.
+[`stripeCheckoutFn`](serverfn/StripeServerFns.ts) creates a hosted Mini Checkout
+through the existing authenticated, rate-limited, `no-store` cloud admission.
+The strict request accepts only `serakki-mini`, EUR/USD and an opaque attempt UUID.
+SQL selects the admitted account's Customer. Terraform supplies the applied offer
+snapshot as server-only `SERAKKI_STRIPE_OFFERS`; the browser supplies no Customer,
+Price, amount, Coupon or return URL. Missing, ambiguous or nonzero Mini offers fail
+closed before Stripe. The account, environment, Product, currency and attempt key
+produce one idempotency key, retained across bounded HTTP retries. Creation never
+writes a license. A free completed Session has no PaymentIntent and uses the same
+shared purchase reader as paid orders.
 
-[`StripeServerFns`](serverfn/StripeServerFns.ts) uses the existing authenticated,
-rate-limited, `no-store` cloud admission. No caller-supplied user or Customer
-selects ownership. The server alone receives `STRIPE_API_KEY`; API failures expose
-no Stripe response bodies, credentials, or customer details. Ownership and the public catalogue are read projections, not a synchronized entitlement store or authorization gate
-for Game, Studio, premium media, or cloud sync. Terraform owns Price declarations
-and catalogue publication; Checkout creation, webhooks and purchase writes remain
-outside this boundary.
+[`/api/stripe/webhook`](../@routes/api/stripe/webhook.ts) is a public protocol route,
+independent of browser cookies and Origin checks. It bounds the body to 1 MiB and
+verifies the exact raw bytes against `STRIPE_WEBHOOK_SECRET` with constant-time
+HMAC comparison and five-minute timestamp tolerance before decoding JSON. Multiple
+v1 signatures support Stripe's secret-rotation delivery format. Terraform owns the
+native workspace endpoint, its pinned API version and sensitive signing secret;
+the secret enters only the Function runtime, never public output or compilation.
+
+This first phase subscribes to `checkout.session.completed`,
+`checkout.session.async_payment_succeeded` and
+`checkout.session.async_payment_failed`. A verified event selects only its existing
+mapped Customer. Unknown Customers, unrelated events and non-payment Sessions are
+acknowledged without creating a binding or querying Stripe. The event's payment
+and item data never decide a license: synchronization acquires the Customer lock
+before reading a complete fresh Stripe snapshot. Success is acknowledged after SQL
+commit; transient/provider/SQL failures return 503 for Stripe retry. Duplicate and
+out-of-order events refresh safely and append another processing observation; no
+receipt table or raw event archive is involved. Refund and dispute subscriptions
+remain a later phase; live ownership already observes those changes independently.
+
+Hub's Free tab offers Mini with an explicit EUR/USD selection and redirects only
+to an admitted `https://checkout.stripe.com` URL. Its command belongs to the current
+account document, blocks repeated same-tick clicks and suppresses retired redirects.
+Checkout returns to the Free catalogue; both completed and cancelled return markers
+invalidate the document's presentation cache and mounted Atom. The marker grants
+nothing: refreshed ownership still comes from the authenticated Stripe reader.
+
+The full-game paid Checkout, application capability gates and SQL-backed access
+reads remain separate work. Ownership and public catalogue projections do not yet
+authorize Game, Studio, premium media or cloud sync. API failures expose no Stripe
+response bodies, credentials or Customer details.

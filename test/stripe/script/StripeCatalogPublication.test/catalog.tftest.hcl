@@ -2,6 +2,9 @@ mock_provider "stripe" {
   mock_resource "stripe_product" {
     defaults = { id = "prod_applied" }
   }
+  mock_resource "stripe_webhook_endpoint" {
+    defaults = { id = "we_fixture", secret = "whsec_fixture_private", status = "enabled", livemode = false }
+  }
 }
 override_resource {
   target = stripe_product.license["serakki"]
@@ -64,6 +67,25 @@ run "new_product_plan" {
   command = plan
   plan_options {
     target = [s3sync_files.stripe_catalog]
+  }
+}
+
+run "checkout_webhook_admission" {
+  command = apply
+  plan_options {
+    target = [stripe_webhook_endpoint.licenses]
+  }
+  assert {
+    condition = (
+      stripe_webhook_endpoint.licenses.url == "https://api.invalid/api/stripe/webhook" &&
+      stripe_webhook_endpoint.licenses.api_version == "2026-09-30.endive" &&
+      toset(stripe_webhook_endpoint.licenses.enabled_events) == toset([
+        "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed"
+      ]) &&
+      stripe_webhook_endpoint.licenses.metadata.environment == "dev" &&
+      issensitive(stripe_webhook_endpoint.licenses.secret)
+    )
+    error_message = "The workspace webhook must preserve the native sensitive secret and subscribe only to first-phase Checkout settlement events."
   }
 }
 

@@ -48,7 +48,7 @@ project content there. Bunny's wildcard is not a single-segment filename guard.
 Project manifests and media paths remain protected. The anonymous
 zones cannot read Premium's storage origin. Cloud Game already issues one-hour
 project-directory tokens through [`createStorageGameDirectoryCatalogFx`](../src/game-catalog/fx/createStorageGameDirectoryCatalogFx.ts);
-commercial license enforcement and purchasing remain deferred. Origin credentials
+commercial license enforcement and paid purchasing remain deferred; Mini has a free hosted Checkout and signed webhook refresh. Origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
 its bindings, with no content migration or compatibility alias.
 
@@ -389,12 +389,25 @@ purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json
 is generated from applied Product, Price and Coupon attributes without passing Stripe credentials into the
 web compiler. Personal licenses still read completed, non-refunded purchases
 live through the [Stripe owner](../src/stripe/README.md). Checkout creation must use
-the selected server-trusted Coupon automatically; callers cannot supply a price
-or coupon. That entrypoint and license fulfillment remain future work. SQL contains
-the Customer binding and an additive `stripe_license` history table prepared by
-`0004-stripe-license`; the prepared synchronizer has no HTTP entrypoint and live
-ownership reads do not use that history yet. There is
+the selected server-trusted Coupon automatically when paid purchases are enabled.
+The first Checkout accepts only Mini with an explicit zero Price and no Coupon;
+callers cannot supply a Customer, Price or Coupon. Terraform supplies the same
+applied catalogue to the Function as `SERAKKI_STRIPE_OFFERS` independently of CDN
+freshness. `stripe_webhook_endpoint.licenses` owns the workspace API URL,
+`2026-09-30.endive` version and three Checkout settlement events. Its native
+sensitive secret enters only `STRIPE_WEBHOOK_SECRET` in the Function runtime.
+The route verifies raw-body HMAC before selecting an existing Customer, then runs
+the shared locked refresh. It acknowledges only after commit and returns 503 on
+refresh failure. SQL contains the Customer binding and additive `stripe_license`
+history prepared by `0004-stripe-license`; live ownership reads do not use that
+history yet. Refund/dispute event subscriptions and paid Checkout remain later
+phases. There is
 no SQL product catalogue.
+
+Both application Products declare `tax_code: txcd_10201000`, the native category
+for downloaded games with permanent rights. This satisfies Managed Payments
+product eligibility without overriding the account policy in Checkout. The tax
+code stays out of the public catalogue DTO.
 
 Keep sold product identities in the declarations and set `active` to `false` when
 retiring an offer; removing a key asks Terraform to delete its resource. New prices

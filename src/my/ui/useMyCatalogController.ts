@@ -1,18 +1,15 @@
 import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import { useState } from "react";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { MyCatalog } from "../service/MyCatalog";
-
-const catalogAtom = Atom.family((catalog: MyCatalog) =>
-	Atom.make(catalog.readFx).pipe(Atom.setIdleTTL(0)),
-);
+import { MyCatalogAtom } from "../atom/MyCatalogAtom";
 
 export namespace useMyCatalogController {
 	export interface Props {
 		readonly catalog: MyCatalog;
+		readonly initialChannel?: PackCatalogSchema.Type["channel"];
 	}
 
 	export interface Entry {
@@ -45,9 +42,10 @@ export namespace useMyCatalogController {
 /** Atom owns async presentation; the admitted capability owns source identity, TTL and shared reads. */
 export const useMyCatalogController = ({
 	catalog,
+	initialChannel = "premium",
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
-	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>("premium");
-	const atom = catalogAtom(catalog);
+	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>(initialChannel);
+	const atom = MyCatalogAtom(catalog);
 	const refreshFn = useAtomRefresh(atom);
 	const result = useAtomSuspense(atom, {
 		includeFailure: true,

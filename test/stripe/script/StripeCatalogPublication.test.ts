@@ -164,7 +164,7 @@ it.skipIf(!nativeProvidersAvailable)(
 				events.find((event) => event.type === "test_summary")?.test_summary,
 			).toMatchObject({
 				status: "pass",
-				passed: 3,
+				passed: 4,
 			});
 			const source = z
 				.looseObject({
@@ -186,6 +186,7 @@ it.skipIf(!nativeProvidersAvailable)(
 								name: "Retired content",
 								description: "An inactive offer.",
 								active: false,
+								tax_code: "txcd_10201000",
 								prices: {},
 								discounts: {},
 								discount: null,
