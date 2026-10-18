@@ -37,6 +37,7 @@ export const EditorShell = ({ children }: PropsWithChildren) => {
 		projectId: project.projectId,
 	});
 	useEditorWorkspaceShortcuts({
+		canNavigateFn: () => commands.canNavigateFn() && !itemSpotlight.isOpenFn(),
 		enabled: shortcutsEnabled && !itemSpotlight.open,
 		projectId: project.projectId,
 	});

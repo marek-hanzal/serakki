@@ -18,6 +18,7 @@ import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNav
 import { useEditorItemSpotlightController } from "~/authoring-shell/ui/useEditorItemSpotlightController";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { useEditorShellCommands } from "~/authoring-shell/ui/useEditorShellCommands";
+import { useEditorWorkspaceShortcuts } from "~/authoring-shell/ui/useEditorWorkspaceShortcuts";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -28,7 +29,15 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-export const createFixtureFn = async () => {
+export const createFixtureFn = async ({
+	workspaceShortcuts = false,
+	projectLoaderFn,
+	outsideLoaderFn,
+}: {
+	readonly workspaceShortcuts?: boolean;
+	readonly projectLoaderFn?: () => Promise<void>;
+	readonly outsideLoaderFn?: () => Promise<void>;
+} = {}) => {
 	const project = {
 		projectId: "spotlight-a",
 		title: "Spotlight",
@@ -81,18 +90,38 @@ export const createFixtureFn = async () => {
 	const leaveFn = vi.fn(async () => undefined);
 	let controller: useEditorItemSpotlightController.Output | undefined;
 	let commands: useEditorShellCommands.Output | undefined;
+	const WorkspaceShortcutsProbe = (props: useEditorWorkspaceShortcuts.Props) => {
+		useEditorWorkspaceShortcuts(props);
+		return null;
+	};
 	const Probe = () => {
 		const { projectId } = editorRoute.useParams();
 		const blocker = useEditorNavigationBlocker();
-		commands = useEditorShellCommands({
+		const shellCommands = useEditorShellCommands({
 			projectId,
 		});
-		controller = useEditorItemSpotlightController({
+		const spotlight = useEditorItemSpotlightController({
 			projectId,
-			enabled: !commands.exit.pending && !commands.refresh.pending && !blocker.promptOpen,
-			canNavigateFn: commands.canNavigateFn,
+			enabled:
+				!shellCommands.exit.pending &&
+				!shellCommands.refresh.pending &&
+				!blocker.promptOpen,
+			canNavigateFn: shellCommands.canNavigateFn,
 		});
-		return null;
+		commands = shellCommands;
+		controller = spotlight;
+		return workspaceShortcuts ? (
+			<WorkspaceShortcutsProbe
+				projectId={projectId}
+				enabled={
+					!shellCommands.exit.pending &&
+					!shellCommands.refresh.pending &&
+					!blocker.promptOpen &&
+					!spotlight.open
+				}
+				canNavigateFn={() => shellCommands.canNavigateFn() && !spotlight.isOpenFn()}
+			/>
+		) : null;
 	};
 	const rootRoute = createRootRoute();
 	const editorRoute = createRoute({
@@ -109,11 +138,25 @@ export const createFixtureFn = async () => {
 		getParentRoute: () => rootRoute,
 		path: "/outside",
 		component: () => null,
+		loader: outsideLoaderFn,
+	});
+	const projectRoute = createRoute({
+		getParentRoute: () => editorRoute,
+		path: "project",
+		component: () => null,
+		loader: projectLoaderFn,
+	});
+	const itemsRoute = createRoute({
+		getParentRoute: () => editorRoute,
+		path: "editor/items/list",
+		component: () => null,
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editorRoute.addChildren([
 				detailRoute,
+				projectRoute,
+				itemsRoute,
 			]),
 			outsideRoute,
 		]),

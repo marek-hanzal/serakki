@@ -17,6 +17,7 @@ export namespace useEditorItemSpotlightController {
 
 	export interface Output {
 		readonly closeFn: () => void;
+		readonly isOpenFn: () => boolean;
 		readonly items: GameConfig["itemById"];
 		readonly open: boolean;
 		readonly options: ReadonlyArray<EditorSearchOption>;
@@ -105,6 +106,7 @@ export const useEditorItemSpotlightController = ({
 
 	return {
 		closeFn,
+		isOpenFn: owner.readOpenFn,
 		items,
 		open,
 		options,
