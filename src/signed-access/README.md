@@ -21,6 +21,8 @@ Current users:
 
 - [Remote file access](../remote-filesystem/fx/createRemoteFileAccessFx.ts) owns
   exact S3 request identity and the known Game save and shared preference prefetch cohort.
+  Reading an exact current save warms all five slot PUT grants and its package
+  inventory in the same batch; write-first entry retains that existing warm-up.
   The first shared preference read warms its exact JSON PUT alongside the GET.
   Studio media uploads warm their exact project's JSON write grant in the same
   signing batch; transfers still write media before publishing the JSON.
