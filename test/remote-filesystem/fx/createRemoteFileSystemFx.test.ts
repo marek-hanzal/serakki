@@ -13,7 +13,7 @@ it("sends file bytes only to the exact signed S3 object without application head
 		const url = new URL(String(input));
 		expect(url.origin).toBe("https://de-s3.storage.example.test");
 		expect(url.pathname).toBe("/user-files/alice/editor/projects/a/artwork/icon.avif");
-		expect(url.searchParams.get("X-Amz-Expires")).toBe("300");
+		expect(url.searchParams.get("X-Amz-Expires")).toBe(init?.method === "PUT" ? "1800" : "300");
 		expect(url.searchParams.has("X-Amz-Signature")).toBe(true);
 		expect(url.searchParams.has("x-amz-checksum-crc32")).toBe(false);
 		expect(init?.credentials).toBe("omit");

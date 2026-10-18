@@ -14,6 +14,18 @@ import { readUserDataPrefixFn } from "~/user-data/fn/readUserDataPrefixFn";
 import { isReusableUserFileRequestFn } from "~/user-data/fn/isReusableUserFileRequestFn";
 import type { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 
+const readGrantLifetimeFn = (request: RemoteFileRequestSchema.Type): number => {
+	if (isReusableUserFileRequestFn(request)) return 3600;
+	if (
+		request.action === "write" &&
+		/^editor\/projects\/[^/]+\/(?:(?:artwork|image)\/[^/]+\.avif|(?:music|sfx)\/[^/]+\.ogg)$/.test(
+			request.path,
+		)
+	)
+		return 1800;
+	return 300;
+};
+
 /** Public startup remains available without storage; signing fails before any data access. */
 export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx")(function* (
 	configuration:
@@ -40,7 +52,7 @@ export const createUserDataFileSignerFx = Effect.fn("createUserDataFileSignerFx"
 				if (new TextEncoder().encode(object.Key).byteLength > 1024)
 					throw new Error("Account file key exceeds the S3 byte limit.");
 				const options = {
-					expiresIn: reusable ? 3600 : 300,
+					expiresIn: readGrantLifetimeFn(request),
 					signingDate: new Date(now),
 				};
 				const url = await match(request)

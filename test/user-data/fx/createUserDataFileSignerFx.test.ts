@@ -139,18 +139,19 @@ it("binds accepted upload size to the signature and rejects files above 32MiB", 
 	const access = await Effect.runPromise(
 		signer.signFx("alice", {
 			action: "write",
-			path: "large.avif",
+			path: "editor/projects/a/image/large.avif",
 			size: 32 * 1024 * 1024,
 		}),
 	);
 	expect(new URL(access.url).searchParams.get("X-Amz-SignedHeaders")).toBe("content-length;host");
+	expect(new URL(access.url).searchParams.get("X-Amz-Expires")).toBe("1800");
 	expect(
 		(
 			await Effect.runPromise(
 				Effect.result(
 					signer.signFx("alice", {
 						action: "write",
-						path: "large.avif",
+						path: "editor/projects/a/image/large.avif",
 						size: 32 * 1024 * 1024 + 1,
 					}),
 				),
@@ -200,7 +201,6 @@ it("reuses exact Game objects and project snapshots for an hour without binding 
 		"diagnostics/support.md.5",
 		"diagnostics/support.jsonl/extra",
 		"editor/projects/game/current.serasave",
-		"editor/projects/a/artwork/one.avif",
 		"editor/projects/a/project.json/extra",
 		"editor/projects/a/nested/project.json",
 		"editor/projects/a/other.json",

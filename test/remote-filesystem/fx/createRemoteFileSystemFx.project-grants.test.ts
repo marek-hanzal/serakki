@@ -89,7 +89,9 @@ it.effect(
 				fixture.dataFetchFn.mock.calls
 					.slice(2)
 					.every(
-						([url]) => new URL(String(url)).searchParams.get("X-Amz-Expires") === "300",
+						([url, init]) =>
+							new URL(String(url)).searchParams.get("X-Amz-Expires") ===
+							(init?.method === "PUT" ? "1800" : "300"),
 					),
 			).toBe(true);
 		}),
