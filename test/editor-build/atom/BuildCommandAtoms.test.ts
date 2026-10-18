@@ -1,19 +1,37 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { EditorBoardGameResource as Board } from "~/editor-board/service/EditorBoardGameResource";
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({
-	buildProjectFx: vi.fn(),
-	saveBuildVersionFx: vi.fn(),
-}));
+const state = vi.hoisted(() => {
+	return {
+		buildProjectFx: vi.fn(),
+		saveBuildVersionFx: vi.fn(),
+		projects: new Map<string, ProjectPayloadSchema.Type>(),
+	};
+});
 
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {
-	const { Effect, Layer, ManagedRuntime } = await import("effect");
+	const { Effect, Layer, ManagedRuntime, SubscriptionRef } = await import("effect");
 	const { EditorBuildRepository } = await import("~/editor-build/service/EditorBuildRepository");
 	const { EditorBuildExport } = await import("~/editor-build/service/EditorBuildExport");
+	const { ProjectRepository } = await import("~/project-authoring/service/ProjectRepository");
+	const { UnusedEditorProjectRepository } = await import(
+		"~test/support/UnusedEditorProjectRepository"
+	);
+	const { ProjectWriteAdmission } = await import(
+		"~/project-authoring/service/ProjectWriteAdmission"
+	);
+	const { createProjectWriteAdmissionFx } = await import(
+		"~/project-authoring/fx/createProjectWriteAdmissionFx"
+	);
+	const { EditorBoardGameResource } = await import(
+		"~/editor-board/service/EditorBoardGameResource"
+	);
 	return {
 		RendererRuntime: Object.assign(
 			ManagedRuntime.make(
@@ -25,6 +43,39 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 					Layer.succeed(EditorBuildExport, {
 						saveArtifactFx: () => Effect.die("Unexpected Build export."),
 					}),
+					Layer.effect(ProjectWriteAdmission, createProjectWriteAdmissionFx),
+					Layer.succeed(ProjectRepository, {
+						...UnusedEditorProjectRepository,
+						readProjectFx: (projectId) =>
+							Effect.sync(() => state.projects.get(projectId) ?? null),
+						awaitIdleFx: Effect.die("Unexpected idle join"),
+						createProjectFx: () => Effect.die("Unexpected project creation"),
+						deleteItemFx: () => Effect.die("Unexpected item deletion"),
+						listProjectsFx: Effect.die("Unexpected project list"),
+						replaceConfigFx: () => Effect.die("Unexpected config replacement"),
+						replaceResourceFx: () => Effect.die("Unexpected resource replacement"),
+						upsertItemFx: () => Effect.die("Unexpected item write"),
+					}),
+					Layer.effect(
+						EditorBoardGameResource,
+						Effect.gen(function* () {
+							return {
+								state: yield* SubscriptionRef.make<Board.State>({
+									type: "idle",
+								}),
+								manualMode: yield* SubscriptionRef.make(false),
+								setModeFx: () => Effect.die("Unexpected Board mode"),
+								runCommandsFx: () => Effect.die("Unexpected Board commands"),
+								registerSceneCaptureFn: () => () => undefined,
+								resetFx: () => Effect.die("Unexpected Board reset"),
+								syncFx: () => Effect.die("Unexpected Board route acquisition"),
+								publishFx: () => Effect.void,
+								advanceNoopFx: () => Effect.die("Unexpected Board commit"),
+								releaseCurrentFx: Effect.void,
+								shutdownFx: Effect.void,
+							};
+						}),
+					),
 				),
 			),
 			{
@@ -45,13 +96,36 @@ import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
+const createProjectFn = (): ProjectPayloadSchema.Type => ({
+	projectId: "editor-test",
+	title: "Editor test",
+	revision: 3,
+	version: {
+		major: 1,
+		minor: 0,
+	},
+	createdAtMs: 1,
+	updatedAtMs: 1,
+	config: prepareGameConfigFn(editorTestPayload.config),
+	resources: editorTestResources,
+});
+
 const registries: AtomRegistry.AtomRegistry[] = [];
 
 beforeEach(() => {
+	state.projects.set("editor-test", createProjectFn());
 	state.buildProjectFx.mockReset();
-	state.saveBuildVersionFx
-		.mockReset()
-		.mockImplementation(({ version }) => Effect.succeed(version));
+	state.saveBuildVersionFx.mockReset().mockImplementation(({ version }) =>
+		Effect.sync(() => {
+			const project = state.projects.get("editor-test");
+			if (project === undefined) throw new Error("Missing canonical project");
+			state.projects.set(project.projectId, {
+				...project,
+				version,
+			});
+			return version;
+		}),
+	);
 });
 
 afterEach(() => {
@@ -72,19 +146,7 @@ describe("BuildCommandAtoms", () => {
 		const unmountProject = registry.mount(projectAtom);
 		const unmountEpoch = registry.mount(epochAtom);
 		registry.set(projectAtom, {
-			project: {
-				projectId: "editor-test",
-				title: "Editor test",
-				revision: 3,
-				version: {
-					major: 1,
-					minor: 0,
-				},
-				createdAtMs: 1,
-				updatedAtMs: 1,
-				config: prepareGameConfigFn(editorTestPayload.config),
-				resources: editorTestResources,
-			},
+			project: createProjectFn(),
 		});
 		const buildAtom = BuildCommandAtoms.build("editor-test");
 		const unmountBuild = registry.mount(buildAtom);
@@ -146,19 +208,7 @@ describe("BuildCommandAtoms", () => {
 		const projectAtom = EditorProjectAtom("editor-test");
 		const unmountProject = registry.mount(projectAtom);
 		registry.set(projectAtom, {
-			project: {
-				projectId: "editor-test",
-				title: "Editor test",
-				revision: 3,
-				version: {
-					major: 1,
-					minor: 0,
-				},
-				createdAtMs: 1,
-				updatedAtMs: 1,
-				config: prepareGameConfigFn(editorTestPayload.config),
-				resources: editorTestResources,
-			},
+			project: createProjectFn(),
 		});
 		const buildAtom = BuildCommandAtoms.build("editor-test");
 		const unmount = registry.mount(buildAtom);

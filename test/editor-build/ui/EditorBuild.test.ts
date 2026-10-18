@@ -4,6 +4,8 @@ import {
 	createLine,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 // @vitest-environment jsdom
 
@@ -35,6 +37,7 @@ const buildSuccessFn = (
 		artifact,
 		mountedRevision,
 		mountedReplacementEpoch: 0,
+		mountedVersion: formatVersionFn(VersionPartsSchema.parse(state.project.version)),
 	});
 
 const unusedResourceDiagnostic = {

@@ -14,6 +14,7 @@ import { GameValidationError } from "~/game-config-diagnostic/error/GameValidati
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
+import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
 export type EditorBuildFailure =
 	| {
@@ -96,7 +97,9 @@ export const useEditorBuildArtifactController = ({
 	const replacementEpoch = useAtomValue(EditorProjectReplacementEpochAtom(project.projectId));
 	const artifact =
 		built?.mountedRevision === project.revision &&
-		built.mountedReplacementEpoch === replacementEpoch
+		built.mountedReplacementEpoch === replacementEpoch &&
+		built.mountedVersion === formatVersionFn(project.version) &&
+		built.artifact.projectId === project.projectId
 			? built.artifact
 			: undefined;
 	const artifactStale = built !== undefined && artifact === undefined;

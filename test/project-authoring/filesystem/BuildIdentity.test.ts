@@ -5,6 +5,7 @@ import { Effect, FileSystem, SubscriptionRef } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { match } from "ts-pattern";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
@@ -180,6 +181,7 @@ it.each([
 	"refresh",
 	"commit",
 	"version",
+	"version-return",
 ] as const)(
 	"rejects delayed major confirmation after %s before consuming the artifact",
 	async (change) => {
@@ -196,31 +198,45 @@ it.each([
 			artifact,
 		});
 		if (plan.confirmation === undefined) throw new Error("Expected major confirmation.");
-		if (change === "refresh") await replaceFromDiskFn();
-		if (change === "commit")
-			await Effect.runPromise(
-				repository.replaceConfigFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision,
-					config: {
-						...serializeGameConfigFn(project.config),
-						meta: {
-							...project.config.meta,
-							title: "Changed",
+		await match(change)
+			.with("refresh", () => replaceFromDiskFn())
+			.with("commit", () =>
+				Effect.runPromise(
+					repository.replaceConfigFx({
+						projectId: project.projectId,
+						expectedRevision: project.revision,
+						config: {
+							...serializeGameConfigFn(project.config),
+							meta: {
+								...project.config.meta,
+								title: "Changed",
+							},
 						},
-					},
-				}),
-			);
-		if (change === "version")
-			await Effect.runPromise(
-				repository.saveBuildVersionFx({
-					projectId: project.projectId,
-					version: {
-						major: 3,
-						minor: 0,
-					},
-				}),
-			);
+					}),
+				),
+			)
+			.with("version", "version-return", async () => {
+				await Effect.runPromise(
+					repository.saveBuildVersionFx({
+						projectId: project.projectId,
+						version: {
+							major: 3,
+							minor: 0,
+						},
+					}),
+				);
+				if (change !== "version-return") return;
+				await Effect.runPromise(
+					repository.saveBuildVersionFx({
+						projectId: project.projectId,
+						version: project.version,
+					}),
+				);
+				expect(
+					(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.version,
+				).toEqual(project.version);
+			})
+			.exhaustive();
 		await expect(
 			Effect.runPromise(
 				installBuiltEditorGameDirectoryFx({

@@ -32,7 +32,7 @@ it("keeps saved Build metadata through a stale source read, cached loader remoun
 	expect(current.container.textContent).toBe(`${current.project.revision}:2`);
 	await current.finishReadFn();
 	await vi.waitFor(() => {
-		expect(current.readProjectFn).toHaveBeenCalledTimes(3);
+		expect(current.readProjectFn).toHaveBeenCalledTimes(4);
 		expect(current.container.textContent).toBe(`${current.project.revision}:2`);
 	});
 	expect(await current.readDiskVersionFn()).toEqual({
@@ -60,6 +60,6 @@ it("retires the old provider's source read without republishing it or logging an
 	await current.finishReadFn();
 	expect(current.readControllerFn().project).toBe(accepted);
 	expect(accepted.version.major).toBe(2);
-	expect(current.readProjectFn).toHaveBeenCalledTimes(3);
+	expect(current.readProjectFn).toHaveBeenCalledTimes(4);
 	expect(consoleError).not.toHaveBeenCalled();
 });

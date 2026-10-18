@@ -3,7 +3,7 @@ import { Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
@@ -12,6 +12,8 @@ import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
 interface BuildRequest {
 	readonly version: VersionPartsSchema.Type;
@@ -32,37 +34,35 @@ export const BuildCommandAtoms = {
 							message: "Build is unavailable in this Editor.",
 						}),
 					);
-				// Remember output metadata even if compilation later fails, without publishing a Board revision.
-				const mounted = yield* Effect.uninterruptible(
+				const admission = yield* ProjectWriteAdmission;
+				// Refresh drains this whole intent, including source publication between the two native writes.
+				return yield* admission.admitWriteFx(
+					"build-project",
 					Effect.gen(function* () {
-						const version = yield* repository.saveBuildVersionFx({
+						const mountedReplacementEpoch = yield* Atom.get(
+							EditorProjectReplacementEpochAtom(projectId),
+						);
+						// Accepted output settings survive failed compilation; reread their canonical publication.
+						const project = yield* repository
+							.saveBuildVersionFx({
+								projectId,
+								version: request.version,
+							})
+							.pipe(
+								Effect.andThen(readEditorProjectSourceFx(projectId)),
+								Effect.uninterruptible,
+							);
+						const artifact = yield* repository.buildProjectFx({
 							projectId,
-							version: request.version,
 						});
-						const projectAtom = EditorProjectAtom(projectId);
-						const project = yield* Atom.get(projectAtom);
-						if (project !== undefined)
-							yield* Atom.set(projectAtom, {
-								project: {
-									...project,
-									version,
-								},
-							});
 						return {
-							mountedRevision: project?.revision,
-							mountedReplacementEpoch: yield* Atom.get(
-								EditorProjectReplacementEpochAtom(projectId),
-							),
+							artifact,
+							mountedRevision: project.revision,
+							mountedVersion: formatVersionFn(project.version),
+							mountedReplacementEpoch,
 						};
 					}),
 				);
-				const artifact = yield* repository.buildProjectFx({
-					projectId,
-				});
-				return {
-					artifact,
-					...mounted,
-				};
 			}),
 		).pipe(Atom.keepAlive),
 	),
