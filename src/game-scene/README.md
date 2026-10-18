@@ -14,6 +14,10 @@ Item Detail, menu, audio and cheat bindings remain in their application owners.
 
 The scene owns one disposal Scope and an explicitly ordered cleanup list. An acquired owner is registered before interruption can escape; retained actors and their animator close before their parent surface even though they were acquired earlier. Every cleanup is attempted in dependency order, retaining its exact Cause together with any earlier acquisition or cleanup failure. Concurrent closes join one masked disposal, including cleanup after failed initialization. The native application separately owns its admitted frame and DOM resources, so partial initialization also retires them. Destruction before native initialization succeeds is best effort and cannot replace the original initialization failure. Late callbacks cannot restart a closed scene. TextureStore and gameplay interaction admission remain caller-owned across canvas remounts and are never closed by this scene Scope.
 
+Scene retirement closes drop admission before joining ordered cleanup. A release still waiting for
+its movement hold cannot submit into the Game afterward. Already submitted drops keep their own
+settlement, and hold cleanup still joins acquisition and releases once.
+
 Mounted Board acquisition belongs to one renderer-supervised Scope and is interrupted
 on surface retirement. Native Pixi initialization cannot be cancelled, so its owner
 joins settlement before rollback can destroy late allocations. The Game provider's

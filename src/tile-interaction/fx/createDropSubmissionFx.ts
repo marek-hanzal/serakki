@@ -201,12 +201,15 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 											itemId: sourceItem.id,
 										} satisfies DropItemResult;
 									return yield* Effect.promise(() =>
-										Promise.resolve(
-											onDropFn({
-												...drop.command,
-												movementHoldId: hold.holdId,
-											}),
-										),
+										// Waiting for a hold has not admitted the Game command yet.
+										closed
+											? Promise.resolve(null)
+											: Promise.resolve(
+													onDropFn({
+														...drop.command,
+														movementHoldId: hold.holdId,
+													}),
+												),
 									);
 								}).pipe(Effect.ensuring(movementHold.releaseFx)),
 							);

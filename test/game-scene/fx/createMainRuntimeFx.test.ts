@@ -23,6 +23,7 @@ afterEach(() => {
 });
 
 const teardownOrder = [
+	"submission",
 	"transitions",
 	"appearance",
 	"resize",
@@ -31,7 +32,6 @@ const teardownOrder = [
 	"camera",
 	"drag",
 	"presentation",
-	"submission",
 	"drop-presentation",
 	"grab",
 	"ghosts",
@@ -150,15 +150,17 @@ describe("main scene ownership", () => {
 				const runtime = yield* createFx();
 				const closer = yield* Effect.forkChild(runtime.closeFx);
 				yield* Deferred.await(entered);
+				const dropAdmissionClosed = state.closed.includes("submission");
 				const interrupted = yield* Effect.forkChild(Fiber.interrupt(closer));
 				const joined = yield* Effect.forkChild(runtime.closeFx);
 				yield* Effect.yieldNow;
-				expect(state.closed).toEqual(teardownOrder.slice(0, 4));
+				expect(state.closed).toEqual(teardownOrder.slice(0, 5));
 				expect(closer.pollUnsafe()).toBeUndefined();
 				expect(joined.pollUnsafe()).toBeUndefined();
 				yield* Deferred.succeed(release, undefined);
 				yield* Fiber.join(interrupted);
 				yield* Fiber.join(joined);
+				expect(dropAdmissionClosed).toBe(true);
 				expect(state.closed).toEqual(teardownOrder);
 				expect(state.textureClose).not.toHaveBeenCalled();
 				yield* runtime.closeFx;
@@ -255,7 +257,10 @@ describe("main scene ownership", () => {
 	it("keeps actors before parent layers on later initialization failure and suppresses late native callbacks", async () => {
 		state.failAt = "reconciler";
 		await Effect.runPromiseExit(createFx());
-		expect(state.closed).toEqual(teardownOrder.slice(5));
+		expect(state.closed).toEqual([
+			"submission",
+			...teardownOrder.slice(6),
+		]);
 		state.failAt = "";
 		state.closed = [];
 		const runtime = await Effect.runPromise(createFx());

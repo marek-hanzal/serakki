@@ -193,6 +193,8 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				surface,
 			}).pipe(Effect.provideContext(surfaceContext)),
 		);
+		// Scope finalizers run before ordered rollback, which may join pending movement holds.
+		yield* Scope.addFinalizer(scope, dropSubmission.closeFx);
 		const presentation = yield* acquireOwnerFx(
 			createPresentationRuntimeFx().pipe(Effect.provideContext(surfaceContext)),
 		);

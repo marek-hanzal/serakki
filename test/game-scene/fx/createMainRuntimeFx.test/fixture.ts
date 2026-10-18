@@ -180,7 +180,16 @@ vi.mock("~/tile-interaction/fx/createDropPresentationFx", () => ({
 	createDropPresentationFx: () => ownerFx("drop-presentation"),
 }));
 vi.mock("~/tile-interaction/fx/createDropSubmissionFx", () => ({
-	createDropSubmissionFx: () => ownerFx("submission"),
+	createDropSubmissionFx: () =>
+		Effect.gen(function* () {
+			const owner = yield* ownerFx("submission");
+			// Early admission retirement and ordered scope cleanup share an idempotent close.
+			const closeExitFx = yield* Effect.cached(Effect.exit(owner.closeFx));
+			return {
+				...owner,
+				closeFx: closeExitFx.pipe(Effect.flatMap((exit) => exit)),
+			};
+		}),
 }));
 vi.mock("~/game-scene/fx/createPresentationRuntimeFx", () => ({
 	createPresentationRuntimeFx: () =>
