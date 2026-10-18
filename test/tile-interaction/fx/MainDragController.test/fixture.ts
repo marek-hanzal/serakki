@@ -57,36 +57,38 @@ const movementHoldState = vi.hoisted(() => ({
 export const movementHoldTestState = movementHoldState;
 
 vi.mock("~/tile-interaction/fx/createDragMovementHoldFx", () => ({
-	createDragMovementHoldFx: ({
-		sourceItem,
-		onReleasedFn,
-	}: {
-		readonly sourceItem: TileActorItem;
-		readonly onReleasedFn: () => void;
-	}) =>
-		Effect.gen(function* () {
-			movementHoldState.acquire(sourceItem);
-			const releaseExitFx = yield* Effect.cached(
-				Effect.gen(function* () {
-					movementHoldState.release(sourceItem.id);
-					yield* movementHoldState.releaseEffects.get(sourceItem.id) ?? Effect.void;
-				}).pipe(
-					Effect.ensuring(Effect.sync(onReleasedFn)),
-					Effect.exit,
-					Effect.uninterruptible,
-				),
-			);
-			return {
-				readyFx: Effect.succeed({
-					itemId: sourceItem.id,
-					holdId: "movement-hold:test",
-				}),
-				releaseFx: releaseExitFx.pipe(
-					Effect.flatMap((exit) => exit),
-					Effect.uninterruptible,
-				),
-			};
-		}),
+	createDragMovementHoldFx: vi.fn(
+		({
+			sourceItem,
+			onReleasedFn,
+		}: {
+			readonly sourceItem: TileActorItem;
+			readonly onReleasedFn: () => void;
+		}) =>
+			Effect.gen(function* () {
+				movementHoldState.acquire(sourceItem);
+				const releaseExitFx = yield* Effect.cached(
+					Effect.gen(function* () {
+						movementHoldState.release(sourceItem.id);
+						yield* movementHoldState.releaseEffects.get(sourceItem.id) ?? Effect.void;
+					}).pipe(
+						Effect.ensuring(Effect.sync(onReleasedFn)),
+						Effect.exit,
+						Effect.uninterruptible,
+					),
+				);
+				return {
+					readyFx: Effect.succeed({
+						itemId: sourceItem.id,
+						holdId: "movement-hold:test",
+					}),
+					releaseFx: releaseExitFx.pipe(
+						Effect.flatMap((exit) => exit),
+						Effect.uninterruptible,
+					),
+				};
+			}),
+	),
 }));
 
 const removalState = vi.hoisted(
@@ -210,10 +212,12 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 
 export const mountController = ({
 	cheatsEnabled = false,
+	gameRunFx,
 	removeResultFx,
 	targetItems = [],
 }: {
 	readonly cheatsEnabled?: boolean;
+	readonly gameRunFx?: GameEngine["runFx"];
 	readonly removeResultFx?: Effect.Effect<void, unknown>;
 	readonly targetItems?: ReadonlyArray<TileActorItem>;
 } = {}) => {
@@ -388,7 +392,7 @@ export const mountController = ({
 			},
 		}),
 		reportCriticalFailureFn,
-		runFx: (effect: Effect.Effect<unknown, unknown>) => effect,
+		runFx: gameRunFx ?? ((effect: Effect.Effect<unknown, unknown>) => effect),
 		// biome-ignore lint/nursery/noUnsafeTypeAssertion: This synchronous gesture harness only exercises cheat state, fail-stop, and the mocked cheat Effect; a live GameEngine requires an asynchronously owned session.
 	} as unknown as GameEngine;
 	const surface = {

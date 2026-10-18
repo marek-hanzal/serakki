@@ -332,14 +332,27 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			);
 			drag.movementHold = movementHold;
 			movementHolds.add(movementHold);
-			void runPromiseFn(movementHold.readyFx)
-				.then((hold) => {
-					if (hold === null && activeDrag === drag) cancelDragFn(drag);
-				})
-				.catch((cause) => {
-					if (activeDrag === drag) recoverPointerFailureFn(cause, drag);
-					else if (!closed) game.reportCriticalFailureFn("game-runtime", cause);
-				});
+			void runPromiseFn(
+				movementHold.readyFx.pipe(
+					Effect.tap((hold) =>
+						Effect.sync(() => {
+							if (!closed && activeDrag === drag && hold === null) cancelDragFn(drag);
+						}),
+					),
+					Effect.catchCause((cause) =>
+						Effect.sync(() => {
+							if (closed) return;
+							if (activeDrag === drag) recoverPointerFailureFn(cause, drag);
+							else game.reportCriticalFailureFn("game-presentation", cause);
+						}),
+					),
+				),
+			);
+			// Acquisition fail-stop and an already unavailable hold can both retire us synchronously.
+			if (closed || activeDrag !== drag) {
+				releaseMovementHoldFn(drag);
+				return;
+			}
 			runSyncFn(dragOriginGhosts.beginFx(drag.actor));
 			drag.actor.container.cursor = "grabbing";
 			surface.transientActorLayer.addChild(drag.actor.container);

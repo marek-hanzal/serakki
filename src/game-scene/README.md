@@ -92,6 +92,9 @@ The optional capture diagnostic callback observes the exact visible frame before
   drop and teardown. Incoming Move contacts still target the held item's canonical cell;
   same-identity replacement updates its held face immediately, and removal ends the gesture
   even when contact presentation temporarily retains the departing actor.
+  The hold owner reports acquisition failure once with its exact Cause; gesture and drop
+  consumers only observe the acquired hold or its absence. Cached cleanup joins that acquisition
+  and owns release failures without reporting the acquisition again.
 
 ## Interaction and lifetime
 
