@@ -43,7 +43,7 @@ export type SettingsCommandState =
 	  }
 	| {
 			readonly kind: "saved";
-			readonly label: "Cheat tools" | "Window";
+			readonly label: "Window";
 	  };
 
 const SettingsCommandRequestAtom = Atom.make<
@@ -120,13 +120,13 @@ export const SettingsCommandAtom = Atom.writable(
 						error: failure.value,
 					};
 		}
-		return command.action === "exit"
+		return command.action !== "window-mode"
 			? {
 					kind: "idle",
 				}
 			: {
 					kind: "saved",
-					label: command.action === "cheat-tools" ? "Cheat tools" : "Window",
+					label: "Window",
 				};
 	},
 	(context, command: SettingsCommand) => {

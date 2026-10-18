@@ -32,7 +32,7 @@ export const SettingsStatus = () => {
 						kind: "pending",
 						action: "cheat-tools",
 					},
-					() => <p className="text-accent">Saving Cheat tools…</p>,
+					() => null,
 				)
 				.with(
 					{

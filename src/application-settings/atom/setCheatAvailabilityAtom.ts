@@ -7,8 +7,8 @@ import { writeCheatAvailabilityFx } from "~/application-settings/fx/writeCheatAv
 import type { CheatAvailabilitySchema } from "~/application-settings/schema/CheatAvailabilitySchema";
 
 /**
- * Publishes cheat availability only after persistence succeeds.
- * Concurrent command execution keeps queued writes alive; the host owns FIFO settlement.
+ * Publishes cheat availability after the shared owner accepts memory.
+ * Concurrent command execution keeps queued changes alive; persistence runs in the host background.
  */
 export const setCheatAvailabilityAtom = RendererCommandRuntime.fn(
 	(available: CheatAvailabilitySchema.Type) =>

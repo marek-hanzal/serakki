@@ -36,17 +36,19 @@ it.effect(
 			yield* preferences.cheatPreferences.writeFx(true);
 			yield* preferences.appearancePreferences.writeAccentFx("amber");
 			yield* preferences.launcherPreferences.writeLastPackageIdFx("game");
+			expect((yield* preferences.soundPreferences.readFx).music).toBe(25);
+			expect(yield* preferences.cheatPreferences.readFx).toBe(true);
+			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);
+			yield* TestClock.adjust(1_000);
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
 			expect(fixture.dataFetchFn.mock.calls.map(([, init]) => init?.method)).toEqual([
 				"GET",
-				"PUT",
-				"PUT",
-				"PUT",
 				"PUT",
 			]);
 			const originalUrl = String(fixture.dataFetchFn.mock.calls[1]?.[0]);
 			yield* TestClock.adjust(3_481_000);
 			yield* preferences.soundPreferences.writeVolumeFx("sfx", 50);
+			yield* TestClock.adjust(1_000);
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
 			expect(String(fixture.dataFetchFn.mock.calls.at(-1)?.[0])).not.toBe(originalUrl);
 			expect((yield* preferences.soundPreferences.readFx).music).toBe(25);
@@ -72,6 +74,7 @@ it.effect("keeps the snapshot and warmed grants within the admitted account docu
 		yield* first.cheatPreferences.writeFx(true);
 		expect(yield* second.cheatPreferences.readFx).toBe(false);
 		yield* second.soundPreferences.writeVolumeFx("music", 37);
+		yield* TestClock.adjust(1_000);
 		expect(alice.signingFetchFn).toHaveBeenCalledTimes(1);
 		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
 		for (const [url] of alice.dataFetchFn.mock.calls)
@@ -105,6 +108,9 @@ it.effect(
 			expect(fixture.dataFetchFn).not.toHaveBeenCalled();
 			yield* preferences.cheatPreferences.writeFx(true);
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
+			expect(yield* preferences.cheatPreferences.readFx).toBe(true);
+			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);
+			yield* TestClock.adjust(1_000);
 			expect(fixture.dataFetchFn.mock.calls.map(([, init]) => init?.method)).toEqual([
 				"GET",
 				"PUT",

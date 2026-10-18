@@ -7,18 +7,18 @@ import { SoundVolumeSchema } from "~/application-settings/schema/SoundVolumeSche
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 import { SoundSettingsAtom } from "./SoundSettingsAtom";
 
-/** Persists one sound bus and publishes it to every live audio consumer. */
+/** Valid slider commands settle admission and projection together, including after control retirement. */
 export const setSoundVolumeAtom = RendererCommandRuntime.fn(
 	({ channel, volume }: { readonly channel: SoundChannelSchema.Type; readonly volume: number }) =>
 		Effect.gen(function* () {
 			const parsed = SoundVolumeSchema.parse(volume);
+			yield* writeSoundVolumeFx(channel, parsed);
 			const current = yield* Atom.get(SoundSettingsAtom);
 			yield* Atom.set(SoundSettingsAtom, {
 				...current,
 				[channel]: parsed,
 			});
-			yield* writeSoundVolumeFx(channel, parsed);
-		}),
+		}).pipe(Effect.uninterruptible),
 	{
 		concurrent: true,
 	},

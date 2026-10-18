@@ -1,5 +1,5 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Effect } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,24 +14,27 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 	const storage = await Effect.runPromise(createGameGrantFixtureFx());
 	const exactPackageId = " exact/\u0000\ud800 ";
 	const path = "game/preferences.json";
+	const desktopScope = Scope.makeUnsafe();
 	try {
-		const remote = await Effect.runPromise(
-			createRemotePreferencesFx({
-				fileSystem: storage.files,
-			}),
-		);
 		await Effect.runPromise(
-			Effect.all(
-				[
-					remote.appearancePreferences.writeAccentFx("amber"),
-					remote.cheatPreferences.writeFx(true),
-					remote.soundPreferences.writeVolumeFx("music", 25),
-					remote.soundPreferences.writeVolumeFx("sfx", 50),
-					remote.launcherPreferences.writeLastPackageIdFx(exactPackageId),
-				],
-				{
-					concurrency: "unbounded",
-				},
+			Effect.scoped(
+				Effect.gen(function* () {
+					const remote = yield* createRemotePreferencesFx({
+						fileSystem: storage.files,
+					});
+					yield* Effect.all(
+						[
+							remote.appearancePreferences.writeAccentFx("amber"),
+							remote.cheatPreferences.writeFx(true),
+							remote.soundPreferences.writeVolumeFx("music", 25),
+							remote.soundPreferences.writeVolumeFx("sfx", 50),
+							remote.launcherPreferences.writeLastPackageIdFx(exactPackageId),
+						],
+						{
+							concurrency: "unbounded",
+						},
+					);
+				}),
 			),
 		);
 		expect([
@@ -48,7 +51,10 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 		const desktop = await Effect.runPromise(
 			createFilesystemPreferencesFx({
 				root: join(root, "game"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}).pipe(
+				Effect.provide(NodeServices.layer),
+				Effect.provideService(Scope.Scope, desktopScope),
+			),
 		);
 		const window = await Effect.runPromise(
 			createFilesystemWindowPreferencesFx({
@@ -67,6 +73,7 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 			exactPackageId,
 		);
 		await Effect.runPromise(desktop.soundPreferences.writeVolumeFx("music", 70));
+		await Effect.runPromise(Scope.close(desktopScope, Exit.void));
 		expect(await readFile(join(root, "game/preferences/window.mode.json"), "utf8")).toBe(
 			'"default"',
 		);
@@ -74,21 +81,26 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 			bytes: await readFile(join(root, path)),
 			modifiedAtMs: 1,
 		});
-		const fresh = await Effect.runPromise(
-			createRemotePreferencesFx({
-				fileSystem: storage.files,
-			}),
-		);
-		expect(await Effect.runPromise(fresh.soundPreferences.readFx)).toEqual({
-			master: 100,
-			music: 70,
-			sfx: 50,
-		});
-		expect(await Effect.runPromise(fresh.cheatPreferences.readFx)).toBe(true);
-		expect(await Effect.runPromise(fresh.launcherPreferences.readLastPackageIdFx)).toBe(
-			exactPackageId,
+		await Effect.runPromise(
+			Effect.scoped(
+				Effect.gen(function* () {
+					const fresh = yield* createRemotePreferencesFx({
+						fileSystem: storage.files,
+					});
+					expect(yield* fresh.soundPreferences.readFx).toEqual({
+						master: 100,
+						music: 70,
+						sfx: 50,
+					});
+					expect(yield* fresh.cheatPreferences.readFx).toBe(true);
+					expect(yield* fresh.launcherPreferences.readLastPackageIdFx).toBe(
+						exactPackageId,
+					);
+				}),
+			),
 		);
 	} finally {
+		await Effect.runPromise(Scope.close(desktopScope, Exit.void));
 		await rm(root, {
 			recursive: true,
 			force: true,

@@ -41,7 +41,7 @@ import {
 import { registerCliIpcFx } from "./cli/registerCliIpcFx";
 import { startLocalStartServerFx } from "./startLocalStartServerFx";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
-import { registerEditorProjectQuitFx } from "./editor-project/registerEditorProjectQuitFx";
+import { registerPersistenceQuitFx } from "./registerPersistenceQuitFx";
 
 export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const parallelPreview =
@@ -187,18 +187,23 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			message: "Editor storage ready",
 			body: `Projects: ${userDataPaths.editor.projects}\nCatalog: ${userDataPaths.editor.catalog}`,
 		});
-		yield* registerEditorProjectQuitFx(editorProjectServiceOwnership.repository.closeFx);
 	}
+	const backendScope = yield* Scope.make();
 	const preferences = yield* createFilesystemPreferencesFx({
 		root: userDataPaths.game.root,
-	});
+	}).pipe(Scope.provide(backendScope));
+	yield* registerPersistenceQuitFx(
+		(editorProjectServiceOwnership.type === "ready"
+			? editorProjectServiceOwnership.repository.closeFx
+			: Effect.void
+		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
+	);
 	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
 		root: userDataPaths.game.preferences,
 	});
 	const mainContext = yield* Effect.context<
 		FileSystem.FileSystem | Path.Path | ChildProcessSpawner
 	>();
-	const backendScope = yield* Scope.make();
 	const runBackendPromiseFn = yield* FiberSet.makeRuntimePromise<
 		FileSystem.FileSystem | Path.Path
 	>().pipe(Scope.provide(backendScope));
@@ -375,7 +380,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			mcpRequestBridge.closeFn();
 			editorMcpOwnership.closeSyncFn();
 			ElectronMainRuntime.runSync(games.closeFx);
-			void ElectronMainRuntime.runPromise(Scope.close(backendScope, Exit.void));
 		}),
 	);
 

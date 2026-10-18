@@ -1,7 +1,7 @@
 import { Deferred, Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { app } from "electron";
-import { registerEditorProjectQuitFx } from "~electron/main/editor-project/registerEditorProjectQuitFx";
+import { registerPersistenceQuitFx } from "~electron/main/registerPersistenceQuitFx";
 import { ElectronMainRuntime } from "~electron/main/ElectronMainRuntime";
 
 vi.mock("electron", async () => {
@@ -13,12 +13,12 @@ vi.mock("electron", async () => {
 	};
 });
 
-it("blocks repeated quit events until one asynchronous Editor close completes", async () => {
+it("blocks repeated quit events until process persistence close completes", async () => {
 	const started = Effect.runSync(Deferred.make<void>());
 	const release = Effect.runSync(Deferred.make<void>());
 	const closed = vi.fn();
 	await Effect.runPromise(
-		registerEditorProjectQuitFx(
+		registerPersistenceQuitFx(
 			Effect.gen(function* () {
 				yield* Deferred.succeed(started, undefined);
 				yield* Deferred.await(release);

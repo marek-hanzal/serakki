@@ -1,5 +1,7 @@
-import { Deferred, Effect, Fiber } from "effect";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "@effect/vitest";
+import { Deferred, Effect, Exit, Fiber, Scope } from "effect";
+import { TestClock } from "effect/testing";
+import { vi } from "vitest";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
@@ -7,240 +9,271 @@ import { defaultSoundSettings } from "~/application-settings/type/SoundSettings"
 const decodeFn = (bytes: Uint8Array) =>
 	PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
 
-it("skips unchanged loaded and confirmed preferences without another storage write", async () => {
-	const snapshot = {
-		sound: {
-			master: 80,
-			music: 25,
-			sfx: 40,
-		},
-		cheats: true,
-		accent: "amber",
-		lastPackageId: "exact-package",
-	};
-	const writeFn = vi.fn(async () => undefined);
-	const preferences = await Effect.runPromise(
-		createPreferencesFx({
-			readFx: Effect.succeed(new TextEncoder().encode(JSON.stringify(snapshot))),
-			writeFx: () => Effect.tryPromise(writeFn),
+it.effect(
+	"loads once and coalesces accepted cross-field patches without persisting duplicates",
+	() =>
+		Effect.gen(function* () {
+			const readFn = vi.fn(async () => null);
+			const saved: PreferencesSchema.Type[] = [];
+			const preferences = yield* createPreferencesFx({
+				readFx: Effect.tryPromise(readFn),
+				writeFx: (bytes) =>
+					Effect.sync(() => {
+						saved.push(decodeFn(bytes));
+					}),
+			});
+			expect(readFn).not.toHaveBeenCalled();
+			yield* Effect.all(
+				[
+					preferences.soundPreferences.writeVolumeFx("music", 37),
+					preferences.cheatPreferences.writeFx(true),
+					preferences.appearancePreferences.writeAccentFx("amber"),
+					preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
+				],
+				{
+					concurrency: "unbounded",
+				},
+			);
+			expect(saved).toHaveLength(0);
+			const sound = yield* preferences.soundPreferences.readFx;
+			Reflect.set(sound, "music", 99);
+			expect((yield* preferences.soundPreferences.readFx).music).toBe(37);
+			yield* TestClock.adjust(1000);
+			expect(saved).toEqual([
+				{
+					sound: {
+						...defaultSoundSettings,
+						music: 37,
+					},
+					cheats: true,
+					accent: "amber",
+					lastPackageId: " exact/\u0000\ud800 ",
+				},
+			]);
+			yield* preferences.soundPreferences.writeVolumeFx("music", 37);
+			yield* preferences.cheatPreferences.writeFx(true);
+			yield* TestClock.adjust(1000);
+			expect(saved).toHaveLength(1);
+			expect(readFn).toHaveBeenCalledTimes(1);
 		}),
-	);
-	await Effect.runPromise(
-		Effect.all([
-			preferences.soundPreferences.writeVolumeFx("music", 25),
-			preferences.cheatPreferences.writeFx(true),
-			preferences.appearancePreferences.writeAccentFx("amber"),
-			preferences.launcherPreferences.writeLastPackageIdFx("exact-package"),
-		]),
-	);
-	expect(writeFn).not.toHaveBeenCalled();
-	await Effect.runPromise(preferences.soundPreferences.writeVolumeFx("music", 37));
-	await Effect.runPromise(preferences.soundPreferences.writeVolumeFx("music", 37));
-	expect(writeFn).toHaveBeenCalledTimes(1);
-	expect((await Effect.runPromise(preferences.soundPreferences.readFx)).music).toBe(37);
-});
+);
 
-it("loads once and serializes cross-field patches without losing neighbouring settings", async () => {
-	const readFn = vi.fn(async () => null);
-	const saved: Uint8Array[] = [];
-	const preferences = await Effect.runPromise(
-		createPreferencesFx({
-			readFx: Effect.tryPromise(readFn),
-			writeFx: (bytes) =>
-				Effect.sync(() => {
-					saved.push(bytes);
-				}),
+it.effect(
+	"keeps memory readable during one PUT and never acknowledges newer pending changes with its old ACK",
+	() =>
+		Effect.gen(function* () {
+			const entered = yield* Deferred.make<void>();
+			const release = yield* Deferred.make<void>();
+			const saved: PreferencesSchema.Type[] = [];
+			const preferences = yield* createPreferencesFx({
+				readFx: Effect.succeed(null),
+				writeFx: (bytes) =>
+					Effect.gen(function* () {
+						saved.push(decodeFn(bytes));
+						if (saved.length === 1) {
+							yield* Deferred.succeed(entered, undefined);
+							yield* Deferred.await(release);
+						}
+					}),
+			});
+			yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+			const advancing = yield* Effect.forkChild(TestClock.adjust(1000));
+			yield* Deferred.await(entered);
+			yield* preferences.soundPreferences.writeVolumeFx("music", 37);
+			yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+			yield* preferences.cheatPreferences.writeFx(true);
+			expect((yield* preferences.soundPreferences.readFx).music).toBe(50);
+			expect(yield* preferences.cheatPreferences.readFx).toBe(true);
+			expect(saved).toHaveLength(1);
+			yield* Deferred.succeed(release, undefined);
+			yield* Fiber.join(advancing);
+			yield* TestClock.adjust(1000);
+			expect(saved.map(({ sound }) => sound.music)).toEqual([
+				25,
+				50,
+			]);
+			expect(saved[1]?.cheats).toBe(true);
 		}),
-	);
-	expect(readFn).not.toHaveBeenCalled();
-	await Effect.runPromise(
-		Effect.all(
-			[
-				preferences.soundPreferences.writeVolumeFx("music", 37),
-				preferences.cheatPreferences.writeFx(true),
-				preferences.appearancePreferences.writeAccentFx("amber"),
-				preferences.launcherPreferences.writeLastPackageIdFx(" exact/\u0000\ud800 "),
-			],
-			{
-				concurrency: "unbounded",
-			},
-		),
-	);
-	expect(readFn).toHaveBeenCalledTimes(1);
-	expect(saved).toHaveLength(4);
-	expect(decodeFn(saved[3])).toEqual({
-		sound: {
-			...defaultSoundSettings,
-			music: 37,
-		},
-		cheats: true,
-		accent: "amber",
-		lastPackageId: " exact/\u0000\ud800 ",
-	});
-	const sound = await Effect.runPromise(preferences.soundPreferences.readFx);
-	Reflect.set(sound, "music", 99);
-	expect((await Effect.runPromise(preferences.soundPreferences.readFx)).music).toBe(37);
-	expect(readFn).toHaveBeenCalledTimes(1);
-});
+);
 
-it("settles interrupted writes before comparing queued duplicates and cancels queued work", async () => {
-	const entered = Effect.runSync(Deferred.make<void>());
-	const release = Effect.runSync(Deferred.make<void>());
-	const saved: Uint8Array[] = [];
-	const preferences = await Effect.runPromise(
-		createPreferencesFx({
+it.effect("quietly retries only the latest accepted snapshot after failed persistence", () =>
+	Effect.gen(function* () {
+		const saved: PreferencesSchema.Type[] = [];
+		let rejected = true;
+		const preferences = yield* createPreferencesFx({
 			readFx: Effect.succeed(null),
 			writeFx: (bytes) =>
-				Effect.gen(function* () {
-					if (saved.length === 0) {
-						yield* Deferred.succeed(entered, undefined);
-						yield* Deferred.await(release);
-					}
-					saved.push(bytes);
+				Effect.suspend(() => {
+					saved.push(decodeFn(bytes));
+					return rejected ? Effect.fail(new Error("Storage offline")) : Effect.void;
 				}),
-		}),
-	);
-	const first = Effect.runFork(preferences.soundPreferences.writeVolumeFx("music", 25));
-	await Effect.runPromise(Deferred.await(entered));
-	const duplicate = Effect.runFork(preferences.soundPreferences.writeVolumeFx("music", 25));
-	const second = Effect.runFork(preferences.cheatPreferences.writeFx(true));
-	const cancelled = Effect.runFork(preferences.appearancePreferences.writeAccentFx("blue"));
-	await Effect.runPromise(Fiber.interrupt(cancelled));
-	const interruption = Effect.runPromise(Fiber.interrupt(first));
-	expect(saved).toHaveLength(0);
-	Effect.runSync(Deferred.succeed(release, undefined));
-	await interruption;
-	await Effect.runPromise(Fiber.join(duplicate));
-	await Effect.runPromise(Fiber.join(second));
-	expect(saved.map(decodeFn)).toEqual([
-		{
+		});
+		yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+		yield* TestClock.adjust(1000);
+		expect((yield* preferences.soundPreferences.readFx).music).toBe(25);
+		yield* preferences.cheatPreferences.writeFx(true);
+		yield* preferences.soundPreferences.writeVolumeFx("music", 37);
+		rejected = false;
+		yield* TestClock.adjust(4999);
+		expect(saved).toHaveLength(1);
+		yield* TestClock.adjust(1);
+		expect(saved).toHaveLength(2);
+		expect(saved[1]).toMatchObject({
 			sound: {
-				...defaultSoundSettings,
-				music: 25,
-			},
-			cheats: false,
-			accent: "rose",
-			lastPackageId: null,
-		},
-		{
-			sound: {
-				...defaultSoundSettings,
-				music: 25,
+				music: 37,
 			},
 			cheats: true,
-			accent: "rose",
-			lastPackageId: null,
-		},
-	]);
-});
+		});
+	}),
+);
 
-it("propagates a failed PUT without carrying that unconfirmed patch into a later write", async () => {
-	const failure = new Error("Storage failed.");
-	const writeFn = vi
-		.fn<(_: Uint8Array) => Promise<void>>()
-		.mockRejectedValueOnce(failure)
-		.mockResolvedValue(undefined);
-	const preferences = await Effect.runPromise(
-		createPreferencesFx({
-			readFx: Effect.succeed(null),
-			writeFx: (bytes) =>
-				Effect.tryPromise({
-					try: () => writeFn(bytes),
+it.effect(
+	"joins an admitted PUT on close, flushes the newest memory once and retires its writer",
+	() =>
+		Effect.gen(function* () {
+			const scope = yield* Scope.make();
+			const entered = yield* Deferred.make<void>();
+			const release = yield* Deferred.make<void>();
+			const saved: PreferencesSchema.Type[] = [];
+			const preferences = yield* createPreferencesFx({
+				readFx: Effect.succeed(null),
+				writeFx: (bytes) =>
+					Effect.gen(function* () {
+						saved.push(decodeFn(bytes));
+						if (saved.length === 1) {
+							yield* Deferred.succeed(entered, undefined);
+							yield* Deferred.await(release);
+						}
+					}),
+			}).pipe(Scope.provide(scope));
+			yield* preferences.soundPreferences.writeVolumeFx("music", 25);
+			const advancing = yield* Effect.forkChild(TestClock.adjust(1000));
+			yield* Deferred.await(entered);
+			yield* preferences.soundPreferences.writeVolumeFx("music", 50);
+			const closing = yield* Effect.forkChild(Scope.close(scope, Exit.void));
+			yield* Effect.yieldNow;
+			expect(closing.pollUnsafe()).toBeUndefined();
+			yield* Deferred.succeed(release, undefined);
+			yield* Fiber.join(advancing);
+			yield* Fiber.join(closing);
+			yield* TestClock.adjust(10000);
+			expect(saved.map(({ sound }) => sound.music)).toEqual([
+				25,
+				50,
+			]);
+			expect((yield* Effect.result(preferences.cheatPreferences.writeFx(true)))._tag).toBe(
+				"Failure",
+			);
+		}),
+);
+
+it.effect(
+	"preserves admission and validation before accepting memory or scheduling persistence",
+	() =>
+		Effect.gen(function* () {
+			let admitted = true;
+			const writeFn = vi.fn(() => Effect.void);
+			const preferences = yield* createPreferencesFx({
+				readFx: Effect.succeed(null),
+				readyFx: Effect.suspend(() =>
+					admitted ? Effect.void : Effect.fail(new Error("Account changed")),
+				),
+				writeFx: writeFn,
+			});
+			expect(
+				(yield* Effect.result(preferences.soundPreferences.writeVolumeFx("music", -1)))
+					._tag,
+			).toBe("Failure");
+			expect(
+				(yield* Effect.result(
+					preferences.launcherPreferences.writeLastPackageIdFx("x".repeat(16 * 1024)),
+				))._tag,
+			).toBe("Failure");
+			expect(yield* preferences.soundPreferences.readFx).toEqual(defaultSoundSettings);
+			expect(yield* preferences.launcherPreferences.readLastPackageIdFx).toBeNull();
+			admitted = false;
+			expect((yield* Effect.result(preferences.cheatPreferences.writeFx(false)))._tag).toBe(
+				"Failure",
+			);
+			yield* TestClock.adjust(1000);
+			expect(writeFn).not.toHaveBeenCalled();
+		}),
+);
+
+it.effect(
+	"retries failed and oversized initial reads without seeding memory or repairing malformed content",
+	() =>
+		Effect.gen(function* () {
+			const readFn = vi
+				.fn<() => Promise<Uint8Array | null>>()
+				.mockRejectedValueOnce(new Error("Read failed"))
+				.mockResolvedValueOnce(new Uint8Array(16 * 1024 + 1))
+				.mockResolvedValueOnce(new TextEncoder().encode("not-json"));
+			const writeFn = vi.fn(() => Effect.void);
+			const preferences = yield* createPreferencesFx({
+				readFx: Effect.tryPromise({
+					try: readFn,
 					catch: (cause) => cause,
 				}),
+				writeFx: writeFn,
+			});
+			expect((yield* Effect.result(preferences.cheatPreferences.readFx))._tag).toBe(
+				"Failure",
+			);
+			expect((yield* Effect.result(preferences.cheatPreferences.readFx))._tag).toBe(
+				"Failure",
+			);
+			expect(yield* preferences.cheatPreferences.readFx).toBe(false);
+			yield* TestClock.adjust(1000);
+			expect(readFn).toHaveBeenCalledTimes(3);
+			expect(writeFn).not.toHaveBeenCalled();
 		}),
-	);
-	await expect(
-		Effect.runPromise(preferences.soundPreferences.writeVolumeFx("music", 25)),
-	).rejects.toMatchObject({
-		_tag: "PreferenceError",
-		cause: failure,
-	});
-	await Effect.runPromise(preferences.cheatPreferences.writeFx(true));
-	expect(decodeFn(writeFn.mock.calls[1][0])).toMatchObject({
-		sound: defaultSoundSettings,
-		cheats: true,
-	});
-	expect(await Effect.runPromise(preferences.soundPreferences.readFx)).toEqual(
-		defaultSoundSettings,
-	);
-	await Effect.runPromise(preferences.soundPreferences.writeVolumeFx("music", 25));
-	await Effect.runPromise(preferences.soundPreferences.writeVolumeFx("music", 25));
-	expect(writeFn).toHaveBeenCalledTimes(3);
-	expect(decodeFn(writeFn.mock.calls[2][0]).sound.music).toBe(25);
-});
+);
 
-it("still checks account admission before accepting an unchanged preference", async () => {
-	const failure = new Error("Account changed.");
-	let admitted = true;
-	const writeFn = vi.fn(async () => undefined);
-	const preferences = await Effect.runPromise(
-		createPreferencesFx({
-			readFx: Effect.succeed(null),
-			readyFx: Effect.suspend(() => (admitted ? Effect.void : Effect.fail(failure))),
-			writeFx: () => Effect.tryPromise(writeFn),
+it.effect(
+	"drains an admitted initial patch on close while cancelled queued patches never enter memory",
+	() =>
+		Effect.gen(function* () {
+			const scope = yield* Scope.make();
+			const entered = yield* Deferred.make<void>();
+			const release = yield* Deferred.make<void>();
+			const saved: PreferencesSchema.Type[] = [];
+			const preferences = yield* createPreferencesFx({
+				readFx: Deferred.succeed(entered, undefined).pipe(
+					Effect.andThen(Deferred.await(release)),
+					Effect.as(null),
+				),
+				writeFx: (bytes) =>
+					Effect.sync(() => {
+						saved.push(decodeFn(bytes));
+					}),
+			}).pipe(Scope.provide(scope));
+			return yield* Effect.gen(function* () {
+				const accepted = yield* Effect.forkChild(
+					preferences.soundPreferences.writeVolumeFx("music", 25),
+				);
+				yield* Deferred.await(entered);
+				const queued = yield* Effect.forkChild(preferences.cheatPreferences.writeFx(true));
+				yield* Fiber.interrupt(queued);
+				const closing = yield* Effect.forkChild(Scope.close(scope, Exit.void));
+				yield* Effect.yieldNow;
+				expect(closing.pollUnsafe()).toBeUndefined();
+				yield* Deferred.succeed(release, undefined);
+				yield* Fiber.join(accepted);
+				yield* Fiber.join(closing);
+				expect(saved).toHaveLength(1);
+				expect(saved[0]).toMatchObject({
+					sound: {
+						music: 25,
+					},
+					cheats: false,
+				});
+			}).pipe(
+				Effect.ensuring(
+					Deferred.succeed(release, undefined).pipe(
+						Effect.andThen(Scope.close(scope, Exit.void)),
+					),
+				),
+			);
 		}),
-	);
-	await Effect.runPromise(preferences.cheatPreferences.writeFx(true));
-	admitted = false;
-	await expect(
-		Effect.runPromise(preferences.cheatPreferences.writeFx(true)),
-	).rejects.toMatchObject({
-		_tag: "PreferenceError",
-		cause: failure,
-	});
-	expect(writeFn).toHaveBeenCalledTimes(1);
-});
-
-it("retries a failed initial read, while malformed content uses defaults without a repair write", async () => {
-	const failure = new Error("Read failed.");
-	const readFn = vi
-		.fn<() => Promise<Uint8Array | null>>()
-		.mockRejectedValueOnce(failure)
-		.mockResolvedValue(new TextEncoder().encode("not-json"));
-	const writeFn = vi.fn(async () => undefined);
-	const preferences = await Effect.runPromise(
-		createPreferencesFx({
-			readFx: Effect.tryPromise({
-				try: readFn,
-				catch: (cause) => cause,
-			}),
-			writeFx: () => Effect.tryPromise(writeFn),
-		}),
-	);
-	await expect(Effect.runPromise(preferences.cheatPreferences.readFx)).rejects.toMatchObject({
-		_tag: "PreferenceError",
-		cause: failure,
-	});
-	expect(await Effect.runPromise(preferences.cheatPreferences.readFx)).toBe(false);
-	expect(await Effect.runPromise(preferences.soundPreferences.readFx)).toEqual(
-		defaultSoundSettings,
-	);
-	expect(readFn).toHaveBeenCalledTimes(2);
-	expect(writeFn).not.toHaveBeenCalled();
-});
-
-it("rejects oversized reads and writes before storage mutation and keeps the confirmed snapshot", async () => {
-	const writeFn = vi.fn(async () => undefined);
-	const createFx = (bytes: Uint8Array | null) =>
-		createPreferencesFx({
-			readFx: Effect.succeed(bytes),
-			writeFx: () => Effect.tryPromise(writeFn),
-		});
-	const oversized = await Effect.runPromise(createFx(new Uint8Array(16 * 1024 + 1)));
-	await expect(Effect.runPromise(oversized.cheatPreferences.readFx)).rejects.toMatchObject({
-		_tag: "PreferenceError",
-	});
-	const preferences = await Effect.runPromise(createFx(null));
-	await expect(
-		Effect.runPromise(
-			preferences.launcherPreferences.writeLastPackageIdFx("x".repeat(16 * 1024)),
-		),
-	).rejects.toMatchObject({
-		_tag: "PreferenceError",
-	});
-	expect(writeFn).not.toHaveBeenCalled();
-	expect(await Effect.runPromise(preferences.launcherPreferences.readLastPackageIdFx)).toBeNull();
-	await Effect.runPromise(preferences.cheatPreferences.writeFx(true));
-	expect(writeFn).toHaveBeenCalledTimes(1);
-});
+);

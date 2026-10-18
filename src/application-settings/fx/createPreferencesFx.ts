@@ -1,4 +1,4 @@
-import { Effect, Semaphore } from "effect";
+import { Effect, Fiber, Semaphore } from "effect";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
 import { PreferenceError } from "~/application-settings/error/PreferenceError";
@@ -23,7 +23,7 @@ export namespace createPreferencesFx {
 
 const maxPreferenceBytes = 16 * 1_024;
 
-/** One host owns the lazy snapshot; accepted patches settle before the next operation. */
+/** One host owns accepted memory; one scoped writer persists only the latest pending snapshot. */
 export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	readFx,
 	writeFx,
@@ -37,6 +37,50 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 		lastPackageId: null,
 	});
 	let current: PreferencesSchema.Type | undefined;
+	let pending: PreferencesSchema.Type | undefined;
+	let closed = false;
+	const assertOpenFx = Effect.suspend(() =>
+		closed ? Effect.fail(new Error("The preferences owner is closed.")) : readyFx,
+	);
+	const flushFx = Effect.gen(function* () {
+		const snapshot = pending;
+		if (snapshot === undefined) return true;
+		return yield* persistSnapshotFx(snapshot, {
+			writeFx: (bytes) => readyFx.pipe(Effect.andThen(writeFx(bytes))),
+		}).pipe(
+			Effect.andThen(
+				Effect.sync(() => {
+					// An older acknowledgement cannot erase a change accepted during its write.
+					if (pending === snapshot) pending = undefined;
+					return true;
+				}),
+			),
+			Effect.catch((cause) =>
+				Effect.logWarning(
+					"Preferences persistence failed; retrying in the background.",
+					cause,
+				).pipe(Effect.as(false)),
+			),
+			Effect.uninterruptible,
+		);
+	});
+	const writer = yield* Effect.forkScoped(
+		Effect.forever(
+			Effect.gen(function* () {
+				yield* Effect.sleep("1 second");
+				if (!(yield* flushFx)) yield* Effect.sleep("4 seconds");
+			}),
+		),
+	);
+	yield* Effect.addFinalizer(() =>
+		Effect.gen(function* () {
+			closed = true;
+			yield* gate.withPermits(1)(Effect.void);
+			yield* Fiber.interrupt(writer);
+			// Shutdown gets one final attempt, without a retry loop or recovery copy.
+			yield* flushFx;
+		}),
+	);
 	const loadFx = Effect.gen(function* () {
 		if (current !== undefined) return current;
 		const bytes = yield* readFx;
@@ -53,7 +97,7 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 	});
 	const readValueFx = <Value>(selectFn: (snapshot: PreferencesSchema.Type) => Value) =>
 		gate
-			.withPermits(1)(readyFx.pipe(Effect.andThen(loadFx), Effect.map(selectFn)))
+			.withPermits(1)(assertOpenFx.pipe(Effect.andThen(loadFx), Effect.map(selectFn)))
 			.pipe(
 				Effect.mapError(
 					(cause) =>
@@ -68,21 +112,20 @@ export const createPreferencesFx = Effect.fn("createPreferencesFx")(function* ({
 			.withPermits(1)(
 				Effect.uninterruptible(
 					Effect.gen(function* () {
-						yield* readyFx;
+						yield* assertOpenFx;
 						const previous = yield* loadFx;
-						const next = yield* Effect.try(() =>
-							PreferencesSchema.parse(patchFn(previous)),
-						);
-						// Schema-normalized JSON is compared only after earlier writes have settled.
-						if (JSON.stringify(previous) === JSON.stringify(next)) return;
-						yield* persistSnapshotFx(next, {
-							writeFx: (bytes) =>
-								bytes.byteLength > maxPreferenceBytes
-									? Effect.fail(new Error("Preferences exceed their byte limit."))
-									: writeFx(bytes),
+						const next = yield* Effect.try(() => {
+							const snapshot = PreferencesSchema.parse(patchFn(previous));
+							const bytes = new TextEncoder().encode(
+								`${JSON.stringify(snapshot, undefined, "\t")}\n`,
+							);
+							if (bytes.byteLength > maxPreferenceBytes)
+								throw new Error("Preferences exceed their byte limit.");
+							return snapshot;
 						});
-						// Failed writes cannot become part of a later, unrelated preference patch.
+						if (JSON.stringify(previous) === JSON.stringify(next)) return;
 						current = next;
+						pending = next;
 					}),
 				),
 			)
