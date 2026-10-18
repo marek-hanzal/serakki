@@ -31,7 +31,7 @@ export function SignOutButton(props: useSignOutController.Props) {
 			placement="right"
 		>
 			<Button
-				className={`${workspaceTabClassName} h-14 flex-col gap-1 text-xs`}
+				className={workspaceTabClassName}
 				data-ui="SignOut"
 				data-action="sign out"
 				disabled={pending}
@@ -43,7 +43,6 @@ export function SignOutButton(props: useSignOutController.Props) {
 				) : (
 					<LogOut className="size-5" />
 				)}
-				<span>Sign out</span>
 			</Button>
 		</Tooltip>
 	);
