@@ -18,6 +18,11 @@ bootstrap before their routes load or mount. The Studio project list does not st
 waiter; the shared read settles for later product entries and retires with the
 document.
 
+The preference owner admits the complete JSON before bootstrap publishes sound and
+cheat projections together. A transport failure prevents product entry instead of
+publishing independent defaults; reloading the document starts a fresh attempt.
+Missing or malformed content retains the owner's shared default-snapshot policy.
+
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
 `/my/dashboard`, `/my/dashboard/games`, `/my/dashboard/catalog` and `/my/studio/home`; its account
