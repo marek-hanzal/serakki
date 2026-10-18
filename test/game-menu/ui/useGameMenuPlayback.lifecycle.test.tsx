@@ -162,8 +162,8 @@ it("ignores queued native pause callbacks from a replaced Game and a departed Bo
 	await act(async () => {
 		harness.readMenuFn().completeEnterFn();
 		harness.readMenuFn().closeFn();
-		harness.readMenuFn().completeExitFn();
 	});
+	await act(async () => harness.readMenuFn().completeExitFn());
 	await harness.renderFn();
 	await act(async () => currentFn());
 	expect(harness.readMenuFn().phase).toBe("closed");

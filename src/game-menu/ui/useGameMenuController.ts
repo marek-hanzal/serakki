@@ -10,11 +10,13 @@ import type {
 interface GameMenuState {
 	readonly phase: GameMenuPhase;
 	readonly activeAction: GameMenuAction | null;
+	readonly transition: object;
 }
 
 const initialState = {
 	phase: "closed",
 	activeAction: null,
+	transition: {},
 } as const satisfies GameMenuState;
 
 export namespace useGameMenuController {
@@ -55,7 +57,11 @@ export const useGameMenuController = ({
 		(next: GameMenuState) => {
 			const current = owner.value;
 			if (current.phase === next.phase && current.activeAction === next.activeAction) return;
-			owner.set(next);
+			owner.set({
+				...next,
+				// Action settlement cannot replace the identity of an animation still in flight.
+				transition: current.phase === next.phase ? current.transition : {},
+			});
 		},
 		[
 			owner,
@@ -147,21 +153,26 @@ export const useGameMenuController = ({
 	);
 	const completeEnterFn = useCallback(() => {
 		const current = owner.value;
-		if (current.phase !== "entering") return;
+		if (current.phase !== "entering" || current.transition !== state.transition) return false;
 		publishFn({
 			...current,
 			phase: "open",
 		});
+		return true;
 	}, [
 		owner,
 		publishFn,
+		state.transition,
 	]);
 	const completeExitFn = useCallback(() => {
-		if (owner.value.phase !== "exiting") return;
+		const current = owner.value;
+		if (current.phase !== "exiting" || current.transition !== state.transition) return false;
 		publishFn(initialState);
+		return true;
 	}, [
 		owner,
 		publishFn,
+		state.transition,
 	]);
 
 	useEffect(() => {

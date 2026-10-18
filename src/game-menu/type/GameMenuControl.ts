@@ -23,6 +23,7 @@ export interface GameMenuControl {
 	readonly toggleFn: () => void;
 	readonly beginActionFn: (action: GameMenuAction) => boolean;
 	readonly completeActionFn: (action: GameMenuAction) => void;
-	readonly completeEnterFn: () => void;
-	readonly completeExitFn: () => void;
+	/** Completes only this rendered phase transition; stale callbacks are rejected. */
+	readonly completeEnterFn: () => boolean;
+	readonly completeExitFn: () => boolean;
 }

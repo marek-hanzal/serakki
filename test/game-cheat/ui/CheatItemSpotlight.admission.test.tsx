@@ -108,7 +108,6 @@ it.each([
 				readMenu().completeEnterFn();
 				readMenu().closeFn();
 				selectFn("item:alpha");
-				readMenu().completeExitFn();
 			} else {
 				const state = readDetail().state;
 				if (state.phase === "closed") throw new Error("Missing Detail.");
@@ -118,6 +117,7 @@ it.each([
 			}
 			selectFn("item:alpha");
 		});
+		if (higher === "menu") await act(async () => readMenu().completeExitFn());
 		expect(spotlightState.spawn).not.toHaveBeenCalled();
 		expect(container.querySelector('[data-ui="CheatItemSpotlight"]')).toBeNull();
 	},

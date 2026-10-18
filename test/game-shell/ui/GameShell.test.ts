@@ -174,10 +174,14 @@ describe("Playable Game shell overlay precedence", () => {
 		await act(async () => {
 			readGameMenu().openFn();
 			assertBlockedFn();
+		});
+		await act(async () => {
 			readGameMenu().completeEnterFn();
 			assertBlockedFn();
 			readGameMenu().closeFn();
 			assertBlockedFn();
+		});
+		await act(async () => {
 			readGameMenu().completeExitFn();
 			expect(
 				Effect.runSync(

@@ -12,14 +12,17 @@ it("projects canonical Menu admission through every phase before React renders w
 	if (runtime === undefined) throw new Error("Missing scene.");
 	expect(runtime.blocks.at(-1)).toBe(false);
 	await act(async () => {
-		const menu = readMenuFn();
-		menu.openFn();
+		readMenuFn().openFn();
 		expect(runtime.blocks.at(-1)).toBe(true);
-		menu.completeEnterFn();
+	});
+	await act(async () => {
+		readMenuFn().completeEnterFn();
 		expect(runtime.blocks.at(-1)).toBe(true);
-		menu.closeFn();
+		readMenuFn().closeFn();
 		expect(runtime.blocks.at(-1)).toBe(true);
-		menu.completeExitFn();
+	});
+	await act(async () => {
+		readMenuFn().completeExitFn();
 		expect(runtime.blocks.at(-1)).toBe(false);
 	});
 	expect(runtimes).toHaveLength(1);
@@ -42,11 +45,14 @@ it("keeps overlapping Menu and Detail admission blocked until both owners finish
 	await act(async () => {
 		Effect.runSync(readDetailFn().completeEnterFx(entering.generation));
 		expect(runtime.blocks.at(-1)).toBe(true);
-		const menu = readMenuFn();
-		menu.openFn();
-		menu.completeEnterFn();
-		menu.closeFn();
-		menu.completeExitFn();
+		readMenuFn().openFn();
+	});
+	await act(async () => {
+		readMenuFn().completeEnterFn();
+		readMenuFn().closeFn();
+	});
+	await act(async () => {
+		readMenuFn().completeExitFn();
 		expect(runtime.blocks.at(-1)).toBe(true);
 	});
 	expect(readDetailFn().state.phase).toBe("exiting");
@@ -73,8 +79,8 @@ it("reads current admission after delayed scene acquisition and observes later c
 		true,
 	]);
 	expect(readyFn).toHaveBeenCalledOnce();
+	await act(async () => readMenuFn().closeFn());
 	await act(async () => {
-		readMenuFn().closeFn();
 		readMenuFn().completeExitFn();
 		expect(runtime.blocks.at(-1)).toBe(false);
 	});

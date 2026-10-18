@@ -64,6 +64,8 @@ describe("GameMenuProvider", () => {
 		await act(async () => {
 			menu?.openFn();
 			expect(menu?.beginActionFn("save")).toBe(false);
+		});
+		await act(async () => {
 			menu?.completeEnterFn();
 			expect(menu?.beginActionFn("save")).toBe(true);
 			expect(menu?.beginActionFn("settings")).toBe(false);

@@ -6,13 +6,22 @@ import type { Game } from "~/installed-game/type/Game";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
 import { Button, DangerButton, PrimaryButton } from "~/ui/ui/Button";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
-import { useGameMenuFocus } from "~/game-menu/ui/useGameMenuFocus";
-import { gameMenuTransition, useGameMenuMotion } from "~/game-menu/ui/useGameMenuMotion";
+import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
 
 const gameMenuBackdropViewTransitionName = "serakki-game-menu-backdrop";
 const gameMenuDialogViewTransitionName = "serakki-game-menu-dialog";
 
-interface GameMenuDialogProps extends useGameMenuMotion.Props {
+const gameMenuTransition = {
+	duration: 0.5,
+	ease: [
+		0.22,
+		1,
+		0.36,
+		1,
+	] as const,
+};
+
+interface GameMenuDialogProps extends useGameMenuDialogController.Props {
 	readonly game: Game;
 	readonly actions: useGameMenuActions.Output;
 }
@@ -20,10 +29,8 @@ interface GameMenuDialogProps extends useGameMenuMotion.Props {
 /** Composes menu actions, focus, and motion into the active overlay presentation. */
 export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) => {
 	const cheatAvailability = useCheatAvailability();
-	const actorMotion = useGameMenuMotion({
-		phase,
-	});
-	const focus = useGameMenuFocus({
+	const controller = useGameMenuDialogController({
+		game,
 		phase,
 	});
 	const actionCursorIntent = actions.pending ? "progress" : undefined;
@@ -40,12 +47,12 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 				opacity: 0,
 			}}
 			animate={{
-				opacity: actorMotion.backdropOpacity,
+				opacity: controller.backdropOpacity,
 			}}
 			transition={gameMenuTransition}
 		>
 			<motion.div
-				ref={focus.overlayRef}
+				ref={controller.overlayRef}
 				className="max-h-full w-full max-w-sm cursor-default overflow-y-auto rounded-2xl border border-line-strong bg-modal p-[var(--ak-panel-padding)] text-foreground shadow-2xl outline-none"
 				data-ui="GameMenu"
 				style={{
@@ -57,9 +64,9 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					y: 8,
 					filter: "blur(6px)",
 				}}
-				animate={actorMotion.dialog}
+				animate={controller.dialog}
 				transition={gameMenuTransition}
-				onAnimationComplete={actorMotion.completeMotionPhaseFn}
+				onAnimationComplete={controller.completeMotionPhaseFn}
 			>
 				<h2 className="mb-4 text-center text-lg font-semibold">Game menu</h2>
 
