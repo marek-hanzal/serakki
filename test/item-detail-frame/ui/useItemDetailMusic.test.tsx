@@ -1,193 +1,200 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import * as Atom from "effect/reactivity/Atom";
 import { Effect } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it } from "vitest";
 
-import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
-import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
-import { useItemDetailMusic } from "~/item-detail-frame/ui/useItemDetailMusic";
-import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { testGameRuntime } from "~test/support/testGameRuntime";
-import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+import { spawnItemFx } from "~test/support/spawnItemFx";
+import { renderProvider } from "../support/ItemDetailProviderFixture";
 
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+afterAll(() => RendererRuntime.dispose());
 
-it("replaces detail requests directly and releases them for missing music, vanished targets, close and disposal", async () => {
-	const registry = AtomRegistry.make({
-		scheduleTask,
+const musicConfig = prepareGameConfigFn({
+	...testGameDirectoryConfig,
+	items: {
+		...testGameDirectoryConfig.items,
+		water: {
+			...testGameDirectoryConfig.items.water!,
+			music: "track:b",
+		},
+		silent: {
+			...testGameDirectoryConfig.items.water!,
+			uid: "silent",
+		},
+	},
+});
+
+const changeMusicFx = (game: GameEngine, music: string | undefined) =>
+	game.runFx(
+		modifyRuntimeFx((runtime) =>
+			Effect.succeed([
+				undefined,
+				{
+					...runtime,
+					items: runtime.items.map((item) => ({
+						...item,
+						item: {
+							...item.item,
+							music,
+						},
+					})),
+				},
+			] as const),
+		),
+	);
+
+it("projects runtime music changes and disappearance from the same committed source", async () => {
+	const { game, readControl, requestDetailMusicFn } = await renderProvider({
+		config: musicConfig,
 	});
-	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testGameDirectoryConfig),
-		tickIntervalMs: 60_000,
-	});
-	const runtime = {
-		...testGameRuntime,
-		items: [
-			{
-				id: "runtime:first",
-				item: ItemSchema.parse({
-					uid: "definition:first",
-					title: "First",
-					music: "track:b",
-					artwork: {
-						scale: 1,
-						default: [
-							"artwork:first",
-						],
+	await act(async () => {
+		await Effect.runPromise(
+			game.runFx(
+				spawnItemFx({
+					id: "runtime:water",
+					itemUid: "water",
+					location: {
+						scope: "board",
+						space: 0,
+						position: {
+							x: 1,
+							y: 0,
+						},
 					},
 				}),
-				location: {
-					scope: "board" as const,
-					space: 0,
-					position: {
-						x: 0,
-						y: 0,
-					},
-				},
-				revision: "revision:first",
-			},
-		],
-	};
-	const transition = Atom.make<CommittedTransitionSchema.Type>({
-		sequence: 0,
-		previousRuntime: null,
-		runtime,
-		events: [],
+			),
+		);
 	});
-	const base = Effect.runSync(
-		createGameEngineResourceFx({
-			...session,
-			config: prepareGameConfigFn(testGameDirectoryConfig),
-			resources: [],
-			getResourceUrlFn: (id: string) => id,
-		}),
-	).game;
-	const definition = ItemSchema.parse({
-		uid: "definition:second",
-		title: "Second",
-		music: "track:c",
-		artwork: {
-			scale: 1,
-			default: [
-				"artwork:second",
-			],
-		},
+	const item = game.getSnapshotFn().items[0];
+	if (item === undefined) throw new Error("Missing initial item.");
+	await act(async () => {
+		Effect.runSync(
+			readControl().openItemDetailFx({
+				itemId: item.id,
+			}),
+		);
+		expect(requestDetailMusicFn).toHaveBeenLastCalledWith("track:b");
 	});
-	const game = {
-		...base,
-		committedTransitionAtom: transition,
-		config: prepareGameConfigFn({
-			...testGameDirectoryConfig,
-			items: {
-				...testGameDirectoryConfig.items,
-				"definition:second": definition,
-				"definition:same": {
-					...definition,
-					uid: "definition:same",
-				},
-				"definition:silent": {
-					...definition,
-					uid: "definition:silent",
-					music: undefined,
-				},
-			},
-		}),
-	};
-	const requestDetailMusicFn = vi.fn();
-	const control = {
-		requestDetailMusicFn,
-		playSfxEventFn: vi.fn(),
-	};
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	const Probe = ({ state }: { readonly state: ItemDetailState }) => {
-		useItemDetailMusic(game, state);
-		return null;
-	};
-	const renderFn = async (state: ItemDetailState) =>
-		act(async () => {
-			root.render(
-				<RegistryContext.Provider value={registry}>
-					<GameAudioContext.Provider value={control}>
-						<Probe state={state} />
-					</GameAudioContext.Provider>
-				</RegistryContext.Provider>,
-			);
-		});
-	const openFn = (kind: "runtime" | "definition", itemId: string): ItemDetailState => ({
-		phase: "open",
-		generation: 1,
-		target:
-			kind === "runtime"
-				? {
-						kind,
-						itemId,
-						origin: null,
-					}
-				: {
-						kind,
-						itemUid: itemId,
-						origin: null,
-					},
+	// This observer runs after the music binding, before any React presentation effect.
+	const mixes: unknown[] = [];
+	const unsubscribeFn = game.subscribeTransitionsFn(() => {
+		mixes.push(requestDetailMusicFn.mock.lastCall?.[0]);
 	});
 	try {
-		await renderFn(openFn("runtime", "runtime:first"));
-		await renderFn(openFn("definition", "definition:second"));
-		await renderFn(openFn("definition", "definition:same"));
-		expect(requestDetailMusicFn.mock.calls).toEqual([
-			[
-				"track:b",
-			],
-			[
-				"track:c",
-			],
-		]);
-
-		await renderFn(openFn("definition", "definition:silent"));
-		expect(requestDetailMusicFn).toHaveBeenLastCalledWith(undefined);
-		await renderFn(openFn("runtime", "runtime:first"));
 		await act(async () => {
-			registry.set(transition, {
-				sequence: 1,
-				previousRuntime: runtime,
-				runtime: {
-					...runtime,
-					items: [],
-				},
-				events: [],
-			});
+			await Effect.runPromise(changeMusicFx(game, "track:c"));
 		});
-		expect(requestDetailMusicFn).toHaveBeenLastCalledWith(undefined);
-
-		await renderFn(openFn("definition", "definition:second"));
-		await renderFn({
-			phase: "exiting",
-			generation: 1,
-			restoreFocus: true,
-			exitDelayMs: 0,
-			target: {
-				kind: "definition",
-				itemUid: "definition:second",
-				origin: null,
-			},
+		await act(async () => {
+			await Effect.runPromise(
+				game.runFx(
+					modifyRuntimeFx((runtime) =>
+						Effect.succeed([
+							undefined,
+							{
+								...runtime,
+								items: [],
+							},
+						] as const),
+					),
+				),
+			);
 		});
-		expect(requestDetailMusicFn).toHaveBeenLastCalledWith(undefined);
-		await renderFn(openFn("definition", "definition:second"));
+		expect(mixes).toEqual([
+			"track:b",
+			"track:c",
+			undefined,
+		]);
 	} finally {
-		await act(async () => root.unmount());
-		registry.dispose();
-		await Effect.runPromise(session.disposeWithoutSaveFx);
-		container.remove();
+		unsubscribeFn();
 	}
+});
+
+it("retains active music across metadata wrappers and releases it for silent targets and disposal", async () => {
+	const { game, readControl, requestDetailMusicFn, render, unmount } = await renderProvider({
+		config: musicConfig,
+	});
+	await act(async () => {
+		Effect.runSync(
+			readControl().openItemDefinitionDetailFx({
+				itemUid: "water",
+			}),
+		);
+	});
+	requestDetailMusicFn.mockClear();
+	await act(async () =>
+		render({
+			...game,
+		}),
+	);
+	expect(requestDetailMusicFn).not.toHaveBeenCalled();
+	await act(async () => {
+		Effect.runSync(
+			readControl().openItemDefinitionDetailFx({
+				itemUid: "silent",
+			}),
+		);
+		expect(requestDetailMusicFn).toHaveBeenLastCalledWith(undefined);
+		Effect.runSync(
+			readControl().openItemDefinitionDetailFx({
+				itemUid: "water",
+			}),
+		);
+		expect(requestDetailMusicFn).toHaveBeenLastCalledWith("track:b");
+	});
+	await act(async () => unmount());
 	expect(requestDetailMusicFn).toHaveBeenLastCalledWith(undefined);
+});
+
+it("ignores retained music callbacks after exact session replacement and disposal", async () => {
+	const fixture = await renderProvider({
+		config: musicConfig,
+	});
+	const successor = await fixture.createGameFn(musicConfig);
+	const callbacks: Array<() => void> = [];
+	const successorWithObserver = {
+		...successor,
+		subscribeTransitionsFn: (
+			listenerFn: Parameters<GameEngine["subscribeTransitionsFn"]>[0],
+		) => {
+			callbacks.push(() => listenerFn(successor.getTransitionSnapshotFn()));
+			return successor.subscribeTransitionsFn(listenerFn);
+		},
+	};
+	await act(async () => fixture.render(successorWithObserver));
+	await act(async () => {
+		Effect.runSync(
+			fixture.readControl().openItemDefinitionDetailFx({
+				itemUid: "water",
+			}),
+		);
+	});
+	const retired = callbacks.splice(0);
+	expect(retired.length).toBeGreaterThan(0);
+	const replacement = await fixture.createGameFn(musicConfig);
+	await act(async () => fixture.render(replacement));
+	await act(async () => {
+		Effect.runSync(
+			fixture.readControl().openItemDefinitionDetailFx({
+				itemUid: "water",
+			}),
+		);
+	});
+	fixture.requestDetailMusicFn.mockClear();
+	await act(async () => {
+		for (const callback of retired) callback();
+	});
+	expect(fixture.requestDetailMusicFn).not.toHaveBeenCalled();
+	await act(async () => fixture.unmount());
+	fixture.requestDetailMusicFn.mockClear();
+	await act(async () => {
+		for (const callback of retired) callback();
+	});
+	expect(fixture.requestDetailMusicFn).not.toHaveBeenCalled();
 });

@@ -6,6 +6,8 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";
 import { useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
@@ -20,6 +22,37 @@ import {
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
+
+it("projects canonical Detail music admission and exit before React rerenders", async () => {
+	const config = prepareGameConfigFn(testGameDirectoryConfig);
+	const definition = config.itemById.get("water");
+	if (definition === undefined) throw new Error("Missing Water definition.");
+	const { readControl, requestDetailMusicFn } = await renderProvider({
+		config: {
+			...config,
+			itemById: new Map(config.itemById).set("water", {
+				...definition,
+				music: "track:b",
+			}),
+		},
+	});
+	await act(async () => {
+		Effect.runSync(
+			readControl().openItemDefinitionDetailFx({
+				itemUid: "water",
+			}),
+		);
+		expect(requestDetailMusicFn).toHaveBeenLastCalledWith("track:b");
+	});
+	const state = readControl().state;
+	if (state.phase === "closed") throw new Error("Missing Detail.");
+	await act(async () => {
+		const closing = close(readControl());
+		expect(requestDetailMusicFn).toHaveBeenLastCalledWith(undefined);
+		completeExit(readControl(), state.generation);
+		await closing;
+	});
+});
 
 it("retires retained and pre-created open, close and motion operations on Game replacement", async () => {
 	let motionFn: () => void = () => undefined;

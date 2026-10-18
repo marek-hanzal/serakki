@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Cause, Effect, Layer } from "effect";
+import { Cause, Deferred, Effect, Layer } from "effect";
+import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import {
 	type ReactNode,
@@ -24,8 +25,18 @@ import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRu
 import type { GameAudioControl } from "~/game-audio/context/GameAudioContext";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { testGameRuntime } from "~test/support/testGameRuntime";
 
-const eventState = vi.hoisted(() => {
+const createSessionAtomFn = () =>
+	Atom.make<CommittedTransitionSchema.Type>({
+		sequence: 0,
+		previousRuntime: null,
+		runtime: testGameRuntime,
+		events: [],
+	});
+
+const eventState = (() => {
 	let listener: ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null = null;
 	const state = {
 		get listener(): ((batch: GameEventBatchSchema.Type) => void | PromiseLike<void>) | null {
@@ -38,6 +49,7 @@ const eventState = vi.hoisted(() => {
 		},
 		game: {
 			id: "game:first",
+			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),
 			},
@@ -115,7 +127,7 @@ const eventState = vi.hoisted(() => {
 		};
 	};
 	return state;
-});
+})();
 
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => eventState.game,
@@ -142,11 +154,13 @@ const createAudioHarness = ({
 	closeFx,
 	playFx,
 	prepareFx,
+	setSoundFx,
 	unlockFx,
 }: {
 	readonly closeFx?: Effect.Effect<void, unknown>;
 	readonly playFx?: createGameAudioRuntimeFx.Result["playFx"];
 	readonly prepareFx?: Effect.Effect<void, unknown>;
+	readonly setSoundFx?: createGameAudioRuntimeFx.Result["setSoundFx"];
 	readonly unlockFx?: Effect.Effect<void, unknown>;
 } = {}) => {
 	const prepare = vi.fn();
@@ -160,7 +174,7 @@ const createAudioHarness = ({
 		unlockFx: unlockFx ?? Effect.sync(() => unlock()),
 		playFx: playFx ?? ((cues) => Effect.sync(() => play(cues))),
 		requestDetailMusicFx: (resourceUid) => Effect.sync(() => requestDetailMusic(resourceUid)),
-		setSoundFx: (sound) => Effect.sync(() => setSound(sound)),
+		setSoundFx: setSoundFx ?? ((sound) => Effect.sync(() => setSound(sound))),
 		closeFx: closeFx ?? Effect.sync(() => close()),
 	} satisfies createGameAudioRuntimeFx.Result;
 
@@ -278,6 +292,116 @@ afterEach(async () => {
 });
 
 describe("GameAudio", () => {
+	it("projects canonical sound changes before React rerenders without recreating audio", async () => {
+		const harness = createAudioHarness();
+		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
+		const { registry } = await renderAudio();
+		await vi.waitFor(() => expect(harness.prepare).toHaveBeenCalledOnce());
+		const mix = {
+			master: 0,
+			music: 20,
+			sfx: 30,
+		};
+		await act(async () => {
+			registry.set(SoundSettingsAtom, mix);
+			expect(harness.setSound).toHaveBeenLastCalledWith(mix);
+		});
+		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
+	});
+
+	it("isolates a native sound defect from the canonical settings writer and preserves its Cause", async () => {
+		const defect = new Error("AudioParam failed");
+		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+		const harness = createAudioHarness({
+			setSoundFx: (sound) => (sound.master === 0 ? Effect.die(defect) : Effect.void),
+		});
+		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
+		const { registry } = await renderAudio();
+		const mix = {
+			master: 0,
+			music: 20,
+			sfx: 30,
+		};
+		await act(async () => {
+			expect(() => registry.set(SoundSettingsAtom, mix)).not.toThrow();
+		});
+		expect(registry.get(SoundSettingsAtom)).toEqual(mix);
+		expect(consoleError).toHaveBeenCalledWith(
+			"Serakki game audio sound update failed; gameplay continues.",
+			Cause.die(defect),
+		);
+		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
+		expect(harness.close).not.toHaveBeenCalled();
+	});
+
+	it("retires the sound observer before closing audio, including retained callbacks", async () => {
+		const harness = createAudioHarness();
+		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
+		const registry = makeRegistry();
+		const subscribe = vi.spyOn(registry, "subscribe");
+		const { root } = await renderAudio({
+			registry,
+		});
+		const callback = subscribe.mock.calls.find(([atom]) => atom === SoundSettingsAtom)?.[1];
+		if (callback === undefined) throw new Error("Missing sound observer.");
+		await act(async () => root.unmount());
+		roots.splice(roots.indexOf(root), 1);
+		expect(harness.close).toHaveBeenCalledOnce();
+		harness.setSound.mockClear();
+		await act(async () => {
+			registry.set(SoundSettingsAtom, {
+				master: 0,
+				music: 0,
+				sfx: 0,
+			});
+			callback(registry.get(SoundSettingsAtom));
+		});
+		expect(harness.setSound).not.toHaveBeenCalled();
+	});
+
+	it("adopts the latest canonical mix when delayed audio acquisition finishes", async () => {
+		const ready = Effect.runSync(Deferred.make<void>());
+		const harness = createAudioHarness();
+		createGameAudioRuntimeFxMock.mockImplementation(() =>
+			Deferred.await(ready).pipe(Effect.as(harness.audio)),
+		);
+		const { registry } = await renderAudio();
+		await act(async () => {
+			registry.set(SoundSettingsAtom, {
+				master: 30,
+				music: 40,
+				sfx: 50,
+			});
+			registry.set(SoundSettingsAtom, {
+				master: 0,
+				music: 5,
+				sfx: 10,
+			});
+			Effect.runSync(Deferred.succeed(ready, undefined));
+		});
+		await vi.waitFor(() => expect(harness.prepare).toHaveBeenCalledOnce());
+		expect(harness.setSound.mock.calls.every(([sound]) => sound.master === 0)).toBe(true);
+		expect(harness.setSound).toHaveBeenLastCalledWith({
+			master: 0,
+			music: 5,
+			sfx: 10,
+		});
+	});
+
+	it("retains the exact mixer and committed-event subscription across a metadata wrapper", async () => {
+		const harness = createAudioHarness();
+		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
+		const { render } = await renderAudio();
+		const listener = eventState.listener;
+		eventState.game = {
+			...eventState.game,
+		};
+		await act(async () => render());
+		expect(createGameAudioRuntimeFxMock).toHaveBeenCalledOnce();
+		expect(harness.close).not.toHaveBeenCalled();
+		expect(eventState.listener).toBe(listener);
+	});
+
 	it("optimistically unlocks on mount, retries from local input, and plays transient event batches", async () => {
 		const harness = createAudioHarness();
 		createGameAudioRuntimeFxMock.mockImplementation(() => Effect.succeed(harness.audio));
@@ -396,6 +520,7 @@ describe("GameAudio", () => {
 		eventState.game = {
 			...eventState.game,
 			id: "game:second",
+			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),
 			},
@@ -430,6 +555,7 @@ describe("GameAudio", () => {
 		eventState.game = {
 			...eventState.game,
 			id: "game:second",
+			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),
 			},
@@ -495,6 +621,7 @@ describe("GameAudio", () => {
 		eventState.game = {
 			...eventState.game,
 			id: "game:abandoned",
+			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),
 			},
@@ -654,6 +781,7 @@ describe("GameAudio", () => {
 		eventState.game = {
 			...eventState.game,
 			id: "game:second",
+			committedTransitionAtom: createSessionAtomFn(),
 			config: {
 				itemById: new Map(),
 			},

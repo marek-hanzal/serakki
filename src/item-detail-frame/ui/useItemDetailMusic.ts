@@ -1,41 +1,82 @@
-import { useCallback, useEffect } from "react";
+import { Effect, Exit, Scope } from "effect";
+import { useEffect, useMemo } from "react";
 
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
-/** The visible detail owns one music request, independent of its scene lifetime. */
-export const useItemDetailMusic = (game: GameEngine, state: ItemDetailState) => {
+export namespace useItemDetailMusic {
+	export interface Props {
+		readonly game: GameEngine;
+		readonly readStateFn: () => ItemDetailState;
+		readonly subscribeFn: (notifyFn: () => void) => () => void;
+		readonly isCurrentFn: () => boolean;
+	}
+}
+
+/** Projects canonical Detail and Runtime directly into the session's existing mixer. */
+export const useItemDetailMusic = ({
+	game,
+	readStateFn,
+	subscribeFn,
+	isCurrentFn,
+}: useItemDetailMusic.Props) => {
 	const { requestDetailMusicFn } = useGameAudioControl();
-	const target = state.phase === "entering" || state.phase === "open" ? state.target : undefined;
-	const selectMusicFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			if (target === undefined) return undefined;
-			return target.kind === "definition"
-				? game.config.itemById.get(target.itemUid)?.music
-				: runtime.items.find((item) => item.id === target.itemId)?.item.music;
-		},
+	const session = useMemo(
+		() => game,
 		[
-			game,
-			target,
+			game.committedTransitionAtom,
 		],
 	);
-	const music = useRuntimeSelector(game, selectMusicFn);
-
+	// Bind after parent Audio layout activation. Later updates never wait for a React render.
 	useEffect(() => {
-		requestDetailMusicFn(music);
+		let active = true;
+		const projectFn = () => {
+			if (!active || !isCurrentFn()) return;
+			const state = readStateFn();
+			if (state.phase !== "entering" && state.phase !== "open") {
+				requestDetailMusicFn(undefined);
+				return;
+			}
+			const { target } = state;
+			const music =
+				target.kind === "definition"
+					? session.config.itemById.get(target.itemUid)?.music
+					: session.getSnapshotFn().items.find((item) => item.id === target.itemId)?.item
+							.music;
+			requestDetailMusicFn(music);
+		};
+		const scope = RendererRuntime.runSync(Scope.make());
+		const releaseFx = Effect.sync(() => {
+			active = false;
+		}).pipe(Effect.andThen(Scope.close(scope, Exit.void)));
+		RendererRuntime.runSync(
+			Effect.gen(function* () {
+				yield* Effect.addFinalizer(() =>
+					Effect.sync(() => requestDetailMusicFn(undefined)),
+				);
+				yield* Effect.acquireRelease(
+					Effect.sync(() => subscribeFn(projectFn)),
+					(unsubscribeFn) => Effect.sync(unsubscribeFn),
+				);
+				yield* Effect.acquireRelease(
+					Effect.sync(() => session.subscribeTransitionsFn(projectFn)),
+					(unsubscribeFn) => Effect.sync(unsubscribeFn),
+				);
+				// Both subscriptions precede the read; replay is current intent, never historical audio.
+				projectFn();
+			}).pipe(
+				Scope.provide(scope),
+				Effect.onError(() => releaseFx),
+			),
+		);
+		return () => RendererRuntime.runSync(releaseFx);
 	}, [
-		music,
+		session,
+		readStateFn,
+		subscribeFn,
+		isCurrentFn,
 		requestDetailMusicFn,
 	]);
-
-	// Target changes replace the request directly; only owner disposal releases it.
-	useEffect(
-		() => () => requestDetailMusicFn(undefined),
-		[
-			requestDetailMusicFn,
-		],
-	);
 };

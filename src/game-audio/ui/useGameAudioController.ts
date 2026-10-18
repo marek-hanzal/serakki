@@ -1,9 +1,8 @@
-import { useAtomMount, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useAtomMount, useAtomSet } from "@effect/atom-react";
 import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
-import type { SoundSettings } from "~/application-settings/type/SoundSettings";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
@@ -15,36 +14,69 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 
-const useGameAudioAtoms = (game: GameEngine, initialSound: SoundSettings) =>
+const useGameAudioAtoms = (game: GameEngine) =>
 	useMemo(() => {
 		const logGameAudioFailureFx = (message: string, cause: Cause.Cause<unknown>) =>
 			Effect.sync(() => {
 				const failure = readExactCauseFailureFn(cause);
 				console.error(message, Option.isSome(failure) ? failure.value : cause);
 			});
-		const audioAtom = RendererCommandRuntime.atom(
-			Effect.acquireRelease(
-				Effect.suspend(() =>
-					createGameAudioRuntimeFx({
-						game,
-						sound: initialSound,
-					}),
-				),
-				(audio) =>
-					audio.closeFx.pipe(
-						Effect.catchCause((cause) =>
-							Cause.hasInterruptsOnly(cause)
-								? Effect.void
-								: logGameAudioFailureFx(
-										"Serakki game audio disposal failed; gameplay continues.",
-										cause,
-									),
-						),
+		const audioAtom = RendererCommandRuntime.atom((get) =>
+			Effect.gen(function* () {
+				const context = yield* Effect.context<never>();
+				const runSyncFn = Effect.runSyncWith(context);
+				const audio = yield* Effect.acquireRelease(
+					Effect.suspend(() =>
+						createGameAudioRuntimeFx({
+							game,
+							sound: get.once(SoundSettingsAtom),
+						}),
 					),
-				{
-					interruptible: true,
-				},
-			),
+					(audio) =>
+						audio.closeFx.pipe(
+							Effect.catchCause((cause) =>
+								Cause.hasInterruptsOnly(cause)
+									? Effect.void
+									: logGameAudioFailureFx(
+											"Serakki game audio disposal failed; gameplay continues.",
+											cause,
+										),
+							),
+						),
+					{
+						interruptible: true,
+					},
+				);
+				let active = true;
+				const applySoundFn = () => {
+					if (!active) return;
+					runSyncFn(
+						audio
+							.setSoundFx(get.once(SoundSettingsAtom))
+							.pipe(
+								Effect.catchCause((cause) =>
+									Cause.hasInterruptsOnly(cause)
+										? Effect.void
+										: logGameAudioFailureFx(
+												"Serakki game audio sound update failed; gameplay continues.",
+												cause,
+											),
+								),
+							),
+					);
+				};
+				yield* Effect.acquireRelease(
+					Effect.sync(() => get.registry.subscribe(SoundSettingsAtom, applySoundFn)),
+					(unsubscribeFn) =>
+						Effect.sync(() => {
+							active = false;
+							unsubscribeFn();
+						}),
+				);
+				// Observe before reading the latest mix; acquisition may have outlived several changes.
+				applySoundFn();
+				return audio;
+			}),
 		).pipe(Atom.setIdleTTL(0));
 		const unlockAtom = RendererCommandRuntime.fn(
 			(_: void, get) =>
@@ -138,23 +170,11 @@ const useGameAudioAtoms = (game: GameEngine, initialSound: SoundSettings) =>
 					),
 				),
 		).pipe(Atom.setIdleTTL(0));
-		const setSoundAtom = RendererCommandRuntime.fn(
-			(sound: SoundSettings, get) =>
-				get.result(audioAtom).pipe(
-					Effect.flatMap((audio) => audio.setSoundFx(sound)),
-					Effect.catch(() => Effect.void),
-				),
-			{
-				concurrent: true,
-			},
-		).pipe(Atom.setIdleTTL(0));
-
 		return {
 			audioAtom,
 			playBatchAtom,
 			playSfxEventAtom,
 			prepareAtom,
-			setSoundAtom,
 			requestDetailMusicAtom,
 			unlockAtom,
 		};
@@ -170,9 +190,15 @@ export namespace useGameAudioController {
 
 /** Owns one failure-isolated packaged-audio runtime for the current Game route. */
 export const useGameAudioController = (): useGameAudioController.Output => {
-	const game = useGameEngine();
-	const sound = useAtomValue(SoundSettingsAtom);
-	const audioAtoms = useGameAudioAtoms(game, sound);
+	const currentGame = useGameEngine();
+	// Editor metadata wrappers retain this exact session's immutable audio and event capabilities.
+	const game = useMemo(
+		() => currentGame,
+		[
+			currentGame.committedTransitionAtom,
+		],
+	);
+	const audioAtoms = useGameAudioAtoms(game);
 	const activeAudioAtomsRef = useRef<typeof audioAtoms | null>(null);
 	useAtomMount(audioAtoms.audioAtom);
 	const prepareFn = useAtomSet(audioAtoms.prepareAtom);
@@ -180,7 +206,6 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	const playBatchFn = useAtomSet(audioAtoms.playBatchAtom);
 	const playSfxEventAtomFn = useAtomSet(audioAtoms.playSfxEventAtom);
 	const requestDetailMusicAtomFn = useAtomSet(audioAtoms.requestDetailMusicAtom);
-	const setSoundFn = useAtomSet(audioAtoms.setSoundAtom);
 
 	useLayoutEffect(() => {
 		activeAudioAtomsRef.current = audioAtoms;
@@ -197,13 +222,6 @@ export const useGameAudioController = (): useGameAudioController.Output => {
 	}, [
 		prepareFn,
 		unlockFn,
-	]);
-
-	useEffect(() => {
-		setSoundFn(sound);
-	}, [
-		setSoundFn,
-		sound,
 	]);
 
 	useEffect(() => {

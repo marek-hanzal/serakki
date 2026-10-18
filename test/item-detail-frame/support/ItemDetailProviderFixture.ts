@@ -69,16 +69,16 @@ const Probe = ({ onControl }: { readonly onControl: (control: ItemDetailControl)
 	return null;
 };
 
-const createGameFn = async () => {
+const createGameFn = async (config = prepareGameConfigFn(testGameDirectoryConfig)) => {
 	const session = await createTestGameSession({
-		config: prepareGameConfigFn(testGameDirectoryConfig),
+		config,
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
 	return Effect.runSync(
 		createGameEngineResourceFx({
 			...session,
-			config: prepareGameConfigFn(testGameDirectoryConfig),
+			config,
 			resources: [],
 			getResourceUrlFn: (id: string) => id,
 		}),
@@ -89,7 +89,7 @@ export const renderProvider = async (
 	initialGame: Partial<GameEngine> = {},
 	children?: ReactNode,
 ) => {
-	const providerGame = await createGameFn();
+	const providerGame = await createGameFn(initialGame.config);
 	let control: ItemDetailControl | undefined;
 	const playSfxEventFn = vi.fn();
 	const requestDetailMusicFn = vi.fn();
@@ -131,6 +131,7 @@ export const renderProvider = async (
 			return control;
 		},
 		playSfxEventFn,
+		requestDetailMusicFn,
 		createGameFn,
 		game: providerGame,
 		render,

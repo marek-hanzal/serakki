@@ -209,7 +209,12 @@ export const useItemDetailController = ({
 		controller.getSnapshotFn,
 		controller.getSnapshotFn,
 	);
-	useItemDetailMusic(game, snapshot);
+	useItemDetailMusic({
+		game,
+		readStateFn: controller.getSnapshotFn,
+		subscribeFn: controller.subscribeFn,
+		isCurrentFn,
+	});
 
 	const openItemDetailFx = useCallback(
 		({ itemId, origin = null }: OpenItemDetailProps) =>
