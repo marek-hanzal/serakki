@@ -1,8 +1,9 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { createServerEntry } from "@tanstack/react-start/server-entry";
 import { Effect } from "effect";
+import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { readLocalBackendFx } from "~/application-backend/layer/LocalLayer";
-import { readBoundedCloudRequestFx } from "~/application-backend/fx/readBoundedCloudRequestFx";
+import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
 import { measureCloudOperationFx } from "~/application-backend/fx/measureCloudOperationFx";
 
 const handleStartFn = createStartHandler(defaultStreamHandler);
@@ -25,33 +26,34 @@ export default createServerEntry({
 			Effect.useSpan("cloud.request", (span) =>
 				measureCloudOperationFx(
 					"http.response",
-					Effect.gen(function* () {
-						const admitted = yield* readBoundedCloudRequestFx({
-							request,
-							maxBytes: 16 * 1_024 * 1_024,
-						}).pipe(Effect.result);
-						if (admitted._tag === "Failure")
-							return new Response(admitted.failure.message, {
-								status: admitted.failure.reason === "limit" ? 413 : 400,
-								headers: {
-									"Cache-Control": "no-store",
-									"Referrer-Policy": "no-referrer",
-								},
+					withBoundedCloudRequestFx({
+						request,
+						maxBytes: 16 * 1_024 * 1_024,
+						handleRequestFn: async (incoming) => {
+							const context = {
+								...options?.context,
+								cloudRequestId: span.traceId,
+							};
+							return handleStartFn(incoming, {
+								...options,
+								context,
 							});
-						return yield* Effect.tryPromise({
-							try: async () => {
-								const context = {
-									...options?.context,
-									cloudRequestId: span.traceId,
-								};
-								return handleStartFn(admitted.success, {
-									...options,
-									context,
-								});
-							},
-							catch: (cause) => cause,
-						});
-					}),
+						},
+					}).pipe(
+						Effect.catch((cause) =>
+							cause instanceof RequestBodyError
+								? Effect.succeed(
+										new Response(cause.message, {
+											status: cause.reason === "limit" ? 413 : 400,
+											headers: {
+												"Cache-Control": "no-store",
+												"Referrer-Policy": "no-referrer",
+											},
+										}),
+									)
+								: Effect.fail(cause),
+						),
+					),
 					{
 						requestId: span.traceId,
 						environment: process.env.APP_ENV,

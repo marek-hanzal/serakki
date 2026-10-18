@@ -4,7 +4,8 @@ import type { Kysely } from "kysely";
 import { z } from "zod";
 import { match } from "ts-pattern";
 import type { Database } from "~/database/type/Database";
-import { readBoundedCloudRequestFx } from "~/application-backend/fx/readBoundedCloudRequestFx";
+import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
+import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { StripeEntitlementSource } from "../service/StripeEntitlementSource";
 import { syncStripeEntitlementsFx } from "./syncStripeEntitlementsFx";
@@ -106,19 +107,17 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 			status: 503,
 			headers,
 		});
-	const body = yield* readBoundedCloudRequestFx({
+	const bytes = yield* withBoundedCloudRequestFx({
 		request,
 		maxBytes: 1_048_576,
+		handleRequestFn: (incoming) => incoming.arrayBuffer(),
 	}).pipe(Effect.result);
-	if (body._tag === "Failure")
-		return new Response("Invalid webhook body.", {
-			status: body.failure.reason === "limit" ? 413 : 400,
-			headers,
-		});
-	const bytes = yield* Effect.tryPromise(() => body.success.arrayBuffer()).pipe(Effect.result);
 	if (bytes._tag === "Failure")
 		return new Response("Invalid webhook body.", {
-			status: 400,
+			status:
+				bytes.failure instanceof RequestBodyError && bytes.failure.reason === "limit"
+					? 413
+					: 400,
 			headers,
 		});
 	const now = yield* Clock.currentTimeMillis;

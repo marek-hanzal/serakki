@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
-import { readBoundedCloudRequestFx } from "~/application-backend/fx/readBoundedCloudRequestFx";
+import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
+import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import { UserDataFileSigner } from "~/user-data/service/UserDataFileSigner";
 import { redirectUserFileFx } from "~/user-data/fx/redirectUserFileFx";
@@ -35,9 +36,11 @@ export const Route = createFileRoute("/api/my/files")({
 				POST: {
 					handler: async ({ request, context: { user } }) => {
 						const body = await cloudRuntime.runPromise(
-							readBoundedCloudRequestFx({
+							withBoundedCloudRequestFx({
 								request,
 								maxBytes: 131_072,
+								handleRequestFn: (incoming) =>
+									incoming.json().catch(() => undefined),
 							}).pipe(Effect.result),
 							{
 								signal: request.signal,
@@ -45,11 +48,13 @@ export const Route = createFileRoute("/api/my/files")({
 						);
 						if (body._tag === "Failure")
 							return new Response("Invalid file signing metadata.", {
-								status: body.failure.reason === "limit" ? 413 : 400,
+								status:
+									body.failure instanceof RequestBodyError &&
+									body.failure.reason === "limit"
+										? 413
+										: 400,
 							});
-						const input = requestSchema.safeParse(
-							await body.success.json().catch(() => undefined),
-						);
+						const input = requestSchema.safeParse(body.success);
 						if (!input.success)
 							return new Response("Invalid file signing metadata.", {
 								status: 400,

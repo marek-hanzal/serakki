@@ -1,4 +1,9 @@
 import { Effect } from "effect";
+import { createServer, request as createHttpRequestFn } from "node:http";
+import { once } from "node:events";
+import { NodeRequest } from "srvx/node";
+import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
+import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { beforeEach, expect, it, vi } from "vitest";
 
 const boundary = vi.hoisted(() => ({
@@ -53,7 +58,7 @@ it("rejects a declared 17MiB cloud body before pulling or invoking the Start dec
 	expect(boundary.decodeFn).not.toHaveBeenCalled();
 });
 
-it("rejects actual cloud bytes above 16MiB with a dishonest length and cancels before decoding", async () => {
+it("rejects actual cloud bytes above 16MiB with a dishonest length and cancels during decoding", async () => {
 	let pulls = 0;
 	const cancelFn = vi.fn();
 	const body = new ReadableStream<Uint8Array>(
@@ -80,7 +85,7 @@ it("rejects actual cloud bytes above 16MiB with a dishonest length and cancels b
 	expect(response.status).toBe(413);
 	expect(pulls).toBe(3);
 	expect(cancelFn).toHaveBeenCalledOnce();
-	expect(boundary.decodeFn).not.toHaveBeenCalled();
+	expect(boundary.decodeFn).toHaveBeenCalledOnce();
 });
 
 it("passes normal cloud metadata and preserves the native host's independent import admission", async () => {
@@ -151,4 +156,100 @@ it("finishes cloud timing at Response creation without draining a streaming body
 	} finally {
 		output.mockRestore();
 	}
+});
+
+it("preserves chunked metadata and early-response lifetimes through the actual srvx Node adapter", async () => {
+	const server = createServer(async (request, response) => {
+		const result = await app.fetch(
+			new NodeRequest({
+				req: request,
+				res: response,
+			}),
+		);
+		response.writeHead(result.status);
+		response.end(await result.text());
+	});
+	server.listen(0, "127.0.0.1");
+	await once(server, "listening");
+	try {
+		const address = server.address();
+		if (address === null || typeof address === "string")
+			throw new Error("Missing test listener.");
+		boundary.decodeFn.mockResolvedValueOnce(
+			new Response(null, {
+				status: 401,
+			}),
+		);
+		const rejected = await new Promise<number | undefined>((resolve, reject) => {
+			const incoming = createHttpRequestFn(
+				`http://127.0.0.1:${address.port}/_server/reject`,
+				{
+					method: "POST",
+				},
+				(response) => {
+					response.resume();
+					response.once("end", () => resolve(response.statusCode));
+				},
+			);
+			incoming.on("error", reject);
+			incoming.write("first chunk");
+			setTimeout(() => incoming.end("last chunk"), 30);
+		});
+		expect(rejected).toBe(401);
+		const metadata = JSON.stringify({
+			email: "player@example.test",
+			terms: true,
+		});
+		const options = {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			duplex: "half",
+			body: new ReadableStream({
+				start(controller) {
+					controller.enqueue(new TextEncoder().encode(metadata));
+					controller.close();
+				},
+			}),
+		};
+		const response = await fetch(`http://127.0.0.1:${address.port}/_server/register`, options);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({
+			body: metadata,
+		});
+		expect(boundary.decodeFn.mock.calls[1]?.[0].headers.has("content-length")).toBe(false);
+	} finally {
+		server.closeAllConnections();
+		await new Promise<void>((resolve, reject) =>
+			server.close((error) => (error ? reject(error) : resolve())),
+		);
+	}
+});
+
+it("preserves a narrower route's 413 when its limiter cancels the outer body stream", async () => {
+	boundary.decodeFn.mockImplementation(async (request: Request) => {
+		const result = await Effect.runPromise(
+			withBoundedCloudRequestFx({
+				request,
+				maxBytes: 8,
+				handleRequestFn: (incoming) => incoming.json(),
+			}).pipe(Effect.result),
+		);
+		return new Response(null, {
+			status:
+				result._tag === "Failure" &&
+				result.failure instanceof RequestBodyError &&
+				result.failure.reason === "limit"
+					? 413
+					: 200,
+		});
+	});
+	const request = new Request("https://app.example.test/api/my/files", {
+		method: "POST",
+		body: JSON.stringify({
+			metadata: "bigger than the route limit",
+		}),
+	});
+	expect((await app.fetch(request)).status).toBe(413);
 });
