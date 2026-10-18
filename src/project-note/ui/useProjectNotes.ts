@@ -1,12 +1,6 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Effect, Fiber, Option } from "effect";
-import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useEffect, useState } from "react";
 
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { NoteCommandAtoms } from "~/project-note/atom/NoteCommandAtoms";
 import type { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";
@@ -27,77 +21,34 @@ export namespace useProjectNotes {
 
 /** Mounts the canonical project Notes stream and refreshes it after external mutations. */
 export const useProjectNotes = (projectId: string): useProjectNotes.Output => {
-	const project = useAtomValue(EditorProjectAtom(projectId));
-	const replacementEpoch = useAtomValue(EditorProjectReplacementEpochAtom(projectId));
+	const lifecycleAtom = NoteCommandAtoms.lifecycleFn(projectId);
+	const lifecycleResult = useAtomValue(lifecycleAtom);
 	const commandAtom = NoteCommandAtoms.commandFn(projectId);
 	const refreshAtom = NoteCommandAtoms.refreshFn(projectId);
 	const streamAtom = NoteCommandAtoms.streamFn(projectId);
 	const commandResult = useAtomValue(commandAtom);
 	const refreshResult = useAtomValue(refreshAtom);
 	const notes = useAtomValue(streamAtom);
-	const [refreshRequested, setRefreshRequestedFn] = useState(false);
 	const mutateFn = useAtomSet(commandAtom, {
 		mode: "promise",
 	});
-	const resetCommandFn = useAtomSet(commandAtom);
+	const loadFn = useAtomSet(NoteCommandAtoms.loadFn(projectId), {
+		mode: "promise",
+	});
 	const refreshFn = useAtomSet(refreshAtom, {
 		mode: "promise",
 	});
 	const pending = commandResult.waiting || refreshResult.waiting;
 	const runFn = (command: createNoteCommandAtomsFx.Command) => {
 		if (command.action !== "load") return mutateFn(command);
-		resetCommandFn(Atom.Reset);
-		return refreshFn(undefined).then(() => undefined);
+		return loadFn(undefined);
 	};
-
-	useEffect(() => {
-		// Commits can prune links; replacement and remount must reread retained Notes
-		// even when their disk changes did not advance the project revision.
-		setRefreshRequestedFn(true);
-	}, [
-		project?.revision,
-		replacementEpoch,
-	]);
-
-	useEffect(() => {
-		if (pending) return;
-		if (!refreshRequested && (notes !== undefined || !AsyncResult.isInitial(refreshResult)))
-			return;
-		setRefreshRequestedFn(false);
-		void refreshFn(undefined).catch(() => undefined);
-	}, [
-		notes,
-		pending,
-		refreshFn,
-		refreshResult,
-		refreshRequested,
-	]);
-	useEffect(() => {
-		const fiber = RendererRuntime.runFork(
-			Effect.scoped(
-				Effect.gen(function* () {
-					const subscribeProjectChangesFx = Option.getOrUndefined(
-						yield* Effect.serviceOption(EditorProjectHost),
-					)?.subscribeProjectChangesFx;
-					if (subscribeProjectChangesFx === undefined) return;
-					yield* subscribeProjectChangesFx((changedProjectId) => {
-						if (changedProjectId === projectId) setRefreshRequestedFn(true);
-					});
-					yield* Effect.never;
-				}),
-			),
-		);
-		return () => {
-			void RendererRuntime.runPromise(Fiber.interrupt(fiber));
-		};
-	}, [
-		projectId,
-	]);
 
 	const loaded = notes !== undefined;
 	const commandError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(commandResult));
 	const refreshError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(refreshResult));
-	const error = commandError ?? refreshError;
+	const lifecycleError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(lifecycleResult));
+	const error = commandError ?? refreshError ?? lifecycleError;
 	return {
 		...(error === undefined
 			? {}
@@ -105,7 +56,10 @@ export const useProjectNotes = (projectId: string): useProjectNotes.Output => {
 					error,
 				}),
 		loaded,
-		loading: !loaded && (AsyncResult.isInitial(refreshResult) || pending),
+		loading:
+			!loaded &&
+			lifecycleError === undefined &&
+			(AsyncResult.isInitial(refreshResult) || pending),
 		notes: notes ?? [],
 		pending,
 		runFn,

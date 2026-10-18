@@ -348,6 +348,51 @@ describe("EditorNotes", () => {
 		expect(container.textContent).not.toContain("Notes could not be loaded.");
 	});
 
+	it("clears a failed initial read when a later host invalidation succeeds", async () => {
+		state.listFailures = 1;
+		const container = await renderNotes();
+		expect(container.textContent).toContain("Notes could not be loaded.");
+		await act(async () => projectChangedFn?.("project-one"));
+		expect(container.textContent).toContain("Existing note");
+		expect(container.textContent).not.toContain("Notes could not be loaded.");
+	});
+
+	it("offers Retry after a failed change subscription and restores both loading and invalidation", async () => {
+		let attempts = 0;
+		Object.defineProperty(window, "serakki", {
+			configurable: true,
+			value: {
+				editor: {
+					onProjectChangedFn: (listenerFn: (projectId: string) => void) => {
+						if (attempts++ === 0) throw new Error("Subscription unavailable");
+						projectChangedFn = listenerFn;
+						return () => {
+							projectChangedFn = undefined;
+						};
+					},
+				},
+			},
+		});
+		const container = await renderNotes();
+		expect(container.textContent).not.toContain("Loading notes…");
+		await click(
+			[
+				...container.querySelectorAll("button"),
+			].find((button) => button.textContent === "Retry loading notes") ?? null,
+		);
+		expect(container.textContent).toContain("Existing note");
+		expect(attempts).toBe(2);
+		state.notes = [
+			{
+				...state.notes[0],
+				content: "Invalidation restored",
+				updatedAtMs: 2,
+			},
+		];
+		await act(async () => projectChangedFn?.("project-one"));
+		expect(container.textContent).toContain("Invalidation restored");
+	});
+
 	it.each([
 		false,
 		true,

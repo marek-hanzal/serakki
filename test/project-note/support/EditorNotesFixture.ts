@@ -52,6 +52,9 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
+import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
+import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 export const routeParamFn = (params: unknown, key: string): string => {
 	if (typeof params !== "object" || params === null) throw new Error("Missing route params.");
@@ -213,10 +216,16 @@ const repository: Pick<
 export const EditorNotesTestCommandAtoms = Effect.runSync(
 	createNoteCommandAtomsFx(
 		Atom.runtime(
-			Layer.succeed(ProjectRepository, {
-				...UnavailableEditorProjectRepository,
-				...repository,
-			}),
+			Layer.mergeAll(
+				Layer.succeed(ProjectRepository, {
+					...UnavailableEditorProjectRepository,
+					...repository,
+				}),
+				Layer.effect(
+					EditorProjectHost,
+					createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
+				),
+			),
 		),
 	),
 );
