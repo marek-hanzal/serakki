@@ -5,8 +5,8 @@ import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerProtocol";
 import { projectFn } from "../../fx/createProjectGraphFx.test/fixtures";
 
-vi.mock("~/graph/worker/projectGraph.worker.ts?worker", () => ({
-	default: vi.fn(),
+vi.mock("~/graph/worker/projectGraph.worker.ts?worker&url", () => ({
+	default: "https://cdn.example/graph.worker.js",
 }));
 export const project = {
 	...projectFn([]),

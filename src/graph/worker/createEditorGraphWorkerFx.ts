@@ -1,6 +1,6 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { Effect } from "effect";
-import ProjectGraphWorker from "~/graph/worker/projectGraph.worker.ts?worker";
+import projectGraphWorkerUrl from "~/graph/worker/projectGraph.worker.ts?worker&url";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
@@ -20,9 +20,10 @@ export interface EditorGraphWorker {
 
 /** Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not. */
 export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(function* (
-	spawnFn: () => Worker = () => new ProjectGraphWorker(),
+	spawnFn?: () => Worker,
 ) {
 	let worker: Worker | undefined;
+	let bootstrapUrl: string | undefined;
 	let nextRequestId = 0;
 	let failure: string | undefined;
 	const pending = new Map<
@@ -55,7 +56,24 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 	};
 	const spawnWorkerFx = Effect.try({
 		try: () => {
-			const target = spawnFn();
+			let target: Worker;
+			if (spawnFn !== undefined) target = spawnFn();
+			else {
+				// A same-origin module can import the CDN entry; Worker cannot start there directly.
+				bootstrapUrl ??= URL.createObjectURL(
+					new Blob(
+						[
+							`import ${JSON.stringify(new URL(projectGraphWorkerUrl, import.meta.url).href)};`,
+						],
+						{
+							type: "text/javascript",
+						},
+					),
+				);
+				target = new Worker(bootstrapUrl, {
+					type: "module",
+				});
+			}
 			target.addEventListener("message", onMessageFn);
 			target.addEventListener("error", onErrorFn);
 			target.addEventListener("messageerror", onMessageErrorFn);
@@ -71,6 +89,7 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 		Effect.sync(() => {
 			failAllFn("Graph worker session closed.");
 			if (worker !== undefined) retireWorkerFn(worker);
+			if (bootstrapUrl !== undefined) URL.revokeObjectURL(bootstrapUrl);
 		}),
 	);
 	yield* spawnWorkerFx;

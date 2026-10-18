@@ -129,7 +129,7 @@ The Editor provider keeps one scoped worker owner for the route and a lazy publi
 
 MCP's server factory checks the native repository's `readProjectSnapshotFx` under its short admission semaphore. An opaque native-only token identifies an accepted internal Project object, not a disk revision or caller object. Unchanged reads return only the token without cloning config; a changed publication returns a detached Project and is explicitly admitted to the graph. Writes, Refresh and project switches therefore cannot reuse stale content, including same-marker replacements. Notes-only changes leave Project content unchanged. The semaphore covers admission, not traversal; concurrent queries retain their own readers. The factory retains only the last publication, and missing/closed context is checked before serving it. Ordinary Project reads, renderer IPC, mutation validation and Save/CAS are unchanged.
 
-Editor worker creation, lazy publication and view queries execute through the renderer process root. The route still owns the worker and publication scopes; each view owns its query AbortSignal.
+Editor worker creation, lazy publication and view queries execute through the renderer process root. Browser startup owns a same-origin Blob module that imports the emitted CDN entry; its URL survives worker generation replacement and is revoked after the route's worker is terminated. The route still owns the worker and publication scopes; each view owns its query AbortSignal.
 
 ## Design audits
 

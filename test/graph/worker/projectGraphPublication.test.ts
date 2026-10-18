@@ -8,8 +8,8 @@ import { projectFn } from "../fx/createProjectGraphFx.test/fixtures";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { buildGraphWorkerFn } from "./projectGraph.worker.test/buildGraphWorker";
 
-vi.mock("~/graph/worker/projectGraph.worker.ts?worker", () => ({
-	default: vi.fn(),
+vi.mock("~/graph/worker/projectGraph.worker.ts?worker&url", () => ({
+	default: "https://cdn.example/graph.worker.js",
 }));
 
 /** Only transport and a scheduling gate around the real clone are test-owned. */

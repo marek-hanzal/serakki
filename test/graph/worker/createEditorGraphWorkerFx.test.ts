@@ -1,7 +1,61 @@
-import { Effect } from "effect";
+import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { harnessFn, publishFn, project, resultFn } from "./createEditorGraphWorkerFx.test/fixtures";
+import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
+
+it("starts the CDN graph through an owned module URL and retires the worker before revoking it", async () => {
+	const lifetime: string[] = [];
+	const spawned: {
+		url: string | URL;
+		options?: WorkerOptions;
+	}[] = [];
+	const createUrl = vi
+		.spyOn(URL, "createObjectURL")
+		.mockReturnValue("blob:https://app.example/graph");
+	vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {
+		lifetime.push("revoke");
+	});
+	class BrowserWorker extends EventTarget {
+		constructor(url: string | URL, options?: WorkerOptions) {
+			super();
+			spawned.push({
+				url,
+				options,
+			});
+		}
+		terminate() {
+			lifetime.push("terminate");
+		}
+	}
+	vi.stubGlobal("Worker", BrowserWorker);
+	const scope = Scope.makeUnsafe();
+	try {
+		await Effect.runPromise(
+			createEditorGraphWorkerFx().pipe(Effect.provideService(Scope.Scope, scope)),
+		);
+		expect(spawned).toEqual([
+			{
+				url: "blob:https://app.example/graph",
+				options: {
+					type: "module",
+				},
+			},
+		]);
+		const script = createUrl.mock.calls[0]?.[0];
+		if (!(script instanceof Blob)) throw new Error("Expected an owned worker bootstrap.");
+		expect(await script.text()).toBe('import "https://cdn.example/graph.worker.js";');
+		expect(lifetime).toEqual([]);
+	} finally {
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	}
+	expect(lifetime).toEqual([
+		"terminate",
+		"revoke",
+	]);
+});
 
 it("multiplexes out-of-order replies and cancels only the superseded request", async () => {
 	const harness = await harnessFn();
