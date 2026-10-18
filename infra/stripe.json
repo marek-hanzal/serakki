@@ -16,7 +16,11 @@
 				"type": "public",
 				"kind": "application",
 				"pack": "serakki-mini"
-			}
+			},
+			"features": [
+				"mini",
+				"desktop-mini"
+			]
 		},
 		"serakki": {
 			"name": "Serakki",
@@ -43,7 +47,29 @@
 				"type": "premium",
 				"kind": "application",
 				"pack": "serakki"
-			}
+			},
+			"features": [
+				"serakki",
+				"studio",
+				"desktop-serakki"
+			]
+		}
+	},
+	"features": {
+		"mini": {
+			"name": "Serakki Mini"
+		},
+		"serakki": {
+			"name": "Serakki"
+		},
+		"studio": {
+			"name": "Studio"
+		},
+		"desktop-mini": {
+			"name": "Serakki Mini desktop downloads"
+		},
+		"desktop-serakki": {
+			"name": "Serakki desktop downloads"
 		}
 	}
 }

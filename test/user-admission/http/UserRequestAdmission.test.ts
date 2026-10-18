@@ -72,7 +72,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 								);
 								const licensesRequestFn = () =>
 									fixture.invokeFn(
-										fixture.stripe.stripeLicensesFn,
+										fixture.stripe.readEntitlementsFn,
 										undefined,
 										fixture.requestFn("GET"),
 									);

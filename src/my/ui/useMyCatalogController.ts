@@ -1,4 +1,7 @@
-import { useAtomRefresh, useAtomSuspense } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
+import * as Atom from "effect/reactivity/Atom";
+import { useContext, useMemo } from "react";
+import { useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useState } from "react";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
@@ -35,6 +38,8 @@ export namespace useMyCatalogController {
 			>
 		>;
 		readonly onChannelChangeFn: (channel: PackCatalogSchema.Type["channel"]) => void;
+		readonly refreshing: boolean;
+		readonly refreshFailed: boolean;
 		readonly retryFn: () => void;
 	}
 }
@@ -46,19 +51,30 @@ export const useMyCatalogController = ({
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
 	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>(initialChannel);
 	const atom = MyCatalogAtom(catalog);
-	const refreshFn = useAtomRefresh(atom);
+	const registry = useContext(RegistryContext);
+	const refreshAtom = useMemo(
+		() =>
+			Atom.fn((_: void) =>
+				catalog.refreshFx.pipe(Effect.ensuring(Effect.sync(() => registry.refresh(atom)))),
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			catalog,
+			registry,
+			atom,
+		],
+	);
+	const [refreshResult, refreshFn] = useAtom(refreshAtom);
 	const result = useAtomSuspense(atom, {
 		includeFailure: true,
 	});
 	if (result._tag === "Failure") throw result.cause;
-	const { sources, products: offers, licenses: purchases } = result.value;
+	const { sources, products: offers, entitlements: purchases } = result.value;
 	const commerce = offers._tag === "Success" ? "ready" : "error";
 	const ownership = purchases._tag === "Success" ? "ready" : "error";
 	const products = offers._tag === "Success" ? offers.success : [];
-	const licenses = purchases._tag === "Success" ? purchases.success : [];
+	const entitlements = purchases._tag === "Success" ? purchases.success : [];
 	const retryFn = () => {
-		Effect.runSync(catalog.invalidateFx);
-		refreshFn();
+		if (!registry.get(refreshAtom).waiting) refreshFn();
 	};
 
 	const packs = sources.flatMap((source) =>
@@ -81,11 +97,15 @@ export const useMyCatalogController = ({
 						pack: packs.find((pack) => pack.projectId === product.pack),
 						owned:
 							ownership === "ready"
-								? licenses.some((license) => license.product === product.id)
+								? entitlements.some(
+										(entitlement) => entitlement.product === product.id,
+									)
 								: undefined,
 					}));
 	const errors = sources.filter((source) => source.status === "error");
 	return {
+		refreshing: refreshResult.waiting,
+		refreshFailed: refreshResult._tag === "Failure" && !refreshResult.waiting,
 		games,
 		commerce,
 		ownership,

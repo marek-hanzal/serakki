@@ -1,5 +1,10 @@
 import { createHmac } from "node:crypto";
-import { itemFn, productFn, sessionFn } from "../../fx/createStripeCatalogFx.test/fixture";
+import {
+	featureFn,
+	itemFn,
+	productFn,
+	sessionFn,
+} from "../../fx/createStripeEntitlementSourceFx.test/fixture";
 
 export const mini = {
 	id: "prod_mini",
@@ -122,6 +127,15 @@ export const createMiniStripeFixtureFn = () => {
 								}),
 							]
 						: [],
+			});
+		if (url.pathname === "/v1/products/prod_mini/features")
+			return Response.json({
+				object: "list",
+				has_more: false,
+				data: [
+					featureFn("mini"),
+					featureFn("desktop-mini"),
+				],
 			});
 		if (url.pathname === "/v1/products")
 			return Response.json({

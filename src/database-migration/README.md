@@ -1,14 +1,13 @@
 # Hosted SQL migrations
 
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
-registry. The pre-release baseline contains three migrations, `0001-user-terms` through
-`0003-stripe`, for Terms acceptance, request admission and billing
-identity. Projects, resources, saves, preferences and incidents live in private
-account-scoped S3 storage. `0004-stripe-license` is an additive migration over that
-baseline and preserves existing accounts and Customer bindings. Product definitions
-and purchase evidence belong to Stripe; PostgreSQL contains no product catalogue.
-The prepared Stripe synchronizer writes processing history under the Customer row
-lock; no HTTP entrypoint invokes it and ordinary ownership reads still use Stripe.
+registry. The pre-release baseline contains `0001-user-terms` through
+`0004-entitlement` for Terms acceptance, request admission, billing identity and the
+current Product/entitlement projection. Projects, resources, saves, preferences and incidents
+live in private account-scoped S3 storage. Product definitions and purchase evidence
+belong to Stripe; PostgreSQL contains no product catalogue. The shared synchronizer
+replaces the Customer's Product/entitlement set under the Customer row lock. Webhooks
+and authenticated manual Refresh invoke it; ordinary entitlement reads use SQL.
 
 A fresh database receives the Better Auth schema and then this baseline. Existing
 databases must be aligned explicitly before running a rewritten pre-release
@@ -37,7 +36,8 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `user_terms` | First verified Welcome settlement time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
-| `stripe_license` | Recorded Customer/Product outcomes; prepared synchronization is not connected to HTTP |
+| `product` | Current observed native Products per exact Auth account/Stripe Customer pair |
+| `entitlement` | Current granted Feature keys, bound to the exact parent Product |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Stripe Customer IDs are ordinary text. These rows contain account and admission
@@ -68,20 +68,25 @@ contains admission metadata only, never project or save payloads.
 
 `0003-stripe` adds `stripe(user, customer)`. The native Auth UUID primary key admits
 at most one Customer per account; the unique, non-null text `customer` prevents
-sharing a Stripe Customer across accounts. Auth deletion cascades only the local
-association; it does not delete anything in Stripe. An account can exist without
+sharing a Stripe Customer across accounts. The unique `(user, customer)` pair is the
+FK target for observed Products. Auth deletion cascades local Products and grants;
+it does not delete anything in Stripe. An account can exist without
 this row. Verified registration ensures the Customer after its Terms and role
 transaction settles. The association belongs only here, without a reverse user
 ID in Stripe Customer metadata or changes to the Auth user shape.
 
-`0004-stripe-license` adds `stripe_license(customer, product, license, at, state)`.
-All fields are required. `license` additionally rejects blank values and has no
-default; unknown codes and explicit diagnostic placeholders are valid data.
-`state` accepts only `active`, `hold` or `inactive`. The composite primary key
-`(customer, product, at)` retains history; PostgreSQL supplies the insertion time
-through `clock_timestamp()`. Customer deletion cascades its history through the
-existing `stripe.customer` foreign key. No catalogue foreign key, event payload,
-snapshot payload, data rewrite or backfill is introduced.
+`0004-entitlement` adds `product(user, customer, id, code)` and
+`entitlement(user, customer, product, feature)`. All fields are required. Product
+codes and Feature keys reject blank values; missing native product codes use
+explicit `unknown`. Products reference no public catalogue. The parent key
+`(user, customer, id)` and child key `(user, customer, product, feature)` retain
+current data only. Composite FKs enforce `product(user, customer) → stripe(user,
+customer)` and `entitlement(user, customer, product) → product(user, customer, id)`.
+Both cascade deletes. Customer indexes support synchronization and direct lookup;
+primary-key prefixes support Auth-user reads. Unknown and currently ungranted
+Products remain parents with no children. State, timestamps and history are absent.
+Reset old development schemas before deploying this rewritten pre-release baseline;
+no compatibility reader, data rewrite or backfill is supplied.
 
 After deploying the migrations and completing ordinary account setup, assign
 your own `root` membership manually using its verified Auth UUID:

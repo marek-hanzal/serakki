@@ -36,7 +36,7 @@ returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$proj
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game
-cards use plain credential-free CDN fetch; only licenses use the account-bound
+cards use plain credential-free CDN fetch; only entitlements use the account-bound
 fetch capability; Mini Checkout uses that same account-bound transport. Native Effect caching shares pending reads and retains successful
 products and pack sources for five minutes, ownership for thirty seconds. Failed
 or interrupted reads are not retained. Scope retirement interrupts producers and
@@ -45,23 +45,24 @@ invalidates cached values; the cache never enters SSR or serialized route data.
 [`useMyCatalogController`](ui/useMyCatalogController.ts) uses a shared native
 Effect Atom keyed by that exact capability. Atom/AsyncResult and Suspense own async
 presentation; the controller selects the visible channel and joins offers to
-published packs. Refresh invalidates successful cached values and refreshes the
-mounted read, cancelling its obsolete waiter. Last-waiter cancellation interrupts
+published packs. Refresh first reconciles current entitlements through the shared Stripe synchronizer,
+then invalidates successful cached values and refreshes the mounted SQL/CDN read.
+A failed reconciliation remains visible and preserves the previous SQL snapshot. Last-waiter cancellation interrupts
 the shared Effect read. There is no generic query client or query-options layer.
 
 Terraform publishes applied Stripe offers to CDN `catalog/stripe.json`; the
 manual game-catalog refresh publishes `catalog/games.json` at each source root.
 These static projections supply products, versions and covers using exact pack
-identity and channel. Personal purchase ownership remains live through the API. Products remain visible without
+identity and channel. Personal ownership reads the current account-scoped SQL entitlement snapshot through the API. Products remain visible without
 published content; storage alone never creates a public or premium offer.
 Community discovery preserves exact source provenance. Expected provider/source
 failures remain independent, retain other available data, and never become empty
 ownership evidence. The Free tab offers Mini through hosted Checkout with an
 explicit EUR/USD choice. The scoped command owns pending/error presentation,
 prevents same-tick resubmission and suppresses navigation after retirement.
-Checkout-return route admission invalidates both completed projections and the
-exact document's [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself
-proves no payment. This projection grants no Game, Studio or media access.
+Completed Checkout returns reconcile before their SQL reread to cover webhook latency.
+Cancelled returns only invalidate presentation. Both refresh the exact document's
+[`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand

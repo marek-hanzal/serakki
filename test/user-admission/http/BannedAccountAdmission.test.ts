@@ -71,7 +71,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Banned account admissio
 							const responses = [
 								await invokeServerRouteTestFn(Route, requestFn()),
 								await fixture.invokeFn(
-									fixture.stripe.stripeLicensesFn,
+									fixture.stripe.readEntitlementsFn,
 									undefined,
 									fixture.requestFn("GET"),
 								),

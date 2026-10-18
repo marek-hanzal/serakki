@@ -22,7 +22,7 @@ deployment on successful execution. [`ARCHITECTURE.md`](../ARCHITECTURE.md) owns
 | [`app/publication.tf`](app/publication.tf) | Admitted static file sets, receipt/metadata/HTML dependency barriers, native Bunny purge actions and filtered project cleanup. |
 | [`app/mail.tf`](app/mail.tf), [`app/auth.tf`](app/auth.tf) | Resend registration, returned DNS, verification, restricted sending key and Auth signing secret. |
 | [`app/database.tf`](app/database.tf), [`app/functions.tf`](app/functions.tf), [`app/migration.tf`](app/migration.tf) | Database, self-hosted Better Auth API deployment/domain and migration ordering. |
-| [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources for `serakki-mini`, `serakki` and `studio`. |
+| [`stripe.json`](stripe.json), [`app/stripe.tf`](app/stripe.tf) | Product declarations and workspace-specific Stripe resources and native Feature attachments for `serakki-mini` and `serakki`. |
 | [`provider/neon.json`](provider/neon.json), [`provider/resend.json`](provider/resend.json), [`provider/script.json`](provider/script.json), [`provider/s3sync.json`](provider/s3sync.json) | Custom provider release tags, source commits, versions and binary SHA-256 pins. |
 | [`secrets.example.json`](secrets.example.json), `secrets.<workspace>.enc.json` | Credential names and each workspace's complete independent ciphertext; its SOPS metadata records the recipient derived from that workspace's private age identity. Secret values belong only in SOPS ciphertext/private state. |
 
@@ -124,9 +124,9 @@ per license. Cloud Game uses that key to issue one-hour read grants for the
 exact acquired project directory; path-based tokens survive relative image and
 audio URL resolution. The browser receives canonical media URLs with a separate expiring directory grant. Its account-document media capability renews that grant on demand through the authenticated API; warm media loads and playback call Bunny directly. Public Hub
 cards and immutable published packs retain their ordinary URLs.
-Permanent application/content ownership is read directly from Stripe. SQL stores
-the account-to-Customer association and additive processed license history;
-live ownership reads do not consume that history yet.
+Stripe owns purchase truth and native Feature attachments. SQL stores the
+account-to-Customer association and current entitlement snapshot; ordinary reads
+use SQL, while webhook/manual synchronization rereads Stripe and atomically replaces it.
 The pinned [Bunny provider](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone.md)
 already exposes the needed settings and sensitive key;
 its [edge rule resource](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md)
@@ -387,22 +387,32 @@ only the selected applied Coupon's ID/name/percentage (or `discount: null`), and
 publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exact
 purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`
 is generated from applied Product, Price and Coupon attributes without passing Stripe credentials into the
-web compiler. Personal licenses still read completed, non-refunded purchases
-live through the [Stripe owner](../src/stripe/README.md). Checkout creation must use
+web compiler. Personal entitlements read SQL; the
+[Stripe owner](../src/stripe/README.md) reconciles complete current purchase evidence. Checkout creation must use
 the selected server-trusted Coupon automatically when paid purchases are enabled.
 The first Checkout accepts only Mini with an explicit zero Price and no Coupon;
 callers cannot supply a Customer, Price or Coupon. Terraform supplies the same
 applied catalogue to the Function as `SERAKKI_STRIPE_OFFERS` independently of CDN
 freshness. `stripe_webhook_endpoint.licenses` owns the workspace API URL,
-`2026-09-30.endive` version and three Checkout settlement events. Its native
+`2026-09-30.endive` version and Checkout settlement, refund and dispute events. Its
 sensitive secret enters only `STRIPE_WEBHOOK_SECRET` in the Function runtime.
 The route verifies raw-body HMAC before selecting an existing Customer, then runs
-the shared locked refresh. It acknowledges only after commit and returns 503 on
-refresh failure. SQL contains the Customer binding and additive `stripe_license`
-history prepared by `0004-stripe-license`; live ownership reads do not use that
-history yet. Refund/dispute event subscriptions and paid Checkout remain later
-phases. There is
-no SQL product catalogue.
+the shared locked refresh. It acknowledges after commit and returns 503 on failure.
+SQL stores current `product(user, customer, id, code)` parents and
+`entitlement(user, customer, product, feature)` grants from `0004-entitlement`.
+Composite FKs enforce exact account/Customer and parent identities; state, history
+and timestamps are absent. The rewritten
+pre-release baseline requires resetting old dev schemas; no compatibility or data
+backfill is supplied. Paid Checkout remains a later phase. No SQL product catalogue
+is stored.
+
+`stripe_entitlements_feature.access` declares native Feature lookup keys and
+`stripe_product_feature.access` attaches them to applied Products. Mini has `mini`
+and `desktop-mini`; Serakki has `serakki`, `studio` and `desktop-serakki`. Each
+desktop grant covers only its own edition. Attachments settle before
+Function deployment. Native Active Entitlements require subscriptions and are not
+used: one-time purchase evidence and Product Features determine our local rows.
+Changes to assignments take effect on the next webhook/manual synchronization.
 
 Both application Products declare `tax_code: txcd_10201000`, the native category
 for downloaded games with permanent rights. This satisfies Managed Payments
@@ -678,8 +688,8 @@ invocation cannot appear in these app logs. `auth.session` covers live identity
 verification; `database.request-budget` measures the separate SQL admission.
 `database.stripe-customer` measures the account's SQL Customer lookup separately.
 Public product and Hub pack snapshots are CDN reads and produce no Neon
-invocation or Auth/SQL admission. `stripe.licenses` and `stripe.customer` include their
-complete live provider operation, including pagination or existing Customer
+invocation or Auth/SQL admission. `database.entitlements` measures the SQL snapshot read. `stripe.entitlement-sync`
+and `stripe.customer` include their complete live provider operation, including pagination or existing Customer
 retry/settlement.
 `stripe.http` covers each Stripe GET through JSON-body settlement; its route is a
 fixed endpoint class without resource IDs or query values. Count these records to

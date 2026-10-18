@@ -7,13 +7,19 @@ import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyCatalogAtom } from "~/my/atom/MyCatalogAtom";
-import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
+import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 
 const rpc = vi.hoisted(() => ({
-	licensesFn: vi.fn<() => Promise<LicenseSchema.Type[]>>(),
+	entitlementsFn: vi.fn<() => Promise<EntitlementSchema.Type[]>>(),
+	syncFn: vi.fn<
+		() => Promise<{
+			refreshed: true;
+		}>
+	>(),
 }));
-vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
-	stripeLicensesFn: rpc.licensesFn,
+vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+	syncEntitlementsFn: rpc.syncFn,
+	readEntitlementsFn: rpc.entitlementsFn,
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
@@ -27,7 +33,7 @@ vi.mock("~/site-home/ui/Home", () => ({
 	Home: () => null,
 }));
 
-it("invalidates retained ownership and its mounted Atom on either Checkout return without treating the marker as purchase evidence", async () => {
+it("reconciles completed Checkout before its SQL reread even when the webhook is delayed, while cancellation only invalidates presentation", async () => {
 	const scope = Scope.makeUnsafe();
 	const registry = AtomRegistry.make();
 	const catalog = Effect.runSync(
@@ -47,7 +53,7 @@ it("invalidates retained ownership and its mounted Atom on either Checkout retur
 	const atom = MyCatalogAtom(catalog);
 	const unmountFn = registry.mount(atom);
 	try {
-		rpc.licensesFn.mockReset().mockResolvedValue([]);
+		rpc.entitlementsFn.mockReset().mockResolvedValue([]);
 		await Effect.runPromise(catalog.readFx);
 		await new Promise((resolveFn) => setTimeout(resolveFn, 0));
 		const cached = registry.get(atom);
@@ -71,18 +77,53 @@ it("invalidates retained ownership and its mounted Atom on either Checkout retur
 					],
 				}),
 			});
-			const calls = rpc.licensesFn.mock.calls.length;
-			await router.load();
+			rpc.entitlementsFn.mockResolvedValue([]);
+			rpc.syncFn.mockReset();
+			const expected: EntitlementSchema.Type[] =
+				checkout === "complete"
+					? [
+							{
+								product: "prod_mini",
+								code: "serakki-mini",
+								feature: "mini",
+							},
+						]
+					: [];
+			let releaseFn = () => {};
+			let startedFn = () => {};
+			const started = new Promise<void>((resolveFn) => {
+				startedFn = resolveFn;
+			});
+			const pending = new Promise<void>((resolveFn) => {
+				releaseFn = resolveFn;
+			});
+			rpc.syncFn.mockImplementation(async () => {
+				startedFn();
+				await pending;
+				rpc.entitlementsFn.mockResolvedValue(expected);
+				return {
+					refreshed: true,
+				};
+			});
+			const calls = rpc.entitlementsFn.mock.calls.length;
+			const loading = router.load();
+			if (checkout === "complete") {
+				await started;
+				expect(rpc.entitlementsFn.mock.calls).toHaveLength(calls);
+				releaseFn();
+			}
+			await loading;
+			expect(rpc.syncFn).toHaveBeenCalledTimes(checkout === "complete" ? 1 : 0);
 			await Effect.runPromise(catalog.readFx);
 			await new Promise((resolveFn) => setTimeout(resolveFn, 0));
 			expect(router.state.matches.at(-1)?.status).toBe("success");
-			expect(rpc.licensesFn.mock.calls.length).toBeGreaterThan(calls);
+			expect(rpc.entitlementsFn.mock.calls.length).toBeGreaterThan(calls);
 			const current = registry.get(atom);
 			expect(current).not.toBe(cached);
 			if (current._tag !== "Success") throw new Error("Catalogue did not settle.");
-			expect(current.value.licenses).toMatchObject({
+			expect(current.value.entitlements).toMatchObject({
 				_tag: "Success",
-				success: [],
+				success: expected,
 			});
 		}
 	} finally {

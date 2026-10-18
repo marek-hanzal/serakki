@@ -6,6 +6,10 @@ export const StripeMigration: Migration = {
 			.createTable("stripe")
 			.addColumn("user", "uuid", (column) => column.primaryKey())
 			.addColumn("customer", "text", (column) => column.notNull().unique())
+			.addUniqueConstraint("stripe_[user,customer]_key", [
+				"user",
+				"customer",
+			])
 			.addForeignKeyConstraint(
 				"stripe_[user]_fk",
 				[

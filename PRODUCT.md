@@ -31,6 +31,19 @@ Owning Serakki provides:
 Studio is the product name for the authoring tools. DLC is additional game
 content; paid DLC is purchased separately from Serakki.
 
+## Features
+
+Native Stripe Product Features express the included capabilities. Mini provides
+`mini` and `desktop-mini`; Serakki provides `serakki`, `studio` and
+`desktop-serakki`. Each desktop Feature grants downloads of its own edition and
+is included by default. Studio is not sold separately.
+One-time purchases produce our current per-account entitlements from these native
+attachments. Open and won disputes retain access; a final lost dispute or any refund invalidates
+that purchase. Only currently granted Features are stored as entitlements. Another valid source may
+still grant the same Feature. This model does not require subscriptions.
+These are product rights; full runtime capability enforcement remains separate
+from the current Hub ownership presentation.
+
 ## Prices
 
 Prices are fixed independently in EUR and USD. All purchases of an edition grant

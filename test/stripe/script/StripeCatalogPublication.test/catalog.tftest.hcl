@@ -1,10 +1,33 @@
 mock_provider "stripe" {
+  mock_resource "stripe_entitlements_feature" {
+    defaults = { active = true }
+  }
   mock_resource "stripe_product" {
     defaults = { id = "prod_applied" }
   }
   mock_resource "stripe_webhook_endpoint" {
     defaults = { id = "we_fixture", secret = "whsec_fixture_private", status = "enabled", livemode = false }
   }
+}
+override_resource {
+  target = stripe_entitlements_feature.access["mini"]
+  values = { id = "feat_mini" }
+}
+override_resource {
+  target = stripe_entitlements_feature.access["serakki"]
+  values = { id = "feat_serakki" }
+}
+override_resource {
+  target = stripe_entitlements_feature.access["studio"]
+  values = { id = "feat_studio" }
+}
+override_resource {
+  target = stripe_entitlements_feature.access["desktop-mini"]
+  values = { id = "feat_desktop_mini" }
+}
+override_resource {
+  target = stripe_entitlements_feature.access["desktop-serakki"]
+  values = { id = "feat_desktop_serakki" }
 }
 override_resource {
   target = stripe_product.license["serakki"]
@@ -80,12 +103,14 @@ run "checkout_webhook_admission" {
       stripe_webhook_endpoint.licenses.url == "https://api.invalid/api/stripe/webhook" &&
       stripe_webhook_endpoint.licenses.api_version == "2026-09-30.endive" &&
       toset(stripe_webhook_endpoint.licenses.enabled_events) == toset([
-        "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed"
+        "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
+        "charge.refunded", "refund.created", "refund.updated", "refund.failed",
+        "charge.dispute.created", "charge.dispute.updated", "charge.dispute.closed", "charge.dispute.funds_reinstated", "charge.dispute.funds_withdrawn"
       ]) &&
       stripe_webhook_endpoint.licenses.metadata.environment == "dev" &&
       issensitive(stripe_webhook_endpoint.licenses.secret)
     )
-    error_message = "The workspace webhook must preserve the native sensitive secret and subscribe only to first-phase Checkout settlement events."
+    error_message = "The workspace webhook must preserve the native sensitive secret and subscribe to Checkout, refund and dispute settlement nudges."
   }
 }
 
@@ -171,5 +196,19 @@ run "premium_catalog_admission" {
   assert {
     condition     = bunnynet_pullzone.public["premium"].token_auth_enabled && bunnynet_pullzone.public["my"].token_auth_enabled
     error_message = "Premium and user storage must continue requiring tokens by default."
+  }
+}
+
+run "native_feature_assignments" {
+  command = apply
+  plan_options { target = [stripe_product_feature.access] }
+  assert {
+    condition = length(stripe_entitlements_feature.access) == 5 && toset(keys(stripe_product_feature.access)) == toset([
+      "serakki-mini/mini", "serakki-mini/desktop-mini",
+      "serakki/serakki", "serakki/studio", "serakki/desktop-serakki"
+      ]) && alltrue([
+      for key, assignment in stripe_product_feature.access : assignment.product == stripe_product.license[local.stripe_product_features[key].code].id && assignment.entitlement_feature == stripe_entitlements_feature.access[local.stripe_product_features[key].feature].id
+    ])
+    error_message = "Each edition must receive only its own desktop Feature with exact native Product assignments."
   }
 }

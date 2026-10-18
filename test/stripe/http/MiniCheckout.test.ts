@@ -99,7 +99,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 					});
 					expect(
 						yield* Effect.tryPromise(() =>
-							database.selectFrom("stripe_license").selectAll().execute(),
+							database.selectFrom("entitlement").selectAll().execute(),
 						),
 					).toEqual([]);
 					const forged = yield* Effect.promise(() =>
@@ -176,44 +176,54 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 					expect((yield* Effect.promise(() => hookFn())).status).toBe(200);
 					const rowsFn = () =>
 						database
-							.selectFrom("stripe_license")
+							.selectFrom("entitlement")
 							.select([
-								"customer",
+								"user",
 								"product",
-								"license",
-								"state",
+								"customer",
+								"feature",
 							])
-							.orderBy("at")
+							.orderBy("feature")
 							.execute();
 					expect(yield* Effect.tryPromise(rowsFn)).toEqual([
 						{
-							customer: "cus_owner",
+							user,
 							product: "prod_mini",
-							license: "serakki-mini",
-							state: "active",
+							customer: "cus_owner",
+							feature: "desktop-mini",
+						},
+						{
+							user,
+							product: "prod_mini",
+							customer: "cus_owner",
+							feature: "mini",
 						},
 					]);
 					expect((yield* Effect.promise(() => hookFn())).status).toBe(200);
 					expect(yield* Effect.tryPromise(rowsFn)).toHaveLength(2);
 					const owned = yield* Effect.promise(() =>
 						fixture.invokeFn(
-							fixture.stripe.stripeLicensesFn,
+							fixture.stripe.readEntitlementsFn,
 							undefined,
 							fixture.requestFn("GET"),
 						),
 					);
 					expect(yield* Effect.promise(() => owned.json())).toEqual([
 						{
-							license: "serakki-mini",
 							product: "prod_mini",
-							purchase: "cs_mini",
-							pack: "serakki-mini",
+							code: "serakki-mini",
+							feature: "desktop-mini",
+						},
+						{
+							product: "prod_mini",
+							code: "serakki-mini",
+							feature: "mini",
 						},
 					]);
 					fixture.state.user = other;
 					const foreign = yield* Effect.promise(() =>
 						fixture.invokeFn(
-							fixture.stripe.stripeLicensesFn,
+							fixture.stripe.readEntitlementsFn,
 							undefined,
 							fixture.requestFn("GET"),
 						),
@@ -229,9 +239,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 					expect(yield* Effect.tryPromise(rowsFn)).toHaveLength(2);
 					provider.state.failed = false;
 					provider.state.completed = false;
-					// An older completion nudge arriving late observes today's missing purchase and records inactive.
+					// An older completion nudge arriving late observes today's missing purchase and clears the current snapshot.
 					expect((yield* Effect.promise(() => hookFn())).status).toBe(200);
-					expect((yield* Effect.tryPromise(rowsFn)).at(-1)?.state).toBe("inactive");
+					expect(yield* Effect.tryPromise(rowsFn)).toEqual([]);
 					expect(
 						(yield* Effect.promise(() =>
 							invokeServerRouteTestFn(

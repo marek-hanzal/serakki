@@ -9,7 +9,11 @@ variable "stripe" {
 }
 
 locals {
-  stripe_products   = jsondecode(file("${path.module}/../stripe.json")).products
+  stripe_features = jsondecode(file("${path.module}/../stripe.json")).features
+  stripe_products = jsondecode(file("${path.module}/../stripe.json")).products
+  stripe_product_features = merge({}, [for code, product in local.stripe_products : {
+    for feature in product.features : "${code}/${feature}" => { code = code, feature = feature }
+  }]...)
   stripe_currencies = toset(["eur", "usd"])
   stripe_prices = merge({}, [for license, product in local.stripe_products : {
     for currency, amount in product.prices : "${license}/${currency}" => {
@@ -27,6 +31,25 @@ locals {
   }]...)
 }
 
+resource "stripe_entitlements_feature" "access" {
+  for_each   = local.stripe_features
+  name       = each.value.name
+  lookup_key = each.key
+  metadata   = { environment = terraform.workspace }
+  lifecycle {
+    precondition {
+      condition     = length(trimspace(each.key)) > 0 && length(each.key) <= 80
+      error_message = "Features need an exact nonblank lookup key of at most 80 characters."
+    }
+  }
+}
+
+resource "stripe_product_feature" "access" {
+  for_each            = local.stripe_product_features
+  product             = stripe_product.license[each.value.code].id
+  entitlement_feature = stripe_entitlements_feature.access[each.value.feature].id
+}
+
 resource "stripe_product" "license" {
   for_each = local.stripe_products
 
@@ -40,6 +63,10 @@ resource "stripe_product" "license" {
   })
 
   lifecycle {
+    precondition {
+      condition     = length(each.value.features) == length(toset(each.value.features)) && alltrue([for feature in each.value.features : contains(keys(local.stripe_features), feature)])
+      error_message = "Products must explicitly assign unique defined Features."
+    }
     precondition {
       condition     = length(each.value.prices) == 0 || toset(keys(each.value.prices)) == local.stripe_currencies
       error_message = "A price offer must explicitly include every supported currency (EUR and USD); an empty map means no offer."
@@ -122,9 +149,23 @@ resource "stripe_webhook_endpoint" "licenses" {
     "checkout.session.completed",
     "checkout.session.async_payment_succeeded",
     "checkout.session.async_payment_failed",
+    "charge.refunded",
+    "refund.created",
+    "refund.updated",
+    "refund.failed",
+    "charge.dispute.created",
+    "charge.dispute.updated",
+    "charge.dispute.closed",
+    "charge.dispute.funds_reinstated",
+    "charge.dispute.funds_withdrawn",
   ]
   description = "Serakki ${terraform.workspace} license synchronization"
   metadata    = { environment = terraform.workspace }
+}
+
+output "stripe_features" {
+  description = "Native Feature IDs keyed by exact application capability."
+  value       = { for key, feature in stripe_entitlements_feature.access : key => feature.id }
 }
 
 output "stripe_products" {

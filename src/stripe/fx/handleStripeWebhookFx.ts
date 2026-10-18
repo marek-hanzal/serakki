@@ -2,11 +2,12 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { Clock, Effect } from "effect";
 import type { Kysely } from "kysely";
 import { z } from "zod";
+import { match } from "ts-pattern";
 import type { Database } from "~/database/type/Database";
 import { readBoundedCloudRequestFx } from "~/application-backend/fx/readBoundedCloudRequestFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import type { StripeLicenseSource } from "../service/StripeLicenseSource";
-import { syncStripeLicensesFx } from "./syncStripeLicensesFx";
+import type { StripeEntitlementSource } from "../service/StripeEntitlementSource";
+import { syncStripeEntitlementsFx } from "./syncStripeEntitlementsFx";
 
 const headers = {
 	"Cache-Control": "no-store",
@@ -37,13 +38,50 @@ const sessionSchema = z.looseObject({
 		])
 		.nullable(),
 });
-const events = new Set([
+const checkoutEvents = new Set([
 	"checkout.session.completed",
 	"checkout.session.async_payment_succeeded",
 	"checkout.session.async_payment_failed",
 ]);
 
-/** Verified events select only a mapped Customer; the lock and fresh Stripe snapshot own every license decision. */
+const chargeEvents = new Set([
+	"charge.refunded",
+]);
+const disputeEvents = new Set([
+	"charge.dispute.created",
+	"charge.dispute.updated",
+	"charge.dispute.closed",
+	"charge.dispute.funds_reinstated",
+	"charge.dispute.funds_withdrawn",
+]);
+const refundEvents = new Set([
+	"refund.created",
+	"refund.updated",
+	"refund.failed",
+]);
+const referenceSchema = z.union([
+	IdSchema,
+	z.looseObject({
+		id: IdSchema,
+	}),
+]);
+const chargeEventSchema = z.looseObject({
+	object: z.literal("charge"),
+	customer: referenceSchema.nullable(),
+});
+const disputeEventSchema = z.looseObject({
+	object: z.literal("dispute"),
+	charge: referenceSchema,
+});
+const refundEventSchema = z.looseObject({
+	object: z.literal("refund"),
+	charge: referenceSchema.nullable(),
+	payment_intent: referenceSchema.nullable(),
+});
+const readReferenceFn = (value: z.infer<typeof referenceSchema> | null): string | null =>
+	typeof value === "string" || value === null ? value : value.id;
+
+/** Verified events select only a mapped Customer; the lock and fresh Stripe snapshot own every entitlement decision. */
 export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function* ({
 	request,
 	secret,
@@ -53,7 +91,7 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 	readonly request: Request;
 	readonly secret?: string;
 	readonly database: Kysely<Database>;
-	readonly source: StripeLicenseSource;
+	readonly source: StripeEntitlementSource;
 }) {
 	if (request.method !== "POST")
 		return new Response(null, {
@@ -131,7 +169,12 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 			status: 400,
 			headers,
 		});
-	if (!events.has(event.success.type))
+	const type = event.success.type;
+	const checkout = checkoutEvents.has(type);
+	const charge = chargeEvents.has(type);
+	const dispute = disputeEvents.has(type);
+	const refund = refundEvents.has(type);
+	if (!checkout && !charge && !dispute && !refund)
 		return Response.json(
 			{
 				received: true,
@@ -140,13 +183,38 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 				headers,
 			},
 		);
-	const session = sessionSchema.safeParse(event.success.data.object);
-	if (!session.success)
-		return new Response("Invalid Checkout event.", {
+	const payload = event.success.data.object;
+	const identity = match({
+		checkout,
+		charge,
+		dispute,
+	})
+		.with(
+			{
+				checkout: true,
+			},
+			() => sessionSchema.safeParse(payload),
+		)
+		.with(
+			{
+				charge: true,
+			},
+			() => chargeEventSchema.safeParse(payload),
+		)
+		.with(
+			{
+				dispute: true,
+			},
+			() => disputeEventSchema.safeParse(payload),
+		)
+		.otherwise(() => refundEventSchema.safeParse(payload));
+	if (!identity.success)
+		return new Response("Invalid payment event.", {
 			status: 400,
 			headers,
 		});
-	if (session.data.mode !== "payment" || session.data.customer === null)
+	const object = identity.data;
+	if (object.object === "checkout.session" && object.mode !== "payment")
 		return Response.json(
 			{
 				received: true,
@@ -155,10 +223,39 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 				headers,
 			},
 		);
-	const customer =
-		typeof session.data.customer === "string"
-			? session.data.customer
-			: session.data.customer.id;
+	// Payment reads here resolve only immutable identity; snapshot evaluation starts after the Customer lock.
+	const resolved = yield* Effect.gen(function* () {
+		if (object.object === "checkout.session" || object.object === "charge")
+			return readReferenceFn(object.customer);
+		const charge = readReferenceFn(object.charge);
+		if (charge !== null)
+			return yield* source.readPaymentCustomerFx({
+				object: "charge",
+				id: charge,
+			});
+		const payment = object.object === "refund" ? readReferenceFn(object.payment_intent) : null;
+		if (payment === null) return null;
+		return yield* source.readPaymentCustomerFx({
+			object: "payment_intent",
+			id: payment,
+		});
+	}).pipe(Effect.result);
+	if (resolved._tag === "Failure")
+		return new Response("Entitlement synchronization is unavailable.", {
+			status: 503,
+			headers,
+		});
+	const customer = resolved.success;
+	if (customer === null)
+		return Response.json(
+			{
+				received: true,
+			},
+			{
+				headers,
+			},
+		);
+
 	const refreshed = yield* Effect.gen(function* () {
 		const mapping = yield* Effect.tryPromise(() =>
 			database
@@ -169,14 +266,14 @@ export const handleStripeWebhookFx = Effect.fn("handleStripeWebhookFx")(function
 		);
 		if (mapping === undefined) return;
 		// Repeated and out-of-order deliveries produce a fresh observation through the same serialized owner.
-		yield* syncStripeLicensesFx({
+		yield* syncStripeEntitlementsFx({
 			database,
 			source,
 			customer,
 		});
 	}).pipe(Effect.result);
 	if (refreshed._tag === "Failure")
-		return new Response("License synchronization is unavailable.", {
+		return new Response("Entitlement synchronization is unavailable.", {
 			status: 503,
 			headers,
 		});

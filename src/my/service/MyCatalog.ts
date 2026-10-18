@@ -1,7 +1,8 @@
 import { Context, type Effect, type Result } from "effect";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
-import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
+import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
+import type { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { StripeError } from "~/stripe/error/StripeError";
 import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
@@ -10,6 +11,7 @@ import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 export interface MyCatalog {
 	readonly readFx: Effect.Effect<MyCatalog.Snapshot>;
 	/** Clears completed projections; the reader/Atom owns pending cancellation. */
+	readonly refreshFx: Effect.Effect<void, EntitlementError>;
 	readonly invalidateFx: Effect.Effect<void>;
 	readonly createCheckoutFx: (
 		input: CheckoutRequestSchema.Type,
@@ -31,7 +33,7 @@ export namespace MyCatalog {
 	export interface Snapshot {
 		readonly sources: readonly Source[];
 		readonly products: Result.Result<readonly ProductSchema.Type[], StripeError>;
-		readonly licenses: Result.Result<readonly LicenseSchema.Type[], StripeError>;
+		readonly entitlements: Result.Result<readonly EntitlementSchema.Type[], EntitlementError>;
 	}
 }
 

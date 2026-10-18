@@ -163,7 +163,8 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `serakki-brand` | Immutable public Serakki palette and typography shared by landing and Hub account pages; no product layout or behavior | [`style/tokens.css`](src/serakki-brand/style/tokens.css) |
 | `hosted-publication` | Exact hosted pack/media preparation and resource URL derivation | [`prepareHostedPublicationFx`](src/hosted-publication/fx/prepareHostedPublicationFx.ts), [`readHostedResourceUrlFn`](src/hosted-publication/fn/readHostedResourceUrlFn.ts) |
 | `game-pack` | Immutable hosted project manifest and shared integrity-checked reader | [`GamePackSchema`](src/game-pack/schema/GamePackSchema.ts), [`readGamePackFx`](src/game-pack/fx/readGamePackFx.ts) |
-| `stripe` | Direct Stripe catalogue and purchase ownership; registration Customer creation and sole SQL binding | [`src/stripe/README.md`](src/stripe/README.md) |
+| `entitlement` | Current account/Customer Product parents and granted Features; protected read/reconciliation | [`src/entitlement/README.md`](src/entitlement/README.md) |
+| `stripe` | Native purchase/Feature reading, Customer binding, locked entitlement synchronization and payment webhooks | [`src/stripe/README.md`](src/stripe/README.md) |
 | `database` | Current hosted query shape and Effect-aware transaction lifecycle | [`Database`](src/database/type/Database.ts), [`withDatabaseTransactionFx`](src/database/fx/withDatabaseTransactionFx.ts) |
 | `database-migration` | Ordered immutable SQL migrations and standalone deployment runner | [`src/database-migration/README.md`](src/database-migration/README.md) |
 | `user-admission` | Live native Auth ban and atomic verified-account budget in one SQL admission, DB-clock window and bounded idle-row cleanup; no anonymous or CDN admission | [`admitUserRequestFx`](src/user-admission/fx/admitUserRequestFx.ts), [`admitCloudUserRequestFx`](src/application-backend/fx/admitCloudUserRequestFx.ts) |

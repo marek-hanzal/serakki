@@ -152,7 +152,13 @@ export const createCloudFixtureFn = async ({
 		import("~/project-authoring/serverfn/ProjectDataServerFns"),
 		import("~/application-backend/serverfn/PreferenceServerFns"),
 		import("~/application-backend/serverfn/ClientServerFns"),
-		import("~/stripe/serverfn/StripeServerFns"),
+		Promise.all([
+			import("~/stripe/serverfn/StripeServerFns"),
+			import("~/entitlement/serverfn/EntitlementServerFns"),
+		]).then(([stripe, entitlements]) => ({
+			...stripe,
+			...entitlements,
+		})),
 		import("~/@routes/health"),
 	]);
 	runtimes.push(runtime.cloudRuntime);

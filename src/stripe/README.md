@@ -4,9 +4,9 @@ Stripe owns product definitions and completed purchases; Terraform publishes
 the public offer snapshot. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices; application code
 never reads that file. SQL stores the unique account-to-Customer binding
-in `stripe(user, customer)` and the additive license-history schema described below.
-Reading an account without a binding returns no
-licenses and creates no Customer.
+in `stripe(user, customer)`. The [`entitlement`](../entitlement/README.md) domain owns
+the current account/Product/Feature projection. Reading an account without a binding
+returns no entitlements and creates no Customer.
 
 Verified registration completion uses [`ensureStripeCustomerFx`](fx/ensureStripeCustomerFx.ts)
 after its atomic Terms/default-role transaction. It reuses an existing binding;
@@ -90,85 +90,52 @@ Price IDs nor Coupons.
 [`readHttpStripeCatalogFx`](fx/readHttpStripeCatalogFx.ts) reads this static JSON
 with ordinary credential-free fetch. Strict DTO admission keeps native/private
 Stripe fields out of presentation. There is no live public product-catalog RPC
-or API-process product cache. [`createStripeCatalogFx`](fx/createStripeCatalogFx.ts)
+or API-process product cache. [`createStripeEntitlementSourceFx`](fx/createStripeEntitlementSourceFx.ts)
 retains only bounded live purchase and historical Product reads.
 
-Ownership reads use only the authenticated account's mapped Customer and completed
-one-time Checkout Sessions with `paid` or `no_payment_required` status. Every
-Session list page expands its payment/charge and first line-item page. Truncated
-items continue after the last expanded item; complete expansions need no per-purchase
-request. Unique Product IDs from eligible purchases are read in batches of at most
-100 through the native `ids` filter, without an active filter, so archived Products
-still resolve historical purchases. Every requested Product must resolve exactly
-once; missing, duplicate, foreign or truncated batch responses fail closed.
-These ownership reads, including historical Product lookups, remain live and do
-not use the published product snapshot.
-Hub's document-owned Effect cache separately reuses successful product presentation for
-five minutes and ownership presentation for thirty seconds, keyed by the admitted
-account. Failed reads do not receive those freshness windows. This private
-document cache never enters SSR hydration and is invalidated on document retirement;
-it neither changes server admission nor grants access.
-Any refund, including a partial refund, excludes all licenses from that purchase.
-Only charges marked `disputed` read their current charge-bound dispute pages.
-A current `lost` outcome excludes that purchase; pending, won, prevented and
-closed inquiries retain ownership. A later change from lost to won restores the
-purchase on the next fresh ownership read. Missing or foreign dispute evidence
-fails closed. Refunds are checked before dispute reads. Another valid
-purchase can still prove the same ownership. Public access does not itself prove
-ownership: a free application requires a completed zero-cost order.
+[`StripeEntitlementSource`](service/StripeEntitlementSource.ts) reads every completed
+one-time Checkout Session for one mapped Customer, including unpaid, refunded and
+lost purchases. Session pages expand payment/charge evidence and the first item
+page; truncated items continue from their last expanded ID. Unique native Product
+IDs resolve in batches of at most 100, without active/catalogue filters. Each must
+resolve exactly once. Native Product Features are read once per unique Product,
+with pagination; inactive Features grant nothing. No native Active
+Entitlements or technical subscription is created.
 
-The current [`LicenseSchema`](schema/LicenseSchema.ts) proves permanent application
-or serapack ownership. Its pack identifies the included base content, not the whole
-application's feature set. Historical admission omits both current prices and
-discounts. Ownership evidence is the same for a discounted or regular purchase;
-the synchronizer does not interpret the application's capabilities. Session creation
-time is not payment completion time.
+The complete reader retains its 15-second timeout and abort behavior. Missing,
+duplicate, malformed or unavailable purchase/Product/Feature evidence fails the
+whole read. Unknown, archived and differently tagged Products remain observable,
+independent of public offers. `metadata.license` supplies the readable product code;
+missing/blank codes become explicit `unknown`. Native active Feature lookup keys remain independent of local catalogue enums.
+[`PurchasedProductSchema`](schema/PurchasedProductSchema.ts) returns each Product ID,
+required readable code and its currently granted `features` array. A Product without
+grants remains observable with an empty array; no synthetic Feature is generated.
 
-`0004-stripe-license` prepares `stripe_license(customer, product, license, at, state)`.
-Each row records one processed Customer/Product outcome; the latest `at` owns the
-current recorded outcome for that pair, while older rows retain our processing
-history. The database generates `at` with `clock_timestamp()` at insertion.
-`license` is required and nonblank, has no default and references no local catalogue;
-the writer must explicitly supply the Stripe code or an explicit diagnostic
-placeholder when metadata is missing. Unknown products and codes remain recordable.
-[`LicenseStateSchema`](schema/LicenseStateSchema.ts) owns `active`, `hold` and `inactive`;
-these are recorded outcomes, not an access-policy decision. The Customer foreign key
-cascades account-owned history cleanup.
+Any refund, including partial, invalidates that purchase. Only disputed Charges
+require their current charge-bound dispute pages. Final `lost` and unpaid orders
+grant nothing. Open disputes, won/prevented disputes and closed inquiries retain
+access. Completed zero-cost orders need no PaymentIntent. Purchase outcomes are
+transient reader evidence; no state is stored or returned. A valid second purchase
+preserves the Product's active native Features even if another purchase was refunded
+or lost. Every observed Product remains in the snapshot, including those with no
+grants and those absent from the public catalogue.
 
-The same Stripe HTTP reader exposes the separate
-[`StripeLicenseSource`](service/StripeLicenseSource.ts) capability through
-`readOutcomesFx`. It reads every completed one-time Checkout Session, including
-unpaid, refunded and lost purchases, and resolves all purchased Product IDs in
-the existing bounded batches. Zero-cost completed orders need no PaymentIntent.
-Unlike the existing ownership projection, recording accepts unknown, archived,
-service and differently tagged Products without checking the public catalogue or
-requiring presentation metadata. Missing or blank `metadata.license` becomes the
-explicit diagnostic code `unknown`; nonblank codes retain their exact bytes.
-Malformed or missing purchase/Product evidence fails the complete read rather
-than producing a partial observation. The whole read retains the 15-second
-HTTP timeout and abort behavior.
+[`syncStripeEntitlementsFx`](fx/syncStripeEntitlementsFx.ts) is the one shared
+standalone refresh for webhook and manual reconciliation. `SELECT FOR UPDATE` locks
+the existing Customer binding **before Stripe I/O**. Only after the complete read
+succeeds does the same transaction delete that Customer's Product rows, cascade their
+entitlements and insert the fresh parents and granted children. Both tables carry
+required `user` and `customer`, with composite FKs enforcing the mapping and parent
+identity. Empty results clear the set. Readers see the old or new committed snapshot,
+never a cleared gap. Source or SQL failure rolls back the complete change.
+A second refresh waits before its own Stripe read; other Customers remain independent.
+There is no persisted state, history, timestamp, raw event archive or event-ID receipt table.
 
-Payment evaluation is shared with the current ownership reader: any refund or
-current lost dispute produces `inactive`; open disputes/inquiries produce `hold`;
-valid zero-cost, clean, won, prevented or closed-inquiry purchases produce `active`.
-Completed but unpaid purchases are recorded as `inactive`, not granted access.
-[`resolveLicenseOutcomesFn`](fn/resolveLicenseOutcomesFn.ts) combines all purchases
-for each native Product: `active` wins over `hold`, which wins over `inactive`.
-Another valid purchase therefore preserves the same Product's outcome.
-
-[`syncStripeLicensesFx`](fx/syncStripeLicensesFx.ts) is the prepared common refresh
-operation. It acquires `SELECT FOR UPDATE` on the existing `stripe.customer`
-binding **before calling Stripe**, holds that lock through the complete read and
-history insertion, then commits. A second refresh of the same Customer waits
-before its own Stripe read; other Customers can proceed independently. Unmapped
-Customers fail before HTTP. Current Product outcomes are appended in one SQL
-statement with database-generated timestamps. Previously recorded Products absent
-from the complete fresh read receive an `inactive` observation. Every successful
-refresh records our observation, even if unchanged; no event-ID receipt or raw
-event/snapshot is stored. Provider or SQL failure rolls back the entire refresh,
-preserves the previous history and releases the lock. SQL errors expose only the
-ordinary sanitized Stripe failure. The signed webhook invokes this same operation;
-existing live ownership reads remain independent of the recorded history.
+Terraform declares native `stripe_entitlements_feature` resources and exact
+`stripe_product_feature` attachments. Mini grants `mini` and `desktop-mini`; Serakki
+grants `serakki`, `studio` and `desktop-serakki`. Desktop grants cover only their own
+edition. Assignment changes affect the next complete
+synchronization; deploying Features alone does not refresh existing accounts.
 
 [`stripeCheckoutFn`](serverfn/StripeServerFns.ts) creates a hosted Mini Checkout
 through the existing authenticated, rate-limited, `no-store` cloud admission.
@@ -178,7 +145,7 @@ snapshot as server-only `SERAKKI_STRIPE_OFFERS`; the browser supplies no Custome
 Price, amount, Coupon or return URL. Missing, ambiguous or nonzero Mini offers fail
 closed before Stripe. The account, environment, Product, currency and attempt key
 produce one idempotency key, retained across bounded HTTP retries. Creation never
-writes a license. A free completed Session has no PaymentIntent and uses the same
+grants an entitlement. A free completed Session has no PaymentIntent and uses the same
 shared purchase reader as paid orders.
 
 [`/api/stripe/webhook`](../@routes/api/stripe/webhook.ts) is a public protocol route,
@@ -189,26 +156,27 @@ v1 signatures support Stripe's secret-rotation delivery format. Terraform owns t
 native workspace endpoint, its pinned API version and sensitive signing secret;
 the secret enters only the Function runtime, never public output or compilation.
 
-This first phase subscribes to `checkout.session.completed`,
-`checkout.session.async_payment_succeeded` and
-`checkout.session.async_payment_failed`. A verified event selects only its existing
-mapped Customer. Unknown Customers, unrelated events and non-payment Sessions are
-acknowledged without creating a binding or querying Stripe. The event's payment
-and item data never decide a license: synchronization acquires the Customer lock
-before reading a complete fresh Stripe snapshot. Success is acknowledged after SQL
-commit; transient/provider/SQL failures return 503 for Stripe retry. Duplicate and
-out-of-order events refresh safely and append another processing observation; no
-receipt table or raw event archive is involved. Refund and dispute subscriptions
-remain a later phase; live ownership already observes those changes independently.
+Terraform subscribes to the three Checkout settlement events, `charge.refunded`,
+`refund.created/updated/failed`, and dispute created/updated/closed/funds-withdrawn/
+funds-reinstated events. A verified payload selects only an existing mapped Customer;
+dispute/refund events may resolve that immutable identity through a native Charge
+or PaymentIntent read. These identity reads do not evaluate purchases. Non-payment
+Sessions, unrelated events and unmapped Customers are acknowledged without creating
+a binding. Event payment/item/state fields never grant or revoke access.
+Success is acknowledged only after the locked refresh commits; transient/provider/SQL
+failures return 503 for retry. Duplicates and out-of-order events reread current truth
+and atomically replace the same snapshot.
 
-Hub's Free tab offers Mini with an explicit EUR/USD selection and redirects only
-to an admitted `https://checkout.stripe.com` URL. Its command belongs to the current
-account document, blocks repeated same-tick clicks and suppresses retired redirects.
-Checkout returns to the Free catalogue; both completed and cancelled return markers
-invalidate the document's presentation cache and mounted Atom. The marker grants
-nothing: refreshed ownership still comes from the authenticated Stripe reader.
+Hub reads account-scoped SQL entitlements through authenticated `no-store` admission,
+with no Stripe requests. Its private document cache retains successful ownership
+presentation for thirty seconds. Manual Refresh calls the same Stripe synchronizer,
+then invalidates and rereads presentation; failure remains visible and leaves SQL
+unchanged. The shared verified-user request budget applies to manual refresh.
 
-The full-game paid Checkout, application capability gates and SQL-backed access
-reads remain separate work. Ownership and public catalogue projections do not yet
-authorize Game, Studio, premium media or cloud sync. API failures expose no Stripe
-response bodies, credentials or Customer details.
+The Free tab currently offers Mini through hosted Checkout with explicit EUR/USD
+selection. Its scoped command blocks repeated same-tick clicks and retired redirects.
+Completed Checkout returns reconcile before rereading SQL to cover webhook latency;
+cancelled returns only invalidate presentation. The URL marker grants nothing.
+Paid Checkout and application capability gates remain separate work. Hub ownership
+and public offers do not authorize Game, Studio, premium media or cloud sync. API
+failures expose no provider bodies, credentials or Customer details.

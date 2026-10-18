@@ -1,7 +1,10 @@
 import { Effect, Exit, Fiber } from "effect";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
-import { readHttpStripeLicensesFx } from "~/stripe/fx/readHttpStripeLicensesFx";
+import {
+	readHttpEntitlementsFx,
+	syncHttpEntitlementsFx,
+} from "~/entitlement/fx/readHttpEntitlementsFx";
 import { createHttpStripeCheckoutFx } from "~/stripe/fx/createHttpStripeCheckoutFx";
 import type { MyCatalog } from "../service/MyCatalog";
 
@@ -25,8 +28,8 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 		readInScopeFx(readHttpStripeCatalogFx(publicFetchFn)),
 		(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
 	);
-	const [licensesFx, invalidateLicensesFx] = yield* Effect.cachedInvalidateWithTTL(
-		readInScopeFx(readHttpStripeLicensesFx(fetchFn)),
+	const [entitlementsFx, invalidateEntitlementsFx] = yield* Effect.cachedInvalidateWithTTL(
+		readInScopeFx(readHttpEntitlementsFx(fetchFn)),
 		(exit) => (Exit.isSuccess(exit) ? "30 seconds" : 0),
 	);
 	const sources = yield* Effect.forEach(
@@ -54,7 +57,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 	const invalidateFx = Effect.all(
 		[
 			invalidateProductsFx,
-			invalidateLicensesFx,
+			invalidateEntitlementsFx,
 			...sources.map((source) => source.invalidateFx),
 		],
 		{
@@ -63,11 +66,14 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 	);
 	yield* Effect.addFinalizer(() => invalidateFx);
 	return {
+		refreshFx: readInScopeFx(syncHttpEntitlementsFx(fetchFn)).pipe(
+			Effect.ensuring(invalidateFx),
+		),
 		createCheckoutFx: (input) => readInScopeFx(createHttpStripeCheckoutFx(fetchFn, input)),
 		readFx: Effect.all(
 			{
 				products: Effect.result(productsFx),
-				licenses: Effect.result(licensesFx),
+				entitlements: Effect.result(entitlementsFx),
 				sources: Effect.forEach(
 					sources,
 					({ url, readFx }) =>

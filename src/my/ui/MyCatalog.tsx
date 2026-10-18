@@ -42,6 +42,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 					action={
 						<LinkButton
 							data-action="refresh game catalog"
+							disabled={controller.refreshing}
 							onClick={controller.retryFn}
 						>
 							Refresh
@@ -73,6 +74,11 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 			}
 		>
 			<div data-ui="MyGameCatalog">
+				{controller.refreshFailed ? (
+					<p className="mb-3 text-error">
+						Your entitlements couldn’t be refreshed. Please try again.
+					</p>
+				) : null}
 				{controller.commerce !== "error" || controller.channel === "community" ? null : (
 					<p
 						className="mb-3 text-error"
@@ -105,6 +111,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 						</ul>
 						<LinkButton
 							data-action="retry loading game catalog"
+							disabled={controller.refreshing}
 							onClick={controller.retryFn}
 							data-ui="MyCatalogRetry"
 						>

@@ -117,7 +117,7 @@ it("constrains the real typed private RPC before reading B account data", async 
 			rows: [],
 		});
 		await expect(
-			fixture.cloud.stripe.stripeLicensesFn({
+			fixture.cloud.stripe.readEntitlementsFn({
 				fetch: fixture.auth.fetchFn,
 			}),
 		).resolves.toEqual([]);
@@ -126,7 +126,7 @@ it("constrains the real typed private RPC before reading B account data", async 
 		fixture.budgetFx.mockClear();
 		fixture.cloud.state.user = "account-B";
 		await expect(
-			fixture.cloud.stripe.stripeLicensesFn({
+			fixture.cloud.stripe.readEntitlementsFn({
 				fetch: fixture.auth.fetchFn,
 			}),
 		).rejects.toThrow();
@@ -295,7 +295,7 @@ it("pins exact non-ASCII and unpaired-surrogate account IDs and merges Request/i
 		vi.spyOn(cloud.database.getExecutor(), "executeQuery").mockResolvedValue({
 			rows: [],
 		});
-		const result = await fixture.cloud.stripe.stripeLicensesFn({
+		const result = await fixture.cloud.stripe.readEntitlementsFn({
 			fetch: (input, init) => {
 				const request = new Request(
 					input instanceof Request ? input : new URL(String(input), appOrigin),

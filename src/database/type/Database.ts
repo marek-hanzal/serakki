@@ -1,5 +1,4 @@
-import type { ColumnType, GeneratedAlways } from "kysely";
-import type { LicenseStateSchema } from "~/stripe/schema/LicenseStateSchema";
+import type { ColumnType } from "kysely";
 
 /** Better Auth owns accounts and roles; application references stay UUIDs and Stripe Customers stay text. */
 export interface Database {
@@ -7,12 +6,17 @@ export interface Database {
 		user: string;
 		customer: string;
 	};
-	stripe_license: {
+	product: {
+		user: string;
+		customer: string;
+		id: string;
+		code: string;
+	};
+	entitlement: {
+		user: string;
 		customer: string;
 		product: string;
-		license: string;
-		at: GeneratedAlways<Date>;
-		state: LicenseStateSchema.Type;
+		feature: string;
 	};
 	rate_limit: {
 		user: string;

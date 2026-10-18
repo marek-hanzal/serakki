@@ -28,17 +28,21 @@ export const Route = createFileRoute("/my/dashboard/catalog")({
 			.catch(undefined),
 	}),
 	loaderDeps: ({ search }) => search,
-	loader: ({ context, deps }) =>
+	loader: ({ context, deps, abortController }) =>
 		createClientOnlyFn(() => {
 			if (deps.checkout === undefined) return;
-			// A return marker invalidates presentation only. Ownership still requires a fresh admitted read.
-			context.rendererRuntime.runSync(
+			// Completion nudges the same fresh reconciliation as a webhook; the marker itself grants nothing.
+			return context.rendererRuntime.runPromise(
 				Effect.gen(function* () {
 					const catalog = yield* MyCatalogService;
 					const registry = yield* AtomRegistry.AtomRegistry;
-					yield* catalog.invalidateFx;
+					if (deps.checkout === "complete") yield* catalog.refreshFx;
+					else yield* catalog.invalidateFx;
 					yield* Effect.sync(() => registry.refresh(MyCatalogAtom(catalog)));
 				}),
+				{
+					signal: abortController.signal,
+				},
 			);
 		})(),
 	component: CatalogPage,

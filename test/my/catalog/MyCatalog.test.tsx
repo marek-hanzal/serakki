@@ -9,11 +9,11 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import { MyCatalog as MyCatalogView } from "../../../src/my/ui/MyCatalog";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
-import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
+import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 
 const rpc = vi.hoisted(() => ({
 	productsFn: vi.fn<() => Promise<ProductSchema.Type[]>>(),
-	licensesFn: vi.fn<() => Promise<LicenseSchema.Type[]>>(),
+	entitlementsFn: vi.fn<() => Promise<EntitlementSchema.Type[]>>(),
 	catalogFn:
 		vi.fn<
 			(input: {
@@ -24,8 +24,11 @@ const rpc = vi.hoisted(() => ({
 			}) => Promise<PackCatalogSchema.Type>
 		>(),
 }));
-vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
-	stripeLicensesFn: rpc.licensesFn,
+vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+	syncEntitlementsFn: async () => ({
+		refreshed: true,
+	}),
+	readEntitlementsFn: rpc.entitlementsFn,
 }));
 
 const publicFetchFn: typeof fetch = async (input, init) => {
@@ -105,7 +108,7 @@ const products: ProductSchema.Type[] = [
 beforeEach(() => {
 	vi.stubGlobal("fetch", publicFetchFn);
 	rpc.productsFn.mockResolvedValue(products);
-	rpc.licensesFn.mockResolvedValue([]);
+	rpc.entitlementsFn.mockResolvedValue([]);
 });
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -137,12 +140,11 @@ const clickFn = (element: HTMLElement, selector: string) => {
 };
 
 it("uses Stripe offers and ownership while preserving exact pack provenance and independent community discovery", async () => {
-	rpc.licensesFn.mockResolvedValue([
+	rpc.entitlementsFn.mockResolvedValue([
 		{
-			license: "premium-license",
+			code: "premium-license",
 			product: "prod_premium",
-			purchase: "cs_owned",
-			pack: "shared-game",
+			feature: "studio",
 		},
 	]);
 	const catalogs = [
@@ -277,7 +279,7 @@ it("keeps partial results usable and aborts superseded retries and document reti
 
 it("never infers offers or missing ownership from a failed Stripe read and admits a successful retry", async () => {
 	rpc.productsFn.mockRejectedValueOnce(new Error("Provider unavailable."));
-	rpc.licensesFn.mockRejectedValueOnce(new Error("Ownership unavailable."));
+	rpc.entitlementsFn.mockRejectedValueOnce(new Error("Ownership unavailable."));
 	const catalogUrls = [
 		"https://packs.example.test/",
 	];

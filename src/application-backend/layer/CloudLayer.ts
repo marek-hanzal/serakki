@@ -1,3 +1,5 @@
+import { readEntitlementsFx } from "~/entitlement/fx/readEntitlementsFx";
+import { syncStripeEntitlementsFx } from "~/stripe/fx/syncStripeEntitlementsFx";
 import { Context, Effect, Layer, ManagedRuntime } from "effect";
 import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
@@ -20,7 +22,7 @@ import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 import { createWelcomeMailFx } from "~/authentication-mail/fx/createWelcomeMailFx";
-import { createStripeCatalogFx } from "~/stripe/fx/createStripeCatalogFx";
+import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
 import { handleStripeWebhookFx } from "~/stripe/fx/handleStripeWebhookFx";
@@ -31,7 +33,7 @@ export const CloudLayer = Layer.effectContext(
 		const env = process.env;
 		const environment = env.APP_ENV ?? "";
 		const catalogPublicationStorage = env.SERAKKI_CATALOG_PUBLICATION_STORAGE ?? "[]";
-		const stripe = yield* createStripeCatalogFx({
+		const stripe = yield* createStripeEntitlementSourceFx({
 			key: env.STRIPE_API_KEY,
 			environment,
 		});
@@ -223,12 +225,39 @@ export const CloudLayer = Layer.effectContext(
 						environment,
 					}),
 			},
-			stripe: {
-				readLicensesFx: (customerId) =>
-					measureCloudOperationFx("stripe.licenses", stripe.readLicensesFx(customerId), {
-						environment,
+			readEntitlementsFx: (user) =>
+				measureCloudOperationFx(
+					"database.entitlements",
+					readEntitlementsFx({
+						database,
+						user,
 					}),
-			},
+					{
+						environment,
+					},
+				),
+			syncEntitlementsFx: (user) =>
+				measureCloudOperationFx(
+					"stripe.entitlement-sync",
+					Effect.gen(function* () {
+						const binding = yield* Effect.tryPromise(() =>
+							database
+								.selectFrom("stripe")
+								.select("customer")
+								.where("user", "=", user)
+								.executeTakeFirst(),
+						);
+						if (binding)
+							yield* syncStripeEntitlementsFx({
+								database,
+								source: stripe,
+								customer: binding.customer,
+							});
+					}),
+					{
+						environment,
+					},
+				),
 			customer: {
 				createFx: (user, until) =>
 					measureCloudOperationFx("stripe.customer", customer.createFx(user, until), {

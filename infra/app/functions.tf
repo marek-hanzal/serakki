@@ -1,5 +1,5 @@
 resource "neon_function" "api" {
-  depends_on = [script_run.migration, bunnynet_dns_record.mail_dmarc]
+  depends_on = [script_run.migration, bunnynet_dns_record.mail_dmarc, stripe_product_feature.access]
 
   project_id       = neon_project.app.id
   branch_id        = neon_project.app.default_branch_id

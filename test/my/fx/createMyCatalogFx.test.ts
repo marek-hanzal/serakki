@@ -5,7 +5,7 @@ import { beforeEach, expect, vi } from "vitest";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
-import type { LicenseSchema } from "~/stripe/schema/LicenseSchema";
+import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 
 interface Request {
 	readonly fetch: typeof fetch;
@@ -14,7 +14,7 @@ interface Request {
 
 const rpc = vi.hoisted(() => ({
 	productsFn: vi.fn<(input: Request) => Promise<readonly ProductSchema.Type[]>>(),
-	licensesFn: vi.fn<(input: Request) => Promise<readonly LicenseSchema.Type[]>>(),
+	entitlementsFn: vi.fn<(input: Request) => Promise<readonly EntitlementSchema.Type[]>>(),
 	catalogFn:
 		vi.fn<
 			(
@@ -26,8 +26,11 @@ const rpc = vi.hoisted(() => ({
 			) => Promise<PackCatalogSchema.Type>
 		>(),
 }));
-vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
-	stripeLicensesFn: rpc.licensesFn,
+vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+	syncEntitlementsFn: async () => ({
+		refreshed: true,
+	}),
+	readEntitlementsFn: rpc.entitlementsFn,
 }));
 
 const publicFetchFn = vi.fn<typeof fetch>(async (input, init): Promise<Response> => {
@@ -69,7 +72,7 @@ beforeEach(() => {
 	vi.stubGlobal("fetch", publicFetchFn);
 	publicFetchFn.mockClear();
 	rpc.productsFn.mockReset().mockResolvedValue([]);
-	rpc.licensesFn.mockReset().mockResolvedValue([]);
+	rpc.entitlementsFn.mockReset().mockResolvedValue([]);
 	rpc.catalogFn.mockReset().mockImplementation(async ({ data }) => ({
 		url: data.url,
 		channel: "premium",
@@ -83,11 +86,13 @@ it.effect(
 		Effect.scoped(
 			Effect.gen(function* () {
 				const products = yield* Deferred.make<readonly ProductSchema.Type[]>();
-				const licenses = yield* Deferred.make<readonly LicenseSchema.Type[]>();
+				const entitlements = yield* Deferred.make<readonly EntitlementSchema.Type[]>();
 				const catalogResult = yield* Deferred.make<PackCatalogSchema.Type>();
 				const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
 				rpc.productsFn.mockImplementationOnce(() => runPromiseFn(Deferred.await(products)));
-				rpc.licensesFn.mockImplementationOnce(() => runPromiseFn(Deferred.await(licenses)));
+				rpc.entitlementsFn.mockImplementationOnce(() =>
+					runPromiseFn(Deferred.await(entitlements)),
+				);
 				rpc.catalogFn.mockImplementationOnce(() =>
 					runPromiseFn(Deferred.await(catalogResult)),
 				);
@@ -102,10 +107,10 @@ it.effect(
 				const second = yield* catalog.readFx.pipe(Effect.forkChild);
 				yield* TestClock.adjust(0);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(1);
-				expect(rpc.licensesFn).toHaveBeenCalledTimes(1);
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
 				expect(rpc.catalogFn).toHaveBeenCalledTimes(1);
 				yield* Deferred.succeed(products, []);
-				yield* Deferred.succeed(licenses, []);
+				yield* Deferred.succeed(entitlements, []);
 				yield* Deferred.succeed(catalogResult, {
 					url: source,
 					channel: "premium",
@@ -115,12 +120,12 @@ it.effect(
 				expect(yield* Fiber.join(second)).toEqual(snapshot);
 				expect(yield* catalog.readFx).toEqual(snapshot);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(1);
-				expect(rpc.licensesFn).toHaveBeenCalledTimes(1);
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
 				expect(rpc.catalogFn).toHaveBeenCalledTimes(1);
 				yield* catalog.invalidateFx;
 				yield* catalog.readFx;
 				expect(rpc.productsFn).toHaveBeenCalledTimes(2);
-				expect(rpc.licensesFn).toHaveBeenCalledTimes(2);
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(2);
 				expect(rpc.catalogFn).toHaveBeenCalledTimes(2);
 			}),
 		),
@@ -132,7 +137,7 @@ it.effect(
 		Effect.scoped(
 			Effect.gen(function* () {
 				rpc.productsFn.mockRejectedValueOnce(new Error("Products unavailable."));
-				rpc.licensesFn.mockRejectedValueOnce(new Error("Ownership unavailable."));
+				rpc.entitlementsFn.mockRejectedValueOnce(new Error("Ownership unavailable."));
 				rpc.catalogFn.mockRejectedValueOnce(new Error("Source unavailable."));
 				const catalog = yield* createMyCatalogFx({
 					catalogUrls: [
@@ -142,7 +147,7 @@ it.effect(
 				});
 				const rejected = yield* catalog.readFx;
 				expect(Result.isFailure(rejected.products)).toBe(true);
-				expect(Result.isFailure(rejected.licenses)).toBe(true);
+				expect(Result.isFailure(rejected.entitlements)).toBe(true);
 				expect(rejected.sources).toEqual([
 					{
 						url: source,
@@ -151,14 +156,14 @@ it.effect(
 				]);
 				const ready = yield* catalog.readFx;
 				expect(Result.isSuccess(ready.products)).toBe(true);
-				expect(Result.isSuccess(ready.licenses)).toBe(true);
+				expect(Result.isSuccess(ready.entitlements)).toBe(true);
 				expect(ready.sources[0]?.status).toBe("ready");
 				yield* TestClock.adjust(29_999);
 				yield* catalog.readFx;
-				expect(rpc.licensesFn).toHaveBeenCalledTimes(2);
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(2);
 				yield* TestClock.adjust(1);
 				yield* catalog.readFx;
-				expect(rpc.licensesFn).toHaveBeenCalledTimes(3);
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(3);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(2);
 				expect(rpc.catalogFn).toHaveBeenCalledTimes(2);
 				yield* TestClock.adjust(269_999);
@@ -181,12 +186,12 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 			rpc.productsFn.mockResolvedValue([
 				productFn("shared"),
 			]);
-			rpc.licensesFn.mockImplementation(async ({ fetch: fetchFn }) => [
+			rpc.entitlementsFn.mockImplementation(async ({ fetch: fetchFn }) => [
 				{
-					license: "shared",
+					code: "shared",
 					product: "shared",
-					pack: "shared",
-					purchase: fetchFn === aliceFetchFn ? "alice" : "bob",
+
+					feature: fetchFn === aliceFetchFn ? "alice" : "bob",
 				},
 			]);
 			const alice = yield* createMyCatalogFx({
@@ -240,23 +245,23 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 					otherSource,
 				],
 			]);
-			expect(aliceSnapshot.licenses).toEqual(
+			expect(aliceSnapshot.entitlements).toEqual(
 				Result.succeed([
 					{
-						license: "shared",
+						code: "shared",
 						product: "shared",
-						pack: "shared",
-						purchase: "alice",
+
+						feature: "alice",
 					},
 				]),
 			);
-			expect(bobSnapshot.licenses).toEqual(
+			expect(bobSnapshot.entitlements).toEqual(
 				Result.succeed([
 					{
-						license: "shared",
+						code: "shared",
 						product: "shared",
-						pack: "shared",
-						purchase: "bob",
+
+						feature: "bob",
 					},
 				]),
 			);
@@ -268,7 +273,7 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 			yield* alice.invalidateFx;
 			yield* alice.readFx;
 			expect(yield* bob.readFx).toEqual(bobSnapshot);
-			expect(rpc.licensesFn.mock.calls.map(([input]) => input.fetch)).toEqual([
+			expect(rpc.entitlementsFn.mock.calls.map(([input]) => input.fetch)).toEqual([
 				aliceFetchFn,
 				bobFetchFn,
 				aliceFetchFn,
@@ -283,7 +288,7 @@ it.effect(
 		Effect.scoped(
 			Effect.gen(function* () {
 				rpc.productsFn.mockImplementationOnce(() => new Promise(() => undefined));
-				rpc.licensesFn.mockImplementationOnce(() => new Promise(() => undefined));
+				rpc.entitlementsFn.mockImplementationOnce(() => new Promise(() => undefined));
 				rpc.catalogFn.mockImplementationOnce(() => new Promise(() => undefined));
 				const catalog = yield* createMyCatalogFx({
 					catalogUrls: [
@@ -296,7 +301,7 @@ it.effect(
 				yield* TestClock.adjust(0);
 				const signals = [
 					rpc.productsFn.mock.calls[0]?.[0].signal,
-					rpc.licensesFn.mock.calls[0]?.[0].signal,
+					rpc.entitlementsFn.mock.calls[0]?.[0].signal,
 					rpc.catalogFn.mock.calls[0]?.[0].signal,
 				];
 				expect(signals.every((signal) => signal?.aborted === false)).toBe(true);
@@ -306,10 +311,10 @@ it.effect(
 				expect(signals.every((signal) => signal?.aborted === true)).toBe(true);
 				const resumed = yield* catalog.readFx;
 				expect(Result.isSuccess(resumed.products)).toBe(true);
-				expect(Result.isSuccess(resumed.licenses)).toBe(true);
+				expect(Result.isSuccess(resumed.entitlements)).toBe(true);
 				expect(resumed.sources[0]?.status).toBe("ready");
 				expect(rpc.productsFn).toHaveBeenCalledTimes(2);
-				expect(rpc.licensesFn).toHaveBeenCalledTimes(2);
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(2);
 				expect(rpc.catalogFn).toHaveBeenCalledTimes(2);
 			}),
 		),
@@ -320,7 +325,7 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			rpc.productsFn.mockImplementationOnce(() => new Promise(() => undefined));
-			rpc.licensesFn.mockImplementationOnce(() => new Promise(() => undefined));
+			rpc.entitlementsFn.mockImplementationOnce(() => new Promise(() => undefined));
 			rpc.catalogFn.mockImplementationOnce(() => new Promise(() => undefined));
 			const documentScope = yield* Scope.make();
 			const catalog = yield* createMyCatalogFx({
@@ -336,7 +341,7 @@ it.effect(
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 			for (const signal of [
 				rpc.productsFn.mock.calls[0]?.[0].signal,
-				rpc.licensesFn.mock.calls[0]?.[0].signal,
+				rpc.entitlementsFn.mock.calls[0]?.[0].signal,
 				rpc.catalogFn.mock.calls[0]?.[0].signal,
 			])
 				expect(signal?.aborted).toBe(true);
