@@ -1,7 +1,8 @@
 import { Effect, Option } from "effect";
 import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import { match, P } from "ts-pattern";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { use, useLayoutEffect, useMemo } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
@@ -30,6 +31,7 @@ export namespace useEditorBuildSaveController {
 export const useEditorBuildSaveController = ({
 	artifact,
 }: useEditorBuildSaveController.Props): useEditorBuildSaveController.Output => {
+	const registry = use(RegistryContext);
 	const exporter = Option.getOrUndefined(
 		RendererRuntime.runSync(Effect.serviceOption(EditorBuildExport)),
 	);
@@ -37,13 +39,37 @@ export const useEditorBuildSaveController = ({
 	const saveResult = useAtomValue(saveAtom);
 	const runSaveFn = useAtomSet(saveAtom);
 	const saveError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(saveResult));
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			artifact,
+			registry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 
 	return {
 		saveArtifactFn:
 			exporter === undefined
 				? undefined
 				: () => {
-						if (artifact !== undefined) runSaveFn(artifact);
+						if (
+							!owner.active ||
+							artifact === undefined ||
+							registry.get(saveAtom).waiting
+						)
+							return;
+						// Retirement rejects new requests; an admitted export keeps its exact bytes and settlement.
+						runSaveFn(artifact);
 					},
 		saveError: readErrorMessageFn(saveError),
 		savePending: saveResult.waiting,

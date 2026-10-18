@@ -1,7 +1,8 @@
 import { match, P } from "ts-pattern";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useState } from "react";
+import { use, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import {
@@ -41,6 +42,7 @@ export namespace useEditorBuildInstallController {
 export const useEditorBuildInstallController = ({
 	artifact,
 }: useEditorBuildInstallController.Props): useEditorBuildInstallController.Output => {
+	const registry = use(RegistryContext);
 	const catalogState = useAtomValue(CatalogAtom);
 	if (catalogState.type === "fatal") throw catalogState.cause;
 	const installPlan =
@@ -60,15 +62,39 @@ export const useEditorBuildInstallController = ({
 		AsyncResult.isSuccess(installResult) && !installResult.waiting
 			? installResult.value.packageId
 			: undefined;
-	const [requestedConfirmation, setRequestedConfirmationFn] =
-		useState<EditorBuildMajorUpdateConfirmation>();
-	const installConfirmation =
-		requestedConfirmation?.targetContentHash === artifact?.contentHash
-			? requestedConfirmation
-			: undefined;
+	// Confirmation is a draft of this artifact visit, never a hash-indexed command result.
+	const owner = useMemo(() => {
+		const confirmation = AtomRef.make<EditorBuildMajorUpdateConfirmation | undefined>(
+			undefined,
+		);
+		return {
+			active: false,
+			confirmation,
+			readConfirmationFn: () => confirmation.value,
+			subscribeConfirmationFn: (notifyFn: () => void) => confirmation.subscribe(notifyFn),
+		};
+	}, [
+		artifact,
+		registry,
+	]);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
+	const installConfirmation = useSyncExternalStore(
+		owner.subscribeConfirmationFn,
+		owner.readConfirmationFn,
+		owner.readConfirmationFn,
+	);
+	const canInstallFn = () =>
+		owner.active && artifact !== undefined && !registry.get(installAtom).waiting;
 
 	const runArtifactInstallFn = async (confirmation?: EditorBuildMajorUpdateConfirmation) => {
-		if (artifact === undefined) return;
+		if (artifact === undefined || !canInstallFn()) return;
 		try {
 			await runInstallFn({
 				artifact,
@@ -78,10 +104,12 @@ export const useEditorBuildInstallController = ({
 							confirmation,
 						}),
 			});
-			if (confirmation !== undefined)
-				setRequestedConfirmationFn((current) =>
-					current === confirmation ? undefined : current,
-				);
+			if (
+				owner.active &&
+				confirmation !== undefined &&
+				owner.confirmation.value === confirmation
+			)
+				owner.confirmation.set(undefined);
 		} catch {
 			// The settled command error remains visible in the Build output or confirmation.
 		}
@@ -89,20 +117,26 @@ export const useEditorBuildInstallController = ({
 
 	return {
 		cancelInstallFn: () => {
-			if (!installResult.waiting && installConfirmation !== undefined)
-				setRequestedConfirmationFn((current) =>
-					current === installConfirmation ? undefined : current,
-				);
+			if (
+				canInstallFn() &&
+				installConfirmation !== undefined &&
+				owner.confirmation.value === installConfirmation
+			)
+				owner.confirmation.set(undefined);
 		},
 		confirmInstallFn: () => {
-			if (!installResult.waiting && installConfirmation !== undefined)
+			if (
+				canInstallFn() &&
+				installConfirmation !== undefined &&
+				owner.confirmation.value === installConfirmation
+			)
 				void runArtifactInstallFn(installConfirmation);
 		},
 		installAction: installPlan?.action ?? "install",
 		installArtifactFn: () => {
-			if (installResult.waiting || installPlan === undefined) return;
+			if (!canInstallFn() || installPlan === undefined) return;
 			if (installPlan.confirmation !== undefined) {
-				setRequestedConfirmationFn(installPlan.confirmation);
+				owner.confirmation.set(installPlan.confirmation);
 				return;
 			}
 			void runArtifactInstallFn();

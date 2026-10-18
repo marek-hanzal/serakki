@@ -144,49 +144,58 @@ vi.mock("~/authoring-session/atom/EditorProjectReplacementEpochAtom", () => ({
 	}),
 }));
 
-vi.mock("@effect/atom-react", () => ({
-	useAtomSet: (atom: {
-		readonly kind:
-			| "build"
-			| "catalog"
-			| "dismiss-validation"
-			| "export"
-			| "install"
-			| "open-export"
-			| "save";
-		readonly key: string;
-	}) => {
-		const key = `${atom.kind}:${atom.key}`;
-		const current = state.commandSetters.get(key);
-		if (current !== undefined) return current;
-		const setter =
-			atom.kind === "dismiss-validation"
-				? vi.fn((value: unknown) => state.dismissedValidations.set(atom.key, value))
-				: vi.fn();
-		state.commandSetters.set(key, setter);
-		return setter;
-	},
-	useAtomValue: (atom: {
-		readonly kind:
-			| "replacement"
-			| "build"
-			| "catalog"
-			| "dismiss-validation"
-			| "export"
-			| "install"
-			| "open-export"
-			| "save";
-		readonly key: string;
-	}) =>
-		match(atom.kind)
-			.with("replacement", () => state.replacementEpoch)
-			.with("build", () => state.buildResult)
-			.with("dismiss-validation", () => state.dismissedValidations.get(atom.key))
-			.with("catalog", () => state.catalogState)
-			.with("install", () => state.installResults.get(atom.key) ?? AsyncResult.initial())
-			.with("export", () => state.exportResults.get(atom.key) ?? AsyncResult.initial())
-			.otherwise(() => AsyncResult.initial()),
-}));
+vi.mock("@effect/atom-react", async () => {
+	const { createContext } = await import("react");
+	const hooks = {
+		useAtomSet: (atom: {
+			readonly kind:
+				| "build"
+				| "catalog"
+				| "dismiss-validation"
+				| "export"
+				| "install"
+				| "open-export"
+				| "save";
+			readonly key: string;
+		}) => {
+			const key = `${atom.kind}:${atom.key}`;
+			const current = state.commandSetters.get(key);
+			if (current !== undefined) return current;
+			const setter =
+				atom.kind === "dismiss-validation"
+					? vi.fn((value: unknown) => state.dismissedValidations.set(atom.key, value))
+					: vi.fn();
+			state.commandSetters.set(key, setter);
+			return setter;
+		},
+		useAtomValue: (atom: {
+			readonly kind:
+				| "replacement"
+				| "build"
+				| "catalog"
+				| "dismiss-validation"
+				| "export"
+				| "install"
+				| "open-export"
+				| "save";
+			readonly key: string;
+		}) =>
+			match(atom.kind)
+				.with("replacement", () => state.replacementEpoch)
+				.with("build", () => state.buildResult)
+				.with("dismiss-validation", () => state.dismissedValidations.get(atom.key))
+				.with("catalog", () => state.catalogState)
+				.with("install", () => state.installResults.get(atom.key) ?? AsyncResult.initial())
+				.with("export", () => state.exportResults.get(atom.key) ?? AsyncResult.initial())
+				.otherwise(() => AsyncResult.initial()),
+	};
+	return {
+		...hooks,
+		RegistryContext: createContext({
+			get: hooks.useAtomValue,
+		}),
+	};
+});
 
 vi.mock("~/game-catalog/atom/CatalogAtom", () => ({
 	CatalogAtom: {
