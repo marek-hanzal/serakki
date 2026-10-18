@@ -29,6 +29,7 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface EditorArtworkManagerProps extends useEditorArtworkManagerController.Props {
+	readonly filterEnabled?: boolean;
 	readonly onFilterChangeFn: (filter: ArtworkCatalogFilterSchema.Type) => void;
 	readonly inputQuery?: string;
 	readonly onQueryChangeFn: (query: string) => void;
@@ -218,6 +219,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 				>
 					<EditorSectionShortcutNavigation
 						dataUi="EditorArtworkFilter"
+						enabled={props.filterEnabled}
 						onChangeFn={props.onFilterChangeFn}
 						options={artworkFilters.map((option) => ({
 							...option,

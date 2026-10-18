@@ -34,6 +34,7 @@ import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 
 interface EditorImageManagerProps {
+	readonly filterEnabled?: boolean;
 	readonly filter: ImageCatalogFilterSchema.Type;
 	readonly query: string;
 	readonly inputQuery?: string;
@@ -208,6 +209,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 				>
 					<EditorSectionShortcutNavigation
 						dataUi="EditorImageFilter"
+						enabled={props.filterEnabled}
 						onChangeFn={props.onFilterChangeFn}
 						options={imageFilters.map((option) => ({
 							...option,

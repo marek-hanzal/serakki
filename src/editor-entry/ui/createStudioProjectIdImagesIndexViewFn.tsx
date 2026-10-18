@@ -1,8 +1,8 @@
 import { useEditorSearchDraft } from "~/editor-entry/ui/useEditorSearchDraft";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { EditorImageManager } from "~/image-authoring/ui/EditorImageManager";
+import { useEditorCatalogNavigation } from "~/editor-entry/ui/useEditorCatalogNavigation";
 
 export const createStudioProjectIdImagesIndexViewFn = createClientOnlyFn(
 	(
@@ -10,43 +10,41 @@ export const createStudioProjectIdImagesIndexViewFn = createClientOnlyFn(
 			| "/desktop/studio/$projectId/images/"
 			| "/my/studio/$projectId/images/"
 			| "/editor-demo/studio/$projectId/images/",
-	) => {
-		return {
-			component: () => {
-				const search = getRouteApi(routeId).useSearch();
-				const { projectId } = getRouteApi(routeId).useParams();
-				const draft = useEditorSearchDraft({
-					routeId,
-					projectId,
-					query: search.query ?? "",
-				});
-				const navigateFn = useNavigate({
-					from: routeId,
-				});
-				const updateSearchFn = (change: {
-					readonly filter?: ImageCatalogFilterSchema.Type;
-				}) =>
-					void navigateFn({
-						replace: true,
-						search: (current) => ({
-							...current,
-							...change,
-						}),
-					});
-				return (
-					<EditorImageManager
-						filter={search.filter ?? "all"}
-						query={search.query ?? ""}
-						onFilterChangeFn={(filter) =>
-							updateSearchFn({
-								filter,
-							})
-						}
-						inputQuery={draft.inputQuery}
-						onQueryChangeFn={draft.changeFn}
-					/>
-				);
-			},
-		};
-	},
+	) => ({
+		component: () => {
+			const search = getRouteApi(routeId).useSearch();
+			const { projectId } = getRouteApi(routeId).useParams();
+			const router = useRouter();
+			const navigation = useEditorCatalogNavigation({
+				routeId,
+				projectId,
+			});
+			const draft = useEditorSearchDraft({
+				routeId,
+				projectId,
+				query: search.query ?? "",
+			});
+			return (
+				<EditorImageManager
+					filter={search.filter ?? "all"}
+					filterEnabled={navigation.enabled}
+					query={search.query ?? ""}
+					onFilterChangeFn={(filter) =>
+						navigation.replaceFn(() =>
+							router.buildLocation({
+								from: routeId,
+								to: ".",
+								search: (current) => ({
+									...current,
+									filter,
+								}),
+							}),
+						)
+					}
+					inputQuery={draft.inputQuery}
+					onQueryChangeFn={draft.changeFn}
+				/>
+			);
+		},
+	}),
 );

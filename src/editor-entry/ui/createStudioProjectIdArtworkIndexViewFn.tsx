@@ -1,7 +1,8 @@
 import { useEditorSearchDraft } from "~/editor-entry/ui/useEditorSearchDraft";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { EditorArtworkManager } from "~/artwork-authoring/ui/EditorArtworkManager";
+import { useEditorCatalogNavigation } from "~/editor-entry/ui/useEditorCatalogNavigation";
 
 export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 	(
@@ -9,37 +10,41 @@ export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 			| "/desktop/studio/$projectId/artwork/"
 			| "/my/studio/$projectId/artwork/"
 			| "/editor-demo/studio/$projectId/artwork/",
-	) => {
-		return {
-			component: () => {
-				const search = getRouteApi(routeId).useSearch();
-				const { projectId } = getRouteApi(routeId).useParams();
-				const draft = useEditorSearchDraft({
-					routeId,
-					projectId,
-					query: search.query ?? "",
-				});
-				const navigateFn = useNavigate({
-					from: routeId,
-				});
-				return (
-					<EditorArtworkManager
-						filter={search.filter ?? "all"}
-						query={search.query ?? ""}
-						onFilterChangeFn={(filter) =>
-							void navigateFn({
-								replace: true,
+	) => ({
+		component: () => {
+			const search = getRouteApi(routeId).useSearch();
+			const { projectId } = getRouteApi(routeId).useParams();
+			const router = useRouter();
+			const navigation = useEditorCatalogNavigation({
+				routeId,
+				projectId,
+			});
+			const draft = useEditorSearchDraft({
+				routeId,
+				projectId,
+				query: search.query ?? "",
+			});
+			return (
+				<EditorArtworkManager
+					filter={search.filter ?? "all"}
+					filterEnabled={navigation.enabled}
+					query={search.query ?? ""}
+					onFilterChangeFn={(filter) =>
+						navigation.replaceFn(() =>
+							router.buildLocation({
+								from: routeId,
+								to: ".",
 								search: (current) => ({
 									...current,
 									filter,
 								}),
-							})
-						}
-						inputQuery={draft.inputQuery}
-						onQueryChangeFn={draft.changeFn}
-					/>
-				);
-			},
-		};
-	},
+							}),
+						)
+					}
+					inputQuery={draft.inputQuery}
+					onQueryChangeFn={draft.changeFn}
+				/>
+			);
+		},
+	}),
 );
