@@ -19,9 +19,9 @@ const fingerprint = createHash("sha256")
 	.update("\0")
 	.update(await readFile("mise.toml"));
 
-const patches = [];
-for await (const path of glob("patches/**/*.patch")) patches.push(path);
-for (const path of patches.sort()) {
+const artifacts = [];
+for await (const path of glob(["patches/**/*.patch", "vendor/**/*.tgz"])) artifacts.push(path);
+for (const path of artifacts.sort()) {
 	fingerprint
 		.update("\0")
 		.update(path)

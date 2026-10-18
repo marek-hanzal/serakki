@@ -11,6 +11,7 @@ on:
       - mise.toml
       - package-lock.json
       - patches/**
+      - vendor/**/*.tgz
 
 permissions:
   contents: read
@@ -40,6 +41,7 @@ jobs:
             !/*/
             /.github/actions/dependencies/
             /patches/
+            /vendor/
             /infra/provider/neon.json
             /infra/provider/resend.json
             /infra/provider/script.json
