@@ -1,6 +1,6 @@
-import { useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
@@ -14,12 +14,11 @@ export namespace useItemSimpleDefaultController {
 		readonly lineUid?: IdSchema.Type;
 		readonly disabled: boolean;
 		readonly ready: boolean;
-		readonly autofillCovered: boolean;
 	}
+
 	export interface Output {
 		readonly startFn: () => void;
 		readonly pending: boolean;
-		readonly displayReady: boolean;
 	}
 }
 
@@ -29,65 +28,49 @@ export const useItemSimpleDefaultController = ({
 	lineUid,
 	disabled,
 	ready,
-	autofillCovered,
 }: useItemSimpleDefaultController.Props): useItemSimpleDefaultController.Output => {
 	const game = useGameEngine();
-	const [settled, setSettledFn] = useState({
-		ownerItemId,
-		lineUid,
-		ready,
-	});
-	useEffect(() => {
-		if (
-			autofillCovered &&
-			settled.ownerItemId === ownerItemId &&
-			settled.lineUid === lineUid &&
-			settled.ready
-		)
-			return;
-		const timeout = setTimeout(
-			() =>
-				setSettledFn({
-					ownerItemId,
-					lineUid,
-					ready,
-				}),
-			500,
-		);
-		return () => clearTimeout(timeout);
-	}, [
-		ownerItemId,
-		lineUid,
-		ready,
-		autofillCovered,
-		settled.ownerItemId,
-		settled.lineUid,
-		settled.ready,
-	]);
+	const registry = useContext(RegistryContext);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn((props: enqueueDefaultLineFx.Props) => game.runFx(enqueueDefaultLineFx(props))),
 		[
-			game,
+			game.committedTransitionAtom,
 			ownerItemId,
 		],
 	);
 	const [result, enqueueFn] = useAtom(commandAtom);
 	RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
-	const displayReady =
-		settled.ownerItemId === ownerItemId &&
-		settled.lineUid === lineUid &&
-		settled.ready &&
-		(ready || autofillCovered);
+	// Retire old input callbacks without replacing the accepted command's settlement owner.
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			commandAtom,
+			lineUid,
+			disabled,
+			ready,
+		],
+	);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
 	return {
 		startFn: () => {
-			if (disabled || result.waiting || ownerItemId === undefined) return;
-			if (!ready || !displayReady) return;
+			if (!admission.active || disabled || !ready) return;
+			if (ownerItemId === undefined || lineUid === undefined) return;
+			// Atom waiting is authoritative even before React publishes the first click's result.
+			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({
 				ownerItemId,
 			});
 		},
 		pending: result.waiting,
-		displayReady,
 	};
 };

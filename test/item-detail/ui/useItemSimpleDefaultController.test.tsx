@@ -1,113 +1,187 @@
 // @vitest-environment jsdom
-import { Effect } from "effect";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import { Deferred, Effect, Layer } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi, beforeAll, afterAll } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useItemSimpleDefaultController } from "~/item-detail/ui/useItemSimpleDefaultController";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
 const state = vi.hoisted(() => ({
-	enqueueFn: vi.fn(),
+	enqueueFx: vi.fn(),
 	game: {
 		runFx: vi.fn(),
+		committedTransitionAtom: {},
 	},
 }));
-
-vi.mock("@effect/atom-react", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@effect/atom-react")>();
-	const AsyncResult = await import("effect/reactivity/AsyncResult");
-	return {
-		...actual,
-		useAtom: () => [
-			AsyncResult.initial(),
-			state.enqueueFn,
-		],
-	};
-});
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
 	useGameEngine: () => state.game,
 }));
+vi.mock("~/production-job/fx/enqueueDefaultLineFx", () => ({
+	enqueueDefaultLineFx: state.enqueueFx,
+}));
 
-it("keeps Simple action visually ready during covered autofill without admitting an early start", async () => {
-	const host = document.createElement("div");
-	document.body.append(host);
-	const root = createRoot(host);
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
+afterAll(() => RendererRuntime.dispose());
+beforeEach(() => {
+	state.enqueueFx.mockReset().mockReturnValue(Effect.void);
+	state.game = {
+		runFx: vi.fn((effect) => effect),
+		committedTransitionAtom: {},
+	};
+});
+const cleanups: Array<() => Promise<void>> = [];
+afterEach(async () => {
+	for (const cleanupFn of cleanups.splice(0)) await cleanupFn();
+});
+
+const base = {
+	ownerItemId: "owner:a",
+	lineUid: "line:a",
+	disabled: false,
+	ready: true,
+};
+const renderController = async (initial = base) => {
+	const registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	const root = createRoot(document.createElement("div"));
 	let output: useItemSimpleDefaultController.Output | undefined;
 	const Probe = (props: useItemSimpleDefaultController.Props) => {
 		output = useItemSimpleDefaultController(props);
 		return null;
 	};
-	const base = {
-		ownerItemId: "owner",
-		lineUid: "line:a",
-		disabled: false,
-	};
-	try {
-		await act(async () =>
+	const renderFn = (props = initial) =>
+		act(async () =>
 			root.render(
-				<Probe
-					{...base}
-					ready
-					autofillCovered={false}
-				/>,
+				<RegistryContext.Provider value={registry}>
+					<Probe {...props} />
+				</RegistryContext.Provider>,
 			),
 		);
-		await act(async () => {
-			await new Promise<void>((resolve) => setTimeout(resolve, 520));
-		});
-		expect(output?.displayReady).toBe(true);
-
-		await act(async () =>
-			root.render(
-				<Probe
-					{...base}
-					ready={false}
-					autofillCovered
-				/>,
-			),
-		);
-		await act(async () => {
-			await new Promise<void>((resolve) => setTimeout(resolve, 520));
-		});
-		expect(output?.displayReady).toBe(true);
-		output?.startFn();
-		expect(state.enqueueFn).not.toHaveBeenCalled();
-
-		await act(async () =>
-			root.render(
-				<Probe
-					{...base}
-					lineUid="line:b"
-					ready={false}
-					autofillCovered
-				/>,
-			),
-		);
-		expect(output?.displayReady).toBe(false);
-
-		await act(async () =>
-			root.render(
-				<Probe
-					{...base}
-					ready
-					autofillCovered={false}
-				/>,
-			),
-		);
-		expect(output?.displayReady).toBe(true);
-	} finally {
-		state.enqueueFn.mockClear();
+	const unmountFn = () => act(async () => root.render(null));
+	cleanups.push(async () => {
 		await act(async () => root.unmount());
-		host.remove();
+		registry.dispose();
+	});
+	await renderFn();
+	return {
+		readFn: () => {
+			if (output === undefined) throw new Error("Missing controller.");
+			return output;
+		},
+		renderFn,
+		unmountFn,
+	};
+};
+
+it("admits a newly ready Default immediately and blocks a same-tick double start from canonical waiting", async () => {
+	const ready = Effect.runSync(Deferred.make<void>());
+	state.enqueueFx.mockReturnValue(Deferred.await(ready));
+	const { readFn, renderFn } = await renderController({
+		...base,
+		ready: false,
+	});
+	await act(async () => readFn().startFn());
+	expect(state.enqueueFx).not.toHaveBeenCalled();
+	await renderFn(base);
+	await act(async () => {
+		const startFn = readFn().startFn;
+		startFn();
+		startFn();
+	});
+	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+	});
+	expect(readFn().pending).toBe(true);
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(ready, undefined));
+	});
+	expect(readFn().pending).toBe(false);
+	await renderFn({
+		...base,
+		ready: false,
+	});
+	await act(async () => readFn().startFn());
+	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
+});
+
+it("retires old start callbacks on Default, owner, disabled state, Game replacement and unmount", async () => {
+	const { readFn, renderFn, unmountFn } = await renderController();
+	const retired: Array<() => void> = [];
+	for (const props of [
+		{
+			...base,
+			lineUid: "line:b",
+		},
+		{
+			...base,
+			ownerItemId: "owner:b",
+		},
+		{
+			...base,
+			disabled: true,
+		},
+		base,
+	]) {
+		retired.push(readFn().startFn);
+		await renderFn(props);
 	}
+	retired.push(readFn().startFn);
+	state.game = {
+		...state.game,
+		committedTransitionAtom: {},
+	};
+	await renderFn(base);
+	await act(async () => {
+		for (const startFn of retired) startFn();
+	});
+	expect(state.enqueueFx).not.toHaveBeenCalled();
+	await act(async () => readFn().startFn());
+	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+	});
+	const lastFn = readFn().startFn;
+	await unmountFn();
+	await act(async () => lastFn());
+	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
 });
 
-beforeAll(() => {
-	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
-	RendererRuntime.runSync(Effect.void);
+it("retains accepted settlement across metadata, Default and readiness changes", async () => {
+	const ready = Effect.runSync(Deferred.make<void>());
+	const interruptedFn = vi.fn();
+	state.enqueueFx.mockReturnValue(
+		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
+	);
+	const { readFn, renderFn } = await renderController();
+	await act(async () => readFn().startFn());
+	expect(readFn().pending).toBe(true);
+	state.game = {
+		...state.game,
+	};
+	await renderFn({
+		...base,
+		lineUid: "line:b",
+		ready: false,
+	});
+	expect(readFn().pending).toBe(true);
+	expect(interruptedFn).not.toHaveBeenCalled();
+	await act(async () => readFn().startFn());
+	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(ready, undefined));
+	});
+	expect(readFn().pending).toBe(false);
+	expect(interruptedFn).not.toHaveBeenCalled();
+	state.enqueueFx.mockReturnValue(Effect.void);
+	await renderFn({
+		...base,
+		lineUid: "line:b",
+	});
+	await act(async () => readFn().startFn());
+	expect(state.enqueueFx).toHaveBeenCalledTimes(2);
 });
-
-afterAll(() => RendererRuntime.dispose());

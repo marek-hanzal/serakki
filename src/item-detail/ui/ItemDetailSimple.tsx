@@ -1,6 +1,5 @@
 import { Info, ListX, Play } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useEffect, useState } from "react";
 
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLineInputs } from "~/item-detail/ui/ItemLineInputs";
@@ -37,17 +36,33 @@ const ItemSimplePendingCancel = ({
 			initial={{
 				opacity: 0,
 				x: 12,
+				visibility: "hidden",
 			}}
 			animate={{
 				opacity: 1,
 				x: 0,
+				visibility: "visible",
+				transition: {
+					duration: 0.2,
+					delay: 0.4,
+					visibility: {
+						duration: 0,
+						delay: 0.4,
+					},
+				},
 			}}
 			exit={{
 				opacity: 0,
 				x: 12,
-			}}
-			transition={{
-				duration: 0.2,
+				visibility: "hidden",
+				transition: {
+					duration: 0.2,
+					delay: 0,
+					visibility: {
+						duration: 0,
+						delay: 0.2,
+					},
+				},
 			}}
 			inert={!present}
 		>
@@ -83,18 +98,6 @@ const ItemSimpleQueueCancel = ({
 	readonly hasPendingWork: boolean;
 }) => {
 	const key = `${ownerItemId}:${lineUid}`;
-	const [visibleKey, setVisibleKeyFn] = useState<string>();
-	useEffect(() => {
-		if (!hasPendingWork) {
-			setVisibleKeyFn(undefined);
-			return;
-		}
-		const timeout = setTimeout(() => setVisibleKeyFn(key), 400);
-		return () => clearTimeout(timeout);
-	}, [
-		key,
-		hasPendingWork,
-	]);
 	const controller = useItemLineWorkController({
 		ownerItemId,
 		lineUid,
@@ -102,7 +105,7 @@ const ItemSimpleQueueCancel = ({
 	});
 	return (
 		<AnimatePresence>
-			{hasPendingWork && visibleKey === key ? (
+			{hasPendingWork ? (
 				<ItemSimplePendingCancel
 					key={key}
 					clearFn={controller.clearFn}
@@ -126,7 +129,6 @@ export const ItemDetailSimple = ({
 		lineUid: line?.uid,
 		disabled: disabled || stale || line === undefined,
 		ready: detail.defaultLinePlayReady,
-		autofillCovered: detail.defaultLineAutofillCovered,
 	});
 	const statuses = useItemLinesStatus(ownerItemId);
 	const hasPendingWork = statuses.some(
@@ -137,9 +139,10 @@ export const ItemDetailSimple = ({
 		stale ||
 		line === undefined ||
 		!detail.defaultLinePlayReady ||
-		!controller.displayReady ||
 		controller.pending;
-	const visualReady = controller.displayReady && !disabled && !stale;
+	// Material-supply tint includes in-flight autofill; it never admits a start.
+	const visualReady =
+		(detail.defaultLinePlayReady || detail.defaultLineAutofillCovered) && !disabled && !stale;
 	const hasRequirements = line?.input.some(
 		(input) =>
 			input.type === "materials" ||

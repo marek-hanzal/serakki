@@ -61,11 +61,13 @@ vi.mock("~/item-detail/ui/useItemLineWorkController", () => ({
 	useItemLineWorkController: ({
 		ownerItemId,
 		lineUid,
+		disabled,
 	}: {
 		ownerItemId: string;
 		lineUid: string;
+		disabled: boolean;
 	}) => ({
-		clearDisabled: false,
+		clearDisabled: disabled,
 		clearFn: () => state.clearFn(ownerItemId, lineUid),
 	}),
 }));
@@ -240,19 +242,19 @@ it("removes Simple input and action controls when the viewed owner is gone", asy
 	}
 });
 
-it("debounces Simple cancellation for pending work on its Default line, even during active work", async () => {
+it("keeps Simple cancellation scoped to pending Default work, even during active work", async () => {
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
 	const source = lineRunRuntime({});
 	const owner = source.items[0];
 	const line = owner.item.lines[0];
-	const renderSceneFn = () =>
+	const renderSceneFn = (disabled = false) =>
 		act(async () =>
 			root.render(
 				<TranslationTestProvider>
 					<ItemDetailScene
-						disabled={false}
+						disabled={disabled}
 						target={{
 							kind: "runtime",
 							itemId: owner.id,
@@ -299,11 +301,6 @@ it("debounces Simple cancellation for pending work on its Default line, even dur
 			},
 		];
 		await renderSceneFn();
-		expect(host.querySelector('[data-ui="ItemSimplePendingCancel"]')).toBeNull();
-
-		await act(async () => {
-			await new Promise<void>((resolve) => setTimeout(resolve, 150));
-		});
 		state.statuses = [
 			{
 				lineUid: line.uid,
@@ -312,9 +309,6 @@ it("debounces Simple cancellation for pending work on its Default line, even dur
 			},
 		];
 		await renderSceneFn();
-		await act(async () => {
-			await new Promise<void>((resolve) => setTimeout(resolve, 300));
-		});
 		expect(host.querySelector('[data-ui="ItemSimplePendingCancel"]')).toBeNull();
 
 		state.statuses = [
@@ -325,13 +319,15 @@ it("debounces Simple cancellation for pending work on its Default line, even dur
 			},
 		];
 		await renderSceneFn();
-		await act(async () => {
-			await new Promise<void>((resolve) => setTimeout(resolve, 420));
-		});
 		const cancel = host.querySelector<HTMLButtonElement>('[data-ui="ItemSimplePendingCancel"]');
 		expect(cancel?.disabled).toBe(false);
 		await act(async () => cancel?.click());
 		expect(state.clearFn).toHaveBeenCalledExactlyOnceWith(owner.id, line.uid);
+		await renderSceneFn(true);
+		await act(async () =>
+			host.querySelector<HTMLButtonElement>('[data-ui="ItemSimplePendingCancel"]')?.click(),
+		);
+		expect(state.clearFn).toHaveBeenCalledTimes(1);
 	} finally {
 		state.statuses = [];
 		state.clearFn.mockClear();
