@@ -1,6 +1,6 @@
 import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { Cause, Effect, Exit } from "effect";
+import { Effect, Exit, Option } from "effect";
 import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { match } from "ts-pattern";
 
@@ -29,6 +29,7 @@ import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
 import { withdrawLineInputFx } from "~/production-input/fx/withdrawLineInputFx";
 import { clearItemJobQueueFx } from "~/production-job/fx/clearItemJobQueueFx";
 import { cancelItemJobFx } from "~/production-job/fx/cancelItemJobFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace runBoardCommandBatchFx {
 	export interface Props {
@@ -518,7 +519,10 @@ export const runBoardCommandBatchFx = Effect.fn("runBoardCommandBatchFx")(functi
 		);
 		yield* recordStepFx(command, index, Exit.isFailure(result) ? "failed" : "success");
 		if (Exit.isFailure(result)) {
-			const error = String(Cause.squash(result.cause));
+			const failure = readExactCauseFailureFn(result.cause);
+			// Only an isolated rejection has a settled step result; preserve every other Cause.
+			if (Option.isNone(failure)) return yield* Effect.failCause(result.cause);
+			const error = String(failure.value);
 			steps.push({
 				id: command.id,
 				type: command.type,
