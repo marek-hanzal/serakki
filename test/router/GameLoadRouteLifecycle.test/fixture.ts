@@ -122,7 +122,6 @@ export const createEditorBoardGameOwner = (
 		resetFx: () => Effect.void,
 		syncFx: () => Effect.void,
 		publishFx: () => Effect.void,
-		advanceNoopFx: () => Effect.void,
 		releaseCurrentFx,
 		shutdownFx: Effect.void,
 	} satisfies EditorBoardGameResource;

@@ -91,7 +91,6 @@ export const createFixture = async (navigationLoader?: () => Promise<void>) => {
 		resetFx: () => Effect.void,
 		syncFx,
 		publishFx: () => Effect.void,
-		advanceNoopFx: () => Effect.void,
 		shutdownFx: Effect.void,
 		releaseCurrentFx: Deferred.succeed(releaseStarted, undefined).pipe(
 			Effect.andThen(Deferred.await(releaseGate)),

@@ -53,7 +53,6 @@ it("raises the Board owner's exact fatal Cause instead of rendering a synchroniz
 		syncFx: () => Effect.void,
 		publishFx: () => Effect.void,
 		resetFx: () => Effect.void,
-		advanceNoopFx: () => Effect.void,
 		releaseCurrentFx: Effect.void,
 		shutdownFx: Effect.void,
 		setModeFx: () => Effect.void,

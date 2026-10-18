@@ -48,7 +48,6 @@ export const createDocumentBridgeFixtureFn = async (outcome: "success" | "failur
 		resetFx: () => Effect.void,
 		syncFx: () => Effect.sync(() => events.push("board-sync")),
 		publishFx: () => Effect.void,
-		advanceNoopFx: () => Effect.void,
 		releaseCurrentFx: Effect.sync(() => events.push("board-release")),
 		shutdownFx: Effect.void,
 	};

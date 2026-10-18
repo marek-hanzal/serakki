@@ -182,40 +182,6 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 					}).pipe(Effect.uninterruptible),
 				),
 			);
-			const advanceNoopFx: EditorBoardGameResource["advanceNoopFx"] = Effect.fn(
-				"EditorBoardGameResourceFx.advanceNoopFx",
-			)((project, expectedPreviousRevision) =>
-				lifecycle.withPermits(1)(
-					Effect.gen(function* () {
-						if (routedProjectId !== project.projectId) return;
-						const snapshot = yield* SubscriptionRef.get(state);
-						if (ownsNewerRevisionFn(snapshot, project)) return;
-						const ownedResource = current;
-						const ownsSnapshot =
-							snapshot.type === "ready" && snapshot.resource === ownedResource;
-						const matchesRevision =
-							ownedResource?.game.projectId === project.projectId &&
-							ownedResource.game.projectRevision === expectedPreviousRevision;
-						if (ownedResource === undefined || !ownsSnapshot || !matchesRevision) {
-							yield* syncOwnedProjectFx(project);
-							return;
-						}
-						const advanced: EditorBoardGameResource.Resource = {
-							...ownedResource,
-							game: {
-								...ownedResource.game,
-								config: project.config,
-								projectRevision: project.revision,
-							},
-						};
-						current = advanced;
-						yield* SubscriptionRef.set(state, {
-							type: "ready",
-							resource: advanced,
-						});
-					}).pipe(Effect.uninterruptible),
-				),
-			);
 			const releaseCurrentFx: EditorBoardGameResource["releaseCurrentFx"] = lifecycle
 				.withPermits(1)(
 					Effect.gen(function* () {
@@ -395,7 +361,6 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 				syncFx,
 				resetFx,
 				publishFx,
-				advanceNoopFx,
 				releaseCurrentFx,
 				shutdownFx: releaseCurrentFx.pipe(
 					Effect.catchCause((cause) =>

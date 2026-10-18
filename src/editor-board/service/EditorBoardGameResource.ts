@@ -61,11 +61,6 @@ export interface EditorBoardGameResource {
 	readonly syncFx: (project: ProjectPayloadSchema.Type) => Effect.Effect<void, unknown, never>;
 	/** Synchronizes a committed revision only while its project still owns the route. */
 	readonly publishFx: (project: ProjectPayloadSchema.Type) => Effect.Effect<void, unknown, never>;
-	/** Advances a non-gameplay authoring revision without replacing its game session. */
-	readonly advanceNoopFx: (
-		project: ProjectPayloadSchema.Type,
-		expectedPreviousRevision: number,
-	) => Effect.Effect<void, unknown, never>;
 	readonly releaseCurrentFx: Effect.Effect<void, unknown, never>;
 	readonly shutdownFx: Effect.Effect<void, unknown, never>;
 }

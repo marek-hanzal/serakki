@@ -10,6 +10,9 @@ import { expect, it, vi } from "vitest";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
@@ -80,7 +83,7 @@ import { StudioProjectIdBoardView } from "~/editor-entry/ui/StudioProjectIdBoard
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("retains Detail across a metadata noop and retires it when a coalesced reset replaces the Board session", async () => {
+it("settles Detail close when publication replaces the Board and retires the next Detail on reset", async () => {
 	Effect.runSync(RendererRuntime.installFx(Layer.empty));
 	let identity = 0;
 	const owner = await Effect.runPromise(
@@ -104,28 +107,15 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 	await Effect.runPromise(owner.setModeFx("manual"));
 	const first = Effect.runSync(SubscriptionRef.get(owner.state));
 	if (first.type !== "ready") throw new Error("Initial Board is missing.");
-	const templateUid = project.config.start.spaces[0]?.templateUid;
-	if (templateUid === undefined) throw new Error("Initial Board template is missing.");
-	await Effect.runPromise(
-		first.resource.game.runFx(
-			applyBoardTemplateFx({
-				templateUid,
-			}),
-		),
-	);
-	expect(first.resource.game.getTransitionSnapshotFn().events).toEqual(
-		expect.arrayContaining([
-			expect.objectContaining({
-				type: "board:template-applied",
-			}),
-		]),
-	);
 	const firstItem = first.resource.game.getSnapshotFn().items[0];
-	if (firstItem === undefined) throw new Error("Initial Board item is missing.");
+	const templateUid = project.config.start.spaces[0]?.templateUid;
+	if (firstItem === undefined || templateUid === undefined)
+		throw new Error("Initial Board is incomplete.");
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
 	registry.set(EditorBoardGameResourceOwnerAtom, owner);
+	registry.mount(EditorProjectAtom(project.projectId));
 	const root = createRoot(document.createElement("div"));
 	const Board = StudioProjectIdBoardView.component;
 	if (Board === undefined) throw new Error("Board route component is missing.");
@@ -148,38 +138,8 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 		if (opened.phase !== "entering") throw new Error("Detail did not enter.");
 		await act(async () => Effect.runSync(readControlFn().completeEnterFx(opened.generation)));
 		await act(async () => {
-			const previousRevision = project.revision;
-			const title = "Renamed Board";
-			project = {
-				...project,
-				title,
-				updatedAtMs: previousRevision + 1,
-				revision: previousRevision + 1,
-				config: {
-					...project.config,
-					meta: {
-						...project.config.meta,
-						title,
-					},
-				},
-			};
-			await Effect.runPromise(owner.advanceNoopFx(project, previousRevision));
-		});
-		const advanced = Effect.runSync(SubscriptionRef.get(owner.state));
-		if (advanced.type !== "ready") throw new Error("Advanced Board is missing.");
-		expect(advanced.resource.game.diagnosticSessionId).toBe(
-			first.resource.game.diagnosticSessionId,
-		);
-		expect(providerMounts).toBe(1);
-		expect(readControlFn().state).toMatchObject({
-			phase: "open",
-			target: {
-				itemId: firstItem.id,
-			},
-		});
-		await act(async () => {
 			await Effect.runPromise(
-				advanced.resource.game.runFx(
+				first.resource.game.runFx(
 					applyBoardTemplateFx({
 						templateUid,
 					}),
@@ -198,18 +158,62 @@ it("retains Detail across a metadata noop and retires it when a coalesced reset 
 			}),
 		);
 		await act(async () => {
-			await Effect.runPromise(owner.resetFx(project, advanced.resource.game));
+			const revision = project.revision + 1;
+			const title = "Renamed Board";
+			project = {
+				...project,
+				title,
+				revision,
+				updatedAtMs: revision,
+				config: {
+					...project.config,
+					meta: {
+						...project.config.meta,
+						title,
+					},
+				},
+			};
+			await Effect.runPromise(
+				publishEditorProjectFx(project.projectId, {
+					project,
+				}).pipe(
+					Effect.provideService(EditorBoardGameResource, owner),
+					Effect.provideService(AtomRegistry.AtomRegistry, registry),
+				),
+			);
 		});
 		await closing;
+		const published = Effect.runSync(SubscriptionRef.get(owner.state));
+		if (published.type !== "ready") throw new Error("Published Board is missing.");
+		expect(published.resource.game.diagnosticSessionId).not.toBe(
+			first.resource.game.diagnosticSessionId,
+		);
+		expect(published.resource.game.projectRevision).toBe(project.revision);
+		expect(published.resource.game.config.meta.title).toBe("Renamed Board");
+		expect(providerMounts).toBe(2);
+		expect(readControlFn().state).toEqual({
+			phase: "closed",
+		});
+		const nextItem = published.resource.game.getSnapshotFn().items[0];
+		if (nextItem === undefined) throw new Error("Published Board item is missing.");
+		expect(nextItem.id).not.toBe(firstItem.id);
+		await act(async () => {
+			Effect.runSync(
+				readControlFn().openItemDetailFx({
+					itemId: nextItem.id,
+				}),
+			);
+		});
+		expect(readControlFn().state.phase).toBe("entering");
+		await act(async () => {
+			await Effect.runPromise(owner.resetFx(project, published.resource.game));
+		});
 		const reset = Effect.runSync(SubscriptionRef.get(owner.state));
 		if (reset.type !== "ready") throw new Error("Reset Board is missing.");
 		expect(reset.resource.game.diagnosticSessionId).not.toBe(
-			first.resource.game.diagnosticSessionId,
+			published.resource.game.diagnosticSessionId,
 		);
-		expect(
-			reset.resource.game.getSnapshotFn().items.some((item) => item.id === firstItem.id),
-		).toBe(false);
-		expect(providerMounts).toBe(2);
+		expect(providerMounts).toBe(3);
 		expect(readControlFn().state).toEqual({
 			phase: "closed",
 		});

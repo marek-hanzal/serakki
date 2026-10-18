@@ -61,7 +61,6 @@ const createFixtureFn = () => {
 		resetFx: () => Effect.void,
 		syncFx: () => Effect.void,
 		publishFx,
-		advanceNoopFx: () => Effect.void,
 		releaseCurrentFx: Effect.void,
 		shutdownFx: Effect.void,
 	};

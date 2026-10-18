@@ -48,7 +48,7 @@ afterEach(() => {
 });
 
 describe("publishEditorProjectFx", () => {
-	it("rebuilds the latest composed revision when a delayed noop commit publishes", async () => {
+	it("publishes the latest composed revision through its lifecycle service when an earlier commit arrives late", async () => {
 		const registry = AtomRegistry.make();
 		registries.push(registry);
 		const projectAtom = EditorProjectAtom("project");
@@ -62,7 +62,6 @@ describe("publishEditorProjectFx", () => {
 			}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 		);
 		const publishFx = vi.fn<EditorBoardGameResource["publishFx"]>(() => Effect.void);
-		const advanceNoopFx = vi.fn<EditorBoardGameResource["advanceNoopFx"]>(() => Effect.void);
 		const owner: EditorBoardGameResource = {
 			manualMode: Effect.runSync(SubscriptionRef.make(false)),
 			setModeFx: () => Effect.void,
@@ -82,7 +81,6 @@ describe("publishEditorProjectFx", () => {
 			resetFx: () => Effect.void,
 			syncFx: () => Effect.void,
 			publishFx,
-			advanceNoopFx,
 			releaseCurrentFx: Effect.void,
 			shutdownFx: Effect.void,
 		};
@@ -90,24 +88,18 @@ describe("publishEditorProjectFx", () => {
 			Atom.set(EditorBoardGameResourceOwnerAtom, {
 				...owner,
 				publishFx: () => Effect.die("UI projection must not own Board publication."),
-				advanceNoopFx: () => Effect.die("UI projection must not own Board revisions."),
 			}).pipe(Effect.provideService(AtomRegistry.AtomRegistry, registry)),
 		);
 
 		await Effect.runPromise(
-			publishEditorProjectFx(
-				"project",
-				{
-					commit: createCommit(0, 1),
-				},
-				"advance-noop",
-			).pipe(
+			publishEditorProjectFx("project", {
+				commit: createCommit(0, 1),
+			}).pipe(
 				Effect.provideService(EditorBoardGameResource, owner),
 				Effect.provideService(AtomRegistry.AtomRegistry, registry),
 			),
 		);
 
-		expect(advanceNoopFx).not.toHaveBeenCalled();
 		expect(publishFx).toHaveBeenCalledWith(
 			expect.objectContaining({
 				revision: 2,

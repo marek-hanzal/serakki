@@ -78,7 +78,6 @@ const runRefresh = async (
 			),
 		publishFx: (nextProject) =>
 			Effect.sync(() => events.push(`board-publish-${nextProject.revision}`)),
-		advanceNoopFx: () => Effect.void,
 		releaseCurrentFx: Effect.sync(() => events.push("board-release")),
 		shutdownFx: Effect.void,
 	} satisfies EditorBoardGameResource;

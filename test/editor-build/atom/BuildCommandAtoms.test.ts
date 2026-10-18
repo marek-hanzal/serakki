@@ -70,7 +70,6 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 								resetFx: () => Effect.die("Unexpected Board reset"),
 								syncFx: () => Effect.die("Unexpected Board route acquisition"),
 								publishFx: () => Effect.void,
-								advanceNoopFx: () => Effect.die("Unexpected Board commit"),
 								releaseCurrentFx: Effect.void,
 								shutdownFx: Effect.void,
 							};
