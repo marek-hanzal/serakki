@@ -2,7 +2,7 @@ import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { FileQuestion, Pencil } from "lucide-react";
-import type { PropsWithChildren, ReactNode } from "react";
+import { useLayoutEffect, useMemo, type PropsWithChildren, type ReactNode } from "react";
 
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -11,6 +11,7 @@ import { EditorPageHelp, type EditorPageHelpContent } from "~/authoring-shell/ui
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
 import {
 	EditorArtworkDetailSections,
@@ -84,10 +85,59 @@ export const EditorVisualDetail = ({
 	const resource = canonicalResource ?? (notesActive ? retainedResource : undefined);
 	const sections: ReadonlyArray<EditorArtworkDetailSection | EditorImageDetailSection> =
 		type === "artwork" ? EditorArtworkDetailSections : EditorImageDetailSections;
+	const navigation = useEditorShellNavigation();
+	const admitted = canonicalResource !== undefined && navigation.enabled;
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			project.projectId,
+			type,
+			resourceUid,
+			filter,
+			query,
+			admitted,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	useSectionShortcuts<EditorArtworkDetailSection | EditorImageDetailSection>({
-		enabled: canonicalResource !== undefined,
+		enabled: admitted,
 		options: sections,
 		onSelectFn: (section) => {
+			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
+			const routeId = resolvePath(
+				studioEntry,
+				type === "artwork"
+					? "./artwork/$resourceUid/detail"
+					: "./images/$resourceUid/detail",
+				"preserve",
+			);
+			// A waiting target can replace the resource or preserved search before React retires this owner.
+			if (
+				!router
+					.matchRoutes(router.state.location)
+					.some(
+						(match) =>
+							match.routeId === routeId &&
+							"projectId" in match.params &&
+							match.params.projectId === project.projectId &&
+							"resourceUid" in match.params &&
+							match.params.resourceUid === resourceUid &&
+							(match.search.filter ?? "all") === filter &&
+							(match.search.query ?? "") === query,
+					)
+			)
+				return;
 			void router.navigate({
 				from: studioEntry,
 				to: section.to,
