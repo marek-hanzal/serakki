@@ -4,7 +4,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 // @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
-import { Cause, Effect, Layer, SubscriptionRef } from "effect";
+import { Cause, Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
@@ -38,6 +38,8 @@ import { defaultSoundSettings } from "~/application-settings/type/SoundSettings"
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";
+import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 
 // Feature lifecycle is registry-local here; process supervision has its owning regression suite.
 vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {
@@ -148,7 +150,7 @@ const prepareDefaultStartupFn = (includeWindowMode = true) => {
 	});
 	const writeSoundFn = vi.fn();
 	const writeLogFn = vi.fn(() => Promise.resolve());
-	const readSoundFn = vi.fn(() => Promise.reject(new Error("Sound preference IPC failed")));
+	const readSoundFn = vi.fn(() => Promise.resolve(defaultSoundSettings));
 	vi.stubGlobal("serakki", {
 		appearance: {
 			readAccentFn: async () => "rose",
@@ -176,24 +178,69 @@ const prepareDefaultStartupFn = (includeWindowMode = true) => {
 };
 
 describe("LauncherStartupAtom", () => {
-	it("completes the default startup with logged sound defaults after a preference read rejection without writing them", async () => {
-		const { registry, writeSoundFn, writeLogFn, readSoundFn } = prepareDefaultStartupFn();
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
-			if (AsyncResult.isSuccess(startup))
-				expect(startup.value.sound).toEqual(defaultSoundSettings);
-		});
-		expect(registry.get(SoundSettingsAtom)).toEqual(defaultSoundSettings);
-		expect(readSoundFn).toHaveBeenCalledOnce();
-		expect(writeSoundFn).not.toHaveBeenCalled();
-		expect(writeLogFn).toHaveBeenCalledWith(
-			expect.objectContaining({
-				level: "warning",
-				body: expect.stringContaining("Sound preference IPC failed"),
-			}),
-		);
+	it("rejects a failed sound read and hydrates the accepted snapshot through the existing Retry", async () => {
+		const scope = Effect.runSync(Scope.make());
+		try {
+			const stored = PreferencesSchema.parse({
+				sound: {
+					master: 80,
+					music: 37,
+					sfx: 40,
+				},
+				cheats: true,
+				accent: "blue",
+				lastPackageId: null,
+			});
+			const readSnapshotFn = vi.fn(() => new TextEncoder().encode(JSON.stringify(stored)));
+			const writeSnapshotFn = vi.fn();
+			const preferences = await Effect.runPromise(
+				createPreferencesFx({
+					readFx: Effect.sync(readSnapshotFn),
+					writeFx: () => Effect.sync(writeSnapshotFn),
+				}).pipe(Effect.provideService(Scope.Scope, scope)),
+			);
+			const { registry, writeSoundFn, writeLogFn, readSoundFn } = prepareDefaultStartupFn();
+			const unavailable = new Error("Sound preference request failed");
+			readSoundFn
+				.mockRejectedValueOnce(unavailable)
+				.mockImplementation(() => Effect.runPromise(preferences.soundPreferences.readFx));
+			vi.spyOn(readTestRendererApiFn().cheats, "readAvailableFn").mockImplementation(() =>
+				Effect.runPromise(preferences.cheatPreferences.readFx),
+			);
+			vi.spyOn(readTestRendererApiFn().appearance, "readAccentFn").mockImplementation(() =>
+				Effect.runPromise(preferences.appearancePreferences.readAccentFx),
+			);
+			const previousSound = {
+				master: 60,
+				music: 20,
+				sfx: 15,
+			};
+			registry.set(SoundSettingsAtom, previousSound);
+			registry.mount(LauncherStartupAtom);
+			await vi.waitFor(() => {
+				const startup = registry.get(LauncherStartupAtom);
+				expect(AsyncResult.isFailure(startup) && !startup.waiting).toBe(true);
+				if (AsyncResult.isFailure(startup)) expect(Cause.squash(startup.cause)).toBe(unavailable);
+			});
+			expect(registry.get(SoundSettingsAtom)).toEqual(previousSound);
+			expect(await Effect.runPromise(preferences.soundPreferences.readFx)).toEqual(stored.sound);
+
+			registry.set(retryLauncherStartupAtom, undefined);
+			await vi.waitFor(() => {
+				const startup = registry.get(LauncherStartupAtom);
+				expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
+				if (AsyncResult.isSuccess(startup)) expect(startup.value.sound).toEqual(stored.sound);
+			});
+			expect(registry.get(SoundSettingsAtom)).toEqual(stored.sound);
+			expect(registry.get(CheatAvailabilityAtom)).toBe(stored.cheats);
+			expect(readSoundFn).toHaveBeenCalledTimes(2);
+			expect(readSnapshotFn).toHaveBeenCalledOnce();
+			expect(writeSoundFn).not.toHaveBeenCalled();
+			expect(writeSnapshotFn).not.toHaveBeenCalled();
+			expect(writeLogFn).not.toHaveBeenCalled();
+		} finally {
+			await Effect.runPromise(Scope.close(scope, Exit.void));
+		}
 	});
 
 	it("admits browser startup without reading or inventing a native window preference", async () => {
