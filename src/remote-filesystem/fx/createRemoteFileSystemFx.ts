@@ -1,12 +1,23 @@
-import { Effect } from "effect";
+import { Cause, Data, Effect, Result } from "effect";
 import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { RemoteFileAccessSchema } from "~/remote-filesystem/schema/RemoteFileAccessSchema";
-import type { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
+import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRequestSchema";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
 import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { createUserDataMediaAccessFx } from "~/user-data/fx/createUserDataMediaAccessFx";
+import { readUserDataPrefixFn } from "~/user-data/fn/readUserDataPrefixFn";
+
+interface FileRequest {
+	readonly request: RemoteFileRequestSchema.Type;
+	readonly bytes?: Uint8Array;
+}
+
+/** Only S3 read/body failures carry this provenance through grant renewal and retry. */
+class FileReadFailure extends Data.TaggedError("FileReadFailure")<{
+	readonly cause: unknown;
+}> {}
 
 /** Listing XML is an external boundary; invalid or foreign keys cannot become local paths. */
 const readListPageFx = Effect.fn("readRemoteFileListPageFx")(
@@ -114,7 +125,12 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 							throw response;
 						return readResponseFn(response);
 					},
-					catch: (cause) => cause,
+					catch: (cause) =>
+						input.action === "read"
+							? new FileReadFailure({
+									cause,
+								})
+							: cause,
 				}),
 			{
 				access,
@@ -129,18 +145,23 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 		body?: Uint8Array,
 	) {
 		const access = yield* signFx(input);
-		const value = yield* transferFx(input, access, readResponseFn, body);
+		const value = yield* transferFx(input, access, readResponseFn, body).pipe(
+			Effect.catchIf(
+				(error): error is FileReadFailure => error instanceof FileReadFailure,
+				(error) => Effect.fail(error.cause),
+			),
+		);
 		return {
 			access,
 			value,
 		};
 	});
 	const requestFilesFx = Effect.fn("requestRemoteFilesFx")(function* <A>(
-		files: readonly {
-			readonly request: RemoteFileRequestSchema.Type;
-			readonly bytes?: Uint8Array;
-		}[],
-		readResponseFn: (response: Response) => Promise<A>,
+		files: readonly FileRequest[],
+		transferFileFx: (
+			file: FileRequest,
+			access: RemoteFileAccessSchema.Type,
+		) => Effect.Effect<A, unknown>,
 	) {
 		const results: A[] = [];
 		for (let offset = 0; offset < files.length; offset += 64) {
@@ -148,8 +169,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 			const accesses = yield* signFilesFx(chunk.map((file) => file.request));
 			const transferred = yield* Effect.forEach(
 				chunk,
-				(file, index) =>
-					transferFx(file.request, accesses[index], readResponseFn, file.bytes),
+				(file, index) => transferFileFx(file, accesses[index]),
 				{
 					concurrency: 8,
 				},
@@ -196,22 +216,49 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 			);
 		}),
 		readFilesFx: Effect.fn("readRemoteFilesFx")(function* (paths) {
-			const values = yield* requestFilesFx(
-				paths.map((path) => ({
-					request: {
+			yield* connection.readyFx;
+			const prefix =
+				documentAccount === undefined ? "" : readUserDataPrefixFn(documentAccount);
+			if (prefix === undefined)
+				return yield* Effect.fail(new Error("Invalid account storage identity."));
+			const results = new Map<string, Result.Result<Uint8Array | null, unknown>>();
+			const files: FileRequest[] = [];
+			for (const path of paths) {
+				const request = yield* Effect.try(() => {
+					const parsed = RemoteFileRequestSchema.parse({
 						action: "read",
 						path,
-					},
-				})),
-				async (response) =>
+					});
+					// A malformed discovered key must not poison metadata signing for healthy files.
+					if (new TextEncoder().encode(`${prefix}${path}`).byteLength > 1024)
+						throw new Error("Account file key exceeds the S3 byte limit.");
+					return parsed;
+				}).pipe(Effect.result);
+				if (Result.isFailure(request)) results.set(path, Result.fail(request.failure));
+				else
+					files.push({
+						request: request.success,
+					});
+			}
+			const values = yield* requestFilesFx(files, (file, access) =>
+				transferFx(file.request, access, async (response) =>
 					response.status === 404 ? null : new Uint8Array(await response.arrayBuffer()),
+				).pipe(
+					Effect.map(Result.succeed),
+					Effect.catchCause((cause) => {
+						if (Cause.hasDies(cause) || Cause.hasInterrupts(cause))
+							return Effect.failCause(cause);
+						const error = Cause.findError(cause);
+						return Result.isSuccess(error) && error.success instanceof FileReadFailure
+							? Effect.succeed(Result.fail(error.success.cause))
+							: Effect.failCause(cause);
+					}),
+				),
 			);
-			return new Map(
-				paths.map((path, index) => [
-					path,
-					values[index],
-				]),
-			);
+			yield* connection.readyFx;
+			for (const [index, file] of files.entries())
+				results.set(file.request.path, values[index]);
+			return results;
 		}),
 		writeFilesFx: (files) =>
 			requestFilesFx(
@@ -228,7 +275,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 					},
 					bytes: file.bytes,
 				})),
-				async () => {},
+				(file, access) => transferFx(file.request, access, async () => {}, file.bytes),
 			).pipe(Effect.asVoid),
 		removeFilesFx: (paths) =>
 			requestFilesFx(
@@ -238,7 +285,7 @@ export const createRemoteFileSystemFx = Effect.fn("createRemoteFileSystemFx")(fu
 						path,
 					},
 				})),
-				async () => {},
+				(file, access) => transferFx(file.request, access, async () => {}),
 			).pipe(Effect.asVoid),
 		statFx: Effect.fn("statRemoteFileFx")(function* (path) {
 			const { value: response } = yield* requestFx(

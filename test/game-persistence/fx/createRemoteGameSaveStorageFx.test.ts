@@ -22,6 +22,7 @@ const createFilesFn = () => {
 		readFilesFx: (paths) =>
 			Effect.forEach(paths, (path) =>
 				fileSystem.readFx(path).pipe(
+					Effect.result,
 					Effect.map(
 						(bytes) =>
 							[

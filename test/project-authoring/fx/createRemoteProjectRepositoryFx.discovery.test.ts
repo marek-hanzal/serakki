@@ -57,8 +57,17 @@ it("shares one live inventory across discovered projects and reads a new invento
 	const repository = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
 	const lists = vi.spyOn(storage.fileSystem, "listFx");
 	const reads = vi.spyOn(storage.fileSystem, "readFx");
+	const batches = vi.spyOn(storage.fileSystem, "readFilesFx");
 	const mediaUrls = vi.spyOn(storage.fileSystem, "urlFx");
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
+	expect(batches.mock.calls).toEqual([
+		[
+			[
+				`${alpha}project.json`,
+				`${beta}project.json`,
+			],
+		],
+	]);
 	expect(
 		catalog
 			.filter((candidate) => candidate.type === "valid")
@@ -138,13 +147,33 @@ it("shares one live inventory across discovered projects and reads a new invento
 			`${gamma}project.json`,
 		],
 	]);
+	expect(batches.mock.calls).toEqual([
+		[
+			[
+				`${alpha}project.json`,
+				`${beta}project.json`,
+			],
+		],
+		[
+			[
+				`${gamma}project.json`,
+			],
+		],
+	]);
+	await Effect.runPromise(repository.listProjectsFx);
+	expect(batches).toHaveBeenCalledTimes(2);
 });
 
-it("isolates failed snapshot reads and missing exact media while admitting the other discovered projects", async () => {
+it("isolates unreadable, missing and invalid snapshots and missing media while admitting other projects", async () => {
 	const storage = createStorageFn();
 	const unavailable = await seedProjectFn(storage.fileSystem, "a-unavailable");
 	const missing = await seedProjectFn(storage.fileSystem, "b-missing");
 	await seedProjectFn(storage.fileSystem, "c-valid");
+	const invalid = await seedProjectFn(storage.fileSystem, "d-invalid-json");
+	const gone = await seedProjectFn(storage.fileSystem, "e-disappeared");
+	await Effect.runPromise(
+		storage.fileSystem.writeFx(`${invalid}project.json`, new TextEncoder().encode("{broken")),
+	);
 	storage.files.delete(`${missing}image/hero.avif`);
 	await Effect.runPromise(
 		storage.fileSystem.writeFx(
@@ -153,11 +182,12 @@ it("isolates failed snapshot reads and missing exact media while admitting the o
 		),
 	);
 	const readFx = storage.fileSystem.readFx;
-	vi.spyOn(storage.fileSystem, "readFx").mockImplementation((path) =>
-		path === `${unavailable}project.json`
-			? Effect.fail(new Error("Snapshot is unavailable."))
-			: readFx(path),
-	);
+	vi.spyOn(storage.fileSystem, "readFx").mockImplementation((path) => {
+		if (path === `${unavailable}project.json`)
+			return Effect.fail(new Error("Snapshot is unavailable."));
+		if (path === `${gone}project.json`) return Effect.succeed(null);
+		return readFx(path);
+	});
 	const lists = vi.spyOn(storage.fileSystem, "listFx");
 	const repository = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
@@ -176,6 +206,12 @@ it("isolates failed snapshot reads and missing exact media while admitting the o
 		{
 			root: missing,
 			validationError: expect.stringContaining(`${missing}image/hero.avif`),
+		},
+		{
+			root: invalid,
+		},
+		{
+			root: gone,
 		},
 	]);
 	expect(lists.mock.calls).toEqual([

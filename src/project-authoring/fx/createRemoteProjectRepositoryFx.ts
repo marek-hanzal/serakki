@@ -44,6 +44,12 @@ const resourcePathFn = (
 ) =>
 	`${root}${resource.type}/${resource.uid}${resource.type === "artwork" || resource.type === "image" ? ".avif" : ".ogg"}`;
 
+const parseSnapshotFx = (path: string, bytes: Uint8Array | null) =>
+	Effect.try(() => {
+		if (bytes === null) throw new Error(`Project ${path} is missing.`);
+		return ProjectSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
+	});
+
 /** One document owns canonical authored state; Bunny is its single asynchronous persistence target. */
 export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRepositoryFx")(
 	function* (fileSystem: RemoteFileSystem) {
@@ -158,21 +164,17 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				const paths = discovery.paths.filter(
 					(path) => !owned.has(path.slice(0, -"project.json".length)),
 				);
-				const files =
-					paths.length === 0
-						? new Map<string, Uint8Array | null>()
-						: yield* fileSystem.readFilesFx(paths);
+				const files = paths.length === 0 ? undefined : yield* fileSystem.readFilesFx(paths);
 				const candidates: {
 					root: string;
 					snapshot: ProjectSchema.Type;
 				}[] = [];
 				for (const path of paths) {
-					const parsed = yield* Effect.try(() => {
-						const bytes = files.get(path);
-						return bytes == null
-							? null
-							: ProjectSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
-					}).pipe(Effect.catch(() => Effect.succeed(null)));
+					const read = files?.get(path);
+					const bytes = read === undefined ? null : yield* Effect.fromResult(read);
+					const parsed = yield* parseSnapshotFx(path, bytes).pipe(
+						Effect.catch(() => Effect.succeed(null)),
+					);
 					if (parsed?.config.meta.id === projectId)
 						candidates.push({
 							root: path.slice(0, -"project.json".length),
@@ -261,10 +263,21 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					const paths = discovery.paths.filter(
 						(path) => !known.has(path.slice(0, -"project.json".length)),
 					);
+					const files =
+						paths.length === 0 ? undefined : yield* fileSystem.readFilesFx(paths);
 					const invalid = [];
 					for (const path of paths) {
 						const root = path.slice(0, -"project.json".length);
-						const result = yield* Effect.result(admitFx(root, discovery.inventory));
+						const result = yield* Effect.gen(function* () {
+							const read = files?.get(path);
+							if (read === undefined)
+								return yield* Effect.fail(
+									new Error(`Project ${path} has no batch result.`),
+								);
+							const bytes = yield* Effect.fromResult(read);
+							const snapshot = yield* parseSnapshotFx(path, bytes);
+							return yield* admitFx(root, discovery.inventory, snapshot);
+						}).pipe(Effect.result);
 						if (result._tag === "Failure")
 							invalid.push({
 								type: "invalid" as const,

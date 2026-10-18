@@ -1,4 +1,4 @@
-import { Context, type Effect } from "effect";
+import { Context, type Effect, type Result } from "effect";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 /** Paths are relative to the admitted account directory and keep the desktop file layout. */
@@ -10,9 +10,10 @@ export interface RemoteFileSystem {
 		contentType?: string,
 	) => Effect.Effect<void, unknown>;
 	readonly removeFx: (path: string) => Effect.Effect<void, unknown>;
+	/** Per-file read failures remain local; signing/admission failures and interruption fail the batch. */
 	readonly readFilesFx: (
 		paths: readonly string[],
-	) => Effect.Effect<ReadonlyMap<string, Uint8Array | null>, unknown>;
+	) => Effect.Effect<ReadonlyMap<string, Result.Result<Uint8Array | null, unknown>>, unknown>;
 	readonly writeFilesFx: (
 		files: readonly RemoteFileSystem.FileWrite[],
 	) => Effect.Effect<void, unknown>;
