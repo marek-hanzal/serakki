@@ -1,6 +1,5 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account completion", () => {
@@ -16,6 +15,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account complet
 						pool,
 						stripeFn,
 						mailFn,
+						readRolesFx,
 					} = yield* createFixtureFx;
 					yield* Effect.promise(() =>
 						requestRegistrationFn({
@@ -40,7 +40,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account complet
 					expect(terms[0]?.at.getTime()).toBeGreaterThanOrEqual(before);
 					expect(terms[0]?.at.getTime()).toBeLessThanOrEqual(Date.now());
 					yield* Effect.promise(() =>
-						database.deleteFrom("user_role").where("user", "=", user).execute(),
+						pool.query('UPDATE auth."user" SET role = $1 WHERE id = $2', [
+							"",
+							user,
+						]),
 					);
 					stripeFn.mockClear();
 					mailFn.mockClear();
@@ -58,12 +61,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account complet
 							database.selectFrom("user_terms").selectAll().execute(),
 						),
 					).toEqual(terms);
-					expect(
-						yield* readUserRolesFx({
-							database,
-							user,
-						}),
-					).toEqual([]);
+					expect(yield* readRolesFx()).toEqual([]);
 					expect(stripeFn).not.toHaveBeenCalled();
 					expect(mailFn).not.toHaveBeenCalled();
 					yield* Effect.promise(() =>

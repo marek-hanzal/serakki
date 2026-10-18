@@ -88,12 +88,9 @@ it("keeps public startup database-free and applies session admission before unav
 		expect(response.status).toBe(status);
 	}
 	authRequestFn.mockClear();
-	expect(
-		await (await invokeFn(auth.authSessionFn, undefined, fixture.requestFn("GET"))).json(),
-	).toEqual({
-		id: fixture.user,
-		email: "player@example.test",
-	});
+	expect((await invokeFn(auth.authSessionFn, undefined, fixture.requestFn("GET"))).status).toBe(
+		503,
+	);
 	const logout = await invokeFn(auth.authLogoutFn);
 	expect(logout.status).toBe(200);
 	expect(logout.headers.getSetCookie()).toEqual([

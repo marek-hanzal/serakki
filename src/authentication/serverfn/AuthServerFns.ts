@@ -10,6 +10,7 @@ import {
 } from "~/authentication/middleware/cloudAccountMiddleware";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
+import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
 
 export const authSessionFn = createServerFn({
 	method: "GET",
@@ -17,7 +18,12 @@ export const authSessionFn = createServerFn({
 	.middleware([
 		cloudSessionMiddleware,
 	])
-	.handler(({ context }) => context.user);
+	.handler(async ({ context: { cloud, request, user } }) => {
+		await cloudRuntime.runPromise(admitCloudUserRequestFx(cloud, user), {
+			signal: request.signal,
+		});
+		return user;
+	});
 
 export const authLoginFn = createServerFn({
 	method: "POST",

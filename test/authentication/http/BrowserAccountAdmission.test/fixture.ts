@@ -119,6 +119,8 @@ export const createBrowserAccountFixtureFn = async (user = "account-A") => {
 			auth.user.id,
 		).pipe(Effect.provideService(Clock.Clock, clock)),
 	);
+	// Each scenario starts after the initial session bootstrap has spent its admission.
+	budgetFx.mockClear();
 	return {
 		cloud,
 		auth,

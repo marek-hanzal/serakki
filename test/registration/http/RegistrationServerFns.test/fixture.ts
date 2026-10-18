@@ -65,8 +65,18 @@ export const createFixtureFx = Effect.gen(function* () {
 		);
 	const completeRegistrationFn = (body?: unknown) =>
 		fixture.invokeFn(fixture.registration.registrationCompleteFn, body);
+	const readRolesFx = (account = user) =>
+		Effect.promise(async () => {
+			const result = await pool.query<{
+				role: string | null;
+			}>('SELECT role FROM auth."user" WHERE id = $1', [
+				account,
+			]);
+			return result.rows[0]?.role?.split(",").filter(Boolean).sort() ?? [];
+		});
 	return {
 		...fixture,
+		readRolesFx,
 		stripeFn,
 		mailFn,
 		database,

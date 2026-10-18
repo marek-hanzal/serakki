@@ -1,8 +1,8 @@
 # Hosted SQL migrations
 
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
-registry. The pre-release baseline contains five migrations, `0001-role` through
-`0005-stripe`, for account roles, Terms acceptance, request admission and billing
+registry. The pre-release baseline contains three migrations, `0001-user-terms` through
+`0003-stripe`, for Terms acceptance, request admission and billing
 identity. Projects, resources, saves, preferences and incidents live in private
 account-scoped S3 storage. Product definitions and licenses belong to Stripe;
 PostgreSQL contains no product catalogue or user license assignments.
@@ -15,7 +15,9 @@ owns the shared runtime and migration configuration. The API uses `better-auth/m
 with an explicit PostgreSQL Kysely adapter; this deployment runner retains the full
 Better Auth migration API. Better Auth generates its
 tables in the explicit `auth` schema with native UUID account and session IDs;
-application foreign keys reference `auth.user(id)`. Its `rate` table belongs to
+application foreign keys reference `auth.user(id)`. The native Admin plugin owns
+`auth.user.role`, `banned`, `banReason`, `banExpires` and
+`auth.session.impersonatedBy`; application migrations never duplicate these fields. Its `rate` table belongs to
 pre-auth HTTP admission, separately from the application's verified-user budget.
 The public catalogue refresh reuses one fixed `catalog/refresh` key there for its
 global five-minute request budget; no catalogue payload or new schema is stored.
@@ -29,29 +31,20 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 
 | Table | Owner |
 | --- | --- |
-| `role`, `user_role` | Application roles and explicit user memberships |
 | `user_terms` | First verified Welcome settlement time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
-Role identities cross PostgreSQL as JSON-encoded text, preserving NUL and
-unpaired UTF-16. Their account references remain native Auth UUIDs.
 Stripe Customer IDs are ordinary text. These rows contain account and admission
 metadata, never game definitions, storage catalogues or application payloads.
 
-`0001-role` creates `role(id)` and `user_role(user, role)`, without time bounds or
-role hierarchy. The user is a native Auth UUID; the role is a JSON-encoded exact
-identity. Auth deletion cascades only that account's memberships; referenced role
-identities cannot be deleted. `0002-role-seed`
-adds the `root` and `user` identities and assigns neither to any account.
-[`assignRoleFx`](../role/fx/assignRoleFx.ts) adds one explicit membership
-idempotently. [`readUserRolesFx`](../role/fx/readUserRolesFx.ts) queries current
-memberships without defaults or a cache. Registration explicitly assigns `user`
-after verifying a live Auth session; retries preserve other memberships.
-Roles grant no licenses.
+Native Admin defines `root` with administrative permissions and `user` without
+them. New Auth accounts have no application role. Welcome adds `user` directly to
+the native comma-separated role field in the same transaction as Terms, preserving
+an existing `root` and avoiding duplicate memberships. Roles grant no licenses.
 
-`0003-user-terms` adds `user_terms(user, at)`. Registration completes the
+`0001-user-terms` adds `user_terms(user, at)`. Registration completes the
 verified user's Terms record and fixed `user` membership in one transaction at
 first Welcome settlement. The user primary key retains that first time on retry;
 no registration receipt or pending-registration record is stored. Completed
@@ -60,14 +53,16 @@ Auth deletion cascades the account's acceptance row. Migrations create no
 acceptance records. Document versions remain presentation metadata from `TERMS.md`;
 registration neither records nor compares them.
 
-`0004-rate-limit` adds `rate_limit(user, expiresAt, requests)` and an expiry index.
+`0002-rate-limit` adds `rate_limit(user, expiresAt, requests)` and an expiry index.
 The native Auth UUID primary key bounds each account to one reused window;
-Auth deletion cascades its row. Runtime admission atomically consumes the shared
-300/minute budget using PostgreSQL time. New windows delete at most 100 rows whose
+Auth deletion cascades its row. Runtime admission reads the current native Auth ban and atomically consumes the
+shared 300/minute budget in the same SQL statement using PostgreSQL time. Missing
+or actively banned accounts are denied before budget or protected work; expired
+temporary bans permit admission. New windows delete at most 100 rows whose
 last window expired over a day ago, without a cron or runtime DDL. This table
 contains admission metadata only, never project or save payloads.
 
-`0005-stripe` adds `stripe(user, customer)`. The native Auth UUID primary key admits
+`0003-stripe` adds `stripe(user, customer)`. The native Auth UUID primary key admits
 at most one Customer per account; the unique, non-null text `customer` prevents
 sharing a Stripe Customer across accounts. Auth deletion cascades only the local
 association; it does not delete anything in Stripe. An account can exist without
@@ -75,18 +70,18 @@ this row. Verified registration ensures the Customer after its Terms and role
 transaction settles. The association belongs only here, without a reverse user
 ID in Stripe Customer metadata or changes to the Auth user shape.
 
-After deploying the migrations and creating your ordinary Auth account, assign
+After deploying the migrations and completing ordinary account setup, assign
 your own `root` membership manually using its verified Auth UUID:
 
 ```sql
-INSERT INTO user_role ("user", role)
-VALUES ('<AUTH_UUID>'::uuid, '"root"')
-ON CONFLICT ("user", role) DO NOTHING;
+UPDATE auth."user"
+SET role = 'root,user'
+WHERE id = '<AUTH_UUID>'::uuid;
 ```
 
-The quotes inside `'"root"'` are the stored JSON identity. Registration explicitly
-assigns `user` when the verified account completes setup.
-Adding `root` preserves that membership; the roles have no hierarchy.
+Sign in again after a manual role change to refresh the signed session snapshot.
+Only `root` receives native Admin permissions. The raw Admin HTTP API is not
+published; account bans use native Admin operations in trusted server contexts.
 
 Terraform's plan-time compiler builds `migration/migrate.mjs` beside the API archive,
 without database or provider credentials. Migration preparation is an internal
@@ -123,6 +118,7 @@ Auth and application migrations, without sharing account rows or requiring an
 email service. The compiled-runner tests hold the outer gate to prove admission
 precedes Auth DDL, then cover concurrent/repeated runs, retained rows, interrupted
 Auth rollback and recovery, and application rollback plus nonzero exit and retry.
-Domain suites protect exact role identities, registration settlement and request admission.
+Domain suites protect native Admin permissions, registration role/Terms settlement,
+five-minute cache renewal, durable logout and live ban admission.
 The Stripe suite protects exclusive account/Customer ownership under concurrent
 inserts and account-scoped cleanup through the Auth foreign key.

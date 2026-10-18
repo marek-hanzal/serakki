@@ -12,7 +12,7 @@ import { createAuthOptionsFn } from "../fn/createAuthOptionsFn";
 import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
 import type { HostedAuth } from "../type/HostedAuth";
 
-// Auth owns additional fields; only a verified identity with its live DB session crosses admission.
+// Auth owns additional fields; only a verified identity with an unexpired session crosses admission.
 const SessionSchema = z.object({
 	user: AuthenticatedUserSchema.extend({
 		emailVerified: z.literal(true),
@@ -216,7 +216,6 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 					}),
 				);
 			const url = new URL("/api/auth/get-session", origin);
-			url.searchParams.set("disableCookieCache", "true");
 			const response = yield* requestFx(
 				"get-session",
 				new Request(url, {

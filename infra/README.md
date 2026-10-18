@@ -469,8 +469,11 @@ are not required to derive its schema.
 
 Our product ServerFns own link requests, Terms and account completion. Only
 `GET /api/auth/magic-link/verify` exposes the native protocol handler. Tokens are
-hashed, single-use and expire after 15 minutes. Sessions are read from PostgreSQL
-without a cookie cache. A database email budget permits five link requests per
+hashed, single-use and expire after 15 minutes. The native Admin plugin owns `root`/`user` roles and bans. Signed session cookies
+cache verified identity for five minutes without rolling renewal; expiry reads
+PostgreSQL again. Protected admission checks the live ban in the existing SQL
+budget statement. Sign-out revokes the exact database session and clears both
+session cookies. Already-issued one-hour S3/CDN grants retain their expiry. A database email budget permits five link requests per
 15-minute window; rejected attempts do not extend that window. Bunny blocks HEAD
 on Auth protocols before origin method conversion, while native routes return405.
 The general raw Auth API is not published.

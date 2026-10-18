@@ -2,12 +2,12 @@ import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import type { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
-import { UserRateLimitError } from "~/user-rate-limit/error/UserRateLimitError";
+import { UserAdmissionError } from "~/user-admission/error/UserAdmissionError";
 
 const requestsPerMinute = 300;
 
-/** One account shares one DB-clock window across documents, sessions and server instances. */
-export const consumeUserRateLimitFx = ({
+/** One SQL statement checks the current account ban and spends its shared DB-clock budget. */
+export const admitUserRequestFx = ({
 	database,
 	user,
 }: {
@@ -22,7 +22,10 @@ export const consumeUserRateLimitFx = ({
 				retryAfter: number;
 			}>`
 				INSERT INTO rate_limit ("user", "expiresAt", requests)
-				VALUES (${user.id}::uuid, statement_timestamp() + interval '1 minute', 1)
+				SELECT id, statement_timestamp() + interval '1 minute', 1
+				FROM auth."user"
+				WHERE id = ${user.id}::uuid
+					AND (banned IS NOT TRUE OR "banExpires" < statement_timestamp())
 				ON CONFLICT ("user") DO UPDATE SET
 					requests = CASE
 						WHEN rate_limit."expiresAt" <= statement_timestamp() THEN 1
@@ -36,8 +39,7 @@ export const consumeUserRateLimitFx = ({
 					greatest(1, ceil(extract(epoch FROM ("expiresAt" - statement_timestamp()))))::integer AS "retryAfter"
 			`.execute(database);
 			const result = rows[0];
-			if (result === undefined) throw new Error("User rate limit admission returned no row.");
-			if (result.requests === 1) {
+			if (result?.requests === 1) {
 				// Cleanup runs after the UPSERT commits: deleting another user's row while holding
 				// our own would let concurrent returning accounts deadlock each other.
 				await sql`
@@ -52,19 +54,24 @@ export const consumeUserRateLimitFx = ({
 			return result;
 		},
 		catch: () =>
-			new UserRateLimitError({
+			new UserAdmissionError({
 				reason: "unavailable",
 				retryAfter: 5,
 			}),
 	}).pipe(
-		Effect.flatMap((result) =>
-			result.requests <= requestsPerMinute
-				? Effect.void
-				: Effect.fail(
-						new UserRateLimitError({
-							reason: "limit",
-							retryAfter: result.retryAfter,
-						}),
-					),
-		),
+		Effect.flatMap((result) => {
+			if (result === undefined)
+				return Effect.fail(
+					new UserAdmissionError({
+						reason: "blocked",
+					}),
+				);
+			if (result.requests <= requestsPerMinute) return Effect.void;
+			return Effect.fail(
+				new UserAdmissionError({
+					reason: "limit",
+					retryAfter: result.retryAfter,
+				}),
+			);
+		}),
 	);

@@ -1,7 +1,5 @@
-import { getMigrations } from "better-auth/db/migration";
 import { Effect } from "effect";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
-import { createAuthOptionsFn } from "~/authentication/fn/createAuthOptionsFn";
 import type { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 
@@ -10,17 +8,7 @@ export const secret = "native-auth-test-secret-at-least-32-characters";
 export const callback = `${origin}/my/welcome`;
 
 export const createFixtureFx = Effect.gen(function* () {
-	const { database, pool } = yield* createTestPostgresFx({
-		migrate: false,
-	});
-	yield* Effect.tryPromise(async () => {
-		const { runMigrations: runMigrationsFn } = await getMigrations(
-			createAuthOptionsFn({
-				database,
-			}),
-		);
-		await runMigrationsFn();
-	});
+	const { database, pool } = yield* createTestPostgresFx();
 	const messages: AuthMail.Message[] = [];
 	const factory = createHostedAuthFx({
 		database,

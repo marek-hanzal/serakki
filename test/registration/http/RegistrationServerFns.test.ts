@@ -1,7 +1,5 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
-import { assignRoleFx } from "~/role/fx/assignRoleFx";
-import { readUserRolesFx } from "~/role/fx/readUserRolesFx";
 import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity settlement", () => {
@@ -101,15 +99,21 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { completeRegistrationFn, database, user, other, pool, authRequestFn } =
-						yield* createFixtureFx;
-					yield* assignRoleFx({
+					const {
+						completeRegistrationFn,
 						database,
-						grant: {
+						user,
+						other,
+						pool,
+						authRequestFn,
+						readRolesFx,
+					} = yield* createFixtureFx;
+					yield* Effect.promise(() =>
+						pool.query('UPDATE auth."user" SET role = $1 WHERE id = $2', [
+							"root",
 							user,
-							role: "root",
-						},
-					});
+						]),
+					);
 					expect(
 						(yield* Effect.promise(() =>
 							completeRegistrationFn({
@@ -120,7 +124,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 					).toBe(400);
 					yield* Effect.tryPromise(() =>
 						pool.query(
-							"ALTER TABLE user_role ADD CONSTRAINT test_failure CHECK (role <> '\"user\"')",
+							"ALTER TABLE auth.\"user\" ADD CONSTRAINT test_failure CHECK (role <> 'root,user')",
 						),
 					);
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
@@ -132,7 +136,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 						),
 					).toEqual([]);
 					yield* Effect.tryPromise(() =>
-						pool.query("ALTER TABLE user_role DROP CONSTRAINT test_failure"),
+						pool.query('ALTER TABLE auth."user" DROP CONSTRAINT test_failure'),
 					);
 					for (let attempt = 0; attempt < 2; attempt++) {
 						const response = yield* Effect.promise(() => completeRegistrationFn());
@@ -143,21 +147,11 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 						});
 					}
 					expect(authRequestFn).not.toHaveBeenCalled();
-					expect(
-						yield* readUserRolesFx({
-							database,
-							user,
-						}),
-					).toEqual([
+					expect(yield* readRolesFx()).toEqual([
 						"root",
 						"user",
 					]);
-					expect(
-						yield* readUserRolesFx({
-							database,
-							user: other,
-						}),
-					).toEqual([]);
+					expect(yield* readRolesFx(other)).toEqual([]);
 				}),
 			),
 		);
@@ -166,8 +160,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { completeRegistrationFn, state, database, user } =
-						yield* createFixtureFx;
+					const { completeRegistrationFn, state, readRolesFx } = yield* createFixtureFx;
 					for (const mode of [
 						"expired",
 						"unverified",
@@ -183,12 +176,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Registration identity s
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
 						503,
 					);
-					expect(
-						yield* readUserRolesFx({
-							database,
-							user,
-						}),
-					).toEqual([]);
+					expect(yield* readRolesFx()).toEqual([]);
 				}),
 			),
 		);

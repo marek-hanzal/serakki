@@ -9,7 +9,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
-					const { pool, database, connectionString } = yield* createTestPostgresFx();
+					const { pool, connectionString } = yield* createTestPostgresFx();
 					const user = randomUUID();
 					yield* Effect.promise(() =>
 						pool.query(
@@ -102,9 +102,15 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 					}
 					expect(
 						yield* Effect.promise(() =>
-							database.selectFrom("user_role").selectAll().execute(),
+							pool
+								.query<{
+									role: string | null;
+								}>('SELECT role FROM auth."user" WHERE id = $1', [
+									user,
+								])
+								.then((result) => result.rows[0]?.role),
 						),
-					).toEqual([]);
+					).toBeNull();
 				}),
 			),
 		);

@@ -39,7 +39,11 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						const admitted = yield* Effect.promise(() =>
 							fixture.verifyFn(firstMessage),
 						);
-						const cookie = fixture.cookieFn(admitted);
+						const cookie = fixture
+							.cookieFn(admitted)
+							.split("; ")
+							.filter((value) => value.startsWith("__Secure-serakki.session_token="))
+							.join("; ");
 						const another = yield* Effect.promise(() => fixture.startFn());
 						const anotherMessage = another.message;
 						if (anotherMessage === undefined)
@@ -235,7 +239,15 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							expect(admitted.headers.getSetCookie().join(" ")).toContain("HttpOnly");
 							expect(admitted.headers.getSetCookie().join(" ")).toContain("Secure");
 							const session = yield* fixture.auth.readSessionFx(
-								fixture.requestFn(fixture.cookieFn(admitted)),
+								fixture.requestFn(
+									fixture
+										.cookieFn(admitted)
+										.split("; ")
+										.filter((value) =>
+											value.startsWith("__Secure-serakki.session_token="),
+										)
+										.join("; "),
+								),
 							);
 							expect(session.user.email).toBe(message.email);
 							expect(session.user.id).toMatch(
@@ -317,7 +329,15 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const { message } = yield* Effect.promise(() => fixture.startFn());
 							if (!message) throw new Error("Expected native link.");
 							const response = yield* Effect.promise(() => fixture.verifyFn(message));
-							const request = fixture.requestFn(fixture.cookieFn(response));
+							const request = fixture.requestFn(
+								fixture
+									.cookieFn(response)
+									.split("; ")
+									.filter((value) =>
+										value.startsWith("__Secure-serakki.session_token="),
+									)
+									.join("; "),
+							);
 							yield* Effect.promise(() =>
 								fixture.pool.query(
 									"UPDATE auth.session SET \"expiresAt\" = now() + interval '1 hour', \"updatedAt\" = now() - interval '2 days'",
@@ -374,7 +394,15 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const validResponse = yield* Effect.promise(() =>
 								fixture.verifyFn(valid.message!),
 							);
-							const validRequest = fixture.requestFn(fixture.cookieFn(validResponse));
+							const validRequest = fixture.requestFn(
+								fixture
+									.cookieFn(validResponse)
+									.split("; ")
+									.filter((value) =>
+										value.startsWith("__Secure-serakki.session_token="),
+									)
+									.join("; "),
+							);
 							yield* fixture.auth.readSessionFx(validRequest);
 							yield* Effect.promise(() =>
 								fixture.pool.query("DELETE FROM auth.session"),

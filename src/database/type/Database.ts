@@ -1,6 +1,6 @@
 import type { ColumnType } from "kysely";
 
-/** Role IDs preserve exact UTF-16 as JSON text; Auth references stay UUIDs and Stripe Customer IDs stay text. */
+/** Better Auth owns accounts and roles; application references stay UUIDs and Stripe Customers stay text. */
 export interface Database {
 	stripe: {
 		user: string;
@@ -14,12 +14,5 @@ export interface Database {
 	user_terms: {
 		user: string;
 		at: ColumnType<Date, Date, never>;
-	};
-	role: {
-		id: string;
-	};
-	user_role: {
-		user: string;
-		role: string;
 	};
 }

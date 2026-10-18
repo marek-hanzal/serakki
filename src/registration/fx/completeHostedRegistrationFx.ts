@@ -1,8 +1,7 @@
 import { Clock, Effect } from "effect";
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import { withDatabaseTransactionFx } from "~/database/fx/withDatabaseTransactionFx";
-import { assignRoleFx } from "~/role/fx/assignRoleFx";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationCompletionError } from "../error/RegistrationCompletionError";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
@@ -43,13 +42,17 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 							.onConflict((conflict) => conflict.column("user").doNothing())
 							.execute(),
 					);
-					yield* assignRoleFx({
-						database: transaction,
-						grant: {
-							user: user.id,
-							role: "user",
-						},
-					});
+					// Admin owns comma-separated roles. Welcome adds only user and preserves root.
+					yield* Effect.tryPromise(() =>
+						sql`
+							UPDATE auth."user" SET role = CASE
+								WHEN coalesce(role, '') = '' THEN 'user'
+								WHEN 'user' = ANY(string_to_array(role, ',')) THEN role
+								ELSE role || ',user'
+							END
+							WHERE id = ${user.id}::uuid
+						`.execute(transaction),
+					);
 				}),
 		});
 		yield* ensureStripeCustomerFx({

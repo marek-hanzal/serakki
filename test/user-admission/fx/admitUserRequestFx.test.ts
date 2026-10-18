@@ -4,7 +4,7 @@ import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
 import { describe, expect, it } from "vitest";
 import type { Database } from "~/database/type/Database";
-import { consumeUserRateLimitFx } from "~/user-rate-limit/fx/consumeUserRateLimitFx";
+import { admitUserRequestFx } from "~/user-admission/fx/admitUserRequestFx";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request budget", () => {
@@ -50,7 +50,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 								length: 320,
 							},
 							(_, index) =>
-								consumeUserRateLimitFx({
+								admitUserRequestFx({
 									database: index % 2 === 0 ? database : second,
 									user,
 								}).pipe(Effect.result),
@@ -66,7 +66,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 							expect(result.failure.retryAfter).toBeGreaterThan(0);
 							expect(result.failure.retryAfter).toBeLessThanOrEqual(60);
 						}
-					yield* consumeUserRateLimitFx({
+					yield* admitUserRequestFx({
 						database: second,
 						user: other,
 					});
@@ -79,7 +79,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 					);
 					expect(before.requests).toBe(301);
 					expect(
-						(yield* consumeUserRateLimitFx({
+						(yield* admitUserRequestFx({
 							database,
 							user,
 						}).pipe(Effect.result))._tag,
@@ -102,7 +102,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 							],
 						),
 					);
-					yield* consumeUserRateLimitFx({
+					yield* admitUserRequestFx({
 						database: second,
 						user,
 					});
@@ -150,7 +150,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 								],
 							);
 							await Effect.runPromise(
-								consumeUserRateLimitFx({
+								admitUserRequestFx({
 									database,
 									user,
 								}),
@@ -162,7 +162,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 							expect(rows).toHaveLength(2);
 							expect(rows.find((row) => row.user === user.id)?.requests).toBe(1);
 							await Effect.runPromise(
-								consumeUserRateLimitFx({
+								admitUserRequestFx({
 									database,
 									user,
 								}),
@@ -193,7 +193,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("PostgreSQL user request
 				Effect.gen(function* () {
 					const { database, pool } = yield* createTestPostgresFx();
 					yield* Effect.promise(() => pool.query("DROP TABLE rate_limit"));
-					const result = yield* consumeUserRateLimitFx({
+					const result = yield* admitUserRequestFx({
 						database,
 						user: {
 							id: randomUUID(),

@@ -162,7 +162,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 											fixture.requestFn("GET"),
 										)
 									).status,
-								).toBe(200);
+								).toBe(429);
 								await pool.query(
 									"ALTER TABLE rate_limit RENAME TO unavailable_rate_limit",
 								);
@@ -181,7 +181,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Verified user request a
 											fixture.requestFn("GET"),
 										)
 									).status,
-								).toBe(200);
+								).toBe(503);
 								expect(
 									(await fixture.invokeFn(fixture.auth.authLogoutFn)).status,
 								).toBe(200);

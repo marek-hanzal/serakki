@@ -1,5 +1,7 @@
 import type { BetterAuthOptions } from "better-auth";
 import { magicLink } from "better-auth/plugins/magic-link";
+import { admin } from "better-auth/plugins/admin";
+import { adminAc, userAc } from "better-auth/plugins/admin/access";
 import { createAuthMiddleware } from "better-auth/api";
 import type { Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
@@ -51,7 +53,9 @@ export const createAuthOptionsFn = ({
 		},
 		session: {
 			cookieCache: {
-				enabled: false,
+				enabled: true,
+				maxAge: 300,
+				refreshCache: false,
 			},
 		},
 		rateLimit: {
@@ -79,6 +83,17 @@ export const createAuthOptionsFn = ({
 			enabled: false,
 		},
 		plugins: [
+			admin({
+				// Welcome grants user atomically with Terms; Auth creation grants no application role.
+				defaultRole: "",
+				adminRoles: [
+					"root",
+				],
+				roles: {
+					root: adminAc,
+					user: userAc,
+				},
+			}),
 			magicLink({
 				expiresIn: 900,
 				storeToken: "hashed",

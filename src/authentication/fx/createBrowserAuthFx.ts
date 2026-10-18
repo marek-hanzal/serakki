@@ -124,7 +124,7 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 						})
 						.catch(() => undefined)
 						.finally(() => {
-							// Only overlapping events share a check; later events always read live session state.
+							// Only overlapping events share a check; later events make a new admitted request.
 							pending = undefined;
 						});
 			};

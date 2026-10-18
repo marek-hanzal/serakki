@@ -237,7 +237,7 @@ it("rejects missing or malformed constraints after session/origin but before bud
 	}
 });
 
-it("keeps initial session admission public and binds Welcome completion before its budget", async () => {
+it("admits session bootstrap without a document identity and binds Welcome before its budget", async () => {
 	const fixture = await createBrowserAccountFixtureFn();
 	try {
 		expect(fixture.requests[0]?.headers.has(DocumentAccountHeader)).toBe(false);
@@ -255,8 +255,9 @@ it("keeps initial session admission public and binds Welcome completion before i
 			undefined,
 			request,
 		);
-		expect(session.status).toBe(200);
-		expect(fixture.budgetFx).not.toHaveBeenCalled();
+		expect(session.status).toBe(429);
+		expect(fixture.budgetFx).toHaveBeenCalledOnce();
+		fixture.budgetFx.mockClear();
 		const registration = await fixture.cloud.invokeFn(
 			fixture.cloud.registration.registrationCompleteFn,
 			undefined,
