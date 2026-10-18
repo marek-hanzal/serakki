@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { PriceSchema } from "./PriceSchema";
+import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** The first public acquisition flow sells only the explicitly free Mini edition. */
+/** The admitted deployment catalogue selects the exact Product, Price and automatic Coupon. */
 export const CheckoutRequestSchema = z.strictObject({
-	license: z.literal("serakki-mini"),
+	license: IdSchema,
 	currency: PriceSchema.shape.currency,
 	attempt: z.uuid(),
 });

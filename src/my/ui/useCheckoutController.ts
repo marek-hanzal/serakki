@@ -1,0 +1,113 @@
+import { RegistryContext, useAtom } from "@effect/atom-react";
+import { Effect } from "effect";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useContext, useLayoutEffect, useMemo, useState } from "react";
+import type { EntitlementError } from "~/entitlement/error/EntitlementError";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
+import type { StripeError } from "~/stripe/error/StripeError";
+import { completeBrowserCheckoutFx } from "~/stripe/fx/completeBrowserCheckoutFx";
+import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
+import { MyCatalogAtom } from "../atom/MyCatalogAtom";
+import type { MyCatalog } from "../service/MyCatalog";
+
+export namespace useCheckoutController {
+	export interface Props {
+		readonly catalog: MyCatalog;
+		readonly license: string;
+		readonly currency: CheckoutRequestSchema.Type["currency"];
+	}
+	export interface Output {
+		readonly elementFn: (element: HTMLDivElement | null) => void;
+		readonly result: AsyncResult.AsyncResult<void, StripeError | EntitlementError>;
+		readonly refreshFn: () => void;
+	}
+}
+
+/** One mounted purchase owns creation, native confirmation and refresh. A refresh retry never repeats payment. */
+export const useCheckoutController = ({
+	catalog,
+	license,
+	currency,
+}: useCheckoutController.Props): useCheckoutController.Output => {
+	const registry = useContext(RegistryContext);
+	const [element, elementFn] = useState<HTMLDivElement | null>(null);
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			catalog,
+			license,
+			currency,
+		],
+	);
+	const atom = useMemo(
+		() =>
+			Atom.fn((command: "checkout" | "refresh") =>
+				Effect.gen(function* () {
+					if (command === "checkout") {
+						if (element === null)
+							return yield* Effect.die("Checkout mount is missing.");
+						const attempt = yield* yield* RuntimeIdentityFx;
+						const checkout = yield* catalog.createCheckoutFx({
+							license,
+							currency,
+							attempt,
+						});
+						yield* completeBrowserCheckoutFx({
+							checkout,
+							element,
+						});
+					}
+					yield* catalog.refreshFx;
+					yield* Effect.sync(() => registry.refresh(MyCatalogAtom(catalog)));
+				}),
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			catalog,
+			license,
+			currency,
+			element,
+			registry,
+		],
+	);
+	const [result, submitFn] = useAtom(atom);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
+	useLayoutEffect(() => {
+		if (
+			element !== null &&
+			registry.get(atom)._tag === "Initial" &&
+			!registry.get(atom).waiting
+		)
+			submitFn("checkout");
+	}, [
+		element,
+		registry,
+		atom,
+		submitFn,
+	]);
+	return {
+		elementFn,
+		result,
+		refreshFn: () => {
+			if (!admission.active) return;
+			const current = registry.get(atom);
+			if (current.waiting || current._tag === "Initial") return;
+			if (
+				current._tag !== "Success" &&
+				Effect.runSync(readSettledAsyncResultErrorFx(current))?._tag !== "EntitlementError"
+			)
+				return;
+			submitFn("refresh");
+		},
+	};
+};

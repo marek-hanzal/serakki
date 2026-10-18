@@ -10,6 +10,7 @@ resource "neon_function" "api" {
   environment_variables = {
     APP_ENV                  = terraform.workspace
     STRIPE_API_KEY           = var.stripe
+    STRIPE_PUBLIC_KEY        = var.stripe_public
     STRIPE_WEBHOOK_SECRET    = stripe_webhook_endpoint.licenses.secret
     SERAKKI_STRIPE_OFFERS    = jsonencode(local.stripe_catalog)
     SERAKKI_AUTH_SECRET      = random_password.auth_session.result

@@ -4,7 +4,12 @@ import { Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vitest";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
-import { createMiniStripeFixtureFn, mini } from "../http/MiniCheckout.test/fixture";
+import {
+	createMiniStripeFixtureFn,
+	mini,
+	publicKey,
+	serakki,
+} from "../http/MiniCheckout.test/fixture";
 
 it.effect(
 	"retries identical Checkout bytes and key, while isolating attempts, accounts and currency",
@@ -14,6 +19,7 @@ it.effect(
 			const requests: Request[] = [];
 			const checkout = yield* createStripeCheckoutFx({
 				key: "private-fixture",
+				publicKey,
 				environment: "dev",
 				origin: "https://app.example.test",
 				offers: JSON.stringify([
@@ -35,9 +41,7 @@ it.effect(
 			} as const;
 			const fiber = yield* Effect.forkChild(checkout.createFx("cus_owner", input));
 			yield* TestClock.adjust("2 seconds");
-			expect((yield* Fiber.join(fiber)).url).toBe(
-				"https://checkout.stripe.com/c/pay/cs_mini",
-			);
+			expect((yield* Fiber.join(fiber)).ui).toBe("elements");
 			expect(requests).toHaveLength(2);
 			expect(yield* Effect.promise(() => requests[0]!.text())).toBe(
 				yield* Effect.promise(() => requests[1]!.text()),
@@ -92,19 +96,10 @@ it.effect(
 					mini,
 					mini,
 				],
-				[
-					{
-						...mini,
-						discount: {
-							id: "coupon",
-							name: "Free",
-							percent: 100,
-						},
-					},
-				],
 			]) {
 				const checkout = yield* createStripeCheckoutFx({
 					key: "private-fixture",
+					publicKey,
 					environment: "dev",
 					origin: "https://app.example.test",
 					offers: JSON.stringify(offers),
@@ -127,7 +122,7 @@ it.effect(
 );
 
 it.effect(
-	"rejects mismatched or paid Sessions and redirect destinations outside Stripe Checkout",
+	"rejects foreign Customers and mismatched amount, UI, Managed Payments or client credentials",
 	() =>
 		Effect.gen(function* () {
 			for (const override of [
@@ -138,14 +133,17 @@ it.effect(
 					amount_total: 1,
 				},
 				{
-					url: "https://checkout.stripe.com.evil.test/pay",
+					ui_mode: "embedded_page",
 				},
 				{
-					url: "https://evil.test/pay",
+					managed_payments: {
+						enabled: true,
+					},
 				},
 			]) {
 				const checkout = yield* createStripeCheckoutFx({
 					key: "private-fixture",
+					publicKey,
 					environment: "dev",
 					origin: "https://app.example.test",
 					offers: JSON.stringify([
@@ -160,7 +158,15 @@ it.effect(
 							status: "open",
 							currency: "eur",
 							amount_total: 0,
-							url: "https://checkout.stripe.com/c/pay/cs_mini",
+							amount_subtotal: 0,
+							total_details: {
+								amount_discount: 0,
+							},
+							ui_mode: "elements",
+							managed_payments: {
+								enabled: false,
+							},
+							client_secret: "cs_mini_secret_fixture",
 							...override,
 						}),
 				});
@@ -173,6 +179,88 @@ it.effect(
 						}),
 					))._tag,
 				).toBe("Failure");
+			}
+		}),
+);
+
+it.effect(
+	"uses the trusted Coupon for paid embedded Checkout and switches every final zero to Elements without Managed Payments",
+	() =>
+		Effect.gen(function* () {
+			for (const percent of [
+				75,
+				100,
+			]) {
+				let fields = new URLSearchParams();
+				const amount = percent === 100 ? 0 : 600;
+				const product = {
+					...serakki,
+					discount: {
+						id: "coupon_selected",
+						name: "Selected offer",
+						percent,
+					},
+				};
+				const checkout = yield* createStripeCheckoutFx({
+					key: "private-fixture",
+					publicKey,
+					environment: "dev",
+					origin: "https://app.example.test",
+					offers: JSON.stringify([
+						product,
+					]),
+					fetchFn: async (input, init) => {
+						fields = new URLSearchParams(await new Request(input, init).text());
+						return Response.json({
+							id: "cs_serakki",
+							object: "checkout.session",
+							customer: "cus_owner",
+							mode: "payment",
+							status: "open",
+							currency: "usd",
+							amount_subtotal: 2400,
+							amount_total: amount,
+							total_details: {
+								amount_discount: 2400 - amount,
+							},
+							ui_mode: amount === 0 ? "elements" : "embedded_page",
+							managed_payments: {
+								enabled: amount > 0,
+							},
+							client_secret: "cs_serakki_secret_fixture",
+						});
+					},
+				});
+				expect(
+					yield* checkout.createFx("cus_owner", {
+						license: "serakki",
+						currency: "usd",
+						attempt: randomUUID(),
+					}),
+				).toMatchObject({
+					id: "cs_serakki",
+					publicKey,
+					ui: amount === 0 ? "elements" : "embedded_page",
+				});
+				expect(fields.get("line_items[0][price]")).toBe("price_serakki_usd");
+				expect(fields.get("discounts[0][coupon]")).toBe("coupon_selected");
+				expect(fields.get("managed_payments[enabled]")).toBe(String(amount > 0));
+				expect(fields.get("invoice_creation[enabled]")).toBe(amount === 0 ? "false" : null);
+				expect(fields.get("success_url")).toBeNull();
+				expect(fields.get("cancel_url")).toBeNull();
+				if (amount === 0) {
+					expect(
+						[...fields.keys()].some((key) => key.startsWith("branding_settings[")),
+					).toBe(false);
+					expect(fields.get("automatic_tax[enabled]")).toBe("false");
+					expect(fields.get("return_url")).toBe(
+						"https://app.example.test/my/serapacks?checkout=complete",
+					);
+				} else {
+					expect(fields.has("branding_settings[background_color]")).toBe(true);
+					expect(fields.get("automatic_tax[enabled]")).toBeNull();
+					expect(fields.get("redirect_on_completion")).toBe("never");
+				}
 			}
 		}),
 );

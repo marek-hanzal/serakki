@@ -7,6 +7,7 @@ import { invokeServerRouteTestFn } from "~test/application-backend/serverfn/mock
 import {
 	createMiniStripeFixtureFn,
 	mini,
+	publicKey,
 	secret,
 	webhookRequestFn,
 } from "./MiniCheckout.test/fixture";
@@ -44,6 +45,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 							.execute(),
 					);
 					vi.stubEnv("STRIPE_API_KEY", "fixture-private-stripe-key");
+					vi.stubEnv("STRIPE_PUBLIC_KEY", publicKey);
 					vi.stubEnv("APP_ENV", "fixture");
 					vi.stubEnv(
 						"SERAKKI_STRIPE_OFFERS",
@@ -81,7 +83,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 					expect(checkout.status).toBe(200);
 					expect(yield* Effect.promise(() => checkout.json())).toEqual({
 						id: "cs_mini",
-						url: "https://checkout.stripe.com/c/pay/cs_mini",
+						clientSecret: "cs_mini_secret_fixture",
+						publicKey,
+						ui: "elements",
 					});
 					const body = new URLSearchParams(
 						yield* Effect.promise(() => provider.requests[0]!.clone().text()),
@@ -92,10 +96,12 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 						currency: "usd",
 						"line_items[0][price]": "price_mini_usd",
 						"line_items[0][quantity]": "1",
-						success_url:
-							"https://dev.serakki.test/my/dashboard/catalog?checkout=complete",
-						cancel_url:
-							"https://dev.serakki.test/my/dashboard/catalog?checkout=cancelled",
+						ui_mode: "elements",
+						"managed_payments[enabled]": "false",
+						"automatic_tax[enabled]": "false",
+						"invoice_creation[enabled]": "false",
+						integration_identifier: expect.stringMatching(/^serakki_[a-z]{8}$/),
+						return_url: "https://dev.serakki.test/my/serapacks?checkout=complete",
 					});
 					expect(
 						yield* Effect.tryPromise(() =>

@@ -1,0 +1,139 @@
+import { RegistryContext } from "@effect/atom-react";
+import type { StripeEmbeddedCheckout, StripeEmbeddedCheckoutOptions } from "@stripe/stripe-js";
+import { Effect, Exit, Scope } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, vi } from "vitest";
+import { Checkout } from "~/my/ui/Checkout";
+import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
+import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
+import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
+import type { ProductSchema } from "~/stripe/schema/ProductSchema";
+import { publicKey } from "../../../stripe/http/MiniCheckout.test/fixture";
+
+const sdkState = vi.hoisted(() => ({
+	loadStripeFn: vi.fn(),
+	loadActionsFn: vi.fn(),
+	confirmFn: vi.fn(),
+	embeddedFn:
+		vi.fn<(options: StripeEmbeddedCheckoutOptions) => Promise<StripeEmbeddedCheckout>>(),
+}));
+const rpcState = vi.hoisted(() => ({
+	checkoutFn:
+		vi.fn<
+			(input: {
+				readonly data: CheckoutRequestSchema.Type;
+				readonly fetch: typeof fetch;
+				readonly signal: AbortSignal;
+			}) => Promise<CheckoutSchema.Type>
+		>(),
+	refreshFn: vi.fn(),
+}));
+vi.mock("@stripe/stripe-js/pure", () => ({
+	loadStripe: sdkState.loadStripeFn,
+}));
+vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
+	stripeCheckoutFn: rpcState.checkoutFn,
+}));
+vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+	syncEntitlementsFn: rpcState.refreshFn,
+	readEntitlementsFn: async () => [],
+}));
+
+export const sdk = sdkState;
+export const rpc = rpcState;
+export const checkout: CheckoutSchema.Type = {
+	id: "cs_mini",
+	publicKey,
+	clientSecret: "cs_mini_secret_fixture",
+	ui: "elements",
+};
+export const paid: CheckoutSchema.Type = {
+	id: "cs_serakki",
+	publicKey,
+	clientSecret: "cs_serakki_secret_fixture",
+	ui: "embedded_page",
+};
+export const flushFn = () => new Promise((resolveFn) => setTimeout(resolveFn, 0));
+export const actionsFn = (amount = 0) => ({
+	type: "success",
+	actions: {
+		getSession: () => ({
+			id: "cs_mini",
+			total: {
+				total: {
+					minorUnitsAmount: amount,
+				},
+			},
+		}),
+		confirm: sdk.confirmFn,
+	},
+});
+const disposals: (() => Promise<void>)[] = [];
+beforeEach(() => {
+	rpc.checkoutFn.mockReset().mockResolvedValue(checkout);
+	rpc.refreshFn.mockReset().mockResolvedValue({
+		refreshed: true,
+	});
+	sdk.confirmFn.mockReset().mockResolvedValue({
+		type: "success",
+		session: {
+			status: {
+				type: "complete",
+			},
+		},
+	});
+	sdk.loadActionsFn.mockReset().mockResolvedValue(actionsFn());
+	sdk.embeddedFn.mockReset();
+	sdk.loadStripeFn.mockReset().mockResolvedValue({
+		initCheckoutElementsSdk: () => ({
+			loadActions: sdk.loadActionsFn,
+		}),
+		createEmbeddedCheckoutPage: sdk.embeddedFn,
+	});
+});
+afterEach(async () => {
+	for (const disposeFn of disposals.splice(0)) await disposeFn();
+});
+
+export const mountFn = async (product: ProductSchema.Type) => {
+	const scope = Scope.makeUnsafe();
+	const registry = AtomRegistry.make();
+	const fetchFn = vi.fn<typeof fetch>();
+	const catalog = Effect.runSync(
+		createMyCatalogFx({
+			catalogUrls: [],
+			fetchFn,
+		}).pipe(Effect.provideService(Scope.Scope, scope)),
+	);
+	const element = document.createElement("div");
+	document.body.append(element);
+	const root = createRoot(element);
+	await act(async () =>
+		root.render(
+			<RegistryContext value={registry}>
+				<Checkout
+					catalog={catalog}
+					product={product}
+				/>
+			</RegistryContext>,
+		),
+	);
+	disposals.push(async () => {
+		await act(() => root.unmount());
+		registry.dispose();
+		await Effect.runPromise(Scope.close(scope, Exit.void));
+		element.remove();
+	});
+	return {
+		element,
+		fetchFn,
+		buttonFn: (action: string) => {
+			const button = element.querySelector(`[data-action="${action}"]`);
+			if (!(button instanceof HTMLButtonElement))
+				throw new Error(`Missing control: ${action}`);
+			return button;
+		},
+	};
+};

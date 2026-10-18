@@ -8,6 +8,14 @@ variable "stripe" {
   nullable    = false
 }
 
+variable "stripe_public" {
+  description = "Stripe publishable key returned only with an account-bound Checkout Session."
+  type        = string
+  sensitive   = true
+  nullable    = false
+  default     = ""
+}
+
 locals {
   stripe_features = jsondecode(file("${path.module}/../stripe.json")).features
   stripe_products = jsondecode(file("${path.module}/../stripe.json")).products

@@ -82,10 +82,9 @@ blank names and nonnumeric, noninteger or out-of-range percentages fail admissio
 Publication waits for Products, Prices and Coupons. The public DTO includes only
 the selected applied Coupon's ID, name and percentage, or explicit `discount: null`;
 its Price amounts remain the regular amounts. `stripe_discounts` exposes all
-prepared native Coupon IDs. A future paid Checkout must select that trusted
-server-configured coupon automatically. The first implemented Checkout accepts
-only Mini with an explicit zero Price and no discount; callers supply neither
-Price IDs nor Coupons.
+prepared native Coupon IDs. Checkout automatically applies that trusted selected
+Coupon; callers supply neither Price IDs nor Coupons. The final amount after the
+Coupon selects free or paid behavior, including a 100% discount on a priced offer.
 
 [`readHttpStripeCatalogFx`](fx/readHttpStripeCatalogFx.ts) reads this static JSON
 with ordinary credential-free fetch. Strict DTO admission keeps native/private
@@ -137,14 +136,29 @@ grants `serakki`, `studio` and `desktop-serakki`. Desktop grants cover only thei
 edition. Assignment changes affect the next complete
 synchronization; deploying Features alone does not refresh existing accounts.
 
-[`stripeCheckoutFn`](serverfn/StripeServerFns.ts) creates a hosted Mini Checkout
-through the existing authenticated, rate-limited, `no-store` cloud admission.
-The strict request accepts only `serakki-mini`, EUR/USD and an opaque attempt UUID.
+[`stripeCheckoutFn`](serverfn/StripeServerFns.ts) creates one-time Checkout through
+existing authenticated, rate-limited, `no-store` cloud admission. The strict request
+accepts only a Product code, EUR/USD and an opaque attempt UUID.
 SQL selects the admitted account's Customer. Terraform supplies the applied offer
 snapshot as server-only `SERAKKI_STRIPE_OFFERS`; the browser supplies no Customer,
-Price, amount, Coupon or return URL. Missing, ambiguous or nonzero Mini offers fail
-closed before Stripe. The account, environment, Product, currency and attempt key
-produce one idempotency key, retained across bounded HTTP retries. Creation never
+Price, amount, Coupon or return URL. Missing or ambiguous offers and nonzero Mini
+prices fail closed before Stripe. Final-zero offers use `ui_mode: elements`,
+Managed Payments and automatic tax disabled, with no invoice creation. Paid offers
+use `ui_mode: embedded_page`, Managed Payments enabled and
+`redirect_on_completion: never`. Managed Payments requires invoice creation for paid
+sales, so that flow leaves the parameter under Stripe's control. Paid Sessions
+supply `branding_settings` for the Hub's dark purple background,
+pink action color, Inter font and rounded controls. Final-zero Elements Sessions
+omit branding because that UI mode does not accept the parameter. Stripe owns the
+embedded iframe and Link appearance; host-page CSS does not style their internals.
+Managed Payments retains the Link payment panel's light surface and green action
+even when the surrounding Checkout uses the supplied branding.
+The Customer, environment, Product, Price, selected Coupon, amount, UI, currency and
+attempt produce one idempotency key. Request bytes and the integration tag remain
+identical across bounded retries and repeated submission of the same attempt.
+Response admission verifies the exact Customer, currency, subtotal, Coupon discount,
+UI and Managed Payments mode before returning transient `clientSecret`, `publicKey`
+and Session ID to that account. Creation never
 grants an entitlement. A free completed Session has no PaymentIntent and uses the same
 shared purchase reader as paid orders.
 
@@ -173,10 +187,16 @@ presentation for thirty seconds. Manual Refresh calls the same Stripe synchroniz
 then invalidates and rereads presentation; failure remains visible and leaves SQL
 unchanged. The shared verified-user request budget applies to manual refresh.
 
-The Free tab currently offers Mini through hosted Checkout with explicit EUR/USD
-selection. Its scoped command blocks repeated same-tick clicks and retired redirects.
-Completed Checkout returns reconcile before rereading SQL to cover webhook latency;
-cancelled returns only invalidate presentation. The URL marker grants nothing.
-Paid Checkout and application capability gates remain separate work. Hub ownership
+[`Checkout`](../my/ui/Checkout.tsx) offers explicit EUR/USD selection. One mounted
+Atom owns creation, [`completeBrowserCheckoutFx`](fx/completeBrowserCheckoutFx.ts)
+and reconciliation. Stripe.js loads lazily from its pure entrypoint. Elements
+verifies the exact Session and zero total before confirming without mounting a form.
+Paid Checkout mounts the native embedded page in the Hub dialog. SDK initialization
+is bounded to twenty seconds; paid form entry waits for native completion. Closing
+cancels the operation, destroys the embedded page and discards late instances and
+callbacks. A failed post-confirmation refresh can repeat reconciliation only.
+Completed return URLs also reconcile before rereading SQL; cancelled returns only
+invalidate presentation. Neither a callback nor URL marker grants access.
+Application capability gates remain separate work. Hub ownership
 and public offers do not authorize Game, Studio, premium media or cloud sync. API
 failures expose no provider bodies, credentials or Customer details.

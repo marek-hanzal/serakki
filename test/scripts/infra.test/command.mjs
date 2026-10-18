@@ -154,6 +154,7 @@ const names = [
 	"TF_VAR_build_environment",
 	"TF_VAR_state_zone_id",
 	"TF_VAR_stripe",
+	"TF_VAR_stripe_public",
 	"AWS_PROFILE",
 	"AWS_ENDPOINT_URL",
 	"AWS_ACCESS_KEY_ID",
@@ -174,6 +175,7 @@ const names = [
 	"STRIPE_SECRET_KEY",
 	"STRIPE_PUBLIC_KEY",
 	"STRIPE_API_KEY",
+	"SERAKKI_STRIPE_OFFERS",
 	"STRIPE_ACCOUNT",
 	...([
 		"vite",
@@ -317,6 +319,8 @@ if (tool === "terraform" && args.includes("show")) {
 							values: {
 								environment_variables: {
 									STRIPE_API_KEY: "fixture-runtime-stripe-key",
+									STRIPE_PUBLIC_KEY: "pk_test_fixture",
+									SERAKKI_STRIPE_OFFERS: "fixture-checkout-offers",
 									SERAKKI_USER_DATA_ORIGIN: "https://user.dev.example.test",
 									SERAKKI_USER_DATA_KEY: "fixture-user-data-key",
 									SERAKKI_USER_DATA_STORAGE:

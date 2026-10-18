@@ -38,7 +38,7 @@ returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$proj
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game
 cards use plain credential-free CDN fetch; only entitlements use the account-bound
-fetch capability; Mini Checkout uses that same account-bound transport. Native Effect caching shares pending reads and retains successful
+fetch capability; Checkout uses that same account-bound transport. Native Effect caching shares pending reads and retains successful
 products and pack sources for five minutes, ownership for thirty seconds. Failed
 or interrupted reads are not retained. Scope retirement interrupts producers and
 invalidates cached values; the cache never enters SSR or serialized route data.
@@ -65,9 +65,12 @@ identity and channel. Personal ownership reads the current account-scoped SQL en
 published content; storage alone never creates a public or premium offer.
 Community discovery preserves exact source provenance. Expected provider/source
 failures remain independent, retain other available data, and never become empty
-ownership evidence. The Free tab offers Mini through hosted Checkout with an
-explicit EUR/USD choice. The scoped command owns pending/error presentation,
-prevents same-tick resubmission and suppresses navigation after retirement.
+ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices.
+One click confirms final-zero offers through Elements without a billing form or
+redirect. Paid offers mount native embedded Checkout in a Hub dialog. The mounted
+Atom owns creation, confirmation and access refresh; closing retires it and late
+SDK results cannot mount or refresh a successor. A failed post-confirmation refresh
+retries only reconciliation, preserving payment settlement.
 Completed Checkout returns reconcile before their SQL reread to cover webhook latency.
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.

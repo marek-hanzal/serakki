@@ -7,10 +7,12 @@ import { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
 import { CheckoutSchema } from "../schema/CheckoutSchema";
 import { ProductSchema } from "../schema/ProductSchema";
 import type { StripeCheckout } from "../service/StripeCheckout";
+import { readPriceAmountFn } from "../fn/readPriceAmountFn";
 
 /** Trusted deployment offers select Price and Coupon; the browser supplies neither IDs nor amounts. */
 export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(function* (props: {
 	readonly key?: string;
+	readonly publicKey?: string;
 	readonly environment: string;
 	readonly origin: string;
 	readonly offers: string | undefined;
@@ -31,9 +33,9 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 	});
 	const checkout: StripeCheckout = {
 		createFx: Effect.fn("createCheckoutFx")(function* (customer, request) {
-			if (!props.key || !props.environment || !props.offers)
+			if (!props.key || !props.publicKey || !props.environment || !props.offers)
 				return yield* Effect.fail(configuration);
-			const { input, price, product, origin } = yield* Effect.try({
+			const { input, price, product, origin, amount, ui, publicKey } = yield* Effect.try({
 				try: () => {
 					IdSchema.parse(customer);
 					const input = CheckoutRequestSchema.parse(request);
@@ -43,31 +45,51 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 					const price = product?.prices.find(
 						(price) => price.currency === input.currency,
 					);
-					// Mini stays a free application even if its deployment configuration is accidentally changed.
-					if (
-						product?.kind !== "application" ||
-						price?.amount !== 0 ||
-						product.discount !== null
-					)
+					if (!product || !price) throw configuration;
+					if (product.license === "serakki-mini" && price.amount !== 0)
 						throw configuration;
+					const amount = readPriceAmountFn(price, product.discount);
+					const publicKey = CheckoutSchema.shape.publicKey.parse(props.publicKey);
 					return {
 						input,
 						product,
 						price,
 						origin: new URL(z.url().parse(props.origin)).origin,
+						amount,
+						ui: amount === 0 ? "elements" : "embedded_page",
+						publicKey,
 					};
 				},
 				catch: () => configuration,
 			});
-			const body = new URLSearchParams({
+			// The tag is random per attempt but stable across retries and repeated submission of that attempt.
+			const integration = Array.from(
+				createHash("sha256").update(input.attempt).digest().subarray(0, 8),
+				(value) => String.fromCharCode(97 + (value % 26)),
+			).join("");
+			const fields = new URLSearchParams({
 				mode: "payment",
 				customer,
 				currency: input.currency,
 				"line_items[0][price]": price.id,
 				"line_items[0][quantity]": "1",
-				success_url: `${origin}/my/dashboard/catalog?checkout=complete`,
-				cancel_url: `${origin}/my/dashboard/catalog?checkout=cancelled`,
-			}).toString();
+				ui_mode: ui,
+				"managed_payments[enabled]": String(amount > 0),
+				integration_identifier: `serakki_${integration}`,
+			});
+			if (product.discount) fields.set("discounts[0][coupon]", product.discount.id);
+			if (amount === 0) {
+				fields.set("return_url", `${origin}/my/serapacks?checkout=complete`);
+				fields.set("automatic_tax[enabled]", "false");
+				fields.set("invoice_creation[enabled]", "false");
+			} else {
+				fields.set("redirect_on_completion", "never");
+				fields.set("branding_settings[background_color]", "#151020");
+				fields.set("branding_settings[button_color]", "#f05bb8");
+				fields.set("branding_settings[font_family]", "inter");
+				fields.set("branding_settings[border_style]", "rounded");
+			}
+			const body = fields.toString();
 			const key = createHash("sha256")
 				.update(
 					JSON.stringify([
@@ -75,6 +97,10 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 						props.environment,
 						customer,
 						product.id,
+						price.id,
+						product.discount?.id ?? null,
+						amount,
+						ui,
 						input.currency,
 						input.attempt,
 					]),
@@ -137,13 +163,23 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 							mode: z.literal("payment"),
 							status: z.literal("open"),
 							currency: z.literal(input.currency),
-							amount_total: z.literal(0),
-							url: CheckoutSchema.shape.url,
+							amount_subtotal: z.literal(price.amount),
+							amount_total: amount === 0 ? z.literal(0) : z.number().int().positive(),
+							total_details: z.looseObject({
+								amount_discount: z.literal(price.amount - amount),
+							}),
+							ui_mode: z.literal(ui),
+							managed_payments: z.looseObject({
+								enabled: z.literal(amount > 0),
+							}),
+							client_secret: z.string().min(1),
 						})
 						.parse(value);
 					return CheckoutSchema.parse({
 						id: session.id,
-						url: session.url,
+						clientSecret: session.client_secret,
+						publicKey,
+						ui,
 					});
 				},
 				catch: () => source,

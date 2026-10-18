@@ -207,6 +207,7 @@ describe("Bunny infrastructure command admission", () => {
 				STRIPE_PUBLIC_KEY: "inherited-public",
 				STRIPE_API_KEY: "inherited-provider-key",
 				TF_VAR_stripe: "inherited-runtime-key",
+				TF_VAR_stripe_public: "inherited-runtime-public",
 				STRIPE_ACCOUNT: "acct_inherited",
 			},
 		);
@@ -215,6 +216,7 @@ describe("Bunny infrastructure command admission", () => {
 		for (const call of calls.filter((call) => call.args[0] === "-chdir=infra/app")) {
 			expect(call.env.STRIPE_API_KEY).toBe("fixture-stripe-key");
 			expect(call.env.TF_VAR_stripe).toBe("fixture-stripe-key");
+			expect(call.env.TF_VAR_stripe_public).toBe("fixture-publishable-key");
 			expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
 			expect(call.env.STRIPE_PUBLIC_KEY).toBeUndefined();
 			expect(call.env.STRIPE_ACCOUNT).toBeUndefined();

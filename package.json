@@ -31,6 +31,7 @@
 		"@ngrok/ngrok": "1.7.0",
 		"@paralleldrive/cuid2": "^3.3.0",
 		"@resvg/resvg-wasm": "2.6.2",
+		"@stripe/stripe-js": "10.1.0",
 		"@swaggerexpert/json-pointer": "3.0.2",
 		"@tanstack/react-form": "^1.33.5",
 		"@tanstack/react-hotkeys": "0.14.5",

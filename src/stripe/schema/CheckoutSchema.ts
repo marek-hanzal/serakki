@@ -1,10 +1,15 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-/** Only Stripe's hosted checkout origin may receive the authenticated browser. */
+/** Account-bound transient Checkout credentials never enter public catalogue or SSR data. */
 export const CheckoutSchema = z.strictObject({
 	id: IdSchema,
-	url: z.url().refine((value) => new URL(value).origin === "https://checkout.stripe.com"),
+	clientSecret: z.string().min(1),
+	publicKey: z.string().regex(/^pk_(test|live)_[A-Za-z0-9]+$/),
+	ui: z.enum([
+		"elements",
+		"embedded_page",
+	]),
 });
 
 export type CheckoutSchema = typeof CheckoutSchema;

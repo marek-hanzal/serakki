@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto";
+import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import {
 	featureFn,
 	itemFn,
@@ -6,7 +7,8 @@ import {
 	sessionFn,
 } from "../../fx/createStripeEntitlementSourceFx.test/fixture";
 
-export const mini = {
+export const publicKey = "pk_test_fixture";
+export const mini: ProductSchema.Type = {
 	id: "prod_mini",
 	license: "serakki-mini",
 	kind: "application",
@@ -26,6 +28,31 @@ export const mini = {
 		},
 	],
 	discount: null,
+};
+export const serakki: ProductSchema.Type = {
+	...mini,
+	id: "prod_serakki",
+	license: "serakki",
+	pack: "serakki",
+	type: "premium",
+	name: "Serakki",
+	prices: [
+		{
+			id: "price_serakki_eur",
+			currency: "eur",
+			amount: 2400,
+		},
+		{
+			id: "price_serakki_usd",
+			currency: "usd",
+			amount: 2400,
+		},
+	],
+	discount: {
+		id: "coupon_early_birds",
+		name: "Early Birds",
+		percent: 75,
+	},
 };
 export const secret = "whsec_fixture_private";
 
@@ -105,8 +132,16 @@ export const createMiniStripeFixtureFn = () => {
 				mode: "payment",
 				status: "open",
 				amount_total: 0,
+				amount_subtotal: 0,
+				total_details: {
+					amount_discount: 0,
+				},
 				currency: fields.get("currency"),
-				url: "https://checkout.stripe.com/c/pay/cs_mini",
+				ui_mode: fields.get("ui_mode"),
+				managed_payments: {
+					enabled: fields.get("managed_payments[enabled]") === "true",
+				},
+				client_secret: "cs_mini_secret_fixture",
 			});
 		}
 		if (url.pathname === "/v1/checkout/sessions")

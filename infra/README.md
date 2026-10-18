@@ -48,7 +48,7 @@ project content there. Bunny's wildcard is not a single-segment filename guard.
 Project manifests and media paths remain protected. The anonymous
 zones cannot read Premium's storage origin. Cloud Game already issues one-hour
 project-directory tokens through [`createStorageGameDirectoryCatalogFx`](../src/game-catalog/fx/createStorageGameDirectoryCatalogFx.ts);
-commercial license enforcement and paid purchasing remain deferred; Mini has a free hosted Checkout and signed webhook refresh. Origin credentials
+commercial license enforcement remains deferred; final-zero offers use Elements and paid offers use embedded Checkout, both with signed webhook refresh. Origin credentials
 remain separate from CDN tokens. Terraform drops the old mixed `pack` zone and
 its bindings, with no content migration or compatibility alias.
 
@@ -343,16 +343,15 @@ and mode; workspace names do not assign sandbox/live meaning to that key. The
 wizard checks API access, not account ownership or a key prefix. A
 restricted key needs Product read/write for Terraform and Checkout Session (including line-item),
 PaymentIntent, Charge and Dispute reads for the runtime; the operator chooses the key. Inherited Stripe overrides are cleared before loading SOPS.
-That file's `STRIPE_PUBLIC_KEY` stores the supplied publishable key for the planned
-integrated Checkout Sessions/Elements frontend. Setup preserves it when any other key changes
-and supports separate rotation through `stripe-public`. Terraform and the existing
-preview/build processes do not receive it; wiring it into the future checkout is
-application work. Setup never infers either key from workspace names or deletes
-other saved entries. Each workspace has separate product IDs; Checkout,
-fulfillment, webhooks and tax setup remain application/payment work.
+That file's `STRIPE_PUBLIC_KEY` stores the supplied publishable key for Checkout.
+Setup preserves it when any other key changes and supports separate rotation through
+`stripe-public`. The selected workspace passes it as `TF_VAR_stripe_public` to the
+Function runtime. Only the account-bound Checkout response sends it to the browser;
+public catalogues and compiler environments receive neither key. Setup never infers either key from workspace names or deletes
+other saved entries. Each workspace has separate product IDs and Customer bindings.
 Builds and publication admission receive no Stripe credentials. Web preview reads
-the deployed dev Function key into its server child; the shared proxy and browser
-receive none. Terraform passes the selected SOPS key through sensitive `var.stripe`
+the deployed dev Function private key into its server child; the shared proxy and browser
+receive no private keys. Terraform passes the selected SOPS key through sensitive `var.stripe`
 to the Function environment; it never enters compiler inputs.
 
 [`stripe.json`](stripe.json) feeds the existing `stripe_product.license` resources
@@ -388,9 +387,9 @@ publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exac
 purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`
 is generated from applied Product, Price and Coupon attributes without passing Stripe credentials into the
 web compiler. Personal entitlements read SQL; the
-[Stripe owner](../src/stripe/README.md) reconciles complete current purchase evidence. Checkout creation must use
-the selected server-trusted Coupon automatically when paid purchases are enabled.
-The first Checkout accepts only Mini with an explicit zero Price and no Coupon;
+[Stripe owner](../src/stripe/README.md) reconciles complete current purchase evidence. Checkout creation uses
+the selected server-trusted Product, Price and automatic Coupon for both free and
+paid offers. The amount after that Coupon selects the zero or paid flow;
 callers cannot supply a Customer, Price or Coupon. Terraform supplies the same
 applied catalogue to the Function as `SERAKKI_STRIPE_OFFERS` independently of CDN
 freshness. `stripe_webhook_endpoint.licenses` owns the workspace API URL,
@@ -403,8 +402,11 @@ SQL stores current `product(user, customer, id, code)` parents and
 Composite FKs enforce exact account/Customer and parent identities; state, history
 and timestamps are absent. The rewritten
 pre-release baseline requires resetting old dev schemas; no compatibility or data
-backfill is supplied. Paid Checkout remains a later phase. No SQL product catalogue
-is stored.
+backfill is supplied. Final-zero Checkout disables Managed Payments and automatic
+tax and invoice creation; paid embedded Checkout keeps Managed Payments enabled
+and leaves its required invoice creation under Stripe's control. Both select
+Price/Coupon only from applied server offers. No SQL product
+catalogue is stored.
 
 `stripe_entitlements_feature.access` declares native Feature lookup keys and
 `stripe_product_feature.access` attaches them to applied Products. Mini has `mini`

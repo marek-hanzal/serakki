@@ -48,6 +48,7 @@ export const CloudLayer = Layer.effectContext(
 		const origin = env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev";
 		const checkout = yield* createStripeCheckoutFx({
 			key: env.STRIPE_API_KEY,
+			publicKey: env.STRIPE_PUBLIC_KEY,
 			environment,
 			origin,
 			offers: env.SERAKKI_STRIPE_OFFERS,

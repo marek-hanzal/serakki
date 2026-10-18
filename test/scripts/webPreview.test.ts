@@ -74,6 +74,8 @@ const runtimeCredentialNames = [
 	"SERAKKI_USER_DATA_KEY",
 	"SERAKKI_USER_DATA_STORAGE",
 	"STRIPE_API_KEY",
+	"STRIPE_PUBLIC_KEY",
+	"SERAKKI_STRIPE_OFFERS",
 ];
 const providerCredentialNames = [
 	"S3_SECRET_ACCESS_KEY",
@@ -84,9 +86,9 @@ const providerCredentialNames = [
 	"AWS_ACCESS_KEY_ID",
 	"AWS_SECRET_ACCESS_KEY",
 	"STRIPE_SECRET_KEY",
-	"STRIPE_PUBLIC_KEY",
 	"STRIPE_ACCOUNT",
 	"TF_VAR_stripe",
+	"TF_VAR_stripe_public",
 ];
 const credentialNames = [
 	...runtimeCredentialNames,
@@ -162,6 +164,8 @@ it("runs the prepared application without building or migrating and confines cre
 	});
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
 	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
+	expect(listener.env.STRIPE_PUBLIC_KEY).toBe("pk_test_fixture");
+	expect(listener.env.SERAKKI_STRIPE_OFFERS).toBe("fixture-checkout-offers");
 	expect(listener.env.SERAKKI_PREMIUM_KEY).toBe("fixture-premium-key");
 	expect(listener.env.SERAKKI_CATALOG_PUBLICATION_STORAGE).toBe("fixture-catalog-write-bindings");
 	expect(listener.env.APP_ENV).toBe("dev");
