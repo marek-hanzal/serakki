@@ -329,7 +329,7 @@ This prevents packages from different canonical build runs from being mixed.
 hosted validation, caches, and distribution boundaries.
 [`VERSION.md`](VERSION.md) owns compatibility and portable project fields.
 
-Normal game builds automatically populate and reuse `.serakki-cache/artwork`.
+Normal game builds automatically populate and reuse `.serakki-cache/artwork-jsquash`.
 The **Media cache** workflow directly prepares missing 512px Artwork derivatives
 through the same canonical resource operations, without compiling config or
 building the application or game directory. It seeds original media and Artwork

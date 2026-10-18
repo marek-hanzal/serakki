@@ -1,15 +1,17 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import type { Plugin } from "vite";
+import { normalizePath, type Plugin } from "vite";
 
-const workerBridge = fileURLToPath(
-	new URL("../../image-processing/worker/NodeImageWorkerUrl.ts", import.meta.url),
+const workerBridge = normalizePath(
+	fileURLToPath(new URL("../../image-processing/worker/NodeImageWorkerUrl.ts", import.meta.url)),
 );
-const workerEntry = fileURLToPath(
-	new URL("../../image-processing/worker/imageProcessing.node.worker.ts", import.meta.url),
+const workerEntry = normalizePath(
+	fileURLToPath(
+		new URL("../../image-processing/worker/imageProcessing.node.worker.ts", import.meta.url),
+	),
 );
-const fontBridge = fileURLToPath(
-	new URL("../../authoring-mcp/constant/ArtworkAtlasFontUrl.ts", import.meta.url),
+const fontBridge = normalizePath(
+	fileURLToPath(new URL("../../authoring-mcp/constant/ArtworkAtlasFontUrl.ts", import.meta.url)),
 );
 const fontSource = new URL("../../authoring-mcp/assets/NotoSansMono.ttf", import.meta.url);
 const fontLicense = new URL("../../authoring-mcp/assets/NotoSansMono.OFL.txt", import.meta.url);
