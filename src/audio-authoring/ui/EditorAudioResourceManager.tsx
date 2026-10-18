@@ -91,6 +91,7 @@ export const EditorAudioResourceManager = ({
 	const importButton =
 		importCapability?.types.includes(controller.type) !== true ? null : (
 			<PrimaryButton
+				data-action={`import ${controller.type}`}
 				className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 				cursorIntent={controller.importPending ? "progress" : undefined}
 				disabled={controller.importPending || resourceMutationBlocked}
@@ -327,6 +328,7 @@ export const EditorAudioResourceManager = ({
 										<div className="relative z-10 flex items-center gap-3">
 											{renderResourceActionFn?.(resource)}
 											<LinkButton
+												data-action={`${playing ? "pause" : "play"} audio ${resource.uid}`}
 												className="grid size-10 shrink-0 place-items-center text-foreground"
 												data-ui={`${dataUiPrefix}Playback`}
 												onClick={(event) => {
@@ -342,6 +344,7 @@ export const EditorAudioResourceManager = ({
 											</LinkButton>
 											{music ? null : (
 												<LinkButtonLink
+													data-action={`delete sfx ${resource.uid}`}
 													from={studioEntry}
 													className="grid size-10 shrink-0 place-items-center"
 													data-ui="EditorSfxDeleteLink"

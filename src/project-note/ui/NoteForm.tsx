@@ -92,6 +92,7 @@ export const NoteForm = ({
 			<div className="flex flex-wrap items-center justify-end gap-2">
 				{onCancelFn === undefined ? null : (
 					<LinkButton
+						data-action="cancel note edit"
 						className="inline-flex items-center gap-1.5"
 						disabled={pending}
 						onClick={onCancelFn}
@@ -101,6 +102,7 @@ export const NoteForm = ({
 					</LinkButton>
 				)}
 				<PrimaryButton
+					data-action={saveLabel === "Create note" ? "create note" : "save note"}
 					className="gap-2"
 					disabled={!canSave}
 					cursorIntent={pending ? "progress" : undefined}

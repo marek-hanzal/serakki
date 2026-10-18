@@ -89,6 +89,7 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 							section === "server" && overview !== undefined ? (
 								<>
 									<LinkButton
+										data-action="copy mcp password"
 										className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
 										title={
 											passwordCopy.error ??
@@ -102,6 +103,7 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 										<Tx label="Copy password" />
 									</LinkButton>
 									<LinkButton
+										data-action="reset mcp password"
 										className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
 										data-ui="EditorMcpResetPassword"
 										disabled={overviewController.pending}
@@ -131,6 +133,7 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 								placement="bottom"
 							>
 								<LinkButtonLink
+									data-action={`open mcp ${candidate.id}`}
 									from={studioEntry}
 									to="./mcp/$sectionId"
 									params={{

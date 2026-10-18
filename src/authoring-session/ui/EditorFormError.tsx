@@ -21,6 +21,7 @@ const ProjectConflictRecovery = () => {
 			</div>
 			<Tooltip content={refresh.tooltip}>
 				<Button
+					data-action="refresh project"
 					type="button"
 					data-ui="EditorConflictRefresh"
 					className="size-9 min-h-0 shrink-0 p-0 shadow-none"

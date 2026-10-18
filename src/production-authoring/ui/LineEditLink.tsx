@@ -25,6 +25,7 @@ export const LineEditLink = ({
 	const project = useEditorProject();
 	return (
 		<ButtonLink
+			data-action={`edit item ${itemUid} line ${lineUid ?? sectionId}`}
 			from={studioEntry}
 			disabled={disabled}
 			to="./editor/items/$itemUid/form/$sectionId"

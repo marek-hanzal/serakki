@@ -84,6 +84,7 @@ export const EditorMcpSettings = ({
 					/>
 				</EditorValueField>
 				<PrimaryButton
+					data-action="save ngrok settings"
 					className="justify-self-start gap-2"
 					disabled={ngrokDisabled}
 					onClick={onSaveNgrokFn}

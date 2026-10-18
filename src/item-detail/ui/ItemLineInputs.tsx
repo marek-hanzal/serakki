@@ -171,6 +171,7 @@ export const ItemLineInputs = ({
 						}
 					>
 						<button
+							data-action={`autofill input ${input.inputIndex + 1}`}
 							type="button"
 							disabled={
 								disabled ||

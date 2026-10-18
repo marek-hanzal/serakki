@@ -48,6 +48,7 @@ export const EditorResourceUsageRow = ({
 	if (usage.owner === "item")
 		return (
 			<ButtonLink
+				data-action={`open item ${usage.ownerUid}`}
 				from={studioEntry}
 				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{
@@ -66,6 +67,7 @@ export const EditorResourceUsageRow = ({
 	const roleIndex = ProjectAvatarKeys.findIndex((key) => key === role);
 	return (
 		<ButtonLink
+			data-action={`edit project resource ${usage.roleLabel.toLowerCase()}`}
 			from={studioEntry}
 			to="./project/form/$sectionId"
 			params={{

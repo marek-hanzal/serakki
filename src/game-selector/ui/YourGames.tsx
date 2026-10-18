@@ -89,6 +89,7 @@ const GameCatalogPanel = ({
 			children
 		) : (
 			<button
+				data-action={collection === "projects" ? "show editor projects" : "show my games"}
 				type="button"
 				disabled={blocked}
 				className="absolute inset-x-0 bottom-0 flex h-14 cursor-pointer items-center justify-center gap-2.5 rounded-[inherit] border-0 bg-transparent p-0 text-sm font-semibold text-accent"
@@ -109,6 +110,7 @@ const GameCatalogPanel = ({
 );
 
 const CatalogActionCard = ({
+	action,
 	icon,
 	title,
 	description,
@@ -116,6 +118,7 @@ const CatalogActionCard = ({
 	dataUi,
 	onClickFn,
 }: {
+	readonly action: string;
 	readonly icon: LucideIcon;
 	readonly title: ReactNode;
 	readonly description: ReactNode;
@@ -143,6 +146,7 @@ const CatalogActionCard = ({
 			data-ui="YourGamesActionCard"
 		>
 			<Button
+				data-action={action}
 				className="h-full min-h-68 w-full flex-col gap-3 rounded-2xl border border-dashed border-line-strong bg-[color-mix(in_srgb,var(--ak-accent)_4%,var(--ak-surface))] shadow-none enabled:hover:border-accent enabled:hover:bg-[color-mix(in_srgb,var(--ak-accent)_10%,var(--ak-surface))]"
 				disabled={blocked}
 				cursorIntent={blocked ? "progress" : undefined}
@@ -239,6 +243,7 @@ export const YourGames = () => {
 				{collection === "games" || editorAvailable ? (
 					<div className="flex items-center gap-4 text-sm">
 						<LinkButton
+							data-action={`refresh ${collection}`}
 							disabled={blocked}
 							cursorIntent={blocked ? "progress" : undefined}
 							className="inline-flex items-center gap-1.5"
@@ -304,6 +309,7 @@ export const YourGames = () => {
 							collection === "games" ? (
 								actions.canImport && (
 									<CatalogActionCard
+										action="import game"
 										icon={PackageOpen}
 										title={<Tx label="Add a game" />}
 										description={<Tx label="My Games import description" />}
@@ -315,6 +321,7 @@ export const YourGames = () => {
 							) : (
 								<>
 									<CatalogActionCard
+										action="create project"
 										icon={FilePlus2}
 										title={<Tx label="Make a new game" />}
 										description={<Tx label="My Games create description" />}
@@ -330,6 +337,7 @@ export const YourGames = () => {
 									/>
 									{projectActions.importJsonDirectoryFn === undefined ? null : (
 										<CatalogActionCard
+											action="open project folder"
 											icon={FileJson2}
 											title={<Tx label="Open your project" />}
 											description={<Tx label="My Games open description" />}

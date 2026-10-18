@@ -70,10 +70,16 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 						<p className="text-sm text-muted">
 							All saves for this game will be permanently lost.
 						</p>
-						<DangerButton onClick={() => controller.startFn(true)}>
+						<DangerButton
+							data-action="start new game"
+							onClick={() => controller.startFn(true)}
+						>
 							Start new game
 						</DangerButton>
-						<PrimaryButton onClick={() => controller.startFn(false)}>
+						<PrimaryButton
+							data-action="continue saved game"
+							onClick={() => controller.startFn(false)}
+						>
 							Continue saved game
 						</PrimaryButton>
 					</section>

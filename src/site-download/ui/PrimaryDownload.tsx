@@ -20,6 +20,7 @@ export function PrimaryDownload() {
 					})}
 				>
 					<a
+						data-action={`download serakki mini for ${platform.name.toLowerCase()}`}
 						className="inline-flex items-center justify-between gap-[40px] min-w-[450px] py-[18px] px-[28px] bg-accent text-ink font-display text-[27px] font-[750] rounded-[18px_18px_35px_18px] shadow-[0_7px_0_var(--color-accent-paper),0_18px_30px_-20px_color-mix(in_srgb,var(--color-media)_66.667%,transparent)] transition-[background,box-shadow] duration-[180ms] hover:text-ink hover:shadow-[0_7px_0_var(--color-accent-paper),0_0_40px_-10px_color-mix(in_srgb,var(--color-accent)_50.196%,transparent)] no-underline"
 						href={platform.href}
 					>
@@ -37,6 +38,7 @@ export function PrimaryDownload() {
 							.filter((other) => other.id !== platform.id)
 							.map((other) => (
 								<a
+									data-action={`download serakki mini for ${other.name.toLowerCase()}`}
 									key={other.id}
 									className="text-[13px] text-muted underline underline-offset-[4px] decoration-border-dark hover:text-accent"
 									href={other.href}

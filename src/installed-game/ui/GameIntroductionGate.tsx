@@ -28,6 +28,7 @@ export const GameIntroductionGate = ({ game, children }: GameIntroductionGatePro
 				</div>
 				<footer className="flex shrink-0 justify-end border-t border-line pt-4">
 					<PrimaryButton
+						data-action="continue introduction"
 						className="gap-2"
 						disabled={pending}
 						onClick={continueFn}

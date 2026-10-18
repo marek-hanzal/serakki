@@ -157,6 +157,7 @@ export const Cheats = ({
 				</div>
 
 				<Button
+					data-action="return to game"
 					className="w-full shadow-none"
 					disabled={model.blocked}
 					onClick={onBackFn}

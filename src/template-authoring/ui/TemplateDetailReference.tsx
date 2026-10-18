@@ -21,6 +21,7 @@ export const TemplateDetailReference = ({
 
 	return (
 		<LinkButtonLink
+			data-action={`open template ${templateUid}`}
 			from={studioEntry}
 			to="./templates/$templateUid/detail/$sectionId"
 			params={{

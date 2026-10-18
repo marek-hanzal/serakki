@@ -68,6 +68,7 @@ export const EditorSelect = <Value extends string>({
 	return (
 		<>
 			<Button
+				data-action={`choose ${label.toLowerCase()}`}
 				ref={refs.setReference}
 				className="h-[var(--ak-control-min-height)] min-h-[var(--ak-control-min-height)] min-w-56 justify-between gap-3 border-control-border bg-[var(--ak-editor-background)] px-4 text-sm shadow-none data-[ui-size=large]:h-12 data-[ui-size=large]:min-h-12"
 				title={label}
@@ -98,6 +99,7 @@ export const EditorSelect = <Value extends string>({
 					>
 						{options.map((option) => (
 							<button
+								data-action={`select ${label.toLowerCase()} ${option.value}`}
 								className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm font-semibold data-[ui-selected=false]:enabled:hover:bg-surface-raised data-[ui-selected=true]:enabled:hover:bg-selection-hover disabled:cursor-not-allowed disabled:opacity-50 data-[ui-selected=false]:text-foreground data-[ui-selected=true]:bg-selection data-[ui-selected=true]:text-accent"
 								disabled={option.disabled}
 								key={option.value}

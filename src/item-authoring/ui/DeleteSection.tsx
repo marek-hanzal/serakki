@@ -31,6 +31,7 @@ const DeleteBlockerLink = ({
 	if (owner !== undefined) {
 		return (
 			<ButtonLink
+				data-action={`open item ${owner.uid}`}
 				from={studioEntry}
 				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{
@@ -64,6 +65,7 @@ const DeleteBlockerLink = ({
 	if (template !== undefined)
 		return (
 			<ButtonLink
+				data-action={`open template ${template.uid}`}
 				from={studioEntry}
 				to="./templates/$templateUid/detail/$sectionId"
 				params={{
@@ -84,6 +86,7 @@ const DeleteBlockerLink = ({
 	const section = ProjectSections.find((candidate) => candidate.id === sectionId);
 	return (
 		<ButtonLink
+			data-action={`edit project ${sectionId}`}
 			from={studioEntry}
 			to="./project/form/$sectionId"
 			params={{
@@ -142,6 +145,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 					action={
 						blocked ? (
 							<DangerButton
+								data-action="force delete item"
 								data-ui="EditorItemForceDeleteOpen"
 								onClick={() => controller.openFn(true)}
 							>
@@ -149,6 +153,7 @@ export const DeleteSection = ({ item }: DeleteSectionProps) => {
 							</DangerButton>
 						) : (
 							<DangerButton
+								data-action="delete item"
 								data-ui="EditorItemDeleteOpen"
 								onClick={() => controller.openFn(false)}
 							>

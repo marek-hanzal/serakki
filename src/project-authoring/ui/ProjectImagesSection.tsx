@@ -88,6 +88,7 @@ export const ProjectImagesSection = ({
 										data-avatar-slot={slot}
 									>
 										<button
+											data-action={`select avatar ${slot}`}
 											className="grid min-h-36 min-w-0 place-items-center gap-2 rounded-lg border border-control-border bg-canvas/50 p-2 text-foreground hover:border-accent"
 											data-ui="EditorProjectAvatarSelect"
 											data-avatar-slot={slot}
@@ -112,6 +113,7 @@ export const ProjectImagesSection = ({
 										</button>
 										{field.state.value === "" ? null : (
 											<button
+												data-action={`clear avatar ${slot}`}
 												className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-raised hover:text-foreground"
 												data-ui="EditorProjectAvatarClear"
 												data-avatar-slot={slot}

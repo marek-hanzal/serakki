@@ -79,6 +79,7 @@ export const ActionMenu = ({
 					>
 						{options.map((option) => (
 							<button
+								data-action={`choose ${option.label.toLowerCase()}`}
 								key={option.id}
 								type="button"
 								disabled={option.disabled}

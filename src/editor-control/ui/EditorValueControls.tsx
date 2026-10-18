@@ -81,6 +81,7 @@ const EditorNumericControl = ({
 				/>
 				{clearLabel === undefined ? null : (
 					<EditorIconButton
+						data-action={`clear ${label.toLowerCase()}`}
 						title={clearLabel}
 						disabled={disabled || Number.isNaN(value)}
 						onClick={(event) => {

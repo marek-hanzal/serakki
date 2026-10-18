@@ -106,6 +106,7 @@ export const EditorSfxManager = createClientOnlyFn(() => {
 			secondaryActions={
 				optimizationCapability === undefined ? null : (
 					<LinkButton
+						data-action="optimize sfx"
 						className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
 						cursorIntent={controller.optimizePending ? "progress" : undefined}
 						data-ui="EditorSfxOptimize"
@@ -260,6 +261,7 @@ const EditorSfxSlots = ({
 													</p>
 												) : (
 													<LinkButton
+														data-action={`show sfx ${resourceUid}`}
 														className="mt-2 flex h-5 w-fit max-w-full items-center gap-1 text-sm leading-5"
 														data-ui="EditorSfxReveal"
 														onClick={() =>
@@ -280,6 +282,7 @@ const EditorSfxSlots = ({
 												{resourceUid === undefined ? null : (
 													<>
 														<LinkButton
+															data-action={`${playing ? "pause" : "play"} sfx ${resourceUid}`}
 															className="grid size-9 shrink-0 place-items-center text-foreground"
 															data-ui="EditorSfxSlotPlayback"
 															onClick={() =>
@@ -295,6 +298,7 @@ const EditorSfxSlots = ({
 															)}
 														</LinkButton>
 														<LinkButton
+															data-action={`clear sfx event ${option.event}`}
 															disabled={blocked}
 															data-ui="EditorSfxUnassign"
 															title={translator.textFn("Remove")}

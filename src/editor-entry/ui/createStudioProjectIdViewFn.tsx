@@ -53,7 +53,10 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 							{error instanceof Error ? error.message : String(error)}
 						</p>
 						<div className="mt-6 flex flex-wrap gap-3">
-							<Button onClick={backFn}>
+							<Button
+								data-action="go back"
+								onClick={backFn}
+							>
 								<Tx label="Back" />
 							</Button>
 						</div>

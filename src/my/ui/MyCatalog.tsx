@@ -38,13 +38,21 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 			header={
 				<EditorSectionNavigation
 					title={<h1 className="text-base font-semibold">Game catalog</h1>}
-					action={<LinkButton onClick={controller.retryFn}>Refresh</LinkButton>}
+					action={
+						<LinkButton
+							data-action="refresh game catalog"
+							onClick={controller.retryFn}
+						>
+							Refresh
+						</LinkButton>
+					}
 				/>
 			}
 			secondaryNavigation={
 				<EditorSectionBar>
 					{channels.map(({ value, label, icon: Icon }) => (
 						<LinkButton
+							data-action={`show ${value} games`}
 							key={value}
 							className={`${sectionLinkClassName} gap-1.5`}
 							onClick={() => controller.onChannelChangeFn(value)}
@@ -95,6 +103,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 							))}
 						</ul>
 						<LinkButton
+							data-action="retry loading game catalog"
 							onClick={controller.retryFn}
 							data-ui="MyCatalogRetry"
 						>

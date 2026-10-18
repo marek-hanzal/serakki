@@ -53,6 +53,7 @@ export const My = ({
 						placement="right"
 					>
 						<Link
+							data-action={`open ${title.toLowerCase()}`}
 							to={path}
 							className={workspaceTabClassName}
 							activeOptions={{

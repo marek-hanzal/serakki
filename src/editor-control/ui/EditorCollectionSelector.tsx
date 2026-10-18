@@ -145,6 +145,7 @@ export const EditorCollectionSelector = ({
 							}))}
 							renderTriggerFn={(props) => (
 								<EditorIconButton
+									data-action="open collection add options"
 									{...props}
 									disabled={addOptions.every((option) => option.disabled)}
 									data-ui="EditorCollectionAdd"
@@ -156,6 +157,7 @@ export const EditorCollectionSelector = ({
 					) : null}
 					{addOptions === undefined && onAddFn !== undefined ? (
 						<EditorIconButton
+							data-action="add collection entry"
 							data-ui="EditorCollectionAdd"
 							onClick={() => {
 								onAddFn();
@@ -167,6 +169,7 @@ export const EditorCollectionSelector = ({
 					) : null}
 					{onDuplicateFn === undefined ? null : (
 						<EditorIconButton
+							data-action="duplicate collection entry"
 							data-ui="EditorCollectionDuplicate"
 							disabled={activeIndex === undefined}
 							onClick={() => {
@@ -180,6 +183,7 @@ export const EditorCollectionSelector = ({
 					)}
 					{onRemoveFn === undefined ? null : (
 						<EditorIconButton
+							data-action="remove collection entry"
 							data-ui="EditorCollectionRemove"
 							disabled={removeDisabled || activeIndex === undefined}
 							onClick={() => {

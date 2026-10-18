@@ -24,6 +24,7 @@ export const EditorArtworkDetailLink = ({
 	const project = useEditorProject();
 	return (
 		<ButtonLink
+			data-action={`open artwork ${resourceUid}`}
 			from={studioEntry}
 			to="./artwork/$resourceUid/detail/overview"
 			params={{

@@ -28,6 +28,7 @@ export function DownloadChoices() {
 						})}
 					>
 						<a
+							data-action={`download serakki mini for ${platform.name.toLowerCase()}`}
 							className="relative block pt-[18px] pr-[76px] pb-[18px] pl-[18px] text-paper border border-border-dark rounded-[14px_14px_24px_14px] group/download bg-(--download-button-surface) shadow-[0_5px_0_var(--color-accent-paper)] transition-[background,transform,box-shadow] duration-[180ms] ease-[ease] hover:bg-panel hover:text-paper hover:-translate-y-[2px] hover:shadow-[0_7px_0_var(--color-accent-paper)] active:translate-y-[2px] active:shadow-[0_3px_0_var(--color-accent-paper)]"
 							href={platform.href}
 						>
@@ -49,6 +50,7 @@ export function DownloadChoices() {
 							</span>
 						</a>
 						<a
+							data-action={`download alternative serakki mini for ${platform.name.toLowerCase()}`}
 							className="inline-block text-[12px] text-accent-paper underline underline-offset-[4px] mt-[14px] mr-0 mb-0 ml-[18px]"
 							href={platform.alternativeHref}
 						>

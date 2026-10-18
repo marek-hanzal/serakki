@@ -188,6 +188,7 @@ export const LineFields = withFieldGroupFn({
 									)}
 								</group.AppField>
 								<EditorIconButton
+									data-action="clear line artwork"
 									type="button"
 									data-ui="EditorLineArtworkClear"
 									title={translator.textFn("Clear")}

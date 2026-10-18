@@ -85,7 +85,7 @@ ${hidden}
 <label for="secret">Password from Serakki</label>
 <input id="secret" type="password" name="secret" required autocomplete="current-password">
 <p class="hint">Copy it from the Serakki window.</p>
-<button type="submit">Allow access</button>
+<button type="submit" data-action="allow project access">Allow access</button>
 </form>
 </main>
 </body>

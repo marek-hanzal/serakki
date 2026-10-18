@@ -40,6 +40,7 @@ export const EditorCapabilityStatus = ({
 		<Status
 			action={
 				<PrimaryButton
+					data-action={actionLabel.toLowerCase()}
 					className="gap-1.5"
 					onClick={onEnableFn}
 				>

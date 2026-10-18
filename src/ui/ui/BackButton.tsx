@@ -9,6 +9,7 @@ type BackButtonProps = ComponentPropsWithoutRef<typeof PrimaryButton>;
 export const BackButton = forwardRef<HTMLButtonElement, BackButtonProps>(
 	({ children = "Back", className, ...props }, ref) => (
 		<PrimaryButton
+			data-action="go back"
 			ref={ref}
 			className={twMerge("mx-auto gap-2", className)}
 			{...props}

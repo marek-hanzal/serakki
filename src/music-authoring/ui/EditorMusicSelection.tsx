@@ -87,6 +87,7 @@ export const EditorMusicSelection = ({
 								translator.textFn("Global playlist")
 							) : (
 								<LinkButtonLink
+									data-action={`open music ${selected.uid}`}
 									from={studioEntry}
 									to="./music/$resourceUid/$sectionId"
 									params={{
@@ -142,6 +143,7 @@ export const EditorMusicSelection = ({
 					</div>
 					{resourceUid === undefined ? null : (
 						<LinkButton
+							data-action="clear music selection"
 							className="grid size-10 shrink-0 place-items-center"
 							title={translator.textFn("Clear")}
 							onClick={() => onChangeFn(undefined)}

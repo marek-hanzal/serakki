@@ -30,6 +30,7 @@ const EditorFormActions = ({
 }) => (
 	<div className="flex items-center gap-3">
 		<LinkButton
+			data-action="discard changes"
 			className="inline-flex items-center gap-1.5"
 			disabled={saving}
 			cursorIntent={saving ? "progress" : undefined}
@@ -39,6 +40,7 @@ const EditorFormActions = ({
 			<Tx label="Discard" />
 		</LinkButton>
 		<PrimaryButton
+			data-action="save changes"
 			type="button"
 			className="min-h-0 gap-1.5 px-4 py-2"
 			disabled={!saveEnabled || saving}

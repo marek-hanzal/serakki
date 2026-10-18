@@ -35,6 +35,7 @@ export function LoginForm(props: useLoginController.Props) {
 				disabled={pending}
 			/>
 			<button
+				data-action="send sign-in link"
 				className={`mt-6 ${accountControlClassName.primary}`}
 				type="submit"
 				disabled={pending}

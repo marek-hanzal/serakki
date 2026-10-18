@@ -43,9 +43,21 @@ export const ActionErrorPage = ({
 				<div className="flex flex-wrap justify-center gap-2">
 					{children}
 					{resetFn === undefined ? null : (
-						<PrimaryButton onClick={resetFn}>{resetLabel}</PrimaryButton>
+						<PrimaryButton
+							data-action={resetLabel.toLowerCase()}
+							onClick={resetFn}
+						>
+							{resetLabel}
+						</PrimaryButton>
 					)}
-					{onBackFn === undefined ? null : <Button onClick={onBackFn}>Back</Button>}
+					{onBackFn === undefined ? null : (
+						<Button
+							data-action="go back"
+							onClick={onBackFn}
+						>
+							Back
+						</Button>
+					)}
 				</div>
 			</section>
 		</LauncherScene>

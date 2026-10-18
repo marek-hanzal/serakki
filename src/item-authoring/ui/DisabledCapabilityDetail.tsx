@@ -30,6 +30,7 @@ export const DisabledCapabilityDetail = ({
 		<Status
 			action={
 				<PrimaryButtonLink
+					data-action={`enable ${capability}`}
 					from={studioEntry}
 					to="./editor/items/$itemUid/form/$sectionId"
 					params={{

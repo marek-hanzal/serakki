@@ -27,6 +27,7 @@ export const Route = createFileRoute("/desktop/")({
 				<p className="font-semibold text-danger">Startup failed</p>
 				<p>{message}</p>
 				<PrimaryButton
+					data-action="retry startup"
 					className="mx-auto"
 					onClick={lifecycle.retryFn}
 				>

@@ -29,6 +29,7 @@ export const SettingsHardReset = () => {
 				) : null}
 			</span>
 			<DangerButton
+				data-action={armed ? "confirm hard reset" : "hard reset"}
 				className="shrink-0"
 				disabled={pending}
 				cursorIntent={pending ? "progress" : undefined}

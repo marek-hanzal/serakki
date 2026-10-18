@@ -29,6 +29,7 @@ export const EditorVisualCard = ({
 	const url = useResourceUrl(resource.uid);
 	return (
 		<ArtworkCardLink
+			data-action={`open ${type} ${resource.uid}`}
 			from={studioEntry}
 			to={
 				type === "artwork"

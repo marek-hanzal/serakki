@@ -65,6 +65,7 @@ const EditorUnsavedChangesPrompt = ({
 				)}
 				<div className="mt-6 flex items-center justify-between gap-4">
 					<LinkButton
+						data-action="discard unsaved changes"
 						className="inline-flex items-center gap-1.5"
 						disabled={state.saving}
 						onClick={() => void owner.decideFn("discard")}
@@ -74,6 +75,7 @@ const EditorUnsavedChangesPrompt = ({
 					</LinkButton>
 					<div className="flex items-center gap-2">
 						<Button
+							data-action="cancel navigation"
 							className="gap-1.5"
 							disabled={state.saving}
 							onClick={() => void owner.decideFn("cancel")}
@@ -82,6 +84,7 @@ const EditorUnsavedChangesPrompt = ({
 							{translator.textFn("Cancel")}
 						</Button>
 						<PrimaryButton
+							data-action="save changes"
 							className="gap-1.5"
 							disabled={state.saving || !state.canSave}
 							title={

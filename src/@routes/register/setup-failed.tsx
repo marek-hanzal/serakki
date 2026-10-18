@@ -28,6 +28,7 @@ function Notice() {
 			actions={
 				<>
 					<Link
+						data-action="finish account setup"
 						className={accountControlClassName.primary}
 						to="/my/welcome"
 						preload={false}
@@ -39,6 +40,7 @@ function Notice() {
 						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
+						data-action="return to serakki"
 						className={accountControlClassName.secondary}
 						to="/"
 					>

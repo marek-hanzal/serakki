@@ -23,6 +23,7 @@ export const ProjectSectionLink = ({
 	const label = translator.textFn(section.label);
 	const link = (
 		<LinkButtonLink
+			data-action={`${destination === "form" ? "edit" : "open"} project ${section.id}`}
 			from={studioEntry}
 			to={
 				destination === "detail"

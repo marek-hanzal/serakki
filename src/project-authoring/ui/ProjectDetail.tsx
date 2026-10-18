@@ -37,6 +37,7 @@ export const ProjectDetail = ({
 				<EditorSectionNavigation
 					action={
 						<PrimaryButtonLink
+							data-action={`edit project ${sectionId}`}
 							from={studioEntry}
 							ref={editActionRef}
 							className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"

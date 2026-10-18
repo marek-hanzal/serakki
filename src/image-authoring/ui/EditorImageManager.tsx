@@ -153,6 +153,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 	const importButton =
 		importCapability === undefined ? null : (
 			<PrimaryButton
+				data-action="import images"
 				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
 				data-ui="EditorImageImport"
 				cursorIntent={controller.importPending ? "progress" : undefined}

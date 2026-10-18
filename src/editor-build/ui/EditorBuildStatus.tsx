@@ -96,6 +96,11 @@ export const EditorBuildStatus = ({
 						)}
 					</EditorFormCard>
 					<PrimaryButton
+						data-action={
+							buildFailure === undefined || pending
+								? "build project"
+								: "retry project build"
+						}
 						className="gap-2"
 						disabled={pending || !canBuild}
 						onClick={onBuildFn}

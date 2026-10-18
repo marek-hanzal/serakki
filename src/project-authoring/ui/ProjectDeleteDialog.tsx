@@ -54,6 +54,7 @@ export const ProjectDeleteDialog = ({
 			)}
 			<div className="mt-6 flex items-center justify-between gap-4">
 				<LinkButton
+					data-action="cancel project deletion"
 					className="inline-flex items-center gap-1.5"
 					disabled={pending}
 					onClick={onCancelFn}
@@ -62,6 +63,7 @@ export const ProjectDeleteDialog = ({
 					<Tx label="Cancel" />
 				</LinkButton>
 				<DangerButton
+					data-action="confirm project deletion"
 					className="gap-1.5"
 					disabled={pending}
 					cursorIntent={pending ? "progress" : undefined}

@@ -29,6 +29,7 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 					.replace("{count}", String(itemCount))}
 				action={
 					<LinkButtonLink
+						data-action="open project items"
 						from={studioEntry}
 						className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 						data-overview-id="items"
@@ -50,6 +51,7 @@ export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadS
 					.replace("{count}", String(artworkCount))}
 				action={
 					<LinkButtonLink
+						data-action="open project artwork"
 						from={studioEntry}
 						className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 						data-overview-id="artwork"

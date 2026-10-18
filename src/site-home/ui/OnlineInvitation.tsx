@@ -42,6 +42,7 @@ export function OnlineInvitation({ fullGameHref }: { readonly fullGameHref: stri
 						available in the catalog.
 					</p>
 					<Link
+						data-action="browse games"
 						className="flex items-center justify-between gap-[50px] min-h-[58px] py-[14px] px-[24px] rounded-[10px] bg-accent text-ink text-[17px] font-bold hover:bg-paper mt-auto"
 						to="/my/dashboard/catalog"
 					>

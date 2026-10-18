@@ -48,6 +48,7 @@ export const ProjectSourceExport = ({ projectId }: { readonly projectId: string 
 	return (
 		<div className="grid max-w-sm justify-items-end gap-1">
 			<LinkButton
+				data-action="export project"
 				className="inline-flex items-center gap-1.5 text-sm"
 				data-ui="EditorProjectExport"
 				disabled={exportResult.waiting}

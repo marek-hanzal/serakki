@@ -95,6 +95,7 @@ export const ItemLineWorkControls = ({
 							)}
 						>
 							<LinkButton
+								data-action="clear production queue"
 								className={workButtonClassName}
 								disabled={controller.clearDisabled}
 								onClick={controller.clearFn}
@@ -150,6 +151,7 @@ export const ItemLineWorkControls = ({
 							)}
 						>
 							<LinkButton
+								data-action="abort production"
 								className={workButtonClassName}
 								disabled={controller.cancelJobDisabled}
 								onClick={controller.cancelJobFn}

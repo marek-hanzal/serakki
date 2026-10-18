@@ -58,6 +58,7 @@ export const ProjectNotesOverview = ({ projectId }: { readonly projectId: string
 			dataUi="EditorProjectNotesOverview"
 			action={
 				<LinkButtonLink
+					data-action="open project notes"
 					from={studioEntry}
 					className="inline-flex items-center gap-1.5 opacity-75 hover:opacity-100"
 					data-overview-id="notes"

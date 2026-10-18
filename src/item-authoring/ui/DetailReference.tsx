@@ -38,6 +38,7 @@ export const DetailReference = ({
 		);
 	return (
 		<ButtonLink
+			data-action={`open item ${item.uid} ${sectionId}`}
 			from={studioEntry}
 			to="./editor/items/$itemUid/detail/$sectionId"
 			params={{

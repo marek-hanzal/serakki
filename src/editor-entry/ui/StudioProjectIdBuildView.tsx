@@ -87,6 +87,11 @@ const EditorBuildContent = () => {
 						<p className="mt-2 break-all text-sm text-muted">{artifactSummary}</p>
 						<div className="mt-4 flex items-center gap-3">
 							<PrimaryButton
+								data-action={
+									controller.installAction === "update"
+										? "update game"
+										: "install game"
+								}
 								className="shrink-0 whitespace-nowrap"
 								data-ui="EditorBuildInstall"
 								disabled={controller.installPending || !controller.installAvailable}
@@ -102,6 +107,7 @@ const EditorBuildContent = () => {
 							</PrimaryButton>
 							{controller.saveArtifactFn === undefined ? null : (
 								<Button
+									data-action="save game build as"
 									className="shrink-0 whitespace-nowrap border-transparent bg-transparent shadow-none hover:border-transparent hover:bg-surface-raised disabled:hover:bg-transparent"
 									data-ui="EditorBuildSave"
 									disabled={controller.savePending}

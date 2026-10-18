@@ -22,9 +22,19 @@ export const SessionReplacedView = ({
 				<p className="text-sm text-muted">
 					Unsaved changes here are gone. Taking over stops the other window.
 				</p>
-				<PrimaryButton onClick={onContinueFn}>Continue here</PrimaryButton>
+				<PrimaryButton
+					data-action="continue in this session"
+					onClick={onContinueFn}
+				>
+					Continue here
+				</PrimaryButton>
 				{onCloseFn === undefined ? null : (
-					<Button onClick={onCloseFn}>Close Serakki</Button>
+					<Button
+						data-action="close serakki"
+						onClick={onCloseFn}
+					>
+						Close Serakki
+					</Button>
 				)}
 			</section>
 		</main>

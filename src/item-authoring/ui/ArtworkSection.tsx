@@ -69,7 +69,10 @@ const ArtworkFields = withFieldGroupFn({
 							/>
 						)}
 					</group.AppField>
-					<EditorIconButton onClick={() => group.setFieldValue("default[1]", "")}>
+					<EditorIconButton
+						data-action="clear composite artwork"
+						onClick={() => group.setFieldValue("default[1]", "")}
+					>
 						<Trash2 className="size-4" />
 					</EditorIconButton>
 				</div>
@@ -92,6 +95,7 @@ const ArtworkEffectFields = () => {
 						action={
 							effect === undefined ? (
 								<Button
+									data-action="add artwork effect"
 									className="min-h-8 px-3 py-1 text-xs"
 									onClick={() =>
 										form.setFieldValue("artwork.effect", {
@@ -110,6 +114,7 @@ const ArtworkEffectFields = () => {
 								</Button>
 							) : (
 								<EditorIconButton
+									data-action="remove artwork effect"
 									title={translator.textFn("Remove effect")}
 									onClick={() => form.setFieldValue("artwork.effect", undefined)}
 								>

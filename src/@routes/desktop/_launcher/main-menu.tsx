@@ -133,6 +133,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						className="pointer-events-auto absolute bottom-6 right-6 flex items-center gap-3"
 					>
 						<a
+							data-action="open youtube"
 							href="https://www.youtube.com/@Serakki-Game"
 							target="_blank"
 							rel="noreferrer"
@@ -151,6 +152,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						</a>
 
 						<a
+							data-action="open discord"
 							href="https://discord.gg/XtjRQgbdrK"
 							target="_blank"
 							rel="noreferrer"
@@ -176,6 +178,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						const Link = primary ? PrimaryButtonLink : ButtonLink;
 						return (
 							<Link
+								data-action={newGame ? "start new game" : "continue game"}
 								to="/desktop/action/load-game/$packageId"
 								params={{
 									packageId,
@@ -196,18 +199,21 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					}}
 				>
 					<ButtonLink
+						data-action="open my games"
 						to="/desktop/games"
 						className="main-menu-tinted-action rounded-xl"
 					>
 						<Tx label="My Games" />
 					</ButtonLink>
 					<ButtonLink
+						data-action="open settings"
 						to="/desktop/settings"
 						className="main-menu-tinted-action rounded-xl"
 					>
 						Settings
 					</ButtonLink>
 					<ButtonLink
+						data-action="open about"
 						to="/desktop/about"
 						className="main-menu-tinted-action rounded-xl"
 					>
@@ -215,6 +221,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					</ButtonLink>
 					{canExit ? (
 						<Button
+							data-action="exit serakki"
 							className="main-menu-tinted-action rounded-xl"
 							cursorIntent={exitPending ? "progress" : undefined}
 							disabled={exitPending}
@@ -232,6 +239,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						</p>
 						{canExportDiagnostics ? (
 							<button
+								data-action="export diagnostics"
 								type="button"
 								className="inline-flex cursor-pointer items-center gap-2 text-xs font-normal text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline disabled:cursor-progress disabled:opacity-70"
 								data-ui="ExportDiagnostics"

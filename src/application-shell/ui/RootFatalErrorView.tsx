@@ -51,6 +51,7 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 					<div className="flex flex-wrap justify-center gap-3">
 						{canOpenDiagnostics ? (
 							<Button
+								data-action="open diagnostics folder"
 								onClick={() => {
 									void RendererRuntime.runPromise(
 										openDiagnosticDirectoryFx(),
@@ -63,7 +64,12 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 							</Button>
 						) : null}
 						{onCloseFn === undefined ? null : (
-							<DangerButton onClick={onCloseFn}>Close Serakki</DangerButton>
+							<DangerButton
+								data-action="close serakki"
+								onClick={onCloseFn}
+							>
+								Close Serakki
+							</DangerButton>
 						)}
 					</div>
 				</section>

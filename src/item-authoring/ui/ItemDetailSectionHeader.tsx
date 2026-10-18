@@ -35,6 +35,7 @@ export const ItemDetailSectionHeader = ({
 				action={
 					sectionId === undefined ? undefined : (
 						<LinkButtonLink
+							data-action={`${sectionId === "identity" ? "edit" : "open"} item ${itemUid} ${sectionId}`}
 							from={studioEntry}
 							className="inline-flex shrink-0 items-center gap-1.5 data-[ui-action=show-all]:opacity-75 data-[ui-action=show-all]:hover:opacity-100"
 							{...readDataUiFn({

@@ -11,6 +11,7 @@ interface EditorInfoTooltipProps {
 export const EditorInfoTooltip = ({ content }: EditorInfoTooltipProps) => (
 	<Tooltip content={content}>
 		<button
+			data-action="show help"
 			type="button"
 			data-ui="EditorInfoTooltip"
 			className="grid size-5 min-h-0 min-w-0 shrink-0 cursor-help place-items-center rounded-full border-0 bg-transparent p-0 text-muted hover:text-foreground"

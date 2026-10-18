@@ -30,6 +30,7 @@ export const GraphicsUnavailablePage = ({ onCloseFn }: GraphicsUnavailablePagePr
 				</p>
 				{onCloseFn === undefined ? null : (
 					<Button
+						data-action="close serakki"
 						className="mx-auto"
 						onClick={onCloseFn}
 					>

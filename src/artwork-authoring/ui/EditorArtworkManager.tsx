@@ -162,6 +162,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 	const importButton =
 		importCapability === undefined ? null : (
 			<PrimaryButton
+				data-action="import artwork"
 				className="h-10 min-h-0 gap-2 px-3 py-0 text-sm"
 				cursorIntent={busy ? "progress" : undefined}
 				data-ui="EditorArtworkImport"

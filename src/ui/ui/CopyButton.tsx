@@ -14,6 +14,7 @@ export const CopyButton = ({ value, title = "Copy" }: CopyButtonProps) => {
 	return (
 		<>
 			<button
+				data-action="copy value"
 				data-ui="CopyButton"
 				type="button"
 				className="grid size-6 shrink-0 cursor-pointer place-items-center border-0 bg-transparent p-0 text-current opacity-65 transition-opacity hover:opacity-100"

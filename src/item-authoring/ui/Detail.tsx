@@ -117,6 +117,7 @@ export const Detail = ({
 					}
 					action={
 						<PrimaryButtonLink
+							data-action="edit item"
 							from={studioEntry}
 							ref={editActionRef}
 							disabled={canonicalItem === undefined}

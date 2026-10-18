@@ -45,6 +45,7 @@ export const EditorSectionShortcutNavigation = <Value extends string>({
 						placement="bottom"
 					>
 						<LinkButton
+							data-action={`open section ${option.value}`}
 							className={`${sectionLinkClassName} gap-1.5`}
 							onClick={() => onChangeFn(option.value)}
 							{...readDataUiFn({

@@ -31,6 +31,7 @@ export const GraphNodeReference = ({
 	if (item !== undefined)
 		return (
 			<ButtonLink
+				data-action={`open item ${item.uid}`}
 				from={studioEntry}
 				className={className}
 				to="./editor/items/$itemUid/detail/$sectionId"
@@ -51,6 +52,7 @@ export const GraphNodeReference = ({
 	if (template !== undefined)
 		return (
 			<ButtonLink
+				data-action={`open template ${template.uid}`}
 				from={studioEntry}
 				className={className}
 				to="./templates/$templateUid/detail/$sectionId"
@@ -86,6 +88,7 @@ export const GraphNodeReference = ({
 	)
 		return (
 			<ButtonLink
+				data-action={id === "start" ? "open starting configuration" : `open space ${space}`}
 				from={studioEntry}
 				className={className}
 				to="./project/detail/$sectionId"

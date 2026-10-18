@@ -37,10 +37,18 @@ export function MyWelcome() {
 						the Hub.
 					</p>
 					<div className="flex gap-4">
-						<PrimaryButtonLink to={continueHref}>
+						<PrimaryButtonLink
+							data-action="continue to app"
+							to={continueHref}
+						>
 							Continue <ArrowUpRight className="ml-2 size-5" />
 						</PrimaryButtonLink>
-						<ButtonLink to="/my/dashboard">Open Serakki Hub</ButtonLink>
+						<ButtonLink
+							data-action="open hub"
+							to="/my/dashboard"
+						>
+							Open Serakki Hub
+						</ButtonLink>
 					</div>
 				</section>
 			</div>

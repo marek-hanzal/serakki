@@ -210,6 +210,7 @@ const EditorDiagnosticLink = ({
 			(target) => {
 				return (
 					<ButtonLink
+						data-action={`edit item ${target.itemUid} ${target.sectionId}`}
 						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
 						to="./editor/items/$itemUid/form/$sectionId"
@@ -231,6 +232,7 @@ const EditorDiagnosticLink = ({
 			(target) => {
 				return target.resourceType === "artwork" ? (
 					<ButtonLink
+						data-action={`open artwork ${target.resourceUid}`}
 						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
 						to="./artwork/$resourceUid/detail/overview"
@@ -243,6 +245,7 @@ const EditorDiagnosticLink = ({
 					</ButtonLink>
 				) : (
 					<ButtonLink
+						data-action="open project images"
 						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
 						to="./project/detail/$sectionId"
@@ -263,6 +266,7 @@ const EditorDiagnosticLink = ({
 			(target) => {
 				return (
 					<ButtonLink
+						data-action={`edit project ${target.sectionId}`}
 						from={studioEntry}
 						className="mt-3 w-fit shadow-none"
 						to="./project/form/$sectionId"

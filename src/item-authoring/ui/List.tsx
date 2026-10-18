@@ -98,6 +98,7 @@ export const List = ({
 	const renderItemFn = useCallback(
 		(item: ItemSchema.Type) => (
 			<ArtworkCardLink
+				data-action={`open item ${item.uid}`}
 				from={studioEntry}
 				to="./editor/items/$itemUid/detail/$sectionId"
 				params={{

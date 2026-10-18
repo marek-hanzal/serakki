@@ -32,6 +32,7 @@ function Notice() {
 			actions={
 				<>
 					<Link
+						data-action="sign in"
 						className={accountControlClassName.primary}
 						to="/login"
 						search={destination}
@@ -40,6 +41,7 @@ function Notice() {
 						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
+						data-action="register with another email"
 						className={accountControlClassName.secondary}
 						to="/register"
 						search={destination}

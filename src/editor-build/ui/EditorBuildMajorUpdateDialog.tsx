@@ -46,6 +46,7 @@ export const EditorBuildMajorUpdateDialog = ({
 			)}
 			<div className="mt-6 flex items-center justify-between gap-4">
 				<LinkButton
+					data-action="cancel package update"
 					className="inline-flex items-center gap-1.5"
 					disabled={pending}
 					onClick={onCancelFn}
@@ -54,6 +55,7 @@ export const EditorBuildMajorUpdateDialog = ({
 					<Tx label="Cancel" />
 				</LinkButton>
 				<DangerButton
+					data-action="confirm package update"
 					className="gap-1.5"
 					data-ui="EditorBuildMajorUpdateConfirm"
 					disabled={pending}

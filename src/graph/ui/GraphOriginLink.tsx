@@ -122,6 +122,7 @@ export const GraphOriginLink = ({
 			if (index !== undefined) location.push(`${translator.textFn(label)} ${index + 1}`);
 		return (
 			<ButtonLink
+				data-action={`edit item ${owner.uid} ${sectionId}`}
 				from={studioEntry}
 				className={className}
 				data-ui="EditorGraphOriginLink"
@@ -154,6 +155,7 @@ export const GraphOriginLink = ({
 		if (template === undefined) return null;
 		return (
 			<ButtonLink
+				data-action={`open template ${template.uid} board`}
 				from={studioEntry}
 				className={className}
 				data-ui="EditorGraphOriginLink"
@@ -177,6 +179,7 @@ export const GraphOriginLink = ({
 	if (edge.kind === "start-space" || edge.kind === "start-template")
 		return (
 			<ButtonLink
+				data-action="edit starting configuration"
 				from={studioEntry}
 				className={className}
 				data-ui="EditorGraphOriginLink"

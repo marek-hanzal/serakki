@@ -120,6 +120,7 @@ export const Templates = createClientOnlyFn(() => {
 						placeholder={`${translator.textFn("Search templates...")} (${allTemplates.length})`}
 					/>
 					<PrimaryButtonLink
+						data-action="create template"
 						from={studioEntry}
 						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						to="./templates/new/$sectionId"
@@ -169,6 +170,7 @@ export const Templates = createClientOnlyFn(() => {
 						action={
 							emptyState.canCreate ? (
 								<PrimaryButtonLink
+									data-action="create template"
 									from={studioEntry}
 									to="./templates/new/$sectionId"
 									params={{
@@ -195,6 +197,7 @@ export const Templates = createClientOnlyFn(() => {
 								<PanelsTopLeft className="size-6 text-accent" />
 								<span className="grid min-w-0 gap-1">
 									<ButtonLink
+										data-action={`open template ${template.uid}`}
 										from={studioEntry}
 										className="min-h-0 w-fit max-w-full justify-start border-0 bg-transparent p-0 text-left shadow-none before:absolute before:inset-0 before:content-[''] hover:bg-transparent"
 										to="./templates/$templateUid/detail/$sectionId"
@@ -208,6 +211,7 @@ export const Templates = createClientOnlyFn(() => {
 									</ButtonLink>
 									<span className="pointer-events-none relative z-10 flex flex-wrap items-center gap-1.5 text-sm font-normal text-muted">
 										<LinkButton
+											data-action={`duplicate template ${template.uid}`}
 											className="pointer-events-auto inline-flex items-center gap-1 text-sm"
 											cursorIntent={
 												copyPendingUid === undefined

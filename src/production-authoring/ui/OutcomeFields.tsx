@@ -188,6 +188,7 @@ const SpaceOutcomeFields = ({
 			}
 			trailing={
 				<LinkButton
+					data-action="pick random space"
 					className="whitespace-nowrap"
 					onClick={onPickRandomSpaceFn}
 				>

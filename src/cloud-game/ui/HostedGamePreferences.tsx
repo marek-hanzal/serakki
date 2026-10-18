@@ -20,6 +20,7 @@ export const HostedGamePreferences = () => {
 					<SettingsGame />
 					<SettingsStatus />
 					<Button
+						data-action="return to game"
 						disabled={model.blocked}
 						onClick={model.goBackFn}
 					>

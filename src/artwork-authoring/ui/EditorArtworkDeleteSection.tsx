@@ -58,12 +58,14 @@ const EditorArtworkDeleteDialog = ({
 			<EditorArtworkDeleteError error={error} />
 			<div className="mt-6 flex flex-wrap justify-end gap-2">
 				<Button
+					data-action="cancel artwork deletion"
 					disabled={pending}
 					onClick={onCancelFn}
 				>
 					<Tx label="Cancel" />
 				</Button>
 				<DangerButton
+					data-action="confirm artwork deletion"
 					disabled={pending}
 					cursorIntent={pending ? "progress" : undefined}
 					data-ui="EditorArtworkDeleteConfirm"
@@ -137,6 +139,7 @@ export const EditorArtworkDeleteSection = ({
 					action={
 						blocked ? undefined : (
 							<DangerButton
+								data-action="delete artwork"
 								data-ui="EditorArtworkDeleteOpen"
 								onClick={controller.openFn}
 							>

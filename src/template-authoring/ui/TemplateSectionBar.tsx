@@ -95,6 +95,7 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 		>
 			{options.map((option) => (
 				<LinkButtonLink
+					data-action={`open template section ${option.value}`}
 					from={studioEntry}
 					key={option.value}
 					to={navigation.to}

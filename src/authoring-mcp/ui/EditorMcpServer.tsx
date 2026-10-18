@@ -84,6 +84,7 @@ export const EditorMcpServer = ({
 							) : null}
 							{overview.local.type === "ready" ? (
 								<PrimaryButton
+									data-action="stop local mcp server"
 									disabled={pending}
 									onClick={onStopLocalFn}
 								>
@@ -91,6 +92,7 @@ export const EditorMcpServer = ({
 								</PrimaryButton>
 							) : (
 								<PrimaryButton
+									data-action="start local mcp server"
 									disabled={pending}
 									onClick={onStartLocalFn}
 								>
@@ -122,6 +124,7 @@ export const EditorMcpServer = ({
 							) : null}
 							{overview.remote.type === "ready" ? (
 								<PrimaryButton
+									data-action="stop remote mcp server"
 									disabled={pending}
 									onClick={onStopRemoteFn}
 								>
@@ -129,6 +132,7 @@ export const EditorMcpServer = ({
 								</PrimaryButton>
 							) : (
 								<PrimaryButton
+									data-action="start remote mcp server"
 									disabled={pending || overview.ngrokDomain === undefined}
 									onClick={onStartRemoteFn}
 								>

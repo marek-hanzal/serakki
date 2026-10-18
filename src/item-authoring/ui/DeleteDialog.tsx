@@ -113,6 +113,7 @@ export const DeleteDialog = ({
 				<DeleteError error={error} />
 				<div className="mt-6 flex items-center justify-between gap-4">
 					<LinkButton
+						data-action="cancel item deletion"
 						className="inline-flex items-center gap-1.5"
 						disabled={pending}
 						onClick={onCancelFn}
@@ -122,6 +123,9 @@ export const DeleteDialog = ({
 					</LinkButton>
 					<div className="flex shrink-0 items-center gap-2">
 						<Button
+							data-action={
+								force ? "confirm forced item deletion" : "confirm item deletion"
+							}
 							className="gap-1.5"
 							disabled={pending}
 							cursorIntent={pending ? "progress" : undefined}

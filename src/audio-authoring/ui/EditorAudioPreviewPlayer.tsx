@@ -74,6 +74,7 @@ export const EditorAudioPreviewPlayer = ({
 					</span>
 				) : null}
 				<LinkButton
+					data-action={playing ? "pause audio preview" : "play audio preview"}
 					disabled={disabled}
 					className="relative grid h-full w-[var(--ak-control-min-height)] shrink-0 place-items-center text-secondary-foreground transition-colors enabled:hover:bg-secondary-hover"
 					data-ui="EditorAudioPreviewToggle"

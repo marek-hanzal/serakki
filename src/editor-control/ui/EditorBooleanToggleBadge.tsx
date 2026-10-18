@@ -35,6 +35,7 @@ export const EditorBooleanToggleBadge = ({
 			})}
 		>
 			<button
+				data-action={`${checked ? "disable" : "enable"} ${label.toLowerCase()}`}
 				type="button"
 				className="inline-flex min-h-9 cursor-pointer items-center gap-2 py-1.5 pl-3 pr-1 text-xs font-semibold text-inherit"
 				onClick={() => onChangeFn(!checked)}
@@ -44,6 +45,7 @@ export const EditorBooleanToggleBadge = ({
 			</button>
 			<Tooltip content={description}>
 				<button
+					data-action={`show help for ${label.toLowerCase()}`}
 					type="button"
 					data-ui="EditorInfoTooltip"
 					className="grid size-8 min-h-0 min-w-0 shrink-0 cursor-help place-items-center rounded-full border-0 bg-transparent p-0 text-current hover:text-current"

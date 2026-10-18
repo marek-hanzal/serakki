@@ -22,6 +22,7 @@ function Notice() {
 			actions={
 				<>
 					<Link
+						data-action="retry sign-in"
 						className={accountControlClassName.primary}
 						to="/login"
 						search={{
@@ -32,6 +33,7 @@ function Notice() {
 						<ArrowUpRight className={accountControlClassName.actionIcon} />
 					</Link>
 					<Link
+						data-action="return to serakki"
 						className={accountControlClassName.secondary}
 						to="/"
 					>

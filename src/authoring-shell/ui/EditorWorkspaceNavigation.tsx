@@ -55,6 +55,7 @@ export const EditorWorkspaceNavigation = ({
 							placement="right"
 						>
 							<Button
+								data-action="refresh project"
 								className="size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
 								data-ui="EditorProjectRefresh"
 								disabled={refreshDisabled}
@@ -70,6 +71,7 @@ export const EditorWorkspaceNavigation = ({
 						placement="right"
 					>
 						<Button
+							data-action="exit studio"
 							className="size-11 min-h-0 shrink-0 border-transparent bg-transparent p-0 shadow-none hover:border-transparent hover:bg-surface-raised"
 							data-ui="EditorExit"
 							disabled={exitDisabled}
@@ -91,6 +93,7 @@ export const EditorWorkspaceNavigation = ({
 						placement="right"
 					>
 						<ButtonLink
+							data-action={`open workspace ${id}`}
 							from={studioEntry}
 							to={to}
 							params={{

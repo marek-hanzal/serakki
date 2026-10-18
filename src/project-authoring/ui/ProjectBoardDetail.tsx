@@ -66,6 +66,7 @@ export const ProjectBoardDetail = ({
 					) : (
 						<div className="flex min-h-[var(--ak-control-min-height)] items-center gap-3">
 							<LinkButtonLink
+								data-action={`open template ${template.uid}`}
 								from={studioEntry}
 								to="./templates/$templateUid/detail/$sectionId"
 								params={{

@@ -65,6 +65,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 
 				<div className="grid gap-2">
 					<PrimaryButton
+						data-action="return to game"
 						className="w-full"
 						cursorIntent={actionCursorIntent}
 						disabled={actions.actionDisabled}
@@ -74,6 +75,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					</PrimaryButton>
 					{actions.requestSettingsFn === undefined ? null : (
 						<Button
+							data-action="open settings"
 							className="w-full shadow-none"
 							cursorIntent={actionCursorIntent}
 							disabled={actions.actionDisabled}
@@ -84,6 +86,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					)}
 					{cheatAvailability.available && actions.requestCheatsFn !== undefined ? (
 						<Button
+							data-action="open cheats"
 							className="w-full shadow-none"
 							cursorIntent={actionCursorIntent}
 							disabled={actions.actionDisabled}
@@ -93,6 +96,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 						</Button>
 					) : null}
 					<Button
+						data-action="return to main menu"
 						className="w-full shadow-none"
 						cursorIntent={actionCursorIntent}
 						disabled={actions.actionDisabled}
@@ -104,6 +108,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					<div className="my-2 border-t border-line" />
 
 					<Button
+						data-action="save game"
 						className="w-full shadow-none"
 						cursorIntent={actionCursorIntent}
 						disabled={actions.actionDisabled}
@@ -119,6 +124,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 					/>
 					{actions.requestSaveAndExitFn === undefined ? null : (
 						<Button
+							data-action="save and exit"
 							className="w-full shadow-none"
 							cursorIntent={actionCursorIntent}
 							disabled={actions.actionDisabled}
@@ -139,6 +145,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 								</p>
 								<div className="grid grid-cols-2 gap-2">
 									<Button
+										data-action="cancel game reset"
 										className="min-h-0 px-3 py-2 shadow-none"
 										cursorIntent={actionCursorIntent}
 										disabled={actions.actionDisabled}
@@ -147,6 +154,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 										Cancel
 									</Button>
 									<DangerButton
+										data-action="confirm game reset"
 										className="min-h-0 px-3 py-2 shadow-none"
 										cursorIntent={actionCursorIntent}
 										disabled={actions.actionDisabled}
@@ -158,6 +166,7 @@ export const GameMenuDialog = ({ game, phase, actions }: GameMenuDialogProps) =>
 							</div>
 						) : (
 							<Button
+								data-action="start over"
 								className="w-full gap-2 border-danger/35 bg-danger/10 text-danger shadow-none hover:border-danger/60 hover:bg-danger/15"
 								cursorIntent={actionCursorIntent}
 								disabled={actions.actionDisabled}

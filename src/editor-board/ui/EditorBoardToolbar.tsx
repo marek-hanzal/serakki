@@ -44,6 +44,7 @@ const BoardGameplayControls = ({
 	return (
 		<>
 			<LinkButton
+				data-action="reset editor board"
 				className="mr-2 inline-flex items-center gap-2"
 				data-ui="EditorBoardReset"
 				disabled={cheats.blocked || owner === undefined}
@@ -103,6 +104,7 @@ const BoardGameplayControls = ({
 			/>
 			{manual && owner !== undefined ? (
 				<LinkButton
+					data-action="advance editor board tick"
 					className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 py-1"
 					data-ui="EditorBoardManualTick"
 					disabled={cheats.blocked}

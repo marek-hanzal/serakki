@@ -330,6 +330,7 @@ export const EditorSearchCombobox = ({
 						if (option === undefined) return null;
 						return (
 							<button
+								data-action={`select ${option.label.toLowerCase()}`}
 								key={option.id}
 								ref={virtualized ? virtualizer.measureElement : undefined}
 								data-index={index}

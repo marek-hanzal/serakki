@@ -23,6 +23,7 @@ export const SearchInput = forwardRef<HTMLInputElement, SearchInputProps>(
 			/>
 			{value.length === 0 ? null : (
 				<button
+					data-action="clear search"
 					type="button"
 					className="absolute inset-y-0 right-0 grid w-12 cursor-pointer place-items-center rounded-r-lg border-y border-r border-transparent text-muted hover:border-line-strong hover:bg-surface-raised hover:text-foreground"
 					title="Clear search"

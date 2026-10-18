@@ -91,7 +91,10 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 						},
 						() => (
 							<div className="flex justify-end">
-								<Button onClick={controller.retryFn}>
+								<Button
+									data-action="retry loading notes"
+									onClick={controller.retryFn}
+								>
 									<Tx label="Retry loading notes" />
 								</Button>
 							</div>
@@ -185,6 +188,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 												{editing ? null : (
 													<div className="ml-auto flex items-center">
 														<Button
+															data-action={`edit note ${note.noteId}`}
 															className={iconButtonClassName}
 															disabled={
 																controller.editingNoteId !==
@@ -199,6 +203,7 @@ export const ProjectNotes = (props: ProjectNotesProps) => {
 														</Button>
 
 														<Button
+															data-action={`delete note ${note.noteId}`}
 															className={`${iconButtonClassName} hover:text-danger`}
 															disabled={
 																controller.editingNoteId !==

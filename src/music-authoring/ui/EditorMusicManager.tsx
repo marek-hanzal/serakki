@@ -46,6 +46,7 @@ export const EditorMusicManager = createClientOnlyFn(() => {
 				placement="left"
 			>
 				<LinkButton
+					data-action={`${inPlaylist ? "remove from" : "add to"} playlist ${resource.uid}`}
 					className="grid size-10 shrink-0 place-items-center text-muted hover:text-muted data-[ui-selected=true]:text-accent data-[ui-selected=true]:hover:text-accent"
 					cursorIntent={togglingPlaylist ? "progress" : undefined}
 					disabled={controller.playlistPending}

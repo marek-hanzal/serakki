@@ -80,6 +80,7 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 							<div className="flex min-w-max items-center gap-2 py-1">
 								{sections.map((section) => (
 									<ButtonLink
+										data-action={`open ${section.label.toLowerCase()} settings`}
 										key={section.to}
 										to={section.to}
 										replace

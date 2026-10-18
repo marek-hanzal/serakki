@@ -79,6 +79,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				</Link>
 			</p>
 			<button
+				data-action="create account"
 				className={accountControlClassName.primary}
 				type="submit"
 				disabled={pending}

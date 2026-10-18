@@ -29,6 +29,7 @@ export const EditorDraftConflictDialog = ({
 				</p>
 				<div className="mt-6 flex items-center justify-between gap-4">
 					<LinkButton
+						data-action="cancel saving draft"
 						className="inline-flex items-center gap-1.5"
 						onClick={confirmation.cancelFn}
 					>
@@ -36,6 +37,7 @@ export const EditorDraftConflictDialog = ({
 						<Tx label="Cancel" />
 					</LinkButton>
 					<PrimaryButton
+						data-action="save draft"
 						className="gap-1.5"
 						onClick={confirmation.saveFn}
 					>

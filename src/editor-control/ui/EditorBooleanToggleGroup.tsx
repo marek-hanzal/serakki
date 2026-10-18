@@ -35,6 +35,7 @@ export const EditorBooleanToggleGroup = ({
 			const overlapClassName = optionIndex === 0 ? "" : "-ml-px";
 			const button = (
 				<button
+					data-action={`${option.menuOptions === undefined ? "toggle" : "open options for"} ${option.value}`}
 					key={option.value}
 					type="button"
 					className={`${segmentedControlClassName.option} ${segmentedControlClassName.optionSize.default} ${overlapClassName} ${optionIndex === 0 ? "rounded-l-md" : ""} ${optionIndex === options.length - 1 ? "rounded-r-md" : ""}`}

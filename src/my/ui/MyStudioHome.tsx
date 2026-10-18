@@ -52,6 +52,7 @@ export const MyStudioHome = () => {
 					action={
 						<div className="flex items-center gap-4">
 							<LinkButton
+								data-action="refresh projects"
 								disabled={blocked}
 								onClick={() => {
 									if (!readCreateOpenFn()) actions.refreshProjectsFn();
@@ -61,6 +62,7 @@ export const MyStudioHome = () => {
 								Refresh
 							</LinkButton>
 							<PrimaryButton
+								data-action="create project"
 								disabled={blocked}
 								onClick={openCreateFn}
 								data-ui="StudioProjectCreate"
@@ -118,6 +120,7 @@ export const MyStudioHome = () => {
 									description={candidate.project.projectId}
 									details={
 										<LinkButtonLink
+											data-action={`open project ${candidate.project.projectId}`}
 											to="/my/studio/$projectId/editor/items/list"
 											params={{
 												projectId: candidate.project.projectId,

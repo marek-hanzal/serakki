@@ -83,6 +83,7 @@ export const GameSaveMenu = ({
 	return (
 		<>
 			<Button
+				data-action="open save slots"
 				ref={refs.setReference}
 				className="w-full gap-2 shadow-none"
 				disabled={disabled}
@@ -159,6 +160,7 @@ const GameSaveSlots = ({
 				const savedAt = saves?.find((save) => save.slot === slot)?.savedAt;
 				return (
 					<Button
+						data-action={`load ${slot} save`}
 						key={slot}
 						className="h-auto w-full flex-col items-start gap-1 px-3 py-2 text-left shadow-none"
 						disabled={disabled || savedAt == null}

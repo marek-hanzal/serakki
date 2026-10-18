@@ -273,6 +273,7 @@ const EditorAudioResourceDelete = ({
 				)}
 				action={
 					<DangerButton
+						data-action={assigned ? "force delete audio" : "delete audio"}
 						data-ui="EditorAudioDeleteOpen"
 						onClick={controller.openFn}
 					>
@@ -311,6 +312,7 @@ const EditorAudioResourceDelete = ({
 						)}
 						<div className="mt-2 flex items-center justify-between gap-4">
 							<LinkButton
+								data-action="cancel audio deletion"
 								className="inline-flex items-center gap-1.5"
 								disabled={controller.deleting}
 								onClick={controller.cancelFn}
@@ -319,6 +321,11 @@ const EditorAudioResourceDelete = ({
 								<Tx label="Cancel" />
 							</LinkButton>
 							<Button
+								data-action={
+									assigned
+										? "confirm forced audio deletion"
+										: "confirm audio deletion"
+								}
 								className="gap-1.5"
 								disabled={controller.deleting}
 								data-ui="EditorAudioDeleteConfirm"
@@ -405,6 +412,7 @@ export const EditorAudioResourceDetail = ({
 					action={
 						resource === undefined ? undefined : (
 							<PrimaryButtonLink
+								data-action={`edit ${type} ${resourceUid}`}
 								from={studioEntry}
 								ref={editRef}
 								to={to}
@@ -442,6 +450,7 @@ export const EditorAudioResourceDetail = ({
 								placement="bottom"
 							>
 								<LinkButtonLink
+									data-action={`open ${type} ${resourceUid} ${tab.id}`}
 									from={studioEntry}
 									to={to}
 									params={{
@@ -522,6 +531,7 @@ export const EditorAudioResourceDetail = ({
 										)}
 										action={
 											<LinkButtonLink
+												data-action={`edit ${type} ${resourceUid}`}
 												from={studioEntry}
 												className="inline-flex items-center gap-1.5"
 												to={to}

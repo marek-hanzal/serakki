@@ -32,6 +32,7 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 			) : (
 				controller.results.map((option, index) => (
 					<button
+						data-action={`select item ${option.itemUid}`}
 						className="ak-spotlight-option group/spotlight grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg border border-transparent bg-transparent px-3 py-2 text-left text-foreground transition-[background-color,border-color,box-shadow,color,opacity] duration-[var(--ak-list-row-transition-duration)] ease-[var(--ak-list-row-transition-easing)] data-[ui-selected=true]:border-accent-contrast/42 data-[ui-selected=true]:bg-accent data-[ui-selected=true]:text-accent-contrast disabled:cursor-not-allowed disabled:opacity-60"
 						data-item-uid={option.itemUid}
 						disabled={option.disabled || controller.searchPending}

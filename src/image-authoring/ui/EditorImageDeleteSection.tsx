@@ -40,6 +40,7 @@ export const EditorImageDeleteSection = ({
 					action={
 						blocked ? undefined : (
 							<DangerButton
+								data-action="delete image"
 								data-ui="EditorImageDeleteOpen"
 								onClick={controller.openFn}
 							>
@@ -107,12 +108,14 @@ export const EditorImageDeleteSection = ({
 						)}
 						<div className="mt-6 flex flex-wrap justify-end gap-2">
 							<Button
+								data-action="cancel image deletion"
 								disabled={controller.deleting}
 								onClick={controller.cancelFn}
 							>
 								<Tx label="Cancel" />
 							</Button>
 							<DangerButton
+								data-action="confirm image deletion"
 								disabled={controller.deleting}
 								cursorIntent={controller.deleting ? "progress" : undefined}
 								data-ui="EditorImageDeleteConfirm"

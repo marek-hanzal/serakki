@@ -72,6 +72,7 @@ const EditorPageHelpDialog = ({
 					<CircleHelp className="size-6 shrink-0 text-accent" />
 					<h2 className="text-lg font-semibold">{title}</h2>
 					<LinkButton
+						data-action="close page help"
 						className="ml-auto inline-flex size-8 shrink-0 items-center justify-center no-underline"
 						data-ui="EditorPageHelpClose"
 						onClick={onCloseFn}
@@ -95,6 +96,7 @@ export const EditorPageHelp = ({ content, title }: EditorPageHelpContent) => {
 	return (
 		<>
 			<LinkButton
+				data-action="open page help"
 				className="inline-flex size-9 items-center justify-center text-foreground no-underline hover:text-accent"
 				data-ui="EditorPageHelpOpen"
 				title={translator.textFn("Page help")}

@@ -77,6 +77,7 @@ export const NoteResourceLinks = ({
 									},
 									(resource) => (
 										<ButtonLink
+											data-action={`open image ${resourceUid}`}
 											from={studioEntry}
 											to="./images/$resourceUid/detail/overview"
 											params={{
@@ -99,6 +100,7 @@ export const NoteResourceLinks = ({
 									},
 									(resource) => (
 										<ButtonLink
+											data-action={`open ${resource.type} ${resourceUid}`}
 											from={studioEntry}
 											to={
 												resource.type === "music"
@@ -133,6 +135,7 @@ export const NoteResourceLinks = ({
 								.exhaustive()}
 
 							<Button
+								data-action={`unlink resource ${resourceUid}`}
 								className="size-8 min-h-0 shrink-0 border-0 bg-transparent p-0 text-muted shadow-none hover:text-danger"
 								data-ui="EditorNoteUnlinkResource"
 								disabled={disabled || requiredResourceUid === resourceUid}

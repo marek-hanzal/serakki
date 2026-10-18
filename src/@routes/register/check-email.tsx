@@ -25,6 +25,7 @@ function Notice() {
 			}
 			actions={
 				<Link
+					data-action="return to serakki"
 					className={accountControlClassName.primary}
 					to="/"
 				>

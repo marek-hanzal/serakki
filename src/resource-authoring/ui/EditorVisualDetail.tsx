@@ -159,6 +159,7 @@ export const EditorVisualDetail = ({
 					}
 					action={
 						<PrimaryButtonLink
+							data-action={`edit ${type} ${resourceUid}`}
 							from={studioEntry}
 							ref={editActionRef}
 							disabled={canonicalResource === undefined}
@@ -199,6 +200,7 @@ export const EditorVisualDetail = ({
 								placement="bottom"
 							>
 								<LinkButtonLink
+									data-action={`open ${type} ${section.label.toLowerCase()}`}
 									from={studioEntry}
 									to={section.to}
 									params={{

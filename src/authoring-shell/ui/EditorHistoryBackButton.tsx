@@ -31,6 +31,7 @@ export const EditorHistoryBackButton = <
 	const historyBackFn = useEditorHistoryBack();
 	return (
 		<ButtonLink<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>
+			data-action="go back"
 			{...linkProps}
 			className={props.className ?? editorBackLinkClassName}
 			onClick={(event) => {

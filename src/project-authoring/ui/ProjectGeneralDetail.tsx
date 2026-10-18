@@ -25,6 +25,7 @@ const ProjectSectionValueLink = ({
 	const studioEntry = useStudioEntry();
 	return (
 		<LinkButtonLink
+			data-action={`open project ${sectionId}`}
 			from={studioEntry}
 			params={{
 				projectId,
@@ -62,7 +63,10 @@ export const ProjectGeneralDetail = ({
 								value={
 									<span className="flex min-w-0 flex-wrap items-center gap-2">
 										<code className="break-all">{project.projectId}</code>
-										<LinkButton onClick={identityRename.openFn}>
+										<LinkButton
+											data-action="rename project"
+											onClick={identityRename.openFn}
+										>
 											{translator.textFn("Rename")}
 										</LinkButton>
 									</span>

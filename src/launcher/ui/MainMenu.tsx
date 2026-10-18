@@ -62,6 +62,7 @@ export const MainMenu = ({
 								})
 							) : (
 								<Button
+									data-action="start new game"
 									className="main-menu-tinted-action w-full rounded-xl"
 									onClick={() => setConfirmingNewGameFn(true)}
 								>
@@ -92,6 +93,7 @@ export const MainMenu = ({
 									>
 										<div className="pt-3">
 											<Button
+												data-action="cancel new game"
 												className="main-menu-tinted-action w-full rounded-xl"
 												onClick={() => setConfirmingNewGameFn(false)}
 											>
@@ -113,6 +115,7 @@ export const MainMenu = ({
 				</>
 			) : (
 				<PrimaryButton
+					data-action="play game"
 					className="rounded-xl"
 					cursorIntent={catalogPending ? "progress" : "not-allowed"}
 					disabled

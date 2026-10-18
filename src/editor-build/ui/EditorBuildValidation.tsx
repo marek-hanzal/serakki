@@ -73,6 +73,7 @@ export const EditorBuildValidation = ({
 				</div>
 				{onDismissFn === undefined ? null : (
 					<LinkButton
+						data-action="dismiss build validation"
 						className="shrink-0"
 						data-ui="EditorBuildValidationDismiss"
 						onClick={onDismissFn}

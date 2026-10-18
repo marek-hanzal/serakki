@@ -72,6 +72,7 @@ export const NoteItemLinks = ({
 							)}
 
 							<Button
+								data-action={`unlink item ${itemUid}`}
 								className="size-8 min-h-0 shrink-0 border-0 bg-transparent p-0 text-muted shadow-none hover:text-danger"
 								data-ui="EditorNoteUnlinkItem"
 								disabled={disabled || requiredItemUid === itemUid}

@@ -61,6 +61,7 @@ export const MergeDetail = ({
 		<EditorRootCard dataUi="EditorItemMergeDetailCard">
 			<h3 className="text-base font-semibold">
 				<ButtonLink
+					data-action="edit merge rule"
 					from={studioEntry}
 					to="./editor/items/$itemUid/form/$sectionId"
 					params={{

@@ -64,6 +64,7 @@ export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 				onAnimationComplete={motionState.completeMotionPhaseFn}
 			>
 				<button
+					data-action="close item detail"
 					type="button"
 					className="absolute top-1 right-1 z-10 grid size-14 cursor-pointer place-items-center bg-transparent text-foreground opacity-60 transition-opacity hover:opacity-100 disabled:cursor-not-allowed"
 					data-ui="ItemDetailCloseButton"

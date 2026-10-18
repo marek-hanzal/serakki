@@ -49,6 +49,7 @@ const TemplateDeleteBlockerLink = ({
 		if (assignment !== undefined)
 			return (
 				<ButtonLink
+					data-action="edit starting board"
 					from={studioEntry}
 					to="./project/form/$sectionId"
 					params={{
@@ -127,6 +128,7 @@ const TemplateDeleteBlockerLink = ({
 	];
 	return (
 		<ButtonLink
+			data-action={`edit item ${item.uid} ${sectionId}`}
 			from={studioEntry}
 			to="./editor/items/$itemUid/form/$sectionId"
 			params={{
@@ -190,6 +192,7 @@ export const TemplateDetail = ({
 					actions={
 						section === "delete" ? undefined : (
 							<LinkButton
+								data-action={`duplicate template ${templateUid}`}
 								className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
 								cursorIntent={pending ? "progress" : undefined}
 								data-ui="TemplateDuplicate"
@@ -223,6 +226,7 @@ export const TemplateDetail = ({
 						section === "delete" ? undefined : (
 							<div className="flex gap-2">
 								<PrimaryButtonLink
+									data-action={`edit template ${template.uid}`}
 									from={studioEntry}
 									ref={editActionRef}
 									className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
@@ -276,6 +280,7 @@ export const TemplateDetail = ({
 							action={
 								references.length > 0 ? undefined : (
 									<DangerButton
+										data-action={`delete template ${templateUid}`}
 										disabled={pending}
 										onClick={() => void deleteFn(templateUid)}
 									>

@@ -121,6 +121,7 @@ export const ProjectIdDialogForm = ({
 				)}
 				<div className="mt-6 flex items-center justify-between gap-4">
 					<LinkButton
+						data-action="cancel project identity change"
 						className="inline-flex items-center gap-1.5"
 						disabled={pending}
 						onClick={onCancelFn}
@@ -129,6 +130,7 @@ export const ProjectIdDialogForm = ({
 						<Tx label="Cancel" />
 					</LinkButton>
 					<PrimaryButton
+						data-action={creating ? "create project" : "rename project"}
 						className="gap-1.5"
 						disabled={pending}
 						cursorIntent={pending ? "progress" : undefined}

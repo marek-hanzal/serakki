@@ -29,6 +29,7 @@ export const SettingsOpenActionRow = ({
 			<span className="text-sm leading-5 text-muted">{description}</span>
 		</span>
 		<Button
+			data-action={`open ${title.toLowerCase()}`}
 			className="shrink-0"
 			cursorIntent={pending ? "progress" : undefined}
 			disabled={pending || disabled}

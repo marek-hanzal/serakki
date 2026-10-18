@@ -69,6 +69,7 @@ export const ItemSectionDisableControl = ({
 	return (
 		<Tooltip content={<CapabilityHelp capability={capability} />}>
 			<LinkButton
+				data-action={`disable ${capability}`}
 				className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
 				data-ui="ItemSectionDisableControl"
 				disabled={isSaving}

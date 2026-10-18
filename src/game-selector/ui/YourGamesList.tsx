@@ -98,6 +98,7 @@ const CatalogOpenLink = ({
 		const href = kind === "game" ? navigation.gameHrefFn(id) : navigation.projectHrefFn(id);
 		return (
 			<a
+				data-action={`open ${kind} ${id}`}
 				href={blocked ? undefined : href}
 				onClick={blockNavigationFn}
 				className="absolute inset-0 block text-foreground after:pointer-events-none after:absolute after:inset-0 after:bg-(image:--ak-game-card-shade) hover:text-foreground hover:no-underline cursor-pointer data-[ui-disabled=true]:cursor-not-allowed"
@@ -114,6 +115,7 @@ const CatalogOpenLink = ({
 	}
 	return kind === "game" ? (
 		<LinkButtonLink
+			data-action={`open game ${id}`}
 			to="/desktop/action/load-game/$packageId"
 			params={{
 				packageId: id,
@@ -128,6 +130,7 @@ const CatalogOpenLink = ({
 		</LinkButtonLink>
 	) : (
 		<LinkButtonLink
+			data-action={`open project ${id}`}
 			to="/desktop/studio/$projectId/editor/items/list"
 			params={{
 				projectId: id,
@@ -247,6 +250,7 @@ const GameDirectoryCardContent = ({
 		</CatalogOpenLink>
 		{directory.source === "user" && onRemoveFn !== undefined ? (
 			<LinkButton
+				data-action={`remove game ${directory.packageId}`}
 				disabled={blocked}
 				className="absolute bottom-4 right-4 z-2 inline-flex items-center gap-1.5 text-xs"
 				onClick={() => onRemoveFn(directory.packageId)}
@@ -450,6 +454,7 @@ export const YourGamesList = ({
 							<div className="mt-auto flex justify-between gap-3 pt-4">
 								{onOpenProjectFolderFn === undefined ? null : (
 									<LinkButton
+										data-action="open project folder"
 										disabled={blocked}
 										className="inline-flex items-center gap-1.5 text-xs"
 										onClick={() => onOpenProjectFolderFn(candidate.root)}
@@ -460,6 +465,7 @@ export const YourGamesList = ({
 								)}
 								{onDismissInvalidProjectFn === undefined ? null : (
 									<LinkButton
+										data-action="remove project from recent"
 										disabled={blocked}
 										title={translator.textFn("Remove from Recent")}
 										onClick={() => onDismissInvalidProjectFn(candidate.root)}
@@ -510,6 +516,7 @@ export const YourGamesList = ({
 							</CatalogOpenLink>
 							{onDeleteProjectFn === undefined ? null : (
 								<LinkButton
+									data-action={`delete project ${candidate.project.projectId}`}
 									disabled={blocked}
 									className="absolute bottom-4 right-4 z-2"
 									data-ui="YourGamesProjectDelete"
