@@ -50,7 +50,7 @@ The official download entry point for Mini is exclusively https://serakki.dev, w
 
 ## 6. Community Serapacks, your content and supported tools
 
-In this agreement, a Serapack means a playable world distributed as a game project directory, whether authored directly or produced by Build. It does not require a custom archive format.
+In this agreement, a Serapack means a playable world distributed as a compiled game directory containing `pack.json` and flat media files, whether authored directly or produced by Build. It does not require a custom archive format.
 
 For authors:
 
@@ -61,7 +61,7 @@ For authors:
 
 Changing settings, managing saves through supported features, loading compatible community worlds, and creating, editing, building and sharing your own worlds through the Editor are permitted. The build-integrity restrictions concern the distributed applications and bundled official content, not these supported authoring features. The Editor and its documented MCP tools may be operated by you or an agent acting on your behalf within the permissions of your licensed edition.
 
-Official artwork, images, music, sound effects and world configuration are supplied as resources inside the official Serapacks, separately from the application code. Those directories are subject to structural and configuration validation and use the same file layout as Editor projects. This shared layout grants no additional resource-reuse rights. Supported authoring uses your own or separately licensed resources; this agreement does not grant permission to extract or reuse official Serapack resources in a community world or another project. The inspection permission in section 4, independent third-party licenses and mandatory legal rights retain their stated scope.
+Official artwork, images, music, sound effects and world configuration are supplied as resources inside the official Serapacks, separately from the application code. Those directories are subject to structural and configuration validation and contain compiled `pack.json` and flat media files, separate from Editor source projects containing `project.json` and typed media directories. This technical layout grants no additional resource-reuse rights. Supported authoring uses your own or separately licensed resources; this agreement does not grant permission to extract or reuse official Serapack resources in a community world or another project. The inspection permission in section 4, independent third-party licenses and mandatory legal rights retain their stated scope.
 
 Every Serapack, regardless of its author, is a playable world package, not an asset or source library. Community Serapacks contain user-created worlds, separate from the official Serakki worlds and DLC. Authors retain the rights they hold in their original content, including their source projects; building or sharing a Serapack does not transfer those rights to me. You are responsible for having the necessary rights to the artwork, audio and other materials you import or share. Sharing a world does not authorize distributing the Serakki application, extracted official assets or a repackaged official world. Players need a lawfully obtained, compatible edition of Serakki to run a Serapack; receiving a package does not grant an application or paid-content entitlement.
 

@@ -6,7 +6,7 @@
 
 Serakki is an offline desktop economy game about merging items and building production chains. Its Editor lets authors create portable projects and test them on the same engine players use. Build compiles private Editor projects into one pack.json and flat media files, shared by desktop and web Game.
 
-The [hosted Hub, Game and Studio applications](ARCHITECTURE.md) reuse that engine and Editor with PostgreSQL persistence. [Development](DEVELOPMENT.md) owns local preview and deployment commands.
+The [hosted Hub, Game and Studio applications](ARCHITECTURE.md) reuse that engine and Editor, storing private file payloads in S3 and account/access and request-admission metadata in PostgreSQL. [Development](DEVELOPMENT.md) owns local preview and deployment commands.
 
 ## Run locally
 
