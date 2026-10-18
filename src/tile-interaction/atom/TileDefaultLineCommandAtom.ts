@@ -10,46 +10,14 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
 import { fillDefaultLineQueueFx } from "~/production-job/fx/fillDefaultLineQueueFx";
 
-type Command =
-	| {
-			readonly kind: "reset";
-	  }
-	| {
-			readonly kind: "enqueue";
-			readonly ownerItemId: string;
-	  }
-	| {
-			readonly kind: "fill";
-			readonly ownerItemId: string;
-	  };
+interface Command {
+	readonly kind: "enqueue" | "fill";
+	readonly ownerItemId: string;
+}
 
-type State =
-	| {
-			readonly kind: "idle";
-	  }
-	| {
-			readonly kind: "pending";
-			readonly ownerItemId: string;
-	  }
-	| {
-			readonly kind: "error";
-			readonly error: unknown;
-			readonly ownerItemId: string;
-	  };
-
-type QueueCommand = Extract<
-	Command,
-	{
-		readonly ownerItemId: string;
-	}
->;
-
-type AdmittedQueueCommand = QueueCommand & {
+interface AdmittedCommand extends Command {
 	readonly generation: number;
-	readonly key: string;
-};
-
-const readQueueCommandKeyFn = (command: QueueCommand) => command.ownerItemId;
+}
 
 /**
  * Immediately admits independent default-line queue actions for the mounted Pixi game surface.
@@ -60,101 +28,61 @@ const readQueueCommandKeyFn = (command: QueueCommand) => command.ownerItemId;
  */
 export const TileDefaultLineCommandAtom = Effect.runSync(
 	makeExactGameAtomFamilyFx((game) => {
-		const activeCommandKeys = new Set<string>();
-		let latestCommandGeneration = 0;
-		const stateAtom = Atom.make<State>({
-			kind: "idle",
-		}).pipe(Atom.setIdleTTL(0));
+		const activeOwners = new Set<string>();
+		let commandGeneration = 0;
 		const fatalCauseAtom = Atom.make<Cause.Cause<unknown> | undefined>(undefined).pipe(
 			Atom.setIdleTTL(0),
 		);
 		const runnerAtom = RendererCommandRuntime.fn(
-			(command: AdmittedQueueCommand) =>
+			(command: AdmittedCommand) =>
 				Effect.gen(function* () {
+					// Keep command rejection distinct from Game admission or teardown failure.
 					const exit = yield* Effect.exit(
 						game.runFx(
-							Effect.gen(function* () {
-								const commandExit = yield* Effect.exit(
-									Effect.gen(function* () {
-										if (command.kind === "enqueue") {
-											return {
-												kind: command.kind,
-												result: yield* enqueueDefaultLineFx({
-													ownerItemId: command.ownerItemId,
-												}),
-											} as const;
-										}
+							Effect.exit(
+								Effect.gen(function* () {
+									if (command.kind === "enqueue") {
 										return {
 											kind: command.kind,
-											result: yield* fillDefaultLineQueueFx({
+											result: yield* enqueueDefaultLineFx({
 												ownerItemId: command.ownerItemId,
 											}),
 										} as const;
-									}),
-								);
-								return {
-									commandExit,
-								} as const;
-							}),
+									}
+									return {
+										kind: command.kind,
+										result: yield* fillDefaultLineQueueFx({
+											ownerItemId: command.ownerItemId,
+										}),
+									} as const;
+								}),
+							),
 						),
 					);
-					if (Exit.isFailure(exit)) {
+					const commandExit = Exit.isFailure(exit) ? exit : exit.value;
+					if (commandExit._tag === "Failure") {
 						yield* writeDiagnosticRecordFx({
 							category: [
 								"game",
 								"command",
 							],
-							event: "default-line-command-failed",
-							level: "error",
+							event: Exit.isFailure(exit)
+								? "default-line-command-failed"
+								: "default-line-queue-rejected",
+							level: Exit.isFailure(exit) ? "error" : "warning",
 							sessionId: game.diagnosticSessionId,
 							data: {
 								action: command.kind,
 								generation: command.generation,
 								ownerItemId: command.ownerItemId,
-								cause: toDiagnosticValueFn(exit.cause),
+								cause: toDiagnosticValueFn(commandExit.cause),
 							},
 						});
 						return yield* settleRendererCommandFailureFx({
-							cause: exit.cause,
+							cause: commandExit.cause,
 							game,
-							onFailureFx: (failure) =>
-								command.generation !== latestCommandGeneration
-									? Effect.void
-									: Atom.set(stateAtom, {
-											kind: "error",
-											error: failure,
-											ownerItemId: command.ownerItemId,
-										}),
-							setFatalCauseFx: (cause) => Atom.set(fatalCauseAtom, cause),
-						});
-					}
-					if (Exit.isFailure(exit.value.commandExit)) {
-						yield* writeDiagnosticRecordFx({
-							category: [
-								"game",
-								"command",
-							],
-							event: "default-line-queue-rejected",
-							level: "warning",
-							sessionId: game.diagnosticSessionId,
-							data: {
-								action: command.kind,
-								generation: command.generation,
-								ownerItemId: command.ownerItemId,
-								cause: toDiagnosticValueFn(exit.value.commandExit.cause),
-							},
-						});
-						return yield* settleRendererCommandFailureFx({
-							cause: exit.value.commandExit.cause,
-							game,
-							onFailureFx: (failure) =>
-								command.generation !== latestCommandGeneration
-									? Effect.void
-									: Atom.set(stateAtom, {
-											kind: "error",
-											error: failure,
-											ownerItemId: command.ownerItemId,
-										}),
+							// Expected rejection has no Board presentation to acknowledge or reset.
+							onFailureFx: () => Effect.void,
 							setFatalCauseFx: (cause) => Atom.set(fatalCauseAtom, cause),
 						});
 					}
@@ -170,17 +98,13 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 							action: command.kind,
 							generation: command.generation,
 							ownerItemId: command.ownerItemId,
-							result: toDiagnosticValueFn(exit.value.commandExit.value),
+							result: toDiagnosticValueFn(commandExit.value),
 						},
-					});
-					if (command.generation !== latestCommandGeneration) return;
-					yield* Atom.set(stateAtom, {
-						kind: "idle",
 					});
 				}).pipe(
 					Effect.ensuring(
 						Effect.sync(() => {
-							activeCommandKeys.delete(command.key);
+							activeOwners.delete(command.ownerItemId);
 						}),
 					),
 				),
@@ -191,25 +115,15 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 
 		return Atom.writable(
 			(get) => {
-				get(runnerAtom);
+				const result = get(runnerAtom);
 				const fatalCause = get(fatalCauseAtom);
 				if (fatalCause !== undefined) throw fatalCause;
-				return get(stateAtom);
+				return result;
 			},
 			(context, command: Command) => {
-				if (command.kind === "reset") {
-					if (context.get(stateAtom).kind !== "error") return;
-					context.set(stateAtom, {
-						kind: "idle",
-					});
-					return;
-				}
-				const key = readQueueCommandKeyFn(command);
-				if (activeCommandKeys.has(key)) return;
-				const state = context.get(stateAtom);
-				if (state.kind === "error" && state.ownerItemId === command.ownerItemId) return;
-				activeCommandKeys.add(key);
-				const generation = ++latestCommandGeneration;
+				if (activeOwners.has(command.ownerItemId)) return;
+				activeOwners.add(command.ownerItemId);
+				const generation = ++commandGeneration;
 				RendererRuntime.runSync(
 					writeDiagnosticRecordFx({
 						category: [
@@ -226,14 +140,9 @@ export const TileDefaultLineCommandAtom = Effect.runSync(
 						},
 					}),
 				);
-				context.set(stateAtom, {
-					kind: "pending",
-					ownerItemId: command.ownerItemId,
-				});
 				context.set(runnerAtom, {
 					...command,
 					generation,
-					key,
 				});
 			},
 		).pipe(Atom.setIdleTTL(0));

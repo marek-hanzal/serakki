@@ -1,9 +1,11 @@
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Game } from "~/installed-game/type/Game";
+import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 import { TileDefaultLineCommandAtom } from "~/tile-interaction/atom/TileDefaultLineCommandAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -74,11 +76,14 @@ describe("TileDefaultLineCommandAtom", () => {
 			_tag: "StaleMissingInputs",
 		} as const;
 		const firstGate = Effect.runSync(Deferred.make<never, typeof staleFailure>());
-		engineCommands.enqueue.mockReturnValueOnce(Deferred.await(firstGate)).mockReturnValueOnce(
-			Effect.succeed({
-				id: "request:other",
-			}),
-		);
+		engineCommands.enqueue
+			.mockReturnValueOnce(Deferred.await(firstGate))
+			.mockReturnValueOnce(
+				Effect.succeed({
+					id: "request:other",
+				}),
+			)
+			.mockReturnValue(Effect.void);
 		const registry = createRegistry();
 		const atom = TileDefaultLineCommandAtom(game);
 		const unmount = registry.mount(atom);
@@ -93,18 +98,10 @@ describe("TileDefaultLineCommandAtom", () => {
 			ownerItemId: "runtime:other-producer",
 		});
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
-		await vi.waitFor(() =>
-			expect(registry.get(atom)).toEqual({
-				kind: "idle",
-			}),
-		);
-
 		Effect.runSync(Deferred.fail(firstGate, staleFailure));
-		await Promise.resolve();
-		await Promise.resolve();
-		expect(registry.get(atom)).toEqual({
-			kind: "idle",
-		});
+		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
+		registry.set(atom, command);
+		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(3));
 		unmount();
 	});
 
@@ -120,16 +117,51 @@ describe("TileDefaultLineCommandAtom", () => {
 
 		registry.set(atom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledOnce());
-		await vi.waitFor(() =>
-			expect(registry.get(atom)).toEqual({
-				kind: "idle",
-			}),
-		);
+		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
 		await Promise.resolve();
 		registry.set(atom, command);
 
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
+		expect(engineCommands.enqueue).toHaveBeenCalledWith({
+			ownerItemId: command.ownerItemId,
+		});
 		unmount();
+	});
+
+	it("holds admission through Game settlement and isolates a replacement Game with the same owner", async () => {
+		const gate = Effect.runSync(Deferred.make<void>());
+		const failure = {
+			_tag: "MissingInputs",
+		} as const;
+		engineCommands.enqueue
+			.mockReturnValueOnce(Effect.fail(failure))
+			.mockReturnValue(Effect.void);
+		const retiringGame: Game = {
+			...game,
+			runFx: (effect) => game.runFx(effect).pipe(Effect.ensuring(Deferred.await(gate))),
+		};
+		const registry = createRegistry();
+		const oldAtom = TileDefaultLineCommandAtom(retiringGame);
+		const newAtom = TileDefaultLineCommandAtom(game);
+		registry.mount(oldAtom);
+		registry.mount(newAtom);
+		registry.set(oldAtom, command);
+		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledOnce());
+		registry.set(oldAtom, {
+			...command,
+			kind: "fill",
+		});
+		expect(engineCommands.fill).not.toHaveBeenCalled();
+		registry.set(newAtom, command);
+		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
+		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(newAtom))).toBe(false));
+		expect(AsyncResult.isWaiting(registry.get(oldAtom))).toBe(true);
+		Effect.runSync(Deferred.succeed(gate, undefined));
+		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(oldAtom))).toBe(false));
+		registry.set(newAtom, command);
+		registry.set(oldAtom, command);
+		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(4));
+		expect(failStop).not.toHaveBeenCalled();
 	});
 
 	it("treats Provider teardown interruption as cancellation without fail-stopping the Game", async () => {
@@ -153,26 +185,6 @@ describe("TileDefaultLineCommandAtom", () => {
 		await Effect.runPromise(Deferred.await(interrupted));
 
 		expect(failStop).not.toHaveBeenCalled();
-	});
-
-	it("settles one accepted Enqueue without invoking immediate work", async () => {
-		engineCommands.enqueue.mockReturnValue(
-			Effect.succeed({
-				id: "request:accepted",
-			}),
-		);
-
-		const { atom, registry, unmount } = await runCommand();
-
-		await vi.waitFor(() => {
-			expect(registry.get(atom)).toEqual({
-				kind: "idle",
-			});
-		});
-		expect(engineCommands.enqueue).toHaveBeenCalledWith({
-			ownerItemId: command.ownerItemId,
-		});
-		unmount();
 	});
 
 	it("routes one fill command and excludes another action for the same unsettled owner", async () => {
@@ -204,15 +216,11 @@ describe("TileDefaultLineCommandAtom", () => {
 		});
 		expect(engineCommands.enqueue).not.toHaveBeenCalled();
 		Effect.runSync(Deferred.succeed(gate, undefined));
-		await vi.waitFor(() =>
-			expect(registry.get(atom)).toEqual({
-				kind: "idle",
-			}),
-		);
+		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
 		unmount();
 	});
 
-	it("projects one rejected Enqueue as a recoverable tile command error", async () => {
+	it("admits retry after rejection without a React error reset", async () => {
 		const failure = {
 			_tag: "JobQueueFullError",
 		} as const;
@@ -221,36 +229,61 @@ describe("TileDefaultLineCommandAtom", () => {
 		const { atom, registry, unmount } = await runCommand();
 
 		await vi.waitFor(() => {
-			expect(registry.get(atom)).toEqual({
-				kind: "error",
-				error: failure,
-				ownerItemId: command.ownerItemId,
+			expect(registry.get(atom)).toMatchObject({
+				_tag: "Success",
+				waiting: false,
 			});
 		});
 		expect(failStop).not.toHaveBeenCalled();
+		engineCommands.enqueue.mockReturnValue(
+			Effect.succeed({
+				id: "request:retry",
+			}),
+		);
+		registry.set(atom, command);
+		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
 		unmount();
 	});
 
-	it("propagates an Enqueue defect instead of flattening it", async () => {
-		const defectCause = Cause.die(new Error("Enqueue defect"));
-		engineCommands.enqueue.mockReturnValue(Effect.failCause(defectCause));
-
-		await expect(runCommand()).rejects.toBe(defectCause);
-		expect(failStop).toHaveBeenCalledOnce();
-		expect(failStop).toHaveBeenCalledWith("ui", defectCause);
-	});
-
-	it("propagates a mixed Enqueue Cause instead of projecting its typed failure", async () => {
-		const mixedCause = Cause.combine(
-			Cause.fail({
-				_tag: "MissingInputs",
-			} as const),
+	it.each([
+		"command",
+		"Game",
+	] as const)("preserves the exact defect or mixed Cause from %s", async (boundary) => {
+		for (const cause of [
 			Cause.die(new Error("Enqueue defect")),
-		);
-		engineCommands.enqueue.mockReturnValue(Effect.failCause(mixedCause));
-
-		await expect(runCommand()).rejects.toBe(mixedCause);
-		expect(failStop).toHaveBeenCalledOnce();
-		expect(failStop).toHaveBeenCalledWith("ui", mixedCause);
+			Cause.combine(
+				Cause.fail(
+					new GameSessionNotRunningError({
+						message: "Session retired",
+						state: "disposed",
+					}),
+				),
+				Cause.die(new Error("Mixed defect")),
+			),
+		]) {
+			failStop.mockClear();
+			engineCommands.enqueue.mockReturnValue(Effect.failCause(cause));
+			const failedGame: Game =
+				boundary === "command"
+					? {
+							...game,
+						}
+					: {
+							...game,
+							runFx: () => Effect.failCause(cause),
+						};
+			const registry = createRegistry();
+			const atom = TileDefaultLineCommandAtom(failedGame);
+			await expect(
+				(async () => {
+					registry.mount(atom);
+					registry.set(atom, command);
+					await vi.waitFor(() => expect(failStop).toHaveBeenCalledOnce());
+					registry.get(atom);
+				})(),
+			).rejects.toBe(cause);
+			expect(failStop).toHaveBeenCalledOnce();
+			expect(failStop).toHaveBeenCalledWith("ui", cause);
+		}
 	});
 });

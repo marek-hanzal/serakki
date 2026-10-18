@@ -25,15 +25,6 @@ const boardState = vi.hoisted(
 		runDrop: ReturnType<typeof vi.fn<() => void>>;
 		registerInteraction: ReturnType<typeof vi.fn<(cancel: () => void) => void>>;
 		enqueueLine: ReturnType<typeof vi.fn<() => void>>;
-		enqueueLineState:
-			| {
-					readonly kind: "idle";
-			  }
-			| {
-					readonly kind: "error";
-					readonly error: unknown;
-					readonly ownerItemId: string;
-			  };
 		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
 		deferAcquisition: boolean;
 		cancelAcquisition: ReturnType<typeof vi.fn<() => void>>;
@@ -47,9 +38,6 @@ const boardState = vi.hoisted(
 		runDrop: vi.fn(),
 		registerInteraction: vi.fn(),
 		enqueueLine: vi.fn(),
-		enqueueLineState: {
-			kind: "idle",
-		},
 		unregisterInteraction: vi.fn(),
 		deferAcquisition: false,
 		cancelAcquisition: vi.fn(),
@@ -69,7 +57,7 @@ vi.mock("~/game-audio/ui/useGameAudioControl", () => {
 vi.mock("@effect/atom-react", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@effect/atom-react")>()),
 	useAtom: () => [
-		boardState.enqueueLineState,
+		undefined,
 		boardState.enqueueLine,
 	],
 }));
@@ -174,9 +162,6 @@ afterEach(async () => {
 	boardState.runDrop.mockClear();
 	boardState.registerInteraction.mockClear();
 	boardState.enqueueLine.mockClear();
-	boardState.enqueueLineState = {
-		kind: "idle",
-	};
 	boardState.unregisterInteraction.mockReset();
 	boardState.deferAcquisition = false;
 	boardState.cancelAcquisition.mockClear();
@@ -280,22 +265,6 @@ describe("PixiBoardSurface", () => {
 		expect(boardState.unregisterInteraction).toHaveBeenCalledTimes(1);
 		expect(boardState.close).toHaveBeenCalledTimes(1);
 	});
-	it("silently resets a failed primary action without opening Item Detail", async () => {
-		boardState.enqueueLineState = {
-			kind: "error",
-			error: {
-				_tag: "UnitsUnavailable",
-			},
-			ownerItemId: "runtime:producer",
-		};
-		await renderSurface();
-
-		expect(boardState.openItemDetail).not.toHaveBeenCalled();
-		expect(boardState.enqueueLine).toHaveBeenCalledWith({
-			kind: "reset",
-		});
-	});
-
 	it("opens Item Detail for unavailable Default actions", async () => {
 		await renderSurface();
 		const createProps = boardState.createProps;
