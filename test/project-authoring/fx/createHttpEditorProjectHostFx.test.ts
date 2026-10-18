@@ -63,7 +63,7 @@ describe("createHttpEditorProjectHostFx", () => {
 			allowProjectIdChange: false,
 		});
 	});
-	it("invalidates the admitted project after reconnect and releases the stream listener with its scope", async () => {
+	it("rereads the admitted project on first connection and once per reconnect, then releases its listener", async () => {
 		const fixture = createProjectApiFixtureFn();
 		const listenerFn = vi.fn();
 		const host = Effect.runSync(
@@ -81,13 +81,24 @@ describe("createHttpEditorProjectHostFx", () => {
 			),
 		);
 		fixture.emitFn({
+			type: "connected",
+			generation: crypto.randomUUID(),
+		});
+		fixture.emitFn({
 			type: "project-changed",
 			projectId: "project-one",
 		});
 		fixture.emitFn({
 			type: "reconnected",
 		});
+		fixture.emitFn({
+			type: "connected",
+			generation: crypto.randomUUID(),
+		});
 		expect(listenerFn.mock.calls).toEqual([
+			[
+				"deleted-project",
+			],
 			[
 				"project-one",
 			],
@@ -97,5 +108,10 @@ describe("createHttpEditorProjectHostFx", () => {
 		]);
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		expect(fixture.listeners.size).toBe(0);
+		fixture.emitFn({
+			type: "connected",
+			generation: crypto.randomUUID(),
+		});
+		expect(listenerFn).toHaveBeenCalledTimes(3);
 	});
 });

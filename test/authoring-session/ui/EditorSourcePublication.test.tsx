@@ -32,7 +32,7 @@ it("keeps saved Build metadata through a stale source read, cached loader remoun
 	expect(current.container.textContent).toBe(`${current.project.revision}:2`);
 	await current.finishReadFn();
 	await vi.waitFor(() => {
-		expect(current.readProjectFn).toHaveBeenCalledTimes(2);
+		expect(current.readProjectFn).toHaveBeenCalledTimes(3);
 		expect(current.container.textContent).toBe(`${current.project.revision}:2`);
 	});
 	expect(await current.readDiskVersionFn()).toEqual({
@@ -54,11 +54,12 @@ it("retires the old provider's source read without republishing it or logging an
 	const current = fixture;
 	const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
 	await current.buildFn(2);
-	const accepted = current.readControllerFn().project;
 	await current.startDelayedInvalidationFn();
 	await current.mountFn();
+	const accepted = current.readControllerFn().project;
 	await current.finishReadFn();
 	expect(current.readControllerFn().project).toBe(accepted);
-	expect(current.readProjectFn).toHaveBeenCalledOnce();
+	expect(accepted.version.major).toBe(2);
+	expect(current.readProjectFn).toHaveBeenCalledTimes(3);
 	expect(consoleError).not.toHaveBeenCalled();
 });

@@ -97,7 +97,7 @@ export const createHttpEditorProjectHostFx = Effect.gen(function* () {
 										if (event.type === "project-changed")
 											listenerFn(event.projectId);
 										else if (
-											event.type === "reconnected" &&
+											event.type === "connected" &&
 											projectId !== undefined
 										)
 											listenerFn(projectId);

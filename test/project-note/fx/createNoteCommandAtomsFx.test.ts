@@ -51,7 +51,8 @@ it("shares one scoped subscription and read across consumers and binds reconnect
 	]);
 	for (const listenerFn of listeners)
 		listenerFn({
-			type: "reconnected",
+			type: "connected",
+			generation: crypto.randomUUID(),
 		});
 	await vi.waitFor(() =>
 		expect(f.registry.get(f.stream)?.[0].content).toBe("Updated without project revision"),

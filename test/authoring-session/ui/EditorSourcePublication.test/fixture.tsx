@@ -100,8 +100,9 @@ export const createFixture = async (projectId: string) => {
 	document.body.append(container);
 	const root = createRoot(container);
 	let generation = 0;
-	const mountFn = () =>
-		act(async () => {
+	const mountFn = async () => {
+		const previousReads = readProjectFn.mock.calls.length;
+		await act(async () => {
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
 					<EditorProjectProvider
@@ -113,6 +114,13 @@ export const createFixture = async (projectId: string) => {
 				</RegistryContext.Provider>,
 			);
 		});
+		await act(async () => {
+			await vi.waitFor(() =>
+				expect(readProjectFn.mock.calls.length).toBeGreaterThan(previousReads),
+			);
+			await readProjectFn.mock.results.at(-1)?.value;
+		});
+	};
 	await mountFn();
 	return {
 		project,

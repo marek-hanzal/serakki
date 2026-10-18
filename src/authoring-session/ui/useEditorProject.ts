@@ -76,13 +76,13 @@ export const EditorProjectProvider = ({
 	useLayoutEffect(() => {
 		const abortController = new AbortController();
 		const onProjectChangedFn = (projectId: string) => {
-			if (projectId !== loaded.projectId) return;
+			if (abortController.signal.aborted || projectId !== loaded.projectId) return;
 			void RendererRuntime.runPromise(
 				readEditorProjectSourceFx(projectId).pipe(
 					Effect.tap((fresh) =>
 						writeApplicationLogFx({
 							level: "info",
-							message: "Editor project changed through a native write",
+							message: "Editor project source published",
 							body: JSON.stringify({
 								projectId,
 								revision: fresh.revision,
@@ -109,6 +109,8 @@ export const EditorProjectProvider = ({
 					)?.subscribeProjectChangesFx;
 					if (subscribeProjectChangesFx === undefined) return;
 					yield* subscribeProjectChangesFx(onProjectChangedFn, loaded.projectId);
+					// Events do not replay writes accepted between the loader and this subscription.
+					onProjectChangedFn(loaded.projectId);
 					yield* Effect.never;
 				}),
 			),
@@ -119,7 +121,6 @@ export const EditorProjectProvider = ({
 		};
 	}, [
 		loaded.projectId,
-		publishFn,
 	]);
 	return createElement(EditorProjectContext, {
 		children,

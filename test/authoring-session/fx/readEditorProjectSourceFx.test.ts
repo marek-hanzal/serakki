@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { Deferred, Effect, SubscriptionRef } from "effect";
+import { Cause, Deferred, Effect, Exit, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -148,4 +148,62 @@ it("returns the accepted source with queued commit bridging to route and draft r
 	expect(accepted.revision).toBe(3);
 	expect(accepted).toBe(fixture.registry.get(fixture.atom));
 	expect(fixture.publishFx).toHaveBeenCalledExactlyOnceWith(accepted);
+});
+
+it.each([
+	1,
+	3,
+])(
+	"rereads across a hard replacement to revision %s without replaying the old source",
+	async (revision) => {
+		const fixture = createFixtureFn();
+		fixture.registry.set(fixture.atom, {
+			project: createProjectFn(3),
+		});
+
+		const delayed = Effect.runSync(Deferred.make<ProjectPayloadSchema.Type>());
+		const replacement = createProjectFn(revision, 2);
+		source.readFx
+			.mockReturnValueOnce(Deferred.await(delayed))
+			.mockReturnValueOnce(Effect.succeed(replacement));
+		const reading = Effect.runPromise(fixture.readFx);
+		await vi.waitFor(() => expect(source.readFx).toHaveBeenCalledOnce());
+		fixture.registry.set(fixture.atom, {
+			replacement,
+		});
+		await Effect.runPromise(Deferred.succeed(delayed, createProjectFn(3)));
+		expect(await reading).toBe(replacement);
+		expect(fixture.registry.get(fixture.atom)).toBe(replacement);
+		expect(fixture.publishFx).toHaveBeenCalledExactlyOnceWith(replacement);
+		expect(source.readFx).toHaveBeenCalledTimes(2);
+	},
+);
+
+it("settles the accepted project publication to Board even when its reader is interrupted", async () => {
+	const fixture = createFixtureFn();
+	const fresh = createProjectFn(2);
+	const published = Effect.runSync(Deferred.make<void>());
+	let settled = false;
+	fixture.publishFx.mockImplementationOnce(() =>
+		Deferred.await(published).pipe(
+			Effect.tap(() =>
+				Effect.sync(() => {
+					settled = true;
+				}),
+			),
+		),
+	);
+	source.readFx.mockReturnValueOnce(Effect.succeed(fresh));
+	const abort = new AbortController();
+	const reading = Effect.runPromiseExit(fixture.readFx, {
+		signal: abort.signal,
+	});
+	await vi.waitFor(() => expect(fixture.publishFx).toHaveBeenCalledOnce());
+	abort.abort();
+	expect(fixture.registry.get(fixture.atom)).toBe(fresh);
+	expect(settled).toBe(false);
+	await Effect.runPromise(Deferred.succeed(published, undefined));
+	const exit = await reading;
+	expect(settled).toBe(true);
+	expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
 });
