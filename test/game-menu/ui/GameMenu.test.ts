@@ -25,6 +25,8 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { RoutedGameMenu as GameMenu } from "~/game-menu/ui/RoutedGameMenu";
 import { GameMenu as HostGameMenu } from "~/game-menu/ui/GameMenu";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
+import * as GameMenuDialogModule from "~/game-menu/ui/GameMenuDialog";
+import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
@@ -421,6 +423,148 @@ const buttonByText = (container: ParentNode, text: string) => {
 };
 
 describe("GameMenu", () => {
+	it("retires navigation admission on Game replacement without settling a successor's claim", async () => {
+		const departed = deferred();
+		const successor = deferred();
+		const mainMenuFn = vi
+			.fn<() => Promise<void>>()
+			.mockImplementationOnce(() => departed.promise)
+			.mockImplementationOnce(() => successor.promise);
+		const { container, setGameFn } = await renderMenu({
+			navigation: {
+				mainMenuFn,
+				loadFn: async () => undefined,
+				hardResetFn: async () => undefined,
+			},
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Main Menu").click());
+		await act(async () => setGameFn(createGame()));
+		expect(buttonByText(container, "Main Menu").disabled).toBe(false);
+		await act(async () => buttonByText(container, "Main Menu").click());
+		expect(mainMenuFn).toHaveBeenCalledTimes(2);
+		await act(async () => {
+			departed.resolve();
+			await departed.promise;
+		});
+		expect(buttonByText(container, "Save").disabled).toBe(true);
+		await act(async () => {
+			successor.resolve();
+			await successor.promise;
+		});
+		expect(buttonByText(container, "Save").disabled).toBe(false);
+	});
+
+	it("releases navigation admission on unmount while accepted host work still settles", async () => {
+		const gate = deferred();
+		const settledFn = vi.fn();
+		const mainMenuFn = vi.fn(async () => {
+			await gate.promise;
+			settledFn();
+		});
+		const { container, setMenuMounted } = await renderMenu({
+			navigation: {
+				mainMenuFn,
+				loadFn: async () => undefined,
+				hardResetFn: async () => undefined,
+			},
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Main Menu").click());
+		await act(async () => setMenuMounted(false));
+		await act(async () => setMenuMounted(true));
+		expect(buttonByText(container, "Save").disabled).toBe(false);
+		expect(settledFn).not.toHaveBeenCalled();
+		await act(async () => {
+			gate.resolve();
+			await gate.promise;
+		});
+		expect(settledFn).toHaveBeenCalledOnce();
+	});
+
+	it("retires Start over confirmation across Game replacement and a completed menu close", async () => {
+		const original = createGame();
+		const { container, setGameFn } = await renderMenu({
+			game: original,
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Start over").click());
+		expect(container.textContent).toContain("will be permanently lost");
+		await act(async () => setGameFn(createGame()));
+		expect(container.textContent).not.toContain("will be permanently lost");
+		await act(async () => setGameFn(original));
+		expect(container.textContent).not.toContain("will be permanently lost");
+		await act(async () => buttonByText(container, "Start over").click());
+		await pressEscape();
+		await finishMotion(motionTestRuntime.completions.length - 1);
+		await openMenu(container);
+		expect(container.textContent).not.toContain("will be permanently lost");
+	});
+
+	it("rejects retired handlers and the exact cancelled reset confirmation before UI rerenders", async () => {
+		let actions: useGameMenuActions.Output | undefined;
+		const Dialog = GameMenuDialogModule.GameMenuDialog;
+		vi.spyOn(GameMenuDialogModule, "GameMenuDialog").mockImplementation((props) => {
+			actions = props.actions;
+			return createElement(Dialog, props);
+		});
+		const mainMenuFn = vi.fn(async () => undefined);
+		const hardResetFn = vi.fn(async () => undefined);
+		const saveFn = vi.fn();
+		const { container, setGameFn } = await renderMenu({
+			game: createGame(Effect.sync(saveFn)),
+			navigation: {
+				mainMenuFn,
+				loadFn: async () => undefined,
+				hardResetFn,
+			},
+		});
+		await openMenu(container);
+		if (actions === undefined) throw new Error("Expected menu actions.");
+		const unconfirmedResetFn = actions.requestHardResetFn;
+		await act(async () => buttonByText(container, "Start over").click());
+		const cancelled = actions;
+		await act(async () => {
+			cancelled.setConfirmingResetFn(false);
+			cancelled.requestHardResetFn();
+			unconfirmedResetFn();
+		});
+		expect(hardResetFn).not.toHaveBeenCalled();
+		await act(async () => buttonByText(container, "Start over").click());
+		await act(async () => cancelled.requestHardResetFn());
+		expect(hardResetFn).not.toHaveBeenCalled();
+		const retired = actions;
+		await act(async () => setGameFn(createGame()));
+		await act(async () => {
+			retired.requestHardResetFn();
+			retired.requestMainMenuFn();
+			retired.requestSaveFn();
+		});
+		expect(mainMenuFn).not.toHaveBeenCalled();
+		expect(hardResetFn).not.toHaveBeenCalled();
+		expect(saveFn).not.toHaveBeenCalled();
+		expect(buttonByText(container, "Save").disabled).toBe(false);
+	});
+
+	it("settles admission and reports a synchronously thrown host navigation failure", async () => {
+		const mainMenuFn = vi.fn((): Promise<void> => {
+			throw new Error("Host rejected navigation synchronously");
+		});
+		const { container } = await renderMenu({
+			navigation: {
+				mainMenuFn,
+				loadFn: async () => undefined,
+				hardResetFn: async () => undefined,
+			},
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Main Menu").click());
+		expect(container.textContent).toContain(
+			"Navigation failed: Host rejected navigation synchronously",
+		);
+		expect(buttonByText(container, "Save").disabled).toBe(false);
+	});
+
 	it("does not renew the displayed save failure while a later quick-load waits or settles", async () => {
 		const lookupGate = deferred();
 		const readSavesFn = vi.fn(() => lookupGate.promise);

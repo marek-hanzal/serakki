@@ -4,7 +4,8 @@ import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotS
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { Cause, Clock, Effect, Exit, Option } from "effect";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -21,9 +22,19 @@ import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 interface NavigationFailure {
-	readonly game: Game;
 	readonly error: unknown;
 	readonly noticeExpiresAt: number;
+}
+
+interface MenuIntentState {
+	readonly resetConfirmation?: object;
+	readonly navigationFailure?: NavigationFailure;
+	readonly navigationCause?: Cause.Cause<unknown>;
+}
+
+interface MenuLease {
+	readonly owner: object;
+	completeActionFn?: () => void;
 }
 
 interface Feedback {
@@ -84,21 +95,49 @@ export const useGameMenuActions = ({
 }): useGameMenuActions.Output => {
 	const menu = useGameMenuControl();
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
-	const ownerRef = useRef<object | null>(null);
-	useEffect(() => {
-		ownerRef.current = {};
-		return () => {
-			ownerRef.current = null;
+	const owner = useMemo(() => {
+		const stateRef = AtomRef.make<MenuIntentState>({});
+		return {
+			stateRef,
+			readStateFn: () => stateRef.value,
+			subscribeFn: (notifyFn: () => void) => stateRef.subscribe(notifyFn),
 		};
 	}, [
 		game,
 	]);
+	const intent = useSyncExternalStore(owner.subscribeFn, owner.readStateFn, owner.readStateFn);
+	const leaseRef = useRef<MenuLease | undefined>(undefined);
+	useLayoutEffect(() => {
+		const lease: MenuLease = {
+			owner,
+		};
+		leaseRef.current = lease;
+		return () => {
+			leaseRef.current = undefined;
+			// Retirement releases this UI claim; accepted host work keeps its own settlement owner.
+			lease.completeActionFn?.();
+		};
+	}, [
+		owner,
+	]);
+	const dialogVisible = phase === "entering" || phase === "open";
+	useLayoutEffect(() => {
+		if (!dialogVisible) return;
+		// A confirmation belongs to this displayed menu, not the next opening of the same Game.
+		return () => {
+			owner.stateRef.set({
+				...owner.stateRef.value,
+				resetConfirmation: undefined,
+			});
+		};
+	}, [
+		owner,
+		dialogVisible,
+	]);
 	const commandAtom = gameMenuCommandAtom(game);
 	const [commandResult, runCommandFn] = useAtom(commandAtom);
-	const [confirmingReset, setConfirmingResetFn] = useState(false);
-	const [navigationFailure, setNavigationFailureFn] = useState<NavigationFailure>();
-	const [navigationCause, setNavigationCauseFn] = useState<Cause.Cause<unknown>>();
-	const navigationError = navigationFailure?.game === game ? navigationFailure : undefined;
+	const navigationError = intent.navigationFailure;
+	const { navigationCause, resetConfirmation } = intent;
 	const savePending = menu.activeAction === "save";
 	const saveAndExitPending = menu.activeAction === "save-and-exit";
 	const pending = menu.activeAction !== null || commandResult.waiting;
@@ -132,50 +171,58 @@ export const useGameMenuActions = ({
 			? settledCommand
 			: undefined;
 
-	useEffect(
-		() => () => {
-			menu.completeActionFn("save");
-			menu.completeActionFn("save-and-exit");
-		},
-		[
-			commandAtom,
-			menu.completeActionFn,
-		],
-	);
-
 	useEffect(() => {
 		const isSaveAction = menu.activeAction === "save" || menu.activeAction === "save-and-exit";
-		if (!isSaveAction || commandResult.waiting || AsyncResult.isInitial(commandResult)) {
-			return;
-		}
-		menu.completeActionFn(menu.activeAction);
+		if (!isSaveAction || commandResult.waiting || AsyncResult.isInitial(commandResult)) return;
+		if (leaseRef.current?.owner === owner) leaseRef.current.completeActionFn?.();
 	}, [
 		commandResult,
 		menu.activeAction,
-		menu.completeActionFn,
+		owner,
 	]);
 
-	const reportNavigationFailureFn = (owner: object | null, error: unknown) => {
-		if (owner === null || ownerRef.current !== owner) return;
-		setNavigationFailureFn({
-			game,
-			error,
-			noticeExpiresAt: RendererRuntime.runSync(readGameMenuNoticeDeadlineFx),
+	const claimActionFn = (action: GameMenuAction) => {
+		const lease = leaseRef.current;
+		if (lease?.owner !== owner || !menu.beginActionFn(action)) return;
+		const completeFn = () => {
+			// A late finally can release only its own receipt, never a successor's identical action.
+			if (lease.completeActionFn !== completeFn) return;
+			lease.completeActionFn = undefined;
+			menu.completeActionFn(action);
+		};
+		lease.completeActionFn = completeFn;
+		owner.stateRef.set({});
+		return {
+			lease,
+			completeFn,
+		};
+	};
+
+	const reportNavigationFailureFn = (lease: MenuLease, error: unknown) => {
+		if (leaseRef.current !== lease) return;
+		owner.stateRef.set({
+			navigationFailure: {
+				error,
+				noticeExpiresAt: RendererRuntime.runSync(readGameMenuNoticeDeadlineFx),
+			},
 		});
 	};
 
 	const requestNavigationFn = (
 		action: Exclude<GameMenuAction, "save" | "save-and-exit">,
-		requestFn: () => Promise<unknown>,
+		requestFn: (lease: MenuLease) => Promise<unknown>,
 	) => {
-		if (!menu.beginActionFn(action)) return;
-		const owner = ownerRef.current;
-		setNavigationFailureFn(undefined);
-		void requestFn()
-			.catch((error) => reportNavigationFailureFn(owner, error))
-			.finally(() => {
-				menu.completeActionFn(action);
-			});
+		const claim = claimActionFn(action);
+		if (claim === undefined) return;
+		void (async () => {
+			try {
+				await requestFn(claim.lease);
+			} catch (error) {
+				reportNavigationFailureFn(claim.lease, error);
+			} finally {
+				claim.completeFn();
+			}
+		})();
 	};
 
 	const settingsFn = navigation.settingsFn;
@@ -183,23 +230,24 @@ export const useGameMenuActions = ({
 	const requestMainMenuFn = () => requestNavigationFn("main-menu", navigation.mainMenuFn);
 
 	const requestLoadFn = (slot: GameSaveSlotSchema.Type) =>
-		requestNavigationFn("load", async () => {
-			const owner = ownerRef.current;
+		requestNavigationFn("load", async (lease) => {
 			const exit = await RendererRuntime.runPromiseExit(game.listSavesFx);
-			if (owner === null || ownerRef.current !== owner) return;
+			if (leaseRef.current !== lease) return;
 			if (Exit.isFailure(exit)) {
 				const failure = readExactCauseFailureFn(exit.cause);
 				if (Option.isSome(failure)) {
-					reportNavigationFailureFn(owner, failure.value);
+					reportNavigationFailureFn(lease, failure.value);
 					return;
 				}
 				if (!Cause.hasInterruptsOnly(exit.cause)) game.failStopFn("ui", exit.cause);
-				setNavigationCauseFn(exit.cause);
+				owner.stateRef.set({
+					navigationCause: exit.cause,
+				});
 				return;
 			}
 			if (!exit.value.some((save) => save.slot === slot && save.savedAt !== null)) {
 				reportNavigationFailureFn(
-					owner,
+					lease,
 					new Error(
 						slot === "manual"
 							? "Manual save is unavailable."
@@ -212,18 +260,30 @@ export const useGameMenuActions = ({
 		});
 
 	const requestSaveFn = () => {
-		if (!menu.beginActionFn("save")) return;
-		setNavigationFailureFn(undefined);
+		if (claimActionFn("save") === undefined) return;
 		runCommandFn("save");
 	};
 
 	const requestSaveAndExitFn = () => {
-		if (!menu.beginActionFn("save-and-exit")) return;
-		setNavigationFailureFn(undefined);
+		if (claimActionFn("save-and-exit") === undefined) return;
 		runCommandFn("save-and-exit");
 	};
 
-	const requestHardResetFn = () => requestNavigationFn("hard-reset", navigation.hardResetFn);
+	const setConfirmingResetFn = (value: boolean) => {
+		if (leaseRef.current?.owner !== owner || !dialogVisible) return;
+		owner.stateRef.set({
+			...owner.stateRef.value,
+			resetConfirmation: value ? {} : undefined,
+		});
+	};
+	const requestHardResetFn = () => {
+		if (
+			resetConfirmation === undefined ||
+			owner.stateRef.value.resetConfirmation !== resetConfirmation
+		)
+			return;
+		requestNavigationFn("hard-reset", navigation.hardResetFn);
+	};
 
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
@@ -332,7 +392,7 @@ export const useGameMenuActions = ({
 		notice: feedback?.noticeExpiresAt !== undefined && expired ? null : status,
 		pending,
 		actionDisabled,
-		confirmingReset,
+		confirmingReset: resetConfirmation !== undefined,
 		setConfirmingResetFn,
 		closeFn: menu.closeFn,
 		requestSettingsFn:
