@@ -57,6 +57,9 @@ export interface OpenItemDefinitionDetailProps {
 export interface ItemDetailControl {
 	/** True only while this exact Game's Detail owner is committed. */
 	readonly isCurrentFn: () => boolean;
+	/** Reads and observes canonical admission before React publishes its projection. */
+	readonly readPhaseFn: () => ItemDetailState["phase"];
+	readonly subscribeFn: (notifyFn: () => void) => () => void;
 	readonly state: ItemDetailState;
 	readonly openItemDetailFx: (props: OpenItemDetailProps) => Effect.Effect<boolean, never, never>;
 	readonly openItemDefinitionDetailFx: (

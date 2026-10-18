@@ -11,6 +11,7 @@ export const CheatItemSpotlight = (props: CheatItemSpotlightProps) => {
 
 	return (
 		<ItemSpotlight
+			canRestoreFocusFn={controller.canRestoreFocusFn}
 			dataUi="CheatItemSpotlight"
 			emptyMessage="No spawnable items."
 			footer={

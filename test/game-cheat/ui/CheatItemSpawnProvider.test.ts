@@ -232,7 +232,9 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 				root,
 			});
 		});
-		control?.requestFn("item:a");
+		const retired = control;
+		if (retired === undefined) throw new Error("Missing Game A control.");
+		retired.requestFn("item:a");
 		await Effect.runPromise(Deferred.await(first.entered));
 
 		await act(async () => {
@@ -251,6 +253,23 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 			if (control === undefined) throw new Error("Expected Game B spawn control.");
 			expect(control.state.kind).toBe("success");
 		});
+		const lateFn = vi.fn();
+		commandState.byItemUid.set("item:late", Effect.sync(lateFn));
+		await act(async () => retired.requestFn("item:late"));
+		expect(lateFn).not.toHaveBeenCalled();
+		commandState.byItemUid.set("item:a", Effect.void);
+		await act(async () =>
+			renderProvider({
+				game: gameA,
+				observe,
+				registry,
+				root,
+			}),
+		);
+		await act(async () => control?.requestFn("item:a"));
+		await vi.waitFor(() => expect(control?.state.kind).toBe("success"));
+		await act(async () => retired.resetFn());
+		expect(control.state.kind).toBe("success");
 	});
 
 	it("admits a second spawn while the first engine command is still running", async () => {
@@ -303,4 +322,63 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 			expect(control.state.kind).toBe("success");
 		});
 	});
+});
+
+it("keeps an accepted spawn and its settlement across a same-session metadata wrapper", async () => {
+	const session = await createTestGameSession({
+		config: prepareGameConfigFn(createJobTestConfig()),
+		tickIntervalMs: 60_000,
+	});
+	sessions.push(session);
+	const entered = Effect.runSync(Deferred.make<void>());
+	const release = Effect.runSync(Deferred.make<void>());
+	const interruptedFn = vi.fn();
+	commandState.byItemUid.set(
+		"item:metadata",
+		Deferred.succeed(entered, undefined).pipe(
+			Effect.andThen(Deferred.await(release)),
+			Effect.onInterrupt(() => Effect.sync(interruptedFn)),
+		),
+	);
+	const game = makeGame(session, "metadata");
+	const registry = makeRegistry();
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	roots.push(root);
+	let control: CheatItemSpawnControl | undefined;
+	const observe = (next: CheatItemSpawnControl) => {
+		control = next;
+	};
+	await act(async () =>
+		renderProvider({
+			game,
+			observe,
+			registry,
+			root,
+		}),
+	);
+	await act(async () => {
+		control?.requestFn("item:metadata");
+		await Effect.runPromise(Deferred.await(entered));
+	});
+	await act(async () =>
+		renderProvider({
+			game: {
+				...game,
+				config: {
+					...game.config,
+				},
+			},
+			observe,
+			registry,
+			root,
+		}),
+	);
+	expect(control?.state.kind).toBe("pending");
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(release, undefined));
+	});
+	await vi.waitFor(() => expect(control?.state.kind).toBe("success"));
+	expect(interruptedFn).not.toHaveBeenCalled();
 });

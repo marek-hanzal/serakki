@@ -2,12 +2,22 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, createElement } from "react";
+import { act, createElement, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
-import { vi } from "vitest";
+import { afterAll, vi } from "vitest";
 
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
+import type { GameEngine } from "~/playable-game/type/GameEngine";
+import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
+import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
+import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
+import { GameMenuProvider, useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
+import { ItemDetailProvider } from "~/item-detail-frame/ui/ItemDetailProvider";
+import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -39,13 +49,6 @@ const state = vi.hoisted(() => {
 
 export const spotlightState = state;
 
-vi.mock("~/game-cheat/ui/useGameCheats", () => ({
-	useGameCheats: () => ({
-		enabled: true,
-		everEnabled: true,
-		speedUpGameplay: false,
-	}),
-}));
 vi.mock("~/game-cheat/fx/spawnCheatItemFx", async () => {
 	const { Effect } = await import("effect");
 	return {
@@ -87,41 +90,41 @@ vi.mock("~/game-cheat/fx/readCheatItemCatalogFx", async () => {
 			]),
 	};
 });
-vi.mock("~/game-menu/ui/GameMenuProvider", () => ({
-	useGameMenuControl: () => ({
-		phase: "closed",
-	}),
-}));
-vi.mock("~/item-detail-frame/ui/useItemDetailControl", () => ({
-	useItemDetailControl: () => ({
-		state: {
-			phase: "closed",
-		},
-	}),
-}));
-
 const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
 let registry: AtomRegistry.AtomRegistry;
 
 const sessions: GameSession[] = [];
 
-export const createGame = async (): Promise<PlayableGame> => {
+export const createGame = async (): Promise<GameEngine> => {
 	const config = createJobTestConfig();
 	const session = await createTestGameSession({
 		config: prepareGameConfigFn(config),
 		tickIntervalMs: 60_000,
 	});
 	sessions.push(session);
-	return {
-		...session,
-		config: prepareGameConfigFn(config),
-		resources: [],
-		getResourceUrlFn: (resourceUid: string) => `blob:${resourceUid}`,
-	};
+	await Effect.runPromise(
+		session.runFx(
+			setCheatEnabledFx({
+				enabled: true,
+			}),
+		),
+	);
+	return Effect.runSync(
+		createGameEngineResourceFx({
+			...session,
+			config: prepareGameConfigFn(config),
+			resources: [],
+			getResourceUrlFn: (resourceUid: string) => `blob:${resourceUid}`,
+		}),
+	).game;
 };
 
+afterAll(() => RendererRuntime.dispose());
+
 export const beforeEachSpotlightTest = () => {
+	if (!RendererRuntime.isInstalledFn())
+		Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
 	registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -148,7 +151,7 @@ export const setCheatAvailability = (available: boolean) => {
 
 export interface RenderSpotlightProps {
 	readonly alwaysAvailable?: boolean;
-	readonly game?: PlayableGame;
+	readonly game?: GameEngine;
 	readonly onBeforeOpenFn?: () => void;
 }
 
@@ -157,12 +160,36 @@ export const renderSpotlight = async ({
 	game,
 	onBeforeOpenFn,
 }: RenderSpotlightProps = {}) => {
-	const mountedGame = game ?? (await createGame());
+	let mountedGame = game ?? (await createGame());
+	let menu: GameMenuControl | undefined;
+	let detail: ItemDetailControl | undefined;
+	const DetailProbe = () => {
+		detail = useItemDetailControl();
+		return null;
+	};
+	const Boundary = ({
+		children,
+		game,
+	}: PropsWithChildren<{
+		readonly game: GameEngine;
+	}>) => {
+		menu = useGameMenuControl();
+		return createElement(
+			ItemDetailProvider,
+			{
+				game,
+				gameMenu: menu,
+			},
+			createElement(DetailProbe),
+			children,
+		);
+	};
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
-	const render = async (showSpotlight = true) => {
+	const render = async (showSpotlight = true, nextGame = mountedGame) => {
+		mountedGame = nextGame;
 		await act(async () => {
 			root.render(
 				createElement(
@@ -171,17 +198,36 @@ export const renderSpotlight = async ({
 						value: registry,
 					},
 					createElement(
-						CheatItemSpawnProvider,
+						GameAudioContext.Provider,
 						{
-							game: mountedGame,
+							value: {
+								playSfxEventFn: () => undefined,
+								requestDetailMusicFn: () => undefined,
+							},
 						},
-						showSpotlight
-							? createElement(CheatItemSpotlight, {
-									alwaysAvailable,
+						createElement(
+							GameMenuProvider,
+							{},
+							createElement(
+								Boundary,
+								{
 									game: mountedGame,
-									onBeforeOpenFn,
-								})
-							: null,
+								},
+								createElement(
+									CheatItemSpawnProvider,
+									{
+										game: mountedGame,
+									},
+									showSpotlight
+										? createElement(CheatItemSpotlight, {
+												alwaysAvailable,
+												game: mountedGame,
+												onBeforeOpenFn,
+											})
+										: null,
+								),
+							),
+						),
 					),
 				),
 			);
@@ -192,6 +238,14 @@ export const renderSpotlight = async ({
 		container,
 		game: mountedGame,
 		render,
+		readMenu: () => {
+			if (menu === undefined) throw new Error("Missing Menu.");
+			return menu;
+		},
+		readDetail: () => {
+			if (detail === undefined) throw new Error("Missing Detail.");
+			return detail;
+		},
 	};
 };
 

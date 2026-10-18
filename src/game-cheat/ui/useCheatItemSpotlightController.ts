@@ -1,12 +1,13 @@
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { Exit } from "effect";
-import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 import { match, P } from "ts-pattern";
 
-import { useGameCheats } from "~/game-cheat/ui/useGameCheats";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
@@ -32,6 +33,7 @@ export namespace useCheatItemSpotlightController {
 	}
 
 	export interface Output {
+		readonly canRestoreFocusFn: () => boolean;
 		readonly closeFn: () => void;
 		readonly items: ReadonlyArray<Item>;
 		readonly open: boolean;
@@ -47,10 +49,13 @@ export const useCheatItemSpotlightController = ({
 	game,
 	onBeforeOpenFn,
 }: useCheatItemSpotlightController.Props): useCheatItemSpotlightController.Output => {
-	const cheats = useGameCheats(game);
-	const cheatAvailability = useCheatAvailability();
-	const gameMenu = useGameMenuControl();
-	const itemDetail = useItemDetailControl();
+	const registry = use(RegistryContext);
+	const { readPhaseFn: readMenuPhaseFn, subscribeFn: subscribeMenuFn } = useGameMenuControl();
+	const {
+		readPhaseFn: readDetailPhaseFn,
+		subscribeFn: subscribeDetailFn,
+		isCurrentFn: isDetailCurrentFn,
+	} = useItemDetailControl();
 	const spawn = use(CheatItemSpawnContext);
 	if (spawn === null) throw new Error("CheatItemSpawnProvider is not mounted.");
 	const items = useMemo(() => {
@@ -69,71 +74,144 @@ export const useCheatItemSpotlightController = ({
 	}, [
 		game,
 	]);
-	const preserveSpawnOutcomeRef = useRef(false);
-	const [open, setOpenFn] = useState(false);
-	const blockedByHigherOwner = gameMenu.phase !== "closed" || itemDetail.state.phase !== "closed";
-	const admitted = alwaysAvailable || cheatAvailability.available;
-	const available = admitted && cheats.enabled && !blockedByHigherOwner;
-	const closeFn = useCallback(() => {
-		if (spawn.pending) preserveSpawnOutcomeRef.current = true;
-		setOpenFn(false);
+	const {
+		readStateFn: readSpawnStateFn,
+		requestFn: requestSpawnFn,
+		resetFn: resetSpawnFn,
+	} = spawn;
+	// Metadata wrappers retain this session. Only an actual replacement retires its draft and callbacks.
+	const owner = useMemo(
+		() => ({
+			active: false,
+			phase: AtomRef.make<"closed" | "closed-pending" | "open">("closed"),
+		}),
+		[
+			game.committedTransitionAtom,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
 	}, [
-		spawn.pending,
+		owner,
 	]);
-	const toggleFn = () => {
-		if (open) {
+	const readPhaseFn = useCallback(
+		() => owner.phase.value,
+		[
+			owner,
+		],
+	);
+	const subscribeFn = useCallback(
+		(notifyFn: () => void) => owner.phase.subscribe(notifyFn),
+		[
+			owner,
+		],
+	);
+	const phase = useSyncExternalStore(subscribeFn, readPhaseFn, readPhaseFn);
+	const canRestoreFocusFn = useCallback(
+		() =>
+			owner.active &&
+			isDetailCurrentFn() &&
+			readMenuPhaseFn() === "closed" &&
+			readDetailPhaseFn() === "closed",
+		[
+			owner,
+			isDetailCurrentFn,
+			readMenuPhaseFn,
+			readDetailPhaseFn,
+		],
+	);
+	const canUseCheatsFn = useCallback(
+		() =>
+			owner.active &&
+			(alwaysAvailable || registry.get(CheatAvailabilityAtom)) &&
+			game.getSnapshotFn().cheats.enabled,
+		[
+			owner,
+			alwaysAvailable,
+			registry,
+			game,
+		],
+	);
+	const canOpenFn = useCallback(
+		() => canRestoreFocusFn() && canUseCheatsFn(),
+		[
+			canRestoreFocusFn,
+			canUseCheatsFn,
+		],
+	);
+	const closeFn = useCallback(() => {
+		if (!owner.active || owner.phase.value !== "open") return;
+		// Remember one unseen completion without taking ownership of the accepted spawn.
+		owner.phase.set(readSpawnStateFn().kind === "pending" ? "closed-pending" : "closed");
+	}, [
+		owner,
+		readSpawnStateFn,
+	]);
+	const toggleFn = (event: KeyboardEvent) => {
+		if (!canUseCheatsFn()) return;
+		event.preventDefault();
+		event.stopPropagation();
+		if (owner.phase.value === "open") {
 			closeFn();
 			return;
 		}
-		if (!available) return;
+		if (!canOpenFn()) return;
 		onBeforeOpenFn?.();
-		match({
-			preserveSpawnOutcome: preserveSpawnOutcomeRef.current,
-			spawnPending: spawn.pending,
-		})
-			.with(
-				{
-					preserveSpawnOutcome: true,
-				},
-				() => {
-					preserveSpawnOutcomeRef.current = false;
-				},
-			)
-			.with(
-				{
-					preserveSpawnOutcome: false,
-					spawnPending: false,
-				},
-				spawn.resetFn,
-			)
-			.with(
-				{
-					preserveSpawnOutcome: false,
-					spawnPending: true,
-				},
-				() => undefined,
-			)
-			.exhaustive();
-		setOpenFn(true);
+		if (!canOpenFn()) return;
+		if (owner.phase.value !== "closed-pending" && readSpawnStateFn().kind !== "pending")
+			resetSpawnFn();
+		owner.phase.set("open");
 	};
-	const selectItemFn = (itemUid: string) => {
-		spawn.requestFn(itemUid);
-	};
-
-	useHotkey("Mod+P", toggleFn, {
-		enabled: admitted && cheats.enabled,
-		preventDefault: true,
-	});
-
-	useEffect(() => {
-		if (!open) return;
-		if (blockedByHigherOwner || !admitted || !cheats.enabled) closeFn();
+	const selectItemFn = useCallback(
+		(itemUid: string) => {
+			if (owner.phase.value !== "open" || !canOpenFn()) return;
+			requestSpawnFn(itemUid);
+		},
+		[
+			owner,
+			canOpenFn,
+			requestSpawnFn,
+		],
+	);
+	const resetSpawnStatusFn = useCallback(() => {
+		if (owner.phase.value !== "open" || !canOpenFn()) return;
+		resetSpawnFn();
 	}, [
-		admitted,
-		blockedByHigherOwner,
-		cheats.enabled,
+		owner,
+		canOpenFn,
+		resetSpawnFn,
+	]);
+	useHotkey("Mod+P", toggleFn, {
+		preventDefault: false,
+		stopPropagation: false,
+	});
+	useLayoutEffect(() => {
+		let active = true;
+		const preemptFn = () => {
+			if (active && !canOpenFn()) closeFn();
+		};
+		const unsubscribeMenuFn = subscribeMenuFn(preemptFn);
+		const unsubscribeDetailFn = subscribeDetailFn(preemptFn);
+		const unsubscribeAvailabilityFn = registry.subscribe(CheatAvailabilityAtom, preemptFn);
+		const unsubscribeGameFn = game.subscribeFn(preemptFn);
+		preemptFn();
+		return () => {
+			active = false;
+			unsubscribeMenuFn();
+			unsubscribeDetailFn();
+			unsubscribeAvailabilityFn();
+			unsubscribeGameFn();
+		};
+	}, [
+		registry,
+		game,
+		subscribeMenuFn,
+		subscribeDetailFn,
+		canOpenFn,
 		closeFn,
-		open,
 	]);
 
 	const spawnStatus = spawn.state.kind;
@@ -165,10 +243,11 @@ export const useCheatItemSpotlightController = ({
 		.exhaustive();
 
 	return {
+		canRestoreFocusFn,
 		closeFn,
 		items,
-		open,
-		resetSpawnStatusFn: spawn.resetFn,
+		open: phase === "open",
+		resetSpawnStatusFn,
 		selectItemFn,
 		spawnStatus,
 		spawnStatusMessage,

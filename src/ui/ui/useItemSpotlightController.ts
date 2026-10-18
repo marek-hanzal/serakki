@@ -28,6 +28,7 @@ export namespace useItemSpotlightController {
 	}
 
 	export interface Props {
+		readonly canRestoreFocusFn?: () => boolean;
 		readonly onCloseFn: () => void;
 		readonly onQueryChangeFn?: (query: string) => void;
 		readonly onSelectItemFn: (itemUid: string) => void;
@@ -59,6 +60,7 @@ export namespace useItemSpotlightController {
 
 /** Owns query, selection, open autofocus, Escape close, and focus return for one item Spotlight. */
 export const useItemSpotlightController = ({
+	canRestoreFocusFn,
 	onCloseFn,
 	onQueryChangeFn,
 	onSelectItemFn,
@@ -69,7 +71,6 @@ export const useItemSpotlightController = ({
 	const inputRef = useRef<HTMLInputElement>(null);
 	const resultsRef = useRef<HTMLDivElement>(null);
 	const keyboardScrollPendingRef = useRef(false);
-	const previousFocusRef = useRef<HTMLElement | null>(null);
 	const [query, setQueryFn] = useState("");
 	const [selectedIndex, setSelectedIndexFn] = useState(0);
 	const candidates = useMemo(
@@ -187,14 +188,16 @@ export const useItemSpotlightController = ({
 		results.length,
 	]);
 	useEffect(() => {
-		previousFocusRef.current =
+		const previousFocus =
 			document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		inputRef.current?.focus();
 		return () => {
-			const previousFocus = previousFocusRef.current;
+			if (canRestoreFocusFn?.() === false) return;
 			if (previousFocus?.isConnected === true) previousFocus.focus();
 		};
-	}, []);
+	}, [
+		canRestoreFocusFn,
+	]);
 
 	return {
 		inputRef,

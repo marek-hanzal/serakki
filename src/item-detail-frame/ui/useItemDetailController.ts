@@ -57,6 +57,12 @@ export const useItemDetailController = ({
 		],
 	);
 	const { controller } = owner;
+	const readPhaseFn = useCallback(
+		() => controller.getSnapshotFn().phase,
+		[
+			controller,
+		],
+	);
 	const readMenuPhaseFn = gameMenu?.readPhaseFn;
 	const subscribeMenuFn = gameMenu?.subscribeFn;
 	const isCurrentFn = useCallback(
@@ -292,6 +298,8 @@ export const useItemDetailController = ({
 	const control = useMemo<ItemDetailControl>(
 		() => ({
 			isCurrentFn,
+			readPhaseFn,
+			subscribeFn: controller.subscribeFn,
 			state: snapshot,
 			openItemDetailFx,
 			openItemDefinitionDetailFx,
@@ -304,6 +312,8 @@ export const useItemDetailController = ({
 			closeAtom,
 			closeFx,
 			isCurrentFn,
+			readPhaseFn,
+			controller,
 			completeEnterFx,
 			completeExitFx,
 			openItemDefinitionDetailFx,
