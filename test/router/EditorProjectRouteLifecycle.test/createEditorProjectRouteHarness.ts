@@ -67,18 +67,29 @@ const createProject = (projectId: string, revision = 1): ProjectPayloadSchema.Ty
 	createdAtMs: 1,
 	updatedAtMs: revision,
 	revision,
-	config: prepareGameConfigFn(editorTestPayload.config),
+	config: prepareGameConfigFn({
+		...editorTestPayload.config,
+		meta: {
+			...editorTestPayload.config.meta,
+			id: projectId,
+		},
+	}),
 	resources: editorTestResources,
 });
 
 const createRepository = (
 	projects: ReadonlyMap<string, ProjectPayloadSchema.Type>,
+	readRequests: string[],
 ): ProjectRepositoryService => ({
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => Effect.die("Unexpected createProjectFx call."),
 	listProjectsFx: Effect.succeed([]),
-	readProjectFx: (projectId) => Effect.succeed(projects.get(projectId) ?? null),
+	readProjectFx: (projectId) =>
+		Effect.sync(() => {
+			readRequests.push(projectId);
+			return projects.get(projectId) ?? null;
+		}),
 	replaceConfigFx: () => Effect.die("Unexpected replaceConfigFx call."),
 	replaceResourceFx: () => Effect.die("Unexpected replaceResourceFx call."),
 	deleteItemFx: () => Effect.die("Unexpected deleteItemFx call."),
@@ -101,6 +112,7 @@ export const createEditorProjectRouteHarness = async () => {
 	const releaseProjectA = Effect.runSync(Deferred.make<void>());
 	const events: string[] = [];
 	const syncRequests: string[] = [];
+	const readRequests: string[] = [];
 	const owner = await Effect.runPromise(
 		createEditorBoardGameResourceFx({
 			createResourceFx: (project) =>
@@ -176,7 +188,7 @@ export const createEditorProjectRouteHarness = async () => {
 	};
 	const { rendererRuntime, atomRegistry } = createTestRendererRuntime({
 		createResourceFx: () => Effect.die("Unexpected package Game acquisition."),
-		editorProjectRepository: createRepository(projects),
+		editorProjectRepository: createRepository(projects, readRequests),
 		editorBoardGameResource: trackedOwner,
 	});
 	runtimes.push(rendererRuntime);
@@ -202,6 +214,8 @@ export const createEditorProjectRouteHarness = async () => {
 		projectA,
 		setProject: (project: ProjectPayloadSchema.Type) =>
 			projects.set(project.projectId, project),
+		removeProject: (projectId: string) => projects.delete(projectId),
+		readRequests,
 		releaseProjectA,
 		rendererRuntime,
 		router,

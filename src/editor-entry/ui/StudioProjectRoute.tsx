@@ -57,12 +57,14 @@ export const createStudioProjectRoute = (
 				)(),
 			staleReloadMode: "blocking",
 		},
-		onEnter: ({ context, loaderData }) => {
+		onEnter: ({ context, loaderData, status }) => {
 			// Router lifecycle also runs during SSR; stop before invoking the throwing client-only stub.
 			if (typeof window === "undefined") return;
 			return createClientOnlyFn(() => {
 				void context.rendererRuntime
-					.runPromise(syncRoutedEditorBoardGameFx(loaderData))
+					.runPromise(
+						syncRoutedEditorBoardGameFx(status === "success" ? loaderData : undefined),
+					)
 					.catch((cause) =>
 						console.error(
 							"Serakki editor Board game could not be synchronized.",
@@ -71,11 +73,13 @@ export const createStudioProjectRoute = (
 					);
 			})();
 		},
-		onStay: ({ context, loaderData }) => {
+		onStay: ({ context, loaderData, status }) => {
 			if (typeof window === "undefined") return;
 			return createClientOnlyFn(() => {
 				void context.rendererRuntime
-					.runPromise(syncRoutedEditorBoardGameFx(loaderData))
+					.runPromise(
+						syncRoutedEditorBoardGameFx(status === "success" ? loaderData : undefined),
+					)
 					.catch((cause) =>
 						console.error(
 							"Serakki editor Board game could not be synchronized.",
@@ -94,6 +98,5 @@ export const createStudioProjectRoute = (
 					);
 			})();
 		},
-		shouldReload: ({ cause }) => cause === "enter",
 	});
 };
