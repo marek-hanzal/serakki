@@ -6,8 +6,6 @@ import { match } from "ts-pattern";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
-import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
-import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { createAnimationDriverFx } from "~/tile-rendering/fx/createAnimationDriverFx";
@@ -48,7 +46,6 @@ interface CreateMainRuntimeProps {
 		origin: HTMLElement,
 	) => void | PromiseLike<void>;
 	readonly onRejectedDropFn?: () => void;
-	readonly onDropFn: (command: DropItemCommand) => PromiseLike<DropItemResult>;
 	readonly textures: TextureStore;
 	readonly showGridLines?: boolean;
 	readonly onCaptureDiagnosticFn?: (record: DiagnosticRecordSchema.Type) => void;
@@ -66,7 +63,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	game,
 	host,
 	onActivateFn,
-	onDropFn,
 	onRejectedDropFn,
 	textures,
 	showGridLines,
@@ -188,7 +184,6 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 				dropPresentation,
 				game,
 				onSettledDropFn: () => replayCurrentTransitionFn(),
-				onDropFn,
 				onRejectedDropFn,
 				surface,
 			}).pipe(Effect.provideContext(surfaceContext)),

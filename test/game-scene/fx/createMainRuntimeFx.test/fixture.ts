@@ -321,7 +321,6 @@ export const createFx = (
 		game,
 		host: document.createElement("div"),
 		onActivateFn: () => undefined,
-		onDropFn: unavailable,
 		textures: {
 			acquireFn: unavailable,
 			closeFx: Effect.sync(state.textureClose),

@@ -3,7 +3,6 @@ import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationS
 import { useAtom } from "@effect/atom-react";
 import { useCallback } from "react";
 
-import { useTileCommands } from "~/tile-interaction/ui/useTileCommands";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TileDefaultLineCommandAtom } from "~/tile-interaction/atom/TileDefaultLineCommandAtom";
@@ -38,7 +37,6 @@ export const PixiBoardSurface = ({
 			playSfxEventFn,
 		],
 	);
-	const { runDropFn } = useTileCommands(game);
 	const { openItemDetailFx } = useItemDetailControl();
 	const { textures } = usePixiGameRuntime();
 	const [, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
@@ -88,14 +86,12 @@ export const PixiBoardSurface = ({
 				game,
 				host,
 				onActivateFn: activateFn,
-				onDropFn: runDropFn,
 				onRejectedDropFn,
 				textures,
 			}),
 		[
 			activateFn,
 			game,
-			runDropFn,
 			onRejectedDropFn,
 			textures,
 		],

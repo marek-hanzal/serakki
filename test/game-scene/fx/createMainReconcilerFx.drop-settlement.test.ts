@@ -62,10 +62,10 @@ describe("main reconciliation / drop settlement", () => {
 					},
 					game: {
 						reportCriticalFailureFn,
+						runFx: vi.fn().mockReturnValue(Effect.promise(() => drop)),
 					},
 					onSettledDropFn,
 					onRejectedDropFn,
-					onDropFn: () => drop,
 					surface: harness.surface,
 				}).pipe(
 					Effect.provideService(MainActorStore, harness.store),
@@ -136,6 +136,7 @@ describe("main reconciliation / drop settlement", () => {
 						},
 			);
 			await drop;
+			for (let index = 0; index < 12; index += 1) await Promise.resolve();
 
 			expect(Effect.runSync(harness.dropPresentation.isPendingActorFx(source.id))).toBe(
 				false,

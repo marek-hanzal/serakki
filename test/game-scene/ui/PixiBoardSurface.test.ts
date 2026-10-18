@@ -22,7 +22,6 @@ const boardState = vi.hoisted(
 		createProps: CreateMainRuntimeProps | null;
 		navigate: ReturnType<typeof vi.fn<() => Promise<void>>>;
 		openItemDetail: ReturnType<typeof vi.fn<(props: unknown) => void>>;
-		runDrop: ReturnType<typeof vi.fn<() => void>>;
 		registerInteraction: ReturnType<typeof vi.fn<(cancel: () => void) => void>>;
 		enqueueLine: ReturnType<typeof vi.fn<() => void>>;
 		unregisterInteraction: ReturnType<typeof vi.fn<() => void>>;
@@ -35,7 +34,6 @@ const boardState = vi.hoisted(
 		createProps: null,
 		navigate: vi.fn(() => Promise.resolve()),
 		openItemDetail: vi.fn(),
-		runDrop: vi.fn(),
 		registerInteraction: vi.fn(),
 		enqueueLine: vi.fn(),
 		unregisterInteraction: vi.fn(),
@@ -60,12 +58,6 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
 		undefined,
 		boardState.enqueueLine,
 	],
-}));
-
-vi.mock("~/tile-interaction/ui/useTileCommands", () => ({
-	useTileCommands: () => ({
-		runDropFn: boardState.runDrop,
-	}),
 }));
 
 vi.mock("~/game-presentation/ui/useGameEngine", () => ({
@@ -159,7 +151,6 @@ afterEach(async () => {
 	boardState.createProps = null;
 	boardState.navigate.mockClear();
 	boardState.openItemDetail.mockClear();
-	boardState.runDrop.mockClear();
 	boardState.registerInteraction.mockClear();
 	boardState.enqueueLine.mockClear();
 	boardState.unregisterInteraction.mockReset();

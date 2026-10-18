@@ -91,6 +91,27 @@ vi.mock("~/tile-interaction/fx/createDragMovementHoldFx", () => ({
 	),
 }));
 
+// Capture the mounted command boundary when constructing the Effect, before a successor mounts.
+const dropState = vi.hoisted(
+	(): {
+		runDropFx:
+			| ((command: DropItemCommand) => Effect.Effect<DropItemResult, unknown>)
+			| undefined;
+	} => ({
+		runDropFx: undefined,
+	}),
+);
+vi.mock("~/item-interaction/fx/dropItemFx", () => ({
+	dropItemFx: (command: DropItemCommand) => {
+		const runDropFx = dropState.runDropFx;
+		return Effect.suspend(() =>
+			runDropFx === undefined
+				? Effect.die(new Error("No mounted drop boundary"))
+				: runDropFx(command),
+		);
+	},
+}));
+
 const removalState = vi.hoisted(
 	(): {
 		remove: ReturnType<typeof vi.fn<(props: unknown) => void>>;
@@ -213,11 +234,13 @@ export const pointer = (x: number, y: number, button = 0): FakePointerEvent => (
 export const mountController = ({
 	cheatsEnabled = false,
 	gameRunFx,
+	dropResultFx,
 	removeResultFx,
 	targetItems = [],
 }: {
 	readonly cheatsEnabled?: boolean;
 	readonly gameRunFx?: GameEngine["runFx"];
+	readonly dropResultFx?: (command: DropItemCommand) => Effect.Effect<DropItemResult, unknown>;
 	readonly removeResultFx?: Effect.Effect<void, unknown>;
 	readonly targetItems?: ReadonlyArray<TileActorItem>;
 } = {}) => {
@@ -309,6 +332,7 @@ export const mountController = ({
 					reason: "unsupported-target",
 				},
 	);
+	dropState.runDropFx = dropResultFx ?? ((command) => Effect.promise(() => onDrop(command)));
 	const keyboardTarget = new FakeKeyboardTarget();
 	const hadWindow = Object.hasOwn(globalThis, "window");
 	const previousWindow = globalThis.window;
@@ -439,7 +463,6 @@ export const mountController = ({
 			dropPresentation,
 			game,
 			onSettledDropFn: onSettledDrop,
-			onDropFn: onDrop,
 			onRejectedDropFn: onRejectedDrop,
 			surface,
 		}).pipe(

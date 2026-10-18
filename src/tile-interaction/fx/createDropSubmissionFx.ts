@@ -1,5 +1,8 @@
 import type { DragMovementHold } from "~/tile-interaction/fx/createDragMovementHoldFx";
-import { Effect } from "effect";
+import { Cause, Effect, Exit, Option } from "effect";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
+import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
@@ -31,10 +34,9 @@ export interface DropSubmission {
 interface Props {
 	readonly cursorGrab: CursorGrabMotion;
 	readonly dropPresentation: DropPresentation;
-	readonly game: Pick<GameEngine, "reportCriticalFailureFn">;
+	readonly game: Pick<GameEngine, "reportCriticalFailureFn" | "runFx">;
 	readonly onSettledDropFn: () => void;
 	readonly onRejectedDropFn?: () => void;
-	readonly onDropFn: (command: DropItemCommand) => PromiseLike<DropItemResult>;
 	readonly surface: MainInteractionSurface;
 }
 
@@ -66,7 +68,7 @@ const beginDropFx = Effect.fn("createDropSubmissionFx.beginDropFx")(function* ({
 /**
  * Owns each independent drop from frozen release facts through command settlement.
  *
- * Presentation generations keep late or concurrent Promises isolated. Actor identity plus its
+ * Presentation generations keep late or concurrent commands isolated. Actor identity plus its
  * lifecycle generation make optimistic removal rollback safe when reconciliation replaces or
  * supersedes the released actor. This owner never caches gameplay state.
  */
@@ -75,7 +77,6 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	dropPresentation,
 	game,
 	onSettledDropFn,
-	onDropFn,
 	onRejectedDropFn,
 	surface,
 }: Props) {
@@ -85,6 +86,20 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 	const runSyncFn = Effect.runSyncWith(context);
 	const runPromiseFn = Effect.runPromiseWith(context);
 	let closed = false;
+
+	const reportRuntimeFailureFx = (cause: Cause.Cause<unknown>) =>
+		Effect.sync(() => {
+			if (Cause.hasInterruptsOnly(cause)) return;
+			const failure = readExactCauseFailureFn(cause);
+			if (Option.isSome(failure) && failure.value instanceof GameSessionNotRunningError)
+				return;
+			game.reportCriticalFailureFn("game-runtime", cause);
+		});
+	const runDropFx = (command: DropItemCommand) =>
+		Effect.suspend(() =>
+			// Waiting for a hold has not admitted the Game command yet.
+			closed ? Effect.succeed(null) : game.runFx(dropItemFx(command)),
+		).pipe(Effect.tapCause(reportRuntimeFailureFx));
 
 	const settleActorFn = (actor: PixiTileActor, onCompleteFn: () => void) => {
 		runSyncFn(
@@ -103,7 +118,12 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 			({ actor, commandTarget, movementHold, onReturnSettledFn, sourceItem }) =>
 				Effect.sync(() => {
 					if (closed) {
-						if (movementHold !== undefined) void runPromiseFn(movementHold.releaseFx);
+						if (movementHold !== undefined)
+							void runPromiseFn(
+								movementHold.releaseFx.pipe(
+									Effect.catchCause(reportRuntimeFailureFx),
+								),
+							);
 						return;
 					}
 					runSyncFn(cursorGrab.finishFx(actor));
@@ -119,18 +139,12 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 							sourceItem,
 						}),
 					);
-					let finalized = false;
 
 					const finalizeResultFn = (result: DropItemResult) => {
-						if (finalized || closed) return;
+						if (closed) return;
 						try {
 							if (result.kind === DropItemResultKind.Reject) onRejectedDropFn?.();
-						} catch (cause) {
-							game.reportCriticalFailureFn("game-presentation", cause);
-							return;
-						}
-						finalized = true;
-						try {
+							if (closed) return;
 							runSyncFn(dropPresentation.settleFx(drop.generation));
 							const retainedSource =
 								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
@@ -171,28 +185,27 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 						}
 					};
 
-					const failDropFn = (cause: unknown) => {
-						if (closed || finalized) return;
-						finalized = true;
-						runSyncFn(dropPresentation.settleFx(drop.generation));
-						const retainedSource =
-							actorStore.actors.get(sourceItem.id) === actor ? actor : null;
-						if (retainedSource !== null) {
-							retainedSource.dragging = false;
-							settleActorFn(retainedSource, onReturnSettledFn);
-						} else {
-							onReturnSettledFn();
+					const retireFailedDropFn = () => {
+						if (closed) return;
+						try {
+							runSyncFn(dropPresentation.settleFx(drop.generation));
+							const retainedSource =
+								actorStore.actors.get(sourceItem.id) === actor ? actor : null;
+							if (retainedSource !== null) {
+								retainedSource.dragging = false;
+								settleActorFn(retainedSource, onReturnSettledFn);
+							} else {
+								onReturnSettledFn();
+							}
+						} catch (cause) {
+							game.reportCriticalFailureFn("game-presentation", cause);
 						}
-						game.reportCriticalFailureFn("game-presentation", cause);
 					};
 
-					let submittedDrop: PromiseLike<DropItemResult | null>;
-					try {
-						if (closed) submittedDrop = Promise.resolve(null);
-						else if (movementHold === undefined) submittedDrop = onDropFn(drop.command);
-						else
-							submittedDrop = runPromiseFn(
-								Effect.gen(function* () {
+					const submissionFx =
+						movementHold === undefined
+							? runDropFx(drop.command)
+							: Effect.gen(function* () {
 									const hold = yield* movementHold.readyFx;
 									if (hold === null)
 										return {
@@ -200,27 +213,23 @@ export const createDropSubmissionFx = Effect.fn("createDropSubmissionFx")(functi
 											reason: "stale-source",
 											itemId: sourceItem.id,
 										} satisfies DropItemResult;
-									return yield* Effect.promise(() =>
-										// Waiting for a hold has not admitted the Game command yet.
-										closed
-											? Promise.resolve(null)
-											: Promise.resolve(
-													onDropFn({
-														...drop.command,
-														movementHoldId: hold.holdId,
-													}),
-												),
-									);
-								}).pipe(Effect.ensuring(movementHold.releaseFx)),
-							);
-					} catch (cause) {
-						submittedDrop = Promise.reject(cause);
-					}
-					void Promise.resolve(submittedDrop)
-						.then((result) => {
-							if (result !== null) finalizeResultFn(result);
-						})
-						.catch(failDropFn);
+									return yield* runDropFx({
+										...drop.command,
+										movementHoldId: hold.holdId,
+									});
+								}).pipe(
+									// Accepted work settles independently of the scene. Report its Cause before
+									// releasing the hold or touching presentation, which can fail separately.
+									Effect.ensuring(
+										movementHold.releaseFx.pipe(
+											Effect.tapCause(reportRuntimeFailureFx),
+										),
+									),
+								);
+					void runPromiseFn(submissionFx.pipe(Effect.exit)).then((exit) => {
+						if (Exit.isFailure(exit)) retireFailedDropFn();
+						else if (exit.value !== null) finalizeResultFn(exit.value);
+					});
 				}),
 		),
 		closeFx: Effect.sync(() => {

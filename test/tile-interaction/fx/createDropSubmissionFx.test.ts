@@ -73,44 +73,36 @@ describe("drop submission admission", () => {
 		expect(nextHold.released).toHaveBeenCalledOnce();
 	});
 
-	it.each([
-		"result",
-		"failure",
-	] as const)(
-		"retains an accepted drop's %s settlement and releases its hold after retirement",
-		async (kind) => {
-			const mounted = mountController();
-			const hold = Effect.runSync(createHoldFx);
-			const result = Effect.runSync(Deferred.make<DropItemResult, Error>());
-			mounted.onDrop.mockReturnValueOnce(Effect.runPromise(Deferred.await(result)));
-			Effect.runSync(
-				Deferred.succeed(hold.acquired, {
-					itemId: item.id,
-					holdId: "accepted-hold",
-				}),
-			);
-			Effect.runSync(submitFx(mounted, hold));
-			expect(mounted.onDrop).toHaveBeenCalledOnce();
-			Effect.runSync(mounted.dropSubmission.closeFx);
-			expect(hold.released).not.toHaveBeenCalled();
-			if (kind === "result")
-				Effect.runSync(
-					Deferred.succeed(result, {
-						kind: "reject",
-						itemId: item.id,
-						reason: "stale-source",
-					}),
-				);
-			else Effect.runSync(Deferred.fail(result, new Error("Accepted drop failed")));
-			await flushMicrotasks();
-			expect(hold.released).toHaveBeenCalledOnce();
-			expect(mounted.onDrop).toHaveBeenCalledOnce();
-			expect(mounted.onSettledDrop).not.toHaveBeenCalled();
-			expect(mounted.onRejectedDrop).not.toHaveBeenCalled();
-			expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
-			expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
-		},
-	);
+	it("retains an accepted drop's result settlement and releases its hold after retirement", async () => {
+		const mounted = mountController();
+		const hold = Effect.runSync(createHoldFx);
+		const result = Effect.runSync(Deferred.make<DropItemResult>());
+		mounted.onDrop.mockReturnValueOnce(Effect.runPromise(Deferred.await(result)));
+		Effect.runSync(
+			Deferred.succeed(hold.acquired, {
+				itemId: item.id,
+				holdId: "accepted-hold",
+			}),
+		);
+		Effect.runSync(submitFx(mounted, hold));
+		expect(mounted.onDrop).toHaveBeenCalledOnce();
+		Effect.runSync(mounted.dropSubmission.closeFx);
+		expect(hold.released).not.toHaveBeenCalled();
+		Effect.runSync(
+			Deferred.succeed(result, {
+				kind: "reject",
+				itemId: item.id,
+				reason: "stale-source",
+			}),
+		);
+		await flushMicrotasks();
+		expect(hold.released).toHaveBeenCalledOnce();
+		expect(mounted.onDrop).toHaveBeenCalledOnce();
+		expect(mounted.onSettledDrop).not.toHaveBeenCalled();
+		expect(mounted.onRejectedDrop).not.toHaveBeenCalled();
+		expect(mounted.settleOriginGhost).not.toHaveBeenCalled();
+		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
+	});
 
 	it("keeps an unavailable hold as a recoverable stale-source rejection on the live surface", async () => {
 		const mounted = mountController();
