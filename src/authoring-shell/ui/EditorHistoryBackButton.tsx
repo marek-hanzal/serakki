@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { ButtonLink, type ButtonLinkProps } from "~/ui/ui/Button";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import { useEditorHistoryBack } from "~/authoring-shell/ui/useEditorHistoryBack";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 
 const editorBackLinkClassName =
 	"min-h-0 shrink-0 border-0 bg-transparent p-1 shadow-none hover:border-transparent hover:bg-transparent active:bg-transparent";
@@ -29,10 +30,12 @@ export const EditorHistoryBackButton = <
 	};
 	Reflect.deleteProperty(linkProps, "onFallbackFn");
 	const historyBackFn = useEditorHistoryBack();
+	const navigation = useEditorShellNavigation();
 	return (
 		<ButtonLink<TRouter, TFrom, TTo, TMaskFrom, TMaskTo>
 			data-action="go back"
 			{...linkProps}
+			disabled={props.disabled || !navigation.enabled}
 			className={props.className ?? editorBackLinkClassName}
 			onClick={(event) => {
 				const handlesCurrentTabClick =

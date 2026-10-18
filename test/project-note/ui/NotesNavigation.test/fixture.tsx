@@ -37,6 +37,10 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrl: () => undefined,
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
+// This fixture owns Notes draft blocking; Back's Shell admission is covered by its lifecycle suite.
+vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
+	EditorHistoryBackButton: () => null,
+}));
 
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
