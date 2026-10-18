@@ -1,5 +1,5 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -158,32 +158,28 @@ describe("resource import staging ownership", () => {
 		expect(prepareVisualResourceFileFx).not.toHaveBeenCalled();
 	});
 
-	it("joins uncancellable native visual output before deleting its staging directory", async () => {
+	it("interrupts visual preparation before publication and removes its staging directory", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
-		let resumeFn: (() => void) | undefined;
+		const upsertResourceFilesFx = vi.fn(repository.upsertResourceFilesFx);
+		let stagingRoot: string | undefined;
+		let preparationInterrupted = false;
 		let startedFn: (() => void) | undefined;
 		const started = new Promise<void>((resolve) => {
 			startedFn = resolve;
 		});
 		vi.mocked(prepareVisualResourceFileFx).mockImplementationOnce(({ target }) =>
-			Effect.tryPromise({
-				try: async () => {
-					startedFn?.();
-					await new Promise<void>((resolve) => {
-						resumeFn = resolve;
-					});
-					await writeFile(target, createTestPngBytes());
-					return {
-						path: target,
-						size: 1,
-					};
-				},
-				catch: (cause) =>
-					new Error("native output failed", {
-						cause,
+			Effect.gen(function* () {
+				stagingRoot = dirname(target);
+				startedFn?.();
+				return yield* Effect.never;
+			}).pipe(
+				Effect.onInterrupt(() =>
+					Effect.sync(() => {
+						preparationInterrupted = true;
 					}),
-			}),
+				),
+			),
 		);
 		const fiber = Effect.runFork(
 			importEditorSelectedResourceFilesFx({
@@ -194,21 +190,25 @@ describe("resource import staging ownership", () => {
 					},
 				],
 				projectId: project.projectId,
-				repository,
+				repository: {
+					...repository,
+					upsertResourceFilesFx,
+				},
 				type: "artwork",
 			}),
 		);
 		await started;
-		let settled = false;
-		const interrupted = Effect.runPromise(Fiber.interrupt(fiber)).then(() => {
-			settled = true;
+		await Effect.runPromise(Fiber.interrupt(fiber));
+		expect(preparationInterrupted).toBe(true);
+		expect(upsertResourceFilesFx).not.toHaveBeenCalled();
+		expect(rm).toHaveBeenCalledExactlyOnceWith(stagingRoot, {
+			force: true,
+			recursive: true,
 		});
-		await new Promise<void>((resolve) => setTimeout(resolve, 0));
-		expect(settled).toBe(false);
-		expect(rm).not.toHaveBeenCalled();
-		resumeFn?.();
-		await interrupted;
-		expect(rm).toHaveBeenCalledOnce();
+		if (stagingRoot === undefined) throw new Error("Visual preparation did not own staging.");
+		await expect(nativeFs.access(stagingRoot)).rejects.toMatchObject({
+			code: "ENOENT",
+		});
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
 		);

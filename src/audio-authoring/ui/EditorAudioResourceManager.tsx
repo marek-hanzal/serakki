@@ -89,7 +89,7 @@ export const EditorAudioResourceManager = ({
 		.with(P.instanceOf(Error), (error) => error.message)
 		.otherwise((error) => String(error));
 	const importButton =
-		importCapability === undefined ? null : (
+		importCapability?.types.includes(controller.type) !== true ? null : (
 			<PrimaryButton
 				className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 				cursorIntent={controller.importPending ? "progress" : undefined}

@@ -2,6 +2,7 @@ import { Effect, Stream } from "effect";
 import * as Multipart from "effect/http/Multipart";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 
 /** Temporary uploads remain scoped through conversion and repository settlement. */
 export const withEditorResourceUploadsFx = <Value>({
@@ -41,6 +42,7 @@ export const withEditorResourceUploadsFx = <Value>({
 			const persisted = yield* Multipart.toPersisted(parts).pipe(
 				// Filename-bearing JSON is still a file; canonical resource admission decides its validity.
 				Effect.provideService(Multipart.FieldMimeTypes, []),
+				Effect.provideService(Multipart.MaxParts, ResourceImportLimit),
 			);
 			const files = persisted.files;
 			if (

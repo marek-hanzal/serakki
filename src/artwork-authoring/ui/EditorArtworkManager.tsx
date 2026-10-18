@@ -189,7 +189,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 					<input
 						ref={controller.filesInputRef}
 						type="file"
-						accept="image/*"
+						accept=".png,.webp,.avif"
 						multiple
 						className="hidden"
 						data-ui="EditorArtworkImportInput"

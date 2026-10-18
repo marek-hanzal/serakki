@@ -139,6 +139,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `audio-authoring` | Editor-only Music/SFX names and details, library import, lazy preview and canonical Ogg/Opus preparation | [`src/audio-authoring/ui/EditorAudioResourceManager.tsx`](src/audio-authoring/ui/EditorAudioResourceManager.tsx) |
 | `music-authoring` | Music random-playlist selection over shared audio authoring | [`src/music-authoring/ui/EditorMusicManager.tsx`](src/music-authoring/ui/EditorMusicManager.tsx) |
 | `sfx-authoring` | Sound-effects library and event assignment over shared audio authoring | [`src/sfx-authoring/ui/EditorSfxManager.tsx`](src/sfx-authoring/ui/EditorSfxManager.tsx) |
+| `image-processing` | Shared jSquash byte codecs, two-worker Effect RPC scopes and central hard cancellation for Node and browser | [`ImageProcessing`](src/image-processing/service/ImageProcessing.ts), [`worker lifecycle`](src/image-processing/fx/withImageProcessingFx.ts) |
 | `resource-authoring` | Shared typed Resource import orchestration | [`src/resource-authoring/fx/importEditorResourcesFx.ts`](src/resource-authoring/fx/importEditorResourcesFx.ts) |
 | `project-resource` | Host-selected versioned resource URL sessions and consumer leases | [`src/project-resource/service/ProjectResourceUrls.ts`](src/project-resource/service/ProjectResourceUrls.ts) |
 | `item-authoring` | Item forms, delete/rename policy and UI | [`src/item-authoring/ui/Detail.tsx`](src/item-authoring/ui/Detail.tsx) |

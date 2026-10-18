@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
+import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
@@ -54,12 +54,9 @@ it("imports a square ChatGPT image and commits a fresh resource", async () => {
 	);
 	if (saved === null) throw new Error("Imported Artwork is missing.");
 	expect(saved.path).toMatch(/\.avif$/u);
-	expect(
-		await sharp(await readFile(saved.path))
-			.ensureAlpha()
-			.raw()
-			.toBuffer(),
-	).toEqual(await sharp(bytes).ensureAlpha().raw().toBuffer());
+	expect((await readTestImage(saved.path)).bytes).toEqual(
+		(await readTestImage(bytes, "png")).bytes,
+	);
 	expect(imported.project.resources).toEqual(
 		expect.arrayContaining([
 			expect.objectContaining({
@@ -74,11 +71,10 @@ it("imports a square ChatGPT image and commits a fresh resource", async () => {
 it("imports remote AVIF and publishes its exact source bytes", async () => {
 	const repository = await harness.openRepository();
 	const project = await harness.createProject(repository);
-	const bytes = await sharp(createTestPngBytes())
-		.avif({
-			quality: 72,
-		})
-		.toBuffer();
+	const bytes = await createTestImage({
+		width: 1,
+		height: 1,
+	});
 	const imported = await Effect.runPromise(
 		importEditorRemoteArtworkFx({
 			input: {
@@ -141,12 +137,10 @@ it("rejects the import atomically if another Editor write lands during download"
 	const project = await harness.createProject(repository);
 	const bytes = Buffer.from(createTestPngBytes());
 	const concurrentPath = join(harness.temporaryDirectory, "concurrent.avif");
-	const concurrentBytes = await sharp(bytes)
-		.avif({
-			lossless: true,
-			chromaSubsampling: "4:4:4",
-		})
-		.toBuffer();
+	const concurrentBytes = await createTestImage({
+		width: 1,
+		height: 1,
+	});
 	await writeFile(concurrentPath, concurrentBytes);
 	await expect(
 		Effect.runPromise(

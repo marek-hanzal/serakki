@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "electron-vite";
+import { nodeImageAssetsPlugin } from "./src/application-build/plugin/nodeImageAssetsPlugin.ts";
 
 const sourceAlias = {
 	"~": fileURLToPath(new URL("./src", import.meta.url)),
@@ -10,6 +11,9 @@ const sourceAlias = {
 
 export default defineConfig({
 	main: {
+		plugins: [
+			nodeImageAssetsPlugin(),
+		],
 		resolve: {
 			alias: sourceAlias,
 		},
@@ -22,7 +26,8 @@ export default defineConfig({
 				external: [
 					/^@ngrok\/ngrok(?:$|-)/,
 					"fflate",
-					"sharp",
+					/^@jsquash\//,
+					"@resvg/resvg-wasm",
 				],
 				input: {
 					index: resolve("electron/main/index.ts"),

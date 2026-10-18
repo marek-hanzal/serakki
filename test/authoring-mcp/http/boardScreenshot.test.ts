@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import sharp from "sharp";
+import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
@@ -12,36 +12,28 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 it("pairs Board screenshots with command IDs and serves their PNG bytes only for the open project", async () => {
-	const firstPng = await sharp({
-		create: {
-			width: 64,
-			height: 32,
-			channels: 4,
-			background: {
-				r: 210,
-				g: 30,
-				b: 120,
-				alpha: 0.5,
-			},
-		},
-	})
-		.png()
-		.toBuffer();
-	const secondPng = await sharp({
-		create: {
-			width: 32,
-			height: 64,
-			channels: 4,
-			background: {
-				r: 40,
-				g: 200,
-				b: 100,
-				alpha: 0.25,
-			},
-		},
-	})
-		.png()
-		.toBuffer();
+	const firstPng = await createTestImage({
+		width: 64,
+		height: 32,
+		format: "png",
+		color: [
+			210,
+			30,
+			120,
+			128,
+		],
+	});
+	const secondPng = await createTestImage({
+		width: 32,
+		height: 64,
+		format: "png",
+		color: [
+			40,
+			200,
+			100,
+			64,
+		],
+	});
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
 		undefined,

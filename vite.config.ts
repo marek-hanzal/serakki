@@ -22,6 +22,9 @@ export default defineConfig({
 		host: "127.0.0.1",
 	},
 	publicDir: publicRoot,
+	worker: {
+		format: "es",
+	},
 	define: {
 		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
 		__WEBSITE_PLAYGROUND__: readFileSync(

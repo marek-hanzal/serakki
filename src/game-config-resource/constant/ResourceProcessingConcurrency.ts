@@ -1,2 +1,2 @@
-/** Native visual codecs have their own threads; bound independent delivery work as well. */
-export const ResourceProcessingConcurrency = 4;
+/** Bound delivery work to the shared image pool's two independent workers. */
+export const ResourceProcessingConcurrency = 2;

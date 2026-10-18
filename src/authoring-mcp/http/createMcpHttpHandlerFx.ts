@@ -378,7 +378,12 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			activeArtworkPreviews += 1;
 			void (async () => {
 				try {
-					const image = await runPromiseFn(
+					const image = await runPromiseFn<
+						{
+							readonly bytes: Buffer;
+						},
+						unknown
+					>(
 						imageRequest.kind === "preview"
 							? readArtworkPreviewFx({
 									repository: editor.repository,

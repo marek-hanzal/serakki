@@ -94,7 +94,7 @@ jobs:
         if: matrix.command == 'check' && steps.website-media.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: game/serakki-web/.serakki-cache/artwork
+          path: game/serakki-web/.serakki-cache/artwork-jsquash
           key: ${{ steps.website-media.outputs.cache-primary-key }}
 
   tests:

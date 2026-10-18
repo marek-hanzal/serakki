@@ -1,8 +1,8 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { createTestImage, readTestImage, squareWebp } from "~test/image-processing/testImage";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
@@ -19,24 +19,58 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("explicit Editor file import", () => {
+	it("rejects 65 selected files before reading the project or admitting any file", async () => {
+		const repository = await harness.openRepository();
+		const readProjectFx = vi.fn(() =>
+			Effect.die("Oversized selection must not read the project."),
+		);
+		const upsertResourceFilesFx = vi.fn(() =>
+			Effect.die("Oversized selection must not publish files."),
+		);
+		await expect(
+			Effect.runPromise(
+				importEditorSelectedResourceFilesFx({
+					files: Array.from(
+						{
+							length: 65,
+						},
+						(_, index) => ({
+							name: `${index}.png`,
+							path: join(
+								harness.temporaryDirectory,
+								"does-not-exist",
+								`${index}.png`,
+							),
+						}),
+					),
+					projectId: "unread-project",
+					repository: {
+						...repository,
+						readProjectFx,
+						upsertResourceFilesFx,
+					},
+					type: "image",
+				}),
+			),
+		).rejects.toThrow(/64/u);
+		expect(readProjectFx).not.toHaveBeenCalled();
+		expect(upsertResourceFilesFx).not.toHaveBeenCalled();
+	});
+
 	it("imports a rectangular PNG into Images without changing its dimensions or decoded pixels", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
-		const bytes = await sharp({
-			create: {
-				width: 12,
-				height: 8,
-				channels: 4,
-				background: {
-					r: 240,
-					g: 100,
-					b: 180,
-					alpha: 0.5,
-				},
-			},
-		})
-			.png()
-			.toBuffer();
+		const bytes = await createTestImage({
+			width: 12,
+			height: 8,
+			format: "png",
+			color: [
+				240,
+				100,
+				180,
+				128,
+			],
+		});
 		const source = join(harness.temporaryDirectory, "mini-hero.png");
 		await writeFile(source, bytes);
 		const imported = await Effect.runPromise(
@@ -59,14 +93,12 @@ describe("explicit Editor file import", () => {
 		expect(resource?.type).toBe("image");
 		await Effect.runPromise(repository.awaitIdleFx);
 		const stored = await readFile(join(root, "image", `${resource?.uid}.avif`));
-		expect(await sharp(stored).metadata()).toMatchObject({
-			format: "heif",
-			compression: "av1",
+		expect(await readTestImage(stored)).toMatchObject({
 			width: 12,
 			height: 8,
 		});
-		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
-			await sharp(bytes).ensureAlpha().raw().toBuffer(),
+		expect((await readTestImage(stored)).bytes).toEqual(
+			(await readTestImage(bytes, "png")).bytes,
 		);
 		const snapshot = ProjectSchema.parse(
 			JSON.parse(await readFile(join(root, "project.json"), "utf8")),
@@ -119,8 +151,8 @@ describe("explicit Editor file import", () => {
 		for (const { uid, title } of imported.resources) {
 			expect(title).toBe("Little Gem");
 			const stored = await readFile(join(root, "artwork", `${uid}.avif`));
-			expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(
-				await sharp(bytes).ensureAlpha().raw().toBuffer(),
+			expect((await readTestImage(stored)).bytes).toEqual(
+				(await readTestImage(bytes, "png")).bytes,
 			);
 			expect(snapshot.resources).toContainEqual({
 				uid,
@@ -150,18 +182,7 @@ describe("explicit Editor file import", () => {
 			40,
 			64,
 		]);
-		const bytes = await sharp(pixels, {
-			raw: {
-				width: 2,
-				height: 2,
-				channels: 4,
-			},
-		})
-			.webp({
-				lossless: true,
-				exact: true,
-			})
-			.toBuffer();
+		const bytes = squareWebp;
 		const source = join(harness.temporaryDirectory, "gem.webp");
 		await writeFile(source, bytes);
 		const imported = await Effect.runPromise(
@@ -181,11 +202,11 @@ describe("explicit Editor file import", () => {
 		if (root === null) throw new Error("Missing project root.");
 		await Effect.runPromise(repository.awaitIdleFx);
 		const stored = await readFile(join(root, "artwork", `${imported.resources[0]?.uid}.avif`));
-		expect(await sharp(stored).metadata()).toMatchObject({
-			format: "heif",
-			compression: "av1",
+		expect(await readTestImage(stored)).toMatchObject({
+			width: 2,
+			height: 2,
 		});
-		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(pixels);
+		expect((await readTestImage(stored)).bytes).toEqual(pixels);
 		expect(await readFile(source)).toEqual(bytes);
 	});
 });

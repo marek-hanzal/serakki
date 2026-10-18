@@ -23,6 +23,12 @@ export const createTestEditorResourceFilesFx = Effect.fn("createTestEditorResour
 		},
 	) =>
 		Effect.succeed<EditorResourceFilesService>({
+			types: [
+				"artwork",
+				"image",
+				"music",
+				"sfx",
+			],
 			importResourcesFx: (props) =>
 				invokeProjectTransportFx({
 					callFn: () => {

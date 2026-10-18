@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
+import { createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { afterEach, expect, it } from "vitest";
 
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
@@ -35,24 +35,17 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 		}),
 	);
 	const source = join(directory, "large.avif");
-	const sourceBytes = await sharp({
-		create: {
-			width: 1200,
-			height: 1200,
-			channels: 4,
-			background: {
-				r: 120,
-				g: 40,
-				b: 80,
-				alpha: 0.5,
-			},
-		},
-	})
-		.avif({
-			lossless: true,
-			chromaSubsampling: "4:4:4",
-		})
-		.toBuffer();
+	const sourceBytes = await createTestImage({
+		width: 1200,
+		height: 1200,
+		format: "avif",
+		color: [
+			120,
+			40,
+			80,
+			128,
+		],
+	});
 	await writeFile(source, sourceBytes);
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({
@@ -91,11 +84,9 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 		throw new Error("Expected both MCP image bytes and a preview URL.");
 	expect(image.mimeType).toBe("image/png");
 	const bytes = Buffer.from(image.data, "base64");
-	expect(await sharp(bytes).metadata()).toMatchObject({
-		format: "png",
+	expect(await readTestImage(bytes, "png")).toMatchObject({
 		width: 512,
 		height: 512,
-		channels: 4,
 	});
 	const url = text.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (url === undefined) throw new Error("Expected a browser-download URL.");
@@ -126,13 +117,11 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 	if (atlasImage?.type !== "image" || atlasText?.type !== "text")
 		throw new Error("Expected MCP atlas bytes and a download URL.");
 	const atlasBytes = Buffer.from(atlasImage.data, "base64");
-	expect(await sharp(atlasBytes).metadata()).toMatchObject({
-		format: "png",
+	expect(await readTestImage(atlasBytes, "png")).toMatchObject({
 		width: 520,
 		height: 256,
-		channels: 4,
 	});
-	const atlasPixels = await sharp(atlasBytes).ensureAlpha().raw().toBuffer();
+	const atlasPixels = (await readTestImage(atlasBytes, "png")).bytes;
 	const alphaAt = (x: number, y: number) => atlasPixels[(y * 520 + x) * 4 + 3]!;
 	expect(alphaAt(260, 120)).toBe(0); // Transparent gap between the cells.
 	expect(alphaAt(1, 120)).toBeGreaterThan(0); // Visible cell outline.
@@ -195,24 +184,17 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 		}),
 	);
 	const otherSource = join(directory, "other.avif");
-	const otherBytes = await sharp({
-		create: {
-			width: 64,
-			height: 64,
-			channels: 4,
-			background: {
-				r: 20,
-				g: 180,
-				b: 40,
-				alpha: 1,
-			},
-		},
-	})
-		.avif({
-			lossless: true,
-			chromaSubsampling: "4:4:4",
-		})
-		.toBuffer();
+	const otherBytes = await createTestImage({
+		width: 64,
+		height: 64,
+		format: "avif",
+		color: [
+			20,
+			180,
+			40,
+			255,
+		],
+	});
 	await writeFile(otherSource, otherBytes);
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({

@@ -2,7 +2,9 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { vi } from "vitest";
-import sharp from "sharp";
+import { createTestImage, readTestImage } from "~test/image-processing/testImage";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { buildGameDirectoryFx } from "~/game-build/fx/buildGameDirectoryFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
@@ -67,18 +69,17 @@ describe("directory game build", () => {
 				expect(yield* fs.exists(path.join(result.build, "unused-theme.ogg"))).toBe(false);
 				expect(
 					yield* Effect.promise(() =>
-						sharp(path.join(result.build, "item-water.avif")).metadata(),
+						readTestImage(path.join(result.build, "item-water.avif")),
 					),
 				).toMatchObject({
 					width: 512,
 					height: 512,
-					hasAlpha: true,
 				});
 			}).pipe(Effect.provide(NodeServices.layer)),
 	);
 
 	it.effect(
-		"encodes duplicate source bytes once, skips metadata and encoding on warm builds, and only reencodes changed content",
+		"encodes duplicate source bytes once, skips the codec on warm builds, and only reencodes changed content",
 		() =>
 			Effect.gen(function* () {
 				const fs = yield* FileSystem.FileSystem;
@@ -96,62 +97,51 @@ describe("directory game build", () => {
 					title: "Duplicate",
 				});
 				yield* fs.writeFileString(projectPath, JSON.stringify(project));
-				const encodeFn = vi.spyOn(sharp.prototype, "toBuffer");
-				const metadataFn = vi.spyOn(sharp.prototype, "metadata");
-				try {
-					const initial = yield* buildGameDirectoryFx({
-						input,
-					});
-					yield* fs.makeDirectory(path.join(initial.build, "obsolete", "nested"), {
-						recursive: true,
-					});
-					yield* fs.writeFileString(
-						path.join(initial.build, "obsolete", "nested", "stale.json"),
-						"stale output",
-					);
-					expect(encodeFn).toHaveBeenCalledTimes(1);
-					expect(metadataFn).toHaveBeenCalledTimes(1);
-					const writtenAt = (yield* fs.stat(path.join(initial.build, "item-water.avif")))
-						.mtime;
-					const warm = yield* buildGameDirectoryFx({
-						input,
-					});
-					expect(yield* fs.exists(path.join(warm.build, "obsolete"))).toBe(false);
-					expect(warm.contentHash).toBe(initial.contentHash);
-					expect(encodeFn).toHaveBeenCalledTimes(1);
-					expect(metadataFn).toHaveBeenCalledTimes(1);
-					expect(
-						(yield* fs.stat(path.join(warm.build, "item-water.avif"))).mtime,
-					).toEqual(writtenAt);
-					const changed = yield* Effect.promise(() =>
-						sharp({
-							create: {
-								width: 520,
-								height: 520,
-								channels: 4,
-								background: "blue",
-							},
-						})
-							.avif({
-								lossless: true,
-								effort: 0,
-							})
-							.toBuffer(),
-					);
-					encodeFn.mockClear();
-					metadataFn.mockClear();
-					yield* fs.writeFile(source, changed);
-					const updated = yield* buildGameDirectoryFx({
-						input,
-					});
-					expect(encodeFn).toHaveBeenCalledTimes(1);
-					expect(metadataFn).toHaveBeenCalledTimes(1);
-					expect(updated.contentHash).not.toBe(initial.contentHash);
-				} finally {
-					encodeFn.mockRestore();
-					metadataFn.mockRestore();
-				}
-			}).pipe(Effect.provide(NodeServices.layer)),
+				const processing = yield* ImageProcessing;
+				const processFx = vi.fn(processing.processFx);
+				const buildFx = buildGameDirectoryFx({
+					input,
+				}).pipe(
+					Effect.provideService(ImageProcessing, {
+						processFx,
+					}),
+				);
+				const initial = yield* buildFx;
+				yield* fs.makeDirectory(path.join(initial.build, "obsolete", "nested"), {
+					recursive: true,
+				});
+				yield* fs.writeFileString(
+					path.join(initial.build, "obsolete", "nested", "stale.json"),
+					"stale output",
+				);
+				expect(processFx).toHaveBeenCalledTimes(2);
+				const writtenAt = (yield* fs.stat(path.join(initial.build, "item-water.avif")))
+					.mtime;
+				const warm = yield* buildFx;
+				expect(yield* fs.exists(path.join(warm.build, "obsolete"))).toBe(false);
+				expect(warm.contentHash).toBe(initial.contentHash);
+				expect(processFx).toHaveBeenCalledTimes(2);
+				expect((yield* fs.stat(path.join(warm.build, "item-water.avif"))).mtime).toEqual(
+					writtenAt,
+				);
+				const changed = yield* Effect.promise(() =>
+					createTestImage({
+						width: 520,
+						height: 520,
+						color: [
+							0,
+							0,
+							255,
+							255,
+						],
+					}),
+				);
+				processFx.mockClear();
+				yield* fs.writeFile(source, changed);
+				const updated = yield* buildFx;
+				expect(processFx).toHaveBeenCalledTimes(2);
+				expect(updated.contentHash).not.toBe(initial.contentHash);
+			}).pipe(withNodeImageProcessingFx, Effect.provide(NodeServices.layer)),
 	);
 
 	it.effect(

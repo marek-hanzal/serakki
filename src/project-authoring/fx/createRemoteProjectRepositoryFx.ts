@@ -18,7 +18,9 @@ import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSys
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 
 export namespace createRemoteProjectRepositoryFx {
-	export interface Repository extends ProjectRepositoryService {
+	export interface Repository
+		extends ProjectRepositoryService,
+			Pick<createMemoryProjectRepositoryFx.Repository, "upsertResourceSourcesFx"> {
 		readonly refreshProjectFx: (
 			projectId: string,
 		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError>;
@@ -222,6 +224,8 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 				core.awaitIdleFx.pipe(Effect.andThen(autosave.awaitIdleFx)),
 			),
 			closeFx: autosave.closeFx,
+			upsertResourceSourcesFx: (props) =>
+				mutateFx("upsert-resource", props.projectId, core.upsertResourceSourcesFx(props)),
 			readPersistenceStatusFx: autosave.readStatusFx,
 			readResourcesFn: core.readResourcesFn,
 			readProjectFx: (projectId) => runFx("read-project", ensureFx(projectId)),

@@ -17,8 +17,9 @@ export namespace EditorResourceFiles {
 	}
 }
 
-/** Selected source files cross the backend boundary through ordinary uploads. */
+/** Host-selected preparation admits source files through the canonical project repository. */
 export interface EditorResourceFilesService {
+	readonly types: readonly ResourceTypeSchema.Type[];
 	readonly replaceResourceFx?: (props: {
 		readonly expectedRevision: number;
 		readonly projectId: string;

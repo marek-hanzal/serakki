@@ -2,12 +2,10 @@ appId: dev.marekhanzal.serakki
 productName: Serakki
 asar: true
 asarUnpack:
-  - node_modules/@img/**/*
   - node_modules/@ngrok/ngrok-darwin-arm64/**/*.node
   - node_modules/@ngrok/ngrok-linux-arm64-gnu/**/*.node
   - node_modules/@ngrok/ngrok-linux-x64-gnu/**/*.node
   - node_modules/@ngrok/ngrok-win32-x64-msvc/**/*.node
-  - node_modules/sharp/**/*
 npmRebuild: true
 beforeBuild: ./electron/builder/beforeBuild.mjs
 electronLanguages:
@@ -32,24 +30,20 @@ files:
       - ngrok-linux-arm64-gnu/**/*
       - ngrok-linux-x64-gnu/**/*
       - ngrok-win32-x64-msvc/**/*
-  - from: node_modules/@img
-    to: node_modules/@img
-    filter:
-      - '**/*'
-  - from: node_modules/detect-libc
-    to: node_modules/detect-libc
-    filter:
-      - '**/*'
   - from: node_modules/fflate
     to: node_modules/fflate
     filter:
       - '**/*'
-  - from: node_modules/sharp
-    to: node_modules/sharp
+  - from: node_modules/@jsquash
+    to: node_modules/@jsquash
     filter:
       - '**/*'
-  - from: node_modules/sharp/node_modules/semver
-    to: node_modules/sharp/node_modules/semver
+  - from: node_modules/wasm-feature-detect
+    to: node_modules/wasm-feature-detect
+    filter:
+      - '**/*'
+  - from: node_modules/@resvg/resvg-wasm
+    to: node_modules/@resvg/resvg-wasm
     filter:
       - '**/*'
   - from: .out/desktop/build

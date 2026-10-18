@@ -10,6 +10,7 @@ import { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcp
 import { handleMcpRequestFn } from "~/authoring-mcp/server/handleMcpRequestFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
+import { createTestImage } from "~test/image-processing/testImage";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -63,9 +64,13 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 			resources: [],
 		}),
 	);
-	const source = join(root, "tree.png");
+	const source = join(root, "tree.avif");
 	const png = Buffer.from(createTestPngBytes());
-	await writeFile(source, png);
+	const artwork = await createTestImage({
+		width: 1,
+		height: 1,
+	});
+	await writeFile(source, artwork);
 	const artworkId = "tree & crystal";
 	await Effect.runPromise(
 		repository.upsertResourceFilesFx({
@@ -76,7 +81,7 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 					title: "Tree",
 					type: "artwork",
 					path: source,
-					size: png.length,
+					size: artwork.length,
 				},
 			],
 		}),

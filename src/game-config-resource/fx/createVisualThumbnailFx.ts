@@ -1,22 +1,28 @@
+import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
-import sharp from "sharp";
+
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 
 /** Produces a bounded catalog preview without transporting the authored resource body. */
-export const createVisualThumbnailFx = Effect.fn("createVisualThumbnailFx")(
-	(source: Uint8Array | string) =>
-		Effect.tryPromise({
-			try: async () => {
-				const thumbnail = await sharp(source)
-					.resize({
-						width: 256,
-						height: 256,
-						fit: "inside",
-						withoutEnlargement: true,
-					})
-					.png()
-					.toBuffer();
-				return `data:image/png;base64,${thumbnail.toString("base64")}`;
-			},
-			catch: (cause) => cause,
-		}),
-);
+export const createVisualThumbnailFx = Effect.fn("createVisualThumbnailFx")(function* (
+	source: Uint8Array | string,
+) {
+	const bytes =
+		typeof source === "string"
+			? yield* Effect.tryPromise({
+					try: () => readFile(source),
+					catch: (cause) => cause,
+				})
+			: source;
+	const processing = yield* ImageProcessing;
+	const thumbnail = yield* processing.processFx({
+		bytes,
+		format: "avif",
+		output: "png",
+		width: 256,
+		height: 256,
+		fit: "inside",
+	});
+	return `data:image/png;base64,${Buffer.from(thumbnail.bytes).toString("base64")}`;
+}, withNodeImageProcessingFx);

@@ -173,7 +173,7 @@ jobs:
         if: steps.artwork.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: game/${{ matrix.game.project }}/.serakki-cache/artwork
+          path: game/${{ matrix.game.project }}/.serakki-cache/artwork-jsquash
           key: ${{ steps.artwork.outputs.cache-primary-key }}
       - name: Archive the canonical game directory
         run: |

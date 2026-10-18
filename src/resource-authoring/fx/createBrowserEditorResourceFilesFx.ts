@@ -1,0 +1,125 @@
+import { createId } from "@paralleldrive/cuid2";
+import { Effect } from "effect";
+import { prepareVisualResourceFx } from "~/game-config-resource/fx/prepareVisualResourceFx";
+import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import type { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
+import { readResourceImportTitleFn } from "~/resource-authoring/fn/readResourceImportTitleFn";
+import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
+
+const errorFn = (operation: "upsert-resource" | "replace-resource", cause: unknown) =>
+	cause instanceof ProjectRepositoryError
+		? cause
+		: new ProjectRepositoryError({
+				operation,
+				message: cause instanceof Error ? cause.message : "Image import failed.",
+				cause,
+			});
+
+/** Browser imports enter the canonical repository as bytes; its existing autosave owns S3 persistence. */
+export const createBrowserEditorResourceFilesFx = Effect.fn("createBrowserEditorResourceFilesFx")(
+	function* (
+		repository: Pick<
+			createRemoteProjectRepositoryFx.Repository,
+			"readProjectFx" | "upsertResourceSourcesFx"
+		>,
+	) {
+		const prepareFx = (file: File, uid: string, type: "artwork" | "image", title: string) =>
+			Effect.gen(function* () {
+				const input = yield* Effect.tryPromise(() => file.arrayBuffer());
+				const bytes = yield* prepareVisualResourceFx({
+					bytes: new Uint8Array(input),
+					name: file.name,
+					uid,
+					type,
+				});
+				return {
+					resource: {
+						uid,
+						type,
+						title,
+						size: bytes.byteLength,
+						version: "pending",
+					},
+					source: {
+						resource: {
+							uid,
+							type,
+							bytes,
+						},
+					},
+				};
+			});
+		return {
+			types: [
+				"artwork",
+				"image",
+			],
+			importResourcesFx: (props) =>
+				Effect.gen(function* () {
+					if (props.files.length === 0 || props.files.length > ResourceImportLimit)
+						return yield* Effect.fail(
+							new Error(
+								`Select between 1 and ${ResourceImportLimit} files to import.`,
+							),
+						);
+					const type = props.type;
+					if (type !== "artwork" && type !== "image")
+						return yield* Effect.fail(
+							new Error("Browser imports support Artwork and Images."),
+						);
+					const project = yield* repository.readProjectFx(props.projectId);
+					if (project === null)
+						return yield* Effect.fail(
+							new Error(`Editor project ${props.projectId} does not exist.`),
+						);
+					const resources = yield* Effect.forEach(
+						props.files,
+						(file) =>
+							prepareFx(file, createId(), type, readResourceImportTitleFn(file.name)),
+						{
+							concurrency: 2,
+						},
+					).pipe(withBrowserImageProcessingFx);
+					const saved = yield* repository
+						.upsertResourceSourcesFx({
+							projectId: props.projectId,
+							expectedRevision: project.revision,
+							resources,
+						})
+						.pipe(Effect.uninterruptible);
+					return {
+						project: saved,
+						resourceUids: resources.map(({ resource }) => resource.uid),
+					};
+				}).pipe(Effect.mapError((cause) => errorFn("upsert-resource", cause))),
+			replaceResourceFx: (props) =>
+				Effect.gen(function* () {
+					const project = yield* repository.readProjectFx(props.projectId);
+					const existing = project?.resources.find(
+						({ uid }) => uid === props.resourceUid,
+					);
+					if (existing?.type !== props.type)
+						return yield* Effect.fail(
+							new Error(`Resource ${props.resourceUid} does not exist.`),
+						);
+					const resource = yield* prepareFx(
+						props.file,
+						props.resourceUid,
+						props.type,
+						props.title,
+					).pipe(withBrowserImageProcessingFx);
+					return yield* repository
+						.upsertResourceSourcesFx({
+							projectId: props.projectId,
+							expectedRevision: props.expectedRevision,
+							resources: [
+								resource,
+							],
+						})
+						.pipe(Effect.uninterruptible);
+				}).pipe(Effect.mapError((cause) => errorFn("replace-resource", cause))),
+		} satisfies EditorResourceFilesService;
+	},
+);

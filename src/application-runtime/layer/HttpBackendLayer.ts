@@ -11,6 +11,7 @@ import { createHttpEditorProjectDirectoriesFx } from "~/project-authoring/fx/cre
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { createHttpEditorBuildRepositoryFx } from "~/editor-build/fx/createHttpEditorBuildRepositoryFx";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { createBrowserEditorResourceFilesFx } from "~/resource-authoring/fx/createBrowserEditorResourceFilesFx";
 import { createHttpEditorResourceFilesFx } from "~/resource-authoring/fx/createHttpEditorResourceFilesFx";
 import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { createHttpEditorResourceOptimizationFx } from "~/resource-authoring/fx/createHttpEditorResourceOptimizationFx";
@@ -84,6 +85,10 @@ export const HttpBackendLayer = Layer.unwrap(
 							});
 							return Layer.mergeAll(
 								Layer.succeed(ProjectRepository, repository),
+								Layer.effect(
+									EditorResourceFiles,
+									createBrowserEditorResourceFilesFx(repository),
+								),
 								Layer.succeed(ProjectResourceUrls, urls),
 								Layer.succeed(EditorProjectHost, {
 									readServiceStatusFx: connection.readyFx.pipe(

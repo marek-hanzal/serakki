@@ -1,9 +1,13 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
+import { nodeImageAssetsPlugin } from "../plugin/nodeImageAssetsPlugin.ts";
 import { StandaloneNodeViteConfig } from "./StandaloneNodeViteConfig.ts";
 
 export default defineConfig({
 	...StandaloneNodeViteConfig,
+	plugins: [
+		nodeImageAssetsPlugin(),
+	],
 	resolve: {
 		alias: {
 			...StandaloneNodeViteConfig.resolve.alias,
@@ -17,8 +21,13 @@ export default defineConfig({
 		minify: true,
 		rolldownOptions: {
 			...StandaloneNodeViteConfig.build.rolldownOptions,
+			output: {
+				...StandaloneNodeViteConfig.build.rolldownOptions.output,
+				codeSplitting: true,
+			},
 			external: [
-				"sharp",
+				/^@jsquash\//,
+				"@resvg/resvg-wasm",
 				"fflate",
 			],
 		},

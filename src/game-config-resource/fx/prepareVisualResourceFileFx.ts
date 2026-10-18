@@ -1,7 +1,8 @@
-import { stat } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { extname } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { prepareVisualResourceFx } from "./prepareVisualResourceFx";
 
 export namespace prepareVisualResourceFileFx {
 	export interface Props {
@@ -12,59 +13,42 @@ export namespace prepareVisualResourceFileFx {
 	}
 }
 
-/** Only Artwork shape is checked; AVIF filenames retain their source bytes. */
-export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileFx")(function* ({
-	source,
-	target,
-	uid,
-	type,
-}: prepareVisualResourceFileFx.Props) {
-	if (type === "artwork") {
-		yield* Effect.tryPromise({
-			try: async () => {
-				const { width, height } = await sharp(source, {
-					limitInputPixels: false,
-				}).metadata();
-				if (width !== height) throw new Error(`Artwork ${uid} must be square.`);
-			},
-			catch: (cause) =>
-				new Error(`Artwork ${uid} could not be prepared.`, {
-					cause,
-				}),
+/** Filesystem staging surrounds the same byte pipeline used in browser Studio. */
+export const prepareVisualResourceFileFx = Effect.fn("prepareVisualResourceFileFx")(
+	function* ({ source, target, uid, type }: prepareVisualResourceFileFx.Props) {
+		if (type === "image" && extname(source).toLowerCase() === ".avif")
+			return {
+				path: source,
+				size: (yield* Effect.tryPromise(() => stat(source))).size,
+			};
+		// Upload cleanup owns the input path; finish its native read before that scope can remove it.
+		const input = yield* Effect.tryPromise(() => readFile(source)).pipe(Effect.uninterruptible);
+		const bytes = yield* prepareVisualResourceFx({
+			bytes: input,
+			name: source,
+			uid,
+			type,
 		});
-	}
-	if (extname(source).toLowerCase() === ".avif") {
-		const size = yield* Effect.tryPromise({
-			try: async () => (await stat(source)).size,
-			catch: (cause) =>
-				new Error(`Resource ${uid} could not be read.`, {
-					cause,
-				}),
-		});
+		if (bytes === input)
+			return {
+				path: source,
+				size: input.byteLength,
+			};
+		// Join the short filesystem write before its staging owner removes the directory.
+		yield* Effect.tryPromise(() => writeFile(target, bytes)).pipe(Effect.uninterruptible);
 		return {
-			path: source,
-			size,
+			path: target,
+			size: bytes.byteLength,
 		};
-	}
-	const result = yield* Effect.tryPromise({
-		try: () =>
-			sharp(source, {
-				limitInputPixels: false,
-			})
-				.avif({
-					lossless: true,
-					chromaSubsampling: "4:4:4",
-					bitdepth: 8,
-					effort: 4,
-				})
-				.toFile(target),
-		catch: (cause) =>
-			new Error(`Resource ${uid} could not be converted to lossless AVIF.`, {
-				cause,
-			}),
-	});
-	return {
-		path: target,
-		size: result.size,
-	};
-});
+	},
+	withNodeImageProcessingFx,
+	Effect.mapError(
+		(cause) =>
+			new Error(
+				cause instanceof Error ? cause.message : "Visual resource could not be prepared.",
+				{
+					cause,
+				},
+			),
+	),
+);

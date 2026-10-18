@@ -5,6 +5,7 @@ import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProj
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 
 export namespace importEditorResourcesFx {
 	export interface Props {
@@ -18,6 +19,13 @@ export namespace importEditorResourcesFx {
 export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(function* (
 	props: importEditorResourcesFx.Props,
 ) {
+	if (props.files.length > ResourceImportLimit)
+		return yield* Effect.fail(
+			new ProjectRepositoryError({
+				operation: "upsert-resource",
+				message: `Select at most ${ResourceImportLimit} files to import.`,
+			}),
+		);
 	const admission = yield* ProjectWriteAdmission;
 	return yield* admission.admitWriteFx(
 		"upsert-resource",

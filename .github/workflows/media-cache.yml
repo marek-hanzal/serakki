@@ -87,6 +87,7 @@ jobs:
           import { ArtworkLimits } from "./src/game-config-resource/constant/ArtworkLimits.ts";
           import { ResourceProcessingConcurrency } from "./src/game-config-resource/constant/ResourceProcessingConcurrency.ts";
           import { createArtworkCacheFn } from "./src/game-config-resource/fn/createArtworkCacheFn.ts";
+          import { withNodeImageProcessingFx } from "./src/image-processing/fx/withNodeImageProcessingFx.ts";
           import { prepareGameArtworkFx } from "./src/game-config-resource/fx/prepareGameArtworkFx.ts";
 
           const project = resolve(process.env.SERAKKI_ARTWORK_CACHE_PROJECT);
@@ -100,9 +101,9 @@ jobs:
               source: join(directory, file.name),
               width: ArtworkLimits.packedMaxDimension,
               cache,
-            }).pipe(Effect.uninterruptible),
+            }),
             { concurrency: ResourceProcessingConcurrency },
-          ));
+          ).pipe(withNodeImageProcessingFx));
           const hits = prepared.filter((resource) => resource.cacheHit).length;
           const conversions = prepared.filter((resource) => resource.resized && !resource.cacheHit).length;
           console.log(`Artwork resize cache: ${hits} hits, ${conversions} conversions, ${prepared.length - hits - conversions} unchanged sources.`);
@@ -111,5 +112,5 @@ jobs:
         if: steps.artwork.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: game/${{ matrix.project }}/.serakki-cache/artwork
+          path: game/${{ matrix.project }}/.serakki-cache/artwork-jsquash
           key: ${{ steps.artwork.outputs.cache-primary-key }}

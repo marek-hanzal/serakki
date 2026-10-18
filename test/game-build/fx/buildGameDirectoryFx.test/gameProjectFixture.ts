@@ -1,5 +1,5 @@
 import { Effect, FileSystem, Path } from "effect";
-import sharp from "sharp";
+import { createTestImage } from "~test/image-processing/testImage";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { writeTestGameProjectFx } from "~test/game-directory-support/fx/writeTestGameProjectFx";
@@ -66,34 +66,28 @@ export const writeGameProjectFixtureFx = Effect.fn("writeGameProjectFixtureFx")(
 	});
 	yield* writeTestGameProjectFx(input, config, config.meta.id, "2.3");
 	const artwork = yield* Effect.promise(() =>
-		sharp({
-			create: {
-				width: 520,
-				height: 520,
-				channels: 4,
-				background: "#e6502880",
-			},
-		})
-			.avif({
-				lossless: true,
-				effort: 0,
-			})
-			.toBuffer(),
+		createTestImage({
+			width: 520,
+			height: 520,
+			color: [
+				230,
+				80,
+				40,
+				128,
+			],
+		}),
 	);
 	const image = yield* Effect.promise(() =>
-		sharp({
-			create: {
-				width: 16,
-				height: 8,
-				channels: 4,
-				background: "#e6502880",
-			},
-		})
-			.avif({
-				lossless: true,
-				effort: 0,
-			})
-			.toBuffer(),
+		createTestImage({
+			width: 16,
+			height: 8,
+			color: [
+				230,
+				80,
+				40,
+				128,
+			],
+		}),
 	);
 	yield* fileSystem.writeFile(path.join(input, "artwork", "item-water.avif"), artwork);
 	yield* fileSystem.writeFile(path.join(input, "image", "hero.avif"), image);

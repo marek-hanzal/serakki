@@ -2,10 +2,11 @@ import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
+import { alphaWebp, createTestImage, readTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 
 let root = "";
 beforeEach(async () => {
@@ -50,20 +51,15 @@ it.each([
 			30,
 			255,
 		]);
-		const encoder = sharp(pixels, {
-			raw: {
-				width: 3,
-				height: 2,
-				channels: 4,
-			},
-		});
-		const input = await (format === "png"
-			? encoder.png()
-			: encoder.webp({
-					lossless: true,
-					exact: true,
-				})
-		).toBuffer();
+		const input =
+			format === "png"
+				? await createTestImage({
+						width: 3,
+						height: 2,
+						format,
+						pixels,
+					})
+				: alphaWebp;
 		const source = join(root, `input.${format}`);
 		const target = join(root, "converted.avif");
 		await writeFile(source, input);
@@ -78,35 +74,26 @@ it.each([
 		expect(result.path).toBe(target);
 		const stored = await readFile(result.path);
 		expect(result.size).toBe(stored.byteLength);
-		expect(await sharp(stored).metadata()).toMatchObject({
-			format: "heif",
-			compression: "av1",
+		expect(await readTestImage(stored)).toMatchObject({
 			width: 3,
 			height: 2,
 		});
-		expect(await sharp(stored).ensureAlpha().raw().toBuffer()).toEqual(pixels);
+		expect((await readTestImage(stored)).bytes).toEqual(pixels);
 		expect(await readFile(source)).toEqual(input);
 	},
 );
 
 it("preserves AVIF without decoding, another encoding pass or a temporary copy", async () => {
-	const bytes = await sharp({
-		create: {
-			width: 3,
-			height: 2,
-			channels: 4,
-			background: {
-				r: 90,
-				g: 120,
-				b: 80,
-				alpha: 0.4,
-			},
-		},
-	})
-		.avif({
-			quality: 71,
-		})
-		.toBuffer();
+	const bytes = await createTestImage({
+		width: 3,
+		height: 2,
+		color: [
+			90,
+			120,
+			80,
+			102,
+		],
+	});
 	const source = join(root, "input.avif");
 	const target = join(root, "unused.avif");
 	await writeFile(source, bytes);
@@ -116,7 +103,11 @@ it("preserves AVIF without decoding, another encoding pass or a temporary copy",
 			target,
 			uid: "hero",
 			type: "image",
-		}),
+		}).pipe(
+			Effect.provideService(ImageProcessing, {
+				processFx: () => Effect.die("Admitted Image AVIF bytes must bypass the codec."),
+			}),
+		),
 	);
 	expect(result).toEqual({
 		path: source,
@@ -127,18 +118,16 @@ it("preserves AVIF without decoding, another encoding pass or a temporary copy",
 });
 
 it("rejects non-square Artwork before publishing a converted target", async () => {
-	const source = join(root, "input.jpg");
+	const source = join(root, "input.png");
 	const target = join(root, "unused.avif");
-	await sharp({
-		create: {
+	await writeFile(
+		source,
+		await createTestImage({
 			width: 3,
 			height: 2,
-			channels: 3,
-			background: "red",
-		},
-	})
-		.jpeg()
-		.toFile(source);
+			format: "png",
+		}),
+	);
 	await expect(
 		Effect.runPromise(
 			prepareVisualResourceFileFx({
@@ -148,6 +137,6 @@ it("rejects non-square Artwork before publishing a converted target", async () =
 				type: "artwork",
 			}),
 		),
-	).rejects.toThrow("could not be prepared");
+	).rejects.toThrow("must be square");
 	await expect(access(target)).rejects.toBeDefined();
 });

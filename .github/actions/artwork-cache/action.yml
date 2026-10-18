@@ -39,8 +39,8 @@ runs:
       id: artwork
       uses: actions/cache/restore@v6
       with:
-        path: ${{ inputs.project }}/.serakki-cache/artwork
+        path: ${{ inputs.project }}/.serakki-cache/artwork-jsquash
         lookup-only: ${{ inputs.lookup-only }}
-        key: artwork-${{ inputs.project }}-${{ steps.sources.outputs.artwork }}
+        key: artwork-jsquash-${{ inputs.project }}-${{ steps.sources.outputs.artwork }}
         restore-keys: |
-          artwork-${{ inputs.project }}-
+          artwork-jsquash-${{ inputs.project }}-

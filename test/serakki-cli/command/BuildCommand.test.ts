@@ -12,7 +12,7 @@ import {
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
-import sharp from "sharp";
+import { createTestImage } from "~test/image-processing/testImage";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 
@@ -82,22 +82,20 @@ describe("game build CLI", () => {
 		const root = await harness.createExternalProject("cli-resize-cache");
 		await writeFile(
 			join(root, "artwork", "item-water.avif"),
-			await sharp({
-				create: {
-					width: 520,
-					height: 520,
-					channels: 4,
-					background: "red",
-				},
-			})
-				.avif({
-					lossless: true,
-					effort: 0,
-				})
-				.toBuffer(),
+			await createTestImage({
+				width: 520,
+				height: 520,
+				format: "avif",
+				color: [
+					255,
+					0,
+					0,
+					255,
+				],
+			}),
 		);
 		expect((await runBuild(root)).stdout).toContain("0 hits, 1 conversions");
-		const cacheDirectory = join(root, ".serakki-cache", "artwork");
+		const cacheDirectory = join(root, ".serakki-cache", "artwork-jsquash");
 		const entries = await readdir(cacheDirectory);
 		expect(entries.filter((entry) => entry.endsWith(".avif"))).toHaveLength(1);
 		await rm(join(root, "build"), {

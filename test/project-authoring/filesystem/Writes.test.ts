@@ -4,7 +4,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { join, sep } from "node:path";
 import { Cause, Effect, Exit, FileSystem } from "effect";
-import sharp from "sharp";
+import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
@@ -409,24 +409,20 @@ describe("filesystem Editor project writes", () => {
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		if (root === null) throw new Error("Managed project root missing.");
 		const source = join(harness.temporaryDirectory, "wide-image.avif");
-		await sharp({
-			create: {
+		await writeFile(
+			source,
+			await createTestImage({
 				width: 3,
 				height: 2,
-				channels: 4,
-				background: {
-					r: 120,
-					g: 80,
-					b: 200,
-					alpha: 1,
-				},
-			},
-		})
-			.avif({
-				lossless: true,
-				chromaSubsampling: "4:4:4",
-			})
-			.toFile(source);
+				format: "avif",
+				color: [
+					120,
+					80,
+					200,
+					255,
+				],
+			}),
+		);
 		const bytes = await readFile(source);
 		const replaced = await Effect.runPromise(
 			repository.replaceResourceFx({
@@ -670,24 +666,20 @@ describe("filesystem Editor project writes", () => {
 		const target = join(root, "artwork", "item-water.avif");
 		const original = await readFile(target);
 		const source = join(harness.temporaryDirectory, "rectangular-artwork.avif");
-		await sharp({
-			create: {
+		await writeFile(
+			source,
+			await createTestImage({
 				width: 3,
 				height: 2,
-				channels: 4,
-				background: {
-					r: 255,
-					g: 0,
-					b: 255,
-					alpha: 1,
-				},
-			},
-		})
-			.avif({
-				lossless: true,
-				chromaSubsampling: "4:4:4",
-			})
-			.toFile(source);
+				format: "avif",
+				color: [
+					255,
+					0,
+					255,
+					255,
+				],
+			}),
+		);
 
 		await expect(
 			Effect.runPromise(

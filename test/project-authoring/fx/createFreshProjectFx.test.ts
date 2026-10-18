@@ -1,7 +1,7 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
-import sharp from "sharp";
+import { readTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
@@ -114,13 +114,11 @@ describe("createFreshProjectFx", () => {
 		});
 		const heroBytes = createProjectFx.mock.calls[0]?.[0].resources[0]?.bytes;
 		if (heroBytes === undefined) throw new Error("Fresh project Hero missing.");
-		expect(await sharp(heroBytes).metadata()).toMatchObject({
-			format: "heif",
-			compression: "av1",
+		expect(await readTestImage(heroBytes)).toMatchObject({
 			width: 1,
 			height: 1,
 		});
-		expect((await sharp(heroBytes).ensureAlpha().raw().toBuffer()).length).toBe(4);
+		expect((await readTestImage(heroBytes)).bytes.length).toBe(4);
 		expect(createProjectFx).toHaveBeenCalledOnce();
 	});
 });

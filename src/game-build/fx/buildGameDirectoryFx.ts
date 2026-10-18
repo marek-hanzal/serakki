@@ -1,3 +1,4 @@
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { copyFile, writeFile } from "node:fs/promises";
@@ -222,4 +223,4 @@ export const buildGameDirectoryFx = Effect.fn("buildGameDirectoryFx")(function* 
 		contentHash: createHash("sha256").update(serialized).digest("hex"),
 		diagnostics: compilation.diagnostics,
 	} as const;
-});
+}, withNodeImageProcessingFx);

@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
+
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 
 export namespace prepareGameArtworkFx {
 	export interface Cache {
@@ -22,74 +24,76 @@ export namespace prepareGameArtworkFx {
 }
 
 /** Source bytes alone own the disposable cache key; changing conversion rules clears the cache. */
-export const prepareGameArtworkFx = Effect.fn("prepareGameArtworkFx")(
-	({ source, width, cache }: prepareGameArtworkFx.Props) =>
-		Effect.tryPromise({
-			try: async (): Promise<prepareGameArtworkFx.Output> => {
-				const input = await readFile(source);
-				const key = createHash("sha256").update(input).digest("hex");
-				const cached =
-					cache === undefined ? undefined : join(cache.directory, `${key}.avif`);
-				const original =
-					cache === undefined ? undefined : join(cache.directory, `${key}.original`);
-				if (cached !== undefined && original !== undefined) {
-					try {
-						const body = await readFile(cached);
-						return {
-							source: cached,
-							bytes: body.byteLength,
-							resized: true,
-							cacheHit: true,
-						};
-					} catch {
-						// Missing/unreadable derivatives fall through to the source.
-					}
-					try {
-						await readFile(original);
-						return {
-							source,
-							bytes: input.byteLength,
-							resized: false,
-							cacheHit: true,
-						};
-					} catch {
-						// A small source needs only a marker, never a duplicate image.
-					}
-				}
-				const metadata = await sharp(input).metadata();
-				const resized = metadata.width === undefined || metadata.width > width;
-				const body = resized
-					? await sharp(input)
-							.resize({
-								width,
-								withoutEnlargement: true,
-							})
-							.avif({
-								lossless: true,
-								chromaSubsampling: "4:4:4",
-								effort: 1,
-							})
-							.toBuffer()
-					: input;
-				let output: string | Buffer = resized ? body : source;
-				if (cache !== undefined && cached !== undefined && original !== undefined) {
-					try {
-						await mkdir(cache.directory, {
-							recursive: true,
-						});
-						await writeFile(resized ? cached : original, resized ? body : "");
-						if (resized) output = cached;
-					} catch {
-						// A read-only/full cache cannot fail an otherwise valid build.
-					}
-				}
-				return {
-					source: output,
-					bytes: body.byteLength,
-					resized,
-					cacheHit: false,
-				};
-			},
-			catch: (cause) => cause,
-		}),
-);
+export const prepareGameArtworkFx = Effect.fn("prepareGameArtworkFx")(function* ({
+	source,
+	width,
+	cache,
+}: prepareGameArtworkFx.Props) {
+	const input = yield* Effect.tryPromise({
+		try: () => readFile(source),
+		catch: (cause) => cause,
+	});
+	const key = createHash("sha256").update(input).digest("hex");
+	const cached = cache === undefined ? undefined : join(cache.directory, `${key}.avif`);
+	const original = cache === undefined ? undefined : join(cache.directory, `${key}.original`);
+	if (cached !== undefined && original !== undefined) {
+		const body = yield* Effect.tryPromise(() => readFile(cached)).pipe(
+			Effect.catch(() => Effect.succeed(undefined)),
+		);
+		if (body !== undefined)
+			return {
+				source: cached,
+				bytes: body.byteLength,
+				resized: true,
+				cacheHit: true,
+			} satisfies prepareGameArtworkFx.Output;
+		const marker = yield* Effect.tryPromise(() => readFile(original)).pipe(
+			Effect.catch(() => Effect.succeed(undefined)),
+		);
+		if (marker !== undefined)
+			return {
+				source,
+				bytes: input.byteLength,
+				resized: false,
+				cacheHit: true,
+			} satisfies prepareGameArtworkFx.Output;
+	}
+	const processing = yield* ImageProcessing;
+	const pixels = yield* processing.processFx({
+		bytes: input,
+		format: "avif",
+		output: "rgba",
+	});
+	const resized = pixels.width > width;
+	const body = resized
+		? Buffer.from(
+				(yield* processing.processFx({
+					bytes: pixels.bytes,
+					format: "rgba",
+					inputWidth: pixels.width,
+					inputHeight: pixels.height,
+					output: "avif",
+					width,
+					fit: "inside",
+				})).bytes,
+			)
+		: input;
+	let output: string | Buffer = resized ? body : source;
+	if (cache !== undefined && cached !== undefined && original !== undefined) {
+		const written = yield* Effect.tryPromise(async () => {
+			await mkdir(cache.directory, {
+				recursive: true,
+			});
+			await writeFile(resized ? cached : original, resized ? body : "");
+			return true;
+		}).pipe(Effect.catch(() => Effect.succeed(false)));
+		// A read-only/full cache cannot fail an otherwise valid build.
+		if (written && resized) output = cached;
+	}
+	return {
+		source: output,
+		bytes: body.byteLength,
+		resized,
+		cacheHit: false,
+	} satisfies prepareGameArtworkFx.Output;
+}, withNodeImageProcessingFx);

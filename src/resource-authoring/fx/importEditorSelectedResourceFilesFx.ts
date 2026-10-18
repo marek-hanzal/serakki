@@ -2,11 +2,14 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { createId } from "@paralleldrive/cuid2";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { Effect } from "effect";
 import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
 import { prepareEditorAudioFileFx } from "~/audio-authoring/fx/prepareEditorAudioFileFx";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
+import { readResourceImportTitleFn } from "~/resource-authoring/fn/readResourceImportTitleFn";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
@@ -17,17 +20,6 @@ const failFn = (message: string, cause?: unknown) =>
 		message,
 		cause,
 	});
-
-const titleFromFilenameFn = (filename: string) =>
-	basename(filename)
-		.replace(/\.[^.]*$/, "")
-		.replace(/([\p{Ll}\d])([\p{Lu}])/gu, "$1 $2")
-		.replace(/([\p{Lu}])([\p{Lu}][\p{Ll}])/gu, "$1 $2")
-		.replace(/[_.-]+/g, " ")
-		.trim()
-		.split(/\s+/u)
-		.map((word) => `${word.charAt(0).toLocaleUpperCase()}${word.slice(1)}`)
-		.join(" ");
 
 export namespace importEditorSelectedResourceFilesFx {
 	export interface Props {
@@ -54,43 +46,43 @@ export namespace importEditorSelectedResourceFilesFx {
 	}
 }
 
-const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(function* (
-	{
-		files,
-		type,
-	}: Pick<importEditorSelectedResourceFilesFx.Props, "files"> & {
-		readonly type: "artwork" | "image";
-	},
-	temporaryRoot: string,
-) {
-	return yield* Effect.forEach(
-		files,
-		(file, index) =>
-			Effect.gen(function* () {
-				const uid = createId();
-				const prepared = yield* prepareVisualResourceFileFx({
-					source: file.path,
-					target: join(temporaryRoot, `${index}.avif`),
-					uid,
-					type,
-				}).pipe(
-					// Sharp cannot cancel native output; join it before the directory owner removes staging.
-					Effect.uninterruptible,
-					Effect.mapError((cause) => failFn(cause.message, cause)),
-				);
-				return {
-					uid,
-					type,
-					title: titleFromFilenameFn(file.name),
-					path: prepared.path,
-					size: prepared.size,
-				};
-			}),
+const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(
+	function* (
 		{
-			concurrency: 4,
+			files,
+			type,
+		}: Pick<importEditorSelectedResourceFilesFx.Props, "files"> & {
+			readonly type: "artwork" | "image";
 		},
-	);
-});
+		temporaryRoot: string,
+	) {
+		return yield* Effect.forEach(
+			files,
+			(file, index) =>
+				Effect.gen(function* () {
+					const uid = createId();
+					const prepared = yield* prepareVisualResourceFileFx({
+						source: file.path,
+						target: join(temporaryRoot, `${index}.avif`),
+						uid,
+						type,
+					}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
+					return {
+						uid,
+						type,
+						title: readResourceImportTitleFn(file.name),
+						path: prepared.path,
+						size: prepared.size,
+					};
+				}),
+			{
+				concurrency: 2,
+			},
+		);
+	},
+	withNodeImageProcessingFx,
+	Effect.mapError((cause) => failFn(cause.message, cause)),
+);
 
 const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* (
 	{
@@ -114,7 +106,7 @@ const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* (
 				return {
 					uid,
 					type,
-					title: titleFromFilenameFn(file.name),
+					title: readResourceImportTitleFn(file.name),
 					path: prepared.path,
 					size: prepared.size,
 				};
@@ -149,6 +141,10 @@ export function importEditorSelectedResourceFilesFx(
 	ChildProcessSpawner
 > {
 	return Effect.gen(function* () {
+		if (props.files.length > ResourceImportLimit)
+			return yield* Effect.fail(
+				failFn(`Select at most ${ResourceImportLimit} files to import.`),
+			);
 		if (props.files.length === 0)
 			return yield* Effect.fail(failFn("Select at least one resource to import."));
 		const project = yield* props.repository.readProjectFx(props.projectId);

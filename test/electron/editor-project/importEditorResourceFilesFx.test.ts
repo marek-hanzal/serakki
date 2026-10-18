@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import sharp from "sharp";
+import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { importEditorResourceFilesFx } from "~electron/main/editor-project/importEditorResourceFilesFx";
@@ -124,21 +124,20 @@ describe("importEditorResourceFilesFx", () => {
 
 	it("accepts a non-square Image by native path while Artwork keeps its square contract", async () => {
 		const imagePath = join(root, "hero.png");
-		await sharp({
-			create: {
+		await writeFile(
+			imagePath,
+			await createTestImage({
 				width: 3,
 				height: 2,
-				channels: 4,
-				background: {
-					r: 255,
-					g: 0,
-					b: 255,
-					alpha: 1,
-				},
-			},
-		})
-			.png()
-			.toFile(imagePath);
+				format: "png",
+				color: [
+					255,
+					0,
+					255,
+					255,
+				],
+			}),
+		);
 		const repository = createEditorProjectIpcRepository();
 
 		await expect(

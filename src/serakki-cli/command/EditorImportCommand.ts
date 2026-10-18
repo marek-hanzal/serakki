@@ -7,6 +7,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 
 const toUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -23,6 +24,10 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 	readonly projectId: string;
 	readonly type: importEditorSelectedResourceFilesFx.Props["type"];
 }) {
+	if (files.length > ResourceImportLimit)
+		return yield* Effect.fail(
+			new Error(`Select at most ${ResourceImportLimit} files to import.`),
+		);
 	const projectId = yield* Effect.try({
 		try: () => IdSchema.parse(candidate),
 		catch: (cause) => cause,
@@ -84,7 +89,7 @@ const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["ty
 	).pipe(
 		Command.withDescription(
 			type === "artwork" || type === "image"
-				? `Import ${type} images; AVIF filenames keep their bytes, other inputs become lossless AVIF.${type === "artwork" ? " Artwork must be square." : ""}`
+				? `Import up to ${ResourceImportLimit} PNG, WebP or AVIF files; PNG/WebP become lossless AVIF.${type === "artwork" ? " Artwork must be square." : ""}`
 				: `Import ${type} files into an Editor project.`,
 		),
 	);

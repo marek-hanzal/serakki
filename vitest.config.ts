@@ -22,6 +22,7 @@ const platformTests = [
 	"test/game-config-resource/fx/transcodeAudioResourceFileFx.test.ts",
 	"test/resource-authoring/fx/withEditorResourceUploadsFx.test.ts",
 	"test/game-config-resource/fx/prepareGameArtworkFx.test.ts",
+	"test/game-config-resource/fx/prepareVisualResourceFileFx.lifecycle.test.ts",
 	"test/scripts/desktopArchive.test.ts",
 ];
 

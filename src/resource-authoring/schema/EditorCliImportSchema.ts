@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 
 /** Private local CLI transport; resource bytes stay in native files. */
 export const EditorCliImportSchema = z
@@ -12,7 +13,8 @@ export const EditorCliImportSchema = z
 			})
 			.strict()
 			.array()
-			.min(1),
+			.min(1)
+			.max(ResourceImportLimit),
 		projectId: IdSchema,
 		type: z.enum([
 			"artwork",
