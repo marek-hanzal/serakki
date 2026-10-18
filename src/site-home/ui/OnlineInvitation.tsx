@@ -44,7 +44,7 @@ export function OnlineInvitation({ fullGameHref }: { readonly fullGameHref: stri
 					<Link
 						data-action="browse games"
 						className="flex items-center justify-between gap-[50px] min-h-[58px] py-[14px] px-[24px] rounded-[10px] bg-accent text-ink text-[17px] font-bold hover:bg-paper mt-auto"
-						to="/my/dashboard/catalog"
+						to="/my/serapacks"
 					>
 						Browse games
 						<ArrowUpRight className="size-[24px] shrink-0" />

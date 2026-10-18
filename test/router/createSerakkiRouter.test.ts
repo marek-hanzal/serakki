@@ -66,7 +66,7 @@ afterEach(async () => {
 
 describe("createSerakkiRouterFx", () => {
 	it("normalizes Auth errors to dedicated account documents while retaining the return destination", async () => {
-		const destination = "/my/dashboard/catalog";
+		const destination = "/my/serapacks";
 		for (const entry of [
 			"/register",
 			"/login",

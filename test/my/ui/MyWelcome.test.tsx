@@ -64,7 +64,7 @@ const createRouterFn = () => {
 		},
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/welcome?return=%2Fmy%2Fdashboard%2Fcatalog",
+				"/my/welcome?return=%2Fmy%2Fserapacks",
 			],
 		}),
 		defaultPendingMs: 0,
@@ -137,7 +137,7 @@ it.each([
 		await router.load();
 		expect(navigationFn).toHaveBeenCalledWith(
 			expect.objectContaining({
-				href: `${status === 401 ? "/register/link-expired" : "/register/setup-failed"}?return=%2Fmy%2Fdashboard%2Fcatalog`,
+				href: `${status === 401 ? "/register/link-expired" : "/register/setup-failed"}?return=%2Fmy%2Fserapacks`,
 				reloadDocument: true,
 				replace: true,
 			}),
@@ -169,7 +169,7 @@ it.each([
 			await router.load();
 			expect(navigationFn).toHaveBeenCalledWith(
 				expect.objectContaining({
-					href: `${reason === "session" ? "/register/link-expired" : "/register/setup-failed"}?return=%2Fmy%2Fdashboard%2Fcatalog`,
+					href: `${reason === "session" ? "/register/link-expired" : "/register/setup-failed"}?return=%2Fmy%2Fserapacks`,
 					reloadDocument: true,
 				}),
 			);

@@ -25,8 +25,9 @@ Missing or malformed content retains the owner's shared default-snapshot policy.
 
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
-`/my/dashboard`, `/my/dashboard/games`, `/my/dashboard/catalog` and `/my/studio/home`; its account
-rail owns sign-out. `/my/studio` redirects to its Home index. That selection page reuses the Hub
+`/my/profile`, `/my/serapacks` and `/my/studio/home`; its account
+rail owns sign-out. `/my/` and the dashboard index redirect to the canonical profile;
+the profile borrows the same Hub frame and admitted account. `/my/studio` redirects to its Home index. That selection page reuses the Hub
 frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
 Create/Open/Refresh. Entry joins an accepted command before refreshing; typed listing
 failures remain visible without replaying a creation. No new API or data cache is involved.
@@ -45,7 +46,14 @@ invalidates cached values; the cache never enters SSR or serialized route data.
 [`useMyCatalogController`](ui/useMyCatalogController.ts) uses a shared native
 Effect Atom keyed by that exact capability. Atom/AsyncResult and Suspense own async
 presentation; the controller selects the visible channel and joins offers to
-published packs. Refresh first reconciles current entitlements through the shared Stripe synchronizer,
+published packs. The default My tab starts from the current exact-Product entitlements
+across all channels, with one card per Product even when several Features are granted.
+A withdrawn or unavailable offer keeps its owned card under the granted Product code;
+missing catalog metadata never removes ownership or invents a pack identity.
+Pack metadata retains the Product's channel and exact source provenance.
+Premium, Free and Community remain discovery tabs. Tab changes project the same
+snapshot without fetching again. The old catalog URL redirects to `/my/serapacks`
+while retaining Checkout search for the canonical route's loader. Refresh first reconciles current entitlements through the shared Stripe synchronizer,
 then invalidates successful cached values and refreshes the mounted SQL/CDN read.
 A failed reconciliation remains visible and preserves the previous SQL snapshot. Last-waiter cancellation interrupts
 the shared Effect read. There is no generic query client or query-options layer.

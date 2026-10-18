@@ -13,6 +13,11 @@ import { MiniCheckout } from "./MiniCheckout";
 
 const channels = [
 	{
+		value: "my",
+		label: "My",
+		icon: Gamepad2,
+	},
+	{
 		value: "premium",
 		label: "Premium",
 		icon: Gem,
@@ -38,7 +43,7 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 			contentClassName="data-[ui-content-mode=scroll]:pb-3"
 			header={
 				<EditorSectionNavigation
-					title={<h1 className="text-base font-semibold">Game catalog</h1>}
+					title={<h1 className="text-base font-semibold">Serapacks</h1>}
 					action={
 						<LinkButton
 							data-action="refresh game catalog"
@@ -125,7 +130,11 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 						icon={BookOpen}
 						size="large"
 						variant="flat"
-						title="No games to show"
+						title={
+							controller.channel === "my"
+								? "No Serapacks to show"
+								: "No games to show"
+						}
 						description={
 							errors.length > 0
 								? "Refresh the catalog to retry the unavailable collections."
@@ -137,13 +146,17 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 						className="grid grid-cols-3 gap-3"
 						data-ui="MyCatalogGrid"
 					>
-						{games.map(({ product, pack, owned }) => (
+						{games.map(({ product, pack, owned, entitlement }) => (
 							<ArtworkCard
-								key={product?.id ?? `${pack?.catalogUrl}\0${pack?.projectId}`}
-								data-ui-product-id={product?.id}
+								key={
+									product?.id ??
+									entitlement?.product ??
+									`${pack?.catalogUrl}\0${pack?.projectId}`
+								}
+								data-ui-product-id={product?.id ?? entitlement?.product}
 								data-ui-catalog-url={pack?.catalogUrl}
 								data-ui-project-id={pack?.projectId}
-								label={product?.name ?? pack?.title ?? ""}
+								label={product?.name ?? pack?.title ?? entitlement?.code ?? ""}
 								details={
 									product?.license === "serakki-mini" &&
 									product.kind === "application" &&
@@ -156,11 +169,14 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 								}
 								description={
 									<span className="block">
-										{product?.description}
+										{product === undefined && entitlement !== undefined
+											? "Catalog details are unavailable."
+											: product?.description}
 										{pack === undefined ? null : (
 											<span className="block">{pack.version}</span>
 										)}
-										{product === undefined ? null : (
+										{product === undefined &&
+										entitlement === undefined ? null : (
 											<span
 												className="block"
 												data-ui="MyProductOwnership"

@@ -7,16 +7,20 @@ import { useState } from "react";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema";
 import type { MyCatalog } from "../service/MyCatalog";
+import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalogAtom } from "../atom/MyCatalogAtom";
 
 export namespace useMyCatalogController {
+	export type Channel = "my" | PackCatalogSchema.Type["channel"];
+
 	export interface Props {
 		readonly catalog: MyCatalog;
-		readonly initialChannel?: PackCatalogSchema.Type["channel"];
+		readonly initialChannel?: Channel;
 	}
 
 	export interface Entry {
 		readonly product?: ProductSchema.Type;
+		readonly entitlement?: EntitlementSchema.Type;
 		readonly pack?: PackCatalogSchema.Type["games"][number] & {
 			readonly catalogUrl: string;
 		};
@@ -24,7 +28,7 @@ export namespace useMyCatalogController {
 	}
 
 	export interface Output {
-		readonly channel: PackCatalogSchema.Type["channel"];
+		readonly channel: Channel;
 		readonly sources: readonly MyCatalog.Source[];
 		readonly games: readonly Entry[];
 		readonly commerce: "ready" | "error";
@@ -37,7 +41,7 @@ export namespace useMyCatalogController {
 				}
 			>
 		>;
-		readonly onChannelChangeFn: (channel: PackCatalogSchema.Type["channel"]) => void;
+		readonly onChannelChangeFn: (channel: Channel) => void;
 		readonly refreshing: boolean;
 		readonly refreshFailed: boolean;
 		readonly retryFn: () => void;
@@ -47,9 +51,9 @@ export namespace useMyCatalogController {
 /** Atom owns async presentation; the admitted capability owns source identity, TTL and shared reads. */
 export const useMyCatalogController = ({
 	catalog,
-	initialChannel = "premium",
+	initialChannel = "my",
 }: useMyCatalogController.Props): useMyCatalogController.Output => {
-	const [channel, setChannel] = useState<PackCatalogSchema.Type["channel"]>(initialChannel);
+	const [channel, setChannel] = useState<useMyCatalogController.Channel>(initialChannel);
 	const atom = MyCatalogAtom(catalog);
 	const registry = useContext(RegistryContext);
 	const refreshAtom = useMemo(
@@ -73,35 +77,55 @@ export const useMyCatalogController = ({
 	const ownership = purchases._tag === "Success" ? "ready" : "error";
 	const products = offers._tag === "Success" ? offers.success : [];
 	const entitlements = purchases._tag === "Success" ? purchases.success : [];
+	const ownedProducts = new Map(
+		entitlements.map((entitlement) => [
+			entitlement.product,
+			entitlement,
+		]),
+	);
 	const retryFn = () => {
 		if (!registry.get(refreshAtom).waiting) refreshFn();
 	};
 
 	const packs = sources.flatMap((source) =>
-		source.status === "ready" && source.catalog.channel === channel
+		source.status === "ready"
 			? source.catalog.games.map((game) => ({
 					...game,
 					catalogUrl: source.catalog.url,
+					channel: source.catalog.channel,
 				}))
 			: [],
 	);
-	const games: readonly useMyCatalogController.Entry[] =
-		channel === "community"
-			? packs.map((pack) => ({
-					pack,
+	const selectedProducts =
+		channel === "my"
+			? [
+					...ownedProducts.values(),
+				].map((entitlement) => ({
+					product: products.find((product) => product.id === entitlement.product),
+					entitlement,
 				}))
 			: products
 					.filter((product) => product.type === channel)
 					.map((product) => ({
 						product,
-						pack: packs.find((pack) => pack.projectId === product.pack),
-						owned:
-							ownership === "ready"
-								? entitlements.some(
-										(entitlement) => entitlement.product === product.id,
-									)
-								: undefined,
+						entitlement: ownedProducts.get(product.id),
 					}));
+	const games: readonly useMyCatalogController.Entry[] =
+		channel === "community"
+			? packs
+					.filter((pack) => pack.channel === "community")
+					.map((pack) => ({
+						pack,
+					}))
+			: selectedProducts.map(({ product, entitlement }) => ({
+					product,
+					entitlement,
+					pack: packs.find(
+						(pack) =>
+							pack.channel === product?.type && pack.projectId === product?.pack,
+					),
+					owned: ownership === "ready" ? entitlement !== undefined : undefined,
+				}));
 	const errors = sources.filter((source) => source.status === "error");
 	return {
 		refreshing: refreshResult.waiting,

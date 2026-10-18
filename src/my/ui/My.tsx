@@ -1,4 +1,4 @@
-import { BookOpen, FolderKanban, Gamepad2, UserRound } from "lucide-react";
+import { BookOpen, FolderKanban, UserRound } from "lucide-react";
 import type { PropsWithChildren } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
@@ -9,18 +9,13 @@ import { WorkspaceNavigation, workspaceTabClassName } from "~/ui/ui/WorkspaceNav
 
 const pages = [
 	{
-		path: "/my/dashboard",
+		path: "/my/profile",
 		title: "Profile",
 		icon: UserRound,
 	},
 	{
-		path: "/my/dashboard/games",
-		title: "My Games",
-		icon: Gamepad2,
-	},
-	{
-		path: "/my/dashboard/catalog",
-		title: "Game catalog",
+		path: "/my/serapacks",
+		title: "Serapacks",
 		icon: BookOpen,
 	},
 	{

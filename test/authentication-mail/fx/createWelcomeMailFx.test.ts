@@ -41,8 +41,8 @@ it("attaches the three canonical legal files byte-for-byte and keeps the same op
 			.parseFromString(first.body.html, "text/html")
 			.querySelector("a")
 			?.getAttribute("href"),
-	).toBe("https://dev.serakki.test/my/dashboard/catalog");
-	expect(first.body.text).toContain("https://dev.serakki.test/my/dashboard/catalog");
+	).toBe("https://dev.serakki.test/my/serapacks");
+	expect(first.body.text).toContain("https://dev.serakki.test/my/serapacks");
 	await Effect.runPromise(
 		fixture.mail.sendFx({
 			...fixture.user,

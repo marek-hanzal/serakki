@@ -464,7 +464,7 @@ it("preserves the Welcome continuation on runtime session expiry and treats deli
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/welcome?return=%2Fmy%2Fdashboard%2Fcatalog",
+				"/my/welcome?return=%2Fmy%2Fserapacks",
 			],
 		}),
 	});
@@ -486,7 +486,7 @@ it("preserves the Welcome continuation on runtime session expiry and treats deli
 		expect(navigateFn).toHaveBeenLastCalledWith({
 			to: "/register/link-expired",
 			search: {
-				return: "/my/dashboard/catalog",
+				return: "/my/serapacks",
 			},
 			replace: true,
 			reloadDocument: true,

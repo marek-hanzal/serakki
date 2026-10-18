@@ -72,7 +72,7 @@ function readHomeMarkdownFn() {
 		"Agent tools are an optional authoring feature. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Play online",
-		`[Browse games](${siteIdentity.origin}/my/dashboard/catalog). [Create a free account](${siteIdentity.origin}/register) or [sign in](${siteIdentity.origin}/login). The full Serakki game requires a paid licence.`,
+		`[Browse games](${siteIdentity.origin}/my/serapacks). [Create a free account](${siteIdentity.origin}/register) or [sign in](${siteIdentity.origin}/login). The full Serakki game requires a paid licence.`,
 		"## Download Serakki Mini",
 		`${homeProductFacts.miniDownloadNotice} [License](${siteIdentity.origin}/legal/license).`,
 		miniDownloadPlatforms

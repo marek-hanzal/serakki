@@ -56,7 +56,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 					],
 					fallback: new URL(
 						router.buildLocation({
-							to: "/my/dashboard/catalog",
+							to: "/my/serapacks",
 						}).href,
 						myOrigin,
 					).href,

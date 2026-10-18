@@ -88,7 +88,7 @@ it("leaves the form for its own confirmation page and preserves the catalog dest
 		root.render(
 			<RegistrationForm
 				search={{
-					return: "/my/dashboard/catalog",
+					return: "/my/serapacks",
 				}}
 			/>,
 		),
@@ -110,12 +110,12 @@ it("leaves the form for its own confirmation page and preserves the catalog dest
 	expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
 		email: "player@example.test",
 		terms: true,
-		return: "/my/dashboard/catalog",
+		return: "/my/serapacks",
 	});
 	expect(rpc.navigateFn).toHaveBeenCalledWith({
 		to: "/register/check-email",
 		search: {
-			return: "/my/dashboard/catalog",
+			return: "/my/serapacks",
 		},
 	});
 	const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -200,7 +200,7 @@ it("routes a completed account separately from unavailable delivery and keeps th
 				<RegistrationForm
 					key={status}
 					search={{
-						return: "/my/dashboard/catalog",
+						return: "/my/serapacks",
 					}}
 				/>,
 			),
@@ -222,7 +222,7 @@ it("routes a completed account separately from unavailable delivery and keeps th
 		expect(rpc.navigateFn).toHaveBeenCalledWith({
 			to,
 			search: {
-				return: "/my/dashboard/catalog",
+				return: "/my/serapacks",
 			},
 		});
 	}

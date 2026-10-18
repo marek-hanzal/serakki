@@ -128,7 +128,7 @@ it("carries an admitted catalog destination through the Auth link and completion
 	const fixture = await createCloudFixtureFn({
 		registrationRegistered: false,
 	});
-	const destination = `${appOrigin}/my/dashboard/catalog`;
+	const destination = `${appOrigin}/my/serapacks`;
 	await fixture.invokeFn(fixture.registration.registrationRequestFn, {
 		email: "player@example.test",
 		terms: true,

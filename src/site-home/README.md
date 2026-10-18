@@ -51,7 +51,7 @@ referrer and preserving one serialized return query for native schema admission.
 Normal entry loads invoke no Neon Function; hydration binds the return destination
 without replacing the form or its draft.
 
-The landing and registration completion link to `/my/dashboard/catalog`. Hub admission preserves this destination through login or registration. Catalogue navigation grants no license; acquisition awaits Stripe integration.
+The landing and registration completion link to `/my/serapacks`. Hub admission preserves this destination through login or registration. Catalogue navigation grants no license; acquisition awaits Stripe integration.
 
 The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its component utilities fix the brand/navigation rows and reserve the account/legal header height. Return-link hydration changes destinations without replacing the header or form.
 

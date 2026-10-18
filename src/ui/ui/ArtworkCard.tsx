@@ -29,7 +29,9 @@ export const ArtworkCardContent = ({
 		{cornerEnd === undefined ? null : (
 			<span className="absolute right-3 top-3 z-10">{cornerEnd}</span>
 		)}
-		<span className="grid min-h-48 place-items-center overflow-hidden p-4">{artwork}</span>
+		<span className="grid min-h-48 grid-cols-1 place-items-center overflow-hidden p-4">
+			{artwork}
+		</span>
 		<div className="flex min-w-0 items-end justify-between gap-3 px-3 py-2.5">
 			<span className="min-w-0">
 				<span className="block truncate font-semibold">{label}</span>

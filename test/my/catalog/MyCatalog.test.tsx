@@ -10,6 +10,7 @@ import type { PackCatalogSchema } from "~/pack-catalog/schema/PackCatalogSchema"
 import { MyCatalog as MyCatalogView } from "../../../src/my/ui/MyCatalog";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
+import type { useMyCatalogController } from "~/my/ui/useMyCatalogController";
 
 const rpc = vi.hoisted(() => ({
 	productsFn: vi.fn<() => Promise<ProductSchema.Type[]>>(),
@@ -52,6 +53,7 @@ const fixtures: {
 function MyCatalog(props: {
 	readonly catalogUrls: readonly string[];
 	readonly fetchFn: typeof fetch;
+	readonly initialChannel?: useMyCatalogController.Channel;
 }) {
 	const [fixture] = useState(() => {
 		const scope = Scope.makeUnsafe();
@@ -70,7 +72,10 @@ function MyCatalog(props: {
 	return (
 		<RegistryContext value={fixture.registry}>
 			<Suspense fallback={<div data-ui="CatalogPending" />}>
-				<MyCatalogView catalog={fixture.catalog} />
+				<MyCatalogView
+					catalog={fixture.catalog}
+					initialChannel={props.initialChannel ?? "premium"}
+				/>
 			</Suspense>
 		</RegistryContext>
 	);
@@ -138,6 +143,98 @@ const clickFn = (element: HTMLElement, selector: string) => {
 	if (!(button instanceof HTMLButtonElement)) throw new Error("Missing catalog control.");
 	button.click();
 };
+
+it("projects all owned Products once across channels without confusing equal pack IDs or refetching on tab changes", async () => {
+	rpc.productsFn.mockResolvedValue([
+		...products,
+		{
+			...products[0],
+			id: "prod_unowned",
+			name: "Unowned offer",
+		},
+	]);
+	rpc.entitlementsFn.mockResolvedValue([
+		{
+			product: "prod_premium",
+			code: "premium-license",
+			feature: "serakki",
+		},
+		{
+			product: "prod_premium",
+			code: "premium-license",
+			feature: "studio",
+		},
+		{
+			product: "prod_public",
+			code: "public-license",
+			feature: "mini",
+		},
+		{
+			product: "prod_archived",
+			code: "retired-pack",
+			feature: "older-expansion",
+		},
+	]);
+	const catalogs = [
+		createCatalogFn("https://one.example.test/", "premium", "Premium world"),
+		createCatalogFn("https://two.example.test/", "public", "Free world"),
+		createCatalogFn("https://three.example.test/", "community", "Community world"),
+	];
+	rpc.catalogFn.mockImplementation(async ({ data }) => {
+		const catalog = catalogs.find((candidate) => candidate.url === data.url);
+		if (catalog === undefined) throw new Error("Unexpected catalog source.");
+		return catalog;
+	});
+	const element = document.createElement("div");
+	document.body.append(element);
+	const root = createRoot(element);
+	try {
+		await act(async () => {
+			root.render(
+				<MyCatalog
+					catalogUrls={catalogs.map((catalog) => catalog.url)}
+					fetchFn={fetch}
+					initialChannel="my"
+				/>,
+			);
+			await flushFn();
+		});
+		const cards = element.querySelectorAll('[data-ui="ArtworkCard"]');
+		expect(
+			[
+				...cards,
+			].map((card) => card.getAttribute("data-ui-product-id")),
+		).toEqual([
+			"prod_premium",
+			"prod_public",
+			"prod_archived",
+		]);
+		expect(
+			[
+				...cards,
+			].map((card) => card.getAttribute("data-ui-catalog-url")),
+		).toEqual([
+			catalogs[0].url,
+			catalogs[1].url,
+			null,
+		]);
+		expect(cards[2]?.textContent).toContain("retired-pack");
+		expect(cards[2]?.querySelector('[data-ui="MyProductOwnership"]')?.textContent).toBe(
+			"Owned",
+		);
+		await act(async () => clickFn(element, '[data-ui-channel="premium"]'));
+		expect(element.textContent).toContain("Unowned offer");
+		await act(async () => clickFn(element, '[data-ui-channel="my"]'));
+		expect(element.querySelectorAll('[data-ui="ArtworkCard"]')).toHaveLength(3);
+		expect(element.textContent).not.toContain("Unowned offer");
+		expect(rpc.productsFn).toHaveBeenCalledTimes(1);
+		expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
+		expect(rpc.catalogFn).toHaveBeenCalledTimes(3);
+	} finally {
+		await act(() => root.unmount());
+		element.remove();
+	}
+});
 
 it("uses Stripe offers and ownership while preserving exact pack provenance and independent community discovery", async () => {
 	rpc.entitlementsFn.mockResolvedValue([
@@ -293,6 +390,7 @@ it("never infers offers or missing ownership from a failed Stripe read and admit
 				<MyCatalog
 					catalogUrls={catalogUrls}
 					fetchFn={fetch}
+					initialChannel="my"
 				/>,
 			);
 			await flushFn();
@@ -306,6 +404,8 @@ it("never infers offers or missing ownership from a failed Stripe read and admit
 		});
 		expect(element.querySelector('[data-ui="MyProductError"]')).toBeNull();
 		expect(element.querySelector('[data-ui="MyLicenseError"]')).toBeNull();
+		expect(element.querySelector('[data-ui="ArtworkCard"]')).toBeNull();
+		await act(async () => clickFn(element, '[data-ui-channel="premium"]'));
 		expect(element.querySelector('[data-ui="ArtworkCard"]')?.textContent).toContain(
 			"Not owned",
 		);

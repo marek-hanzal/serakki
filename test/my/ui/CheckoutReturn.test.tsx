@@ -33,103 +33,113 @@ vi.mock("~/site-home/ui/Home", () => ({
 	Home: () => null,
 }));
 
-it("reconciles completed Checkout before its SQL reread even when the webhook is delayed, while cancellation only invalidates presentation", async () => {
-	const scope = Scope.makeUnsafe();
-	const registry = AtomRegistry.make();
-	const catalog = Effect.runSync(
-		createMyCatalogFx({
-			catalogUrls: [],
-			fetchFn: fetch,
-			publicFetchFn: async () => Response.json([]),
-		}).pipe(Effect.provideService(Scope.Scope, scope)),
-	);
-	const context = Context.make(MyCatalog, catalog).pipe(
-		Context.add(AtomRegistry.AtomRegistry, registry),
-	);
-	// Match the renderer host's dynamic Context boundary while retaining the exact service objects.
-	const runtime = ManagedRuntime.make(
-		Layer.succeedContext(Context.makeUnsafe<unknown>(context.mapUnsafe)),
-	);
-	const atom = MyCatalogAtom(catalog);
-	const unmountFn = registry.mount(atom);
-	try {
-		rpc.entitlementsFn.mockReset().mockResolvedValue([]);
-		await Effect.runPromise(catalog.readFx);
-		await new Promise((resolveFn) => setTimeout(resolveFn, 0));
-		const cached = registry.get(atom);
-		expect(cached._tag).toBe("Success");
-		for (const checkout of [
-			"complete",
-			"cancelled",
-		] as const) {
-			const router = Effect.runSync(
-				createSerakkiRouterFx({
-					rendererRuntime: runtime,
-					documentScope: scope,
-				}),
-			);
-			router.routesById["/my"].options.beforeLoad = undefined;
-			router.update({
-				context: router.options.context,
-				history: createMemoryHistory({
-					initialEntries: [
-						`/my/dashboard/catalog?checkout=${checkout}`,
-					],
-				}),
-			});
-			rpc.entitlementsFn.mockResolvedValue([]);
-			rpc.syncFn.mockReset();
-			const expected: EntitlementSchema.Type[] =
-				checkout === "complete"
-					? [
-							{
-								product: "prod_mini",
-								code: "serakki-mini",
-								feature: "mini",
-							},
-						]
-					: [];
-			let releaseFn = () => {};
-			let startedFn = () => {};
-			const started = new Promise<void>((resolveFn) => {
-				startedFn = resolveFn;
-			});
-			const pending = new Promise<void>((resolveFn) => {
-				releaseFn = resolveFn;
-			});
-			rpc.syncFn.mockImplementation(async () => {
-				startedFn();
-				await pending;
-				rpc.entitlementsFn.mockResolvedValue(expected);
-				return {
-					refreshed: true,
-				};
-			});
-			const calls = rpc.entitlementsFn.mock.calls.length;
-			const loading = router.load();
-			if (checkout === "complete") {
-				await started;
-				expect(rpc.entitlementsFn.mock.calls).toHaveLength(calls);
-				releaseFn();
-			}
-			await loading;
-			expect(rpc.syncFn).toHaveBeenCalledTimes(checkout === "complete" ? 1 : 0);
+it.each([
+	"/my/serapacks",
+	"/my/dashboard/catalog",
+])(
+	"reconciles completed Checkout before its SQL reread and preserves cancellation through %s",
+	async (path) => {
+		const scope = Scope.makeUnsafe();
+		const registry = AtomRegistry.make();
+		const catalog = Effect.runSync(
+			createMyCatalogFx({
+				catalogUrls: [],
+				fetchFn: fetch,
+				publicFetchFn: async () => Response.json([]),
+			}).pipe(Effect.provideService(Scope.Scope, scope)),
+		);
+		const context = Context.make(MyCatalog, catalog).pipe(
+			Context.add(AtomRegistry.AtomRegistry, registry),
+		);
+		// Match the renderer host's dynamic Context boundary while retaining the exact service objects.
+		const runtime = ManagedRuntime.make(
+			Layer.succeedContext(Context.makeUnsafe<unknown>(context.mapUnsafe)),
+		);
+		const atom = MyCatalogAtom(catalog);
+		const unmountFn = registry.mount(atom);
+		try {
+			rpc.entitlementsFn.mockReset().mockResolvedValue([]);
 			await Effect.runPromise(catalog.readFx);
 			await new Promise((resolveFn) => setTimeout(resolveFn, 0));
-			expect(router.state.matches.at(-1)?.status).toBe("success");
-			expect(rpc.entitlementsFn.mock.calls.length).toBeGreaterThan(calls);
-			const current = registry.get(atom);
-			expect(current).not.toBe(cached);
-			if (current._tag !== "Success") throw new Error("Catalogue did not settle.");
-			expect(current.value.entitlements).toMatchObject({
-				_tag: "Success",
-				success: expected,
-			});
+			const cached = registry.get(atom);
+			expect(cached._tag).toBe("Success");
+			for (const checkout of [
+				"complete",
+				"cancelled",
+			] as const) {
+				const router = Effect.runSync(
+					createSerakkiRouterFx({
+						rendererRuntime: runtime,
+						documentScope: scope,
+					}),
+				);
+				router.routesById["/my"].options.beforeLoad = undefined;
+				router.update({
+					context: router.options.context,
+					history: createMemoryHistory({
+						initialEntries: [
+							`${path}?checkout=${checkout}`,
+						],
+					}),
+				});
+				rpc.entitlementsFn.mockResolvedValue([]);
+				rpc.syncFn.mockReset();
+				const expected: EntitlementSchema.Type[] =
+					checkout === "complete"
+						? [
+								{
+									product: "prod_mini",
+									code: "serakki-mini",
+									feature: "mini",
+								},
+							]
+						: [];
+				let releaseFn = () => {};
+				let startedFn = () => {};
+				const started = new Promise<void>((resolveFn) => {
+					startedFn = resolveFn;
+				});
+				const pending = new Promise<void>((resolveFn) => {
+					releaseFn = resolveFn;
+				});
+				rpc.syncFn.mockImplementation(async () => {
+					startedFn();
+					await pending;
+					rpc.entitlementsFn.mockResolvedValue(expected);
+					return {
+						refreshed: true,
+					};
+				});
+				const calls = rpc.entitlementsFn.mock.calls.length;
+				const loading = router.load();
+				if (checkout === "complete") {
+					await started;
+					expect(rpc.entitlementsFn.mock.calls).toHaveLength(calls);
+					releaseFn();
+				}
+				await loading;
+				expect(router.state.location.pathname).toBe("/my/serapacks");
+				expect(router.state.matches.at(-1)?.search).toMatchObject({
+					checkout,
+				});
+				expect(rpc.syncFn).toHaveBeenCalledTimes(checkout === "complete" ? 1 : 0);
+				await Effect.runPromise(catalog.readFx);
+				await new Promise((resolveFn) => setTimeout(resolveFn, 0));
+				expect(router.state.matches.at(-1)?.status).toBe("success");
+				expect(rpc.entitlementsFn.mock.calls.length).toBeGreaterThan(calls);
+				const current = registry.get(atom);
+				expect(current).not.toBe(cached);
+				if (current._tag !== "Success") throw new Error("Catalogue did not settle.");
+				expect(current.value.entitlements).toMatchObject({
+					_tag: "Success",
+					success: expected,
+				});
+			}
+		} finally {
+			unmountFn();
+			registry.dispose();
+			await runtime.dispose();
+			await Effect.runPromise(Scope.close(scope, Exit.void));
 		}
-	} finally {
-		unmountFn();
-		registry.dispose();
-		await runtime.dispose();
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-	}
-});
+	},
+);

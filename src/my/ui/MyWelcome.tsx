@@ -21,7 +21,7 @@ export function MyWelcome() {
 			],
 			fallback: new URL(
 				router.buildLocation({
-					to: "/my/dashboard/catalog",
+					to: "/my/serapacks",
 				}).href,
 				window.location.origin,
 			).href,
@@ -120,7 +120,7 @@ export function MyWelcome() {
 								<ButtonLink
 									className="min-h-13 bg-transparent px-4 text-sm shadow-none"
 									data-action="open hub"
-									to="/my/dashboard"
+									to="/my/profile"
 								>
 									Open Serakki Hub
 								</ButtonLink>

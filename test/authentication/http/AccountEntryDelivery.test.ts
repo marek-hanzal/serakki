@@ -38,7 +38,7 @@ it("carries login failure through declared Start RPC to the browser's unavailabl
 				fetchFn,
 				input: {
 					email: "player@example.test",
-					return: "/my/dashboard/catalog",
+					return: "/my/serapacks",
 				},
 			}).pipe(Effect.result),
 		);

@@ -52,10 +52,10 @@ it("escapes welcome values and keeps product destinations intact when rendering 
 	expect(document.body.textContent).toContain(name);
 	expect(document.querySelector("img, script, [onerror]")).toBeNull();
 	expect(document.querySelector("a")?.getAttribute("href")).toBe(
-		"https://dev.serakki.test/my/dashboard/catalog",
+		"https://dev.serakki.test/my/serapacks",
 	);
 	expect(content.text).toContain(name);
-	expect(content.text).toContain("https://dev.serakki.test/my/dashboard/catalog");
+	expect(content.text).toContain("https://dev.serakki.test/my/serapacks");
 });
 
 it("keeps account values and optional artwork separate when reusing a compiled template", async () => {

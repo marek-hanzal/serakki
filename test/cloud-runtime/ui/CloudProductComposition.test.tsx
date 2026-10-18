@@ -99,7 +99,7 @@ it("defers persisted preferences until product entry and shares them across real
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/dashboard",
+				"/my/profile",
 			],
 		}),
 	});
@@ -123,7 +123,10 @@ it("defers persisted preferences until product entry and shares them across real
 				</RegistryContext.Provider>,
 			);
 		});
-		await waitForViewFn("My");
+		await waitForViewFn("MyProfile");
+		expect(element.querySelector('[data-ui="MyProfile"]')?.textContent).toContain(
+			auth.user.email,
+		);
 		expect(soundReadFn).not.toHaveBeenCalled();
 		expect(cheatReadFn).not.toHaveBeenCalled();
 		expect(RendererAtomRegistry.get(RendererLifecycleOwnerAtom)).toBe(lifecycle);
@@ -161,6 +164,7 @@ it("defers persisted preferences until product entry and shares them across real
 			});
 		});
 		await waitForViewFn("My");
+		expect(router.state.location.pathname).toBe("/my/profile");
 		await vi.waitFor(() => expect(savedFn).toHaveBeenCalledOnce());
 		await act(async () => {
 			await router.navigate({

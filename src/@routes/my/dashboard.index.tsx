@@ -1,20 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy } from "react";
-import { useMyAuth } from "~/my/ui/MyAuthContext";
-
-const MyProfile = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MyProfile").then((module) => ({
-			default: module.MyProfile,
-		})),
-	),
-);
-
+import { createFileRoute, redirect } from "@tanstack/react-router";
 export const Route = createFileRoute("/my/dashboard/")({
-	component: ProfilePage,
+	beforeLoad: () => {
+		throw redirect({
+			to: "/my/profile",
+			replace: true,
+		});
+	},
 });
-
-function ProfilePage() {
-	return <MyProfile user={useMyAuth().user} />;
-}
