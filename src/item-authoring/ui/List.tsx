@@ -34,11 +34,13 @@ export const List = ({
 	query,
 	inputQuery,
 	view,
+	viewEnabled = true,
 }: {
 	readonly onQueryChangeFn: (query: string) => void;
 	readonly query: string;
 	readonly inputQuery?: string;
 	readonly view: selectItemCollectionFn.View;
+	readonly viewEnabled?: boolean;
 	readonly onViewChangeFn: (view: selectItemCollectionFn.View) => void;
 }) => {
 	const studioEntry = useStudioEntry();
@@ -182,6 +184,7 @@ export const List = ({
 				>
 					<EditorSectionShortcutNavigation
 						dataUi="EditorItemView"
+						enabled={viewEnabled}
 						onChangeFn={onViewChangeFn}
 						options={itemViewOptions}
 						value={view}

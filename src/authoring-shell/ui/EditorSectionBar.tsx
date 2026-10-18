@@ -11,6 +11,7 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 
 interface EditorSectionShortcutNavigationProps<Value extends string> {
 	readonly dataUi: string;
+	readonly enabled?: boolean;
 	readonly onChangeFn: (value: Value) => void;
 	readonly options: ReadonlyArray<{
 		readonly icon?: LucideIcon;
@@ -24,11 +25,13 @@ interface EditorSectionShortcutNavigationProps<Value extends string> {
 /** Renders compact link-like choices inside a section bar without presenting another tab row. */
 export const EditorSectionShortcutNavigation = <Value extends string>({
 	dataUi,
+	enabled = true,
 	onChangeFn,
 	options,
 	value,
 }: EditorSectionShortcutNavigationProps<Value>) => {
 	useSectionShortcuts({
+		enabled,
 		options,
 		onSelectFn: (option) => onChangeFn(option.value),
 	});
@@ -46,6 +49,7 @@ export const EditorSectionShortcutNavigation = <Value extends string>({
 					>
 						<LinkButton
 							data-action={`open section ${option.value}`}
+							disabled={!enabled}
 							className={`${sectionLinkClassName} gap-1.5`}
 							onClick={() => onChangeFn(option.value)}
 							{...readDataUiFn({

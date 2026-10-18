@@ -51,6 +51,13 @@ vi.mock("~/artwork-authoring/ui/EditorArtworkManager", () => ({
 vi.mock("~/item-authoring/ui/List", () => ({
 	List: Catalog,
 }));
+// These tests own query admission; the Item filter lifecycle has its real-Shell suite.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
 
 import { createStudioProjectIdImagesIndexViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesIndexViewFn";
 import { createStudioProjectIdArtworkIndexViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkIndexViewFn";
