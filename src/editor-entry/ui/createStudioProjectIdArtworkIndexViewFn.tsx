@@ -1,3 +1,4 @@
+import { useEditorSearchDraft } from "~/editor-entry/ui/useEditorSearchDraft";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { EditorArtworkManager } from "~/artwork-authoring/ui/EditorArtworkManager";
@@ -12,6 +13,12 @@ export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 		return {
 			component: () => {
 				const search = getRouteApi(routeId).useSearch();
+				const { projectId } = getRouteApi(routeId).useParams();
+				const draft = useEditorSearchDraft({
+					routeId,
+					projectId,
+					query: search.query ?? "",
+				});
 				const navigateFn = useNavigate({
 					from: routeId,
 				});
@@ -28,15 +35,8 @@ export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 								}),
 							})
 						}
-						onQueryChangeFn={(query) =>
-							void navigateFn({
-								replace: true,
-								search: (current) => ({
-									...current,
-									query,
-								}),
-							})
-						}
+						inputQuery={draft.inputQuery}
+						onQueryChangeFn={draft.changeFn}
 					/>
 				);
 			},

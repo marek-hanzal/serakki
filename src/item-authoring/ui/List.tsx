@@ -22,7 +22,6 @@ import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
-import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tooltip } from "~/ui/ui/Tooltip";
 
@@ -33,10 +32,12 @@ export const List = ({
 	onQueryChangeFn,
 	onViewChangeFn,
 	query,
+	inputQuery,
 	view,
 }: {
 	readonly onQueryChangeFn: (query: string) => void;
 	readonly query: string;
+	readonly inputQuery?: string;
 	readonly view: selectItemCollectionFn.View;
 	readonly onViewChangeFn: (view: selectItemCollectionFn.View) => void;
 }) => {
@@ -73,12 +74,11 @@ export const List = ({
 		readonly value: selectItemCollectionFn.View;
 	}>;
 
-	const settledQuery = useDebouncedSearchQuery(query);
 	const items = useMemo(
-		() => search.searchItemsFn(settledQuery),
+		() => search.searchItemsFn(query),
 		[
 			search,
-			settledQuery,
+			query,
 		],
 	);
 	const empty = project.config.itemById.size === 0;
@@ -161,7 +161,7 @@ export const List = ({
 						onFallbackFn={exit.backFn}
 					/>
 					<SearchInput
-						value={query}
+						value={inputQuery ?? query}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						placeholder={`${translator.textFn("Search items…")} (${filteredItems.length})`}

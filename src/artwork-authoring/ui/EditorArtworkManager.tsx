@@ -26,11 +26,11 @@ import { PrimaryButton } from "~/ui/ui/Button";
 import { useEditorArtworkManagerController } from "~/artwork-authoring/ui/useEditorArtworkManagerController";
 import { Status } from "~/ui/ui/Status";
 import { SearchInput } from "~/ui/ui/SearchInput";
-import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface EditorArtworkManagerProps extends useEditorArtworkManagerController.Props {
 	readonly onFilterChangeFn: (filter: ArtworkCatalogFilterSchema.Type) => void;
+	readonly inputQuery?: string;
 	readonly onQueryChangeFn: (query: string) => void;
 }
 
@@ -139,10 +139,9 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const settledQuery = useDebouncedSearchQuery(props.query);
 	const controller = useEditorArtworkManagerController({
 		filter: props.filter,
-		query: settledQuery,
+		query: props.query,
 	});
 	const catalogStatus =
 		controller.catalogState === undefined
@@ -197,7 +196,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 						onChange={controller.onFilesChangeFn}
 					/>
 					<SearchInput
-						value={props.query}
+						value={props.inputQuery ?? props.query}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="EditorArtworkSearch"
@@ -271,7 +270,7 @@ export const EditorArtworkManager = (props: EditorArtworkManagerProps) => {
 				{controller.resources.length === 0 ? null : (
 					<EditorArtworkGrid
 						filter={props.filter}
-						query={settledQuery}
+						query={props.query}
 						resources={controller.resources}
 					/>
 				)}

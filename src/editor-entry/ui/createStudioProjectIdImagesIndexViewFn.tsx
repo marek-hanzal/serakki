@@ -1,3 +1,4 @@
+import { useEditorSearchDraft } from "~/editor-entry/ui/useEditorSearchDraft";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
@@ -13,12 +14,17 @@ export const createStudioProjectIdImagesIndexViewFn = createClientOnlyFn(
 		return {
 			component: () => {
 				const search = getRouteApi(routeId).useSearch();
+				const { projectId } = getRouteApi(routeId).useParams();
+				const draft = useEditorSearchDraft({
+					routeId,
+					projectId,
+					query: search.query ?? "",
+				});
 				const navigateFn = useNavigate({
 					from: routeId,
 				});
 				const updateSearchFn = (change: {
 					readonly filter?: ImageCatalogFilterSchema.Type;
-					readonly query?: string;
 				}) =>
 					void navigateFn({
 						replace: true,
@@ -36,11 +42,8 @@ export const createStudioProjectIdImagesIndexViewFn = createClientOnlyFn(
 								filter,
 							})
 						}
-						onQueryChangeFn={(query) =>
-							updateSearchFn({
-								query,
-							})
-						}
+						inputQuery={draft.inputQuery}
+						onQueryChangeFn={draft.changeFn}
 					/>
 				);
 			},

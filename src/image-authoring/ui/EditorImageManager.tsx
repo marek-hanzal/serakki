@@ -32,11 +32,11 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { PrimaryButton } from "~/ui/ui/Button";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
-import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 
 interface EditorImageManagerProps {
 	readonly filter: ImageCatalogFilterSchema.Type;
 	readonly query: string;
+	readonly inputQuery?: string;
 	readonly onFilterChangeFn: (filter: ImageCatalogFilterSchema.Type) => void;
 	readonly onQueryChangeFn: (query: string) => void;
 }
@@ -111,10 +111,9 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const settledQuery = useDebouncedSearchQuery(props.query);
 	const controller = useEditorImageManagerController({
 		filter: props.filter,
-		query: settledQuery,
+		query: props.query,
 	});
 	let emptyState:
 		| {
@@ -134,7 +133,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 		controller.notesError === undefined &&
 		controller.resources.length === 0
 	) {
-		if (props.filter === "unused" && settledQuery.trim() === "") {
+		if (props.filter === "unused" && props.query.trim() === "") {
 			emptyState = {
 				icon: BadgeCheck,
 				title: "No unused images",
@@ -187,7 +186,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 						onChange={controller.onFilesChangeFn}
 					/>
 					<SearchInput
-						value={props.query}
+						value={props.inputQuery ?? props.query}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="EditorImageSearch"
@@ -257,7 +256,7 @@ export const EditorImageManager = (props: EditorImageManagerProps) => {
 				{controller.resources.length === 0 ? null : (
 					<EditorImageGrid
 						filter={props.filter}
-						query={settledQuery}
+						query={props.query}
 						resources={controller.resources}
 						usedResourceUids={controller.usedResourceUids}
 					/>
