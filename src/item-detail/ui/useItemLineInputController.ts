@@ -1,7 +1,7 @@
-import { useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useMemo } from "react";
+import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -28,6 +28,7 @@ export const useItemLineInputController = ({
 	disabled,
 }: useItemLineInputController.Props): useItemLineInputController.Output => {
 	const game = useGameEngine();
+	const registry = useContext(RegistryContext);
 	const commandAtom = useMemo(
 		() =>
 			Atom.fn(
@@ -48,7 +49,7 @@ export const useItemLineInputController = ({
 					),
 			),
 		[
-			game,
+			game.committedTransitionAtom,
 			ownerItemId,
 			lineUid,
 		],
@@ -56,9 +57,28 @@ export const useItemLineInputController = ({
 	const [result, activateFn] = useAtom(commandAtom);
 	// A Tick may commit or expire the material before the click; typed rejection leaves it untouched.
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
+	// One line-level receipt owns both intents; slot/action changes cannot cancel accepted work.
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			commandAtom,
+			disabled,
+		],
+	);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
 	return {
 		activateFn: (inputIndex, action) => {
-			if (disabled || result.waiting || ownerItemId === undefined) return;
+			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (registry.get(commandAtom).waiting) return;
 			activateFn({
 				ownerItemId,
 				lineUid,

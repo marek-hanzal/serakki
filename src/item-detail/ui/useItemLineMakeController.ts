@@ -1,7 +1,7 @@
 import { Effect } from "effect";
-import { useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useMemo } from "react";
+import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -27,10 +27,11 @@ export const useItemLineMakeController = ({
 	disabled,
 }: useItemLineMakeController.Props): useItemLineMakeController.Output => {
 	const game = useGameEngine();
+	const registry = useContext(RegistryContext);
 	const commandAtom = useMemo(
 		() => Atom.fn((props: enqueueLineFx.Props) => game.runFx(enqueueLineFx(props))),
 		[
-			game,
+			game.committedTransitionAtom,
 			ownerItemId,
 			lineUid,
 		],
@@ -38,9 +39,28 @@ export const useItemLineMakeController = ({
 	const [result, enqueueFn] = useAtom(commandAtom);
 	// Admission can race a Tick; typed rejection leaves the queue unchanged and shows no message.
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
+	// Input retirement never changes the accepted exact-line command's settlement owner.
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			commandAtom,
+			disabled,
+		],
+	);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
 	return {
 		makeFn: () => {
-			if (disabled || result.waiting || ownerItemId === undefined) return;
+			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (registry.get(commandAtom).waiting) return;
 			enqueueFn({
 				ownerItemId,
 				lineUid,
