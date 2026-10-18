@@ -25,6 +25,7 @@ export namespace useEditorShellCommands {
 	}
 
 	export interface Output {
+		readonly canNavigateFn: () => boolean;
 		readonly exit: {
 			readonly backFn: () => void;
 			readonly closeFn: () => void;
@@ -80,6 +81,21 @@ export const useEditorShellCommands = ({
 		blocked: exitPending,
 		projectId,
 	});
+	// Descendant callbacks read command admission directly, including before React publishes pending.
+	const canNavigateFn = useCallback(
+		() =>
+			!lifetime.signal.aborted &&
+			!lifetime.pending.value &&
+			!refresh.isPendingFn() &&
+			!writeAdmission.isNavigationBlockedFn() &&
+			!owner.getSnapshotFn().promptOpen,
+		[
+			lifetime,
+			refresh.isPendingFn,
+			writeAdmission,
+			owner,
+		],
+	);
 
 	const closeFn = useCallback(
 		async (reason: "exit" | "back") => {
@@ -131,6 +147,7 @@ export const useEditorShellCommands = ({
 	);
 
 	return {
+		canNavigateFn,
 		exit,
 		refresh: {
 			disabled: refresh.disabled,

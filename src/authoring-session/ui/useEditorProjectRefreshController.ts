@@ -4,7 +4,7 @@ import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import { use, useLayoutEffect, useMemo } from "react";
+import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -35,6 +35,7 @@ export namespace useEditorProjectRefreshController {
 	}
 
 	export interface Output {
+		readonly isPendingFn: () => boolean;
 		readonly disabled: boolean;
 		readonly error: unknown;
 		readonly pending: boolean;
@@ -62,6 +63,13 @@ export const useEditorProjectRefreshController = ({
 		mode: "promise",
 	});
 	const pending = result.waiting;
+	const isPendingFn = useCallback(
+		() => registry.get(commandAtom).waiting,
+		[
+			registry,
+			commandAtom,
+		],
+	);
 	const disabled = blocked || pending || refreshProjectFx === undefined;
 	const error = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
 	// Retire admission and UI handoff together; accepted replacement keeps its own settlement.
@@ -117,6 +125,7 @@ export const useEditorProjectRefreshController = ({
 	};
 
 	return {
+		isPendingFn,
 		disabled,
 		error,
 		pending,

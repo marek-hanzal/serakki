@@ -32,6 +32,7 @@ export const EditorShell = ({ children }: PropsWithChildren) => {
 	const shortcutsEnabled =
 		!commands.exit.pending && !commands.refresh.pending && !navigationBlocker.promptOpen;
 	const itemSpotlight = useEditorItemSpotlightController({
+		canNavigateFn: commands.canNavigateFn,
 		enabled: shortcutsEnabled,
 		projectId: project.projectId,
 	});
