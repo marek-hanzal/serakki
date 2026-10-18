@@ -31,6 +31,11 @@ export const sessionFn = (id: string, overrides: Record<string, unknown> = {}): 
 	payment_status: "no_payment_required",
 	amount_total: 0,
 	payment_intent: null,
+	line_items: {
+		object: "list",
+		data: [],
+		has_more: false,
+	},
 	...overrides,
 });
 
@@ -72,12 +77,37 @@ export const createFixtureFn = () => {
 		const url = new URL(request.url);
 		const values = pages.get(url.pathname);
 		if (values !== undefined) {
+			if (url.pathname === "/v1/products") {
+				const ids = [
+					...url.searchParams,
+				]
+					.filter(([name]) => name.startsWith("ids["))
+					.map(([, id]) => id);
+				return Response.json({
+					object: "list",
+					data: values.filter((value) => ids.includes(value.id)),
+					has_more: false,
+				});
+			}
 			const cursor = url.searchParams.get("starting_after");
 			const index =
 				cursor === null ? 0 : values.findIndex((value) => value.id === cursor) + 1;
 			return Response.json({
 				object: "list",
-				data: values.slice(index, index + 1),
+				data: values.slice(index, index + 1).map((value) => {
+					if (url.pathname !== "/v1/checkout/sessions") return value;
+					const items = pages.get(`/v1/checkout/sessions/${value.id}/line_items`);
+					return items === undefined
+						? value
+						: {
+								...value,
+								line_items: {
+									object: "list",
+									data: items.slice(0, 1),
+									has_more: items.length > 1,
+								},
+							};
+				}),
 				has_more: index + 1 < values.length,
 			});
 		}

@@ -48,7 +48,12 @@ retains only bounded live purchase and historical Product reads.
 
 Ownership reads use only the authenticated account's mapped Customer and completed
 one-time Checkout Sessions with `paid` or `no_payment_required` status. Every
-line-item page is read; archived Products still resolve historical purchases.
+Session list page expands its payment/charge and first line-item page. Truncated
+items continue after the last expanded item; complete expansions need no per-purchase
+request. Unique Product IDs from eligible purchases are read in batches of at most
+100 through the native `ids` filter, without an active filter, so archived Products
+still resolve historical purchases. Every requested Product must resolve exactly
+once; missing, duplicate, foreign or truncated batch responses fail closed.
 These ownership reads, including historical Product lookups, remain live and do
 not use the published product snapshot.
 Hub's document-owned Effect cache separately reuses successful product presentation for
@@ -56,8 +61,9 @@ five minutes and ownership presentation for thirty seconds, keyed by the admitte
 account. Failed reads do not receive those freshness windows. This private
 document cache never enters SSR hydration and is invalidated on document retirement;
 it neither changes server admission nor grants access.
-Any refund, including a partial refund, or a lost dispute revokes all licenses
-from that purchase. Pending and won disputes do not revoke it. Another valid
+Any refund, including a partial refund, or `charge.disputed` excludes all licenses
+from that purchase. Dispute outcomes are deliberately not read; pending, lost and
+won disputes receive the same exclusion while that flag is set. Another valid
 purchase can still prove the same ownership. Public access does not itself prove
 ownership: a free game will eventually require a completed zero-cost order.
 

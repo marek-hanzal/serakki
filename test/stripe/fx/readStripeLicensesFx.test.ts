@@ -15,6 +15,31 @@ it.effect(
 	() =>
 		Effect.gen(function* () {
 			const fixture = createFixtureFn();
+			const mini = productFn("prod_mini", {
+				license: "mini",
+				type: "public",
+				pack: "mini",
+			});
+			const studio = productFn("prod_studio", {
+				license: "studio",
+				kind: "service",
+			});
+			const foreign = productFn("prod_foreign", {
+				environment: "prod",
+			});
+			const archived = {
+				...productFn("prod_archived", {
+					license: "game",
+					pack: "game",
+				}),
+				active: false,
+			};
+			fixture.pages.set("/v1/products", [
+				mini,
+				studio,
+				foreign,
+				archived,
+			]);
 			fixture.pages.set("/v1/checkout/sessions", [
 				sessionFn("cs_free"),
 				sessionFn("cs_unpaid", {
@@ -27,38 +52,13 @@ it.effect(
 				}),
 			]);
 			fixture.pages.set("/v1/checkout/sessions/cs_free/line_items", [
-				itemFn(
-					"li_free",
-					productFn("prod_mini", {
-						license: "mini",
-						type: "public",
-						pack: "mini",
-					}),
-				),
-				itemFn(
-					"li_service",
-					productFn("prod_studio", {
-						license: "studio",
-						kind: "service",
-					}),
-				),
-				itemFn(
-					"li_foreign",
-					productFn("prod_foreign", {
-						environment: "prod",
-					}),
-				),
+				itemFn("li_free", mini.id),
+				itemFn("li_service", studio.id),
+				itemFn("li_foreign", foreign.id),
 			]);
 			fixture.pages.set("/v1/checkout/sessions/cs_paid/line_items", [
 				itemFn("li_archived", "prod_archived"),
 			]);
-			fixture.objects.set("/v1/products/prod_archived", {
-				...productFn("prod_archived", {
-					license: "game",
-					pack: "game",
-				}),
-				active: false,
-			});
 			const catalog = yield* createStripeCatalogFx({
 				key: "fixture-key",
 				environment: "dev",
@@ -94,7 +94,7 @@ it.effect(
 );
 
 it.effect(
-	"any refunded amount revokes the complete purchase and a lost dispute revokes while won or pending retains ownership",
+	"any refund or disputed charge excludes its purchase while another clean purchase still grants ownership",
 	() =>
 		Effect.gen(function* () {
 			const fixture = createFixtureFn();
@@ -106,66 +106,53 @@ it.effect(
 						amount_refunded: 1,
 					}),
 				}),
-				...[
-					"lost",
-					"won",
-					"under_review",
-				].map((status) =>
-					sessionFn(`cs_${status}`, {
-						payment_status: "paid",
-						amount_total: 2000,
-						payment_intent: paymentFn(`pi_${status}`, {
-							disputed: true,
-						}),
+				sessionFn("cs_refunded", {
+					payment_status: "paid",
+					amount_total: 2000,
+					payment_intent: paymentFn("pi_refunded", {
+						amount_refunded: 2000,
 					}),
-				),
+				}),
+				sessionFn("cs_disputed", {
+					payment_status: "paid",
+					amount_total: 2000,
+					payment_intent: paymentFn("pi_disputed", {
+						disputed: true,
+					}),
+				}),
+				sessionFn("cs_clean", {
+					payment_status: "paid",
+					amount_total: 2000,
+					payment_intent: paymentFn("pi_clean"),
+				}),
 			]);
-			for (const status of [
-				"lost",
-				"won",
-				"under_review",
+			for (const id of [
+				"partial",
+				"refunded",
+				"disputed",
+				"clean",
 			]) {
-				fixture.pages.set(`/v1/checkout/sessions/cs_${status}/line_items`, [
-					itemFn(`li_${status}`, productFn(`prod_${status}`)),
+				fixture.pages.set(`/v1/checkout/sessions/cs_${id}/line_items`, [
+					itemFn(`li_${id}`, "prod_game"),
 				]);
 			}
-			// Dispute pages are selected by charge, rather than being account-wide evidence.
-			const fetchFn: typeof fetch = (input, init) => {
-				const url = new URL(input instanceof Request ? input.url : String(input));
-				if (url.pathname === "/v1/disputes") {
-					const charge = url.searchParams.get("charge");
-					const status = charge?.slice("ch_pi_".length);
-					const first = status === "lost" && !url.searchParams.has("starting_after");
-					return Promise.resolve(
-						Response.json({
-							object: "list",
-							has_more: first,
-							data: [
-								{
-									id: first ? "du_older_won" : `du_${status}`,
-									object: "dispute",
-									charge,
-									status: first ? "won" : status,
-								},
-							],
-						}),
-					);
-				}
-				return fixture.fetchFn(input, init);
-			};
+			fixture.pages.set("/v1/products", [
+				productFn("prod_game"),
+			]);
 			const catalog = yield* createStripeCatalogFx({
 				key: "fixture-key",
 				environment: "dev",
-				fetchFn,
+				fetchFn: fixture.fetchFn,
 			});
 			expect(
 				(yield* catalog.readLicensesFx("cus_owner")).map((license) => license.purchase),
 			).toEqual([
-				"cs_won",
-				"cs_under_review",
+				"cs_clean",
 			]);
 			expect(
-				fixture.requests.some((request) => request.url.includes("cs_partial/line_items")),
+				fixture.requests.some((request) =>
+					/\/line_items|\/disputes/.test(new URL(request.url).pathname),
+				),
 			).toBe(false);
 		}),
 );
@@ -240,7 +227,6 @@ it.effect(
 			fixture.pages.set("/v1/checkout/sessions/cs_paid/line_items", [
 				itemFn("li_game", "prod_game"),
 			]);
-			fixture.objects.set("/v1/products/prod_game", productFn("prod_game"));
 			fixture.pages.set("/v1/products", [
 				productFn("prod_game"),
 			]);
@@ -257,7 +243,9 @@ it.effect(
 					pack: "prod_game",
 				},
 			]);
-			fixture.objects.set("/v1/products/prod_game", productFn("prod_foreign"));
+			fixture.pages.set("/v1/products", [
+				productFn("prod_foreign"),
+			]);
 			const result = yield* catalog.readLicensesFx("cus_owner").pipe(Effect.result);
 			expect(Result.isFailure(result) && result.failure.reason).toBe("source");
 		}),

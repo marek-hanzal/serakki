@@ -54,6 +54,7 @@ const sessionSchema = z.looseObject({
 	]),
 	amount_total: z.number().int().nonnegative().nullable(),
 	payment_intent: referenceSchema.nullable(),
+	line_items: pageSchema,
 });
 const itemSchema = z.looseObject({
 	id: IdSchema,
@@ -91,32 +92,15 @@ const chargeSchema = z.looseObject({
 		"failed",
 	]),
 });
-const disputeSchema = z.looseObject({
-	id: IdSchema,
-	object: z.literal("dispute"),
-	charge: referenceSchema,
-	status: z.enum([
-		"warning_needs_response",
-		"warning_under_review",
-		"warning_closed",
-		"needs_response",
-		"under_review",
-		"won",
-		"lost",
-		"prevented",
-	]),
-});
-
 const readReferenceFn = (value: z.infer<typeof referenceSchema> | null): string | null =>
 	typeof value === "string" || value === null ? value : value.id;
 
 type StripeReadRoute =
-	| "/v1/products/*"
+	| "/v1/products"
 	| "/v1/checkout/sessions"
 	| "/v1/checkout/sessions/*/line_items"
 	| "/v1/payment_intents/*"
-	| "/v1/charges/*"
-	| "/v1/disputes";
+	| "/v1/charges/*";
 
 /** Captures server configuration; missing credentials fail reads rather than account startup. */
 export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function* (props: {
@@ -178,8 +162,14 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 	) =>
 		Effect.gen(function* () {
 			const values: unknown[] = [];
-			const cursors = new Set<string>();
-			let cursor: string | undefined;
+			let cursor = parameters.starting_after;
+			const cursors = new Set<string>(
+				cursor === undefined
+					? []
+					: [
+							cursor,
+						],
+			);
 			while (true) {
 				const value = yield* readJsonFx(
 					path,
@@ -247,24 +237,6 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				catch: () => source,
 			});
 		});
-	const readDisputesFx = (charge: z.infer<typeof chargeSchema>) =>
-		Effect.gen(function* () {
-			if (!charge.disputed) return true;
-			const disputes = yield* readPagesFx("/v1/disputes", "disputes", {
-				charge: charge.id,
-			});
-			for (const value of disputes) {
-				const dispute = yield* Effect.try({
-					try: () => disputeSchema.parse(value),
-					catch: () => source,
-				});
-				if (readReferenceFn(dispute.charge) !== charge.id)
-					return yield* Effect.fail(source);
-				// Pending disputes retain access; only a dispute lost by us revokes this purchase.
-				if (dispute.status === "lost") return false;
-			}
-			return true;
-		});
 	const readPaymentFx = (session: z.infer<typeof sessionSchema>, customer: string) =>
 		Effect.gen(function* () {
 			// Zero-cost orders have no PaymentIntent; positive orders must retain their payment evidence.
@@ -310,14 +282,70 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				readReferenceFn(charge.customer) !== customer
 			)
 				return yield* Effect.fail(source);
-			if (
-				!charge.paid ||
-				!charge.captured ||
-				charge.status !== "succeeded" ||
-				charge.amount_refunded > 0
-			)
-				return false;
-			return yield* readDisputesFx(charge);
+			return (
+				charge.paid &&
+				charge.captured &&
+				charge.status === "succeeded" &&
+				charge.amount_refunded === 0 &&
+				!charge.disputed
+			);
+		});
+	const readItemsFx = (session: z.infer<typeof sessionSchema>) =>
+		Effect.gen(function* () {
+			if (!session.line_items.has_more) return session.line_items.data;
+			const last = yield* Effect.try({
+				try: () => identitySchema.parse(session.line_items.data.at(-1)),
+				catch: () => source,
+			});
+			const remaining = yield* readPagesFx(
+				"/v1/checkout/sessions/*/line_items",
+				`checkout/sessions/${encodeURIComponent(session.id)}/line_items`,
+				{
+					starting_after: last.id,
+				},
+			);
+			return [
+				...session.line_items.data,
+				...remaining,
+			];
+		});
+	const readProductsFx = (ids: readonly string[]) =>
+		Effect.gen(function* () {
+			const products = new Map<string, ProductSchema.Type | undefined>();
+			for (let index = 0; index < ids.length; index += 100) {
+				const batch = ids.slice(index, index + 100);
+				const value = yield* readJsonFx(
+					"products",
+					{
+						limit: "100",
+						...Object.fromEntries(
+							batch.map((id, offset) => [
+								`ids[${offset}]`,
+								id,
+							]),
+						),
+					},
+					"/v1/products",
+				);
+				const page = yield* Effect.try({
+					try: () => pageSchema.parse(value),
+					catch: () => source,
+				});
+				// Stripe's ids filter cannot use cursors; each bounded batch must resolve exactly once.
+				if (page.has_more) return yield* Effect.fail(source);
+				const remaining = new Set(batch);
+				for (const value of page.data) {
+					const { id } = yield* Effect.try({
+						try: () => identitySchema.parse(value),
+						catch: () => source,
+					});
+					if (!remaining.delete(id)) return yield* Effect.fail(source);
+					const product = yield* readProductFx(value);
+					products.set(id, product?.product);
+				}
+				if (remaining.size > 0) return yield* Effect.fail(source);
+			}
+			return products;
 		});
 	const service: StripeCatalog = {
 		readLicensesFx: Effect.fn("readStripeLicensesFx")(
@@ -329,17 +357,14 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				const values = yield* readPagesFx("/v1/checkout/sessions", "checkout/sessions", {
 					customer: admittedCustomer,
 					status: "complete",
-					"expand[]": "data.payment_intent.latest_charge",
+					"expand[0]": "data.payment_intent.latest_charge",
+					"expand[1]": "data.line_items",
 				});
-				const products = new Map<
-					string,
-					| {
-							readonly active: boolean;
-							readonly product: ProductSchema.Type;
-					  }
-					| undefined
-				>();
-				const licenses = new Map<string, LicenseSchema.Type>();
+				const purchases: {
+					readonly id: string;
+					readonly products: readonly string[];
+				}[] = [];
+				const productIds = new Set<string>();
 				for (const value of values) {
 					const session = yield* Effect.try({
 						try: () => sessionSchema.parse(value),
@@ -354,13 +379,8 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 					)
 						continue;
 					if (!(yield* readPaymentFx(session, admittedCustomer))) continue;
-					const items = yield* readPagesFx(
-						"/v1/checkout/sessions/*/line_items",
-						`checkout/sessions/${encodeURIComponent(session.id)}/line_items`,
-						{
-							"expand[]": "data.price.product",
-						},
-					);
+					const items = yield* readItemsFx(session);
+					const purchased = new Set<string>();
 					for (const value of items) {
 						const item = yield* Effect.try({
 							try: () => itemSchema.parse(value),
@@ -368,38 +388,38 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 						});
 						const productId = readReferenceFn(item.price.product);
 						if (productId === null) return yield* Effect.fail(source);
-						if (!products.has(productId)) {
-							const productValue =
-								typeof item.price.product === "string"
-									? yield* readJsonFx(
-											`products/${encodeURIComponent(productId)}`,
-											{},
-											"/v1/products/*",
-										)
-									: item.price.product;
-							const product = yield* readProductFx(productValue);
-							if (product !== undefined && product.product.id !== productId)
-								return yield* Effect.fail(source);
-							products.set(productId, product);
-						}
-						const admitted = products.get(productId);
+						purchased.add(productId);
+						productIds.add(productId);
+					}
+					purchases.push({
+						id: session.id,
+						products: [
+							...purchased,
+						],
+					});
+				}
+				const products = yield* readProductsFx([
+					...productIds,
+				]);
+				const licenses = new Map<string, LicenseSchema.Type>();
+				for (const purchase of purchases) {
+					for (const productId of purchase.products) {
+						const product = products.get(productId);
 						// Services need explicit offer terms; they cannot become permanent through an absent expiry.
-						if (admitted === undefined || admitted.product.kind !== "serapack")
-							continue;
-						const product = admitted.product;
+						if (product === undefined || product.kind !== "serapack") continue;
 						const license = yield* Effect.try({
 							try: () =>
 								LicenseSchema.parse({
 									license: product.license,
 									product: product.id,
-									purchase: session.id,
+									purchase: purchase.id,
 									pack: product.pack,
 								}),
 							catch: () => source,
 						});
 						licenses.set(
 							JSON.stringify([
-								session.id,
+								purchase.id,
 								license.product,
 							]),
 							license,
