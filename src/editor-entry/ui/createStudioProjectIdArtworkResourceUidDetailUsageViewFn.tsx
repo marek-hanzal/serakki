@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { getRouteApi } from "@tanstack/react-router";
-import { EditorArtworkUsage } from "~/artwork-authoring/ui/EditorArtworkUsage";
+import { EditorVisualUsage } from "~/resource-authoring/ui/EditorVisualUsage";
 
 export const createStudioProjectIdArtworkResourceUidDetailUsageViewFn = createClientOnlyFn(
 	(
@@ -12,7 +12,12 @@ export const createStudioProjectIdArtworkResourceUidDetailUsageViewFn = createCl
 		return {
 			component: () => {
 				const { resourceUid } = getRouteApi(routeId).useParams();
-				return <EditorArtworkUsage resourceUid={resourceUid} />;
+				return (
+					<EditorVisualUsage
+						resourceUid={resourceUid}
+						type="artwork"
+					/>
+				);
 			},
 		};
 	},

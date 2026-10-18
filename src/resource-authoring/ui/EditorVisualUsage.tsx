@@ -8,14 +8,21 @@ import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Status } from "~/ui/ui/Status";
 
-/** Shows exact saved Project references to this Image. */
-export const EditorImageUsage = ({ resourceUid }: { readonly resourceUid: string }) => {
+/** UID matching keeps even wrongly typed references visible in either visual library. */
+export const EditorVisualUsage = ({
+	resourceUid,
+	type,
+}: {
+	readonly resourceUid: string;
+	readonly type: "artwork" | "image";
+}) => {
 	const project = useEditorProject();
 	const translator = useTranslator();
+	const artwork = type === "artwork";
 	const usages = useMemo(
 		() =>
 			readGameResourceUsagesFn(project.config).filter(
-				(usage) => usage.resourceUid === resourceUid && usage.resourceType === "image",
+				(usage) => usage.resourceUid === resourceUid,
 			),
 		[
 			project.config,
@@ -25,22 +32,32 @@ export const EditorImageUsage = ({ resourceUid }: { readonly resourceUid: string
 	if (usages.length === 0)
 		return (
 			<Status
-				dataUi="EditorImageUnused"
-				description={<Mx label="Image usage empty description" />}
+				dataUi={artwork ? "EditorArtworkUnused" : "EditorImageUnused"}
+				description={
+					<Mx
+						label={
+							artwork
+								? "Artwork usage empty description"
+								: "Image usage empty description"
+						}
+					/>
+				}
 				icon={Unlink}
 				size="large"
-				title={translator.textFn("This image is not used")}
+				title={translator.textFn(
+					artwork ? "This artwork is not used" : "This image is not used",
+				)}
 				variant="flat"
 			/>
 		);
 	return (
 		<section
 			className="ak-list grid gap-2"
-			data-ui="EditorImageUsage"
+			data-ui={artwork ? "EditorArtworkUsage" : "EditorImageUsage"}
 		>
 			{usages.map((usage) => (
 				<EditorResourceUsageRow
-					dataUi="EditorImageUsageRow"
+					dataUi={artwork ? "EditorResourceUsageRow" : "EditorImageUsageRow"}
 					key={`${usage.owner}:${usage.path.join(".")}`}
 					project={project}
 					trailing={

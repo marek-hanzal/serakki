@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { getRouteApi } from "@tanstack/react-router";
-import { EditorImageUsage } from "~/image-authoring/ui/EditorImageUsage";
+import { EditorVisualUsage } from "~/resource-authoring/ui/EditorVisualUsage";
 
 export const createStudioProjectIdImagesResourceUidDetailUsageViewFn = createClientOnlyFn(
 	(
@@ -12,7 +12,12 @@ export const createStudioProjectIdImagesResourceUidDetailUsageViewFn = createCli
 		return {
 			component: () => {
 				const { resourceUid } = getRouteApi(routeId).useParams();
-				return <EditorImageUsage resourceUid={resourceUid} />;
+				return (
+					<EditorVisualUsage
+						resourceUid={resourceUid}
+						type="image"
+					/>
+				);
 			},
 		};
 	},
