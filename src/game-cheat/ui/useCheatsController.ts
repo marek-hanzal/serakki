@@ -1,5 +1,6 @@
-import type { Effect } from "effect";
-import { useCallback, useEffect, useRef } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import { Effect } from "effect";
+import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
@@ -23,27 +24,56 @@ export const useCheatsController = ({
 	game,
 	returnToBoardFx,
 }: useCheatsController.Props): useCheatsController.Output => {
+	const registry = use(RegistryContext);
 	const model = useCheatsModel(game);
 	const { available } = useCheatAvailability();
-	const unavailableExitGameRef = useRef<PlayableGame | undefined>(undefined);
-	const requestExitFn = useCallback(
-		(replace: boolean) => model.requestExitFn(returnToBoardFx(replace)),
+	// A visit owns callback admission and one revocation attempt; the Atom owns settlement.
+	const owner = useMemo(
+		() => ({
+			active: false,
+			revocationAttempted: false,
+		}),
 		[
+			game,
+			registry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
+	const requestExitFn = useCallback(
+		(replace: boolean) => {
+			if (!owner.active) return;
+			model.requestExitFn(
+				Effect.suspend(() => {
+					if (!owner.active) return Effect.void;
+					if (replace) owner.revocationAttempted = true;
+					return returnToBoardFx(replace);
+				}),
+			);
+		},
+		[
+			owner,
 			model.requestExitFn,
 			returnToBoardFx,
 		],
 	);
 	useEffect(() => {
+		if (!owner.active) return;
 		if (available) {
-			unavailableExitGameRef.current = undefined;
+			owner.revocationAttempted = false;
 			return;
 		}
-		if (model.blocked || unavailableExitGameRef.current === game) return;
-		unavailableExitGameRef.current = game;
+		if (model.blocked || owner.revocationAttempted) return;
 		requestExitFn(true);
 	}, [
 		available,
-		game,
+		owner,
 		model.blocked,
 		requestExitFn,
 	]);

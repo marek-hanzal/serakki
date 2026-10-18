@@ -1,0 +1,200 @@
+// @vitest-environment jsdom
+
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import { Deferred, Effect } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { act, createElement, useLayoutEffect } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, expect, it, vi } from "vitest";
+
+import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
+import { updateGameCheatsAtom } from "~/game-cheat/atom/updateGameCheatsAtom";
+import { useCheatsController } from "~/game-cheat/ui/useCheatsController";
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { PlayableGame } from "~/playable-game/type/PlayableGame";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createTestGameSession } from "~test/support/createTestGameSession";
+
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+const cleanups: Array<() => void | Promise<void>> = [];
+
+afterEach(async () => {
+	for (const cleanupFn of cleanups.splice(0).reverse()) await cleanupFn();
+	document.body.replaceChildren();
+});
+
+const createGameFn = async () => {
+	const config = prepareGameConfigFn(createJobTestConfig());
+	const session = await createTestGameSession({
+		config,
+		tickIntervalMs: 60_000,
+	});
+	const game = {
+		...session,
+		config,
+		resources: [],
+		getResourceUrlFn: () => "blob:test",
+	} satisfies PlayableGame;
+	cleanups.push(() => Effect.runPromise(game.disposeWithoutSaveFx));
+	return game;
+};
+
+const renderControllerFn = async (game: PlayableGame) => {
+	const registry = AtomRegistry.make({
+		scheduleTask,
+	});
+	registry.set(CheatAvailabilityAtom, true);
+	cleanups.push(() => registry.dispose());
+	const container = document.createElement("div");
+	document.body.append(container);
+	const root = createRoot(container);
+	cleanups.push(() => act(async () => root.unmount()));
+	const navigateFn = vi.fn<(replace: boolean) => void>();
+	let outcomeFx: Effect.Effect<void, unknown> = Effect.void;
+	let controller: useCheatsController.Output | undefined;
+	let beforeEffectsFn = () => {};
+	const returnToBoardFx = (replace: boolean) =>
+		Effect.sync(() => navigateFn(replace)).pipe(
+			Effect.andThen(Effect.suspend(() => outcomeFx)),
+		);
+	const Probe = ({ current }: { readonly current: PlayableGame }) => {
+		controller = useCheatsController({
+			game: current,
+			returnToBoardFx,
+		});
+		useLayoutEffect(() => beforeEffectsFn());
+		return null;
+	};
+	const renderFn = async (current: PlayableGame | undefined) => {
+		await act(async () => {
+			root.render(
+				createElement(
+					RegistryContext.Provider,
+					{
+						value: registry,
+					},
+					current === undefined
+						? null
+						: createElement(Probe, {
+								current,
+							}),
+				),
+			);
+		});
+	};
+	const readControllerFn = () => {
+		if (controller === undefined) throw new Error("Expected mounted Cheats controller.");
+		return controller;
+	};
+	await renderFn(game);
+	return {
+		registry,
+		navigateFn,
+		renderFn,
+		readControllerFn,
+		setBeforeEffectsFn: (callbackFn: () => void) => {
+			beforeEffectsFn = callbackFn;
+		},
+		setOutcomeFn: (effect: Effect.Effect<void, unknown>) => {
+			outcomeFx = effect;
+		},
+	};
+};
+
+it("retires retained Back callbacks on departure even while the exact Game Atom remains mounted", async () => {
+	const game = await createGameFn();
+	const probe = await renderControllerFn(game);
+	const unmountAtomFn = probe.registry.mount(updateGameCheatsAtom(game));
+	cleanups.push(unmountAtomFn);
+	const oldBackFn = probe.readControllerFn().onBackFn;
+	await probe.renderFn(undefined);
+	await act(async () => oldBackFn());
+	expect(probe.navigateFn).not.toHaveBeenCalled();
+	expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
+		kind: "idle",
+	});
+
+	await probe.renderFn(game);
+	await act(async () => oldBackFn());
+	expect(probe.navigateFn).not.toHaveBeenCalled();
+	await act(async () => probe.readControllerFn().onBackFn());
+	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it("does not revive old Back callbacks when Game A is replaced by B and later returns", async () => {
+	const gameA = await createGameFn();
+	const gameB = await createGameFn();
+	const probe = await renderControllerFn(gameA);
+	const backAFn = probe.readControllerFn().onBackFn;
+	await probe.renderFn(gameB);
+	const backBFn = probe.readControllerFn().onBackFn;
+	await act(async () => backAFn());
+	expect(probe.navigateFn).not.toHaveBeenCalled();
+	await probe.renderFn(gameA);
+	await act(async () => {
+		backAFn();
+		backBFn();
+	});
+	expect(probe.navigateFn).not.toHaveBeenCalled();
+	await act(async () => probe.readControllerFn().onBackFn());
+	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it("admits a new A revocation after visiting a blocked B without retrying the rejected old visit", async () => {
+	const gameA = await createGameFn();
+	const gameB = await createGameFn();
+	const probe = await renderControllerFn(gameA);
+	const rejection = new Error("Navigation rejected");
+	probe.setOutcomeFn(Effect.fail(rejection));
+	await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
+	expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true);
+	await probe.renderFn(gameA);
+	expect(probe.navigateFn).toHaveBeenCalledTimes(1);
+	const unmountAtomFn = probe.registry.mount(updateGameCheatsAtom(gameB));
+	cleanups.push(unmountAtomFn);
+	await act(async () =>
+		probe.registry.set(updateGameCheatsAtom(gameB), {
+			action: "exit",
+			runFx: Effect.never,
+		}),
+	);
+	await probe.renderFn(gameB);
+	expect(probe.navigateFn).toHaveBeenCalledTimes(1);
+	await probe.renderFn(gameA);
+	expect(probe.navigateFn).toHaveBeenCalledTimes(2);
+	expect(probe.registry.get(updateGameCheatsAtom(gameA))).toEqual({
+		kind: "error",
+		action: "exit",
+		error: rejection,
+	});
+});
+
+it("does not lose revocation when a mutation claims admission after render but before its effect", async () => {
+	const base = await createGameFn();
+	const release = Deferred.makeUnsafe<void>();
+	const game: PlayableGame = {
+		...base,
+		runFx: (effect) => base.runFx(effect).pipe(Effect.tap(() => Deferred.await(release))),
+	};
+	const probe = await renderControllerFn(game);
+	try {
+		probe.setBeforeEffectsFn(() => {
+			probe.setBeforeEffectsFn(() => {});
+			probe.readControllerFn().model.setEnabledFn(true);
+			probe.readControllerFn().onBackFn();
+		});
+		await act(async () => probe.registry.set(CheatAvailabilityAtom, false));
+		expect(base.getSnapshotFn().cheats.enabled).toBe(true);
+		expect(probe.navigateFn).not.toHaveBeenCalled();
+		expect(probe.registry.get(updateGameCheatsAtom(game))).toEqual({
+			kind: "pending",
+			action: "cheat-mode",
+		});
+	} finally {
+		await act(async () => {
+			Effect.runSync(Deferred.succeed(release, undefined));
+		});
+	}
+	await vi.waitFor(() => expect(probe.navigateFn).toHaveBeenCalledExactlyOnceWith(true));
+});
