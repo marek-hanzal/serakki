@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Effect } from "effect";
-import { miniDownloadPlatforms } from "~/site-download/config/miniDownloadPlatforms";
+import { createMiniDownloadPlatformsFn } from "~/site-download/config/miniDownloadPlatforms";
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
@@ -11,11 +11,11 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 ) {
 	return yield* Effect.tryPromise({
 		try: async () => {
-			const home = readHomeMarkdownFn();
+			const home = readHomeMarkdownFn(process.env.SERAKKI_PUBLIC_ORIGIN);
 			const documents = [
 				[
 					"llms.txt",
-					readLlmsIndexFn(),
+					readLlmsIndexFn(process.env.SERAKKI_PUBLIC_ORIGIN),
 				],
 				[
 					"index.md",
@@ -40,7 +40,8 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 	});
 });
 
-function readHomeMarkdownFn() {
+function readHomeMarkdownFn(publicOrigin?: string) {
+	const miniDownloadPlatforms = createMiniDownloadPlatformsFn(publicOrigin);
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,
@@ -90,7 +91,8 @@ function readHomeMarkdownFn() {
 	].join("\n\n");
 }
 
-function readLlmsIndexFn() {
+function readLlmsIndexFn(publicOrigin?: string) {
+	const miniDownloadPlatforms = createMiniDownloadPlatformsFn(publicOrigin);
 	return [
 		"# Serakki",
 		`> ${siteIdentity.description}`,

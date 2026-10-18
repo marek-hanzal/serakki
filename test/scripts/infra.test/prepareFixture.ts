@@ -233,6 +233,7 @@ export const prepareFixtureFn = async (root: string) => {
 		"bunny",
 		"curl",
 		"git",
+		"gh",
 		"mise",
 		"srvx",
 		"portless",

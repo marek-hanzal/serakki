@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import { basename, join } from "node:path";
+import { basename } from "node:path";
 
 const args = process.argv.slice(2);
 const repo = process.env.GH_REPO;
@@ -22,10 +22,6 @@ const optionFn = (name) => args[args.indexOf(name) + 1];
 const release = state.releases[repo];
 
 if (args[0] === "api") {
-	if (args[1] === `repos/${repo}` && optionFn("--jq") === ".default_branch") {
-		console.log("public-main");
-		process.exit(0);
-	}
 	if (!release) failFn("HTTP 404: release does not exist");
 	const endpoint = args.at(-1);
 	const taggedEndpoint = `repos/${repo}/releases/tags/${process.env.SERAKKI_RELEASE_TAG}`;
@@ -111,25 +107,8 @@ if (args[0] === "api") {
 			digest: `sha256:${createHash("sha256").update(bytes).digest("hex")}`,
 			state: "uploaded",
 		});
-		if (state.corruptUpload) release.assets.at(-1).digest = "sha256:corrupted";
 		uploaded += 1;
 		saveFn();
-	}
-} else if (args[0] === "release" && args[1] === "download") {
-	if (!release) failFn("Release does not exist");
-	const names = args.flatMap((arg, index) =>
-		arg === "--pattern"
-			? [
-					args[index + 1],
-				]
-			: [],
-	);
-	const directory = optionFn("--dir");
-	fs.mkdirSync(directory, {
-		recursive: true,
-	});
-	for (const asset of release.assets.filter((asset) => names.includes(asset.name))) {
-		fs.writeFileSync(join(directory, asset.name), asset.bytes);
 	}
 } else {
 	failFn(`Unexpected gh command: ${args.join(" ")}`);

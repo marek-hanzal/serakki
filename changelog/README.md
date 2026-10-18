@@ -12,10 +12,8 @@ unchanged changelog text as the commit message. An unchanged retry adds no commi
 The command checks it, creates or verifies and pushes the immutable
 tag, and requests the hosted release. Tag pushes alone do not start Release.
 GHA checks the file again before building and uses its unchanged contents as
-the source release body in `serakki`. Public `serakki-game` Mini notes prepend an
-official website download/sharing notice to the same unchanged changelog. Both
-release titles are the tag itself; do not repeat the
-product name or version as a Markdown headline.
+the source release body in `serakki`. The release title is the tag itself; do not
+repeat the product name or version as a Markdown headline.
 
 Create it from `TEMPLATE.md` only for an explicitly chosen version.
 Record material capability, gameplay semantics, compatibility, delivery, and

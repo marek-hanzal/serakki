@@ -1,9 +1,9 @@
-import { miniDownloadPlatforms } from "../../site-download/config/miniDownloadPlatforms.ts";
+import { createMiniDownloadPlatformsFn } from "../../site-download/config/miniDownloadPlatforms.ts";
 import { createAccountMailDocumentFn } from "./createAccountMailDocumentFn.ts";
 import { escapeMailMarkupFn } from "./escapeMailMarkupFn.ts";
 
-export const createWelcomeMailDocumentFn = (): string => {
-	const downloads = miniDownloadPlatforms
+export const createWelcomeMailDocumentFn = (publicOrigin?: string): string => {
+	const downloads = createMiniDownloadPlatformsFn(publicOrigin)
 		.map(
 			(platform) =>
 				`<a href="${escapeMailMarkupFn(platform.href)}" style="font-weight:700;color:#825275;text-decoration:underline;">${escapeMailMarkupFn(platform.name === "Mac" ? "macOS" : platform.name)}</a>`,

@@ -45,6 +45,12 @@ if (tool === "git") {
 	appendFileSync(join(root, "git-calls.jsonl"), JSON.stringify(args) + "\n");
 	process.exit(19);
 }
+if (tool === "gh") {
+	if (process.env.FAIL_GITHUB_AUTH === "1") process.exit(1);
+	if (args.join(" ") !== "auth token") process.exit(1);
+	console.log("fixture-github-read-token");
+	process.exit(0);
+}
 
 const readSecretsFn = (file) => {
 	const value = JSON.parse(readFileSync(file, "utf8"));
@@ -155,6 +161,7 @@ const names = [
 	"TF_VAR_state_zone_id",
 	"TF_VAR_stripe",
 	"TF_VAR_stripe_public",
+	"TF_VAR_github",
 	"AWS_PROFILE",
 	"AWS_ENDPOINT_URL",
 	"AWS_ACCESS_KEY_ID",

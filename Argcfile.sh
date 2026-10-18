@@ -940,7 +940,7 @@ _infra_app_exec() {
 	local workspace="$1" command
 	shift
 	command="$(printf '%q ' terraform -chdir=infra/app "$@")"
-	sops exec-env "infra/secrets.$environment.enc.json" "export TF_VAR_stripe=\$STRIPE_API_KEY TF_VAR_stripe_public=\$STRIPE_PUBLIC_KEY; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
+	sops exec-env "infra/secrets.$environment.enc.json" "TF_VAR_github=\$(gh auth token) || exit; export TF_VAR_github; export TF_VAR_stripe=\$STRIPE_API_KEY TF_VAR_stripe_public=\$STRIPE_PUBLIC_KEY; unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_ACCOUNT TF_WORKSPACE; ${workspace:+export TF_WORKSPACE=$workspace;} $command"
 }
 
 _infra_setup() {
@@ -1008,6 +1008,21 @@ infra-plan() (
 	_infra_app_exec "$environment" graph "-plan=$PWD/.out/terraform/plan-$environment.tfplan" >"$PWD/.out/terraform/plan-$environment.tfplan.dot"
 )
 
+# @cmd Apply native Terraform arguments within one configured application workspace
+# @arg environment! Workspace configured in infra/workspace.json
+# @arg arguments~ Literal Terraform apply arguments, supplied after --
+infra-apply() (
+	local _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id environment
+	local -a arguments=("${argc_arguments[@]}")
+	if [[ "${arguments[0]:-}" == -- ]]; then arguments=("${arguments[@]:1}"); fi
+	_infra_target infra-apply "${argc_environment:-}" || return $?
+	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	_infra_app_exec "$environment" apply "${arguments[@]}"
+)
+
 # @cmd Adopt one existing Bunny DNS record into a configured Terraform resource
 # @arg environment! Workspace configured in infra/workspace.json
 # @arg address! Exact bunnynet_dns_record resource address
@@ -1039,6 +1054,23 @@ deploy() (
 	# Both phases remain Terraform plans/applies. Only the complete graph compiles content.
 	_infra_app_exec "$environment" apply -target=resend_domain.mail -target=resend_api_key.auth || return $?
 	_infra_app_exec "$environment" apply
+)
+
+# @cmd Publish latest desktop installers without rebuilding the application or changing its database
+# @flag --repair Recheck actual Bunny files even when the pinned release is unchanged
+# @arg environment! Workspace configured in infra/workspace.json
+deploy-downloads() (
+	local environment _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
+	local -a arguments=(apply -target=terraform_data.download_public_purge -target=terraform_data.download_premium_purge)
+	_infra_target deploy-downloads "${argc_environment:-}" || return $?
+	_infra_prepare app || return $?
+	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
+	_infra_require_secrets || return $?
+	_infra_require_backend || return $?
+	if [[ "${argc_repair:-0}" == 1 ]]; then
+		arguments+=('-replace=script_run.downloads["public"]' '-replace=script_run.downloads["premium"]')
+	fi
+	_infra_app_exec "$environment" "${arguments[@]}"
 )
 
 # @cmd Refresh public game catalog JSONs from current storage packs and purge their exact CDN URLs
@@ -1355,7 +1387,7 @@ _infra_environment() {
 	local name
 	for name in ${!AWS_@} ${!TF_LOG@} ${!TF_CLI_ARGS@}; do unset "$name"; done
 	unset SOPS_AGE_KEY SOPS_AGE_KEY_CMD BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
-	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
+	unset TF_DATA_DIR TF_WORKSPACE TF_CLI_CONFIG_FILE TF_VAR_build_environment TF_VAR_state_zone_id TF_VAR_github RESEND_BASE_URL SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset S3SYNC_ACCESS_KEY S3SYNC_SECRET_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS

@@ -208,6 +208,7 @@ describe("Bunny infrastructure command admission", () => {
 				STRIPE_API_KEY: "inherited-provider-key",
 				TF_VAR_stripe: "inherited-runtime-key",
 				TF_VAR_stripe_public: "inherited-runtime-public",
+				TF_VAR_github: "inherited-github-key",
 				STRIPE_ACCOUNT: "acct_inherited",
 			},
 		);
@@ -217,12 +218,66 @@ describe("Bunny infrastructure command admission", () => {
 			expect(call.env.STRIPE_API_KEY).toBe("fixture-stripe-key");
 			expect(call.env.TF_VAR_stripe).toBe("fixture-stripe-key");
 			expect(call.env.TF_VAR_stripe_public).toBe("fixture-publishable-key");
+			expect(call.env.TF_VAR_github).toBe("fixture-github-read-token");
 			expect(call.env.STRIPE_SECRET_KEY).toBeUndefined();
 			expect(call.env.STRIPE_PUBLIC_KEY).toBeUndefined();
 			expect(call.env.STRIPE_ACCOUNT).toBeUndefined();
 			expect(call.args.join(" ")).not.toContain("fixture-stripe-key");
 		}
 		expect(result.stdout + result.stderr).not.toContain("fixture-stripe-key");
+		expect(result.stdout + result.stderr).not.toContain("fixture-github-read-token");
+	});
+
+	it("rejects a plan before Terraform when private release authentication is unavailable", async () => {
+		await expect(
+			runFn(
+				"infra-plan",
+				[
+					"dev",
+				],
+				{
+					FAIL_GITHUB_AUTH: "1",
+				},
+			),
+		).rejects.toThrow();
+		expect((await callsFn()).some((call) => call.args.includes("plan"))).toBe(false);
+	});
+
+	it("publishes only the download graph and can explicitly repair remote drift without compiling or changing the app", async () => {
+		await runFn("deploy-downloads", [
+			"dev",
+			"--repair",
+		]);
+		const calls = await callsFn();
+		const apply = calls.find((call) => call.args.includes("apply"));
+		expect(apply?.args).toEqual([
+			"-chdir=infra/app",
+			"apply",
+			"-target=terraform_data.download_public_purge",
+			"-target=terraform_data.download_premium_purge",
+			'-replace=script_run.downloads["public"]',
+			'-replace=script_run.downloads["premium"]',
+		]);
+		expect(apply?.env.TF_WORKSPACE).toBe("dev");
+		expect(calls).toHaveLength(1);
+	});
+
+	it("passes literal scoped apply arguments through the admitted workspace without a shell expansion", async () => {
+		const target = "-target=neon_function.api";
+		await runFn("infra-apply", [
+			"dev",
+			"--",
+			target,
+		]);
+		const calls = await callsFn();
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.args).toEqual([
+			"-chdir=infra/app",
+			"apply",
+			target,
+		]);
+		expect(calls[0]?.env.TF_WORKSPACE).toBe("dev");
+		expect(calls[0]?.env.TF_VAR_github).toBe("fixture-github-read-token");
 	});
 
 	it.each([

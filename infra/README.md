@@ -34,6 +34,43 @@ DNS points directly to Neon's computed domain target. There is no `www` alias or
 separate domain-publication switch. Import/reconcile pre-existing records before
 Terraform takes ownership; do not replace the DNS zone.
 
+## Desktop installers
+
+[`app/download.tf`](app/download.tf) resolves the latest published, non-prerelease
+release in the private `marek-hanzal/serakki` repository during plan. The complete
+twelve-installer matrix must have uploaded, nonempty assets with GitHub SHA-256
+digests. The plan pins asset IDs, byte lengths and hashes; apply never resolves
+`latest` again. `argc deploy` includes this publication. Deployment uses the current
+`gh auth token` credential (Contents read access), passed only to the deployment
+scripts, private Terraform state and plans; it never enters the web build or runtime.
+
+Mini goes to `public/download/`, Serakki to `premium/download/`, with their original
+fixed installer filenames. [`downloads.mjs`](downloads.mjs) invokes the deployment-only
+[`release-download`](../src/release-download/fx/syncReleaseDownloadsFx.ts) owner through
+the existing script provider. At apply, native Bunny SHA-256 and byte length skip
+unchanged files before any GitHub binary download, including on a fresh runner.
+Changed files stream to disposable local disk, pass SHA/length verification, then
+upload with Bunny's checksum header and require matching destination metadata.
+Retries skip already confirmed files; unrelated objects are never removed.
+
+Each edition publishes independently and purges its six exact URLs after successful
+completion. Fixed filenames make this a non-atomic update across installers; a
+failed apply can leave some complete installers from the newer release until retry.
+Browser caches revalidate these mutable URLs. Premium retains its existing token
+requirement; Public remains public. Download admission and UI wiring are separate.
+
+`argc deploy-downloads dev` publishes only this Terraform slice without building or
+replacing the app/DB. Script resources record invocations rather than continuously
+reading remote objects: unchanged plans do not audit external deletions or edits.
+`argc deploy-downloads dev --repair` rechecks actual Bunny checksums and repairs
+missing/changed installers, still skipping all identical binary transfers. No public
+manifest, release history table, new zone or public GitHub mirror is involved.
+
+`argc infra-apply dev -- <Terraform arguments>` retains the same workspace,
+credentials and backend admission for explicit saved-plan or scoped maintenance
+applies. Arguments are passed literally to Terraform; ordinary publication uses
+`argc deploy`.
+
 Storage zones are Standard S3 with no replication; delivery uses European CDN
 routing. The state bucket has no public CDN; the private `my` application zone
 requires account-scoped CDN tokens.

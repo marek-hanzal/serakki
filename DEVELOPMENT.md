@@ -288,7 +288,7 @@ release resets the complete tracked checkout to its original HEAD before commit/
 Release commits the version files, project manifests and any new changelog using
 the changelog's exact text as its commit message. An unchanged retry adds no commit;
 existing tags are never moved. It atomically pushes `main` and the tag, dispatches
-GHA and prints the exact run URL. `--wait` waits through builds and both publications
+GHA and prints the exact run URL. `--wait` waits through builds and source publication
 and returns the hosted result. There is no standalone `version` or `bump` command.
 
 GHA first verifies the tag against all three package/lock version fields and every
@@ -297,25 +297,20 @@ metadata before creating a release draft. Hosted jobs never repair or rewrite
 versions. GHA still owns compilation, platform packaging and publication; the local
 command transfers no artifacts. Tag pushes alone do not start Release.
 
-The source release uses the unchanged tagged changelog as its body. Public Mini
-notes prepend the website download/sharing notice to that same changelog. Both use
-the tag alone as the title. [`changelog/README.md`](changelog/README.md) owns
+The source release uses the unchanged tagged changelog as its body and the tag alone
+as its title. [`changelog/README.md`](changelog/README.md) owns
 release-note conventions. [`.github/workflows/release.yml`](.github/workflows/release.yml)
 owns the game/platform matrix; add a game there as one project/mode pair.
 The full application embeds the same canonical Mini game tree as the standalone
 Mini application. GitHub Releases publish only application installers and portable
 binaries; standard tar archives transport game directories between release jobs. The
-source repository publishes applications for every game, while `marek-hanzal/serakki-game`
-receives only the Mini application. Configure `SERAKKI_GAME_RELEASE_TOKEN` in the source
-repository with Contents write access only to that public repository.
+source repository publishes applications for every game.
 
 Release creates or resumes its run's unpublished source draft before compilation. Native
 packaging jobs upload installers directly into that draft; the game/platform matrix
 also defines the exact expected asset names and extensions. Publication requires
 every packaging job to succeed and every expected asset to be fully uploaded and
-nonempty, with no extra assets. Mini downloads only its exact installer names from
-the published source release and checks SHA-256 digests and sizes before publishing
-identical bytes through a public draft.
+nonempty, with no extra assets.
 
 Compiled applications and canonical game-directory tar archives are temporary assets in the same unpublished
 source draft, with names scoped to its run ID. Native packaging downloads those exact
@@ -327,11 +322,10 @@ the installers remain before making the draft public.
 Failed uploads leave drafts unpublished with their handoffs available for retry.
 Rerun failed jobs rather than dispatching a new run.
 Uploads may replace only draft assets; publication retries verify an already
-published release without replacing its assets. If source publication succeeded
-but Mini failed, rerun the failed Mini job. A fresh dispatch refuses an already
+published release without replacing its assets. A fresh dispatch refuses an already
 published source tag before building. A partially completed handoff deletion can be
 retried without rebuilding; already deleted internal assets are not required for
-publication. After source publication, Mini retries use the published installers.
+publication.
 
 The source draft title includes its run ID until publication sets the tag alone.
 A new dispatch cannot take over another run's unfinished draft: retry the original

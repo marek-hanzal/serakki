@@ -8,7 +8,6 @@ import { parse } from "yaml";
 import { z } from "zod";
 
 export const sourceRepo = "marek-hanzal/serakki";
-export const miniRepo = "marek-hanzal/serakki-game";
 export const tag = "v1.2.3-dev.1";
 export const runId = "12345";
 export const changelog = "Smaller downloads with `AVIF`, literal $HOME, and český text.\n";
@@ -50,7 +49,6 @@ const stateSchema = z.object({
 	failUploadAfter: z.number().optional(),
 	failDeleteAfter: z.number().optional(),
 	losePublishResponse: z.boolean().optional(),
-	corruptUpload: z.boolean().optional(),
 });
 const planSchema = z.object({
 	assets: z.record(z.string(), z.array(z.string())),
@@ -68,9 +66,9 @@ const planSchema = z.object({
 	),
 });
 
-export const completeReleaseFn = (names: readonly string[], draft = true) => ({
-	draft,
-	title: draft ? `${tag} (run ${runId})` : tag,
+export const completeReleaseFn = (names: readonly string[]) => ({
+	draft: true,
+	title: `${tag} (run ${runId})`,
 	body: changelog,
 	assets: names.map((name) => {
 		const bytes = `immutable bytes: ${name}`;
@@ -200,10 +198,7 @@ export const createReleaseHarnessFn = async () => {
 					GITHUB_OUTPUT: join(root, "output"),
 					GITHUB_RUN_ID: runId,
 					GITHUB_WORKSPACE: root,
-					GH_REPO:
-						job === "publish_mini" && name === "Publish Mini GitHub release"
-							? miniRepo
-							: sourceRepo,
+					GH_REPO: sourceRepo,
 					GH_TOKEN: "test-token",
 					...env,
 				},

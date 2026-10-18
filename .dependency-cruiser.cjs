@@ -1,7 +1,7 @@
 const activeCodePattern = "^(?:src|electron|shared)(?:/|$)";
 const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
 const repositoryToolingPattern =
-	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|site-build|authentication-mail-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
+	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|release-download|site-build|authentication-mail-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
 const applicationEntrypointPattern =
 	"^src/(?:client|router|server|start|createSerakkiRouterFx|_route)[.]tsx?$";
 const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
