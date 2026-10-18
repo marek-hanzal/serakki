@@ -9,7 +9,7 @@ import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
-		runPromise: (effect: Effect.Effect<unknown>) => Effect.runPromise(effect),
+		runPromiseExit: (effect: Effect.Effect<unknown>) => Effect.runPromiseExit(effect),
 	},
 }));
 
@@ -21,11 +21,11 @@ it("admits the scene only after Continue completes, and does not repeat the welc
 	const ready = new Promise<void>((resolveFn) => {
 		finishFn = resolveFn;
 	});
-	const startFn = vi.fn(() =>
-		ready.then(() => {
-			acknowledged = true;
-		}),
-	);
+	const startFn = vi.fn(() => {
+		// Native Continue acknowledges the Runtime before its accepted save flush settles.
+		acknowledged = true;
+		return ready;
+	});
 	const mountedFn = vi.fn();
 	const game = {
 		introduction: {
@@ -60,6 +60,8 @@ it("admits the scene only after Continue completes, and does not repeat the welc
 		await act(async () => button.click());
 		expect(startFn).toHaveBeenCalledTimes(1);
 		expect(button.disabled).toBe(true);
+		await act(async () => renderFn("first"));
+		expect(host.querySelector("h1")?.textContent).toBe("Welcome");
 		expect(mountedFn).not.toHaveBeenCalled();
 		await act(async () => {
 			finishFn();
