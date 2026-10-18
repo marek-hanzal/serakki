@@ -1,5 +1,6 @@
 import { Cause, Effect, Exit } from "effect";
 import { useEffect, useEffectEvent, useRef, type ComponentProps } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 
@@ -46,7 +47,7 @@ const SignedMediaImage = ({ src, onFailureFn, ...props }: Props) => {
 					}),
 			),
 		);
-		void Effect.runPromiseExit(loadFx, {
+		void RendererRuntime.runPromiseExit(loadFx, {
 			signal: controller.signal,
 		}).then((exit) => {
 			if (

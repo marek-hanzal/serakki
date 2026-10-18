@@ -44,7 +44,8 @@ const estimateTextureBytesFn = (texture: Texture) =>
 /** Shares active Pixi textures and retains only a bounded decoded idle working set. */
 export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 	(idleBudgetBytes = defaultIdleBudgetBytes) =>
-		Effect.sync((): TextureStore => {
+		Effect.gen(function* (): Effect.fn.Return<TextureStore> {
+			const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
 			const entries = new Map<string, TextureEntry>();
 			const unloads = new Set<Promise<void>>();
 			let closed = false;
@@ -98,7 +99,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 						load: (sharedUnloadsByUrl.get(url) ?? Promise.resolve())
 							.catch(() => undefined)
 							.then(() =>
-								Effect.runPromise(
+								runPromiseFn(
 									useMediaUrlFx(source, (actualUrl) =>
 										Effect.tryPromise({
 											try: () => {

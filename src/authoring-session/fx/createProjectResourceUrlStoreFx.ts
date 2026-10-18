@@ -1,4 +1,4 @@
-import { Effect, Exit, Scope } from "effect";
+import { type Context, Effect, Exit, Scope } from "effect";
 import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -25,6 +25,7 @@ export namespace createProjectResourceUrlStoreFx {
 }
 
 interface MountedResourceUrls {
+	readonly context: Context.Context<never>;
 	readonly scope: Scope.Closeable;
 	readonly resourceUrls: ProjectResourceUrls;
 	admission?: {
@@ -98,7 +99,7 @@ export const createProjectResourceUrlStoreFx = ({
 		const reconcileFn = (owner: MountedResourceUrls) => {
 			if (mounted !== owner || Exit.isFailure(snapshot)) return;
 			const previous = snapshot.value;
-			const settled = Effect.runSyncExit(reconcileFx(owner, previous));
+			const settled = Effect.runSyncExitWith(owner.context)(reconcileFx(owner, previous));
 			if (Exit.isSuccess(settled) && settled.value === previous) return;
 			snapshot = settled;
 			const changedListeners = new Set<() => void>();
@@ -142,9 +143,11 @@ export const createProjectResourceUrlStoreFx = ({
 				};
 			},
 			mountFx: Effect.gen(function* () {
+				const context = yield* Effect.context<never>();
 				const resourceUrls = yield* ProjectResourceUrls;
 				const scope = yield* Scope.make();
 				const owner: MountedResourceUrls = {
+					context,
 					scope,
 					resourceUrls,
 				};

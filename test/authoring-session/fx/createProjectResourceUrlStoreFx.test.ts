@@ -1,4 +1,4 @@
-import { Cause, Effect, Exit, Scope } from "effect";
+import { Cause, Context, Effect, Exit, Option, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -32,6 +32,7 @@ const projectFn = (version: string): ProjectPayloadSchema.Type => ({
 	})),
 });
 const registry = AtomRegistry.make();
+const ExecutionHost = Context.Service<object>("ResourceUrlStore.test.host");
 const scopes: Scope.Closeable[] = [];
 afterEach(async () => {
 	for (const scope of scopes.splice(0)) await Effect.runPromise(Scope.close(scope, Exit.void));
@@ -40,6 +41,7 @@ afterEach(async () => {
 const mountFn = (
 	store: createProjectResourceUrlStoreFx.Output,
 	resourceUrls: ProjectResourceUrls,
+	executionHost: object = {},
 ) => {
 	const scope = Effect.runSync(Scope.make());
 	scopes.push(scope);
@@ -47,6 +49,7 @@ const mountFn = (
 		store.mountFx.pipe(
 			Effect.provideService(ProjectResourceUrls, resourceUrls),
 			Effect.provideService(Scope.Scope, scope),
+			Effect.provideService(ExecutionHost, executionHost),
 		),
 	);
 	return scope;
@@ -57,8 +60,18 @@ const urls: ProjectResourceUrls = {
 	}),
 };
 
-it("publishes requested URL changes synchronously once per listener and ignores retired unsubscribe receipts", async () => {
+it("publishes synchronously in each mount's Context and ignores retired unsubscribe receipts", async () => {
 	const initialProject = projectFn("1");
+	const firstHost = {},
+		currentHost = {};
+	const observedHosts: Array<object | undefined> = [];
+	const resourceUrls: ProjectResourceUrls = {
+		openSessionFx: Effect.gen(function* () {
+			const context = yield* Effect.context<never>();
+			observedHosts.push(Option.getOrUndefined(Context.getOption(context, ExecutionHost)));
+			return yield* urls.openSessionFx;
+		}),
+	};
 	const store = Effect.runSync(
 		createProjectResourceUrlStoreFx({
 			registry,
@@ -66,13 +79,14 @@ it("publishes requested URL changes synchronously once per listener and ignores 
 		}),
 	);
 	const oldReleaseFn = store.subscribeFn("hero", () => {});
-	const firstScope = mountFn(store, urls);
+	const firstScope = mountFn(store, resourceUrls, firstHost);
 	expect(store.readFn("hero")).toBe("hero:1");
+	expect(observedHosts[0]).toBe(firstHost);
 	await Effect.runPromise(Scope.close(firstScope, Exit.void));
 	const notifyFn = vi.fn();
 	const releaseHeroFn = store.subscribeFn("hero", notifyFn);
 	const releaseOverlayFn = store.subscribeFn("overlay", notifyFn);
-	mountFn(store, urls);
+	mountFn(store, resourceUrls, currentHost);
 	oldReleaseFn();
 	notifyFn.mockClear();
 	registry.set(EditorProjectAtom("project"), {
@@ -81,6 +95,9 @@ it("publishes requested URL changes synchronously once per listener and ignores 
 	expect(store.readFn("hero")).toBe("hero:2");
 	expect(store.readFn("overlay")).toBe("overlay:2");
 	expect(notifyFn).toHaveBeenCalledTimes(1);
+	expect(observedHosts).toHaveLength(3);
+	expect(observedHosts[1]).toBe(currentHost);
+	expect(observedHosts[2]).toBe(currentHost);
 	releaseHeroFn();
 	expect(store.readFn("overlay")).toBe("overlay:2");
 	releaseOverlayFn();

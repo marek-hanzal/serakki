@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Context, Effect, Option } from "effect";
 import { Texture, TextureSource } from "pixi.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
 const createTexture = (pixelWidth: number, pixelHeight: number, resolution = 1) =>
 	new Texture({
@@ -48,15 +49,32 @@ afterEach(() => {
 });
 
 describe("TextureStore", () => {
-	it("shares one load while independent leases keep the texture pinned", async () => {
+	it("shares one load in its acquisition Context while independent leases keep the texture pinned", async () => {
 		const texture = createTexture(2, 2);
 		const load = assets.load.mockResolvedValue(texture);
 		const unload = assets.unload.mockResolvedValue(undefined);
-		const store = Effect.runSync(createTextureStoreFx(16));
-		const first = store.acquireFn("resource:a");
-		const second = store.acquireFn("resource:a");
+		const ExecutionHost = Context.Service<object>("TextureStore.test.host");
+		const selectedHost = {};
+		const observedHosts: Array<object | undefined> = [];
+		const source: MediaUrl = {
+			key: "resource:a",
+			useFx: (consumeFx) =>
+				Effect.contextWith((context: Context.Context<never>) => {
+					observedHosts.push(
+						Option.getOrUndefined(Context.getOption(context, ExecutionHost)),
+					);
+					return consumeFx("resource:a");
+				}),
+		};
+		const store = Effect.runSync(
+			createTextureStoreFx(16).pipe(Effect.provideService(ExecutionHost, selectedHost)),
+		);
+		const first = store.acquireFn(source);
+		const second = store.acquireFn(source);
 
-		await expect(Effect.runPromise(first.textureFx)).resolves.toBe(texture);
+		await expect(
+			Effect.runPromise(first.textureFx.pipe(Effect.provideService(ExecutionHost, {}))),
+		).resolves.toBe(texture);
 		await expect(Effect.runPromise(second.textureFx)).resolves.toBe(texture);
 		expect(load).toHaveBeenCalledOnce();
 		first.releaseFn();
@@ -66,6 +84,8 @@ describe("TextureStore", () => {
 
 		await Effect.runPromise(store.closeFx);
 		expect(unload).toHaveBeenCalledWith("resource:a");
+		expect(observedHosts).toHaveLength(1);
+		expect(observedHosts[0]).toBe(selectedHost);
 	});
 
 	it("evicts least-recently-used idle textures by decoded byte estimate", async () => {
