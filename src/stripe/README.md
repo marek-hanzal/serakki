@@ -3,8 +3,9 @@
 Stripe owns product definitions and completed purchases; Terraform publishes
 the public offer snapshot. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products; application code
-never reads that file and SQL stores only the unique account-to-Customer binding
-in `stripe(user, customer)`. Reading an account without a binding returns no
+never reads that file. SQL stores the unique account-to-Customer binding
+in `stripe(user, customer)` and the additive license-history schema described below.
+Reading an account without a binding returns no
 licenses and creates no Customer.
 
 Verified registration completion uses [`ensureStripeCustomerFx`](fx/ensureStripeCustomerFx.ts)
@@ -76,6 +77,18 @@ licenses. Timed Studio terms, `from`, `to`, and `retention` await the offer and
 checkout design. Those terms must be captured on the purchase; mutable current
 Product metadata must never reinterpret historical duration. Session creation
 time is not payment completion time.
+
+`0004-stripe-license` prepares `stripe_license(customer, product, license, at, state)`.
+Each row records one processed Customer/Product outcome; the latest `at` owns the
+current recorded outcome for that pair, while older rows retain our processing
+history. The database generates `at` with `clock_timestamp()` at insertion.
+`license` is required and nonblank, has no default and references no local catalogue;
+an eventual writer must explicitly supply the Stripe code or an explicit diagnostic
+placeholder when metadata is missing. Unknown products and codes remain recordable.
+[`LicenseStateSchema`](schema/LicenseStateSchema.ts) owns `active`, `hold` and `inactive`;
+these are recorded outcomes, not an access-policy decision. The Customer foreign key
+cascades account-owned history cleanup. This first step adds no webhook, history
+writer, history reader or change to existing ownership/access behavior.
 
 [`StripeServerFns`](serverfn/StripeServerFns.ts) uses the existing authenticated,
 rate-limited, `no-store` cloud admission. No caller-supplied user or Customer

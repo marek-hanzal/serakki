@@ -114,7 +114,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(history.rows[0]?.count).toBe("3");
+					expect(history.rows[0]?.count).toBe("4");
 				}),
 			),
 		);
@@ -212,7 +212,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(recovered.rows[0]?.count).toBe("3");
+					expect(recovered.rows[0]?.count).toBe("4");
 				}),
 			),
 		);

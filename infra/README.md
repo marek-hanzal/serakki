@@ -369,8 +369,10 @@ purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json
 is generated from applied attributes without passing Stripe credentials into the
 web compiler. Personal licenses still read completed, non-refunded purchases
 live through the [Stripe owner](../src/stripe/README.md). Services do not yet
-grant timed access. Checkout and license fulfillment remain future work. SQL contains no product
-catalogue or user license assignments.
+grant timed access. Checkout and license fulfillment remain future work. SQL contains
+the Customer binding and an additive `stripe_license` history table prepared by
+`0004-stripe-license`; no runtime writer or reader uses that history yet. There is
+no SQL product catalogue.
 
 Keep sold product identities in the declarations and set `active` to `false` when
 retiring an offer; removing a key asks Terraform to delete its resource. New prices

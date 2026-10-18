@@ -4,8 +4,10 @@
 registry. The pre-release baseline contains three migrations, `0001-user-terms` through
 `0003-stripe`, for Terms acceptance, request admission and billing
 identity. Projects, resources, saves, preferences and incidents live in private
-account-scoped S3 storage. Product definitions and licenses belong to Stripe;
-PostgreSQL contains no product catalogue or user license assignments.
+account-scoped S3 storage. `0004-stripe-license` is an additive migration over that
+baseline and preserves existing accounts and Customer bindings. Product definitions
+and purchase evidence belong to Stripe; PostgreSQL contains no product catalogue.
+The license-history table is prepared but has no runtime writer or reader yet.
 
 A fresh database receives the Better Auth schema and then this baseline. Existing
 databases must be aligned explicitly before running a rewritten pre-release
@@ -34,6 +36,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `user_terms` | First verified Welcome settlement time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
+| `stripe_license` | Recorded Customer/Product license outcomes; prepared without runtime synchronization |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Stripe Customer IDs are ordinary text. These rows contain account and admission
@@ -69,6 +72,15 @@ association; it does not delete anything in Stripe. An account can exist without
 this row. Verified registration ensures the Customer after its Terms and role
 transaction settles. The association belongs only here, without a reverse user
 ID in Stripe Customer metadata or changes to the Auth user shape.
+
+`0004-stripe-license` adds `stripe_license(customer, product, license, at, state)`.
+All fields are required. `license` additionally rejects blank values and has no
+default; unknown codes and explicit diagnostic placeholders are valid data.
+`state` accepts only `active`, `hold` or `inactive`. The composite primary key
+`(customer, product, at)` retains history; PostgreSQL supplies the insertion time
+through `clock_timestamp()`. Customer deletion cascades its history through the
+existing `stripe.customer` foreign key. No catalogue foreign key, event payload,
+snapshot payload, data rewrite or backfill is introduced.
 
 After deploying the migrations and completing ordinary account setup, assign
 your own `root` membership manually using its verified Auth UUID:

@@ -95,8 +95,10 @@ Already-issued S3 and CDN grants retain their existing expiry contract.
 
 Stripe owns product definitions and purchase evidence. Terraform publishes the
 public catalogue from applied active Product attributes to Bunny; ownership reads
-completed one-time Checkout Sessions and historical Products live. PostgreSQL stores only
-`stripe(user, customer)` for the authenticated account's Customer binding. Product
+completed one-time Checkout Sessions and historical Products live. PostgreSQL stores
+`stripe(user, customer)` for the authenticated account's Customer binding and the
+additive `stripe_license(customer, product, license, at, state)` history schema.
+No runtime writer or reader uses that history yet; live ownership remains unchanged. Product
 metadata identifies `public`/`premium`, `serapack`/`service`, and the exact pack.
 Any refund or current lost dispute invalidates that purchase's permanent serapack ownership.
 Pending and won disputes retain ownership; only disputed charges read their current
