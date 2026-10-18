@@ -5,37 +5,23 @@ import { compileMailFx } from "~/authentication-mail-build/fx/compileMailFx";
 import { renderAuthMailFx } from "~/authentication-mail/fx/renderAuthMailFx";
 import { renderWelcomeMailFx } from "~/authentication-mail/fx/renderWelcomeMailFx";
 
-it("keeps long one-time URLs exact in both links and text without interpreting values as markup or fetching them", async () => {
+it("escapes account values without interpreting templates or fetching code contents", async () => {
 	const fetchFn = vi.fn<typeof fetch>();
 	vi.stubGlobal("fetch", fetchFn);
 	const name =
-		'Serakki <img src="x" onerror="alert(1)"> & friends {{= it.url }} <% throw new Error("injected") %>';
-	const url = `https://dev.serakki.test/api/auth/magic-link/verify?token=synthetic&callbackURL=${encodeURIComponent(`https://dev.serakki.test/my/dashboard?value=${"long-return-".repeat(350)}`)}&quote="'<>`;
-	for (const registration of [
-		false,
-		true,
-	]) {
-		const content = await Effect.runPromise(
-			renderAuthMailFx({
-				name,
-				email: "player@example.test",
-				url,
-				registration,
-			}),
-		);
-		const document = new DOMParser().parseFromString(content.html, "text/html");
-		expect(
-			Array.from(document.querySelectorAll("a"), (link) => link.getAttribute("href")),
-		).toEqual([
-			url,
-			url,
-		]);
-		expect(document.body.textContent).toContain(name);
-		expect(document.querySelector("img, script, [onerror]")).toBeNull();
-		expect(content.text).toContain(url);
-		expect(content.text.split(url)).toHaveLength(3);
-		expect(content.text).toContain(name);
-	}
+		'Serakki <img src="x" onerror="alert(1)"> & friends {{= it.otp }} <% throw new Error("injected") %>';
+	const content = await Effect.runPromise(
+		renderAuthMailFx({
+			name,
+			email: "player@example.test",
+			otp: "012345",
+		}),
+	);
+	const document = new DOMParser().parseFromString(content.html, "text/html");
+	expect(document.body.textContent).toContain(name);
+	expect(document.body.textContent).toContain("012345");
+	expect(document.querySelector("img, script, [onerror]")).toBeNull();
+	expect(content.text).toContain("012345");
 	expect(fetchFn).not.toHaveBeenCalled();
 });
 
@@ -62,8 +48,7 @@ it("keeps account values and optional artwork separate when reusing a compiled t
 	const first = {
 		name: "First account",
 		email: "first@example.test",
-		url: "https://dev.serakki.test/api/auth/magic-link/verify?token=first-private-token",
-		registration: false,
+		otp: "012345",
 		artworkUrl: "https://cdn.dev.serakki.test/first-artwork.png",
 	};
 	await Effect.runPromise(renderAuthMailFx(first));
@@ -71,24 +56,18 @@ it("keeps account values and optional artwork separate when reusing a compiled t
 		renderAuthMailFx({
 			name: "Second & <account>",
 			email: "second@example.test",
-			url: "https://dev.serakki.test/api/auth/magic-link/verify?token=second-private-token",
-			registration: false,
+			otp: "098765",
 		}),
 	);
 	const document = new DOMParser().parseFromString(second.html, "text/html");
 	expect(document.body.textContent).toContain("Second & <account>");
 	expect(document.body.textContent).toContain("second@example.test");
-	expect(Array.from(document.querySelectorAll("a"), (link) => link.getAttribute("href"))).toEqual(
-		[
-			"https://dev.serakki.test/api/auth/magic-link/verify?token=second-private-token",
-			"https://dev.serakki.test/api/auth/magic-link/verify?token=second-private-token",
-		],
-	);
+	expect(document.body.textContent).toContain("098765");
 	expect(second.text).toContain("Second & <account>");
 	for (const value of [
 		first.name,
 		first.email,
-		first.url,
+		first.otp,
 		first.artworkUrl,
 	]) {
 		expect(second.html).not.toContain(value);

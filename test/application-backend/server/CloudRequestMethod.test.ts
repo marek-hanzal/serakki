@@ -66,28 +66,6 @@ const createFixtureFn = async () => {
 	};
 };
 
-it("rejects native auth HEAD before touching a one-time token", async () => {
-	const fixture = await createFixtureFn();
-	try {
-		for (const path of [
-			"/api/auth/magic-link/verify",
-		]) {
-			const response = await fixture.app.fetch(
-				new Request(`${origin}${path}?token=synthetic-token`, {
-					method: "HEAD",
-				}),
-			);
-			expect.soft(response.status).toBe(405);
-			expect.soft(response.headers.get("allow")).toBe("GET");
-			expect.soft(response.headers.get("location")).toBeNull();
-			expect.soft(response.headers.getSetCookie()).toEqual([]);
-		}
-		expect(fixture.sessionFn).not.toHaveBeenCalled();
-	} finally {
-		await fixture.disposeFn();
-	}
-});
-
 it("rejects stale document headers and lazy GET/HEAD constraints through native Start before issuing any B grant", async () => {
 	const fixture = await createFixtureFn();
 	try {

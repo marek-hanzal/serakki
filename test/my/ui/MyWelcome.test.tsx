@@ -137,7 +137,10 @@ it.each([
 		await router.load();
 		expect(navigationFn).toHaveBeenCalledWith(
 			expect.objectContaining({
-				href: `${status === 401 ? "/register/link-expired" : "/register/setup-failed"}?return=%2Fmy%2Fserapacks`,
+				href:
+					status === 401
+						? `/login?return=${encodeURIComponent("/my/welcome?return=%2Fmy%2Fserapacks")}`
+						: "/register/setup-failed?return=%2Fmy%2Fserapacks",
 				reloadDocument: true,
 				replace: true,
 			}),
@@ -169,7 +172,10 @@ it.each([
 			await router.load();
 			expect(navigationFn).toHaveBeenCalledWith(
 				expect.objectContaining({
-					href: `${reason === "session" ? "/register/link-expired" : "/register/setup-failed"}?return=%2Fmy%2Fserapacks`,
+					href:
+						reason === "session"
+							? `/login?return=${encodeURIComponent("/my/welcome?return=%2Fmy%2Fserapacks")}`
+							: "/register/setup-failed?return=%2Fmy%2Fserapacks",
 					reloadDocument: true,
 				}),
 			);
@@ -214,7 +220,7 @@ it("aborts completion on route departure and suppresses the detached response", 
 		const pending = router.load();
 		await vi.waitFor(() => expect(rpc.completeFn).toHaveBeenCalledOnce());
 		await router.navigate({
-			to: "/login/link-expired",
+			to: "/login",
 		});
 		await pending;
 		expect(rpc.completeFn.mock.calls[0]?.[0]?.signal?.aborted).toBe(true);
@@ -223,7 +229,7 @@ it("aborts completion on route departure and suppresses the detached response", 
 			id: "late-account",
 		});
 		await Promise.resolve();
-		expect(router.state.location.pathname).toBe("/login/link-expired");
+		expect(router.state.location.pathname).toBe("/login");
 	} finally {
 		await disposeRouterFn(router);
 	}

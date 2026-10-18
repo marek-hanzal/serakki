@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { HostedAuthError } from "../error/HostedAuthError";
 import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
-import { requestBrowserAccountLinkFx } from "./requestBrowserAccountLinkFx";
+import { requestBrowserAccountCodeFx } from "./requestBrowserAccountCodeFx";
 
 /** The public account page owns no runtime; its request fiber owns timeout and cancellation. */
 export const requestBrowserLoginFx = Effect.fn("requestBrowserLoginFx")(function* ({
@@ -14,7 +14,7 @@ export const requestBrowserLoginFx = Effect.fn("requestBrowserLoginFx")(function
 	const unavailable = new HostedAuthError({
 		reason: "unavailable",
 	});
-	const response = yield* requestBrowserAccountLinkFx({
+	const response = yield* requestBrowserAccountCodeFx({
 		fetchFn,
 		request: {
 			type: "login",

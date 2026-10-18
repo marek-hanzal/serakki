@@ -51,7 +51,7 @@ run "exact_desktop_admission" {
   assert {
     condition = alltrue(flatten([for scheme, rule in bunnynet_pullzone_edgerule.desktop_protocols : [for host in ["site.invalid", "test-dev-site.b-cdn.net"] : [for path in [
       "/", "/login?return=/api/mcp", "/register?return=https://site.invalid/api/oauth/token",
-      "/api/auth/magic-link/verify?token=example&callbackURL=https://site.invalid/api/mcp",
+      "/_server/otp?return=https://site.invalid/api/mcp",
       "/_server/registrationCompleteFn", "/api/my/files?path=game/saves/one.serasave", "/api/my/stat?path=one",
       "/api/my/storage", "/api/catalog/refresh", "/api/media/editor", "/api/artworks/atlas", "/health",
       "/api/mcpx", "/api/mcp/extra", "/api/mcp/status/extra", "/nested/api/mcp",
@@ -70,7 +70,7 @@ run "exact_desktop_admission" {
       contains(flatten(bunnynet_pullzone_edgerule.start_server.triggers[*].patterns), "*/api/*") &&
       contains(flatten(bunnynet_pullzone_edgerule.start_server.triggers[*].patterns), "*/_server/*") &&
       !bunnynet_pullzone.public["site"].block_post_requests && !bunnynet_pullzone.public["site"].strip_cookies &&
-      bunnynet_pullzone_edgerule.auth_head.enabled && bunnynet_pullzone_edgerule.file_head.enabled
+      bunnynet_pullzone_edgerule.file_head.enabled
     )
     error_message = "Ordinary Auth/RPC forwarding, POST, cookies and existing HEAD boundaries must survive desktop denial."
   }

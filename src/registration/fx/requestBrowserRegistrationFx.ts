@@ -1,9 +1,9 @@
 import { Effect } from "effect";
-import { requestBrowserAccountLinkFx } from "~/authentication/fx/requestBrowserAccountLinkFx";
+import { requestBrowserAccountCodeFx } from "~/authentication/fx/requestBrowserAccountCodeFx";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
 
-/** Sending a magic link is finite transport; account completion remains a separate operation. */
+/** Sending a code is finite transport; account completion remains a separate operation. */
 export const requestBrowserRegistrationFx = Effect.fn("requestBrowserRegistrationFx")(function* ({
 	input,
 	fetchFn,
@@ -14,7 +14,7 @@ export const requestBrowserRegistrationFx = Effect.fn("requestBrowserRegistratio
 	const unavailable = new RegistrationError({
 		reason: "unavailable",
 	});
-	const response = yield* requestBrowserAccountLinkFx({
+	const response = yield* requestBrowserAccountCodeFx({
 		fetchFn,
 		request: {
 			type: "registration",

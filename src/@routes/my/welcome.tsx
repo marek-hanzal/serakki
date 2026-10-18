@@ -28,9 +28,12 @@ export const Route = createFileRoute("/my/welcome")({
 					throw redirect({
 						to:
 							failure.value.reason === "session"
-								? "/register/link-expired"
+								? "/login"
 								: "/register/setup-failed",
-						search: deps,
+						search: {
+							return:
+								failure.value.reason === "session" ? location.href : deps.return,
+						},
 						replace: true,
 						reloadDocument: true,
 					});

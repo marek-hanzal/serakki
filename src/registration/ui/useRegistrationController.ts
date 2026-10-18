@@ -50,7 +50,10 @@ export function useRegistrationController({
 		if (Exit.isSuccess(exit)) {
 			await navigateFn({
 				to: "/register/check-email",
-				search,
+				search: {
+					...search,
+					email: parsed.data.email,
+				},
 			});
 		} else {
 			const failure = readExactCauseFailureFn(exit.cause);

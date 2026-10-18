@@ -1,6 +1,7 @@
 import { createStartHandler, defaultStreamHandler } from "@tanstack/react-start/server";
 import { createServerEntry } from "@tanstack/react-start/server-entry";
 import { Effect } from "effect";
+import type { ServerRequest } from "srvx";
 import { RequestBodyError } from "~/application-backend/error/RequestBodyError";
 import { readLocalBackendFx } from "~/application-backend/layer/LocalLayer";
 import { withBoundedCloudRequestFx } from "~/application-backend/fx/withBoundedCloudRequestFx";
@@ -19,7 +20,20 @@ const readRouteGroupFn = (pathname: string): string => {
 };
 /** Start owns both typed RPC and concrete protocol routes. Host capabilities never depend on the requested URL. */
 export default createServerEntry({
-	fetch: async (request, options) => {
+	fetch: async (incoming: ServerRequest, options) => {
+		// These HTTP methods cannot be represented by a Fetch Request.
+		if (
+			[
+				"CONNECT",
+				"TRACE",
+				"TRACK",
+			].includes(incoming.method)
+		)
+			return new Response("Method not allowed.", {
+				status: 405,
+			});
+		// srvx's NodeRequest needs its native backing Request before SDKs can copy it.
+		const request = incoming._request ?? incoming;
 		if (Effect.runSync(readLocalBackendFx) !== undefined)
 			return handleStartFn(request, options);
 		const result = await Effect.runPromise(

@@ -1,20 +1,12 @@
 import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import type { ReactNode } from "react";
 
-/** Invalid and unsent links share the same recovery heading in both account-entry flows. */
 export const accountNoticeTitle = {
-	expired: (
-		<>
-			Let’s get you
-			<br />
-			<em className="text-accent-paper not-italic">a fresh link.</em>
-		</>
-	),
 	unavailable: (
 		<>
-			Your link
+			Let’s try
 			<br />
-			<em className="text-accent-paper not-italic">couldn’t be sent.</em>
+			<em className="text-accent-paper not-italic">that again.</em>
 		</>
 	),
 } as const;

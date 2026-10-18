@@ -77,6 +77,32 @@ afterEach(async () => {
 });
 
 describe("Bunny infrastructure command admission", () => {
+	it("reconfigures the admitted Bunny backend with native checksum compatibility after clearing inherited settings", async () => {
+		await runFn(
+			"infra-init",
+			[
+				"dev",
+			],
+			{
+				AWS_REQUEST_CHECKSUM_CALCULATION: "when_supported",
+			},
+		);
+		const calls = await callsFn();
+		const initializations = calls.filter((call) => call.args.includes("init"));
+		expect(initializations).toHaveLength(2);
+		for (const call of initializations) {
+			expect(call.args).toContain("-reconfigure");
+			expect(call.env.AWS_REQUEST_CHECKSUM_CALCULATION).toBe("when_required");
+		}
+		for (const directory of [
+			"bootstrap",
+			"app",
+		])
+			expect(
+				await readFile(join(root, "infra", directory, ".backend.s3.tfbackend"), "utf8"),
+			).toContain("skip_s3_checksum = true");
+	}, 20_000);
+
 	it("installs project dependencies and pinned providers without credentials or a backend", async () => {
 		await rm(join(root, "infra/secrets.dev.enc.json"));
 		await rm(join(root, "infra/secrets.prod.enc.json"));

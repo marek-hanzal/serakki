@@ -11,6 +11,8 @@ import {
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
+import { AccountOtpRequestSchema } from "../schema/AccountOtpRequestSchema";
+import { verifyHostedAccountOtpFx } from "../fx/verifyHostedAccountOtpFx";
 
 export const authSessionFn = createServerFn({
 	method: "GET",
@@ -37,18 +39,13 @@ export const authLoginFn = createServerFn({
 			throw new Response("Authentication is currently unavailable.", {
 				status: 503,
 			});
-		const router = await getRouterInstance();
 		const result = await cloudRuntime.runPromise(
 			requestHostedLoginFx({
-				router,
 				auth: cloud.auth,
 				database: cloud.database,
 				input: data,
 				myOrigin: cloud.origin,
 				apiOrigin: cloud.origin,
-				origins: [
-					cloud.origin,
-				],
 				signal: request.signal,
 			}).pipe(Effect.result),
 			{
@@ -64,11 +61,56 @@ export const authLoginFn = createServerFn({
 					status: 503,
 				},
 			);
-		const response = result.success;
-		if (response !== undefined && response.headers.getSetCookie().length > 0)
-			setResponseHeader("Set-Cookie", response.headers.getSetCookie());
 		return Response.json({
 			sent: true,
+		});
+	});
+
+export const authVerifyOtpFn = createServerFn({
+	method: "POST",
+})
+	.validator(AccountOtpRequestSchema)
+	.middleware([
+		cloudAccountMiddleware,
+	])
+	.handler(async ({ data, context: { cloud, request } }) => {
+		const router = await getRouterInstance();
+		const result = await cloudRuntime.runPromise(
+			verifyHostedAccountOtpFx({
+				auth: cloud.auth,
+				database: cloud.database,
+				router,
+				origin: cloud.origin,
+				input: data,
+				signal: request.signal,
+			}).pipe(Effect.result),
+			{
+				signal: request.signal,
+			},
+		);
+		if (result._tag === "Failure" || result.success.response.status >= 500)
+			return Response.json(
+				{
+					error: "Authentication is currently unavailable.",
+				},
+				{
+					status: 503,
+				},
+			);
+		const { response, destination } = result.success;
+		if (!response.ok || destination === undefined)
+			return Response.json(
+				{
+					error: "That code is invalid or expired. Request a new code if needed.",
+				},
+				{
+					status: 400,
+				},
+			);
+		// Native JSON includes the raw session token. Only cookies and our admitted destination cross HTTP.
+		setResponseHeader("Set-Cookie", response.headers.getSetCookie());
+		return Response.json({
+			destination,
 		});
 	});
 

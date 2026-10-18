@@ -14,7 +14,7 @@ const textRenderer = new Eta({
 	autoEscape: false,
 });
 
-/** Eta caches only the six build-owned templates; account values are separate render data. */
+/** Eta caches only build-owned HTML/text templates; account values are separate render data. */
 export const renderAccountMailTemplateFx = Effect.fn("renderAccountMailTemplateFx")(
 	(template: keyof AccountMailTemplatesSchema.Type, props: renderAccountMailTemplateFx.Props) =>
 		Effect.try({
@@ -28,7 +28,7 @@ export const renderAccountMailTemplateFx = Effect.fn("renderAccountMailTemplateF
 				const values = {
 					name: props.name,
 					email: props.email,
-					url: props.url,
+					otp: props.otp,
 					dashboardUrl: props.dashboardUrl,
 					fullGameUrl: props.fullGameUrl,
 					artworkCssUrl: props.artworkUrl?.replace(
@@ -53,7 +53,7 @@ export namespace renderAccountMailTemplateFx {
 	export interface Props {
 		readonly name: string;
 		readonly email: string;
-		readonly url?: string;
+		readonly otp?: string;
 		readonly dashboardUrl?: string;
 		readonly fullGameUrl?: string;
 		readonly artworkUrl?: string;

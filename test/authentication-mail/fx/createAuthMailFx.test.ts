@@ -5,14 +5,14 @@ import { Deferred, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { createFixtureFn, origin } from "./createAuthMailFx.test/fixture";
 
-it("sends the native public link unchanged and deduplicates repeated delivery without leaking token identity into headers", async () => {
+it("sends the native code and gives a later delivery a fresh identity even when its digits repeat", async () => {
 	const fixture = await createFixtureFn();
 	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
 	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
 	const [first, second] = fixture.accepted;
 	expect(first.body).toEqual(second.body);
-	expect(first.headers.get("idempotency-key")).toMatch(/^auth\/[a-f0-9]{64}$/);
-	expect(second.headers.get("idempotency-key")).toBe(first.headers.get("idempotency-key"));
+	expect(first.headers.get("idempotency-key")).toMatch(/^auth\/[a-f0-9-]{36}$/);
+	expect(second.headers.get("idempotency-key")).not.toBe(first.headers.get("idempotency-key"));
 	expect(
 		[
 			...first.headers.values(),
@@ -22,35 +22,13 @@ it("sends the native public link unchanged and deduplicates repeated delivery wi
 		[
 			...first.headers.values(),
 		].join(" "),
-	).not.toContain(fixture.message.token);
-	expect(first.body.text).toContain(fixture.message.url);
+	).not.toContain(fixture.message.otp);
+	expect(first.body.text).toContain(fixture.message.otp);
 	expect(first.body.html).toContain("https://cdn.dev.serakki.test/media/serakki-mail-portal.png");
 	expect(first.body.html).not.toContain(`${origin}/media/`);
-	expect(
-		Array.from(
-			new DOMParser()
-				.parseFromString(String(first.body.html), "text/html")
-				.querySelectorAll("a"),
-			(link) => link.getAttribute("href"),
-		),
-	).toEqual([
-		fixture.message.url,
-		fixture.message.url,
-	]);
-	expect(first.body.subject).toBe("Confirm your email — Serakki Dev");
+
+	expect(first.body.subject).toBe("Your sign-in code — Serakki Dev");
 	expect(first.body.from).toBe("Serakki Dev <auth@dev.serakki.test>");
-	const next = new URL(fixture.message.url);
-	next.searchParams.set("token", "another-token");
-	await Effect.runPromise(
-		fixture.mail.sendFx({
-			...fixture.message,
-			url: next.href,
-			token: "another-token",
-		}),
-	);
-	expect(fixture.accepted[2].headers.get("idempotency-key")).not.toBe(
-		first.headers.get("idempotency-key"),
-	);
 });
 
 it("escapes the sender identity before inserting it into the HTML document", async () => {
@@ -68,7 +46,7 @@ it("escapes the sender identity before inserting it into the HTML document", asy
 	);
 });
 
-it("rejects recipient, token, provider and callback substitutions before any mail transport", async () => {
+it("rejects malformed recipients and codes before any mail transport", async () => {
 	const fixture = await createFixtureFn();
 	for (const message of [
 		{
@@ -77,29 +55,19 @@ it("rejects recipient, token, provider and callback substitutions before any mai
 		},
 		{
 			...fixture.message,
-			token: "substituted-token",
+			otp: "short",
 		},
 		{
 			...fixture.message,
-			url: fixture.message.url.replace(origin, "https://foreign.test"),
-		},
-		{
-			...fixture.message,
-			url: fixture.message.url.replace("magic-link/verify", "sign-out"),
-		},
-		{
-			...fixture.message,
-			url: fixture.message.url.replaceAll(
-				encodeURIComponent(origin),
-				encodeURIComponent("https://foreign.test"),
-			),
+			otp: "1234567",
 		},
 	]) {
-		const result = await Effect.runPromise(fixture.mail.sendFx(message).pipe(Effect.result));
-		expect(result).toMatchObject({
+		expect(
+			await Effect.runPromise(fixture.mail.sendFx(message).pipe(Effect.result)),
+		).toMatchObject({
 			_tag: "Failure",
 			failure: {
-				reason: "link",
+				reason: "code",
 			},
 		});
 	}
@@ -141,7 +109,7 @@ it("reports sanitized transport failure and keeps the same deduplication key aft
 		expect(fixture.fetchFn).toHaveBeenCalledTimes(attempts + 1);
 	}
 	fixture.fetchFn.mockRejectedValueOnce(
-		new TypeError(`Lost response for ${fixture.message.url}`),
+		new TypeError(`Lost response for ${fixture.message.otp}`),
 	);
 	const failed = await Effect.runPromise(
 		fixture.mail.sendFx(fixture.message).pipe(Effect.result),
@@ -152,9 +120,9 @@ it("reports sanitized transport failure and keeps the same deduplication key aft
 			reason: "unavailable",
 		},
 	});
-	expect(JSON.stringify(failed)).not.toContain(fixture.message.token);
+	expect(JSON.stringify(failed)).not.toContain(fixture.message.otp);
 	await Effect.runPromise(fixture.mail.sendFx(fixture.message));
-	expect(fixture.accepted[0]).toEqual(fixture.accepted[1]);
+	expect(fixture.accepted[0].body).toEqual(fixture.accepted[1].body);
 });
 
 it.effect("bounds transport to four seconds and aborts its in-flight fetch", () =>

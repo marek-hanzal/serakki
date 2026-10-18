@@ -101,7 +101,7 @@ export const createCloudFixtureFn = async ({
 					}),
 				);
 			}
-			if (path !== "sign-in/magic-link")
+			if (path !== "email-otp/send-verification-otp" && path !== "sign-in/email-otp")
 				throw new Error("Unexpected Auth capability request.");
 			if (state.sendFailure)
 				return Effect.fail(
@@ -114,7 +114,16 @@ export const createCloudFixtureFn = async ({
 			return Effect.succeed(
 				Response.json(
 					{
-						status: true,
+						...(path === "sign-in/email-otp"
+							? {
+									token: "private-session-token",
+									user: {
+										id: state.user,
+									},
+								}
+							: {
+									status: true,
+								}),
 					},
 					{
 						status: state.sendStatus,

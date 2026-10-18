@@ -28,7 +28,7 @@ export const createFixtureFx = Effect.gen(function* () {
 	const startFn = async (email = "player@example.test") => {
 		const response = await Effect.runPromise(
 			auth.requestFx(
-				"sign-in/magic-link",
+				"email-otp/send-verification-otp",
 				new Request(`${origin}/api/auth/login`, {
 					method: "POST",
 					headers: {
@@ -37,9 +37,7 @@ export const createFixtureFx = Effect.gen(function* () {
 					},
 					body: JSON.stringify({
 						email,
-						callbackURL: callback,
-						newUserCallbackURL: callback,
-						errorCallbackURL: `${origin}/register/link-expired`,
+						type: "sign-in",
 					}),
 				}),
 			),
@@ -52,10 +50,17 @@ export const createFixtureFx = Effect.gen(function* () {
 	const verifyFn = (message: AuthMail.Message, cookie = "") =>
 		Effect.runPromise(
 			auth.requestFx(
-				"magic-link/verify",
-				new Request(message.url, {
+				"sign-in/email-otp",
+				new Request(`${origin}/api/auth/verify`, {
+					method: "POST",
+					body: JSON.stringify({
+						email: message.email,
+						otp: message.otp,
+					}),
 					headers: {
 						Cookie: cookie,
+						Origin: origin,
+						"Content-Type": "application/json",
 					},
 				}),
 			),

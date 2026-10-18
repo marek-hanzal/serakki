@@ -217,19 +217,6 @@ resource "bunnynet_pullzone_edgerule" "file_head" {
   ]
 }
 
-# Reject before Bunny can convert HEAD to GET and consume a one-time Auth token.
-resource "bunnynet_pullzone_edgerule" "auth_head" {
-  enabled     = true
-  pullzone    = bunnynet_pullzone.public["site"].id
-  description = "Reject HEAD on one-time authentication protocols"
-  match_type  = "MatchAll"
-  priority    = 0
-  actions     = [{ type = "BlockRequest", parameter1 = null, parameter2 = null, parameter3 = null }]
-  triggers = [
-    { type = "RequestMethod", match_type = "MatchAny", patterns = ["HEAD"], parameter1 = null, parameter2 = null },
-    { type = "Url", match_type = "MatchAny", patterns = ["*/api/auth/*"], parameter1 = null, parameter2 = null },
-  ]
-}
 
 locals {
   desktop_protocol_paths = [

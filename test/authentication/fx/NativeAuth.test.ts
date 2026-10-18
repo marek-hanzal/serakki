@@ -35,7 +35,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						const fixture = yield* createFixtureFx;
 						const first = yield* Effect.promise(() => fixture.startFn());
 						const firstMessage = first.message;
-						if (firstMessage === undefined) throw new Error("Expected native link.");
+						if (firstMessage === undefined) throw new Error("Expected native OTP.");
 						const admitted = yield* Effect.promise(() =>
 							fixture.verifyFn(firstMessage),
 						);
@@ -47,7 +47,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						const another = yield* Effect.promise(() => fixture.startFn());
 						const anotherMessage = another.message;
 						if (anotherMessage === undefined)
-							throw new Error("Expected another native link.");
+							throw new Error("Expected another native OTP.");
 						const anotherResponse = yield* Effect.promise(() =>
 							fixture.verifyFn(anotherMessage),
 						);
@@ -202,19 +202,17 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							);
 							expect(response.status).toBe(200);
 							expect(message).toBeDefined();
-							if (!message) throw new Error("Expected native magic link.");
-							expect(new URL(message.url).origin).toBe(origin);
-							expect(new URL(message.url).pathname).toBe(
-								"/api/auth/magic-link/verify",
-							);
+							if (!message) throw new Error("Expected native OTP.");
+							expect(message.otp).toMatch(/^\d{6}$/);
 							const verification = yield* Effect.promise(() =>
 								fixture.pool.query<{
 									identifier: string;
+									value: string;
 									expiresAt: Date;
-								}>('SELECT identifier, "expiresAt" FROM auth.verification'),
+								}>('SELECT identifier, value, "expiresAt" FROM auth.verification'),
 							);
 							expect(verification.rows).toHaveLength(1);
-							expect(verification.rows[0]?.identifier).not.toContain(message.token);
+							expect(verification.rows[0]?.value).not.toContain(message.otp);
 							expect(verification.rows[0]?.expiresAt.getTime()).toBeGreaterThan(
 								Date.now() + 890_000,
 							);
@@ -224,11 +222,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 									fixture.verifyFn(message),
 								]),
 							);
-							expect(
-								results
-									.map((value) => value.headers.get("location"))
-									.filter((value) => value === callback),
-							).toHaveLength(1);
+							expect(results.filter((value) => value.status === 200)).toHaveLength(1);
 							expect(
 								results.filter((value) => value.headers.getSetCookie().length > 0),
 							).toHaveLength(1);
@@ -275,7 +269,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 		);
 
 		it(
-			"uses the verified link identity despite another browser account and rejects provider errors before session rescue",
+			"uses the verified OTP identity despite another browser account and rejects provider errors before session rescue",
 			async () =>
 				Effect.runPromise(
 					Effect.scoped(
@@ -284,7 +278,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const alice = yield* Effect.promise(() =>
 								fixture.startFn("alice@example.test"),
 							);
-							if (!alice.message) throw new Error("Expected Alice link.");
+							if (!alice.message) throw new Error("Expected Alice OTP.");
 							const aliceResponse = yield* Effect.promise(() =>
 								fixture.verifyFn(alice.message!),
 							);
@@ -292,7 +286,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const bob = yield* Effect.promise(() =>
 								fixture.startFn("bob@example.test"),
 							);
-							if (!bob.message) throw new Error("Expected Bob link.");
+							if (!bob.message) throw new Error("Expected Bob OTP.");
 							const bobResponse = yield* Effect.promise(() =>
 								fixture.verifyFn(bob.message!, aliceCookie),
 							);
@@ -304,14 +298,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const replay = yield* Effect.promise(() =>
 								fixture.verifyFn(bob.message!, aliceCookie),
 							);
-							expect(
-								new URL(replay.headers.get("location") ?? "").searchParams.get(
-									"error",
-								),
-							).toBe("INVALID_TOKEN");
-							expect(new URL(replay.headers.get("location") ?? "").pathname).toBe(
-								"/register/link-expired",
-							);
+							expect(replay.status).toBe(400);
 							expect(replay.headers.getSetCookie()).toEqual([]);
 						}),
 					),
@@ -327,7 +314,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 						Effect.gen(function* () {
 							const fixture = yield* createFixtureFx;
 							const { message } = yield* Effect.promise(() => fixture.startFn());
-							if (!message) throw new Error("Expected native link.");
+							if (!message) throw new Error("Expected native OTP.");
 							const response = yield* Effect.promise(() => fixture.verifyFn(message));
 							const request = fixture.requestFn(
 								fixture
@@ -374,7 +361,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const expired = yield* Effect.promise(() =>
 								fixture.startFn("expired@example.test"),
 							);
-							if (!expired.message) throw new Error("Expected expiring native link.");
+							if (!expired.message) throw new Error("Expected expiring native OTP.");
 							yield* Effect.promise(() =>
 								fixture.pool.query(
 									"UPDATE auth.verification SET \"expiresAt\" = now() - interval '1 second'",
@@ -383,14 +370,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const expiredResponse = yield* Effect.promise(() =>
 								fixture.verifyFn(expired.message!),
 							);
-							expect(
-								new URL(
-									expiredResponse.headers.get("location") ?? "",
-								).searchParams.get("error"),
-							).toBe("INVALID_TOKEN");
+							expect(expiredResponse.status).toBe(400);
 							expect(expiredResponse.headers.getSetCookie()).toEqual([]);
 							const valid = yield* Effect.promise(() => fixture.startFn());
-							if (!valid.message) throw new Error("Expected new native link.");
+							if (!valid.message) throw new Error("Expected new native OTP.");
 							const validResponse = yield* Effect.promise(() =>
 								fixture.verifyFn(valid.message!),
 							);
@@ -432,7 +415,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 							const startFn = (index: number) =>
 								Effect.runPromise(
 									(index % 2 === 0 ? fixture.auth : another).requestFx(
-										"sign-in/magic-link",
+										"email-otp/send-verification-otp",
 										new Request(`${origin}/api/auth/login`, {
 											method: "POST",
 											headers: {
@@ -441,7 +424,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 											},
 											body: JSON.stringify({
 												email: "player@example.test",
-												callbackURL: callback,
+												type: "sign-in",
 											}),
 										}),
 									),
@@ -478,12 +461,19 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)(
 								),
 							);
 							expect(after.rows).toEqual(before.rows);
-							const invalid = new URL("/api/auth/magic-link/verify", origin);
-							invalid.searchParams.set("token", "unknown-token");
-							invalid.searchParams.set("callbackURL", callback);
 							yield* fixture.auth.requestFx(
-								"magic-link/verify",
-								new Request(invalid),
+								"sign-in/email-otp",
+								new Request(`${origin}/api/auth/verify`, {
+									method: "POST",
+									headers: {
+										Origin: origin,
+										"Content-Type": "application/json",
+									},
+									body: JSON.stringify({
+										email: "unknown@example.test",
+										otp: "000000",
+									}),
+								}),
 							);
 							expect(
 								(yield* Effect.promise(() =>

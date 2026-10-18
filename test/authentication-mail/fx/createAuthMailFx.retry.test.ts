@@ -76,7 +76,7 @@ it.effect(
 				Effect.runSync(Deferred.succeed(started, undefined));
 				return Response.json(
 					{
-						message: fixture.message.url,
+						message: fixture.message.otp,
 					},
 					{
 						status: 429,
@@ -106,7 +106,7 @@ it.effect(
 				2,
 			])
 				expect(fixture.readRequestFn(index)).toEqual(fixture.readRequestFn(0));
-			expect(JSON.stringify(result)).not.toContain(fixture.message.token);
+			expect(JSON.stringify(result)).not.toContain(fixture.message.otp);
 			expect(JSON.stringify(result)).not.toContain(fixture.message.email);
 		}),
 );

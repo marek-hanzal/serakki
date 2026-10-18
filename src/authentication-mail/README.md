@@ -4,16 +4,16 @@
 [`renderWelcomeMailFx`](fx/renderWelcomeMailFx.ts) own their English subjects and
 runtime values. The repository-only
 [`compileAccountMailTemplatesFx`](../authentication-mail-build/fx/compileAccountMailTemplatesFx.ts)
-compiles three local MJML documents and derives their plain text during Vite and
+compiles two local MJML documents and derives their plain text during Vite and
 Vitest configuration. The same strict
 [`AccountMailTemplatesSchema`](schema/AccountMailTemplatesSchema.ts) admits the
 compiled output and its immutable runtime constant. Invalid MJML fails the build;
 the server never imports the compiler or HTML-to-text conversion.
 
-Eta fills these six fixed HTML/text templates at send time through its `eta/core`
+Eta fills these four fixed HTML/text templates at send time through its `eta/core`
 entrypoint. Two private instances keep HTML escaping enabled and plain-text
 escaping disabled without changing configuration between requests. Their caches
-contain only the three fixed message names, never account values or rendered mail.
+contain only the two fixed message names, never account values or rendered mail.
 User values are render data, never template source. Decorative background URLs
 additionally receive CSS-specific escaping before raw interpolation.
 
@@ -26,22 +26,23 @@ MJML minifies HTML during compilation. CSS minification stays disabled because
 Eta evaluates the optional artwork's conditional CSS at send time. Plain text is
 derived from the same minified HTML, before Eta fills either format.
 
-[`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native Better Auth URL and
+[`createAuthMailFx`](fx/createAuthMailFx.ts) admits the native Better Auth code and
 recipient. [`createWelcomeMailFx`](fx/createWelcomeMailFx.ts) owns the account key
 and bounded retries. Both call [`sendMailFx`](fx/sendMailFx.ts), the cancellable
 Resend boundary. [`AuthMail`](service/AuthMail.ts) and
 [`WelcomeMail`](service/WelcomeMail.ts) carry no account or delivery state.
 Presentation changes do not grant licenses or alter token admission.
 
-Auth renders and hashes once, then retries only provider HTTP 429 and 503, with at
+Auth renders and acquires one delivery identity once, then retries only provider HTTP 429 and 503, with at
 most three attempts inside the same four-second overall budget. The 250ms and
 500ms backoffs honor a larger valid `Retry-After` (delay-seconds or HTTP date).
 Missing or malformed headers use that backoff; a cooldown outside the remaining
 budget fails immediately without retrying early. Every attempt retains the exact
-message, token URL and `auth/<sha256 email and token>` key. Cancellation retires
+message, code and `auth/<delivery UUID>` key. Cancellation retires
 both waits and active transport. Provider retries neither create another Auth
-request/token nor consume the five-per-fifteen-minute email admission again.
-Exhausted, permanent and other technical failures reach the account page as
+request/code nor consume the five-per-fifteen-minute email admission again.
+A later send gets a fresh identity even if the same digits recur; only retries
+share a provider key. Exhausted, permanent and other technical failures reach the account page as
 unavailable. Unknown login emails retain their neutral acknowledgement without a
 send; completed registration accounts retain their distinct `exists` outcome.
 
@@ -73,17 +74,17 @@ send; completed registration accounts retain their distinct `exists` outcome.
   or web font. Rounded corners are decorative.
 - Keep a single fluid column with a 560px paper card inside MJML's padded canvas.
   Phone clients use the same column without a separate composition. Check the
-  rendered desktop and narrow layouts with the real, long callback URL.
+  rendered desktop and narrow layouts with leading-zero codes and real product URLs.
 - One message has one purpose and one primary action. Registration confirms the
-  email; login signs in; welcome offers free Mini. Magic links keep a complete,
-  copyable fallback URL and an expiry in their preview. All messages retain plain text.
+  email; login signs in; welcome offers free Mini. The shared OTP mail keeps a complete,
+  copyable code and an expiry in its preview. All messages retain plain text.
 - The welcome action uses a decorative gift emoji beside the complete
   `Claim Serakki Mini` label. It requires no downloaded icon; the client owns its
   appearance. The action currently links to the Hub catalog; claim routing is deferred.
-- Escape interpolated HTML. The native one-time URL remains exact in both links
-  and plain text; the renderer does not shorten, wrap or fetch it. State its
-  15-minute lifetime and single use. The link works in any browser.
-- The website's Portal decorates magic links; the Base Camp gives welcome its own
+- Escape interpolated HTML. Keep all six code digits, including leading zeros,
+  in HTML and plain text. State its 15-minute lifetime and single use. The code
+  authenticates the browser where the player enters it; the mail can be read on any device.
+- The website's Portal decorates OTP mail; the Base Camp gives welcome its own
   composition behind the heading and paper card. A dark
   gradient protects the heading; the card remains opaque. The image owns no
   dimensions, padding or content: absent, blocked or unsupported imagery leaves
@@ -100,7 +101,7 @@ send; completed registration accounts retain their distinct `exists` outcome.
   callers without a separate asset host use their Auth origin. The image URL is
   common to all accounts and contains no email, token or tracking parameters.
 - [`infra/app/mail.tf`](../../infra/app/mail.tf) disables open and click tracking.
-  Retain the cancellable four-second send budget, hashed idempotency key and
+  Retain the cancellable four-second send budget, opaque per-delivery idempotency key and
   existing email request limit. A provider acceptance is not inbox delivery.
   Validate client rendering separately from local browser previews.
 
@@ -118,7 +119,7 @@ complete action URLs. Resend documents
 sends one combined welcome and legal-copy message after successful Terms, default
 role and Stripe customer settlement. A normal signup
 therefore receives two messages: confirmation, then welcome with documents.
-Ordinary logins receive only their requested magic link. Do not add a separate
+Ordinary logins receive only their requested code. Do not add a separate
 welcome series, one email per document, or automatic reminder messages.
 
 The welcome introduces free Mini, the Hub catalog and independent offline downloads.

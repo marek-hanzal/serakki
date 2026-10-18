@@ -7,7 +7,7 @@ export const Route = createFileRoute("/login/")({
 		const pageHead = readPageHeadFn(
 			"/login",
 			"Sign in — Serakki",
-			"Sign in to your Serakki account with an email link. Play your games, access your licenses and continue creating in Studio.",
+			"Sign in to your Serakki account with an email code. Play your games, access your licenses and continue creating in Studio.",
 		);
 		return {
 			...pageHead,

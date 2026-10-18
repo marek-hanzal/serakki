@@ -484,9 +484,9 @@ it("preserves the Welcome continuation on runtime session expiry and treats deli
 			returnToCurrent: true,
 		});
 		expect(navigateFn).toHaveBeenLastCalledWith({
-			to: "/register/link-expired",
+			to: "/login",
 			search: {
-				return: "/my/serapacks",
+				return: "/my/welcome?return=%2Fmy%2Fserapacks",
 			},
 			replace: true,
 			reloadDocument: true,

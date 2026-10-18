@@ -48,21 +48,16 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 						expect(yield* Effect.promise(() => response.json())).toEqual({
 							sent: true,
 						});
-						expect(response.headers.getSetCookie()).toEqual(
-							email === "player@example.test"
-								? [
-										expect.stringContaining("delivery=accepted"),
-									]
-								: [],
-						);
+						expect(response.headers.getSetCookie()).toEqual([]);
 					}
 					expect(fixture.authRequestFn).toHaveBeenCalledTimes(1);
 					const request = fixture.authRequestFn.mock.calls[0]?.[1];
 					if (request === undefined) throw new Error("Missing Auth request.");
 					const input = yield* Effect.promise(() => request.json());
-					expect(input.callbackURL).toBe(destination);
-					expect(new URL(input.errorCallbackURL).pathname).toBe("/login/link-expired");
-					expect(input).not.toHaveProperty("newUserCallbackURL");
+					expect(input).toEqual({
+						email: "player@example.test",
+						type: "sign-in",
+					});
 					for (const failure of [
 						429,
 						503,

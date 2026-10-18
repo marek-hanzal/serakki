@@ -35,12 +35,12 @@ export function LoginForm(props: useLoginController.Props) {
 				disabled={pending}
 			/>
 			<button
-				data-action="send sign-in link"
+				data-action="send sign-in code"
 				className={`mt-6 ${accountControlClassName.primary}`}
 				type="submit"
 				disabled={pending}
 			>
-				Send sign-in link
+				Send sign-in code
 				<ArrowUpRight className={accountControlClassName.actionIcon} />
 			</button>
 			<p className={accountControlClassName.licenseNote}>

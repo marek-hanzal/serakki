@@ -1,12 +1,11 @@
 import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
 import {
-	appOrigin,
 	sessionCookie,
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
 
-it("sends registration directly to Welcome without any browser-local registration state", async () => {
+it("requests a registration code without browser-local registration state", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn({
 		registrationRegistered: false,
@@ -18,9 +17,7 @@ it("sends registration directly to Welcome without any browser-local registratio
 	expect(sent.status).toBe(200);
 	expect(await fixture.authRequestFn.mock.calls[0]?.[1].json()).toEqual({
 		email: "player@example.test",
-		callbackURL: `${appOrigin}/my/welcome`,
-		newUserCallbackURL: `${appOrigin}/my/welcome`,
-		errorCallbackURL: `${appOrigin}/register/link-expired`,
+		type: "sign-in",
 	});
 	const cookies = sent.headers.getSetCookie();
 	expect(cookies).toEqual([]);
@@ -122,24 +119,4 @@ it("preserves session refresh cookies when account settlement fails", async () =
 			expect.stringContaining(sessionCookie),
 		]),
 	);
-});
-
-it("carries an admitted catalog destination through the Auth link and completion document", async () => {
-	const fixture = await createCloudFixtureFn({
-		registrationRegistered: false,
-	});
-	const destination = `${appOrigin}/my/serapacks`;
-	await fixture.invokeFn(fixture.registration.registrationRequestFn, {
-		email: "player@example.test",
-		terms: true,
-		return: destination,
-	});
-	const body = await fixture.authRequestFn.mock.calls[0]?.[1].json();
-	expect(new URL(body.callbackURL).searchParams.get("return")).toBe(destination);
-	const next = new URL(body.callbackURL);
-	expect(next.pathname).toBe("/my/welcome");
-	expect(next.searchParams.get("return")).toBe(destination);
-	const error = new URL(body.errorCallbackURL);
-	expect(error.pathname).toBe("/register/link-expired");
-	expect(error.searchParams.get("return")).toBe(destination);
 });

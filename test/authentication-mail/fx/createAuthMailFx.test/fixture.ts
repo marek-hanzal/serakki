@@ -33,15 +33,9 @@ export const createFixtureFn = async ({
 			fetchFn,
 		}),
 	);
-	const url = new URL("/api/auth/magic-link/verify", origin);
-	url.searchParams.set("token", "synthetic-one-time-token");
-	url.searchParams.set("callbackURL", `${origin}/my/welcome?return=%2Fmy%2Fdashboard`);
-	url.searchParams.set("newUserCallbackURL", `${origin}/my/welcome`);
-	url.searchParams.set("errorCallbackURL", `${origin}/register/link-expired`);
 	const message = {
 		email: "player@example.test",
-		url: url.href,
-		token: "synthetic-one-time-token",
+		otp: "042069",
 	};
 	return {
 		mail,

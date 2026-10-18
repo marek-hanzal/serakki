@@ -34,11 +34,14 @@ export const resolveAuthReturnFx = Effect.fn("resolveAuthReturnFx")(
 		value,
 		origins,
 		fallback,
+		allowWelcome = false,
 	}: {
 		readonly router: RegisteredRouter;
 		readonly value: string | undefined;
 		readonly origins: readonly string[];
 		readonly fallback: string;
+		/** Reauthentication may resume unfinished Welcome; its Continue destination must never loop there. */
+		readonly allowWelcome?: boolean;
 	}): Effect.Effect<string> =>
 		Effect.sync(() => {
 			const secure = readSecureReturnFn(value, origins, fallback);
@@ -62,7 +65,7 @@ export const resolveAuthReturnFx = Effect.fn("resolveAuthReturnFx")(
 					(match) =>
 						match.routeId === router.routesById["/login"].id ||
 						match.routeId === router.routesById["/register"].id ||
-						match.routeId === router.routesById["/my/welcome"].id,
+						(!allowWelcome && match.routeId === router.routesById["/my/welcome"].id),
 				);
 			return entry ? fallback : secure.href;
 		}),

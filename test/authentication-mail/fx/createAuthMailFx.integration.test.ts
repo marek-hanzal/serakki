@@ -5,11 +5,10 @@ import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
 import type { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createHostedAuthFx } from "~/authentication/fx/createHostedAuthFx";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
-import { getRouter } from "~/router";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delivery", () => {
-	it("retries one generated link inside one admission, propagates exhausted/permanent failure and rejects the sixth request without another token or send", async () => {
+	it("retries one generated code inside one admission, propagates exhausted/permanent failure and rejects the sixth request without another code or send", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -49,7 +48,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 					});
 					const requestFx = () =>
 						requestHostedLoginFx({
-							router: getRouter(),
 							auth,
 							database,
 							input: {
@@ -57,9 +55,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 							},
 							myOrigin: origin,
 							apiOrigin: origin,
-							origins: [
-								origin,
-							],
 							signal: new AbortController().signal,
 						}).pipe(Effect.result);
 					for (const status of [
@@ -78,7 +73,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 						const retry = fetchFn.mock.calls[1][1];
 						expect(retry?.body).toBe(first?.body);
 						expect(retry?.headers).toEqual(first?.headers);
-						expect(String(first?.body)).toContain(messages.at(-1)?.token);
+						expect(String(first?.body)).toContain(messages.at(-1)?.otp);
 						const budget = yield* Effect.promise(() =>
 							pool.query("SELECT count FROM auth.rate"),
 						);

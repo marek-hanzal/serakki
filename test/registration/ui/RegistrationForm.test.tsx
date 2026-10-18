@@ -115,6 +115,7 @@ it("leaves the form for its own confirmation page and preserves the catalog dest
 	expect(rpc.navigateFn).toHaveBeenCalledWith({
 		to: "/register/check-email",
 		search: {
+			email: "player@example.test",
 			return: "/my/serapacks",
 		},
 	});

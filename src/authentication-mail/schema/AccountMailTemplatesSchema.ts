@@ -5,10 +5,9 @@ const templateSchema = z.strictObject({
 	text: z.string().min(1),
 });
 
-/** Only the three compiled account messages cross from the compiler into the runtime. */
+/** Only compiled OTP and welcome messages cross from the compiler into the runtime. */
 export const AccountMailTemplatesSchema = z.strictObject({
-	login: templateSchema,
-	registration: templateSchema,
+	otp: templateSchema,
 	welcome: templateSchema,
 });
 

@@ -65,33 +65,6 @@ afterEach(async () => {
 });
 
 describe("createSerakkiRouterFx", () => {
-	it("normalizes Auth errors to dedicated account documents while retaining the return destination", async () => {
-		const destination = "/my/serapacks";
-		for (const entry of [
-			"/register",
-			"/login",
-			"/register/link-expired",
-		]) {
-			window.history.replaceState(
-				null,
-				"",
-				`${entry}?error=INVALID_TOKEN&error_description=provider-message&return=${encodeURIComponent(destination)}`,
-			);
-			const router = createRouter();
-			await router.load();
-			await vi.waitFor(() =>
-				expect(router.state.location.pathname).toBe(
-					entry.startsWith("/register")
-						? "/register/link-expired"
-						: "/login/link-expired",
-				),
-			);
-			expect(router.state.location.search).toEqual({
-				return: destination,
-			});
-		}
-	});
-
 	it("animates only public document changes, including account outcomes, without crossing product admission", () => {
 		for (const [from, to] of [
 			[

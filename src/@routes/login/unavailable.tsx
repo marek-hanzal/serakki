@@ -43,8 +43,7 @@ function Notice() {
 			}
 		>
 			<p className="m-0">
-				We couldn’t send your sign-in email. Please check the address and try again in a
-				moment.
+				We couldn’t complete your sign-in. Please try again in a moment.
 			</p>
 		</AccountNotice>
 	);

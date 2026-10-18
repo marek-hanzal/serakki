@@ -962,13 +962,13 @@ _infra_setup() {
 	_infra_setup_credentials || return $?
 	_infra_setup_state || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend" || return $?
-	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap init -backend-config=.backend.s3.tfbackend" || return $?
+	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap init -reconfigure -backend-config=.backend.s3.tfbackend" || return $?
 	_infra_require_backend || return $?
 	sops exec-env "infra/secrets.$environment.enc.json" "unset NEON_API_KEY RESEND_API_KEY STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT; export TF_WORKSPACE=default TF_VAR_state_zone_id=$_infra_zone_id; terraform -chdir=infra/bootstrap apply" || return $?
 	_infra_prepare app || return $?
 	_infra_provider_config || return $?
 	_infra_backend_config >"$_infra_dir/.backend.s3.tfbackend" || return $?
-	_infra_app_exec default init -backend-config=.backend.s3.tfbackend || return $?
+	_infra_app_exec default init -reconfigure -backend-config=.backend.s3.tfbackend || return $?
 	_infra_require_backend || return $?
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_app_exec '' workspace select -or-create "$environment"
@@ -1393,6 +1393,8 @@ _infra_environment() {
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS
 	export TF_INPUT=1
 	export AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_EC2_METADATA_DISABLED=true
+	# Bunny uses SigV4 payload hashes; optional SDK trailer checksums break multipart state uploads.
+	export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
 }
 
 _infra_backend_config() {
@@ -1407,6 +1409,7 @@ skip_credentials_validation = true
 skip_region_validation = true
 skip_requesting_account_id = true
 skip_metadata_api_check = true
+skip_s3_checksum = true
 EOF
 	if [[ "$_infra_key" == app/terraform.tfstate ]]; then
 		printf 'workspace_key_prefix = "workspaces"\n'

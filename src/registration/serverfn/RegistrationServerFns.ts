@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { match } from "ts-pattern";
-import { createServerFn, createMiddleware, getRouterInstance } from "@tanstack/react-start";
+import { createServerFn, createMiddleware } from "@tanstack/react-start";
 import { setResponseHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { Effect } from "effect";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
@@ -20,10 +20,8 @@ export const registrationRequestFn = createServerFn({
 	])
 	.validator(RegistrationRequestSchema)
 	.handler(async ({ data, context: { cloud, request } }) => {
-		const router = await getRouterInstance();
 		const result = await cloudRuntime.runPromise(
 			requestHostedRegistrationFx({
-				router,
 				auth: cloud.auth,
 				database: cloud.database,
 				input: data,
@@ -48,8 +46,6 @@ export const registrationRequestFn = createServerFn({
 				},
 			);
 		const response = result.success;
-		const cookies = response.headers.getSetCookie();
-		if (cookies.length > 0) setResponseHeader("Set-Cookie", cookies);
 		return Response.json(
 			{
 				sent: true,

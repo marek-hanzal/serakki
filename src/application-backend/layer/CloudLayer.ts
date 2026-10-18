@@ -60,7 +60,6 @@ export const CloudLayer = Layer.effectContext(
 			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
 			sender: env.SERAKKI_AUTH_MAIL_SENDER,
 			name: env.SERAKKI_AUTH_MAIL_NAME,
-			callbackOrigins: z.array(z.url()).parse(JSON.parse(env.SERAKKI_AUTH_ORIGINS ?? "[]")),
 		});
 		const welcome = yield* createWelcomeMailFx({
 			origin,

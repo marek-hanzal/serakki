@@ -1,15 +1,12 @@
 import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
-import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationError } from "../error/RegistrationError";
 import type { RegistrationRequestSchema } from "../schema/RegistrationRequestSchema";
-import type { RegisteredRouter } from "@tanstack/react-router";
 
 /** The submitted Terms intent leads directly to verified account settlement on Welcome. */
 export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationFx")(function* ({
-	router,
 	auth,
 	database,
 	input,
@@ -45,39 +42,8 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 				reason: "exists",
 			}),
 		);
-	const destination =
-		input.return === undefined
-			? undefined
-			: yield* resolveAuthReturnFx({
-					router,
-					value: input.return,
-					origins: [
-						myOrigin,
-					],
-					fallback: new URL(
-						router.buildLocation({
-							to: "/my/serapacks",
-						}).href,
-						myOrigin,
-					).href,
-				});
-	const callback = new URL(
-		router.buildLocation({
-			to: "/my/welcome",
-		}).href,
-		myOrigin,
-	);
-	const errorCallback = new URL(
-		router.buildLocation({
-			to: "/register/link-expired",
-		}).href,
-		myOrigin,
-	);
-	if (destination !== undefined) callback.searchParams.set("return", destination);
-	if (destination !== undefined) errorCallback.searchParams.set("return", destination);
-	const callbackURL = callback.href;
 	return yield* auth.requestFx(
-		"sign-in/magic-link",
+		"email-otp/send-verification-otp",
 		new Request(new URL("/api/registration", apiOrigin), {
 			signal,
 			method: "POST",
@@ -87,9 +53,7 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 			},
 			body: JSON.stringify({
 				email: input.email,
-				callbackURL,
-				newUserCallbackURL: callbackURL,
-				errorCallbackURL: errorCallback.href,
+				type: "sign-in",
 			}),
 		}),
 	);
@@ -97,7 +61,6 @@ export const requestHostedRegistrationFx = Effect.fn("requestHostedRegistrationF
 
 export namespace requestHostedRegistrationFx {
 	export interface Props {
-		readonly router: RegisteredRouter;
 		readonly auth: HostedAuth;
 		readonly database: Kysely<Database>;
 		readonly input: RegistrationRequestSchema.Type;

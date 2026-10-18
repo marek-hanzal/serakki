@@ -2,16 +2,12 @@ import { Effect } from "effect";
 import type { MailContent } from "../type/MailContent";
 import { renderAccountMailTemplateFx } from "./renderAccountMailTemplateFx";
 
-/** Rendering never admits, shortens or fetches the native one-time URL. */
+/** Rendering presents a native code without admitting an account or credential. */
 export const renderAuthMailFx = Effect.fn("renderAuthMailFx")((props: renderAuthMailFx.Props) =>
 	Effect.gen(function* () {
-		const action = props.registration ? "Confirm your email" : "Sign in";
-		const rendered = yield* renderAccountMailTemplateFx(
-			props.registration ? "registration" : "login",
-			props,
-		);
+		const rendered = yield* renderAccountMailTemplateFx("otp", props);
 		return {
-			subject: `${action} — ${props.name}`,
+			subject: `Your sign-in code — ${props.name}`,
 			...rendered,
 		} satisfies MailContent;
 	}),
@@ -21,8 +17,7 @@ export namespace renderAuthMailFx {
 	export interface Props {
 		readonly name: string;
 		readonly email: string;
-		readonly url: string;
-		readonly registration: boolean;
+		readonly otp: string;
 		readonly artworkUrl?: string;
 	}
 }

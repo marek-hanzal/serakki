@@ -71,6 +71,12 @@ credentials and backend admission for explicit saved-plan or scoped maintenance
 applies. Arguments are passed literally to Terraform; ordinary publication uses
 `argc deploy`.
 
+Backend initialization reconfigures the already admitted bucket/key without
+migrating state. Bunny uses native `skip_s3_checksum` and the AWS SDK's
+`when_required` request checksum mode; optional trailer checksums otherwise break
+multipart uploads of large Terraform state files. SigV4 signing, TLS and native
+state locking remain enabled.
+
 Storage zones are Standard S3 with no replication; delivery uses European CDN
 routing. The state bucket has no public CDN; the private `my` application zone
 requires account-scoped CDN tokens.
@@ -130,18 +136,15 @@ headers preserved HEAD in the live signature proof. The cache-layer `file_head`
 rule instead returns302 to same-origin `/api/my/stat`, preserving the full query.
 That endpoint inherits the same live session and database budget and explicitly
 issues a HEAD/stat grant for GET or HEAD. Native HEAD on `/api/my/files` remains
-valid. There is no custom method override header. Public Auth HEAD is blocked at
-the cache layer with403; native Auth handlers return405.
+valid. There is no custom method override header. Auth has no public one-time
+GET callback; product POST ServerFns own OTP verification.
 See Bunny's [execution layers](https://bunny.net/docs/cdn/edge-rules/ordering) and
 [origin request behavior](https://github.com/BunnyWay/documentation/blob/main/cdn/request-headers-to-origin.mdx).
 
 The `/register` and `/login` entry paths are prerendered static documents, including
-query variants; Bunny never forwards these page loads to Node. An early document
-script hides a failed entry and replaces it with its clean link-error document,
-retaining only one serialized return value and suppressing the provider-query
-referrer. Native route admission keeps the same guard for client navigation and
-server fallback. Entry forms hydrate neutral HTML before binding the return
-destination. Only link requests, callbacks and account operations invoke Node.
+query variants; Bunny never forwards these page loads to Node.
+OTP forms hydrate admitted email and return values; credentials stay in POST bodies.
+Only code requests, verification and account operations invoke Node.
 
 These are supported by the pinned provider's
 [Edge Rule schema](https://github.com/BunnyWay/terraform-provider-bunnynet/blob/v0.19.1/docs/resources/pullzone_edgerule.md),
@@ -552,25 +555,23 @@ then the ordered Kysely application migrations. Runtime never performs DDL. The
 migration program receives only `DATABASE_URL`; Auth secrets and mail delivery
 are not required to derive its schema.
 
-Our product ServerFns own link requests, Terms and account completion. Only
-`GET /api/auth/magic-link/verify` exposes the native protocol handler. Tokens are
-hashed, single-use and expire after 15 minutes. The native Admin plugin owns `root`/`user` roles and bans. Signed session cookies
-cache verified identity for five minutes without rolling renewal; expiry reads
-PostgreSQL again. Protected admission checks the live ban in the existing SQL
-budget statement. Sign-out revokes the exact database session and clears both
-session cookies. Already-issued one-hour S3/CDN grants retain their expiry. A database email budget permits five link requests per
-15-minute window; rejected attempts do not extend that window. Bunny blocks HEAD
-on Auth protocols before origin method conversion, while native routes return405.
-The general raw Auth API is not published.
+Our product ServerFns own OTP requests, verification, Terms and account completion.
+No raw Better Auth endpoint is published. Six-digit codes are hashed, single-use,
+expire after 15 minutes and allow three wrong attempts. The native Admin plugin
+owns `root`/`user` roles and bans. Signed session cookies cache verified identity
+for five minutes; expiry reads PostgreSQL again. Protected admission checks the
+live ban in its SQL budget statement. Sign-out durably revokes the exact session
+before clearing cookies. Existing S3/CDN grants keep their independent expiry.
+A database email budget permits five send attempts per 15-minute window without
+extending the window on rejection.
 
-The API sends branded HTML/plain-text mail directly through Resend with a
-four-second cancellable budget. A hash of the token/email identifies identical
-Resend delivery attempts; raw tokens do not enter headers or logs. Mail links use
-the canonical public Auth origin directly. There is no Neon mail webhook, JWKS
-validation, signed redirect wrapper or Bunny header-alias transport. Login masks
-unknown accounts and delivery failures; registration preserves its explicit
-completed-account outcome. Delivery remains synchronous best effort without a
-queue or delivery-status webhook.
+The API mints codes with Better Auth's server-only API and directly awaits the
+existing four-second Resend transport. The plugin's public send operation is not
+used because it catches delivery errors. One fresh UUID identifies a logical mail
+and remains stable only through its transport retries. OTP, addresses and session
+tokens do not enter provider headers or ordinary logs. Login keeps unknown emails
+neutral; technical delivery failures remain unavailable. Registration preserves
+its completed-account outcome. There is no mail queue or delivery-status webhook.
 
 The preparatory Terraform phase in `deploy` reconciles changed domain settings,
 Console-side drift and domain replacement before the complete plan/apply.

@@ -1,11 +1,10 @@
 import type { BetterAuthOptions } from "better-auth";
-import { magicLink } from "better-auth/plugins/magic-link";
+import { emailOTP } from "better-auth/plugins/email-otp";
 import { admin } from "better-auth/plugins/admin";
 import { adminAc, userAc } from "better-auth/plugins/admin/access";
-import { createAuthMiddleware } from "better-auth/api";
 import type { Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
-import type { AuthMail } from "~/authentication-mail/service/AuthMail";
+import { EmailOtp } from "../constant/EmailOtp";
 
 /** Runtime and deployment migrations share the exact Auth schema and plugin configuration. */
 export const createAuthOptionsFn = ({
@@ -13,18 +12,11 @@ export const createAuthOptionsFn = ({
 	origin,
 	secret,
 	origins = [],
-	sendFn,
-	admitFn,
 }: {
 	readonly database: Kysely<Database>;
 	readonly origin?: string;
 	readonly secret?: string;
 	readonly origins?: readonly string[];
-	readonly sendFn?: (message: AuthMail.Message) => Promise<void>;
-	readonly admitFn?: (props: {
-		readonly email: string;
-		readonly signal?: AbortSignal;
-	}) => Promise<void>;
 }) =>
 	({
 		appName: "Serakki",
@@ -64,18 +56,6 @@ export const createAuthOptionsFn = ({
 			storage: "database",
 			modelName: "rate",
 		},
-		hooks: {
-			before: createAuthMiddleware(async (context) => {
-				if (
-					context.path === "/sign-in/magic-link" &&
-					typeof context.body?.email === "string"
-				)
-					await admitFn?.({
-						email: context.body.email,
-						signal: context.request?.signal,
-					});
-			}),
-		},
 		logger: {
 			disabled: true,
 		},
@@ -94,17 +74,14 @@ export const createAuthOptionsFn = ({
 					user: userAc,
 				},
 			}),
-			magicLink({
-				expiresIn: 900,
-				storeToken: "hashed",
-				async sendMagicLink({ email, url, token }, context) {
-					if (sendFn === undefined) throw new Error("Auth mail is unavailable.");
-					await sendFn({
-						email,
-						url,
-						token,
-						signal: context?.request?.signal,
-					});
+			emailOTP({
+				otpLength: EmailOtp.length,
+				expiresIn: EmailOtp.expires,
+				allowedAttempts: EmailOtp.attempts,
+				storeOTP: "hashed",
+				// The plugin swallows delivery failures. HostedAuth mints server-side and awaits AuthMail instead.
+				async sendVerificationOTP() {
+					throw new Error("OTP delivery belongs to HostedAuth.");
 				},
 			}),
 		],

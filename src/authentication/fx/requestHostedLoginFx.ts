@@ -2,20 +2,16 @@ import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import { HostedAuthError } from "../error/HostedAuthError";
-import { resolveAuthReturnFx } from "./resolveAuthReturnFx";
-import type { RegisteredRouter } from "@tanstack/react-router";
 import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
 import type { HostedAuth } from "../type/HostedAuth";
 
-/** Login never registers an account; an unknown email receives the same acknowledgement without a link. */
+/** Login never registers an account; an unknown email receives the same acknowledgement without sending a code. */
 export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* ({
-	router,
 	auth,
 	database,
 	input,
 	myOrigin,
 	apiOrigin,
-	origins,
 	signal,
 }: requestHostedLoginFx.Props) {
 	if (!myOrigin || !apiOrigin)
@@ -37,26 +33,8 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 			}),
 	});
 	if (!result.rows[0]?.found) return undefined;
-	const destination = yield* resolveAuthReturnFx({
-		router,
-		value: input.return,
-		origins,
-		fallback: new URL(
-			router.buildLocation({
-				to: "/my/profile",
-			}).href,
-			myOrigin,
-		).href,
-	});
-	const errorCallback = new URL(
-		router.buildLocation({
-			to: "/login/link-expired",
-		}).href,
-		myOrigin,
-	);
-	errorCallback.searchParams.set("return", destination);
 	const response = yield* auth.requestFx(
-		"sign-in/magic-link",
+		"email-otp/send-verification-otp",
 		new Request(new URL("/api/auth/login", apiOrigin), {
 			method: "POST",
 			headers: {
@@ -65,8 +43,7 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 			},
 			body: JSON.stringify({
 				email: input.email,
-				callbackURL: destination,
-				errorCallbackURL: errorCallback.href,
+				type: "sign-in",
 			}),
 			signal,
 		}),
@@ -82,13 +59,11 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 
 export namespace requestHostedLoginFx {
 	export interface Props {
-		readonly router: RegisteredRouter;
 		readonly auth: HostedAuth;
 		readonly database: Kysely<Database>;
 		readonly input: LoginRequestSchema.Type;
 		readonly myOrigin: string | undefined;
 		readonly apiOrigin: string | undefined;
-		readonly origins: readonly string[];
 		readonly signal: AbortSignal;
 	}
 }

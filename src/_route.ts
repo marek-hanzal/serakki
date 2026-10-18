@@ -36,7 +36,6 @@ import { Route as LegalPrivacyRouteImport } from "./@routes/legal/privacy"
 import { Route as LegalTermsRouteImport } from "./@routes/legal/terms"
 import { Route as LoginIndexRouteImport } from "./@routes/login/index"
 import { Route as LoginCheckEmailRouteImport } from "./@routes/login/check-email"
-import { Route as LoginLinkExpiredRouteImport } from "./@routes/login/link-expired"
 import { Route as LoginUnavailableRouteImport } from "./@routes/login/unavailable"
 import { Route as MyIndexRouteImport } from "./@routes/my/index"
 import { Route as MyDashboardRouteImport } from "./@routes/my/dashboard"
@@ -48,7 +47,6 @@ import { Route as MyWelcomeRouteImport } from "./@routes/my/welcome"
 import { Route as RegisterIndexRouteImport } from "./@routes/register/index"
 import { Route as RegisterCheckEmailRouteImport } from "./@routes/register/check-email"
 import { Route as RegisterExistsRouteImport } from "./@routes/register/exists"
-import { Route as RegisterLinkExpiredRouteImport } from "./@routes/register/link-expired"
 import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setup-failed"
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
@@ -80,7 +78,6 @@ import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
 import { Route as MyStudioHomeRouteImport } from "./@routes/my/studio/home"
 import { Route as ApiArtworksIdPreviewRouteImport } from "./@routes/api/artworks/$id/preview"
-import { Route as ApiAuthMagicLinkVerifyRouteImport } from "./@routes/api/auth/magic-link/verify"
 import { Route as ApiBoardScreenshotsImageRouteImport } from "./@routes/api/board/screenshots/$image"
 import { Route as ApiEditorResourcesImportRouteImport } from "./@routes/api/editor/resources/import"
 import { Route as ApiEditorResourcesReplaceRouteImport } from "./@routes/api/editor/resources/replace"
@@ -419,11 +416,6 @@ const LoginCheckEmailRoute = LoginCheckEmailRouteImport.update({
   path: "/check-email",
   getParentRoute: () => LoginRoute,
 } as any)
-const LoginLinkExpiredRoute = LoginLinkExpiredRouteImport.update({
-  id: "/link-expired",
-  path: "/link-expired",
-  getParentRoute: () => LoginRoute,
-} as any)
 const LoginUnavailableRoute = LoginUnavailableRouteImport.update({
   id: "/unavailable",
   path: "/unavailable",
@@ -477,11 +469,6 @@ const RegisterCheckEmailRoute = RegisterCheckEmailRouteImport.update({
 const RegisterExistsRoute = RegisterExistsRouteImport.update({
   id: "/exists",
   path: "/exists",
-  getParentRoute: () => RegisterRoute,
-} as any)
-const RegisterLinkExpiredRoute = RegisterLinkExpiredRouteImport.update({
-  id: "/link-expired",
-  path: "/link-expired",
   getParentRoute: () => RegisterRoute,
 } as any)
 const RegisterSetupFailedRoute = RegisterSetupFailedRouteImport.update({
@@ -640,11 +627,6 @@ const MyStudioHomeRoute = MyStudioHomeRouteImport.update({
 const ApiArtworksIdPreviewRoute = ApiArtworksIdPreviewRouteImport.update({
   id: "/api/artworks/$id/preview",
   path: "/api/artworks/$id/preview",
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiAuthMagicLinkVerifyRoute = ApiAuthMagicLinkVerifyRouteImport.update({
-  id: "/api/auth/magic-link/verify",
-  path: "/api/auth/magic-link/verify",
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiBoardScreenshotsImageRoute =
@@ -1886,7 +1868,6 @@ export interface FileRoutesByFullPath {
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
-  "/login/link-expired": typeof LoginLinkExpiredRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/game": typeof MyGameRouteWithChildren
@@ -1896,7 +1877,6 @@ export interface FileRoutesByFullPath {
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
-  "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
@@ -1933,7 +1913,6 @@ export interface FileRoutesByFullPath {
   "/my/game/": typeof MyGameIndexRoute
   "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
-  "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/editor/resources/import": typeof ApiEditorResourcesImportRoute
   "/api/editor/resources/replace": typeof ApiEditorResourcesReplaceRoute
@@ -2156,14 +2135,12 @@ export interface FileRoutesByTo {
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
-  "/login/link-expired": typeof LoginLinkExpiredRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
-  "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/editor-demo": typeof EditorDemoIndexRoute
@@ -2194,7 +2171,6 @@ export interface FileRoutesByTo {
   "/my/game": typeof MyGameIndexRoute
   "/my/studio": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
-  "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/editor/resources/import": typeof ApiEditorResourcesImportRoute
   "/api/editor/resources/replace": typeof ApiEditorResourcesReplaceRoute
@@ -2382,7 +2358,6 @@ export interface FileRoutesById {
   "/legal/privacy": typeof LegalPrivacyRoute
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
-  "/login/link-expired": typeof LoginLinkExpiredRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/game": typeof MyGameRouteWithChildren
@@ -2392,7 +2367,6 @@ export interface FileRoutesById {
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
-  "/register/link-expired": typeof RegisterLinkExpiredRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
   "/desktop/": typeof DesktopIndexRoute
@@ -2429,7 +2403,6 @@ export interface FileRoutesById {
   "/my/game/": typeof MyGameIndexRoute
   "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
-  "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
   "/api/editor/resources/import": typeof ApiEditorResourcesImportRoute
   "/api/editor/resources/replace": typeof ApiEditorResourcesReplaceRoute
@@ -2660,7 +2633,6 @@ export interface FileRouteTypes {
     | "/legal/privacy"
     | "/legal/terms"
     | "/login/check-email"
-    | "/login/link-expired"
     | "/login/unavailable"
     | "/my/dashboard"
     | "/my/game"
@@ -2670,7 +2642,6 @@ export interface FileRouteTypes {
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
-    | "/register/link-expired"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/desktop/"
@@ -2707,7 +2678,6 @@ export interface FileRouteTypes {
     | "/my/game/"
     | "/my/studio/"
     | "/api/artworks/$id/preview"
-    | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
     | "/api/editor/resources/import"
     | "/api/editor/resources/replace"
@@ -2930,14 +2900,12 @@ export interface FileRouteTypes {
     | "/legal/privacy"
     | "/legal/terms"
     | "/login/check-email"
-    | "/login/link-expired"
     | "/login/unavailable"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
-    | "/register/link-expired"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/editor-demo"
@@ -2968,7 +2936,6 @@ export interface FileRouteTypes {
     | "/my/game"
     | "/my/studio"
     | "/api/artworks/$id/preview"
-    | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
     | "/api/editor/resources/import"
     | "/api/editor/resources/replace"
@@ -3155,7 +3122,6 @@ export interface FileRouteTypes {
     | "/legal/privacy"
     | "/legal/terms"
     | "/login/check-email"
-    | "/login/link-expired"
     | "/login/unavailable"
     | "/my/dashboard"
     | "/my/game"
@@ -3165,7 +3131,6 @@ export interface FileRouteTypes {
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
-    | "/register/link-expired"
     | "/register/setup-failed"
     | "/register/unavailable"
     | "/desktop/"
@@ -3202,7 +3167,6 @@ export interface FileRouteTypes {
     | "/my/game/"
     | "/my/studio/"
     | "/api/artworks/$id/preview"
-    | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
     | "/api/editor/resources/import"
     | "/api/editor/resources/replace"
@@ -3434,7 +3398,6 @@ export interface RootRouteChildren {
   ApiOauthSplatRoute: typeof ApiOauthSplatRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
-  ApiAuthMagicLinkVerifyRoute: typeof ApiAuthMagicLinkVerifyRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
   ApiEditorResourcesImportRoute: typeof ApiEditorResourcesImportRoute
   ApiEditorResourcesReplaceRoute: typeof ApiEditorResourcesReplaceRoute
@@ -3631,13 +3594,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof LoginCheckEmailRouteImport
       parentRoute: typeof LoginRoute
     }
-    "/login/link-expired": {
-      id: "/login/link-expired"
-      path: "/link-expired"
-      fullPath: "/login/link-expired"
-      preLoaderRoute: typeof LoginLinkExpiredRouteImport
-      parentRoute: typeof LoginRoute
-    }
     "/login/unavailable": {
       id: "/login/unavailable"
       path: "/unavailable"
@@ -3713,13 +3669,6 @@ declare module "@tanstack/react-router" {
       path: "/exists"
       fullPath: "/register/exists"
       preLoaderRoute: typeof RegisterExistsRouteImport
-      parentRoute: typeof RegisterRoute
-    }
-    "/register/link-expired": {
-      id: "/register/link-expired"
-      path: "/link-expired"
-      fullPath: "/register/link-expired"
-      preLoaderRoute: typeof RegisterLinkExpiredRouteImport
       parentRoute: typeof RegisterRoute
     }
     "/register/setup-failed": {
@@ -3937,13 +3886,6 @@ declare module "@tanstack/react-router" {
       path: "/api/artworks/$id/preview"
       fullPath: "/api/artworks/$id/preview"
       preLoaderRoute: typeof ApiArtworksIdPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    "/api/auth/magic-link/verify": {
-      id: "/api/auth/magic-link/verify"
-      path: "/api/auth/magic-link/verify"
-      fullPath: "/api/auth/magic-link/verify"
-      preLoaderRoute: typeof ApiAuthMagicLinkVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/api/board/screenshots/$image": {
@@ -6407,14 +6349,12 @@ const LegalRouteWithChildren = LegalRoute._addFileChildren(LegalRouteChildren)
 
 interface LoginRouteChildren {
   LoginCheckEmailRoute: typeof LoginCheckEmailRoute
-  LoginLinkExpiredRoute: typeof LoginLinkExpiredRoute
   LoginUnavailableRoute: typeof LoginUnavailableRoute
   LoginIndexRoute: typeof LoginIndexRoute
 }
 
 const LoginRouteChildren: LoginRouteChildren = {
   LoginCheckEmailRoute: LoginCheckEmailRoute,
-  LoginLinkExpiredRoute: LoginLinkExpiredRoute,
   LoginUnavailableRoute: LoginUnavailableRoute,
   LoginIndexRoute: LoginIndexRoute,
 }
@@ -6922,7 +6862,6 @@ const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)
 interface RegisterRouteChildren {
   RegisterCheckEmailRoute: typeof RegisterCheckEmailRoute
   RegisterExistsRoute: typeof RegisterExistsRoute
-  RegisterLinkExpiredRoute: typeof RegisterLinkExpiredRoute
   RegisterSetupFailedRoute: typeof RegisterSetupFailedRoute
   RegisterUnavailableRoute: typeof RegisterUnavailableRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
@@ -6931,7 +6870,6 @@ interface RegisterRouteChildren {
 const RegisterRouteChildren: RegisterRouteChildren = {
   RegisterCheckEmailRoute: RegisterCheckEmailRoute,
   RegisterExistsRoute: RegisterExistsRoute,
-  RegisterLinkExpiredRoute: RegisterLinkExpiredRoute,
   RegisterSetupFailedRoute: RegisterSetupFailedRoute,
   RegisterUnavailableRoute: RegisterUnavailableRoute,
   RegisterIndexRoute: RegisterIndexRoute,
@@ -6992,7 +6930,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOauthSplatRoute: ApiOauthSplatRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
-  ApiAuthMagicLinkVerifyRoute: ApiAuthMagicLinkVerifyRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,
   ApiEditorResourcesImportRoute: ApiEditorResourcesImportRoute,
   ApiEditorResourcesReplaceRoute: ApiEditorResourcesReplaceRoute,

@@ -1,6 +1,5 @@
 import { kyselyAdapter } from "@better-auth/kysely-adapter";
 import { betterAuth } from "better-auth/minimal";
-import { APIError } from "better-auth/api";
 import { Clock, Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import { z } from "zod";
@@ -110,16 +109,6 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 						origin,
 						secret,
 						origins,
-						sendFn,
-						admitFn: async ({ email, signal }) => {
-							const admitted = await Effect.runPromise(admitMailFx(email), {
-								signal,
-							});
-							if (!admitted)
-								throw new APIError("TOO_MANY_REQUESTS", {
-									message: "Too many email requests. Please try again later.",
-								});
-						},
 					});
 					return betterAuth({
 						...options,
@@ -142,6 +131,56 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 	const requestFx: HostedAuth["requestFx"] = (path, request) =>
 		Effect.gen(function* () {
 			const auth = yield* nativeFx;
+			if (path === "email-otp/send-verification-otp") {
+				const { email } = yield* Effect.tryPromise({
+					try: async () =>
+						z
+							.strictObject({
+								email: z.email(),
+								type: z.literal("sign-in"),
+							})
+							.parse(await request.json()),
+					catch: () =>
+						new HostedAuthError({
+							reason: "unavailable",
+						}),
+				});
+				if (!(yield* admitMailFx(email)))
+					return Response.json(
+						{
+							error: "Too many email requests.",
+						},
+						{
+							status: 429,
+						},
+					);
+				return yield* Effect.tryPromise({
+					try: async (signal) => {
+						if (sendFn === undefined) throw new Error("Auth mail is unavailable.");
+						const otp = await auth.api.createVerificationOTP({
+							body: {
+								email,
+								type: "sign-in",
+							},
+						});
+						await sendFn({
+							email,
+							otp,
+							signal: AbortSignal.any([
+								signal,
+								request.signal,
+							]),
+						});
+						return Response.json({
+							sent: true,
+						});
+					},
+					catch: () =>
+						new HostedAuthError({
+							reason: "unavailable",
+						}),
+				});
+			}
 			if (path === "sign-out") {
 				if (request.method !== "POST")
 					return new Response("Method not allowed.", {

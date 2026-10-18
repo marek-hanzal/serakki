@@ -4,11 +4,10 @@ import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
 import type { Database } from "~/database/type/Database";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
-import { getRouter } from "~/router";
 import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 
-it("rejects an unavailable account lookup with a typed Auth failure before dispatching any magic link", async () => {
+it("rejects an unavailable account lookup with a typed Auth failure before dispatching any email code", async () => {
 	const database = new Kysely<Database>({
 		dialect: new PostgresDialect({
 			pool: new Pool(),
@@ -24,7 +23,6 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 	);
 	const result = await Effect.runPromise(
 		requestHostedLoginFx({
-			router: getRouter(),
 			database,
 			auth: {
 				configured: true,
@@ -36,9 +34,6 @@ it("rejects an unavailable account lookup with a typed Auth failure before dispa
 			},
 			myOrigin: "https://my.example.test",
 			apiOrigin: "https://api.example.test",
-			origins: [
-				"https://my.example.test",
-			],
 			signal: new AbortController().signal,
 		}).pipe(Effect.result),
 	);
@@ -117,7 +112,6 @@ it("propagates delivery rejection and typed failure while preserving successful 
 	] as const) {
 		const exit = await Effect.runPromise(
 			requestHostedLoginFx({
-				router: getRouter(),
 				database,
 				auth: {
 					configured: true,
@@ -129,9 +123,6 @@ it("propagates delivery rejection and typed failure while preserving successful 
 				},
 				myOrigin: "https://my.example.test",
 				apiOrigin: "https://api.example.test",
-				origins: [
-					"https://my.example.test",
-				],
 				signal: new AbortController().signal,
 			}).pipe(Effect.exit),
 		);

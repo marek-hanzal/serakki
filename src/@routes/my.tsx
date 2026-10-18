@@ -42,9 +42,7 @@ export const Route = createFileRoute("/my")({
 				const failure = readExactCauseFailureFn(exit.cause);
 				if (Option.isSome(failure) && failure.value instanceof HostedAuthError) {
 					const destination = match(failure.value.reason)
-						.with("session", () =>
-							welcome ? ("/register/link-expired" as const) : ("/login" as const),
-						)
+						.with("session", () => "/login" as const)
 						.with("unavailable", () =>
 							welcome ? ("/register/setup-failed" as const) : undefined,
 						)
@@ -53,7 +51,10 @@ export const Route = createFileRoute("/my")({
 						throw redirect({
 							to: destination,
 							search: {
-								return: welcome ? welcomeReturn : location.href,
+								return:
+									welcome && failure.value.reason === "unavailable"
+										? welcomeReturn
+										: location.href,
 							},
 							reloadDocument: true,
 							replace: true,
@@ -64,9 +65,9 @@ export const Route = createFileRoute("/my")({
 			const admitted = exit.value;
 			if (admitted.cloudAuth.isRevokedFn())
 				throw redirect({
-					to: welcome ? "/register/link-expired" : "/login",
+					to: "/login",
 					search: {
-						return: welcome ? welcomeReturn : location.href,
+						return: location.href,
 					},
 					reloadDocument: true,
 					replace: true,

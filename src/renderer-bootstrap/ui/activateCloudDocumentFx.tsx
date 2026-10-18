@@ -8,7 +8,6 @@ import type { RootContext } from "~/application-shell/context/RootContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { CloudAccount } from "~/cloud-runtime/service/CloudAccount";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
-import { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 import { CloudRendererLayer } from "~/cloud-runtime/layer/CloudRendererLayer";
 import { bootstrapHostedGameFx } from "~/cloud-game/fx/bootstrapHostedGameFx";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
@@ -54,14 +53,10 @@ export const activateCloudDocumentFx = Effect.fn("activateCloudDocumentFx")(func
 			if (!RendererRuntime.isInstalledFn()) return;
 			const matches = router.getMatchedRoutes(router.state.location.pathname)[0];
 			if (!matches.some((route) => route.id === "/my")) return;
-			const welcome = returnToCurrent && matches.some((route) => route.id === "/my/welcome");
-			const destinationReturn = welcome
-				? RegistrationSearchSchema.parse(router.state.location.search).return
-				: router.state.location.href;
 			void router.navigate({
-				to: welcome ? "/register/link-expired" : "/login",
+				to: "/login",
 				search: {
-					return: returnToCurrent ? destinationReturn : undefined,
+					return: returnToCurrent ? router.state.location.href : undefined,
 				},
 				replace: true,
 				reloadDocument: true,

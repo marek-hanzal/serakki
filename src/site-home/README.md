@@ -40,16 +40,12 @@ Website media preparation also publishes the account mail's decorative
 They derive from the existing authored website roles; email clients
 may omit the background without affecting their content or layout.
 
-Better Auth sends success and failure to Serakki's callback. Provider errors are
-rejected before any session lookup and become a clean link-error document. Account
-route admission also normalizes an incoming provider `error` query to that document,
-retaining only the return destination. `/register` and `/login` prerender neutral
-forms, served directly by Bunny even with search parameters. The root document
-[AccountEntryErrorScript](../registration/ui/AccountEntryErrorScript.tsx) hides a
-failed entry before paint and replaces it with the clean notice, suppressing its
-referrer and preserving one serialized return query for native schema admission.
-Normal entry loads invoke no Neon Function; hydration binds the return destination
-without replacing the form or its draft.
+`/register`, `/login` and their code-entry documents prerender neutral HTML,
+served directly by Bunny even with search parameters. Hydration admits only the
+email and return destination through the native search schema. OTP stays in the
+form and POST body. Public documents acquire no account or product runtime;
+request and verification ServerFns own Auth work. No provider callback or
+pre-hydration error handoff remains.
 
 The landing and registration completion link to `/my/serapacks`. Hub admission preserves this destination through login or registration. Catalogue navigation grants no license; acquisition awaits Stripe integration.
 

@@ -9,8 +9,7 @@ export const AuthMail = Context.Service<AuthMail>("AuthMail");
 export namespace AuthMail {
 	export interface Message {
 		readonly email: string;
-		readonly url: string;
-		readonly token: string;
+		readonly otp: string;
 		readonly signal?: AbortSignal;
 	}
 }

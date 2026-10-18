@@ -1,44 +1,20 @@
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
-import { ArrowUpRight } from "lucide-react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { AccountNotice } from "~/registration/ui/AccountNotice";
+import { createFileRoute } from "@tanstack/react-router";
+import { AccountOtpForm } from "~/authentication/ui/AccountOtpForm";
+import { AccountOtpSearchSchema } from "~/authentication/schema/AccountOtpSearchSchema";
 
 export const Route = createFileRoute("/register/check-email")({
+	validateSearch: AccountOtpSearchSchema,
 	head: () => ({
 		meta: [
 			{
-				title: "Confirm your email — Serakki",
+				title: "Enter your code — Serakki",
 			},
 		],
 	}),
-	component: Notice,
+	component: () => (
+		<AccountOtpForm
+			intent="registration"
+			search={Route.useSearch()}
+		/>
+	),
 });
-function Notice() {
-	return (
-		<AccountNotice
-			title={
-				<>
-					One more step.
-					<br />
-					<em className="text-accent-paper not-italic">Check your email.</em>
-				</>
-			}
-			actions={
-				<Link
-					data-action="return to serakki"
-					className={accountControlClassName.primary}
-					to="/"
-				>
-					Back to Serakki
-					<ArrowUpRight className={accountControlClassName.actionIcon} />
-				</Link>
-			}
-		>
-			<p className="m-0">Your account confirmation link is on its way.</p>
-			<p className="m-0">
-				Open it in any browser within 15 minutes to finish creating your account. Check spam
-				if it hasn’t arrived.
-			</p>
-		</AccountNotice>
-	);
-}

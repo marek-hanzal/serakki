@@ -5,8 +5,8 @@ import type { RegistrationRequestSchema } from "~/registration/schema/Registrati
 import { HostedAuthError } from "../error/HostedAuthError";
 import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
 
-/** Link requests settle at headers; account completion owns its separate body lifetime. */
-export const requestBrowserAccountLinkFx = Effect.fn("requestBrowserAccountLinkFx")(function* ({
+/** Code requests settle at headers; account completion owns its separate body lifetime. */
+export const requestBrowserAccountCodeFx = Effect.fn("requestBrowserAccountCodeFx")(function* ({
 	request,
 	fetchFn = fetch,
 }: {
