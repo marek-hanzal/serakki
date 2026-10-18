@@ -1,16 +1,13 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { useNavigate } from "@tanstack/react-router";
-import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { publishEditorProjectFx } from "~/authoring-session/fx/publishEditorProjectFx";
+import { deleteEditorResourceFx } from "~/resource-authoring/fx/deleteEditorResourceFx";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
@@ -23,39 +20,10 @@ interface DeleteEditorArtworkCommandProps {
 }
 
 const deleteEditorArtworkCommandAtom = Atom.family((projectId: string) =>
-	RendererCommandRuntime.fn(({ onDeletedFn, ...props }: DeleteEditorArtworkCommandProps) =>
-		Effect.gen(function* () {
-			const repository = yield* ProjectRepository;
-			const admission = yield* ProjectWriteAdmission;
-			yield* Effect.yieldNow;
-			return yield* admission.admitWriteFx(
-				"delete-resource",
-				Effect.uninterruptible(
-					Effect.gen(function* () {
-						const project = yield* repository.deleteResourceFx({
-							...props,
-							projectId,
-						});
-						// Leave before publication removes the detail's mounted readers.
-						// Canonical publication survives route departure and navigation failure.
-						yield* Effect.tryPromise({
-							// Refresh owns the route while it waits for this command to publish.
-							try: () =>
-								admission.isNavigationBlockedFn()
-									? Promise.resolve()
-									: onDeletedFn(),
-							catch: (cause) => cause,
-						}).pipe(
-							Effect.onExit(() =>
-								publishEditorProjectFx(projectId, {
-									project,
-								}),
-							),
-						);
-						return project;
-					}),
-				),
-			);
+	RendererCommandRuntime.fn((props: DeleteEditorArtworkCommandProps) =>
+		deleteEditorResourceFx({
+			...props,
+			projectId,
 		}),
 	).pipe(Atom.setIdleTTL(0)),
 );
