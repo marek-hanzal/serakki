@@ -1,9 +1,10 @@
 import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
+import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { NoteContentMaxLength, type NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -11,6 +12,18 @@ import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
 const sameUidsFn = (left: ReadonlyArray<string>, right: ReadonlyArray<string>) =>
 	left.length === right.length && left.every((uid, index) => uid === right[index]);
+
+interface NoteDraft {
+	readonly content: string;
+	readonly itemUids: ReadonlyArray<string>;
+	readonly resourceUids: ReadonlyArray<string>;
+	readonly source: NoteSchema.Type;
+}
+
+const hasNoteChangesFn = (draft: NoteDraft) =>
+	draft.content !== draft.source.content ||
+	!sameUidsFn(draft.itemUids, draft.source.itemUids) ||
+	!sameUidsFn(draft.resourceUids, draft.source.resourceUids);
 
 export namespace useNotesController {
 	export interface Props {
@@ -72,13 +85,10 @@ export const useNotesController = ({
 	const { loaded, loading, pending, runFn } = collection;
 	const error = collection.error;
 	const [newResourceUids, setNewResourceUidsFn] = useState(defaultResourceUids);
-	const [editResourceUids, setEditResourceUidsFn] = useState<ReadonlyArray<string>>([]);
 	const [newItemUids, setNewItemUidsFn] = useState(defaultItemUids);
-	const [editItemUids, setEditItemUidsFn] = useState<ReadonlyArray<string>>([]);
-	const [editContent, setEditContentFn] = useState("");
-	const [editingNote, setEditingNoteFn] = useState<NoteSchema.Type>();
+	const [selectedNoteId, setSelectedNoteIdFn] = useState<string>();
+	const [editDraft, setEditDraftFn] = useState<NoteDraft>();
 	const [newContent, setNewContentFn] = useState("");
-	const editingNoteId = editingNote?.noteId;
 
 	const identity = JSON.stringify([
 		"notes",
@@ -102,14 +112,44 @@ export const useNotesController = ({
 		newContent.length > 0 ||
 		!sameUidsFn(newItemUids, defaultItemUids) ||
 		!sameUidsFn(newResourceUids, defaultResourceUids);
-	const editDirty =
-		editingNote !== undefined &&
-		(editContent !== editingNote.content ||
-			!sameUidsFn(editItemUids, editingNote.itemUids) ||
-			!sameUidsFn(editResourceUids, editingNote.resourceUids));
-	const canonicalEditingNote = collection.notes.find((note) => note.noteId === editingNoteId);
+	const canonicalEditingNote = collection.notes.find((note) => note.noteId === selectedNoteId);
+	// Only pending work needs a temporal snapshot; pristine fields otherwise read the live source.
+	const retainedNote = useEditorRetainedSource(
+		`${identity}:${selectedNoteId ?? "no-edit"}`,
+		pending ? undefined : canonicalEditingNote,
+	);
+	const editingNote = editDraft?.source ?? retainedNote;
+	const editingNoteId = selectedNoteId;
+	const editContent = editDraft?.content ?? editingNote?.content ?? "";
+	const editItemUids = editDraft?.itemUids ?? editingNote?.itemUids ?? [];
+	const editResourceUids = editDraft?.resourceUids ?? editingNote?.resourceUids ?? [];
+	const editDirty = editDraft !== undefined && hasNoteChangesFn(editDraft);
 	const editingNoteUnavailable =
-		loaded && editingNote !== undefined && !notes.some((note) => note.noteId === editingNoteId);
+		loaded &&
+		selectedNoteId !== undefined &&
+		!notes.some((note) => note.noteId === selectedNoteId);
+	if (editingNoteUnavailable && !pending && editDraft === undefined) {
+		// Retire the selection once; a later re-link must not silently reopen the editor.
+		setSelectedNoteIdFn(undefined);
+	}
+	const changeEditFn = (
+		change: Partial<Pick<NoteDraft, "content" | "itemUids" | "resourceUids">>,
+	) => {
+		if (pending || editingNote === undefined) return;
+		setEditDraftFn((previous) => {
+			const next = {
+				...(previous ?? {
+					source: editingNote,
+					content: editingNote.content,
+					itemUids: editingNote.itemUids,
+					resourceUids: editingNote.resourceUids,
+				}),
+				...change,
+			};
+			return hasNoteChangesFn(next) ? next : undefined;
+		});
+	};
+
 	const newSession = useEditorDraftSession({
 		identity: `${identity}:composer`,
 		token: undefined,
@@ -139,25 +179,6 @@ export const useNotesController = ({
 		linksAvailableFn(editItemUids, editResourceUids) &&
 		editContentLength > 0 &&
 		editContentLength <= NoteContentMaxLength;
-
-	useEffect(() => {
-		if (!loaded || editSession.retainDraft || editingNote === undefined) return;
-		if (editingNoteUnavailable) {
-			setEditingNoteFn(undefined);
-			setEditContentFn("");
-		} else if (canonicalEditingNote !== undefined && canonicalEditingNote !== editingNote) {
-			setEditingNoteFn(canonicalEditingNote);
-			setEditContentFn(canonicalEditingNote.content);
-			setEditItemUidsFn(canonicalEditingNote.itemUids);
-			setEditResourceUidsFn(canonicalEditingNote.resourceUids);
-		}
-	}, [
-		canonicalEditingNote,
-		editingNote,
-		editingNoteUnavailable,
-		editSession.retainDraft,
-		loaded,
-	]);
 
 	const persistNewFn = async () => {
 		if (!canCreate) return false;
@@ -198,21 +219,34 @@ export const useNotesController = ({
 		}
 	};
 	const startEditFn = (note: NoteSchema.Type) => {
+		if (pending) return;
 		editSession.resetFn();
-		setEditingNoteFn(note);
-		setEditContentFn(note.content);
-		setEditItemUidsFn(note.itemUids);
-		setEditResourceUidsFn(note.resourceUids);
+		setSelectedNoteIdFn(note.noteId);
+		setEditDraftFn(undefined);
 	};
 	const cancelEditFn = () => {
 		if (pending) return;
 		editSession.resetFn();
-		setEditingNoteFn(undefined);
-		setEditContentFn("");
+		setSelectedNoteIdFn(undefined);
+		setEditDraftFn(undefined);
 	};
 	const persistEditFn = async () => {
 		if (!canSaveEdit || editingNote === undefined) return false;
 		const isCurrentFn = editSession.captureFn();
+		let pinned = false;
+		const retainEditFn = () => {
+			// Only admitted work pins an unchanged Save, including its conflict confirmation.
+			pinned = true;
+			setEditDraftFn(
+				(draft) =>
+					draft ?? {
+						source: editingNote,
+						content: editContent,
+						itemUids: editItemUids,
+						resourceUids: editResourceUids,
+					},
+			);
+		};
 		try {
 			const attempt = await editSession.saveWithConfirmationFn({
 				source: {
@@ -220,6 +254,7 @@ export const useNotesController = ({
 					value: editingNote,
 				},
 				readSourceFn: async () => {
+					retainEditFn();
 					const current = (await collection.readFn()).find(
 						(note) => note.noteId === editingNote.noteId,
 					);
@@ -234,8 +269,9 @@ export const useNotesController = ({
 						value: current,
 					};
 				},
-				writeFn: ({ token }) =>
-					runFn({
+				writeFn: ({ token }) => {
+					retainEditFn();
+					return runFn({
 						action: "update",
 						noteId: editingNote.noteId,
 						content: editContent,
@@ -246,15 +282,21 @@ export const useNotesController = ({
 							...editItemUids,
 						],
 						expectedUpdatedAtMs: token,
-					}),
+					});
+				},
 			});
 			if (!attempt.saved || !isCurrentFn()) return false;
 			editSession.settleFn(editSession.expectedTokenRef.current);
-			setEditingNoteFn(undefined);
-			setEditContentFn("");
+			setSelectedNoteIdFn(undefined);
+			setEditDraftFn(undefined);
 			return true;
 		} catch {
 			return false;
+		} finally {
+			if (pinned && isCurrentFn())
+				setEditDraftFn((draft) =>
+					draft !== undefined && hasNoteChangesFn(draft) ? draft : undefined,
+				);
 		}
 	};
 	useEditorUnsavedChangesRegistration({
@@ -308,8 +350,8 @@ export const useNotesController = ({
 			setNewContentFn("");
 			setNewItemUidsFn(defaultItemUids);
 			setNewResourceUidsFn(defaultResourceUids);
-			setEditingNoteFn(undefined);
-			setEditContentFn("");
+			setSelectedNoteIdFn(undefined);
+			setEditDraftFn(undefined);
 		},
 		saveFn: async () => {
 			// One Notes surface can hold both drafts; serialize their writes through its command Atom.
@@ -393,9 +435,18 @@ export const useNotesController = ({
 		removeFn,
 		retryFn,
 		saveEditFn: () => void persistEditFn(),
-		setEditContentFn,
-		setEditItemUidsFn,
-		setEditResourceUidsFn,
+		setEditContentFn: (content) =>
+			changeEditFn({
+				content,
+			}),
+		setEditItemUidsFn: (itemUids) =>
+			changeEditFn({
+				itemUids,
+			}),
+		setEditResourceUidsFn: (resourceUids) =>
+			changeEditFn({
+				resourceUids,
+			}),
 		setNewResourceUidsFn,
 		unlinkResourceFn,
 		setNewItemUidsFn,
