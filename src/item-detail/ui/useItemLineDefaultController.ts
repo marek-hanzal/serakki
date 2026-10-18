@@ -1,7 +1,7 @@
-import { useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import { Effect, Equal } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useMemo } from "react";
+import { useCallback, useContext, useLayoutEffect, useMemo } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
@@ -33,6 +33,7 @@ export const useItemLineDefaultController = ({
 	disabled,
 }: useItemLineDefaultController.Props): useItemLineDefaultController.Output => {
 	const game = useGameEngine();
+	const registry = useContext(RegistryContext);
 	const selectorFn = useCallback(
 		(runtime: RuntimeSchema.Type) => {
 			const owner = runtime.items.find((item) => item.id === ownerItemId);
@@ -52,7 +53,6 @@ export const useItemLineDefaultController = ({
 			};
 		},
 		[
-			game,
 			ownerItemId,
 			lineUid,
 			authoredDefault,
@@ -62,22 +62,43 @@ export const useItemLineDefaultController = ({
 	const commandAtom = useMemo(
 		() => Atom.fn((props: setLineSelectionFx.Props) => game.runFx(setLineSelectionFx(props))),
 		[
-			game,
+			game.committedTransitionAtom,
 			ownerItemId,
 			lineUid,
 		],
 	);
 	const [result, selectFn] = useAtom(commandAtom);
 	Effect.runSync(readSettledAsyncResultErrorFx(result));
+	// Retiring controls does not change the accepted exact-selection command's settlement owner.
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			commandAtom,
+			disabled,
+		],
+	);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
 	const unavailable = disabled || !state.controllable || result.waiting;
 	return {
 		selected: state.selected,
 		disabled: unavailable,
 		toggleFn: () => {
-			if (unavailable || ownerItemId === undefined) return;
+			if (!admission.active || disabled || ownerItemId === undefined) return;
+			if (registry.get(commandAtom).waiting) return;
+			const current = selectorFn(game.getSnapshotFn());
+			if (!current.controllable) return;
 			selectFn({
 				ownerItemId,
-				lineUid: state.selected ? null : lineUid,
+				lineUid: current.selected ? null : lineUid,
 				selection: "default",
 			});
 		},

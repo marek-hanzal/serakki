@@ -1,141 +1,255 @@
 // @vitest-environment jsdom
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
-import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { Deferred, Effect } from "effect";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
-import { useItemLineDefaultController } from "~/item-detail/ui/useItemLineDefaultController";
+import { LineRunUnavailableError } from "~/production-line/error/LineRunUnavailableError";
+import {
+	base,
+	runtime,
+	state,
+	renderController,
+} from "./useItemLineDefaultController.test/fixture";
 
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-const state = vi.hoisted(() => ({
-	game: {},
-	selectFx: vi.fn(),
-}));
-vi.mock("~/game-presentation/ui/useGameEngine", () => ({
-	useGameEngine: () => state.game,
-}));
-vi.mock("~/production-line/fx/setLineSelectionFx", () => ({
-	setLineSelectionFx: state.selectFx,
-}));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runSync: Effect.runSync,
-	},
-}));
+it("toggles the current canonical Default before React renders it, even with a full queue", async () => {
+	const { readFn, publishFn } = await renderController();
+	expect(readFn().selected).toBe(true);
+	expect(readFn().disabled).toBe(false);
+	await act(async () => {
+		const toggleFn = readFn().toggleFn;
+		publishFn({
+			...runtime,
+			defaultLineByOwnerItemId: {
+				"owner:a": "line:b",
+			},
+		});
+		toggleFn();
+	});
+	expect(state.selectFx).toHaveBeenLastCalledWith({
+		ownerItemId: "owner:a",
+		lineUid: "line:a",
+		selection: "default",
+	});
+	expect(readFn().selected).toBe(false);
+	await act(async () => {
+		const toggleFn = readFn().toggleFn;
+		publishFn(runtime);
+		toggleFn();
+	});
+	expect(state.selectFx).toHaveBeenLastCalledWith({
+		ownerItemId: "owner:a",
+		lineUid: null,
+		selection: "default",
+	});
+	expect(readFn().selected).toBe(true);
+	await act(async () =>
+		publishFn({
+			...runtime,
+			defaultLineByOwnerItemId: {
+				"owner:a": null,
+			},
+		}),
+	);
+	expect(readFn().selected).toBe(false);
+	await act(async () => readFn().toggleFn());
+	expect(state.selectFx).toHaveBeenLastCalledWith({
+		ownerItemId: "owner:a",
+		lineUid: "line:a",
+		selection: "default",
+	});
+});
 
-it("toggles the exact owner's effective default independently of a full queue and respects disabled targets", async () => {
-	const registry = AtomRegistry.make({
-		scheduleTask,
-	});
-	const runtime = {
-		items: [
-			{
-				id: "owner:a",
-				location: {
-					scope: "board",
-				},
-				item: {
-					ui: "default",
-					maxQueueSize: 1,
-					lines: [
-						{
-							uid: "line:a",
-							default: true,
-						},
-						{
-							uid: "line:b",
-							default: false,
-						},
-					],
-				},
+it("blocks missing and off-Board owners even while their previous controls are still rendered", async () => {
+	const { readFn, publishFn } = await renderController();
+	for (const items of [
+		[],
+		runtime.items.map((item) => ({
+			...item,
+			location: {
+				scope: "job",
 			},
-		],
-		jobs: [],
-		jobQueue: [
-			{
-				ownerItemId: "owner:a",
-				lineUid: "line:a",
-				id: "full",
-			},
-		],
-		defaultLineByOwnerItemId: {},
-	};
-	const transition = Atom.make({
-		runtime,
+		})),
+	]) {
+		await act(async () => publishFn(runtime));
+		await act(async () => {
+			const toggleFn = readFn().toggleFn;
+			publishFn({
+				...runtime,
+				items,
+			});
+			toggleFn();
+		});
+		expect(readFn().disabled).toBe(true);
+	}
+	expect(state.selectFx).not.toHaveBeenCalled();
+});
+
+it("admits one toggle before render and never replaces its accepted command", async () => {
+	const ready = Effect.runSync(Deferred.make<void>());
+	const interruptedFn = vi.fn();
+	state.selectFx.mockReturnValue(
+		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
+	);
+	const { readFn } = await renderController();
+	await act(async () => {
+		const toggleFn = readFn().toggleFn;
+		toggleFn();
+		toggleFn();
 	});
+	expect(state.selectFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+		lineUid: null,
+		selection: "default",
+	});
+	expect(readFn().disabled).toBe(true);
+	expect(interruptedFn).not.toHaveBeenCalled();
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(ready, undefined));
+	});
+	expect(readFn().disabled).toBe(false);
+});
+
+it("retains accepted selection through live/metadata/disabled changes and allows retry after typed rejection", async () => {
+	const ready = Effect.runSync(Deferred.make<void, LineRunUnavailableError>());
+	const interruptedFn = vi.fn();
+	state.selectFx.mockReturnValueOnce(
+		Deferred.await(ready).pipe(Effect.onInterrupt(() => Effect.sync(interruptedFn))),
+	);
+	const { game, readFn, renderFn, publishFn } = await renderController();
+	await renderFn({
+		...base,
+		lineUid: "line:b",
+		authoredDefault: false,
+	});
+	await act(async () => readFn().toggleFn());
+	await act(async () =>
+		publishFn({
+			...runtime,
+			defaultLineByOwnerItemId: {
+				"owner:a": "line:b",
+			},
+		}),
+	);
+	expect(readFn().selected).toBe(true);
 	state.game = {
-		committedTransitionAtom: transition,
-		runFx: (effect: Effect.Effect<void>) => effect,
+		...game,
 	};
-	state.selectFx.mockReturnValue(Effect.void);
-	let output: useItemLineDefaultController.Output | undefined;
-	const Probe = (props: useItemLineDefaultController.Props) => {
-		output = useItemLineDefaultController(props);
-		return null;
-	};
-	const root = createRoot(document.createElement("div"));
-	const renderFn = (lineUid: string, disabled = false, ownerItemId = "owner:a") =>
-		act(async () =>
-			root.render(
-				<RegistryContext.Provider value={registry}>
-					<Probe
-						ownerItemId={ownerItemId}
-						lineUid={lineUid}
-						authoredDefault={lineUid === "line:a"}
-						disabled={disabled}
-					/>
-				</RegistryContext.Provider>,
+	await renderFn({
+		...base,
+		lineUid: "line:b",
+		authoredDefault: false,
+		disabled: true,
+	});
+	await renderFn({
+		...base,
+		lineUid: "line:b",
+		authoredDefault: false,
+	});
+	expect(readFn().disabled).toBe(true);
+	await act(async () => readFn().toggleFn());
+	expect(state.selectFx).toHaveBeenCalledExactlyOnceWith({
+		ownerItemId: "owner:a",
+		lineUid: "line:b",
+		selection: "default",
+	});
+	expect(interruptedFn).not.toHaveBeenCalled();
+	await act(async () => {
+		Effect.runSync(
+			Deferred.fail(
+				ready,
+				new LineRunUnavailableError({
+					ownerItemId: "owner:a",
+					lineUid: "line:b",
+				}),
 			),
 		);
-	try {
-		await renderFn("line:a");
-		expect(output!.selected).toBe(true);
-		expect(output!.disabled).toBe(false);
-		await act(async () => output!.toggleFn());
-		expect(state.selectFx).toHaveBeenLastCalledWith({
-			ownerItemId: "owner:a",
-			lineUid: null,
-			selection: "default",
-		});
-		await act(async () =>
-			registry.set(transition, {
-				runtime: {
-					...runtime,
-					defaultLineByOwnerItemId: {
-						"owner:a": null,
-					},
-				},
-			}),
-		);
-		expect(output!.selected).toBe(false);
-		await renderFn("line:b");
-		await act(async () => output!.toggleFn());
-		expect(state.selectFx).toHaveBeenLastCalledWith({
-			ownerItemId: "owner:a",
+	});
+	expect(readFn().disabled).toBe(false);
+	await act(async () => readFn().toggleFn());
+	expect(state.selectFx).toHaveBeenCalledTimes(2);
+	expect(state.selectFx).toHaveBeenLastCalledWith({
+		ownerItemId: "owner:a",
+		lineUid: null,
+		selection: "default",
+	});
+	expect(interruptedFn).not.toHaveBeenCalled();
+});
+
+it("retires stored callbacks on line, owner, disabled and session changes and unmount", async () => {
+	const { game, createGameFn, readFn, renderFn, unmountFn } = await renderController();
+	const retired: Array<() => void> = [];
+	for (const props of [
+		{
+			...base,
 			lineUid: "line:b",
-			selection: "default",
-		});
-		await act(async () =>
-			registry.set(transition, {
-				runtime: {
-					...runtime,
-					defaultLineByOwnerItemId: {
-						"owner:a": "line:b",
-					},
-				},
-			}),
-		);
-		expect(output!.selected).toBe(true);
-		await renderFn("line:b", true);
-		await act(async () => output!.toggleFn());
-		await renderFn("line:b", false, "missing");
-		await act(async () => output!.toggleFn());
-		expect(state.selectFx).toHaveBeenCalledTimes(2);
-	} finally {
-		await act(async () => root.unmount());
-		registry.dispose();
+			authoredDefault: false,
+		},
+		{
+			...base,
+			ownerItemId: "owner:b",
+		},
+		{
+			...base,
+			disabled: true,
+		},
+		{
+			...base,
+			ownerItemId: undefined,
+		},
+		base,
+	]) {
+		retired.push(readFn().toggleFn);
+		await renderFn(props);
 	}
+	retired.push(readFn().toggleFn);
+	const nextGame = createGameFn();
+	state.game = nextGame;
+	await renderFn();
+	game.getSnapshotFn.mockClear().mockImplementation(() => {
+		throw new Error("Disposed Game read");
+	});
+	await act(async () => {
+		for (const toggleFn of retired) toggleFn();
+	});
+	expect(game.getSnapshotFn).not.toHaveBeenCalled();
+	expect(state.selectFx).not.toHaveBeenCalled();
+	await act(async () => readFn().toggleFn());
+	expect(state.selectFx).toHaveBeenCalledTimes(1);
+	expect(nextGame.runFx).toHaveBeenCalledTimes(1);
+	const lastFn = readFn().toggleFn;
+	await unmountFn();
+	await act(async () => lastFn());
+	expect(state.selectFx).toHaveBeenCalledTimes(1);
+});
+
+it("does not let actual late old-session settlement unlock a successor toggle", async () => {
+	const oldReady = Effect.runSync(Deferred.make<void>());
+	const newReady = Effect.runSync(Deferred.make<void>());
+	const settledFn = vi.fn();
+	state.selectFx.mockReturnValueOnce(
+		Deferred.await(oldReady).pipe(
+			Effect.tap(() => Effect.sync(settledFn)),
+			Effect.uninterruptible,
+		),
+	);
+	state.selectFx.mockReturnValueOnce(Deferred.await(newReady));
+	const { game, createGameFn, readFn, renderFn } = await renderController();
+	await act(async () => readFn().toggleFn());
+	const nextGame = createGameFn();
+	state.game = nextGame;
+	await renderFn();
+	await act(async () => readFn().toggleFn());
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(oldReady, undefined));
+	});
+	expect(settledFn).toHaveBeenCalledTimes(1);
+	expect(readFn().disabled).toBe(true);
+	await act(async () => readFn().toggleFn());
+	expect(state.selectFx).toHaveBeenCalledTimes(2);
+	expect(game.runFx).toHaveBeenCalledTimes(1);
+	expect(nextGame.runFx).toHaveBeenCalledTimes(1);
+	await act(async () => {
+		Effect.runSync(Deferred.succeed(newReady, undefined));
+	});
+	expect(readFn().disabled).toBe(false);
 });
