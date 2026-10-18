@@ -2,7 +2,7 @@
 
 Stripe owns product definitions and completed purchases; Terraform publishes
 the public offer snapshot. Terraform's
-[`infra/stripe.json`](../../infra/stripe.json) declares Products; application code
+[`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices; application code
 never reads that file. SQL stores the unique account-to-Customer binding
 in `stripe(user, customer)` and the additive license-history schema described below.
 Reading an account without a binding returns no
@@ -33,13 +33,32 @@ or old account without a binding then requires reconciliation and a manual SQL
 binding rather than blind creation. Existing bindings remain usable after that
 window. The completion RPC allows 30s for Auth, SQL and Stripe settlement.
 
-Terraform's applied active Products publish the public `ProductSchema` projection
+Terraform's applied active Products and Prices publish the public `ProductSchema` projection
 as CDN `catalog/stripe.json`. The separate artifact is admitted after Stripe
 resources settle, uploaded through S3 Sync and purged before frontend HTML
 publication. The web compiler receives neither Stripe credentials nor live
 provider data. Inactive offers are omitted; historical purchase reads can still
 resolve their archived Products. A failed publication stops the deployment and
 can be rerun through the existing workflow.
+
+The store supports EUR and USD with fixed configured amounts in integer cents.
+Every Product declares a `prices` map: a complete `eur`/`usd` pair creates one
+native one-time Stripe Price per currency; an explicit empty map means no offer,
+never a free offer. Partial currency pairs, nulls, strings, negatives and fractional
+cents fail Terraform admission. Mini declares zero in both currencies; Serakki
+and Studio retain empty maps until their prices are chosen. The native provider
+preserves configured zero amounts and replaces immutable Price terms when changed;
+replacement creates the new Price before archiving the previous one.
+
+The existing automatic catalogue generator reads the applied Price IDs, currencies
+and amounts into each Product's required `prices` array. Publication waits for
+both Product and Price settlement. [`PriceSchema`](schema/PriceSchema.ts) admits
+only these public fields; a published offer contains both currencies with distinct
+Price IDs, or an empty array for an unpriced Product. Missing amounts never default
+to zero. There is no manually maintained second catalogue, live browser Price
+lookup, automatic currency conversion or Mini-specific pricing branch. Historical
+ownership admission omits current offer prices entirely: a past purchase remains
+readable even when today's offer is absent or changes.
 
 [`readHttpStripeCatalogFx`](fx/readHttpStripeCatalogFx.ts) reads this static JSON
 with ordinary credential-free fetch. Strict DTO admission keeps native/private
@@ -87,12 +106,55 @@ an eventual writer must explicitly supply the Stripe code or an explicit diagnos
 placeholder when metadata is missing. Unknown products and codes remain recordable.
 [`LicenseStateSchema`](schema/LicenseStateSchema.ts) owns `active`, `hold` and `inactive`;
 these are recorded outcomes, not an access-policy decision. The Customer foreign key
-cascades account-owned history cleanup. This first step adds no webhook, history
-writer, history reader or change to existing ownership/access behavior.
+cascades account-owned history cleanup.
+
+The same Stripe HTTP reader exposes the separate
+[`StripeLicenseSource`](service/StripeLicenseSource.ts) capability through
+`readOutcomesFx`. It reads every completed one-time Checkout Session, including
+unpaid, refunded and lost purchases, and resolves all purchased Product IDs in
+the existing bounded batches. Zero-cost completed orders need no PaymentIntent.
+Unlike the existing ownership projection, recording accepts unknown, archived,
+service and differently tagged Products without checking the public catalogue or
+requiring presentation metadata. Missing or blank `metadata.license` becomes the
+explicit diagnostic code `unknown`; nonblank codes retain their exact bytes.
+Malformed or missing purchase/Product evidence fails the complete read rather
+than producing a partial observation. The whole read retains the 15-second
+HTTP timeout and abort behavior.
+
+Payment evaluation is shared with the current ownership reader: any refund or
+current lost dispute produces `inactive`; open disputes/inquiries produce `hold`;
+valid zero-cost, clean, won, prevented or closed-inquiry purchases produce `active`.
+Completed but unpaid purchases are recorded as `inactive`, not granted access.
+[`resolveLicenseOutcomesFn`](fn/resolveLicenseOutcomesFn.ts) combines all purchases
+for each native Product: `active` wins over `hold`, which wins over `inactive`.
+Another valid purchase therefore preserves the same Product's outcome.
+
+[`syncStripeLicensesFx`](fx/syncStripeLicensesFx.ts) is the prepared common refresh
+operation. It acquires `SELECT FOR UPDATE` on the existing `stripe.customer`
+binding **before calling Stripe**, holds that lock through the complete read and
+history insertion, then commits. A second refresh of the same Customer waits
+before its own Stripe read; other Customers can proceed independently. Unmapped
+Customers fail before HTTP. Current Product outcomes are appended in one SQL
+statement with database-generated timestamps. Previously recorded Products absent
+from the complete fresh read receive an `inactive` observation. Every successful
+refresh records our observation, even if unchanged; no event-ID receipt or raw
+event/snapshot is stored. Provider or SQL failure rolls back the entire refresh,
+preserves the previous history and releases the lock. SQL errors expose only the
+ordinary sanitized Stripe failure. This operation is not wired into CloudLayer,
+an RPC, a webhook or existing ownership reads; no live synchronization starts.
+
+The planned first Checkout validation is a zero-cost `serakki-mini` claim, granting
+only Mini and its Mini desktop download. The full-game purchase is intended to
+cover full web play, Editor and the full desktop application. Official expansion
+packs can have their own paid or free offers. These purchase promises do not
+determine service terms or change access gates;
+the history records exact Stripe Product/license evidence independently of that
+future policy. Mini's real Checkout and webhook round trip remains a later gate.
 
 [`StripeServerFns`](serverfn/StripeServerFns.ts) uses the existing authenticated,
 rate-limited, `no-store` cloud admission. No caller-supplied user or Customer
 selects ownership. The server alone receives `STRIPE_API_KEY`; API failures expose
 no Stripe response bodies, credentials, or customer details. Ownership and the public catalogue are read projections, not a synchronized entitlement store or authorization gate
-for Game, Studio, premium media, or cloud sync. Prices, checkout creation,
-webhooks and purchase writes remain outside this boundary.
+for Game, Studio, premium media, or cloud sync. Terraform owns Price declarations
+and catalogue publication; Checkout creation, webhooks and purchase writes remain
+outside this boundary.

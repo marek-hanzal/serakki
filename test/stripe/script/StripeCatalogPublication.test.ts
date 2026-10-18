@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -158,6 +158,94 @@ it.skipIf(!nativeProvidersAvailable)(
 				status: "pass",
 				passed: 3,
 			});
+			const source = z
+				.looseObject({
+					products: z.looseObject({
+						game: z.looseObject({
+							prices: z.record(z.string(), z.unknown()),
+						}),
+					}),
+				})
+				.parse(JSON.parse(await readFile(join(directory, "stripe.json"), "utf8")));
+			const writePricesFn = async (prices: Readonly<Record<string, unknown>>) =>
+				writeFile(
+					join(directory, "stripe.json"),
+					JSON.stringify({
+						...source,
+						products: {
+							...source.products,
+							game: {
+								...source.products.game,
+								prices,
+							},
+						},
+					}),
+				);
+			// Paid offers retain independently configured amounts; the public artifact must not hardcode zero or FX.
+			await writePricesFn({
+				eur: 900,
+				usd: 1100,
+			});
+			await execFileFn(
+				"terraform",
+				[
+					`-chdir=${module}`,
+					"test",
+					"-filter=catalog.tftest.hcl",
+					"-json",
+				],
+				{
+					env: environment,
+					maxBuffer: 16 * 1024 * 1024,
+				},
+			);
+			await writeFile(
+				join(module, "invalid-prices.tftest.hcl"),
+				`mock_provider "stripe" {}
+variables { stripe = "unused-mock-key" }
+run "invalid_offer" {
+  command = plan
+  plan_options { target = [stripe_product.license["game"]] }
+  expect_failures = [stripe_product.license["game"]]
+}
+`,
+			);
+			for (const prices of [
+				{
+					eur: 0,
+				},
+				{
+					eur: null,
+					usd: 0,
+				},
+				{
+					eur: "0",
+					usd: 0,
+				},
+				{
+					eur: -1,
+					usd: 0,
+				},
+				{
+					eur: 0.5,
+					usd: 0,
+				},
+			]) {
+				await writePricesFn(prices);
+				await execFileFn(
+					"terraform",
+					[
+						`-chdir=${module}`,
+						"test",
+						"-filter=invalid-prices.tftest.hcl",
+						"-json",
+					],
+					{
+						env: environment,
+						maxBuffer: 16 * 1024 * 1024,
+					},
+				);
+			}
 		} finally {
 			await rm(directory, {
 				recursive: true,
@@ -165,5 +253,5 @@ it.skipIf(!nativeProvidersAvailable)(
 			});
 		}
 	},
-	30_000,
+	60_000,
 );

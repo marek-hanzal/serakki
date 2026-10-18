@@ -360,18 +360,28 @@ the key and `metadata.type` declares `public` or `premium`. Mini is public; Sera
 are premium. Terraform owns `metadata.environment` and always supplies its workspace.
 `metadata.kind` distinguishes `serapack` from `service`; serapacks also declare
 the exact game identity in `metadata.pack`. Mini and Serakki are serapacks; Studio
-is a service. Names, descriptions and `active` use Stripe's native Product fields. No prices,
-currency, Studio duration or `retention` terms have been chosen in this preparation.
+is a service. Names, descriptions and `active` use Stripe's native Product fields.
+Every Product explicitly declares `prices`: Mini has `eur: 0` and `usd: 0`, in
+integer cents. Serakki and Studio have empty maps, meaning no configured offer.
+A nonempty map must contain both supported currencies with nonnegative integer
+amounts; omitted currencies, nulls and string amounts fail rather than becoming
+free. `stripe_price.license["<license>/<currency>"]` creates one native one-time
+Price per entry and binds it to the Product. The provider replaces immutable
+amount/currency terms; replacement creates the new Price before archiving the old
+one. The `stripe_prices` output exposes the applied IDs. Studio duration and
+`retention` terms remain undecided.
 The declarations feed Stripe resources, not the browser. After those resources
-settle, [`app/catalog.tf`](app/catalog.tf) admits active public Product DTOs and
+settle, [`app/catalog.tf`](app/catalog.tf) automatically assembles active public
+Product DTOs, including their applied Price IDs, currencies and amounts, and
 publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exact
 purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`
-is generated from applied attributes without passing Stripe credentials into the
+is generated from applied Product and Price attributes without passing Stripe credentials into the
 web compiler. Personal licenses still read completed, non-refunded purchases
 live through the [Stripe owner](../src/stripe/README.md). Services do not yet
 grant timed access. Checkout and license fulfillment remain future work. SQL contains
 the Customer binding and an additive `stripe_license` history table prepared by
-`0004-stripe-license`; no runtime writer or reader uses that history yet. There is
+`0004-stripe-license`; the prepared synchronizer has no HTTP entrypoint and live
+ownership reads do not use that history yet. There is
 no SQL product catalogue.
 
 Keep sold product identities in the declarations and set `active` to `false` when

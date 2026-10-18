@@ -7,7 +7,8 @@ identity. Projects, resources, saves, preferences and incidents live in private
 account-scoped S3 storage. `0004-stripe-license` is an additive migration over that
 baseline and preserves existing accounts and Customer bindings. Product definitions
 and purchase evidence belong to Stripe; PostgreSQL contains no product catalogue.
-The license-history table is prepared but has no runtime writer or reader yet.
+The prepared Stripe synchronizer writes processing history under the Customer row
+lock; no HTTP entrypoint invokes it and ordinary ownership reads still use Stripe.
 
 A fresh database receives the Better Auth schema and then this baseline. Existing
 databases must be aligned explicitly before running a rewritten pre-release
@@ -36,7 +37,7 @@ columns use camelCase. The configured application schema is PostgreSQL's current
 | `user_terms` | First verified Welcome settlement time per Auth account |
 | `rate_limit` | One reusable request window and saturating request count per verified Auth account |
 | `stripe` | The sole association between an Auth account and a Stripe Customer |
-| `stripe_license` | Recorded Customer/Product license outcomes; prepared without runtime synchronization |
+| `stripe_license` | Recorded Customer/Product outcomes; prepared synchronization is not connected to HTTP |
 | `migration`, `migration_lock` | Kysely migration history and admission |
 
 Stripe Customer IDs are ordinary text. These rows contain account and admission

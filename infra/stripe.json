@@ -4,6 +4,10 @@
 			"name": "Serakki Mini",
 			"description": "Access to the Serakki Mini game.",
 			"active": true,
+			"prices": {
+				"eur": 0,
+				"usd": 0
+			},
 			"metadata": {
 				"license": "serakki-mini",
 				"type": "public",
@@ -15,6 +19,7 @@
 			"name": "Serakki",
 			"description": "Access to the full Serakki game.",
 			"active": true,
+			"prices": {},
 			"metadata": {
 				"license": "serakki",
 				"type": "premium",
@@ -26,6 +31,7 @@
 			"name": "Serakki Studio",
 			"description": "Access to Serakki Studio for creating and editing game projects.",
 			"active": true,
+			"prices": {},
 			"metadata": {
 				"license": "studio",
 				"type": "premium",

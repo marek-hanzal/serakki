@@ -87,6 +87,7 @@ const products: ProductSchema.Type[] = [
 		pack: "shared-game",
 		type: "premium",
 		name: "Premium offer",
+		prices: [],
 	},
 	{
 		id: "prod_public",
@@ -95,6 +96,7 @@ const products: ProductSchema.Type[] = [
 		pack: "shared-game",
 		type: "public",
 		name: "Public offer",
+		prices: [],
 	},
 	{
 		id: "prod_studio",
@@ -102,6 +104,7 @@ const products: ProductSchema.Type[] = [
 		kind: "service",
 		type: "premium",
 		name: "Studio offer",
+		prices: [],
 	},
 ];
 

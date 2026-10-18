@@ -5,7 +5,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { ProductSchema } from "../schema/ProductSchema";
 
-/** Terraform supplies applied Product fields; this owner grants no remote write capability. */
+/** Terraform supplies applied Product and Price fields; this owner grants no remote write capability. */
 export const writeStripeCatalogArtifactFx = Effect.fn("writeStripeCatalogArtifactFx")(function* ({
 	output,
 	products,

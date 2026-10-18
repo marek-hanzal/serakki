@@ -9,6 +9,18 @@ it.effect("reads only public product DTOs from the static asset origin without c
 			id: "product",
 			license: "license",
 			name: "Offer",
+			prices: [
+				{
+					id: "price_eur",
+					currency: "eur",
+					amount: 0,
+				},
+				{
+					id: "price_usd",
+					currency: "usd",
+					amount: 0,
+				},
+			],
 			kind: "serapack",
 			pack: "game",
 			type: "premium",

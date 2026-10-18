@@ -4,6 +4,10 @@
 			"name": "Game",
 			"description": "The game.",
 			"active": true,
+			"prices": {
+				"eur": 0,
+				"usd": 0
+			},
 			"metadata": {
 				"license": "game",
 				"type": "public",
@@ -15,6 +19,7 @@
 			"name": "Retired game",
 			"description": "Historical offer.",
 			"active": false,
+			"prices": {},
 			"metadata": {
 				"license": "retired",
 				"type": "premium",
@@ -26,6 +31,7 @@
 			"name": "Studio",
 			"description": "The editor.",
 			"active": true,
+			"prices": {},
 			"metadata": {
 				"license": "studio",
 				"type": "premium",

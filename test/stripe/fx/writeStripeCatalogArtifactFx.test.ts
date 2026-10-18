@@ -24,6 +24,18 @@ it("publishes only admitted public DTO bytes with their exact S3 body checksum",
 			id: "prod_game",
 			license: "game",
 			name: "Game",
+			prices: [
+				{
+					id: "price_eur",
+					currency: "eur",
+					amount: 0,
+				},
+				{
+					id: "price_usd",
+					currency: "usd",
+					amount: 0,
+				},
+			],
 			description: "The game.",
 			type: "premium",
 			kind: "serapack",
@@ -33,6 +45,7 @@ it("publishes only admitted public DTO bytes with their exact S3 body checksum",
 			id: "prod_studio",
 			license: "studio",
 			name: "Studio",
+			prices: [],
 			type: "premium",
 			kind: "service",
 		},
@@ -76,6 +89,7 @@ it("rejects native or private Stripe fields before replacing the last admitted a
 						id: "prod_studio",
 						license: "studio",
 						name: "Studio",
+						prices: [],
 						type: "premium",
 						kind: "service",
 						metadata: {
@@ -87,4 +101,55 @@ it("rejects native or private Stripe fields before replacing the last admitted a
 		),
 	).rejects.toThrow();
 	expect(await readFile(output, "utf8")).toBe("[]");
+});
+
+it("rejects incomplete published prices instead of turning an omitted amount or currency into a free offer", async () => {
+	directory = await mkdtemp(join(tmpdir(), "serakki-stripe-prices-"));
+	const output = join(directory, "stripe.json");
+	await Effect.runPromise(
+		writeStripeCatalogArtifactFx({
+			output,
+			products: [],
+		}),
+	);
+	for (const prices of [
+		[
+			{
+				id: "price_eur",
+				currency: "eur",
+			},
+			{
+				id: "price_usd",
+				currency: "usd",
+				amount: 0,
+			},
+		],
+		[
+			{
+				id: "price_eur",
+				currency: "eur",
+				amount: 0,
+			},
+		],
+	]) {
+		await expect(
+			Effect.runPromise(
+				writeStripeCatalogArtifactFx({
+					output,
+					products: [
+						{
+							id: "prod_game",
+							license: "game",
+							name: "Game",
+							type: "public",
+							kind: "serapack",
+							pack: "game",
+							prices,
+						},
+					],
+				}),
+			),
+		).rejects.toThrow();
+		expect(await readFile(output, "utf8")).toBe("[]");
+	}
 });

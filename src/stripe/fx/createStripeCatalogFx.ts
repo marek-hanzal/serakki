@@ -5,7 +5,11 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
 import { ProductSchema } from "../schema/ProductSchema";
 import { LicenseSchema } from "../schema/LicenseSchema";
+import type { LicenseStateSchema } from "../schema/LicenseStateSchema";
+import { LicenseOutcomeSchema } from "../schema/LicenseOutcomeSchema";
+import { resolveLicenseOutcomesFn } from "../fn/resolveLicenseOutcomesFn";
 import type { StripeCatalog } from "../service/StripeCatalog";
+import type { StripeLicenseSource } from "../service/StripeLicenseSource";
 
 // Stripe owns additional native fields; these schemas admit only the fields used here.
 const pageSchema = z.looseObject({
@@ -19,6 +23,19 @@ const identitySchema = z.looseObject({
 const ownershipSchema = z.looseObject({
 	metadata: z.record(z.string(), z.string()).default({}),
 });
+const recordedProductSchema = ownershipSchema.extend({
+	id: IdSchema,
+	object: z.literal("product"),
+});
+// Current offer prices never participate in historical ownership admission.
+const ownedProductSchema = z.discriminatedUnion("kind", [
+	ProductSchema.options[0].omit({
+		prices: true,
+	}),
+	ProductSchema.options[1].omit({
+		prices: true,
+	}),
+]);
 const productSchema = z.looseObject({
 	id: IdSchema,
 	object: z.literal("product"),
@@ -231,7 +248,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 					const product = productSchema.parse(value);
 					return {
 						active: product.active,
-						product: ProductSchema.parse({
+						product: ownedProductSchema.parse({
 							id: product.id,
 							license: product.metadata.license,
 							name: product.name,
@@ -253,13 +270,16 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				catch: () => source,
 			});
 		});
-	const readDisputesFx = (charge: z.infer<typeof chargeSchema>) =>
+	const readDisputesFx = (
+		charge: z.infer<typeof chargeSchema>,
+	): Effect.Effect<LicenseStateSchema.Type, StripeError> =>
 		Effect.gen(function* () {
-			if (!charge.disputed) return true;
+			if (!charge.disputed) return "active";
 			const values = yield* readPagesFx("/v1/disputes", "disputes", {
 				charge: charge.id,
 			});
 			if (values.length === 0) return yield* Effect.fail(source);
+			let state: LicenseStateSchema.Type = "active";
 			for (const value of values) {
 				const dispute = yield* Effect.try({
 					try: () => disputeSchema.parse(value),
@@ -267,16 +287,26 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				});
 				if (readReferenceFn(dispute.charge) !== charge.id)
 					return yield* Effect.fail(source);
-				// Only the current lost outcome excludes a purchase; pending and won retain ownership.
-				if (dispute.status === "lost") return false;
+				if (dispute.status === "lost") return "inactive";
+				if (
+					dispute.status === "needs_response" ||
+					dispute.status === "under_review" ||
+					dispute.status === "warning_needs_response" ||
+					dispute.status === "warning_under_review"
+				)
+					state = "hold";
 			}
-			return true;
+			return state;
 		});
-	const readPaymentFx = (session: z.infer<typeof sessionSchema>, customer: string) =>
+	const readPaymentFx = (
+		session: z.infer<typeof sessionSchema>,
+		customer: string,
+	): Effect.Effect<LicenseStateSchema.Type, StripeError> =>
 		Effect.gen(function* () {
+			if (session.payment_status === "unpaid") return "inactive";
 			// Zero-cost orders have no PaymentIntent; positive orders must retain their payment evidence.
 			if (session.payment_intent === null) {
-				if (session.amount_total === 0) return true;
+				if (session.amount_total === 0) return "active";
 				return yield* Effect.fail(source);
 			}
 			const value =
@@ -298,7 +328,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				readReferenceFn(payment.customer) !== customer
 			)
 				return yield* Effect.fail(source);
-			if (payment.status !== "succeeded") return false;
+			if (payment.status !== "succeeded") return "inactive";
 			if (payment.latest_charge === null) return yield* Effect.fail(source);
 			const chargeValue =
 				typeof payment.latest_charge === "string"
@@ -323,7 +353,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				charge.status !== "succeeded" ||
 				charge.amount_refunded > 0
 			)
-				return false;
+				return "inactive";
 			return yield* readDisputesFx(charge);
 		});
 	const readItemsFx = (session: z.infer<typeof sessionSchema>) =>
@@ -347,7 +377,7 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 		});
 	const readProductsFx = (ids: readonly string[]) =>
 		Effect.gen(function* () {
-			const products = new Map<string, ProductSchema.Type | undefined>();
+			const products = new Map<string, unknown>();
 			for (let index = 0; index < ids.length; index += 100) {
 				const batch = ids.slice(index, index + 100);
 				const value = yield* readJsonFx(
@@ -376,71 +406,86 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 						catch: () => source,
 					});
 					if (!remaining.delete(id)) return yield* Effect.fail(source);
-					const product = yield* readProductFx(value);
-					products.set(id, product?.product);
+					products.set(id, value);
 				}
 				if (remaining.size > 0) return yield* Effect.fail(source);
 			}
 			return products;
 		});
-	const service: StripeCatalog = {
-		readLicensesFx: Effect.fn("readStripeLicensesFx")(
-			function* (customer) {
-				const admittedCustomer = yield* Effect.try({
-					try: () => IdSchema.parse(customer),
+	const readSessionsFx = (customer: string) =>
+		Effect.gen(function* () {
+			const admittedCustomer = yield* Effect.try({
+				try: () => IdSchema.parse(customer),
+				catch: () => source,
+			});
+			const values = yield* readPagesFx("/v1/checkout/sessions", "checkout/sessions", {
+				customer: admittedCustomer,
+				status: "complete",
+				"expand[0]": "data.payment_intent.latest_charge",
+				"expand[1]": "data.line_items",
+			});
+			const sessions: z.infer<typeof sessionSchema>[] = [];
+			for (const value of values) {
+				const session = yield* Effect.try({
+					try: () => sessionSchema.parse(value),
 					catch: () => source,
 				});
-				const values = yield* readPagesFx("/v1/checkout/sessions", "checkout/sessions", {
-					customer: admittedCustomer,
-					status: "complete",
-					"expand[0]": "data.payment_intent.latest_charge",
-					"expand[1]": "data.line_items",
+				if (readReferenceFn(session.customer) !== admittedCustomer)
+					return yield* Effect.fail(source);
+				if (session.status === "complete" && session.mode === "payment")
+					sessions.push(session);
+			}
+			return sessions;
+		});
+	const readItemProductsFx = (session: z.infer<typeof sessionSchema>) =>
+		Effect.gen(function* () {
+			const items = yield* readItemsFx(session);
+			const products = new Set<string>();
+			for (const value of items) {
+				const item = yield* Effect.try({
+					try: () => itemSchema.parse(value),
+					catch: () => source,
 				});
+				products.add(
+					typeof item.price.product === "string"
+						? item.price.product
+						: item.price.product.id,
+				);
+			}
+			return [
+				...products,
+			];
+		});
+	const service: StripeCatalog & StripeLicenseSource = {
+		readLicensesFx: Effect.fn("readStripeLicensesFx")(
+			function* (customer) {
+				const sessions = yield* readSessionsFx(customer);
 				const purchases: {
 					readonly id: string;
 					readonly products: readonly string[];
 				}[] = [];
 				const productIds = new Set<string>();
-				for (const value of values) {
-					const session = yield* Effect.try({
-						try: () => sessionSchema.parse(value),
-						catch: () => source,
-					});
-					if (readReferenceFn(session.customer) !== admittedCustomer)
-						return yield* Effect.fail(source);
-					if (
-						session.status !== "complete" ||
-						session.mode !== "payment" ||
-						session.payment_status === "unpaid"
-					)
-						continue;
-					if (!(yield* readPaymentFx(session, admittedCustomer))) continue;
-					const items = yield* readItemsFx(session);
-					const purchased = new Set<string>();
-					for (const value of items) {
-						const item = yield* Effect.try({
-							try: () => itemSchema.parse(value),
-							catch: () => source,
-						});
-						const productId = readReferenceFn(item.price.product);
-						if (productId === null) return yield* Effect.fail(source);
-						purchased.add(productId);
-						productIds.add(productId);
-					}
+				for (const session of sessions) {
+					if ((yield* readPaymentFx(session, customer)) === "inactive") continue;
+					const purchased = yield* readItemProductsFx(session);
+					for (const product of purchased) productIds.add(product);
 					purchases.push({
 						id: session.id,
-						products: [
-							...purchased,
-						],
+						products: purchased,
 					});
 				}
 				const products = yield* readProductsFx([
 					...productIds,
 				]);
+				const projected = new Map<string, z.infer<typeof ownedProductSchema> | undefined>();
+				for (const [id, value] of products) {
+					const product = yield* readProductFx(value);
+					projected.set(id, product?.product);
+				}
 				const licenses = new Map<string, LicenseSchema.Type>();
 				for (const purchase of purchases) {
 					for (const productId of purchase.products) {
-						const product = products.get(productId);
+						const product = projected.get(productId);
 						// Services need explicit offer terms; they cannot become permanent through an absent expiry.
 						if (product === undefined || product.kind !== "serapack") continue;
 						const license = yield* Effect.try({
@@ -465,6 +510,61 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				return [
 					...licenses.values(),
 				];
+			},
+			Effect.timeoutOrElse({
+				duration: 15_000,
+				orElse: () => Effect.fail(unavailable),
+			}),
+		),
+		readOutcomesFx: Effect.fn("readStripeOutcomesFx")(
+			function* (customer) {
+				const sessions = yield* readSessionsFx(customer);
+				const purchases: {
+					readonly state: LicenseStateSchema.Type;
+					readonly products: readonly string[];
+				}[] = [];
+				const productIds = new Set<string>();
+				for (const session of sessions) {
+					const state = yield* readPaymentFx(session, customer);
+					// Inactive purchases still identify what was refunded or lost.
+					const products = yield* readItemProductsFx(session);
+					for (const product of products) productIds.add(product);
+					purchases.push({
+						state,
+						products,
+					});
+				}
+				const values = yield* readProductsFx([
+					...productIds,
+				]);
+				const codes = new Map<string, string>();
+				for (const [id, value] of values) {
+					const product = yield* Effect.try({
+						try: () => recordedProductSchema.parse(value),
+						catch: () => source,
+					});
+					const code = product.metadata.license;
+					codes.set(
+						id,
+						code === undefined || code.trim().length === 0 ? "unknown" : code,
+					);
+				}
+				const outcomes: LicenseOutcomeSchema.Type[] = [];
+				for (const purchase of purchases) {
+					for (const product of purchase.products) {
+						const outcome = yield* Effect.try({
+							try: () =>
+								LicenseOutcomeSchema.parse({
+									product,
+									license: codes.get(product),
+									state: purchase.state,
+								}),
+							catch: () => source,
+						});
+						outcomes.push(outcome);
+					}
+				}
+				return resolveLicenseOutcomesFn(outcomes);
 			},
 			Effect.timeoutOrElse({
 				duration: 15_000,

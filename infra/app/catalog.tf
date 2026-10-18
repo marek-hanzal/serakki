@@ -6,6 +6,11 @@ locals {
     name    = product.name
     type    = product.metadata.type
     kind    = product.metadata.kind
+    prices = [for key, price in stripe_price.license : {
+      id       = price.id
+      currency = price.currency
+      amount   = price.unit_amount
+    } if local.stripe_prices[key].license == license && price.active]
     }, product.description == null ? {} : {
     description = product.description
     }, product.metadata.kind == "serapack" ? {
@@ -27,7 +32,7 @@ data "script_output" "stripe_catalog" {
     output   = "${local.source_directory}/${local.stripe_catalog_source}"
     products = local.stripe_catalog
   })
-  depends_on = [stripe_product.license]
+  depends_on = [stripe_product.license, stripe_price.license]
 }
 
 resource "s3sync_files" "stripe_catalog" {

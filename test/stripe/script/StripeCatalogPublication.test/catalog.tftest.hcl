@@ -3,6 +3,14 @@ mock_provider "stripe" {
     defaults = { id = "prod_applied" }
   }
 }
+override_resource {
+  target = stripe_price.license["game/eur"]
+  values = { id = "price_eur", type = "one_time" }
+}
+override_resource {
+  target = stripe_price.license["game/usd"]
+  values = { id = "price_usd", type = "one_time" }
+}
 mock_provider "script" {
   mock_data "script_output" {
     defaults = { stdout = "{\"sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}" }
@@ -46,10 +54,20 @@ run "published_product_projection" {
   }
   assert {
     condition = jsondecode(data.script_output.stripe_catalog.stdin).products == [
-      { id = "prod_applied", license = "game", name = "Game", description = "The game.", type = "public", kind = "serapack", pack = "game" },
-      { id = "prod_applied", license = "studio", name = "Studio", description = "The editor.", type = "premium", kind = "service" },
+      { id = "prod_applied", license = "game", name = "Game", description = "The game.", type = "public", kind = "serapack", pack = "game", prices = [{ id = "price_eur", currency = "eur", amount = local.stripe_products["game"].prices["eur"] }, { id = "price_usd", currency = "usd", amount = local.stripe_products["game"].prices["usd"] }] },
+      { id = "prod_applied", license = "studio", name = "Studio", description = "The editor.", type = "premium", kind = "service", prices = [] },
     ]
     error_message = "Inactive Products and native/private fields must not enter the applied public DTO artifact."
+  }
+  assert {
+    condition = length(stripe_price.license) == 2 && alltrue([
+      for key, price in stripe_price.license :
+      price.product == stripe_product.license["game"].id &&
+      price.currency == split("/", key)[1] &&
+      price.unit_amount == local.stripe_products["game"].prices[price.currency] && price.billing_scheme == "per_unit" &&
+      price.active && length(price.recurring) == 0
+    ])
+    error_message = "Only the explicitly priced Product may have one-time EUR/USD Prices; explicit zero must survive provider planning."
   }
   assert {
     condition     = s3sync_files.stripe_catalog.files["catalog/stripe.json"].source == ".out/stripe/dev/stripe.json" && s3sync_files.stripe_catalog.files["catalog/stripe.json"].sha256 == "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
