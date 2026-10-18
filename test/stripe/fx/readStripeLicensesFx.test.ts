@@ -93,68 +93,58 @@ it.effect(
 		}),
 );
 
-it.effect(
-	"any refund or disputed charge excludes its purchase while another clean purchase still grants ownership",
-	() =>
-		Effect.gen(function* () {
-			const fixture = createFixtureFn();
-			fixture.pages.set("/v1/checkout/sessions", [
-				sessionFn("cs_partial", {
-					payment_status: "paid",
-					amount_total: 2000,
-					payment_intent: paymentFn("pi_partial", {
-						amount_refunded: 1,
-					}),
+it.effect("any refund excludes its purchase while another clean payment retains ownership", () =>
+	Effect.gen(function* () {
+		const fixture = createFixtureFn();
+		fixture.pages.set("/v1/checkout/sessions", [
+			sessionFn("cs_partial", {
+				payment_status: "paid",
+				amount_total: 2000,
+				payment_intent: paymentFn("pi_partial", {
+					amount_refunded: 1,
 				}),
-				sessionFn("cs_refunded", {
-					payment_status: "paid",
-					amount_total: 2000,
-					payment_intent: paymentFn("pi_refunded", {
-						amount_refunded: 2000,
-					}),
+			}),
+			sessionFn("cs_refunded", {
+				payment_status: "paid",
+				amount_total: 2000,
+				payment_intent: paymentFn("pi_refunded", {
+					amount_refunded: 2000,
 				}),
-				sessionFn("cs_disputed", {
-					payment_status: "paid",
-					amount_total: 2000,
-					payment_intent: paymentFn("pi_disputed", {
-						disputed: true,
-					}),
-				}),
-				sessionFn("cs_clean", {
-					payment_status: "paid",
-					amount_total: 2000,
-					payment_intent: paymentFn("pi_clean"),
-				}),
+			}),
+			sessionFn("cs_clean", {
+				payment_status: "paid",
+				amount_total: 2000,
+				payment_intent: paymentFn("pi_clean"),
+			}),
+		]);
+		for (const id of [
+			"partial",
+			"refunded",
+			"clean",
+		]) {
+			fixture.pages.set(`/v1/checkout/sessions/cs_${id}/line_items`, [
+				itemFn(`li_${id}`, "prod_game"),
 			]);
-			for (const id of [
-				"partial",
-				"refunded",
-				"disputed",
-				"clean",
-			]) {
-				fixture.pages.set(`/v1/checkout/sessions/cs_${id}/line_items`, [
-					itemFn(`li_${id}`, "prod_game"),
-				]);
-			}
-			fixture.pages.set("/v1/products", [
-				productFn("prod_game"),
-			]);
-			const catalog = yield* createStripeCatalogFx({
-				key: "fixture-key",
-				environment: "dev",
-				fetchFn: fixture.fetchFn,
-			});
-			expect(
-				(yield* catalog.readLicensesFx("cus_owner")).map((license) => license.purchase),
-			).toEqual([
-				"cs_clean",
-			]);
-			expect(
-				fixture.requests.some((request) =>
-					/\/line_items|\/disputes/.test(new URL(request.url).pathname),
-				),
-			).toBe(false);
-		}),
+		}
+		fixture.pages.set("/v1/products", [
+			productFn("prod_game"),
+		]);
+		const catalog = yield* createStripeCatalogFx({
+			key: "fixture-key",
+			environment: "dev",
+			fetchFn: fixture.fetchFn,
+		});
+		expect(
+			(yield* catalog.readLicensesFx("cus_owner")).map((license) => license.purchase),
+		).toEqual([
+			"cs_clean",
+		]);
+		expect(
+			fixture.requests.some((request) =>
+				/\/line_items|\/disputes/.test(new URL(request.url).pathname),
+			),
+		).toBe(false);
+	}),
 );
 
 it.effect("refuses mismatched customer payment evidence and foreign sessions", () =>

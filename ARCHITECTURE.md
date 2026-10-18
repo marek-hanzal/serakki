@@ -98,8 +98,9 @@ public catalogue from applied active Product attributes to Bunny; ownership read
 completed one-time Checkout Sessions and historical Products live. PostgreSQL stores only
 `stripe(user, customer)` for the authenticated account's Customer binding. Product
 metadata identifies `public`/`premium`, `serapack`/`service`, and the exact pack.
-Any refund or `charge.disputed` invalidates that purchase's permanent serapack ownership,
-without reading dispute outcomes. Ownership reads expand purchase items, continue
+Any refund or current lost dispute invalidates that purchase's permanent serapack ownership.
+Pending and won disputes retain ownership; only disputed charges read their current
+outcomes. Ownership reads expand purchase items, continue
 truncated item pages and resolve historical Products in batches of at most 100 IDs.
 Services and timed Studio access await offer terms; catalogue projections do not
 authorize Game, Studio, premium media or cloud sync. See the [Stripe boundary](src/stripe/README.md).

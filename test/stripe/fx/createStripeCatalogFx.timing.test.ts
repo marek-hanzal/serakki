@@ -50,8 +50,16 @@ it.effect(
 				captured: true,
 				status: "succeeded",
 				amount_refunded: 0,
-				disputed: false,
+				disputed: true,
 			});
+			fixture.pages.set("/v1/disputes", [
+				{
+					id: "du_private",
+					object: "dispute",
+					charge: "ch_private",
+					status: "won",
+				},
+			]);
 			fixture.pages.set("/v1/checkout/sessions/cs_private/line_items", [
 				itemFn("li_private_one", "prod_private_one"),
 				itemFn("li_private_two", "prod_private_one"),
@@ -75,6 +83,7 @@ it.effect(
 				"/v1/checkout/sessions",
 				"/v1/payment_intents/*",
 				"/v1/charges/*",
+				"/v1/disputes",
 				"/v1/checkout/sessions/*/line_items",
 				"/v1/products",
 			]);

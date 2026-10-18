@@ -61,9 +61,12 @@ five minutes and ownership presentation for thirty seconds, keyed by the admitte
 account. Failed reads do not receive those freshness windows. This private
 document cache never enters SSR hydration and is invalidated on document retirement;
 it neither changes server admission nor grants access.
-Any refund, including a partial refund, or `charge.disputed` excludes all licenses
-from that purchase. Dispute outcomes are deliberately not read; pending, lost and
-won disputes receive the same exclusion while that flag is set. Another valid
+Any refund, including a partial refund, excludes all licenses from that purchase.
+Only charges marked `disputed` read their current charge-bound dispute pages.
+A current `lost` outcome excludes that purchase; pending, won, prevented and
+closed inquiries retain ownership. A later change from lost to won restores the
+purchase on the next fresh ownership read. Missing or foreign dispute evidence
+fails closed. Refunds are checked before dispute reads. Another valid
 purchase can still prove the same ownership. Public access does not itself prove
 ownership: a free game will eventually require a completed zero-cost order.
 

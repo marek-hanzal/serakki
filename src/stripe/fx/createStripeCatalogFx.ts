@@ -92,6 +92,21 @@ const chargeSchema = z.looseObject({
 		"failed",
 	]),
 });
+const disputeSchema = z.looseObject({
+	id: IdSchema,
+	object: z.literal("dispute"),
+	charge: referenceSchema,
+	status: z.enum([
+		"warning_needs_response",
+		"warning_under_review",
+		"warning_closed",
+		"needs_response",
+		"under_review",
+		"won",
+		"lost",
+		"prevented",
+	]),
+});
 const readReferenceFn = (value: z.infer<typeof referenceSchema> | null): string | null =>
 	typeof value === "string" || value === null ? value : value.id;
 
@@ -100,7 +115,8 @@ type StripeReadRoute =
 	| "/v1/checkout/sessions"
 	| "/v1/checkout/sessions/*/line_items"
 	| "/v1/payment_intents/*"
-	| "/v1/charges/*";
+	| "/v1/charges/*"
+	| "/v1/disputes";
 
 /** Captures server configuration; missing credentials fail reads rather than account startup. */
 export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function* (props: {
@@ -237,6 +253,25 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				catch: () => source,
 			});
 		});
+	const readDisputesFx = (charge: z.infer<typeof chargeSchema>) =>
+		Effect.gen(function* () {
+			if (!charge.disputed) return true;
+			const values = yield* readPagesFx("/v1/disputes", "disputes", {
+				charge: charge.id,
+			});
+			if (values.length === 0) return yield* Effect.fail(source);
+			for (const value of values) {
+				const dispute = yield* Effect.try({
+					try: () => disputeSchema.parse(value),
+					catch: () => source,
+				});
+				if (readReferenceFn(dispute.charge) !== charge.id)
+					return yield* Effect.fail(source);
+				// Only the current lost outcome excludes a purchase; pending and won retain ownership.
+				if (dispute.status === "lost") return false;
+			}
+			return true;
+		});
 	const readPaymentFx = (session: z.infer<typeof sessionSchema>, customer: string) =>
 		Effect.gen(function* () {
 			// Zero-cost orders have no PaymentIntent; positive orders must retain their payment evidence.
@@ -282,13 +317,14 @@ export const createStripeCatalogFx = Effect.fn("createStripeCatalogFx")(function
 				readReferenceFn(charge.customer) !== customer
 			)
 				return yield* Effect.fail(source);
-			return (
-				charge.paid &&
-				charge.captured &&
-				charge.status === "succeeded" &&
-				charge.amount_refunded === 0 &&
-				!charge.disputed
-			);
+			if (
+				!charge.paid ||
+				!charge.captured ||
+				charge.status !== "succeeded" ||
+				charge.amount_refunded > 0
+			)
+				return false;
+			return yield* readDisputesFx(charge);
 		});
 	const readItemsFx = (session: z.infer<typeof sessionSchema>) =>
 		Effect.gen(function* () {
