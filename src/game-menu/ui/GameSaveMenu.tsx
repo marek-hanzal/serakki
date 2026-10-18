@@ -12,13 +12,15 @@ import {
 } from "@floating-ui/react";
 import { DateTime } from "luxon";
 import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
-import { Cause, Exit, Option } from "effect";
+import { useMemo, useState } from "react";
+import { Cause, Effect, Exit, Option } from "effect";
+import { useAtomValue } from "@effect/atom-react";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import type { Game } from "~/installed-game/type/Game";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { Button } from "~/ui/ui/Button";
 
@@ -55,7 +57,9 @@ export const GameSaveMenu = ({
 	readonly disabled: boolean;
 	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
 }) => {
-	const [open, setOpenFn] = useState(false);
+	const [requestedOpen, setOpenFn] = useState(false);
+	const open = requestedOpen && !disabled;
+	if (requestedOpen && !open) setOpenFn(false);
 	const { context, floatingStyles, refs } = useFloating({
 		open,
 		onOpenChange: setOpenFn,
@@ -76,11 +80,6 @@ export const GameSaveMenu = ({
 			}),
 			useDismiss(context),
 		]);
-	useEffect(() => {
-		if (disabled) setOpenFn(false);
-	}, [
-		disabled,
-	]);
 	return (
 		<>
 			<Button
@@ -125,37 +124,33 @@ const GameSaveSlots = ({
 	readonly disabled: boolean;
 	readonly onLoadFn: (slot: GameSaveSlotSchema.Type) => void;
 }) => {
-	const [lookup, setLookupFn] = useState<{
-		readonly game: Game;
-		readonly exit: Exit.Exit<readonly GameSaveStorage.Slot[], unknown>;
-	}>();
-	useEffect(() => {
-		const controller = new AbortController();
-		void RendererRuntime.runPromiseExit(game.listSavesFx, {
-			signal: controller.signal,
-		}).then((exit) => {
-			if (controller.signal.aborted) return;
-			if (
-				Exit.isFailure(exit) &&
-				Option.isNone(readExactCauseFailureFn(exit.cause)) &&
-				!Cause.hasInterruptsOnly(exit.cause)
-			)
-				game.failStopFn("ui", exit.cause);
-			setLookupFn({
-				game,
-				exit,
-			});
-		});
-		return () => controller.abort();
-	}, [
-		game,
-	]);
-	const exit = lookup?.game === game ? lookup.exit : undefined;
-	const saves = exit !== undefined && Exit.isSuccess(exit) ? exit.value : undefined;
+	const lookupAtom = useMemo(
+		() =>
+			RendererCommandRuntime.atom(
+				Effect.gen(function* () {
+					// Publish pending before a synchronous storage failure can retire the mounted picker.
+					yield* Effect.yieldNow;
+					const exit = yield* Effect.exit(game.listSavesFx);
+					// Retired reads cannot reach this continuation, even when storage defers interruption.
+					if (
+						Exit.isFailure(exit) &&
+						Option.isNone(readExactCauseFailureFn(exit.cause)) &&
+						!Cause.hasInterruptsOnly(exit.cause)
+					)
+						game.failStopFn("ui", exit.cause);
+					return yield* exit;
+				}),
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			game,
+		],
+	);
+	const lookup = useAtomValue(lookupAtom);
+	const saves = AsyncResult.isSuccess(lookup) && !lookup.waiting ? lookup.value : undefined;
 	let error: string | undefined;
-	if (exit !== undefined && Exit.isFailure(exit)) {
-		const failure = readExactCauseFailureFn(exit.cause);
-		if (Option.isNone(failure)) throw exit.cause;
+	if (AsyncResult.isFailure(lookup) && !lookup.waiting) {
+		const failure = readExactCauseFailureFn(lookup.cause);
+		if (Option.isNone(failure)) throw lookup.cause;
 		error = failure.value instanceof Error ? failure.value.message : String(failure.value);
 	}
 	return (

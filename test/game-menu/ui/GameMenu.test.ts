@@ -835,7 +835,7 @@ describe("GameMenu", () => {
 		}
 	});
 
-	it("refreshes save availability after a completed explicit save before reopening the picker", async () => {
+	it("retires the open picker on explicit Save and reads fresh availability when reopened", async () => {
 		let savedAt: number | null = null;
 		const readSavesFn = vi.fn(() => [
 			{
@@ -858,9 +858,9 @@ describe("GameMenu", () => {
 		expect(
 			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
 		).toBe(true);
-		await act(async () => buttonByText(container, "Load").click());
 		await act(async () => buttonByText(container, "Save").click());
 		await vi.waitFor(() => expect(container.textContent).toContain("Saved."));
+		expect(document.querySelector('[data-ui="GameSaveMenu"]')).toBeNull();
 		await act(async () => buttonByText(container, "Load").click());
 		expect(
 			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
@@ -916,58 +916,124 @@ describe("GameMenu", () => {
 	);
 
 	it.each([
-		"close",
-		"reopen",
-		"replace Game",
-	] as const)("suppresses a stale save picker defect after %s", async (retirement) => {
-		const gate = deferred();
-		const cause = Cause.die(new Error("Stale picker lookup"));
+		[
+			"close",
+			false,
+		],
+		[
+			"reopen",
+			false,
+		],
+		[
+			"replace Game",
+			false,
+		],
+		[
+			"close",
+			true,
+		],
+		[
+			"replace Game",
+			true,
+		],
+	] as const)(
+		"suppresses a stale save picker defect after %s (uninterruptible: %s)",
+		async (retirement, uninterruptible) => {
+			const gate = deferred();
+			const cause = Cause.die(new Error("Stale picker lookup"));
+			let reads = 0;
+			let interrupted = false;
+			const available = [
+				{
+					slot: "manual" as const,
+					savedAt: 1_700_000_000_000,
+				},
+			];
+			const game = await createLiveGameFn(
+				Effect.suspend(() => {
+					reads += 1;
+					return reads === 1
+						? Effect.promise(() => gate.promise).pipe(
+								Effect.andThen(Effect.failCause(cause)),
+								(effect) =>
+									uninterruptible ? Effect.uninterruptible(effect) : effect,
+								Effect.onInterrupt(() =>
+									Effect.sync(() => {
+										interrupted = true;
+									}),
+								),
+							)
+						: Effect.succeed(available);
+				}),
+			);
+			const nextGame = await createLiveGameFn(Effect.succeed(available));
+			const { container, caughtFn, setGameFn } = await renderMenu({
+				game,
+			});
+			await openMenu(container);
+			await act(async () => buttonByText(container, "Load").click());
+			if (retirement === "replace Game") await act(async () => setGameFn(nextGame));
+			else {
+				await act(async () => buttonByText(container, "Load").click());
+				if (retirement === "reopen")
+					await act(async () => buttonByText(container, "Load").click());
+			}
+			expect(interrupted).toBe(!uninterruptible);
+			await act(async () => {
+				gate.resolve();
+				await gate.promise;
+			});
+			expect(interrupted).toBe(true);
+			expect(caughtFn).not.toHaveBeenCalled();
+			expect(game.getFatalErrorFn()).toBeNull();
+			expect(nextGame.getFatalErrorFn()).toBeNull();
+			const picker = document.querySelector('[data-ui="GameSaveMenu"]');
+			if (retirement === "close") expect(picker).toBeNull();
+			else expect(picker?.querySelector("button")?.disabled).toBe(false);
+		},
+	);
+
+	it("does not revive earlier slot availability when the same Game returns during a fresh read", async () => {
+		const freshRead = deferred();
 		let reads = 0;
-		let interrupted = false;
-		const available = [
-			{
-				slot: "manual" as const,
-				savedAt: 1_700_000_000_000,
-			},
-		];
 		const game = await createLiveGameFn(
 			Effect.suspend(() => {
 				reads += 1;
 				return reads === 1
-					? Effect.promise(() => gate.promise).pipe(
-							Effect.andThen(Effect.failCause(cause)),
-							Effect.onInterrupt(() =>
-								Effect.sync(() => {
-									interrupted = true;
-								}),
-							),
-						)
-					: Effect.succeed(available);
+					? Effect.succeed([
+							{
+								slot: "manual" as const,
+								savedAt: 1_700_000_000_000,
+							},
+						])
+					: Effect.promise(() => freshRead.promise).pipe(Effect.as([]));
 			}),
 		);
-		const nextGame = await createLiveGameFn(Effect.succeed(available));
-		const { container, caughtFn, setGameFn } = await renderMenu({
+		const nextGame = await createLiveGameFn(Effect.never);
+		const { container, setGameFn } = await renderMenu({
 			game,
 		});
 		await openMenu(container);
 		await act(async () => buttonByText(container, "Load").click());
-		if (retirement === "replace Game") await act(async () => setGameFn(nextGame));
-		else {
-			await act(async () => buttonByText(container, "Load").click());
-			if (retirement === "reopen")
-				await act(async () => buttonByText(container, "Load").click());
-		}
-		expect(interrupted).toBe(true);
+		expect(
+			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
+		).toBe(false);
+		await act(async () => setGameFn(nextGame));
+		expect(
+			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
+		).toBe(true);
+		await act(async () => setGameFn(game));
+		expect(reads).toBe(2);
+		expect(
+			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
+		).toBe(true);
 		await act(async () => {
-			gate.resolve();
-			await gate.promise;
+			freshRead.resolve();
+			await freshRead.promise;
 		});
-		expect(caughtFn).not.toHaveBeenCalled();
-		expect(game.getFatalErrorFn()).toBeNull();
-		expect(nextGame.getFatalErrorFn()).toBeNull();
-		const picker = document.querySelector('[data-ui="GameSaveMenu"]');
-		if (retirement === "close") expect(picker).toBeNull();
-		else expect(picker?.querySelector("button")?.disabled).toBe(false);
+		expect(
+			document.querySelector<HTMLButtonElement>('[data-ui="GameSaveMenu"] button')?.disabled,
+		).toBe(true);
 	});
 
 	it("does not navigate after an in-flight save lookup outlives its menu owner", async () => {
