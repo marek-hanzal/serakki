@@ -274,3 +274,88 @@ it("surfaces a failed fresh read without losing the draft or retrying a write", 
 	expect(fixture.readFn().isDirtyFn()).toBe(true);
 	expect(writeFn).not.toHaveBeenCalled();
 });
+
+it("does not let a retired conflict dialog decide a newer request", async () => {
+	const fixture = await mountFn();
+	await fixture.renderFn({
+		dirty: true,
+		token: 2,
+	});
+	const writeFn = vi.fn(async () => true);
+	const props = {
+		source: {
+			token: 2,
+			value: 2,
+		},
+		readSourceFn: async () => ({
+			token: 2,
+			value: 2,
+		}),
+		writeFn,
+	};
+	let first: Promise<useEditorDraftSession.SaveResult<boolean>> | undefined;
+	await act(async () => {
+		first = fixture.readFn().saveWithConfirmationFn(props);
+	});
+	const previous = fixture.readFn().confirmation;
+	if (previous === undefined) throw new Error("Missing first conflict request.");
+	await act(async () => previous.cancelFn());
+	expect(await first).toEqual({
+		saved: false,
+	});
+	let second: Promise<useEditorDraftSession.SaveResult<boolean>> | undefined;
+	await act(async () => {
+		second = fixture.readFn().saveWithConfirmationFn(props);
+	});
+	const current = fixture.readFn().confirmation;
+	if (current === undefined) throw new Error("Missing successor conflict request.");
+	await act(async () => previous.saveFn());
+	expect(writeFn).not.toHaveBeenCalled();
+	expect(fixture.readFn().confirmation).toBe(current);
+	await act(async () => current.cancelFn());
+	expect(await second).toEqual({
+		saved: false,
+	});
+});
+
+it("does not reopen conflict admission when deletion arrives during a fresh read", async () => {
+	const fixture = await mountFn();
+	await fixture.renderFn({
+		dirty: true,
+		token: 2,
+	});
+	let resolveReadFn: ((source: { token: number; value: number }) => void) | undefined;
+	const freshRead = new Promise<{
+		token: number;
+		value: number;
+	}>((resolveFn) => {
+		resolveReadFn = resolveFn;
+	});
+	const writeFn = vi.fn(async () => true);
+	let saving: Promise<useEditorDraftSession.SaveResult<boolean>> | undefined;
+	await act(async () => {
+		saving = fixture.readFn().saveWithConfirmationFn({
+			source: {
+				token: 2,
+				value: 2,
+			},
+			readSourceFn: () => freshRead,
+			writeFn,
+		});
+	});
+	await fixture.renderFn({
+		missing: true,
+	});
+	await act(async () =>
+		resolveReadFn?.({
+			token: 2,
+			value: 2,
+		}),
+	);
+	expect(fixture.readFn().confirmation).toBeUndefined();
+	expect(writeFn).not.toHaveBeenCalled();
+	expect(await saving).toEqual({
+		saved: false,
+	});
+	expect(fixture.readFn().isDirtyFn()).toBe(true);
+});

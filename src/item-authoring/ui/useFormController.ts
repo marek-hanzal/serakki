@@ -11,7 +11,7 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { type FormValues } from "~/item-authoring/schema/FormSchema";
@@ -122,12 +122,39 @@ export const useFormController = ({
 	const missingRef = useRef(missing);
 	missingRef.current = missing;
 	const translator = useTranslator();
-	const formValues = useMemo<FormValues>(
+	const canonicalValues = useMemo<FormValues>(
 		() => readFormValuesFn(initialItem),
 		[
 			initialItem,
 		],
 	);
+	const identity = JSON.stringify([
+		project.projectId,
+		"item",
+		initialItem.uid,
+	]);
+	const [draftBaseline, setDraftBaselineFn] = useState<{
+		readonly identity: string;
+		readonly values: FormValues;
+	}>();
+	const formValues =
+		draftBaseline?.identity === identity ? draftBaseline.values : canonicalValues;
+	const formId = useMemo(
+		() =>
+			JSON.stringify([
+				identity,
+				formValues,
+			]),
+		[
+			identity,
+			formValues,
+		],
+	);
+	useLayoutEffect(() => {
+		setDraftBaselineFn(undefined);
+	}, [
+		identity,
+	]);
 	const schema = useMemo(
 		() =>
 			createFormSchema(
@@ -153,6 +180,7 @@ export const useFormController = ({
 		mode: "promise",
 	});
 	const form = useAppForm({
+		formId,
 		defaultValues: formValues,
 		validationLogic: revalidateLogic({
 			mode: "submit",
@@ -207,6 +235,35 @@ export const useFormController = ({
 			if (submission.notify) await onSavedFn?.(saved);
 		},
 	});
+	const currentFormRef = useRef<typeof form | undefined>(undefined);
+	useLayoutEffect(() => {
+		currentFormRef.current = form;
+		return () => {
+			if (currentFormRef.current === form) currentFormRef.current = undefined;
+		};
+	}, [
+		form,
+	]);
+	useLayoutEffect(() => {
+		// Native Form owns values. Pin only its original defaults while editing or submitting.
+		const subscription = form.store.subscribe((state) => {
+			if (currentFormRef.current !== form) return;
+			setDraftBaselineFn((current) => {
+				if (state.isDefaultValue && !state.isSubmitting) return undefined;
+				return current?.identity === identity
+					? current
+					: {
+							identity,
+							values: form.options.defaultValues ?? formValues,
+						};
+			});
+		});
+		return () => subscription.unsubscribe();
+	}, [
+		form,
+		identity,
+		formValues,
+	]);
 	// Published config changes invalidate project-relative errors even without a field edit.
 	useLayoutEffect(() => {
 		void form.validate("change");
@@ -281,33 +338,16 @@ export const useFormController = ({
 		enableIntervalFn,
 		form,
 	]);
-	const dirty = useStore(form.store, (state) => state.isDirty);
+	const dirty = useStore(form.store, (state) => !state.isDefaultValue);
 	const itemUid = useStore(form.store, (state) => state.values.uid);
 	const submitting = useStore(form.store, (state) => state.isSubmitting);
 	const session = useEditorDraftSession({
-		identity: JSON.stringify([
-			project.projectId,
-			"item",
-			initialItem.uid,
-		]),
+		identity,
 		token: project.revision,
 		dirty,
 		pending: submitting,
 		missing,
 	});
-	const adoptedSourceRef = useRef(formValues);
-	useLayoutEffect(() => {
-		if (session.retainDraft || adoptedSourceRef.current === formValues || missing) return;
-		// TanStack keeps touched defaults; pristine publication must adopt values and admission together.
-		adoptedSourceRef.current = formValues;
-		form.reset(formValues);
-	}, [
-		session.retainDraft,
-		formValues,
-		form,
-		missing,
-	]);
-
 	const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
 	const validationErrors = useStore(form.store, (state) => state.errorMap.onDynamic);
 	const readValidationMessageFn = useCallback(
@@ -324,15 +364,24 @@ export const useFormController = ({
 	});
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
-			if (missingRef.current || submitting || (!dirty && !isNew)) return false;
+			if (
+				currentFormRef.current !== form ||
+				missingRef.current ||
+				form.state.isSubmitting ||
+				(form.state.isDefaultValue && !isNew)
+			)
+				return false;
+			const isCurrentFn = session.captureFn();
 			const submission = {
-				isCurrentFn: session.captureFn(),
+				isCurrentFn: () => isCurrentFn() && currentFormRef.current === form,
 				notify,
 				succeeded: false,
 			};
 			await form.handleSubmit(submission);
-			if (!submission.isCurrentFn()) return false;
+			// An accepted save can replace the pristine Form; retired validation cannot admit its write.
+			if (!isCurrentFn()) return false;
 			if (submission.succeeded) return true;
+			if (currentFormRef.current !== form) return false;
 
 			const issue = readEditorFormIssuesFn({
 				errors: form.state.errorMap.onDynamic,
@@ -357,11 +406,9 @@ export const useFormController = ({
 			return false;
 		},
 		[
-			dirty,
 			form,
 			isNew,
 			onInvalidSectionFn,
-			submitting,
 			session.captureFn,
 		],
 	);
@@ -378,12 +425,13 @@ export const useFormController = ({
 		],
 	);
 	const discardFn = useCallback(() => {
+		if (currentFormRef.current !== form) return;
 		session.resetFn();
-		adoptedSourceRef.current = formValues;
-		form.reset(formValues);
+		form.reset(canonicalValues);
+		setDraftBaselineFn(undefined);
 	}, [
 		form,
-		formValues,
+		canonicalValues,
 		session.resetFn,
 	]);
 	useEditorUnsavedChangesRegistration({

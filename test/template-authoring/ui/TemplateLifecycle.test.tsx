@@ -19,6 +19,7 @@ import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { TemplateDetail } from "~/template-authoring/ui/TemplateDetail";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
+import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 const state = vi.hoisted(() => {
 	const project: {
@@ -230,7 +231,7 @@ let root: Root;
 let container: HTMLDivElement;
 let controller: ReturnType<typeof useTemplateFormController>;
 const savedFn = vi.fn();
-const Form = ({ value }: { value: TemplateSchema.Type }) => {
+const Form = ({ value }: { value?: TemplateSchema.Type }) => {
 	controller = useTemplateFormController({
 		template: value,
 		onSavedFn: savedFn,
@@ -509,6 +510,188 @@ describe("template draft and deletion settlement", () => {
 				}),
 			}),
 		);
+	});
+
+	it("keeps an accepted new template canonical while its saved navigation is pending", async () => {
+		state.project.current = projectFn(1, []);
+		await act(async () => root.render(<Form />));
+		await act(async () =>
+			controller.setValueFn((current) => ({
+				...current,
+				title: " New board ",
+				board: [
+					{
+						itemUid: "water",
+						x: 0,
+						y: 0,
+					},
+				],
+			})),
+		);
+		let resolveNavigationFn!: () => void;
+		savedFn.mockImplementation(
+			() =>
+				new Promise<void>((resolveFn) => {
+					resolveNavigationFn = resolveFn;
+				}),
+		);
+		state.save.mockImplementation(async (input) => {
+			if (!input.config.templates) throw new Error("Saved templates are missing.");
+			state.project.current = projectFn(2, input.config.templates);
+			root.render(<Form />);
+		});
+		let saving!: Promise<boolean>;
+		await act(async () => {
+			saving = controller.saveFn();
+		});
+		expect(savedFn).toHaveBeenCalledWith("template:new");
+		expect(controller.value).toEqual({
+			...state.project.current?.config.templates?.[0],
+			title: "New board",
+			board: [
+				{
+					itemUid: "water",
+					x: 0,
+					y: 0,
+				},
+			],
+		});
+		expect(controller.dirty).toBe(false);
+		expect(controller.saving).toBe(false);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(false);
+		await act(async () => resolveNavigationFn());
+		expect(await saving).toBe(true);
+	});
+
+	it("releases a reverted draft to the latest canonical template including its board", async () => {
+		await act(async () => root.render(<Form value={template} />));
+		await act(async () =>
+			controller.setValueFn((current) => ({
+				...current,
+				title: "Local title",
+			})),
+		);
+		const changed = {
+			...template,
+			title: "Remote title",
+			board: [
+				{
+					itemUid: "water",
+					x: 2,
+					y: 1,
+				},
+			],
+		};
+		state.project.current = projectFn(2, [
+			changed,
+		]);
+		await act(async () => root.render(<Form value={changed} />));
+		expect(controller.value.title).toBe("Local title");
+		await act(async () =>
+			controller.setValueFn((current) => ({
+				...current,
+				title: template.title,
+			})),
+		);
+		expect(controller.value).toEqual(changed);
+		expect(controller.dirty).toBe(false);
+		expect(state.unsaved.current?.isDirtyFn()).toBe(false);
+	});
+
+	it("retains the exact pristine save snapshot until a rejected write settles", async () => {
+		let rejectFn!: (cause: unknown) => void;
+		state.save.mockImplementation(
+			() =>
+				new Promise<void>((_resolveFn, reject) => {
+					rejectFn = reject;
+				}),
+		);
+		await act(async () => root.render(<Form value={template} />));
+		let saving!: Promise<boolean>;
+		await act(async () => {
+			saving = controller.saveFn();
+		});
+		const changed = {
+			...template,
+			title: "Remote title",
+			board: [],
+		};
+		state.project.current = projectFn(2, [
+			changed,
+		]);
+		await act(async () => root.render(<Form value={changed} />));
+		expect(controller.value).toEqual(template);
+		expect(controller.saving).toBe(true);
+		expect(controller.dirty).toBe(false);
+		await act(async () => {
+			rejectFn(
+				new ProjectOperationError({
+					reason: "invalid-config",
+					message: "Rejected before admission.",
+				}),
+			);
+			expect(await saving).toBe(false);
+		});
+		expect(controller.value).toEqual(changed);
+		expect(controller.saving).toBe(false);
+		expect(savedFn).not.toHaveBeenCalled();
+	});
+
+	it("keeps a same-turn first edit pinned to its source when a newer template is published", async () => {
+		await act(async () => root.render(<Form value={template} />));
+		const changed = {
+			...template,
+			title: "Remote title",
+			board: [],
+		};
+		await act(async () => {
+			controller.setValueFn((current) => ({
+				...current,
+				title: "Local title",
+			}));
+			controller.setValueFn((current) => ({
+				...current,
+				width: 4,
+			}));
+			state.project.current = projectFn(2, [
+				changed,
+			]);
+			root.render(<Form value={changed} />);
+		});
+		expect(controller.value).toEqual({
+			...template,
+			title: "Local title",
+			width: 4,
+		});
+		expect(controller.dirty).toBe(true);
+		expect(controller.confirmation).toBeUndefined();
+	});
+
+	it("admits one same-turn save and suppresses completion after the template session retires", async () => {
+		let resolveFn!: () => void;
+		state.save.mockImplementation(
+			() =>
+				new Promise<void>((resolve) => {
+					resolveFn = resolve;
+				}),
+		);
+		await act(async () => root.render(<Form value={template} />));
+		await act(async () =>
+			controller.setValueFn({
+				...template,
+				title: "Local title",
+			}),
+		);
+		let saving!: Promise<boolean>;
+		await act(async () => {
+			saving = controller.saveFn();
+			expect(await controller.saveFn()).toBe(false);
+		});
+		expect(state.save).toHaveBeenCalledTimes(1);
+		await act(async () => root.render(null));
+		await act(async () => resolveFn());
+		expect(await saving).toBe(false);
+		expect(savedFn).not.toHaveBeenCalled();
 	});
 
 	it("navigates after deletion settles even when canonical publication removes the template first", async () => {

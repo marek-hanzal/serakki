@@ -1,7 +1,19 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import {
+	useCallback,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+	useSyncExternalStore,
+} from "react";
 
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+
+interface ConflictRequest {
+	readonly resolveFn: (allow: boolean) => void;
+}
 
 export namespace useEditorDraftSession {
 	export interface Confirmation {
@@ -60,44 +72,76 @@ export const useEditorDraftSession = <Token>({
 	missing = false,
 }: useEditorDraftSession.Props<Token>): useEditorDraftSession.Output<Token> => {
 	const expectedTokenRef = useRef(token);
-	const latestTokenRef = useRef(token);
-	latestTokenRef.current = token;
+	const sourceRef = useRef({
+		token,
+		missing,
+	});
+	sourceRef.current = {
+		token,
+		missing,
+	};
 	const dirtyRef = useRef(dirty);
 	dirtyRef.current = dirty;
 	const [error, setErrorFn] = useState<unknown>();
 	const clearErrorFn = useCallback(() => setErrorFn(undefined), []);
-	const [confirmation, setConfirmationFn] = useState<useEditorDraftSession.Confirmation>();
-	const confirmationRef = useRef<
-		| {
-				readonly resolveFn: (allow: boolean) => void;
-		  }
-		| undefined
-	>(undefined);
+	const [confirmationOwner] = useState(() =>
+		AtomRef.make<ConflictRequest | undefined>(undefined),
+	);
+	const subscribeFn = useCallback(
+		(notifyFn: () => void) => confirmationOwner.subscribe(notifyFn),
+		[
+			confirmationOwner,
+		],
+	);
+	const readConfirmationFn = useCallback(
+		() => confirmationOwner.value,
+		[
+			confirmationOwner,
+		],
+	);
+	const request = useSyncExternalStore(subscribeFn, readConfirmationFn, readConfirmationFn);
 	const savePendingRef = useRef(false);
-	const decideFn = useCallback((allow: boolean) => {
-		const request = confirmationRef.current;
-		confirmationRef.current = undefined;
-		setConfirmationFn(undefined);
-		request?.resolveFn(allow);
-	}, []);
+	const decideFn = useCallback(
+		(expected: ConflictRequest | undefined, allow: boolean) => {
+			if (expected === undefined || confirmationOwner.value !== expected) return;
+			confirmationOwner.set(undefined);
+			expected.resolveFn(allow);
+		},
+		[
+			confirmationOwner,
+		],
+	);
+	const confirmation = useMemo<useEditorDraftSession.Confirmation | undefined>(
+		() =>
+			request === undefined
+				? undefined
+				: {
+						cancelFn: () => decideFn(request, false),
+						saveFn: () => decideFn(request, true),
+					},
+		[
+			request,
+			decideFn,
+		],
+	);
 	const generationRef = useRef(0);
 	const mountedRef = useRef(false);
 	useLayoutEffect(() => {
 		mountedRef.current = true;
-		setConfirmationFn(undefined);
 		setErrorFn(undefined);
-		expectedTokenRef.current = latestTokenRef.current;
+		expectedTokenRef.current = sourceRef.current.token;
 		return () => {
 			mountedRef.current = false;
 			generationRef.current += 1;
-			confirmationRef.current?.resolveFn(false);
-			confirmationRef.current = undefined;
+			decideFn(confirmationOwner.value, false);
 		};
 	}, [
 		identity,
+		decideFn,
+		confirmationOwner,
 	]);
 	useLayoutEffect(() => {
-		if (missing) decideFn(false);
+		if (missing) decideFn(confirmationOwner.value, false);
 		if (!dirty && !pending && !missing) expectedTokenRef.current = token;
 	}, [
 		dirty,
@@ -105,6 +149,7 @@ export const useEditorDraftSession = <Token>({
 		missing,
 		token,
 		decideFn,
+		confirmationOwner,
 	]);
 	const isDirtyFn = useCallback(() => dirtyRef.current, []);
 	const captureFn = useCallback(() => {
@@ -113,12 +158,13 @@ export const useEditorDraftSession = <Token>({
 	}, []);
 	const resetFn = useCallback(() => {
 		generationRef.current += 1;
-		decideFn(false);
+		decideFn(confirmationOwner.value, false);
 		setErrorFn(undefined);
 		dirtyRef.current = false;
-		expectedTokenRef.current = latestTokenRef.current;
+		expectedTokenRef.current = sourceRef.current.token;
 	}, [
 		decideFn,
+		confirmationOwner,
 	]);
 	const settleFn = useCallback((acceptedToken: Token) => {
 		dirtyRef.current = false;
@@ -138,7 +184,8 @@ export const useEditorDraftSession = <Token>({
 					saved: false,
 				};
 			const isCurrentFn = captureFn();
-			if (!isCurrentFn())
+			const canAdmitFn = () => isCurrentFn() && !sourceRef.current.missing;
+			if (!canAdmitFn())
 				return {
 					saved: false,
 				};
@@ -153,25 +200,21 @@ export const useEditorDraftSession = <Token>({
 				  }
 				| undefined;
 			try {
-				while (isCurrentFn()) {
+				while (canAdmitFn()) {
 					if (reread) {
 						source = await readSourceFn();
-						if (!isCurrentFn())
+						if (!canAdmitFn())
 							return {
 								saved: false,
 							};
 						if (rejected !== undefined && Object.is(source.token, rejected.token))
 							throw rejected.error;
 						const confirmed = await new Promise<boolean>((resolveFn) => {
-							confirmationRef.current = {
+							confirmationOwner.set({
 								resolveFn,
-							};
-							setConfirmationFn({
-								cancelFn: () => decideFn(false),
-								saveFn: () => decideFn(true),
 							});
 						});
-						if (!confirmed || !isCurrentFn())
+						if (!confirmed || !canAdmitFn())
 							return {
 								saved: false,
 							};
@@ -212,7 +255,7 @@ export const useEditorDraftSession = <Token>({
 		},
 		[
 			captureFn,
-			decideFn,
+			confirmationOwner,
 		],
 	);
 	return {

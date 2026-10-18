@@ -448,24 +448,28 @@ describe("item section form session", () => {
 	it("saves multiline keyword edits and clears them without changing Description", async () => {
 		state.saveItem.mockImplementation(async ({ item: saved }) => {
 			state.persisted = saved;
+			setFixtureItem(saved);
 			return saved;
 		});
 		const { container, renderSection } = await render(<IdentitySection />);
-		const keywords = container.querySelector<HTMLTextAreaElement>('textarea[name="keywords"]');
-		if (keywords === null) throw new Error("Missing Keywords field");
+		const keywordsFn = () => {
+			const input = container.querySelector<HTMLTextAreaElement>('textarea[name="keywords"]');
+			if (input === null) throw new Error("Missing Keywords field");
+			return input;
+		};
 		const saveButton = [
 			...container.querySelectorAll("button"),
 		].find((button) => button.textContent === "Save");
 		if (saveButton === undefined) throw new Error("Missing Save action");
-		await changeTextArea(keywords, "  currency\ncoins money  ");
+		await changeTextArea(keywordsFn(), "  currency\ncoins money  ");
 		await act(async () => saveButton.click());
 		expect(state.saveItem.mock.lastCall?.[0].item).toMatchObject({
 			keywords: "currency\ncoins money",
 			description: item.description,
 		});
 		await renderSection(<IdentitySection />);
-		expect(keywords.value).toBe("currency\ncoins money");
-		await changeTextArea(keywords, "   ");
+		expect(keywordsFn().value).toBe("currency\ncoins money");
+		await changeTextArea(keywordsFn(), "   ");
 		await act(async () => saveButton.click());
 		expect(state.saveItem.mock.lastCall?.[0].item).not.toHaveProperty("keywords");
 		expect(state.saveItem.mock.lastCall?.[0].item.description).toBe(item.description);
@@ -774,12 +778,13 @@ describe("item section form session", () => {
 				effect,
 			},
 		};
+		const { container, renderSection } = await render(<ArtworkSection />);
 		state.saveItem.mockImplementation(async ({ item: saved }) => {
 			state.persisted = saved;
 			setFixtureItem(saved);
+			await renderSection(<ArtworkSection />);
 			return saved;
 		});
-		const { container, renderSection } = await render(<ArtworkSection />);
 		const inputFn = (name: string) => {
 			const input = container.querySelector<HTMLInputElement>(`input[name="${name}"]`);
 			if (input === null) throw new Error(`Missing effect input ${name}.`);
@@ -799,6 +804,7 @@ describe("item section form session", () => {
 			effect,
 		});
 		await renderSection(<ArtworkSection />);
+		expect(inputFn("artwork.scale").value).toBe("0.7");
 		await changeInput(inputFn("artwork.effect.color"), "#66CCFF");
 		await changeInput(inputFn("artwork.effect.intensity"), "0.4");
 		await changeInput(inputFn("artwork.effect.offsetX"), "-12.5");
@@ -806,6 +812,7 @@ describe("item section form session", () => {
 		await act(async () => {
 			await state.unsavedSession?.saveFn();
 		});
+		expect(state.saveItem.mock.lastCall?.[0].item.artwork.scale).toBe(0.7);
 		expect(state.saveItem.mock.lastCall?.[0].item.artwork.effect).toEqual({
 			...effect,
 			color: "#66CCFF",
@@ -821,6 +828,7 @@ describe("item section form session", () => {
 			await state.unsavedSession?.saveFn();
 		});
 		expect(state.saveItem.mock.lastCall?.[0].item.artwork).not.toHaveProperty("effect");
+		await renderSection(<ArtworkSection />);
 		expect(inputFn("artwork.scale").value).toBe("0.7");
 	});
 
@@ -1632,22 +1640,25 @@ describe("item section form session", () => {
 				...item,
 				title: "First MCP title",
 			});
-			const title = container.querySelector<HTMLInputElement>('input[name="title"]');
-			if (title === null) throw new Error("Missing item title input.");
-			expect(title.value).toBe("First MCP title");
-			if (interaction === "edited") await changeInput(title, "Local title");
+			const titleFn = () => {
+				const input = container.querySelector<HTMLInputElement>('input[name="title"]');
+				if (input === null) throw new Error("Missing item title input.");
+				return input;
+			};
+			expect(titleFn().value).toBe("First MCP title");
+			if (interaction === "edited") await changeInput(titleFn(), "Local title");
 			else
 				await act(async () => {
-					title.focus();
-					title.blur();
+					titleFn().focus();
+					titleFn().blur();
 				});
 			await publishItem({
 				...item,
 				description: "Second MCP description",
 			});
 			if (interaction === "blurred") {
-				expect(title.value).toBe(item.title);
-				await changeInput(title, "Local title");
+				expect(titleFn().value).toBe(item.title);
+				await changeInput(titleFn(), "Local title");
 			}
 			state.saveItem.mockImplementation(async ({ expectedRevision, item: candidate }) => {
 				if (expectedRevision !== project.revision) throw new Error("Stale draft");
@@ -1680,9 +1691,9 @@ describe("item section form session", () => {
 						}),
 					}),
 				);
-			expect(title.value).toBe("Local title");
+			expect(titleFn().value).toBe("Local title");
 			await act(async () => state.unsavedSession?.discardFn());
-			await changeInput(title, "Saved title");
+			await changeInput(titleFn(), "Saved title");
 			await act(async () => {
 				await state.unsavedSession?.saveFn();
 			});
@@ -1694,7 +1705,7 @@ describe("item section form session", () => {
 					}),
 				}),
 			);
-			await changeInput(title, "Saved again");
+			await changeInput(titleFn(), "Saved again");
 			await act(async () => {
 				await state.unsavedSession?.saveFn();
 			});

@@ -14,6 +14,8 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import type { OptionalCapability } from "~/item-authoring/type/Section";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
@@ -25,7 +27,7 @@ import {
 
 export const projectAtom = EditorProjectAtom("form-validation");
 
-export const createFixture = async () => {
+export const createFixture = async (enableCapability?: OptionalCapability) => {
 	const item = ItemSchema.parse({
 		...editorTestConfig.items.water,
 		lines: [
@@ -106,8 +108,10 @@ export const createFixture = async () => {
 	let changeTitleFn: ((value: string) => void) | undefined;
 	const onInvalidSectionFn = vi.fn();
 	const Probe = () => {
+		const canonical = useEditorProject();
 		controller = useFormController({
-			initialItem: item,
+			enableCapability,
+			initialItem: canonical.config.itemById.get(item.uid) ?? item,
 			isNew: false,
 			onInvalidSectionFn,
 		});
@@ -155,13 +159,14 @@ export const createFixture = async () => {
 			if (changeTitleFn === undefined) throw new Error("Title field did not register.");
 			await act(async () => changeTitleFn?.(value));
 		},
-		publishFn: async (next: ProjectPayloadSchema.Type) => {
+		publishFn: async (next: ProjectPayloadSchema.Type, beforePublishFn?: () => void) => {
 			project = next;
-			await act(async () =>
+			await act(async () => {
+				beforePublishFn?.();
 				RendererAtomRegistry.set(projectAtom, {
 					project,
-				}),
-			);
+				});
+			});
 		},
 		disposeFn: async () => {
 			await act(async () => root.unmount());

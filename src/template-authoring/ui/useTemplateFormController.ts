@@ -5,7 +5,7 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readTemplateCommandFailureFn } from "~/template-authoring/fn/readTemplateCommandFailureFn";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import { useCallback, useLayoutEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useState, type Dispatch, type SetStateAction } from "react";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -60,15 +60,44 @@ export const useTemplateFormController = ({
 			board: [],
 		},
 	}));
-	const [value, setValueFn] = useState<TemplateSchema.Type>(initial.value);
-	const [savedValue, setSavedValueFn] = useState(initial.value);
+	const canonical =
+		project.config.templates?.find((entry) => entry.uid === initial.value.uid) ??
+		template ??
+		initial.value;
+	const [draft, setDraftFn] = useState<{
+		readonly source: TemplateSchema.Type;
+		readonly value: TemplateSchema.Type;
+	}>();
 	const [error, setErrorFn] = useState<string>();
 	const [failure, setFailureFn] = useState<Cause.Cause<unknown>>();
 	const [attemptedSave, setAttemptedSaveFn] = useState(false);
 	const [touchedFields, setTouchedFieldsFn] = useState<ReadonlySet<string>>(() => new Set());
-	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<"save">();
+	const { active, claimFn, releaseFn, readActiveFn } = useExclusiveAction<{
+		readonly value: TemplateSchema.Type;
+	}>();
 	const saving = active !== null;
-	const dirty = JSON.stringify(value) !== JSON.stringify(savedValue);
+	// Only a draft or admitted write retains fields; pristine forms project canonical source directly.
+	const value = draft?.value ?? active?.value ?? canonical;
+	const dirty = draft !== undefined;
+	const setValueFn = useCallback<Dispatch<SetStateAction<TemplateSchema.Type>>>(
+		(next) => {
+			if (readActiveFn() !== null) return;
+			setDraftFn((current) => {
+				const source = current?.source ?? canonical;
+				const value = typeof next === "function" ? next(current?.value ?? canonical) : next;
+				return JSON.stringify(value) === JSON.stringify(source)
+					? undefined
+					: {
+							source,
+							value,
+						};
+			});
+		},
+		[
+			canonical,
+			readActiveFn,
+		],
+	);
 	const missing =
 		!initial.isNew &&
 		!project.config.templates?.some((entry) => entry.uid === initial.value.uid);
@@ -90,18 +119,12 @@ export const useTemplateFormController = ({
 	}, []);
 	const discardFn = useCallback(() => {
 		session.resetFn();
-		const canonical =
-			project.config.templates?.find((entry) => entry.uid === value.uid) ?? savedValue;
-		setValueFn(canonical);
-		setSavedValueFn(canonical);
+		setDraftFn(undefined);
 		setErrorFn(undefined);
 		setAttemptedSaveFn(false);
 		setTouchedFieldsFn(new Set());
 	}, [
 		session.resetFn,
-		project.config.templates,
-		value.uid,
-		savedValue,
 	]);
 	const saveDraftFn = useCallback(async () => {
 		if (readActiveFn() !== null) return false;
@@ -112,7 +135,10 @@ export const useTemplateFormController = ({
 			return false;
 		}
 		const isCurrentFn = session.captureFn();
-		if (!claimFn("save")) return false;
+		const action = {
+			value,
+		};
+		if (!claimFn(action)) return false;
 		setErrorFn(undefined);
 		try {
 			if (missing)
@@ -186,8 +212,7 @@ export const useTemplateFormController = ({
 			if (!isCurrentFn()) return false;
 			// Navigation reads the unsaved owner before React necessarily commits these state updates.
 			session.settleFn(session.expectedTokenRef.current);
-			setValueFn(parsed.data);
-			setSavedValueFn(parsed.data);
+			setDraftFn(undefined);
 			setAttemptedSaveFn(false);
 			setTouchedFieldsFn(new Set());
 			return true;
@@ -202,7 +227,7 @@ export const useTemplateFormController = ({
 			}
 			return false;
 		} finally {
-			releaseFn("save");
+			releaseFn(action);
 		}
 	}, [
 		missing,
@@ -217,28 +242,17 @@ export const useTemplateFormController = ({
 		releaseFn,
 		readActiveFn,
 	]);
-	useLayoutEffect(() => {
-		if (session.retainDraft || missing) return;
-		if (template !== undefined && JSON.stringify(template) !== JSON.stringify(savedValue)) {
-			setValueFn(template);
-			setSavedValueFn(template);
-		}
-	}, [
-		session.retainDraft,
-		missing,
-		project.revision,
-		template,
-		savedValue,
-	]);
 
 	const saveFn = useCallback(async () => {
+		const isCurrentFn = session.captureFn();
 		const saved = await saveDraftFn();
-		if (saved) await onSavedFn(value.uid);
+		if (saved && isCurrentFn()) await onSavedFn(value.uid);
 		return saved;
 	}, [
 		saveDraftFn,
 		onSavedFn,
 		value.uid,
+		session.captureFn,
 	]);
 	useEditorUnsavedChangesRegistration({
 		id: `template:${project.projectId}:${value.uid}`,
