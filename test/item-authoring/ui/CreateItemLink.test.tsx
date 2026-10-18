@@ -1,106 +1,55 @@
 // @vitest-environment jsdom
 
-import { HotkeysProvider } from "@tanstack/react-hotkeys";
-import {
-	createMemoryHistory,
-	createRootRoute,
-	createRoute,
-	createRouter,
-	RouterProvider,
-} from "@tanstack/react-router";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { expect, it } from "vitest";
+import { afterEach, expect, it } from "vitest";
+import { createFixtureFn } from "./CreateItemLink.test/fixture";
 
-import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
-
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+let fixture: Awaited<ReturnType<typeof createFixtureFn>> | undefined;
+afterEach(async () => {
+	await fixture?.closeFn();
+	fixture = undefined;
+});
 
 it.each([
 	"c",
 	"n",
-])("opens the seeded item form with %s while leaving typing alone", async (shortcut) => {
-	const rootRoute = createRootRoute();
-	const studio = createRoute({
-		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId",
+])("opens the current Item seed with %s while leaving typing alone", async (key) => {
+	const initialPath = `/desktop/studio/create-a/${key === "n" ? "editor/items/list" : "artwork/art-a/detail/overview"}`;
+	fixture = await createFixtureFn({
+		initialPath,
 	});
-	const source = createRoute({
-		getParentRoute: () => studio,
-		path: "artwork",
-		component: () => (
-			<CreateItemLink
-				projectId="project-id"
-				defaultTitle="Faith"
-				resourceUid="artwork-uid"
-				shortcut={shortcut}
-			>
-				Create item
-			</CreateItemLink>
-		),
-	});
-	const form = createRoute({
-		getParentRoute: () => studio,
-		path: "editor/items/$itemUid/form/$sectionId",
-		component: () => <div>Item form</div>,
-	});
-	const router = createRouter({
-		routeTree: rootRoute.addChildren([
-			studio.addChildren([
-				source,
-				form,
-			]),
-		]),
-		history: createMemoryHistory({
-			initialEntries: [
-				"/desktop/studio/project-id/artwork",
-			],
-		}),
-		defaultPendingMs: 60000,
-	});
-	await router.load();
-	const host = document.createElement("div");
+	const f = fixture;
 	const input = document.createElement("input");
-	document.body.append(host, input);
-	const root = createRoot(host);
-	try {
-		await act(async () =>
-			root.render(
-				<HotkeysProvider>
-					<RouterProvider router={router} />
-				</HotkeysProvider>,
-			),
-		);
-		await act(async () =>
-			input.dispatchEvent(
+	document.body.append(input);
+	const pressFn = (target: EventTarget) =>
+		act(async () => {
+			target.dispatchEvent(
 				new KeyboardEvent("keydown", {
-					key: shortcut,
+					key,
 					bubbles: true,
 					cancelable: true,
 				}),
-			),
-		);
-		expect(router.state.location.pathname).toBe("/desktop/studio/project-id/artwork");
-		await act(async () =>
-			document.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: shortcut,
-					bubbles: true,
-					cancelable: true,
-				}),
-			),
-		);
-		expect(router.state.location.pathname).toMatch(
-			/^\/desktop\/studio\/project-id\/editor\/items\/[^/]+\/form\/identity$/,
-		);
-		expect(router.state.location.search).toEqual({
-			create: true,
-			defaultTitle: "Faith",
-			resourceUid: "artwork-uid",
+			);
 		});
+	try {
+		await pressFn(input);
+		expect(f.router.state.location.pathname).toBe(initialPath);
+		await pressFn(document);
+		expect(f.router.state.location.pathname).toMatch(
+			/^\/desktop\/studio\/create-a\/editor\/items\/[^/]+\/form\/identity$/,
+		);
+		expect(f.router.state.location.search).toEqual(
+			key === "n"
+				? {
+						create: true,
+					}
+				: {
+						create: true,
+						defaultTitle: "art-a",
+						resourceUid: "art-a",
+					},
+		);
 	} finally {
-		await act(async () => root.unmount());
-		host.remove();
 		input.remove();
 	}
 });
