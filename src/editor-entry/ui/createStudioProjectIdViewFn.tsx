@@ -1,5 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
 import { EditorGraphProvider } from "~/graph/ui/EditorGraphProvider";
 import { Tx } from "~/translation/ui/Tx";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
@@ -20,26 +21,51 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 		const useEditorRecoveryNavigation = () => {
 			const navigation = useEditorHostNavigation();
 			const { projectId } = getRouteApi(routeId).useParams();
-			const lifetimeRef = useRef<AbortController | undefined>(undefined);
-			useLayoutEffect(() => {
-				const lifetime = new AbortController();
-				lifetimeRef.current = lifetime;
-				return () => lifetime.abort();
+			const owner = useMemo(() => {
+				const pending = AtomRef.make(false);
+				return {
+					pending,
+					signal: AbortSignal.abort(),
+					readPendingFn: () => pending.value,
+					subscribePendingFn: (notifyFn: () => void) => pending.subscribe(notifyFn),
+				};
 			}, [
 				projectId,
 				navigation,
 			]);
-			return () => {
-				const signal = lifetimeRef.current?.signal;
-				if (signal === undefined || signal.aborted) return;
-				void navigation.leaveFn("back", signal).catch((cause) => {
+			// A failed entry still owns Back admission; retirement revokes only its host waiter.
+			useLayoutEffect(() => {
+				const lifetime = new AbortController();
+				owner.signal = lifetime.signal;
+				return () => lifetime.abort();
+			}, [
+				owner,
+			]);
+			const pending = useSyncExternalStore(
+				owner.subscribePendingFn,
+				owner.readPendingFn,
+				owner.readPendingFn,
+			);
+			const backFn = async () => {
+				const signal = owner.signal;
+				if (signal.aborted || owner.pending.value) return;
+				owner.pending.set(true);
+				try {
+					await navigation.leaveFn("back", signal);
+				} catch (cause) {
 					if (!signal.aborted)
 						console.error("Editor recovery could not return to its host.", cause);
-				});
+				} finally {
+					if (!signal.aborted) owner.pending.set(false);
+				}
+			};
+			return {
+				backFn,
+				pending,
 			};
 		};
 		const EditorProjectErrorPage = ({ error }: { readonly error: unknown }) => {
-			const backFn = useEditorRecoveryNavigation();
+			const navigation = useEditorRecoveryNavigation();
 			return (
 				<main
 					className="grid h-full place-items-center bg-canvas p-[var(--ak-viewport-padding)] text-foreground"
@@ -55,7 +81,9 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 						<div className="mt-6 flex flex-wrap gap-3">
 							<Button
 								data-action="go back"
-								onClick={backFn}
+								disabled={navigation.pending}
+								cursorIntent={navigation.pending ? "progress" : undefined}
+								onClick={navigation.backFn}
 							>
 								<Tx label="Back" />
 							</Button>
