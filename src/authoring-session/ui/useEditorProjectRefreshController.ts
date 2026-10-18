@@ -3,7 +3,8 @@ import { Effect, Option } from "effect";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { use, useLayoutEffect, useMemo } from "react";
 import { useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 
@@ -47,6 +48,7 @@ export const useEditorProjectRefreshController = ({
 	blocked,
 	projectId,
 }: useEditorProjectRefreshController.Props): useEditorProjectRefreshController.Output => {
+	const registry = use(RegistryContext);
 	const studioEntry = useStudioEntry();
 
 	const refreshProjectFx = Option.getOrUndefined(
@@ -62,13 +64,34 @@ export const useEditorProjectRefreshController = ({
 	const pending = result.waiting;
 	const disabled = blocked || pending || refreshProjectFx === undefined;
 	const error = RendererRuntime.runSync(readSettledAsyncResultErrorFx(result));
+	// Retire admission and UI handoff together; accepted replacement keeps its own settlement.
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			projectId,
+			blocked,
+			registry,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	const refreshFn = () => {
-		if (disabled) return;
+		if (!owner.active || disabled || registry.get(commandAtom).waiting) return;
 		void runFn({
 			isNavigationPendingFn: () => router.state.status === "pending",
 		})
 			.then((fresh) => {
-				if (fresh.projectId === projectId) return;
+				if (!owner.active || fresh.projectId === projectId) return;
 				if (
 					!router.state.matches.some(
 						(match) =>
