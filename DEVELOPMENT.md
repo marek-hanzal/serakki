@@ -130,6 +130,19 @@ the root between desktop and CLI. Empty values fail. Existing data is not moved.
 Hard reset clears the selected root. This setting leaves Chromium storage and
 Electron's single-instance admission unchanged.
 
+For native MCP cancellation checks, use the pinned SDK client and pass an
+`AbortSignal` to `callTool`, or abort the active HTTP Fetch exchange. A separate
+legacy `notifications/cancelled` POST cannot cancel another stateless exchange.
+In `diagnostics/support.jsonl`, correlate the same `requestId`: cancellation
+requested by the backend is distinct from a later renderer response confirming
+settlement. A retained draft dialog alone does not prove that execution is still
+admitted; resolve it afterward and verify that the cancelled command never runs.
+
+`argc test test/electron/startLocalStartServerFx.mcpCancellation.test.ts` covers
+the native listener, packaged Fetch capability and scoped MCP callbacks. Its
+small test entry delegates directly to the public MCP handler; verify compiled
+Start/Nitro separately in the current macOS Preview when changing that boundary.
+
 ## Project selection and previews
 
 Application builds, `dev` and `check` select their immutable mode with
