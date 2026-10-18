@@ -32,6 +32,14 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
+// This fixture owns draft publication; live Shell navigation has its own routed regression suite.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: false,
+		canNavigateFn: () => false,
+	}),
+}));
+
 export const template: TemplateSchema.Type = {
 	uid: "template",
 	title: "Template",

@@ -1,8 +1,10 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useLayoutEffect, useMemo, type ReactNode } from "react";
+import { match } from "ts-pattern";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
@@ -30,7 +32,29 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 
 	const { actions, projectId, destination } = props;
 	const translator = useTranslator();
-	const navigateFn = useNavigate();
+	const router = useRouter();
+	const shellNavigation = useEditorShellNavigation();
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			projectId,
+			props.templateUid,
+			destination,
+			shellNavigation.enabled,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	const options = [
 		{
 			value: "general",
@@ -71,9 +95,36 @@ export const TemplateSectionBar = (props: TemplateSectionBarProps) => {
 					},
 				};
 	useSectionShortcuts({
+		enabled: shellNavigation.enabled,
 		options,
 		onSelectFn: (option) => {
-			void navigateFn({
+			if (!owner.active || !shellNavigation.enabled || !shellNavigation.canNavigateFn())
+				return;
+			const routeId = resolvePath(
+				studioEntry,
+				match(destination)
+					.with("new", () => "./templates/new" as const)
+					.with("form", () => "./templates/$templateUid/form" as const)
+					.with("detail", () => "./templates/$templateUid/detail/$sectionId" as const)
+					.exhaustive(),
+				"preserve",
+			);
+			// Form/New retain the draft across sections; a waiting identity or mode replacement retires it.
+			if (
+				!router
+					.matchRoutes(router.state.location)
+					.some(
+						(match) =>
+							match.routeId === routeId &&
+							"projectId" in match.params &&
+							match.params.projectId === projectId &&
+							(destination === "new" ||
+								("templateUid" in match.params &&
+									match.params.templateUid === props.templateUid)),
+					)
+			)
+				return;
+			void router.navigate({
 				from: studioEntry,
 				to: navigation.to,
 				params: {
