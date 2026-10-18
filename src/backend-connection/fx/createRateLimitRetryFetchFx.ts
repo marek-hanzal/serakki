@@ -1,13 +1,5 @@
 import { Clock, Duration, Effect, Schedule } from "effect";
-
-const readRetryAfterMsFn = (header: string | null, now: number): number | undefined => {
-	if (header === null) return undefined;
-	const value = header.trim();
-	if (/^\d+$/.test(value)) return Number(value) * 1_000;
-	// Date.parse also accepts bare numbers, which are not HTTP dates or delay-seconds.
-	const date = /[a-z]/i.test(value) ? Date.parse(value) : Number.NaN;
-	return Number.isFinite(date) ? Math.max(0, date - now) : undefined;
-};
+import { readRetryAfterFn } from "../fn/readRetryAfterFn";
 
 /** Only callers that own a replayable read or signing request may use this fetch adapter. */
 export const createRateLimitRetryFetchFx = Effect.fn("createRateLimitRetryFetchFx")(function* (
@@ -57,7 +49,7 @@ export const createRateLimitRetryFetchFx = Effect.fn("createRateLimitRetryFetchF
 								if (!(cause instanceof Response)) return yield* Effect.fail(cause);
 								const delay = Math.max(
 									Duration.toMillis(duration),
-									readRetryAfterMsFn(cause.headers.get("Retry-After"), now) ?? 0,
+									readRetryAfterFn(cause.headers.get("Retry-After"), now) ?? 0,
 								);
 								// A long provider cooldown stays a rejection; never retry before it expires.
 								if (now + delay > until) return yield* Effect.fail(cause);
