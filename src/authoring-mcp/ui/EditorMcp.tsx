@@ -4,7 +4,8 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorMcp as EditorMcpCapability } from "~/authoring-mcp/service/EditorMcp";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { useNavigate } from "@tanstack/react-router";
+import { resolvePath, useRouter } from "@tanstack/react-router";
+import { useLayoutEffect, useMemo } from "react";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -16,6 +17,7 @@ import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useCopyButtonController } from "~/ui/ui/useCopyButtonController";
 import { Mx } from "~/translation/ui/Mx";
@@ -34,11 +36,46 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 
 	const translator = useTranslator();
 	const project = useEditorProject();
-	const navigateFn = useNavigate();
+	const router = useRouter();
+	const navigation = useEditorShellNavigation();
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			project.projectId,
+			navigation.enabled,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	useSectionShortcuts({
+		enabled: navigation.enabled,
 		options: EditorMcpSections,
 		onSelectFn: (candidate) => {
-			void navigateFn({
+			if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return;
+			const routeId = resolvePath(studioEntry, "./mcp/$sectionId", "preserve");
+			// A waiting project replacement or departure retires MCP navigation before React cleanup.
+			if (
+				!router
+					.matchRoutes(router.state.location)
+					.some(
+						(match) =>
+							match.routeId === routeId &&
+							"projectId" in match.params &&
+							match.params.projectId === project.projectId,
+					)
+			)
+				return;
+			void router.navigate({
 				from: studioEntry,
 				to: "./mcp/$sectionId",
 				params: {
