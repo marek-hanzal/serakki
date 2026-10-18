@@ -74,7 +74,9 @@ import { Route as MyDashboardCatalogRouteImport } from "./@routes/my/dashboard.c
 import { Route as MyDashboardGamesRouteImport } from "./@routes/my/dashboard.games"
 import { Route as MyGameIndexRouteImport } from "./@routes/my/game/index"
 import { Route as MyGamePackageIdRouteImport } from "./@routes/my/game/$packageId"
+import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
+import { Route as MyStudioHomeRouteImport } from "./@routes/my/studio/home"
 import { Route as ApiArtworksIdPreviewRouteImport } from "./@routes/api/artworks/$id/preview"
 import { Route as ApiAuthMagicLinkVerifyRouteImport } from "./@routes/api/auth/magic-link/verify"
 import { Route as ApiBoardScreenshotsImageRouteImport } from "./@routes/api/board/screenshots/$image"
@@ -608,9 +610,19 @@ const MyGamePackageIdRoute = MyGamePackageIdRouteImport.update({
   path: "/$packageId",
   getParentRoute: () => MyGameRoute,
 } as any)
+const MyStudioIndexRoute = MyStudioIndexRouteImport.update({
+  id: "/",
+  path: "/",
+  getParentRoute: () => MyStudioRoute,
+} as any)
 const MyStudioProjectIdRoute = MyStudioProjectIdRouteImport.update({
   id: "/$projectId",
   path: "/$projectId",
+  getParentRoute: () => MyStudioRoute,
+} as any)
+const MyStudioHomeRoute = MyStudioHomeRouteImport.update({
+  id: "/home",
+  path: "/home",
   getParentRoute: () => MyStudioRoute,
 } as any)
 const ApiArtworksIdPreviewRoute = ApiArtworksIdPreviewRouteImport.update({
@@ -1901,9 +1913,11 @@ export interface FileRoutesByFullPath {
   "/my/dashboard/games": typeof MyDashboardGamesRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
+  "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
   "/my/dashboard/": typeof MyDashboardIndexRoute
   "/my/game/": typeof MyGameIndexRoute
+  "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
@@ -2130,7 +2144,6 @@ export interface FileRoutesByTo {
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/link-expired": typeof LoginLinkExpiredRoute
   "/login/unavailable": typeof LoginUnavailableRoute
-  "/my/studio": typeof MyStudioRouteWithChildren
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
   "/register/exists": typeof RegisterExistsRoute
@@ -2159,9 +2172,11 @@ export interface FileRoutesByTo {
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/dashboard/games": typeof MyDashboardGamesRoute
+  "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio": typeof DesktopStudioIndexRoute
   "/my/dashboard": typeof MyDashboardIndexRoute
   "/my/game": typeof MyGameIndexRoute
+  "/my/studio": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
@@ -2390,9 +2405,11 @@ export interface FileRoutesById {
   "/my/dashboard/games": typeof MyDashboardGamesRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
+  "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
   "/my/dashboard/": typeof MyDashboardIndexRoute
   "/my/game/": typeof MyGameIndexRoute
+  "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
   "/api/auth/magic-link/verify": typeof ApiAuthMagicLinkVerifyRoute
   "/api/board/screenshots/$image": typeof ApiBoardScreenshotsImageRoute
@@ -2664,9 +2681,11 @@ export interface FileRouteTypes {
     | "/my/dashboard/games"
     | "/my/game/$packageId"
     | "/my/studio/$projectId"
+    | "/my/studio/home"
     | "/desktop/studio/"
     | "/my/dashboard/"
     | "/my/game/"
+    | "/my/studio/"
     | "/api/artworks/$id/preview"
     | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
@@ -2893,7 +2912,6 @@ export interface FileRouteTypes {
     | "/login/check-email"
     | "/login/link-expired"
     | "/login/unavailable"
-    | "/my/studio"
     | "/my/welcome"
     | "/register/check-email"
     | "/register/exists"
@@ -2922,9 +2940,11 @@ export interface FileRouteTypes {
     | "/desktop/game/$packageId"
     | "/my/dashboard/catalog"
     | "/my/dashboard/games"
+    | "/my/studio/home"
     | "/desktop/studio"
     | "/my/dashboard"
     | "/my/game"
+    | "/my/studio"
     | "/api/artworks/$id/preview"
     | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
@@ -3152,9 +3172,11 @@ export interface FileRouteTypes {
     | "/my/dashboard/games"
     | "/my/game/$packageId"
     | "/my/studio/$projectId"
+    | "/my/studio/home"
     | "/desktop/studio/"
     | "/my/dashboard/"
     | "/my/game/"
+    | "/my/studio/"
     | "/api/artworks/$id/preview"
     | "/api/auth/magic-link/verify"
     | "/api/board/screenshots/$image"
@@ -3850,11 +3872,25 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyGamePackageIdRouteImport
       parentRoute: typeof MyGameRoute
     }
+    "/my/studio/": {
+      id: "/my/studio/"
+      path: "/"
+      fullPath: "/my/studio/"
+      preLoaderRoute: typeof MyStudioIndexRouteImport
+      parentRoute: typeof MyStudioRoute
+    }
     "/my/studio/$projectId": {
       id: "/my/studio/$projectId"
       path: "/$projectId"
       fullPath: "/my/studio/$projectId"
       preLoaderRoute: typeof MyStudioProjectIdRouteImport
+      parentRoute: typeof MyStudioRoute
+    }
+    "/my/studio/home": {
+      id: "/my/studio/home"
+      path: "/home"
+      fullPath: "/my/studio/home"
+      preLoaderRoute: typeof MyStudioHomeRouteImport
       parentRoute: typeof MyStudioRoute
     }
     "/api/artworks/$id/preview": {
@@ -6810,10 +6846,14 @@ const MyStudioProjectIdRouteWithChildren =
 
 interface MyStudioRouteChildren {
   MyStudioProjectIdRoute: typeof MyStudioProjectIdRouteWithChildren
+  MyStudioHomeRoute: typeof MyStudioHomeRoute
+  MyStudioIndexRoute: typeof MyStudioIndexRoute
 }
 
 const MyStudioRouteChildren: MyStudioRouteChildren = {
   MyStudioProjectIdRoute: MyStudioProjectIdRouteWithChildren,
+  MyStudioHomeRoute: MyStudioHomeRoute,
+  MyStudioIndexRoute: MyStudioIndexRoute,
 }
 
 const MyStudioRouteWithChildren = MyStudioRoute._addFileChildren(

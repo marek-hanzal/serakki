@@ -1,6 +1,9 @@
 import { createLazyRoute } from "@tanstack/react-router";
+import { Effect } from "effect";
 import { createStudioProjectRoute } from "~/editor-entry/ui/StudioProjectRoute";
-export const Route = createStudioProjectRoute("/my/studio/$projectId").lazy(async () => {
+export const Route = createStudioProjectRoute("/my/studio/$projectId", (context) =>
+	Effect.flatMap(context.cloudActivationFx, ({ cloudPreferencesFx }) => cloudPreferencesFx),
+).lazy(async () => {
 	const { createStudioProjectIdViewFn } = await import(
 		"~/editor-entry/ui/createStudioProjectIdViewFn"
 	);

@@ -13,16 +13,21 @@ Dashboard, Game and Studio share that identity during same-document navigation.
 Retirement interrupts pending requests and discards their late results.
 
 Hub admission publishes the document lifecycle without reading private sound or
-cheat preferences. Game and Studio await one lazy, document-owned preference
-bootstrap before their routes load or mount. Navigation interrupts only the
+cheat preferences. Game and opened Studio projects await one lazy, document-owned preference
+bootstrap before their routes load or mount. The Studio project list does not start it. Navigation interrupts only the
 waiter; the shared read settles for later product entries and retires with the
 document.
 
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
-`/my/dashboard`, `/my/dashboard/games` and `/my/dashboard/catalog`; its account
-rail owns sign-out. Cloud Game and Studio retain their own settlement and guarded
-return navigation rather than mounting the dashboard rail around their sessions.
+`/my/dashboard`, `/my/dashboard/games`, `/my/dashboard/catalog` and `/my/studio/home`; its account
+rail owns sign-out. `/my/studio` redirects to its Home index. That selection page reuses the Hub
+frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
+Create/Open/Refresh. Entry joins an accepted command before refreshing; typed listing
+failures remain visible without replaying a creation. No new API or data cache is involved.
+Cloud Game and opened Studio projects retain their own settlement and guarded
+return navigation rather than mounting the dashboard rail around their sessions. Studio exit
+returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$projectId`.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game

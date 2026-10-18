@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
 import { useMemo } from "react";
 import {
 	EditorHostNavigationProvider,
@@ -13,7 +12,7 @@ function useCloudEditorNavigation(): EditorHostNavigation {
 			leaveFn: async (_reason, signal) => {
 				signal.throwIfAborted();
 				await router.navigate({
-					to: "/my/dashboard",
+					to: "/my/studio/home",
 				});
 			},
 		}),
@@ -33,9 +32,5 @@ function CloudStudioLayout() {
 	);
 }
 export const Route = createFileRoute("/my/studio")({
-	beforeLoad: ({ context, abortController }) =>
-		Effect.runPromise(context.cloudPreferencesFx, {
-			signal: abortController.signal,
-		}),
 	component: CloudStudioLayout,
 });

@@ -263,6 +263,10 @@ it.each([
 		pathname: "/my/studio/cloud.project/notes",
 		routeId: "/my/studio/$projectId",
 	},
+	{
+		pathname: "/my/studio/home/editor/items/list",
+		routeId: "/my/studio/$projectId",
+	},
 ] as const)("awaits lazy preferences before loading $routeId", async ({ pathname, routeId }) => {
 	const scope = Scope.makeUnsafe();
 	const started = Deferred.makeUnsafe<void>();
@@ -300,6 +304,19 @@ it.each([
 	try {
 		await router.load();
 		expect(readFn).not.toHaveBeenCalled();
+		if (routeId === "/my/studio/$projectId") {
+			const home = router.routesById["/my/studio/home"];
+			const homeLoader = home.options.loader;
+			home.options.loader = vi.fn(async () => undefined);
+			try {
+				router.history.replace("/my/studio");
+				await router.load();
+				expect(router.state.location.pathname).toBe("/my/studio/home");
+				expect(readFn).not.toHaveBeenCalled();
+			} finally {
+				home.options.loader = homeLoader;
+			}
+		}
 		router.history.replace(pathname);
 		const loading = router.load();
 		await Effect.runPromise(Deferred.await(started));
@@ -314,6 +331,12 @@ it.each([
 		Effect.runSync(Deferred.succeed(ready, undefined));
 		await loading;
 		expect(childFn).toHaveBeenCalledOnce();
+		if (pathname === "/my/studio/home/editor/items/list")
+			expect(
+				router.state.matches.find((match) => match.routeId === routeId)?.params,
+			).toMatchObject({
+				projectId: "home",
+			});
 		await Effect.runPromise(admitted.cloudPreferencesFx);
 		expect(readFn).toHaveBeenCalledOnce();
 	} finally {

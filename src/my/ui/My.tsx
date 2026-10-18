@@ -1,4 +1,5 @@
-import { BookOpen, Gamepad2, UserRound } from "lucide-react";
+import { BookOpen, FolderKanban, Gamepad2, UserRound } from "lucide-react";
+import type { PropsWithChildren } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
@@ -22,10 +23,20 @@ const pages = [
 		title: "Game catalog",
 		icon: BookOpen,
 	},
+	{
+		path: "/my/studio/home",
+		title: "Studio",
+		icon: FolderKanban,
+	},
 ] as const;
 
 /** Account navigation owns no Game, Editor or entitlement runtime. */
-export const My = ({ signOutFx }: { readonly signOutFx: BrowserAuth["signOutFx"] }) => {
+export const My = ({
+	children,
+	signOutFx,
+}: PropsWithChildren<{
+	readonly signOutFx: BrowserAuth["signOutFx"];
+}>) => {
 	return (
 		<div
 			className="grid h-full min-h-0 grid-cols-[auto_minmax(0,1fr)] overflow-hidden bg-[var(--ak-editor-background)] text-foreground"
@@ -69,7 +80,7 @@ export const My = ({ signOutFx }: { readonly signOutFx: BrowserAuth["signOutFx"]
 				className="min-h-0 min-w-0 overflow-hidden"
 				data-ui="MyContent"
 			>
-				<Outlet />
+				{children === undefined ? <Outlet /> : children}
 			</main>
 		</div>
 	);
