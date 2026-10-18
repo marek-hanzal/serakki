@@ -5,11 +5,11 @@ import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
 import { Overlay } from "~/ui/ui/Overlay";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { useNavigate } from "@tanstack/react-router";
+import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { FileQuestion, Pencil, ShieldAlert, ShieldCheck, Trash2, X } from "lucide-react";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { useEditorResourceMetadataEditController } from "~/resource-authoring/ui/useEditorResourceMetadataEditController";
@@ -19,6 +19,7 @@ import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackB
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
@@ -363,12 +364,54 @@ export const EditorAudioResourceDetail = ({
 	const editRef = useEditorEditShortcut();
 	const to =
 		type === "music" ? "./music/$resourceUid/$sectionId" : "./sfx/$resourceUid/$sectionId";
-	const navigateFn = useNavigate();
+	const router = useRouter();
+	const navigation = useEditorShellNavigation();
+	const admitted = resource !== undefined && section !== "edit" && navigation.enabled;
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			project.projectId,
+			type,
+			resourceUid,
+			admitted,
+			router,
+			studioEntry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	useSectionShortcuts({
-		enabled: resource !== undefined && section !== "edit",
+		enabled: admitted,
 		options: AudioDetailSections,
 		onSelectFn: (tab) => {
-			void navigateFn({
+			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
+			const routeId = resolvePath(studioEntry, to, "preserve");
+			// Edit shares this route ID; its waiting target must retire View/Delete shortcuts before mount.
+			if (
+				!router
+					.matchRoutes(router.state.location)
+					.some(
+						(match) =>
+							match.routeId === routeId &&
+							"projectId" in match.params &&
+							match.params.projectId === project.projectId &&
+							"resourceUid" in match.params &&
+							match.params.resourceUid === resourceUid &&
+							"sectionId" in match.params &&
+							(match.params.sectionId === "view" ||
+								match.params.sectionId === "delete"),
+					)
+			)
+				return;
+			void router.navigate({
 				from: studioEntry,
 				to,
 				params: {
