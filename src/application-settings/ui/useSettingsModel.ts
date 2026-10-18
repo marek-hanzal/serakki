@@ -1,8 +1,8 @@
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtom, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
-import { useCallback, useEffect } from "react";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo } from "react";
 
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
@@ -36,6 +36,7 @@ export const useSettingsModel = ({
 }: {
 	readonly onBackFx: Effect.Effect<void, unknown, never>;
 }): useSettingsModel.Output => {
+	const registry = useContext(RegistryContext);
 	const cheatAvailability = useCheatAvailability();
 	const windowModeAvailable = Option.isSome(
 		RendererRuntime.runSync(Effect.serviceOption(WindowModePreferences)),
@@ -45,26 +46,48 @@ export const useSettingsModel = ({
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
 	const blocked = commandState.kind === "pending";
+	// Navigation callbacks retire with their view; accepted commands remain registry-owned.
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			onBackFx,
+			runCommandFn,
+		],
+	);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
 	const goBackFn = useCallback(() => {
+		if (!admission.active) return;
 		runCommandFn({
 			action: "exit",
 			runFx: onBackFx,
 		});
 	}, [
+		admission,
 		onBackFx,
 		runCommandFn,
 	]);
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (event.key !== "Escape" || blocked) return;
+			if (event.key !== "Escape" || !admission.active) return;
+			if (registry.get(SettingsCommandAtom).kind === "pending") return;
 			event.preventDefault();
 			goBackFn();
 		};
 		window.addEventListener("keydown", onKeyDownFn);
 		return () => window.removeEventListener("keydown", onKeyDownFn);
 	}, [
-		blocked,
+		admission,
 		goBackFn,
+		registry,
 	]);
 
 	return {

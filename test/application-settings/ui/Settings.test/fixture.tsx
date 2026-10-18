@@ -116,6 +116,7 @@ export const renderSettings = async (
 	{
 		activeGame = false,
 		deferWindowMode = false,
+		beforeGameLoadFn,
 		cliStatus = {
 			type: "unavailable",
 			commandPath: "/tmp/serakki-cli",
@@ -128,6 +129,7 @@ export const renderSettings = async (
 	}: {
 		readonly activeGame?: boolean;
 		readonly deferWindowMode?: boolean;
+		readonly beforeGameLoadFn?: () => Promise<void>;
 		readonly cliStatus?: InstallationStatus;
 		readonly completionStatus?: CompletionStatus;
 	} = {},
@@ -302,6 +304,7 @@ export const renderSettings = async (
 	const gameRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/game/$packageId",
+		beforeLoad: beforeGameLoadFn,
 		component: () => createElement("p", null, "Game destination"),
 	});
 	const router = createRouter({

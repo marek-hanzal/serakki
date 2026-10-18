@@ -2,9 +2,11 @@ import { useNavigate, useParams } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { useMemo } from "react";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
+import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 
 /** Settings admission remains pending until typed browser navigation actually settles. */
 export const useHostedGameSettingsModel = (): useSettingsModel.Output => {
+	const game = useGameEngine();
 	const navigateFn = useNavigate({
 		from: "/my/game/$packageId",
 	});
@@ -23,6 +25,8 @@ export const useHostedGameSettingsModel = (): useSettingsModel.Output => {
 				catch: (cause) => cause,
 			}),
 		[
+			// A replacement Game revokes old Back callbacks even at the same package URL.
+			game.committedTransitionAtom,
 			navigateFn,
 			params,
 		],

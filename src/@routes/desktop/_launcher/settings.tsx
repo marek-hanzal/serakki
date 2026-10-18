@@ -40,9 +40,28 @@ export const Route = createFileRoute("/desktop/_launcher/settings")({
 		const onBackFx = useMemo(() => {
 			return Effect.suspend(() => {
 				if (router.history.canGoBack()) {
-					return Effect.try({
-						try: () => router.history.back(),
-						catch: (error) => error,
+					return Effect.callback<void, unknown>((resumeFn) => {
+						// Browser Back acknowledges asynchronously; earlier route resolution is unrelated.
+						let traversed = false;
+						const stopHistoryFn = router.history.subscribe(({ action }) => {
+							if (action.type === "BACK") traversed = true;
+						});
+						const stopResolvedFn = router.subscribe("onResolved", () => {
+							if (!traversed) return;
+							cleanupFn();
+							resumeFn(Effect.void);
+						});
+						const cleanupFn = () => {
+							stopHistoryFn();
+							stopResolvedFn();
+						};
+						try {
+							router.history.back();
+						} catch (error) {
+							cleanupFn();
+							resumeFn(Effect.fail(error));
+						}
+						return Effect.sync(cleanupFn);
 					});
 				}
 				return Effect.tryPromise({
