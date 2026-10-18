@@ -21,11 +21,11 @@ const state = vi.hoisted(() => ({
 	),
 }));
 
-// These isolated surfaces have no Shell; navigation admission is exercised by the actual-Shell suite.
+// The mounted Edit action borrows open Shell admission; command exclusion has an actual-Shell suite.
 vi.mock("~/authoring-shell/ui/EditorShell", () => ({
 	useEditorShellNavigation: () => ({
-		enabled: false,
-		canNavigateFn: () => false,
+		enabled: true,
+		canNavigateFn: () => true,
 	}),
 }));
 

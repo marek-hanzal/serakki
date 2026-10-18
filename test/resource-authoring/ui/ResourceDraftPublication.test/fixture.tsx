@@ -32,6 +32,13 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: false,
+		canNavigateFn: () => false,
+	}),
+}));
+
 export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
 	const resourceUid = match(type)
 		.with("artwork", () => "item-water")

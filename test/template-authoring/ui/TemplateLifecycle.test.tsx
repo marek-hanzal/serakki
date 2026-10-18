@@ -81,6 +81,13 @@ const state = vi.hoisted(() => {
 		navigate: vi.fn().mockResolvedValue(undefined),
 	};
 });
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
+
 vi.mock("~/ui/ui/LinkButton", () => ({
 	LinkButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
 	LinkButtonLink: ({ children }: { children: ReactNode }) =>

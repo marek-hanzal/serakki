@@ -4,6 +4,7 @@ import {
 	createRootRoute,
 	createRoute,
 	createRouter,
+	Link,
 	Outlet,
 	RouterProvider,
 	useParams,
@@ -19,6 +20,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
@@ -32,11 +34,50 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
+const EditActionProbe = ({
+	projectId,
+	itemUid,
+	sectionId,
+}: {
+	readonly projectId: string;
+	readonly itemUid?: string;
+	readonly sectionId: string;
+}) => {
+	const editRef = useEditorEditShortcut();
+	return itemUid === undefined ? (
+		<Link
+			data-action="edit project"
+			ref={editRef}
+			to="/desktop/studio/$projectId/project/form/$sectionId"
+			params={{
+				projectId,
+				sectionId,
+			}}
+		>
+			Edit
+		</Link>
+	) : (
+		<Link
+			data-action="edit item"
+			ref={editRef}
+			to="/desktop/studio/$projectId/editor/items/$itemUid/form/$sectionId"
+			params={{
+				projectId,
+				itemUid,
+				sectionId,
+			}}
+		>
+			Edit
+		</Link>
+	);
+};
+
 const ItemProbe = ({ destination }: { readonly destination: "detail" | "form" }) => {
-	const { projectId, itemUid } = useParams({
+	const { projectId, itemUid, sectionId } = useParams({
 		strict: false,
 	});
-	if (projectId === undefined || itemUid === undefined) throw new Error("Missing Item identity.");
+	if (projectId === undefined || itemUid === undefined || sectionId === undefined)
+		throw new Error("Missing Item identity.");
 	const search = useSearch({
 		strict: false,
 	});
@@ -55,18 +96,40 @@ const ItemProbe = ({ destination }: { readonly destination: "detail" | "form" })
 					}
 				: undefined,
 	});
-	return <Outlet />;
+	return (
+		<>
+			{destination === "detail" ? (
+				<EditActionProbe
+					projectId={projectId}
+					itemUid={itemUid}
+					sectionId={sectionId}
+				/>
+			) : null}
+			<Outlet />
+		</>
+	);
 };
 const ProjectProbe = ({ destination }: { readonly destination: "detail" | "form" }) => {
-	const { projectId } = useParams({
+	const { projectId, sectionId } = useParams({
 		strict: false,
 	});
-	if (projectId === undefined) throw new Error("Missing Project identity.");
+	if (projectId === undefined || sectionId === undefined)
+		throw new Error("Missing Project identity.");
 	useProjectSectionShortcuts({
 		projectId,
 		destination,
 	});
-	return <Outlet />;
+	return (
+		<>
+			{destination === "detail" ? (
+				<EditActionProbe
+					projectId={projectId}
+					sectionId={sectionId}
+				/>
+			) : null}
+			<Outlet />
+		</>
+	);
 };
 
 export const createFixtureFn = async ({

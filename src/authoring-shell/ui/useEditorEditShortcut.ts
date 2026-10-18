@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 const isEditingTextFn = (target: EventTarget | null) =>
@@ -9,9 +10,12 @@ const isEditingTextFn = (target: EventTarget | null) =>
 /** Clicks the mounted editor Edit action when the unmodified E shortcut is available. */
 export const useEditorEditShortcut = () => {
 	const editActionRef = useRef<HTMLAnchorElement>(null);
+	const navigation = useEditorShellNavigation();
 
-	useEffect(() => {
+	useLayoutEffect(() => {
+		let active = true;
 		const onKeyDownFn = (event: KeyboardEvent) => {
+			if (!active || !navigation.enabled || !navigation.canNavigateFn()) return;
 			if (
 				event.defaultPrevented ||
 				event.repeat ||
@@ -31,8 +35,13 @@ export const useEditorEditShortcut = () => {
 		};
 
 		window.addEventListener("keydown", onKeyDownFn);
-		return () => window.removeEventListener("keydown", onKeyDownFn);
-	}, []);
+		return () => {
+			active = false;
+			window.removeEventListener("keydown", onKeyDownFn);
+		};
+	}, [
+		navigation,
+	]);
 
 	return editActionRef;
 };
