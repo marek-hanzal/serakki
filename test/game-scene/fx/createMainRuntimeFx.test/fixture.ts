@@ -1,5 +1,5 @@
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { Effect } from "effect";
+import { type Cause, Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { Matrix } from "pixi.js";
 import { vi } from "vitest";
@@ -49,14 +49,18 @@ export const captureControl: {
 
 export const closeControl: {
 	barrierFx: Effect.Effect<void>;
+	readonly failures: Map<string, Cause.Cause<never>>;
 } = {
 	barrierFx: Effect.void,
+	failures: new Map(),
 };
 
 const closeFx = (name: string) =>
 	Effect.gen(function* () {
 		if (name === "reconciler") yield* closeControl.barrierFx;
 		state.closed.push(name);
+		const cause = closeControl.failures.get(name);
+		if (cause !== undefined) yield* Effect.failCause(cause);
 	});
 const ownerFx = (name: string) =>
 	state.failAt === name
@@ -329,6 +333,7 @@ export const resetSceneMocksFn = () => {
 	state.identities = [];
 	state.failAt = "";
 	closeControl.barrierFx = Effect.void;
+	closeControl.failures.clear();
 	applicationControl.frames = frames;
 	state.captureRender.mockReset();
 	state.captureExtract.mockReset().mockResolvedValue("data:image/png;base64,captured");

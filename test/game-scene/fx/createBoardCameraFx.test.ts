@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { Container } from "pixi.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -23,6 +23,7 @@ const mountFn = (
 		...SurfaceLayout[],
 	],
 	readPointFn?: PixiApplicationOwner["readCanvasPointFn"],
+	cancelInteractionFx?: Effect.Effect<void>,
 ) => {
 	const canvas = document.createElement("canvas");
 	document.body.append(canvas);
@@ -89,7 +90,7 @@ const mountFn = (
 				// biome-ignore lint/nursery/noUnsafeTypeAssertion: Camera exercises canvas geometry and frame scheduling only; constructing a real Pixi Application requires a renderer unavailable in jsdom.
 			} as unknown as PixiApplicationOwner,
 			drag: {
-				cancelInteractionFx: Effect.sync(cancelFn),
+				cancelInteractionFx: cancelInteractionFx ?? Effect.sync(cancelFn),
 				refreshHoverAtFx: (pointer) => Effect.sync(() => refreshHoverAtFn(pointer)),
 				refreshPointerFx: (pointer) => Effect.sync(() => refreshPointerFn(pointer)),
 				setInteractionBlockedFx: (blocked: boolean) => Effect.sync(() => blockFn(blocked)),
@@ -531,4 +532,57 @@ it("uses the application's native mapping for rotated pan, zoom, hover and edge 
 		x: 990,
 		y: 400,
 	});
+});
+
+it("retires native camera listeners after animation and drag cancellation fail without wrapping their Causes", () => {
+	const stopFailure = new Error("native camera stop failed");
+	const dragCause = Cause.combine(
+		Cause.die(new Error("drag cancellation failed")),
+		Cause.die(new Error("drag cancellation cleanup failed")),
+	);
+	let cancelFails = false;
+	const mounted = mountFn(
+		[
+			mainLayout,
+		],
+		undefined,
+		Effect.suspend(() => (cancelFails ? Effect.failCause(dragCause) : Effect.void)),
+	);
+	Effect.runSync(
+		mounted.camera.setSurfacesFx(
+			[
+				mainLayout,
+			],
+			{
+				animate: true,
+			},
+		),
+	);
+	cancelFails = true;
+	mounted.stopTweenFn.mockImplementationOnce(() => {
+		throw stopFailure;
+	});
+	const removeCanvasListener = vi.spyOn(mounted.canvas, "removeEventListener");
+	const removeWindowListener = vi.spyOn(window, "removeEventListener");
+	const result = Effect.runSyncExit(mounted.camera.closeFx);
+	expect(Exit.isFailure(result)).toBe(true);
+	if (Exit.isFailure(result)) {
+		const defects = result.cause.reasons
+			.filter(Cause.isDieReason)
+			.map((reason) => reason.defect);
+		expect(defects).toHaveLength(3);
+		expect(defects[0]).toBe(stopFailure);
+		expect(defects.slice(1)).toEqual(
+			dragCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
+		);
+	}
+	expect(removeCanvasListener).toHaveBeenCalledWith("wheel", expect.any(Function));
+	expect(removeWindowListener).toHaveBeenCalledWith("pointermove", expect.any(Function), true);
+	const scale = mounted.stage.scale.x;
+	mounted.wheelFn();
+	expect(mounted.stage.scale.x).toBe(scale);
+	const x = mounted.stage.x;
+	mounted.screen.width += 100;
+	mounted.resizeFn();
+	expect(mounted.stage.x).toBe(x);
 });

@@ -140,13 +140,13 @@ beforeAll(async () => {
 });
 afterAll(() => RendererRuntime.dispose());
 
-const renderSurface = async () => {
+const renderSurface = async (props: Parameters<typeof PixiBoardSurface>[0] = {}) => {
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
 	roots.push(root);
 	await act(async () => {
-		root.render(createElement(PixiBoardSurface, {}));
+		root.render(createElement(PixiBoardSurface, props));
 		await Promise.resolve();
 	});
 	return host;
@@ -157,7 +157,7 @@ afterEach(async () => {
 		for (const root of roots.splice(0)) root.unmount();
 		await Promise.resolve();
 	});
-	boardState.close.mockClear();
+	boardState.close.mockReset();
 	boardState.createProps = null;
 	boardState.navigate.mockClear();
 	boardState.openItemDetail.mockClear();
@@ -167,13 +167,51 @@ afterEach(async () => {
 	boardState.enqueueLineState = {
 		kind: "idle",
 	};
-	boardState.unregisterInteraction.mockClear();
+	boardState.unregisterInteraction.mockReset();
 	boardState.deferAcquisition = false;
 	boardState.cancelAcquisition.mockClear();
 	document.body.replaceChildren();
 });
 
 describe("PixiBoardSurface", () => {
+	it("retires runtime registration and closes the scene even when both unregister callbacks fail", async () => {
+		const interactionDefect = new Error("interaction unregister");
+		const runtimeDefect = new Error("runtime unregister");
+		const closeDefect = new Error("scene close");
+		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+		boardState.unregisterInteraction.mockImplementationOnce(() => {
+			throw interactionDefect;
+		});
+		boardState.close.mockImplementationOnce(() => {
+			throw closeDefect;
+		});
+		const unregisterRuntimeFn = vi.fn(() => {
+			throw runtimeDefect;
+		});
+		await renderSurface({
+			onRuntimeReadyFn: () => unregisterRuntimeFn,
+		});
+		await act(async () => {
+			for (const root of roots.splice(0)) root.unmount();
+			await RendererRuntime.runPromise(Effect.yieldNow);
+		});
+		expect(boardState.unregisterInteraction).toHaveBeenCalledOnce();
+		expect(unregisterRuntimeFn).toHaveBeenCalledOnce();
+		expect(boardState.close).toHaveBeenCalledOnce();
+		expect(consoleError).toHaveBeenCalledOnce();
+		const loggedCause: unknown = consoleError.mock.calls[0]?.[1];
+		expect(Cause.isCause(loggedCause)).toBe(true);
+		if (Cause.isCause(loggedCause)) {
+			expect(
+				loggedCause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
+			).toEqual([
+				interactionDefect,
+				runtimeDefect,
+				closeDefect,
+			]);
+			expect(Cause.hasInterrupts(loggedCause)).toBe(true);
+		}
+	});
 	it("logs the exact cleanup Cause after unmount without publishing into the retired game surface", async () => {
 		const defect = new Error("Scene release defect");
 		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);

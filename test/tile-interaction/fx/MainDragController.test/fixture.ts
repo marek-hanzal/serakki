@@ -52,6 +52,7 @@ export const previewTestState = previewState;
 const movementHoldState = vi.hoisted(() => ({
 	acquire: vi.fn(),
 	release: vi.fn(),
+	releaseEffects: new Map<string, Effect.Effect<void>>(),
 }));
 export const movementHoldTestState = movementHoldState;
 
@@ -65,18 +66,25 @@ vi.mock("~/tile-interaction/fx/createDragMovementHoldFx", () => ({
 	}) =>
 		Effect.gen(function* () {
 			movementHoldState.acquire(sourceItem);
-			const releaseFx = yield* Effect.cached(
-				Effect.sync(() => {
+			const releaseExitFx = yield* Effect.cached(
+				Effect.gen(function* () {
 					movementHoldState.release(sourceItem.id);
-					onReleasedFn();
-				}),
+					yield* movementHoldState.releaseEffects.get(sourceItem.id) ?? Effect.void;
+				}).pipe(
+					Effect.ensuring(Effect.sync(onReleasedFn)),
+					Effect.exit,
+					Effect.uninterruptible,
+				),
 			);
 			return {
 				readyFx: Effect.succeed({
 					itemId: sourceItem.id,
 					holdId: "movement-hold:test",
 				}),
-				releaseFx,
+				releaseFx: releaseExitFx.pipe(
+					Effect.flatMap((exit) => exit),
+					Effect.uninterruptible,
+				),
 			};
 		}),
 }));
@@ -209,6 +217,7 @@ export const mountController = ({
 	removalState.remove.mockClear();
 	movementHoldState.acquire.mockClear();
 	movementHoldState.release.mockClear();
+	movementHoldState.releaseEffects.clear();
 	const stageContainer = new Container();
 	const stage = new FakeEmitter(stageContainer);
 	const animateActor = vi.fn();

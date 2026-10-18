@@ -80,31 +80,37 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 	const scope = yield* Scope.make();
 	let closed = false;
 	const pendingCaptures = new Set<() => void>();
-	const rollbackEffects: Effect.Effect<void, unknown, never>[] = [];
-	const registerRollbackFn = (closeFx: Effect.Effect<void, unknown, never>) => {
+	const rollbackEffects: Effect.Effect<void>[] = [];
+	const registerRollbackFn = (closeFx: Effect.Effect<void>) => {
 		rollbackEffects.unshift(closeFx);
 	};
 	const rollbackFx = Effect.suspend(() =>
-		Effect.forEach(
-			rollbackEffects,
-			(closeFx) => closeFx.pipe(Effect.catchCause(() => Effect.void)),
-			{
-				discard: true,
-			},
+		// Each owner runs even after an earlier defect; Effect retains their exact combined Cause.
+		rollbackEffects.reduce(
+			(cleanupFx, ownerCloseFx) => cleanupFx.pipe(Effect.ensuring(ownerCloseFx)),
+			Effect.void,
 		),
 	);
 	yield* Scope.addFinalizer(scope, rollbackFx);
 	// All callers join the same disposal. An interrupted closer cannot retire only half a scene.
-	const closeFx = yield* Effect.cached(
-		Effect.gen(function* () {
+	// Cache the settled Exit: native cached effects intentionally retry interrupted failures.
+	const closeExitFx = yield* Effect.cached(
+		Effect.sync(() => {
 			closed = true;
 			for (const retireCaptureFn of pendingCaptures) retireCaptureFn();
-			yield* Scope.close(scope, Exit.void);
-		}).pipe(Effect.uninterruptible),
+		}).pipe(
+			Effect.ensuring(Scope.close(scope, Exit.void)),
+			Effect.exit,
+			Effect.uninterruptible,
+		),
+	);
+	const closeFx = closeExitFx.pipe(
+		Effect.flatMap((exit) => exit),
+		Effect.uninterruptible,
 	);
 	const acquireOwnerFx = <
 		Owner extends {
-			readonly closeFx: Effect.Effect<void, unknown>;
+			readonly closeFx: Effect.Effect<void>;
 		},
 		Error,
 		Requirements,
@@ -500,7 +506,7 @@ export const createMainRuntimeFx = Effect.fn("createMainRuntimeFx")(function* ({
 			}),
 			cancelInteractionFx: camera.cancelInteractionFx,
 			setInteractionBlockedFx: transitionPresenter.setInteractionBlockedFx,
-			closeFx: closeFx.pipe(Effect.uninterruptible),
+			closeFx,
 		} satisfies MainRuntime;
 	}).pipe(Effect.onError(() => closeFx));
 });

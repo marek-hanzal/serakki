@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
@@ -22,6 +22,37 @@ const createVisual = () => {
 };
 
 describe("tile actor destruction", () => {
+	it("preserves native texture and filter failures while retiring remaining visuals and the actor", () => {
+		const actor = createDragActor(item);
+		const first = actor.currentVisual;
+		const pending = createVisual();
+		actor.pendingVisual = pending.visual;
+		actor.visuals.add(pending.visual);
+		const textureFailure = new Error("native texture release failed");
+		const filterFailure = new Error("native filter destruction failed");
+		vi.spyOn(first, "releaseTexturesFn").mockImplementation(() => {
+			throw textureFailure;
+		});
+		vi.spyOn(first.unitsFadeFilter, "destroy").mockImplementation(() => {
+			throw filterFailure;
+		});
+		const result = Effect.runSyncExit(destroyTileActorFx(actor));
+		expect(Exit.isFailure(result)).toBe(true);
+		if (Exit.isFailure(result)) {
+			const defects = result.cause.reasons.filter(Cause.isDieReason);
+			expect(defects).toHaveLength(2);
+			expect(defects[0]?.defect).toBe(textureFailure);
+			expect(defects[1]?.defect).toBe(filterFailure);
+		}
+		expect(first.textureState).toBe("destroyed");
+		expect(first.container.destroyed).toBe(true);
+		expect(pending.visual.textureState).toBe("destroyed");
+		expect(pending.destroy).toHaveBeenCalledOnce();
+		expect(actor.container.destroyed).toBe(true);
+		expect(actor.pendingVisual).toBeNull();
+		expect(actor.visuals.size).toBe(0);
+	});
+
 	it("cancels every visual revision and destroys one physical actor exactly once", () => {
 		const current = createVisual();
 		const pending = createVisual();

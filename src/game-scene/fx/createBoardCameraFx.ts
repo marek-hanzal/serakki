@@ -70,11 +70,13 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	let blocked = false;
 	let fitAnimation: AnimationControl | null = null;
 	let fitGeneration = 0;
-	const stopFitFn = () => {
+	const stopFitFx = Effect.suspend(() => {
 		fitGeneration += 1;
-		if (fitAnimation !== null) runSyncFn(fitAnimation.stopFx);
+		const animation = fitAnimation;
 		fitAnimation = null;
-	};
+		return animation?.stopFx ?? Effect.void;
+	});
+	const stopFitFn = () => runSyncFn(stopFitFx);
 	let closed = false;
 	let pan: {
 		readonly pointerId: number;
@@ -106,9 +108,10 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 		runSyncFn(frames.invalidateFx);
 	};
 	const stopEdgePanFn = () => {
-		cancelEdgeFrameFn?.();
+		const cancelFn = cancelEdgeFrameFn;
 		cancelEdgeFrameFn = null;
 		edgePointer = null;
+		cancelFn?.();
 	};
 	const readEdgePositionFn = (deltaMs: number) => {
 		if (edgePointer === null || closed || blocked || pan !== null) return null;
@@ -209,26 +212,27 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 			}),
 		);
 	};
-	const updateInteractionFn = () => {
+	const updateInteractionFx = Effect.suspend(() => {
 		const panning = pan?.phase === "dragging";
 		canvas.style.setProperty("cursor", panning ? "grabbing" : "grab", "important");
 		if (!panning) canvas.style.removeProperty("cursor");
-		runSyncFn(drag.setInteractionBlockedFx(blocked || panning));
-	};
-	const finishPanFn = () => {
+		return drag.setInteractionBlockedFx(blocked || panning);
+	});
+	const updateInteractionFn = () => runSyncFn(updateInteractionFx);
+	const finishPanFx = Effect.sync(() => {
 		const previous = pan;
 		pan = null;
 		if (previous !== null && canvas.hasPointerCapture(previous.pointerId)) {
 			canvas.releasePointerCapture(previous.pointerId);
 		}
-		updateInteractionFn();
-	};
-	const cancelFn = () => {
-		stopFitFn();
-		stopEdgePanFn();
-		finishPanFn();
-		runSyncFn(drag.cancelInteractionFx);
-	};
+	}).pipe(Effect.ensuring(updateInteractionFx));
+	const finishPanFn = () => runSyncFn(finishPanFx);
+	const cancelFx = stopFitFx.pipe(
+		Effect.ensuring(Effect.sync(stopEdgePanFn)),
+		Effect.ensuring(finishPanFx),
+		Effect.ensuring(drag.cancelInteractionFx),
+	);
+	const cancelFn = () => runSyncFn(cancelFx);
 	const resetKeyFn = (event: KeyboardEvent) => {
 		const isResetKey = event.key === "0" && !event.altKey && !event.ctrlKey && !event.metaKey;
 		if (closed || blocked || event.defaultPrevented || !isResetKey) return;
@@ -349,7 +353,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	fitFn();
 
 	return {
-		cancelInteractionFx: Effect.sync(cancelFn),
+		cancelInteractionFx: cancelFx,
 		setSurfacesFx: (nextSurfaces, options) =>
 			Effect.sync(() => {
 				cancelFn();
@@ -373,21 +377,25 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 				if (blocked) cancelFn();
 				else updateInteractionFn();
 			}),
-		closeFx: Effect.sync(() => {
-			if (closed) return;
+		closeFx: Effect.suspend(() => {
+			if (closed) return Effect.void;
 			closed = true;
-			cancelFn();
-			removeResizeFn();
-			window.removeEventListener("keydown", resetKeyFn);
-			window.removeEventListener("blur", cancelFn);
-			window.removeEventListener("pointerdown", pointerDownFn, true);
-			window.removeEventListener("pointermove", pointerMoveFn, true);
-			window.removeEventListener("pointerup", pointerUpFn, true);
-			window.removeEventListener("pointercancel", pointerUpFn, true);
-			canvas.removeEventListener("pointerleave", stopEdgePanFn);
-			canvas.removeEventListener("lostpointercapture", pointerUpFn);
-			canvas.removeEventListener("wheel", wheelFn);
-			document.removeEventListener("visibilitychange", visibilityFn);
-		}),
+			return [
+				removeResizeFn,
+				() => window.removeEventListener("keydown", resetKeyFn),
+				() => window.removeEventListener("blur", cancelFn),
+				() => window.removeEventListener("pointerdown", pointerDownFn, true),
+				() => window.removeEventListener("pointermove", pointerMoveFn, true),
+				() => window.removeEventListener("pointerup", pointerUpFn, true),
+				() => window.removeEventListener("pointercancel", pointerUpFn, true),
+				() => canvas.removeEventListener("pointerleave", stopEdgePanFn),
+				() => canvas.removeEventListener("lostpointercapture", pointerUpFn),
+				() => canvas.removeEventListener("wheel", wheelFn),
+				() => document.removeEventListener("visibilitychange", visibilityFn),
+			].reduce(
+				(cleanupFx, detachFn) => cleanupFx.pipe(Effect.ensuring(Effect.sync(detachFn))),
+				cancelFx,
+			);
+		}).pipe(Effect.uninterruptible),
 	} satisfies createBoardCameraFx.Output;
 });

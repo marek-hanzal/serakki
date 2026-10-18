@@ -93,16 +93,27 @@ export const createMainActorStoreFx = Effect.fn("createMainActorStoreFx")(() =>
 			closeFx: Effect.gen(function* () {
 				if (closed) return;
 				closed = true;
-				for (const actor of new Set([
-					...actors.values(),
-					...exitingActors,
-				])) {
-					yield* destroyTileActorFx(actor);
-				}
-				actors.clear();
-				canonicalItems.clear();
-				canonicalOccupants.clear();
-				exitingActors.clear();
+				yield* Array.from(
+					new Set([
+						...actors.values(),
+						...exitingActors,
+					]),
+				)
+					.reduce(
+						(cleanupFx, actor) =>
+							cleanupFx.pipe(Effect.ensuring(destroyTileActorFx(actor))),
+						Effect.void,
+					)
+					.pipe(
+						Effect.ensuring(
+							Effect.sync(() => {
+								actors.clear();
+								canonicalItems.clear();
+								canonicalOccupants.clear();
+								exitingActors.clear();
+							}),
+						),
+					);
 			}),
 		};
 	}),

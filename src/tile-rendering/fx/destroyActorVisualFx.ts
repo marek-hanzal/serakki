@@ -11,10 +11,15 @@ export const destroyActorVisualFx = Effect.fn("destroyActorVisualFx")(function* 
 	yield* runVisualReadinessFx({
 		kind: "cancel",
 		visual,
-	});
-	visual.releaseTexturesFn();
-	visual.unitsFadeFilter.destroy();
-	visual.container.destroy({
-		children: true,
-	});
+	}).pipe(
+		Effect.ensuring(Effect.sync(() => visual.releaseTexturesFn())),
+		Effect.ensuring(Effect.sync(() => visual.unitsFadeFilter.destroy())),
+		Effect.ensuring(
+			Effect.sync(() =>
+				visual.container.destroy({
+					children: true,
+				}),
+			),
+		),
+	);
 });

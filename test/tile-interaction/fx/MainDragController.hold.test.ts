@@ -1,8 +1,10 @@
-import { Effect } from "effect";
+import { Cause, Deferred, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
 import {
 	flushMicrotasks,
+	createItem,
+	FakeEmitter,
 	item,
 	mountController,
 	movementHoldTestState,
@@ -10,6 +12,104 @@ import {
 } from "./MainDragController.test/fixture";
 
 describe("main drag movement hold wiring", () => {
+	it("joins concurrent close through failed hold settlement and still retires all listeners and holds", async () => {
+		const secondItem = createItem("runtime:second", 1);
+		const mounted = mountController({
+			targetItems: [
+				secondItem,
+			],
+		});
+		const secondActor = mounted.actors.get(secondItem.id)!;
+		Effect.runSync(mounted.controller.attachActorFx(secondActor));
+		const releaseGate = Effect.runSync(Deferred.make<void>());
+		const holdFailure = new Error("native movement hold release failed");
+		const releaseCause = Cause.combine(Cause.interrupt(12), Cause.die(holdFailure));
+		movementHoldTestState.releaseEffects.set(
+			item.id,
+			Deferred.await(releaseGate).pipe(Effect.andThen(Effect.failCause(releaseCause))),
+		);
+		let settleDrop:
+			| ((result: {
+					readonly kind: "reject";
+					readonly itemId: string;
+					readonly reason: "invalid-source";
+			  }) => void)
+			| undefined;
+		mounted.onDrop.mockReturnValueOnce(
+			new Promise((resolve) => {
+				settleDrop = resolve;
+			}),
+		);
+		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("globalpointermove", pointer(30, 20));
+		mounted.flushFrame();
+		mounted.stage.emit("pointerup", pointer(45, 20));
+		await flushMicrotasks();
+		new FakeEmitter(secondActor.container).emit("pointerdown", pointer(10, 20));
+		mounted.stage.emit("globalpointermove", pointer(30, 20));
+		mounted.flushFrame();
+		const feedbackFailure = new Error("native drop feedback cleanup failed");
+		mounted.dropFeedback.mockImplementationOnce(() => {
+			throw feedbackFailure;
+		});
+		let firstSettled = false;
+		let secondSettled = false;
+		const firstClose = Effect.runPromiseExit(mounted.controller.closeFx).then((exit) => {
+			firstSettled = true;
+			return exit;
+		});
+		const secondClose = Effect.runPromiseExit(mounted.controller.closeFx).then((exit) => {
+			secondSettled = true;
+			return exit;
+		});
+		await flushMicrotasks();
+		expect(firstSettled).toBe(false);
+		expect(secondSettled).toBe(false);
+		expect(mounted.stage.container.listenerCount("globalpointermove")).toBe(0);
+		expect(secondActor.container.listenerCount("pointerdown")).toBe(0);
+		expect(mounted.settleOriginGhost).toHaveBeenCalledWith(secondActor);
+		Effect.runSync(Deferred.succeed(releaseGate, undefined));
+		const [first, second] = await Promise.all([
+			firstClose,
+			secondClose,
+		]);
+		expect(Exit.isFailure(first)).toBe(true);
+		expect(second).toEqual(first);
+		if (Exit.isFailure(first)) {
+			expect(
+				first.cause.reasons.filter(Cause.isDieReason).map((reason) => reason.defect),
+			).toEqual([
+				feedbackFailure,
+				holdFailure,
+			]);
+			expect(first.cause.reasons.some(Cause.isInterruptReason)).toBe(true);
+		}
+		expect(Effect.runSyncExit(mounted.controller.closeFx)).toEqual(first);
+		expect(movementHoldTestState.release.mock.calls).toEqual([
+			[
+				item.id,
+			],
+			[
+				secondItem.id,
+			],
+		]);
+		settleDrop?.({
+			kind: "reject",
+			itemId: item.id,
+			reason: "invalid-source",
+		});
+		await flushMicrotasks();
+		expect(movementHoldTestState.release.mock.calls).toEqual([
+			[
+				item.id,
+			],
+			[
+				secondItem.id,
+			],
+		]);
+		expect(mounted.onDrop).toHaveBeenCalledOnce();
+	});
+
 	it.each([
 		"cancel",
 		"close",

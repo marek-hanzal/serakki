@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Deferred, Effect, Exit, Fiber } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import {
@@ -166,8 +166,68 @@ describe("main scene ownership", () => {
 			}),
 		);
 	});
-	it("rolls back admitted actors and animator even when surface acquisition fails, retaining the acquisition cause", async () => {
+	it("shares the exact failed close settlement after attempting every owner in dependency order", async () => {
+		const reconcilerDefect = new Error("reconciler close");
+		const actorDefect = new Error("actor close");
+		const firstCause = Cause.combine(Cause.die(reconcilerDefect), Cause.interrupt(91));
+		const secondCause = Cause.die(actorDefect);
+		closeControl.failures.set("reconciler", firstCause);
+		closeControl.failures.set("actors", secondCause);
+		await Effect.runPromise(
+			Effect.gen(function* () {
+				const entered = yield* Deferred.make<void>();
+				const release = yield* Deferred.make<void>();
+				closeControl.barrierFx = Deferred.succeed(entered, undefined).pipe(
+					Effect.andThen(Deferred.await(release)),
+				);
+				const runtime = yield* createFx();
+				const first = yield* Effect.forkChild(Effect.exit(runtime.closeFx));
+				yield* Deferred.await(entered);
+				const second = yield* Effect.forkChild(Effect.exit(runtime.closeFx));
+				yield* Effect.yieldNow;
+				expect(second.pollUnsafe()).toBeUndefined();
+				yield* Deferred.succeed(release, undefined);
+				const firstExit = yield* Fiber.join(first);
+				const secondExit = yield* Fiber.join(second);
+				const repeatedExit = yield* Effect.exit(runtime.closeFx);
+				for (const exit of [
+					firstExit,
+					secondExit,
+					repeatedExit,
+				]) {
+					expect(Exit.isFailure(exit)).toBe(true);
+					if (Exit.isFailure(exit)) {
+						expect(exit.cause.reasons).toMatchObject([
+							{
+								_tag: "Die",
+								defect: reconcilerDefect,
+							},
+							{
+								_tag: "Interrupt",
+								fiberId: 91,
+							},
+							{
+								_tag: "Die",
+								defect: actorDefect,
+							},
+						]);
+						const defects = exit.cause.reasons.filter(Cause.isDieReason);
+						expect(defects[0]?.defect).toBe(reconcilerDefect);
+						expect(defects[1]?.defect).toBe(actorDefect);
+					}
+				}
+				if (Exit.isFailure(firstExit) && Exit.isFailure(repeatedExit))
+					expect(repeatedExit.cause).toBe(firstExit.cause);
+				expect(state.closed).toEqual(teardownOrder);
+				expect(state.textureClose).not.toHaveBeenCalled();
+			}),
+		);
+	});
+	it("rolls back all admitted owners without replacing the acquisition cause with a cleanup defect", async () => {
 		state.failAt = "surface";
+		const cleanupDefect = new Error("actor cleanup");
+		const cleanupCause = Cause.die(cleanupDefect);
+		closeControl.failures.set("actors", cleanupCause);
 		const result = await Effect.runPromiseExit(createFx());
 		expect(Exit.isFailure(result)).toBe(true);
 		expect(state.closed).toEqual([
@@ -177,10 +237,20 @@ describe("main scene ownership", () => {
 			"actors",
 			"application",
 		]);
-		if (Exit.isFailure(result))
-			expect(result.cause.reasons[0]).toMatchObject({
-				error: state.failure,
-			});
+		if (Exit.isFailure(result)) {
+			expect(result.cause.reasons).toMatchObject([
+				{
+					_tag: "Fail",
+					error: state.failure,
+				},
+				{
+					_tag: "Die",
+					defect: cleanupDefect,
+				},
+			]);
+			expect(result.cause.reasons.find(Cause.isFailReason)?.error).toBe(state.failure);
+			expect(result.cause.reasons.find(Cause.isDieReason)?.defect).toBe(cleanupDefect);
+		}
 	});
 	it("keeps actors before parent layers on later initialization failure and suppresses late native callbacks", async () => {
 		state.failAt = "reconciler";

@@ -252,23 +252,43 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		if (activeDrag === null) return;
 		cancelDragFn(activeDrag);
 	};
+	const detachActorListenersFx = (actor: PixiTileActor) =>
+		Effect.suspend(() => {
+			const listeners = [
+				[
+					"pointerdown",
+					actor.onPointerDownFn,
+				],
+				[
+					"pointerenter",
+					actor.onPointerEnterFn,
+				],
+				[
+					"pointerleave",
+					actor.onPointerLeaveFn,
+				],
+			] as const;
+			actor.onPointerDownFn = null;
+			actor.onPointerEnterFn = null;
+			actor.onPointerLeaveFn = null;
+			return listeners.reduce(
+				(detachFx, [name, listenerFn]) =>
+					listenerFn === null
+						? detachFx
+						: detachFx.pipe(
+								Effect.ensuring(
+									Effect.sync(() => actor.container.off(name, listenerFn)),
+								),
+							),
+				Effect.void,
+			);
+		});
 
 	const detachActorFn = (actor: PixiTileActor) => {
 		if (hoveredActor === actor) setHoveredActorFn(null);
 		else if (actor.hoverLayer.scale.x !== 1) animateHoverScaleFn(actor, 1);
 		runSyncFn(dragPreview.detachTargetFx(actor));
-		if (actor.onPointerDownFn !== null) {
-			actor.container.off("pointerdown", actor.onPointerDownFn);
-			actor.onPointerDownFn = null;
-		}
-		if (actor.onPointerEnterFn !== null) {
-			actor.container.off("pointerenter", actor.onPointerEnterFn);
-			actor.onPointerEnterFn = null;
-		}
-		if (actor.onPointerLeaveFn !== null) {
-			actor.container.off("pointerleave", actor.onPointerLeaveFn);
-			actor.onPointerLeaveFn = null;
-		}
+		runSyncFn(detachActorListenersFx(actor));
 		if (activeDrag?.actor !== actor) {
 			runSyncFn(dragOriginGhosts.settleFx(actor));
 			return;
@@ -557,19 +577,59 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 	keyboardTarget?.addEventListener("keydown", removeDraggedItemFn, {
 		capture: true,
 	});
+	const closeExitFx = yield* Effect.cached(
+		Effect.suspend(() => {
+			closed = true;
+			const drag = activeDrag;
+			activeDrag = null;
+			hoveredActor = null;
+			hoverPointer = null;
+			// Retire callbacks before joining holds; accepted drops keep their own settlement owner.
+			const cleanupEffects = [
+				pointerSampler.cancelFx,
+				Effect.sync(() => {
+					if (drag !== null) releaseDragPointerFn(drag.pointerId);
+				}),
+				dragPreview.clearTargetFx,
+				surface.renderDropFeedbackFx(null, null),
+				drag === null ? Effect.void : cursorGrab.finishFx(drag.actor),
+				Effect.sync(() => application.stage.off("globalpointermove", onPointerMoveFn)),
+				Effect.sync(() => application.stage.off("pointerup", finishPointerFn)),
+				Effect.sync(() => application.stage.off("pointerupoutside", finishPointerFn)),
+				Effect.sync(() => application.stage.off("pointercancel", cancelPointerFn)),
+				Effect.sync(() =>
+					application.app.canvas.removeEventListener("pointerleave", clearHoverPointerFn),
+				),
+				Effect.sync(() =>
+					keyboardTarget?.removeEventListener("keydown", removeDraggedItemFn, {
+						capture: true,
+					}),
+				),
+				...Array.from(actorStore.actors.values(), (actor) =>
+					detachActorListenersFx(actor).pipe(
+						Effect.ensuring(
+							Effect.sync(() => {
+								actor.dragging = false;
+								actor.container.cursor = "default";
+							}),
+						),
+						Effect.ensuring(dragPreview.detachTargetFx(actor)),
+						Effect.ensuring(dragOriginGhosts.settleFx(actor)),
+					),
+				),
+				...Array.from(movementHolds, (hold) => hold.releaseFx),
+			];
+			return cleanupEffects.reduce(
+				(cleanupFx, retireFx) => cleanupFx.pipe(Effect.ensuring(retireFx)),
+				Effect.void,
+			);
+		}).pipe(Effect.exit, Effect.uninterruptible),
+	);
 
 	return {
 		attachActorFx: Effect.fn("MainDragController.attachActorFx")((actor) =>
 			Effect.gen(function* () {
-				if (actor.onPointerDownFn !== null) {
-					actor.container.off("pointerdown", actor.onPointerDownFn);
-				}
-				if (actor.onPointerEnterFn !== null) {
-					actor.container.off("pointerenter", actor.onPointerEnterFn);
-				}
-				if (actor.onPointerLeaveFn !== null) {
-					actor.container.off("pointerleave", actor.onPointerLeaveFn);
-				}
+				yield* detachActorListenersFx(actor);
 				actor.container.eventMode = "static";
 				actor.container.cursor = readActorCursorFn({
 					phase: "idle",
@@ -708,31 +768,9 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 					if (blocked) cancelInteractionFn();
 				}),
 		),
-		closeFx: Effect.gen(function* () {
-			if (closed) return;
-			closed = true;
-			cancelInteractionFn();
-			yield* Effect.forEach(
-				[
-					...movementHolds,
-				],
-				(hold) => hold.releaseFx,
-				{
-					discard: true,
-				},
-			);
-			yield* pointerSampler.cancelFx;
-			application.stage.off("globalpointermove", onPointerMoveFn);
-			application.stage.off("pointerup", finishPointerFn);
-			application.stage.off("pointerupoutside", finishPointerFn);
-			application.stage.off("pointercancel", cancelPointerFn);
-			application.app.canvas.removeEventListener("pointerleave", clearHoverPointerFn);
-			keyboardTarget?.removeEventListener("keydown", removeDraggedItemFn, {
-				capture: true,
-			});
-			for (const actor of actorStore.actors.values()) {
-				detachActorFn(actor);
-			}
-		}),
+		closeFx: closeExitFx.pipe(
+			Effect.flatMap((exit) => exit),
+			Effect.uninterruptible,
+		),
 	} satisfies MainDragController;
 });

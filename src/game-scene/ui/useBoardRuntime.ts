@@ -43,12 +43,16 @@ export const useBoardRuntime = <Runtime extends BoardRuntime>({
 					const created = yield* Effect.acquireRelease(
 						createRuntimeFx(host),
 						(runtime) =>
-							Effect.gen(function* () {
-								unregisterInteractionFn();
-								unregisterRuntimeFn();
-								if (runtimeRef.current === runtime) runtimeRef.current = null;
-								yield* runtime.closeFx;
-							}),
+							Effect.sync(unregisterInteractionFn).pipe(
+								Effect.ensuring(Effect.sync(unregisterRuntimeFn)),
+								Effect.ensuring(
+									Effect.sync(() => {
+										if (runtimeRef.current === runtime)
+											runtimeRef.current = null;
+									}),
+								),
+								Effect.ensuring(runtime.closeFx),
+							),
 						{
 							interruptible: true,
 						},
