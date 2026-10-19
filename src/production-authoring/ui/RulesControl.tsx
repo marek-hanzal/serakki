@@ -36,7 +36,7 @@ import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readReq
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import type { ReactNode } from "react";
-import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { ConditionRangeControl } from "~/production-authoring/ui/ConditionRangeControl";
 import { formatConditionRangeFn } from "~/production-condition/fn/formatConditionRangeFn";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";

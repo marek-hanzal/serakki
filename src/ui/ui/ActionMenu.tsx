@@ -1,77 +1,41 @@
-import {
-	autoUpdate,
-	flip,
-	FloatingPortal,
-	offset,
-	shift,
-	size,
-	useClick,
-	useDismiss,
-	useFloating,
-	useInteractions,
-} from "@floating-ui/react";
+import { FloatingPortal } from "@floating-ui/react";
 import { Check } from "lucide-react";
-import { useState, type ButtonHTMLAttributes, type ReactNode, type Ref } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { useActionMenuController } from "./useActionMenuController";
 
-export interface ActionMenuOption {
-	readonly id: string;
-	readonly label: string;
-	readonly description: string;
-	readonly icon: ReactNode;
-	readonly disabled?: boolean;
-	readonly selected?: boolean;
-	readonly onSelectFn: () => void;
-}
-
-/** Anchors a dismissible action menu to the caller's button; actions own their domain behavior. */
-export const ActionMenu = ({
-	options,
-	renderTriggerFn,
-}: {
-	readonly options: readonly ActionMenuOption[];
+interface ActionMenuProps extends useActionMenuController.Props {
 	readonly renderTriggerFn: (
 		props: ButtonHTMLAttributes<HTMLButtonElement> & {
 			readonly ref: Ref<HTMLButtonElement>;
 		},
 	) => ReactNode;
-}) => {
-	const [open, setOpenFn] = useState(false);
-	const { context, floatingStyles, refs } = useFloating({
+}
+
+/** Anchors a dismissible action menu to the caller's button; actions own their domain behavior. */
+export const ActionMenu = ({ options, renderTriggerFn }: ActionMenuProps) => {
+	const {
 		open,
-		onOpenChange: setOpenFn,
-		placement: "bottom-end",
-		whileElementsMounted: autoUpdate,
-		middleware: [
-			offset(6),
-			flip(),
-			shift({
-				padding: 8,
-			}),
-			size({
-				padding: 8,
-				apply: ({ availableHeight, elements }) => {
-					elements.floating.style.maxHeight = `${Math.max(0, availableHeight)}px`;
-				},
-			}),
-		],
+		floatingStyles,
+		referenceRefFn,
+		menuRefFn,
+		getReferencePropsFn,
+		getFloatingPropsFn,
+		chooseFn,
+	} = useActionMenuController({
+		options,
 	});
-	const { getFloatingProps: getFloatingPropsFn, getReferenceProps: getReferencePropsFn } =
-		useInteractions([
-			useClick(context),
-			useDismiss(context),
-		]);
 
 	return (
 		<>
 			{renderTriggerFn({
 				...getReferencePropsFn(),
-				ref: refs.setReference,
+				ref: referenceRefFn,
 			})}
 			{open ? (
 				<FloatingPortal>
 					<div
-						ref={refs.setFloating}
+						ref={menuRefFn}
 						className="z-50 grid w-80 max-w-[calc(100vw-1rem)] gap-1 overflow-y-auto rounded-xl border border-control-border bg-surface p-1.5 shadow-2xl"
 						style={floatingStyles}
 						data-ui="ActionMenu"
@@ -84,10 +48,7 @@ export const ActionMenu = ({
 								type="button"
 								disabled={option.disabled}
 								className="ak-action-menu-option flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-left text-foreground data-[ui-selected=true]:bg-secondary-selected data-[ui-selected=true]:text-secondary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-								onClick={() => {
-									setOpenFn(false);
-									option.onSelectFn();
-								}}
+								onClick={() => chooseFn(option)}
 								{...readDataUiFn({
 									dataUi: "ActionMenuOption",
 									state: {

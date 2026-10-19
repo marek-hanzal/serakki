@@ -18,7 +18,7 @@ import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import { RollControl } from "~/production-authoring/ui/RollControl";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 const RollTypeLabelByType = {
 	chance: "Chance",

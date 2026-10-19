@@ -6,7 +6,7 @@ import { EditorDurationHint } from "~/editor-control/ui/EditorDurationHint";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
 import { editorInputClassName } from "~/editor-control/constant/EditorInputClassName";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
-import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 
 interface EditorValueControlProps {

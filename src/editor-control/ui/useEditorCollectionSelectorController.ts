@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from "react";
 import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
-import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 export namespace useEditorCollectionSelectorController {
 	export interface FocusRequest {

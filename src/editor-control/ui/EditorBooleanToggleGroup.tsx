@@ -4,7 +4,8 @@ import { cloneElement, type ReactNode } from "react";
 import { segmentedControlClassName } from "~/ui/constant/SegmentedControlClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { ActionMenu, type ActionMenuOption } from "~/ui/ui/ActionMenu";
+import { ActionMenu } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 
 interface EditorBooleanToggleGroupOption {
 	readonly icon?: ReactNode;

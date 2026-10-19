@@ -26,7 +26,7 @@ import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcome
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
 import { Mx } from "~/translation/ui/Mx";
-import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 const readOutcomeAddOptionsFn = (

@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { Flame, LockKeyhole, Crosshair, LocateFixed } from "lucide-react";
-import type { ActionMenuOption } from "~/ui/ui/ActionMenu";
+import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
