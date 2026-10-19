@@ -1,15 +1,9 @@
 import { match } from "ts-pattern";
-import { useAtom } from "@effect/atom-react";
-import { useState } from "react";
-import { SettingsHardResetAtom } from "~/application-settings/atom/SettingsHardResetAtom";
+import { useSettingsHardResetController } from "~/application-settings/ui/useSettingsHardResetController";
 import { DangerButton } from "~/ui/ui/Button";
 
-/** The first click arms this mounted control; only a second click requests deletion. */
 export const SettingsHardReset = () => {
-	const [armed, setArmedFn] = useState(false);
-	const [state, resetFn] = useAtom(SettingsHardResetAtom);
-	if (state.kind === "fatal") throw state.cause;
-	const pending = state.kind === "pending";
+	const { armed, pending, error, requestResetFn } = useSettingsHardResetController();
 	return (
 		<div
 			data-ui="SettingsHardReset"
@@ -21,26 +15,16 @@ export const SettingsHardReset = () => {
 					Permanently delete all Serakki data: saves, editor projects, Games, settings,
 					and logs. The app will restart clean.
 				</span>
-				{state.kind === "error" ? (
-					<span className="text-sm text-danger">
-						Reset failed:{" "}
-						{state.error instanceof Error ? state.error.message : String(state.error)}
-					</span>
-				) : null}
+				{error === undefined ? null : (
+					<span className="text-sm text-danger">Reset failed: {error}</span>
+				)}
 			</span>
 			<DangerButton
 				data-action={armed ? "confirm hard reset" : "hard reset"}
 				className="shrink-0"
 				disabled={pending}
 				cursorIntent={pending ? "progress" : undefined}
-				onClick={() => {
-					if (!armed) {
-						setArmedFn(true);
-						return;
-					}
-					setArmedFn(false);
-					resetFn(undefined);
-				}}
+				onClick={requestResetFn}
 			>
 				{match({
 					pending,
