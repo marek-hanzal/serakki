@@ -40,7 +40,9 @@ export function useRegistrationController({
 		if (!parsed.success) {
 			await navigateFn({
 				to: "/register/unavailable",
-				search,
+				search: {
+					return: search.return,
+				},
 			});
 			return;
 		}
@@ -59,7 +61,7 @@ export function useRegistrationController({
 			await navigateFn({
 				to: "/register/check-email",
 				search: {
-					...search,
+					return: search.return,
 					email: parsed.data.email,
 				},
 			});
@@ -71,7 +73,9 @@ export function useRegistrationController({
 						failure.value.reason === "exists"
 							? "/register/exists"
 							: "/register/unavailable",
-					search,
+					search: {
+						return: search.return,
+					},
 				});
 			else
 				setFailureFn({

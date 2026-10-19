@@ -6,6 +6,7 @@ import { requestBrowserLoginFx } from "~/authentication/fx/requestBrowserLoginFx
 import { requestBrowserRegistrationFx } from "~/registration/fx/requestBrowserRegistrationFx";
 import { completeBrowserRegistrationFx } from "~/registration/fx/completeBrowserRegistrationFx";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import type { UnknownAccountError } from "~/authentication/error/UnknownAccountError";
 import { RegistrationError } from "~/registration/error/RegistrationError";
 
 vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
@@ -51,7 +52,7 @@ const requests: readonly {
 	readonly unavailable: HostedAuthError | RegistrationError;
 	readonly requestFx: (
 		fetchFn: typeof fetch,
-	) => Effect.Effect<unknown, HostedAuthError | RegistrationError>;
+	) => Effect.Effect<unknown, HostedAuthError | UnknownAccountError | RegistrationError>;
 }[] = [
 	{
 		name: "login",

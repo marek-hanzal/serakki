@@ -9,6 +9,7 @@ import {
 	cloudDocumentSessionMiddleware,
 } from "~/authentication/middleware/cloudAccountMiddleware";
 import { requestHostedLoginFx } from "~/authentication/fx/requestHostedLoginFx";
+import { UnknownAccountError } from "~/authentication/error/UnknownAccountError";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { admitCloudUserRequestFx } from "~/application-backend/fx/admitCloudUserRequestFx";
 import { AccountOtpRequestSchema } from "../schema/AccountOtpRequestSchema";
@@ -52,15 +53,19 @@ export const authLoginFn = createServerFn({
 				signal: request.signal,
 			},
 		);
-		if (result._tag === "Failure")
+		if (result._tag === "Failure") {
+			const unknown = result.failure instanceof UnknownAccountError;
 			return Response.json(
 				{
-					error: "Authentication is currently unavailable.",
+					error: unknown
+						? "No account exists for this email."
+						: "Authentication is currently unavailable.",
 				},
 				{
-					status: 503,
+					status: unknown ? 404 : 503,
 				},
 			);
+		}
 		return Response.json({
 			sent: true,
 		});

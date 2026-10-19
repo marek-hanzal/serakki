@@ -44,10 +44,16 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 								return: destination,
 							}),
 						);
-						expect(response.status).toBe(200);
-						expect(yield* Effect.promise(() => response.json())).toEqual({
-							sent: true,
-						});
+						expect(response.status).toBe(email === "player@example.test" ? 200 : 404);
+						expect(yield* Effect.promise(() => response.json())).toEqual(
+							email === "player@example.test"
+								? {
+										sent: true,
+									}
+								: {
+										error: "No account exists for this email.",
+									},
+						);
 						expect(response.headers.getSetCookie()).toEqual([]);
 					}
 					expect(fixture.authRequestFn).toHaveBeenCalledTimes(1);
@@ -79,7 +85,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 								}),
 							);
 							expect(response.status).toBe(
-								email === "player@example.test" ? 503 : 200,
+								email === "player@example.test" ? 503 : 404,
 							);
 							expect(response.headers.getSetCookie()).toEqual([]);
 							expect(response.headers.get("cache-control")).toBe("no-store");
@@ -90,7 +96,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Cloud account server fu
 											error: "Authentication is currently unavailable.",
 										}
 									: {
-											sent: true,
+											error: "No account exists for this email.",
 										},
 							);
 						}

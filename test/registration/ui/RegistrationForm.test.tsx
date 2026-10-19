@@ -73,7 +73,7 @@ afterEach(async () => {
 	container.remove();
 });
 
-it("leaves the form for its own confirmation page and preserves the catalog destination", async () => {
+it("submits the edited handoff email only after explicit Terms agreement and preserves the destination", async () => {
 	let leaveFn!: () => void;
 	const leaving = new Promise<void>((resolveFn) => {
 		leaveFn = resolveFn;
@@ -89,6 +89,7 @@ it("leaves the form for its own confirmation page and preserves the catalog dest
 			<RegistrationForm
 				search={{
 					return: "/my/serapacks",
+					email: "unknown@example.test",
 				}}
 			/>,
 		),
@@ -97,6 +98,9 @@ it("leaves the form for its own confirmation page and preserves the catalog dest
 	const email = container.querySelector<HTMLInputElement>('input[name="email"]');
 	const terms = container.querySelector<HTMLInputElement>('input[name="terms"]');
 	if (!form || !email || !terms) throw new Error("No registration form.");
+	expect(email.value).toBe("unknown@example.test");
+	expect(terms.checked).toBe(false);
+	expect(rpc.requestFn).not.toHaveBeenCalled();
 	email.value = "player@example.test";
 	terms.checked = true;
 	await act(() => {

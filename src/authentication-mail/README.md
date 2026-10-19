@@ -43,8 +43,8 @@ both waits and active transport. Provider retries neither create another Auth
 request/code nor consume the five-per-fifteen-minute email admission again.
 A later send gets a fresh identity even if the same digits recur; only retries
 share a provider key. Exhausted, permanent and other technical failures reach the account page as
-unavailable. Unknown login emails retain their neutral acknowledgement without a
-send; completed registration accounts retain their distinct `exists` outcome.
+unavailable. Unknown login emails enter registration with their email prefilled,
+without a send or code-entry navigation; completed registration accounts retain their distinct `exists` outcome.
 
 ## Design and delivery rules
 

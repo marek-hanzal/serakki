@@ -1,9 +1,15 @@
 import { getRouteApi, useHydrated } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { RegistrationForm } from "./RegistrationForm";
 
-export function RegistrationPage() {
+export function RegistrationPage({ title }: { readonly title?: ReactNode }) {
 	const search = getRouteApi("/register").useSearch();
 	const hydrated = useHydrated();
-	// Prerendered links are neutral; update their destination after hydration without remounting the form.
-	return <RegistrationForm search={hydrated ? search : {}} />;
+	// Static HTML stays account-neutral; hydrate return links and the email prefill without remounting drafts.
+	return (
+		<RegistrationForm
+			title={title}
+			search={hydrated ? search : {}}
+		/>
+	);
 }

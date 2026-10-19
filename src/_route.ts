@@ -50,6 +50,7 @@ import { Route as RegisterCheckEmailRouteImport } from "./@routes/register/check
 import { Route as RegisterExistsRouteImport } from "./@routes/register/exists"
 import { Route as RegisterSetupFailedRouteImport } from "./@routes/register/setup-failed"
 import { Route as RegisterUnavailableRouteImport } from "./@routes/register/unavailable"
+import { Route as RegisterUnknownRouteImport } from "./@routes/register/unknown"
 import { Route as ApiArtworksAtlasRouteImport } from "./@routes/api/artworks/atlas"
 import { Route as ApiCatalogRefreshRouteImport } from "./@routes/api/catalog/refresh"
 import { Route as ApiEditorCliImportRouteImport } from "./@routes/api/editor/cli-import"
@@ -490,6 +491,11 @@ const RegisterSetupFailedRoute = RegisterSetupFailedRouteImport.update({
 const RegisterUnavailableRoute = RegisterUnavailableRouteImport.update({
   id: "/unavailable",
   path: "/unavailable",
+  getParentRoute: () => RegisterRoute,
+} as any)
+const RegisterUnknownRoute = RegisterUnknownRouteImport.update({
+  id: "/unknown",
+  path: "/unknown",
   getParentRoute: () => RegisterRoute,
 } as any)
 const ApiArtworksAtlasRoute = ApiArtworksAtlasRouteImport.update({
@@ -1916,6 +1922,7 @@ export interface FileRoutesByFullPath {
   "/register/exists": typeof RegisterExistsRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
+  "/register/unknown": typeof RegisterUnknownRoute
   "/desktop/": typeof DesktopIndexRoute
   "/editor-demo/": typeof EditorDemoIndexRoute
   "/login/": typeof LoginIndexRoute
@@ -2187,6 +2194,7 @@ export interface FileRoutesByTo {
   "/register/exists": typeof RegisterExistsRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
+  "/register/unknown": typeof RegisterUnknownRoute
   "/editor-demo": typeof EditorDemoIndexRoute
   "/login": typeof LoginIndexRoute
   "/my": typeof MyIndexRoute
@@ -2419,6 +2427,7 @@ export interface FileRoutesById {
   "/register/exists": typeof RegisterExistsRoute
   "/register/setup-failed": typeof RegisterSetupFailedRoute
   "/register/unavailable": typeof RegisterUnavailableRoute
+  "/register/unknown": typeof RegisterUnknownRoute
   "/desktop/": typeof DesktopIndexRoute
   "/editor-demo/": typeof EditorDemoIndexRoute
   "/login/": typeof LoginIndexRoute
@@ -2700,6 +2709,7 @@ export interface FileRouteTypes {
     | "/register/exists"
     | "/register/setup-failed"
     | "/register/unavailable"
+    | "/register/unknown"
     | "/desktop/"
     | "/editor-demo/"
     | "/login/"
@@ -2971,6 +2981,7 @@ export interface FileRouteTypes {
     | "/register/exists"
     | "/register/setup-failed"
     | "/register/unavailable"
+    | "/register/unknown"
     | "/editor-demo"
     | "/login"
     | "/my"
@@ -3202,6 +3213,7 @@ export interface FileRouteTypes {
     | "/register/exists"
     | "/register/setup-failed"
     | "/register/unavailable"
+    | "/register/unknown"
     | "/desktop/"
     | "/editor-demo/"
     | "/login/"
@@ -3764,6 +3776,13 @@ declare module "@tanstack/react-router" {
       path: "/unavailable"
       fullPath: "/register/unavailable"
       preLoaderRoute: typeof RegisterUnavailableRouteImport
+      parentRoute: typeof RegisterRoute
+    }
+    "/register/unknown": {
+      id: "/register/unknown"
+      path: "/unknown"
+      fullPath: "/register/unknown"
+      preLoaderRoute: typeof RegisterUnknownRouteImport
       parentRoute: typeof RegisterRoute
     }
     "/api/artworks/atlas": {
@@ -6981,6 +7000,7 @@ interface RegisterRouteChildren {
   RegisterExistsRoute: typeof RegisterExistsRoute
   RegisterSetupFailedRoute: typeof RegisterSetupFailedRoute
   RegisterUnavailableRoute: typeof RegisterUnavailableRoute
+  RegisterUnknownRoute: typeof RegisterUnknownRoute
   RegisterIndexRoute: typeof RegisterIndexRoute
 }
 
@@ -6989,6 +7009,7 @@ const RegisterRouteChildren: RegisterRouteChildren = {
   RegisterExistsRoute: RegisterExistsRoute,
   RegisterSetupFailedRoute: RegisterSetupFailedRoute,
   RegisterUnavailableRoute: RegisterUnavailableRoute,
+  RegisterUnknownRoute: RegisterUnknownRoute,
   RegisterIndexRoute: RegisterIndexRoute,
 }
 

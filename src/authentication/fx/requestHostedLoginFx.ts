@@ -2,10 +2,11 @@ import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
 import type { Database } from "~/database/type/Database";
 import { HostedAuthError } from "../error/HostedAuthError";
+import { UnknownAccountError } from "../error/UnknownAccountError";
 import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
 import type { HostedAuth } from "../type/HostedAuth";
 
-/** Login never registers an account; an unknown email receives the same acknowledgement without sending a code. */
+/** Login never registers an account; only an existing email may request a sign-in code. */
 export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* ({
 	auth,
 	database,
@@ -32,7 +33,7 @@ export const requestHostedLoginFx = Effect.fn("requestHostedLoginFx")(function* 
 				reason: "unavailable",
 			}),
 	});
-	if (!result.rows[0]?.found) return undefined;
+	if (!result.rows[0]?.found) return yield* Effect.fail(new UnknownAccountError());
 	const response = yield* auth.requestFx(
 		"email-otp/send-verification-otp",
 		new Request(new URL("/api/auth/login", apiOrigin), {

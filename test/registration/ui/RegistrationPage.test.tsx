@@ -22,77 +22,104 @@ vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it("retains the email and Terms drafts through neutral hydration and return-only route changes", async () => {
-	const parent = createRootRoute({
-		component: Outlet,
-	});
-	const registration = createRoute({
-		getParentRoute: () => parent,
-		path: "register",
-		validateSearch: RegistrationSearchSchema,
-		component: Outlet,
-	});
-	const index = createRoute({
-		getParentRoute: () => registration,
-		path: "/",
-		component: RegistrationPage,
-	});
-	const routeTree = parent.addChildren([
-		registration.addChildren([
-			index,
-		]),
-	]);
-	const server = createRouter({
-		routeTree,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/register",
-			],
-		}),
-	});
-	await server.load();
-	const element = document.createElement("div");
-	element.innerHTML = renderToString(<RouterProvider router={server} />);
-	document.body.append(element);
-	const email = element.querySelector<HTMLInputElement>('input[name="email"]');
-	const terms = element.querySelector<HTMLInputElement>('input[name="terms"]');
-	if (!email || !terms) throw new Error("Missing registration draft controls.");
-	email.value = "draft@example.test";
-	terms.checked = true;
-	const client = createRouter({
-		routeTree,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/register?return=%2Fmy%2Fprofile",
-			],
-		}),
-	});
-	await client.load();
-	const recoveries: unknown[] = [];
-	const root = hydrateRoot(element, <RouterProvider router={client} />, {
-		onRecoverableError: (cause) => recoveries.push(cause),
-	});
-	try {
-		await act(async () => {});
-		await act(() =>
-			client.navigate({
-				to: "/register",
-				search: {
-					return: "/my/serapacks",
-				},
+it.each([
+	{
+		handoff: false,
+		draft: true,
+	},
+	{
+		handoff: true,
+		draft: false,
+	},
+	{
+		handoff: true,
+		draft: true,
+	},
+])(
+	"admits the login email prefill without replacing drafts through hydration and return changes: %j",
+	async ({ handoff, draft }) => {
+		const parent = createRootRoute({
+			component: Outlet,
+		});
+		const registration = createRoute({
+			getParentRoute: () => parent,
+			path: "register",
+			validateSearch: RegistrationSearchSchema,
+			component: Outlet,
+		});
+		const index = createRoute({
+			getParentRoute: () => registration,
+			path: "/",
+			component: RegistrationPage,
+		});
+		const unknown = createRoute({
+			getParentRoute: () => registration,
+			path: "unknown",
+			component: RegistrationPage,
+		});
+		const routeTree = parent.addChildren([
+			registration.addChildren([
+				index,
+				unknown,
+			]),
+		]);
+		const server = createRouter({
+			routeTree,
+			history: createMemoryHistory({
+				initialEntries: [
+					handoff ? "/register/unknown" : "/register",
+				],
 			}),
-		);
-		expect(element.querySelector('input[name="email"]')).toBe(email);
-		expect(element.querySelector('input[name="terms"]')).toBe(terms);
-		expect(email.value).toBe("draft@example.test");
-		expect(terms.checked).toBe(true);
-		const login = element.querySelector<HTMLAnchorElement>('a[href^="/login"]');
-		expect(new URL(login?.href ?? "").searchParams.get("return")).toBe("/my/serapacks");
-		expect(recoveries).toEqual([]);
-	} finally {
-		await act(() => root.unmount());
-		client.history.destroy();
-		server.history.destroy();
-		element.remove();
-	}
-});
+		});
+		await server.load();
+		const element = document.createElement("div");
+		element.innerHTML = renderToString(<RouterProvider router={server} />);
+		document.body.append(element);
+		const email = element.querySelector<HTMLInputElement>('input[name="email"]');
+		const terms = element.querySelector<HTMLInputElement>('input[name="terms"]');
+		if (!email || !terms) throw new Error("Missing registration draft controls.");
+		if (draft) {
+			email.value = "draft@example.test";
+			terms.checked = true;
+		}
+		const client = createRouter({
+			routeTree,
+			history: createMemoryHistory({
+				initialEntries: [
+					handoff
+						? "/register/unknown?return=%2Fmy%2Fprofile&email=unknown%40example.test"
+						: "/register?return=%2Fmy%2Fprofile",
+				],
+			}),
+		});
+		await client.load();
+		const recoveries: unknown[] = [];
+		const root = hydrateRoot(element, <RouterProvider router={client} />, {
+			onRecoverableError: (cause) => recoveries.push(cause),
+		});
+		try {
+			await act(async () => {});
+			await act(() =>
+				client.navigate({
+					to: handoff ? "/register/unknown" : "/register",
+					search: {
+						return: "/my/serapacks",
+						email: handoff ? "unknown@example.test" : undefined,
+					},
+				}),
+			);
+			expect(element.querySelector('input[name="email"]')).toBe(email);
+			expect(element.querySelector('input[name="terms"]')).toBe(terms);
+			expect(email.value).toBe(draft ? "draft@example.test" : "unknown@example.test");
+			expect(terms.checked).toBe(draft);
+			const login = element.querySelector<HTMLAnchorElement>('a[href^="/login"]');
+			expect(new URL(login?.href ?? "").searchParams.get("return")).toBe("/my/serapacks");
+			expect(recoveries).toEqual([]);
+		} finally {
+			await act(() => root.unmount());
+			client.history.destroy();
+			server.history.destroy();
+			element.remove();
+		}
+	},
+);

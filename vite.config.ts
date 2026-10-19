@@ -97,6 +97,7 @@ export default defineConfig({
 				"/login/unavailable",
 				"/register/check-email",
 				"/register/exists",
+				"/register/unknown",
 				"/register/unavailable",
 				"/register/setup-failed",
 				"/board-demo",

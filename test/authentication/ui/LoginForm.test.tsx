@@ -110,52 +110,81 @@ it("sends one pending login and retires detached requests before their late succ
 	}
 });
 
-it("retains the login claim through its awaited failure navigation", async () => {
-	let leaveFn!: () => void;
-	const leaving = new Promise<void>((resolveFn) => {
-		leaveFn = resolveFn;
-	});
-	rpc.navigateFn.mockReturnValueOnce(leaving);
-	rpc.loginFn.mockResolvedValue(
-		new Response(null, {
-			status: 503,
-		}),
-	);
-	const element = document.createElement("div");
-	const root = createRoot(element);
-	try {
-		await act(() => root.render(<LoginForm />));
-		const form = element.querySelector("form");
-		const email = element.querySelector<HTMLInputElement>('input[name="email"]');
-		const submit = element.querySelector<HTMLButtonElement>('button[type="submit"]');
-		if (!form || !email || !submit) throw new Error("No login controls.");
-		email.value = "player@example.test";
-		const sendFn = () =>
-			form.dispatchEvent(
-				new Event("submit", {
-					bubbles: true,
-					cancelable: true,
-				}),
+it.each([
+	{
+		status: 404,
+		to: "/register/unknown",
+		email: "player@example.test",
+	},
+	{
+		status: 503,
+		to: "/login/unavailable",
+	},
+])(
+	"retains the login claim and return target through its awaited $status navigation",
+	async ({ status, to, email: prefill }) => {
+		let leaveFn!: () => void;
+		const leaving = new Promise<void>((resolveFn) => {
+			leaveFn = resolveFn;
+		});
+		rpc.navigateFn.mockReturnValueOnce(leaving);
+		rpc.loginFn.mockResolvedValue(
+			new Response(null, {
+				status,
+			}),
+		);
+		const element = document.createElement("div");
+		const root = createRoot(element);
+		try {
+			await act(() =>
+				root.render(
+					<LoginForm
+						search={{
+							return: "/my/games",
+						}}
+					/>,
+				),
 			);
-		await act(() => {
-			sendFn();
-		});
-		expect(submit.disabled).toBe(true);
-		expect(rpc.navigateFn).toHaveBeenCalledExactlyOnceWith({
-			to: "/login/unavailable",
-			search: {},
-		});
-		await act(() => {
-			sendFn();
-		});
-		expect(rpc.loginFn).toHaveBeenCalledOnce();
-		await act(() => leaveFn());
-		expect(submit.disabled).toBe(false);
-	} finally {
-		leaveFn();
-		await act(() => root.unmount());
-	}
-});
+			const form = element.querySelector("form");
+			const email = element.querySelector<HTMLInputElement>('input[name="email"]');
+			const submit = element.querySelector<HTMLButtonElement>('button[type="submit"]');
+			if (!form || !email || !submit) throw new Error("No login controls.");
+			email.value = "player@example.test";
+			const sendFn = () =>
+				form.dispatchEvent(
+					new Event("submit", {
+						bubbles: true,
+						cancelable: true,
+					}),
+				);
+			await act(() => {
+				sendFn();
+			});
+			expect(submit.disabled).toBe(true);
+			expect(rpc.navigateFn).toHaveBeenCalledExactlyOnceWith({
+				to,
+				search:
+					status === 404
+						? {
+								return: "/my/games",
+								email: prefill,
+							}
+						: {
+								return: "/my/games",
+							},
+			});
+			await act(() => {
+				sendFn();
+			});
+			expect(rpc.loginFn).toHaveBeenCalledOnce();
+			await act(() => leaveFn());
+			expect(submit.disabled).toBe(false);
+		} finally {
+			leaveFn();
+			await act(() => root.unmount());
+		}
+	},
+);
 
 it("hydrates neutral static login HTML without losing the catalog return or an email draft", async () => {
 	const rootRoute = createRootRoute({

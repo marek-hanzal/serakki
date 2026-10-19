@@ -1,10 +1,12 @@
 import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { ArrowUpRight } from "lucide-react";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { useRegistrationController } from "./useRegistrationController";
 import { Link } from "@tanstack/react-router";
 
-export interface RegistrationFormProps extends useRegistrationController.Props {}
+export interface RegistrationFormProps extends useRegistrationController.Props {
+	readonly title?: ReactNode;
+}
 
 export function RegistrationForm(props: RegistrationFormProps) {
 	const id = useId();
@@ -16,9 +18,13 @@ export function RegistrationForm(props: RegistrationFormProps) {
 			onSubmit={(event) => void submitFn(event)}
 		>
 			<h2 className={accountControlClassName.heading}>
-				Make yourself
-				<br />
-				<em className="text-accent-paper not-italic">at home.</em>
+				{props.title ?? (
+					<>
+						Make yourself
+						<br />
+						<em className="text-accent-paper not-italic">at home.</em>
+					</>
+				)}
 			</h2>
 			<label
 				className={`${accountControlClassName.emailLabel} mt-7`}
@@ -30,6 +36,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				id={`${id}-email`}
 				className={accountControlClassName.email}
 				name="email"
+				defaultValue={props.search?.email}
 				type="email"
 				placeholder="you@example.com"
 				autoComplete="email"

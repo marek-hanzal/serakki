@@ -1,5 +1,6 @@
 import { Effect } from "effect";
 import { HostedAuthError } from "../error/HostedAuthError";
+import { UnknownAccountError } from "../error/UnknownAccountError";
 import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
 import { requestBrowserAccountCodeFx } from "./requestBrowserAccountCodeFx";
 
@@ -21,5 +22,6 @@ export const requestBrowserLoginFx = Effect.fn("requestBrowserLoginFx")(function
 			input,
 		},
 	});
+	if (response.status === 404) return yield* Effect.fail(new UnknownAccountError());
 	if (!response.ok) return yield* Effect.fail(unavailable);
 });

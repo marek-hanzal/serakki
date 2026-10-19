@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { fetchServerFunctionTestFn } from "~test/application-backend/serverfn/mockStartServerFunctions";
 import { appOrigin, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
 
-it("carries login failure through declared Start RPC to the browser's unavailable boundary, retaining unknown-email acknowledgement", async () => {
+it("distinguishes unknown login accounts from delivery failures through the declared Start RPC without sending mail", async () => {
 	const fixture = await createCloudFixtureFn({
 		connectionString: "postgresql://missing@127.0.0.1:1/missing",
 		registrationRegistered: true,
@@ -63,18 +63,25 @@ it("carries login failure through declared Start RPC to the browser's unavailabl
 			},
 		],
 	});
-	await Effect.runPromise(
+	const unknown = await Effect.runPromise(
 		requestBrowserLoginFx({
 			fetchFn,
 			input: {
 				email: "unknown@example.test",
 			},
-		}),
+		}).pipe(Effect.result),
 	);
+	expect(unknown).toMatchObject({
+		_tag: "Failure",
+		failure: {
+			_tag: "UnknownAccountError",
+		},
+	});
 	expect(fixture.authRequestFn).toHaveBeenCalledTimes(3);
-	expect(responses.at(-1)?.status).toBe(200);
+	expect(responses.at(-1)?.status).toBe(404);
+	expect(responses.at(-1)?.headers.getSetCookie()).toEqual([]);
 	expect(await responses.at(-1)?.json()).toEqual({
-		sent: true,
+		error: "No account exists for this email.",
 	});
 });
 

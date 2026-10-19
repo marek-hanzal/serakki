@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { UnknownAccountError } from "~/authentication/error/UnknownAccountError";
 import { requestBrowserLoginFx } from "~/authentication/fx/requestBrowserLoginFx";
 import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 import type { LoginSearchSchema } from "~/authentication/schema/LoginSearchSchema";
@@ -26,7 +27,7 @@ export function useLoginController({
 	});
 	const [failure, setFailureFn] = useState<{
 		readonly owner: typeof owner;
-		readonly cause: Cause.Cause<HostedAuthError>;
+		readonly cause: Cause.Cause<HostedAuthError | UnknownAccountError>;
 	}>();
 	const submitFn = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -63,7 +64,15 @@ export function useLoginController({
 			});
 		} else {
 			const failure = readExactCauseFailureFn(exit.cause);
-			if (Option.isSome(failure) && failure.value instanceof HostedAuthError)
+			if (Option.isSome(failure) && failure.value instanceof UnknownAccountError)
+				await navigateFn({
+					to: "/register/unknown",
+					search: {
+						return: search.return,
+						email: parsed.data.email,
+					},
+				});
+			else if (Option.isSome(failure) && failure.value instanceof HostedAuthError)
 				await navigateFn({
 					to: "/login/unavailable",
 					search,
