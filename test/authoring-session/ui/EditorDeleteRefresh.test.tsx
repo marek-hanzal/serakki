@@ -148,7 +148,7 @@ it.each([
 	const deletionPath =
 		kind === "artwork"
 			? "artwork/$resourceUid/detail/delete"
-			: "editor/items/water/detail/delete";
+			: "editor/items/$itemUid/detail/$sectionId";
 	const deletion = createRoute({
 		getParentRoute: () => editor,
 		path: deletionPath,
@@ -185,7 +185,7 @@ it.each([
 		path: "notes",
 		component: () => <div>Notes</div>,
 	});
-	const pathname = `/desktop/studio/${projectId}/${deletionPath.replace("$resourceUid", "unused")}`;
+	const pathname = `/desktop/studio/${projectId}/${deletionPath.replace("$resourceUid", "unused").replace("$itemUid", "water").replace("$sectionId", "delete")}`;
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([

@@ -14,12 +14,16 @@ import {
 	createRoute,
 	createRouter,
 	RouterProvider,
+	Outlet,
 	useParams,
 } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
 
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -36,15 +40,8 @@ const projectAtom = EditorProjectAtom(projectId);
 const itemPath = "/desktop/studio/project-one/editor/items/water/detail/delete";
 const listPath = "/desktop/studio/project-one/editor/items/list";
 
-// These isolated surfaces have no Shell; navigation admission is exercised by the actual-Shell suite.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
-	useEditorShellNavigation: () => ({
-		enabled: false,
-		canNavigateFn: () => false,
-	}),
-}));
-
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
+	useEditorProjectSearch: () => useTestEditorProjectSearch(useAtomValue(projectAtom)),
 	useEditorProject: () => {
 		const project = useAtomValue(projectAtom);
 		if (project === undefined) throw new Error("Missing test project.");
@@ -125,6 +122,9 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 	const navigation = createGate<void>();
 	const deleteItemFn = vi.fn(() => deletion.promise);
 	vi.stubGlobal("serakki", {
+		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
+		},
 		editor: {
 			deleteItemFn,
 		},
@@ -155,25 +155,36 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 		);
 	};
 	const rootRoute = createRootRoute();
+	const editorRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId",
+		component: () => (
+			<EditorShell>
+				<Outlet />
+			</EditorShell>
+		),
+	});
 	const listLoader = vi.fn(() => navigation.promise);
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/studio/$projectId/board",
-				component: () => <div>Board</div>,
-			}),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
-				component: DetailRoute,
-			}),
-			createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/studio/$projectId/editor/items/list",
-				loader: listLoader,
-				component: ListRoute,
-			}),
+			editorRoute.addChildren([
+				createRoute({
+					getParentRoute: () => editorRoute,
+					path: "board",
+					component: () => <div>Board</div>,
+				}),
+				createRoute({
+					getParentRoute: () => editorRoute,
+					path: "editor/items/$itemUid/detail/$sectionId",
+					component: DetailRoute,
+				}),
+				createRoute({
+					getParentRoute: () => editorRoute,
+					path: "editor/items/list",
+					loader: listLoader,
+					component: ListRoute,
+				}),
+			]),
 		]),
 		history: createMemoryHistory({
 			initialEntries: history
@@ -230,7 +241,13 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 						textFn: (key) => key,
 					}}
 				>
-					<RouterProvider router={router} />
+					<EditorHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<RouterProvider router={router} />
+					</EditorHostNavigationProvider>
 				</TranslationContext>
 			</RegistryContext.Provider>,
 		);

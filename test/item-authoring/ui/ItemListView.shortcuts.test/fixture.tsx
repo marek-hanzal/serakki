@@ -10,7 +10,7 @@ import {
 	useParams,
 } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 
@@ -24,6 +24,7 @@ import { createStudioProjectIdEditorItemsListRouteFn } from "~/editor-entry/ui/c
 import { createStudioProjectIdEditorItemsListViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsListViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import {
@@ -59,11 +60,15 @@ export const createFixtureFn = async ({
 	projectLoaderFn,
 	filterLoaderFn,
 	outsideLoaderFn,
+	detailViewFn,
+	onErrorFn,
 }: {
 	readonly initialPath?: string;
 	readonly projectLoaderFn?: (projectId: string) => Promise<void> | undefined;
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly outsideLoaderFn?: () => Promise<void>;
+	readonly detailViewFn?: () => ReactNode;
+	readonly onErrorFn?: (error: unknown) => void;
 } = {}) => {
 	const project = {
 		projectId: "view-a",
@@ -96,13 +101,18 @@ export const createFixtureFn = async ({
 		type: "success" as const,
 		value: undefined,
 	}));
-	const refreshProjectFn = vi.fn(async () => ({
-		type: "success" as const,
-		value: serializeProjectFn({
-			...project,
-			revision: 2,
+	const refreshProjectFn = vi.fn(
+		async (): Promise<{
+			readonly type: "success";
+			readonly value: TestEditorProjectTransport.Project;
+		}> => ({
+			type: "success" as const,
+			value: serializeProjectFn({
+				...project,
+				revision: 2,
+			}),
 		}),
-	}));
+	);
 	vi.stubGlobal("serakki", {
 		lifecycle: {
 			readTickTimeFn: async () => performance.now(),
@@ -126,7 +136,12 @@ export const createFixtureFn = async ({
 		},
 	);
 	const leaveFn = vi.fn(async () => undefined);
-	const rootRoute = createRootRoute();
+	const rootRoute = createRootRoute({
+		errorComponent: ({ error }) => {
+			onErrorFn?.(error);
+			return null;
+		},
+	});
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
@@ -152,6 +167,11 @@ export const createFixtureFn = async ({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([
 				list,
+				createRoute({
+					getParentRoute: () => editor,
+					path: "editor/items/$itemUid/detail/$sectionId",
+					component: () => detailViewFn?.(),
+				}),
 			]),
 			createRoute({
 				getParentRoute: () => rootRoute,
