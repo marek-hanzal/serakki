@@ -170,10 +170,17 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 				}
 			>
 				<MainMenu
-					gameAvailable={defaultPackageAvailable}
+					packageId={defaultPackageAvailable ? packageId : null}
 					catalogPending={catalogState.type === "loading"}
 					saves={saves}
-					renderGameLinkFn={({ children, className, newGame, primary }) => {
+					renderGameLinkFn={({
+						children,
+						className,
+						newGame,
+						primary,
+						disabled,
+						admitFn,
+					}) => {
 						if (packageId === null) return null;
 						const Link = primary ? PrimaryButtonLink : ButtonLink;
 						return (
@@ -191,6 +198,20 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 										: {}
 								}
 								preload={false}
+								disabled={disabled}
+								onClick={(event) => {
+									// Modified clicks do not enter the Router's navigation command.
+									if (
+										event.button !== 0 ||
+										event.metaKey ||
+										event.altKey ||
+										event.ctrlKey ||
+										event.shiftKey
+									)
+										return;
+									if (!event.defaultPrevented && !admitFn())
+										event.preventDefault();
+								}}
 								className={className}
 							>
 								{children}

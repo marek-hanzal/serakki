@@ -9,7 +9,9 @@ import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
 	createMemoryHistory,
 	createRootRoute,
+	createRoute,
 	createRouter,
+	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Effect, Layer, SubscriptionRef } from "effect";
@@ -219,10 +221,29 @@ describe("MainMenu", () => {
 					createElement(TranslationTestProvider, undefined, createElement(MainMenuRoute)),
 				);
 			const rootRoute = createRootRoute({
+				component: Outlet,
+			});
+			const desktop = createRoute({
+				getParentRoute: () => rootRoute,
+				path: "desktop",
+			});
+			const launcher = createRoute({
+				getParentRoute: () => desktop,
+				id: "_launcher",
+			});
+			const menu = createRoute({
+				getParentRoute: () => launcher,
+				path: "main-menu",
 				component: App,
 			});
 			const router = createRouter({
-				routeTree: rootRoute,
+				routeTree: rootRoute.addChildren([
+					desktop.addChildren([
+						launcher.addChildren([
+							menu,
+						]),
+					]),
+				]),
 				history: createMemoryHistory({
 					initialEntries: [
 						"/desktop/main-menu",
@@ -257,6 +278,28 @@ describe("MainMenu", () => {
 					'[data-ui="MainMenuNewGameConfirmation"] a',
 				);
 				expect(confirmed?.getAttribute("href")).toContain("newGame=true");
+				// Let React/Link handle the modifier, then suppress jsdom's native new-tab fallback.
+				const preventNativeFn = (event: MouseEvent) => event.preventDefault();
+				window.addEventListener("click", preventNativeFn, {
+					once: true,
+				});
+				try {
+					await act(async () =>
+						confirmed?.dispatchEvent(
+							new MouseEvent("click", {
+								bubbles: true,
+								cancelable: true,
+								metaKey: true,
+							}),
+						),
+					);
+					expect(
+						container.querySelector('[data-ui="MainMenuNewGameConfirmation"] a'),
+					).toBe(confirmed);
+					expect(router.state.location.pathname).toBe("/desktop/main-menu");
+				} finally {
+					window.removeEventListener("click", preventNativeFn);
+				}
 				await act(async () =>
 					container
 						.querySelector<HTMLButtonElement>(

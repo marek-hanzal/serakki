@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import { useState, type PropsWithChildren, type ReactNode } from "react";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { type PropsWithChildren, type ReactNode } from "react";
+import { useMainMenuController } from "~/launcher/ui/useMainMenuController";
 import { Button, PrimaryButton } from "~/ui/ui/Button";
 
 export namespace MainMenu {
@@ -10,40 +10,43 @@ export namespace MainMenu {
 		readonly className: string;
 		readonly newGame: boolean;
 		readonly primary: boolean;
+		readonly disabled: boolean;
+		readonly admitFn: () => boolean;
 	}
 }
 
-interface MainMenuProps extends PropsWithChildren {
-	readonly gameAvailable: boolean;
+interface MainMenuProps extends useMainMenuController.Props, PropsWithChildren {
 	readonly catalogPending: boolean;
-	readonly saves: ReadonlyArray<GameSaveStorage.Slot>;
 	readonly renderGameLinkFn: (props: MainMenu.GameLinkProps) => ReactNode;
 }
 
 /** Owns the same Continue/New Game rules while each host owns its navigation. */
 export const MainMenu = ({
 	children,
-	gameAvailable,
+	packageId,
 	catalogPending,
 	saves,
 	renderGameLinkFn,
 }: MainMenuProps) => {
-	const [confirmingNewGame, setConfirmingNewGameFn] = useState(false);
-	const hasSave = saves.some((save) => save.savedAt !== null);
-	const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
+	const controller = useMainMenuController({
+		packageId,
+		saves,
+	});
 	return (
 		<nav
 			className="grid w-full gap-4 has-[.main-menu-continue]:mx-auto has-[.main-menu-continue]:max-w-84 [&_button]:border-line/30 [&_a]:border-line/30"
 			data-ui="MainMenu"
 		>
-			{gameAvailable ? (
+			{controller.gameAvailable ? (
 				<>
-					{canContinue
+					{controller.canContinue
 						? renderGameLinkFn({
 								className:
 									"main-menu-continue -ml-[5%] min-h-[calc(var(--ak-control-min-height)*1.25)] w-[110%] rounded-xl text-[length:calc(var(--ak-control-font-size)*1.25)]",
 								newGame: false,
 								primary: true,
+								disabled: controller.pending,
+								admitFn: controller.playFn,
 								children: (
 									<>
 										Continue <ArrowRight className="ml-2.5 size-[1.5625rem]" />
@@ -51,26 +54,29 @@ export const MainMenu = ({
 								),
 							})
 						: null}
-					{hasSave ? (
+					{controller.hasSave ? (
 						<section data-ui="MainMenuNewGameConfirmation">
-							{confirmingNewGame ? (
+							{controller.confirmingNewGame ? (
 								renderGameLinkFn({
 									className: "main-menu-tinted-action w-full rounded-xl",
 									newGame: true,
 									primary: false,
+									disabled: controller.pending,
+									admitFn: controller.newGameFn,
 									children: "New Game",
 								})
 							) : (
 								<Button
 									data-action="start new game"
 									className="main-menu-tinted-action w-full rounded-xl"
-									onClick={() => setConfirmingNewGameFn(true)}
+									disabled={controller.pending}
+									onClick={controller.confirmNewGameFn}
 								>
 									New Game
 								</Button>
 							)}
 							<AnimatePresence initial={false}>
-								{confirmingNewGame && (
+								{controller.confirmingNewGame && (
 									<motion.div
 										key="cancel"
 										initial={{
@@ -95,7 +101,8 @@ export const MainMenu = ({
 											<Button
 												data-action="cancel new game"
 												className="main-menu-tinted-action w-full rounded-xl"
-												onClick={() => setConfirmingNewGameFn(false)}
+												disabled={controller.pending}
+												onClick={controller.cancelNewGameFn}
 											>
 												Cancel
 											</Button>
@@ -109,6 +116,8 @@ export const MainMenu = ({
 							className: "rounded-xl",
 							newGame: false,
 							primary: true,
+							disabled: controller.pending,
+							admitFn: controller.playFn,
 							children: "New Game",
 						})
 					)}
