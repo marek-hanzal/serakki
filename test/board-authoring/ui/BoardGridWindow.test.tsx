@@ -108,6 +108,24 @@ describe("BoardGrid presentation window", () => {
 		});
 		expect(container.querySelectorAll('[data-ui="EditorBoardGridSlot"]')).toHaveLength(4);
 		expect(container.querySelector('[data-ui="EditorBoardGridWindow"]')).toBeNull();
+		await act(async () => {
+			root.render(
+				<BoardGrid
+					cells={largeTemplate.board}
+					height={largeTemplate.height}
+					items={boardSpaceProject.config.itemById}
+					mode="detail"
+					projectId={boardSpaceProject.projectId}
+					width={largeTemplate.width}
+				/>,
+			);
+		});
+		expect(
+			container.querySelector<HTMLInputElement>('input[name="board-window-x"]')?.value,
+		).toBe(String(largeTemplate.width - 64));
+		expect(
+			container.querySelector<HTMLInputElement>('input[name="board-window-y"]')?.value,
+		).toBe(String(largeTemplate.height - 64));
 	});
 
 	it("picks and drops at absolute high coordinates while preserving off-window placements", async () => {

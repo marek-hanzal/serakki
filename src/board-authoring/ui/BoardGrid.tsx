@@ -1,13 +1,6 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { match } from "ts-pattern";
 import { Plus } from "lucide-react";
-import {
-	type PointerEvent as ReactPointerEvent,
-	type ReactNode,
-	type RefObject,
-	useMemo,
-	useState,
-} from "react";
+import { type ReactNode, useMemo } from "react";
 
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
@@ -15,15 +8,12 @@ import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSea
 import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
 import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
 import { useBoardGridEditController } from "~/board-authoring/ui/useBoardGridEditController";
+import { useBoardGridViewportController } from "~/board-authoring/ui/useBoardGridViewportController";
 import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ButtonLink } from "~/ui/ui/Button";
 
-interface BoardGridCommonProps {
-	readonly cells: ReadonlyArray<BoardGridCell>;
-	readonly height: number;
-	readonly width: number;
-}
+interface BoardGridCommonProps extends useBoardGridViewportController.Props {}
 
 interface BoardGridDetailProps extends BoardGridCommonProps {
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
@@ -37,14 +27,6 @@ interface BoardGridEditProps extends useBoardGridEditController.Props {
 }
 
 type BoardGridProps = BoardGridDetailProps | BoardGridEditProps;
-
-const BoardGridWindowSize = 64;
-
-const clampBoardGridOriginFn = (value: number, dimension: number) =>
-	Math.min(
-		Math.max(0, dimension - BoardGridWindowSize),
-		Math.max(0, Number.isFinite(value) ? Math.trunc(value) : 0),
-	);
 
 const positionKeyFn = ({ x, y }: BoardGridPosition) => `${x}:${y}`;
 
@@ -74,28 +56,22 @@ const BoardGridSlot = ({
 	isDragTarget,
 	invalid,
 	item,
-	onDeleteFn,
-	onMoveFn,
-	onOpenFn,
+	clickCellFn,
+	contextCellFn,
+	keyDownCellFn,
+	pointerDownCellFn,
 	position,
-	startDragFn,
-	suppressClickRef,
 }: {
 	readonly cell: BoardGridCell | undefined;
 	readonly isDragSource: boolean;
 	readonly isDragTarget: boolean;
 	readonly invalid: boolean;
 	readonly item: ItemSchema.Type | undefined;
-	readonly onDeleteFn: () => void;
-	readonly onMoveFn: (offset: BoardGridPosition) => void;
-	readonly onOpenFn: () => void;
 	readonly position: BoardGridPosition;
-	readonly startDragFn: (
-		event: ReactPointerEvent<HTMLButtonElement>,
-		source: BoardGridCell,
-	) => void;
-	readonly suppressClickRef: RefObject<boolean>;
-}) => (
+} & Pick<
+	useBoardGridEditController.Output,
+	"clickCellFn" | "contextCellFn" | "keyDownCellFn" | "pointerDownCellFn"
+>) => (
 	<button
 		data-action={`open board cell ${position.x} ${position.y}`}
 		className="relative grid aspect-square w-full min-w-0 min-h-0 [container-type:inline-size] place-items-center rounded-none border-0 bg-[var(--ak-tile-grid-slot-surface-a)]/92 p-0 text-subtle outline-1 -outline-offset-[0.5px] outline-line/55 data-[ui-alternate=true]:bg-[var(--ak-tile-grid-slot-surface-b)]/92 inset-ring-0 transition-[background-color,border-color,opacity,box-shadow] enabled:cursor-pointer enabled:hover:shadow-[inset_0_0_0_1px_var(--ak-accent)] data-[ui-drag-source=true]:opacity-30 data-[ui-drag-target=true]:inset-ring-2 data-[ui-drag-target=true]:inset-ring-accent/60 data-[ui-invalid=true]:inset-ring-2 data-[ui-invalid=true]:inset-ring-danger/35"
@@ -113,47 +89,10 @@ const BoardGridSlot = ({
 				alternate: ((position.x % 2) + (position.y % 2)) % 2 === 1,
 			},
 		})}
-		onClick={(event) => {
-			if (suppressClickRef.current || event.altKey || event.metaKey) return;
-			onOpenFn();
-		}}
-		onContextMenu={(event) => {
-			event.preventDefault();
-			if (cell !== undefined) onDeleteFn();
-		}}
-		onKeyDown={(event) => {
-			if (cell === undefined) return;
-			if (event.key === "Delete" || event.key === "Backspace") {
-				event.preventDefault();
-				onDeleteFn();
-				return;
-			}
-			if (!event.altKey && !event.metaKey) return;
-			const offset = match(event.key)
-				.with("ArrowLeft", () => ({
-					x: -1,
-					y: 0,
-				}))
-				.with("ArrowRight", () => ({
-					x: 1,
-					y: 0,
-				}))
-				.with("ArrowUp", () => ({
-					x: 0,
-					y: -1,
-				}))
-				.with("ArrowDown", () => ({
-					x: 0,
-					y: 1,
-				}))
-				.otherwise(() => undefined);
-			if (offset === undefined) return;
-			event.preventDefault();
-			onMoveFn(offset);
-		}}
-		onPointerDown={(event) => {
-			if (cell !== undefined) startDragFn(event, cell);
-		}}
+		onClick={(event) => clickCellFn(event, position)}
+		onContextMenu={(event) => contextCellFn(event, cell)}
+		onKeyDown={(event) => keyDownCellFn(event, cell)}
+		onPointerDown={(event) => pointerDownCellFn(event, cell)}
 	>
 		<BoardGridCellContent
 			empty={<Plus className="size-[15%] opacity-35" />}
@@ -175,55 +114,38 @@ const BoardGridSurface = ({
 			readonly source: BoardGridCell;
 			readonly targetKey?: string;
 		};
-		readonly gridRef: RefObject<HTMLDivElement | null>;
 		readonly invalidPositionKeys: ReadonlySet<string>;
-		readonly onDeleteFn: (position: BoardGridPosition) => void;
-		readonly onMoveFn: (cell: BoardGridCell, offset: BoardGridPosition) => void;
-		readonly onOpenFn: (position: BoardGridPosition) => void;
-		readonly startDragFn: (
-			event: ReactPointerEvent<HTMLButtonElement>,
-			source: BoardGridCell,
-		) => void;
-		readonly suppressClickRef: RefObject<boolean>;
-	};
+	} & Pick<
+		useBoardGridEditController.Output,
+		"gridRef" | "clickCellFn" | "contextCellFn" | "keyDownCellFn" | "pointerDownCellFn"
+	>;
+
 	readonly items: ReadonlyMap<string, ItemSchema.Type>;
 	readonly projectId?: string;
 }) => {
 	const studioEntry = useStudioEntry();
 
-	const [requestedOrigin, setRequestedOriginFn] = useState({
-		x: 0,
-		y: 0,
+	const {
+		origin,
+		visibleWidth,
+		visibleHeight,
+		windowSize,
+		positions,
+		cellsByPosition,
+		changeXFn,
+		changeYFn,
+	} = useBoardGridViewportController({
+		cells,
+		width,
+		height,
 	});
-	const origin = {
-		x: clampBoardGridOriginFn(requestedOrigin.x, width),
-		y: clampBoardGridOriginFn(requestedOrigin.y, height),
-	};
-	// Bound rendered cells while preserving absolute authored coordinates for every gesture.
-	const visibleWidth = Math.max(0, Math.min(BoardGridWindowSize, width - origin.x));
-	const visibleHeight = Math.max(0, Math.min(BoardGridWindowSize, height - origin.y));
-	const cellsByPosition = new Map(
-		cells.map((cell) => [
-			positionKeyFn(cell),
-			cell,
-		]),
-	);
-	const positions = Array.from(
-		{
-			length: visibleWidth * visibleHeight,
-		},
-		(_, index) => ({
-			x: origin.x + (index % Math.max(1, visibleWidth)),
-			y: origin.y + Math.floor(index / Math.max(1, visibleWidth)),
-		}),
-	);
 	return (
 		<div
 			className="min-w-0 max-w-full overflow-x-auto"
 			data-ui="EditorBoardGrid"
 			data-mode={edit === undefined ? "detail" : "edit"}
 		>
-			{width > BoardGridWindowSize || height > BoardGridWindowSize ? (
+			{width > windowSize || height > windowSize ? (
 				<div
 					className="mb-3 grid gap-3"
 					data-ui="EditorBoardGridWindow"
@@ -233,33 +155,23 @@ const BoardGridSurface = ({
 						{origin.y}–{origin.y + visibleHeight - 1}
 					</p>
 					<div className="flex gap-3">
-						{width > BoardGridWindowSize ? (
+						{width > windowSize ? (
 							<EditorNumberControl
 								label="X"
-								max={width - BoardGridWindowSize}
+								max={width - windowSize}
 								min={0}
 								name="board-window-x"
-								onChangeFn={(value) =>
-									setRequestedOriginFn({
-										...origin,
-										x: clampBoardGridOriginFn(value, width),
-									})
-								}
+								onChangeFn={changeXFn}
 								value={origin.x}
 							/>
 						) : null}
-						{height > BoardGridWindowSize ? (
+						{height > windowSize ? (
 							<EditorNumberControl
 								label="Y"
-								max={height - BoardGridWindowSize}
+								max={height - windowSize}
 								min={0}
 								name="board-window-y"
-								onChangeFn={(value) =>
-									setRequestedOriginFn({
-										...origin,
-										y: clampBoardGridOriginFn(value, height),
-									})
-								}
+								onChangeFn={changeYFn}
 								value={origin.y}
 							/>
 						) : null}
@@ -341,14 +253,11 @@ const BoardGridSurface = ({
 							invalid={edit.invalidPositionKeys.has(key)}
 							item={item}
 							key={key}
-							onDeleteFn={() => edit.onDeleteFn(position)}
-							onMoveFn={(offset) => {
-								if (cell !== undefined) edit.onMoveFn(cell, offset);
-							}}
-							onOpenFn={() => edit.onOpenFn(position)}
+							clickCellFn={edit.clickCellFn}
+							contextCellFn={edit.contextCellFn}
+							keyDownCellFn={edit.keyDownCellFn}
+							pointerDownCellFn={edit.pointerDownCellFn}
 							position={position}
-							startDragFn={edit.startDragFn}
-							suppressClickRef={edit.suppressClickRef}
 						/>
 					);
 				})}
@@ -362,18 +271,15 @@ const BoardGridDragPreview = ({
 	clientY,
 	cellSize,
 	resourceUids,
-	previewRef,
 }: {
 	readonly clientX: number;
 	readonly clientY: number;
 	readonly cellSize: number;
-	readonly previewRef: RefObject<HTMLDivElement | null>;
 	readonly resourceUids: ItemSchema.Type["artwork"]["default"];
 }) => (
 	<div
 		className="pointer-events-none fixed top-0 left-0 z-[90] grid [container-type:inline-size] place-items-center rounded-lg border border-accent bg-surface-raised/95 text-foreground shadow-2xl"
 		data-ui="EditorBoardGridDragPreview"
-		ref={previewRef}
 		style={{
 			transform: `translate3d(${clientX + 12}px, ${clientY + 12}px, 0)`,
 			width: cellSize,
@@ -394,20 +300,20 @@ const BoardGridEdit = ({
 	const { items } = useEditorItemSearchOptions();
 	const {
 		gridRef,
-		drag,
+		dragVisual,
 		pickerCell,
-		openPickerFn,
 		closePickerFn,
 		selectItemFn,
-		deleteCellFn,
-		moveCellFn,
+		clickCellFn,
+		contextCellFn,
+		keyDownCellFn,
+		pointerDownCellFn,
 	} = useBoardGridEditController({
 		cells,
 		height,
 		onCellsChangeFn,
 		width,
 	});
-	const { dragPreviewRef, dragVisual, startDragFn, suppressClickRef } = drag;
 
 	const dragSource = dragVisual?.source;
 	const dragTargetKey = dragVisual?.targetKey;
@@ -426,11 +332,10 @@ const BoardGridEdit = ({
 								},
 					gridRef,
 					invalidPositionKeys: new Set(invalidCells?.map(positionKeyFn)),
-					onDeleteFn: deleteCellFn,
-					onMoveFn: moveCellFn,
-					onOpenFn: openPickerFn,
-					startDragFn,
-					suppressClickRef,
+					clickCellFn,
+					contextCellFn,
+					keyDownCellFn,
+					pointerDownCellFn,
 				}}
 				height={height}
 				items={items}
@@ -443,13 +348,13 @@ const BoardGridEdit = ({
 			width,
 			items,
 			invalidCells,
-			deleteCellFn,
-			moveCellFn,
-			openPickerFn,
+			clickCellFn,
+			contextCellFn,
+			keyDownCellFn,
+			pointerDownCellFn,
 			dragSource,
 			dragTargetKey,
-			startDragFn,
-			suppressClickRef,
+			gridRef,
 		],
 	);
 
@@ -471,7 +376,6 @@ const BoardGridEdit = ({
 					clientX={dragVisual.clientX}
 					clientY={dragVisual.clientY}
 					cellSize={dragVisual.cellSize}
-					previewRef={dragPreviewRef}
 					resourceUids={dragArtwork}
 				/>
 			)}

@@ -25,7 +25,6 @@ interface BoardGridDrag extends BoardGridSnapshot {
 	readonly pressY: number;
 	readonly source: BoardGridCell;
 	readonly cellSize: number;
-	target?: BoardGridPosition;
 }
 
 interface BoardGridDragVisual {
@@ -38,7 +37,6 @@ interface BoardGridDragVisual {
 
 export namespace useBoardGridDrag {
 	export interface Output {
-		readonly dragPreviewRef: RefObject<HTMLDivElement | null>;
 		readonly dragVisual: BoardGridDragVisual | undefined;
 		readonly startDragFn: (
 			event: ReactPointerEvent<HTMLButtonElement>,
@@ -62,7 +60,6 @@ export const useBoardGridDrag = ({
 	readonly onMoveFn: (source: BoardGridCell, target: BoardGridPosition) => void;
 }): useBoardGridDrag.Output => {
 	const dragRef = useRef<BoardGridDrag | undefined>(undefined);
-	const dragPreviewRef = useRef<HTMLDivElement>(null);
 	const moveFn = useEffectEvent(onMoveFn);
 	const suppressClickRef = useRef(false);
 	const [dragVisual, setDragVisualFn] = useState<BoardGridDragVisual>();
@@ -83,6 +80,7 @@ export const useBoardGridDrag = ({
 	]);
 
 	useEffect(() => {
+		let clickTimeout: number | undefined;
 		const readTargetFn = (target: EventTarget | null) => {
 			if (!(target instanceof Element)) return undefined;
 			const cell = target.closest<HTMLElement>("[data-board-grid-cell]");
@@ -102,7 +100,9 @@ export const useBoardGridDrag = ({
 		};
 		const suppressNextClickFn = () => {
 			suppressClickRef.current = true;
-			window.setTimeout(() => {
+			if (clickTimeout !== undefined) window.clearTimeout(clickTimeout);
+			clickTimeout = window.setTimeout(() => {
+				clickTimeout = undefined;
 				suppressClickRef.current = false;
 			}, 0);
 		};
@@ -119,60 +119,51 @@ export const useBoardGridDrag = ({
 				return;
 			const target = readTargetFn(event.target);
 			const targetKey = target === undefined ? undefined : positionKeyFn(target);
-			drag.target = target;
-			if (drag.phase === "pressed") {
-				drag.phase = "dragging";
-				setDragVisualFn({
-					clientX: event.clientX,
-					clientY: event.clientY,
-					source: drag.source,
-					cellSize: drag.cellSize,
-					targetKey,
-				});
-			} else {
-				setDragVisualFn((current) =>
-					current === undefined
-						? current
-						: {
-								...current,
-								clientX: event.clientX,
-								clientY: event.clientY,
-								targetKey,
-							},
-				);
-			}
-			if (dragPreviewRef.current !== null)
-				dragPreviewRef.current.style.transform = `translate3d(${event.clientX + 12}px, ${event.clientY + 12}px, 0)`;
+			drag.phase = "dragging";
+			setDragVisualFn({
+				clientX: event.clientX,
+				clientY: event.clientY,
+				source: drag.source,
+				cellSize: drag.cellSize,
+				targetKey,
+			});
 		};
 		const finishFn = (event: PointerEvent, commit: boolean) => {
 			const drag = dragRef.current;
 			if (drag === undefined || event.pointerId !== drag.pointerId) return;
+			let target: BoardGridPosition | undefined;
 			if (drag.phase === "dragging" && isCurrentSnapshotFn(drag)) {
 				event.preventDefault();
-				const target = readTargetFn(event.target);
-				// biome-ignore-start lint/plugin/review-long-condition: A drop commits only when it has an actual target cell distinct from its source.
-				if (
-					commit &&
-					target !== undefined &&
-					(target.x !== drag.source.x || target.y !== drag.source.y)
-				)
-					moveFn(drag.source, target);
-				// biome-ignore-end lint/plugin/review-long-condition: Board move admission ends here.
+				if (commit) target = readTargetFn(event.target);
 			}
+			// Completion retires the gesture before an accepted callback may reenter or throw.
 			suppressNextClickFn();
 			resetFn();
+			if (target === undefined || (target.x === drag.source.x && target.y === drag.source.y))
+				return;
+			moveFn(drag.source, target);
 		};
 		const onPointerUpFn = (event: PointerEvent) => finishFn(event, true);
 		const onPointerCancelFn = (event: PointerEvent) => finishFn(event, false);
+		const onBlurFn = () => {
+			const drag = dragRef.current;
+			if (drag === undefined) return;
+			// Keep the cancelled pointer until release so its click cannot open a picker.
+			drag.phase = "cancelled";
+			setDragVisualFn(undefined);
+		};
 		window.addEventListener("pointermove", onPointerMoveFn);
 		window.addEventListener("pointerup", onPointerUpFn);
 		window.addEventListener("pointercancel", onPointerCancelFn);
-		window.addEventListener("blur", resetFn);
+		window.addEventListener("blur", onBlurFn);
 		return () => {
 			window.removeEventListener("pointermove", onPointerMoveFn);
 			window.removeEventListener("pointerup", onPointerUpFn);
 			window.removeEventListener("pointercancel", onPointerCancelFn);
-			window.removeEventListener("blur", resetFn);
+			window.removeEventListener("blur", onBlurFn);
+			if (clickTimeout !== undefined) window.clearTimeout(clickTimeout);
+			dragRef.current = undefined;
+			suppressClickRef.current = false;
 		};
 	}, [
 		gridRef,
@@ -202,7 +193,6 @@ export const useBoardGridDrag = ({
 	);
 
 	return {
-		dragPreviewRef,
 		dragVisual,
 		startDragFn,
 		suppressClickRef,
