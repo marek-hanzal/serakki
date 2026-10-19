@@ -11,7 +11,10 @@ import { EditorMcpCommandAtom } from "~/authoring-mcp/atom/EditorMcpCommandAtom"
 export namespace useEditorMcpOverviewController {
 	export interface Output {
 		readonly commandError?: string;
-		readonly configureFn: (configuration: EditorMcpConfigurationSchema.Type) => void;
+		readonly configureFn: (
+			configuration: EditorMcpConfigurationSchema.Type,
+			onConfiguredFn: () => void,
+		) => void;
 		readonly overview?: EditorMcpOverviewSchema.Type;
 		readonly pending: boolean;
 		readonly startingLocal: boolean;
@@ -79,10 +82,11 @@ export const useEditorMcpOverviewController = (): useEditorMcpOverviewController
 
 	return {
 		commandError: state.kind === "error" ? state.message : undefined,
-		configureFn: (configuration) => {
+		configureFn: (configuration, onConfiguredFn) => {
 			dispatchFn({
 				type: "configure",
 				configuration,
+				onConfiguredFn,
 			});
 		},
 		overview,

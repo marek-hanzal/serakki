@@ -1,11 +1,25 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useState } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 
+interface NgrokDraft {
+	readonly authtoken: string;
+	readonly domain?: string;
+}
+
+const emptyDraft: NgrokDraft = {
+	authtoken: "",
+};
+
 export namespace useEditorMcpSettingsController {
 	export interface Props {
-		readonly onConfigureFn: (configuration: EditorMcpConfigurationSchema.Type) => void;
+		readonly canConfigureFn: () => boolean;
+		readonly onConfigureFn: (
+			configuration: EditorMcpConfigurationSchema.Type,
+			onConfiguredFn: () => void,
+		) => void;
 		readonly overview?: EditorMcpOverviewSchema.Type;
 	}
 
@@ -22,22 +36,37 @@ export namespace useEditorMcpSettingsController {
 
 /** Owns unsaved MCP configuration drafts and their local validation. */
 export const useEditorMcpSettingsController = ({
+	canConfigureFn,
 	onConfigureFn,
 	overview,
 }: useEditorMcpSettingsController.Props): useEditorMcpSettingsController.Output => {
 	const translator = useTranslator();
-	const [authtoken, setAuthtokenFn] = useState("");
-	const [ngrokDomainDraft, setNgrokDomainDraftFn] = useState<string>();
+	// One draft identity admits saves and prevents old success from erasing subsequent edits.
+	const [owner] = useState(() => AtomRef.make(emptyDraft));
+	const readDraftFn = useCallback(
+		() => owner.value,
+		[
+			owner,
+		],
+	);
+	const subscribeFn = useCallback(
+		(notifyFn: () => void) => owner.subscribe(notifyFn),
+		[
+			owner,
+		],
+	);
+	const draft = useSyncExternalStore(subscribeFn, readDraftFn, readDraftFn);
 	const [error, setErrorFn] = useState<string>();
-	const ngrokDomain = ngrokDomainDraft ?? overview?.ngrokDomain ?? "";
+	const ngrokDomain = draft.domain ?? overview?.ngrokDomain ?? "";
 
 	return {
-		authtoken,
+		authtoken: draft.authtoken,
 		clearErrorFn: () => setErrorFn(undefined),
 		error,
 		ngrokDomain,
 		saveNgrokFn: () => {
-			if (authtoken.trim() === "") {
+			if (!canConfigureFn() || owner.value !== draft) return;
+			if (draft.authtoken.trim() === "") {
 				setErrorFn(translator.textFn("Paste an ngrok authtoken first."));
 				return;
 			}
@@ -47,7 +76,7 @@ export const useEditorMcpSettingsController = ({
 			}
 			const ngrok = EditorMcpConfigurationSchema.safeParse({
 				type: "ngrok",
-				authtoken,
+				authtoken: draft.authtoken,
 				domain: ngrokDomain,
 			});
 			if (!ngrok.success) {
@@ -56,14 +85,24 @@ export const useEditorMcpSettingsController = ({
 				);
 				return;
 			}
-			onConfigureFn(ngrok.data);
-			setAuthtokenFn("");
-			setNgrokDomainDraftFn(undefined);
+			onConfigureFn(ngrok.data, () => {
+				if (canConfigureFn() && owner.value === draft) owner.set(emptyDraft);
+			});
 		},
-		setAuthtokenFn,
+		setAuthtokenFn: (authtoken) => {
+			if (canConfigureFn())
+				owner.set({
+					...owner.value,
+					authtoken,
+				});
+		},
 		setNgrokDomainFn: (value) => {
+			if (!canConfigureFn()) return;
 			setErrorFn(undefined);
-			setNgrokDomainDraftFn(value);
+			owner.set({
+				...owner.value,
+				domain: value,
+			});
 		},
 	};
 };

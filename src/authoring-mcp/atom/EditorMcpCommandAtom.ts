@@ -24,6 +24,7 @@ export namespace EditorMcpCommandAtom {
 		| {
 				readonly type: "configure";
 				readonly configuration: EditorMcpConfigurationSchema.Type;
+				readonly onConfiguredFn?: () => void;
 		  }
 		| {
 				readonly type: "execute";
@@ -121,6 +122,8 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 					}
 				: current,
 		);
+		// Configure settlement is independent of an overview event overtaking its response.
+		if (command.type === "configure") yield* Effect.sync(() => command.onConfiguredFn?.());
 	});
 }).pipe(Atom.keepAlive);
 

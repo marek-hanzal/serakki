@@ -106,9 +106,8 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 					match.params.sectionId === section,
 			);
 	const settingsController = useEditorMcpSettingsController({
-		onConfigureFn: (configuration) => {
-			if (canExecuteFn()) overviewController.configureFn(configuration);
-		},
+		canConfigureFn: canExecuteFn,
+		onConfigureFn: overviewController.configureFn,
 		overview: overviewController.overview,
 	});
 	const overview = overviewController.overview;

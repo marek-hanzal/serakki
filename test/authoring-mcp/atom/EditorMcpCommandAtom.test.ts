@@ -196,6 +196,7 @@ describe("EditorMcpCommandAtom", () => {
 		"keeps a newer publication when an older %s response settles and retains synchronous admission",
 		async (type) => {
 			const registry = createRegistry();
+			const onConfiguredFn = vi.fn();
 			if (type !== "read") {
 				registry.set(EditorMcpCommandAtom, {
 					type: "read",
@@ -234,6 +235,7 @@ describe("EditorMcpCommandAtom", () => {
 				}))
 				.with("configure", () => ({
 					type: "configure",
+					onConfiguredFn,
 					configuration: {
 						type: "ngrok",
 						authtoken: "token",
@@ -269,10 +271,12 @@ describe("EditorMcpCommandAtom", () => {
 				kind: "pending",
 				overview: newer,
 			});
+			expect(onConfiguredFn).not.toHaveBeenCalled();
 			resolveFn();
 			expect(await waitForReady(registry)).toMatchObject({
 				overview: newer,
 			});
+			expect(onConfiguredFn).toHaveBeenCalledTimes(type === "configure" ? 1 : 0);
 		},
 	);
 });
