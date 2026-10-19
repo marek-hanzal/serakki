@@ -18,6 +18,7 @@ export namespace useEditorAudioResourceManagerController {
 		readonly importDisabled: boolean;
 		readonly importError?: unknown;
 		readonly importPending: boolean;
+		readonly isImportPendingFn: () => boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
 		readonly query: string;
@@ -74,6 +75,7 @@ export const useEditorAudioResourceManagerController = ({
 		importDisabled: resourceImport.importDisabled,
 		importError: resourceImport.importError,
 		importPending: resourceImport.importPending,
+		isImportPendingFn: resourceImport.isImportPendingFn,
 		onFilesChangeFn: resourceImport.onFilesChangeFn,
 		openFilesImportFn: resourceImport.openFilesImportFn,
 		playbackError: preview.playbackError,

@@ -33,6 +33,7 @@ vi.mock("~/resource-authoring/ui/useEditorResourceImport", () => ({
 		},
 		importDisabled: false,
 		importPending: false,
+		isImportPendingFn: () => false,
 		onFilesChangeFn: () => undefined,
 		openFilesImportFn: () => undefined,
 	}),

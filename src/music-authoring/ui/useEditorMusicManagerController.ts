@@ -166,6 +166,7 @@ export const useEditorMusicManagerController = (): useEditorMusicManagerControll
 		importDisabled: audio.importDisabled,
 		importError: audio.importError,
 		importPending: audio.importPending,
+		isImportPendingFn: audio.isImportPendingFn,
 		music,
 		onFilesChangeFn: audio.onFilesChangeFn,
 		openFilesImportFn: audio.openFilesImportFn,

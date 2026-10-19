@@ -2,8 +2,9 @@ import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectRe
 import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { resolvePath, useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
-import { use, useCallback, useMemo, useState } from "react";
+import { use, useCallback, useLayoutEffect, useMemo, useState } from "react";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -11,14 +12,13 @@ import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/Editor
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 
 import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-
-const assignEditorSfxAtom = RendererCommandRuntime.fn((props: saveProjectConfigFx.Props) =>
-	saveProjectConfigFx(props),
-).pipe(Atom.withLabel("EditorSfxAssignment"), Atom.setIdleTTL(0));
 
 export namespace useEditorSfxManagerController {
 	export type View = "all" | "assigned" | "unused";
@@ -29,6 +29,8 @@ export namespace useEditorSfxManagerController {
 		readonly assigningResourceUid?: string;
 		readonly assignmentError?: unknown;
 		readonly assignmentPending: boolean;
+		readonly mutationDisabled: boolean;
+		readonly dropResourceFn: (event: SfxEventEnumSchema.Type) => void;
 		readonly onOptimizeFn: () => void;
 		readonly optimizationProgress?: EditorResourceOptimization.OptimizeResourcesProgress;
 		readonly optimizeError?: unknown;
@@ -54,29 +56,49 @@ export namespace useEditorSfxManagerController {
 export const useEditorSfxManagerController = (): useEditorSfxManagerController.Output => {
 	const project = useEditorProject();
 	const registry = use(RegistryContext);
+	const router = useRouter();
+	const studioEntry = useStudioEntry();
+	const navigation = useEditorShellNavigation();
+	// A visit owns command presentation; admitted persistence retains its Effect-owned settlement.
+	const assignmentAtom = useMemo(
+		() =>
+			RendererCommandRuntime.fn(
+				(props: saveProjectConfigFx.Props) => saveProjectConfigFx(props),
+				{
+					concurrent: false,
+				},
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			project.projectId,
+		],
+	);
 	const optimizationAtom = EditorResourceOptimizationAtom(project.projectId);
 	const isImportBlockedFn = useCallback(
-		() => registry.get(optimizationAtom).kind === "optimizing",
+		() =>
+			registry.get(optimizationAtom).kind === "optimizing" ||
+			registry.get(assignmentAtom).waiting,
 		[
 			registry,
 			optimizationAtom,
+			assignmentAtom,
 		],
 	);
 	const audio = useEditorAudioResourceManagerController({
 		type: "sfx",
 		isImportBlockedFn,
 	});
-	const assignmentResult = useAtomValue(assignEditorSfxAtom);
-	const assignSfxFn = useAtomSet(assignEditorSfxAtom);
+	const assignmentResult = useAtomValue(assignmentAtom);
+	const assignSfxFn = useAtomSet(assignmentAtom);
 	const optimizationState = useAtomValue(optimizationAtom);
 	const optimizeResourcesFn = useAtomSet(optimizationAtom);
-	const [assigningEvent, setAssigningEventFn] = useState<SfxEventEnumSchema.Type>();
-	const [assigningResourceUid, setAssigningResourceUidFn] = useState<string>();
+	const [assignment, setAssignmentFn] = useState<{
+		readonly event: SfxEventEnumSchema.Type;
+		readonly resourceUid?: string;
+	}>();
 	const [view, setViewFn] = useState<useEditorSfxManagerController.View>("all");
 	const [revealedResource, setRevealedResourceFn] = useState<{
 		readonly id: string;
 	}>();
-	const [draggedResourceUid, setDraggedResourceUidFn] = useState<string>();
 	const allSfx = project.resources.filter(({ type }) => type === "sfx");
 	const revealResourceFn = (resourceUid: string) => {
 		setViewFn("all");
@@ -117,12 +139,72 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 		optimizationState.kind === "optimizing" && optimizationState.type === "sfx"
 			? optimizationState.progress
 			: undefined;
+	const mutationDisabled =
+		!navigation.enabled || assignmentPending || optimizePending || audio.importPending;
+	const owner = useMemo(
+		() => ({
+			active: false,
+			drag: Atom.make<string | undefined>(undefined),
+		}),
+		[
+			project,
+			router,
+			studioEntry,
+			navigation.enabled,
+			assignmentPending,
+			optimizePending,
+			audio.importPending,
+		],
+	);
+	const draggedResourceUid = useAtomValue(owner.drag);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
+	const isCurrentFn = () => {
+		if (
+			!owner.active ||
+			!navigation.enabled ||
+			!navigation.canNavigateFn() ||
+			registry.get(EditorProjectAtom(project.projectId)) !== project
+		)
+			return false;
+		const routeId = resolvePath(studioEntry, "./sfx/", "preserve");
+		return router
+			.matchRoutes(router.state.location)
+			.some(
+				(match) =>
+					match.routeId === routeId &&
+					"projectId" in match.params &&
+					match.params.projectId === project.projectId,
+			);
+	};
+	const canMutateFn = () =>
+		isCurrentFn() &&
+		!registry.get(assignmentAtom).waiting &&
+		registry.get(optimizationAtom).kind !== "optimizing" &&
+		!audio.isImportPendingFn();
+	const setDraggedResourceUidFn = (resourceUid: string | undefined) => {
+		if (!isCurrentFn()) return;
+		if (
+			resourceUid !== undefined &&
+			(!canMutateFn() || !allSfx.some(({ uid }) => uid === resourceUid))
+		)
+			return;
+		registry.set(owner.drag, resourceUid);
+	};
 	const assignResourceFn = (event: SfxEventEnumSchema.Type, resourceUid: string | undefined) => {
-		if (assignmentPending || optimizePending || audio.importPending) return;
+		if (!canMutateFn()) return;
 		if (resourceUid !== undefined && !allSfx.some(({ uid }) => uid === resourceUid)) return;
 		if (resourceUidByEvent[event] === resourceUid) return;
-		setAssigningEventFn(event);
-		setAssigningResourceUidFn(resourceUid);
+		setAssignmentFn({
+			event,
+			resourceUid,
+		});
 		const events = {
 			...resourceUidByEvent,
 		};
@@ -139,8 +221,15 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 			projectId: project.projectId,
 		});
 	};
+	const dropResourceFn = (event: SfxEventEnumSchema.Type) => {
+		if (!isCurrentFn()) return;
+		const resourceUid = registry.get(owner.drag);
+		// A drop consumes this visit's live drag, never the UID captured by an older render.
+		registry.set(owner.drag, undefined);
+		if (resourceUid !== undefined) assignResourceFn(event, resourceUid);
+	};
 	const onOptimizeFn = () => {
-		if (optimizePending || audio.importPending || assignmentPending) return;
+		if (!canMutateFn()) return;
 		const resourceUids = project.resources
 			.filter(({ type }) => type === "sfx")
 			.map(({ uid }) => uid);
@@ -155,14 +244,17 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 
 	return {
 		activeResourceUid: audio.activeResourceUid,
-		assigningEvent,
-		assigningResourceUid,
+		assigningEvent: assignmentPending ? assignment?.event : undefined,
+		assigningResourceUid: assignmentPending ? assignment?.resourceUid : undefined,
 		assignmentError,
 		assignmentPending,
+		mutationDisabled,
+		dropResourceFn,
 		filesInputRef: audio.filesInputRef,
 		importDisabled: audio.importDisabled,
 		importError: audio.importError,
 		importPending: audio.importPending,
+		isImportPendingFn: audio.isImportPendingFn,
 		onFilesChangeFn: audio.onFilesChangeFn,
 		onOptimizeFn,
 		openFilesImportFn: audio.openFilesImportFn,

@@ -31,6 +31,7 @@ export namespace useEditorResourceImport {
 		readonly importError?: unknown;
 		readonly importedCount?: number;
 		readonly importPending: boolean;
+		readonly isImportPendingFn: () => boolean;
 		readonly onFilesChangeFn: ChangeEventHandler<HTMLInputElement>;
 		readonly openFilesImportFn: () => void;
 	}
@@ -69,6 +70,7 @@ export const useEditorResourceImport = ({
 	);
 	const result = useAtomValue(commandAtom);
 	const importFn = useAtomSet(commandAtom);
+	const isImportPendingFn = () => registry.get(commandAtom).waiting;
 	const owner = useMemo(
 		(): {
 			active: boolean;
@@ -101,7 +103,7 @@ export const useEditorResourceImport = ({
 			!navigation.enabled ||
 			!navigation.canNavigateFn() ||
 			isImportBlockedFn?.() ||
-			registry.get(commandAtom).waiting
+			isImportPendingFn()
 		)
 			return false;
 		const routeId = resolvePath(
@@ -138,6 +140,7 @@ export const useEditorResourceImport = ({
 		filesInputRef,
 		importDisabled: !navigation.enabled || importBlocked || result.waiting,
 		importPending: result.waiting,
+		isImportPendingFn,
 		importError: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
 		importedCount:
 			AsyncResult.isSuccess(result) && !result.waiting

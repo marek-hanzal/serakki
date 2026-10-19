@@ -87,9 +87,7 @@ export const EditorSfxManager = createClientOnlyFn(() => {
 			controller={controller}
 			revealedResource={controller.revealedResource}
 			onResourceDragStartFn={
-				controller.assignmentPending ||
-				controller.optimizePending ||
-				controller.importPending
+				controller.mutationDisabled
 					? undefined
 					: (event, resourceUid) => {
 							event.dataTransfer.effectAllowed = "copy";
@@ -110,10 +108,7 @@ export const EditorSfxManager = createClientOnlyFn(() => {
 						cursorIntent={controller.optimizePending ? "progress" : undefined}
 						data-ui="EditorSfxOptimize"
 						disabled={
-							controller.optimizePending ||
-							controller.importPending ||
-							controller.assignmentPending ||
-							controller.totalResourceCount === 0
+							controller.mutationDisabled || controller.totalResourceCount === 0
 						}
 						onClick={controller.onOptimizeFn}
 					>
@@ -146,8 +141,7 @@ const EditorSfxSlots = ({
 }) => {
 	const translator = useTranslator();
 	const [hoveredEvent, setHoveredEventFn] = useState<SfxEventEnumSchema.Type>();
-	const blocked =
-		controller.assignmentPending || controller.optimizePending || controller.importPending;
+	const blocked = controller.mutationDisabled;
 	const canDrop = !blocked && controller.draggedResourceUid !== undefined;
 	const visibleSlots = SfxEventPresentation.filter((option) => {
 		const assigned = controller.resourceUidByEvent[option.event] !== undefined;
@@ -239,12 +233,7 @@ const EditorSfxSlots = ({
 											onDrop={(event) => {
 												event.preventDefault();
 												setHoveredEventFn(undefined);
-												if (canDrop)
-													controller.assignResourceFn(
-														option.event,
-														controller.draggedResourceUid,
-													);
-												controller.setDraggedResourceUidFn(undefined);
+												controller.dropResourceFn(option.event);
 											}}
 										>
 											<div className="min-w-0">

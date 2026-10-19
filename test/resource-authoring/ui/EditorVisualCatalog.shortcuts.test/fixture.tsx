@@ -1,3 +1,5 @@
+import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
+import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import {
@@ -28,6 +30,7 @@ import { createStudioProjectIdImagesRouteFn } from "~/editor-entry/ui/createStud
 import { createStudioProjectIdArtworkIndexViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkIndexViewFn";
 import { createStudioProjectIdImagesIndexViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesIndexViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import type { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -125,13 +128,18 @@ export const createFixtureFn = async ({
 		type: "success" as const,
 		value: undefined,
 	}));
-	const refreshProjectFn = vi.fn(async () => ({
-		type: "success" as const,
-		value: serializeProjectFn({
-			...project,
-			revision: 2,
+	const refreshProjectFn = vi.fn(
+		async (): Promise<{
+			readonly type: "success";
+			readonly value: TestEditorProjectTransport.Project;
+		}> => ({
+			type: "success" as const,
+			value: serializeProjectFn({
+				...project,
+				revision: 2,
+			}),
 		}),
-	}));
+	);
 	const importResourcesFn = vi.fn(
 		async (props: {
 			readonly projectId: string;
@@ -182,7 +190,23 @@ export const createFixtureFn = async ({
 						}),
 		};
 	});
-	const replaceConfigFn = vi.fn();
+	const replaceConfigFn = vi.fn(
+		async (
+			request: saveProjectConfigFx.Props,
+		): Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Commit>> => {
+			const current = RendererAtomRegistry.get(EditorProjectAtom(request.projectId));
+			if (current === undefined) throw new Error("Missing native commit project.");
+			return {
+				type: "success" as const,
+				value: serializeProjectFn({
+					...readProjectDescriptorFn(current),
+					config: prepareGameConfigFn(request.config),
+					revision: request.expectedRevision + 1,
+					previousRevision: request.expectedRevision,
+				}),
+			};
+		},
+	);
 	const optimizeResourcesFn = vi.fn(async () => {
 		await optimizeGateFn?.();
 		throw new Error("Optimizer failed.");
