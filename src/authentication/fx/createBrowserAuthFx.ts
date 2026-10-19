@@ -1,5 +1,6 @@
 import { authSessionFn, authLogoutFn } from "~/authentication/serverfn/AuthServerFns";
-import { Effect } from "effect";
+import { Effect, Exit, Fiber } from "effect";
+import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { HostedAuthError } from "../error/HostedAuthError";
 import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
 import type { BrowserAuth } from "../type/BrowserAuth";
@@ -43,7 +44,20 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 		init?: RequestInit,
 		accountId?: IdSchema.Type,
 	) => {
-		controller.signal.throwIfAborted();
+		const signal = AbortSignal.any([
+			controller.signal,
+			...(init?.signal
+				? [
+						init.signal,
+					]
+				: []),
+			...(input instanceof Request
+				? [
+						input.signal,
+					]
+				: []),
+		]);
+		signal.throwIfAborted();
 		const headers = new Headers(input instanceof Request ? input.headers : undefined);
 		new Headers(init?.headers).forEach((value, key) => headers.set(key, value));
 		if (accountId !== undefined)
@@ -57,21 +71,9 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 			headers,
 			credentials: "include",
 			cache: "no-store",
-			signal: AbortSignal.any([
-				controller.signal,
-				...(init?.signal
-					? [
-							init.signal,
-						]
-					: []),
-				...(input instanceof Request
-					? [
-							input.signal,
-						]
-					: []),
-			]),
+			signal,
 		});
-		controller.signal.throwIfAborted();
+		signal.throwIfAborted();
 		if (response.status === 409 && response.headers.get(DocumentAccountHeader) === "changed") {
 			redirected = true;
 			controller.abort();
@@ -89,10 +91,11 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	};
 	const sessionFetchFn: typeof fetch = (input, init) => accountRequestFn(input, init);
 	const checkFx = Effect.tryPromise({
-		try: async () => {
+		try: async (signal) => {
 			return AuthenticatedUserSchema.parse(
 				await authSessionFn({
 					fetch: sessionFetchFn,
+					signal,
 				}),
 			);
 		},
@@ -103,45 +106,74 @@ export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 						reason: redirected ? "session" : "unavailable",
 					}),
 	});
-	const user = yield* checkFx;
-	const authenticatedFetchFn: typeof fetch = (input, init) =>
-		accountRequestFn(input, init, user.id);
-	// Restored/cross-tab documents revalidate on return, without a polling loop or duplicate runtime.
+	const scope = yield* Effect.scope;
+	const lifecycle = yield* createBrowserRendererLifecycleFx;
+	let user: AuthenticatedUserSchema.Type | undefined;
+	let pending: Fiber.Fiber<AuthenticatedUserSchema.Type, HostedAuthError> | undefined;
+	const startCheckFx = Effect.gen(function* () {
+		const request = yield* Effect.forkIn(checkFx, scope);
+		pending = request;
+		return request;
+	});
+	const retireCheckFn = () => {
+		const previous = pending;
+		pending = undefined;
+		previous?.interruptUnsafe();
+	};
+	const recheckFn = () => {
+		const admitted = user;
+		if (admitted === undefined || controller.signal.aborted || pending !== undefined) return;
+		const request = Effect.runSync(startCheckFx);
+		request.addObserver((exit) => {
+			if (pending !== request) return;
+			pending = undefined;
+			if (controller.signal.aborted || redirected || Exit.isFailure(exit)) return;
+			if (exit.value.id === admitted.id && exit.value.email === admitted.email) return;
+			// Retire requests before a fresh document can acquire the account now represented by cookies.
+			redirected = true;
+			controller.abort();
+			reloadFn();
+		});
+	};
+	const visibilityFn = () => {
+		if (document.visibilityState === "hidden") retireCheckFn();
+		else recheckFn();
+	};
+	const restoreFn = (event: PageTransitionEvent) => {
+		if (!event.persisted) return;
+		if (controller.signal.aborted) reloadFn();
+		else recheckFn();
+	};
+	// Register before bootstrap: a request from before hiding cannot admit or validate a returned document.
 	yield* Effect.acquireRelease(
 		Effect.sync(() => {
-			let pending: Promise<void> | undefined;
-			const recheckFn = () => {
-				if (!controller.signal.aborted && pending === undefined)
-					pending = Effect.runPromise(checkFx)
-						.then((current) => {
-							if (controller.signal.aborted || redirected) return;
-							if (current.id === user.id && current.email === user.email) return;
-							// Every product view belongs to its admitted identity. Retire requests
-							// before reload can acquire the account now represented by the cookies.
-							redirected = true;
-							controller.abort();
-							reloadFn();
-						})
-						.catch(() => undefined)
-						.finally(() => {
-							// Only overlapping events share a check; later events make a new admitted request.
-							pending = undefined;
-						});
-			};
-			const restoreFn = (event: PageTransitionEvent) => {
-				if (!event.persisted) return;
-				if (controller.signal.aborted) reloadFn();
-				else recheckFn();
-			};
 			window.addEventListener("focus", recheckFn);
+			window.addEventListener("pagehide", retireCheckFn);
 			window.addEventListener("pageshow", restoreFn);
-			return () => {
-				window.removeEventListener("focus", recheckFn);
-				window.removeEventListener("pageshow", restoreFn);
-			};
+			document.addEventListener("visibilitychange", visibilityFn);
 		}),
-		(removeFn) => Effect.sync(removeFn),
+		() =>
+			Effect.sync(() => {
+				window.removeEventListener("focus", recheckFn);
+				window.removeEventListener("pagehide", retireCheckFn);
+				window.removeEventListener("pageshow", restoreFn);
+				document.removeEventListener("visibilitychange", visibilityFn);
+				retireCheckFn();
+			}),
 	);
+	while (user === undefined) {
+		const request = yield* startCheckFx;
+		const exit = yield* Fiber.await(request);
+		if (pending !== request) {
+			yield* lifecycle.waitUntilVisibleFx;
+			continue;
+		}
+		pending = undefined;
+		user = yield* exit;
+	}
+	const accountId = user.id;
+	const authenticatedFetchFn: typeof fetch = (input, init) =>
+		accountRequestFn(input, init, accountId);
 	const signOutFx = beforeSignOutFx.pipe(
 		Effect.andThen(
 			Effect.tryPromise({
