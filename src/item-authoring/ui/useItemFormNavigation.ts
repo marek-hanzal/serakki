@@ -42,7 +42,8 @@ export const useItemFormNavigation = ({
 	const router = useRouter();
 	const navigation = useEditorFormNavigation({
 		projectId,
-		identity: `item:${itemUid}:${isNew}:${sectionId}`,
+		// Canonical acknowledgement changes isNew without replacing this routed form visit.
+		identity: `item:${itemUid}:${sectionId}`,
 	});
 	const onInvalidSectionFn = useCallback(
 		(nextSectionId: SectionId, path: ReadonlyArray<PropertyKey>) =>
