@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { Effect } from "effect";
+import { Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 
@@ -26,6 +27,8 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	}),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
+afterAll(() => RendererRuntime.dispose());
 
 it("keeps a failed media identity hidden until resource replacement and admits the new renewable image", async () => {
 	const host = document.createElement("div");

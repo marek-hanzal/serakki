@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { Deferred, Effect } from "effect";
+import { Deferred, Effect, Layer } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { expect, it, vi } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorVisualDropZone } from "~/resource-authoring/ui/EditorVisualDropZone";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 
@@ -12,6 +13,8 @@ vi.mock("~/translation/ui/useTranslator", () => ({
 	}),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
+afterAll(() => RendererRuntime.dispose());
 
 it("retires a pending CDN preview when an owned draft blob replaces it and releases only the draft URL", async () => {
 	const host = document.createElement("div");
