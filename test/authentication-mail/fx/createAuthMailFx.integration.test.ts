@@ -42,6 +42,10 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 						origin,
 						secret: "native-auth-mail-secret-at-least-32-characters",
 						sendFn: async (message) => {
+							// Delivery must observe the committed code through another pool connection.
+							expect(
+								(await pool.query("SELECT id FROM auth.verification")).rows,
+							).toHaveLength(1);
 							messages.push(message);
 							await Effect.runPromise(mail.sendFx(message));
 						},
@@ -81,7 +85,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 						const tokens = yield* Effect.promise(() =>
 							pool.query("SELECT count(*) FROM auth.verification"),
 						);
-						expect(Number(tokens.rows[0]?.count)).toBe(messages.length);
+						expect(Number(tokens.rows[0]?.count)).toBe(1);
 					}
 					expect(messages).toHaveLength(2);
 					for (const status of [
@@ -111,6 +115,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 						pool.query('SELECT count, "lastRequest" FROM auth.rate'),
 					);
 					expect(before.rows[0]?.count).toBe(5);
+					const verification = yield* Effect.promise(() =>
+						pool.query("SELECT * FROM auth.verification"),
+					);
 					expect(yield* requestFx()).toMatchObject({
 						_tag: "Failure",
 						failure: {
@@ -125,12 +132,9 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Native Auth mail delive
 						)).rows,
 					).toEqual(before.rows);
 					expect(
-						Number(
-							(yield* Effect.promise(() =>
-								pool.query("SELECT count(*) FROM auth.verification"),
-							)).rows[0]?.count,
-						),
-					).toBe(5);
+						(yield* Effect.promise(() => pool.query("SELECT * FROM auth.verification")))
+							.rows,
+					).toEqual(verification.rows);
 				}),
 			),
 		);

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -22,6 +23,45 @@ vi.mock("@tanstack/react-router", async (importOriginalFn) => ({
 	useNavigate: () => rpc.navigateFn,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+it.each([
+	"login",
+	"registration",
+] as const)("keeps %s credentials out of native GET submissions before hydration", (intent) => {
+	const router = createRouter({
+		routeTree: createRootRoute(),
+		history: createMemoryHistory(),
+	});
+	const element = document.createElement("div");
+	element.innerHTML = renderToStaticMarkup(
+		<RouterContextProvider router={router}>
+			<AccountOtpForm
+				intent={intent}
+				search={{
+					email: "player@example.test",
+				}}
+			/>
+		</RouterContextProvider>,
+	);
+	const form = element.querySelector("form");
+	const button = element.querySelector("button");
+	if (!form || !button) throw new Error("Missing native OTP form.");
+	for (const input of form.querySelectorAll("input"))
+		input.value = input.name === "email" ? "player@example.test" : "0";
+	const submitFn = vi.fn((event: Event) => event.preventDefault());
+	form.addEventListener("submit", submitFn);
+	document.body.append(element);
+	try {
+		button.click();
+		expect(submitFn).not.toHaveBeenCalled();
+		expect([
+			...new FormData(form),
+		]).toEqual([]);
+		expect(form.method).toBe("post");
+	} finally {
+		element.remove();
+	}
+});
 
 const mountFn = async () => {
 	const element = document.createElement("div");

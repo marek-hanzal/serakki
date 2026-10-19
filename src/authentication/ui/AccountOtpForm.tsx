@@ -13,6 +13,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 		<form
 			className={accountControlClassName.form}
 			data-ui="AccountOtpForm"
+			method="post"
 			onSubmit={(event) => void submitFn(event)}
 		>
 			<h2 className={accountControlClassName.heading}>
@@ -38,7 +39,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 				autoComplete="email"
 				defaultValue={hydrated ? props.search.email : undefined}
 				required
-				disabled={pending}
+				disabled={!hydrated || pending}
 			/>
 			<label
 				className={`${accountControlClassName.emailLabel} mt-6`}
@@ -48,7 +49,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 			</label>
 			<AccountOtpInput
 				id={`${id}-otp`}
-				disabled={pending}
+				disabled={!hydrated || pending}
 			/>
 			{invalid && (
 				<p className="mt-3 text-sm text-ink">
@@ -59,7 +60,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 				data-action="verify email code"
 				className={`mt-6 ${accountControlClassName.primary}`}
 				type="submit"
-				disabled={pending}
+				disabled={!hydrated || pending}
 			>
 				Continue
 				<ArrowUpRight className={accountControlClassName.actionIcon} />

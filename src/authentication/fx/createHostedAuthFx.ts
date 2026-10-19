@@ -128,6 +128,81 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 			});
 		}),
 	);
+	const withOtpTransactionFx = <A>(
+		email: string,
+		request: Request,
+		operationFn: (
+			auth: Pick<Effect.Success<typeof nativeFx>, "api" | "handler">,
+			signal: AbortSignal,
+		) => Promise<A>,
+	) =>
+		Effect.gen(function* () {
+			const native = yield* nativeFx;
+			return yield* Effect.tryPromise({
+				try: async (effectSignal) => {
+					// Native schema introspection acquires a connection and cannot run inside a transaction.
+					await (await native.$context).checkSchema?.();
+					if (!configured || database === undefined)
+						throw new Error("Auth is unavailable.");
+					const signal = AbortSignal.any([
+						effectSignal,
+						request.signal,
+					]);
+					signal.throwIfAborted();
+					return database.transaction().execute(async (transaction) => {
+						// Native wrong-code verification consumes then restores its record. Mint and verification
+						// must share this database lock through settlement, including across API instances.
+						await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`serakki/auth/otp/${email.toLowerCase()}`}, 0))`.execute(
+							transaction,
+						);
+						signal.throwIfAborted();
+						const options = createAuthOptionsFn({
+							database: transaction,
+							origin,
+							secret,
+							origins,
+						});
+						const auth = betterAuth({
+							...options,
+							advanced: {
+								...options.advanced,
+								database: {
+									...options.advanced.database,
+									validateSchema: false,
+								},
+							},
+							database: kyselyAdapter(
+								transaction.withSchema(options.database.schemaName),
+								{
+									type: options.database.type,
+									transaction: false,
+								},
+							),
+							databaseHooks: {
+								verification: {
+									create: {
+										async before(data) {
+											// Use the native stored identifier; replacement must not depend on timestamp order.
+											await sql`DELETE FROM auth.verification WHERE identifier = ${data.identifier}`.execute(
+												transaction,
+											);
+											return {
+												data,
+											};
+										},
+									},
+								},
+							},
+						});
+						return operationFn(auth, signal);
+					});
+				},
+				catch: () =>
+					new HostedAuthError({
+						reason: "unavailable",
+					}),
+			});
+		});
 	const requestFx: HostedAuth["requestFx"] = (path, request) =>
 		Effect.gen(function* () {
 			const auth = yield* nativeFx;
@@ -154,15 +229,23 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 							status: 429,
 						},
 					);
+				if (sendFn === undefined)
+					return yield* Effect.fail(
+						new HostedAuthError({
+							reason: "unavailable",
+						}),
+					);
+				const otp = yield* withOtpTransactionFx(email, request, (native) =>
+					native.api.createVerificationOTP({
+						body: {
+							email,
+							type: "sign-in",
+						},
+					}),
+				);
 				return yield* Effect.tryPromise({
 					try: async (signal) => {
-						if (sendFn === undefined) throw new Error("Auth mail is unavailable.");
-						const otp = await auth.api.createVerificationOTP({
-							body: {
-								email,
-								type: "sign-in",
-							},
-						});
+						// Delivery starts only after the new code has committed and released its lock.
 						await sendFn({
 							email,
 							otp,
@@ -179,6 +262,36 @@ export const createHostedAuthFx = Effect.fn("createHostedAuthFx")(function* ({
 						new HostedAuthError({
 							reason: "unavailable",
 						}),
+				});
+			}
+			if (path === "sign-in/email-otp" && request.method === "POST") {
+				const { email } = yield* Effect.tryPromise({
+					try: async () =>
+						z
+							.object({
+								email: z.email(),
+							})
+							.parse(await request.clone().json()),
+					catch: () =>
+						new HostedAuthError({
+							reason: "unavailable",
+						}),
+				});
+				return yield* withOtpTransactionFx(email, request, async (native, signal) => {
+					const url = new URL(`/api/auth/${path}`, origin);
+					url.search = new URL(request.url).search;
+					const response = await native.handler(
+						new Request(
+							url,
+							new Request(request, {
+								signal,
+							}),
+						),
+					);
+					if (response.status >= 500)
+						throw new Error("Auth verification is unavailable.");
+					// Invalid/exhausted codes are normal Responses: commit their attempt budget too.
+					return response;
 				});
 			}
 			if (path === "sign-out") {
