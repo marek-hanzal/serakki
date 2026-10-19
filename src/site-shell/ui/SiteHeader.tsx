@@ -48,7 +48,12 @@ export function SiteHeader() {
 			</nav>
 			<div className="col-span-full flex h-[30px] gap-3.5 text-[18px] leading-[30px] font-semibold max-[1280px]:h-6 max-[1280px]:gap-2.5 max-[1280px]:text-[13px] max-[1280px]:leading-6">
 				{homeProductFacts.playActions.map((action) => (
-					<span key={action}>{action}</span>
+					<span
+						key={action}
+						className="first:font-bold first:text-accent"
+					>
+						{action}
+					</span>
 				))}
 			</div>
 		</header>

@@ -62,7 +62,7 @@ it("rejects foreign origins, URL credentials and Router-recognized account entry
 });
 
 it("binds relative Router return locations to the application origin without allowing entry loops", () => {
-	const location = "/my/game/example/settings?tab=sound#mix";
+	const location = "/my/mini/claim";
 	expect(
 		Effect.runSync(
 			resolveAuthReturnFx({

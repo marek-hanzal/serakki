@@ -1,9 +1,13 @@
 import { expect, it, vi } from "vitest";
-import { readConfiguredOfferFn } from "~/stripe/config/configuredOffers";
+import {
+	readConfiguredOfferFn,
+	readConfiguredProductStageFn,
+} from "~/stripe/config/configuredOffers";
 
 const authored = vi.hoisted(() => {
 	const paid = {
 		name: "Configured game",
+		stage: "development",
 		active: true,
 		prices: {
 			eur: 1003,
@@ -57,6 +61,7 @@ it("presents the selected named discount in EUR with the same cent rounding as C
 	expect(readConfiguredOfferFn("paid")).toEqual({
 		license: "paid",
 		name: "Configured game",
+		stage: "development",
 		currency: "eur",
 		regular: 1003,
 		amount: 752,
@@ -80,10 +85,13 @@ it("stops displaying an unused discount when the authored selector chooses regul
 	});
 });
 
-it("never turns absent, inactive or unpriced offers into an explicit free offer", () => {
+it("preserves an unpriced Product's release stage without turning it, an absent or an inactive offer into a free offer", () => {
 	expect(readConfiguredOfferFn("missing")).toBeUndefined();
 	expect(readConfiguredOfferFn("archived")).toBeUndefined();
 	expect(readConfiguredOfferFn("unpriced")).toBeUndefined();
+	expect(readConfiguredProductStageFn("unpriced")).toBe("development");
+	expect(readConfiguredProductStageFn("missing")).toBeUndefined();
+	expect(readConfiguredProductStageFn("archived")).toBeUndefined();
 	expect(readConfiguredOfferFn("free")).toMatchObject({
 		regular: 0,
 		amount: 0,

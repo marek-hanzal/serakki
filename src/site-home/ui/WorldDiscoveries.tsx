@@ -5,7 +5,6 @@ import {
 	websitePlayground,
 } from "~/site-playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
-import { useLayoutEffect, useRef } from "react";
 import { ArrowRight } from "lucide-react";
 
 const tones = [
@@ -15,23 +14,15 @@ const tones = [
 	"gold",
 ] as const;
 
-/** Center once on admission; native scrolling owns every subsequent choice. */
+/** A compact authored example sits beside the economy story, not in a separate sales section. */
 export function WorldDiscoveries() {
-	const trackRef = useRef<HTMLDivElement>(null);
-	useLayoutEffect(() => {
-		const track = trackRef.current;
-		if (track !== null) track.scrollLeft = (track.scrollWidth - track.clientWidth) / 2;
-	}, []);
 	return (
 		<section
-			className="relative z-[1] pt-[35px] px-0 pb-[40px]"
+			className="relative z-[1] py-[20px]"
 			data-ui="WorldDiscoveries"
 			id="worlds"
 		>
-			<div
-				className="flex gap-[28px] overflow-x-auto [scrollbar-color:var(--color-accent-soft)_transparent] pt-[30px] px-[24px] pb-[25px]"
-				ref={trackRef}
-			>
+			<div className="grid grid-cols-4 gap-[28px]">
 				{websiteDiscoverySlots.map((name, slot) => {
 					const item = websitePlayground.discoveries[name];
 					const issue = readWebsiteBindingIssueFn(websitePlayground, {
@@ -40,12 +31,12 @@ export function WorldDiscoveries() {
 					});
 					return (
 						<article
-							className="world-discovery relative flex-[0_0_300px] text-center first:ml-auto last:mr-auto"
+							className="world-discovery relative text-center"
 							data-ui-tone={tones[slot % tones.length]}
 							key={name}
 						>
 							{slot < websiteDiscoverySlots.length - 1 && (
-								<ArrowRight className="absolute top-[100px] right-[-26px] w-[26px] h-[26px] text-accent/55" />
+								<ArrowRight className="absolute top-[66px] right-[-26px] w-[26px] h-[26px] text-accent/55" />
 							)}
 							{item === undefined ? (
 								<p data-ui="WebsiteBindingIssue">
@@ -53,9 +44,9 @@ export function WorldDiscoveries() {
 								</p>
 							) : (
 								<>
-									<div className="world-discovery-art relative isolate h-[210px] mt-0 mx-0 mb-[18px]">
+									<div className="world-discovery-art relative isolate h-[140px] mt-0 mx-0 mb-[10px]">
 										<div
-											className="w-[210px] h-[210px] my-0 mx-auto"
+											className="w-[140px] h-[140px] my-0 mx-auto"
 											style={{
 												scale: item.artwork.scale,
 											}}
@@ -76,7 +67,7 @@ export function WorldDiscoveries() {
 											/>
 										</div>
 									</div>
-									<h3 className="font-display font-semibold text-[24px] tracking-[-0.04em]">
+									<h3 className="font-display font-semibold text-[20px] tracking-[-0.04em]">
 										{item.description}
 									</h3>
 								</>

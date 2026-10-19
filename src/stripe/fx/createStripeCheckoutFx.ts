@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
+import { canCheckoutFn } from "../fn/canCheckoutFn";
 import { postStripeFormFx } from "./postStripeFormFx";
 import { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
 import { CheckoutSchema } from "../schema/CheckoutSchema";
@@ -30,24 +31,36 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 		createFx: Effect.fn("createCheckoutFx")(function* (customer, request) {
 			if (!props.key || !props.publicKey || !props.environment || !props.offers)
 				return yield* Effect.fail(configuration);
-			const { input, price, product, origin, amount, ui, publicKey } = yield* Effect.try({
+			const { input, product } = yield* Effect.try({
 				try: () => {
 					IdSchema.parse(customer);
 					const input = CheckoutRequestSchema.parse(request);
 					const offers = z.array(ProductSchema).parse(JSON.parse(props.offers ?? ""));
 					const matches = offers.filter((product) => product.license === input.license);
 					const product = matches.length === 1 ? matches[0] : undefined;
-					const price = product?.prices.find(
-						(price) => price.currency === input.currency,
-					);
-					if (!product || !price) throw configuration;
+					if (!product) throw configuration;
+					return {
+						input,
+						product,
+					};
+				},
+				catch: () => configuration,
+			});
+			if (!canCheckoutFn(product.stage))
+				return yield* Effect.fail(
+					new StripeError({
+						reason: "product-unavailable",
+					}),
+				);
+			const { price, origin, amount, ui, publicKey } = yield* Effect.try({
+				try: () => {
+					const price = product.prices.find((price) => price.currency === input.currency);
+					if (!price) throw configuration;
 					if (product.license === "serakki-mini" && price.amount !== 0)
 						throw configuration;
 					const amount = readPriceAmountFn(price, product.discount);
 					const publicKey = CheckoutSchema.shape.publicKey.parse(props.publicKey);
 					return {
-						input,
-						product,
 						price,
 						origin: new URL(z.url().parse(props.origin)).origin,
 						amount,

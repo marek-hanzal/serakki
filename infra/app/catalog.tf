@@ -1,8 +1,10 @@
 locals {
-  # Applied Products own these values. Private Stripe fields never enter the artifact.
+  # Applied Products own native values; the authored stage is local new-checkout policy.
+  # Private Stripe fields never enter the artifact.
   stripe_catalog = [for license, product in stripe_product.license : merge({
     id      = product.id
     license = product.metadata.license
+    stage   = local.stripe_products[license].stage
     name    = product.name
     type    = product.metadata.type
     kind    = product.metadata.kind

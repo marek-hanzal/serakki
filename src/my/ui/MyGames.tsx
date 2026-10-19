@@ -1,12 +1,31 @@
 import { ArrowRight, Sparkle, Sparkles } from "lucide-react";
 import { PrimaryButtonLink } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
+import {
+	readConfiguredOfferFn,
+	readConfiguredProductStageFn,
+} from "~/stripe/config/configuredOffers";
+import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 const entryActionClassName =
 	"mt-8 h-16 w-66 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
 
-/** Mini projects admitted access; Serakki's offer route owns its access redirect. */
-export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
+/** Both editions project the route's admitted runtime access without another account read. */
+export function MyGames({
+	hasMini,
+	hasSerakki,
+}: {
+	readonly hasMini: boolean;
+	readonly hasSerakki: boolean;
+}) {
+	const offer = readConfiguredOfferFn("serakki");
+	const stage = readConfiguredProductStageFn("serakki");
+	const offeredStage = stage === "development" ? stage : offer?.stage;
+	const stageLabel =
+		offeredStage === undefined
+			? "Currently unavailable"
+			: readProductStageLabelFn(offeredStage);
+	const offerCaption = offer?.stage === "released" ? "Bring your own coins" : stageLabel;
 	return (
 		<Canvas>
 			<main
@@ -81,14 +100,18 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 								</p>
 								<PrimaryButtonLink
 									className={entryActionClassName}
-									data-action="discover serakki"
-									to="/my/serakki/claim"
+									data-action={
+										hasSerakki ? "open serakki serapacks" : "discover serakki"
+									}
+									to={hasSerakki ? "/my/serakki/serapacks" : "/my/serakki/claim"}
 									preload={false}
 								>
-									Discover
+									{hasSerakki ? "My Games" : "Discover"}
 									<ArrowRight className="size-6 shrink-0" />
 								</PrimaryButtonLink>
-								<p className="mt-5 text-sm text-subtle">Bring your own coins</p>
+								<p className="mt-5 text-sm text-subtle">
+									{hasSerakki ? "Your next world is ready" : offerCaption}
+								</p>
 							</section>
 						</div>
 					</div>

@@ -183,6 +183,7 @@ it.skipIf(!nativeProvidersAvailable)(
 						products: {
 							...source.products,
 							retired: {
+								stage: "released",
 								name: "Retired content",
 								description: "An inactive offer.",
 								active: false,
@@ -211,6 +212,15 @@ it.skipIf(!nativeProvidersAvailable)(
 			]) {
 				await writeOfferFn({
 					discount,
+				});
+				await testOfferFn("catalog.tftest.hcl");
+			}
+			for (const stage of [
+				"early-access",
+				"released",
+			]) {
+				await writeOfferFn({
+					stage,
 				});
 				await testOfferFn("catalog.tftest.hcl");
 			}

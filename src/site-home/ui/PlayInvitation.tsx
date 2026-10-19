@@ -9,6 +9,7 @@ import { buildingVariants, companionVariants, cropVariants } from "~/site-home/c
 import { SceneEdges } from "~/site-home/ui/SceneEdges";
 import { HomeStory } from "~/site-home/ui/HomeStory";
 import { useRef } from "react";
+import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { Sparkle } from "lucide-react";
 
 export function PlayInvitation() {
@@ -49,13 +50,17 @@ export function PlayInvitation() {
 				<p className="mt-0 mr-[42px] mb-0 ml-0 text-muted-paper text-[18px] rotate-[-4deg]">
 					Pick something up.
 					<br />
-					Drop it onto something else.
+					See what reacts.
 				</p>
 			</div>
-			<div className="curiosity-playground relative z-[1] isolate w-[1120px] h-[620px] m-auto">
+			<p className="relative z-[1] w-[1120px] mx-auto mb-[38px] text-[19px] leading-[1.6] text-muted-paper">
+				{homeProductFacts.identity} {homeProductFacts.personality} Try these two separate
+				playgrounds.
+			</p>
+			<div className="curiosity-playground relative z-[1] isolate w-[1120px] h-[700px] m-auto">
 				<svg
 					className="absolute inset-0 overflow-visible pointer-events-none [stroke-width:2] [stroke-linecap:round] [stroke-linejoin:round] w-full h-full"
-					viewBox="0 0 1120 620"
+					viewBox="0 0 1120 700"
 					fill="none"
 				>
 					<g className="stroke-accent-paper opacity-[0.6]">
@@ -127,7 +132,7 @@ export function PlayInvitation() {
 						))}
 					</g>
 				</svg>
-				<div className="curiosity-camp absolute z-[3] left-[130px] top-[472px] w-[310px] h-[150px] pointer-events-none">
+				<div className="curiosity-camp absolute z-[3] left-[130px] top-[530px] w-[280px] h-[135px] pointer-events-none">
 					<ArtworkImage
 						className="left-0 bottom-[5px] w-[114px] h-[114px] rotate-[-12deg] absolute object-contain drop-shadow-[0_12px_8px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 						src={readWebsiteResourceUrlFn("firewood")}
@@ -161,14 +166,17 @@ export function PlayInvitation() {
 						<span className="grid place-items-center w-[27px] h-[27px] border border-border-accent rounded-[50%] text-[11px] text-accent-paper bg-paper shadow-[3px_3px_0_var(--color-accent-soft)]">
 							01
 						</span>{" "}
-						Your first move.
+						A log. An axe. A spark.
 					</div>
+					<p className="mt-[-6px] mb-4 text-[17px] leading-[1.45] text-muted-paper">
+						Split the log. Build the fire. Add a spark.
+					</p>
 					<BoardDemo
 						frameClassName="aspect-[4/3] rounded-[14px] border-8 border-media shadow-[0_15px_24px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 						demo="home-01"
 					/>
 				</div>
-				<div className="curiosity-friends absolute z-[3] w-[var(--companion-size)] h-[var(--companion-size)] left-[554px] top-[-68px] pointer-events-none">
+				<div className="curiosity-friends absolute z-[3] w-[var(--companion-size)] h-[var(--companion-size)] left-[584px] top-[-14px] pointer-events-none">
 					<ScrollArtwork
 						className="curiosity-companions drop-shadow-[0_16px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)] absolute inset-[0_auto_auto_0] w-[calc(var(--companion-size)_*_1.4)] h-[calc(var(--companion-size)_*_1.1)]"
 						initialSource={readWebsiteImageSourceFn("world-puppy-with-fawn")}
@@ -183,8 +191,11 @@ export function PlayInvitation() {
 						<span className="grid place-items-center w-[27px] h-[27px] border border-border-accent rounded-[50%] text-[11px] text-accent-paper bg-paper shadow-[3px_3px_0_var(--color-accent-soft)]">
 							02
 						</span>{" "}
-						Another possibility.
+						A pillow with a secret.
 					</div>
+					<p className="mt-[-6px] mb-4 text-[17px] leading-[1.45] text-muted-paper">
+						Hide the coins. Stitch the pillow. Introduce the puppy.
+					</p>
 					<BoardDemo
 						frameClassName="aspect-[4/3] rounded-[14px] border-8 border-media shadow-[0_15px_24px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 						demo="home-02"

@@ -8,6 +8,12 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import type { MyCatalog } from "../service/MyCatalog";
 import { MyMiniClaimProgress } from "./MyMiniClaimProgress";
 import { MyGameLayout } from "./MyGameLayout";
+import {
+	readConfiguredOfferFn,
+	readConfiguredProductStageFn,
+} from "~/stripe/config/configuredOffers";
+import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
+import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 const claimActionClassName =
 	"h-16 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
@@ -21,6 +27,11 @@ export function MyMiniClaim({
 	readonly onClaimedFn: () => void;
 }) {
 	const storyRef = useRef<HTMLElement>(null);
+	const offer = readConfiguredOfferFn("serakki-mini");
+	const stage = readConfiguredProductStageFn("serakki-mini");
+	const available = offer !== undefined && canCheckoutFn(offer.stage);
+	const unavailableLabel =
+		stage === "development" ? readProductStageLabelFn(stage) : "Currently unavailable";
 	const [claim, setClaimFn] = useState<{
 		readonly origin: "hero" | "footer";
 		readonly attempt: number;
@@ -76,7 +87,7 @@ export function MyMiniClaim({
 							<PrimaryButton
 								className={`mt-8 w-66 ${claimActionClassName}`}
 								data-action="claim mini"
-								disabled={claim !== undefined}
+								disabled={!available || claim !== undefined}
 								onClick={() =>
 									setClaimFn({
 										origin: "hero",
@@ -84,7 +95,8 @@ export function MyMiniClaim({
 									})
 								}
 							>
-								Claim Mini <ArrowRight className="size-6 shrink-0" />
+								{available ? "Claim Mini" : unavailableLabel}{" "}
+								<ArrowRight className="size-6 shrink-0" />
 							</PrimaryButton>
 							<p className="mt-5 text-sm text-subtle">Your welcome gift</p>
 						</div>
@@ -236,7 +248,7 @@ export function MyMiniClaim({
 						<PrimaryButton
 							className={`mt-8 w-84 ${claimActionClassName}`}
 							data-action="accept mini adventure"
-							disabled={claim !== undefined}
+							disabled={!available || claim !== undefined}
 							onClick={() =>
 								setClaimFn({
 									origin: "footer",
@@ -244,7 +256,8 @@ export function MyMiniClaim({
 								})
 							}
 						>
-							Claim your adventure <ArrowRight className="size-6 shrink-0" />
+							{available ? "Claim your adventure" : unavailableLabel}{" "}
+							<ArrowRight className="size-6 shrink-0" />
 						</PrimaryButton>
 						<div className="mx-auto mt-6 h-44 max-w-100">
 							{claim?.origin === "footer" ? (

@@ -72,6 +72,10 @@ resource "stripe_product" "license" {
 
   lifecycle {
     precondition {
+      condition     = contains(["development", "early-access", "released"], each.value.stage)
+      error_message = "Products must declare a local stage: development, early-access or released."
+    }
+    precondition {
       condition     = length(each.value.features) == length(toset(each.value.features)) && alltrue([for feature in each.value.features : contains(keys(local.stripe_features), feature)])
       error_message = "Products must explicitly assign unique defined Features."
     }

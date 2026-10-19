@@ -36,7 +36,15 @@ export function SiteFooter() {
 				support@serakki.dev
 			</a>
 			<div className="grid justify-items-end gap-2 max-[1280px]:col-span-full max-[1280px]:w-full max-[1280px]:justify-items-center max-[1280px]:text-center">
-				<p className="m-0">Made by {siteIdentity.author}.</p>
+				<p className="m-0">
+					Made by {siteIdentity.author}.{" "}
+					<Link
+						className="ml-2 text-accent"
+						to="/credits"
+					>
+						Credits
+					</Link>
+				</p>
 				<a
 					className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-accent hover:text-accent-hover"
 					href={siteIdentity.madeIn.href}

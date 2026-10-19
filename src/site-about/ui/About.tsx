@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 export function About() {
 	return (
@@ -18,7 +17,7 @@ export function About() {
 					loading="lazy"
 					alt="Marek Hanzal, creator of Serakki."
 				/>
-				<p className="m-0 text-[15px] text-muted">
+				<p className="m-0 text-[17px] leading-[1.7] text-muted max-[1280px]:text-[16px]">
 					<strong className="font-normal text-paper">
 						Hi, I’m Marek. I’m making Serakki.
 					</strong>{" "}
@@ -26,66 +25,6 @@ export function About() {
 					dream of mine for a long time. I’m taking my time to make something I’m proud of
 					— and I hope you’ll feel at home here.
 				</p>
-			</div>
-			<div
-				className="mt-[50px] border-t border-border-dark pt-[25px] text-[12px] text-muted [border-image:linear-gradient(to_right,transparent,var(--color-border-dark)_20%,var(--color-border-dark)_80%,transparent)_1] max-[1280px]:mt-[30px]"
-				id="credits"
-			>
-				<p className="mx-auto mb-[16px] max-w-[780px] text-center">
-					Created by Marek Hanzal. Authorship and direction of the architecture, code and
-					product are mine, with help from these tools and resources.
-				</p>
-				<dl className="m-0 flex justify-around text-center max-[1280px]:grid max-[1280px]:grid-cols-2 max-[1280px]:gap-[24px]">
-					<div>
-						<dt className="mb-[4px] text-[color:color-mix(in_srgb,var(--color-portal-glow)_35%,var(--color-muted))]">
-							Game assets
-						</dt>
-						<dd className="m-0 text-paper">
-							<a href="https://openai.com/">
-								GPT Images 2.5{" "}
-								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-							</a>
-						</dd>
-					</div>
-					<div>
-						<dt className="mb-[4px] text-[color:color-mix(in_srgb,var(--color-portal-glow)_35%,var(--color-muted))]">
-							Music
-						</dt>
-						<dd className="m-0 text-paper">
-							<a href="https://suno.com/">
-								Suno{" "}
-								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-							</a>
-						</dd>
-					</div>
-					<div>
-						<dt className="mb-[4px] text-[color:color-mix(in_srgb,var(--color-portal-glow)_35%,var(--color-muted))]">
-							Development assistance
-						</dt>
-						<dd className="m-0 text-paper">
-							<a href="https://openai.com/">
-								GPT 5.4–5.6 &amp; Astra{" "}
-								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-							</a>
-						</dd>
-					</div>
-					<div>
-						<dt className="mb-[4px] text-[color:color-mix(in_srgb,var(--color-portal-glow)_35%,var(--color-muted))]">
-							Some sound effects
-						</dt>
-						<dd className="m-0 text-paper">
-							<a href="https://mixkit.co/">
-								Mixkit{" "}
-								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-							</a>{" "}
-							&amp;{" "}
-							<a href="https://kenney.nl/">
-								Kenney{" "}
-								<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-							</a>
-						</dd>
-					</div>
-				</dl>
 			</div>
 		</div>
 	);

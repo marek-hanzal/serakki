@@ -13,7 +13,7 @@ export function MakingBear({ healed }: { readonly healed: boolean }) {
 	return (
 		<div
 			ref={hostRef}
-			className="drop-shadow-[-16px_18px_22px_color-mix(in_srgb,var(--color-media)_50.196%,transparent)] absolute right-[-200px] top-[-210px] w-[450px] h-[450px] z-[1] pointer-events-none rotate-[8deg]"
+			className="drop-shadow-[-16px_18px_22px_color-mix(in_srgb,var(--color-media)_50.196%,transparent)] absolute right-[-80px] top-[-240px] w-[350px] h-[350px] z-[1] pointer-events-none rotate-[8deg]"
 			data-ui="MakingBear"
 		>
 			<MotionArtworkImage

@@ -122,7 +122,7 @@ run "published_product_projection" {
   assert {
     condition = jsonencode(jsondecode(data.script_output.stripe_catalog.stdin).products) == jsonencode([
       {
-        id     = "prod_full", license = "serakki", name = "Serakki", description = local.stripe_products["serakki"].description, type = "premium", kind = "application", pack = "serakki",
+        id     = "prod_full", license = "serakki", name = "Serakki", description = local.stripe_products["serakki"].description, type = "premium", kind = "application", pack = "serakki", stage = local.stripe_products["serakki"].stage,
         prices = [{ id = "price_full_eur", currency = "eur", amount = local.stripe_products["serakki"].prices["eur"] }, { id = "price_full_usd", currency = "usd", amount = local.stripe_products["serakki"].prices["usd"] }],
         discount = local.stripe_products["serakki"].discount == null ? null : {
           id      = local.stripe_products["serakki"].discount == "early-birds" ? "coupon_birds" : "coupon_access"
@@ -131,11 +131,18 @@ run "published_product_projection" {
         }
       },
       {
-        id     = "prod_applied", license = "serakki-mini", name = "Serakki Mini", description = local.stripe_products["serakki-mini"].description, type = "public", kind = "application", pack = "serakki-mini", discount = null,
+        id     = "prod_applied", license = "serakki-mini", name = "Serakki Mini", description = local.stripe_products["serakki-mini"].description, type = "public", kind = "application", pack = "serakki-mini", discount = null, stage = local.stripe_products["serakki-mini"].stage,
         prices = [{ id = "price_mini_eur", currency = "eur", amount = 0 }, { id = "price_mini_usd", currency = "usd", amount = 0 }]
       },
     ])
     error_message = "Inactive Products and native/private fields must not enter the applied public DTO artifact."
+  }
+  assert {
+    condition = alltrue([for license, product in stripe_product.license :
+      product.active == local.stripe_products[license].active &&
+      !contains(keys(product.metadata), "stage")
+    ])
+    error_message = "Local release stage must neither change native Product activity nor enter Stripe metadata."
   }
   assert {
     condition = length(stripe_price.license) == 4 && alltrue([

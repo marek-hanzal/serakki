@@ -122,7 +122,7 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 		mounted = false;
 		await act(() => root.unmount());
 	};
-	await act(async () =>
+	const renderFn = (product: ProductSchema.Type | "mini-claim") =>
 		root.render(
 			<RegistryContext value={registry}>
 				{product === "mini-claim" ? (
@@ -137,8 +137,8 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 					/>
 				)}
 			</RegistryContext>,
-		),
-	);
+		);
+	await act(() => renderFn(product));
 	disposals.push(async () => {
 		await unmountFn();
 		registry.dispose();
@@ -150,6 +150,7 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 		fetchFn,
 		claimedFn,
 		unmountFn,
+		updateProductFn: (product: ProductSchema.Type) => act(() => renderFn(product)),
 		buttonFn: (action: string) => {
 			const button = element.querySelector(`[data-action="${action}"]`);
 			if (!(button instanceof HTMLButtonElement))

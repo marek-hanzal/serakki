@@ -96,6 +96,7 @@ const products: ProductSchema.Type[] = [
 	{
 		id: "prod_premium",
 		license: "premium-license",
+		stage: "development",
 		kind: "application",
 		pack: "shared-game",
 		type: "premium",
@@ -106,6 +107,7 @@ const products: ProductSchema.Type[] = [
 	{
 		id: "prod_public",
 		license: "public-license",
+		stage: "released",
 		kind: "application",
 		pack: "shared-game",
 		type: "public",
@@ -224,6 +226,9 @@ it("projects all owned Products once across channels without confusing equal pac
 			null,
 		]);
 		expect(cards[2]?.textContent).toContain("retired-pack");
+		expect(
+			cards[0]?.querySelector('a[data-action="play serapack shared-game"]'),
+		).not.toBeNull();
 		expect(cards[2]?.querySelector('[data-ui="MyProductOwnership"]')?.textContent).toBe(
 			"Owned",
 		);

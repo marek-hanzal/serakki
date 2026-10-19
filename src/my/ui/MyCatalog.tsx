@@ -11,6 +11,7 @@ import { Status } from "~/ui/ui/Status";
 import { match, P } from "ts-pattern";
 import { useMyCatalogController } from "./useMyCatalogController";
 import { Checkout } from "./Checkout";
+import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
 
 const channels = [
 	{
@@ -189,7 +190,8 @@ export const MyCatalog = (props: useMyCatalogController.Props) => {
 											owned: false,
 										},
 										({ product }) =>
-											product.prices.length > 0 ? (
+											product.prices.length > 0 ||
+											!canCheckoutFn(product.stage) ? (
 												<Checkout
 													catalog={props.catalog}
 													product={product}

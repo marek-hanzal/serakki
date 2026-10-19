@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from "./@routes/__root"
 import { Route as IndexRouteImport } from "./@routes/index"
 import { Route as BoardDemoRouteImport } from "./@routes/board-demo"
+import { Route as CreditsRouteImport } from "./@routes/credits"
 import { Route as DesktopRouteImport } from "./@routes/desktop"
 import { Route as EditorDemoRouteImport } from "./@routes/editor-demo"
 import { Route as HealthRouteImport } from "./@routes/health"
@@ -296,6 +297,11 @@ const IndexRoute = IndexRouteImport.update({
 const BoardDemoRoute = BoardDemoRouteImport.update({
   id: "/board-demo",
   path: "/board-demo",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CreditsRoute = CreditsRouteImport.update({
+  id: "/credits",
+  path: "/credits",
   getParentRoute: () => rootRouteImport,
 } as any)
 const DesktopRoute = DesktopRouteImport.update({
@@ -1883,6 +1889,7 @@ const MyStudioProjectIdEditorItemsItemUidFormSectionIdRoute =
 export interface FileRoutesByFullPath {
   "/": typeof IndexRoute
   "/board-demo": typeof BoardDemoRoute
+  "/credits": typeof CreditsRoute
   "/desktop": typeof DesktopRouteWithChildren
   "/editor-demo": typeof EditorDemoRouteWithChildren
   "/health": typeof HealthRoute
@@ -2161,6 +2168,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   "/": typeof IndexRoute
   "/board-demo": typeof BoardDemoRoute
+  "/credits": typeof CreditsRoute
   "/health": typeof HealthRoute
   "/legal": typeof LegalRouteWithChildren
   "/production-demo": typeof ProductionDemoRoute
@@ -2385,6 +2393,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   "/": typeof IndexRoute
   "/board-demo": typeof BoardDemoRoute
+  "/credits": typeof CreditsRoute
   "/desktop": typeof DesktopRouteWithChildren
   "/editor-demo": typeof EditorDemoRouteWithChildren
   "/health": typeof HealthRoute
@@ -2667,6 +2676,7 @@ export interface FileRouteTypes {
   fullPaths:
     | "/"
     | "/board-demo"
+    | "/credits"
     | "/desktop"
     | "/editor-demo"
     | "/health"
@@ -2945,6 +2955,7 @@ export interface FileRouteTypes {
   to:
     | "/"
     | "/board-demo"
+    | "/credits"
     | "/health"
     | "/legal"
     | "/production-demo"
@@ -3168,6 +3179,7 @@ export interface FileRouteTypes {
     | "__root__"
     | "/"
     | "/board-demo"
+    | "/credits"
     | "/desktop"
     | "/editor-demo"
     | "/health"
@@ -3449,6 +3461,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BoardDemoRoute: typeof BoardDemoRoute
+  CreditsRoute: typeof CreditsRoute
   DesktopRoute: typeof DesktopRouteWithChildren
   EditorDemoRoute: typeof EditorDemoRouteWithChildren
   HealthRoute: typeof HealthRoute
@@ -3490,6 +3503,13 @@ declare module "@tanstack/react-router" {
       path: "/board-demo"
       fullPath: "/board-demo"
       preLoaderRoute: typeof BoardDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/credits": {
+      id: "/credits"
+      path: "/credits"
+      fullPath: "/credits"
+      preLoaderRoute: typeof CreditsRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/desktop": {
@@ -7027,6 +7047,7 @@ const ApiMyRouteWithChildren = ApiMyRoute._addFileChildren(ApiMyRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BoardDemoRoute: BoardDemoRoute,
+  CreditsRoute: CreditsRoute,
   DesktopRoute: DesktopRouteWithChildren,
   EditorDemoRoute: EditorDemoRouteWithChildren,
   HealthRoute: HealthRoute,

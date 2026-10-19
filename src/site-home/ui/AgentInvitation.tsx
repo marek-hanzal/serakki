@@ -9,14 +9,14 @@ export function AgentInvitation() {
 			id="agents"
 			data-ui="AgentInvitation"
 		>
-			<div className="relative z-[1] w-[1120px] min-h-[139px] grid grid-cols-[max-content_1fr] gap-x-[48px] content-start m-auto">
+			<div className="relative z-[1] w-[1120px] min-h-[139px] grid grid-cols-[560px_1fr] gap-x-[48px] content-start m-auto">
 				<h2 className="contents text-[64px]">
 					<span className="col-[1] row-[1]">{homeProductFacts.agents.title}</span>
 					<em className="col-[2] row-[1_/_3] justify-self-end mt-[36px] whitespace-nowrap">
 						<span data-nosnippet="">Let it play.</span>
 					</em>
 				</h2>
-				<p className="col-[1] row-[2] justify-self-end mt-[8px] mx-0 mb-0 text-[14px] text-muted/80">
+				<p className="col-[1] row-[2] mt-[8px] mx-0 mb-0 text-[19px] leading-[1.6] text-panel-text">
 					{homeProductFacts.agents.context}
 				</p>
 			</div>
@@ -47,19 +47,19 @@ export function AgentInvitation() {
 				</div>
 				<div className="contents">
 					<article className="relative col-[1] row-[1] pr-[25px]">
-						<span className="block text-[12px] font-semibold tracking-[0.09em] text-accent mb-[16px]">
+						<span className="block text-[15px] leading-[1.4] font-semibold tracking-[0.08em] text-accent mb-[16px]">
 							01 / Create
 						</span>
 						<h3 className="text-[30px] font-medium">
 							Your idea.
 							<br />A world with rules.
 						</h3>
-						<p className="text-[16px] text-muted m-0">
+						<p className="text-[20px] leading-[1.55] text-paper m-0">
 							{homeProductFacts.agents.create}
 						</p>
 					</article>
 					<article className="relative col-[3] row-[1] self-start mt-[185px] text-center pl-[25px]">
-						<span className="block text-[12px] font-semibold tracking-[0.09em] text-accent mb-[16px]">
+						<span className="block text-[15px] leading-[1.4] font-semibold tracking-[0.08em] text-accent mb-[16px]">
 							02 / Your agent plays
 						</span>
 						<a
@@ -76,19 +76,24 @@ export function AgentInvitation() {
 							/>
 							<h3 className="font-medium m-0 text-[36px]">ChatGPT</h3>
 						</a>
-						<p className="text-[16px] text-muted m-0">{homeProductFacts.agents.play}</p>
+						<p className="text-[20px] leading-[1.55] text-paper m-0">
+							{homeProductFacts.agents.play}
+						</p>
 					</article>
 					<article className="relative col-[2] row-[2] text-center pt-[15px]">
-						<span className="block text-[12px] font-semibold tracking-[0.09em] text-accent mb-[16px]">
+						<span className="block text-[15px] leading-[1.4] font-semibold tracking-[0.08em] text-accent mb-[16px]">
 							03 / Inspect
 						</span>
 						<h3 className="text-[30px] font-medium">See it. Make it better.</h3>
-						<p className="text-[16px] text-muted m-0">
+						<p className="text-[20px] leading-[1.55] text-paper m-0">
 							{homeProductFacts.agents.inspect}
 						</p>
 					</article>
 				</div>
 			</div>
+			<p className="relative z-[1] w-[1120px] mx-auto mt-8 mb-0 text-[18px] leading-[1.6] text-panel-text">
+				{homeProductFacts.agents.boundary}
+			</p>
 		</section>
 	);
 }

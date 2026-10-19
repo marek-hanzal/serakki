@@ -39,13 +39,15 @@ returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$proj
 and owns its standalone canvas without the dashboard rail or section header.
 Its loader borrows the existing thirty-second account projection through
 `MyCatalog.readEntitlementsFx`, without acquiring product or pack catalogs.
-Feature `mini` presents My Games linking to the handwritten `/my/mini/serapacks`;
+The same snapshot projects runtime `serakki` directly to its collection, so the
+development offer never hides an existing owner's entry. Feature `mini` presents My Games linking to the handwritten `/my/mini/serapacks`;
 its absence presents Make it yours linking to `/my/mini/claim`. Neither link preloads.
 Serapacks entry checks the same projection, so immediate navigation reuses one
 read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
 never missing-access evidence, and route or document retirement cancels the waiter.
-These presentation checks grant no protected API access. Stripe and preferences are not read.
+These presentation checks grant no protected API access. Live Stripe catalogs and preferences are not read;
+unowned Serakki invitations borrow only the compiled configured-offer stage label.
 [`MyGameLayout`](ui/MyGameLayout.tsx) shares the fixed desktop frame for the handwritten
 Mini and Serakki zones, with an explicit edition and a product header:
 My Games returns to the selector, the centered brand names the current product,
@@ -57,7 +59,8 @@ Its route reads the existing account projection and redirects a current Mini own
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
 Claim Mini and Claim your adventure mount inline
 [`MyMiniClaimProgress`](ui/MyMiniClaimProgress.tsx) for `serakki-mini` in EUR;
-server admission enforces Mini's zero price. Space is reserved at both entry
+server admission enforces Mini's zero price and product stage. The compiled stage
+disables new claim actions during development without retiring accepted progress. Space is reserved at both entry
 actions; one mounted progress owner reports the real preparing, confirming and
 reconciling stages from the shared Checkout Atom. No modal or timed progress is
 involved. The shared Checkout owner retains confirmation, reconciliation,
@@ -85,7 +88,11 @@ public catalogs or preferences. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a v
 offer draft; its purchase controls are not connected to Checkout. Both purchase
 actions show the same compiled EUR offer, selected named discount and regular price
 through Stripe's shared `readConfiguredOfferFn`; the component imports no infrastructure
-JSON and offers no currency switch. No catalog request or new cache is involved. It presents the
+JSON and offers no currency switch. Development replaces both actions with disabled
+Coming soon controls and hides price/discount promotion; Early Access labels the
+otherwise available offer. Missing or inactive Products remain unavailable;
+development stays Coming soon even before prices exist, through the same owner's
+`readConfiguredProductStageFn`. No catalog request or new cache is involved. It presents the
 base economy game, base Serapack, Studio and desktop access separately from possible
 future free additions, separately purchased DLC and creator-dependent community
 content. [`MySerakkiSerapacks`](ui/MySerakkiSerapacks.tsx) is a collection sketch with
@@ -130,6 +137,10 @@ published content; storage alone never creates a public or premium offer.
 Community discovery preserves exact source provenance. Expected provider/source
 failures remain independent, retain other available data, and never become empty
 ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices.
+The applied Product stage gates new actions: development disables Checkout and
+hides prices/discounts; early-access remains purchasable with its own label;
+released uses the normal offer. Owned Play and Downloads remain entitlement-driven.
+Changing stage does not retire an already mounted checkout or interrupt completion.
 One click confirms final-zero offers through Elements without a billing form or
 redirect. Paid offers mount native embedded Checkout in a Hub dialog. The mounted
 Atom owns creation, confirmation and access refresh; closing retires it and late

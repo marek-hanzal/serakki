@@ -41,20 +41,27 @@
 		--scene-surface:
 			radial-gradient(
 				ellipse at 78% 35%,
-				color-mix(in srgb, var(--color-portal-glow) 43.922%, transparent),
+				color-mix(in srgb, var(--color-portal-glow) 10%, transparent),
 				transparent 65%
 			),
 			linear-gradient(
 				115deg,
 				var(--color-ink),
-				color-mix(in srgb, var(--color-ink) 91%, var(--color-portal-glow)) 70%,
-				color-mix(in srgb, var(--color-ink) 84%, var(--color-portal-glow))
+				color-mix(in srgb, var(--color-ink) 97%, var(--color-portal-glow)) 70%,
+				color-mix(in srgb, var(--color-ink) 94%, var(--color-portal-glow))
 			);
+	}
+	.home-experience::before,
+	.experience-atmosphere {
+		mask-image:
+			linear-gradient(to right, transparent, black 180px),
+			linear-gradient(to bottom, black calc(100% - 120px), transparent);
+		mask-composite: intersect;
 	}
 	.experience-atmosphere {
 		background: radial-gradient(
 			ellipse at 70% 45%,
-			color-mix(in srgb, var(--color-portal-glow) 18.824%, transparent),
+			color-mix(in srgb, var(--color-portal-glow) 6%, transparent),
 			transparent 65%
 		);
 	}

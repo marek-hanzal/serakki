@@ -1,6 +1,6 @@
 {
 	"serakki": "0.5.2-dev.2",
-	"revision": 1792417616728,
+	"revision": 1792445538890,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -363,8 +363,8 @@
 			"bristles": {
 				"uid": "bristles",
 				"title": "Boar Bristles",
-				"ui": "simple",
 				"description": "Core item for making other things clean",
+				"ui": "simple",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -782,6 +782,7 @@
 			"discovery-grow": {
 				"uid": "discovery-grow",
 				"title": "discovery-01",
+				"description": "Grow it.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
@@ -789,11 +790,13 @@
 						"ace6be400e7c412eb9bb1043"
 					]
 				},
-				"description": "Grow it."
+				"maxQueueSize": 1,
+				"lines": []
 			},
 			"discovery-magic": {
 				"uid": "discovery-magic",
 				"title": "discovery-02",
+				"description": "Mill it.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
@@ -801,11 +804,13 @@
 						"fcc33a003a2744e4877ebdde"
 					]
 				},
-				"description": "Mill it."
+				"maxQueueSize": 1,
+				"lines": []
 			},
 			"discovery-meal": {
 				"uid": "discovery-meal",
 				"title": "discovery-03",
+				"description": "Bake it.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
@@ -813,11 +818,13 @@
 						"3310e956edbc4f6c87c7ad78"
 					]
 				},
-				"description": "Bake it."
+				"maxQueueSize": 1,
+				"lines": []
 			},
 			"discovery-trade": {
 				"uid": "discovery-trade",
 				"title": "discovery-04",
+				"description": "Dig in.",
 				"ui": "simple",
 				"artwork": {
 					"scale": 1,
@@ -825,7 +832,8 @@
 						"0bc876479331409380708f51"
 					]
 				},
-				"description": "Dig in."
+				"maxQueueSize": 1,
+				"lines": []
 			},
 			"e16c9tz8ts5v9ccz5gwwzx77": {
 				"uid": "e16c9tz8ts5v9ccz5gwwzx77",
@@ -858,14 +866,14 @@
 					{
 						"uid": "editor-production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
-						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"artwork": "lumber-camp",
-						"runtimeMs": 3000,
+						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
 						"show": true,
 						"enable": true,
+						"runtimeMs": 3000,
 						"input": [
 							{
 								"type": "materials",
@@ -926,14 +934,14 @@
 					{
 						"uid": "editor-production-stone-plan",
 						"title": "Give that rock a day job",
-						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"artwork": "stonemason-camp",
-						"runtimeMs": 4000,
+						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"trigger": "manual",
 						"weight": 1,
 						"default": false,
 						"show": true,
 						"enable": true,
+						"runtimeMs": 4000,
 						"input": [
 							{
 								"type": "materials",
@@ -996,8 +1004,8 @@
 			"embers": {
 				"uid": "embers",
 				"title": "Campfire Extinguished",
-				"ui": "simple",
 				"description": "No more light here",
+				"ui": "simple",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -1135,8 +1143,8 @@
 			"fawn": {
 				"uid": "fawn",
 				"title": "Fawn",
-				"ui": "simple",
 				"description": "It's cute, isn't it?",
+				"ui": "simple",
 				"artwork": {
 					"scale": 1,
 					"default": [
@@ -1477,11 +1485,11 @@
 					{
 						"uid": "demo-paper-supply",
 						"title": "Put another idea on paper",
-						"description": "There is always room for one more questionable plan.",
 						"artwork": "paper",
+						"description": "There is always room for one more questionable plan.",
 						"trigger": "manual",
-						"default": true,
 						"weight": 1,
+						"default": true,
 						"show": true,
 						"enable": true,
 						"runtimeMs": 5000,
@@ -1568,7 +1576,7 @@
 			"iz7ee22yfrvuv7r4eaay4p6r": {
 				"uid": "iz7ee22yfrvuv7r4eaay4p6r",
 				"title": "Guest's Small Key",
-				"description": "Merge two small keys into the Inn Treasury Key.",
+				"description": "Combine two small keys to make the Inn Treasury Key.",
 				"keywords": "ghost inn gameplay",
 				"ui": "simple",
 				"artwork": {
@@ -2114,11 +2122,11 @@
 					{
 						"uid": "demo-lumber-supply",
 						"title": "Politely ask a tree for wood",
-						"description": "Three seconds of forestry. The tree would like a word.",
 						"artwork": "wood",
+						"description": "Three seconds of forestry. The tree would like a word.",
 						"trigger": "manual",
-						"default": true,
 						"weight": 1,
+						"default": true,
 						"show": true,
 						"enable": true,
 						"runtimeMs": 3000,
@@ -2931,11 +2939,11 @@
 					{
 						"uid": "demo-stone-supply",
 						"title": "Find a rock with ambition",
-						"description": "A determined stone. Ready for its next career.",
 						"artwork": "stone",
+						"description": "A determined stone. Ready for its next career.",
 						"trigger": "manual",
-						"default": true,
 						"weight": 1,
+						"default": true,
 						"show": true,
 						"enable": true,
 						"runtimeMs": 4000,
@@ -3337,7 +3345,7 @@
 			"wcvyartk4ovnb7jnle6mr76h": {
 				"uid": "wcvyartk4ovnb7jnle6mr76h",
 				"title": "Inn Loom",
-				"description": "Click with wool nearby to spin two balls of yarn. Merge two balls into cloth.",
+				"description": "Click with wool nearby to spin two balls of yarn. Combine two balls to make cloth.",
 				"keywords": "ghost inn gameplay",
 				"ui": "simple",
 				"artwork": {
@@ -3463,14 +3471,14 @@
 					{
 						"uid": "production-lumber-plan",
 						"title": "A respectable excuse to chop trees",
-						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"artwork": "lumber-camp",
-						"runtimeMs": 3000,
+						"description": "One sheet of paper, one pile of wood, and suddenly the forest has a meeting on its calendar.",
 						"trigger": "manual",
 						"weight": 1,
 						"default": true,
 						"show": true,
 						"enable": true,
+						"runtimeMs": 3000,
 						"input": [
 							{
 								"type": "materials",
@@ -3531,14 +3539,14 @@
 					{
 						"uid": "production-stone-plan",
 						"title": "Give that rock a day job",
-						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"artwork": "stonemason-camp",
-						"runtimeMs": 4000,
+						"description": "Paperwork turns an idle rock into a business opportunity. The rock was not consulted.",
 						"trigger": "manual",
 						"weight": 1,
 						"default": false,
 						"show": true,
 						"enable": true,
+						"runtimeMs": 4000,
 						"input": [
 							{
 								"type": "materials",
@@ -3859,9 +3867,14 @@
 			"title": "world-bear-chased-by-bees"
 		},
 		{
+			"uid": "apkai01c677b0y8mq57avdaw",
+			"type": "music",
+			"title": "The Tavern At The Crossroads 2"
+		},
+		{
 			"uid": "ash",
 			"type": "artwork",
-			"title": "Ash"
+			"title": "Loose Ash"
 		},
 		{
 			"uid": "auvvtiop2y0rfkfi799ss4tw",
@@ -3939,6 +3952,11 @@
 			"title": "Campfire"
 		},
 		{
+			"uid": "cc0evfod91i8b8wqfq3r57dp",
+			"type": "image",
+			"title": "Website Gameplay Preview"
+		},
+		{
 			"uid": "ccb4888d221d4777a9f7ad62",
 			"type": "artwork",
 			"title": "world-stone-deposit"
@@ -4004,6 +4022,11 @@
 			"title": "Homeland Portal"
 		},
 		{
+			"uid": "f9rqzmuatuej5rs8px6vyjyt",
+			"type": "image",
+			"title": "social-preview"
+		},
+		{
 			"uid": "fa7ht9ovlu9pyy35wia7npvk",
 			"type": "artwork",
 			"title": "world-gem-mine"
@@ -4057,6 +4080,11 @@
 			"uid": "healing-kit",
 			"type": "artwork",
 			"title": "Healing Kit"
+		},
+		{
+			"uid": "hero-image",
+			"type": "image",
+			"title": "hero"
 		},
 		{
 			"uid": "hgpfnrpfnmc8cnzmrjkrbk9s",
@@ -4239,6 +4267,11 @@
 			"title": "world-golden-goose"
 		},
 		{
+			"uid": "nvyvynh8g1utfi46jr2grh7m",
+			"type": "image",
+			"title": "mobile-gameplay-preview"
+		},
+		{
 			"uid": "o113ms6anbhn14xsk96qjngb",
 			"type": "artwork",
 			"title": "world-packed-tent"
@@ -4264,14 +4297,19 @@
 			"title": "Paper"
 		},
 		{
-			"uid": "puppy-with-fawn",
-			"type": "artwork",
-			"title": "Beagle Puppy With Fawn"
+			"uid": "pb129z6dmgsf9uzjima30quh",
+			"type": "image",
+			"title": "Website Editor Preview"
 		},
 		{
 			"uid": "puppy",
 			"type": "artwork",
 			"title": "Beagle Puppy"
+		},
+		{
+			"uid": "puppy-with-fawn",
+			"type": "artwork",
+			"title": "Beagle Puppy With Fawn"
 		},
 		{
 			"uid": "q8uebke7ojmf4rnfj9a8bsuv",
@@ -4302,6 +4340,11 @@
 			"uid": "rqn6i0bnkkox2uu27m06dcjh",
 			"type": "artwork",
 			"title": "animal"
+		},
+		{
+			"uid": "rqnaxq061p1er16aa7e8hpgx",
+			"type": "music",
+			"title": "Open Vowels"
 		},
 		{
 			"uid": "s54cc2j8ebidupr75mx3cebi",
@@ -4429,6 +4472,11 @@
 			"title": "world-vegetable-farm"
 		},
 		{
+			"uid": "vlo9a4rd2kixiwbzcgonasfc",
+			"type": "image",
+			"title": "mobile-studio-preview"
+		},
+		{
 			"uid": "vtuybvgkyxlfbgo7w6otxhe9",
 			"type": "artwork",
 			"title": "Shorn Sheep"
@@ -4534,6 +4582,11 @@
 			"title": "Beeswax"
 		},
 		{
+			"uid": "z1rvbj2vr16azqyht4pner6a",
+			"type": "image",
+			"title": "marek"
+		},
+		{
 			"uid": "z3ee3e8szptcvgr4yfjl4g61",
 			"type": "artwork",
 			"title": "world-beehive"
@@ -4557,41 +4610,6 @@
 			"uid": "zv8rg1l94n9n07hg0v28qbmj",
 			"type": "artwork",
 			"title": "Flint And Steel"
-		},
-		{
-			"uid": "cc0evfod91i8b8wqfq3r57dp",
-			"type": "image",
-			"title": "Website Gameplay Preview"
-		},
-		{
-			"uid": "hero-image",
-			"type": "image",
-			"title": "hero"
-		},
-		{
-			"uid": "pb129z6dmgsf9uzjima30quh",
-			"type": "image",
-			"title": "Website Editor Preview"
-		},
-		{
-			"uid": "z1rvbj2vr16azqyht4pner6a",
-			"type": "image",
-			"title": "marek"
-		},
-		{
-			"uid": "apkai01c677b0y8mq57avdaw",
-			"type": "music",
-			"title": "The Tavern At The Crossroads 2"
-		},
-		{
-			"uid": "rqnaxq061p1er16aa7e8hpgx",
-			"type": "music",
-			"title": "Open Vowels"
-		},
-		{
-			"uid": "f9rqzmuatuej5rs8px6vyjyt",
-			"type": "image",
-			"title": "social-preview"
 		}
 	],
 	"notes": {}

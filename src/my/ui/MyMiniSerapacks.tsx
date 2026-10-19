@@ -5,9 +5,22 @@ import { siteIdentity } from "~/site-head/config/siteIdentity";
 import { ArtworkCardContent, artworkCardClassName } from "~/ui/ui/ArtworkCard";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { MyGameLayout } from "./MyGameLayout";
+import {
+	readConfiguredOfferFn,
+	readConfiguredProductStageFn,
+} from "~/stripe/config/configuredOffers";
+import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 /** The handwritten Mini entry selects its exact Game; downloads retain fresh server admission. */
 export function MyMiniSerapacks({ hasSerakki }: { readonly hasSerakki: boolean }) {
+	const offer = readConfiguredOfferFn("serakki");
+	const stage = readConfiguredProductStageFn("serakki");
+	const offeredStage = stage === "development" ? stage : offer?.stage;
+	const stageLabel =
+		offeredStage === undefined
+			? "Currently unavailable"
+			: readProductStageLabelFn(offeredStage);
+	const offerCaption = offer?.stage === "released" ? "See what’s inside" : stageLabel;
 	return (
 		<MyGameLayout
 			edition="mini"
@@ -53,7 +66,7 @@ export function MyMiniSerapacks({ hasSerakki }: { readonly hasSerakki: boolean }
 						preload={false}
 						className="hover:border-accent"
 						label={hasSerakki ? "Your Serakki games" : "Go further"}
-						description={hasSerakki ? "Your next world is ready." : "See what’s inside"}
+						description={hasSerakki ? "Your next world is ready." : offerCaption}
 						artwork={
 							<span className="relative isolate grid h-48 w-full place-items-center">
 								<span className="pointer-events-none absolute inset-6 -z-1 rounded-full bg-accent/8 blur-2xl" />

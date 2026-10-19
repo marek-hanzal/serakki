@@ -1,93 +1,141 @@
-/** Approved product facts shared by independent desktop and mobile compositions. */
+import { match } from "ts-pattern";
+import {
+	readConfiguredOfferFn,
+	readConfiguredProductStageFn,
+} from "~/stripe/config/configuredOffers";
+import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
+
+const serakkiStage = readConfiguredProductStageFn("serakki");
+const serakkiPresentation = match(
+	serakkiStage === "development" || readConfiguredOfferFn("serakki") !== undefined
+		? serakkiStage
+		: undefined,
+)
+	.with("development", (stage) => ({
+		offer: readProductStageLabelFn(stage),
+		terms: "More trouble is brewing. Serakki and Studio are still in development.",
+		status: "Serakki and its included Studio are in development. Coming soon; purchases are not open yet.",
+	}))
+	.with("early-access", (stage) => ({
+		offer: readProductStageLabelFn(stage),
+		terms: "Buy Serakki and see what you can set in motion.",
+		status: "Serakki is available in Early Access and includes the full game and Studio.",
+	}))
+	.with("released", () => ({
+		offer: "Bring your own coins.",
+		terms: "Buy Serakki when you’re ready to make more trouble.",
+		status: "Serakki includes the full game and Studio.",
+	}))
+	.with(undefined, () => ({
+		offer: "Currently unavailable",
+		terms: "Serakki isn’t available to buy right now.",
+		status: "Serakki purchases are currently unavailable. The full game includes Studio.",
+	}))
+	.exhaustive();
+
+/** Current product promises shared by desktop, mobile and public metadata. */
 export const homeProductFacts = {
 	playActions: [
+		"Interact.",
 		"Discover.",
 		"Build.",
 		"Craft.",
-		"Merge.",
 	],
+	identity:
+		"Objects, animals, strange creatures: pick them up, move them around and try them together.",
+	personality: "Cute creatures. Dark humour. Questionable ideas welcome.",
+	autonomy: {
+		introduction: "A world with a life of its own.",
+		title: "Not every interaction starts with you.",
+		description:
+			"In Mini and Serakki, creatures wander, react to each other and get themselves into trouble. Step in, or watch what happens next.",
+	},
 	account: {
-		destination: "/my/games",
+		destination: "/my/mini/claim",
 		heading: {
-			lead: "Your first world.",
+			lead: "Your first adventure.",
 			emphasis: "All yours.",
 		},
 		invitation:
-			"Create an account and claim Serakki Mini, a complete adventure with a story of its own. Hop in through your browser. And if the full Serakki catches your eye, that one comes with a price tag.",
+			"Pick up curious creatures, try unlikely combinations and follow a story to its ending. Serakki Mini is a complete adventure, free to claim and play in your computer’s browser. No installation.",
+		steps: "Create an account. Claim Mini. Jump in.",
 	},
 	comparison: {
 		mini: {
 			edition: "mini",
-			pitch: "See where the story takes you.",
+			pitch: "Follow the story. Wander off the path.",
 			description:
-				"A compact world with its own beginning and ending. Wander off the path, uncover its lore and try things just to see what happens.",
-			play: "Exploration, lore & interactions",
-			included: "The complete Mini adventure",
-			offer: "A welcome gift.",
-			terms: "Claim Mini after you sign up.",
-			assurance: {
-				title: "Yours, from start to finish.",
-				description:
-					"Follow a hunch, try the unexpected and see the story through. Mini is complete on its own, from the first discovery to the ending. You don’t need to buy Serakki to enjoy any of it.",
-			},
+				"A complete, self-contained adventure. Uncover its lore, play with its creatures and objects, and see what happens when you try the unexpected.",
+			included: "One whole adventure, from beginning to end.",
+			offer: "Your welcome gift.",
+			terms: "Claim it for free after signing up. No Serakki purchase needed.",
 		},
 		serakki: {
 			edition: "serakki",
-			pitch: "Put your ideas to work.",
+			pitch: "A world to play. Rules to play with.",
 			description:
-				"Turn resources and recipes into a working economy. Build production chains, then invent worlds with your own rules in the included Studio.",
-			play: "Crafting, production & connected systems",
-			included: "The full economy game + Studio",
-			offer: "Bring your own coins.",
-			terms: "Buy Serakki and see what you can set in motion.",
-			outlook: {
-				title: "And room for more.",
-				description:
-					"Serakki could grow with more Serapacks: free additions, paid DLC bought separately, and community worlds if their creators choose to share. These are possible next chapters; what arrives and when isn’t guaranteed.",
-			},
+				"Explore dungeons, meet creatures and put a living world’s resources to work. Build an economy, follow your curiosity, then make worlds of your own in Studio.",
+			included: "The full game + Studio, the world editor.",
+			offer: serakkiPresentation.offer,
+			terms: serakkiPresentation.terms,
 		},
 	} as const,
 	experienceDescription: [
-		"Turn resources into a ",
+		"Dungeons to explore. An ",
 		{
-			emphasis: "working economy",
+			emphasis: "economy you set in motion",
 		},
-		". Shape its systems, then make worlds with ",
+		". And ",
 		{
-			emphasis: "your own rules",
+			emphasis: "Studio",
 		},
-		".",
+		", to make the rules your own.",
 	],
 	experienceFeatures: [
 		{
-			title: "An economy of your own",
+			title: "Follow more than a recipe.",
 			description:
-				"Connect resources, recipes and production chains. Find the combinations that make it all work.",
+				"Venture into dungeons, meet creatures and discover how objects and inhabitants react to one another.",
 		},
 		{
-			title: "More worlds, over time",
+			title: "Get things moving.",
 			description:
-				"Further Serapacks are planned. Some may be free; paid DLC is sold separately. Community releases depend on their creators.",
+				"Connect resources and production. One discovery feeds the next; a handful of items becomes a working economy.",
 		},
 		{
-			title: "The World Editor, included",
+			title: "Then change the rules.",
 			description:
-				"Create worlds others can play, with your own rules, creatures and recipes.",
+				"Studio comes with Serakki. Invent your own items, interactions and worlds, and try them as you build.",
 		},
 	],
-	experienceStatus: "Full game. Studio included. Separate purchase.",
-	experienceSteam: "Coming to Steam",
+	experienceStatus: serakkiPresentation.status,
+	outlook: {
+		title: "Room for other worlds, too.",
+		description:
+			"Future Serapacks could bring free additions, separately paid DLC and worlds shared by other players. These are possibilities, not part of today’s included content; what arrives and when depends on future releases and their creators.",
+	},
 	editor: {
-		invent: "Creatures, recipes, art and music. Give them your rules.",
-		play: "The Board plays alongside your edits. Change a rule. Try again.",
-		share: "Share your worlds with other Serakki players. Playing custom and community worlds requires the full Serakki game; Mini plays only its own adventure.",
+		context: "Included with Serakki. Make worlds, creatures and the rules between them.",
+		invent: "Creatures, recipes, art and music. Decide what reacts to what.",
+		play: "Edit a rule, try it on the Board, see what changes. Keep experimenting.",
+		share: "Pass your creations to other Serakki players. Custom worlds belong to the full game; Mini plays its own adventure.",
+	},
+	making: {
+		invitation: "That bear could use a hand.",
+		instruction:
+			"Make a healing kit in the workshop below, then start the cure. Watch who changes.",
+		mobile: "Even a healing kit can change a creature’s story. On a computer, you can try the workshop here and help this bear yourself.",
 	},
 	agents: {
 		title: "You & your agent.",
-		context: "Optional MCP tools for the desktop Editor.",
-		create: "Give it an idea. Your agent can generate and import artwork, then build items, recipes and whole Boards with MCP.",
-		play: "Your agent moves items and runs production. Work together, or let it play on its own.",
+		context: "An optional extra for desktop Studio. You don’t need AI to play or create.",
+		create: "Connect your own agent through MCP, Studio’s tool connection. With its own image tools, it can make and import art, items, recipes and Boards.",
+		play: "It can move items and run production in your project. Give it a challenge, work together, or see what it tries.",
 		inspect:
-			"It sees real artwork and Board screenshots, checks the outcome and adjusts the rules.",
+			"Actual artwork and Board screenshots let it check what happened and adjust the rules.",
+		boundary:
+			"Bring a compatible agent and any external tools you want to use. Those services are separate from Serakki.",
 	},
+	finalInvitation:
+		"A complete adventure. Free to claim. Play Mini in your computer’s browser, with nothing to install.",
 };

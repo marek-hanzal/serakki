@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { it } from "@effect/vitest";
-import { Effect, Fiber } from "effect";
+import { Effect, Fiber, Result } from "effect";
 import { TestClock } from "effect/testing";
 import { expect } from "vitest";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
@@ -68,6 +68,75 @@ it.effect(
 					].map((request) => request!.headers.get("idempotency-key")),
 				).size,
 			).toBe(4);
+		}),
+);
+
+it.effect(
+	"rejects development offers before any Stripe request while early-access and released offers remain available",
+	() =>
+		Effect.gen(function* () {
+			for (const product of [
+				mini,
+				serakki,
+				{
+					...serakki,
+					prices: [],
+					discount: null,
+				},
+			]) {
+				const provider = createMiniStripeFixtureFn();
+				const checkout = yield* createStripeCheckoutFx({
+					key: "private-fixture",
+					publicKey,
+					environment: "dev",
+					origin: "https://app.example.test",
+					offers: JSON.stringify([
+						{
+							...product,
+							stage: "development",
+						},
+					]),
+					fetchFn: provider.fetchFn,
+				});
+				const result = yield* Effect.result(
+					checkout.createFx("cus_owner", {
+						license: product.license,
+						currency: "eur",
+						attempt: randomUUID(),
+					}),
+				);
+				expect(Result.isFailure(result) && result.failure.reason).toBe(
+					"product-unavailable",
+				);
+				expect(provider.requests).toHaveLength(0);
+			}
+			for (const stage of [
+				"early-access",
+				"released",
+			]) {
+				const provider = createMiniStripeFixtureFn();
+				const checkout = yield* createStripeCheckoutFx({
+					key: "private-fixture",
+					publicKey,
+					environment: "dev",
+					origin: "https://app.example.test",
+					offers: JSON.stringify([
+						{
+							...mini,
+							stage,
+						},
+					]),
+					fetchFn: provider.fetchFn,
+				});
+				expect(
+					(yield* checkout.createFx("cus_owner", {
+						license: mini.license,
+						currency: "eur",
+						attempt: randomUUID(),
+					})).ui,
+				).toBe("elements");
+				expect(provider.requests).toHaveLength(1);
+			}
 		}),
 );
 
@@ -195,6 +264,7 @@ it.effect(
 				const amount = percent === 100 ? 0 : 600;
 				const product = {
 					...serakki,
+					stage: percent === 75 ? "early-access" : "released",
 					discount: {
 						id: "coupon_selected",
 						name: "Selected offer",

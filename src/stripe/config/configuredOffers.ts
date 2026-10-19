@@ -4,10 +4,12 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readPriceAmountFn } from "../fn/readPriceAmountFn";
 import { PriceSchema } from "../schema/PriceSchema";
 import { ProductSchema } from "../schema/ProductSchema";
+import type { ProductStageSchema } from "../schema/ProductStageSchema";
 
 const OfferDefinitionSchema = z
 	.strictObject({
 		name: ProductSchema.shape.name,
+		stage: ProductSchema.shape.stage,
 		active: z.boolean(),
 		prices: z
 			.partialRecord(PriceSchema.shape.currency, PriceSchema.shape.amount)
@@ -42,6 +44,7 @@ const definitions = z.record(IdSchema, OfferDefinitionSchema).parse(
 			license,
 			{
 				name: product.name,
+				stage: product.stage,
 				active: product.active,
 				prices: product.prices,
 				discounts: product.discounts,
@@ -55,6 +58,7 @@ export namespace readConfiguredOfferFn {
 	export interface Offer {
 		readonly license: string;
 		readonly name: string;
+		readonly stage: ProductSchema.Type["stage"];
 		readonly currency: PriceSchema.Type["currency"];
 		/** Regular and final amounts are integer cents, using Checkout's discount rounding. */
 		readonly regular: number;
@@ -62,6 +66,14 @@ export namespace readConfiguredOfferFn {
 		readonly discount: Omit<NonNullable<ProductSchema.Type["discount"]>, "id"> | null;
 	}
 }
+
+/** Release presentation remains available before an active Product has any configured Prices. */
+export const readConfiguredProductStageFn = (
+	license: string,
+): ProductStageSchema.Type | undefined => {
+	const product = Object.hasOwn(definitions, license) ? definitions[license] : undefined;
+	return product?.active ? product.stage : undefined;
+};
 
 /** Compiled presentation of authored pricing; Checkout separately admits the applied server offer. */
 export const readConfiguredOfferFn = (
@@ -77,6 +89,7 @@ export const readConfiguredOfferFn = (
 	return {
 		license,
 		name: product.name,
+		stage: product.stage,
 		currency,
 		regular,
 		amount: readPriceAmountFn(

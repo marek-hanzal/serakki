@@ -98,29 +98,49 @@ export function MyMiniClaimProgress({
 			</div>
 			{error === undefined ? null : (
 				<div className="mt-3 text-muted">
-					{error._tag === "EntitlementError" ? (
-						<>
-							<p>Your claim is confirmed. Access isn’t ready yet.</p>
-							<LinkButton
-								className="mt-1"
-								data-action="refresh purchased access"
-								onClick={controller.refreshFn}
-							>
-								Refresh access
-							</LinkButton>
-						</>
-					) : (
-						<>
-							<p>Your claim was interrupted. Give it another go.</p>
-							<LinkButton
-								className="mt-1"
-								data-action="retry mini claim"
-								onClick={onRetryFn}
-							>
-								Try claim again
-							</LinkButton>
-						</>
-					)}
+					{match(error)
+						.with(
+							{
+								_tag: "EntitlementError",
+							},
+							() => (
+								<>
+									<p>Your claim is confirmed. Access isn’t ready yet.</p>
+									<LinkButton
+										className="mt-1"
+										data-action="refresh purchased access"
+										onClick={controller.refreshFn}
+									>
+										Refresh access
+									</LinkButton>
+								</>
+							),
+						)
+						.with(
+							{
+								_tag: "StripeError",
+								reason: "product-unavailable",
+							},
+							() => <p>Coming soon. Mini isn’t taking new claims yet.</p>,
+						)
+						.with(
+							{
+								_tag: "StripeError",
+							},
+							() => (
+								<>
+									<p>Your claim was interrupted. Give it another go.</p>
+									<LinkButton
+										className="mt-1"
+										data-action="retry mini claim"
+										onClick={onRetryFn}
+									>
+										Try claim again
+									</LinkButton>
+								</>
+							),
+						)
+						.exhaustive()}
 				</div>
 			)}
 		</div>

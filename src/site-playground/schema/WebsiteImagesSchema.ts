@@ -5,6 +5,8 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 export const WebsiteImagesSchema = z.record(
 	z.enum([
 		"agent-gear",
+		"mobile-gameplay-preview",
+		"mobile-studio-preview",
 		"world-amethyst-cow",
 		"world-amethyst",
 		"world-architect",

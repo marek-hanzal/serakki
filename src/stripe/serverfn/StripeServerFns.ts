@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { applicationRequestMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
 import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
 import { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
+import { StripeError } from "../error/StripeError";
 
 /** Account admission owns Customer identity; the trusted deployment offer owns its Price. */
 export const stripeCheckoutFn = createServerFn({
@@ -33,9 +34,17 @@ export const stripeCheckoutFn = createServerFn({
 				signal: request.signal,
 			},
 		);
-		if (result._tag === "Failure")
+		if (result._tag === "Failure") {
+			if (
+				result.failure instanceof StripeError &&
+				result.failure.reason === "product-unavailable"
+			)
+				throw new Response("This product is coming soon.", {
+					status: 409,
+				});
 			throw new Response("Checkout is unavailable. Please try again.", {
 				status: 503,
 			});
+		}
 		return result.success;
 	});

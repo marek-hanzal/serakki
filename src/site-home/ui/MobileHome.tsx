@@ -18,7 +18,7 @@ import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtwork
 import { companionVariants, heroVariants } from "~/site-home/config/homeArtwork";
 import { useRef } from "react";
 import { match } from "ts-pattern";
-import { Cog, Sparkle } from "lucide-react";
+import { Sparkle } from "lucide-react";
 
 const mobileCatSource = readWebsiteImageSourceFn("world-british-shorthair");
 const mobileShornCatSource = readWebsiteImageSourceFn("world-british-shorthair-shorn");
@@ -59,12 +59,12 @@ function MobileHomeContent() {
 			data-ui="MobileHome"
 		>
 			<MobileHero />
-			<OnlineInvitation />
 			<MobileCuriosity />
-			<MobileDiscoveryChain />
+			<OnlineInvitation />
 			<MobileExperience />
+			<MobileAuthoring />
 			<section
-				className="pt-[56px] px-[32px] pb-[24px]"
+				className="mx-[20px] mt-[40px] mb-[16px] rounded-[24px_52px_24px_24px] border border-border-dark bg-panel pt-[32px] px-[24px] pb-[24px]"
 				data-ui="MobileMaking"
 			>
 				<h2 className="text-[clamp(34px,9.5vw,48px)] leading-[1.08] text-balance">
@@ -72,6 +72,9 @@ function MobileHomeContent() {
 						Cute on the surface…<em className="block">…dark secrets underneath.</em>
 					</span>
 				</h2>
+				<p className="mt-6 mb-0 text-[18px] text-panel-text">
+					{homeProductFacts.making.mobile}
+				</p>
 				<div className="relative w-[min(100%,_380px)] mt-[28px] mb-0 aspect-square mx-auto">
 					<MobileBear />
 					<ArtworkImage
@@ -84,7 +87,6 @@ function MobileHomeContent() {
 					/>
 				</div>
 			</section>
-			<MobileAuthoring />
 			<MobileAgents />
 			<section
 				className="mobile-farewell m-0 pt-[20px] px-[24px] pb-[36px] rounded-[0_52px_18px_0] shadow-scene relative isolate bg-paper text-ink"
@@ -100,13 +102,12 @@ function MobileHomeContent() {
 				/>
 				<h2 className="leading-[1.08] text-balance text-[clamp(34px,_9.5vw,_48px)]">
 					<span data-nosnippet="">
-						Save your place.
-						<em className="block text-accent-paper mt-[5px]">Come back to play.</em>
+						Your next “what if?”
+						<em className="block text-accent-paper mt-[5px]">starts here.</em>
 					</span>
 				</h2>
 				<p className="text-[15px] text-muted-paper mt-[16px] mx-0 mb-0 leading-[1.6]">
-					Create your account here, then open Mini on your computer when you’re ready to
-					play.
+					{homeProductFacts.finalInvitation}
 				</p>
 				<RegistrationAction
 					className="mt-6 w-full"
@@ -241,6 +242,9 @@ function MobileHero() {
 					</svg>
 				</div>
 				<RegistrationAction className="w-full" />
+				<p className="mt-5 mb-0 text-center text-[15px] text-muted-paper">
+					{homeProductFacts.account.steps}
+				</p>
 				<p className="mt-6 mb-0 text-center text-[13px] text-muted-paper">
 					Already registered?{" "}
 					<Link
@@ -276,13 +280,9 @@ function MobileCuriosity() {
 				</span>
 			</h2>
 			<p className="text-[16px] text-muted-paper my-[20px] mx-0 leading-[1.6]">
-				<span data-nosnippet="">
-					Ordinary things.
-					<br />
-					Unexpected combinations.
-				</span>
+				<span data-nosnippet="">{homeProductFacts.identity}</span>
 			</p>
-			<div className="mobile-curiosity-scene relative w-[min(100%,_420px)] mt-[20px] mb-0 isolate aspect-square mx-auto">
+			<div className="mobile-curiosity-scene relative w-[min(100%,_300px)] mt-[20px] mb-0 isolate aspect-square mx-auto">
 				<ArtworkImage
 					className="w-[30%] h-[30%] left-[-7%] top-0 rotate-[-16deg] absolute object-contain drop-shadow-[0_10px_12px_color-mix(in_srgb,var(--color-ink)_12.549%,transparent)]"
 					src={readWebsiteResourceUrlFn("flint-and-steel")}
@@ -419,11 +419,11 @@ function MobileVisitArtwork({
 function MobileDiscoveryChain() {
 	return (
 		<section
-			className="pt-[42px] px-[24px] pb-[62px]"
+			className="py-[24px]"
 			data-ui="MobileDiscoveries"
 		>
-			<ol className="grid grid-cols-2 gap-[24px_12px] list-none my-0 p-0 max-w-[520px] mx-auto">
-				{websiteDiscoverySlots.map((name, slot) => {
+			<ol className="grid grid-cols-4 gap-[12px] list-none my-0 p-0 max-w-[520px] mx-auto">
+				{websiteDiscoverySlots.map((name) => {
 					const item = websitePlayground.discoveries[name];
 					return (
 						<li
@@ -465,10 +465,7 @@ function MobileDiscoveryChain() {
 											}
 										/>
 									</div>
-									<h3 className="text-[19px] mt-[12px] mx-0 mb-0">
-										<span className="text-accent text-[11px] mr-[7px]">
-											0{slot + 1}
-										</span>
+									<h3 className="text-[16px] font-semibold mt-[12px] mx-0 mb-0">
 										{item.description}
 									</h3>
 								</>
@@ -495,7 +492,7 @@ function MobileExperience() {
 					height="1254"
 					loading="lazy"
 					alt=""
-					className="absolute w-[900px] h-[900px] top-[-160px] left-[calc(50%_-_440px)] opacity-[0.22] rotate-[-12deg] blur-[5px]"
+					className="absolute w-[900px] h-[900px] top-[-160px] left-[calc(50%_-_440px)] opacity-[0.08] rotate-[-12deg] blur-[5px]"
 				/>
 			</div>
 			<MobileExperienceCharacter />
@@ -519,6 +516,28 @@ function MobileExperience() {
 					),
 				)}
 			</p>
+			<figure
+				className="my-6"
+				data-ui="MobileGameplayPreview"
+			>
+				<ArtworkImage
+					className="w-full h-auto rounded-media border border-border-dark"
+					src={readWebsiteImageSourceFn("mobile-gameplay-preview")}
+					width="1280"
+					height="820"
+					loading="lazy"
+					alt="The actual Serakki Board, with resources, tools and creatures."
+				/>
+				<figcaption className="pt-3 text-[15px] text-panel-text">
+					A real Serakki Board. Play on a computer; this is a preview.
+				</figcaption>
+			</figure>
+			<p className="mb-6 text-[16px] leading-[1.6] text-paper">
+				<strong className="mb-2 block text-[22px] leading-[1.3] text-accent">
+					{homeProductFacts.autonomy.title}
+				</strong>
+				{homeProductFacts.autonomy.description}
+			</p>
 			<ul className="list-none m-0 p-0 grid gap-[24px]">
 				{mobileExperienceFeatures.map((feature) => (
 					<li
@@ -537,31 +556,14 @@ function MobileExperience() {
 							<h3 className="text-[17px] font-semibold leading-[1.3] m-0">
 								{feature.title}
 							</h3>
-							<p className="text-[14px] leading-[1.55] text-muted mt-[6px] mx-0 mb-0">
+							<p className="text-[16px] leading-[1.6] text-panel-text mt-[6px] mx-0 mb-0">
 								{feature.description}
 							</p>
 						</div>
 					</li>
 				))}
 			</ul>
-			<div className="border-t border-portal-glow/[0.314] mt-[28px] pt-[24px] text-center">
-				<div className="flex justify-center items-center gap-[10px] mb-[10px] text-[10px] font-semibold tracking-[0.12em] uppercase text-muted">
-					<div className="relative w-[34px] h-[34px] text-portal-glow">
-						<Cog
-							strokeWidth={1.4}
-							className="absolute size-[25px] top-0 left-0"
-						/>
-						<Cog
-							strokeWidth={1.4}
-							className="absolute size-[19px] right-0 bottom-0"
-						/>
-					</div>
-					<span>{homeProductFacts.experienceStatus}</span>
-				</div>
-				<strong className="block text-portal-glow text-[clamp(28px,_7.8vw,_40px)] font-[750] leading-[1.15] tracking-[-0.04em]">
-					{homeProductFacts.experienceSteam}
-				</strong>
-			</div>
+			<MobileDiscoveryChain />
 		</section>
 	);
 }
@@ -578,43 +580,50 @@ function MobileAuthoring() {
 					Your world.<em className="block text-accent-paper">Your weird rules.</em>
 				</span>
 			</h2>
-			<div className="relative w-[min(100%,_360px)] mt-[24px] mb-[12px] aspect-square mx-auto">
+			<p className="mt-5 mb-0 text-[18px] text-muted-paper">
+				{homeProductFacts.editor.context}
+			</p>
+			<figure
+				className="my-6"
+				data-ui="MobileStudioPreview"
+			>
 				<ArtworkImage
-					className="drop-shadow-[0_14px_22px_color-mix(in_srgb,var(--color-workshop-glow)_27.059%,transparent)] absolute inset-0 w-full h-full"
-					src={readWebsiteImageSourceFn("world-workshop-portal")}
-					width="1254"
-					height="1254"
+					className="w-full h-auto rounded-media border border-border-paper"
+					src={readWebsiteImageSourceFn("mobile-studio-preview")}
+					width="1280"
+					height="820"
 					loading="lazy"
-					alt=""
+					alt="Studio’s real item collection and authoring tools."
 				/>
-				<ArtworkImage
-					className="blur-[2px] absolute left-[-22%] bottom-[4%] w-[49%] h-[49%] rotate-[-12deg] opacity-[0.45]"
-					src={readWebsiteImageSourceFn("world-flying-pig")}
-					width="640"
-					height="640"
-					loading="lazy"
-					alt=""
-				/>
-			</div>
+				<figcaption className="pt-3 text-[15px] text-muted-paper">
+					The actual Studio. On a computer, try the live editor on this page.
+				</figcaption>
+			</figure>
 			<div className="grid gap-[22px]">
 				<article className="border-t-[2px] border-t-border-accent pt-[16px]">
 					<h3 className="text-[23px] mb-[8px]">Invent it.</h3>
-					<p className="text-[15px] text-muted-paper m-0 leading-[1.6]">
+					<p className="text-[17px] text-muted-paper m-0 leading-[1.6]">
 						{homeProductFacts.editor.invent}
 					</p>
 				</article>
 				<article className="border-t-[2px] border-t-border-accent pt-[16px]">
 					<h3 className="text-[23px] mb-[8px]">Play it.</h3>
-					<p className="text-[15px] text-muted-paper m-0 leading-[1.6]">
+					<p className="text-[17px] text-muted-paper m-0 leading-[1.6]">
 						{homeProductFacts.editor.play}
 					</p>
 				</article>
 				<article className="border-t-[2px] border-t-border-accent pt-[16px]">
 					<h3 className="text-[23px] mb-[8px]">Pass it on.</h3>
-					<p className="text-[15px] text-muted-paper m-0 leading-[1.6]">
+					<p className="text-[17px] text-muted-paper m-0 leading-[1.6]">
 						{homeProductFacts.editor.share}
 					</p>
 				</article>
+			</div>
+			<div className="mt-7 border-t border-border-paper pt-6">
+				<h3 className="text-[23px]">{homeProductFacts.outlook.title}</h3>
+				<p className="mb-0 text-[16px] text-muted-paper">
+					{homeProductFacts.outlook.description}
+				</p>
 			</div>
 		</section>
 	);
@@ -633,15 +642,16 @@ function MobileAgents() {
 					<span data-nosnippet="">Let it play.</span>
 				</em>
 			</h2>
+			<p className="mt-5 text-[18px] text-paper">{homeProductFacts.agents.context}</p>
 			<div className="mt-[32px]">
-				<span className="block mb-[14px] text-[11px] font-semibold tracking-[0.08em] text-accent">
+				<span className="block mb-[14px] text-[14px] leading-[1.4] font-semibold tracking-[0.08em] text-accent">
 					01 / Create
 				</span>
 				<h3 className="text-[25px] mb-[14px]">
 					Your idea.
 					<br />A world with rules.
 				</h3>
-				<p className="text-muted text-[15px] m-0 leading-[1.6]">
+				<p className="text-paper text-[18px] m-0 leading-[1.6]">
 					{homeProductFacts.agents.create}
 				</p>
 			</div>
@@ -656,7 +666,7 @@ function MobileAgents() {
 				/>
 			</div>
 			<div className="text-center">
-				<span className="block mb-[14px] text-[11px] font-semibold tracking-[0.08em] text-accent">
+				<span className="block mb-[14px] text-[14px] leading-[1.4] font-semibold tracking-[0.08em] text-accent">
 					02 / Your agent plays
 				</span>
 				<a
@@ -672,19 +682,22 @@ function MobileAgents() {
 					/>
 					<h3 className="m-0 text-[32px]">ChatGPT</h3>
 				</a>
-				<p className="text-muted text-[15px] m-0 leading-[1.6]">
+				<p className="text-paper text-[18px] m-0 leading-[1.6]">
 					{homeProductFacts.agents.play}
 				</p>
 			</div>
 			<div className="text-center mt-[36px]">
-				<span className="block mb-[14px] text-[11px] font-semibold tracking-[0.08em] text-accent">
+				<span className="block mb-[14px] text-[14px] leading-[1.4] font-semibold tracking-[0.08em] text-accent">
 					03 / Inspect
 				</span>
 				<h3 className="text-[25px] mb-[14px]">See it. Make it better.</h3>
-				<p className="text-muted text-[15px] m-0 leading-[1.6]">
+				<p className="text-paper text-[18px] m-0 leading-[1.6]">
 					{homeProductFacts.agents.inspect}
 				</p>
 			</div>
+			<p className="mt-7 mb-0 text-[17px] leading-[1.6] text-panel-text">
+				{homeProductFacts.agents.boundary}
+			</p>
 		</section>
 	);
 }

@@ -118,7 +118,7 @@ it.each([
 				client.navigate({
 					to: handoff ? "/register/unknown" : "/register",
 					search: {
-						return: "/my/serapacks",
+						return: "/my/mini/claim",
 						email: handoff ? "unknown@example.test" : undefined,
 					},
 				}),
@@ -131,7 +131,7 @@ it.each([
 			expect(terms.disabled).toBe(false);
 			expect(submit.disabled).toBe(false);
 			const login = element.querySelector<HTMLAnchorElement>('a[href^="/login"]');
-			expect(new URL(login?.href ?? "").searchParams.get("return")).toBe("/my/serapacks");
+			expect(new URL(login?.href ?? "").searchParams.get("return")).toBe("/my/mini/claim");
 			expect(recoveries).toEqual([]);
 		} finally {
 			await act(() => root.unmount());

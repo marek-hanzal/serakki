@@ -11,7 +11,7 @@ export function DesktopHero() {
 	return (
 		<section
 			data-ui="DesktopHero"
-			className="relative w-[1200px] pb-[100px] m-auto"
+			className="relative w-[1200px] pb-[75px] m-auto"
 		>
 			<div className="relative h-[548px] isolate z-[1]">
 				<div className="hero-atmosphere absolute z-[-1] inset-[0_-220px_auto] h-[1000px] pointer-events-none" />
@@ -44,12 +44,15 @@ export function DesktopHero() {
 								{homeProductFacts.account.heading.emphasis}
 							</em>
 						</h2>
-						<p className="text-[17px] leading-[1.65] text-muted-paper mt-5 mb-0 max-w-[580px]">
+						<p className="text-[18px] leading-[1.6] text-muted-paper mt-5 mb-0 max-w-[580px]">
 							{homeProductFacts.account.invitation}
 						</p>
 					</div>
 					<div className="pt-3">
 						<RegistrationAction className="w-full" />
+						<p className="mt-5 mb-0 text-center text-[16px] text-muted-paper">
+							{homeProductFacts.account.steps}
+						</p>
 						<p className="mt-6 mb-0 text-center text-[13px] text-muted-paper">
 							Already registered?{" "}
 							<Link

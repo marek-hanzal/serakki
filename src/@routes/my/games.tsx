@@ -25,12 +25,23 @@ export const Route = createFileRoute("/my/games")({
 		createClientOnlyFn(() =>
 			context.rendererRuntime.runPromise(
 				Effect.flatMap(MyCatalog, (catalog) => catalog.readEntitlementsFx).pipe(
-					Effect.map((grants) => grants.some(({ feature }) => feature === "mini")),
+					Effect.map((grants) => ({
+						hasMini: grants.some(({ feature }) => feature === "mini"),
+						hasSerakki: grants.some(({ feature }) => feature === "serakki"),
+					})),
 				),
 				{
 					signal: abortController.signal,
 				},
 			),
 		)(),
-	component: createClientOnlyFn(() => <MyGames hasMini={Route.useLoaderData()} />),
+	component: createClientOnlyFn(() => {
+		const { hasMini, hasSerakki } = Route.useLoaderData();
+		return (
+			<MyGames
+				hasMini={hasMini}
+				hasSerakki={hasSerakki}
+			/>
+		);
+	}),
 });

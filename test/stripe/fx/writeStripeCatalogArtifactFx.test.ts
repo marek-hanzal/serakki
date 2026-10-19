@@ -23,6 +23,7 @@ it("publishes only admitted public DTO bytes with their exact S3 body checksum",
 		{
 			id: "prod_game",
 			license: "game",
+			stage: "released",
 			name: "Game",
 			prices: [
 				{
@@ -45,6 +46,7 @@ it("publishes only admitted public DTO bytes with their exact S3 body checksum",
 		{
 			id: "prod_full",
 			license: "full",
+			stage: "development",
 			name: "Full game with Studio",
 			prices: [
 				{
@@ -106,6 +108,7 @@ it("rejects native or private Stripe fields before replacing the last admitted a
 					{
 						id: "prod_full",
 						license: "full",
+						stage: "development",
 						name: "Full game",
 						prices: [],
 						discount: null,
@@ -160,6 +163,7 @@ it("rejects incomplete published prices instead of turning an omitted amount or 
 						{
 							id: "prod_game",
 							license: "game",
+							stage: "released",
 							name: "Game",
 							type: "public",
 							kind: "serapack",

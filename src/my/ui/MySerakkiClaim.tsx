@@ -1,7 +1,13 @@
-import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, Clock3, Sparkles } from "lucide-react";
 import { useRef } from "react";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { readConfiguredOfferFn } from "~/stripe/config/configuredOffers";
+import {
+	readConfiguredOfferFn,
+	readConfiguredProductStageFn,
+} from "~/stripe/config/configuredOffers";
+import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
+import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
+import type { ProductStageSchema } from "~/stripe/schema/ProductStageSchema";
 import { PrimaryButton } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
@@ -11,13 +17,19 @@ const purchaseActionClassName =
 
 function SerakkiPurchaseAction({
 	offer,
+	stage,
 	label,
 	"data-action": action,
 }: {
 	readonly offer: readConfiguredOfferFn.Offer | undefined;
+	readonly stage: ProductStageSchema.Type | undefined;
 	readonly label: string;
 	readonly "data-action": string;
 }) {
+	const available = offer !== undefined && canCheckoutFn(offer.stage);
+	const unavailableLabel =
+		stage === "development" ? readProductStageLabelFn(stage) : "Currently unavailable";
+	const ActionIcon = available ? ArrowRight : Clock3;
 	const formatter = new Intl.NumberFormat("en", {
 		style: "currency",
 		currency: offer?.currency ?? "eur",
@@ -27,7 +39,12 @@ function SerakkiPurchaseAction({
 			className="inline-flex flex-col items-start gap-3 text-left"
 			data-ui="MySerakkiOffer"
 		>
-			{offer?.discount ? (
+			{available && offer?.stage === "early-access" ? (
+				<p className="text-sm font-semibold text-accent">
+					{readProductStageLabelFn(offer.stage)}
+				</p>
+			) : null}
+			{available && offer?.discount ? (
 				<p className="flex items-center gap-3 text-sm">
 					<span className="rounded-lg bg-accent/12 px-3 py-1 font-semibold text-accent">
 						{offer.discount.name} · −{offer.discount.percent}%
@@ -38,19 +55,19 @@ function SerakkiPurchaseAction({
 			<PrimaryButton
 				className={purchaseActionClassName}
 				data-action={action}
-				disabled={offer === undefined}
+				disabled={!available}
 			>
-				<span>{label}</span>
+				<span>{available ? label : unavailableLabel}</span>
 				<span className="flex items-center gap-5">
-					{offer === undefined ? null : (
+					{!available || offer === undefined ? null : (
 						<span className="text-2xl text-foreground text-shadow-[1px_2px_0_var(--color-accent-contrast)]">
 							{formatter.format(offer.amount / 100)}
 						</span>
 					)}
-					<ArrowRight className="size-6 shrink-0" />
+					<ActionIcon className="size-6 shrink-0" />
 				</span>
 			</PrimaryButton>
-			{offer === undefined ? (
+			{offer === undefined && stage !== "development" ? (
 				<p className="text-sm text-muted">Currently unavailable.</p>
 			) : null}
 		</div>
@@ -61,6 +78,9 @@ function SerakkiPurchaseAction({
 export function MySerakkiClaim() {
 	const storyRef = useRef<HTMLElement>(null);
 	const offer = readConfiguredOfferFn("serakki");
+	const stage = readConfiguredProductStageFn("serakki");
+	const available = offer !== undefined && canCheckoutFn(offer.stage);
+	const availabilityCaption = available ? "This one costs real money" : "Currently unavailable.";
 	return (
 		<MyGameLayout
 			edition="serakki"
@@ -85,11 +105,16 @@ export function MySerakkiClaim() {
 							<div className="mt-8">
 								<SerakkiPurchaseAction
 									offer={offer}
+									stage={stage}
 									label="Get Serakki"
 									data-action="get serakki"
 								/>
 							</div>
-							<p className="mt-5 text-sm text-subtle">This one costs real money</p>
+							<p className="mt-5 text-sm text-subtle">
+								{stage === "development"
+									? "More trouble is brewing."
+									: availabilityCaption}
+							</p>
 						</div>
 						<div className="relative isolate grid h-100 place-items-center">
 							<div className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/8 blur-3xl" />
@@ -256,7 +281,9 @@ export function MySerakkiClaim() {
 				</section>
 				<footer className="py-16 text-center">
 					<h2 className="text-4xl font-bold tracking-tight">
-						Start with a world that’s ready.
+						{available
+							? "Start with a world that’s ready."
+							: "Your next world is taking shape."}
 					</h2>
 					<p className="mx-auto mt-4 max-w-128 text-base leading-relaxed text-muted">
 						The economy game, its base Serapack, Studio and desktop play. That’s what
@@ -265,6 +292,7 @@ export function MySerakkiClaim() {
 					<div className="mt-8">
 						<SerakkiPurchaseAction
 							offer={offer}
+							stage={stage}
 							label="Make it yours"
 							data-action="get full serakki game"
 						/>

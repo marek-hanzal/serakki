@@ -36,7 +36,7 @@
 	}
 
 	.curiosity-friends {
-		--companion-size: 280px;
+		--companion-size: 230px;
 	}
 	.curiosity-friends::before {
 		content: "";

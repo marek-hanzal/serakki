@@ -52,7 +52,7 @@
 		background: linear-gradient(
 			125deg,
 			var(--color-panel),
-			color-mix(in srgb, var(--color-panel) 80%, var(--color-portal-glow))
+			color-mix(in srgb, var(--color-panel) 94%, var(--color-portal-glow))
 		);
 	}
 	.mobile-engine-scene::before {

@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { PriceSchema } from "./PriceSchema";
+import { ProductStageSchema } from "./ProductStageSchema";
 
 /** Public offer projection. Applications include base content; additional content is a serapack. */
 export const ProductSchema = z.strictObject({
 	id: IdSchema,
 	license: IdSchema,
+	stage: ProductStageSchema,
 	name: z.string().min(1),
 	description: z.string().optional(),
 	prices: z

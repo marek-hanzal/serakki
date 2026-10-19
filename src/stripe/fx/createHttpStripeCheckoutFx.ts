@@ -15,16 +15,23 @@ export const createHttpStripeCheckoutFx = Effect.fn("createHttpStripeCheckoutFx"
 						signal,
 						AbortSignal.timeout(20_000),
 					]),
+				}).catch((cause: unknown) => {
+					if (cause instanceof Response) return cause;
+					throw cause;
 				});
 				if (value instanceof Response) {
 					await value.body?.cancel();
-					throw new Error("Checkout failed.");
+					throw new StripeError({
+						reason: value.status === 409 ? "product-unavailable" : "unavailable",
+					});
 				}
 				return CheckoutSchema.parse(value);
 			},
-			catch: () =>
-				new StripeError({
-					reason: "unavailable",
-				}),
+			catch: (cause) =>
+				cause instanceof StripeError
+					? cause
+					: new StripeError({
+							reason: "unavailable",
+						}),
 		}),
 );

@@ -39,6 +39,7 @@ it("never offers a second purchase as a repair for an owned Product missing desk
 				{
 					id: "prod_serakki",
 					license: "serakki",
+					stage: "released",
 					name: "Serakki",
 					kind: "application",
 					type: "premium",

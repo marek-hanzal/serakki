@@ -72,7 +72,15 @@ export async function mountEntryFn(path = "/my/games") {
 	});
 	// Keep the real loader-to-view binding without timing the first React.lazy import.
 	router.routesById["/my/games"].update({
-		component: () => <MyGames hasMini={GamesRoute.useLoaderData()} />,
+		component: () => {
+			const { hasMini, hasSerakki } = GamesRoute.useLoaderData();
+			return (
+				<MyGames
+					hasMini={hasMini}
+					hasSerakki={hasSerakki}
+				/>
+			);
+		},
 	});
 	router.routesById["/my/profile"].update({
 		component: () => null,

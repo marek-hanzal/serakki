@@ -8,6 +8,7 @@ it.effect("reads only public product DTOs from the static asset origin without c
 		const product = {
 			id: "product",
 			license: "license",
+			stage: "development",
 			name: "Offer",
 			prices: [
 				{

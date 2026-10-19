@@ -31,7 +31,7 @@ export const Route = createFileRoute("/my/serakki/claim")({
 	head: () => ({
 		meta: [
 			{
-				title: "Get Serakki — Serakki Hub",
+				title: "Discover Serakki — Serakki Hub",
 			},
 		],
 	}),

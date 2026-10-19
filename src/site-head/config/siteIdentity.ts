@@ -2,8 +2,8 @@ import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 
 export const siteIdentity = {
 	origin: "https://serakki.dev",
-	homeTitle: "Serakki — Discover, Build, Craft, Merge",
-	description: `${homeProductFacts.account.heading.lead} ${homeProductFacts.account.heading.emphasis} Create a Serakki account and claim Mini, a complete adventure to play in your browser. The full Serakki game and its Editor require a separate purchase.`,
+	homeTitle: `Serakki — ${homeProductFacts.playActions.join(" ")}`,
+	description: `${homeProductFacts.account.heading.lead} ${homeProductFacts.account.heading.emphasis} Claim Mini, a complete adventure free to play in your computer’s browser. Explore a world of unexpected interactions. ${homeProductFacts.experienceStatus}`,
 	socialImagePath: "/media/serakki-social.png",
 	assetBaseUrl: new URL(import.meta.env?.BASE_URL ?? "/", "https://serakki.dev").href,
 	socialImageWidth: 1200,

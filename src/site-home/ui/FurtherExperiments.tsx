@@ -1,3 +1,4 @@
+import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import { RegistrationAction } from "./RegistrationAction";
@@ -21,8 +22,8 @@ export function FurtherExperiments() {
 							<em className="block text-accent text-[74px]">starts here.</em>
 						</span>
 					</h3>
-					<p className="text-[17px] text-muted my-[24px] mx-0">
-						Start with Mini. Decide about the full Serakki whenever you’re ready.
+					<p className="text-[19px] text-panel-text my-[24px] mx-0">
+						{homeProductFacts.finalInvitation}
 					</p>
 					<RegistrationAction
 						className="w-[450px]"

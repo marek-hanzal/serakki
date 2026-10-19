@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { match } from "ts-pattern";
 import { readPriceAmountFn } from "~/stripe/fn/readPriceAmountFn";
+import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
+import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 import type { PriceSchema } from "~/stripe/schema/PriceSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -54,24 +56,36 @@ const CheckoutDialog = ({
 						</LinkButton>
 					</div>
 				) : null}
-				{match(error?._tag)
+				{match(error)
 					.with(undefined, () => null)
-					.with("EntitlementError", () => (
-						<div className="mt-4">
-							<p>Your order was submitted, but access couldn’t be refreshed.</p>
-							<LinkButton
-								data-action="refresh purchased access"
-								onClick={controller.refreshFn}
-							>
-								Refresh access
-							</LinkButton>
-						</div>
-					))
-					.with("StripeError", () => (
-						<p className="mt-4 text-error">
-							Checkout couldn’t be completed. Close and try again.
-						</p>
-					))
+					.with(
+						{
+							_tag: "EntitlementError",
+						},
+						() => (
+							<div className="mt-4">
+								<p>Your order was submitted, but access couldn’t be refreshed.</p>
+								<LinkButton
+									data-action="refresh purchased access"
+									onClick={controller.refreshFn}
+								>
+									Refresh access
+								</LinkButton>
+							</div>
+						),
+					)
+					.with(
+						{
+							_tag: "StripeError",
+						},
+						(error) => (
+							<p className="mt-4 text-error">
+								{error.reason === "product-unavailable"
+									? "Coming soon. This game isn’t taking orders yet."
+									: "Checkout couldn’t be completed. Close and try again."}
+							</p>
+						),
+					)
 					.exhaustive()}
 			</div>
 		</Overlay>
@@ -89,40 +103,54 @@ export const Checkout = ({
 	const [currency, setCurrencyFn] = useState<PriceSchema.Type["currency"]>("eur");
 	const [selection, setSelectionFn] = useState<PriceSchema.Type>();
 	const price = product.prices.find((price) => price.currency === currency);
-	if (price === undefined) return null;
-	const amount = readPriceAmountFn(price, product.discount);
-	const formatted = new Intl.NumberFormat("en", {
-		style: "currency",
-		currency,
-	}).format(amount / 100);
+	const available = canCheckoutFn(product.stage);
+	if (price === undefined && available) return null;
+	const amount = price === undefined ? undefined : readPriceAmountFn(price, product.discount);
+	const formatted =
+		amount === undefined
+			? undefined
+			: new Intl.NumberFormat("en", {
+					style: "currency",
+					currency,
+				}).format(amount / 100);
+	const purchaseLabel = amount === 0 ? "Get for free" : `Buy for ${formatted} + tax`;
 	return (
 		<div
 			data-ui="Checkout"
 			className="grid justify-items-end gap-2 text-sm"
 		>
-			<div className="flex gap-3">
-				{product.prices.map((price) => (
-					<LinkButton
-						key={price.currency}
-						data-action={`select ${price.currency} price`}
-						disabled={selection !== undefined || currency === price.currency}
-						onClick={() => setCurrencyFn(price.currency)}
-					>
-						{price.currency.toUpperCase()}
-					</LinkButton>
-				))}
-			</div>
-			{product.discount === null ? null : (
+			{available ? (
+				<div className="flex gap-3">
+					{product.prices.map((price) => (
+						<LinkButton
+							key={price.currency}
+							data-action={`select ${price.currency} price`}
+							disabled={selection !== undefined || currency === price.currency}
+							onClick={() => setCurrencyFn(price.currency)}
+						>
+							{price.currency.toUpperCase()}
+						</LinkButton>
+					))}
+				</div>
+			) : null}
+			{available && product.stage === "early-access" ? (
+				<span className="text-xs font-semibold text-accent">
+					{readProductStageLabelFn(product.stage)}
+				</span>
+			) : null}
+			{!available || product.discount === null ? null : (
 				<span className="text-xs text-subtle">
 					{product.discount.name} · {product.discount.percent}% off
 				</span>
 			)}
 			<PrimaryButton
 				data-action={`get ${product.license}`}
-				disabled={selection !== undefined}
-				onClick={() => setSelectionFn(price)}
+				disabled={!available || selection !== undefined || price === undefined}
+				onClick={() => {
+					if (available && price !== undefined) setSelectionFn(price);
+				}}
 			>
-				{amount === 0 ? "Get for free" : `Buy for ${formatted} + tax`}
+				{available ? purchaseLabel : readProductStageLabelFn(product.stage)}
 			</PrimaryButton>
 			{selection === undefined ? null : (
 				<CheckoutDialog

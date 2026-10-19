@@ -2,10 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { homeProductFacts } from "../config/homeProductFacts";
 
-/** Registration enters My Games; Mini's claim and Serakki's purchase remain separate decisions. */
+/** Landing registration retains the Mini claim intent; claiming remains an explicit decision. */
 export function RegistrationAction({
 	className = "",
-	label = "Create my account",
+	label = "Start my adventure",
 }: {
 	readonly className?: string;
 	readonly label?: string;

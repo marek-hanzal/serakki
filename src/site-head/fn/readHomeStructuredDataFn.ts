@@ -1,7 +1,7 @@
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
-/** The public offer enters account registration; Mini is a free claim within the Hub. */
+/** The public Mini offer retains its claim destination through account registration. */
 export function readHomeStructuredDataFn() {
 	const url = `${siteIdentity.origin}/`;
 	const creator = {

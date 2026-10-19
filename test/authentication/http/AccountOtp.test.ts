@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { createCloudFixtureFn, appOrigin } from "./CloudServerFns.test/fixture";
 
-it("forwards only session cookies and a validated destination after native OTP verification", async () => {
+it("forwards only session cookies and preserves Mini's claim through registration welcome after native OTP verification", async () => {
 	const fixture = await createCloudFixtureFn();
 	fixture.state.sendCookies = [
 		"session=verified; Path=/; HttpOnly; Secure",
@@ -10,11 +10,11 @@ it("forwards only session cookies and a validated destination after native OTP v
 		intent: "registration",
 		email: "player@example.test",
 		otp: "012345",
-		return: `${appOrigin}/my/serapacks`,
+		return: `${appOrigin}/my/mini/claim`,
 	});
 	expect(response.status).toBe(200);
 	expect(await response.json()).toEqual({
-		destination: `${appOrigin}/my/welcome?return=${encodeURIComponent(`${appOrigin}/my/serapacks`)}`,
+		destination: `${appOrigin}/my/welcome?return=${encodeURIComponent(`${appOrigin}/my/mini/claim`)}`,
 	});
 	expect(response.headers.getSetCookie()).toEqual(fixture.state.sendCookies);
 	expect(fixture.authRequestFn.mock.calls[0]?.[0]).toBe("sign-in/email-otp");

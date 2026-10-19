@@ -13,8 +13,8 @@ it.each([
 		destination: "/my/games",
 	},
 	{
-		entry: "/my/welcome?return=%2Fmy%2Fdownloads",
-		destination: "/my/downloads",
+		entry: "/my/welcome?return=%2Fmy%2Fmini%2Fclaim",
+		destination: "/my/mini/claim",
 	},
 ])(
 	"continues from $entry to $destination after account settlement",

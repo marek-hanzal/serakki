@@ -7,7 +7,7 @@ export const Route = createFileRoute("/register/")({
 		const pageHead = readPageHeadFn(
 			"/register",
 			"Create your free account — Serakki",
-			"Create your free Serakki account with an email code. Discover merge and crafting games, with no password to remember.",
+			"Create your free Serakki account with an email code. Claim Mini and step into a world of curious creatures and unexpected interactions.",
 		);
 		return {
 			...pageHead,

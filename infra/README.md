@@ -403,6 +403,13 @@ is premium and includes Studio under the same license. Terraform owns
 distinguishes `application` from additional `serapack` content; both declare their
 exact base content identity in `metadata.pack`. Names, descriptions and `active`
 use Stripe's native Product fields. [Product scope](../PRODUCT.md) defines both editions.
+Each Product also requires the local `stage` enum: `development`, `early-access` or
+`released`. Mini is released and Serakki is in development. Stage is published in
+the public catalogue and server-only offers; it never enters native Stripe metadata,
+activity, Prices, Coupons or Features. Only new Checkout admission uses it:
+development returns HTTP 409 before Stripe I/O, while early-access and released
+remain purchasable. Webhooks, completed/external Checkouts and existing ownership
+continue to use current purchase evidence independently of stage.
 Every Product explicitly declares `prices`: Mini has `eur: 0` and `usd: 0`, in
 integer cents. Serakki declares 2400 in each currency. An empty map means no offer.
 A nonempty map must contain both supported currencies with nonnegative integer
@@ -422,7 +429,7 @@ their identity when the selector changes. The `stripe_discounts` output exposes
 their applied IDs. Undefined selectors and malformed percentages fail admission.
 The declarations feed Stripe resources, not the browser. After those resources
 settle, [`app/catalog.tf`](app/catalog.tf) automatically assembles active public
-Product DTOs, including their applied Price IDs, currencies, regular amounts and
+Product DTOs, including the authored local stage, their applied Price IDs, currencies, regular amounts and
 only the selected applied Coupon's ID/name/percentage (or `discount: null`), and
 publishes CDN `catalog/stripe.json` through a separate S3 Sync resource and exact
 purge, before frontend HTML. Its disposable `.out/stripe/<workspace>/stripe.json`
