@@ -1,8 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Effect } from "effect";
 import { lazy } from "react";
-import { MyCatalog } from "~/my/service/MyCatalog";
+import { miniRouteAdmission } from "~/my/route/miniRouteAdmission";
 
 const MyMiniWelcome = lazy(
 	createClientOnlyFn(() =>
@@ -21,19 +20,6 @@ export const Route = createFileRoute("/my/mini/claim/welcome")({
 			},
 		],
 	}),
-	beforeLoad: ({ context, abortController }) =>
-		createClientOnlyFn(async () => {
-			const grants = await context.rendererRuntime.runPromise(
-				Effect.flatMap(MyCatalog, (catalog) => catalog.readEntitlementsFx),
-				{
-					signal: abortController.signal,
-				},
-			);
-			if (!grants.some(({ feature }) => feature === "mini"))
-				throw redirect({
-					to: "/my/mini/claim",
-					replace: true,
-				});
-		})(),
+	beforeLoad: miniRouteAdmission.beforeLoad,
 	component: createClientOnlyFn(() => <MyMiniWelcome />),
 });
