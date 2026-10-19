@@ -5,7 +5,7 @@ import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { companion, kit, lantern, portal } from "virtual:registration-artwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { Canvas } from "~/ui/ui/Canvas";
-import { ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
+import { PrimaryButtonLink } from "~/ui/ui/Button";
 import "~/site-artwork/style/artwork-image.css";
 
 /** Completion belongs to route admission; this hidden Hub page only welcomes the settled account. */
@@ -21,7 +21,7 @@ export function MyWelcome() {
 			],
 			fallback: new URL(
 				router.buildLocation({
-					to: "/my/serapacks",
+					to: "/my/games",
 				}).href,
 				window.location.origin,
 			).href,
@@ -106,24 +106,18 @@ export function MyWelcome() {
 								Make yourself at home.
 							</p>
 							<p className="m-0 max-w-100 text-base leading-[1.8] text-muted">
-								Your email is confirmed and your account is ready. The rest starts
-								with a little curiosity.
+								Your email is confirmed and your account is ready. There’s a whole
+								world to explore.
 							</p>
-							<div className="mt-8 flex items-center gap-3">
+							<div className="mt-8">
 								<PrimaryButtonLink
-									className="min-h-13 gap-5 px-6 text-base"
+									className="h-16 w-72 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
 									data-action="continue to app"
 									to={continueHref}
+									preload={false}
 								>
-									Continue <ArrowRight className="size-4.5" />
+									Continue <ArrowRight className="size-6 shrink-0" />
 								</PrimaryButtonLink>
-								<ButtonLink
-									className="min-h-13 bg-transparent px-4 text-sm shadow-none"
-									data-action="open hub"
-									to="/my/profile"
-								>
-									Open Serakki Hub
-								</ButtonLink>
 							</div>
 						</section>
 					</main>

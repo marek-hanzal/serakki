@@ -52,11 +52,11 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 								</p>
 								<PrimaryButtonLink
 									className={entryActionClassName}
-									data-action={hasMini ? "open mini serapacks" : "claim mini"}
+									data-action={hasMini ? "open mini serapacks" : "get mini"}
 									to={hasMini ? "/my/mini/serapacks" : "/my/mini/claim"}
 									preload={false}
 								>
-									{hasMini ? "My Games" : "Claim Mini"}
+									{hasMini ? "My Games" : "Make it yours"}
 									<ArrowRight className="size-6 shrink-0" />
 								</PrimaryButtonLink>
 								<p className="mt-5 text-sm text-subtle">This one is on me</p>
@@ -87,9 +87,9 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 								</p>
 								<PrimaryButton
 									className={entryActionClassName}
-									data-action="browse serakki"
+									data-action="discover serakki"
 								>
-									Browse
+									Discover
 									<ArrowRight className="size-6 shrink-0" />
 								</PrimaryButton>
 								<p className="mt-5 text-sm text-subtle">

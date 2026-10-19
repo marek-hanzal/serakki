@@ -7,6 +7,38 @@ import { expect, it, vi } from "vitest";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { auth, rpc, createRouterFn, disposeRouterFn } from "./MyWelcome.test/fixture";
 
+it.each([
+	{
+		entry: "/my/welcome",
+		destination: "/my/games",
+	},
+	{
+		entry: "/my/welcome?return=%2Fmy%2Fdownloads",
+		destination: "/my/downloads",
+	},
+])(
+	"continues from $entry to $destination after account settlement",
+	async ({ entry, destination }) => {
+		rpc.completeFn.mockResolvedValueOnce(auth.user);
+		const router = createRouterFn();
+		router.history.replace(entry);
+		const root = createRoot(document);
+		try {
+			await act(async () => {
+				await router.load();
+				root.render(<RouterProvider router={router} />);
+			});
+			const link = document.querySelector('[data-action="continue to app"]');
+			if (!(link instanceof HTMLAnchorElement))
+				throw new Error("Welcome continuation is missing.");
+			expect(new URL(link.href).pathname).toBe(destination);
+		} finally {
+			await act(() => root.unmount());
+			await disposeRouterFn(router);
+		}
+	},
+);
+
 it("holds Welcome until exact account settlement, stays there and supports another document visit", async () => {
 	let settleFn: ((value: unknown) => void) | undefined;
 	rpc.completeFn.mockImplementationOnce(

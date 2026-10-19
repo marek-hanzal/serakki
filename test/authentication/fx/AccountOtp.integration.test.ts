@@ -47,7 +47,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Account OTP admission",
 					expect(signup.response.status).toBe(200);
 					expect(new URL(signup.destination ?? "").pathname).toBe("/my/welcome");
 					expect(new URL(signup.destination ?? "").searchParams.get("return")).toBe(
-						`${origin}/my/serapacks`,
+						`${origin}/my/games`,
 					);
 					expect(
 						(yield* fixture.auth.readSessionFx(

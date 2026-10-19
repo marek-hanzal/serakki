@@ -12,6 +12,7 @@ import { expect, it, vi } from "vitest";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
 import { Route as GamesRoute } from "~/@routes/my/games";
 import { MyGames } from "~/my/ui/MyGames";
+import { MyAuthContext } from "~/my/ui/MyAuthContext";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
@@ -77,7 +78,19 @@ async function mountEntryFn(path = "/my/games") {
 	} satisfies RootRouteOptions;
 	router.routeTree.update(rootOptions);
 	router.routesById["/my"].update({
-		component: Outlet,
+		component: () => (
+			<MyAuthContext value={auth}>
+				<Outlet />
+			</MyAuthContext>
+		),
+	});
+	const enterGameFn = vi.fn();
+	// Keep the actual Mini link and route identity; Game lifecycle has its own boundary tests.
+	router.routesById["/my/game/$packageId"].options.beforeLoad = ({ params }) => {
+		enterGameFn(params.packageId);
+	};
+	router.routesById["/my/game/$packageId"].update({
+		component: () => null,
 	});
 	// Keep the real loader-to-view binding without timing the first React.lazy import.
 	router.routesById["/my/games"].update({
@@ -114,6 +127,7 @@ async function mountEntryFn(path = "/my/games") {
 		publicFetchFn,
 		router,
 		container,
+		enterGameFn,
 		async closeFn() {
 			await act(async () => root.unmount());
 			container.remove();
@@ -137,7 +151,7 @@ it.each([
 	},
 	{
 		feature: "desktop-mini",
-		label: "Claim Mini",
+		label: "Make it yours",
 		path: "/my/mini/claim",
 	},
 ])(
@@ -188,6 +202,45 @@ it("redirects a bookmarked Mini collection without its runtime grant to Claim", 
 	try {
 		expect(fixture.router.state.location.pathname).toBe("/my/mini/claim");
 		expect(rpc.readFn).toHaveBeenCalledOnce();
+	} finally {
+		await fixture.closeFn();
+	}
+});
+
+it("starts the exact Mini Game from its whole card without preloading on hover", async () => {
+	rpc.readFn.mockReset().mockResolvedValue([
+		{
+			product: "mini-product",
+			code: "serakki-mini",
+			feature: "mini",
+		},
+	]);
+	const fixture = await mountEntryFn("/my/mini/serapacks");
+	try {
+		await vi.waitFor(() =>
+			expect(fixture.container.querySelector('[data-action="play mini"]')).not.toBeNull(),
+		);
+		const play = fixture.container.querySelector('[data-action="play mini"]');
+		if (!(play instanceof HTMLAnchorElement)) throw new Error("Mini Play link is missing.");
+		expect(play.getAttribute("href")).toBe("/my/game/serakki-mini/board");
+		await act(async () => {
+			play.dispatchEvent(
+				new MouseEvent("mouseover", {
+					bubbles: true,
+				}),
+			);
+			await new Promise((resolveFn) => setTimeout(resolveFn, 100));
+		});
+		expect(fixture.enterGameFn).not.toHaveBeenCalled();
+		await act(async () => {
+			play.click();
+			await vi.waitFor(() =>
+				expect(fixture.enterGameFn).toHaveBeenCalledExactlyOnceWith("serakki-mini"),
+			);
+		});
+		expect(fixture.router.state.location.pathname).toBe("/my/game/serakki-mini/board");
+		expect(rpc.readFn).toHaveBeenCalledOnce();
+		expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 	} finally {
 		await fixture.closeFn();
 	}

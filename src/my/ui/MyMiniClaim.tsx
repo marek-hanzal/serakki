@@ -59,11 +59,8 @@ export function MyMiniClaim({
 				data-ui="MyMiniClaim"
 			>
 				<section className="flex min-h-[calc(100dvh-6rem)] flex-col">
-					<div className="grid flex-1 grid-cols-[1fr_20rem] items-center gap-20 py-16">
+					<div className="grid flex-1 grid-cols-[1fr_20rem] content-center items-center gap-x-20 gap-y-6 py-16">
 						<div>
-							<p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-								A world of its own
-							</p>
 							<h1 className="max-w-120 text-6xl leading-tight font-bold tracking-tight">
 								An adventure.
 								<br />
@@ -87,16 +84,6 @@ export function MyMiniClaim({
 								Claim Mini <ArrowRight className="size-6 shrink-0" />
 							</PrimaryButton>
 							<p className="mt-5 text-sm text-subtle">This one is on me</p>
-							<div className="mt-6 h-44">
-								{claim?.origin === "hero" ? (
-									<MyMiniClaimProgress
-										key={claim.attempt}
-										catalog={catalog}
-										onCompleteFx={completeClaimFx}
-										onRetryFn={retryClaimFn}
-									/>
-								) : null}
-							</div>
 						</div>
 						<div className="relative isolate flex h-80 flex-col items-center justify-center">
 							<div className="pointer-events-none absolute inset-0 -z-1 rounded-full bg-accent/10 blur-3xl" />
@@ -111,6 +98,16 @@ export function MyMiniClaim({
 							<span className="absolute bottom-8 left-5 text-3xl text-accent/60">
 								✧
 							</span>
+						</div>
+						<div className="col-start-1 h-44">
+							{claim?.origin === "hero" ? (
+								<MyMiniClaimProgress
+									key={claim.attempt}
+									catalog={catalog}
+									onCompleteFx={completeClaimFx}
+									onRetryFn={retryClaimFn}
+								/>
+							) : null}
 						</div>
 					</div>
 					<div className="pb-10 text-center">

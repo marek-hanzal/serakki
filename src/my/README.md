@@ -40,7 +40,7 @@ and owns its standalone canvas without the dashboard rail or section header.
 Its loader borrows the existing thirty-second account projection through
 `MyCatalog.readEntitlementsFx`, without acquiring product or pack catalogs.
 Feature `mini` presents My Games linking to the handwritten `/my/mini/serapacks`;
-its absence presents Claim Mini linking to `/my/mini/claim`. Neither link preloads.
+its absence presents Make it yours linking to `/my/mini/claim`. Neither link preloads.
 Serapacks entry checks the same projection, so immediate navigation reuses one
 read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
@@ -60,8 +60,11 @@ refresh-only retry and cancellation on route retirement. After reconciliation, M
 accepted `mini` grant before navigating to Welcome; missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
 the same account projection and redirects missing access to Claim. It displays
-[`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to the Mini collection. Mini Serapacks
-retains its visual sketch with unbound Play; Serakki's Browse is also unbound.
+[`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to the Mini collection.
+[`MyMiniSerapacks`](ui/MyMiniSerapacks.tsx) links its whole Mini card to the exact
+`serakki-mini` Game without preloading it. Community cards reuse the public site's
+Discord invitation and YouTube channel. Mini desktop downloads reuse the shared
+platform matrix and account-bound issuance; no catalog read is needed. Serakki's Discover is still unbound.
 The existing `/my/serapacks` selection remains live.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
@@ -123,6 +126,6 @@ browser where the code was entered. Its cancellable loader calls registration co
 Completion records the first verified Welcome time, grants the initial role and
 ensures the existing Stripe Customer binding. A complete account only reads its
 settlement on revisit, without writes or welcome delivery. Success stays on this
-URL; a validated return is a Continue action. An expired session returns to login with this Welcome URL as its destination;
+URL; Continue opens `/my/games` by default or the validated requested return. An expired session returns to login with this Welcome URL as its destination;
 setup failures leave My for the public retry document. No registration receipt, cookie, pending
 record, extra protocol route or new hosting rule is involved.
