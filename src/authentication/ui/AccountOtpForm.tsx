@@ -9,6 +9,11 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 	const id = useId();
 	const hydrated = useHydrated();
 	const { pending, invalid, submitFn } = useAccountOtpController(props);
+	// Different credentials get a fresh native draft; a return-only change retains the entered code.
+	const credentials = JSON.stringify([
+		props.intent,
+		props.search.email,
+	]);
 	return (
 		<form
 			className={accountControlClassName.form}
@@ -32,6 +37,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 				Your email
 			</label>
 			<input
+				key={`email:${credentials}`}
 				className={accountControlClassName.email}
 				id={`${id}-email`}
 				name="email"
@@ -48,6 +54,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 				Your code
 			</label>
 			<AccountOtpInput
+				key={`code:${credentials}`}
 				id={`${id}-otp`}
 				disabled={!hydrated || pending}
 			/>

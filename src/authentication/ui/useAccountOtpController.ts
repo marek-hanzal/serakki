@@ -1,4 +1,4 @@
-import { useCallback, useState, type SubmitEvent } from "react";
+import { useLayoutEffect, useMemo, useState, type SubmitEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
@@ -13,14 +13,40 @@ export function useAccountOtpController({
 	search,
 }: useAccountOtpController.Props): useAccountOtpController.Output {
 	const navigateFn = useNavigate();
-	const retireFn = useCallback((controller: AbortController) => controller.abort(), []);
-	const { active, readActiveFn, claimFn, releaseFn } =
-		useExclusiveAction<AbortController>(retireFn);
-	const [invalid, setInvalidFn] = useState(false);
-	const [cause, setCauseFn] = useState<Cause.Cause<HostedAuthError>>();
+	const { active, readActiveFn, claimFn, releaseFn } = useExclusiveAction<AbortController>();
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			intent,
+			search.email,
+			search.return,
+		],
+	);
+	// Native Auth may already consume a code; retirement cancels observation, never retries verification.
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+			const request = readActiveFn();
+			if (request === null) return;
+			request.abort();
+			releaseFn(request);
+		};
+	}, [
+		owner,
+		readActiveFn,
+		releaseFn,
+	]);
+	const [invalidOwner, setInvalidFn] = useState<typeof owner>();
+	const [failure, setFailureFn] = useState<{
+		readonly owner: typeof owner;
+		readonly cause: Cause.Cause<HostedAuthError>;
+	}>();
 	const submitFn = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (readActiveFn() !== null) return;
+		if (!owner.active || readActiveFn() !== null) return;
 		const form = new FormData(event.currentTarget);
 		const parsed = AccountOtpRequestSchema.safeParse({
 			intent,
@@ -29,16 +55,16 @@ export function useAccountOtpController({
 			return: search.return,
 		});
 		if (!parsed.success) {
-			setInvalidFn(true);
+			setInvalidFn(owner);
 			return;
 		}
 		const controller = new AbortController();
 		if (!claimFn(controller)) return;
-		setInvalidFn(false);
+		setInvalidFn(undefined);
 		const exit = await Effect.runPromiseExit(verifyBrowserAccountOtpFx(parsed.data), {
 			signal: controller.signal,
 		});
-		if (readActiveFn() !== controller) return;
+		if (!owner.active || readActiveFn() !== controller) return;
 		if (Exit.isSuccess(exit)) {
 			if (exit.value.valid)
 				await navigateFn({
@@ -46,7 +72,7 @@ export function useAccountOtpController({
 					reloadDocument: true,
 					replace: true,
 				});
-			else setInvalidFn(true);
+			else setInvalidFn(owner);
 		} else {
 			const failure = readExactCauseFailureFn(exit.cause);
 			if (Option.isSome(failure) && failure.value instanceof HostedAuthError)
@@ -56,14 +82,18 @@ export function useAccountOtpController({
 						return: search.return,
 					},
 				});
-			else setCauseFn(exit.cause);
+			else
+				setFailureFn({
+					owner,
+					cause: exit.cause,
+				});
 		}
 		releaseFn(controller);
 	};
-	if (cause !== undefined) throw cause;
+	if (failure?.owner === owner) throw failure.cause;
 	return {
 		pending: active !== null,
-		invalid,
+		invalid: invalidOwner === owner,
 		submitFn,
 	};
 }
