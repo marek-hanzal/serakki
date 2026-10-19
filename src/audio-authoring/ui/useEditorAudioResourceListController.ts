@@ -1,0 +1,51 @@
+import { useLayoutEffect, useRef, type DragEvent, type RefObject } from "react";
+import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+
+export namespace useEditorAudioResourceListController {
+	export interface Props {
+		readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly revealedResource?: {
+			readonly id: string;
+		};
+		readonly onResourceDragStartFn?: (
+			event: DragEvent<HTMLLIElement>,
+			resourceUid: string,
+		) => void;
+		readonly onResourceDragEndFn?: () => void;
+	}
+	export interface Output {
+		readonly selectedRowRef: RefObject<HTMLLIElement | null>;
+		readonly dragStartFn: (event: DragEvent<HTMLLIElement>, resourceUid: string) => void;
+		readonly dragEndFn: (event: DragEvent<HTMLLIElement>) => void;
+	}
+}
+
+/** Owns row reveal and native drag snapshots; the caller retains drag admission and resource truth. */
+export const useEditorAudioResourceListController = ({
+	resources,
+	revealedResource,
+	onResourceDragStartFn,
+	onResourceDragEndFn,
+}: useEditorAudioResourceListController.Props): useEditorAudioResourceListController.Output => {
+	const selectedRowRef = useRef<HTMLLIElement>(null);
+	useLayoutEffect(() => {
+		selectedRowRef.current?.scrollIntoView({
+			block: "nearest",
+		});
+	}, [
+		revealedResource,
+		resources,
+	]);
+	return {
+		selectedRowRef,
+		dragStartFn: (event, resourceUid) => {
+			// The browser captures the row before React can commit drag presentation.
+			event.currentTarget.setAttribute("data-ui-dragging", "true");
+			onResourceDragStartFn?.(event, resourceUid);
+		},
+		dragEndFn: (event) => {
+			event.currentTarget.removeAttribute("data-ui-dragging");
+			onResourceDragEndFn?.();
+		},
+	};
+};

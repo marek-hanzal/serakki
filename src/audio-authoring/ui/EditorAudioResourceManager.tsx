@@ -4,7 +4,7 @@ import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { match, P } from "ts-pattern";
-import { type DragEvent, type ReactNode, useLayoutEffect, useRef } from "react";
+import type { ReactNode } from "react";
 import { AudioLines, LoaderCircle, Music2, Pause, Play, Plus, Trash2 } from "lucide-react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -13,6 +13,7 @@ import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import type { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
+import { useEditorAudioResourceListController } from "~/audio-authoring/ui/useEditorAudioResourceListController";
 import { Link } from "@tanstack/react-router";
 
 import { Mx } from "~/translation/ui/Mx";
@@ -24,17 +25,11 @@ import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 
-interface EditorAudioResourceManagerProps {
+interface EditorAudioResourceManagerProps extends useEditorAudioResourceListController.Props {
 	readonly controller: useEditorAudioResourceManagerController.Output;
 	readonly extraError?: unknown;
 	readonly sidePanel?: ReactNode;
-	readonly revealedResource?: {
-		readonly id: string;
-	};
-	readonly onResourceDragStartFn?: (event: DragEvent<HTMLLIElement>, resourceUid: string) => void;
-	readonly onResourceDragEndFn?: () => void;
 	readonly renderResourceActionFn?: (resource: ProjectResourceSchema.Type) => ReactNode;
-	readonly resources: ReadonlyArray<ProjectResourceSchema.Type>;
 	readonly secondaryActions?: ReactNode;
 	readonly secondaryNavigation: ReactNode;
 }
@@ -54,15 +49,12 @@ export const EditorAudioResourceManager = ({
 }: EditorAudioResourceManagerProps) => {
 	const studioEntry = useStudioEntry();
 
-	const selectedRowRef = useRef<HTMLLIElement>(null);
-	useLayoutEffect(() => {
-		selectedRowRef.current?.scrollIntoView({
-			block: "nearest",
-		});
-	}, [
+	const { selectedRowRef, dragStartFn, dragEndFn } = useEditorAudioResourceListController({
 		revealedResource,
 		resources,
-	]);
+		onResourceDragStartFn,
+		onResourceDragEndFn,
+	});
 	const project = useEditorProject();
 	const translator = useTranslator();
 	const music = controller.type === "music";
@@ -247,27 +239,8 @@ export const EditorAudioResourceManager = ({
 												: undefined
 										}
 										draggable={onResourceDragStartFn !== undefined}
-										onDragStart={(event) => {
-											// Native drag captures the row before React can commit a state update.
-											Object.entries(
-												readDataUiFn({
-													dataUi: `${dataUiPrefix}Row`,
-													state: {
-														dragging: true,
-													},
-												}),
-											).forEach(([name, value]) =>
-												event.currentTarget.setAttribute(
-													name,
-													String(value),
-												),
-											);
-											onResourceDragStartFn?.(event, resource.uid);
-										}}
-										onDragEnd={(event) => {
-											event.currentTarget.removeAttribute("data-ui-dragging");
-											onResourceDragEndFn?.();
-										}}
+										onDragStart={(event) => dragStartFn(event, resource.uid)}
+										onDragEnd={dragEndFn}
 										onClick={(event) => {
 											if (!music) return;
 											const bounds =
