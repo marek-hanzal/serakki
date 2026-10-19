@@ -75,7 +75,6 @@ import { Route as EditorDemoStudioProjectIdRouteImport } from "./@routes/editor-
 import { Route as MyDashboardIndexRouteImport } from "./@routes/my/dashboard.index"
 import { Route as MyDashboardCatalogRouteImport } from "./@routes/my/dashboard.catalog"
 import { Route as MyGamePackageIdRouteImport } from "./@routes/my/game/$packageId"
-import { Route as MyMiniClaimRouteImport } from "./@routes/my/mini/claim"
 import { Route as MyMiniSerapacksRouteImport } from "./@routes/my/mini/serapacks"
 import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
@@ -120,6 +119,8 @@ import { Route as MyGamePackageIdIndexRouteImport } from "./@routes/my/game/$pac
 import { Route as MyGamePackageIdBoardRouteImport } from "./@routes/my/game/$packageId/board"
 import { Route as MyGamePackageIdCheatsRouteImport } from "./@routes/my/game/$packageId/cheats"
 import { Route as MyGamePackageIdSettingsRouteImport } from "./@routes/my/game/$packageId/settings"
+import { Route as MyMiniClaimIndexRouteImport } from "./@routes/my/mini/claim/index"
+import { Route as MyMiniClaimWelcomeRouteImport } from "./@routes/my/mini/claim/welcome"
 import { Route as MyStudioProjectIdIndexRouteImport } from "./@routes/my/studio/$projectId/index"
 import { Route as MyStudioProjectIdArtworkRouteImport } from "./@routes/my/studio/$projectId/artwork"
 import { Route as MyStudioProjectIdBoardRouteImport } from "./@routes/my/studio/$projectId/board"
@@ -617,11 +618,6 @@ const MyGamePackageIdRoute = MyGamePackageIdRouteImport.update({
   path: "/game/$packageId",
   getParentRoute: () => MyRoute,
 } as any)
-const MyMiniClaimRoute = MyMiniClaimRouteImport.update({
-  id: "/mini/claim",
-  path: "/mini/claim",
-  getParentRoute: () => MyRoute,
-} as any)
 const MyMiniSerapacksRoute = MyMiniSerapacksRouteImport.update({
   id: "/mini/serapacks",
   path: "/mini/serapacks",
@@ -875,6 +871,16 @@ const MyGamePackageIdSettingsRoute = MyGamePackageIdSettingsRouteImport.update({
   id: "/settings",
   path: "/settings",
   getParentRoute: () => MyGamePackageIdRoute,
+} as any)
+const MyMiniClaimIndexRoute = MyMiniClaimIndexRouteImport.update({
+  id: "/mini/claim/",
+  path: "/mini/claim/",
+  getParentRoute: () => MyRoute,
+} as any)
+const MyMiniClaimWelcomeRoute = MyMiniClaimWelcomeRouteImport.update({
+  id: "/mini/claim/welcome",
+  path: "/mini/claim/welcome",
+  getParentRoute: () => MyRoute,
 } as any)
 const MyStudioProjectIdIndexRoute = MyStudioProjectIdIndexRouteImport.update({
   id: "/",
@@ -1926,7 +1932,6 @@ export interface FileRoutesByFullPath {
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
-  "/my/mini/claim": typeof MyMiniClaimRoute
   "/my/mini/serapacks": typeof MyMiniSerapacksRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
@@ -1968,6 +1973,7 @@ export interface FileRoutesByFullPath {
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
+  "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardRouteWithChildren
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
@@ -1983,6 +1989,7 @@ export interface FileRoutesByFullPath {
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId/": typeof EditorDemoStudioProjectIdIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
+  "/my/mini/claim/": typeof MyMiniClaimIndexRoute
   "/my/studio/$projectId/": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
   "/desktop/game/$packageId/action/exit": typeof DesktopGamePackageIdActionExitRoute
@@ -2189,7 +2196,6 @@ export interface FileRoutesByTo {
   "/desktop/action/recover-game-save": typeof DesktopActionRecoverGameSaveRoute
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
-  "/my/mini/claim": typeof MyMiniClaimRoute
   "/my/mini/serapacks": typeof MyMiniSerapacksRoute
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio": typeof DesktopStudioIndexRoute
@@ -2212,12 +2218,14 @@ export interface FileRoutesByTo {
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
+  "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
   "/my/studio/$projectId/notes": typeof MyStudioProjectIdNotesRoute
   "/desktop/settings": typeof DesktopLauncherSettingsIndexRoute
   "/desktop/studio/$projectId": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdIndexRoute
   "/my/game/$packageId": typeof MyGamePackageIdIndexRoute
+  "/my/mini/claim": typeof MyMiniClaimIndexRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/board": typeof DesktopGamePackageIdSceneBoardRoute
   "/desktop/game/$packageId/action/exit": typeof DesktopGamePackageIdActionExitRoute
@@ -2423,7 +2431,6 @@ export interface FileRoutesById {
   "/editor-demo/studio/$projectId": typeof EditorDemoStudioProjectIdRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
-  "/my/mini/claim": typeof MyMiniClaimRoute
   "/my/mini/serapacks": typeof MyMiniSerapacksRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
@@ -2466,6 +2473,7 @@ export interface FileRoutesById {
   "/my/game/$packageId/board": typeof MyGamePackageIdBoardRoute
   "/my/game/$packageId/cheats": typeof MyGamePackageIdCheatsRoute
   "/my/game/$packageId/settings": typeof MyGamePackageIdSettingsRoute
+  "/my/mini/claim/welcome": typeof MyMiniClaimWelcomeRoute
   "/my/studio/$projectId/artwork": typeof MyStudioProjectIdArtworkRouteWithChildren
   "/my/studio/$projectId/board": typeof MyStudioProjectIdBoardRouteWithChildren
   "/my/studio/$projectId/build": typeof MyStudioProjectIdBuildRoute
@@ -2481,6 +2489,7 @@ export interface FileRoutesById {
   "/desktop/studio/$projectId/": typeof DesktopStudioProjectIdIndexRoute
   "/editor-demo/studio/$projectId/": typeof EditorDemoStudioProjectIdIndexRoute
   "/my/game/$packageId/": typeof MyGamePackageIdIndexRoute
+  "/my/mini/claim/": typeof MyMiniClaimIndexRoute
   "/my/studio/$projectId/": typeof MyStudioProjectIdIndexRoute
   "/desktop/game/$packageId/_scene/board": typeof DesktopGamePackageIdSceneBoardRoute
   "/desktop/game/$packageId/action/exit": typeof DesktopGamePackageIdActionExitRoute
@@ -2701,7 +2710,6 @@ export interface FileRouteTypes {
     | "/editor-demo/studio/$projectId"
     | "/my/dashboard/catalog"
     | "/my/game/$packageId"
-    | "/my/mini/claim"
     | "/my/mini/serapacks"
     | "/my/studio/$projectId"
     | "/my/studio/home"
@@ -2743,6 +2751,7 @@ export interface FileRouteTypes {
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
+    | "/my/mini/claim/welcome"
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
     | "/my/studio/$projectId/build"
@@ -2758,6 +2767,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/"
     | "/editor-demo/studio/$projectId/"
     | "/my/game/$packageId/"
+    | "/my/mini/claim/"
     | "/my/studio/$projectId/"
     | "/desktop/game/$packageId/board"
     | "/desktop/game/$packageId/action/exit"
@@ -2964,7 +2974,6 @@ export interface FileRouteTypes {
     | "/desktop/action/recover-game-save"
     | "/desktop/game/$packageId"
     | "/my/dashboard/catalog"
-    | "/my/mini/claim"
     | "/my/mini/serapacks"
     | "/my/studio/home"
     | "/desktop/studio"
@@ -2987,12 +2996,14 @@ export interface FileRouteTypes {
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
+    | "/my/mini/claim/welcome"
     | "/my/studio/$projectId/build"
     | "/my/studio/$projectId/notes"
     | "/desktop/settings"
     | "/desktop/studio/$projectId"
     | "/editor-demo/studio/$projectId"
     | "/my/game/$packageId"
+    | "/my/mini/claim"
     | "/my/studio/$projectId"
     | "/desktop/game/$packageId/board"
     | "/desktop/game/$packageId/action/exit"
@@ -3197,7 +3208,6 @@ export interface FileRouteTypes {
     | "/editor-demo/studio/$projectId"
     | "/my/dashboard/catalog"
     | "/my/game/$packageId"
-    | "/my/mini/claim"
     | "/my/mini/serapacks"
     | "/my/studio/$projectId"
     | "/my/studio/home"
@@ -3240,6 +3250,7 @@ export interface FileRouteTypes {
     | "/my/game/$packageId/board"
     | "/my/game/$packageId/cheats"
     | "/my/game/$packageId/settings"
+    | "/my/mini/claim/welcome"
     | "/my/studio/$projectId/artwork"
     | "/my/studio/$projectId/board"
     | "/my/studio/$projectId/build"
@@ -3255,6 +3266,7 @@ export interface FileRouteTypes {
     | "/desktop/studio/$projectId/"
     | "/editor-demo/studio/$projectId/"
     | "/my/game/$packageId/"
+    | "/my/mini/claim/"
     | "/my/studio/$projectId/"
     | "/desktop/game/$packageId/_scene/board"
     | "/desktop/game/$packageId/action/exit"
@@ -3905,13 +3917,6 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyGamePackageIdRouteImport
       parentRoute: typeof MyRoute
     }
-    "/my/mini/claim": {
-      id: "/my/mini/claim"
-      path: "/mini/claim"
-      fullPath: "/my/mini/claim"
-      preLoaderRoute: typeof MyMiniClaimRouteImport
-      parentRoute: typeof MyRoute
-    }
     "/my/mini/serapacks": {
       id: "/my/mini/serapacks"
       path: "/mini/serapacks"
@@ -4219,6 +4224,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/my/game/$packageId/settings"
       preLoaderRoute: typeof MyGamePackageIdSettingsRouteImport
       parentRoute: typeof MyGamePackageIdRoute
+    }
+    "/my/mini/claim/": {
+      id: "/my/mini/claim/"
+      path: "/mini/claim"
+      fullPath: "/my/mini/claim/"
+      preLoaderRoute: typeof MyMiniClaimIndexRouteImport
+      parentRoute: typeof MyRoute
+    }
+    "/my/mini/claim/welcome": {
+      id: "/my/mini/claim/welcome"
+      path: "/mini/claim/welcome"
+      fullPath: "/my/mini/claim/welcome"
+      preLoaderRoute: typeof MyMiniClaimWelcomeRouteImport
+      parentRoute: typeof MyRoute
     }
     "/my/studio/$projectId/": {
       id: "/my/studio/$projectId/"
@@ -6893,8 +6912,9 @@ interface MyRouteChildren {
   MyWelcomeRoute: typeof MyWelcomeRoute
   MyIndexRoute: typeof MyIndexRoute
   MyGamePackageIdRoute: typeof MyGamePackageIdRouteWithChildren
-  MyMiniClaimRoute: typeof MyMiniClaimRoute
   MyMiniSerapacksRoute: typeof MyMiniSerapacksRoute
+  MyMiniClaimWelcomeRoute: typeof MyMiniClaimWelcomeRoute
+  MyMiniClaimIndexRoute: typeof MyMiniClaimIndexRoute
 }
 
 const MyRouteChildren: MyRouteChildren = {
@@ -6907,8 +6927,9 @@ const MyRouteChildren: MyRouteChildren = {
   MyWelcomeRoute: MyWelcomeRoute,
   MyIndexRoute: MyIndexRoute,
   MyGamePackageIdRoute: MyGamePackageIdRouteWithChildren,
-  MyMiniClaimRoute: MyMiniClaimRoute,
   MyMiniSerapacksRoute: MyMiniSerapacksRoute,
+  MyMiniClaimWelcomeRoute: MyMiniClaimWelcomeRoute,
+  MyMiniClaimIndexRoute: MyMiniClaimIndexRoute,
 }
 
 const MyRouteWithChildren = MyRoute._addFileChildren(MyRouteChildren)

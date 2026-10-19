@@ -1,10 +1,16 @@
 import { ArrowLeft } from "lucide-react";
 import type { PropsWithChildren } from "react";
+import { twMerge } from "tailwind-merge";
 import { Canvas } from "~/ui/ui/Canvas";
 import { LinkButtonLink } from "~/ui/ui/LinkButton";
 
 /** The two handwritten Mini pages share product identity, without acquiring a catalog or Game. */
-export function MyMiniLayout({ children }: PropsWithChildren) {
+export function MyMiniLayout({
+	children,
+	contentClassName,
+}: PropsWithChildren<{
+	readonly contentClassName?: string;
+}>) {
 	return (
 		<Canvas>
 			<main
@@ -25,7 +31,9 @@ export function MyMiniLayout({ children }: PropsWithChildren) {
 							Serakki <span className="italic text-accent">Mini</span>
 						</p>
 					</header>
-					<div className="flex flex-1 items-center py-16">{children}</div>
+					<div className={twMerge("flex flex-1 items-center py-16", contentClassName)}>
+						{children}
+					</div>
 				</div>
 			</main>
 		</Canvas>

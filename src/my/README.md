@@ -46,9 +46,23 @@ read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
 never missing-access evidence, and route or document retirement cancels the waiter.
 These presentation checks grant no protected API access. Stripe and preferences are not read.
-[`MyMiniLayout`](ui/MyMiniLayout.tsx) shares only Mini presentation. Both Mini
-destinations remain visual sketches with unbound Claim/Play actions; Serakki's
-Browse is also unbound. The existing `/my/serapacks` selection remains live.
+[`MyMiniLayout`](ui/MyMiniLayout.tsx) shares only Mini presentation.
+[`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
+Its route reads the existing account projection and redirects a current Mini owner
+to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
+Claim Mini and Claim your adventure mount inline
+[`MyMiniClaimProgress`](ui/MyMiniClaimProgress.tsx) for `serakki-mini` in EUR;
+server admission enforces Mini's zero price. Space is reserved at both entry
+actions; one mounted progress owner reports the real preparing, confirming and
+reconciling stages from the shared Checkout Atom. No modal or timed progress is
+involved. The shared Checkout owner retains confirmation, reconciliation,
+refresh-only retry and cancellation on route retirement. After reconciliation, Mini verifies the
+accepted `mini` grant before navigating to Welcome; missing access remains a
+refresh-only retry and never starts another purchase. Welcome independently checks
+the same account projection and redirects missing access to Claim. It displays
+[`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to the Mini collection. Mini Serapacks
+retains its visual sketch with unbound Play; Serakki's Browse is also unbound.
+The existing `/my/serapacks` selection remains live.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game

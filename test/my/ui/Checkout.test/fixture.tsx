@@ -2,10 +2,11 @@ import { RegistryContext } from "@effect/atom-react";
 import type { StripeEmbeddedCheckout, StripeEmbeddedCheckoutOptions } from "@stripe/stripe-js";
 import { Effect, Exit, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act } from "react";
+import { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, vi } from "vitest";
 import { Checkout } from "~/my/ui/Checkout";
+import { MyMiniClaim } from "~/my/ui/MyMiniClaim";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
@@ -39,6 +40,12 @@ vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
 vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
 	syncEntitlementsFn: rpcState.refreshFn,
 	readEntitlementsFn: async () => [],
+}));
+vi.mock("~/my/ui/MyMiniLayout", () => ({
+	MyMiniLayout: ({ children }: PropsWithChildren) => children,
+}));
+vi.mock("~/site-playground/config/websitePlayground", () => ({
+	readWebsiteImageSourceFn: () => "/artwork.svg",
 }));
 
 export const sdk = sdkState;
@@ -95,7 +102,7 @@ afterEach(async () => {
 	for (const disposeFn of disposals.splice(0)) await disposeFn();
 });
 
-export const mountFn = async (product: ProductSchema.Type) => {
+export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 	const scope = Scope.makeUnsafe();
 	const registry = AtomRegistry.make();
 	const fetchFn = vi.fn<typeof fetch>();
@@ -108,18 +115,32 @@ export const mountFn = async (product: ProductSchema.Type) => {
 	const element = document.createElement("div");
 	document.body.append(element);
 	const root = createRoot(element);
+	const claimedFn = vi.fn();
+	let mounted = true;
+	const unmountFn = async () => {
+		if (!mounted) return;
+		mounted = false;
+		await act(() => root.unmount());
+	};
 	await act(async () =>
 		root.render(
 			<RegistryContext value={registry}>
-				<Checkout
-					catalog={catalog}
-					product={product}
-				/>
+				{product === "mini-claim" ? (
+					<MyMiniClaim
+						catalog={catalog}
+						onClaimedFn={claimedFn}
+					/>
+				) : (
+					<Checkout
+						catalog={catalog}
+						product={product}
+					/>
+				)}
 			</RegistryContext>,
 		),
 	);
 	disposals.push(async () => {
-		await act(() => root.unmount());
+		await unmountFn();
 		registry.dispose();
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		element.remove();
@@ -127,6 +148,8 @@ export const mountFn = async (product: ProductSchema.Type) => {
 	return {
 		element,
 		fetchFn,
+		claimedFn,
+		unmountFn,
 		buttonFn: (action: string) => {
 			const button = element.querySelector(`[data-action="${action}"]`);
 			if (!(button instanceof HTMLButtonElement))

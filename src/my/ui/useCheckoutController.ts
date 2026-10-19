@@ -1,4 +1,4 @@
-import { RegistryContext, useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import type * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -13,14 +13,17 @@ import { MyCatalogAtom } from "../atom/MyCatalogAtom";
 import type { MyCatalog } from "../service/MyCatalog";
 
 export namespace useCheckoutController {
+	export type Stage = "preparing" | "confirming" | "refreshing";
 	export interface Props {
 		readonly catalog: MyCatalog;
 		readonly license: string;
 		readonly currency: CheckoutRequestSchema.Type["currency"];
+		readonly onCompleteFx?: Effect.Effect<void, EntitlementError>;
 	}
 	export interface Output {
 		readonly elementFn: (element: HTMLDivElement | null) => void;
 		readonly result: AsyncResult.AsyncResult<void, StripeError | EntitlementError>;
+		readonly stage: Stage;
 		readonly refreshFn: () => void;
 	}
 }
@@ -30,9 +33,21 @@ export const useCheckoutController = ({
 	catalog,
 	license,
 	currency,
+	onCompleteFx,
 }: useCheckoutController.Props): useCheckoutController.Output => {
 	const registry = useContext(RegistryContext);
 	const [element, elementFn] = useState<HTMLDivElement | null>(null);
+	const stageAtom = useMemo(
+		() => Atom.make<useCheckoutController.Stage>("preparing").pipe(Atom.setIdleTTL(0)),
+		[
+			catalog,
+			license,
+			currency,
+			element,
+			onCompleteFx,
+		],
+	);
+	const stage = useAtomValue(stageAtom);
 	const admission = useMemo(
 		() => ({
 			active: false,
@@ -48,6 +63,7 @@ export const useCheckoutController = ({
 			Atom.fn((command: "checkout" | "refresh") =>
 				Effect.gen(function* () {
 					if (command === "checkout") {
+						yield* Effect.sync(() => registry.set(stageAtom, "preparing"));
 						if (element === null)
 							return yield* Effect.die("Checkout mount is missing.");
 						const attempt = yield* yield* RuntimeIdentityFx;
@@ -56,13 +72,16 @@ export const useCheckoutController = ({
 							currency,
 							attempt,
 						});
+						yield* Effect.sync(() => registry.set(stageAtom, "confirming"));
 						yield* completeBrowserCheckoutFx({
 							checkout,
 							element,
 						});
 					}
+					yield* Effect.sync(() => registry.set(stageAtom, "refreshing"));
 					yield* catalog.refreshFx;
 					yield* Effect.sync(() => registry.refresh(MyCatalogAtom(catalog)));
+					if (onCompleteFx !== undefined) yield* onCompleteFx;
 				}),
 			).pipe(Atom.setIdleTTL(0)),
 		[
@@ -71,6 +90,8 @@ export const useCheckoutController = ({
 			currency,
 			element,
 			registry,
+			onCompleteFx,
+			stageAtom,
 		],
 	);
 	const [result, submitFn] = useAtom(atom);
@@ -98,6 +119,7 @@ export const useCheckoutController = ({
 	return {
 		elementFn,
 		result,
+		stage,
 		refreshFn: () => {
 			if (!admission.active) return;
 			const current = registry.get(atom);

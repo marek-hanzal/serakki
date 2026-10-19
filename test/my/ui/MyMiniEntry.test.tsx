@@ -30,6 +30,7 @@ vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+	readWebsiteImageSourceFn: () => "/artwork.svg",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
 	SiteShell: () => null,
@@ -195,6 +196,8 @@ it("redirects a bookmarked Mini collection without its runtime grant to Claim", 
 it.each([
 	"/my/games",
 	"/my/mini/serapacks",
+	"/my/mini/claim",
+	"/my/mini/claim/welcome",
 ])(
 	"keeps an unavailable read at %s as an error instead of suggesting a new claim",
 	async (path) => {
@@ -207,6 +210,38 @@ it.each([
 		try {
 			expect(fixture.router.state.matches.at(-1)?.status).toBe("error");
 			expect(fixture.router.state.location.pathname).toBe(path);
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);
+
+it.each([
+	{
+		path: "/my/mini/claim",
+		feature: "mini",
+		destination: "/my/mini/claim/welcome",
+	},
+	{
+		path: "/my/mini/claim/welcome",
+		feature: "desktop-mini",
+		destination: "/my/mini/claim",
+	},
+])(
+	"admits $path from the account projection and redirects to $destination",
+	async ({ path, feature, destination }) => {
+		rpc.readFn.mockReset().mockResolvedValue([
+			{
+				product: "mini-product",
+				code: "serakki-mini",
+				feature,
+			},
+		]);
+		const fixture = await mountEntryFn(path);
+		try {
+			expect(fixture.router.state.location.pathname).toBe(destination);
 			expect(rpc.readFn).toHaveBeenCalledOnce();
 			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 		} finally {
