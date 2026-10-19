@@ -1,6 +1,6 @@
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
-import { useContext, useMemo } from "react";
+import { useContext, useLayoutEffect, useMemo } from "react";
 import { useAtomSuspense } from "@effect/atom-react";
 import { Effect } from "effect";
 import { useState } from "react";
@@ -59,15 +59,43 @@ export const useMyCatalogController = ({
 	const [channel, setChannel] = useState<useMyCatalogController.Channel>(initialChannel);
 	const atom = MyCatalogAtom(catalog);
 	const registry = useContext(RegistryContext);
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			catalog,
+			registry,
+		],
+	);
+	useLayoutEffect(() => {
+		admission.active = true;
+		return () => {
+			admission.active = false;
+		};
+	}, [
+		admission,
+	]);
 	const refreshAtom = useMemo(
 		() =>
 			Atom.fn((_: void) =>
-				catalog.refreshFx.pipe(Effect.ensuring(Effect.sync(() => registry.refresh(atom)))),
+				Effect.suspend(() => {
+					if (!admission.active) return Effect.void;
+					return catalog.refreshFx.pipe(
+						Effect.ensuring(
+							Effect.sync(() => {
+								// A shared projection may outlive this view; a retired one must not be recreated by cleanup.
+								if (registry.getNodes().has(atom)) registry.refresh(atom);
+							}),
+						),
+					);
+				}),
 			).pipe(Atom.setIdleTTL(0)),
 		[
 			catalog,
 			registry,
 			atom,
+			admission,
 		],
 	);
 	const [refreshResult, refreshFn] = useAtom(refreshAtom);
@@ -88,7 +116,7 @@ export const useMyCatalogController = ({
 		]),
 	);
 	const retryFn = () => {
-		if (!registry.get(refreshAtom).waiting) refreshFn();
+		if (admission.active && !registry.get(refreshAtom).waiting) refreshFn();
 	};
 
 	const packs = sources.flatMap((source) =>
