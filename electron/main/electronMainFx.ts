@@ -23,6 +23,7 @@ import { registerSerakkiElectronIpcFx } from "./registerSerakkiElectronIpcFx";
 import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
 import { createTrustedRendererFx } from "./security/createTrustedRendererFx";
 import { createDiagnosticLogFx } from "./diagnostics/createDiagnosticLogFx";
+import { readDiagnosticPathRootsFx } from "./diagnostics/readDiagnosticPathRootsFx";
 import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWindowPreferencesFx";
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
@@ -83,10 +84,17 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	if (!resetSucceeded) return;
 
 	const userDataPaths = yield* resolveSerakkiUserDataPathsFx;
-	const diagnostics = yield* createDiagnosticLogFx(userDataPaths.diagnostics).pipe(
+	const pathRoots = yield* readDiagnosticPathRootsFx(userDataPaths.root);
+	const diagnostics = yield* createDiagnosticLogFx(userDataPaths.diagnostics, pathRoots).pipe(
 		Effect.catch((cause) =>
 			Effect.sync(() => {
-				console.error("Serakki diagnostic log could not be initialized.", cause);
+				console.error(
+					"Serakki diagnostic log could not be initialized.",
+					formatApplicationDiagnosticTextFn({
+						value: cause,
+						pathRoots,
+					}),
+				);
 				return {
 					directoryPath: "",
 					writeFx: () => Effect.void,
@@ -103,18 +111,39 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 	const formatCauseTextFn = (cause: unknown) =>
 		formatApplicationDiagnosticTextFn({
 			value: cause,
+			pathRoots,
 		});
 	const writeApplicationSafelyFx = (record: ApplicationLogRecordSchema.Type) =>
-		diagnostics
-			.writeApplicationFx(record)
-			.pipe(Effect.catch((cause) => Effect.sync(() => console.error(cause))));
+		diagnostics.writeApplicationFx(record).pipe(
+			Effect.catch((cause) =>
+				Effect.sync(() =>
+					console.error(
+						formatApplicationDiagnosticTextFn({
+							value: cause,
+							pathRoots,
+						}),
+					),
+				),
+			),
+		);
 	yield* diagnostics
 		.writeApplicationFx({
 			level: "info",
 			message: "Application started",
 			body: "Electron main entered the application lifecycle.",
 		})
-		.pipe(Effect.catch((cause) => Effect.sync(() => console.error(cause))));
+		.pipe(
+			Effect.catch((cause) =>
+				Effect.sync(() =>
+					console.error(
+						formatApplicationDiagnosticTextFn({
+							value: cause,
+							pathRoots,
+						}),
+					),
+				),
+			),
+		);
 	yield* Effect.sync(() => {
 		const reportFatalProcessErrorFn = (
 			error: Error,
@@ -127,12 +156,19 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 						message: "Main process crashed",
 						body: formatApplicationDiagnosticTextFn({
 							value: error,
+							pathRoots,
 							prefix: `Origin: ${origin}`,
 						}),
 					}),
 				);
 			} catch (cause) {
-				console.error("Serakki could not record the fatal main-process error.", cause);
+				console.error(
+					"Serakki could not record the fatal main-process error.",
+					formatApplicationDiagnosticTextFn({
+						value: cause,
+						pathRoots,
+					}),
+				);
 			}
 		};
 		process.on("uncaughtExceptionMonitor", reportFatalProcessErrorFn);
@@ -147,7 +183,13 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 					})
 					.pipe(Effect.andThen(diagnostics.closeFx)),
 			).catch((cause) => {
-				console.error("Serakki diagnostic log could not be closed.", cause);
+				console.error(
+					"Serakki diagnostic log could not be closed.",
+					formatApplicationDiagnosticTextFn({
+						value: cause,
+						pathRoots,
+					}),
+				);
 			});
 		});
 	});
@@ -170,7 +212,10 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 						Effect.sync(() =>
 							console.error(
 								"Serakki editor storage could not be initialized.",
-								cause,
+								formatApplicationDiagnosticTextFn({
+									value: cause,
+									pathRoots,
+								}),
 							),
 						),
 					),
@@ -197,6 +242,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			? editorProjectServiceOwnership.repository.closeFx
 			: Effect.void
 		).pipe(Effect.ensuring(Scope.close(backendScope, Exit.void))),
+		pathRoots,
 	);
 	const windowPreferences = yield* createFilesystemWindowPreferencesFx({
 		root: userDataPaths.game.preferences,
@@ -232,6 +278,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 			? join(process.resourcesPath, "start")
 			: resolve(process.cwd(), ".output"),
 		runtimeMetadataPath: userDataPaths.editor.runtime,
+		pathRoots,
 		cliImport:
 			editorProjectServiceOwnership.type === "ready"
 				? {
@@ -322,6 +369,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				writeLatestGameIncidentFx({
 					incident,
 					incidentsRoot: userDataPaths.game.incidents,
+					pathRoots,
 				}).pipe(Effect.provide(mainContext)),
 		},
 		projectBackend: {
@@ -502,7 +550,13 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		app.on("activate", () => {
 			if (BrowserWindow.getAllWindows().length === 0) {
 				void ElectronMainRuntime.runPromise(createWindowFx).catch((error) => {
-					console.error("Serakki could not create a replacement window.", error);
+					console.error(
+						"Serakki could not create a replacement window.",
+						formatApplicationDiagnosticTextFn({
+							value: error,
+							pathRoots,
+						}),
+					);
 					void ElectronMainRuntime.runPromise(
 						writeApplicationSafelyFx({
 							level: "error",

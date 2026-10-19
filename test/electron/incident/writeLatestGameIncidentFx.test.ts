@@ -46,6 +46,48 @@ const snapshotFn = (version: string) => ({
 });
 
 describe("latest game incident files", () => {
+	it("redacts all incident text at persistence without changing captured replay inputs", async () => {
+		const privatePath = "C:\\Users\\Synthetic Player\\private\\file.json";
+		const gameJson = JSON.stringify(snapshotFn("1.0"));
+		const saveBytes = new TextEncoder().encode(privatePath);
+		await Effect.runPromise(
+			writeLatestGameIncidentFx({
+				incidentsRoot: root,
+				pathRoots: [
+					{
+						path: "C:\\Users\\Synthetic Player",
+						placeholder: "<data-root>",
+					},
+				],
+				incident: {
+					gameJson,
+					saveBytes,
+					text: {
+						incident: privatePath,
+						failure: privatePath,
+						history: privatePath,
+						runtimeState: privatePath,
+					},
+				},
+			}).pipe(Effect.provide(NodeServices.layer)),
+		);
+		const directory = join(root, GameIncidentFiles.directory);
+		for (const name of [
+			GameIncidentFiles.incident,
+			GameIncidentFiles.failure,
+			GameIncidentFiles.history,
+			GameIncidentFiles.runtimeState,
+		]) {
+			expect(await readFile(join(directory, name), "utf8")).toBe(
+				"<data-root>\\private\\file.json",
+			);
+		}
+		expect(await readFile(join(directory, GameIncidentFiles.game), "utf8")).toBe(gameJson);
+		expect(new Uint8Array(await readFile(join(directory, GameIncidentFiles.save)))).toEqual(
+			saveBytes,
+		);
+	});
+
 	it("hard-overwrites captured session configuration, save and reports without a source directory", async () => {
 		for (const marker of [
 			1,

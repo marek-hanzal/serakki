@@ -18,7 +18,7 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 	const canOpenDiagnostics =
 		RendererRuntime.runSync(DiagnosticsFiles).openDirectoryFx !== undefined;
 	useEffect(() => {
-		console.error("Serakki renderer entered the fatal lifecycle boundary.", error);
+		console.error("Serakki renderer entered the fatal lifecycle boundary.");
 		RendererRuntime.runSync(
 			writeApplicationLogFx({
 				level: "fatal",
@@ -55,8 +55,8 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 								onClick={() => {
 									void RendererRuntime.runPromise(
 										openDiagnosticDirectoryFx(),
-									).catch((cause) => {
-										console.error("Serakki could not open diagnostics.", cause);
+									).catch(() => {
+										console.error("Serakki could not open diagnostics.");
 									});
 								}}
 							>

@@ -8,7 +8,7 @@ import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/
 import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
 
 describe("formatDiagnosticValueTextFn", () => {
-	it("preserves local evidence for application diagnostics", () => {
+	it("renders explicit unredacted intermediate values before the persistence boundary", () => {
 		const path = "/Users/developer/Project/serakki/editor/project.json";
 		const text = formatDiagnosticValueTextFn({
 			value: {
@@ -17,12 +17,37 @@ describe("formatDiagnosticValueTextFn", () => {
 					path,
 				},
 			},
-			redactPaths: false,
 		});
 
 		expect(text).toContain("Project creation failed");
 		expect(text).toContain(path);
 		expect(text).not.toContain("{");
+	});
+
+	it("redacts nested Error evidence and the prefix before a console fallback can receive it", () => {
+		const cause = new Error("read /synthetic/data/private.json");
+		cause.stack = "Error: nested\n    at read (/synthetic/app/read.ts:4:2)";
+		const error = new Error("open /synthetic/data/private.json", {
+			cause,
+		});
+		error.stack = "Error: outer\n    at open (/synthetic/app/open.ts:12:3)";
+		const body = formatApplicationDiagnosticTextFn({
+			value: error,
+			prefix: "Root: /synthetic/data",
+			pathRoots: [
+				{
+					path: "/synthetic/app",
+					placeholder: "<app-root>",
+				},
+				{
+					path: "/synthetic/data",
+					placeholder: "<data-root>",
+				},
+			],
+		});
+		expect(body).not.toMatch(/Synthetic|synthetic|Unknown Private/u);
+		expect(body).toContain("<app-root>/open.ts:12:3");
+		expect(body).toContain("<app-root>/read.ts:4:2");
 	});
 
 	it("keeps expanded renderer failures inside the application IPC contract", () => {

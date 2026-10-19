@@ -110,6 +110,12 @@ describe("packaged local Start server", () => {
 					],
 					root,
 					runtimeMetadataPath: join(blockedParent, "runtime.json"),
+					pathRoots: [
+						{
+							path: root,
+							placeholder: "<data-root>",
+						},
+					],
 				}),
 			);
 			expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
@@ -117,6 +123,9 @@ describe("packaged local Start server", () => {
 				"Serakki Editor runtime metadata could not be published.",
 				expect.anything(),
 			);
+			const evidence = report.mock.calls.map((call) => call.join("\n")).join("\n");
+			expect(evidence).not.toContain(root);
+			expect(evidence).toContain("<data-root>");
 		} finally {
 			report.mockRestore();
 		}

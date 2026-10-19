@@ -5,6 +5,7 @@ import {
 
 import { formatDiagnosticValueTextFn } from "./formatDiagnosticValueTextFn";
 import { toDiagnosticValueResultFn } from "./toDiagnosticValueFn";
+import { redactDiagnosticPathsFn } from "./redactDiagnosticPathsFn";
 
 const VALUE_TRUNCATION_MARKER = "... diagnostic value truncated during normalization";
 const TEXT_TRUNCATION_MARKER = "... diagnostic text truncated during formatting";
@@ -13,6 +14,7 @@ export namespace formatApplicationDiagnosticTextFn {
 	export interface Props {
 		readonly value: unknown;
 		readonly prefix?: string;
+		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 	}
 }
 
@@ -26,13 +28,14 @@ const appendMarkersFn = (text: string, markers: ReadonlyArray<string>): string =
 export const formatApplicationDiagnosticTextFn = ({
 	value,
 	prefix,
+	pathRoots,
 }: formatApplicationDiagnosticTextFn.Props): string => {
 	const normalized = toDiagnosticValueResultFn(value);
 	const detail = formatDiagnosticValueTextFn({
 		value: normalized.value,
-		redactPaths: false,
 	});
-	const text = prefix === undefined ? detail : `${prefix}\n\n${detail}`;
+	const formatted = prefix === undefined ? detail : `${prefix}\n\n${detail}`;
+	const text = redactDiagnosticPathsFn(formatted, pathRoots);
 	const markers = [
 		...(normalized.truncated
 			? [

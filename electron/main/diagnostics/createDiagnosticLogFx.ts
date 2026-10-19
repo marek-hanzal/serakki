@@ -13,10 +13,12 @@ import {
 import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
 import { createDiagnosticLogWriterFx } from "~/application-diagnostics/fx/createDiagnosticLogWriterFx";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
+import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 
 /** Native owns OS paths and rotating file I/O; both hosts use the same record writer. */
 export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function* (
 	directoryPath: string,
+	pathRoots: readonly redactDiagnosticPathsFn.Root[] = [],
 ) {
 	yield* Effect.sync(() =>
 		mkdirSync(directoryPath, {
@@ -30,6 +32,7 @@ export const createDiagnosticLogFx = Effect.fn("createDiagnosticLogFx")(function
 	);
 	const writer = yield* createDiagnosticLogWriterFx({
 		runtimeIdentity,
+		pathRoots,
 		createSinkFn: (name, formatter) =>
 			getRotatingFileSink(join(directoryPath, name), {
 				bufferSize: 0,

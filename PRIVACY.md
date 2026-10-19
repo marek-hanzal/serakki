@@ -50,7 +50,7 @@ Session and license checks determine technical access to the requested product b
 
 The desktop Serakki Mini, full game and Editor do not automatically send me usage data, gameplay history, diagnostic reports or your files. Local desktop play does not require a Serakki hosted-service account. Saves, settings, authored projects and imported resources are stored locally, not uploaded to the hosted Service merely because you play or author on desktop.
 
-The applications automatically write local technical logs for troubleshooting. A failed game session can also leave a local incident snapshot with game data. These files stay on your device unless you share them. Local logging is separate from the voluntary Export Diagnostics action described below.
+The applications automatically write local technical logs for troubleshooting. A failed game session can also leave a local incident snapshot with game data. These files stay on your device unless you share them. New technical log and incident-text writes apply best-effort filesystem-path masking before storage, for ordinary desktop use. The known application installation and Serakki data directories are replaced with named placeholders, preserving relative suffixes. Other filesystem paths or differently represented paths may remain. Existing files are not rewritten. Local logging is separate from the voluntary Export Diagnostics action described below.
 
 Your operating system, store client or a backup/synchronisation service you use may process local files under its own settings. Optional Editor agent connections are described in section 11.
 
@@ -70,7 +70,7 @@ The standard ZIP does not include game packages or artwork/audio bundles, privat
 
 Detailed error bodies are omitted from the support log. Structured support events redact fields designated for email addresses, paths, project identifiers, credentials, tokens and raw errors. Installed-game and Editor Board support logs can still contain authored Item and production Line names and identifiers, gameplay events and state; saves can contain authored game content. Excluding complete Editor project files does not remove this content from the technical evidence. The export is designed for technical troubleshooting, not to collect contact details or sensitive personal data. This filtering is not a guarantee that every possible piece of personal information is removed. An archive may constitute personal data in my support records when associated with its sender.
 
-Review files before sharing them, including authored content in support logs and saves. Detailed local logs or files you attach separately may additionally contain filesystem paths, raw errors or complete project files that the standard export excludes. Do not send passwords, access tokens or unnecessary personal information.
+Review files before sharing them, including authored content in support logs and saves. Detailed local logs can contain raw error details, with best-effort filesystem-path masking in new writes. Older logs and files you attach separately may contain filesystem paths or complete project files that the standard export excludes. Captured game configurations and saves retain their exact replay content and are not text-filtered. Do not send passwords, access tokens or unnecessary personal information.
 
 ## 8. Contact and voluntary support
 

@@ -3,15 +3,8 @@ import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/Dia
 export namespace formatDiagnosticValueTextFn {
 	export interface Props {
 		readonly value: DiagnosticValueSchema.Type;
-		readonly redactPaths: boolean;
 	}
 }
-
-const redactDiagnosticPathsFn = (value: string) =>
-	value
-		.replace(/file:\/\/\/[^\s)\]}"']+/gu, "<redacted-path>")
-		.replace(/(^|[\s("'=])\/(?!\/)[^\s)\]}"']+/gu, "$1<redacted-path>")
-		.replace(/[A-Za-z]:\\[^\s)\]}"']+/gu, "<redacted-path>");
 
 const formatStackFn = (stack: string): readonly string[] => {
 	const lines = stack.split(/\r?\n/).filter((line) => line.trim().length > 0);
@@ -43,8 +36,6 @@ const appendArrayFn = (
 	value: readonly DiagnosticValueSchema.Type[],
 	indent: string,
 	prefix: string,
-	redactPaths: boolean,
-	formatStringFn: (value: string) => string,
 ) => {
 	lines.push(prefix);
 	if (value.length === 0) {
@@ -55,17 +46,14 @@ const appendArrayFn = (
 		if (entry === null || typeof entry !== "object") {
 			if (typeof entry === "string" && entry.includes("\n")) {
 				lines.push(`${indent}  -`);
-				for (const line of formatStringFn(entry).split(/\r?\n/))
-					lines.push(`${indent}    ${line}`);
+				for (const line of entry.split(/\r?\n/)) lines.push(`${indent}    ${line}`);
 			} else {
-				lines.push(
-					`${indent}  - ${typeof entry === "string" ? formatStringFn(entry) : String(entry)}`,
-				);
+				lines.push(`${indent}  - ${String(entry)}`);
 			}
 			continue;
 		}
 		lines.push(`${indent}  -`);
-		appendValueFn(lines, entry, `${indent}    `, redactPaths);
+		appendValueFn(lines, entry, `${indent}    `);
 	}
 };
 
@@ -73,51 +61,46 @@ const appendValueFn = (
 	lines: string[],
 	value: DiagnosticValueSchema.Type,
 	indent: string,
-	redactPaths: boolean,
 	label?: string,
 ) => {
-	const formatStringFn = redactPaths ? redactDiagnosticPathsFn : (candidate: string) => candidate;
-	const renderedLabel = label === undefined ? undefined : formatStringFn(label);
-	const prefix = renderedLabel === undefined ? indent : `${indent}${renderedLabel}:`;
+	const prefix = label === undefined ? indent : `${indent}${label}:`;
 	if (value === null || typeof value === "boolean" || typeof value === "number") {
-		lines.push(`${prefix}${renderedLabel === undefined ? "" : " "}${String(value)}`);
+		lines.push(`${prefix}${label === undefined ? "" : " "}${String(value)}`);
 		return;
 	}
 	if (typeof value === "string") {
-		const formatted = formatStringFn(value);
-		if (renderedLabel === "stack") {
+		if (label === "stack") {
 			lines.push(prefix);
-			for (const stackLine of formatStackFn(formatted)) lines.push(`${indent}  ${stackLine}`);
+			for (const stackLine of formatStackFn(value)) lines.push(`${indent}  ${stackLine}`);
 			return;
 		}
-		if (formatted.includes("\n")) {
+		if (value.includes("\n")) {
 			lines.push(prefix);
-			for (const line of formatted.split(/\r?\n/)) lines.push(`${indent}  ${line}`);
+			for (const line of value.split(/\r?\n/)) lines.push(`${indent}  ${line}`);
 			return;
 		}
-		lines.push(`${prefix}${renderedLabel === undefined ? "" : " "}${formatted}`);
+		lines.push(`${prefix}${label === undefined ? "" : " "}${value}`);
 		return;
 	}
 	if (Array.isArray(value)) {
-		appendArrayFn(lines, value, indent, prefix, redactPaths, formatStringFn);
+		appendArrayFn(lines, value, indent, prefix);
 		return;
 	}
-	if (renderedLabel !== undefined) lines.push(prefix);
-	const childIndent = renderedLabel === undefined ? indent : `${indent}  `;
+	if (label !== undefined) lines.push(prefix);
+	const childIndent = label === undefined ? indent : `${indent}  `;
 	const entries = Object.entries(value);
 	if (entries.length === 0) {
 		lines.push(`${childIndent}(none)`);
 		return;
 	}
-	for (const [key, entry] of entries) appendValueFn(lines, entry, childIndent, redactPaths, key);
+	for (const [key, entry] of entries) appendValueFn(lines, entry, childIndent, key);
 };
 
 /** Formats bounded diagnostics for human logs without exposing JSON syntax. */
 export const formatDiagnosticValueTextFn = ({
 	value,
-	redactPaths,
 }: formatDiagnosticValueTextFn.Props): string => {
 	const lines: string[] = [];
-	appendValueFn(lines, value, "", redactPaths);
+	appendValueFn(lines, value, "");
 	return lines.join("\n");
 };

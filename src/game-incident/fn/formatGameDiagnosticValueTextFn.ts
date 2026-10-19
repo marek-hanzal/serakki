@@ -6,7 +6,6 @@ import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/G
 export const formatGameDiagnosticValueTextFn = (value: DiagnosticValueSchema.Type): string => {
 	return formatDiagnosticValueTextFn({
 		value,
-		redactPaths: true,
 	});
 };
 

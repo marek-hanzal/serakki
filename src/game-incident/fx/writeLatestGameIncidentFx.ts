@@ -4,11 +4,13 @@ import { join } from "node:path";
 import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
 import { GameIncidentFiles } from "~shared/GameIncidentMetadata";
 import { GameIncidentSnapshotSchema } from "~/game-incident/schema/GameIncidentSnapshotSchema";
+import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 
 export namespace writeLatestGameIncidentFx {
 	export interface Props {
 		readonly incidentsRoot: string;
 		readonly incident: GameIncidentWriteSchema.Type;
+		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 	}
 }
 
@@ -16,6 +18,7 @@ export namespace writeLatestGameIncidentFx {
 export const writeLatestGameIncidentFx = Effect.fn("writeLatestGameIncidentFx")(function* ({
 	incidentsRoot,
 	incident,
+	pathRoots,
 }: writeLatestGameIncidentFx.Props) {
 	const snapshot = yield* Effect.try({
 		try: () => GameIncidentSnapshotSchema.parse(JSON.parse(incident.gameJson)),
@@ -33,18 +36,18 @@ export const writeLatestGameIncidentFx = Effect.fn("writeLatestGameIncidentFx")(
 	yield* fileSystem.writeFile(join(directory, GameIncidentFiles.save), incident.saveBytes);
 	yield* fileSystem.writeFileString(
 		join(directory, GameIncidentFiles.incident),
-		incident.text.incident,
+		redactDiagnosticPathsFn(incident.text.incident, pathRoots),
 	);
 	yield* fileSystem.writeFileString(
 		join(directory, GameIncidentFiles.failure),
-		incident.text.failure,
+		redactDiagnosticPathsFn(incident.text.failure, pathRoots),
 	);
 	yield* fileSystem.writeFileString(
 		join(directory, GameIncidentFiles.history),
-		incident.text.history,
+		redactDiagnosticPathsFn(incident.text.history, pathRoots),
 	);
 	yield* fileSystem.writeFileString(
 		join(directory, GameIncidentFiles.runtimeState),
-		incident.text.runtimeState,
+		redactDiagnosticPathsFn(incident.text.runtimeState, pathRoots),
 	);
 });

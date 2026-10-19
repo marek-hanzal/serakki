@@ -1,3 +1,5 @@
+import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
+import type { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 import { toNodeHandler } from "srvx/node";
 import { installLocalServerAdmissionFx } from "~/application-backend/service/LocalServerAdmission";
 import { createServer, type RequestListener } from "node:http";
@@ -28,6 +30,7 @@ export namespace startLocalStartServerFx {
 		readonly argv: readonly string[];
 		readonly root: string;
 		readonly runtimeMetadataPath: string;
+		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 		readonly cliImport?: {
 			readonly importFn: (
 				request: EditorCliImportSchema.Type,
@@ -42,6 +45,7 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 	root,
 	runtimeMetadataPath,
 	cliImport,
+	pathRoots,
 }: startLocalStartServerFx.Props) {
 	const portFlag = argv.indexOf("--port");
 	const rawPort = portFlag < 0 ? String(defaultPort) : argv[portFlag + 1];
@@ -139,7 +143,13 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					server.listen(port, "127.0.0.1", () => {
 						server.off("error", onStartupErrorFn);
 						server.on("error", (error) => {
-							console.error("Serakki local server failed.", error);
+							console.error(
+								"Serakki local server failed.",
+								formatApplicationDiagnosticTextFn({
+									value: error,
+									pathRoots,
+								}),
+							);
 							app.exit(1);
 						});
 						resolveFn();
@@ -181,7 +191,13 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 				runtimeMetadataPublished = true;
 			} catch (cause) {
 				// Editor discovery cannot make gameplay depend on writable Editor storage.
-				console.error("Serakki Editor runtime metadata could not be published.", cause);
+				console.error(
+					"Serakki Editor runtime metadata could not be published.",
+					formatApplicationDiagnosticTextFn({
+						value: cause,
+						pathRoots,
+					}),
+				);
 			}
 			return {
 				origin,
@@ -200,7 +216,13 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 							!("code" in cause) ||
 							cause.code !== "ENOENT"
 						)
-							console.error("Serakki Editor runtime metadata cleanup failed.", cause);
+							console.error(
+								"Serakki Editor runtime metadata cleanup failed.",
+								formatApplicationDiagnosticTextFn({
+									value: cause,
+									pathRoots,
+								}),
+							);
 					}
 				},
 			};

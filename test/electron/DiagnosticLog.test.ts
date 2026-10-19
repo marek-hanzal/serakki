@@ -134,7 +134,17 @@ describe("Diagnostic log", () => {
 	it("preserves renderer fatal evidence locally while excluding it from support snapshots", async () => {
 		const directory = mkdtempSync(join(tmpdir(), "serakki-renderer-fatal-"));
 		temporaryDirectories.push(directory);
-		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
+		const pathRoots = [
+			{
+				path: "/src",
+				placeholder: "<app-root>" as const,
+			},
+			{
+				path: "/Users/player/private",
+				placeholder: "<data-root>" as const,
+			},
+		];
+		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory, pathRoots));
 		try {
 			const cause = new Error("Invalid project at /Users/player/private/game.json");
 			const error = new Error("Editor project could not be opened", {
@@ -146,6 +156,7 @@ describe("Diagnostic log", () => {
 				"Error: Invalid project\n    at readProject (/src/editor/readProject.ts:4:2)";
 			const body = formatApplicationDiagnosticTextFn({
 				value: error,
+				pathRoots,
 				prefix: "Boundary: renderer root",
 			});
 			await Effect.runPromise(
@@ -158,9 +169,10 @@ describe("Diagnostic log", () => {
 			const local = readFileSync(join(directory, "application.md"), "utf8");
 			expect(local).toContain(body);
 			expect(local).toContain("[FATAL] - Renderer entered the fatal boundary");
-			expect(local).toContain("/Users/player/private/game.json");
-			expect(local).toContain("openProject (/src/editor/openProject.ts:12:3)");
-			expect(local).toContain("readProject (/src/editor/readProject.ts:4:2)");
+			expect(local).not.toContain("/Users/player/private/game.json");
+			expect(local).toContain("<data-root>/game.json");
+			expect(local).toContain("openProject (<app-root>/editor/openProject.ts:12:3)");
+			expect(local).toContain("readProject (<app-root>/editor/readProject.ts:4:2)");
 			const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
 			expect(snapshot.map(({ name }) => name)).not.toContain("application.md");
 			const support = snapshot.map(({ bytes }) => new TextDecoder().decode(bytes)).join("\n");
@@ -199,7 +211,12 @@ describe("Diagnostic log", () => {
 		const userDataPath = mkdtempSync(join(tmpdir(), "serakki-diagnostics-"));
 		temporaryDirectories.push(userDataPath);
 		const diagnostics = Effect.runSync(
-			createDiagnosticLogFx(join(userDataPath, "serakki", "diagnostics")),
+			createDiagnosticLogFx(join(userDataPath, "serakki", "diagnostics"), [
+				{
+					path: "/Users/player/private",
+					placeholder: "<data-root>",
+				},
+			]),
 		);
 
 		await Effect.runPromise(diagnostics.openDirectoryFx);
@@ -389,7 +406,7 @@ describe("Diagnostic log", () => {
 			);
 		}
 		expect(readFileSync(join(diagnostics.directoryPath, "application.md"), "utf8")).toContain(
-			'Project {"projectId":"private-player-project"} at /Users/player/private',
+			'Project {"projectId":"private-player-project"} at <data-root>',
 		);
 		const currentRecords = readFileSync(
 			join(diagnostics.directoryPath, "support.jsonl"),

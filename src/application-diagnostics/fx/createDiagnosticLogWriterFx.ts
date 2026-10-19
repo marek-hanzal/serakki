@@ -16,6 +16,7 @@ import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/Dia
 import { DiagnosticLastGameSchema } from "~/application-diagnostics/schema/DiagnosticLastGameSchema";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
+import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 
 const sensitiveDiagnosticKeys = new Set([
 	"authorization",
@@ -36,31 +37,41 @@ const sensitiveDiagnosticKeys = new Set([
 
 const redactDiagnosticValueFn = (
 	value: DiagnosticValueSchema.Type,
+	pathRoots: readonly redactDiagnosticPathsFn.Root[],
 	key?: string,
 ): DiagnosticValueSchema.Type => {
 	if (key !== undefined && sensitiveDiagnosticKeys.has(key.toLowerCase())) return "<redacted>";
-	if (typeof value === "string") return value;
-	if (Array.isArray(value)) return value.map((entry) => redactDiagnosticValueFn(entry));
+	if (typeof value === "string") return redactDiagnosticPathsFn(value, pathRoots);
+	if (Array.isArray(value))
+		return value.map((entry) => redactDiagnosticValueFn(entry, pathRoots));
 	if (value === null || typeof value !== "object") return value;
 	return Object.fromEntries(
 		Object.entries(value).map(([entryKey, entry]) => [
-			entryKey,
-			redactDiagnosticValueFn(entry, entryKey),
+			redactDiagnosticPathsFn(entryKey, pathRoots),
+			redactDiagnosticValueFn(entry, pathRoots, entryKey),
 		]),
 	);
 };
 
 const sanitizeDiagnosticRecordFn = (
 	record: DiagnosticRecordSchema.Type,
+	pathRoots: readonly redactDiagnosticPathsFn.Root[],
 ): DiagnosticRecordSchema.Type => ({
 	...record,
+	category: record.category.map((category) => redactDiagnosticPathsFn(category, pathRoots)),
+	event: redactDiagnosticPathsFn(record.event, pathRoots),
+	...(record.sessionId === undefined
+		? {}
+		: {
+				sessionId: redactDiagnosticPathsFn(record.sessionId, pathRoots),
+			}),
 	...(record.data === undefined
 		? {}
 		: {
 				data: Object.fromEntries(
 					Object.entries(record.data).map(([key, value]) => [
-						key,
-						redactDiagnosticValueFn(value, key),
+						redactDiagnosticPathsFn(key, pathRoots),
+						redactDiagnosticValueFn(value, pathRoots, key),
 					]),
 				),
 			}),
@@ -70,12 +81,16 @@ const formatApplicationLogRecordFn = (
 	record: LogRecord,
 	runtimeIdentity: string,
 	includeDetails: boolean,
+	pathRoots: readonly redactDiagnosticPathsFn.Root[],
 ): string => {
 	const message =
 		typeof record.rawMessage === "string" ? record.rawMessage : record.message.join("");
 	const body = typeof record.properties.body === "string" ? record.properties.body.trim() : "";
 	const detail = includeDetails || body === "" ? body : "Details omitted from support log.";
-	return `# ${new Date(record.timestamp).toISOString()} [${String(record.level).toUpperCase()}] - ${message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`;
+	return redactDiagnosticPathsFn(
+		`# ${new Date(record.timestamp).toISOString()} [${String(record.level).toUpperCase()}] - ${message}\n\n${runtimeIdentity}\n\n${detail}${detail === "" ? "" : "\n"}\n`,
+		pathRoots,
+	);
 };
 
 const emitDiagnosticRecordFx = Effect.fn("emitDiagnosticRecordFx")(
@@ -140,19 +155,20 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 	runtimeIdentity,
 	createSinkFn,
 	writeLastGameFn,
+	pathRoots = [],
 }: createDiagnosticLogWriterFx.Props) {
 	return yield* Effect.sync(() => {
 		configureSync({
 			reset: true,
 			sinks: {
 				application: createSinkFn(DiagnosticLogFiles.application, (record) =>
-					formatApplicationLogRecordFn(record, runtimeIdentity, false),
+					formatApplicationLogRecordFn(record, runtimeIdentity, false, pathRoots),
 				),
 				localApplication: createSinkFn(DiagnosticLogFiles.localApplication, (record) =>
-					formatApplicationLogRecordFn(record, runtimeIdentity, true),
+					formatApplicationLogRecordFn(record, runtimeIdentity, true, pathRoots),
 				),
 				editorMcp: createSinkFn(DiagnosticLogFiles.editorMcp, (record) =>
-					formatApplicationLogRecordFn(record, runtimeIdentity, true),
+					formatApplicationLogRecordFn(record, runtimeIdentity, true, pathRoots),
 				),
 				diagnostics: createSinkFn(DiagnosticLogFiles.session, (record) =>
 					jsonLinesFormatter(record),
@@ -200,10 +216,11 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 				Effect.gen(function* () {
 					if (closed) return;
 					const sanitized = yield* Effect.try(() => {
-						const lastGame = readLastGameFn(record);
+						const sanitized = sanitizeDiagnosticRecordFn(record, pathRoots);
+						const lastGame = readLastGameFn(sanitized);
 						if (lastGame !== undefined)
 							writeLastGameFn(`${JSON.stringify(lastGame, null, 2)}\n`);
-						return sanitizeDiagnosticRecordFn(record);
+						return sanitized;
 					});
 					yield* emitDiagnosticRecordFx(logger, sanitized);
 				}),
@@ -241,6 +258,7 @@ export const createDiagnosticLogWriterFx = Effect.fn("createDiagnosticLogWriterF
 export namespace createDiagnosticLogWriterFx {
 	export interface Props {
 		readonly runtimeIdentity: string;
+		readonly pathRoots?: readonly redactDiagnosticPathsFn.Root[];
 		readonly createSinkFn: (name: string, formatter: TextFormatter) => Sink;
 		readonly writeLastGameFn: (contents: string) => void;
 	}
