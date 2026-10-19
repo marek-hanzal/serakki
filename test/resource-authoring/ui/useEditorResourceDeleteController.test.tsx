@@ -1,27 +1,12 @@
+import { lower, useFixtureDelete } from "./useEditorResourceDeleteController.test/fixture";
 // @vitest-environment jsdom
 import { Cause, Effect } from "effect";
 import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { useEditorResourceDeleteController } from "~/resource-authoring/ui/useEditorResourceDeleteController";
-import type { deleteEditorResourceFx } from "~/resource-authoring/fx/deleteEditorResourceFx";
+import type { useEditorResourceDeleteController } from "~/resource-authoring/ui/useEditorResourceDeleteController";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
-const lower = vi.hoisted(() => ({
-	deleteFx:
-		vi.fn<
-			(props: Parameters<typeof deleteEditorResourceFx>[0]) => Effect.Effect<void, unknown>
-		>(),
-}));
-vi.mock("~/resource-authoring/fx/deleteEditorResourceFx", () => ({
-	deleteEditorResourceFx: lower.deleteFx,
-}));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runPromiseExit: Effect.runPromiseExit,
-		runSync: Effect.runSync,
-	},
-}));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("pins one confirmed deletion and suppresses late navigation after its resource detail retires", async () => {
@@ -38,8 +23,8 @@ it("pins one confirmed deletion and suppresses late navigation after its resourc
 		}),
 	);
 	let controller: useEditorResourceDeleteController.Output | undefined;
-	const Probe = (props: useEditorResourceDeleteController.Props) => {
-		controller = useEditorResourceDeleteController(props);
+	const Probe = (props: useFixtureDelete.Props) => {
+		controller = useFixtureDelete(props);
 		return null;
 	};
 	const host = document.createElement("div");
@@ -109,7 +94,7 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 	);
 	let controller: useEditorResourceDeleteController.Output | undefined;
 	const Probe = ({ canDelete }: { readonly canDelete: boolean }) => {
-		controller = useEditorResourceDeleteController({
+		controller = useFixtureDelete({
 			projectId: "exact.project",
 			expectedRevision: 7,
 			resourceUid: "image",
@@ -130,6 +115,7 @@ it("rechecks resource eligibility after confirmation opens and preserves a faile
 		await act(async () => readControllerFn().confirmFn());
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 		await act(async () => root.render(<Probe canDelete />));
+		await act(async () => readControllerFn().openFn());
 		await act(async () => readControllerFn().confirmFn());
 		expect(readControllerFn().error).toBe(failure);
 		expect(readControllerFn().deleting).toBe(false);
@@ -179,7 +165,7 @@ it.each([
 		lower.deleteFx.mockReturnValue(Effect.failCause(cause));
 		let controller: useEditorResourceDeleteController.Output | undefined;
 		const Probe = () => {
-			controller = useEditorResourceDeleteController({
+			controller = useFixtureDelete({
 				projectId: "exact.project",
 				expectedRevision: 7,
 				resourceUid: "image",
@@ -235,7 +221,7 @@ it("settles an accepted deletion after retirement and reports its unexpected Cau
 	);
 	let controller: useEditorResourceDeleteController.Output | undefined;
 	const Probe = () => {
-		controller = useEditorResourceDeleteController({
+		controller = useFixtureDelete({
 			projectId: "exact.project",
 			expectedRevision: 7,
 			resourceUid: "image",

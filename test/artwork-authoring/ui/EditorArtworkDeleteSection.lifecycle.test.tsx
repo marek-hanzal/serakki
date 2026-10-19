@@ -101,7 +101,7 @@ it.each([
 	});
 	const deletion = createRoute({
 		getParentRoute: () => editor,
-		path: "artwork/unused/detail/delete",
+		path: "artwork/$resourceUid/detail/delete",
 		component: () => (
 			<EditorArtworkDetail
 				filter="unused"

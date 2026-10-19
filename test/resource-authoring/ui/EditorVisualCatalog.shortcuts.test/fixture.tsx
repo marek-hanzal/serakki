@@ -12,7 +12,7 @@ import {
 	useParams,
 } from "@tanstack/react-router";
 import { Effect } from "effect";
-import { act, type ChangeEvent } from "react";
+import { act, type ChangeEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 
@@ -72,6 +72,7 @@ export const createFixtureFn = async ({
 	outsideLoaderFn,
 	importGateFn,
 	optimizeGateFn,
+	deleteViewFn,
 }: {
 	readonly family: "artwork" | "images" | "music" | "sfx";
 	readonly initialPath?: string;
@@ -80,6 +81,7 @@ export const createFixtureFn = async ({
 	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly importGateFn?: () => Promise<void>;
 	readonly optimizeGateFn?: () => Promise<void>;
+	readonly deleteViewFn?: () => ReactNode;
 }) => {
 	const project = {
 		projectId: "visual-a",
@@ -303,20 +305,54 @@ export const createFixtureFn = async ({
 		path: "/",
 		component: EditorSfxManager,
 	});
+	const deletion = createRoute({
+		getParentRoute: () =>
+			({
+				artwork,
+				images,
+				music,
+				sfx,
+			})[family],
+		path:
+			family === "artwork" || family === "images"
+				? "$resourceUid/detail/delete"
+				: "$resourceUid/$sectionId",
+		component: () => deleteViewFn?.(),
+	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([
 				music.addChildren([
 					musicIndex,
+					...(family === "music"
+						? [
+								deletion,
+							]
+						: []),
 				]),
 				sfx.addChildren([
 					sfxIndex,
+					...(family === "sfx"
+						? [
+								deletion,
+							]
+						: []),
 				]),
 				artwork.addChildren([
 					artworkIndex,
+					...(family === "artwork"
+						? [
+								deletion,
+							]
+						: []),
 				]),
 				images.addChildren([
 					imagesIndex,
+					...(family === "images"
+						? [
+								deletion,
+							]
+						: []),
 				]),
 			]),
 			createRoute({

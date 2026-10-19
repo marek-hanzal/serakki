@@ -1,5 +1,5 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
@@ -22,7 +22,7 @@ export const useEditorImageDeleteController = ({
 }: useEditorImageDeleteController.Props) => {
 	const studioEntry = useStudioEntry();
 	const project = useEditorProject();
-	const navigateFn = useNavigate();
+	const router = useRouter();
 	const blockers = useMemo(
 		() =>
 			readGameResourceUsagesFn(project.config).filter(
@@ -33,9 +33,9 @@ export const useEditorImageDeleteController = ({
 			resourceUid,
 		],
 	);
-	const onDeletedFn = useCallback(
+	const buildReturnTargetFn = useCallback(
 		() =>
-			navigateFn({
+			router.buildLocation({
 				from: studioEntry,
 				to: "./images",
 				params: {
@@ -45,22 +45,21 @@ export const useEditorImageDeleteController = ({
 					filter,
 					query,
 				},
-				replace: true,
 			}),
 		[
 			studioEntry,
 			filter,
-			navigateFn,
+			router,
 			project.projectId,
 			query,
 		],
 	);
 	const deletion = useEditorResourceDeleteController({
-		projectId: project.projectId,
-		expectedRevision: project.revision,
+		project,
+		type: "image",
 		resourceUid,
 		canDelete: blockers.length === 0,
-		onDeletedFn,
+		buildReturnTargetFn,
 	});
 	return {
 		blockers,

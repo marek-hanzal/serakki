@@ -1,5 +1,5 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorResourceDeleteController } from "~/resource-authoring/ui/useEditorResourceDeleteController";
@@ -18,29 +18,28 @@ export const useEditorAudioResourceDeleteController = ({
 }: useEditorAudioResourceDeleteController.Props): useEditorResourceDeleteController.Output => {
 	const studioEntry = useStudioEntry();
 	const project = useEditorProject();
-	const navigateFn = useNavigate();
-	const onDeletedFn = useCallback(
+	const router = useRouter();
+	const buildReturnTargetFn = useCallback(
 		() =>
-			navigateFn({
+			router.buildLocation({
 				from: studioEntry,
 				to: type === "music" ? "./music" : "./sfx",
 				params: {
 					projectId: project.projectId,
 				},
-				replace: true,
 			}),
 		[
 			studioEntry,
-			navigateFn,
+			router,
 			type,
 			project.projectId,
 		],
 	);
 	return useEditorResourceDeleteController({
-		projectId: project.projectId,
-		expectedRevision: project.revision,
+		project,
+		type,
 		resourceUid,
 		canDelete: true,
-		onDeletedFn,
+		buildReturnTargetFn,
 	});
 };
