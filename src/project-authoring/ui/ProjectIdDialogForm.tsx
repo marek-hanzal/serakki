@@ -1,99 +1,31 @@
-import { match } from "ts-pattern";
-import { Overlay } from "~/ui/ui/Overlay";
-import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
-import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FilePlus2, Pencil, X } from "lucide-react";
 
 import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-import { readProjectIdCollisionErrorFn } from "~/project-authoring/fn/readProjectIdCollisionErrorFn";
+import { useProjectIdDialogFormController } from "~/project-authoring/ui/useProjectIdDialogFormController";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { PrimaryButton } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
+import { Overlay } from "~/ui/ui/Overlay";
 
-export const ProjectIdDialogForm = ({
-	error,
-	initialProjectId,
-	mode,
-	onCancelFn,
-	onSubmitFn,
-	pending,
-	unchangedProjectId,
-}: {
-	readonly error?: unknown;
-	readonly initialProjectId: string;
-	readonly mode: "create" | "rename";
-	readonly onCancelFn: () => void;
-	readonly onSubmitFn: (projectId: string) => void;
-	readonly pending: boolean;
-	readonly unchangedProjectId?: string;
-}) => {
+interface ProjectIdDialogFormProps extends useProjectIdDialogFormController.Props {}
+
+export const ProjectIdDialogForm = (props: ProjectIdDialogFormProps) => {
+	const { error, mode, pending } = props;
 	const translator = useTranslator();
+	const controller = useProjectIdDialogFormController(props);
 	const creating = mode === "create";
 	const ActionIcon = creating ? FilePlus2 : Pencil;
-	const formRef = useRef<HTMLFormElement>(null);
-	const [projectId, setProjectIdFn] = useState(initialProjectId);
-	const [submitted, setSubmittedFn] = useState(false);
-	const parsed = IdSchema.safeParse(projectId);
-	const projectIdCollisionError = readProjectIdCollisionErrorFn(error);
-	const fieldError = match({
-		submitted,
-		valid: parsed.success,
-		unchanged: projectId === unchangedProjectId,
-	})
-		.with(
-			{
-				submitted: false,
-			},
-			() => undefined,
-		)
-		.with(
-			{
-				valid: false,
-			},
-			() => translator.textFn("Project ID is required."),
-		)
-		.with(
-			{
-				unchanged: true,
-			},
-			() => translator.textFn("Choose a different Project ID."),
-		)
-		.otherwise(() => projectIdCollisionError);
-	useEffect(() => {
-		if (fieldError === undefined) return;
-		requestAnimationFrame(() =>
-			formRef.current?.querySelector<HTMLElement>("[data-ui-invalid='true']")?.focus(),
-		);
-	}, [
-		fieldError,
-	]);
-	const submitFn = (event: FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		setSubmittedFn(true);
-		if (!parsed.success || projectId === unchangedProjectId || pending) return;
-		onSubmitFn(parsed.data);
-	};
-	useEditorSaveShortcut({
-		target: formRef,
-		saveEnabled: !pending,
-		saveFn: () => formRef.current?.requestSubmit(),
-	});
 	return (
-		<Overlay
-			onCloseFn={() => {
-				if (!pending) onCancelFn();
-			}}
-		>
+		<Overlay onCloseFn={controller.cancelFn}>
 			<form
-				ref={formRef}
+				ref={controller.formRef}
 				className="w-full max-w-md rounded-2xl border border-line-strong bg-modal p-6 text-foreground shadow-2xl"
 				data-ui={
 					creating ? "EditorProjectCreateDialog" : "EditorProjectIdentityRenameDialog"
 				}
-				onSubmit={submitFn}
+				onSubmit={controller.submitFn}
 			>
 				<h2 className="text-lg font-semibold">
 					<Tx label={creating ? "Create project" : "Rename project ID"} />
@@ -103,18 +35,15 @@ export const ProjectIdDialogForm = ({
 				</div>
 				<div className="mt-4">
 					<EditorTextControl
-						error={fieldError}
+						error={controller.fieldError}
 						label={translator.textFn("Project ID")}
 						name="projectId"
-						onChangeFn={(value) => {
-							setProjectIdFn(value);
-							setSubmittedFn(false);
-						}}
+						onChangeFn={controller.changeProjectIdFn}
 						placeholder={creating ? translator.textFn("Project ID example") : undefined}
-						value={projectId}
+						value={controller.projectId}
 					/>
 				</div>
-				{error === undefined || projectIdCollisionError !== undefined ? null : (
+				{error === undefined || controller.projectIdCollisionError !== undefined ? null : (
 					<p className="mt-3 rounded-lg border border-error-border bg-error-surface p-3 text-sm text-error-foreground">
 						{error instanceof Error ? error.message : String(error)}
 					</p>
@@ -124,7 +53,7 @@ export const ProjectIdDialogForm = ({
 						data-action="cancel project identity change"
 						className="inline-flex items-center gap-1.5"
 						disabled={pending}
-						onClick={onCancelFn}
+						onClick={controller.cancelFn}
 					>
 						<X className="size-4" />
 						<Tx label="Cancel" />
