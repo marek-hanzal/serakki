@@ -89,7 +89,11 @@ export const ItemSpotlight = (props: ItemSpotlightProps) => {
 			className={`${backdropPositionClassName[props.placement]} inset-0 z-[80] grid cursor-default place-items-start overflow-hidden bg-overlay/75 p-[var(--ak-viewport-padding)] pt-[12vh] text-overlay-foreground`}
 			data-ui={`${props.dataUi}Backdrop`}
 			onPointerDown={(event) => {
-				if (event.currentTarget === event.target) props.onCloseFn();
+				if (event.currentTarget === event.target) {
+					// This pointer's native focus default must not undo the opener restoration.
+					event.preventDefault();
+					props.onCloseFn();
+				}
 			}}
 		>
 			<div

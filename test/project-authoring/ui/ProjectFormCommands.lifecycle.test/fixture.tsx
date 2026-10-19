@@ -11,6 +11,7 @@ import { ProjectSections } from "~/project-authoring/type/ProjectSections";
 import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
 
 interface AvatarPickerRequest {
+	readonly canRestoreFocusFn?: () => boolean;
 	readonly onCloseFn: () => void;
 	readonly onSelectItemFn: (uid: string) => void;
 }
@@ -33,7 +34,11 @@ vi.mock("~/authoring-form/ui/EditorResourceThumbnail", () => ({
 	EditorResourceThumbnail: () => null,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-export const mountProjectFormFn = async () => {
+export const mountProjectFormFn = async ({
+	initialAvatarIndex,
+}: {
+	readonly initialAvatarIndex?: number;
+} = {}) => {
 	let controller: useProjectFormController.Output | undefined;
 	let navigation: useProjectFormNavigation.Output | undefined;
 	let board: useProjectBoardController.Output | undefined;
@@ -61,7 +66,7 @@ export const mountProjectFormFn = async () => {
 		});
 		return (
 			<ProjectFormProvider value={controller}>
-				<ProjectImagesSection />
+				<ProjectImagesSection initialAvatarIndex={initialAvatarIndex} />
 				<BoardProbe />
 			</ProjectFormProvider>
 		);

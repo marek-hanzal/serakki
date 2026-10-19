@@ -1,97 +1,31 @@
 import { ImagePlus, X } from "lucide-react";
-import {
-	useCallback,
-	useEffect,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useSyncExternalStore,
-} from "react";
-import * as AtomRef from "effect/reactivity/AtomRef";
-import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
-
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
 import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
 import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectImagesSectionController } from "~/project-authoring/ui/useProjectImagesSectionController";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 
-type ProjectAvatarSlot = (typeof ProjectAvatarKeys)[number];
+interface ProjectImagesSectionProps extends useProjectImagesSectionController.Props {}
 
 /** Edits eight stable About image roles through one project Image picker. */
-export const ProjectImagesSection = ({
-	initialAvatarIndex,
-}: {
-	readonly initialAvatarIndex?: number;
-}) => {
+export const ProjectImagesSection = (props: ProjectImagesSectionProps) => {
 	const translator = useTranslator();
-	const { form, project, canEditFn } = useProjectFormSession();
-	const search = useEditorProjectSearch();
-	const searchFn = useCallback(
-		(query: string) => search.searchResourcesFn("image", query).map(({ uid }) => uid),
-		[
-			search,
-		],
-	);
-	const owner = useMemo(
-		() => ({
-			active: false,
-			picker: AtomRef.make<
-				| {
-						readonly slot: ProjectAvatarSlot;
-				  }
-				| undefined
-			>(undefined),
-		}),
-		[
-			form,
-			project,
-			canEditFn,
-		],
-	);
-	const readPickerFn = useCallback(
-		() => owner.picker.value,
-		[
-			owner,
-		],
-	);
-	const subscribePickerFn = useCallback(
-		(notifyFn: () => void) => owner.picker.subscribe(notifyFn),
-		[
-			owner,
-		],
-	);
-	const picker = useSyncExternalStore(subscribePickerFn, readPickerFn, readPickerFn);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-	const avatarGridRef = useRef<HTMLDivElement>(null);
-	const imageResources = useMemo(
-		() => project.resources.filter((resource) => resource.type === "image"),
-		[
-			project.resources,
-		],
-	);
-	useEffect(() => {
-		if (initialAvatarIndex === undefined) return;
-		const slot = ProjectAvatarKeys[initialAvatarIndex];
-		if (slot === undefined) return;
-		avatarGridRef.current
-			?.querySelector<HTMLButtonElement>(
-				`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
-			)
-			?.focus();
-	}, [
-		initialAvatarIndex,
-	]);
+	const { form } = useProjectFormSession();
+	const {
+		avatarGridRef,
+		imageResources,
+		pickerOpen,
+		openPickerFn,
+		clearAvatarFn,
+		closePickerFn,
+		selectImageFn,
+		canRestoreFocusFn,
+		searchFn,
+	} = useProjectImagesSectionController(props);
 	return (
 		<div className="grid gap-6">
 			<EditorFormSection
@@ -136,12 +70,7 @@ export const ProjectImagesSection = ({
 											className="grid min-h-36 min-w-0 place-items-center gap-2 rounded-lg border border-control-border bg-canvas/50 p-2 text-foreground hover:border-accent"
 											data-ui="EditorProjectAvatarSelect"
 											data-avatar-slot={slot}
-											onClick={() => {
-												if (owner.active && canEditFn())
-													owner.picker.set({
-														slot,
-													});
-											}}
+											onClick={() => openPickerFn(slot)}
 											type="button"
 										>
 											{field.state.value === "" ? (
@@ -166,10 +95,7 @@ export const ProjectImagesSection = ({
 												className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-raised hover:text-foreground"
 												data-ui="EditorProjectAvatarClear"
 												data-avatar-slot={slot}
-												onClick={() => {
-													if (owner.active && canEditFn())
-														field.handleChange("");
-												}}
+												onClick={() => clearAvatarFn(slot)}
 												type="button"
 											>
 												<X className="size-3" />
@@ -183,26 +109,14 @@ export const ProjectImagesSection = ({
 					</div>
 				</EditorFormCard>
 			</EditorFormSection>
-			{picker === undefined ? null : (
+			{pickerOpen ? (
 				<ItemSpotlight
 					dataUi="EditorProjectAvatarPicker"
 					emptyMessage={translator.textFn("No images match this search.")}
-					onCloseFn={() => {
-						if (owner.active && canEditFn() && owner.picker.value === picker)
-							owner.picker.set(undefined);
-					}}
+					canRestoreFocusFn={canRestoreFocusFn}
+					onCloseFn={closePickerFn}
 					searchFn={searchFn}
-					onSelectItemFn={(resourceUid) => {
-						if (
-							!owner.active ||
-							!canEditFn() ||
-							owner.picker.value !== picker ||
-							!imageResources.some((resource) => resource.uid === resourceUid)
-						)
-							return;
-						form.setFieldValue(`avatars.${picker.slot}`, resourceUid);
-						owner.picker.set(undefined);
-					}}
+					onSelectItemFn={selectImageFn}
 					options={imageResources.map((resource) => ({
 						artwork: (
 							<EditorResourceThumbnail
@@ -221,7 +135,7 @@ export const ProjectImagesSection = ({
 					placement="viewport"
 					placeholder={translator.textFn("Search images...")}
 				/>
-			)}
+			) : null}
 		</div>
 	);
 };

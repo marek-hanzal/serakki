@@ -10,6 +10,42 @@ Object.assign(globalThis, {
 	IS_REACT_ACT_ENVIRONMENT: true,
 });
 
+it("keeps a backdrop pointer's native focus from overriding the restored opener", async () => {
+	const opener = document.createElement("button");
+	const container = document.createElement("div");
+	document.body.append(opener, container);
+	const root = createRoot(container);
+	opener.focus();
+	try {
+		await act(async () =>
+			root.render(
+				<ItemSpotlight
+					dataUi="FocusSpotlight"
+					emptyMessage="No results"
+					onCloseFn={() => root.render(null)}
+					onSelectItemFn={() => undefined}
+					options={[]}
+					placement="viewport"
+				/>,
+			),
+		);
+		expect(document.activeElement).toBe(container.querySelector("input"));
+		const backdrop = container.querySelector('[data-ui="FocusSpotlightBackdrop"]');
+		if (backdrop === null) throw new Error("Missing Spotlight backdrop.");
+		const pointer = new Event("pointerdown", {
+			bubbles: true,
+			cancelable: true,
+		});
+		await act(async () => backdrop.dispatchEvent(pointer));
+		expect(document.activeElement).toBe(opener);
+		expect(pointer.defaultPrevented).toBe(true);
+	} finally {
+		await act(async () => root.unmount());
+		container.remove();
+		opener.remove();
+	}
+});
+
 it("restricts shared catalog ranking to current permitted identities before the result limit", async () => {
 	const container = document.createElement("div");
 	document.body.append(container);
