@@ -21,6 +21,11 @@ const state = vi.hoisted(() => {
 	};
 });
 
+// Routed help has its own real-Router lifecycle proof; this fixture owns the preview URL.
+vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
+	EditorPageHelp: () => null,
+}));
+
 vi.mock("~/resource-authoring/ui/useEditorVisualEditController", () => ({
 	useEditorVisualEditController: () => ({
 		currentUrl: "blob:canonical",

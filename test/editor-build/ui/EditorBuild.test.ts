@@ -78,6 +78,11 @@ type MockButtonLinkProps = AnchorHTMLAttributes<HTMLAnchorElement> & {
 	readonly from?: string;
 };
 
+// Routed help has its own real-Router lifecycle proof; this fixture owns the domain state.
+vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
+	EditorPageHelp: () => null,
+}));
+
 vi.mock("effect/reactivity/Atom", async (importOriginal) => {
 	const original = await importOriginal<typeof import("effect/reactivity/Atom")>();
 	const familyKinds = [

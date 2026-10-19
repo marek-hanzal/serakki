@@ -14,6 +14,11 @@ import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
 
+// Routed help has its own real-Router lifecycle proof; this fixture owns the domain state.
+vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
+	EditorPageHelp: () => null,
+}));
+
 vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	const { editorNotesTestProject } = await import(
 		"~test/project-note/support/EditorNotesFixture"

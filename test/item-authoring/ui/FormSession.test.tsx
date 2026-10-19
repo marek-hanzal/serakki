@@ -91,6 +91,11 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 		createElement("span", null, children),
 }));
 
+// Routed help has its own real-Router lifecycle proof; this fixture owns the authoring draft.
+vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
+	EditorPageHelp: () => null,
+}));
+
 const state = vi.hoisted(() => {
 	let canonical: Pick<ProjectPayloadSchema.Type, "config"> | undefined;
 	let persisted: unknown;

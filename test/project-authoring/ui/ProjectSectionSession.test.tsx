@@ -16,6 +16,11 @@ type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
 };
 
+// Routed help has its own real-Router lifecycle proof; this fixture owns the domain state.
+vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
+	EditorPageHelp: () => null,
+}));
+
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
 vi.mock("~/authoring-shell/ui/EditorShell", () => ({
 	useEditorShellNavigation: () => ({

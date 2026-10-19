@@ -8,6 +8,11 @@ const state = vi.hoisted(() => ({
 	edit: vi.fn(),
 }));
 
+// Routed help has its own real-Router lifecycle proof; this fixture owns the mounted Edit action.
+vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
+	EditorPageHelp: () => null,
+}));
+
 // The mounted Edit action borrows open Shell admission; command exclusion has an actual-Shell suite.
 vi.mock("~/authoring-shell/ui/EditorShell", () => ({
 	useEditorShellNavigation: () => ({
