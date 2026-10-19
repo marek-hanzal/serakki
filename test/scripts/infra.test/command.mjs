@@ -9,24 +9,11 @@ import {
 } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { basename, delimiter, join } from "node:path";
+import { basename, join } from "node:path";
 
 const tool = basename(process.argv[1]);
 const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
-
-if (tool === "python3") {
-	const result = spawnSync("python3", args, {
-		stdio: "inherit",
-		env: {
-			...process.env,
-			PATH: process.env.PATH.split(delimiter)
-				.filter((path) => path !== join(root, "bin"))
-				.join(delimiter),
-		},
-	});
-	process.exit(result.status ?? 13);
-}
 
 if (tool === "uname") {
 	console.log(

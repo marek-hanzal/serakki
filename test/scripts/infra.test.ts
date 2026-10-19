@@ -25,6 +25,7 @@ import {
 
 const execFileFn = promisify(execFile);
 let root: string;
+let currentCommand: ReturnType<typeof execFileFn> | undefined;
 const CallSchema = z.object({
 	args: z.array(z.string()),
 	env: z.record(z.string(), z.string()),
@@ -50,6 +51,7 @@ const runFn = (command: string, args: string[] = [], env: NodeJS.ProcessEnv = {}
 			},
 		},
 	);
+	currentCommand = child;
 	child.child.stdin?.end();
 	return child;
 };
@@ -60,12 +62,15 @@ const callsFn = async () =>
 		.map((line) => CallSchema.parse(JSON.parse(line)));
 
 beforeEach(async () => {
+	currentCommand = undefined;
 	root = await mkdtemp(join(tmpdir(), "serakki-infra-"));
 	await prepareFixtureFn(root);
 	await writeFile(fixtureIdentityFn(root), "AGE-SECRET-KEY-FIXTURE\n");
 });
 
 afterEach(async () => {
+	// A timed-out test can still own a writing subprocess; join it before removing its source tree.
+	await currentCommand?.catch(() => undefined);
 	await rm(root, {
 		recursive: true,
 		force: true,
