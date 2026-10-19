@@ -1,6 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Exit, Option } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RegistrationError } from "~/registration/error/RegistrationError";
 import { completeBrowserRegistrationFx } from "~/registration/fx/completeBrowserRegistrationFx";
@@ -22,28 +22,36 @@ export const Route = createFileRoute("/my/welcome")({
 					signal: abortController.signal,
 				},
 			);
+			let rejection: RegistrationError | undefined;
 			if (Exit.isFailure(exit)) {
 				const failure = readExactCauseFailureFn(exit.cause);
 				if (Option.isSome(failure) && failure.value instanceof RegistrationError)
-					throw redirect({
-						to:
-							failure.value.reason === "session"
-								? "/login"
-								: "/register/setup-failed",
-						search: {
-							return:
-								failure.value.reason === "session" ? location.href : deps.return,
-						},
-						replace: true,
-						reloadDocument: true,
-					});
-				throw Option.isSome(failure) ? failure.value : exit.cause;
+					rejection = failure.value;
+				else throw Option.isSome(failure) ? failure.value : exit.cause;
 			}
+			if (context.cloudAuth.isRevokedFn()) {
+				// Auth already owns the document destination, including sign-out. Await route or host
+				// retirement so this completion cannot replace its handoff with another navigation.
+				const retirement = await context.rendererRuntime.runPromiseExit(Effect.never, {
+					signal: abortController.signal,
+				});
+				if (Exit.isFailure(retirement)) throw retirement.cause;
+				return;
+			}
+			if (rejection !== undefined)
+				throw redirect({
+					to: rejection.reason === "session" ? "/login" : "/register/setup-failed",
+					search: {
+						return: rejection.reason === "session" ? location.href : deps.return,
+					},
+					replace: true,
+					reloadDocument: true,
+				});
 			// A cookie change during completion cannot publish another identity into this document.
 			if (
-				context.cloudAuth.isRevokedFn() ||
-				exit.value.id !== context.cloudAuth.user.id ||
-				exit.value.email !== context.cloudAuth.user.email
+				Exit.isSuccess(exit) &&
+				(exit.value.id !== context.cloudAuth.user.id ||
+					exit.value.email !== context.cloudAuth.user.email)
 			)
 				throw redirect({
 					href: location.href,

@@ -1,81 +1,11 @@
 // @vitest-environment jsdom
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
-import { Effect, Exit, Layer, Scope } from "effect";
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import { getRouter } from "~/router";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+import { RouterProvider } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { expect, it, vi } from "vitest";
 import { HostedAuthError } from "~/authentication/error/HostedAuthError";
-
-const rpc = vi.hoisted(() => ({
-	completeFn:
-		vi.fn<
-			(input: {
-				readonly signal?: AbortSignal;
-				readonly fetch?: typeof fetch;
-			}) => Promise<unknown>
-		>(),
-}));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
-	registrationCompleteFn: rpc.completeFn,
-	registrationRequestFn: vi.fn(),
-}));
-vi.mock("~/site-playground/config/websitePlayground", () => ({
-	websitePlayground: {},
-	readWebsiteImageSourceFn: () => "",
-	readWebsiteResourceUrlFn: () => "",
-}));
-vi.mock("~/site-shell/ui/SiteShell", () => ({
-	SiteShell: () => null,
-}));
-vi.mock("~/site-home/ui/Home", () => ({
-	Home: () => null,
-}));
-vi.mock("~/registration/ui/Registration", () => ({
-	Registration: () => null,
-}));
-
-const auth: BrowserAuth = {
-	user: {
-		id: "verified-player",
-		email: "player@example.test",
-	},
-	fetchFn: vi.fn<typeof fetch>(),
-	isRevokedFn: () => false,
-	signOutFx: Effect.void,
-};
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-beforeAll(async () => Effect.runPromise(RendererRuntime.installFx(Layer.empty)));
-afterAll(async () => RendererRuntime.dispose());
-beforeEach(() => rpc.completeFn.mockReset());
-
-const createRouterFn = () => {
-	const router = getRouter();
-	router.update({
-		context: {
-			...router.options.context,
-			cloudActivationFx: Effect.succeed({
-				cloudAuth: auth,
-				rendererRuntime: RendererRuntime,
-				cloudPreferencesFx: Effect.void,
-			}),
-		},
-		history: createMemoryHistory({
-			initialEntries: [
-				"/my/welcome?return=%2Fmy%2Fserapacks",
-			],
-		}),
-		defaultPendingMs: 0,
-		defaultPendingMinMs: 0,
-	});
-	return router;
-};
-const disposeRouterFn = async (router: ReturnType<typeof createRouterFn>) => {
-	await Effect.runPromise(Scope.close(router.options.context.documentScope, Exit.void));
-	router.history.destroy();
-};
+import { auth, rpc, createRouterFn, disposeRouterFn } from "./MyWelcome.test/fixture";
 
 it("holds Welcome until exact account settlement, stays there and supports another document visit", async () => {
 	let settleFn: ((value: unknown) => void) | undefined;
