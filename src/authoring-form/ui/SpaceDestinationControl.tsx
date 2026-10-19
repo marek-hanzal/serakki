@@ -1,13 +1,20 @@
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useSpaceDestinationController } from "~/authoring-form/ui/useSpaceDestinationController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import type { ReactNode } from "react";
-import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { EditorChoiceControl, EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { match, P } from "ts-pattern";
+
+interface SpaceDestinationControlProps extends useSpaceDestinationController.Props {
+	readonly description?: ReactNode;
+	readonly error?: string;
+	readonly kindEditable?: boolean;
+	readonly trailing?: ReactNode;
+	readonly layout?: "stacked" | "columns";
+}
 
 /** Shared authored destination choice for navigation outcomes and receiver transport. */
 export const SpaceDestinationControl = ({
@@ -18,57 +25,38 @@ export const SpaceDestinationControl = ({
 	kindEditable = true,
 	trailing,
 	layout = "stacked",
-}: {
-	readonly value: SpaceDestinationSchema.Type;
-	readonly onChangeFn: (space: SpaceDestinationSchema.Type) => void;
-	readonly description?: ReactNode;
-	readonly error?: string;
-	readonly kindEditable?: boolean;
-	readonly trailing?: ReactNode;
-	readonly layout?: "stacked" | "columns";
-}) => {
+}: SpaceDestinationControlProps) => {
 	const translator = useTranslator();
-	const project = useEditorProject();
+	const { kind, templates, changeKindFn, changeTemplateFn } = useSpaceDestinationController({
+		value,
+		onChangeFn,
+	});
 	const destination = match(value)
-		.with(P.number, (space) => ({
-			kind: "exact" as const,
-			control: (
-				<EditorNumberControl
-					label={translator.textFn("Space number")}
-					description={<Mx label="Space number help" />}
-					min={0}
-					max={AuthoredSpaceSchema.maxValue ?? undefined}
-					value={space}
-					onChangeFn={onChangeFn}
-					error={error}
-					trailing={trailing}
-				/>
-			),
-		}))
-		.with("previous", () => ({
-			kind: "previous" as const,
-			control: null,
-		}))
+		.with(P.number, (space) => (
+			<EditorNumberControl
+				label={translator.textFn("Space number")}
+				description={<Mx label="Space number help" />}
+				min={0}
+				max={AuthoredSpaceSchema.maxValue ?? undefined}
+				value={space}
+				onChangeFn={onChangeFn}
+				error={error}
+				trailing={trailing}
+			/>
+		))
+		.with("previous", () => null)
 		.with(
 			{
 				type: "inventory",
 			},
-			({ templateUid }) => ({
-				kind: "inventory" as const,
-				control: (
-					<TemplateSelector
-						templates={project.config.templates ?? []}
-						value={templateUid}
-						onChangeFn={(nextTemplateUid) =>
-							onChangeFn({
-								type: "inventory",
-								templateUid: nextTemplateUid,
-							})
-						}
-						error={error}
-					/>
-				),
-			}),
+			({ templateUid }) => (
+				<TemplateSelector
+					templates={templates}
+					value={templateUid}
+					onChangeFn={changeTemplateFn}
+					error={error}
+				/>
+			),
 		)
 		.exhaustive();
 	return (
@@ -86,7 +74,7 @@ export const SpaceDestinationControl = ({
 					label={translator.textFn("Target space")}
 					description={description}
 					error={value === "previous" ? error : undefined}
-					value={destination.kind}
+					value={kind}
 					options={[
 						{
 							value: "exact",
@@ -101,26 +89,10 @@ export const SpaceDestinationControl = ({
 							label: translator.textFn("Inventory"),
 						},
 					]}
-					onChangeFn={(nextKind) => {
-						if (nextKind === "previous") {
-							onChangeFn("previous");
-							return;
-						}
-						if (nextKind === "inventory") {
-							onChangeFn({
-								type: "inventory",
-								templateUid:
-									typeof value === "object"
-										? value.templateUid
-										: (project.config.templates?.[0]?.uid ?? ""),
-							});
-							return;
-						}
-						onChangeFn(typeof value === "number" ? value : 0);
-					}}
+					onChangeFn={changeKindFn}
 				/>
 			) : null}
-			{kindEditable || destination.kind !== "previous" ? (
+			{kindEditable || kind !== "previous" ? (
 				<div
 					className={
 						kindEditable
@@ -128,7 +100,7 @@ export const SpaceDestinationControl = ({
 							: "min-w-0"
 					}
 				>
-					{destination.control}
+					{destination}
 				</div>
 			) : null}
 		</div>
