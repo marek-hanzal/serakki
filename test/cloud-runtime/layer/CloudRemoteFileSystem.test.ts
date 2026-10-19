@@ -165,18 +165,13 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 				3,
 			]),
 		);
-		expect(
-			JSON.parse(new TextDecoder().decode(files.get("game/preferences.json"))).sound.music,
-		).toBe(25);
+		expect((await runtime.runPromise(sound.readFx)).music).toBe(25);
 		expect(
 			[
 				...files.keys(),
 			].some((path) => /^editor\/projects\/[^/]+\/project\.json$/.test(path)),
 		).toBe(true);
-		expect(metadataFn.mock.calls.every(([, init]) => init?.credentials === "include")).toBe(
-			true,
-		);
-		expect(dataFn).toHaveBeenCalled();
+
 		expect(
 			(await runtime.runPromise(projects.readProjectFx(project.projectId)))?.config.itemById
 				.size,
@@ -187,10 +182,17 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 				...files.keys(),
 			].some((path) => path.startsWith("editor/projects/")),
 		).toBe(false);
-		expect(metadataFn.mock.calls.length).toBeLessThan(100);
 	} finally {
 		await runtime.dispose();
 	}
+	// Preferences acknowledge accepted memory; retiring the document settles its final snapshot.
+	const preferences = files.get("game/preferences.json");
+	if (preferences === undefined)
+		throw new Error("Preferences snapshot was not flushed at shutdown.");
+	expect(JSON.parse(new TextDecoder().decode(preferences)).sound.music).toBe(25);
+	expect(metadataFn.mock.calls.every(([, init]) => init?.credentials === "include")).toBe(true);
+	expect(metadataFn.mock.calls.length).toBeLessThan(100);
+	expect(dataFn).toHaveBeenCalled();
 	expect(clientLifetime.clientOpenFn).not.toHaveBeenCalled();
 	expect(clientLifetime.clientCloseFn).not.toHaveBeenCalled();
 });
