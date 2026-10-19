@@ -1,6 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy, useCallback } from "react";
+import { lazy, useCallback, useState } from "react";
 import { Effect } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
 
@@ -39,14 +39,20 @@ export const Route = createFileRoute("/my/mini/claim/")({
 });
 
 function ClaimPage() {
+	const router = useRouter();
+	const [visit] = useState(() => router.state.location);
 	const navigateFn = Route.useNavigate();
 	const onClaimedFn = useCallback(() => {
+		// Accepted departure retires this visit's navigation before its retained checkout unmounts.
+		if (router.state.location !== visit) return;
 		void navigateFn({
 			to: "/my/mini/claim/welcome",
 			replace: true,
 		});
 	}, [
 		navigateFn,
+		router,
+		visit,
 	]);
 	return (
 		<MyMiniClaim
