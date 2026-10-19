@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -7,6 +7,7 @@ import { requestBrowserLoginFx } from "~/authentication/fx/requestBrowserLoginFx
 import { LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 import type { LoginSearchSchema } from "~/authentication/schema/LoginSearchSchema";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
+import { useAccountRequestLifetime } from "./useAccountRequestLifetime";
 
 export function useLoginController({
 	search = {},
@@ -18,29 +19,11 @@ export function useLoginController({
 		claimFn,
 		releaseFn,
 	} = useExclusiveAction<AbortController>();
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			search.return,
-		],
-	);
-	// Retire the operation without remounting the native email draft, including during hydration.
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-			const request = readActiveFn();
-			if (request === null) return;
-			request.abort();
-			releaseFn(request);
-		};
-	}, [
-		owner,
+	const owner = useAccountRequestLifetime({
+		returnTo: search.return,
 		readActiveFn,
 		releaseFn,
-	]);
+	});
 	const [failure, setFailureFn] = useState<{
 		readonly owner: typeof owner;
 		readonly cause: Cause.Cause<HostedAuthError>;

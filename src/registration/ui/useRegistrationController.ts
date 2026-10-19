@@ -1,4 +1,4 @@
-import { useCallback, useState, type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
@@ -7,22 +7,30 @@ import { RegistrationError } from "~/registration/error/RegistrationError";
 import { requestBrowserRegistrationFx } from "~/registration/fx/requestBrowserRegistrationFx";
 import type { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
+import { useAccountRequestLifetime } from "~/authentication/ui/useAccountRequestLifetime";
 
 export function useRegistrationController({
 	search = {},
 }: useRegistrationController.Props): useRegistrationController.Output {
 	const navigateFn = useNavigate();
-	const retireRequestFn = useCallback((controller: AbortController) => controller.abort(), []);
 	const {
 		active: currentRequest,
 		readActiveFn,
 		claimFn,
 		releaseFn,
-	} = useExclusiveAction<AbortController>(retireRequestFn);
-	const [cause, setCauseFn] = useState<Cause.Cause<RegistrationError>>();
+	} = useExclusiveAction<AbortController>();
+	const owner = useAccountRequestLifetime({
+		returnTo: search.return,
+		readActiveFn,
+		releaseFn,
+	});
+	const [failure, setFailureFn] = useState<{
+		readonly owner: typeof owner;
+		readonly cause: Cause.Cause<RegistrationError>;
+	}>();
 	const submitFn = async (event: SubmitEvent<HTMLFormElement>) => {
 		event.preventDefault();
-		if (readActiveFn() !== null) return;
+		if (!owner.active || readActiveFn() !== null) return;
 		const form = new FormData(event.currentTarget);
 		const parsed = RegistrationRequestSchema.safeParse({
 			email: form.get("email"),
@@ -46,7 +54,7 @@ export function useRegistrationController({
 				signal: controller.signal,
 			},
 		);
-		if (readActiveFn() !== controller) return;
+		if (!owner.active || readActiveFn() !== controller) return;
 		if (Exit.isSuccess(exit)) {
 			await navigateFn({
 				to: "/register/check-email",
@@ -65,11 +73,15 @@ export function useRegistrationController({
 							: "/register/unavailable",
 					search,
 				});
-			else setCauseFn(exit.cause);
+			else
+				setFailureFn({
+					owner,
+					cause: exit.cause,
+				});
 		}
 		releaseFn(controller);
 	};
-	if (cause !== undefined) throw cause;
+	if (failure?.owner === owner) throw failure.cause;
 	return {
 		pending: currentRequest !== null,
 		submitFn,
