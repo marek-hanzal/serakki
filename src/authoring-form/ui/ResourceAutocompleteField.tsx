@@ -1,11 +1,7 @@
-import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { useCallback, useMemo } from "react";
-
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useResourceReferenceController } from "~/authoring-form/ui/useResourceReferenceController";
 import { useFieldContext } from "~/editor-control/ui/EditorFormContexts";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
@@ -43,11 +39,11 @@ export const ResourceAutocompleteField = ({
 	);
 };
 
-interface ResourceReferenceControlProps extends ResourceAutocompleteFieldProps {
+interface ResourceReferenceControlProps
+	extends ResourceAutocompleteFieldProps,
+		useResourceReferenceController.Props {
 	readonly showSelectedPreview?: boolean;
-	readonly value: string;
 	readonly error?: string;
-	readonly includeResourceFn?: (resource: ProjectResourceSchema.Type) => boolean;
 	readonly onBlurFn?: () => void;
 	readonly onChangeFn: (resourceUid: string) => void;
 }
@@ -66,55 +62,20 @@ export const ResourceReferenceControl = ({
 	showSelectedPreview = true,
 	resourceType,
 }: ResourceReferenceControlProps) => {
-	const project = useEditorProject();
-	const search = useEditorProjectSearch();
-	const searchFn = useCallback(
-		(query: string) =>
-			resourceType === undefined
-				? []
-				: search.searchResourcesFn(resourceType, query).map(({ uid }) => uid),
-		[
-			search,
-			resourceType,
-		],
-	);
-	const options = useMemo(
-		() =>
-			project.resources
-				.filter(
-					(resource) =>
-						(resourceType === undefined || resource.type === resourceType) &&
-						(includeResourceFn?.(resource) ?? true),
-				)
-				.map((resource) => {
-					const label = resource.title;
-					return {
-						id: resource.uid,
-						label,
-						meta: resource.uid,
-						terms: [
-							resource.uid,
-							label,
-						],
-					} satisfies EditorSearchOption;
-				}),
-		[
-			project.resources,
-			includeResourceFn,
-			resourceType,
-		],
-	);
+	const { options, searchFn, displaySelectedLabel } = useResourceReferenceController({
+		value,
+		resourceType,
+		includeResourceFn,
+	});
 	return (
 		<EditorSearchCombobox
-			displaySelectedLabel={project.resources.some(
-				(resource) => resource.uid === value && resource.title !== undefined,
-			)}
+			displaySelectedLabel={displaySelectedLabel}
 			label={label}
 			description={description}
 			emptyLabel={emptyLabel}
 			error={error}
 			options={options}
-			searchFn={resourceType === undefined ? undefined : searchFn}
+			searchFn={searchFn}
 			required={!optional}
 			value={value}
 			onBlurFn={onBlurFn}
