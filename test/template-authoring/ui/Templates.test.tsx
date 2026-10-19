@@ -101,7 +101,17 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 	LinkButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
 }));
 vi.mock("~/ui/ui/SearchInput", () => ({
-	SearchInput: () => null,
+	SearchInput: ({
+		value,
+		onValueChangeFn,
+	}: {
+		readonly value: string;
+		readonly onValueChangeFn: (value: string) => void;
+	}) =>
+		createElement("input", {
+			value,
+			onChange: (event) => onValueChangeFn(event.currentTarget.value),
+		}),
 }));
 vi.mock("~/ui/ui/Status", () => ({
 	Status: ({ title }: { title: string }) => createElement("p", null, title),
@@ -143,7 +153,7 @@ afterEach(async () => {
 	container.remove();
 });
 
-it("filters and sorts templates from canonical authored references", async () => {
+it("keeps view intent while canonical reference publication and project replacement update the displayed exact identities", async () => {
 	await act(async () => root.render(<Templates />));
 	expect(
 		[
@@ -154,20 +164,68 @@ it("filters and sorts templates from canonical authored references", async () =>
 		"Initial",
 		"Zeta",
 	]);
-
+	const initial = state.project.current;
+	const input = container.querySelector("input");
+	const setValueFn = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+	if (initial === undefined || input === null || setValueFn === undefined)
+		throw new Error("Missing current catalog or search input.");
 	await act(async () => {
 		[
 			...container.querySelectorAll("button"),
 		]
-			.find((button) => button.textContent === "Unused")!
-			.click();
+			.find((button) => button.textContent === "Unused")
+			?.click();
+		setValueFn.call(input, "Alpha");
+		input.dispatchEvent(
+			new Event("input", {
+				bubbles: true,
+			}),
+		);
 	});
-	expect(
-		[
-			...container.querySelectorAll('[data-ui="TemplateList"] li a'),
-		].map((entry) => entry.textContent?.trim()),
-	).toEqual([
-		"Alpha",
-		"Zeta",
-	]);
+	expect(container.querySelector('[data-ui="TemplateList"]')?.textContent).toContain("Alpha");
+
+	state.project.current = {
+		...initial,
+		revision: 4,
+		config: prepareGameConfigFn({
+			...editorTestConfig,
+			templates: initial.config.templates,
+			start: {
+				...editorTestConfig.start,
+				spaces: [
+					{
+						space: 0,
+						templateUid: "alpha",
+					},
+				],
+			},
+		}),
+	};
+	await act(async () => root.render(<Templates />));
+	expect(container.querySelector('[data-ui="TemplateList"]')).toBeNull();
+	expect(input.value).toBe("Alpha");
+
+	state.project.current = {
+		projectId: "second",
+		revision: 1,
+		config: prepareGameConfigFn({
+			...editorTestConfig,
+			templates: [
+				...editorTestConfig.templates!,
+				templateFn("current-alpha", "Alpha current"),
+			],
+		}),
+	};
+	await act(async () => root.render(<Templates />));
+	const current = container.querySelector<HTMLAnchorElement>('[data-ui="TemplateList"] li a');
+	expect(current?.textContent).toBe("Alpha current");
+	await act(async () => current?.click());
+	expect(state.navigate).toHaveBeenLastCalledWith({
+		to: "./templates/$templateUid/detail/$sectionId",
+		params: {
+			projectId: "second",
+			templateUid: "current-alpha",
+			sectionId: "general",
+		},
+	});
 });

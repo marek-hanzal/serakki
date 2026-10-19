@@ -1,9 +1,7 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useState } from "react";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
+import { useTemplatesController } from "~/template-authoring/ui/useTemplatesController";
 import { Plus, PanelsTopLeft, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
-import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import {
@@ -17,7 +15,6 @@ import { LinkButton } from "~/ui/ui/LinkButton";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { readItemTemplateReferencesFn } from "~/game-config-validation/fn/readItemTemplateReferencesFn";
 import { match } from "ts-pattern";
 
 const templateFilters = [
@@ -38,38 +35,21 @@ const templateFilters = [
 export const Templates = createClientOnlyFn(() => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
 	const translator = useTranslator();
 	const {
-		pendingUid: copyPendingUid,
-		error: copyError,
+		projectId,
+		query,
+		filter,
+		templates,
+		templateCount,
+		copyPendingUid,
+		copyError,
 		copyFn,
-	} = useTemplateCommands({
-		project,
-	});
-	const [query, setQueryFn] = useState("");
-	const [filter, setFilterFn] = useState<"all" | "unused">("all");
-	const allTemplates = project.config.templates ?? [];
-	const usedTemplateUids = new Set(project.config.start.spaces.map((entry) => entry.templateUid));
-	for (const item of project.config.itemById.values())
-		for (const reference of readItemTemplateReferencesFn(item))
-			usedTemplateUids.add(reference.templateUid);
-	const templates = allTemplates
-		.filter(
-			(template) =>
-				(filter === "all" || !usedTemplateUids.has(template.uid)) &&
-				`${template.title} ${template.uid}`
-					.toLocaleLowerCase()
-					.includes(query.toLocaleLowerCase()),
-		)
-		.sort(
-			(a, b) =>
-				a.title.localeCompare(b.title, undefined, {
-					sensitivity: "base",
-				}) || a.uid.localeCompare(b.uid),
-		);
+		changeQueryFn,
+		changeFilterFn,
+	} = useTemplatesController();
 	const emptyState = match({
-		hasTemplates: allTemplates.length > 0,
+		hasTemplates: templateCount > 0,
 		unusedOnly: filter === "unused" && query.trim() === "",
 	})
 		.with(
@@ -108,16 +88,16 @@ export const Templates = createClientOnlyFn(() => {
 						from={studioEntry}
 						to="./editor/items/list"
 						params={{
-							projectId: project.projectId,
+							projectId,
 						}}
 					/>
 					<SearchInput
 						value={query}
-						onValueChangeFn={setQueryFn}
+						onValueChangeFn={changeQueryFn}
 						containerClassName="min-w-64 flex-1"
 						className="h-10 min-h-10 w-full rounded-lg border border-control-border bg-[var(--ak-editor-background)] px-3 text-sm text-foreground outline-none placeholder:text-muted"
 						data-ui="TemplateSearch"
-						placeholder={`${translator.textFn("Search templates...")} (${allTemplates.length})`}
+						placeholder={`${translator.textFn("Search templates...")} (${templateCount})`}
 					/>
 					<PrimaryButtonLink
 						data-action="create template"
@@ -125,7 +105,7 @@ export const Templates = createClientOnlyFn(() => {
 						className="h-10 min-h-10 gap-2 px-3 py-2 text-sm"
 						to="./templates/new/$sectionId"
 						params={{
-							projectId: project.projectId,
+							projectId,
 							sectionId: "general",
 						}}
 					>
@@ -145,7 +125,7 @@ export const Templates = createClientOnlyFn(() => {
 				>
 					<EditorSectionShortcutNavigation
 						dataUi="TemplateFilter"
-						onChangeFn={setFilterFn}
+						onChangeFn={changeFilterFn}
 						options={templateFilters.map((option) => ({
 							...option,
 							label: translator.textFn(option.label),
@@ -174,7 +154,7 @@ export const Templates = createClientOnlyFn(() => {
 									from={studioEntry}
 									to="./templates/new/$sectionId"
 									params={{
-										projectId: project.projectId,
+										projectId,
 										sectionId: "general",
 									}}
 								>
@@ -202,7 +182,7 @@ export const Templates = createClientOnlyFn(() => {
 										className="min-h-0 w-fit max-w-full justify-start border-0 bg-transparent p-0 text-left shadow-none before:absolute before:inset-0 before:content-[''] hover:bg-transparent"
 										to="./templates/$templateUid/detail/$sectionId"
 										params={{
-											projectId: project.projectId,
+											projectId,
 											templateUid: template.uid,
 											sectionId: "general",
 										}}
