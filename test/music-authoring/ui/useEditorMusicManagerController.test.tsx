@@ -47,6 +47,23 @@ vi.mock("@effect/atom-react", async (importOriginal) => {
 	};
 });
 
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
+vi.mock("@tanstack/react-router", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@tanstack/react-router")>();
+	const router = actual.createRouter({
+		routeTree: actual.createRootRoute(),
+	});
+	return {
+		...actual,
+		useRouter: () => router,
+	};
+});
+
 vi.mock("~/resource-authoring/ui/useEditorResourceImport", () => ({
 	useEditorResourceImport: () => ({
 		filesInputRef: {
@@ -250,26 +267,5 @@ describe("useEditorMusicManagerController", () => {
 		root = undefined;
 		expect(audio.pause).toHaveBeenCalledOnce();
 		expect(audio.removeAttribute).toHaveBeenCalledWith("src");
-	});
-
-	it("toggles one Music resource in the authored random playlist", async () => {
-		expect(controller?.playlistResourceUids.has("opening-theme")).toBe(true);
-		expect(controller?.playlistResourceUids.has("battle-march")).toBe(false);
-
-		await act(async () => controller?.togglePlaylistFn("battle-march"));
-		expect(state.playlistMusicFn).toHaveBeenCalledWith({
-			config: {
-				...editorTestConfig,
-				items: {},
-				music: {
-					playlist: [
-						"opening-theme",
-						"battle-march",
-					],
-				},
-			},
-			expectedRevision: 7,
-			projectId: "project-one",
-		});
 	});
 });

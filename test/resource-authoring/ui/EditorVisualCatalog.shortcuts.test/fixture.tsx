@@ -28,6 +28,7 @@ import { createStudioProjectIdImagesRouteFn } from "~/editor-entry/ui/createStud
 import { createStudioProjectIdArtworkIndexViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkIndexViewFn";
 import { createStudioProjectIdImagesIndexViewFn } from "~/editor-entry/ui/createStudioProjectIdImagesIndexViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { readProjectDescriptorFn } from "~/project-authoring/fn/readProjectDescriptorFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
@@ -166,6 +167,21 @@ export const createFixtureFn = async ({
 			};
 		},
 	);
+	const readProjectFn = vi.fn(async (projectId: string) => {
+		const current = RendererAtomRegistry.get(EditorProjectAtom(projectId));
+		return {
+			type: "success" as const,
+			value:
+				current === undefined
+					? null
+					: serializeProjectFn({
+							...readProjectDescriptorFn(current),
+							revision: current.revision,
+							config: current.config,
+							resources: current.resources,
+						}),
+		};
+	});
 	const replaceConfigFn = vi.fn();
 	const optimizeResourcesFn = vi.fn(async () => {
 		await optimizeGateFn?.();
@@ -183,6 +199,7 @@ export const createFixtureFn = async ({
 			refreshProjectFn,
 			importResourcesFn,
 			replaceConfigFn,
+			readProjectFn,
 			optimizeResourcesFn,
 			onOptimizeResourcesProgressFn: () => () => undefined,
 			listNotesFn: async () => ({
@@ -325,6 +342,7 @@ export const createFixtureFn = async ({
 		refreshProjectFn,
 		importResourcesFn,
 		replaceConfigFn,
+		readProjectFn,
 		optimizeResourcesFn,
 		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),

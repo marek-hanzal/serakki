@@ -1,27 +1,28 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { resolvePath, useRouter } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
-import { useMemo, useState } from "react";
+import { use, useLayoutEffect, useMemo, useState } from "react";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-
-const toggleEditorMusicPlaylistAtom = RendererCommandRuntime.fn(
-	(props: saveProjectConfigFx.Props) => saveProjectConfigFx(props),
-).pipe(Atom.withLabel("EditorMusicPlaylistToggle"), Atom.setIdleTTL(0));
 
 export namespace useEditorMusicManagerController {
 	export type View = "all" | "playlist" | "unused";
 
 	export interface Output extends useEditorAudioResourceManagerController.Output {
 		readonly music: ReadonlyArray<ProjectResourceSchema.Type>;
+		readonly playlistDisabled: boolean;
 		readonly playlistError?: unknown;
 		readonly playlistPending: boolean;
 		readonly playlistResourceUids: ReadonlySet<string>;
@@ -35,11 +36,47 @@ export namespace useEditorMusicManagerController {
 /** Adds authored random-playlist selection to the shared Music audio library. */
 export const useEditorMusicManagerController = (): useEditorMusicManagerController.Output => {
 	const project = useEditorProject();
+	const registry = use(RegistryContext);
+	const router = useRouter();
+	const studioEntry = useStudioEntry();
+	const navigation = useEditorShellNavigation();
+	// A project visit owns presentation; an admitted write keeps its domain-owned settlement.
+	const commandAtom = useMemo(
+		() =>
+			RendererCommandRuntime.fn(
+				(props: saveProjectConfigFx.Props) => saveProjectConfigFx(props),
+				{
+					concurrent: false,
+				},
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			project.projectId,
+		],
+	);
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			project,
+			router,
+			studioEntry,
+			navigation.enabled,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	const audio = useEditorAudioResourceManagerController({
 		type: "music",
 	});
-	const playlistResult = useAtomValue(toggleEditorMusicPlaylistAtom);
-	const togglePlaylistCommandFn = useAtomSet(toggleEditorMusicPlaylistAtom);
+	const playlistResult = useAtomValue(commandAtom);
+	const togglePlaylistCommandFn = useAtomSet(commandAtom);
 	const [togglingPlaylistResourceUid, setTogglingPlaylistResourceUidFn] = useState<string>();
 	const [view, setViewFn] = useState<useEditorMusicManagerController.View>("all");
 	const playlistResourceUids = useMemo(
@@ -78,7 +115,32 @@ export const useEditorMusicManagerController = (): useEditorMusicManagerControll
 	const playlistError = RendererRuntime.runSync(readSettledAsyncResultErrorFx(playlistResult));
 	const playlistPending = playlistResult.waiting;
 	const togglePlaylistFn = (resourceUid: string) => {
-		if (playlistPending) return;
+		if (
+			!owner.active ||
+			!navigation.enabled ||
+			!navigation.canNavigateFn() ||
+			registry.get(commandAtom).waiting ||
+			registry.get(EditorProjectAtom(project.projectId)) !== project
+		)
+			return;
+		const routeId = resolvePath(studioEntry, "./music/", "preserve");
+		if (
+			!router
+				.matchRoutes(router.state.location)
+				.some(
+					(match) =>
+						match.routeId === routeId &&
+						"projectId" in match.params &&
+						match.params.projectId === project.projectId,
+				)
+		)
+			return;
+		if (
+			!project.resources.some(
+				(resource) => resource.type === "music" && resource.uid === resourceUid,
+			)
+		)
+			return;
 		setTogglingPlaylistResourceUidFn(resourceUid);
 		const playlist = playlistResourceUids.has(resourceUid)
 			? (project.config.music?.playlist ?? []).filter((id) => id !== resourceUid)
@@ -109,6 +171,7 @@ export const useEditorMusicManagerController = (): useEditorMusicManagerControll
 		openFilesImportFn: audio.openFilesImportFn,
 		playbackError: audio.playbackError,
 		playbackProgress: audio.playbackProgress,
+		playlistDisabled: !navigation.enabled || playlistPending,
 		playlistError,
 		playlistPending,
 		playlistResourceUids,
@@ -121,7 +184,7 @@ export const useEditorMusicManagerController = (): useEditorMusicManagerControll
 		seekPlaybackFn: audio.seekPlaybackFn,
 		togglePlaybackFn: audio.togglePlaybackFn,
 		togglePlaylistFn,
-		togglingPlaylistResourceUid,
+		togglingPlaylistResourceUid: playlistPending ? togglingPlaylistResourceUid : undefined,
 		totalResourceCount: audio.totalResourceCount,
 		type: audio.type,
 		view,
