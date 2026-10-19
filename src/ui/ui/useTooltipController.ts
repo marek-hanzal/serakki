@@ -1,0 +1,71 @@
+import {
+	autoUpdate,
+	flip,
+	offset,
+	shift,
+	useDismiss,
+	useFloating,
+	useHover,
+	useInteractions,
+	type Placement,
+	type UseInteractionsReturn,
+} from "@floating-ui/react";
+import { useState, type CSSProperties } from "react";
+
+export namespace useTooltipController {
+	export interface Props {
+		readonly placement?: Placement;
+	}
+
+	export interface Output {
+		readonly open: boolean;
+		readonly floatingStyles: CSSProperties;
+		readonly referenceRefFn: (node: Element | null) => void;
+		readonly tooltipRefFn: (node: HTMLElement | null) => void;
+		readonly getReferencePropsFn: UseInteractionsReturn["getReferenceProps"];
+		readonly getFloatingPropsFn: UseInteractionsReturn["getFloatingProps"];
+	}
+}
+
+/** Owns hover and native positioning resources for the current DOM reference. */
+export const useTooltipController = ({
+	placement = "top",
+}: useTooltipController.Props): useTooltipController.Output => {
+	const [open, setOpenFn] = useState(false);
+	const { context, floatingStyles, refs } = useFloating({
+		open,
+		onOpenChange: setOpenFn,
+		placement,
+		strategy: "fixed",
+		// The portal belongs to the viewport, not the trigger's clipped animation containers.
+		middleware: [
+			offset(8),
+			flip({
+				boundary: [],
+				padding: 8,
+			}),
+			shift({
+				boundary: [],
+				padding: 8,
+			}),
+		],
+		whileElementsMounted: autoUpdate,
+	});
+	const hover = useHover(context, {
+		move: false,
+	});
+	const dismiss = useDismiss(context);
+	const { getFloatingProps: getFloatingPropsFn, getReferenceProps: getReferencePropsFn } =
+		useInteractions([
+			hover,
+			dismiss,
+		]);
+	return {
+		open,
+		floatingStyles,
+		referenceRefFn: refs.setReference,
+		tooltipRefFn: refs.setFloating,
+		getReferencePropsFn,
+		getFloatingPropsFn,
+	};
+};
