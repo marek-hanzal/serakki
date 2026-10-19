@@ -50,6 +50,18 @@ it("preserves native credential drafts across return changes and replaces them f
 	const digitsFn = () => [
 		...element.querySelectorAll<HTMLInputElement>('input[name="otp"]'),
 	];
+	const pasteFn = async (index: number, text: string) => {
+		const event = new Event("paste", {
+			bubbles: true,
+			cancelable: true,
+		});
+		Object.defineProperty(event, "clipboardData", {
+			value: {
+				getData: () => text,
+			},
+		});
+		await act(() => digitsFn()[index]?.dispatchEvent(event));
+	};
 	const submitFn = async () => {
 		await act(() => {
 			element.querySelector("form")?.dispatchEvent(
@@ -70,7 +82,8 @@ it("preserves native credential drafts across return changes and replaces them f
 		});
 		const original = emailFn();
 		original.value = "draft@example.test";
-		for (const digit of digitsFn()) digit.value = "1";
+		await pasteFn(3, "012345");
+		const originalDigits = digitsFn();
 		await renderFn({
 			intent: "login",
 			search: {
@@ -84,12 +97,15 @@ it("preserves native credential drafts across return changes and replaces them f
 			digitsFn()
 				.map((input) => input.value)
 				.join(""),
-		).toBe("111111");
+		).toBe("012345");
+		expect(digitsFn()).toEqual(originalDigits);
+		await pasteFn(2, "102 345");
+		expect(document.activeElement).toBe(originalDigits[5]);
 		await submitFn();
 		expect(rpc.verifyFn.mock.calls[0]?.[0]?.data).toEqual({
 			intent: "login",
 			email: "draft@example.test",
-			otp: "111111",
+			otp: "102345",
 			return: "/my/serapacks",
 		});
 		expect(element.textContent).toContain("invalid or expired");
@@ -108,7 +124,10 @@ it("preserves native credential drafts across return changes and replaces them f
 				.join(""),
 		).toBe("");
 		expect(element.textContent).not.toContain("invalid or expired");
-		for (const digit of digitsFn()) digit.value = "2";
+		await pasteFn(4, "222222");
+		expect(document.activeElement).toBe(digitsFn()[5]);
+		expect(originalDigits.every((input) => !input.isConnected)).toBe(true);
+		expect(originalDigits.map((input) => input.value).join("")).toBe("102345");
 		await submitFn();
 		expect(rpc.verifyFn.mock.calls[1]?.[0]?.data).toEqual({
 			intent: "login",
@@ -131,6 +150,13 @@ it("preserves native credential drafts across return changes and replaces them f
 				.join(""),
 		).toBe("");
 		expect(element.textContent).not.toContain("invalid or expired");
+		await pasteFn(1, "654321");
+		expect(document.activeElement).toBe(digitsFn()[5]);
+		expect(
+			digitsFn()
+				.map((input) => input.value)
+				.join(""),
+		).toBe("654321");
 	} finally {
 		await act(() => root.unmount());
 		element.remove();

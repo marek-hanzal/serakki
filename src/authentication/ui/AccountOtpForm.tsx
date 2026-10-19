@@ -1,9 +1,10 @@
-import { useId, useRef } from "react";
+import { useId } from "react";
 import { Link, useHydrated } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
 import { EmailOtp } from "../constant/EmailOtp";
 import { useAccountOtpController } from "./useAccountOtpController";
+import { useAccountOtpInput } from "./useAccountOtpInput";
 
 export function AccountOtpForm(props: useAccountOtpController.Props) {
 	const id = useId();
@@ -89,21 +90,7 @@ export function AccountOtpForm(props: useAccountOtpController.Props) {
 
 /** Native inputs own the draft; FormData reads their digits only when verification is submitted. */
 function AccountOtpInput({ id, disabled }: { readonly id: string; readonly disabled: boolean }) {
-	const inputs = useRef<(HTMLInputElement | null)[]>([]);
-	const enterFn = (index: number, text: string) => {
-		const digits = text.replace(/\D/g, "").slice(0, EmailOtp.length);
-		// A complete pasted or autofilled code replaces every digit, regardless of the focused box.
-		const start = digits.length === EmailOtp.length ? 0 : index;
-		for (let offset = 0; offset < Math.max(1, digits.length); offset++) {
-			const input = inputs.current[start + offset];
-			if (input) input.value = digits[offset] ?? "";
-		}
-		if (digits.length > 0) {
-			const next = inputs.current[Math.min(start + digits.length, EmailOtp.length - 1)];
-			next?.focus();
-			next?.select();
-		}
-	};
+	const { inputRefFns, focusFn, inputFn, pasteFn, keyDownFn } = useAccountOtpInput();
 	return (
 		<div
 			className="grid grid-cols-6 gap-2"
@@ -116,9 +103,7 @@ function AccountOtpInput({ id, disabled }: { readonly id: string; readonly disab
 				(_, index) => (
 					<input
 						key={index}
-						ref={(input) => {
-							inputs.current[index] = input;
-						}}
+						ref={inputRefFns[index]}
 						className={`${accountControlClassName.email} min-w-0 px-0! text-center font-mono`}
 						id={index === 0 ? id : `${id}-${index}`}
 						name="otp"
@@ -129,34 +114,10 @@ function AccountOtpInput({ id, disabled }: { readonly id: string; readonly disab
 						maxLength={EmailOtp.length}
 						required
 						disabled={disabled}
-						onFocus={(event) => event.currentTarget.select()}
-						onInput={(event) => {
-							const input = event.nativeEvent;
-							enterFn(
-								index,
-								input instanceof InputEvent && input.data?.length === 1
-									? input.data
-									: event.currentTarget.value,
-							);
-						}}
-						onPaste={(event) => {
-							event.preventDefault();
-							enterFn(index, event.clipboardData.getData("text"));
-						}}
-						onKeyDown={(event) => {
-							if (
-								event.key === "Backspace" &&
-								!event.currentTarget.value &&
-								index > 0
-							) {
-								event.preventDefault();
-								const previous = inputs.current[index - 1];
-								if (previous) {
-									previous.value = "";
-									previous.focus();
-								}
-							}
-						}}
+						onFocus={focusFn}
+						onInput={(event) => inputFn(index, event)}
+						onPaste={(event) => pasteFn(index, event)}
+						onKeyDown={(event) => keyDownFn(index, event)}
 					/>
 				),
 			)}
