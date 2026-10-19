@@ -1,11 +1,9 @@
-import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { match, P } from "ts-pattern";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { twMerge } from "tailwind-merge";
 import { ImageOff } from "lucide-react";
-import { useState } from "react";
+import { useEditorItemThumbnailController } from "~/authoring-form/ui/useEditorItemThumbnailController";
 
 const thumbnailSizeClassName = {
 	input: "size-[var(--ak-control-min-height)]",
@@ -23,10 +21,9 @@ const missingImageSizeClassName = {
 	xl: "size-12",
 } as const;
 
-interface EditorItemThumbnailProps {
+interface EditorItemThumbnailProps extends useEditorItemThumbnailController.Props {
 	readonly className?: string;
 	readonly imageClassName?: string;
-	readonly resourceUids: ItemSchema.Type["artwork"]["default"];
 	readonly size?: keyof typeof thumbnailSizeClassName;
 }
 
@@ -105,30 +102,22 @@ export const EditorItemThumbnail = ({
 	resourceUids,
 	size = "lg",
 }: EditorItemThumbnailProps) => {
-	const backgroundUrl = useResourceUrl(resourceUids[0]);
-	const foregroundUrl = useResourceUrl(resourceUids[1]);
-	const [failedImageKey, setFailedImageKeyFn] = useState<string>();
-	const imageKey = JSON.stringify([
-		backgroundUrl === undefined ? undefined : readMediaUrlKeyFn(backgroundUrl),
-		foregroundUrl === undefined ? undefined : readMediaUrlKeyFn(foregroundUrl),
-	]);
-	const ready =
-		backgroundUrl !== undefined &&
-		(resourceUids[1] === undefined || foregroundUrl !== undefined) &&
-		failedImageKey !== imageKey;
-	if (ready) {
+	const controller = useEditorItemThumbnailController({
+		resourceUids,
+	});
+	if (controller.status === "ready") {
 		return (
 			<ItemArtwork
 				className={twMerge(
 					`${thumbnailSizeClassName[size]} overflow-hidden rounded-xl bg-canvas/70`,
 					className,
 				)}
-				compositeUrl={foregroundUrl}
+				compositeUrl={controller.foregroundUrl}
 				dataUi="EditorItemThumbnail"
 				imageClassName={imageClassName}
-				onImageErrorFn={() => setFailedImageKeyFn(imageKey)}
+				onImageErrorFn={controller.onImageErrorFn}
 				size={size}
-				sourceUrl={backgroundUrl}
+				sourceUrl={controller.backgroundUrl}
 			/>
 		);
 	}
