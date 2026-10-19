@@ -1,28 +1,13 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { LinkButtonLink } from "~/ui/ui/LinkButton";
-import { createId } from "@paralleldrive/cuid2";
-import { resolvePath, useRouter } from "@tanstack/react-router";
-import {
-	forwardRef,
-	useImperativeHandle,
-	useLayoutEffect,
-	useMemo,
-	useRef,
-	useState,
-	type ReactNode,
-} from "react";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { forwardRef, type ReactNode } from "react";
 import { ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
-import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
+import { useCreateItemLinkController } from "./useCreateItemLinkController";
 
-interface CreateItemLinkProps {
-	readonly projectId: string;
+interface CreateItemLinkProps extends useCreateItemLinkController.Props {
 	readonly children: ReactNode;
 	readonly className?: string;
 	readonly dataUi?: string;
-	readonly defaultTitle?: string;
-	readonly resourceUid?: string;
-	readonly shortcut?: string;
 	readonly variant?: "default" | "primary" | "link";
 }
 
@@ -42,68 +27,15 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 		forwardedRef,
 	) {
 		const studioEntry = useStudioEntry();
-		const router = useRouter();
-		const navigation = useEditorShellNavigation();
-		const owner = useMemo(
-			() => ({
-				active: false,
-			}),
-			[
+		const controller = useCreateItemLinkController(
+			{
 				projectId,
-				resourceUid,
 				defaultTitle,
+				resourceUid,
 				shortcut,
-				navigation.enabled,
-				router,
-				studioEntry,
-			],
-		);
-		useLayoutEffect(() => {
-			owner.active = true;
-			return () => {
-				owner.active = false;
-			};
-		}, [
-			owner,
-		]);
-		const canCreateFn = () => {
-			if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
-			const routeId = resolvePath(
-				studioEntry,
-				resourceUid === undefined ? "./editor/items/list" : "./artwork/$resourceUid/detail",
-				"preserve",
-			);
-			// Pending replacement or departure retires the source before its anchor is unmounted.
-			return router
-				.matchRoutes(router.state.location)
-				.some(
-					(match) =>
-						match.routeId === routeId &&
-						"projectId" in match.params &&
-						match.params.projectId === projectId &&
-						(resourceUid === undefined ||
-							("resourceUid" in match.params &&
-								match.params.resourceUid === resourceUid)),
-				);
-		};
-
-		const [uid] = useState(createId);
-		const linkRef = useRef<HTMLAnchorElement>(null);
-		useImperativeHandle(forwardedRef, () => linkRef.current!);
-		useSectionShortcuts({
-			enabled: navigation.enabled,
-			options:
-				shortcut === undefined
-					? []
-					: [
-							{
-								shortcut,
-							},
-						],
-			onSelectFn: () => {
-				if (canCreateFn()) linkRef.current?.click();
 			},
-		});
+			forwardedRef,
+		);
 		const Component = {
 			default: ButtonLink,
 			primary: PrimaryButtonLink,
@@ -112,16 +44,14 @@ export const CreateItemLink = forwardRef<HTMLAnchorElement, CreateItemLinkProps>
 		return (
 			<Component
 				data-action="create item"
-				disabled={!navigation.enabled}
-				onClick={(event) => {
-					if (!canCreateFn()) event.preventDefault();
-				}}
+				disabled={controller.disabled}
+				onClick={controller.onClickFn}
 				from={studioEntry}
-				ref={linkRef}
+				ref={controller.linkRef}
 				to="./editor/items/$itemUid/form/$sectionId"
 				params={{
 					projectId,
-					itemUid: uid,
+					itemUid: controller.uid,
 					sectionId: "identity",
 				}}
 				search={{
