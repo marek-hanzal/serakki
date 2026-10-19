@@ -1,57 +1,9 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-
-import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 import { BackButton } from "~/ui/ui/BackButton";
+import { useAboutController } from "~/launcher/ui/useAboutController";
 
 /** Renders project and authorship credits for the normalized About page. */
 export const About = () => {
-	const errorMessageFn = (error: unknown) =>
-		error instanceof Error ? error.message : String(error);
-	const navigateFn = useNavigate();
-	const mountedRef = useRef(false);
-	const [navigationError, setNavigationErrorFn] = useState<unknown>();
-	const { active, claimFn, releaseFn } = useExclusiveAction<"exit">();
-	const exitPending = active === "exit";
-
-	useEffect(() => {
-		mountedRef.current = true;
-		return () => {
-			mountedRef.current = false;
-		};
-	}, []);
-
-	const requestMainMenuFn = useCallback(() => {
-		if (!claimFn("exit")) return;
-		setNavigationErrorFn(undefined);
-		void (async () => {
-			try {
-				await navigateFn({
-					to: "/desktop/main-menu",
-				});
-			} catch (error) {
-				if (mountedRef.current) setNavigationErrorFn(error);
-			} finally {
-				releaseFn("exit");
-			}
-		})();
-	}, [
-		claimFn,
-		navigateFn,
-		releaseFn,
-	]);
-
-	useEffect(() => {
-		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (event.key !== "Escape") return;
-			event.preventDefault();
-			requestMainMenuFn();
-		};
-		window.addEventListener("keydown", onKeyDownFn);
-		return () => window.removeEventListener("keydown", onKeyDownFn);
-	}, [
-		requestMainMenuFn,
-	]);
+	const controller = useAboutController();
 
 	return (
 		<div
@@ -76,15 +28,18 @@ export const About = () => {
 						good enough; and with inspiration from his wife, Šárka Hanušová.
 					</p>
 				</section>
-				{navigationError === undefined ? null : (
-					<p className="text-sm text-danger">
-						Navigation failed: {errorMessageFn(navigationError)}
+				{controller.error === undefined ? null : (
+					<p
+						className="text-sm text-danger"
+						data-ui="AboutNavigationError"
+					>
+						Navigation failed: {controller.error}
 					</p>
 				)}
 				<BackButton
-					cursorIntent={exitPending ? "progress" : undefined}
-					disabled={exitPending}
-					onClick={requestMainMenuFn}
+					cursorIntent={controller.pending ? "progress" : undefined}
+					disabled={controller.pending}
+					onClick={controller.backFn}
 				/>
 			</div>
 		</div>
