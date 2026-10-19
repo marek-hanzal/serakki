@@ -2,15 +2,17 @@ import { accountControlClassName } from "~/registration/constant/AccountControlC
 import { ArrowUpRight } from "lucide-react";
 import { useId } from "react";
 import { useLoginController } from "./useLoginController";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 
 export function LoginForm(props: useLoginController.Props) {
 	const id = useId();
+	const hydrated = useHydrated();
 	const { pending, submitFn } = useLoginController(props);
 	return (
 		<form
 			className={accountControlClassName.form}
 			data-ui="LoginForm"
+			method="post"
 			onSubmit={(event) => void submitFn(event)}
 		>
 			<h2 className={accountControlClassName.heading}>
@@ -32,13 +34,13 @@ export function LoginForm(props: useLoginController.Props) {
 				placeholder="you@example.com"
 				autoComplete="email"
 				required
-				disabled={pending}
+				disabled={!hydrated || pending}
 			/>
 			<button
 				data-action="send sign-in code"
 				className={`mt-6 ${accountControlClassName.primary}`}
 				type="submit"
-				disabled={pending}
+				disabled={!hydrated || pending}
 			>
 				Send sign-in code
 				<ArrowUpRight className={accountControlClassName.actionIcon} />

@@ -2,7 +2,7 @@ import { accountControlClassName } from "~/registration/constant/AccountControlC
 import { ArrowUpRight } from "lucide-react";
 import { useId, type ReactNode } from "react";
 import { useRegistrationController } from "./useRegistrationController";
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 
 export interface RegistrationFormProps extends useRegistrationController.Props {
 	readonly title?: ReactNode;
@@ -10,11 +10,13 @@ export interface RegistrationFormProps extends useRegistrationController.Props {
 
 export function RegistrationForm(props: RegistrationFormProps) {
 	const id = useId();
+	const hydrated = useHydrated();
 	const { pending, submitFn } = useRegistrationController(props);
 	return (
 		<form
 			className={accountControlClassName.form}
 			data-ui="RegistrationForm"
+			method="post"
 			onSubmit={(event) => void submitFn(event)}
 		>
 			<h2 className={accountControlClassName.heading}>
@@ -36,14 +38,14 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				id={`${id}-email`}
 				className={accountControlClassName.email}
 				name="email"
-				defaultValue={props.search?.email}
+				defaultValue={hydrated ? props.search?.email : undefined}
 				type="email"
 				placeholder="you@example.com"
 				autoComplete="email"
 				autoCapitalize="none"
 				spellCheck={false}
 				required
-				disabled={pending}
+				disabled={!hydrated || pending}
 			/>
 			<label className="mt-6 flex cursor-pointer items-start gap-2.5 text-[17px] leading-[1.5] max-[1280px]:mt-[21px]">
 				<input
@@ -51,7 +53,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 					name="terms"
 					type="checkbox"
 					required
-					disabled={pending}
+					disabled={!hydrated || pending}
 				/>
 				<span>
 					I agree to the{" "}
@@ -89,7 +91,7 @@ export function RegistrationForm(props: RegistrationFormProps) {
 				data-action="create account"
 				className={accountControlClassName.primary}
 				type="submit"
-				disabled={pending}
+				disabled={!hydrated || pending}
 			>
 				Create my account
 				<ArrowUpRight className={accountControlClassName.actionIcon} />

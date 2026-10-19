@@ -77,11 +77,26 @@ it.each([
 		document.body.append(element);
 		const email = element.querySelector<HTMLInputElement>('input[name="email"]');
 		const terms = element.querySelector<HTMLInputElement>('input[name="terms"]');
-		if (!email || !terms) throw new Error("Missing registration draft controls.");
+		const form = element.querySelector("form");
+		const submit = element.querySelector<HTMLButtonElement>('button[type="submit"]');
+		if (!email || !terms || !form || !submit)
+			throw new Error("Missing registration draft controls.");
 		if (draft) {
 			email.value = "draft@example.test";
 			terms.checked = true;
+			const nativeSubmitFn = vi.fn((event: Event) => event.preventDefault());
+			form.addEventListener("submit", nativeSubmitFn);
+			submit.click();
+			form.removeEventListener("submit", nativeSubmitFn);
+			expect(nativeSubmitFn).not.toHaveBeenCalled();
 		}
+		expect([
+			...new FormData(form),
+		]).toEqual([]);
+		expect(form.method).toBe("post");
+		expect(email.disabled).toBe(true);
+		expect(terms.disabled).toBe(true);
+		expect(submit.disabled).toBe(true);
 		const client = createRouter({
 			routeTree,
 			history: createMemoryHistory({
@@ -112,6 +127,9 @@ it.each([
 			expect(element.querySelector('input[name="terms"]')).toBe(terms);
 			expect(email.value).toBe(draft ? "draft@example.test" : "unknown@example.test");
 			expect(terms.checked).toBe(draft);
+			expect(email.disabled).toBe(false);
+			expect(terms.disabled).toBe(false);
+			expect(submit.disabled).toBe(false);
 			const login = element.querySelector<HTMLAnchorElement>('a[href^="/login"]');
 			expect(new URL(login?.href ?? "").searchParams.get("return")).toBe("/my/serapacks");
 			expect(recoveries).toEqual([]);

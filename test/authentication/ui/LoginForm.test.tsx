@@ -219,8 +219,21 @@ it("hydrates neutral static login HTML without losing the catalog return or an e
 	element.innerHTML = renderToString(<RouterProvider router={server} />);
 	document.body.append(element);
 	const input = element.querySelector<HTMLInputElement>('input[name="email"]');
-	if (!input) throw new Error("No prerendered login input.");
+	const form = element.querySelector("form");
+	const submit = element.querySelector<HTMLButtonElement>('button[type="submit"]');
+	if (!input || !form || !submit) throw new Error("No prerendered login controls.");
 	input.value = "draft@example.test";
+	const nativeSubmitFn = vi.fn((event: Event) => event.preventDefault());
+	form.addEventListener("submit", nativeSubmitFn);
+	submit.click();
+	form.removeEventListener("submit", nativeSubmitFn);
+	expect(nativeSubmitFn).not.toHaveBeenCalled();
+	expect([
+		...new FormData(form),
+	]).toEqual([]);
+	expect(form.method).toBe("post");
+	expect(input.disabled).toBe(true);
+	expect(submit.disabled).toBe(true);
 	const client = createRouter({
 		routeTree,
 		history: createMemoryHistory({
@@ -237,6 +250,8 @@ it("hydrates neutral static login HTML without losing the catalog return or an e
 		});
 		expect(element.querySelector('input[name="email"]')).toBe(input);
 		expect(input.value).toBe("draft@example.test");
+		expect(input.disabled).toBe(false);
+		expect(submit.disabled).toBe(false);
 		const register = element.querySelector<HTMLAnchorElement>('a[href^="/register"]');
 		expect(new URL(register?.href ?? "").searchParams.get("return")).toBe("/my/serapacks");
 	} finally {
