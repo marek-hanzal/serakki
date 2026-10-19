@@ -8,15 +8,12 @@ import {
 	ArrowUp,
 	type LucideIcon,
 } from "lucide-react";
-import { type ReactNode, useCallback, useContext, useState } from "react";
-import { RegistryContext } from "@effect/atom-react";
+import { type ReactNode, useState } from "react";
 import { motion } from "motion/react";
 
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
-import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
-import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
+import { useYourGamesProjectDialogsController } from "~/game-selector/ui/useYourGamesProjectDialogsController";
 import { ProjectDeleteDialog } from "~/project-authoring/ui/ProjectDeleteDialog";
 import { YourGamesList } from "~/game-selector/ui/YourGamesList";
 import { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
@@ -31,34 +28,6 @@ import { Mx } from "~/translation/ui/Mx";
 import { Status } from "~/ui/ui/Status";
 import { Tx } from "~/translation/ui/Tx";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-
-type ProjectDialogIntent = {
-	readonly identity: object;
-	readonly previousRequest: ProjectCatalogCommandAtom.Request | undefined;
-} & (
-	| {
-			readonly type: "create";
-	  }
-	| {
-			readonly type: "delete";
-			readonly candidate: Extract<
-				ProjectCandidateSchema.Type,
-				{
-					readonly type: "valid";
-				}
-			>;
-	  }
-);
-
-// A terminal receipt closes only its submitted dialog; a later request cannot revive that intent.
-const isDialogOpenFn = (
-	intent: ProjectDialogIntent | null,
-	request: ProjectCatalogCommandAtom.Request | undefined,
-	completedIdentity: object | undefined,
-) =>
-	intent !== null &&
-	(request === intent.previousRequest ||
-		(request?.identity === intent.identity && completedIdentity !== intent.identity));
 
 type Collection = "games" | "projects";
 
@@ -172,45 +141,17 @@ export const YourGames = () => {
 	});
 	const [collection, setCollectionFn] = useState<Collection>("games");
 	const projectActions = useProjectCatalogActions();
-	const registry = useContext(RegistryContext);
-	const dialog = useExclusiveAction<ProjectDialogIntent>();
-	const dialogOpen = isDialogOpenFn(
-		dialog.active,
-		projectActions.request,
-		projectActions.completedIdentity,
-	);
-	const createOpen = dialogOpen && dialog.active?.type === "create";
-	const projectToDelete =
-		dialogOpen && dialog.active?.type === "delete" ? dialog.active.candidate : null;
-	const readExternallyBlockedFn = useCallback(() => {
-		if (projectActions.readBlockedFn()) return true;
-		const current = registry.get(ProjectCatalogCommandAtom);
-		const completedIdentity =
-			!current.result.waiting && current.result._tag === "Success"
-				? current.result.value
-				: undefined;
-		return isDialogOpenFn(dialog.readActiveFn(), current.request, completedIdentity);
-	}, [
-		projectActions.readBlockedFn,
-		registry,
-		dialog.readActiveFn,
-	]);
+	const dialogs = useYourGamesProjectDialogsController({
+		error: projectActions.error,
+		readProjectBlockedFn: projectActions.readBlockedFn,
+		createProjectFn: projectActions.createProjectFn,
+		deleteProjectFn: projectActions.deleteProjectFn,
+	});
 	const actions = useGameDirectorySelectorActions({
-		externallyBlocked: projectActions.blocked || dialogOpen,
-		readExternallyBlockedFn,
+		externallyBlocked: projectActions.blocked || dialogs.open,
+		readExternallyBlockedFn: dialogs.readBlockedFn,
 	});
 	const blocked = actions.blocked;
-	const openDialogFn = (intent: ProjectDialogIntent) => {
-		if (actions.readBlockedFn()) return;
-		const previous = dialog.readActiveFn();
-		if (previous !== null) dialog.releaseFn(previous);
-		dialog.claimFn(intent);
-	};
-	const cancelDialogFn = () => {
-		if (projectActions.readBlockedFn()) return;
-		const current = dialog.readActiveFn();
-		if (current !== null) dialog.releaseFn(current);
-	};
 	useSectionShortcuts({
 		enabled: !blocked,
 		options: [
@@ -328,11 +269,7 @@ export const YourGames = () => {
 										blocked={blocked}
 										dataUi="YourGamesProjectCreateOpen"
 										onClickFn={() =>
-											openDialogFn({
-												type: "create",
-												identity: {},
-												previousRequest: projectActions.request,
-											})
+											dialogs.openCreateFn(actions.readBlockedFn)
 										}
 									/>
 									{projectActions.importJsonDirectoryFn === undefined ? null : (
@@ -353,12 +290,7 @@ export const YourGames = () => {
 							)
 						}
 						onDeleteProjectFn={(candidate) =>
-							openDialogFn({
-								type: "delete",
-								candidate,
-								identity: {},
-								previousRequest: projectActions.request,
-							})
+							dialogs.openDeleteFn(candidate, actions.readBlockedFn)
 						}
 						onDismissInvalidProjectFn={
 							projectActions.dismissInvalidProjectFn === undefined
@@ -422,41 +354,22 @@ export const YourGames = () => {
 					</BackButton>
 				</footer>
 			</div>
-			{createOpen ? (
+			{dialogs.createDialog === null ? null : (
 				<ProjectCreateDialog
-					error={
-						projectActions.request?.identity === dialog.active?.identity
-							? projectActions.error
-							: undefined
-					}
-					pending={projectActions.active === "create"}
-					onCancelFn={cancelDialogFn}
-					onCreateFn={(projectId) => {
-						const current = dialog.readActiveFn();
-						if (current?.type === "create")
-							projectActions.createProjectFn(projectId, current.identity);
-					}}
+					error={dialogs.createDialog.error}
+					pending={dialogs.createDialog.pending}
+					onCancelFn={dialogs.createDialog.onCancelFn}
+					onCreateFn={dialogs.createDialog.onCreateFn}
 				/>
-			) : null}
-			{projectToDelete === null ? null : (
+			)}
+			{dialogs.deleteDialog === null ? null : (
 				<ProjectDeleteDialog
-					error={
-						projectActions.request?.identity === dialog.active?.identity
-							? projectActions.error
-							: undefined
-					}
-					ownership={projectToDelete.ownership}
-					pending={projectActions.active === "delete-project"}
-					project={projectToDelete.project}
-					onCancelFn={cancelDialogFn}
-					onConfirmFn={() => {
-						const current = dialog.readActiveFn();
-						if (current?.type === "delete")
-							projectActions.deleteProjectFn(
-								current.candidate.project.projectId,
-								current.identity,
-							);
-					}}
+					error={dialogs.deleteDialog.error}
+					ownership={dialogs.deleteDialog.candidate.ownership}
+					pending={dialogs.deleteDialog.pending}
+					project={dialogs.deleteDialog.candidate.project}
+					onCancelFn={dialogs.deleteDialog.onCancelFn}
+					onConfirmFn={dialogs.deleteDialog.onConfirmFn}
 				/>
 			)}
 		</LauncherPageLayout>
