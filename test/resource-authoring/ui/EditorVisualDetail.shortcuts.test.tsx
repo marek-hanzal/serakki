@@ -307,3 +307,36 @@ it.each(surfaces)(
 		expect(f.router.state.location.pathname).toBe("/outside");
 	},
 );
+
+it.each(surfaces)(
+	"retains the mounted $kind Notes draft after deletion without admitting actions or leaking another scope",
+	async (surface) => {
+		const path = pathFn(surface).replace("/overview", "/notes");
+		fixture = await createFixtureFn({
+			initialPath: path,
+		});
+		const f = fixture;
+		const draft = f.host.querySelector("textarea");
+		if (draft === null) throw new Error("Missing Notes draft.");
+		draft.value = "Unsaved Notes text";
+		const retainedFn = shortcutFn();
+		await f.removeResourceFn(surface.uid);
+		expect(f.host.querySelector("textarea")).toBe(draft);
+		expect(draft.value).toBe("Unsaved Notes text");
+		const edit = f.host.querySelector<HTMLAnchorElement>(
+			`[data-action="edit ${surface.kind.toLowerCase()} ${surface.uid}"]`,
+		);
+		if (edit === null) throw new Error("Missing retained Edit action.");
+		const navigate = vi.spyOn(f.router, "navigate");
+		await act(async () => {
+			edit.click();
+			retainedFn();
+			shortcutFn()();
+		});
+		expect(navigate).not.toHaveBeenCalled();
+		await f.navigateFn(path.replace(surface.uid, "missing-resource"));
+		expect(f.host.querySelector("textarea")).toBeNull();
+		await f.navigateFn(path);
+		expect(f.host.querySelector("textarea")).toBeNull();
+	},
+);

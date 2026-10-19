@@ -169,7 +169,8 @@ export const createFixtureFn = async ({
 				createRoute({
 					getParentRoute: () => detail,
 					path,
-					component: () => null,
+					component: () =>
+						path === "notes" ? <textarea defaultValue="Notes draft" /> : null,
 					loader: () => (path === "usage" ? usageLoaderFn?.() : undefined),
 				}),
 			),
@@ -217,6 +218,7 @@ export const createFixtureFn = async ({
 		return button;
 	};
 	return {
+		host,
 		router,
 		awaitIdleFn,
 		refreshProjectFn,
