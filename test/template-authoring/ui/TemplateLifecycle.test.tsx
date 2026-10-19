@@ -133,7 +133,13 @@ vi.mock("~/translation/ui/useTranslator", () => ({
 	}),
 }));
 vi.mock("~/board-authoring/ui/BoardGrid", () => ({
-	BoardGrid: () => null,
+	BoardGrid: ({ width, height }: { readonly width: number; readonly height: number }) => (
+		<div
+			data-ui="BoardGrid"
+			data-width={width}
+			data-height={height}
+		/>
+	),
 }));
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 	EditorHistoryBackButton: () => null,
@@ -298,7 +304,7 @@ describe("template draft settlement", () => {
 		);
 	});
 
-	it("keeps dimension changes across tabs and asks the shared owner before discarding", async () => {
+	it("keeps the board draft available across tabs with an invalid title and guards discarding", async () => {
 		await act(async () =>
 			root.render(
 				<TemplateForm
@@ -307,6 +313,7 @@ describe("template draft settlement", () => {
 				/>,
 			),
 		);
+		await act(async () => state.titleControl.onChangeFn(""));
 		await act(async () => state.changeWidth(4));
 		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
 		expect(
@@ -331,6 +338,9 @@ describe("template draft settlement", () => {
 			),
 		);
 		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
+		const board = container.querySelector('[data-ui="BoardGrid"]');
+		expect(board?.getAttribute("data-width")).toBe("4");
+		expect(board?.getAttribute("data-height")).toBe("2");
 		let leaving: Promise<void>;
 		await act(async () => {
 			leaving = state.page.discardFn();

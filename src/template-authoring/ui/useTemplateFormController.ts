@@ -11,6 +11,7 @@ import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 import type { z } from "zod";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { SizeSchema } from "~/item-location/schema/SizeSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -24,6 +25,7 @@ export namespace useTemplateFormController {
 		readonly project: ProjectPayloadSchema.Type;
 		readonly confirmation?: useEditorDraftSession.Confirmation;
 		readonly value: TemplateSchema.Type;
+		readonly dimensions?: SizeSchema.Type;
 		readonly setValueFn: Dispatch<SetStateAction<TemplateSchema.Type>>;
 		readonly touchFieldFn: (field: string) => void;
 		readonly dirty: boolean;
@@ -120,6 +122,11 @@ export const useTemplateFormController = ({
 	});
 	const renderCurrentFn = session.captureFn();
 	const validation = TemplateSchema.safeParse(value);
+	// Board editing remains available while unrelated draft fields are invalid.
+	const dimensions = SizeSchema.safeParse({
+		width: value.width,
+		height: value.height,
+	});
 	const touchFieldFn = useCallback(
 		(field: string) => {
 			if (!canActFn()) return;
@@ -318,6 +325,7 @@ export const useTemplateFormController = ({
 		project,
 		confirmation: session.confirmation,
 		value,
+		dimensions: dimensions.success ? dimensions.data : undefined,
 		setValueFn,
 		touchFieldFn,
 		dirty,

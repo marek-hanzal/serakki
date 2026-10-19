@@ -9,7 +9,6 @@ import { EditorTextControl, EditorNumberControl } from "~/editor-control/ui/Edit
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
-import { SizeSchema } from "~/item-location/schema/SizeSchema";
 
 interface TemplateFormProps extends useTemplateFormNavigation.Props {}
 
@@ -25,12 +24,18 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 		template,
 		onSavedFn,
 	});
-	const { project, value, setValueFn, touchFieldFn, dirty, saving, saveFn, error, issues } =
-		controller;
-	const dimensions = SizeSchema.safeParse({
-		width: value.width,
-		height: value.height,
-	});
+	const {
+		project,
+		value,
+		dimensions,
+		setValueFn,
+		touchFieldFn,
+		dirty,
+		saving,
+		saveFn,
+		error,
+		issues,
+	} = controller;
 	const fieldErrorFn = (name: string) => issues.find((issue) => issue.path[0] === name)?.message;
 	if (controller.missing && !controller.retainDraft)
 		return <p>{translator.textFn("Template not found.")}</p>;
@@ -143,12 +148,12 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 							{fieldErrorFn("board") === undefined ? null : (
 								<p className="text-danger">{fieldErrorFn("board")}</p>
 							)}
-							{dimensions.success ? (
+							{dimensions === undefined ? null : (
 								<BoardGrid
 									mode="edit"
 									cells={value.board}
-									width={dimensions.data.width}
-									height={dimensions.data.height}
+									width={dimensions.width}
+									height={dimensions.height}
 									onCellsChangeFn={(board) => {
 										touchFieldFn("board");
 										setValueFn({
@@ -159,7 +164,7 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 										});
 									}}
 								/>
-							) : null}
+							)}
 						</>
 					)}
 				</div>
