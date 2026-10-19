@@ -1,3 +1,4 @@
+import { useEditorAudioResourceDetailController } from "~/audio-authoring/ui/useEditorAudioResourceDetailController";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match, P } from "ts-pattern";
@@ -5,11 +6,9 @@ import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
 import { Overlay } from "~/ui/ui/Overlay";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { FileQuestion, Pencil, ShieldAlert, ShieldCheck, Trash2, X } from "lucide-react";
-import { useLayoutEffect, useMemo } from "react";
+import { useMemo } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { useEditorResourceMetadataEditController } from "~/resource-authoring/ui/useEditorResourceMetadataEditController";
@@ -19,8 +18,6 @@ import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackB
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
@@ -37,26 +34,6 @@ import { Status } from "~/ui/ui/Status";
 import { Fact, FactList } from "~/ui/ui/FactList";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
-import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
-
-interface EditorAudioResourceDetailProps {
-	readonly resourceUid: string;
-	readonly type: "music" | "sfx";
-	readonly section: "view" | "edit" | "delete";
-}
-
-const AudioDetailSections = [
-	{
-		id: "view",
-		label: "View",
-		shortcut: "v",
-	},
-	{
-		id: "delete",
-		label: "Delete",
-		shortcut: "d",
-	},
-] as const;
 
 const EditorAudioPreview = ({
 	resource,
@@ -349,83 +326,19 @@ export const EditorAudioResourceDetail = ({
 	resourceUid,
 	type,
 	section,
-}: EditorAudioResourceDetailProps) => {
+}: useEditorAudioResourceDetailController.Props) => {
 	const studioEntry = useStudioEntry();
-
-	const project = useEditorProject();
-	const resource = project.resources.find(
-		(candidate) => candidate.uid === resourceUid && candidate.type === type,
-	);
-	const retainedResource = useEditorRetainedSource(
-		`${project.projectId}:${type}:${resourceUid}`,
-		resource,
-	);
 	const translator = useTranslator();
-	const editRef = useEditorEditShortcut();
-	const to =
-		type === "music" ? "./music/$resourceUid/$sectionId" : "./sfx/$resourceUid/$sectionId";
-	const router = useRouter();
-	const navigation = useEditorShellNavigation();
-	const admitted = resource !== undefined && section !== "edit" && navigation.enabled;
-	const owner = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			project.projectId,
-			type,
+	const { projectId, resource, retainedResource, editActionRef, to, sections } =
+		useEditorAudioResourceDetailController({
 			resourceUid,
-			admitted,
-			router,
-			studioEntry,
-		],
-	);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-		};
-	}, [
-		owner,
-	]);
-	useSectionShortcuts({
-		enabled: admitted,
-		options: AudioDetailSections,
-		onSelectFn: (tab) => {
-			if (!owner.active || !admitted || !navigation.canNavigateFn()) return;
-			const routeId = resolvePath(studioEntry, to, "preserve");
-			// Edit shares this route ID; its waiting target must retire View/Delete shortcuts before mount.
-			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							match.routeId === routeId &&
-							"projectId" in match.params &&
-							match.params.projectId === project.projectId &&
-							"resourceUid" in match.params &&
-							match.params.resourceUid === resourceUid &&
-							"sectionId" in match.params &&
-							(match.params.sectionId === "view" ||
-								match.params.sectionId === "delete"),
-					)
-			)
-				return;
-			void router.navigate({
-				from: studioEntry,
-				to,
-				params: {
-					projectId: project.projectId,
-					resourceUid,
-					sectionId: tab.id,
-				},
-			});
-		},
-	});
+			type,
+			section,
+		});
 	if (retainedResource !== undefined && section === "edit")
 		return (
 			<EditorAudioResourceEdit
-				key={`${project.projectId}:${type}:${resourceUid}`}
+				key={`${projectId}:${type}:${resourceUid}`}
 				resource={retainedResource}
 				type={type}
 			/>
@@ -440,7 +353,7 @@ export const EditorAudioResourceDetail = ({
 							from={studioEntry}
 							to={type === "music" ? "./music" : "./sfx"}
 							params={{
-								projectId: project.projectId,
+								projectId,
 							}}
 						/>
 					}
@@ -457,10 +370,10 @@ export const EditorAudioResourceDetail = ({
 							<PrimaryButtonLink
 								data-action={`edit ${type} ${resourceUid}`}
 								from={studioEntry}
-								ref={editRef}
+								ref={editActionRef}
 								to={to}
 								params={{
-									projectId: project.projectId,
+									projectId,
 									resourceUid,
 									sectionId: "edit",
 								}}
@@ -478,13 +391,13 @@ export const EditorAudioResourceDetail = ({
 					<EditorSectionBar
 						actions={
 							<EditorAudioPreview
-								key={`${project.projectId}:${type}:${resource.uid}`}
+								key={`${projectId}:${type}:${resource.uid}`}
 								resource={resource}
 								type={type}
 							/>
 						}
 					>
-						{AudioDetailSections.map((tab) => (
+						{sections.map((tab) => (
 							<Tooltip
 								key={tab.id}
 								content={`${translator.textFn(tab.label)} · ${formatForDisplay({
@@ -497,7 +410,7 @@ export const EditorAudioResourceDetail = ({
 									from={studioEntry}
 									to={to}
 									params={{
-										projectId: project.projectId,
+										projectId,
 										resourceUid,
 										sectionId: tab.id,
 									}}
@@ -543,7 +456,7 @@ export const EditorAudioResourceDetail = ({
 					},
 					({ resource }) => (
 						<EditorAudioResourceDelete
-							key={`${project.projectId}:${type}:${resource.uid}`}
+							key={`${projectId}:${type}:${resource.uid}`}
 							resource={resource}
 							type={type}
 						/>
@@ -579,7 +492,7 @@ export const EditorAudioResourceDetail = ({
 												className="inline-flex items-center gap-1.5"
 												to={to}
 												params={{
-													projectId: project.projectId,
+													projectId,
 													resourceUid,
 													sectionId: "edit",
 												}}

@@ -19,6 +19,8 @@ export const useOverlayFocus = ({ onCloseFn }: { readonly onCloseFn: () => void 
 
 	const onKeyDownFn = (event: ReactKeyboardEvent<HTMLDivElement>) => {
 		event.stopPropagation();
+		// Start hydrates document itself, so native page hotkeys share this event target.
+		event.nativeEvent.stopImmediatePropagation();
 		// Keep subsequent page shortcuts inside the modal after Tab reaches either edge.
 		if (event.key === "Tab") {
 			const controls = Array.from(

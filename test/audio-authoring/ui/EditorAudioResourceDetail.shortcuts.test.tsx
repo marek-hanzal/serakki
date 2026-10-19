@@ -299,3 +299,43 @@ it.each(types)(
 		expect(f.router.state.location.pathname).toBe("/outside");
 	},
 );
+
+it.each(types)(
+	"retains a mounted %s title draft after deletion without granting save or section admission",
+	async (type) => {
+		fixture = await createFixtureFn({
+			initialPath: pathFn(type),
+		});
+		const f = fixture;
+		const retainedFn = shortcutFn();
+		await f.navigateFn(pathFn(type, `${type}-resource-a`, "edit"));
+		const draft = f.host.querySelector<HTMLInputElement>('[data-ui="EditorTextControlInput"]');
+		if (draft === null) throw new Error("Missing title draft.");
+		await act(async () => {
+			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(
+				draft,
+				"Unsaved recording name",
+			);
+			draft.dispatchEvent(
+				new Event("input", {
+					bubbles: true,
+				}),
+			);
+		});
+		await f.removeResourceFn(`${type}-resource-a`);
+		expect(f.host.querySelector('[data-ui="EditorTextControlInput"]')).toBe(draft);
+		expect(draft.value).toBe("Unsaved recording name");
+		expect(f.host.querySelector('[data-ui="EditorDraftUnavailable"]')).not.toBeNull();
+		const save = f.host.querySelector<HTMLButtonElement>('[data-action="save changes"]');
+		if (save === null) throw new Error("Missing retained Save action.");
+		expect(save.disabled).toBe(true);
+		const navigate = vi.spyOn(f.router, "navigate");
+		await act(async () => {
+			retainedFn();
+			shortcutFn()();
+			save.click();
+		});
+		expect(navigate).not.toHaveBeenCalled();
+		expect(f.router.state.location.pathname).toBe(pathFn(type, `${type}-resource-a`, "edit"));
+	},
+);
