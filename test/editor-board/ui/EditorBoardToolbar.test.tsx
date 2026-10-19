@@ -9,6 +9,7 @@ import { expect, it, vi } from "vitest";
 
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorBoardGameAtom } from "~/editor-board/atom/EditorBoardGameAtom";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
@@ -23,6 +24,30 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 }));
 vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
 	EditorPageHelp: () => null,
+}));
+
+// This scenario isolates live-Space/template wiring; real Shell admission has its own routed regression.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
+vi.mock("@tanstack/react-router", async (originalFn) => ({
+	...(await originalFn<typeof import("@tanstack/react-router")>()),
+	useRouter: () => ({
+		state: {
+			location: {},
+		},
+		matchRoutes: () => [
+			{
+				routeId: "/desktop/studio/$projectId/board",
+				params: {
+					projectId: "failed-editor-board",
+				},
+			},
+		],
+	}),
 }));
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -81,6 +106,10 @@ it("applies the viewed Space's template, follows MCP and navigation, and leaves 
 		scheduleTask,
 	});
 	registry.set(EditorBoardGameResourceOwnerAtom, owner);
+	const releaseProjectFn = registry.mount(EditorProjectAtom(project.projectId));
+	registry.set(EditorProjectAtom(project.projectId), {
+		replacement: project,
+	});
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
@@ -211,6 +240,7 @@ it("applies the viewed Space's template, follows MCP and navigation, and leaves 
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();
+		releaseProjectFn();
 		registry.dispose();
 		await Effect.runPromise(owner.shutdownFx);
 		await RendererRuntime.dispose();

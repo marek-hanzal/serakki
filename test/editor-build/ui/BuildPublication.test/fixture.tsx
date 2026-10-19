@@ -1,7 +1,19 @@
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	RouterProvider,
+	Outlet,
+} from "@tanstack/react-router";
+import { HotkeysProvider } from "@tanstack/react-hotkeys";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { RegistryContext } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { act } from "react";
+import { act, createContext, use } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
@@ -67,6 +79,13 @@ export const createFixtureFn = async (projectId: string) => {
 		type: "success" as const,
 		value: serializeProjectFn(await Effect.runPromise(repository.refreshProjectFx(projectId))),
 	}));
+	const awaitIdleFn = vi.fn(async () => {
+		await Effect.runPromise(repository.awaitIdleFx);
+		return {
+			type: "success",
+			value: undefined,
+		};
+	});
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
 		value: {
@@ -74,13 +93,7 @@ export const createFixtureFn = async (projectId: string) => {
 				readTickTimeFn: async () => 0,
 			},
 			editor: {
-				awaitIdleFn: async () => {
-					await Effect.runPromise(repository.awaitIdleFx);
-					return {
-						type: "success",
-						value: undefined,
-					};
-				},
+				awaitIdleFn,
 				readProjectFn,
 				saveBuildVersionFn,
 				buildProjectFn,
@@ -110,18 +123,79 @@ export const createFixtureFn = async (projectId: string) => {
 	const container = document.createElement("div");
 	document.body.append(container);
 	const root = createRoot(container);
-	const renderFn = (visible = true, selected: ProjectPayloadSchema.Type = project) =>
+
+	let visible = true;
+	const VisibilityContext = createContext(true);
+	const rootRoute = createRootRoute({
+		component: Outlet,
+	});
+	const editorRoute = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "/desktop/studio/$projectId",
+		component: () => (
+			<EditorShell>
+				<Outlet />
+			</EditorShell>
+		),
+	});
+	const buildRoute = createRoute({
+		getParentRoute: () => editorRoute,
+		path: "build",
+		component: () => (use(VisibilityContext) ? <Probe /> : null),
+	});
+	const otherRoute = createRoute({
+		getParentRoute: () => editorRoute,
+		path: "notes",
+		component: () => null,
+	});
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			editorRoute.addChildren([
+				buildRoute,
+				otherRoute,
+			]),
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				`/desktop/studio/${projectId}/build`,
+			],
+		}),
+		defaultPendingMs: 60000,
+	});
+	await router.load();
+	const leaveFn = vi.fn(async () => undefined);
+	const renderFn = (nextVisible = true, selected: ProjectPayloadSchema.Type = project) =>
 		act(async () => {
+			visible = nextVisible;
+			const path = `/desktop/studio/${selected.projectId}/build`;
+			if (router.state.location.pathname !== path)
+				await router.navigate({
+					href: path,
+					ignoreBlocker: true,
+				});
 			root.render(
 				<RegistryContext.Provider value={RendererAtomRegistry}>
-					<EditorProjectProvider loaded={selected}>
-						<EditorProjectReplacementBoundary>
-							{visible ? <Probe /> : null}
-						</EditorProjectReplacementBoundary>
-					</EditorProjectProvider>
+					<TranslationTestProvider>
+						<EditorProjectProvider loaded={selected}>
+							<EditorProjectReplacementBoundary>
+								<EditorHostNavigationProvider
+									value={{
+										leaveFn,
+									}}
+								>
+									<HotkeysProvider>
+										<VisibilityContext value={visible}>
+											<RouterProvider router={router} />
+										</VisibilityContext>
+									</HotkeysProvider>
+								</EditorHostNavigationProvider>
+							</EditorProjectReplacementBoundary>
+						</EditorProjectProvider>
+					</TranslationTestProvider>
 				</RegistryContext.Provider>,
 			);
 		});
+
 	await renderFn();
 	await act(async () => {
 		await vi.waitFor(() => expect(readProjectFn).toHaveBeenCalledOnce());
@@ -129,6 +203,14 @@ export const createFixtureFn = async (projectId: string) => {
 	});
 	return {
 		project,
+		router,
+		awaitIdleFn,
+		leaveFn,
+		isPendingFn: () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="EditorExit"]')?.disabled,
+		exitFn: () => container.querySelector<HTMLButtonElement>('[data-ui="EditorExit"]')?.click(),
+		refreshFn: () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="EditorProjectRefresh"]')?.click(),
 		repository,
 		createProjectFn: async (id: string) => {
 			const next = await harness.createProject(repository, id);

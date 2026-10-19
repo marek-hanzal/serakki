@@ -3,31 +3,52 @@ import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { RegistryContext } from "@effect/atom-react";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
 	createRootRoute,
 	createRoute,
 	createRouter,
+	Outlet,
 	RouterProvider,
+	useParams,
 } from "@tanstack/react-router";
-import { Deferred, Effect } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, createElement } from "react";
+import { Effect } from "effect";
+import { act, type ReactNode } from "react";
+import { ProjectSourceExport } from "~/project-authoring/ui/ProjectSourceExport";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
+import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import {
 	editorTestResources,
 	editorTestPayload,
 } from "~test/project-authoring/support/editorTestPayload";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const useFixtureProject = () => {
+	const { projectId } = useParams({
+		strict: false,
+	});
+	if (projectId === undefined) throw new Error("Missing project identity.");
+	const project = useAtomValue(EditorProjectAtom(projectId));
+	if (project === undefined) throw new Error("Missing canonical project.");
+	return project;
+};
+vi.mock("~/authoring-session/ui/useEditorProject", () => ({
+	useEditorProject: () => useFixtureProject(),
+	useEditorProjectSearch: () => useTestEditorProjectSearch(useFixtureProject()),
+}));
 
 const project: ProjectPayloadSchema.Type = {
 	projectId: "project-one",
@@ -46,15 +67,46 @@ const project: ProjectPayloadSchema.Type = {
 	resources: editorTestResources,
 };
 
-/** Keeps only Electron responses and route completion controllable; the controller and admission are real. */
-export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "success") => {
-	const commitGate = Effect.runSync(Deferred.make<void>());
-	const routeGate = Effect.runSync(Deferred.make<void>());
-	const routeStarted = Effect.runSync(Deferred.make<void>());
+/** Native writes and loading are held; the Shell, router, unsaved owner and canonical publication stay real. */
+export const mountIdentityRenameFn = async (
+	outcome: "success" | "failure" = "success",
+	{
+		formViewFn,
+		onErrorFn,
+	}: {
+		readonly formViewFn?: (projectId: string, sectionId: string) => ReactNode;
+		readonly onErrorFn?: (error: unknown) => void;
+	} = {},
+) => {
+	const commit = Promise.withResolvers<void>();
+	const route = Promise.withResolvers<void>();
+	const routeStarted = Promise.withResolvers<void>();
 	let physicalId = project.projectId;
+	const releases = [
+		"project-one",
+		"project-two",
+		"project-three",
+	].map((projectId) => {
+		const atom = EditorProjectAtom(projectId);
+		const releaseFn = RendererAtomRegistry.mount(atom);
+		RendererAtomRegistry.set(atom, {
+			replacement: {
+				...project,
+				projectId,
+				config: prepareGameConfigFn({
+					...editorTestPayload.config,
+					meta: {
+						...editorTestPayload.config.meta,
+						id: projectId,
+					},
+				}),
+			},
+		});
+		return releaseFn;
+	});
 	const replaceConfigFn = vi.fn<TestRendererApi.Api["editor"]["replaceConfigFn"]>(
 		async (request) => {
-			await Effect.runPromise(Deferred.await(commitGate));
+			await commit.promise;
 			if (outcome === "failure")
 				return {
 					type: "failure",
@@ -68,7 +120,7 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 				type: "success",
 				value: {
 					projectId: physicalId,
-					title: project.title,
+					title: GameConfigSchema.parse(request.config).meta.title,
 					version: project.version,
 					createdAtMs: 1,
 					updatedAtMs: 3,
@@ -80,47 +132,112 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 		},
 	);
 	const awaitIdleFn = vi.fn(async () => ({
-		type: "success",
+		type: "success" as const,
 		value: undefined,
 	}));
-	const originalSerakki = Object.getOwnPropertyDescriptor(window, "serakki");
-	Object.defineProperty(window, "serakki", {
-		configurable: true,
-		value: {
-			editor: {
-				replaceConfigFn,
-				awaitIdleFn,
-			},
+	const readSourceFn = (projectId: string) => {
+		const project = RendererAtomRegistry.get(EditorProjectAtom(projectId));
+		if (project === undefined) throw new Error("Missing canonical project.");
+		return project;
+	};
+	const readProjectFn = vi.fn<TestRendererApi.Api["editor"]["readProjectFn"]>(
+		async (projectId) => ({
+			type: "success",
+			value: serializeProjectFn(readSourceFn(projectId)),
+		}),
+	);
+	const refreshProjectFn = vi.fn<TestRendererApi.Api["editor"]["refreshProjectFn"]>(
+		async ({ projectId }) => ({
+			type: "success" as const,
+			value: serializeProjectFn(readSourceFn(projectId)),
+		}),
+	);
+	const exportJsonDirectoryFn = vi.fn<TestRendererApi.Api["editor"]["exportJsonDirectoryFn"]>(
+		async () => ({
+			type: "success" as const,
+			value: null,
+		}),
+	);
+	vi.stubGlobal("serakki", {
+		lifecycle: {
+			readTickTimeFn: async () => performance.now(),
+		},
+		editor: {
+			replaceConfigFn,
+			readProjectFn,
+			awaitIdleFn,
+			refreshProjectFn,
+			exportJsonDirectoryFn,
+			onProjectChangedFn: () => () => undefined,
+			listNotesFn: async () => ({
+				type: "success",
+				value: [],
+			}),
 		},
 	});
-	let controller!: useProjectIdentityRenameController.Output;
-	const Shell = () => {
-		useEditorNavigationBlocker();
-		controller = useProjectIdentityRenameController({
-			project,
-		});
-		return createElement("p", null, "Identity");
-	};
-	const rootRoute = createRootRoute();
-	const editorRoute = createRoute({
+	let controller: useProjectIdentityRenameController.Output | undefined;
+	const rootRoute = createRootRoute({
+		errorComponent: ({ error }) => {
+			onErrorFn?.(error);
+			return null;
+		},
+	});
+	const shellRoute = createRoute({
 		getParentRoute: () => rootRoute,
-		path: "/desktop/studio/$projectId/project/detail/$sectionId",
-		component: Shell,
+		path: "/desktop/studio/$projectId",
+		component: () => (
+			<EditorShell>
+				<Outlet />
+			</EditorShell>
+		),
+	});
+	const editorRoute = createRoute({
+		getParentRoute: () => shellRoute,
+		path: "project/detail/$sectionId",
+		component: () => {
+			const project = useFixtureProject();
+			controller = useProjectIdentityRenameController({
+				project,
+			});
+			return (
+				<>
+					<p>Identity</p>
+					<ProjectSourceExport projectId={project.projectId} />
+				</>
+			);
+		},
 		loader: async ({ params }) => {
 			if (params.projectId !== "project-two") return;
-			Effect.runSync(Deferred.succeed(routeStarted, undefined));
-			await Effect.runPromise(Deferred.await(routeGate));
+			routeStarted.resolve();
+			await route.promise;
+		},
+	});
+	const formRoute = createRoute({
+		getParentRoute: () => shellRoute,
+		path: "project/form/$sectionId",
+		component: () => {
+			const { projectId, sectionId } = formRoute.useParams();
+			return formViewFn?.(projectId, sectionId);
 		},
 	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
-			editorRoute,
+			shellRoute.addChildren([
+				editorRoute,
+				formRoute,
+			]),
+			createRoute({
+				getParentRoute: () => rootRoute,
+				path: "/outside",
+				component: () => null,
+			}),
 		]),
 		history: createMemoryHistory({
 			initialEntries: [
 				"/desktop/studio/project-one/project/detail/general",
 			],
 		}),
+		defaultPendingMs: 60000,
 	});
 	await router.load();
 	const host = document.createElement("div");
@@ -128,39 +245,62 @@ export const mountIdentityRenameFn = async (outcome: "success" | "failure" = "su
 	const root = createRoot(host);
 	await act(async () =>
 		root.render(
-			createElement(
-				RegistryContext.Provider,
-				{
-					value: RendererRuntime.runSync(AtomRegistry.AtomRegistry),
-				},
-				createElement(RouterProvider, {
-					router,
-				}),
-			),
+			<RegistryContext.Provider value={RendererAtomRegistry}>
+				<TranslationTestProvider>
+					<EditorHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<RouterProvider router={router} />
+					</EditorHostNavigationProvider>
+				</TranslationTestProvider>
+			</RegistryContext.Provider>,
 		),
 	);
-	await act(async () => controller.openFn());
+	const readControllerFn = () => {
+		if (controller === undefined) throw new Error("Rename did not mount.");
+		return controller;
+	};
+	await act(async () => readControllerFn().openFn());
+	const buttonFn = (dataUi: string) => {
+		const button = host.querySelector<HTMLButtonElement>(`[data-ui="${dataUi}"]`);
+		if (button === null) throw new Error(`Missing ${dataUi}.`);
+		return button;
+	};
 	return {
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
 		owner: RendererRuntime.runSync(EditorUnsavedChanges),
 		awaitIdleFn,
 		replaceConfigFn,
+		refreshProjectFn,
+		exportJsonDirectoryFn,
 		router,
-		readControllerFn: () => controller,
+		host,
+		readControllerFn,
+		exitFn: () => buttonFn("EditorExit").click(),
+		refreshFn: () => buttonFn("EditorProjectRefresh").click(),
 		readPhysicalIdFn: () => physicalId,
-		releaseCommitFn: () => Effect.runSync(Deferred.succeed(commitGate, undefined)),
-		releaseRouteFn: () => Effect.runSync(Deferred.succeed(routeGate, undefined)),
-		waitRouteFn: () => Effect.runPromise(Deferred.await(routeStarted)),
+		releaseCommitFn: () => commit.resolve(),
+		releaseRouteFn: () => route.resolve(),
+		waitRouteFn: () => routeStarted.promise,
+		replaceProjectFn: (replacement: ProjectPayloadSchema.Type) =>
+			RendererAtomRegistry.set(EditorProjectAtom(replacement.projectId), {
+				replacement,
+			}),
+		project,
 		unmountFn: async () => {
-			Effect.runSync(Deferred.succeed(commitGate, undefined));
-			Effect.runSync(Deferred.succeed(routeGate, undefined));
+			commit.resolve();
+			route.resolve();
 			await act(async () => root.unmount());
+			for (const releaseFn of releases) releaseFn();
 			host.remove();
-			if (originalSerakki === undefined) Reflect.deleteProperty(window, "serakki");
-			else Object.defineProperty(window, "serakki", originalSerakki);
+			vi.unstubAllGlobals();
 		},
 	};
 };
-
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
+beforeAll(() => {
+	Effect.runSync(RendererRuntime.installFx(TestRendererLayer));
+	RendererRuntime.runSync(Effect.void);
+});
 afterAll(() => RendererRuntime.dispose());

@@ -1,4 +1,6 @@
 import { resolvePath } from "@tanstack/react-router";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
@@ -116,6 +118,7 @@ export const useFormController = ({
 	onSavedFn,
 }: useFormController.Props) => {
 	const studioEntry = useStudioEntry();
+	const navigation = useEditorShellNavigation();
 
 	const project = useEditorProject();
 	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
@@ -133,6 +136,10 @@ export const useFormController = ({
 		"item",
 		initialItem.uid,
 	]);
+	const { canActFn } = useEditorFormNavigation({
+		projectId: project.projectId,
+		identity,
+	});
 	const [draftBaseline, setDraftBaselineFn] = useState<{
 		readonly identity: string;
 		readonly values: FormValues;
@@ -192,13 +199,15 @@ export const useFormController = ({
 		// The initiating capture must survive TanStack's awaited validation before write admission.
 		onSubmitMeta: {
 			isCurrentFn: (): boolean => false,
+			canAdmitFn: (): boolean => false,
 			notify: false,
 			succeeded: false,
 		},
 		onSubmit: async ({ formApi, value, meta: submission }) => {
-			if (missingRef.current || !submission.isCurrentFn()) return;
+			if (missingRef.current || !submission.canAdmitFn()) return;
 			const item = schema.parse(value);
 			const attempt = await session.saveWithConfirmationFn({
+				canAdmitFn: submission.canAdmitFn,
 				source: {
 					token: project.revision,
 					value: project,
@@ -232,7 +241,7 @@ export const useFormController = ({
 			submission.succeeded = true;
 			session.settleFn(session.expectedTokenRef.current);
 			formApi.reset(readFormValuesFn(saved));
-			if (submission.notify) await onSavedFn?.(saved);
+			if (submission.notify && submission.canAdmitFn()) await onSavedFn?.(saved);
 		},
 	});
 	const currentFormRef = useRef<typeof form | undefined>(undefined);
@@ -365,6 +374,7 @@ export const useFormController = ({
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
 			if (
+				(notify && !canActFn()) ||
 				currentFormRef.current !== form ||
 				missingRef.current ||
 				form.state.isSubmitting ||
@@ -374,6 +384,8 @@ export const useFormController = ({
 			const isCurrentFn = session.captureFn();
 			const submission = {
 				isCurrentFn: () => isCurrentFn() && currentFormRef.current === form,
+				canAdmitFn: () =>
+					isCurrentFn() && currentFormRef.current === form && (!notify || canActFn()),
 				notify,
 				succeeded: false,
 			};
@@ -392,12 +404,19 @@ export const useFormController = ({
 				readSectionForPathFn(issue.path, form.state.values.lines),
 				issue.path,
 			);
-			const focusInvalidFieldFn = () =>
+			const focusInvalidFieldFn = () => {
+				if (
+					!isCurrentFn() ||
+					!navigation.canNavigateFn() ||
+					currentFormRef.current !== form
+				)
+					return;
 				document
 					.querySelector<HTMLElement>(
 						"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
 					)
 					?.focus();
+			};
 			if (typeof requestAnimationFrame === "function") {
 				requestAnimationFrame(focusInvalidFieldFn);
 			} else {
@@ -408,6 +427,8 @@ export const useFormController = ({
 		[
 			form,
 			isNew,
+			canActFn,
+			navigation,
 			onInvalidSectionFn,
 			session.captureFn,
 		],

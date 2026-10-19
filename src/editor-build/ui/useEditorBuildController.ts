@@ -1,3 +1,4 @@
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
@@ -59,6 +60,10 @@ export namespace useEditorBuildController {
 export const useEditorBuildController = (): useEditorBuildController.Output => {
 	const registry = use(RegistryContext);
 	const project = useEditorProject();
+	const { canActFn } = useEditorFormNavigation({
+		projectId: project.projectId,
+		identity: "build",
+	});
 	const [storedDraft, setDraftFn] = useState<VersionDraft>();
 	// Publication retires its callbacks, while dirty intent retains its original source below.
 	const owner = useMemo(
@@ -89,9 +94,9 @@ export const useEditorBuildController = (): useEditorBuildController.Output => {
 	const changeVersionFn = (
 		updateFn: (value: VersionPartsSchema.Type) => VersionPartsSchema.Type,
 	) => {
-		if (!owner.active) return;
+		if (!owner.active || !canActFn()) return;
 		setDraftFn((current) => {
-			if (!owner.active) return current;
+			if (!owner.active || !canActFn()) return current;
 			const active = current?.projectId === project.projectId ? current : undefined;
 			const source = active?.source ?? project.version;
 			const next = updateFn(active?.version ?? project.version);
@@ -122,17 +127,27 @@ export const useEditorBuildController = (): useEditorBuildController.Output => {
 
 	return {
 		artifact: artifactController.artifact,
-		buildFn: artifactController.buildFn,
+		buildFn: () => {
+			if (canActFn()) artifactController.buildFn();
+		},
 		buildFailure: artifactController.buildFailure,
 		buildPending: artifactController.buildPending,
 		buildStatus: artifactController.buildStatus,
 		canBuild,
-		cancelInstallFn: installController.cancelInstallFn,
-		confirmInstallFn: installController.confirmInstallFn,
-		dismissValidationFn: artifactController.dismissValidationFn,
+		cancelInstallFn: () => {
+			if (canActFn()) installController.cancelInstallFn();
+		},
+		confirmInstallFn: () => {
+			if (canActFn()) installController.confirmInstallFn();
+		},
+		dismissValidationFn: () => {
+			if (canActFn()) artifactController.dismissValidationFn();
+		},
 		diagnostics: artifactController.diagnostics,
 		installAction: installController.installAction,
-		installArtifactFn: installController.installArtifactFn,
+		installArtifactFn: () => {
+			if (canActFn()) installController.installArtifactFn();
+		},
 		installAvailable: installController.installAvailable,
 		installConfirmation: installController.installConfirmation,
 		installError: installController.installError,
@@ -140,7 +155,12 @@ export const useEditorBuildController = (): useEditorBuildController.Output => {
 		installedPackageId: installController.installedPackageId,
 
 		project,
-		saveArtifactFn: saveController.saveArtifactFn,
+		saveArtifactFn:
+			saveController.saveArtifactFn === undefined
+				? undefined
+				: () => {
+						if (canActFn()) saveController.saveArtifactFn?.();
+					},
 		saveError: saveController.saveError,
 		savePending: saveController.savePending,
 		validationVisible: artifactController.validationVisible,

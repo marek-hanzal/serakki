@@ -1,8 +1,8 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { SectionId } from "~/item-authoring/type/Section";
 
@@ -22,7 +22,7 @@ export namespace useItemFormNavigation {
 			sectionId: SectionId,
 			path: ReadonlyArray<PropertyKey>,
 		) => Promise<void>;
-		readonly onSavedFn: (saved: ItemSchema.Type) => void;
+		readonly onSavedFn: (saved: ItemSchema.Type) => Promise<void>;
 		readonly discardFn: () => Promise<void>;
 	}
 }
@@ -39,102 +39,111 @@ export const useItemFormNavigation = ({
 }: useItemFormNavigation.Props): useItemFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
 
-	const navigateFn = useNavigate();
-	const unsavedChanges = useEditorUnsavedChangesOwner();
+	const router = useRouter();
+	const navigation = useEditorFormNavigation({
+		projectId,
+		identity: `item:${itemUid}:${isNew}:${sectionId}`,
+	});
 	const onInvalidSectionFn = useCallback(
 		(nextSectionId: SectionId, path: ReadonlyArray<PropertyKey>) =>
-			navigateFn({
-				from: studioEntry,
-				to: "./editor/items/$itemUid/form/$sectionId",
-				params: {
-					projectId,
-					itemUid,
-					sectionId: nextSectionId,
-				},
-				search: {
-					...(defaultTitle === undefined
-						? {}
-						: {
-								defaultTitle,
-							}),
-					...(create === undefined
-						? {}
-						: {
-								create,
-							}),
-					...(resourceUid === undefined
-						? {}
-						: {
-								resourceUid,
-							}),
-					...(nextSectionId === "merges" && typeof path[1] === "number"
-						? {
-								merge: path[1],
-							}
-						: {}),
-				},
-			}),
+			navigation.navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./editor/items/$itemUid/form/$sectionId",
+					params: {
+						projectId,
+						itemUid,
+						sectionId: nextSectionId,
+					},
+					search: {
+						...(defaultTitle === undefined
+							? {}
+							: {
+									defaultTitle,
+								}),
+						...(create === undefined
+							? {}
+							: {
+									create,
+								}),
+						...(resourceUid === undefined
+							? {}
+							: {
+									resourceUid,
+								}),
+						...(nextSectionId === "merges" && typeof path[1] === "number"
+							? {
+									merge: path[1],
+								}
+							: {}),
+					},
+				}),
+			),
 		[
 			studioEntry,
 			defaultTitle,
 			itemUid,
 			create,
-			navigateFn,
+			router,
+			navigation,
 			projectId,
 			resourceUid,
 		],
 	);
 	const onSavedFn = useCallback(
-		(saved: ItemSchema.Type) => {
-			void navigateFn({
-				from: studioEntry,
-				to: "./editor/items/$itemUid/detail/$sectionId",
-				params: {
-					projectId,
-					itemUid: saved.uid,
-					sectionId,
-				},
-				replace: true,
-			}).catch(() => undefined);
-		},
+		(saved: ItemSchema.Type) =>
+			navigation.navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./editor/items/$itemUid/detail/$sectionId",
+					params: {
+						projectId,
+						itemUid: saved.uid,
+						sectionId,
+					},
+				}),
+				true,
+			),
 		[
+			navigation,
+			router,
 			studioEntry,
-			navigateFn,
 			projectId,
 			sectionId,
 		],
 	);
 	const discardFn = useCallback(async () => {
-		if (!(await unsavedChanges.requestLeaveFn())) return;
 		if (isNew) {
-			await navigateFn({
-				from: studioEntry,
-				to: "./editor/items/list",
-				params: {
-					projectId,
-				},
-				replace: true,
-			});
+			await navigation.discardFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./editor/items/list",
+					params: {
+						projectId,
+					},
+				}),
+			);
 			return;
 		}
-		await navigateFn({
-			from: studioEntry,
-			to: "./editor/items/$itemUid/detail/$sectionId",
-			params: {
-				projectId,
-				itemUid,
-				sectionId,
-			},
-			replace: true,
-		});
+		await navigation.discardFn(
+			router.buildLocation({
+				from: studioEntry,
+				to: "./editor/items/$itemUid/detail/$sectionId",
+				params: {
+					projectId,
+					itemUid,
+					sectionId,
+				},
+			}),
+		);
 	}, [
 		studioEntry,
 		itemUid,
 		isNew,
-		navigateFn,
+		router,
+		navigation,
 		projectId,
 		sectionId,
-		unsavedChanges,
 	]);
 	return {
 		onInvalidSectionFn,

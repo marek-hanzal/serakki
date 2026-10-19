@@ -5,7 +5,9 @@ import { EditorMcp as EditorMcpCapability } from "~/authoring-mcp/service/Editor
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { resolvePath, useRouter } from "@tanstack/react-router";
-import { useLayoutEffect, useMemo } from "react";
+import { use, useLayoutEffect, useMemo } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -37,13 +39,15 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 	const translator = useTranslator();
 	const project = useEditorProject();
 	const router = useRouter();
+	const registry = use(RegistryContext);
 	const navigation = useEditorShellNavigation();
 	const owner = useMemo(
 		() => ({
 			active: false,
 		}),
 		[
-			project.projectId,
+			project,
+			section,
 			navigation.enabled,
 			router,
 			studioEntry,
@@ -86,8 +90,25 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 		},
 	});
 	const overviewController = useEditorMcpOverviewController();
+	const canExecuteFn = () =>
+		owner.active &&
+		navigation.enabled &&
+		navigation.canNavigateFn() &&
+		registry.get(EditorProjectAtom(project.projectId)) === project &&
+		router
+			.matchRoutes(router.state.location)
+			.some(
+				(match) =>
+					match.routeId === resolvePath(studioEntry, "./mcp/$sectionId", "preserve") &&
+					"projectId" in match.params &&
+					match.params.projectId === project.projectId &&
+					"sectionId" in match.params &&
+					match.params.sectionId === section,
+			);
 	const settingsController = useEditorMcpSettingsController({
-		onConfigureFn: overviewController.configureFn,
+		onConfigureFn: (configuration) => {
+			if (canExecuteFn()) overviewController.configureFn(configuration);
+		},
 		overview: overviewController.overview,
 	});
 	const overview = overviewController.overview;
@@ -97,6 +118,7 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 	const PasswordCopyIcon = passwordCopy.copied ? Check : Copy;
 	const error = settingsController.error ?? overviewController.commandError;
 	const executeFn = (commandFn: () => void) => {
+		if (!canExecuteFn()) return;
 		settingsController.clearErrorFn();
 		commandFn();
 	};

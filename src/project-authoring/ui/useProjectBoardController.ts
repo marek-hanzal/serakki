@@ -60,7 +60,7 @@ const replaceTemplateBoardFn = (
 export const useProjectBoardController = ({
 	initialSpace,
 }: useProjectBoardController.Props): useProjectBoardController.Output => {
-	const { form, validationIssues } = useProjectFormSession();
+	const { form, validationIssues, canEditFn } = useProjectFormSession();
 	const start = useStore(form.store, (state) => state.values.start);
 	const templates = useStore(form.store, (state) => state.values.templates);
 	const [selectedSpace, setSelectedSpaceFn] = useState(initialSpace ?? start.currentSpace);
@@ -75,11 +75,18 @@ export const useProjectBoardController = ({
 	}, [
 		invalidSpace,
 	]);
-	const selectSpaceFn = useCallback((space: number) => {
-		if (AuthoredSpaceSchema.safeParse(space).success) setSelectedSpaceFn(space);
-	}, []);
+	const selectSpaceFn = useCallback(
+		(space: number) => {
+			if (canEditFn() && AuthoredSpaceSchema.safeParse(space).success)
+				setSelectedSpaceFn(space);
+		},
+		[
+			canEditFn,
+		],
+	);
 	const assignTemplateFn = useCallback(
 		(uid: string) => {
+			if (!canEditFn()) return;
 			form.setFieldValue(
 				"start.spaces",
 				assignProjectSpaceTemplateFn(
@@ -91,13 +98,14 @@ export const useProjectBoardController = ({
 		},
 		[
 			form,
+			canEditFn,
 			selectedSpace,
 			start.spaces,
 		],
 	);
 	const changeCellsFn = useCallback(
 		(cells: ReadonlyArray<BoardGridCell>) => {
-			if (template !== undefined)
+			if (canEditFn() && template !== undefined)
 				form.setFieldValue(
 					"templates",
 					replaceTemplateBoardFn(templates, template.uid, cells),
@@ -105,6 +113,7 @@ export const useProjectBoardController = ({
 		},
 		[
 			form,
+			canEditFn,
 			template,
 			templates,
 		],

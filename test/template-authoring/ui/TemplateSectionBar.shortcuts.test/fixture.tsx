@@ -8,7 +8,7 @@ import {
 	RouterProvider,
 	useParams,
 } from "@tanstack/react-router";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 
@@ -71,14 +71,18 @@ export const createFixtureFn = async ({
 	initialPath,
 	sectionLoaderFn,
 	outsideLoaderFn,
+	viewFn,
+	onErrorFn,
 }: {
 	readonly initialPath: string;
 	readonly sectionLoaderFn?: () => Promise<void>;
 	readonly outsideLoaderFn?: () => Promise<void>;
+	readonly onErrorFn?: (error: unknown) => void;
+	readonly viewFn?: (destination: "detail" | "form" | "new" | "list") => ReactNode;
 }) => {
 	const project = {
 		projectId: "template-a",
-		title: "Template",
+		title: editorTestPayload.config.meta.title,
 		version: {
 			major: 1,
 			minor: 0,
@@ -143,7 +147,12 @@ export const createFixtureFn = async ({
 		},
 	});
 	const leaveFn = vi.fn(async () => undefined);
-	const rootRoute = createRootRoute();
+	const rootRoute = createRootRoute({
+		errorComponent: ({ error }) => {
+			onErrorFn?.(error);
+			return null;
+		},
+	});
 	const editor = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/studio/$projectId",
@@ -177,7 +186,7 @@ export const createFixtureFn = async ({
 			parse: (raw) => parseDetailFn(raw),
 			stringify: (params) => stringifyDetailFn(params),
 		},
-		component: () => <Surface destination="detail" />,
+		component: () => (viewFn ? viewFn("detail") : <Surface destination="detail" />),
 		loader: ({ params }) => (params.sectionId === "board" ? sectionLoaderFn?.() : undefined),
 	});
 	const form = createRoute({
@@ -187,12 +196,12 @@ export const createFixtureFn = async ({
 			parse: (raw) => parseFormFn(raw),
 			stringify: (params) => stringifyFormFn(params),
 		},
-		component: () => <Surface destination="form" />,
+		component: () => (viewFn ? viewFn("form") : <Surface destination="form" />),
 	});
 	const creation = createRoute({
 		getParentRoute: () => editor,
 		path: "templates/new",
-		component: () => <Surface destination="new" />,
+		component: () => (viewFn ? viewFn("new") : <Surface destination="new" />),
 	});
 	const sectionRoute = (parent: typeof form | typeof creation) =>
 		createRoute({
@@ -215,7 +224,7 @@ export const createFixtureFn = async ({
 				createRoute({
 					getParentRoute: () => editor,
 					path: "templates",
-					component: () => null,
+					component: () => viewFn?.("list"),
 				}),
 			]),
 			createRoute({

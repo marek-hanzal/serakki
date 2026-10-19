@@ -1,59 +1,26 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useNavigate, useRouter } from "@tanstack/react-router";
-import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useState } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
+import { Cause, Effect, Exit, Option } from "effect";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { renameProjectIdentityFx } from "~/project-authoring/fx/renameProjectIdentityFx";
-import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+import { renameProjectIdentityFx } from "~/project-authoring/fx/renameProjectIdentityFx";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-
-const renameProjectIdentityCommandAtom = Atom.family((projectId: string) =>
-	RendererCommandRuntime.fn(
-		({
-			isNavigationPendingFn,
-			onRenamedFn,
-			...props
-		}: Omit<renameProjectIdentityFx.Props, "projectId"> & {
-			readonly isNavigationPendingFn: () => boolean;
-			readonly onRenamedFn: (projectId: string) => Promise<void>;
-		}) =>
-			Effect.gen(function* () {
-				const admission = yield* ProjectWriteAdmission;
-				return yield* Effect.acquireUseRelease(
-					admission.acquireIdentityRenameFx(isNavigationPendingFn),
-					() =>
-						renameProjectIdentityFx({
-							...props,
-							projectId,
-						}).pipe(
-							Effect.tap((commit) =>
-								Effect.tryPromise({
-									try: () => onRenamedFn(commit.projectId),
-									catch: (cause) => cause,
-								}),
-							),
-							// A committed namespace must reach its route before another replacement can start.
-							Effect.uninterruptible,
-						),
-					(releaseFx) => releaseFx,
-				);
-			}),
-	).pipe(Atom.setIdleTTL(0)),
-);
 
 export namespace useProjectIdentityRenameController {
 	export interface Props {
 		readonly project: ProjectPayloadSchema.Type;
 	}
-
 	export interface Output {
 		readonly cancelFn: () => void;
 		readonly confirming: boolean;
@@ -64,75 +31,229 @@ export namespace useProjectIdentityRenameController {
 	}
 }
 
-/** Owns project-identity confirmation, persistence, and terminal route replacement. */
+/** The dialog owns admission; accepted namespace replacement owns its terminal route and release. */
 export const useProjectIdentityRenameController = ({
 	project,
 }: useProjectIdentityRenameController.Props): useProjectIdentityRenameController.Output => {
 	const studioEntry = useStudioEntry();
-
 	const navigateFn = useNavigate();
 	const router = useRouter();
+	const registry = use(RegistryContext);
+	const navigation = useEditorShellNavigation();
 	const unsavedOwner = useEditorUnsavedChangesOwner();
-	const commandAtom = renameProjectIdentityCommandAtom(project.projectId);
-	const result = useAtomValue(commandAtom);
-	const runRenameFn = useAtomSet(commandAtom, {
-		mode: "promise",
-	});
-	const [confirming, setConfirmingFn] = useState(false);
-	const cancelFn = useCallback(() => {
-		if (!result.waiting) setConfirmingFn(false);
+	const owner = useMemo(
+		() => ({
+			active: false,
+			state: AtomRef.make<{
+				readonly confirming: boolean;
+				readonly result: AsyncResult.AsyncResult<void, unknown>;
+			}>({
+				confirming: false,
+				result: AsyncResult.initial(),
+			}),
+		}),
+		[
+			project,
+			router,
+			studioEntry,
+		],
+	);
+	const admissionOwner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			owner,
+			navigation.enabled,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
 	}, [
-		result.waiting,
+		owner,
 	]);
-	const openFn = useCallback(() => {
-		if (!result.waiting) setConfirmingFn(true);
+	useLayoutEffect(() => {
+		admissionOwner.active = true;
+		return () => {
+			admissionOwner.active = false;
+		};
 	}, [
-		result.waiting,
+		admissionOwner,
+	]);
+	const readStateFn = useCallback(
+		() => owner.state.value,
+		[
+			owner,
+		],
+	);
+	const subscribeStateFn = useCallback(
+		(notifyFn: () => void) => owner.state.subscribe(notifyFn),
+		[
+			owner,
+		],
+	);
+	const state = useSyncExternalStore(subscribeStateFn, readStateFn, readStateFn);
+	const isCurrentFn = useCallback(
+		() =>
+			owner.active &&
+			registry.get(EditorProjectAtom(project.projectId)) === project &&
+			router
+				.matchRoutes(router.state.location)
+				.some(
+					(match) =>
+						match.routeId ===
+							resolvePath(studioEntry, "./project/detail/$sectionId", "preserve") &&
+						"projectId" in match.params &&
+						match.params.projectId === project.projectId &&
+						"sectionId" in match.params &&
+						match.params.sectionId === "general",
+				),
+		[
+			owner,
+			registry,
+			project,
+			router,
+			studioEntry,
+		],
+	);
+	const canAdmitFn = useCallback(
+		() =>
+			admissionOwner.active &&
+			navigation.enabled &&
+			navigation.canNavigateFn() &&
+			isCurrentFn(),
+		[
+			admissionOwner,
+			navigation,
+			isCurrentFn,
+		],
+	);
+	const openFn = useCallback(() => {
+		if (
+			!canAdmitFn() ||
+			owner.state.value !== state ||
+			state.confirming ||
+			state.result.waiting
+		)
+			return;
+		owner.state.set({
+			confirming: true,
+			result: AsyncResult.initial(),
+		});
+	}, [
+		canAdmitFn,
+		owner,
+		state,
+	]);
+	const cancelFn = useCallback(() => {
+		if (!canAdmitFn() || owner.state.value !== state || state.result.waiting) return;
+		owner.state.set({
+			confirming: false,
+			result: AsyncResult.initial(),
+		});
+	}, [
+		canAdmitFn,
+		owner,
+		state,
 	]);
 	const renameFn = useCallback(
 		async (newProjectId: string) => {
-			if (!confirming || result.waiting) return;
-			if (!(await unsavedOwner.requestLeaveFn())) return;
+			if (
+				!canAdmitFn() ||
+				owner.state.value !== state ||
+				!state.confirming ||
+				state.result.waiting
+			)
+				return;
+			const pending = {
+				confirming: true,
+				result: AsyncResult.initial<void, unknown>(true),
+			};
+			// Claim before the unsaved decision; duplicate submits cannot share the same prompt and both rename.
+			owner.state.set(pending);
 			try {
-				await runRenameFn({
-					config: serializeGameConfigFn(project.config),
-					expectedRevision: project.revision,
-					newProjectId,
-					isNavigationPendingFn: () => router.state.status === "pending",
-					onRenamedFn: (projectId) =>
-						navigateFn({
-							from: studioEntry,
-							to: "./project/detail/$sectionId",
-							params: {
-								projectId,
-								sectionId: "general",
-							},
-							ignoreBlocker: true,
-							replace: true,
-						}),
-				});
-			} catch {
-				// The settled command error remains visible in the confirmation dialog.
+				if (!(await unsavedOwner.requestLeaveFn())) return;
+				// The prompt retires ordinary callbacks, but this exact attempt may continue after its own decision.
+				if (!isCurrentFn() || owner.state.value !== pending || !navigation.canNavigateFn())
+					return;
+				const exit = await RendererRuntime.runPromiseExit(
+					Effect.gen(function* () {
+						const admission = yield* ProjectWriteAdmission;
+						return yield* Effect.acquireUseRelease(
+							admission.acquireIdentityRenameFx(
+								() => router.state.status === "pending",
+							),
+							() =>
+								renameProjectIdentityFx({
+									projectId: project.projectId,
+									config: serializeGameConfigFn(project.config),
+									expectedRevision: project.revision,
+									newProjectId,
+								}).pipe(
+									Effect.tap((commit) =>
+										Effect.tryPromise({
+											try: () =>
+												navigateFn({
+													from: studioEntry,
+													to: "./project/detail/$sectionId",
+													params: {
+														projectId: commit.projectId,
+														sectionId: "general",
+													},
+													ignoreBlocker: true,
+													replace: true,
+												}),
+											catch: (cause) => cause,
+										}),
+									),
+									// A committed namespace reaches its new route before another replacement can start.
+									Effect.uninterruptible,
+								),
+							(releaseFx) => releaseFx,
+						);
+					}).pipe(Effect.asVoid),
+				);
+				if (isCurrentFn())
+					owner.state.set({
+						confirming: true,
+						result: AsyncResult.fromExit(exit),
+					});
+				else if (
+					Exit.isFailure(exit) &&
+					!Cause.hasInterruptsOnly(exit.cause) &&
+					Option.isNone(readExactCauseFailureFn(exit.cause))
+				)
+					console.error("Retired project identity rename failed.", exit.cause);
+			} finally {
+				if (owner.state.value === pending)
+					owner.state.set({
+						confirming: state.confirming,
+						result: AsyncResult.initial(),
+					});
 			}
 		},
 		[
-			studioEntry,
-			confirming,
-			navigateFn,
-			project.config,
-			project.revision,
-			result.waiting,
-			runRenameFn,
-			router,
+			canAdmitFn,
+			owner,
+			state,
 			unsavedOwner,
+			isCurrentFn,
+			navigation,
+			project,
+			router,
+			navigateFn,
+			studioEntry,
 		],
 	);
 	return {
 		cancelFn,
-		confirming,
-		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(result)),
+		confirming: state.confirming,
+		error: RendererRuntime.runSync(readSettledAsyncResultErrorFx(state.result)),
 		openFn,
-		pending: result.waiting,
+		pending: state.result.waiting,
 		renameFn,
 	};
 };

@@ -1,5 +1,7 @@
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { type ParsedLocation, useRouter } from "@tanstack/react-router";
-import { useCallback, useLayoutEffect, useMemo } from "react";
+import { use, useCallback, useLayoutEffect, useMemo } from "react";
 
 import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 
@@ -7,21 +9,27 @@ export namespace useEditorCatalogNavigation {
 	export interface Props {
 		readonly routeId: string;
 		readonly projectId: string;
+		readonly routeParams?: Readonly<Record<string, string>>;
 	}
 
 	export interface Output {
 		readonly enabled: boolean;
+		readonly canActFn: () => boolean;
 		readonly replaceFn: (buildTargetFn: () => ParsedLocation) => void;
 	}
 }
 
-/** Owns catalog filter admission and retires obsolete replaces waiting in native history. */
+/** Owns catalog control admission and retires obsolete replaces waiting in native history. */
 export const useEditorCatalogNavigation = ({
 	routeId,
 	projectId,
+	routeParams,
 }: useEditorCatalogNavigation.Props): useEditorCatalogNavigation.Output => {
 	const router = useRouter();
 	const navigation = useEditorShellNavigation();
+	const registry = use(RegistryContext);
+	const epochAtom = EditorProjectReplacementEpochAtom(projectId);
+	const epoch = useAtomValue(epochAtom);
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -30,6 +38,8 @@ export const useEditorCatalogNavigation = ({
 		[
 			routeId,
 			projectId,
+			routeParams,
+			epoch,
 			navigation.enabled,
 			router,
 		],
@@ -43,21 +53,39 @@ export const useEditorCatalogNavigation = ({
 	}, [
 		owner,
 	]);
+	const canActFn = useCallback(
+		() =>
+			owner.active &&
+			navigation.enabled &&
+			navigation.canNavigateFn() &&
+			registry.get(epochAtom) === epoch &&
+			router
+				.matchRoutes(router.state.location)
+				.some(
+					(match) =>
+						match.routeId === routeId &&
+						"projectId" in match.params &&
+						match.params.projectId === projectId &&
+						(routeParams === undefined ||
+							Object.entries(routeParams).every(
+								([key, value]) => Reflect.get(match.params, key) === value,
+							)),
+				),
+		[
+			owner,
+			navigation,
+			registry,
+			epochAtom,
+			epoch,
+			router,
+			routeId,
+			projectId,
+			routeParams,
+		],
+	);
 	const replaceFn = useCallback(
 		(buildTargetFn: () => ParsedLocation) => {
-			if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return;
-			// A pending project replacement or departure retires the rendered catalog before cleanup.
-			if (
-				!router
-					.matchRoutes(router.state.location)
-					.some(
-						(match) =>
-							match.routeId === routeId &&
-							"projectId" in match.params &&
-							match.params.projectId === projectId,
-					)
-			)
-				return;
+			if (!canActFn()) return;
 			owner.releaseFn();
 			const origin = router.history.location;
 			// Build only after admission: an old callback may no longer have a matching source route.
@@ -68,10 +96,7 @@ export const useEditorCatalogNavigation = ({
 				enableBeforeUnload: false,
 				blockerFn: ({ nextLocation }) =>
 					nextLocation.href === target.publicHref &&
-					(!active ||
-						!owner.active ||
-						!navigation.canNavigateFn() ||
-						router.history.location !== origin),
+					(!active || !canActFn() || router.history.location !== origin),
 			});
 			const releaseFn = () => {
 				active = false;
@@ -86,15 +111,14 @@ export const useEditorCatalogNavigation = ({
 				.finally(releaseFn);
 		},
 		[
-			routeId,
-			projectId,
+			canActFn,
 			router,
-			navigation,
 			owner,
 		],
 	);
 	return {
 		enabled: navigation.enabled,
+		canActFn,
 		replaceFn,
 	};
 };

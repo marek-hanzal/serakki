@@ -1,4 +1,5 @@
 import { resolvePath } from "@tanstack/react-router";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
@@ -77,6 +78,7 @@ const createSaveProjectConfigCommandAtomFn = (projectId: string) =>
 
 export namespace useProjectFormController {
 	export interface Props {
+		readonly canActFn: () => boolean;
 		readonly onInvalidDestinationFn: (
 			destination: ProjectFormDestination,
 		) => void | Promise<void>;
@@ -88,10 +90,12 @@ export namespace useProjectFormController {
 }
 
 export const useProjectFormController = ({
+	canActFn,
 	onInvalidDestinationFn,
 	onSavedFn,
 }: useProjectFormController.Props) => {
 	const studioEntry = useStudioEntry();
+	const navigation = useEditorShellNavigation();
 
 	const translator = useTranslator();
 	const project = useEditorProject();
@@ -157,6 +161,7 @@ export const useProjectFormController = ({
 		},
 		// The initiating capture must survive TanStack's awaited validation before write admission.
 		onSubmitMeta: {
+			canAdmitFn: (): boolean => false,
 			isCurrentFn: (): boolean => false,
 			notify: false,
 			succeeded: false,
@@ -165,6 +170,7 @@ export const useProjectFormController = ({
 			if (!submission.isCurrentFn()) return;
 			const parsed = schema.parse(value);
 			const attempt = await session.saveWithConfirmationFn({
+				canAdmitFn: submission.canAdmitFn,
 				source: {
 					token: project.revision,
 					value: project,
@@ -256,8 +262,10 @@ export const useProjectFormController = ({
 	});
 	const runSaveFn = useCallback(
 		async (notify: boolean) => {
-			if (currentFormRef.current !== form || !dirty || submitting) return false;
+			if (notify && !canActFn()) return false;
+			if (currentFormRef.current !== form || !dirty || form.state.isSubmitting) return false;
 			const submission = {
+				canAdmitFn: notify ? canActFn : () => true,
 				isCurrentFn: session.captureFn(),
 				notify,
 				succeeded: false,
@@ -270,12 +278,19 @@ export const useProjectFormController = ({
 				})[0];
 				if (issue !== undefined) {
 					await onInvalidDestinationFn(readProjectFormDestinationForPathFn(issue.path));
-					const focusInvalidFieldFn = () =>
+					const focusInvalidFieldFn = () => {
+						if (
+							!submission.isCurrentFn() ||
+							currentFormRef.current !== form ||
+							!navigation.canNavigateFn()
+						)
+							return;
 						document
 							.querySelector<HTMLElement>(
 								"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], button[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
 							)
 							?.focus();
+					};
 					if (typeof requestAnimationFrame === "function") {
 						requestAnimationFrame(focusInvalidFieldFn);
 					} else {
@@ -293,12 +308,21 @@ export const useProjectFormController = ({
 		[
 			dirty,
 			form,
+			canActFn,
+			navigation.canNavigateFn,
 			onInvalidDestinationFn,
 			onSavedFn,
 			submitting,
 			session.captureFn,
 			session.settleFn,
 			session.expectedTokenRef,
+		],
+	);
+	const canEditFn = useCallback(
+		() => currentFormRef.current === form && !form.state.isSubmitting && canActFn(),
+		[
+			form,
+			canActFn,
 		],
 	);
 	const saveFn = useCallback(
@@ -348,6 +372,7 @@ export const useProjectFormController = ({
 	return useMemo(
 		() => ({
 			canonicalValues,
+			canEditFn,
 			confirmation: session.confirmation,
 			discardFn,
 			error,
@@ -360,6 +385,7 @@ export const useProjectFormController = ({
 		}),
 		[
 			canonicalValues,
+			canEditFn,
 			session.confirmation,
 			discardFn,
 			dirty,

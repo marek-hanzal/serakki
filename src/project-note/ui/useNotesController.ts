@@ -1,6 +1,7 @@
 import { resolvePath } from "@tanstack/react-router";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useState } from "react";
+import { useState, useMemo, useLayoutEffect } from "react";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
@@ -97,6 +98,10 @@ export const useNotesController = ({
 		requiredCurrentResourceUid,
 		resourceType,
 	]);
+	const { canActFn } = useEditorFormNavigation({
+		projectId: project.projectId,
+		identity,
+	});
 	const scopeUnavailable =
 		(requiredCurrentItemUid !== undefined &&
 			!project.config.itemById.has(requiredCurrentItemUid)) ||
@@ -115,6 +120,22 @@ export const useNotesController = ({
 	const editingIdentity = JSON.stringify([
 		identity,
 		selectedNoteId,
+	]);
+	const editOwner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			editingIdentity,
+		],
+	);
+	useLayoutEffect(() => {
+		editOwner.active = true;
+		return () => {
+			editOwner.active = false;
+		};
+	}, [
+		editOwner,
 	]);
 	const canonicalEditingNote = collection.notes.find((note) => note.noteId === selectedNoteId);
 	// Only pending work needs a temporal snapshot; pristine fields otherwise read the live source.
@@ -139,7 +160,7 @@ export const useNotesController = ({
 	const changeEditFn = (
 		change: Partial<Pick<NoteDraft, "content" | "itemUids" | "resourceUids">>,
 	) => {
-		if (pending || editingNote === undefined) return;
+		if (!canActFn() || !editOwner.active || pending || editingNote === undefined) return;
 		setEditDraftFn((previous) => {
 			const next = {
 				...(previous ?? {
@@ -223,19 +244,21 @@ export const useNotesController = ({
 		}
 	};
 	const startEditFn = (note: NoteSchema.Type) => {
-		if (pending) return;
+		if (!canActFn() || pending || !editOwner.active || selectedNoteId === note.noteId) return;
+		editOwner.active = false;
 		editSession.resetFn();
 		setSelectedNoteIdFn(note.noteId);
 		setEditDraftFn(undefined);
 	};
 	const cancelEditFn = () => {
-		if (pending) return;
+		if (!canActFn() || pending || !editOwner.active) return;
+		editOwner.active = false;
 		editSession.resetFn();
 		setSelectedNoteIdFn(undefined);
 		setEditDraftFn(undefined);
 	};
-	const persistEditFn = async () => {
-		if (!canSaveEdit || editingNote === undefined) return false;
+	const persistEditFn = async (canAdmitFn?: () => boolean) => {
+		if (!editOwner.active || !canSaveEdit || editingNote === undefined) return false;
 		const isCurrentFn = editSession.captureFn();
 		let pinned = false;
 		const retainEditFn = () => {
@@ -253,6 +276,7 @@ export const useNotesController = ({
 		};
 		try {
 			const attempt = await editSession.saveWithConfirmationFn({
+				canAdmitFn,
 				source: {
 					token: canonicalEditingNote?.updatedAtMs ?? editingNote.updatedAtMs,
 					value: editingNote,
@@ -365,7 +389,7 @@ export const useNotesController = ({
 		},
 	});
 	const removeFn = (note: NoteSchema.Type) => {
-		if (pending) return;
+		if (!canActFn() || pending) return;
 		void runFn({
 			action: "delete",
 			noteId: note.noteId,
@@ -373,7 +397,7 @@ export const useNotesController = ({
 		}).catch(() => undefined);
 	};
 	const unlinkFn = (note: NoteSchema.Type, itemUid: string) => {
-		if (pending || editingNote !== undefined) return;
+		if (!canActFn() || pending || editingNote !== undefined) return;
 		void runFn({
 			action: "update",
 			noteId: note.noteId,
@@ -384,7 +408,7 @@ export const useNotesController = ({
 		}).catch(() => undefined);
 	};
 	const unlinkResourceFn = (note: NoteSchema.Type, resourceUid: string) => {
-		if (pending || editingNote !== undefined) return;
+		if (!canActFn() || pending || editingNote !== undefined) return;
 		void runFn({
 			action: "update",
 			noteId: note.noteId,
@@ -395,7 +419,7 @@ export const useNotesController = ({
 		}).catch(() => undefined);
 	};
 	const retryFn = () => {
-		if (pending) return;
+		if (!canActFn() || pending) return;
 		void runFn({
 			action: "load",
 		}).catch(() => undefined);
@@ -406,7 +430,9 @@ export const useNotesController = ({
 		cancelEditFn,
 		canCreate,
 		canSaveEdit,
-		createFn: () => void persistNewFn(),
+		createFn: () => {
+			if (canActFn()) void persistNewFn();
+		},
 		editContent,
 		editItemUids,
 		editResourceUids,
@@ -438,7 +464,9 @@ export const useNotesController = ({
 		scopeUnavailable,
 		removeFn,
 		retryFn,
-		saveEditFn: () => void persistEditFn(),
+		saveEditFn: () => {
+			if (canActFn()) void persistEditFn(canActFn);
+		},
 		setEditContentFn: (content) =>
 			changeEditFn({
 				content,
@@ -451,11 +479,17 @@ export const useNotesController = ({
 			changeEditFn({
 				resourceUids,
 			}),
-		setNewResourceUidsFn,
+		setNewResourceUidsFn: (resourceUids) => {
+			if (canActFn()) setNewResourceUidsFn(resourceUids);
+		},
 		unlinkResourceFn,
-		setNewItemUidsFn,
+		setNewItemUidsFn: (itemUids) => {
+			if (canActFn()) setNewItemUidsFn(itemUids);
+		},
 		unlinkFn,
-		setNewContentFn,
+		setNewContentFn: (content) => {
+			if (canActFn()) setNewContentFn(content);
+		},
 		startEditFn,
 	};
 };

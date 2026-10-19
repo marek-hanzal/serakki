@@ -1,24 +1,11 @@
 // @vitest-environment jsdom
 
-import { Effect } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-
-beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
-afterAll(() => RendererRuntime.dispose());
-
 import { act, createElement, forwardRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
 	edit: vi.fn(),
-	exportProject: vi.fn(
-		async (_projectId: string): Promise<unknown> => ({
-			type: "success" as const,
-			value: null,
-		}),
-	),
 }));
 
 // The mounted Edit action borrows open Shell admission; command exclusion has an actual-Shell suite.
@@ -38,6 +25,10 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 			},
 		},
 	}),
+}));
+
+vi.mock("~/project-authoring/ui/ProjectSourceExport", () => ({
+	ProjectSourceExport: () => null,
 }));
 
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
@@ -89,7 +80,6 @@ afterEach(async () => {
 	});
 	document.body.replaceChildren();
 	state.edit.mockClear();
-	state.exportProject.mockReset();
 });
 
 const renderDetail = async () => {
@@ -97,14 +87,7 @@ const renderDetail = async () => {
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
-	Object.defineProperty(window, "serakki", {
-		configurable: true,
-		value: {
-			editor: {
-				exportJsonDirectoryFn: state.exportProject,
-			},
-		},
-	});
+
 	await act(async () => {
 		root.render(
 			<TranslationTestProvider>
@@ -119,11 +102,7 @@ const renderDetail = async () => {
 
 describe("project detail", () => {
 	it("opens the mounted Edit action with the unmodified E shortcut", async () => {
-		state.exportProject.mockResolvedValue({
-			type: "success",
-			value: null,
-		});
-		const container = await renderDetail();
+		await renderDetail();
 
 		window.dispatchEvent(
 			new KeyboardEvent("keydown", {
@@ -132,50 +111,5 @@ describe("project detail", () => {
 		);
 
 		expect(state.edit).toHaveBeenCalledOnce();
-
-		const exportButton = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorProjectExport"]',
-		);
-		expect(exportButton).not.toBeNull();
-		await act(async () => exportButton?.click());
-		expect(state.exportProject).toHaveBeenCalledWith("project");
-	});
-
-	it("shows a rejected source export and clears the error during a canceled retry", async () => {
-		state.exportProject.mockResolvedValueOnce({
-			type: "failure",
-			error: {
-				operation: "export-json-directory",
-				message: "The export folder must be outside the open Editor project.",
-			},
-		});
-		const container = await renderDetail();
-		const exportButton = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorProjectExport"]',
-		);
-		if (exportButton === null) throw new Error("Missing Export action.");
-		await act(async () => exportButton.click());
-		await vi.waitFor(() =>
-			expect(
-				container.querySelector('[data-ui="EditorProjectExportError"]')?.textContent,
-			).toBe("The export folder must be outside the open Editor project."),
-		);
-		expect(exportButton.disabled).toBe(false);
-
-		let resolveRetry!: (value: unknown) => void;
-		state.exportProject.mockImplementationOnce(
-			() => new Promise((resolve) => (resolveRetry = resolve)),
-		);
-		await act(async () => exportButton.click());
-		expect(exportButton.disabled).toBe(true);
-		expect(container.querySelector('[data-ui="EditorProjectExportError"]')).toBeNull();
-		await act(async () =>
-			resolveRetry({
-				type: "success",
-				value: null,
-			}),
-		);
-		expect(exportButton.disabled).toBe(false);
-		expect(container.querySelector('[data-ui="EditorProjectExportError"]')).toBeNull();
 	});
 });

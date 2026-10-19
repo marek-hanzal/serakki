@@ -3,14 +3,6 @@
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-// This fixture owns draft retention; actual-Shell shortcut admission has its own regression suite.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
-	useEditorShellNavigation: () => ({
-		enabled: false,
-		canNavigateFn: () => false,
-	}),
-}));
-
 vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 	const { EditorNotesTestCommandAtoms } = await import(
 		"~test/project-note/support/EditorNotesFixture"

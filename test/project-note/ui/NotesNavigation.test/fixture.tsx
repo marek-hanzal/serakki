@@ -44,8 +44,9 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import { EditorUnsavedChangesDialog } from "~/authoring-shell/ui/EditorUnsavedChangesDialog";
-import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
 import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
 import { StudioProjectIdNotesView as Notes } from "~/editor-entry/ui/StudioProjectIdNotesView";
@@ -104,12 +105,16 @@ export const createFixtureFn = async (scope: "global" | "item" | "resource" = "g
 	const owner = Effect.runSync(createEditorUnsavedChangesOwnerFx());
 	registry.set(EditorUnsavedChangesOwnerAtom, owner);
 	const Shell = () => {
-		useEditorNavigationBlocker();
 		return (
-			<>
-				<Outlet />
-				<EditorUnsavedChangesDialog />
-			</>
+			<EditorHostNavigationProvider
+				value={{
+					leaveFn: async () => undefined,
+				}}
+			>
+				<EditorShell>
+					<Outlet />
+				</EditorShell>
+			</EditorHostNavigationProvider>
 		);
 	};
 	const rootRoute = createRootRoute();
@@ -229,3 +234,10 @@ beforeAll(() => {
 	RendererRuntime.runSync(Effect.void);
 });
 afterAll(() => RendererRuntime.dispose());
+
+// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));

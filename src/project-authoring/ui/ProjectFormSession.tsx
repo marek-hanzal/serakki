@@ -27,11 +27,12 @@ export const ProjectFormSession = ({
 		projectId: project.projectId,
 		destination: "form",
 	});
-	const { onInvalidDestinationFn, onSavedFn, discardFn } = useProjectFormNavigation({
+	const { canActFn, onInvalidDestinationFn, onSavedFn, discardFn } = useProjectFormNavigation({
 		projectId: project.projectId,
 		sectionId,
 	});
 	const controller = useProjectFormController({
+		canActFn,
 		onInvalidDestinationFn,
 		onSavedFn,
 	});

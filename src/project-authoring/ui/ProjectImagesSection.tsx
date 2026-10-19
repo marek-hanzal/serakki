@@ -1,5 +1,13 @@
 import { ImagePlus, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useSyncExternalStore,
+} from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
 import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
@@ -20,7 +28,7 @@ export const ProjectImagesSection = ({
 	readonly initialAvatarIndex?: number;
 }) => {
 	const translator = useTranslator();
-	const { form, project } = useProjectFormSession();
+	const { form, project, canEditFn } = useProjectFormSession();
 	const search = useEditorProjectSearch();
 	const searchFn = useCallback(
 		(query: string) => search.searchResourcesFn("image", query).map(({ uid }) => uid),
@@ -28,7 +36,43 @@ export const ProjectImagesSection = ({
 			search,
 		],
 	);
-	const [pickerSlot, setPickerSlotFn] = useState<ProjectAvatarSlot>();
+	const owner = useMemo(
+		() => ({
+			active: false,
+			picker: AtomRef.make<
+				| {
+						readonly slot: ProjectAvatarSlot;
+				  }
+				| undefined
+			>(undefined),
+		}),
+		[
+			form,
+			project,
+			canEditFn,
+		],
+	);
+	const readPickerFn = useCallback(
+		() => owner.picker.value,
+		[
+			owner,
+		],
+	);
+	const subscribePickerFn = useCallback(
+		(notifyFn: () => void) => owner.picker.subscribe(notifyFn),
+		[
+			owner,
+		],
+	);
+	const picker = useSyncExternalStore(subscribePickerFn, readPickerFn, readPickerFn);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	const avatarGridRef = useRef<HTMLDivElement>(null);
 	const imageResources = useMemo(
 		() => project.resources.filter((resource) => resource.type === "image"),
@@ -92,7 +136,12 @@ export const ProjectImagesSection = ({
 											className="grid min-h-36 min-w-0 place-items-center gap-2 rounded-lg border border-control-border bg-canvas/50 p-2 text-foreground hover:border-accent"
 											data-ui="EditorProjectAvatarSelect"
 											data-avatar-slot={slot}
-											onClick={() => setPickerSlotFn(slot)}
+											onClick={() => {
+												if (owner.active && canEditFn())
+													owner.picker.set({
+														slot,
+													});
+											}}
 											type="button"
 										>
 											{field.state.value === "" ? (
@@ -117,7 +166,10 @@ export const ProjectImagesSection = ({
 												className="inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1 text-xs text-muted hover:bg-surface-raised hover:text-foreground"
 												data-ui="EditorProjectAvatarClear"
 												data-avatar-slot={slot}
-												onClick={() => field.handleChange("")}
+												onClick={() => {
+													if (owner.active && canEditFn())
+														field.handleChange("");
+												}}
 												type="button"
 											>
 												<X className="size-3" />
@@ -131,17 +183,25 @@ export const ProjectImagesSection = ({
 					</div>
 				</EditorFormCard>
 			</EditorFormSection>
-			{pickerSlot === undefined ? null : (
+			{picker === undefined ? null : (
 				<ItemSpotlight
 					dataUi="EditorProjectAvatarPicker"
 					emptyMessage={translator.textFn("No images match this search.")}
-					onCloseFn={() => setPickerSlotFn(undefined)}
+					onCloseFn={() => {
+						if (owner.active && canEditFn() && owner.picker.value === picker)
+							owner.picker.set(undefined);
+					}}
 					searchFn={searchFn}
 					onSelectItemFn={(resourceUid) => {
-						if (!imageResources.some((resource) => resource.uid === resourceUid))
+						if (
+							!owner.active ||
+							!canEditFn() ||
+							owner.picker.value !== picker ||
+							!imageResources.some((resource) => resource.uid === resourceUid)
+						)
 							return;
-						form.setFieldValue(`avatars.${pickerSlot}`, resourceUid);
-						setPickerSlotFn(undefined);
+						form.setFieldValue(`avatars.${picker.slot}`, resourceUid);
+						owner.picker.set(undefined);
 					}}
 					options={imageResources.map((resource) => ({
 						artwork: (

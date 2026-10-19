@@ -31,6 +31,7 @@ const refreshEditorProjectCommandAtom = Atom.family((projectId: string) =>
 export namespace useEditorProjectRefreshController {
 	export interface Props {
 		readonly blocked: boolean;
+		readonly isBlockedFn?: () => boolean;
 		readonly projectId: string;
 	}
 
@@ -47,6 +48,7 @@ export namespace useEditorProjectRefreshController {
 /** Owns hard-refresh command state; EditorShell only binds its presentation. */
 export const useEditorProjectRefreshController = ({
 	blocked,
+	isBlockedFn,
 	projectId,
 }: useEditorProjectRefreshController.Props): useEditorProjectRefreshController.Output => {
 	const registry = use(RegistryContext);
@@ -80,6 +82,7 @@ export const useEditorProjectRefreshController = ({
 		[
 			projectId,
 			blocked,
+			isBlockedFn,
 			registry,
 			router,
 			studioEntry,
@@ -94,7 +97,8 @@ export const useEditorProjectRefreshController = ({
 		owner,
 	]);
 	const refreshFn = () => {
-		if (!owner.active || disabled || registry.get(commandAtom).waiting) return;
+		if (!owner.active || disabled || isBlockedFn?.() || registry.get(commandAtom).waiting)
+			return;
 		void runFn({
 			isNavigationPendingFn: () => router.state.status === "pending",
 		})

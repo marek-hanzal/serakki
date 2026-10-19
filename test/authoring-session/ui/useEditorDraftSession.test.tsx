@@ -359,3 +359,94 @@ it("does not reopen conflict admission when deletion arrives during a fresh read
 	});
 	expect(fixture.readFn().isDirtyFn()).toBe(true);
 });
+
+it.each([
+	"source read",
+	"conflict confirmation",
+])("does not admit an Exit-retired user Save after awaiting %s", async (boundary) => {
+	const f = await mountFn();
+	await f.renderFn({
+		dirty: true,
+		token: 2,
+	});
+	let allowed = true;
+	const read = Promise.withResolvers<void>();
+	const writeFn = vi.fn(async () => "saved");
+	let saving: Promise<useEditorDraftSession.SaveResult<string>> | undefined;
+	try {
+		await act(async () => {
+			saving = f.readFn().saveWithConfirmationFn({
+				source: {
+					token: 2,
+					value: "original",
+				},
+				canAdmitFn: () => allowed,
+				readSourceFn: async () => {
+					await read.promise;
+					return {
+						token: 2,
+						value: "fresh",
+					};
+				},
+				writeFn,
+			});
+		});
+		if (boundary === "conflict confirmation") {
+			await act(async () => read.resolve());
+			expect(f.readFn().confirmation).toBeDefined();
+		}
+		allowed = false;
+		await act(async () => {
+			read.resolve();
+			f.readFn().confirmation?.saveFn();
+			expect(await saving).toEqual({
+				saved: false,
+			});
+		});
+		expect(writeFn).not.toHaveBeenCalled();
+		expect(f.readFn().isDirtyFn()).toBe(true);
+	} finally {
+		read.resolve();
+		f.readFn().confirmation?.cancelFn();
+		await saving;
+	}
+});
+
+it("settles an accepted write even when Exit retires the initiating user admission", async () => {
+	const f = await mountFn();
+	await f.renderFn({
+		dirty: true,
+	});
+	let allowed = true;
+	const gate = Promise.withResolvers<string>();
+	const writeFn = vi.fn(() => gate.promise);
+	let saving: Promise<useEditorDraftSession.SaveResult<string>> | undefined;
+	try {
+		await act(async () => {
+			saving = f.readFn().saveWithConfirmationFn({
+				source: {
+					token: 1,
+					value: "draft",
+				},
+				canAdmitFn: () => allowed,
+				readSourceFn: async () => ({
+					token: 1,
+					value: "draft",
+				}),
+				writeFn,
+			});
+		});
+		expect(writeFn).toHaveBeenCalledOnce();
+		allowed = false;
+		await act(async () => {
+			gate.resolve("committed");
+			expect(await saving).toEqual({
+				saved: true,
+				value: "committed",
+			});
+		});
+	} finally {
+		gate.resolve("committed");
+		await saving;
+	}
+});

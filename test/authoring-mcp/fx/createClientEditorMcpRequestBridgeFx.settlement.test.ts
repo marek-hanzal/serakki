@@ -1,4 +1,6 @@
-import { Cause, Deferred, Effect, Exit } from "effect";
+import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
+import { Cause, Deferred, Effect, Exit, SubscriptionRef } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
 import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
@@ -15,6 +17,11 @@ const createPropsFn = () => {
 			respondRequestFn,
 		},
 		owner: {
+			state: Effect.runSync(
+				SubscriptionRef.make<EditorBoardGameResource.State>({
+					type: "idle",
+				}),
+			),
 			runCommandsFx: () => Effect.die("No Board execution expected."),
 		},
 		unsavedChanges: {
@@ -36,6 +43,7 @@ const createPropsFn = () => {
 		runEffectFn: (effect, options) =>
 			Effect.runPromise(
 				effect.pipe(
+					Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
 					Effect.provideService(ProjectRepository, {
 						...UnusedEditorProjectRepository,
 						awaitIdleFx: Effect.die("No repository access expected."),

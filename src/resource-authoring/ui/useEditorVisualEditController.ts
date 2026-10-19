@@ -5,7 +5,8 @@ import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProj
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import { Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -128,13 +129,17 @@ export const useEditorVisualEditController = ({
 		(entry) => entry.uid === resourceUid && entry.type === type,
 	);
 	const currentUrl = useResourceUrl(resourceUid);
-	const navigateFn = useNavigate();
+	const router = useRouter();
 	const commandAtom = editEditorVisualCommandAtom(project.projectId)[type];
 	const result = useAtomValue(commandAtom);
 	const mutateFn = useAtomSet(commandAtom, {
 		mode: "promise",
 	});
 	const identity = `${type}:${project.projectId}:${resourceUid}`;
+	const { canActFn, navigateFn } = useEditorFormNavigation({
+		projectId: project.projectId,
+		identity,
+	});
 	const [storedDraft, setDraftFn] = useState<VisualDraft>();
 	// Retire the departed entity's user intent; returning to it starts pristine.
 	useLayoutEffect(() => {
@@ -176,7 +181,7 @@ export const useEditorVisualEditController = ({
 	const [titleError, setTitleErrorFn] = useState<string>();
 	const setTitleFn = useCallback(
 		(value: string) => {
-			if (pendingSaveRef.current !== undefined || result.waiting) return;
+			if (!canActFn() || pendingSaveRef.current !== undefined || result.waiting) return;
 			commandCurrentRef.current = undefined;
 			session.clearErrorFn();
 			setDraftFn((current) => {
@@ -193,6 +198,7 @@ export const useEditorVisualEditController = ({
 			setTitleErrorFn(undefined);
 		},
 		[
+			canActFn,
 			result.waiting,
 			session.clearErrorFn,
 			identity,
@@ -201,7 +207,7 @@ export const useEditorVisualEditController = ({
 	);
 	const setFileFn = useCallback(
 		(value: File | undefined) => {
-			if (pendingSaveRef.current !== undefined || result.waiting) return;
+			if (!canActFn() || pendingSaveRef.current !== undefined || result.waiting) return;
 			commandCurrentRef.current = undefined;
 			session.clearErrorFn();
 			setDraftFn((current) => {
@@ -218,139 +224,157 @@ export const useEditorVisualEditController = ({
 			});
 		},
 		[
+			canActFn,
 			result.waiting,
 			session.clearErrorFn,
 			identity,
 			resource,
 		],
 	);
-	const showTitleErrorFn = useCallback((message: string) => {
-		setTitleErrorFn(message);
-		const focusInvalidFieldFn = () =>
-			document.querySelector<HTMLElement>("input[data-ui-invalid='true']")?.focus();
-		if (typeof requestAnimationFrame === "function") {
-			requestAnimationFrame(focusInvalidFieldFn);
-		} else {
-			setTimeout(focusInvalidFieldFn, 0);
-		}
-	}, []);
-	const persistFn = useCallback(async () => {
-		const isCurrentFn = captureFn();
-		if (!isCurrentFn() || !isDirtyFn() || !canSave) return false;
-		if (pendingSaveRef.current !== undefined || result.waiting) return false;
-		pendingSaveRef.current = isCurrentFn;
-		setSavingFn(true);
-		try {
-			const validation = await RendererRuntime.runPromise(
-				validateEditorVisualTitleFx({
-					title,
-					type,
-				}).pipe(
-					Effect.match({
-						onFailure: (issue) => ({
-							issue,
-						}),
-						onSuccess: () => ({}),
-					}),
-				),
-			);
-			// Validation is outside the command Atom: a discarded draft must never submit later.
-			if (!isCurrentFn()) return false;
-			if ("issue" in validation) {
-				showTitleErrorFn(validation.issue.message);
-				return false;
+	const showTitleErrorFn = useCallback(
+		(message: string) => {
+			setTitleErrorFn(message);
+			const focusInvalidFieldFn = () => {
+				if (canActFn())
+					document.querySelector<HTMLElement>("input[data-ui-invalid='true']")?.focus();
+			};
+			if (typeof requestAnimationFrame === "function") {
+				requestAnimationFrame(focusInvalidFieldFn);
+			} else {
+				setTimeout(focusInvalidFieldFn, 0);
 			}
-			setTitleErrorFn(undefined);
-			const nextTitle = title.trim();
+		},
+		[
+			canActFn,
+		],
+	);
+	const persistFn = useCallback(
+		async (canAdmitFn?: () => boolean) => {
+			const isCurrentFn = captureFn();
+			if (!isCurrentFn() || !isDirtyFn() || !canSave) return false;
+			if (pendingSaveRef.current !== undefined || result.waiting) return false;
+			pendingSaveRef.current = isCurrentFn;
+			setSavingFn(true);
 			try {
-				commandCurrentRef.current = isCurrentFn;
-				const attempt = await saveWithConfirmationFn({
-					source: {
-						token: project.revision,
-						value: project,
-					},
-					readSourceFn: async () => {
-						const fresh = await RendererRuntime.runPromise(
-							readEditorProjectSourceFx(project.projectId),
-						);
-						if (
-							!fresh.resources.some(
-								(entry) => entry.uid === resourceUid && entry.type === type,
-							)
-						)
-							throw new ProjectOperationError({
-								reason: type === "artwork" ? "invalid-artwork" : "invalid-image",
-								message: `This ${type} was deleted while you were editing. Your draft has not been saved.`,
-							});
-						return {
-							token: fresh.revision,
-							value: fresh,
-						};
-					},
-					writeFn: ({ token }) =>
-						mutateFn({
-							expectedRevision: token,
-							file,
-							resourceUid,
-							title: nextTitle,
+				const validation = await RendererRuntime.runPromise(
+					validateEditorVisualTitleFx({
+						title,
+						type,
+					}).pipe(
+						Effect.match({
+							onFailure: (issue) => ({
+								issue,
+							}),
+							onSuccess: () => ({}),
 						}),
-				});
-				if (!attempt.saved || !isCurrentFn()) return false;
-				settleFn(attempt.value.revision);
-			} catch (error) {
+					),
+				);
+				// Validation is outside the command Atom: a discarded draft must never submit later.
+				if (!isCurrentFn() || canAdmitFn?.() === false) return false;
+				if ("issue" in validation) {
+					showTitleErrorFn(validation.issue.message);
+					return false;
+				}
+				setTitleErrorFn(undefined);
+				const nextTitle = title.trim();
+				try {
+					commandCurrentRef.current = isCurrentFn;
+					const attempt = await saveWithConfirmationFn({
+						canAdmitFn,
+						source: {
+							token: project.revision,
+							value: project,
+						},
+						readSourceFn: async () => {
+							const fresh = await RendererRuntime.runPromise(
+								readEditorProjectSourceFx(project.projectId),
+							);
+							if (
+								!fresh.resources.some(
+									(entry) => entry.uid === resourceUid && entry.type === type,
+								)
+							)
+								throw new ProjectOperationError({
+									reason:
+										type === "artwork" ? "invalid-artwork" : "invalid-image",
+									message: `This ${type} was deleted while you were editing. Your draft has not been saved.`,
+								});
+							return {
+								token: fresh.revision,
+								value: fresh,
+							};
+						},
+						writeFn: ({ token }) =>
+							mutateFn({
+								expectedRevision: token,
+								file,
+								resourceUid,
+								title: nextTitle,
+							}),
+					});
+					if (!attempt.saved || !isCurrentFn()) return false;
+					settleFn(attempt.value.revision);
+				} catch (error) {
+					if (!isCurrentFn()) return false;
+					return false;
+				}
 				if (!isCurrentFn()) return false;
-				return false;
+				setDraftFn(undefined);
+				return true;
+			} finally {
+				if (pendingSaveRef.current === isCurrentFn) {
+					pendingSaveRef.current = undefined;
+					if (isCurrentFn()) setSavingFn(false);
+				}
 			}
-			if (!isCurrentFn()) return false;
-			setDraftFn(undefined);
-			return true;
-		} finally {
-			if (pendingSaveRef.current === isCurrentFn) {
-				pendingSaveRef.current = undefined;
-				if (isCurrentFn()) setSavingFn(false);
-			}
-		}
-	}, [
-		file,
-		mutateFn,
-		title,
-		captureFn,
-		isDirtyFn,
-		canSave,
-		saveWithConfirmationFn,
-		project,
-		settleFn,
-		resourceUid,
-		result.waiting,
-		showTitleErrorFn,
-		type,
-	]);
+		},
+		[
+			file,
+			mutateFn,
+			title,
+			captureFn,
+			isDirtyFn,
+			canSave,
+			saveWithConfirmationFn,
+			project,
+			settleFn,
+			resourceUid,
+			result.waiting,
+			showTitleErrorFn,
+			type,
+		],
+	);
 	const saveFn = useCallback(async () => {
+		if (!canActFn()) return false;
 		const isCurrentFn = captureFn();
-		if (!(await persistFn()) || !isCurrentFn() || admission.isNavigationBlockedFn())
+		if (!(await persistFn(canActFn)) || !isCurrentFn() || admission.isNavigationBlockedFn())
 			return false;
-		await navigateFn({
-			from: studioEntry,
-			to:
-				type === "artwork"
-					? "./artwork/$resourceUid/detail/overview"
-					: "./images/$resourceUid/detail/overview",
-			params: {
-				projectId: project.projectId,
-				resourceUid,
-			},
-			search: {
-				filter,
-				query,
-			},
-			replace: true,
-		});
+		await navigateFn(
+			router.buildLocation({
+				from: studioEntry,
+				to:
+					type === "artwork"
+						? "./artwork/$resourceUid/detail/overview"
+						: "./images/$resourceUid/detail/overview",
+				params: {
+					projectId: project.projectId,
+					resourceUid,
+				},
+				search: {
+					filter,
+					query,
+				},
+			}),
+			true,
+		);
 		return true;
 	}, [
 		studioEntry,
 		admission,
 		captureFn,
 		filter,
+		canActFn,
+		router,
 		navigateFn,
 		resourceUid,
 		persistFn,
@@ -366,42 +390,48 @@ export const useEditorVisualEditController = ({
 		invalidateSaveFn,
 	]);
 	const discardFn = useCallback(async () => {
-		if (pendingSaveRef.current !== undefined || result.waiting) return;
+		if (!canActFn() || pendingSaveRef.current !== undefined || result.waiting) return;
 		resetDraftFn();
 		if (resource === undefined) {
-			await navigateFn({
+			await navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: type === "artwork" ? "./artwork" : "./images",
+					params: {
+						projectId: project.projectId,
+					},
+					search: {
+						filter,
+						query,
+					},
+				}),
+				true,
+			);
+			return;
+		}
+		await navigateFn(
+			router.buildLocation({
 				from: studioEntry,
-				to: type === "artwork" ? "./artwork" : "./images",
+				to:
+					type === "artwork"
+						? "./artwork/$resourceUid/detail/overview"
+						: "./images/$resourceUid/detail/overview",
 				params: {
 					projectId: project.projectId,
+					resourceUid,
 				},
 				search: {
 					filter,
 					query,
 				},
-				replace: true,
-			});
-			return;
-		}
-		await navigateFn({
-			from: studioEntry,
-			to:
-				type === "artwork"
-					? "./artwork/$resourceUid/detail/overview"
-					: "./images/$resourceUid/detail/overview",
-			params: {
-				projectId: project.projectId,
-				resourceUid,
-			},
-			search: {
-				filter,
-				query,
-			},
-			replace: true,
-		});
+			}),
+			true,
+		);
 	}, [
 		studioEntry,
 		filter,
+		canActFn,
+		router,
 		navigateFn,
 		project.projectId,
 		query,

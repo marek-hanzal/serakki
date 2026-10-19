@@ -128,6 +128,7 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 }));
 
 const sectionRouter = {
+	buildLocation: (input: object) => input,
 	state: {
 		location: {},
 	},
@@ -1790,3 +1791,27 @@ beforeAll(() => {
 	RendererRuntime.runSync(Effect.void);
 });
 afterAll(() => RendererRuntime.dispose());
+
+// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+		navigateFn: (target: object, replace = false) =>
+			state.navigate({
+				...target,
+				...(replace
+					? {
+							replace: true,
+						}
+					: {}),
+			}),
+		discardFn: async (target: object) => {
+			if (!(await state.requestLeave())) return;
+			if (state.unsavedSession?.isDirtyFn()) state.unsavedSession.discardFn();
+			await state.navigate({
+				...target,
+				replace: true,
+			});
+		},
+	}),
+}));

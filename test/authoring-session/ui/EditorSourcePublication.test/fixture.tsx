@@ -21,6 +21,15 @@ import { createProjectTestHarness } from "~test/project-authoring/filesystem/sup
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
+// This fixture proves native source publication; routed admission is exercised by BuildAdmission.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+		navigateFn: async () => undefined,
+		discardFn: async () => undefined,
+	}),
+}));
+
 /** Real native source/metadata persistence with one delayed preload read and a failed Build transport. */
 export const createFixture = async (projectId: string) => {
 	const harness = await createProjectTestHarness("serakki-source-publication-");

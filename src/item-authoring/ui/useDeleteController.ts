@@ -1,5 +1,5 @@
-import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-import { RegistryContext } from "@effect/atom-react";
+import { use, useCallback, useMemo } from "react";
+import { RegistryContext, useAtomRef } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
@@ -11,6 +11,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorReturnNavigation } from "~/authoring-shell/ui/useEditorReturnNavigation";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { deleteEditorItemFx } from "~/item-authoring/fx/deleteEditorItemFx";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
@@ -46,8 +47,6 @@ export const useDeleteController = ({
 	const studioEntry = useStudioEntry();
 	const owner = useMemo(
 		() => ({
-			active: false,
-			releaseFn: (): void => undefined,
 			state: AtomRef.make<{
 				readonly confirming: "safe" | "force" | null;
 				readonly result: AsyncResult.AsyncResult<void, unknown>;
@@ -64,30 +63,9 @@ export const useDeleteController = ({
 			studioEntry,
 		],
 	);
-	const readResultFn = useCallback(
-		() => owner.state.value,
-		[
-			owner,
-		],
-	);
-	const subscribeResultFn = useCallback(
-		(listenerFn: () => void) => owner.state.subscribe(listenerFn),
-		[
-			owner,
-		],
-	);
-	const state = useSyncExternalStore(subscribeResultFn, readResultFn, readResultFn);
-	useLayoutEffect(() => {
-		owner.active = true;
-		return () => {
-			owner.active = false;
-			owner.releaseFn();
-		};
-	}, [
-		owner,
-	]);
-	const isCurrentFn = useCallback(() => {
-		if (!owner.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
+	const state = useAtomRef(owner.state);
+	const ownsSourceFn = useCallback(() => {
+		if (!navigation.enabled || !navigation.canNavigateFn()) return false;
 		if (registry.get(EditorProjectAtom(project.projectId)) !== project) return false;
 		if (project.config.itemById.get(item.uid) !== item) return false;
 		const routeId = resolvePath(
@@ -108,7 +86,6 @@ export const useDeleteController = ({
 					match.params.sectionId === "delete",
 			);
 	}, [
-		owner,
 		navigation,
 		registry,
 		project,
@@ -116,6 +93,10 @@ export const useDeleteController = ({
 		studioEntry,
 		router,
 	]);
+	const { isCurrentFn, returnFn } = useEditorReturnNavigation({
+		owner,
+		ownsSourceFn,
+	});
 	const blockers = useMemo(
 		() =>
 			readDeleteBlockersFn({
@@ -197,7 +178,6 @@ export const useDeleteController = ({
 					force: state.confirming === "force",
 					onDeletedFn: async () => {
 						if (!isCurrentFn()) return;
-						const origin = router.history.location;
 						const target = router.buildLocation({
 							from: studioEntry,
 							to: "./editor/items/list",
@@ -205,27 +185,7 @@ export const useDeleteController = ({
 								projectId: project.projectId,
 							},
 						});
-						let active = true;
-						// History retains captured blockers across awaits, even after their unregistration.
-						const stopFn = router.history.block({
-							enableBeforeUnload: false,
-							blockerFn: ({ nextLocation }) =>
-								nextLocation.href === target.publicHref &&
-								(!active || !isCurrentFn() || router.history.location !== origin),
-						});
-						const releaseFn = () => {
-							active = false;
-							stopFn();
-						};
-						owner.releaseFn = releaseFn;
-						try {
-							await router.commitLocation({
-								...target,
-								replace: true,
-							});
-						} finally {
-							releaseFn();
-						}
+						await returnFn(target, true);
 					},
 				}).pipe(Effect.asVoid),
 			);
@@ -256,6 +216,7 @@ export const useDeleteController = ({
 		item,
 		owner,
 		isCurrentFn,
+		returnFn,
 		router,
 	]);
 	return {

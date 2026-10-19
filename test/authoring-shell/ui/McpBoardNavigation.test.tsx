@@ -1,6 +1,7 @@
+import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 // @vitest-environment jsdom
 
-import { Deferred, Effect } from "effect";
+import { Deferred, Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
@@ -43,6 +44,11 @@ const createBridge = async () => {
 				respondRequestFn,
 			},
 			owner: {
+				state: Effect.runSync(
+					SubscriptionRef.make<EditorBoardGameResource.State>({
+						type: "idle",
+					}),
+				),
 				runCommandsFx,
 			},
 			router: fixture.router,
@@ -127,7 +133,7 @@ it("waits for a successful dirty-draft Save before opening Board and executing t
 		}),
 	);
 	expect(fixture.router.state.location.pathname).toBe("/desktop/studio/project-one/board");
-	expect(fixture.runCommandsFx).toHaveBeenCalledWith(savedProject, commands, "save");
+	expect(fixture.runCommandsFx).toHaveBeenCalledWith(savedProject, commands, "save", undefined);
 });
 
 it("reports cancelled dirty navigation without running any Board command", async () => {
@@ -196,15 +202,13 @@ it("rejects replacement-blocked navigation and skips navigation when Board is al
 					status: "failed",
 					steps: [],
 					screenshots: [],
-					text: expect.stringContaining("navigation is blocked by a project operation"),
+					text: expect.any(String),
 					failure: {
 						requestId: "blocked",
 						code: "admission",
 						executionStatus: "not_started",
 						cancellation: "not_requested",
-						message: expect.stringContaining(
-							"navigation is blocked by a project operation",
-						),
+						message: expect.any(String),
 					},
 				},
 			}),

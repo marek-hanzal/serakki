@@ -2,7 +2,8 @@ import { resolvePath } from "@tanstack/react-router";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import { useCallback, useState } from "react";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
@@ -60,7 +61,11 @@ export const useEditorResourceMetadataEditController = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useEditorProject();
-	const navigateFn = useNavigate();
+	const router = useRouter();
+	const { canActFn, navigateFn } = useEditorFormNavigation({
+		projectId: project.projectId,
+		identity: `resource:${type}:${resource.uid}`,
+	});
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const canonical = project.resources.find(
 		(candidate) => candidate.uid === resource.uid && candidate.type === type,
@@ -91,7 +96,7 @@ export const useEditorResourceMetadataEditController = ({
 	} = session;
 	const setTitleFn = useCallback(
 		(value: string) => {
-			if (readActiveFn() !== null) return;
+			if (!canActFn() || readActiveFn() !== null) return;
 			setDraftFn((current) => {
 				const source =
 					readTitleDraftFn(current, canonical, false)?.source ?? canonical ?? resource;
@@ -106,6 +111,7 @@ export const useEditorResourceMetadataEditController = ({
 			clearErrorFn();
 		},
 		[
+			canActFn,
 			canonical,
 			resource,
 			clearErrorFn,
@@ -119,106 +125,115 @@ export const useEditorResourceMetadataEditController = ({
 	}, [
 		resetSessionFn,
 	]);
-	const persistFn = useCallback(async () => {
-		const isCurrentFn = captureFn();
-		if (!isCurrentFn() || !isDirtyFn() || !canSave || readActiveFn() !== null) return false;
-		const parsed = ResourceMetadataSchema.safeParse({
-			title,
-		});
-		if (!parsed.success) {
-			setTitleErrorFn(parsed.error.issues[0]?.message);
-			return false;
-		}
-		if (!claimFn("save")) return false;
-		setTitleErrorFn(undefined);
-		try {
-			const attempt = await saveWithConfirmationFn({
-				source: {
-					token: project.revision,
-					value: project,
-				},
-				readSourceFn: async () => {
-					const fresh = await RendererRuntime.runPromise(
-						readEditorProjectSourceFx(project.projectId),
-					);
-					if (
-						!fresh.resources.some(
-							(entry) => entry.uid === resource.uid && entry.type === type,
-						)
-					)
-						throw new ProjectOperationError({
-							reason: "invalid-resource-title",
-							message:
-								"This audio was deleted while you were editing. Your draft has not been saved.",
-						});
-					return {
-						token: fresh.revision,
-						value: fresh,
-					};
-				},
-				writeFn: ({ token }) =>
-					RendererRuntime.runPromise(
-						saveEditorResourceMetadataFx({
-							projectId: project.projectId,
-							expectedRevision: token,
-							resourceUid: resource.uid,
-							title: parsed.data.title,
-						}),
-					),
+	const persistFn = useCallback(
+		async (canAdmitFn?: () => boolean) => {
+			const isCurrentFn = captureFn();
+			if (!isCurrentFn() || !isDirtyFn() || !canSave || readActiveFn() !== null) return false;
+			const parsed = ResourceMetadataSchema.safeParse({
+				title,
 			});
-			if (!attempt.saved || !isCurrentFn()) return false;
-			settleFn(attempt.value.revision);
-			setDraftFn(undefined);
-			return true;
-		} catch {
-			return false;
-		} finally {
-			releaseFn("save");
-		}
-	}, [
-		captureFn,
-		isDirtyFn,
-		canSave,
-		saveWithConfirmationFn,
-		project,
-		type,
-		settleFn,
-		title,
-		project.projectId,
-		resource.uid,
-		claimFn,
-		releaseFn,
-		readActiveFn,
-	]);
+			if (!parsed.success) {
+				setTitleErrorFn(parsed.error.issues[0]?.message);
+				return false;
+			}
+			if (!claimFn("save")) return false;
+			setTitleErrorFn(undefined);
+			try {
+				const attempt = await saveWithConfirmationFn({
+					canAdmitFn,
+					source: {
+						token: project.revision,
+						value: project,
+					},
+					readSourceFn: async () => {
+						const fresh = await RendererRuntime.runPromise(
+							readEditorProjectSourceFx(project.projectId),
+						);
+						if (
+							!fresh.resources.some(
+								(entry) => entry.uid === resource.uid && entry.type === type,
+							)
+						)
+							throw new ProjectOperationError({
+								reason: "invalid-resource-title",
+								message:
+									"This audio was deleted while you were editing. Your draft has not been saved.",
+							});
+						return {
+							token: fresh.revision,
+							value: fresh,
+						};
+					},
+					writeFn: ({ token }) =>
+						RendererRuntime.runPromise(
+							saveEditorResourceMetadataFx({
+								projectId: project.projectId,
+								expectedRevision: token,
+								resourceUid: resource.uid,
+								title: parsed.data.title,
+							}),
+						),
+				});
+				if (!attempt.saved || !isCurrentFn()) return false;
+				settleFn(attempt.value.revision);
+				setDraftFn(undefined);
+				return true;
+			} catch {
+				return false;
+			} finally {
+				releaseFn("save");
+			}
+		},
+		[
+			captureFn,
+			isDirtyFn,
+			canSave,
+			saveWithConfirmationFn,
+			project,
+			type,
+			settleFn,
+			title,
+			project.projectId,
+			resource.uid,
+			claimFn,
+			releaseFn,
+			readActiveFn,
+		],
+	);
 	const leaveFn = useCallback(async () => {
 		if (admission.isNavigationBlockedFn()) return;
 		if (canonical === undefined) {
-			await navigateFn({
-				from: studioEntry,
-				to: type === "music" ? "./music" : "./sfx",
-				params: {
-					projectId: project.projectId,
-				},
-				replace: true,
-			});
+			await navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: type === "music" ? "./music" : "./sfx",
+					params: {
+						projectId: project.projectId,
+					},
+				}),
+				true,
+			);
 			return;
 		}
-		await navigateFn({
-			from: studioEntry,
-			to:
-				type === "music"
-					? "./music/$resourceUid/$sectionId"
-					: "./sfx/$resourceUid/$sectionId",
-			params: {
-				projectId: project.projectId,
-				resourceUid: resource.uid,
-				sectionId: "view",
-			},
-			replace: true,
-		});
+		await navigateFn(
+			router.buildLocation({
+				from: studioEntry,
+				to:
+					type === "music"
+						? "./music/$resourceUid/$sectionId"
+						: "./sfx/$resourceUid/$sectionId",
+				params: {
+					projectId: project.projectId,
+					resourceUid: resource.uid,
+					sectionId: "view",
+				},
+			}),
+			true,
+		);
 	}, [
 		studioEntry,
 		admission,
+		router,
 		navigateFn,
 		project.projectId,
 		resource.uid,
@@ -226,22 +241,25 @@ export const useEditorResourceMetadataEditController = ({
 		type,
 	]);
 	const saveFn = useCallback(async () => {
+		if (!canActFn()) return false;
 		const isCurrentFn = captureFn();
-		if (!(await persistFn()) || !isCurrentFn() || admission.isNavigationBlockedFn())
+		if (!(await persistFn(canActFn)) || !isCurrentFn() || admission.isNavigationBlockedFn())
 			return false;
 		await leaveFn();
 		return true;
 	}, [
 		admission,
+		canActFn,
 		captureFn,
 		leaveFn,
 		persistFn,
 	]);
 	const discardFn = useCallback(async () => {
-		if (readActiveFn() !== null) return;
+		if (!canActFn() || readActiveFn() !== null) return;
 		resetFn();
 		await leaveFn();
 	}, [
+		canActFn,
 		leaveFn,
 		resetFn,
 		readActiveFn,

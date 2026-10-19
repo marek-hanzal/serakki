@@ -27,8 +27,22 @@ const state = vi.hoisted(() => {
 });
 vi.mock("@tanstack/react-router", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@tanstack/react-router")>()),
-	useNavigate: () => state.navigate,
+	useRouter: () => ({
+		buildLocation: (target: object) => target,
+	}),
 }));
+// These scenarios isolate draft persistence; routed admission is covered by EditorResourceEdit.admission.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+		navigateFn: (target: object, replace: boolean) =>
+			state.navigate({
+				...target,
+				replace,
+			}),
+	}),
+}));
+
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
 }));

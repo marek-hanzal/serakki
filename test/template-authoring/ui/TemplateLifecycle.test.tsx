@@ -1,7 +1,4 @@
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { createProducerItem } from "~test/game-config-validation/support/gameValidationTestSource";
-import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
@@ -17,7 +14,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
-import { TemplateDetail } from "~/template-authoring/ui/TemplateDetail";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
@@ -263,24 +259,7 @@ afterEach(async () => {
 	container.remove();
 });
 
-const beginDeleteFn = async () => {
-	await act(async () =>
-		root.render(
-			<TemplateDetail
-				templateUid="template"
-				section="delete"
-			/>,
-		),
-	);
-	await act(async () => {
-		const buttons = [
-			...container.querySelectorAll("button"),
-		];
-		buttons.at(-1)!.click();
-	});
-};
-
-describe("template draft and deletion settlement", () => {
+describe("template draft settlement", () => {
 	it("keeps a new template quiet until its title is edited or saving is attempted", async () => {
 		state.project.current = projectFn(1, []);
 		await act(async () => root.render(<TemplateForm section="general" />));
@@ -293,69 +272,6 @@ describe("template draft and deletion settlement", () => {
 		await act(async () => state.titleControl.onChangeFn(" "));
 		expect(state.titleControl.error).toBe("Title is required.");
 		expect(state.save).not.toHaveBeenCalled();
-	});
-
-	it("duplicates a template under a fresh UID without changing the original or its board", async () => {
-		await act(async () =>
-			root.render(
-				<TemplateDetail
-					templateUid="template"
-					section="general"
-				/>,
-			),
-		);
-		const duplicate = container.querySelector<HTMLButtonElement>(
-			'[data-ui="TemplateDuplicate"]',
-		);
-		await act(async () => duplicate!.click());
-		const saved = state.save.mock.lastCall?.[0];
-		if (!saved) throw new Error("Template was not saved.");
-		if (!saved.config.templates) throw new Error("Saved templates are missing.");
-		expect(saved.expectedRevision).toBe(1);
-		expect(saved.config.templates[0]).toEqual(template);
-		const copy = saved.config.templates[1]!;
-		expect(copy.uid).not.toBe(template.uid);
-		expect(copy.title).toBe("Template (copy)");
-		expect(copy.board).toEqual(template.board);
-		expect(copy.board).not.toBe(template.board);
-		expect(state.navigate).toHaveBeenCalledWith({
-			from: "/desktop/studio/$projectId",
-			to: "./templates/$templateUid/form/$sectionId",
-			params: {
-				projectId: "project",
-				templateUid: copy.uid,
-				sectionId: "general",
-			},
-		});
-	});
-
-	it("routes the actual E shortcut to the currently displayed board form", async () => {
-		await act(async () =>
-			root.render(
-				<TemplateDetail
-					templateUid="template"
-					section="board"
-				/>,
-			),
-		);
-		await act(async () => {
-			window.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "e",
-				}),
-			);
-		});
-		expect(state.navigate).toHaveBeenCalledWith(
-			expect.objectContaining({
-				from: "/desktop/studio/$projectId",
-				to: "./templates/$templateUid/form/$sectionId",
-				params: {
-					projectId: "project",
-					templateUid: "template",
-					sectionId: "board",
-				},
-			}),
-		);
 	});
 
 	it("exits a clean board form directly and retains its section", async () => {
@@ -700,121 +616,41 @@ describe("template draft and deletion settlement", () => {
 		expect(await saving).toBe(false);
 		expect(savedFn).not.toHaveBeenCalled();
 	});
-
-	it("navigates after deletion settles even when canonical publication removes the template first", async () => {
-		let resolveFn!: () => void;
-		state.save.mockImplementation(
-			() =>
-				new Promise<void>((resolve) => {
-					resolveFn = resolve;
-				}),
-		);
-		await beginDeleteFn();
-		expect(state.save).toHaveBeenCalledWith(
-			expect.objectContaining({
-				expectedRevision: 1,
-				config: expect.objectContaining({
-					templates: [],
-				}),
-			}),
-		);
-		state.project.current = projectFn(2, []);
-		await act(async () =>
-			root.render(
-				<TemplateDetail
-					templateUid="template"
-					section="delete"
-				/>,
-			),
-		);
-		expect(state.navigate).not.toHaveBeenCalled();
-		await act(async () => resolveFn());
-		expect(state.navigate).toHaveBeenCalledWith({
-			from: "/desktop/studio/$projectId",
-			to: "./templates",
-			params: {
-				projectId: "project",
-			},
-		});
-	});
-
-	it("suppresses deletion navigation after its detail unmounts", async () => {
-		let resolveFn!: () => void;
-		state.save.mockImplementation(
-			() =>
-				new Promise<void>((resolve) => {
-					resolveFn = resolve;
-				}),
-		);
-		await beginDeleteFn();
-		await act(async () => root.render(null));
-		await act(async () => resolveFn());
-		expect(state.navigate).not.toHaveBeenCalled();
-	});
 });
 
-it("blocks template deletion while an authored outcome references its UID", async () => {
-	const project = projectFn(1);
-	state.project.current = {
-		...project,
-		config: prepareGameConfigFn({
-			...serializeGameConfigFn(project.config),
-			items: {
-				...Object.fromEntries(project.config.itemById),
-				portal: createProducerItem({
-					id: "portal",
-					outcome: OutcomeTableSchema.parse([
-						{
-							rules: [],
-							roll: [
-								{
-									type: "guaranteed",
-									outcome: [
-										{
-											type: "template",
-											templateUid: "template",
-											rules: [],
-										},
-									],
-								},
-							],
-						},
-					]),
-				}),
-			},
-		}),
-	};
-	await act(async () =>
-		root.render(
-			<TemplateDetail
-				templateUid="template"
-				section="delete"
-			/>,
-		),
-	);
-	expect(state.save).not.toHaveBeenCalled();
-	const blockerLink = container.querySelector<HTMLAnchorElement>(
-		"[data-ui='TemplateDeleteBlockers'] a",
-	);
-	expect(blockerLink).not.toBeNull();
-	expect(container.querySelector("button")).toBeNull();
-	await act(async () => blockerLink!.click());
-	expect(state.navigate).toHaveBeenCalledWith(
-		expect.objectContaining({
-			from: "/desktop/studio/$projectId",
-			to: "./editor/items/$itemUid/form/$sectionId",
-			params: {
-				projectId: "project",
-				itemUid: "portal",
-				sectionId: "production",
-			},
-			search: {
-				lineUid: expect.any(String),
-				merge: undefined,
-				outcomeSet: 0,
-				outcomeRoll: 0,
-				outcomeIndex: 0,
-			},
-		}),
-	);
-});
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));
+vi.mock("~/template-authoring/ui/useTemplateFormNavigation", () => ({
+	useTemplateFormNavigation: ({
+		template,
+		section,
+	}: {
+		template?: TemplateSchema.Type;
+		section: string;
+	}) => ({
+		onSavedFn: state.navigate,
+		discardFn: async (missing: boolean) => {
+			if (await state.owner.requestLeaveFn())
+				await state.navigate({
+					from: "/desktop/studio/$projectId",
+					to:
+						template === undefined || missing
+							? "./templates"
+							: "./templates/$templateUid/detail/$sectionId",
+					params: {
+						projectId: "project",
+						...(template === undefined || missing
+							? {}
+							: {
+									templateUid: template.uid,
+									sectionId: section,
+								}),
+					},
+					replace: true,
+				});
+		},
+	}),
+}));

@@ -767,3 +767,10 @@ describe("EditorBuild", () => {
 		});
 	});
 });
+
+// Presentation uses a synthetic command runtime; actual Shell admission has a routed suite.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));

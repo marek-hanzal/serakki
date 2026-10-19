@@ -12,6 +12,7 @@ import {
 
 interface SearchDraft {
 	readonly identity: string;
+	readonly canActFn: () => boolean;
 	readonly accepted: boolean;
 	readonly sourceQuery: string;
 	readonly value: string;
@@ -31,6 +32,7 @@ export namespace useEditorSearchDraft {
 		readonly routeId: string;
 		readonly projectId: string;
 		readonly query: string;
+		readonly canActFn: () => boolean;
 	}
 	export interface Output {
 		readonly inputQuery: string;
@@ -43,6 +45,7 @@ export const useEditorSearchDraft = ({
 	routeId,
 	projectId,
 	query,
+	canActFn,
 }: useEditorSearchDraft.Props): useEditorSearchDraft.Output => {
 	const router = useRouter();
 	const identity = JSON.stringify([
@@ -84,6 +87,21 @@ export const useEditorSearchDraft = ({
 		commitRef.current?.releaseFn();
 		commitRef.current = undefined;
 	}, []);
+
+	useLayoutEffect(
+		() => () => {
+			retireCommitFn();
+			const current = owner.value;
+			// Retired controls drop only uncommitted input; accepted history still awaits acknowledgement.
+			if (current !== undefined && !current.accepted && !current.canActFn())
+				owner.set(undefined);
+		},
+		[
+			canActFn,
+			owner,
+			retireCommitFn,
+		],
+	);
 
 	useLayoutEffect(() => {
 		const stopHistoryFn = router.history.subscribe(({ location, action }) => {
@@ -147,10 +165,16 @@ export const useEditorSearchDraft = ({
 	]);
 
 	useEffect(() => {
-		if (draft === undefined || draft.identity !== identity || draft.accepted) return;
+		if (
+			draft === undefined ||
+			draft.identity !== identity ||
+			draft.accepted ||
+			!draft.canActFn()
+		)
+			return;
 		let active = true;
 		const publishFn = () => {
-			if (!active || owner.value !== draft) return;
+			if (!active || !draft.canActFn() || owner.value !== draft) return;
 			const origin = router.history.location;
 			const source = router.parseLocation(origin);
 			if (
@@ -174,7 +198,10 @@ export const useEditorSearchDraft = ({
 				enableBeforeUnload: false,
 				blockerFn: ({ nextLocation }) =>
 					nextLocation.href === target.publicHref &&
-					(!active || owner.value !== draft || router.history.location !== origin),
+					(!active ||
+						!draft.canActFn() ||
+						owner.value !== draft ||
+						router.history.location !== origin),
 			});
 			commitRef.current = {
 				href: target.publicHref,
@@ -198,6 +225,7 @@ export const useEditorSearchDraft = ({
 	}, [
 		draft,
 		identity,
+		canActFn,
 		owner,
 		router,
 		retireCommitFn,
@@ -207,6 +235,7 @@ export const useEditorSearchDraft = ({
 	return {
 		inputQuery: draft?.identity === identity ? draft.value : query,
 		changeFn: (value) => {
+			if (!canActFn()) return;
 			retireCommitFn();
 			const source = router.parseLocation(router.history.location);
 			if (!ownsLocationFn(source)) return;
@@ -218,6 +247,7 @@ export const useEditorSearchDraft = ({
 			owner.set(
 				Equal.byReference({
 					identity,
+					canActFn,
 					accepted: value === sourceQuery,
 					sourceQuery,
 					value,

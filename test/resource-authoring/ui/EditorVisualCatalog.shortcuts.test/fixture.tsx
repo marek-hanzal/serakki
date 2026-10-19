@@ -73,6 +73,8 @@ export const createFixtureFn = async ({
 	importGateFn,
 	optimizeGateFn,
 	deleteViewFn,
+	editViewFn,
+	boardViewFn,
 }: {
 	readonly family: "artwork" | "images" | "music" | "sfx";
 	readonly initialPath?: string;
@@ -82,6 +84,8 @@ export const createFixtureFn = async ({
 	readonly importGateFn?: () => Promise<void>;
 	readonly optimizeGateFn?: () => Promise<void>;
 	readonly deleteViewFn?: () => ReactNode;
+	readonly editViewFn?: () => ReactNode;
+	readonly boardViewFn?: () => ReactNode;
 }) => {
 	const project = {
 		projectId: "visual-a",
@@ -319,9 +323,19 @@ export const createFixtureFn = async ({
 				: "$resourceUid/$sectionId",
 		component: () => deleteViewFn?.(),
 	});
+	const editing = createRoute({
+		getParentRoute: () => (family === "artwork" ? artwork : images),
+		path: "$resourceUid/edit",
+		component: () => editViewFn?.(),
+	});
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
 			editor.addChildren([
+				createRoute({
+					getParentRoute: () => editor,
+					path: "board",
+					component: () => boardViewFn?.(),
+				}),
 				music.addChildren([
 					musicIndex,
 					...(family === "music"
@@ -340,6 +354,11 @@ export const createFixtureFn = async ({
 				]),
 				artwork.addChildren([
 					artworkIndex,
+					...(family === "artwork" && editViewFn
+						? [
+								editing,
+							]
+						: []),
 					...(family === "artwork"
 						? [
 								deletion,
@@ -348,6 +367,11 @@ export const createFixtureFn = async ({
 				]),
 				images.addChildren([
 					imagesIndex,
+					...(family === "images" && editViewFn
+						? [
+								editing,
+							]
+						: []),
 					...(family === "images"
 						? [
 								deletion,

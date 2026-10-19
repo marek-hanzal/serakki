@@ -44,6 +44,14 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	},
 }));
 
+// The native Form/index redirect is the boundary here; actual Shell races have their own routed suite.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
+
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it("retains an encoded project's dirty draft when its form index redirects to General", async () => {
@@ -74,6 +82,7 @@ it("retains an encoded project's dirty draft when its form index redirects to Ge
 		path: "/desktop/studio/$projectId/project/form",
 		component: () => {
 			controller = useProjectFormController({
+				canActFn: () => true,
 				onInvalidDestinationFn: () => undefined,
 			});
 			return <Outlet />;

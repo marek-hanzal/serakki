@@ -100,3 +100,10 @@ export const createFixtureFn = async (note: NoteSchema.Type = initialNote) => {
 		renderFn,
 	};
 };
+
+// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));

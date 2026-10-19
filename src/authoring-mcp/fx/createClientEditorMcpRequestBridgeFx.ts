@@ -1,4 +1,6 @@
-import { Effect } from "effect";
+import { Effect, SubscriptionRef } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { match } from "ts-pattern";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 
@@ -39,12 +41,16 @@ interface BoardRouter {
 export namespace createClientEditorMcpRequestBridgeFx {
 	export interface Props {
 		readonly api: EditorMcpRequestTransport;
-		readonly owner: Pick<EditorBoardGameResource, "runCommandsFx">;
+		readonly owner: Pick<EditorBoardGameResource, "state" | "runCommandsFx">;
 		readonly router: BoardRouter;
 		readonly unsavedChanges: Pick<EditorUnsavedChangesService, "requestLeaveFn">;
 		readonly writeAdmission: Pick<ProjectWriteAdmissionService, "isNavigationBlockedFn">;
 		readonly runEffectFn: (
-			effect: Effect.Effect<EditorMcpResultSchema.Type, unknown, ProjectRepository>,
+			effect: Effect.Effect<
+				EditorMcpResultSchema.Type,
+				unknown,
+				ProjectRepository | AtomRegistry.AtomRegistry
+			>,
 			options: {
 				readonly signal: AbortSignal;
 			},
@@ -96,6 +102,12 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 								"Editor navigation is already in progress. Retry once it settles.",
 							),
 						);
+					if (writeAdmission.isNavigationBlockedFn())
+						return Effect.fail(
+							new Error(
+								"Editor requests are blocked by a project operation. No Board commands ran.",
+							),
+						);
 					if (!ownsProjectFn(router.state, projectId))
 						return Effect.fail(
 							new Error("This project is no longer open in the Editor."),
@@ -107,12 +119,6 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 			) {
 				yield* assertCurrentProjectFx(projectId);
 				if (isBoardOpenFn(router.state, projectId)) return;
-				if (writeAdmission.isNavigationBlockedFn())
-					return yield* Effect.fail(
-						new Error(
-							"Editor Board navigation is blocked by a project operation. No Board commands ran.",
-						),
-					);
 				const allowed = yield* Effect.tryPromise({
 					try: () => unsavedChanges.requestLeaveFn(),
 					catch: (cause) => cause,
@@ -122,12 +128,6 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 						new Error("Editor Board navigation was cancelled. No Board commands ran."),
 					);
 				yield* assertCurrentProjectFx(projectId);
-				if (writeAdmission.isNavigationBlockedFn())
-					return yield* Effect.fail(
-						new Error(
-							"Editor Board navigation is blocked by a project operation. No Board commands ran.",
-						),
-					);
 				// The shared leave decision and live write admission have just allowed this transition.
 				// Re-running the history blocker would leave Router's commit Promise pending on rejection.
 				yield* Effect.tryPromise({
@@ -190,15 +190,39 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 									});
 
 									yield* openBoardFx(request.projectId);
+									const routeVisit = router.state.matches;
+									const registry = yield* AtomRegistry.AtomRegistry;
+									const replacementAtom = EditorProjectReplacementEpochAtom(
+										request.projectId,
+									);
+									const replacementEpoch = registry.get(replacementAtom);
+									const board = yield* SubscriptionRef.get(owner.state);
 									// A successful Save during navigation may have published a newer revision.
 									const project = yield* readProjectFx({
 										projectId: request.projectId,
 									});
+									// Bootstrap may become ready during the read; route and hard replacement retire its scope.
+									const currentBoard = yield* SubscriptionRef.get(owner.state);
+									yield* assertCurrentProjectFx(request.projectId);
+									if (
+										router.state.matches !== routeVisit ||
+										registry.get(replacementAtom) !== replacementEpoch ||
+										(board.type === "ready" && currentBoard !== board) ||
+										!isBoardOpenFn(router.state, request.projectId)
+									)
+										return yield* Effect.fail(
+											new Error(
+												"This project no longer owns the open Editor Board. No Board commands ran.",
+											),
+										);
 									executionStarted = true;
 									return yield* owner.runCommandsFx(
 										project,
 										input.commands,
 										request.id,
+										currentBoard.type === "ready"
+											? currentBoard.resource.game
+											: undefined,
 									);
 								}),
 								{

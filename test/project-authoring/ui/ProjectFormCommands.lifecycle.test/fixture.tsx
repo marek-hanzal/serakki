@@ -1,0 +1,109 @@
+// @vitest-environment jsdom
+import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
+import { act } from "react";
+import { vi } from "vitest";
+import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
+import { useProjectFormNavigation } from "~/project-authoring/ui/useProjectFormNavigation";
+import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
+import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
+import { ProjectSections } from "~/project-authoring/type/ProjectSections";
+import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+
+interface AvatarPickerRequest {
+	readonly onCloseFn: () => void;
+	readonly onSelectItemFn: (uid: string) => void;
+}
+const state = vi.hoisted(
+	(): {
+		picker: AvatarPickerRequest | undefined;
+	} => ({
+		picker: undefined,
+	}),
+);
+const readPickerFn = (): AvatarPickerRequest | undefined => state.picker;
+
+vi.mock("~/ui/ui/ItemSpotlight", () => ({
+	ItemSpotlight: (props: AvatarPickerRequest) => {
+		state.picker = props;
+		return null;
+	},
+}));
+vi.mock("~/authoring-form/ui/EditorResourceThumbnail", () => ({
+	EditorResourceThumbnail: () => null,
+}));
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+export const mountProjectFormFn = async () => {
+	let controller: useProjectFormController.Output | undefined;
+	let navigation: useProjectFormNavigation.Output | undefined;
+	let board: useProjectBoardController.Output | undefined;
+	const BoardProbe = () => {
+		board = useProjectBoardController({
+			initialSpace: 0,
+		});
+		return null;
+	};
+	const Probe = ({
+		projectId,
+		sectionId,
+	}: {
+		readonly projectId: string;
+		readonly sectionId: ProjectSectionId;
+	}) => {
+		navigation = useProjectFormNavigation({
+			projectId,
+			sectionId,
+		});
+		controller = useProjectFormController({
+			canActFn: navigation.canActFn,
+			onInvalidDestinationFn: navigation.onInvalidDestinationFn,
+			onSavedFn: navigation.onSavedFn,
+		});
+		return (
+			<ProjectFormProvider value={controller}>
+				<ProjectImagesSection />
+				<BoardProbe />
+			</ProjectFormProvider>
+		);
+	};
+	const f = await mountIdentityRenameFn("success", {
+		formViewFn: (projectId, sectionId) => (
+			<Probe
+				projectId={projectId}
+				sectionId={ProjectSections.find(({ id }) => id === sectionId)?.id ?? "general"}
+			/>
+		),
+	});
+	f.releaseRouteFn();
+	f.releaseCommitFn();
+	await act(async () =>
+		f.router.navigate({
+			href: "/desktop/studio/project-one/project/form/images",
+		}),
+	);
+	const readFn = () => {
+		if (controller === undefined || navigation === undefined || board === undefined)
+			throw new Error("Missing Project form.");
+		return {
+			controller,
+			navigation,
+			board,
+		};
+	};
+	const openAvatarFn = async (slot = "avatar-01") => {
+		const button = f.host.querySelector<HTMLButtonElement>(
+			`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
+		);
+		if (button === null) throw new Error("Missing avatar slot.");
+		state.picker = undefined;
+		await act(async () => button.click());
+		const picker = readPickerFn();
+		if (picker === undefined) throw new Error("Missing avatar picker.");
+		return picker;
+	};
+	return {
+		...f,
+		readFn,
+		openAvatarFn,
+	};
+};

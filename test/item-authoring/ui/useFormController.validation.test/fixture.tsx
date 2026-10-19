@@ -178,3 +178,18 @@ export const createFixture = async (enableCapability?: OptionalCapability) => {
 
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
+
+// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));
+
+// This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));

@@ -1,8 +1,7 @@
-import { useEditorSearchDraft } from "~/editor-entry/ui/useEditorSearchDraft";
+import { useEditorCatalogControls } from "~/editor-entry/ui/useEditorCatalogControls";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { EditorArtworkManager } from "~/artwork-authoring/ui/EditorArtworkManager";
-import { useEditorCatalogNavigation } from "~/editor-entry/ui/useEditorCatalogNavigation";
 
 export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 	(
@@ -14,12 +13,7 @@ export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 		component: () => {
 			const search = getRouteApi(routeId).useSearch();
 			const { projectId } = getRouteApi(routeId).useParams();
-			const router = useRouter();
-			const navigation = useEditorCatalogNavigation({
-				routeId,
-				projectId,
-			});
-			const draft = useEditorSearchDraft({
+			const controls = useEditorCatalogControls({
 				routeId,
 				projectId,
 				query: search.query ?? "",
@@ -27,22 +21,15 @@ export const createStudioProjectIdArtworkIndexViewFn = createClientOnlyFn(
 			return (
 				<EditorArtworkManager
 					filter={search.filter ?? "all"}
-					filterEnabled={navigation.enabled}
+					filterEnabled={controls.enabled}
 					query={search.query ?? ""}
 					onFilterChangeFn={(filter) =>
-						navigation.replaceFn(() =>
-							router.buildLocation({
-								from: routeId,
-								to: ".",
-								search: (current) => ({
-									...current,
-									filter,
-								}),
-							}),
-						)
+						controls.changeSearchFn({
+							filter,
+						})
 					}
-					inputQuery={draft.inputQuery}
-					onQueryChangeFn={draft.changeFn}
+					inputQuery={controls.inputQuery}
+					onQueryChangeFn={controls.changeQueryFn}
 				/>
 			);
 		},

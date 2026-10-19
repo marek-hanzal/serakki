@@ -41,11 +41,16 @@ export namespace EditorBoardGameResource {
 export interface EditorBoardGameResource {
 	readonly state: SubscriptionRef.SubscriptionRef<EditorBoardGameResource.State>;
 	readonly manualMode: SubscriptionRef.SubscriptionRef<boolean>;
-	readonly setModeFx: (mode: EditorBoardModeSchema.Type) => Effect.Effect<void, unknown, never>;
+	/** UI requests pin the displayed Game; project-scoped MCP commands select current state. */
+	readonly setModeFx: (
+		mode: EditorBoardModeSchema.Type,
+		expectedGame?: EditorBoardGame,
+	) => Effect.Effect<void, unknown, never>;
 	readonly runCommandsFx: (
 		project: ProjectPayloadSchema.Type,
 		commands: BoardCommandSchema.Type["commands"],
 		requestId?: string,
+		expectedGame?: EditorBoardGame,
 	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
 	/** Registers the mounted Pixi scene for its exact game; teardown removes only that registration. */
 	readonly registerSceneCaptureFn: (

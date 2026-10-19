@@ -1,7 +1,6 @@
-import { useEditorSearchDraft } from "~/editor-entry/ui/useEditorSearchDraft";
+import { useEditorCatalogControls } from "~/editor-entry/ui/useEditorCatalogControls";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { getRouteApi, useRouter } from "@tanstack/react-router";
-import { useEditorCatalogNavigation } from "~/editor-entry/ui/useEditorCatalogNavigation";
+import { getRouteApi } from "@tanstack/react-router";
 import { List } from "~/item-authoring/ui/List";
 
 export const createStudioProjectIdEditorItemsListViewFn = createClientOnlyFn(
@@ -14,12 +13,7 @@ export const createStudioProjectIdEditorItemsListViewFn = createClientOnlyFn(
 		component: () => {
 			const search = getRouteApi(routeId).useSearch();
 			const { projectId } = getRouteApi(routeId).useParams();
-			const router = useRouter();
-			const navigation = useEditorCatalogNavigation({
-				routeId,
-				projectId,
-			});
-			const draft = useEditorSearchDraft({
+			const controls = useEditorCatalogControls({
 				routeId,
 				projectId,
 				query: search.query ?? "",
@@ -28,21 +22,14 @@ export const createStudioProjectIdEditorItemsListViewFn = createClientOnlyFn(
 				<List
 					query={search.query ?? ""}
 					view={search.view ?? "name"}
-					viewEnabled={navigation.enabled}
+					viewEnabled={controls.enabled}
 					onViewChangeFn={(view) =>
-						navigation.replaceFn(() =>
-							router.buildLocation({
-								from: routeId,
-								to: ".",
-								search: (current) => ({
-									...current,
-									view: view === "name" ? undefined : view,
-								}),
-							}),
-						)
+						controls.changeSearchFn({
+							view: view === "name" ? undefined : view,
+						})
 					}
-					inputQuery={draft.inputQuery}
-					onQueryChangeFn={draft.changeFn}
+					inputQuery={controls.inputQuery}
+					onQueryChangeFn={controls.changeQueryFn}
 				/>
 			);
 		},

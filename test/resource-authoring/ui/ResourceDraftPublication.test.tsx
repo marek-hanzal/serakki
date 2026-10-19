@@ -156,7 +156,7 @@ it("pins a same-turn audio edit until explicit revert, then saves against curren
 	await editTitleFn("Recording");
 	expect(controls.title?.value).toBe("Peer recording");
 	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	vi.spyOn(fixture.router, "navigate").mockResolvedValue(undefined);
+	vi.spyOn(fixture.router, "commitLocation").mockResolvedValue(undefined);
 	await editTitleFn("Fresh title");
 	await act(async () => expect(await pageFn().saveFn()).toBe(true));
 	expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
@@ -174,7 +174,9 @@ it("projects accepted normalized audio metadata and later publication while term
 	const gate = new Promise<void>((resolveFn) => {
 		releaseFn = resolveFn;
 	});
-	const navigateFn = vi.spyOn(fixture.router, "navigate").mockImplementation(async () => gate);
+	const navigateFn = vi
+		.spyOn(fixture.router, "commitLocation")
+		.mockImplementation(async () => gate);
 	await editTitleFn("  Accepted title  ");
 	let saving!: Promise<boolean>;
 	try {

@@ -43,6 +43,31 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	}),
 }));
 
+// This suite owns native draft retention and Project target wiring; real Shell races have a routed suite.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+		navigateFn: (target: object, replace = false) =>
+			state.navigate({
+				...target,
+				...(replace
+					? {
+							replace: true,
+						}
+					: {}),
+			}),
+		discardFn: async (target: object) => {
+			const allowed = await state.requestLeave();
+			if (!allowed) return;
+			if (state.unsavedSession?.isDirtyFn()) state.unsavedSession.discardFn();
+			await state.navigate({
+				...target,
+				replace: true,
+			});
+		},
+	}),
+}));
+
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 	EditorHistoryBackButton: () => createElement("span"),
 }));
@@ -132,6 +157,7 @@ interface TestStartGridCell {
 }
 
 const sectionRouter = {
+	buildLocation: (options: object) => options,
 	state: {
 		location: {},
 	},
@@ -854,6 +880,7 @@ describe("project section form session", () => {
 		let controller: useProjectFormController.Output | undefined;
 		const Probe = () => {
 			controller = useProjectFormController({
+				canActFn: () => true,
 				onInvalidDestinationFn: () => undefined,
 			});
 			return null;
@@ -955,6 +982,7 @@ describe("project section form session", () => {
 		let controller: useProjectFormController.Output | undefined;
 		const Probe = () => {
 			controller = useProjectFormController({
+				canActFn: () => true,
 				onInvalidDestinationFn: () => undefined,
 				onSavedFn,
 			});

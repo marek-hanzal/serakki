@@ -147,6 +147,7 @@ export const createFixture = async (
 	};
 	const ProjectProbe = () => {
 		const form = useProjectFormController({
+			canActFn: () => true,
 			onInvalidDestinationFn: () => undefined,
 			onSavedFn,
 		});
@@ -377,3 +378,18 @@ export const createFixture = async (
 		},
 	};
 };
+
+// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));
+
+// This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));

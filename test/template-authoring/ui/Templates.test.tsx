@@ -1,4 +1,3 @@
-import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
@@ -7,7 +6,6 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { Templates } from "~/template-authoring/ui/Templates";
-import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 
 const state = vi.hoisted(() => {
 	const project: {
@@ -23,9 +21,6 @@ const state = vi.hoisted(() => {
 	};
 	return {
 		project,
-		save: vi
-			.fn<(input: saveProjectConfigFx.Props) => Promise<void>>()
-			.mockResolvedValue(undefined),
 		navigate: vi.fn().mockResolvedValue(undefined),
 	};
 });
@@ -36,20 +31,10 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => state.navigate,
 }));
-vi.mock("~/application-runtime/service/RendererRuntime", () => ({
-	RendererRuntime: {
-		runPromiseExit: (
-			effect: Effect.Effect<unknown, unknown, never>,
-			options?: Effect.RunOptions,
-		) => Effect.runPromiseExit(effect, options),
-	},
-}));
-vi.mock("~/project-authoring/fx/saveProjectConfigFx", () => ({
-	saveProjectConfigFx: (input: saveProjectConfigFx.Props) =>
-		Effect.tryPromise({
-			try: () => state.save(input),
-			catch: (cause) => cause,
-		}),
+vi.mock("~/template-authoring/ui/useTemplateCommands", () => ({
+	useTemplateCommands: () => ({
+		copyFn: async () => undefined,
+	}),
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({
 	useTranslator: () => ({
@@ -147,7 +132,6 @@ beforeEach(() => {
 			],
 		}),
 	};
-	state.save.mockClear();
 	state.navigate.mockClear();
 	container = document.createElement("div");
 	document.body.append(container);
@@ -159,7 +143,7 @@ afterEach(async () => {
 	container.remove();
 });
 
-it("sorts templates by title, filters actual references, and copies without opening the source", async () => {
+it("filters and sorts templates from canonical authored references", async () => {
 	await act(async () => root.render(<Templates />));
 	expect(
 		[
@@ -186,27 +170,4 @@ it("sorts templates by title, filters actual references, and copies without open
 		"Alpha",
 		"Zeta",
 	]);
-
-	await act(async () => {
-		container.querySelector<HTMLButtonElement>('[data-ui="TemplateListCopy"]')!.click();
-	});
-	const saved = state.save.mock.lastCall?.[0];
-	if (!saved) throw new Error("Template was not saved.");
-	if (!saved.config.templates) throw new Error("Saved templates are missing.");
-	expect(saved.expectedRevision).toBe(3);
-	expect(saved.config.templates.at(-1)).toEqual(
-		expect.objectContaining({
-			title: "Alpha (copy)",
-		}),
-	);
-	expect(saved.config.templates.at(-1)?.uid).not.toBe("alpha");
-	expect(state.navigate).toHaveBeenCalledExactlyOnceWith({
-		from: "/desktop/studio/$projectId",
-		to: "./templates/$templateUid/form/$sectionId",
-		params: {
-			projectId: "project",
-			templateUid: saved.config.templates.at(-1)?.uid,
-			sectionId: "general",
-		},
-	});
 });

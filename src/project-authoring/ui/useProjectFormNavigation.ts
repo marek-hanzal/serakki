@@ -1,8 +1,7 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import type { ProjectFormDestination } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
 import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
 
@@ -11,80 +10,92 @@ export namespace useProjectFormNavigation {
 		readonly projectId: string;
 		readonly sectionId: ProjectSectionId;
 	}
-
 	export interface Output {
+		readonly canActFn: () => boolean;
 		readonly onInvalidDestinationFn: (destination: ProjectFormDestination) => Promise<void>;
-		readonly onSavedFn: () => void;
+		readonly onSavedFn: () => Promise<void>;
 		readonly discardFn: () => Promise<void>;
 	}
 }
-
-/** Keeps validation, save and confirmed discard destinations within this Project form. */
+/** Projects Project-specific targets into the form's guarded routed lifetime. */
 export const useProjectFormNavigation = ({
 	projectId,
 	sectionId,
 }: useProjectFormNavigation.Props): useProjectFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
-
-	const navigateFn = useNavigate();
-	const unsavedChanges = useEditorUnsavedChangesOwner();
+	const router = useRouter();
+	const navigation = useEditorFormNavigation({
+		projectId,
+		identity: `project:${sectionId}`,
+	});
 	const onInvalidDestinationFn = useCallback(
 		({ avatar, sectionId: nextSectionId }: ProjectFormDestination) =>
-			navigateFn({
-				from: studioEntry,
-				to: "./project/form/$sectionId",
-				params: {
-					projectId,
-					sectionId: nextSectionId,
-				},
-				search:
-					avatar === undefined
-						? {}
-						: {
-								avatar,
-							},
-			}),
+			navigation.navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./project/form/$sectionId",
+					params: {
+						projectId,
+						sectionId: nextSectionId,
+					},
+					search:
+						avatar === undefined
+							? {}
+							: {
+									avatar,
+								},
+				}),
+			),
 		[
+			navigation.navigateFn,
+			router,
 			studioEntry,
-			navigateFn,
 			projectId,
 		],
 	);
-	const onSavedFn = useCallback(() => {
-		void navigateFn({
-			from: studioEntry,
-			to: "./project/detail/$sectionId",
-			params: {
-				projectId,
-				sectionId,
-			},
-			replace: true,
-		}).catch(() => undefined);
-	}, [
-		studioEntry,
-		navigateFn,
-		projectId,
-		sectionId,
-	]);
-	const discardFn = useCallback(async () => {
-		if (!(await unsavedChanges.requestLeaveFn())) return;
-		await navigateFn({
-			from: studioEntry,
-			to: "./project/detail/$sectionId",
-			params: {
-				projectId,
-				sectionId,
-			},
-			replace: true,
-		});
-	}, [
-		studioEntry,
-		navigateFn,
-		projectId,
-		sectionId,
-		unsavedChanges,
-	]);
+	const onSavedFn = useCallback(
+		() =>
+			navigation.navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./project/detail/$sectionId",
+					params: {
+						projectId,
+						sectionId,
+					},
+				}),
+				true,
+			),
+		[
+			navigation.navigateFn,
+			router,
+			studioEntry,
+			projectId,
+			sectionId,
+		],
+	);
+	const discardFn = useCallback(
+		() =>
+			navigation.discardFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./project/detail/$sectionId",
+					params: {
+						projectId,
+						sectionId,
+					},
+				}),
+			),
+		[
+			navigation.discardFn,
+			router,
+			studioEntry,
+			projectId,
+			sectionId,
+		],
+	);
 	return {
+		canActFn: navigation.canActFn,
 		onInvalidDestinationFn,
 		onSavedFn,
 		discardFn,

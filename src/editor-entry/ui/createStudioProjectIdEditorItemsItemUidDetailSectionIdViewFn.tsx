@@ -7,7 +7,9 @@ import { UnitsDetail } from "~/item-authoring/ui/UnitsDetail";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ItemChain } from "~/item-chain/ui/ItemChain";
 import { MergesCollectionDetail } from "~/item-authoring/ui/MergesCollectionDetail";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useRouter } from "@tanstack/react-router";
+import { useMemo } from "react";
+import { useEditorCatalogNavigation } from "~/editor-entry/ui/useEditorCatalogNavigation";
 import { ConnectionsSection } from "~/item-authoring/ui/ConnectionsSection";
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
 import { IdentityDetail } from "~/item-authoring/ui/IdentityDetail";
@@ -43,10 +45,23 @@ export const createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn = crea
 		};
 		return {
 			component: () => {
-				const { itemUid, sectionId } = getRouteApi(routeId).useParams();
+				const { projectId, itemUid, sectionId } = getRouteApi(routeId).useParams();
 				const search = getRouteApi(routeId).useSearch();
-				const navigateFn = useNavigate({
-					from: routeId,
+				const router = useRouter();
+				const routeParams = useMemo(
+					() => ({
+						itemUid,
+						sectionId,
+					}),
+					[
+						itemUid,
+						sectionId,
+					],
+				);
+				const navigation = useEditorCatalogNavigation({
+					routeId,
+					projectId,
+					routeParams,
 				});
 				const item = useItemByUid(itemUid);
 				const section = readSectionIdFn(sectionId);
@@ -97,13 +112,15 @@ export const createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn = crea
 								filter={filter}
 								itemUid={item.uid}
 								onFilterChangeFn={(nextFilter) =>
-									void navigateFn({
-										replace: true,
-										search: (current) => ({
-											...current,
-											filter: nextFilter,
+									navigation.replaceFn(() =>
+										router.buildLocation({
+											from: routeId,
+											search: (current) => ({
+												...current,
+												filter: nextFilter,
+											}),
 										}),
-									})
+									)
 								}
 							/>
 						);

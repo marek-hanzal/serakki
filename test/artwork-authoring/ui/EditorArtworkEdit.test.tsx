@@ -46,6 +46,13 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 	EditorHistoryBackButton: () => null,
 }));
 
+vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+	useEditorShellNavigation: () => ({
+		enabled: true,
+		canNavigateFn: () => true,
+	}),
+}));
+
 vi.mock("~/authoring-shell/ui/EditorSectionNavigation", () => ({
 	EditorSectionNavigationSeparator: () => null,
 	EditorSectionNavigation: ({ action }: { readonly action?: ReactNode }) => action,

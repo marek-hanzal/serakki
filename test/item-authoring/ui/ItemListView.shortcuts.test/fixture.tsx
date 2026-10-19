@@ -20,6 +20,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
+import { createStudioProjectIdEditorItemsItemUidDetailSectionIdRouteFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdRouteFn";
 import { createStudioProjectIdEditorItemsListRouteFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsListRouteFn";
 import { createStudioProjectIdEditorItemsListViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsListViewFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -61,6 +62,7 @@ export const createFixtureFn = async ({
 	filterLoaderFn,
 	outsideLoaderFn,
 	detailViewFn,
+	formViewFn,
 	onErrorFn,
 }: {
 	readonly initialPath?: string;
@@ -68,6 +70,7 @@ export const createFixtureFn = async ({
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly detailViewFn?: () => ReactNode;
+	readonly formViewFn?: () => ReactNode;
 	readonly onErrorFn?: (error: unknown) => void;
 } = {}) => {
 	const project = {
@@ -169,7 +172,20 @@ export const createFixtureFn = async ({
 				list,
 				createRoute({
 					getParentRoute: () => editor,
+					path: "project",
+					component: () => null,
+				}),
+				createRoute({
+					getParentRoute: () => editor,
+					path: "editor/items/$itemUid/form/$sectionId",
+					component: () => formViewFn?.(),
+				}),
+				createRoute({
+					getParentRoute: () => editor,
 					path: "editor/items/$itemUid/detail/$sectionId",
+					validateSearch: createStudioProjectIdEditorItemsItemUidDetailSectionIdRouteFn(
+						"/desktop/studio/$projectId/editor/items/$itemUid/detail/$sectionId",
+					).options.validateSearch,
 					component: () => detailViewFn?.(),
 				}),
 			]),

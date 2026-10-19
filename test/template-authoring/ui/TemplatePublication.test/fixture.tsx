@@ -1,6 +1,8 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RegistryContext } from "@effect/atom-react";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -31,14 +33,6 @@ import {
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-
-// This fixture owns draft publication; live Shell navigation has its own routed regression suite.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
-	useEditorShellNavigation: () => ({
-		enabled: false,
-		canNavigateFn: () => false,
-	}),
-}));
 
 export const template: TemplateSchema.Type = {
 	uid: "template",
@@ -177,7 +171,9 @@ export const mountFormFn = async ({
 		component: () => (
 			<EditorProjectProvider loaded={loaded}>
 				<EditorProjectReplacementBoundary>
-					<Outlet />
+					<EditorShell>
+						<Outlet />
+					</EditorShell>
 				</EditorProjectReplacementBoundary>
 			</EditorProjectProvider>
 		),
@@ -240,7 +236,13 @@ export const mountFormFn = async ({
 		root.render(
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
-					<RouterProvider router={router} />
+					<EditorHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<RouterProvider router={router} />
+					</EditorHostNavigationProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,
 		),

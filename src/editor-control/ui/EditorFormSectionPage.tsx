@@ -1,3 +1,4 @@
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import type { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
@@ -27,31 +28,38 @@ const EditorFormActions = ({
 	readonly saveEnabled: boolean;
 	readonly saving: boolean;
 	readonly saveFn: () => Promise<boolean>;
-}) => (
-	<div className="flex items-center gap-3">
-		<LinkButton
-			data-action="discard changes"
-			className="inline-flex items-center gap-1.5"
-			disabled={saving}
-			cursorIntent={saving ? "progress" : undefined}
-			onClick={() => void discardFn().catch(() => undefined)}
-		>
-			<Trash2 className="size-4" />
-			<Tx label="Discard" />
-		</LinkButton>
-		<PrimaryButton
-			data-action="save changes"
-			type="button"
-			className="min-h-0 gap-1.5 px-4 py-2"
-			disabled={!saveEnabled || saving}
-			cursorIntent={saving ? "progress" : undefined}
-			onClick={() => void saveFn().catch(() => undefined)}
-		>
-			<Save className="size-4" />
-			<Tx label="Save" />
-		</PrimaryButton>
-	</div>
-);
+}) => {
+	const navigation = useEditorShellNavigation();
+	return (
+		<div className="flex items-center gap-3">
+			<LinkButton
+				data-action="discard changes"
+				className="inline-flex items-center gap-1.5"
+				disabled={saving || !navigation.enabled}
+				cursorIntent={saving ? "progress" : undefined}
+				onClick={() => {
+					if (navigation.canNavigateFn()) void discardFn().catch(() => undefined);
+				}}
+			>
+				<Trash2 className="size-4" />
+				<Tx label="Discard" />
+			</LinkButton>
+			<PrimaryButton
+				data-action="save changes"
+				type="button"
+				className="min-h-0 gap-1.5 px-4 py-2"
+				disabled={!saveEnabled || saving || !navigation.enabled}
+				cursorIntent={saving ? "progress" : undefined}
+				onClick={() => {
+					if (navigation.canNavigateFn()) void saveFn().catch(() => undefined);
+				}}
+			>
+				<Save className="size-4" />
+				<Tx label="Save" />
+			</PrimaryButton>
+		</div>
+	);
+};
 
 /** Keeps routed form chrome mounted while only the active form section changes. */
 export const EditorFormSectionPage = ({
@@ -86,16 +94,18 @@ export const EditorFormSectionPage = ({
 	readonly tabs?: ReactNode;
 	readonly title?: ReactNode;
 }>) => {
+	const navigation = useEditorShellNavigation();
+	const locked = saving || !navigation.enabled;
 	useEditorDiscardShortcut({
-		discardEnabled: !saving,
+		discardEnabled: !locked,
 		discardFn,
 	});
 	useEditorSaveShortcut({
-		saveEnabled: saveEnabled && !saving,
+		saveEnabled: saveEnabled && !locked,
 		saveFn,
 	});
 	const blockSavingInteractionFn = (event: SyntheticEvent<HTMLFieldSetElement>) => {
-		if (!saving) return;
+		if (!saving && navigation.canNavigateFn()) return;
 		// React capture follows owned portals outside the native disabled fieldset.
 		event.preventDefault();
 		event.stopPropagation();
@@ -157,8 +167,8 @@ export const EditorFormSectionPage = ({
 					>
 						<fieldset
 							className="contents"
-							disabled={saving}
-							inert={saving}
+							disabled={locked}
+							inert={locked}
 							onClickCapture={blockSavingInteractionFn}
 							onKeyDownCapture={blockSavingInteractionFn}
 						>

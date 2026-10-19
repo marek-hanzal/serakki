@@ -20,6 +20,8 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { EditorAudioResourceDetail } from "~/audio-authoring/ui/EditorAudioResourceDetail";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -31,13 +33,6 @@ import {
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
-
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
-	useEditorShellNavigation: () => ({
-		enabled: false,
-		canNavigateFn: () => false,
-	}),
-}));
 
 export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx") => {
 	const resourceUid = match(type)
@@ -142,7 +137,9 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 		path: "/desktop/studio/$projectId",
 		component: () => (
 			<EditorProjectProvider loaded={loaded}>
-				<Outlet />
+				<EditorShell>
+					<Outlet />
+				</EditorShell>
 			</EditorProjectProvider>
 		),
 	});
@@ -176,6 +173,16 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 			editor.addChildren([
 				edit,
 				list,
+				createRoute({
+					getParentRoute: () => editor,
+					path: `${collection}/$resourceUid/detail/overview`,
+					component: () => null,
+				}),
+				createRoute({
+					getParentRoute: () => editor,
+					path: `${collection}/$resourceUid/view`,
+					component: () => null,
+				}),
 			]),
 		]),
 		history: createMemoryHistory({
@@ -194,7 +201,13 @@ export const mountResourceFn = async (type: "artwork" | "image" | "music" | "sfx
 			<RegistryContext.Provider value={RendererAtomRegistry}>
 				<TranslationTestProvider>
 					<HotkeysProvider>
-						<RouterProvider router={router} />
+						<EditorHostNavigationProvider
+							value={{
+								leaveFn: async () => undefined,
+							}}
+						>
+							<RouterProvider router={router} />
+						</EditorHostNavigationProvider>
 					</HotkeysProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,

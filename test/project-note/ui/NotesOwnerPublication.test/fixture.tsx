@@ -27,7 +27,8 @@ import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/Edit
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
-import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 
@@ -122,11 +123,18 @@ export const mountNotesFn = async (scope: "item" | "artwork" | "image") => {
 	RendererAtomRegistry.set(epochAtom, 0);
 	const loaded = current;
 	const Shell = () => {
-		useEditorNavigationBlocker();
 		return (
 			<EditorProjectProvider loaded={loaded}>
 				<EditorProjectReplacementBoundary>
-					<Outlet />
+					<EditorHostNavigationProvider
+						value={{
+							leaveFn: async () => undefined,
+						}}
+					>
+						<EditorShell>
+							<Outlet />
+						</EditorShell>
+					</EditorHostNavigationProvider>
 				</EditorProjectReplacementBoundary>
 			</EditorProjectProvider>
 		);

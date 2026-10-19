@@ -238,16 +238,27 @@ export const createEditorBoardGameResourceFx = Effect.fn("createEditorBoardGameR
 					// Once admitted, playback and its Manual owner settle before replacement or release.
 					Effect.uninterruptible,
 				);
-			const setModeFx: EditorBoardGameResource["setModeFx"] = (mode) =>
-				lifecycle.withPermits(1)(setModeOwnedFx(mode));
+			const setModeFx: EditorBoardGameResource["setModeFx"] = (mode, expectedGame) =>
+				lifecycle.withPermits(1)(
+					Effect.suspend(() =>
+						expectedGame !== undefined && current?.game !== expectedGame
+							? Effect.void
+							: setModeOwnedFx(mode),
+					),
+				);
+
 			const runCommandsFx: EditorBoardGameResource["runCommandsFx"] = (
 				project,
 				commands,
 				requestId,
+				expectedGame,
 			) =>
 				lifecycle.withPermits(1)(
 					Effect.gen(function* () {
-						if (routedProjectId !== project.projectId)
+						if (
+							routedProjectId !== project.projectId ||
+							(expectedGame !== undefined && current?.game !== expectedGame)
+						)
 							return yield* Effect.fail(
 								new Error("This project no longer owns the Editor Board."),
 							);

@@ -96,6 +96,7 @@ export const createFixtureFn = async ({
 	const commandFn = vi.fn(async () => ({
 		overview,
 	}));
+	const configureFn = vi.fn(async () => overview);
 	const unsubscribeFn = vi.fn();
 	const readOverviewFn = vi.fn(async () => overview);
 	vi.stubGlobal("serakki", {
@@ -109,7 +110,7 @@ export const createFixtureFn = async ({
 		editorMcp: {
 			readOverviewFn,
 			commandFn,
-			configureFn: async () => overview,
+			configureFn,
 			setProjectContextFn: async () => undefined,
 			clearProjectContextFn: async () => undefined,
 			onOverviewChangedFn: () => unsubscribeFn,
@@ -184,6 +185,7 @@ export const createFixtureFn = async ({
 	return {
 		router,
 		commandFn,
+		configureFn,
 		readOverviewFn,
 		overview,
 		unsubscribeFn,

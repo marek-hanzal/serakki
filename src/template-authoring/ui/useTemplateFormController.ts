@@ -1,4 +1,5 @@
 import { resolvePath } from "@tanstack/react-router";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
@@ -60,6 +61,10 @@ export const useTemplateFormController = ({
 			board: [],
 		},
 	}));
+	const { canActFn } = useEditorFormNavigation({
+		projectId: project.projectId,
+		identity: `template:${initial.value.uid}:${initial.isNew}`,
+	});
 	const canonical =
 		project.config.templates?.find((entry) => entry.uid === initial.value.uid) ??
 		template ??
@@ -81,7 +86,7 @@ export const useTemplateFormController = ({
 	const dirty = draft !== undefined;
 	const setValueFn = useCallback<Dispatch<SetStateAction<TemplateSchema.Type>>>(
 		(next) => {
-			if (readActiveFn() !== null) return;
+			if (!canActFn() || readActiveFn() !== null) return;
 			setDraftFn((current) => {
 				const source = current?.source ?? canonical;
 				const value = typeof next === "function" ? next(current?.value ?? canonical) : next;
@@ -95,6 +100,7 @@ export const useTemplateFormController = ({
 		},
 		[
 			canonical,
+			canActFn,
 			readActiveFn,
 		],
 	);
@@ -112,12 +118,19 @@ export const useTemplateFormController = ({
 		pending: saving,
 		missing,
 	});
+	const renderCurrentFn = session.captureFn();
 	const validation = TemplateSchema.safeParse(value);
-	const touchFieldFn = useCallback((field: string) => {
-		setTouchedFieldsFn((current) => new Set(current).add(field));
-		setErrorFn(undefined);
-	}, []);
-	const discardFn = useCallback(() => {
+	const touchFieldFn = useCallback(
+		(field: string) => {
+			if (!canActFn()) return;
+			setTouchedFieldsFn((current) => new Set(current).add(field));
+			setErrorFn(undefined);
+		},
+		[
+			canActFn,
+		],
+	);
+	const discardDraftFn = useCallback(() => {
 		session.resetFn();
 		setDraftFn(undefined);
 		setErrorFn(undefined);
@@ -126,137 +139,157 @@ export const useTemplateFormController = ({
 	}, [
 		session.resetFn,
 	]);
-	const saveDraftFn = useCallback(async () => {
-		if (readActiveFn() !== null) return false;
-		const parsed = TemplateSchema.safeParse(value);
-		if (!parsed.success) {
-			setAttemptedSaveFn(true);
-			setErrorFn(parsed.error.issues[0]?.message);
-			return false;
-		}
-		const isCurrentFn = session.captureFn();
-		const action = {
-			value,
-		};
-		if (!claimFn(action)) return false;
-		setErrorFn(undefined);
-		try {
-			if (missing)
-				throw new ProjectOperationError({
-					reason: "invalid-config",
-					message:
-						"This template was deleted while you were editing. Your draft has not been saved.",
-				});
-			const attempt = await session.saveWithConfirmationFn({
-				source: {
-					token: project.revision,
-					value: project,
-				},
-				readSourceFn: async () => {
-					const exit = await RendererRuntime.runPromiseExit(
-						readEditorProjectSourceFx(project.projectId),
-					);
-					if (Exit.isFailure(exit))
-						throw Option.getOrElse(
-							readTemplateCommandFailureFn(exit.cause),
-							() => exit.cause,
-						);
-					const fresh = exit.value;
-					if (
-						!initial.isNew &&
-						!fresh.config.templates?.some((entry) => entry.uid === value.uid)
-					)
-						throw new ProjectOperationError({
-							reason: "invalid-config",
-							message:
-								"This template was deleted while you were editing. Your draft has not been saved.",
-						});
-					return {
-						token: fresh.revision,
-						value: fresh,
-					};
-				},
-				writeFn: async ({ token, value: fresh }) => {
-					const exit = await RendererRuntime.runPromiseExit(
-						saveProjectConfigFx({
-							projectId: project.projectId,
-							expectedRevision: token,
-							config: {
-								...serializeGameConfigFn(fresh.config),
-								templates: initial.isNew
-									? [
-											...(fresh.config.templates ?? []),
-											parsed.data,
-										]
-									: (fresh.config.templates ?? []).map((entry) =>
-											entry.uid === value.uid ? parsed.data : entry,
-										),
-							},
-						}),
-					);
-					if (Exit.isFailure(exit)) {
-						const expected = readTemplateCommandFailureFn(exit.cause);
-						// The draft owner suppresses retired write rejections, so diagnostics must settle here.
-						if (
-							!isCurrentFn() &&
-							Option.isNone(expected) &&
-							!Cause.hasInterruptsOnly(exit.cause)
-						)
-							console.error("Retired template save failed.", exit.cause);
-						throw Option.getOrElse(expected, () => exit.cause);
-					}
-					return exit.value;
-				},
-			});
-			if (!attempt.saved) return false;
-			if (!isCurrentFn()) return false;
-			// Navigation reads the unsaved owner before React necessarily commits these state updates.
-			session.settleFn(session.expectedTokenRef.current);
-			setDraftFn(undefined);
-			setAttemptedSaveFn(false);
-			setTouchedFieldsFn(new Set());
-			return true;
-		} catch (cause) {
-			if (cause instanceof ProjectOperationError || cause instanceof ProjectRepositoryError) {
-				if (isCurrentFn()) setErrorFn(cause.message);
-			} else {
-				const exactCause = Cause.isCause(cause) ? cause : Cause.die(cause);
-				if (isCurrentFn()) setFailureFn(exactCause);
-				else if (!Cause.hasInterruptsOnly(exactCause))
-					console.error("Retired template save failed.", exactCause);
-			}
-			return false;
-		} finally {
-			releaseFn(action);
-		}
+	const discardFn = useCallback(() => {
+		if (canActFn()) discardDraftFn();
 	}, [
-		missing,
-		project,
-		value,
-		session.captureFn,
-		session.saveWithConfirmationFn,
-		initial.isNew,
-		session.settleFn,
-		session.expectedTokenRef,
-		claimFn,
-		releaseFn,
-		readActiveFn,
+		canActFn,
+		discardDraftFn,
 	]);
+	const saveDraftFn = useCallback(
+		async (canAdmitFn?: () => boolean) => {
+			if (
+				!renderCurrentFn() ||
+				(canAdmitFn !== undefined && !canAdmitFn()) ||
+				readActiveFn() !== null
+			)
+				return false;
+			const parsed = TemplateSchema.safeParse(value);
+			if (!parsed.success) {
+				setAttemptedSaveFn(true);
+				setErrorFn(parsed.error.issues[0]?.message);
+				return false;
+			}
+			const isCurrentFn = renderCurrentFn;
+			const action = {
+				value,
+			};
+			if (!claimFn(action)) return false;
+			setErrorFn(undefined);
+			try {
+				if (missing)
+					throw new ProjectOperationError({
+						reason: "invalid-config",
+						message:
+							"This template was deleted while you were editing. Your draft has not been saved.",
+					});
+				const attempt = await session.saveWithConfirmationFn({
+					canAdmitFn,
+					source: {
+						token: project.revision,
+						value: project,
+					},
+					readSourceFn: async () => {
+						const exit = await RendererRuntime.runPromiseExit(
+							readEditorProjectSourceFx(project.projectId),
+						);
+						if (Exit.isFailure(exit))
+							throw Option.getOrElse(
+								readTemplateCommandFailureFn(exit.cause),
+								() => exit.cause,
+							);
+						const fresh = exit.value;
+						if (
+							!initial.isNew &&
+							!fresh.config.templates?.some((entry) => entry.uid === value.uid)
+						)
+							throw new ProjectOperationError({
+								reason: "invalid-config",
+								message:
+									"This template was deleted while you were editing. Your draft has not been saved.",
+							});
+						return {
+							token: fresh.revision,
+							value: fresh,
+						};
+					},
+					writeFn: async ({ token, value: fresh }) => {
+						const exit = await RendererRuntime.runPromiseExit(
+							saveProjectConfigFx({
+								projectId: project.projectId,
+								expectedRevision: token,
+								config: {
+									...serializeGameConfigFn(fresh.config),
+									templates: initial.isNew
+										? [
+												...(fresh.config.templates ?? []),
+												parsed.data,
+											]
+										: (fresh.config.templates ?? []).map((entry) =>
+												entry.uid === value.uid ? parsed.data : entry,
+											),
+								},
+							}),
+						);
+						if (Exit.isFailure(exit)) {
+							const expected = readTemplateCommandFailureFn(exit.cause);
+							// The draft owner suppresses retired write rejections, so diagnostics must settle here.
+							if (
+								!isCurrentFn() &&
+								Option.isNone(expected) &&
+								!Cause.hasInterruptsOnly(exit.cause)
+							)
+								console.error("Retired template save failed.", exit.cause);
+							throw Option.getOrElse(expected, () => exit.cause);
+						}
+						return exit.value;
+					},
+				});
+				if (!attempt.saved) return false;
+				if (!isCurrentFn()) return false;
+				// Navigation reads the unsaved owner before React necessarily commits these state updates.
+				session.settleFn(session.expectedTokenRef.current);
+				setDraftFn(undefined);
+				setAttemptedSaveFn(false);
+				setTouchedFieldsFn(new Set());
+				return true;
+			} catch (cause) {
+				if (
+					cause instanceof ProjectOperationError ||
+					cause instanceof ProjectRepositoryError
+				) {
+					if (isCurrentFn()) setErrorFn(cause.message);
+				} else {
+					const exactCause = Cause.isCause(cause) ? cause : Cause.die(cause);
+					if (isCurrentFn()) setFailureFn(exactCause);
+					else if (!Cause.hasInterruptsOnly(exactCause))
+						console.error("Retired template save failed.", exactCause);
+				}
+				return false;
+			} finally {
+				releaseFn(action);
+			}
+		},
+		[
+			missing,
+			project,
+			value,
+			renderCurrentFn,
+			session.saveWithConfirmationFn,
+			initial.isNew,
+			session.settleFn,
+			session.expectedTokenRef,
+			claimFn,
+			releaseFn,
+			readActiveFn,
+		],
+	);
 
 	const saveFn = useCallback(async () => {
 		const isCurrentFn = session.captureFn();
-		const saved = await saveDraftFn();
+		if (!canActFn()) return false;
+		const saved = await saveDraftFn(canActFn);
 		if (saved && isCurrentFn()) await onSavedFn(value.uid);
 		return saved;
 	}, [
 		saveDraftFn,
+		canActFn,
 		onSavedFn,
 		value.uid,
 		session.captureFn,
 	]);
 	useEditorUnsavedChangesRegistration({
 		id: `template:${project.projectId}:${value.uid}`,
-		discardFn,
+		discardFn: discardDraftFn,
 		isDirtyFn: session.isDirtyFn,
 		isValidFn: () => session.canSave && validation.success,
 		ownsRouteFn: (location) =>

@@ -1,9 +1,9 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useNavigate } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 
 export namespace useTemplateFormNavigation {
@@ -25,60 +25,67 @@ export const useTemplateFormNavigation = ({
 }: useTemplateFormNavigation.Props): useTemplateFormNavigation.Output => {
 	const studioEntry = useStudioEntry();
 
-	const navigateFn = useNavigate();
+	const router = useRouter();
 	const { projectId } = useEditorProject();
-	const unsavedChanges = useEditorUnsavedChangesOwner();
+	const navigation = useEditorFormNavigation({
+		projectId,
+		identity: `template:${template?.uid ?? "new"}:${section}`,
+	});
 	const onSavedFn = useCallback(
 		(templateUid: string) =>
-			navigateFn({
-				from: studioEntry,
-				to: "./templates/$templateUid/detail/$sectionId",
-				params: {
-					projectId,
-					templateUid,
-					sectionId: section,
-				},
-				replace: true,
-			}),
+			navigation.navigateFn(
+				router.buildLocation({
+					from: studioEntry,
+					to: "./templates/$templateUid/detail/$sectionId",
+					params: {
+						projectId,
+						templateUid,
+						sectionId: section,
+					},
+				}),
+				true,
+			),
 		[
 			studioEntry,
-			navigateFn,
+			router,
+			navigation,
 			projectId,
 			section,
 		],
 	);
 	const discardFn = useCallback(
 		async (missing: boolean) => {
-			if (!(await unsavedChanges.requestLeaveFn())) return;
 			if (template === undefined || missing) {
-				await navigateFn({
-					from: studioEntry,
-					to: "./templates",
-					params: {
-						projectId,
-					},
-					replace: true,
-				});
+				await navigation.discardFn(
+					router.buildLocation({
+						from: studioEntry,
+						to: "./templates",
+						params: {
+							projectId,
+						},
+					}),
+				);
 			} else {
-				await navigateFn({
-					from: studioEntry,
-					to: "./templates/$templateUid/detail/$sectionId",
-					params: {
-						projectId,
-						templateUid: template.uid,
-						sectionId: section,
-					},
-					replace: true,
-				});
+				await navigation.discardFn(
+					router.buildLocation({
+						from: studioEntry,
+						to: "./templates/$templateUid/detail/$sectionId",
+						params: {
+							projectId,
+							templateUid: template.uid,
+							sectionId: section,
+						},
+					}),
+				);
 			}
 		},
 		[
 			studioEntry,
-			navigateFn,
+			router,
+			navigation,
 			projectId,
 			section,
 			template,
-			unsavedChanges,
 		],
 	);
 	return {

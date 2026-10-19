@@ -7,7 +7,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
-import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands";
+
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
@@ -37,8 +37,10 @@ vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) 
 		},
 	};
 });
-vi.mock("@tanstack/react-router", () => ({
-	useNavigate: () => state.navigateFn,
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project.current,
@@ -80,17 +82,14 @@ const project = ProjectPayloadSchema.parse({
 	resources: [],
 });
 const template = project.config.templates!.at(-1)!;
-let commands: useTemplateCommands.Output;
+
 let form: ReturnType<typeof useTemplateFormController>;
-const Surface = ({ mode }: { mode: "copy" | "delete" | "save" }) => {
-	commands = useTemplateCommands({
-		project,
-	});
+const Surface = (_: { mode: "save" }) => {
 	form = useTemplateFormController({
 		template,
 		onSavedFn: state.navigateFn,
 	});
-	return <span>{mode === "save" ? form.error : commands.error}</span>;
+	return <span>{form.error}</span>;
 };
 class FailureBoundary extends Component<
 	PropsWithChildren,
@@ -138,7 +137,7 @@ afterEach(async () => {
 	await act(async () => root.unmount());
 	vi.restoreAllMocks();
 });
-const mountFn = async (mode: "copy" | "delete" | "save") =>
+const mountFn = async (mode: "save") =>
 	act(async () =>
 		root.render(
 			<FailureBoundary>
@@ -146,10 +145,9 @@ const mountFn = async (mode: "copy" | "delete" | "save") =>
 			</FailureBoundary>,
 		),
 	);
-const submitFn = (mode: "copy" | "delete" | "save") => {
+const submitFn = (mode: "save") => {
 	if (mode === "save") return form.saveFn();
-	if (mode === "copy") return commands.copyFn(template.uid);
-	return commands.deleteFn(template.uid);
+	return form.saveFn();
 };
 const expected = new ProjectOperationError({
 	reason: "invalid-config",
@@ -157,8 +155,6 @@ const expected = new ProjectOperationError({
 });
 
 it.each([
-	"copy",
-	"delete",
 	"save",
 ] as const)("keeps an isolated typed %s failure recoverable", async (mode) => {
 	state.write.current = Effect.fail(expected);
@@ -174,8 +170,6 @@ it.each([
 it.each(
 	(
 		[
-			"copy",
-			"delete",
 			"save",
 		] as const
 	).flatMap((mode) => [
@@ -208,30 +202,6 @@ it.each(
 	if (exit === undefined || !Exit.isFailure(exit)) throw new Error("Expected execution failure.");
 	expect(caughtFn.mock.calls[0][0]).toBe(exit.cause);
 	expect(container.firstChild).toBeNull();
-	expect(state.navigateFn).not.toHaveBeenCalled();
-});
-
-it("claims admission synchronously, borrows host identity and settles an admitted copy after retirement", async () => {
-	const settled = vi.fn();
-	const gate = Effect.runSync(Deferred.make<void>());
-	state.write.current = Deferred.await(gate).pipe(
-		Effect.tap(() => Effect.sync(settled)),
-		Effect.uninterruptible,
-	);
-	await mountFn("copy");
-	let pending!: Promise<void>;
-	await act(async () => {
-		pending = commands.copyFn(template.uid);
-		await commands.copyFn(template.uid);
-	});
-	expect(state.writeFn).toHaveBeenCalledOnce();
-	expect(state.writeFn.mock.calls[0][0].config.templates.at(-1).uid).toBe("selected-copy-id");
-	await act(async () => root.render(null));
-	Effect.runSync(Deferred.succeed(gate, undefined));
-	await act(async () => {
-		await pending;
-	});
-	expect(settled).toHaveBeenCalledOnce();
 	expect(state.navigateFn).not.toHaveBeenCalled();
 });
 

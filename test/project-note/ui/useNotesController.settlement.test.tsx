@@ -127,3 +127,10 @@ it.each([
 		if (mode === "edit") expect(readControllerFn().editingNoteId).toBe(note.noteId);
 	},
 );
+
+// Routed action admission is covered by the lifecycle suite; this fixture owns draft/settlement behavior.
+vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
+	useEditorFormNavigation: () => ({
+		canActFn: () => true,
+	}),
+}));

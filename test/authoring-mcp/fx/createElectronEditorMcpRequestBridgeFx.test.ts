@@ -1,6 +1,8 @@
+import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
-import { Effect } from "effect";
+import { Effect, SubscriptionRef } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
@@ -39,6 +41,11 @@ it("cancels the exact native request and stops command producers before shutdown
 				navigate: async () => undefined,
 			},
 			owner: {
+				state: Effect.runSync(
+					SubscriptionRef.make<EditorBoardGameResource.State>({
+						type: "idle",
+					}),
+				),
 				runCommandsFx: () =>
 					Effect.die("This cancellation test must not execute Board commands."),
 			},
@@ -151,6 +158,11 @@ it("releases an admitted request stream when cancellation stream registration fa
 					navigate: async () => undefined,
 				},
 				owner: {
+					state: Effect.runSync(
+						SubscriptionRef.make<EditorBoardGameResource.State>({
+							type: "idle",
+						}),
+					),
 					runCommandsFx: () => Effect.die("No Board execution expected."),
 				},
 				runEffectFn: () => Promise.reject(new Error("No command expected.")),
@@ -205,6 +217,11 @@ it("does not confirm cancellation while the inner Refresh still owns replacement
 			},
 			refreshProjectFn,
 			owner: {
+				state: Effect.runSync(
+					SubscriptionRef.make<EditorBoardGameResource.State>({
+						type: "idle",
+					}),
+				),
 				runCommandsFx: () => Effect.die("Refresh must not execute Board commands."),
 			},
 			unsavedChanges: {
@@ -234,7 +251,10 @@ it("does not confirm cancellation while the inner Refresh still owns replacement
 			},
 			runEffectFn: (effect, options) =>
 				Effect.runPromise(
-					effect.pipe(Effect.provideService(ProjectRepository, repository)),
+					effect.pipe(
+						Effect.provideService(AtomRegistry.AtomRegistry, AtomRegistry.make()),
+						Effect.provideService(ProjectRepository, repository),
+					),
 					options,
 				),
 		}),

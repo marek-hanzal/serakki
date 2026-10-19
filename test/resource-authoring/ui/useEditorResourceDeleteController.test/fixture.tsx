@@ -31,9 +31,10 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 		runSync: Effect.runSync,
 	},
 }));
-vi.mock("@effect/atom-react", async () => {
+vi.mock("@effect/atom-react", async (originalFn) => {
 	const { createContext } = await import("react");
 	return {
+		...(await originalFn<typeof import("@effect/atom-react")>()),
 		RegistryContext: createContext({
 			get: () => state.project,
 		}),

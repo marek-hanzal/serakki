@@ -79,6 +79,7 @@ export const useEditorShellCommands = ({
 	);
 	const refresh = useEditorProjectRefreshController({
 		blocked: exitPending,
+		isBlockedFn: lifetime.readPendingFn,
 		projectId,
 	});
 	// Descendant callbacks read command admission directly, including before React publishes pending.
@@ -101,7 +102,11 @@ export const useEditorShellCommands = ({
 		async (reason: "exit" | "back") => {
 			const signal = lifetime.signal;
 			if (signal.aborted) return;
-			if (lifetime.pending.value || refresh.pending || writeAdmission.isNavigationBlockedFn())
+			if (
+				lifetime.pending.value ||
+				refresh.isPendingFn() ||
+				writeAdmission.isNavigationBlockedFn()
+			)
 				return;
 			lifetime.pending.set(true);
 			try {
@@ -125,7 +130,7 @@ export const useEditorShellCommands = ({
 		},
 		[
 			lifetime,
-			refresh.pending,
+			refresh.isPendingFn,
 			writeAdmission,
 			owner,
 			waitForProjectWritesFn,

@@ -22,6 +22,15 @@ export const EditorVisualDropZone = ({
 }) => {
 	const translator = useTranslator();
 	const inputRef = useRef<HTMLInputElement>(null);
+	const pickerRef = useRef<HTMLInputElement | null>(null);
+	useLayoutEffect(
+		() => () => {
+			pickerRef.current = null;
+		},
+		[
+			onFileFn,
+		],
+	);
 	const [dragging, setDraggingFn] = useState(false);
 	const [selectedUrl, setSelectedUrlFn] = useState<string>();
 	useLayoutEffect(() => {
@@ -49,7 +58,9 @@ export const EditorVisualDropZone = ({
 				accept=".png,.webp,.avif"
 				className="hidden"
 				onChange={(event) => {
-					onFileFn(event.currentTarget.files?.[0]);
+					const ownsSelection = pickerRef.current === event.currentTarget;
+					pickerRef.current = null;
+					if (ownsSelection) onFileFn(event.currentTarget.files?.[0]);
 					event.currentTarget.value = "";
 				}}
 			/>
@@ -57,7 +68,10 @@ export const EditorVisualDropZone = ({
 				data-action="replace image"
 				type="button"
 				className="grid min-h-48 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-control-border bg-[var(--ak-editor-background)] p-6 text-center data-[ui-dragging=true]:border-control-drag data-[ui-dragging=true]:bg-accent/10 data-[ui-invalid=true]:border-control-invalid data-[ui-invalid=true]:ring-2 data-[ui-invalid=true]:ring-control-invalid/35"
-				onClick={() => inputRef.current?.click()}
+				onClick={() => {
+					pickerRef.current = inputRef.current;
+					inputRef.current?.click();
+				}}
 				onDragEnter={(event) => {
 					event.preventDefault();
 					setDraggingFn(true);

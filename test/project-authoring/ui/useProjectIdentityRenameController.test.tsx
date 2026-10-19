@@ -90,7 +90,7 @@ describe("useProjectIdentityRenameController", () => {
 		}
 	});
 
-	it("preserves the draft decision and reports a replacement that acquired admission while that decision was pending", async () => {
+	it("preserves the draft decision and retires Rename when replacement closes admission during that decision", async () => {
 		const fixture = await mountIdentityRenameFn();
 		let dirty = true;
 		const discardFn = vi.fn(() => {
@@ -135,7 +135,7 @@ describe("useProjectIdentityRenameController", () => {
 			});
 			expect(discardFn).toHaveBeenCalledOnce();
 			expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
-			expect(fixture.readControllerFn().error).toBeInstanceOf(ProjectRepositoryError);
+			expect(fixture.readControllerFn().error).toBeUndefined();
 			expect(fixture.readControllerFn().pending).toBe(false);
 			expect(fixture.router.state.location.pathname).toBe(
 				"/desktop/studio/project-one/project/detail/general",

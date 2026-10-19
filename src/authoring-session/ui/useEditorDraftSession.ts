@@ -34,6 +34,7 @@ export namespace useEditorDraftSession {
 		  };
 	export interface SaveProps<Token, Value, Result> {
 		readonly source: Source<Token, Value>;
+		readonly canAdmitFn?: () => boolean;
 		readonly readSourceFn: () => Promise<Source<Token, Value>>;
 		readonly writeFn: (source: Source<Token, Value>) => Promise<Result>;
 	}
@@ -174,6 +175,7 @@ export const useEditorDraftSession = <Token>({
 	const saveWithConfirmationFn = useCallback(
 		async <Value, Result>({
 			source: initialSource,
+			canAdmitFn: canContinueFn,
 			readSourceFn,
 			writeFn,
 		}: useEditorDraftSession.SaveProps<Token, Value, Result>): Promise<
@@ -184,7 +186,9 @@ export const useEditorDraftSession = <Token>({
 					saved: false,
 				};
 			const isCurrentFn = captureFn();
-			const canAdmitFn = () => isCurrentFn() && !sourceRef.current.missing;
+			// User Save can retire during validation/conflict reads; an accepted write still settles.
+			const canAdmitFn = () =>
+				isCurrentFn() && !sourceRef.current.missing && (canContinueFn?.() ?? true);
 			if (!canAdmitFn())
 				return {
 					saved: false,
