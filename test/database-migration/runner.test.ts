@@ -9,6 +9,7 @@ import { sql } from "kysely";
 import { build } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestPostgresFx } from "~test/support/fx/createTestPostgresFx";
+import { migrations } from "~/database-migration/constant/migrations";
 
 const execFileFn = promisify(execFile);
 let directory: string;
@@ -114,7 +115,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(history.rows[0]?.count).toBe("4");
+					expect(history.rows[0]?.count).toBe(String(Object.keys(migrations).length));
 				}),
 			),
 		);
@@ -212,7 +213,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("compiled SQL migration 
 							count: string;
 						}>`SELECT count(*) AS count FROM migration`.execute(database),
 					);
-					expect(recovered.rows[0]?.count).toBe("4");
+					expect(recovered.rows[0]?.count).toBe(String(Object.keys(migrations).length));
 				}),
 			),
 		);

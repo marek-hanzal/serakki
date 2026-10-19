@@ -3,7 +3,8 @@
 [`constant/migrations.ts`](constant/migrations.ts) is the ordered Kysely migration
 registry. The pre-release baseline contains `0001-user-terms` through
 `0004-entitlement` for Terms acceptance, request admission, billing identity and the
-current Product/entitlement projection; additive `0005-user-download` records admitted desktop download requests. Projects, resources, saves, preferences and incidents
+current Product/entitlement projection; `0005-user-download` adds the download audit.
+Projects, resources, saves, preferences and incidents
 live in private account-scoped S3 storage. Product definitions and purchase evidence
 belong to Stripe; PostgreSQL contains no product catalogue. The shared synchronizer
 replaces the Customer's Product/entitlement set under the Customer row lock. Webhooks
@@ -142,4 +143,22 @@ five-minute cache renewal, durable logout and live ban admission.
 The Stripe suite protects exclusive account/Customer ownership under concurrent
 inserts and account-scoped cleanup through the Auth foreign key.
 
-`0005-user-download` adds the append-only `user_download(id, user, url, source, at)` audit. A generated bigint key preserves distinct requests; `(user, at)` indexes account history. The native Auth UUID FK cascades account deletion. `at` defaults to `clock_timestamp()` after download admission. Issuance appends the canonical full CDN URL without its temporary bearer token before returning either public or signed access. This additive migration preserves existing account and entitlement data.
+`user_download(user, url, source, at)` is an append-only audit without a primary or
+unique key. Every append remains a separate row, including identical requests with
+the same timestamp. `(user, at)` indexes account history. The native Auth UUID FK
+cascades account deletion. `at` defaults to `clock_timestamp()` after download
+admission. Issuance appends the canonical full CDN URL without its temporary bearer
+token before returning either public or signed access; failed writes issue no
+destination.
+
+The pre-stable `0005-user-download` definition has been simplified in place by
+explicit product-owner decision. A fresh database creates no surrogate `id`.
+For an existing database that already recorded `0005`, the migration runner does not
+replay this edit: align that database explicitly with
+`ALTER TABLE user_download DROP COLUMN id` in an operator-owned transaction after
+checking the exact target and column dependencies. PostgreSQL removes the column's
+own primary key and identity sequence; no `CASCADE` is requested. Existing audit
+values, the Auth FK, DB-clock default and `(user, at)` index remain intact. An
+unexpected external dependency blocks the ALTER instead of being removed. The
+ALTER needs an exclusive table lock and waits for active transactions. No new
+migration, history rewrite, reset, data copy, backfill or runtime DDL is involved.

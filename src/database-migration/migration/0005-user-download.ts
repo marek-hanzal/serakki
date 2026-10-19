@@ -5,7 +5,6 @@ export const UserDownloadMigration: Migration = {
 	async up(db) {
 		await db.schema
 			.createTable("user_download")
-			.addColumn("id", "bigint", (column) => column.generatedAlwaysAsIdentity().primaryKey())
 			.addColumn("user", "uuid", (column) => column.notNull())
 			.addColumn("url", "text", (column) => column.notNull())
 			.addColumn("source", "text", (column) => column.notNull())
