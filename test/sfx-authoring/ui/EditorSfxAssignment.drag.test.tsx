@@ -24,6 +24,20 @@ afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
 });
+
+it("retires a hovered slot with the drag instead of restoring it when the same resource is dragged again", async () => {
+	fixture = await mountFn();
+	const f = fixture;
+	await dragFn(rowFn(f.host), "dragstart");
+	await dragFn(slotFn(f.host), "dragover");
+	expect(slotFn(f.host).getAttribute("data-ui-drop-target")).toBe("true");
+	await dragFn(rowFn(f.host), "dragend");
+	expect(slotFn(f.host).getAttribute("data-ui-drop-target")).toBe("false");
+	await dragFn(rowFn(f.host), "dragstart");
+	expect(slotFn(f.host).getAttribute("data-ui-drop-target")).toBe("false");
+	expect(f.replaceConfigFn).not.toHaveBeenCalled();
+});
+
 it("does not turn a retiring project drag into a successor project assignment", async () => {
 	fixture = await mountFn();
 	const f = fixture;

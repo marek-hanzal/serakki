@@ -47,9 +47,17 @@ export namespace useEditorSfxManagerController {
 		readonly revealResourceFn: (resourceUid: string) => void;
 		readonly draggedResourceUid?: string;
 		readonly setDraggedResourceUidFn: (resourceUid: string | undefined) => void;
+		readonly hoveredEvent?: SfxEventEnumSchema.Type;
+		readonly setHoveredEventFn: (event: SfxEventEnumSchema.Type | undefined) => void;
 		readonly allSfx: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly view: View;
 	}
+}
+
+interface ResourceDrag {
+	readonly resourceUid: string;
+	// Hover belongs to this live drag; retiring it must also retire the target highlight.
+	readonly hoveredEvent?: SfxEventEnumSchema.Type;
 }
 
 /** Adds one-resource-per-Game-interaction assignment to the shared SFX audio library. */
@@ -144,7 +152,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 	const owner = useMemo(
 		() => ({
 			active: false,
-			drag: Atom.make<string | undefined>(undefined),
+			drag: Atom.make<ResourceDrag | undefined>(undefined),
 		}),
 		[
 			project,
@@ -156,7 +164,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 			audio.importPending,
 		],
 	);
-	const draggedResourceUid = useAtomValue(owner.drag);
+	const drag = useAtomValue(owner.drag);
 	useLayoutEffect(() => {
 		owner.active = true;
 		return () => {
@@ -195,7 +203,23 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 			(!canMutateFn() || !allSfx.some(({ uid }) => uid === resourceUid))
 		)
 			return;
-		registry.set(owner.drag, resourceUid);
+		registry.set(
+			owner.drag,
+			resourceUid === undefined
+				? undefined
+				: {
+						resourceUid,
+					},
+		);
+	};
+	const setHoveredEventFn = (event: SfxEventEnumSchema.Type | undefined) => {
+		if (!isCurrentFn()) return;
+		const current = registry.get(owner.drag);
+		if (current === undefined || current.hoveredEvent === event) return;
+		registry.set(owner.drag, {
+			resourceUid: current.resourceUid,
+			hoveredEvent: event,
+		});
 	};
 	const assignResourceFn = (event: SfxEventEnumSchema.Type, resourceUid: string | undefined) => {
 		if (!canMutateFn()) return;
@@ -223,10 +247,10 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 	};
 	const dropResourceFn = (event: SfxEventEnumSchema.Type) => {
 		if (!isCurrentFn()) return;
-		const resourceUid = registry.get(owner.drag);
+		const current = registry.get(owner.drag);
 		// A drop consumes this visit's live drag, never the UID captured by an older render.
 		registry.set(owner.drag, undefined);
-		if (resourceUid !== undefined) assignResourceFn(event, resourceUid);
+		if (current !== undefined) assignResourceFn(event, current.resourceUid);
 	};
 	const onOptimizeFn = () => {
 		if (!canMutateFn()) return;
@@ -276,8 +300,10 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 		allSfx,
 		revealedResource,
 		revealResourceFn,
-		draggedResourceUid,
+		draggedResourceUid: drag?.resourceUid,
 		setDraggedResourceUidFn,
+		hoveredEvent: drag?.hoveredEvent,
+		setHoveredEventFn,
 		togglePlaybackFn: audio.togglePlaybackFn,
 		totalResourceCount: audio.totalResourceCount,
 		type: audio.type,

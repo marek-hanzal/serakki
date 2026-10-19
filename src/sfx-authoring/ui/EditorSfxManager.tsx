@@ -4,7 +4,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match } from "ts-pattern";
-import { useState } from "react";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import {
 	ChevronRight,
@@ -25,7 +24,6 @@ import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentat
 import { useEditorSfxManagerController } from "~/sfx-authoring/ui/useEditorSfxManagerController";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Status } from "~/ui/ui/Status";
 
@@ -140,7 +138,6 @@ const EditorSfxSlots = ({
 	readonly controller: useEditorSfxManagerController.Output;
 }) => {
 	const translator = useTranslator();
-	const [hoveredEvent, setHoveredEventFn] = useState<SfxEventEnumSchema.Type>();
 	const blocked = controller.mutationDisabled;
 	const canDrop = !blocked && controller.draggedResourceUid !== undefined;
 	const visibleSlots = SfxEventPresentation.filter((option) => {
@@ -211,7 +208,8 @@ const EditorSfxSlots = ({
 												state: {
 													assigned: resourceUid !== undefined,
 													dropTarget:
-														canDrop && hoveredEvent === option.event,
+														canDrop &&
+														controller.hoveredEvent === option.event,
 												},
 											})}
 											data-event={option.event}
@@ -219,7 +217,7 @@ const EditorSfxSlots = ({
 												if (!canDrop) return;
 												event.preventDefault();
 												event.dataTransfer.dropEffect = "copy";
-												setHoveredEventFn(option.event);
+												controller.setHoveredEventFn(option.event);
 											}}
 											onDragLeave={(event) => {
 												if (
@@ -228,11 +226,10 @@ const EditorSfxSlots = ({
 														event.relatedTarget,
 													)
 												)
-													setHoveredEventFn(undefined);
+													controller.setHoveredEventFn(undefined);
 											}}
 											onDrop={(event) => {
 												event.preventDefault();
-												setHoveredEventFn(undefined);
 												controller.dropResourceFn(option.event);
 											}}
 										>
