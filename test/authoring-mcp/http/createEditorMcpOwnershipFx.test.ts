@@ -8,7 +8,6 @@ import {
 	cleanupMcpHarnesses,
 	createMcpHarness,
 	createMcpHost,
-	createTestStorage,
 	registerMcpCleanup,
 } from "./support/createMcpHarness";
 
@@ -48,7 +47,6 @@ describe("createEditorMcpOwnershipFx", () => {
 				code: "MCP_DISABLED",
 			},
 			projectOpen: false,
-			remoteEnabled: false,
 		});
 		const unavailable = await fetch(`http://127.0.0.1:${port}/api/mcp`, {
 			method: "POST",
@@ -63,7 +61,7 @@ describe("createEditorMcpOwnershipFx", () => {
 		const metadata = await fetch(
 			`http://127.0.0.1:${port}/.well-known/oauth-authorization-server/api/oauth`,
 		);
-		expect(metadata.status).toBe(200);
+		expect(metadata.status).toBe(404);
 
 		const starts = await Promise.all([
 			Effect.runPromise(ownership.startLocalFx),
@@ -100,7 +98,7 @@ describe("createEditorMcpOwnershipFx", () => {
 					},
 				})
 			).status,
-		).toBe(403);
+		).toBe(200);
 		expect(
 			(
 				await fetch(`http://127.0.0.1:${port}/api/mcp/status`, {
@@ -127,11 +125,7 @@ describe("createEditorMcpOwnershipFx", () => {
 				},
 				notifyOverviewChangedFn: () => undefined,
 				notifyProjectChangedFn: () => undefined,
-				storage: await createTestStorage(),
 				runPromiseFn: Effect.runPromise,
-				tunnel: {
-					openFx: () => Effect.fail(new Error("Unexpected tunnel start.")),
-				},
 			}),
 		);
 		host.attachFn(ownership);

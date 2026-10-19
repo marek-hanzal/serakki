@@ -205,12 +205,12 @@ describe("trusted Electron renderer policy", () => {
 		const open = harness.openHandler()!;
 		expect(
 			open({
-				url: "https://ngrok.com/",
+				url: "https://example.com/",
 			}),
 		).toEqual({
 			action: "deny",
 		});
-		expect(shell.openExternal).toHaveBeenCalledExactlyOnceWith("https://ngrok.com/");
+		expect(shell.openExternal).toHaveBeenCalledExactlyOnceWith("https://example.com/");
 		for (const url of [
 			"file:///tmp/app",
 			"javascript:alert(1)",
@@ -229,7 +229,7 @@ describe("trusted Electron renderer policy", () => {
 		}
 		harness.setMainFrameUrl("https://untrusted.example/");
 		open({
-			url: "https://ngrok.com/",
+			url: "https://example.com/",
 		});
 		expect(shell.openExternal).toHaveBeenCalledTimes(1);
 	});

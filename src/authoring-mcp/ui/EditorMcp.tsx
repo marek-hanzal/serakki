@@ -11,8 +11,6 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { Check, Copy, RefreshCw } from "lucide-react";
-import { match } from "ts-pattern";
 
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
@@ -21,17 +19,14 @@ import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useCopyButtonController } from "~/ui/ui/useCopyButtonController";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
-import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButton";
 import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
 import { EditorMcpSections, type EditorMcpSectionId } from "./EditorMcpSections";
 import { EditorMcpServer } from "./EditorMcpServer";
-import { EditorMcpSettings } from "./EditorMcpSettings";
 import { EditorMcpStatus } from "./EditorMcpStatus";
 import { useEditorMcpOverviewController } from "./useEditorMcpOverviewController";
-import { useEditorMcpSettingsController } from "./useEditorMcpSettingsController";
 
 const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId }) => {
 	const studioEntry = useStudioEntry();
@@ -105,20 +100,10 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 					"sectionId" in match.params &&
 					match.params.sectionId === section,
 			);
-	const settingsController = useEditorMcpSettingsController({
-		canConfigureFn: canExecuteFn,
-		onConfigureFn: overviewController.configureFn,
-		overview: overviewController.overview,
-	});
 	const overview = overviewController.overview;
-	const passwordCopy = useCopyButtonController({
-		value: overview?.remotePassword ?? "",
-	});
-	const PasswordCopyIcon = passwordCopy.copied ? Check : Copy;
-	const error = settingsController.error ?? overviewController.commandError;
+	const error = overviewController.commandError;
 	const executeFn = (commandFn: () => void) => {
 		if (!canExecuteFn()) return;
-		settingsController.clearErrorFn();
 		commandFn();
 	};
 	return (
@@ -143,36 +128,6 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 				}
 				secondaryNavigation={
 					<EditorSectionBar
-						actions={
-							section === "server" && overview !== undefined ? (
-								<>
-									<LinkButton
-										data-action="copy mcp password"
-										className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
-										title={
-											passwordCopy.error ??
-											translator.textFn(
-												passwordCopy.copied ? "Copied" : "Copy password",
-											)
-										}
-										onClick={() => void passwordCopy.copyFn()}
-									>
-										<PasswordCopyIcon className="size-4" />
-										<Tx label="Copy password" />
-									</LinkButton>
-									<LinkButton
-										data-action="reset mcp password"
-										className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap"
-										data-ui="EditorMcpResetPassword"
-										disabled={overviewController.pending}
-										onClick={() => executeFn(overviewController.resetAuthFn)}
-									>
-										<RefreshCw className="size-4" />
-										<Tx label="Reset password" />
-									</LinkButton>
-								</>
-							) : null
-						}
 						help={
 							<EditorPageHelp
 								content={<Mx label="Editor MCP help" />}
@@ -228,36 +183,13 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 							message={translator.textFn("Loading MCP settings\u2026")}
 						/>
 					) : (
-						match(section)
-							.with("server", () => (
-								<EditorMcpServer
-									startingLocal={overviewController.startingLocal}
-									onStartLocalFn={() =>
-										executeFn(overviewController.startLocalFn)
-									}
-									onStartRemoteFn={() =>
-										executeFn(overviewController.startRemoteFn)
-									}
-									onStopLocalFn={() => executeFn(overviewController.stopLocalFn)}
-									onStopRemoteFn={() =>
-										executeFn(overviewController.stopRemoteFn)
-									}
-									overview={overview}
-									pending={overviewController.pending}
-								/>
-							))
-							.with("ngrok", () => (
-								<EditorMcpSettings
-									authtoken={settingsController.authtoken}
-									ngrokDomain={settingsController.ngrokDomain}
-									onSaveNgrokFn={settingsController.saveNgrokFn}
-									onSetAuthtokenFn={settingsController.setAuthtokenFn}
-									onSetNgrokDomainFn={settingsController.setNgrokDomainFn}
-									overview={overview}
-									pending={overviewController.pending}
-								/>
-							))
-							.exhaustive()
+						<EditorMcpServer
+							startingLocal={overviewController.startingLocal}
+							onStartLocalFn={() => executeFn(overviewController.startLocalFn)}
+							onStopLocalFn={() => executeFn(overviewController.stopLocalFn)}
+							overview={overview}
+							pending={overviewController.pending}
+						/>
 					)}
 				</div>
 			</EditorSectionPage>

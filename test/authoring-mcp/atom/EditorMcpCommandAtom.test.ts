@@ -16,14 +16,8 @@ const mcpState = vi.hoisted(
 	} => ({
 		overview: {
 			port: 32_310,
-			ngrokDomain: "stable-example.ngrok-free.app",
-			remotePassword: "serakki_mcp_generated",
 			local: {
 				type: "inactive" as const,
-			},
-			remote: {
-				type: "ready" as const,
-				url: "https://stable-example.ngrok-free.app/api/mcp",
 			},
 		},
 	}),
@@ -37,7 +31,6 @@ beforeEach(() => {
 				commandFn: async () => ({
 					overview: mcpState.overview,
 				}),
-				configureFn: async () => mcpState.overview,
 				readOverviewFn: async () => mcpState.overview,
 			},
 		},
@@ -161,7 +154,9 @@ describe("EditorMcpCommandAtom", () => {
 		await vi.waitFor(() => expect(registry.get(EditorMcpCommandAtom).kind).toBe("error"));
 		const newer = {
 			...mcpState.overview,
-			remotePassword: "current-after-rejection",
+			local: {
+				type: "ready" as const,
+			},
 		};
 		registry.set(EditorMcpCommandAtom, {
 			type: "synchronize",
@@ -174,7 +169,9 @@ describe("EditorMcpCommandAtom", () => {
 		});
 		const retry = {
 			...newer,
-			remotePassword: "retry-response-without-event",
+			local: {
+				type: "inactive" as const,
+			},
 		};
 		mcpState.executeFx = Effect.succeed({
 			overview: retry,
@@ -190,13 +187,11 @@ describe("EditorMcpCommandAtom", () => {
 
 	it.each([
 		"read",
-		"configure",
 		"execute",
 	] as const)(
 		"keeps a newer publication when an older %s response settles and retains synchronous admission",
 		async (type) => {
 			const registry = createRegistry();
-			const onConfiguredFn = vi.fn();
 			if (type !== "read") {
 				registry.set(EditorMcpCommandAtom, {
 					type: "read",
@@ -213,10 +208,6 @@ describe("EditorMcpCommandAtom", () => {
 				await deferred;
 				return older;
 			});
-			const configureFn = vi.fn(async () => {
-				await deferred;
-				return older;
-			});
 			const commandFn = vi.fn(async () => {
 				await deferred;
 				return {
@@ -225,22 +216,12 @@ describe("EditorMcpCommandAtom", () => {
 			});
 			Object.assign(api, {
 				readOverviewFn: readFn,
-				configureFn,
 				commandFn,
 			});
 			const command = match(type)
 				.returnType<EditorMcpCommandAtom.Command>()
 				.with("read", () => ({
 					type: "read",
-				}))
-				.with("configure", () => ({
-					type: "configure",
-					onConfiguredFn,
-					configuration: {
-						type: "ngrok",
-						authtoken: "token",
-						domain: "test.ngrok-free.app",
-					},
 				}))
 				.with("execute", () => ({
 					type: "execute",
@@ -249,14 +230,15 @@ describe("EditorMcpCommandAtom", () => {
 				.exhaustive();
 			const requestedFn = match(type)
 				.with("read", () => readFn)
-				.with("configure", () => configureFn)
 				.with("execute", () => commandFn)
 				.exhaustive();
 			registry.set(EditorMcpCommandAtom, command);
 			await vi.waitFor(() => expect(requestedFn).toHaveBeenCalledOnce());
 			const newer = {
 				...older,
-				remotePassword: "newer-publication",
+				local: {
+					type: "ready" as const,
+				},
 			};
 			registry.set(EditorMcpCommandAtom, {
 				type: "synchronize",
@@ -264,19 +246,17 @@ describe("EditorMcpCommandAtom", () => {
 			});
 			registry.set(EditorMcpCommandAtom, {
 				type: "execute",
-				command: "reset-remote-auth",
+				command: "stop-local",
 			});
 			expect(commandFn).toHaveBeenCalledTimes(type === "execute" ? 1 : 0);
 			expect(registry.get(EditorMcpCommandAtom)).toMatchObject({
 				kind: "pending",
 				overview: newer,
 			});
-			expect(onConfiguredFn).not.toHaveBeenCalled();
 			resolveFn();
 			expect(await waitForReady(registry)).toMatchObject({
 				overview: newer,
 			});
-			expect(onConfiguredFn).toHaveBeenCalledTimes(type === "configure" ? 1 : 0);
 		},
 	);
 });

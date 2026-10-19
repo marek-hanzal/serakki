@@ -1,5 +1,4 @@
 import { editorMcpCommandFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
-import { editorMcpConfigureFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
 import { editorMcpOverviewFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
 import { editorMcpContextClearFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
 import { editorMcpContextSetFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
@@ -74,19 +73,6 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 				),
 			),
 		),
-		configureFx: (configuration) =>
-			events.readyFx.pipe(
-				Effect.andThen(
-					Effect.tryPromise(async () =>
-						EditorMcpOverviewSchema.parse(
-							await editorMcpConfigureFn({
-								fetch: events.fetchFn,
-								data: configuration,
-							}),
-						),
-					),
-				),
-			),
 		executeCommandFx: (command) =>
 			events.readyFx.pipe(
 				Effect.andThen(

@@ -1,11 +1,7 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
+import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import {
 	cleanupMcpHarnesses,
@@ -17,16 +13,9 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-describe("filesystem Editor MCP ownership", () => {
+describe("scoped Editor MCP ownership", () => {
 	it("interrupts an in-flight tool before close settles", async () => {
 		const repository = await createProjectRepository();
-		const directory = await mkdtemp(join(tmpdir(), "serakki-editor-mcp-owner-"));
-		registerMcpCleanup(() =>
-			rm(directory, {
-				force: true,
-				recursive: true,
-			}),
-		);
 		let announceReadFn: () => void = () => undefined;
 		const readStarted = new Promise<void>((resolveFn) => {
 			announceReadFn = resolveFn;
@@ -42,7 +31,7 @@ describe("filesystem Editor MCP ownership", () => {
 		};
 		const host = await createMcpHost();
 		const ownership = await Effect.runPromise(
-			createFilesystemEditorMcpOwnershipFx({
+			createScopedEditorMcpOwnershipFx({
 				port: host.port,
 				boardCommandFx: () => Effect.fail(new Error("Board is unavailable in this test.")),
 				editor: {
@@ -51,8 +40,7 @@ describe("filesystem Editor MCP ownership", () => {
 				},
 				notifyOverviewChangedFn: () => undefined,
 				notifyProjectChangedFn: () => undefined,
-				root: join(directory, "editor"),
-			}).pipe(Effect.provide(NodeServices.layer)),
+			}),
 		);
 		host.attachFn(ownership);
 		registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));

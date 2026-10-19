@@ -28,7 +28,7 @@ import { createFilesystemWindowPreferencesFx } from "./window/createFilesystemWi
 import { createWindowModeControllerOwnershipFx } from "./window/createWindowModeControllerOwnershipFx";
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
+import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
 import { installLocalBackendFx } from "~/application-backend/layer/LocalLayer";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
 import { registerEditorProjectIpcFx } from "./editor-project/ipc/registerEditorProjectIpcFx";
@@ -313,7 +313,7 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 		clients,
 		writeDiagnosticRecordFx: diagnostics.writeFx,
 	});
-	const editorMcpOwnership = yield* createFilesystemEditorMcpOwnershipFx({
+	const editorMcpOwnership = yield* createScopedEditorMcpOwnershipFx({
 		port: localServer.port,
 		boardCommandFx: mcpRequestBridge.runFx,
 		refreshProjectFx: mcpRequestBridge.refreshProjectFx,
@@ -325,7 +325,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 				overview,
 			}),
 		notifyProjectChangedFn,
-		root: userDataPaths.editor.root,
 	});
 	const games = yield* createFilesystemGameDirectoryCatalogFx({
 		runtime: SerakkiBuild.mode,

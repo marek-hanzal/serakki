@@ -1,11 +1,6 @@
 appId: dev.marekhanzal.serakki
 productName: Serakki
 asar: true
-asarUnpack:
-  - node_modules/@ngrok/ngrok-darwin-arm64/**/*.node
-  - node_modules/@ngrok/ngrok-linux-arm64-gnu/**/*.node
-  - node_modules/@ngrok/ngrok-linux-x64-gnu/**/*.node
-  - node_modules/@ngrok/ngrok-win32-x64-msvc/**/*.node
 npmRebuild: true
 beforeBuild: ./electron/builder/beforeBuild.mjs
 electronLanguages:
@@ -22,14 +17,6 @@ directories:
 files:
   - '!node_modules/**/*'
   - package.json
-  - from: node_modules/@ngrok
-    to: node_modules/@ngrok
-    filter:
-      - ngrok/**/*
-      - ngrok-darwin-arm64/**/*
-      - ngrok-linux-arm64-gnu/**/*
-      - ngrok-linux-x64-gnu/**/*
-      - ngrok-win32-x64-msvc/**/*
   - from: node_modules/fflate
     to: node_modules/fflate
     filter:

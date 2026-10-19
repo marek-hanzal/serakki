@@ -1,19 +1,18 @@
-import { match, P } from "ts-pattern";
+import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { Globe, Laptop } from "lucide-react";
+import { Laptop } from "lucide-react";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 
 import { PrimaryButton } from "~/ui/ui/Button";
 import { Status } from "~/ui/ui/Status";
-import { EditorMcpCopyableUrl } from "./EditorMcpCopyableUrl";
+import { CopyButton } from "~/ui/ui/CopyButton";
+import { useTranslator } from "~/translation/ui/useTranslator";
 import { EditorMcpStatus } from "./EditorMcpStatus";
 
 interface EditorMcpServerProps {
 	readonly onStartLocalFn: () => void;
-	readonly onStartRemoteFn: () => void;
 	readonly onStopLocalFn: () => void;
-	readonly onStopRemoteFn: () => void;
 	readonly overview: EditorMcpOverviewSchema.Type;
 	readonly pending: boolean;
 	readonly startingLocal: boolean;
@@ -21,33 +20,16 @@ interface EditorMcpServerProps {
 
 export const EditorMcpServer = ({
 	onStartLocalFn,
-	onStartRemoteFn,
 	onStopLocalFn,
-	onStopRemoteFn,
 	overview,
 	pending,
 	startingLocal,
 }: EditorMcpServerProps) => {
 	const localUrl = `http://127.0.0.1:${overview.port}/api/mcp`;
-	const remoteUrl = match(overview)
-		.with(
-			{
-				remote: {
-					type: "ready",
-				},
-			},
-			({ remote }) => remote.url,
-		)
-		.with(
-			{
-				ngrokDomain: P.string,
-			},
-			({ ngrokDomain }) => `https://${ngrokDomain}/api/mcp`,
-		)
-		.otherwise(() => undefined);
+	const translator = useTranslator();
 	return (
 		<div
-			className="grid grid-cols-2 items-start gap-6"
+			className="mx-auto w-full max-w-xl"
 			data-ui="EditorMcpTransports"
 		>
 			<EditorRootCard dataUi="EditorMcpLocalTransport">
@@ -75,7 +57,13 @@ export const EditorMcpServer = ({
 					title={<Tx label="Local MCP" />}
 					action={
 						<div className="grid justify-items-center gap-4">
-							<EditorMcpCopyableUrl url={localUrl} />
+							<div className="flex w-full min-w-0 items-center justify-center gap-2 text-sm text-muted">
+								<span className="min-w-0 truncate">{localUrl}</span>
+								<CopyButton
+									value={localUrl}
+									title={translator.textFn("Copy URL")}
+								/>
+							</div>
 							{overview.local.type === "unavailable" ? (
 								<EditorMcpStatus
 									message={overview.local.message}
@@ -97,46 +85,6 @@ export const EditorMcpServer = ({
 									onClick={onStartLocalFn}
 								>
 									<Tx label="Start Local MCP" />
-								</PrimaryButton>
-							)}
-						</div>
-					}
-				/>
-			</EditorRootCard>
-			<EditorRootCard dataUi="EditorMcpRemoteTransport">
-				<Status
-					variant="flat"
-					size="large"
-					icon={Globe}
-					iconTone={match(overview.remote.type)
-						.with("ready", () => "primary" as const)
-						.with("starting", () => "warning" as const)
-						.otherwise(() => "muted" as const)}
-					title={<Tx label="Remote MCP" />}
-					action={
-						<div className="grid justify-items-center gap-4">
-							<EditorMcpCopyableUrl url={remoteUrl} />
-							{overview.remote.type === "unavailable" ? (
-								<EditorMcpStatus
-									message={overview.remote.message}
-									tone="danger"
-								/>
-							) : null}
-							{overview.remote.type === "ready" ? (
-								<PrimaryButton
-									data-action="stop remote mcp server"
-									disabled={pending}
-									onClick={onStopRemoteFn}
-								>
-									<Tx label="Stop Remote MCP" />
-								</PrimaryButton>
-							) : (
-								<PrimaryButton
-									data-action="start remote mcp server"
-									disabled={pending || overview.ngrokDomain === undefined}
-									onClick={onStartRemoteFn}
-								>
-									<Tx label="Start Remote MCP" />
 								</PrimaryButton>
 							)}
 						</div>

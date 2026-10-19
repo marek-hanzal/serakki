@@ -1,12 +1,8 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { McpServer, type ServerContext } from "@modelcontextprotocol/server";
 import { Deferred, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createFilesystemEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx";
+import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import {
 	cleanupMcpHarnesses,
@@ -19,29 +15,21 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 const createFixtureFn = async (
-	ports: Pick<createFilesystemEditorMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
+	ports: Pick<createScopedEditorMcpOwnershipFx.Props, "boardCommandFx" | "refreshProjectFx">,
 ) => {
 	const repository = await createProjectRepository();
-	const root = await mkdtemp(join(tmpdir(), "serakki-mcp-cancellation-"));
-	registerMcpCleanup(() =>
-		rm(root, {
-			recursive: true,
-			force: true,
-		}),
-	);
 	const host = await createMcpHost();
 	const ownership = await Effect.runPromise(
-		createFilesystemEditorMcpOwnershipFx({
+		createScopedEditorMcpOwnershipFx({
 			...ports,
 			port: host.port,
-			root,
 			editor: {
 				type: "ready",
 				repository,
 			},
 			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: () => undefined,
-		}).pipe(Effect.provide(NodeServices.layer)),
+		}),
 	);
 	host.attachFn(ownership);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));

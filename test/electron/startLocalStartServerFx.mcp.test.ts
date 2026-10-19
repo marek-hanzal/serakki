@@ -2,7 +2,8 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { Deferred, Effect } from "effect";
+import { Effect } from "effect";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import { toFetchHandler } from "srvx/node";
 import { afterEach, expect, it, vi } from "vitest";
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
@@ -15,7 +16,6 @@ import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
 	createProjectRepository,
-	createTestStorage,
 	registerMcpCleanup,
 	reserveReleasedPort,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
@@ -45,7 +45,7 @@ vi.mock("electron", () => ({
 
 afterEach(cleanupMcpHarnesses);
 
-it("serves MCP-returned media URLs through the local listener and public Start handler with existing MCP authority", async () => {
+it("serves MCP-returned media URLs through the local listener and public Start handler", async () => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-mcp-dispatcher-"));
 	registerMcpCleanup(() =>
 		rm(root, {
@@ -87,7 +87,6 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 		}),
 	);
 	const port = await reserveReleasedPort();
-	const tunnelClosed = Effect.runSync(Deferred.make<void>());
 	const ownership = Effect.runSync(
 		createEditorMcpOwnershipFx({
 			port,
@@ -95,7 +94,6 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 				type: "ready",
 				repository,
 			},
-			storage: await createTestStorage(),
 			runPromiseFn: Effect.runPromise,
 			notifyOverviewChangedFn: () => {},
 			notifyProjectChangedFn: () => {},
@@ -116,15 +114,6 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 						dataUrl: `data:image/png;base64,${png.toString("base64")}`,
 					})),
 				}),
-			checkRemoteFx: () => Effect.void,
-			tunnel: {
-				openFx: () =>
-					Effect.succeed({
-						url: new URL("https://mcp.example.test"),
-						closedFx: Deferred.await(tunnelClosed),
-						closeFx: Deferred.succeed(tunnelClosed, undefined).pipe(Effect.asVoid),
-					}),
-			},
 		}),
 	);
 	registerMcpCleanup(() => Effect.runPromise(ownership.closeFx));
@@ -213,9 +202,48 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 					},
 				})
 			).status,
-		).toBe(403);
+		).toBe(200);
 		urls.push(url);
 	}
+	const proxyClient = new Client({
+		name: "manual-proxy-test",
+		version: "1.0.0",
+	});
+	registerMcpCleanup(() => proxyClient.close());
+	await proxyClient.connect(
+		new StreamableHTTPClientTransport(new URL("/api/mcp", server.origin), {
+			requestInit: {
+				headers: {
+					Host: "public.example.test",
+					Origin: "https://public.example.test",
+					"X-Forwarded-Host": "internal.example.test, public.example.test:8443",
+					"X-Forwarded-Proto": "http, https",
+				},
+			},
+		}),
+	);
+	for (const request of requests) {
+		const result = await proxyClient.callTool(request);
+		expect(result.isError).not.toBe(true);
+		const text = result.content.find(
+			(part) => part.type === "text" && part.text.includes("Download: "),
+		);
+		const url =
+			text?.type === "text" ? text.text.match(/Download: (https?:\/\/\S+)/u)?.[1] : undefined;
+		if (url === undefined) throw new Error("Expected a proxied download URL.");
+		expect(new URL(url).origin).toBe("https://public.example.test:8443");
+		expect(
+			(await fetch(new URL(new URL(url).pathname + new URL(url).search, server.origin)))
+				.status,
+		).toBe(200);
+	}
+	await proxyClient.close();
+	const localResult = await client.callTool(requests[0]!);
+	expect(
+		localResult.content.some(
+			(part) => part.type === "text" && part.text.includes(`Download: ${server.origin}/`),
+		),
+	).toBe(true);
 	for (const path of [
 		"/api/artworks/tree/source",
 		"/api/artworks/atlas/extra",
@@ -226,16 +254,6 @@ it("serves MCP-returned media URLs through the local listener and public Start h
 	])
 		expect((await fetch(new URL(path, server.origin))).status).toBe(404);
 	await client.close();
-	await Effect.runPromise(
-		ownership.configureFx({
-			type: "ngrok",
-			authtoken: "test",
-			domain: "mcp.example.test",
-		}),
-	);
-	await Effect.runPromise(ownership.startRemoteFx);
-	expect((await fetch(new URL("/api/mcp", server.origin))).status).toBe(401);
-	for (const url of urls) expect((await fetch(url)).status).toBe(200);
 	ownership.clearProjectContextFn(project.projectId);
 	for (const url of urls) expect((await fetch(url)).status).toBe(404);
 }, 30_000);

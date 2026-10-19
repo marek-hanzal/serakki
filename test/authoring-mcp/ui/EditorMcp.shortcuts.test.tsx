@@ -61,7 +61,7 @@ afterEach(async () => {
 	shortcuts.sections.clear();
 });
 const path = "/desktop/studio/mcp-a/mcp/server";
-const shortcutFn = (key = "n") => {
+const shortcutFn = (key = "s") => {
 	const callbackFn = shortcuts.sections.get(key);
 	if (callbackFn === undefined) throw new Error(`Missing ${key}.`);
 	return () =>
@@ -90,9 +90,10 @@ it("retires callbacks after project A to B to A and leaving/reopening MCP", asyn
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
 	}
+	const navigate = vi.spyOn(f.router, "navigate");
+	navigate.mockClear();
 	await act(async () => shortcutFn()());
-	expect(f.router.state.location.pathname).toBe(path.replace("/server", "/ngrok"));
-	await act(async () => shortcutFn("s")());
+	expect(navigate).toHaveBeenCalledOnce();
 	expect(f.router.state.location.pathname).toBe(path);
 });
 
@@ -102,9 +103,8 @@ it.each([
 ] as const)(
 	"rejects same-tick MCP sections during %s and preserves settlement",
 	async (command) => {
-		const initialPath = command === "Exit" ? path : path.replace("/server", "/ngrok");
 		fixture = await createFixtureFn({
-			initialPath,
+			initialPath: path,
 		});
 		const f = fixture;
 		const gate = Promise.withResolvers<void>();
@@ -115,7 +115,7 @@ it.each([
 				value: undefined,
 			};
 		});
-		const key = command === "Exit" ? "n" : "s";
+		const key = "s";
 		const retainedFn = shortcutFn(key);
 		const navigate = vi.spyOn(f.router, "navigate");
 		try {
@@ -137,9 +137,8 @@ it.each([
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
 		await act(async () => shortcutFn(key)());
-		expect(f.router.state.location.pathname).toBe(
-			command === "Exit" ? path.replace("/server", "/ngrok") : path,
-		);
+		expect(navigate).toHaveBeenCalledOnce();
+		expect(f.router.state.location.pathname).toBe(path);
 	},
 );
 
@@ -148,7 +147,7 @@ it("rejects an old project's callback before pending replacement commits and adm
 	const loaderFn = vi.fn(() => gate.promise);
 	fixture = await createFixtureFn({
 		initialPath: path,
-		sectionLoaderFn: loaderFn,
+		projectLoaderFn: loaderFn,
 	});
 	const f = fixture;
 	const retainedFn = shortcutFn("s");
@@ -156,7 +155,7 @@ it("rejects an old project's callback before pending replacement commits and adm
 	try {
 		await act(async () => {
 			pending = f.router.navigate({
-				href: path.replace("mcp-a", "mcp-b").replace("/server", "/ngrok"),
+				href: path.replace("mcp-a", "mcp-b"),
 			});
 			await Promise.resolve();
 		});
@@ -176,34 +175,6 @@ it("rejects an old project's callback before pending replacement commits and adm
 	expect(navigate).not.toHaveBeenCalled();
 	await act(async () => shortcutFn("s")());
 	expect(f.router.state.location.pathname).toBe(path.replace("mcp-a", "mcp-b"));
-});
-
-it("allows same-project Server/Ngrok supersession without late loader rollback", async () => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn(() => gate.promise);
-	fixture = await createFixtureFn({
-		initialPath: path,
-		sectionLoaderFn: loaderFn,
-	});
-	const f = fixture;
-	let pending: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			pending = f.router.navigate({
-				href: path.replace("/server", "/ngrok"),
-			});
-			await Promise.resolve();
-		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-		await act(async () => shortcutFn("s")());
-		expect(f.router.state.location.pathname).toBe(path);
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await pending;
-		});
-	}
-	expect(f.router.state.location.pathname).toBe(path);
 });
 
 it("rejects MCP callbacks during pending departure and after unmount", async () => {
@@ -240,7 +211,7 @@ it("rejects MCP callbacks during pending departure and after unmount", async () 
 	expect(f.router.state.location.pathname).toBe("/outside");
 });
 
-it("keeps an accepted MCP command alive through section navigation and owner unmount", async () => {
+it("keeps an accepted MCP command alive through MCP departure and owner unmount", async () => {
 	fixture = await createFixtureFn({
 		initialPath: path,
 	});
@@ -248,7 +219,9 @@ it("keeps an accepted MCP command alive through section navigation and owner unm
 	const gate = Promise.withResolvers<void>();
 	const settled = {
 		...f.overview,
-		remotePassword: "settled-fixture-password",
+		local: {
+			type: "ready" as const,
+		},
 	};
 	f.commandFn.mockImplementation(async () => {
 		await gate.promise;
@@ -263,8 +236,8 @@ it("keeps an accepted MCP command alive through section navigation and owner unm
 		if (start === null) throw new Error("Missing Local MCP action.");
 		await act(async () => start.click());
 		await vi.waitFor(() => expect(f.commandFn).toHaveBeenCalledOnce());
-		await act(async () => shortcutFn()());
-		expect(f.router.state.location.pathname).toBe(path.replace("/server", "/ngrok"));
+		await f.navigateFn("/desktop/studio/mcp-a/notes");
+		expect(f.router.state.location.pathname).toBe("/desktop/studio/mcp-a/notes");
 		expect(RendererAtomRegistry.get(EditorMcpCommandAtom).kind).toBe("pending");
 		await f.navigateFn("/outside");
 		expect(f.unsubscribeFn).toHaveBeenCalledOnce();

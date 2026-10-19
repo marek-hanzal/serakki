@@ -28,7 +28,7 @@ Lines are numbered from 1; both bounds are inclusive. Search recommends complete
 
 Hint: MCP_DISABLED EDITOR_STORAGE_UNAVAILABLE MCP_INITIALIZATION_FAILED connection Local MCP HTTP 503 status
 
-Local clients can read `GET /api/mcp/status` even while Local MCP is disabled. It reports local status/code/message/action, `remoteEnabled` and `projectOpen`, without credentials. Disabled `/api/mcp` returns HTTP 503 with `MCP_DISABLED`: enable Local MCP in **Editor > MCP**. Storage failure uses `EDITOR_STORAGE_UNAVAILABLE`; handler startup failure uses `MCP_INITIALIZATION_FAILED` and can be retried after inspecting diagnostics. The status route is localhost-only; Remote MCP keeps OAuth admission on `/api/mcp`. No open project still permits handbook/schema reads. If the application is stopped, no HTTP diagnostic can respond.
+Local clients can read `GET /api/mcp/status` even while Local MCP is disabled. It reports local status/code/message/action, `projectOpen`, without credentials. Disabled `/api/mcp` returns HTTP 503 with `MCP_DISABLED`: enable Local MCP in **Editor > MCP**. Storage failure uses `EDITOR_STORAGE_UNAVAILABLE`; handler startup failure uses `MCP_INITIALIZATION_FAILED` and can be retried after inspecting diagnostics. MCP uses the loopback application listener without authentication or Host/Origin restrictions. External HTTP tunnels are configured separately by the user. No open project still permits handbook/schema reads. If the application is stopped, no HTTP diagnostic can respond.
 
 ## Working rules
 

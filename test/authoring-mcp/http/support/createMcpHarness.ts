@@ -17,7 +17,6 @@ import {
 	createEditorMcpOwnershipFx,
 	type ServerOwnership,
 } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
-import { createFilesystemEditorMcpStorageFx } from "~/authoring-mcp/storage/createFilesystemEditorMcpStorageFx";
 import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
 import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
 
@@ -108,27 +107,6 @@ export const createMcpHost = async (
 	};
 };
 
-export const createTestStorage = async (ngrok?: {
-	readonly authtoken: string;
-	readonly domain: string;
-}) => {
-	const directory = await mkdtemp(join(tmpdir(), "serakki-editor-mcp-storage-"));
-	registerMcpCleanup(() =>
-		rm(directory, {
-			force: true,
-			recursive: true,
-		}),
-	);
-	const storage = await Effect.runPromise(
-		createFilesystemEditorMcpStorageFx({
-			root: join(directory, "editor"),
-			runPromiseFn: Effect.runPromise,
-		}).pipe(Effect.provide(NodeServices.layer)),
-	);
-	if (ngrok !== undefined) await Effect.runPromise(storage.writeNgrokFx(ngrok));
-	return storage;
-};
-
 export const connectMcpClient = async (port: number) => {
 	const client = new Client(
 		{
@@ -168,7 +146,6 @@ export const createMcpHarness = async (
 	const repository = await createProjectRepository();
 	const host = await createMcpHost();
 	const port = host.port;
-	const storage = await createTestStorage();
 	const ownership = Effect.runSync(
 		createEditorMcpOwnershipFx({
 			port,
@@ -181,12 +158,7 @@ export const createMcpHarness = async (
 			},
 			notifyOverviewChangedFn: () => undefined,
 			notifyProjectChangedFn: notifyProjectChanged,
-			storage,
 			runPromiseFn,
-			tunnel: {
-				openFx: () =>
-					Effect.fail(new Error("Remote MCP is unavailable in the local harness.")),
-			},
 		}),
 	);
 	host.attachFn(ownership);

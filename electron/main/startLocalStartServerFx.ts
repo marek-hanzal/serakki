@@ -110,26 +110,20 @@ export const startLocalStartServerFx = Effect.fn("startLocalStartServerFx")(func
 					pathname === "/api/mcp/status" ||
 					/^\/api\/artworks\/[^/]+\/preview$/u.test(pathname) ||
 					pathname === "/api/artworks/atlas" ||
-					/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u.test(pathname) ||
-					pathname.startsWith("/api/oauth/");
-				const oauthMetadata =
-					/^\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$)/u.test(
-						pathname,
-					);
+					/^\/api\/board\/screenshots\/[A-Za-z0-9_-]{32}\.png$/u.test(pathname);
 				const localUi = request.headers.cookie
 					?.split(";")
 					.some((cookie) => cookie.trim() === `${uiCookieName}=${uiToken}`);
 
 				if (
 					!publicApi &&
-					!oauthMetadata &&
 					request.headers.origin !== undefined &&
 					request.headers.origin !== origin
 				) {
 					response.writeHead(404).end();
 					return;
 				}
-				if (!publicApi && !oauthMetadata && !localUi) {
+				if (!publicApi && !localUi) {
 					response.writeHead(404).end();
 					return;
 				}

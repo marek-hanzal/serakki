@@ -5,18 +5,13 @@ import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
 
 const overview: EditorMcpOverviewSchema.Type = {
 	port: 32310,
-	remotePassword: "test-password",
 	local: {
-		type: "inactive",
-	},
-	remote: {
 		type: "inactive",
 	},
 };
 
 const createApi = () => ({
 	readOverviewFn: vi.fn(async () => overview),
-	configureFn: vi.fn(async () => overview),
 	commandFn: vi.fn(async () => ({
 		overview,
 	})),

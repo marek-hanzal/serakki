@@ -12,25 +12,10 @@ import { createFixtureFn } from "./EditorMcp.shortcuts.test/fixture";
 
 const actions = vi.hoisted(() => ({
 	startFn: (): void => undefined,
-	saveFn: (): void => undefined,
-	setTokenFn: (_value: string): void => undefined,
-	setDomainFn: (_value: string): void => undefined,
 }));
 vi.mock("~/authoring-mcp/ui/EditorMcpServer", () => ({
 	EditorMcpServer: (props: { readonly onStartLocalFn: () => void }) => {
 		actions.startFn = props.onStartLocalFn;
-		return null;
-	},
-}));
-vi.mock("~/authoring-mcp/ui/EditorMcpSettings", () => ({
-	EditorMcpSettings: (props: {
-		readonly onSaveNgrokFn: () => void;
-		readonly onSetAuthtokenFn: (value: string) => void;
-		readonly onSetNgrokDomainFn: (value: string) => void;
-	}) => {
-		actions.saveFn = props.onSaveNgrokFn;
-		actions.setTokenFn = props.onSetAuthtokenFn;
-		actions.setDomainFn = props.onSetNgrokDomainFn;
 		return null;
 	},
 }));
@@ -101,7 +86,7 @@ it.each([
 	},
 );
 
-it("retires server and valid ngrok callbacks across project replacement and departure", async () => {
+it("retires server callbacks across project replacement and departure", async () => {
 	fixture = await createFixtureFn({
 		initialPath: path,
 	});
@@ -110,13 +95,8 @@ it("retires server and valid ngrok callbacks across project replacement and depa
 	await f.navigateFn(path.replace("mcp-a", "mcp-b"));
 	await act(async () => startFn());
 	expect(f.commandFn).not.toHaveBeenCalled();
-	await f.navigateFn(path.replace("/server", "/ngrok"));
-	await act(async () => {
-		actions.setTokenFn("test-token");
-		actions.setDomainFn("test.ngrok-free.app");
-	});
-	const saveFn = actions.saveFn;
+	const successorStartFn = actions.startFn;
 	await f.navigateFn("/outside");
-	await act(async () => saveFn());
-	expect(f.configureFn).not.toHaveBeenCalled();
+	await act(async () => successorStartFn());
+	expect(f.commandFn).not.toHaveBeenCalled();
 });

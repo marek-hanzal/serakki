@@ -7,7 +7,6 @@ vi.mock("~/authoring-mcp/serverfn/EditorMcpServerFns", () => ({
 	editorMcpContextClearFn: vi.fn(),
 	editorMcpOverviewFn: vi.fn(),
 	editorMcpCommandFn: vi.fn(),
-	editorMcpConfigureFn: vi.fn(),
 }));
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";

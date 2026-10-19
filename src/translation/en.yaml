@@ -187,8 +187,6 @@ Authored queue capacity summary help:
     Maximum work accepted across all lines on this item.
 
     The active job counts too.
-Authtoken:
-  value: Authtoken
 Autofill search:
   value: Autofill search
 Autofill started:
@@ -306,10 +304,6 @@ Close:
 Condition:
   value: Condition
   dynamic: true
-Configure the remote domain in the ngrok tab.:
-  value: Configure the remote domain in the ngrok tab.
-Configured — paste to replace:
-  value: Configured — paste to replace
 Connection type:
   value: Connection type
 Connections:
@@ -322,14 +316,10 @@ Consumed:
   value: Consumed
 Continue:
   value: Continue
-Copied:
-  value: Copied
 Copy:
   value: Copy
 Copy URL:
   value: Copy URL
-Copy password:
-  value: Copy password
 Cost:
   value: Cost
 Could not load notes.:
@@ -402,8 +392,6 @@ Destination:
   value: Destination
 Details:
   value: Details
-Development domain:
-  value: Development domain
 Dimensions:
   value: Dimensions
 Disable:
@@ -477,24 +465,9 @@ Editor MCP help:
   value: |
     MCP lets Codex and other AI tools read and edit the project currently open in Serakki.
 
-    > A connected client has full project access. Connect only tools you trust and keep the intended project open.
+    Start **Local MCP** and copy its address into Codex. The endpoint uses the application's launch port and runs without authentication.
 
-    ### Local MCP
-
-    Start **Local MCP** and copy its address into a client running on this computer. It uses the application's launch port; no ngrok is needed.
-
-    ### Remote MCP
-
-    Remote access needs an **ngrok Development Domain**, a dedicated **authtoken**, and an MCP client with OAuth support.
-
-    1. Save the domain without `https://` or a path, then paste the authtoken.
-    2. Return to **Server** and start Remote MCP.
-    3. Copy the published address into your client.
-    4. When Serakki asks, paste the password from **Copy password**.
-
-    While Remote MCP is on, OAuth is required for this same MCP address on localhost too.
-
-    The token is stored unencrypted on this device, so use one you can revoke. **Reset password** stops Remote MCP and disconnects existing clients.
+    You can expose it through an HTTP tunnel started separately in your terminal. Serakki does not configure or manage that tunnel.
 Editor game could not synchronize:
   value: Editor game could not synchronize
 Editor game stopped:
@@ -534,10 +507,6 @@ Enter a valid value.:
 Enter a value.:
   value: Enter a value.
   dynamic: true
-Enter the assigned ngrok domain first.:
-  value: Enter the assigned ngrok domain first.
-Enter the ngrok hostname without https:// or a path.:
-  value: Enter the ngrok hostname without https:// or a path.
 Every slot has a sound assigned. Switch to All to see them.:
   value: Every slot has a sound assigned. Switch to All to see them.
 Every template is in use.:
@@ -1329,10 +1298,6 @@ Partly ready. More is available.:
   value: Partly ready. More is available.
 Partly ready. You'll need to find more.:
   value: Partly ready. You'll need to find more.
-Paste an ngrok authtoken first.:
-  value: Paste an ngrok authtoken first.
-Paste ngrok authtoken:
-  value: Paste ngrok authtoken
 Paths:
   value: Paths
 Pick random space:
@@ -1489,8 +1454,6 @@ Relative set weight:
 Remains:
   value: Remains
   dynamic: true
-Remote MCP:
-  value: Remote MCP
 Remove:
   value: Remove
 Remove Lifetime rule:
@@ -1563,8 +1526,6 @@ Reserved:
   value: Reserved
 Reset:
   value: Reset
-Reset password:
-  value: Reset password
 Resource UID:
   value: Resource UID
 Resources:
@@ -1731,8 +1692,6 @@ Spends one unit:
   dynamic: true
 Start Local MCP:
   value: Start Local MCP
-Start Remote MCP:
-  value: Start Remote MCP
 Starting configuration:
   value: Starting configuration
 Starting layout controls help:
@@ -1755,8 +1714,6 @@ Still missing a few ingredients. Bring them over to get things moving.:
   value: Still missing a few ingredients. Bring them over to get things moving.
 Stop Local MCP:
   value: Stop Local MCP
-Stop Remote MCP:
-  value: Stop Remote MCP
 Stop making this recipe when you click the item on the board.:
   value: Stop making this recipe when you click the item on the board.
 Stop this batch and throw it away. Materials already used are lost.:
@@ -2060,8 +2017,6 @@ near:
 near-close:
   value: near-close
   dynamic: true
-ngrok tunnel:
-  value: ngrok tunnel
 projects:
   value: projects
 random:

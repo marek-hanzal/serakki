@@ -6,12 +6,11 @@ import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 
 import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
-import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace EditorMcpCommandAtom {
-	export type Action = EditorMcpCommandSchema.Type | "configure" | "read";
+	export type Action = EditorMcpCommandSchema.Type | "read";
 
 	export type Command =
 		| {
@@ -20,11 +19,6 @@ export namespace EditorMcpCommandAtom {
 		| {
 				readonly type: "synchronize";
 				readonly overview: EditorMcpOverviewSchema.Type;
-		  }
-		| {
-				readonly type: "configure";
-				readonly configuration: EditorMcpConfigurationSchema.Type;
-				readonly onConfiguredFn?: () => void;
 		  }
 		| {
 				readonly type: "execute";
@@ -95,17 +89,6 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 				)
 				.with(
 					{
-						type: "configure",
-					},
-					({ configuration }) =>
-						mcp.configureFx(configuration).pipe(
-							Effect.map((overview) => ({
-								overview,
-							})),
-						),
-				)
-				.with(
-					{
 						type: "execute",
 					},
 					({ command: requestedCommand }) => mcp.executeCommandFx(requestedCommand),
@@ -122,12 +105,10 @@ const RunnerAtom = RendererCommandRuntime.atom((get) => {
 					}
 				: current,
 		);
-		// Configure settlement is independent of an overview event overtaking its response.
-		if (command.type === "configure") yield* Effect.sync(() => command.onConfiguredFn?.());
 	});
 }).pipe(Atom.keepAlive);
 
-/** Owns MCP configuration and lifecycle command settlement across its routed tabs. */
+/** Owns MCP lifecycle command settlement across routed Editor surfaces. */
 export const EditorMcpCommandAtom = Atom.writable(
 	(get): EditorMcpCommandAtom.State => {
 		const publication = get(OverviewAtom);

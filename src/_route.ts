@@ -61,7 +61,6 @@ import { Route as ApiMyDownloadRouteImport } from "./@routes/api/my/download"
 import { Route as ApiMyFilesRouteImport } from "./@routes/api/my/files"
 import { Route as ApiMyStatRouteImport } from "./@routes/api/my/stat"
 import { Route as ApiMyStorageRouteImport } from "./@routes/api/my/storage"
-import { Route as ApiOauthSplatRouteImport } from "./@routes/api/oauth/$"
 import { Route as ApiStripeWebhookRouteImport } from "./@routes/api/stripe/webhook"
 import { Route as DesktopLauncherAboutRouteImport } from "./@routes/desktop/_launcher/about"
 import { Route as DesktopLauncherGamesRouteImport } from "./@routes/desktop/_launcher/games"
@@ -547,11 +546,6 @@ const ApiMyStorageRoute = ApiMyStorageRouteImport.update({
   id: "/storage",
   path: "/storage",
   getParentRoute: () => ApiMyRoute,
-} as any)
-const ApiOauthSplatRoute = ApiOauthSplatRouteImport.update({
-  id: "/api/oauth/$",
-  path: "/api/oauth/$",
-  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiStripeWebhookRoute = ApiStripeWebhookRouteImport.update({
   id: "/api/stripe/webhook",
@@ -1938,7 +1932,6 @@ export interface FileRoutesByFullPath {
   "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
-  "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/stripe/webhook": typeof ApiStripeWebhookRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
@@ -2209,7 +2202,6 @@ export interface FileRoutesByTo {
   "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
-  "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/stripe/webhook": typeof ApiStripeWebhookRoute
   "/desktop/about": typeof DesktopLauncherAboutRoute
   "/desktop/games": typeof DesktopLauncherGamesRoute
@@ -2443,7 +2435,6 @@ export interface FileRoutesById {
   "/api/my/files": typeof ApiMyFilesRoute
   "/api/my/stat": typeof ApiMyStatRoute
   "/api/my/storage": typeof ApiMyStorageRoute
-  "/api/oauth/$": typeof ApiOauthSplatRoute
   "/api/stripe/webhook": typeof ApiStripeWebhookRoute
   "/desktop/_launcher/about": typeof DesktopLauncherAboutRoute
   "/desktop/_launcher/games": typeof DesktopLauncherGamesRoute
@@ -2725,7 +2716,6 @@ export interface FileRouteTypes {
     | "/api/my/files"
     | "/api/my/stat"
     | "/api/my/storage"
-    | "/api/oauth/$"
     | "/api/stripe/webhook"
     | "/desktop/about"
     | "/desktop/games"
@@ -2996,7 +2986,6 @@ export interface FileRouteTypes {
     | "/api/my/files"
     | "/api/my/stat"
     | "/api/my/storage"
-    | "/api/oauth/$"
     | "/api/stripe/webhook"
     | "/desktop/about"
     | "/desktop/games"
@@ -3229,7 +3218,6 @@ export interface FileRouteTypes {
     | "/api/my/files"
     | "/api/my/stat"
     | "/api/my/storage"
-    | "/api/oauth/$"
     | "/api/stripe/webhook"
     | "/desktop/_launcher/about"
     | "/desktop/_launcher/games"
@@ -3481,7 +3469,6 @@ export interface RootRouteChildren {
   ApiEditorCliImportRoute: typeof ApiEditorCliImportRoute
   ApiMediaEditorRoute: typeof ApiMediaEditorRoute
   ApiMediaGameRoute: typeof ApiMediaGameRoute
-  ApiOauthSplatRoute: typeof ApiOauthSplatRoute
   ApiStripeWebhookRoute: typeof ApiStripeWebhookRoute
   ApiArtworksIdPreviewRoute: typeof ApiArtworksIdPreviewRoute
   ApiBoardScreenshotsImageRoute: typeof ApiBoardScreenshotsImageRoute
@@ -3854,13 +3841,6 @@ declare module "@tanstack/react-router" {
       fullPath: "/api/my/storage"
       preLoaderRoute: typeof ApiMyStorageRouteImport
       parentRoute: typeof ApiMyRoute
-    }
-    "/api/oauth/$": {
-      id: "/api/oauth/$"
-      path: "/api/oauth/$"
-      fullPath: "/api/oauth/$"
-      preLoaderRoute: typeof ApiOauthSplatRouteImport
-      parentRoute: typeof rootRouteImport
     }
     "/api/stripe/webhook": {
       id: "/api/stripe/webhook"
@@ -7067,7 +7047,6 @@ const rootRouteChildren: RootRouteChildren = {
   ApiEditorCliImportRoute: ApiEditorCliImportRoute,
   ApiMediaEditorRoute: ApiMediaEditorRoute,
   ApiMediaGameRoute: ApiMediaGameRoute,
-  ApiOauthSplatRoute: ApiOauthSplatRoute,
   ApiStripeWebhookRoute: ApiStripeWebhookRoute,
   ApiArtworksIdPreviewRoute: ApiArtworksIdPreviewRoute,
   ApiBoardScreenshotsImageRoute: ApiBoardScreenshotsImageRoute,

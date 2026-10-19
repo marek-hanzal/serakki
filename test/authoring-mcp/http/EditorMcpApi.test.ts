@@ -24,12 +24,8 @@ it("rejects an old context body after reconnect without replacing or aborting th
 		}),
 		readOverviewFx: unusedFx,
 		publishOverviewFx: unusedFx,
-		configureFx: () => unusedFx,
 		startLocalFx: unusedFx,
 		stopLocalFx: unusedFx,
-		startRemoteFx: unusedFx,
-		stopRemoteFx: unusedFx,
-		resetRemoteAuthFx: unusedFx,
 		readProjectContextFn: () => projectContext,
 		setProjectContextFn: (projectId) => {
 			projectContext = projectId;

@@ -3,7 +3,6 @@ import { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { z } from "zod";
-import { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
 import { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
@@ -46,26 +45,6 @@ export const editorMcpOverviewFn = createServerFn({
 			},
 		),
 	);
-export const editorMcpConfigureFn = createServerFn({
-	method: "POST",
-})
-	.validator(EditorMcpConfigurationSchema)
-	.middleware([
-		localApplicationMiddleware,
-	])
-	.handler(({ data, context }) =>
-		runLocalBackendFn(
-			context.localRequest,
-			Effect.gen(function* () {
-				const mcpBackend = yield* EditorMcpBackend;
-				return yield* mcpBackend.ownership.configureFx(data);
-			}),
-			{
-				events: true,
-				settle: true,
-			},
-		),
-	);
 export const editorMcpCommandFn = createServerFn({
 	method: "POST",
 })
@@ -82,9 +61,6 @@ export const editorMcpCommandFn = createServerFn({
 				const operation = match(data)
 					.with("start-local", () => owner.startLocalFx)
 					.with("stop-local", () => owner.stopLocalFx)
-					.with("start-remote", () => owner.startRemoteFx)
-					.with("stop-remote", () => owner.stopRemoteFx)
-					.with("reset-remote-auth", () => owner.resetRemoteAuthFx)
 					.exhaustive();
 				return yield* operation;
 			}),

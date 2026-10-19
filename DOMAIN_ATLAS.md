@@ -148,7 +148,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `editor-board` | Live Editor Board Game and its routed lifecycle | [`src/editor-board/fx/createEditorBoardGameResourceFx.ts`](src/editor-board/fx/createEditorBoardGameResourceFx.ts) |
 | `editor-build` | Build descriptor, command identity, publication and UI | [`src/editor-build/service/EditorBuildRepository.ts`](src/editor-build/service/EditorBuildRepository.ts) |
 | `project-note` | Ordered portable project Notes | [`src/project-note/schema/NoteFileSchema.ts`](src/project-note/schema/NoteFileSchema.ts) |
-| `authoring-mcp` | MCP schemas, storage, HTTP/tools/tunnel lifecycle and Editor presentation | [`src/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx.ts`](src/authoring-mcp/fx/createFilesystemEditorMcpOwnershipFx.ts) |
+| `authoring-mcp` | MCP schemas, HTTP/tools lifecycle and Editor presentation | [`src/authoring-mcp/fx/createScopedEditorMcpOwnershipFx.ts`](src/authoring-mcp/fx/createScopedEditorMcpOwnershipFx.ts) |
 | `item-chain` | Authored consequence presentation in Item detail | [`src/item-chain/ui/ItemChain.tsx`](src/item-chain/ui/ItemChain.tsx), [`src/graph/fn/readItemChainQueryFn.ts`](src/graph/fn/readItemChainQueryFn.ts) |
 | `graph` | Authored relationships, DataScript snapshots and shared bounded queries | [`src/graph/README.md`](src/graph/README.md) |
 

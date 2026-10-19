@@ -51,7 +51,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/build": NativeProject.projectBuildFn,
 	"/api/projects/build/version": NativeProject.projectBuildVersionFn,
 	"/api/editor-mcp/overview": Mcp.editorMcpOverviewFn,
-	"/api/editor-mcp/configure": Mcp.editorMcpConfigureFn,
 	"/api/editor-mcp/command": Mcp.editorMcpCommandFn,
 	"/api/editor-mcp/context/set": Mcp.editorMcpContextSetFn,
 	"/api/editor-mcp/context/clear": Mcp.editorMcpContextClearFn,
@@ -85,7 +84,6 @@ export const createLocalTestApiFn = (local: LocalBackend) => {
 					"/api/artworks/atlas",
 				].includes(url.pathname) ||
 				url.pathname.startsWith("/.well-known/") ||
-				url.pathname.startsWith("/api/oauth/") ||
 				url.pathname.startsWith("/api/artworks/") ||
 				url.pathname.startsWith("/api/board/screenshots/")
 			)

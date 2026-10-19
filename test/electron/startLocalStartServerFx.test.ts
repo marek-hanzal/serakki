@@ -364,11 +364,11 @@ describe("packaged local Start server", () => {
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
 		expect((await fetch(`${server.origin}/api/mcp`)).status).toBe(200);
 		expect((await fetch(`${server.origin}/api/mcp/status`)).status).toBe(200);
-		expect((await fetch(`${server.origin}/api/oauth/authorize`)).status).toBe(200);
+		expect((await fetch(`${server.origin}/api/oauth/authorize`)).status).toBe(404);
 		expect(
 			(await fetch(`${server.origin}/.well-known/oauth-authorization-server/api/oauth`))
 				.status,
-		).toBe(200);
+		).toBe(404);
 		expect((await fetch(`${server.origin}/api/health`)).status).toBe(200);
 		expect(
 			(

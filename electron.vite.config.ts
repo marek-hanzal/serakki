@@ -24,7 +24,6 @@ export default defineConfig({
 			rollupOptions: {
 				preserveEntrySignatures: "strict",
 				external: [
-					/^@ngrok\/ngrok(?:$|-)/,
 					"fflate",
 					/^@jsquash\//,
 					"@resvg/resvg-wasm",

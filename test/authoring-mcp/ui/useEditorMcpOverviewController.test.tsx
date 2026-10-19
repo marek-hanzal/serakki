@@ -18,7 +18,6 @@ const native = vi.hoisted(() => ({
 				overview: EditorMcpOverviewSchema.Type;
 			}>
 		>(),
-	configureFn: vi.fn<() => Promise<EditorMcpOverviewSchema.Type>>(),
 	setProjectContextFn: vi.fn(async () => {}),
 	clearProjectContextFn: vi.fn(async () => {}),
 	onOverviewChangedFn:
@@ -64,11 +63,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 
 const initial: EditorMcpOverviewSchema.Type = {
 	port: 32_310,
-	remotePassword: "initial-password",
 	local: {
-		type: "inactive",
-	},
-	remote: {
 		type: "inactive",
 	},
 };
@@ -106,7 +101,6 @@ beforeEach(() => {
 	native.commandFn.mockResolvedValue({
 		overview: initial,
 	});
-	native.configureFn.mockResolvedValue(initial);
 	native.onOverviewChangedFn.mockReturnValue(() => {});
 });
 afterEach(async () => {
@@ -127,7 +121,9 @@ it("subscribes before reading, retires late events and lets an admitted command 
 	});
 	const newer = {
 		...initial,
-		remotePassword: "seed-time-publication",
+		local: {
+			type: "ready" as const,
+		},
 	};
 	native.readOverviewFn.mockImplementationOnce(async () => {
 		expect(listenerFn).toBeDefined();
@@ -144,7 +140,9 @@ it("subscribes before reading, retires late events and lets an admitted command 
 	});
 	const settled = {
 		...initial,
-		remotePassword: "accepted-command-response",
+		local: {
+			type: "inactive" as const,
+		},
 	};
 	native.commandFn.mockImplementationOnce(async () => {
 		await pending;
@@ -160,7 +158,10 @@ it("subscribes before reading, retires late events and lets an admitted command 
 	await act(async () => {
 		listenerFn?.({
 			...initial,
-			remotePassword: "retired-event",
+			local: {
+				type: "unavailable",
+				message: "Retired event",
+			},
 		});
 		settleFn();
 	});
@@ -171,7 +172,9 @@ it("subscribes before reading, retires late events and lets an admitted command 
 	});
 	const remounted = {
 		...settled,
-		remotePassword: "fresh-remount-read",
+		local: {
+			type: "ready" as const,
+		},
 	};
 	native.readOverviewFn.mockResolvedValueOnce(remounted);
 	await renderFn(true);

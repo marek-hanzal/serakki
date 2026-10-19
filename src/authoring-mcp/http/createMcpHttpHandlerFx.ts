@@ -5,18 +5,13 @@ import { readArtworkAtlasFx } from "../fx/readArtworkAtlasFx";
 import { ArtworkAtlasInputSchema } from "../schema/ArtworkAtlasInputSchema";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { randomBytes } from "node:crypto";
-import {
-	localhostHostValidation,
-	localhostOriginValidation,
-	toNodeHandler,
-} from "@modelcontextprotocol/node";
+import { toNodeHandler } from "@modelcontextprotocol/node";
 import { createMcpHandler, type McpHttpHandler } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 import type { EditorMcpStatusSchema } from "../schema/EditorMcpStatusSchema";
 
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { RemoteHandler } from "../auth/createRemoteHandlerFx";
 import { createServerFx } from "../tool/createServerFx";
 
 type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => void;
@@ -24,19 +19,7 @@ type NodeMcpHandler = (request: IncomingMessage, response: ServerResponse) => vo
 interface McpHttpHandlerOwnership {
 	readonly ensureStartedFx: Effect.Effect<void, unknown, never>;
 	readonly handleRequestFn: (request: IncomingMessage, response: ServerResponse) => boolean;
-	readonly readMcpHandlerFn: () => NodeMcpHandler | undefined;
-	readonly readArtworkImageHandlerFn: () => NodeMcpHandler | undefined;
-	readonly readBoardScreenshotHandlerFn: () => NodeMcpHandler | undefined;
 	readonly clearBoardScreenshotsFn: () => void;
-	readonly setOAuthHandlerFn: (handler: RemoteHandler) => void;
-	readonly setRemoteHandlerFn: (
-		remote:
-			| {
-					readonly handler: RemoteHandler;
-					readonly origin: URL;
-			  }
-			| undefined,
-	) => void;
 	readonly closeFx: Effect.Effect<void, unknown, never>;
 	readonly closeSyncFn: () => void;
 }
@@ -85,8 +68,6 @@ const writeBadRequestFn = (response: ServerResponse) => {
 const artworkPreviewPath = /^\/api\/artworks\/([^/]+)\/preview$/u;
 const artworkAtlasPath = /^\/api\/artworks\/atlas$/u;
 const boardScreenshotPath = /^\/api\/board\/screenshots\/([A-Za-z0-9_-]{32})\.png$/u;
-const oauthPath =
-	/^(?:\/api\/oauth(?:\/|$)|\/\.well-known\/oauth-(?:authorization-server|protected-resource)(?:\/|$))/u;
 const maxConcurrentArtworkPreviews = 2;
 const maxStoredBoardScreenshots = 8;
 const maxBoardScreenshotBytes = 16 * 1024 * 1024;
@@ -112,13 +93,12 @@ const writePngFn = (response: ServerResponse, bytes: Buffer) => {
 	response.end(bytes);
 };
 
-type McpRoute = "mcp" | "artwork" | "board-screenshot" | "oauth";
+type McpRoute = "mcp" | "artwork" | "board-screenshot";
 
 const readMcpRouteFn = (pathname: string): McpRoute | undefined => {
 	if (pathname === "/api/mcp") return "mcp";
 	if (artworkPreviewPath.test(pathname) || artworkAtlasPath.test(pathname)) return "artwork";
 	if (boardScreenshotPath.test(pathname)) return "board-screenshot";
-	if (oauthPath.test(pathname)) return "oauth";
 	return undefined;
 };
 
@@ -244,15 +224,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			bytes,
 		};
 	};
-	let remote:
-		| {
-				readonly handler: RemoteHandler;
-				readonly origin: URL;
-		  }
-		| undefined;
-	let oauthHandler: RemoteHandler | undefined;
-	const validateLocalHostFn = localhostHostValidation();
-	const validateLocalOriginFn = localhostOriginValidation();
 	const readLocalConnectionFn = () => {
 		if (editor.type === "unavailable")
 			return {
@@ -292,8 +263,6 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			artworkImageHandlerFn = undefined;
 			boardScreenshotHandlerFn = undefined;
 			boardScreenshots.clear();
-			remote = undefined;
-			oauthHandler = undefined;
 			await (currentHandler?.close() ?? Promise.resolve());
 		},
 		catch: (cause) => cause,
@@ -331,9 +300,13 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 			readPreviewOriginFn: (requestInfo) => {
 				if (requestInfo === undefined) return undefined;
 				const origin = new URL(requestInfo.url);
-				return remote !== undefined && origin.host === remote.origin.host
-					? remote.origin.href
-					: origin.origin;
+				const host =
+					requestInfo.headers.get("x-forwarded-host")?.split(",").at(-1)?.trim() ??
+					origin.host;
+				const protocol =
+					requestInfo.headers.get("x-forwarded-proto")?.split(",").at(-1)?.trim() ??
+					origin.protocol.slice(0, -1);
+				return new URL(`${protocol}://${host}`).origin;
 			},
 			repository: editor.repository,
 			runPromiseFn,
@@ -353,7 +326,7 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 		});
 		const boundNodeHandlerFn: NodeMcpHandler = (request, response) => {
 			// The Node/Fetch bridge can close the response while the SDK awaits a tool.
-			// Own the adapter promise for both local and OAuth-protected requests.
+			// Own the adapter promise until the exchange settles.
 			void sdkNodeHandlerFn(request, response).catch((error) => {
 				if (response.destroyed) return;
 				console.error("Serakki editor MCP response failed.", error);
@@ -434,13 +407,8 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				writeBadRequestFn(response);
 				return true;
 			}
-			// Status is a local support route, independent of SDK initialization and OAuth.
+			// Status remains available before the SDK handler is initialized.
 			if (pathname === "/api/mcp/status") {
-				if (
-					!validateLocalHostFn(request, response) ||
-					!validateLocalOriginFn(request, response)
-				)
-					return true;
 				if (request.method !== "GET") {
 					response
 						.writeHead(405, {
@@ -451,27 +419,12 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				}
 				writeJsonFn(response, 200, {
 					local: readLocalConnectionFn(),
-					remoteEnabled: remote !== undefined,
 					projectOpen: readProjectContextFn() !== undefined,
 				});
 				return true;
 			}
 			const route = readMcpRouteFn(pathname);
 			if (route === undefined) return false;
-			if (remote !== undefined) {
-				remote.handler.handleFn(request, response);
-				return true;
-			}
-			if (route === "oauth") {
-				if (oauthHandler === undefined) writeNotFoundFn(response);
-				else oauthHandler.handleFn(request, response);
-				return true;
-			}
-			if (
-				!validateLocalHostFn(request, response) ||
-				!validateLocalOriginFn(request, response)
-			)
-				return true;
 			const handlerFn = nodeHandlerFn;
 			if (readLocalStatusFn().type !== "ready" || handlerFn === undefined) {
 				if (route === "mcp")
@@ -489,20 +442,9 @@ export const createMcpHttpHandlerFx = Effect.fn("createMcpHttpHandlerFx")(functi
 				.exhaustive();
 			return true;
 		},
-		readMcpHandlerFn: () => nodeHandlerFn,
-		readArtworkImageHandlerFn: () => artworkImageHandlerFn,
-		readBoardScreenshotHandlerFn: () => boardScreenshotHandlerFn,
 		clearBoardScreenshotsFn: () => boardScreenshots.clear(),
-		setOAuthHandlerFn: (handler) => {
-			oauthHandler = handler;
-		},
-		setRemoteHandlerFn: (candidate) => {
-			remote = candidate;
-		},
 		closeFx,
 		closeSyncFn: () => {
-			remote = undefined;
-			oauthHandler = undefined;
 			void mcpHandler
 				?.close()
 				.catch((error) =>

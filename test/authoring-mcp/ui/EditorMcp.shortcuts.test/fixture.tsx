@@ -6,7 +6,6 @@ import {
 	createRouter,
 	Outlet,
 	RouterProvider,
-	useParams,
 } from "@tanstack/react-router";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -29,20 +28,15 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
-const Surface = () => {
-	const { sectionId } = useParams({
-		strict: false,
-	});
-	return <EditorMcp section={sectionId === "ngrok" ? "ngrok" : "server"} />;
-};
+const Surface = () => <EditorMcp section="server" />;
 
 export const createFixtureFn = async ({
 	initialPath,
-	sectionLoaderFn,
+	projectLoaderFn,
 	outsideLoaderFn,
 }: {
 	readonly initialPath: string;
-	readonly sectionLoaderFn?: () => Promise<void>;
+	readonly projectLoaderFn?: () => Promise<void>;
 	readonly outsideLoaderFn?: () => Promise<void>;
 }) => {
 	const project = {
@@ -85,18 +79,13 @@ export const createFixtureFn = async ({
 	}));
 	const overview: EditorMcpOverviewSchema.Type = {
 		port: 32361,
-		remotePassword: "fixture-password",
 		local: {
-			type: "inactive",
-		},
-		remote: {
 			type: "inactive",
 		},
 	};
 	const commandFn = vi.fn(async () => ({
 		overview,
 	}));
-	const configureFn = vi.fn(async () => overview);
 	const unsubscribeFn = vi.fn();
 	const readOverviewFn = vi.fn(async () => overview);
 	vi.stubGlobal("serakki", {
@@ -110,7 +99,6 @@ export const createFixtureFn = async ({
 		editorMcp: {
 			readOverviewFn,
 			commandFn,
-			configureFn,
 			setProjectContextFn: async () => undefined,
 			clearProjectContextFn: async () => undefined,
 			onOverviewChangedFn: () => unsubscribeFn,
@@ -131,7 +119,7 @@ export const createFixtureFn = async ({
 		getParentRoute: () => editor,
 		path: "mcp/$sectionId",
 		component: Surface,
-		loader: ({ params }) => (params.sectionId === "ngrok" ? sectionLoaderFn?.() : undefined),
+		loader: ({ params }) => (params.projectId === "mcp-b" ? projectLoaderFn?.() : undefined),
 	});
 
 	const router = createRouter({
@@ -185,7 +173,6 @@ export const createFixtureFn = async ({
 	return {
 		router,
 		commandFn,
-		configureFn,
 		readOverviewFn,
 		overview,
 		unsubscribeFn,

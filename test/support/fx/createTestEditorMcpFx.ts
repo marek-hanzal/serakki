@@ -3,7 +3,6 @@ import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
 import { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
 import { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
-import { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import type { EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
@@ -11,7 +10,6 @@ import type { EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
 type NativeApi = Pick<
 	TestRendererApi.Api["editorMcp"],
 	| "readOverviewFn"
-	| "configureFn"
 	| "commandFn"
 	| "setProjectContextFn"
 	| "clearProjectContextFn"
@@ -26,16 +24,6 @@ export const createTestEditorMcpFx = Effect.fn("createTestEditorMcpFx")(
 				try: async () => EditorMcpOverviewSchema.parse(await readApiFn().readOverviewFn()),
 				catch: (cause) => cause,
 			}),
-			configureFx: (configuration) =>
-				Effect.tryPromise({
-					try: async () =>
-						EditorMcpOverviewSchema.parse(
-							await readApiFn().configureFn(
-								EditorMcpConfigurationSchema.parse(configuration),
-							),
-						),
-					catch: (cause) => cause,
-				}),
 			executeCommandFx: (command) =>
 				Effect.tryPromise({
 					try: async () =>

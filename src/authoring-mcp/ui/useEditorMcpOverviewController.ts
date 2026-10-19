@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { Effect, Option } from "effect";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 
 import { EditorMcpCommandAtom } from "~/authoring-mcp/atom/EditorMcpCommandAtom";
@@ -11,18 +10,11 @@ import { EditorMcpCommandAtom } from "~/authoring-mcp/atom/EditorMcpCommandAtom"
 export namespace useEditorMcpOverviewController {
 	export interface Output {
 		readonly commandError?: string;
-		readonly configureFn: (
-			configuration: EditorMcpConfigurationSchema.Type,
-			onConfiguredFn: () => void,
-		) => void;
 		readonly overview?: EditorMcpOverviewSchema.Type;
 		readonly pending: boolean;
 		readonly startingLocal: boolean;
-		readonly resetAuthFn: () => void;
 		readonly startLocalFn: () => void;
-		readonly startRemoteFn: () => void;
 		readonly stopLocalFn: () => void;
-		readonly stopRemoteFn: () => void;
 	}
 }
 
@@ -82,40 +74,18 @@ export const useEditorMcpOverviewController = (): useEditorMcpOverviewController
 
 	return {
 		commandError: state.kind === "error" ? state.message : undefined,
-		configureFn: (configuration, onConfiguredFn) => {
-			dispatchFn({
-				type: "configure",
-				configuration,
-				onConfiguredFn,
-			});
-		},
 		overview,
 		startingLocal: state.kind === "pending" && state.action === "start-local",
 		pending: state.kind === "loading" || state.kind === "pending",
-		resetAuthFn: () =>
-			executeFn({
-				type: "execute",
-				command: "reset-remote-auth",
-			}),
 		startLocalFn: () =>
 			executeFn({
 				type: "execute",
 				command: "start-local",
 			}),
-		startRemoteFn: () =>
-			executeFn({
-				type: "execute",
-				command: "start-remote",
-			}),
 		stopLocalFn: () =>
 			executeFn({
 				type: "execute",
 				command: "stop-local",
-			}),
-		stopRemoteFn: () =>
-			executeFn({
-				type: "execute",
-				command: "stop-remote",
 			}),
 	};
 };

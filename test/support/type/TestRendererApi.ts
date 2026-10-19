@@ -15,7 +15,6 @@ import type { EditorProjectTransport } from "~/project-authoring/type/EditorProj
 import type { EditorSourceExportSchema } from "~/project-authoring/schema/EditorSourceExportSchema";
 import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
 import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
-import type { EditorMcpConfigurationSchema } from "~/authoring-mcp/schema/EditorMcpConfigurationSchema";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
@@ -201,9 +200,6 @@ export namespace TestRendererApi {
 		};
 		readonly editorMcp: {
 			readonly readOverviewFn: () => Promise<EditorMcpOverviewSchema.Type>;
-			readonly configureFn: (
-				configuration: EditorMcpConfigurationSchema.Type,
-			) => Promise<EditorMcpOverviewSchema.Type>;
 			readonly commandFn: (
 				command: EditorMcpCommandSchema.Type,
 			) => Promise<EditorMcpCommandResultSchema.Type>;

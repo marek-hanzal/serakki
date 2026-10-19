@@ -148,6 +148,21 @@ the root between desktop and CLI. Empty values fail. Existing data is not moved.
 Hard reset clears the selected root. This setting leaves Chromium storage and
 Electron's single-instance admission unchanged.
 
+For local MCP, open an Editor project, enable **Local MCP**, and connect Codex
+to `http://127.0.0.1:32310/api/mcp` (or the selected launch port). MCP has no
+authentication or Host/Origin restrictions. The application manages no tunnel
+or remote credentials. For an external client, run ngrok separately:
+
+```bash
+ngrok http http://127.0.0.1:32310
+```
+
+Connect the external client to the printed HTTPS address followed by `/api/mcp`.
+MCP download links use the forwarded host/protocol supplied by that request;
+direct local connections retain local URLs. The SDK supports MCP `2026-07-28`
+and older Streamable HTTP clients without a protocol session store. Keeping the
+older stateless entry lets Codex connect without an experimental protocol flag.
+
 For native MCP cancellation checks, use the pinned SDK client and pass an
 `AbortSignal` to `callTool`, or abort the active HTTP Fetch exchange. A separate
 legacy `notifications/cancelled` POST cannot cancel another stateless exchange.
