@@ -1,6 +1,7 @@
 import { Cause, Effect, Exit, Option } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useEffect, useRef, useState } from "react";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import { useAtomRef } from "@effect/atom-react";
+import { useLayoutEffect, useState } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { HostedAuthError } from "../error/HostedAuthError";
 import type { BrowserAuth } from "../type/BrowserAuth";
@@ -16,48 +17,74 @@ export namespace useSignOutController {
 	}
 }
 
-/** Claims before React updates and retires the request before a successor can receive its result. */
+type SignOutState =
+	| {
+			readonly kind: "retired" | "idle";
+	  }
+	| {
+			readonly kind: "pending";
+			readonly controller: AbortController;
+	  }
+	| {
+			readonly kind: "settled";
+			readonly exit: Exit.Exit<void, HostedAuthError>;
+	  };
+
+/** One mounted capability owns sign-out admission, cancellation and its full settled Exit. */
 export function useSignOutController({
 	signOutFx,
 }: useSignOutController.Props): useSignOutController.Output {
-	const activeRef = useRef<AbortController | null>(null);
-	const mountedRef = useRef(false);
-	const [result, setResultFn] = useState<AsyncResult.AsyncResult<void, HostedAuthError>>(
-		AsyncResult.initial(),
+	const [owner] = useState(() =>
+		AtomRef.make<SignOutState>({
+			kind: "retired",
+		}),
 	);
-	useEffect(() => {
-		mountedRef.current = true;
-		return () => {
-			mountedRef.current = false;
-			activeRef.current?.abort();
-			activeRef.current = null;
-		};
-	}, []);
-	const signOutFn = async () => {
-		if (!mountedRef.current || activeRef.current !== null) return;
-		const controller = new AbortController();
-		activeRef.current = controller;
-		setResultFn(AsyncResult.initial(true));
-		const exit = await Effect.runPromiseExit(signOutFx, {
-			signal: controller.signal,
+	const state = useAtomRef(owner);
+	useLayoutEffect(() => {
+		owner.set({
+			kind: "idle",
 		});
-		if (activeRef.current !== controller) {
+		return () => {
+			const current = owner.value;
+			// Retire presentation before aborting; the invocation still joins accepted domain work.
+			owner.set({
+				kind: "retired",
+			});
+			if (current.kind === "pending") current.controller.abort();
+		};
+	}, [
+		owner,
+	]);
+	const signOutFn = async () => {
+		const current = owner.value;
+		if (current.kind === "retired" || current.kind === "pending") return;
+		const request = {
+			kind: "pending",
+			controller: new AbortController(),
+		} satisfies SignOutState;
+		owner.set(request);
+		const exit = await Effect.runPromiseExit(signOutFx, {
+			signal: request.controller.signal,
+		});
+		if (owner.value !== request) {
 			if (Exit.isFailure(exit) && !Cause.hasInterruptsOnly(exit.cause))
 				console.error("Sign out failed to retire.", exit.cause);
 			return;
 		}
-		activeRef.current = null;
-		setResultFn(AsyncResult.fromExit(exit));
+		owner.set({
+			kind: "settled",
+			exit,
+		});
 	};
-	if (AsyncResult.isFailure(result)) {
-		const failure = readExactCauseFailureFn(result.cause);
-		if (!(Option.isSome(failure) && failure.value instanceof HostedAuthError))
-			throw result.cause;
+	const exit = state.kind === "settled" ? state.exit : undefined;
+	if (exit !== undefined && Exit.isFailure(exit)) {
+		const failure = readExactCauseFailureFn(exit.cause);
+		if (!(Option.isSome(failure) && failure.value instanceof HostedAuthError)) throw exit.cause;
 	}
 
 	return {
-		pending: result.waiting,
-		failed: AsyncResult.isFailure(result),
+		pending: state.kind === "pending",
+		failed: exit !== undefined && Exit.isFailure(exit),
 		signOutFn,
 	};
 }

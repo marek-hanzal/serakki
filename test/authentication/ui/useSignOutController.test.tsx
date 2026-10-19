@@ -70,7 +70,10 @@ it("claims sign-out synchronously and lets only an expected failure offer retry"
 	const pending = Effect.runSync(Deferred.make<void, HostedAuthError>());
 	const admissionFn = vi.fn();
 	let controller: useSignOutController.Output | undefined;
-	const signOutFx = Effect.sync(admissionFn).pipe(Effect.andThen(Deferred.await(pending)));
+	let rejecting = true;
+	const signOutFx = Effect.sync(admissionFn).pipe(
+		Effect.andThen(Effect.suspend(() => (rejecting ? Deferred.await(pending) : Effect.void))),
+	);
 	const Probe = () => {
 		controller = useSignOutController({
 			signOutFx,
@@ -100,6 +103,11 @@ it("claims sign-out synchronously and lets only an expected failure offer retry"
 		});
 		expect(controller?.pending).toBe(false);
 		expect(controller?.failed).toBe(true);
+		rejecting = false;
+		await act(() => controller?.signOutFn());
+		expect(admissionFn).toHaveBeenCalledTimes(2);
+		expect(controller?.failed).toBe(false);
+		expect(controller?.pending).toBe(false);
 	} finally {
 		await act(() => root.unmount());
 	}
@@ -151,5 +159,56 @@ it("retires pending sign-out before its late success can reach a replacement", a
 		expect(controller?.pending).toBe(false);
 	} finally {
 		await act(() => root.unmount());
+	}
+});
+
+it("joins accepted work after retirement and reports its exact late failure once", async () => {
+	const ready = Deferred.makeUnsafe<void>();
+	const cause = Cause.die(new Error("Accepted persistence defect"));
+	const admissionFn = vi.fn();
+	const errorFn = vi.spyOn(console, "error").mockImplementation(() => undefined);
+	const signOutFx = Effect.uninterruptible(
+		Effect.sync(admissionFn).pipe(
+			Effect.andThen(Deferred.await(ready)),
+			Effect.andThen(Effect.failCause(cause)),
+		),
+	);
+	let controller: useSignOutController.Output | undefined;
+	const Probe = () => {
+		controller = useSignOutController({
+			signOutFx,
+		});
+		return null;
+	};
+	const root = createRoot(document.createElement("div"));
+	let pending: Promise<void> | undefined;
+	let settled = false;
+	try {
+		await act(() => root.render(<Probe />));
+		const capturedFn = controller?.signOutFn;
+		await act(() => {
+			pending = capturedFn?.()?.then(() => {
+				settled = true;
+			});
+		});
+		expect(admissionFn).toHaveBeenCalledOnce();
+		await act(() => root.unmount());
+		await capturedFn?.();
+		expect(admissionFn).toHaveBeenCalledOnce();
+		expect(settled).toBe(false);
+		await act(async () => {
+			Deferred.succeed(ready, undefined).pipe(Effect.runSync);
+			await pending;
+		});
+		expect(settled).toBe(true);
+		expect(errorFn).toHaveBeenCalledExactlyOnceWith(
+			"Sign out failed to retire.",
+			Cause.combine(cause, Cause.interrupt()),
+		);
+	} finally {
+		Effect.runSync(Deferred.succeed(ready, undefined));
+		await pending;
+		await act(() => root.unmount());
+		errorFn.mockRestore();
 	}
 });
