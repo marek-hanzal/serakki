@@ -1,0 +1,162 @@
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
+import { resolvePath, useRouter } from "@tanstack/react-router";
+import { Effect } from "effect";
+import { use, useCallback, useLayoutEffect, useMemo } from "react";
+import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
+import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
+import { EditorBoardGameAtom } from "~/editor-board/atom/EditorBoardGameAtom";
+import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
+import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
+import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
+import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
+import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
+import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
+import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+
+export namespace useEditorBoardGameplayControlsController {
+	export interface Props {
+		readonly game: EditorBoardGame;
+		readonly project: ProjectPayloadSchema.Type;
+	}
+	export interface Output {
+		readonly blocked: boolean;
+		readonly resetDisabled: boolean;
+		readonly showManualTick: boolean;
+		readonly selectedMode: EditorBoardModeSchema.Type;
+		readonly templateUid: string;
+		readonly templates: readonly TemplateSchema.Type[];
+		readonly resetFn: () => void;
+		readonly changeTemplateFn: (templateUid: string) => void;
+		readonly changeModeFn: (mode: EditorBoardModeSchema.Type) => void;
+		readonly tickFn: () => void;
+	}
+}
+
+const readCurrentTemplateUidFn = (runtime: RuntimeSchema.Type) =>
+	runtime.templateUidBySpace[runtime.currentSpace] ?? "";
+
+/** Admits toolbar commands only to this mounted Board visit; existing owners retain settlement. */
+export const useEditorBoardGameplayControlsController = ({
+	game,
+	project,
+}: useEditorBoardGameplayControlsController.Props): useEditorBoardGameplayControlsController.Output => {
+	const owner = useAtomValue(EditorBoardGameResourceOwnerAtom);
+	const registry = use(RegistryContext);
+	const router = useRouter();
+	const studioEntry = useStudioEntry();
+	const navigation = useEditorShellNavigation();
+	const visit = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			game,
+			project,
+			router,
+			studioEntry,
+			navigation.enabled,
+		],
+	);
+	useLayoutEffect(() => {
+		visit.active = true;
+		return () => {
+			visit.active = false;
+		};
+	}, [
+		visit,
+	]);
+	const canActFn = useCallback(() => {
+		if (!visit.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
+		if (registry.get(EditorProjectAtom(project.projectId)) !== project) return false;
+		const state = registry.get(EditorBoardGameAtom);
+		return (
+			state.type === "ready" &&
+			state.resource.game === game &&
+			router
+				.matchRoutes(router.state.location)
+				.some(
+					(match) =>
+						match.routeId === resolvePath(studioEntry, "./board", "preserve") &&
+						"projectId" in match.params &&
+						match.params.projectId === project.projectId,
+				)
+		);
+	}, [
+		visit,
+		navigation,
+		registry,
+		project,
+		game,
+		router,
+		studioEntry,
+	]);
+	const manual = useAtomValue(EditorBoardManualModeAtom);
+	const cheats = useCheatsModel(game);
+	const templateUid = useRuntimeSelector(game, readCurrentTemplateUidFn);
+	let selectedMode: EditorBoardModeSchema.Type;
+	if (manual) selectedMode = "manual";
+	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
+	else selectedMode = "default";
+	const changeTemplateFn = useCallback(
+		(uid: string) => {
+			if (!canActFn()) return;
+			cheats.requestExitFn(
+				game
+					.runFx(
+						applyBoardTemplateFx({
+							templateUid: uid,
+							space: game.getSnapshotFn().currentSpace,
+						}),
+					)
+					.pipe(Effect.asVoid),
+			);
+		},
+		[
+			canActFn,
+			game,
+			cheats.requestExitFn,
+		],
+	);
+	return {
+		blocked: !navigation.enabled || cheats.blocked,
+		resetDisabled: !navigation.enabled || cheats.blocked || owner === undefined,
+		showManualTick: manual && owner !== undefined,
+		selectedMode,
+		templateUid,
+		templates: game.config.templates ?? [],
+		resetFn: () => {
+			if (canActFn() && owner !== undefined)
+				cheats.requestExitFn(owner.resetFx(project, game));
+		},
+		changeTemplateFn,
+		changeModeFn: (mode) => {
+			if (canActFn() && owner !== undefined)
+				cheats.requestExitFn(owner.setModeFx(mode, game));
+		},
+		tickFn: () => {
+			if (!canActFn() || owner === undefined) return;
+			cheats.requestExitFn(
+				owner
+					.runCommandsFx(
+						project,
+						[
+							{
+								id: "ui-tick",
+								type: "tick",
+								data: {
+									elapsedMs: 100,
+								},
+							},
+						],
+						undefined,
+						game,
+					)
+					.pipe(Effect.asVoid),
+			);
+		},
+	};
+};

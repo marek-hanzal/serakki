@@ -1,103 +1,45 @@
-import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { resolvePath, useRouter } from "@tanstack/react-router";
-import { use, useLayoutEffect, useMemo } from "react";
-import { EditorBoardGameAtom } from "~/editor-board/atom/EditorBoardGameAtom";
-import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
 import { RotateCcw, StepForward } from "lucide-react";
-import { Effect } from "effect";
-
-import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
-import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
-import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
 
 import { LinkButton } from "~/ui/ui/LinkButton";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
-import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
+import { useEditorBoardGameplayControlsController } from "~/editor-board/ui/useEditorBoardGameplayControlsController";
 
-const readCurrentTemplateUidFn = (runtime: RuntimeSchema.Type) =>
-	runtime.templateUidBySpace[runtime.currentSpace] ?? "";
+interface BoardGameplayControlsProps extends useEditorBoardGameplayControlsController.Props {}
 
-const BoardGameplayControls = ({
-	game,
-	project,
-}: {
-	readonly game: EditorBoardGame;
-	readonly project: ProjectPayloadSchema.Type;
-}) => {
-	const owner = useAtomValue(EditorBoardGameResourceOwnerAtom);
-	const registry = use(RegistryContext);
-	const router = useRouter();
-	const studioEntry = useStudioEntry();
-	const navigation = useEditorShellNavigation();
-	const visit = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			game,
-			project,
-			router,
-			studioEntry,
-			navigation.enabled,
-		],
-	);
-	useLayoutEffect(() => {
-		visit.active = true;
-		return () => {
-			visit.active = false;
-		};
-	}, [
-		visit,
-	]);
-	const canActFn = () => {
-		if (!visit.active || !navigation.enabled || !navigation.canNavigateFn()) return false;
-		if (registry.get(EditorProjectAtom(project.projectId)) !== project) return false;
-		const state = registry.get(EditorBoardGameAtom);
-		return (
-			state.type === "ready" &&
-			state.resource.game === game &&
-			router
-				.matchRoutes(router.state.location)
-				.some(
-					(match) =>
-						match.routeId === resolvePath(studioEntry, "./board", "preserve") &&
-						"projectId" in match.params &&
-						match.params.projectId === project.projectId,
-				)
-		);
-	};
-	const manual = useAtomValue(EditorBoardManualModeAtom);
-	const cheats = useCheatsModel(game);
-	const templateUid = useRuntimeSelector(game, readCurrentTemplateUidFn);
+const BoardGameplayControls = ({ game, project }: BoardGameplayControlsProps) => {
+	const {
+		blocked,
+		resetDisabled,
+		showManualTick,
+		selectedMode,
+		templateUid,
+		templates,
+		resetFn,
+		changeTemplateFn,
+		changeModeFn,
+		tickFn,
+	} = useEditorBoardGameplayControlsController({
+		game,
+		project,
+	});
 	const translator = useTranslator();
-	let selectedMode: EditorBoardModeSchema.Type;
-	if (manual) selectedMode = "manual";
-	else if (cheats.speedUpGameplay) selectedMode = "speed_up";
-	else selectedMode = "default";
 	return (
 		<>
 			<LinkButton
 				data-action="reset editor board"
 				className="mr-2 inline-flex items-center gap-2"
 				data-ui="EditorBoardReset"
-				disabled={!navigation.enabled || cheats.blocked || owner === undefined}
-				onClick={() => {
-					if (canActFn() && owner !== undefined)
-						cheats.requestExitFn(owner.resetFx(project, game));
-				}}
+				disabled={resetDisabled}
+				onClick={resetFn}
 			>
 				<RotateCcw className="size-4" />
 				<Tx label="Reset" />
@@ -108,30 +50,15 @@ const BoardGameplayControls = ({
 			>
 				<TemplateSelector
 					density="compact"
-					disabled={!navigation.enabled || cheats.blocked}
-					onChangeFn={(templateUid) => {
-						if (!canActFn()) return;
-						cheats.requestExitFn(
-							game
-								.runFx(
-									applyBoardTemplateFx({
-										templateUid,
-										space: game.getSnapshotFn().currentSpace,
-									}),
-								)
-								.pipe(Effect.asVoid),
-						);
-					}}
-					templates={game.config.templates ?? []}
+					disabled={blocked}
+					onChangeFn={changeTemplateFn}
+					templates={templates}
 					value={templateUid}
 				/>
 			</div>
 			<SegmentedControl
 				dataUi="EditorBoardGameplayMode"
-				onChangeFn={(mode) => {
-					if (canActFn() && owner !== undefined)
-						cheats.requestExitFn(owner.setModeFx(mode, game));
-				}}
+				onChangeFn={changeModeFn}
 				optionDataUi="EditorBoardGameplayModeOption"
 				options={[
 					{
@@ -147,37 +74,17 @@ const BoardGameplayControls = ({
 						value: "manual",
 					},
 				]}
-				pending={!navigation.enabled || cheats.blocked}
+				pending={blocked}
 				size="compact"
 				value={selectedMode}
 			/>
-			{manual && owner !== undefined ? (
+			{showManualTick ? (
 				<LinkButton
 					data-action="advance editor board tick"
 					className="ml-2 inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap px-3 py-1"
 					data-ui="EditorBoardManualTick"
-					disabled={!navigation.enabled || cheats.blocked}
-					onClick={() => {
-						if (!canActFn()) return;
-						cheats.requestExitFn(
-							owner
-								.runCommandsFx(
-									project,
-									[
-										{
-											id: "ui-tick",
-											type: "tick",
-											data: {
-												elapsedMs: 100,
-											},
-										},
-									],
-									undefined,
-									game,
-								)
-								.pipe(Effect.asVoid),
-						);
-					}}
+					disabled={blocked}
+					onClick={tickFn}
 				>
 					<StepForward className="size-4" />
 					<Tx label="Tick" />
