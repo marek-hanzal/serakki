@@ -1,79 +1,29 @@
-import { RegistryContext, useAtom } from "@effect/atom-react";
-import { useRouterState } from "@tanstack/react-router";
-import * as Atom from "effect/reactivity/Atom";
-import { Effect } from "effect";
-import { use, useLayoutEffect, useMemo, type PropsWithChildren } from "react";
-import { z } from "zod";
-import { useMyAuth } from "~/my/ui/MyAuthContext";
+import type { PropsWithChildren } from "react";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Button } from "~/ui/ui/Button";
-import type { DesktopDownloadSchema } from "../schema/DesktopDownloadSchema";
+import { useDesktopDownloadController } from "./useDesktopDownloadController";
 
-const responseSchema = z.strictObject({
-	url: z.url(),
-});
+interface DesktopDownloadButtonProps extends useDesktopDownloadController.Props {
+	readonly variant?: "card" | "link";
+	readonly className?: string;
+}
 
 /** One click owns fresh issuance and its audit; no destination survives as a reusable UI link. */
 export const DesktopDownloadButton = ({
 	file,
 	children,
-	disabled = false,
+	disabled,
 	variant = "link",
 	className,
-}: PropsWithChildren<{
-	readonly file: DesktopDownloadSchema.Type;
-	readonly disabled?: boolean;
-	readonly variant?: "card" | "link";
-	readonly className?: string;
-}>) => {
-	const auth = useMyAuth();
-	const registry = use(RegistryContext);
-	const source = useRouterState({
-		select: (state) => state.location.pathname,
-	});
-	const { atom, lifetime } = useMemo(() => {
-		const lifetime = {
-			active: false,
-		};
-		return {
-			lifetime,
-			atom: Atom.fn((_: void) =>
-				Effect.tryPromise(async (signal) => {
-					if (!lifetime.active || auth.isRevokedFn()) return;
-					const response = await auth.fetchFn("/api/my/download", {
-						method: "POST",
-						headers: {
-							"Content-Type": "application/json",
-						},
-						body: JSON.stringify({
-							file,
-							source,
-						}),
-						signal,
-					});
-					if (!response.ok) throw new Error("Download is unavailable.");
-					const { url } = responseSchema.parse(await response.json());
-					signal.throwIfAborted();
-					if (lifetime.active && !auth.isRevokedFn()) window.location.assign(url);
-				}),
-			).pipe(Atom.setIdleTTL(0)),
-		};
-	}, [
-		auth,
+}: PropsWithChildren<DesktopDownloadButtonProps>) => {
+	const {
+		disabled: downloadDisabled,
+		failed,
+		downloadFn,
+	} = useDesktopDownloadController({
 		file,
-		source,
-		registry,
-	]);
-	useLayoutEffect(() => {
-		lifetime.active = true;
-		return () => {
-			// Retained callbacks cannot revive an Atom after its committed owner retires.
-			lifetime.active = false;
-		};
-	}, [
-		lifetime,
-	]);
-	const [result, downloadFn] = useAtom(atom);
+		disabled,
+	});
 	const Control = variant === "card" ? Button : LinkButton;
 	return (
 		<span
@@ -82,22 +32,13 @@ export const DesktopDownloadButton = ({
 		>
 			<Control
 				data-action={`download ${file}`}
-				disabled={disabled || result.waiting}
+				disabled={downloadDisabled}
 				className={className}
-				onClick={(event) => {
-					if (
-						!lifetime.active ||
-						event.currentTarget.disabled ||
-						auth.isRevokedFn() ||
-						registry.get(atom).waiting
-					)
-						return;
-					downloadFn();
-				}}
+				onClick={downloadFn}
 			>
 				{children}
 			</Control>
-			{result._tag === "Failure" ? (
+			{failed ? (
 				<span className="mt-1 text-xs text-error">
 					The download couldn’t start. Try again.
 				</span>

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { act } from "react";
+import { match } from "ts-pattern";
+import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
 	captureCallbackFn,
@@ -57,46 +59,55 @@ it("admits one issuance before React commits pending, then retries with a fresh 
 	expect(fixture.container.textContent).not.toContain("The download couldn’t start.");
 });
 
-it.each([
+const ownerBoundaries = [
 	"file",
 	"account",
 	"source",
+	"registry",
 	"leave",
-] as const)("rejects a retained callback after its %s owner retires", async (boundary) => {
-	const callback = captureCallbackFn();
-	const replacement = createAuthFn("account-B");
-	if (boundary === "file")
-		await fixture.renderFn({
-			file: "serakki-macos-arm64.dmg",
-		});
-	if (boundary === "account")
-		await fixture.renderFn({
-			auth: replacement,
-		});
-	if (boundary === "source")
-		await act(() =>
-			fixture.router.navigate({
-				to: "/my/serapacks",
+] as const;
+const replaceOwnerFn = (boundary: (typeof ownerBoundaries)[number], replacement: BrowserAuth) =>
+	match(boundary)
+		.with("file", () =>
+			fixture.renderFn({
+				file: "serakki-macos-arm64.dmg",
 			}),
-		);
-	if (boundary === "leave") {
-		await fixture.renderFn({
-			show: false,
-		});
-		fixture.registry.dispose();
-	}
-	await fixture.replayFn(callback);
-	expect(fixture.account.fetchFn).not.toHaveBeenCalled();
-	expect(replacement.fetchFn).not.toHaveBeenCalled();
-	expect(assignFn).not.toHaveBeenCalled();
-});
+		)
+		.with("account", () =>
+			fixture.renderFn({
+				auth: replacement,
+			}),
+		)
+		.with("source", () =>
+			act(() =>
+				fixture.router.navigate({
+					to: "/my/serapacks",
+				}),
+			),
+		)
+		.with("registry", () => fixture.replaceRegistryFn())
+		.with("leave", () =>
+			fixture.renderFn({
+				show: false,
+			}),
+		)
+		.exhaustive();
 
-it.each([
-	"file",
-	"account",
-	"source",
-	"leave",
-] as const)(
+it.each(ownerBoundaries)(
+	"rejects a retained callback after its %s owner retires",
+	async (boundary) => {
+		const callback = captureCallbackFn();
+		const replacement = createAuthFn("account-B");
+		await replaceOwnerFn(boundary, replacement);
+		if (boundary === "leave") fixture.registry.dispose();
+		await fixture.replayFn(callback);
+		expect(fixture.account.fetchFn).not.toHaveBeenCalled();
+		expect(replacement.fetchFn).not.toHaveBeenCalled();
+		expect(assignFn).not.toHaveBeenCalled();
+	},
+);
+
+it.each(ownerBoundaries)(
 	"cannot launch an issued URL whose body finishes after %s replacement",
 	async (boundary) => {
 		const body = Promise.withResolvers<unknown>();
@@ -107,24 +118,7 @@ it.each([
 		expect(response.json).toHaveBeenCalledOnce();
 		const signal = fixture.account.fetchFn.mock.calls[0]?.[1]?.signal;
 		const replacement = createAuthFn("account-B");
-		if (boundary === "file")
-			await fixture.renderFn({
-				file: "serakki-macos-arm64.dmg",
-			});
-		if (boundary === "account")
-			await fixture.renderFn({
-				auth: replacement,
-			});
-		if (boundary === "source")
-			await act(() =>
-				fixture.router.navigate({
-					to: "/my/serapacks",
-				}),
-			);
-		if (boundary === "leave")
-			await fixture.renderFn({
-				show: false,
-			});
+		await replaceOwnerFn(boundary, replacement);
 		await act(() =>
 			body.resolve({
 				url: "https://download.example.test/old",

@@ -53,6 +53,9 @@ export const createAuthFn = (id = "account-A") => ({
 export const createFixtureFn = async () => {
 	const account = createAuthFn();
 	const registry = AtomRegistry.make();
+	const registries = [
+		registry,
+	];
 	const rootRoute = createRootRoute();
 	const router = createRouter({
 		routeTree: rootRoute.addChildren([
@@ -81,12 +84,14 @@ export const createFixtureFn = async () => {
 		disabled: boolean;
 		show: boolean;
 		variant: "card" | "link";
+		registry: AtomRegistry.AtomRegistry;
 	} = {
 		file: "serakki-mini-macos-arm64.dmg",
 		auth: account,
 		disabled: false,
 		show: true,
 		variant: "link",
+		registry,
 	};
 	let replayFn: MouseEventHandler<HTMLButtonElement> | undefined;
 	const renderFn = async (next: Partial<typeof props> = {}) => {
@@ -97,7 +102,7 @@ export const createFixtureFn = async () => {
 		await act(() =>
 			root.render(
 				<RouterContextProvider router={router}>
-					<RegistryContext value={registry}>
+					<RegistryContext value={props.registry}>
 						<MyAuthContext value={props.auth}>
 							{props.show && (
 								<DesktopDownloadButton
@@ -130,6 +135,13 @@ export const createFixtureFn = async () => {
 		router,
 		container,
 		renderFn,
+		replaceRegistryFn: async () => {
+			const replacement = AtomRegistry.make();
+			registries.push(replacement);
+			await renderFn({
+				registry: replacement,
+			});
+		},
 		clickFn,
 		replayFn: async (callback: MouseEventHandler<HTMLButtonElement>) => {
 			replayFn = callback;
@@ -137,7 +149,7 @@ export const createFixtureFn = async () => {
 		},
 		closeFn: async () => {
 			await act(() => root.unmount());
-			registry.dispose();
+			for (const entry of registries) entry.dispose();
 			router.history.destroy();
 			container.remove();
 		},
