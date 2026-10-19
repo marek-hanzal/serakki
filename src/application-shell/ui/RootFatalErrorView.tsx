@@ -1,37 +1,15 @@
-import { useEffect } from "react";
-
-import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
-import { openDiagnosticDirectoryFx } from "~/application-diagnostics/fx/openDiagnosticDirectoryFx";
-import { writeApplicationLogFx } from "~/application-diagnostics/fx/writeApplicationLogFx";
-import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { useRootFatalErrorController } from "~/application-shell/ui/useRootFatalErrorController";
 import { Button, DangerButton } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
 
-interface RootFatalErrorViewProps {
-	readonly error: unknown;
-	readonly onCloseFn?: () => void;
-}
+interface RootFatalErrorViewProps extends useRootFatalErrorController.Props {}
 
 /** Renders and closes the application from the unrecoverable renderer boundary. */
 export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps) => {
-	const canOpenDiagnostics =
-		RendererRuntime.runSync(DiagnosticsFiles).openDirectoryFx !== undefined;
-	useEffect(() => {
-		console.error("Serakki renderer entered the fatal lifecycle boundary.");
-		RendererRuntime.runSync(
-			writeApplicationLogFx({
-				level: "fatal",
-				message: "Renderer entered the fatal boundary",
-				body: formatApplicationDiagnosticTextFn({
-					value: error,
-					prefix: "Boundary: renderer root",
-				}),
-			}),
-		);
-	}, [
+	const controller = useRootFatalErrorController({
 		error,
-	]);
+		onCloseFn,
+	});
 
 	return (
 		<Canvas>
@@ -49,24 +27,18 @@ export const RootFatalErrorView = ({ error, onCloseFn }: RootFatalErrorViewProps
 						game again.
 					</p>
 					<div className="flex flex-wrap justify-center gap-3">
-						{canOpenDiagnostics ? (
+						{controller.canOpenDiagnostics ? (
 							<Button
 								data-action="open diagnostics folder"
-								onClick={() => {
-									void RendererRuntime.runPromise(
-										openDiagnosticDirectoryFx(),
-									).catch(() => {
-										console.error("Serakki could not open diagnostics.");
-									});
-								}}
+								onClick={controller.openDiagnosticsFn}
 							>
 								Open diagnostics
 							</Button>
 						) : null}
-						{onCloseFn === undefined ? null : (
+						{controller.closeFn === undefined ? null : (
 							<DangerButton
 								data-action="close serakki"
-								onClick={onCloseFn}
+								onClick={controller.closeFn}
 							>
 								Close Serakki
 							</DangerButton>
