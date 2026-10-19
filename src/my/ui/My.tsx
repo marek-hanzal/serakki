@@ -1,4 +1,4 @@
-import { BookOpen, Download, FolderKanban, UserRound } from "lucide-react";
+import { BookOpen, Download, FolderKanban, Gamepad2, UserRound } from "lucide-react";
 import type { PropsWithChildren } from "react";
 import { Link, Outlet } from "@tanstack/react-router";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
@@ -12,6 +12,11 @@ const pages = [
 		path: "/my/profile",
 		title: "Profile",
 		icon: UserRound,
+	},
+	{
+		path: "/my/games",
+		title: "My Games",
+		icon: Gamepad2,
 	},
 	{
 		path: "/my/serapacks",

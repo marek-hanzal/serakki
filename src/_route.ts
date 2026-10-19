@@ -40,6 +40,7 @@ import { Route as LoginUnavailableRouteImport } from "./@routes/login/unavailabl
 import { Route as MyIndexRouteImport } from "./@routes/my/index"
 import { Route as MyDashboardRouteImport } from "./@routes/my/dashboard"
 import { Route as MyDownloadsRouteImport } from "./@routes/my/downloads"
+import { Route as MyGamesRouteImport } from "./@routes/my/games"
 import { Route as MyProfileRouteImport } from "./@routes/my/profile"
 import { Route as MySerapacksRouteImport } from "./@routes/my/serapacks"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
@@ -434,6 +435,11 @@ const MyDashboardRoute = MyDashboardRouteImport.update({
 const MyDownloadsRoute = MyDownloadsRouteImport.update({
   id: "/downloads",
   path: "/downloads",
+  getParentRoute: () => MyRoute,
+} as any)
+const MyGamesRoute = MyGamesRouteImport.update({
+  id: "/games",
+  path: "/games",
   getParentRoute: () => MyRoute,
 } as any)
 const MyProfileRoute = MyProfileRouteImport.update({
@@ -1871,6 +1877,7 @@ export interface FileRoutesByFullPath {
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/downloads": typeof MyDownloadsRoute
+  "/my/games": typeof MyGamesRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/studio": typeof MyStudioRouteWithChildren
@@ -2137,6 +2144,7 @@ export interface FileRoutesByTo {
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/downloads": typeof MyDownloadsRoute
+  "/my/games": typeof MyGamesRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/welcome": typeof MyWelcomeRoute
@@ -2362,6 +2370,7 @@ export interface FileRoutesById {
   "/login/unavailable": typeof LoginUnavailableRoute
   "/my/dashboard": typeof MyDashboardRouteWithChildren
   "/my/downloads": typeof MyDownloadsRoute
+  "/my/games": typeof MyGamesRoute
   "/my/profile": typeof MyProfileRoute
   "/my/serapacks": typeof MySerapacksRoute
   "/my/studio": typeof MyStudioRouteWithChildren
@@ -2637,6 +2646,7 @@ export interface FileRouteTypes {
     | "/login/unavailable"
     | "/my/dashboard"
     | "/my/downloads"
+    | "/my/games"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/studio"
@@ -2903,6 +2913,7 @@ export interface FileRouteTypes {
     | "/login/check-email"
     | "/login/unavailable"
     | "/my/downloads"
+    | "/my/games"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/welcome"
@@ -3127,6 +3138,7 @@ export interface FileRouteTypes {
     | "/login/unavailable"
     | "/my/dashboard"
     | "/my/downloads"
+    | "/my/games"
     | "/my/profile"
     | "/my/serapacks"
     | "/my/studio"
@@ -3622,6 +3634,13 @@ declare module "@tanstack/react-router" {
       path: "/downloads"
       fullPath: "/my/downloads"
       preLoaderRoute: typeof MyDownloadsRouteImport
+      parentRoute: typeof MyRoute
+    }
+    "/my/games": {
+      id: "/my/games"
+      path: "/games"
+      fullPath: "/my/games"
+      preLoaderRoute: typeof MyGamesRouteImport
       parentRoute: typeof MyRoute
     }
     "/my/profile": {
@@ -6829,6 +6848,7 @@ const MyGamePackageIdRouteWithChildren = MyGamePackageIdRoute._addFileChildren(
 interface MyRouteChildren {
   MyDashboardRoute: typeof MyDashboardRouteWithChildren
   MyDownloadsRoute: typeof MyDownloadsRoute
+  MyGamesRoute: typeof MyGamesRoute
   MyProfileRoute: typeof MyProfileRoute
   MySerapacksRoute: typeof MySerapacksRoute
   MyStudioRoute: typeof MyStudioRouteWithChildren
@@ -6840,6 +6860,7 @@ interface MyRouteChildren {
 const MyRouteChildren: MyRouteChildren = {
   MyDashboardRoute: MyDashboardRouteWithChildren,
   MyDownloadsRoute: MyDownloadsRoute,
+  MyGamesRoute: MyGamesRoute,
   MyProfileRoute: MyProfileRoute,
   MySerapacksRoute: MySerapacksRoute,
   MyStudioRoute: MyStudioRouteWithChildren,

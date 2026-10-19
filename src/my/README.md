@@ -25,7 +25,7 @@ Missing or malformed content retains the owner's shared default-snapshot policy.
 
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
-`/my/profile`, `/my/serapacks` and `/my/studio/home`; its account
+`/my/profile`, `/my/games`, `/my/serapacks`, `/my/downloads` and `/my/studio/home`; its account
 rail owns sign-out. `/my/` and the dashboard index redirect to the canonical profile;
 the profile borrows the same Hub frame and admitted account. `/my/studio` redirects to its Home index. That selection page reuses the Hub
 frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
@@ -34,6 +34,12 @@ failures remain visible without replaying a creation. No new API or data cache i
 Cloud Game and opened Studio projects retain their own settlement and guarded
 return navigation rather than mounting the dashboard rail around their sessions. Studio exit
 returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$projectId`.
+
+[`MyGames`](ui/MyGames.tsx) at `/my/games` is a static visual sketch of the Mini
+and Serakki product entries. It borrows the admitted account context and owns its
+standalone canvas without the dashboard rail or section header. Its buttons are
+intentionally unbound; the page reads no catalog, entitlements or preferences.
+Serapacks retains the existing live selection.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game
