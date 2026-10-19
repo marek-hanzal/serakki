@@ -35,11 +35,20 @@ Cloud Game and opened Studio projects retain their own settlement and guarded
 return navigation rather than mounting the dashboard rail around their sessions. Studio exit
 returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$projectId`.
 
-[`MyGames`](ui/MyGames.tsx) at `/my/games` is a static visual sketch of the Mini
-and Serakki product entries. It borrows the admitted account context and owns its
-standalone canvas without the dashboard rail or section header. Its buttons are
-intentionally unbound; the page reads no catalog, entitlements or preferences.
-Serapacks retains the existing live selection.
+[`MyGames`](ui/MyGames.tsx) at `/my/games` borrows the admitted account context
+and owns its standalone canvas without the dashboard rail or section header.
+Its loader borrows the existing thirty-second account projection through
+`MyCatalog.readEntitlementsFx`, without acquiring product or pack catalogs.
+Feature `mini` presents My Games linking to the handwritten `/my/mini/serapacks`;
+its absence presents Claim Mini linking to `/my/mini/claim`. Neither link preloads.
+Serapacks entry checks the same projection, so immediate navigation reuses one
+read; expired ownership refreshes through the existing bounded HTTP reader.
+Missing runtime access redirects to Claim. Failed reads remain route errors,
+never missing-access evidence, and route or document retirement cancels the waiter.
+These presentation checks grant no protected API access. Stripe and preferences are not read.
+[`MyMiniLayout`](ui/MyMiniLayout.tsx) shares only Mini presentation. Both Mini
+destinations remain visual sketches with unbound Claim/Play actions; Serakki's
+Browse is also unbound. The existing `/my/serapacks` selection remains live.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game

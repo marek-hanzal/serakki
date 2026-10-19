@@ -84,6 +84,13 @@ it.each([
 				}) satisfies Catalog.Snapshot,
 		);
 		const catalog: Catalog = {
+			readEntitlementsFx: Effect.sync(() =>
+				grants.map((feature) => ({
+					product: "product",
+					code: "selected",
+					feature,
+				})),
+			),
 			readFx: Effect.sync(readFn),
 			refreshFx: Effect.void,
 			invalidateFx: Effect.void,

@@ -32,6 +32,7 @@ it("never offers a second purchase as a repair for an owned Product missing desk
 		},
 	];
 	const catalog: MyCatalog = {
+		readEntitlementsFx: Effect.sync(() => entitlements),
 		readFx: Effect.sync(() => ({
 			sources: [],
 			products: Result.succeed([

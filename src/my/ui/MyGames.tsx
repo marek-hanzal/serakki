@@ -1,9 +1,12 @@
 import { ArrowRight, Sparkles } from "lucide-react";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
 
-/** Static product entry sketch; claims, browsing and ownership are deliberately unbound. */
-export function MyGames() {
+const entryActionClassName =
+	"mt-8 h-16 w-66 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
+
+/** The admitted account projection selects Mini's entry; Serakki remains a visual sketch. */
+export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 	return (
 		<Canvas>
 			<main
@@ -47,12 +50,15 @@ export function MyGames() {
 									A compact, self-contained adventure game built on the
 									foundations of Serakki.
 								</p>
-								<PrimaryButton
-									className="mt-8 h-14 w-60 justify-between px-6 text-lg"
-									data-action="claim mini"
+								<PrimaryButtonLink
+									className={entryActionClassName}
+									data-action={hasMini ? "open mini serapacks" : "claim mini"}
+									to={hasMini ? "/my/mini/serapacks" : "/my/mini/claim"}
+									preload={false}
 								>
-									Claim Mini <ArrowRight className="size-5" />
-								</PrimaryButton>
+									{hasMini ? "My Games" : "Claim Mini"}
+									<ArrowRight className="size-6 shrink-0" />
+								</PrimaryButtonLink>
 								<p className="mt-5 text-sm text-subtle">This one is on me</p>
 							</section>
 							<section
@@ -80,10 +86,11 @@ export function MyGames() {
 									sparks your curiosity.
 								</p>
 								<PrimaryButton
-									className="mt-8 h-14 w-60 justify-between px-6 text-lg"
+									className={entryActionClassName}
 									data-action="browse serakki"
 								>
-									Browse <ArrowRight className="size-5" />
+									Browse
+									<ArrowRight className="size-6 shrink-0" />
 								</PrimaryButton>
 								<p className="mt-5 text-sm text-subtle">
 									This one costs real money

@@ -35,6 +35,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 			timeToLive: (exit) => (Exit.isSuccess(exit) ? "30 seconds" : 0),
 		},
 	);
+	const readEntitlementsFx = Cache.get(entitlements, undefined);
 	// Like the other projections, invalidation clears settled values and keeps shared pending reads.
 	const invalidateEntitlementsFx = Cache.getSuccess(entitlements, undefined).pipe(
 		Effect.flatMap((current) =>
@@ -75,6 +76,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 	);
 	yield* Effect.addFinalizer(() => invalidateFx);
 	return {
+		readEntitlementsFx,
 		refreshFx: readInScopeFx(syncHttpEntitlementsFx(fetchFn)).pipe(
 			Effect.ensuring(invalidateFx),
 			Effect.flatMap((rows) => Cache.set(entitlements, undefined, rows)),
@@ -83,7 +85,7 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 		readFx: Effect.all(
 			{
 				products: Effect.result(productsFx),
-				entitlements: Effect.result(Cache.get(entitlements, undefined)),
+				entitlements: Effect.result(readEntitlementsFx),
 				sources: Effect.forEach(
 					sources,
 					({ url, readFx }) =>
