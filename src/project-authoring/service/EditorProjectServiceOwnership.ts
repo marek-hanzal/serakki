@@ -1,5 +1,4 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { EditorResourceOptimizationService } from "~/resource-authoring/service/EditorResourceOptimization";
 import type { ProjectSnapshotRead } from "~/project-authoring/type/ProjectSnapshotRead";
 import type { Effect } from "effect";
 
@@ -14,8 +13,7 @@ import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceT
 
 export interface OwnedEditorProjectRepository
 	extends ProjectRepositoryService,
-		EditorBuildRepositoryService,
-		EditorResourceOptimizationService {
+		EditorBuildRepositoryService {
 	/** O(1) unchanged reads; changed publications return a detached Project, including same-marker Refresh. */
 	readonly readProjectSnapshotFx: (
 		projectId: string,

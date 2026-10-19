@@ -7,13 +7,15 @@ import type { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/cre
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 import { readResourceImportTitleFn } from "~/resource-authoring/fn/readResourceImportTitleFn";
 import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
+import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { hasOggOpusHeadersFn } from "~/game-config-resource/fn/hasOggOpusHeadersFn";
 
 const errorFn = (operation: "upsert-resource" | "replace-resource", cause: unknown) =>
 	cause instanceof ProjectRepositoryError
 		? cause
 		: new ProjectRepositoryError({
 				operation,
-				message: cause instanceof Error ? cause.message : "Image import failed.",
+				message: cause instanceof Error ? cause.message : "Resource import failed.",
 				cause,
 			});
 
@@ -25,15 +27,24 @@ export const createBrowserEditorResourceFilesFx = Effect.fn("createBrowserEditor
 			"readProjectFx" | "upsertResourceSourcesFx"
 		>,
 	) {
-		const prepareFx = (file: File, uid: string, type: "artwork" | "image", title: string) =>
+		const prepareFx = (file: File, uid: string, type: ResourceTypeSchema.Type, title: string) =>
 			Effect.gen(function* () {
 				const input = yield* Effect.tryPromise(() => file.arrayBuffer());
-				const bytes = yield* prepareVisualResourceFx({
-					bytes: new Uint8Array(input),
-					name: file.name,
-					uid,
-					type,
-				});
+				const source = new Uint8Array(input);
+				if (type !== "artwork" && type !== "image" && !hasOggOpusHeadersFn(source))
+					return yield* Effect.fail(
+						new Error(
+							"Audio must be converted to Ogg/Opus in the Editor before upload.",
+						),
+					);
+				const bytes = yield* type === "artwork" || type === "image"
+					? prepareVisualResourceFx({
+							bytes: source,
+							name: file.name,
+							uid,
+							type,
+						})
+					: Effect.succeed(source);
 				return {
 					resource: {
 						uid,
@@ -55,6 +66,8 @@ export const createBrowserEditorResourceFilesFx = Effect.fn("createBrowserEditor
 			types: [
 				"artwork",
 				"image",
+				"music",
+				"sfx",
 			],
 			importResourcesFx: (props) =>
 				Effect.gen(function* () {
@@ -65,10 +78,6 @@ export const createBrowserEditorResourceFilesFx = Effect.fn("createBrowserEditor
 							),
 						);
 					const type = props.type;
-					if (type !== "artwork" && type !== "image")
-						return yield* Effect.fail(
-							new Error("Browser imports support Artwork and Images."),
-						);
 					const project = yield* repository.readProjectFx(props.projectId);
 					if (project === null)
 						return yield* Effect.fail(
@@ -79,7 +88,7 @@ export const createBrowserEditorResourceFilesFx = Effect.fn("createBrowserEditor
 						(file) =>
 							prepareFx(file, createId(), type, readResourceImportTitleFn(file.name)),
 						{
-							concurrency: 2,
+							concurrency: type === "artwork" || type === "image" ? 2 : 1,
 						},
 					).pipe(withBrowserImageProcessingFx);
 					const saved = yield* repository

@@ -36,8 +36,6 @@ import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
-import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
-import { createTestEditorResourceOptimizationFx } from "~test/support/fx/createTestEditorResourceOptimizationFx";
 import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
 
@@ -115,10 +113,6 @@ const EditorCapabilitiesLayer = Layer.mergeAll(
 				replaceResourceFx: replacements.replaceResourceFx,
 			};
 		}),
-	),
-	Layer.effect(
-		EditorResourceOptimization,
-		createTestEditorResourceOptimizationFx(() => readTestRendererApiFn().editor),
 	),
 	Layer.effect(
 		EditorBuildExport,

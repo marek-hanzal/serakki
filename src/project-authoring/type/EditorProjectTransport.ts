@@ -37,12 +37,4 @@ export namespace EditorProjectTransport {
 		readonly projectId: string;
 		readonly type: ResourceTypeSchema.Type;
 	}
-
-	export interface OptimizeResourcesProgress {
-		readonly completedResourceCount: number;
-		readonly expectedRevision: number;
-		readonly phase: "optimizing" | "saving";
-		readonly projectId: string;
-		readonly totalResourceCount: number;
-	}
 }

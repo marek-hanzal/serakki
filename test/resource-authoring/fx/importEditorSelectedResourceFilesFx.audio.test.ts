@@ -1,10 +1,7 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import * as ChildProcess from "effect/process/ChildProcess";
-import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
@@ -13,7 +10,7 @@ import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/imp
 it.each([
 	"music",
 	"sfx",
-] as const)("imports canonical %s unchanged without FFmpeg", async (type) => {
+] as const)("imports canonical %s unchanged without a process capability", async (type) => {
 	const harness = await createProjectTestHarness("serakki-canonical-audio-import-");
 	try {
 		const repository = await harness.openRepository();
@@ -21,19 +18,6 @@ it.each([
 		const source = join(harness.temporaryDirectory, "canonical.ogg");
 		const bytes = createTestOggOpusBytesFn();
 		await writeFile(source, bytes);
-		const native = await Effect.runPromise(
-			ChildProcessSpawner.ChildProcessSpawner.pipe(Effect.provide(NodeServices.layer)),
-		);
-		const spawnFn = vi.fn((command: ChildProcess.Command) => {
-			if (command._tag !== "StandardCommand") throw new Error("Unexpected audio pipeline.");
-			return native.spawn(
-				ChildProcess.make(
-					join(harness.temporaryDirectory, "missing-ffmpeg"),
-					command.args,
-					command.options,
-				),
-			);
-		});
 		const imported = await Effect.runPromise(
 			importEditorSelectedResourceFilesFx({
 				projectId: project.projectId,
@@ -45,17 +29,11 @@ it.each([
 						path: source,
 					},
 				],
-			}).pipe(
-				Effect.provideService(
-					ChildProcessSpawner.ChildProcessSpawner,
-					ChildProcessSpawner.make(spawnFn),
-				),
-			),
+			}),
 		);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
 		const resource = imported.resources[0];
 		if (root === null || resource === undefined) throw new Error("Missing imported audio.");
-		expect(spawnFn).not.toHaveBeenCalled();
 		expect(imported.resources).toHaveLength(1);
 		expect(resource).toMatchObject({
 			path: source,
@@ -72,6 +50,45 @@ it.each([
 				size: bytes.byteLength,
 				type,
 			}),
+		);
+	} finally {
+		await harness.close();
+	}
+});
+
+it("rejects an unconverted audio batch before publishing any resource", async () => {
+	const harness = await createProjectTestHarness("serakki-unconverted-audio-import-");
+	try {
+		const repository = await harness.openRepository();
+		const project = await harness.createProject(repository);
+		const canonical = join(harness.temporaryDirectory, "canonical.ogg");
+		const unsupported = join(harness.temporaryDirectory, "unsupported.mp3");
+		await writeFile(canonical, createTestOggOpusBytesFn());
+		await writeFile(unsupported, "ID3 incomplete input");
+		await expect(
+			Effect.runPromise(
+				importEditorSelectedResourceFilesFx({
+					projectId: project.projectId,
+					repository,
+					type: "music",
+					files: [
+						{
+							name: "canonical.ogg",
+							path: canonical,
+						},
+						{
+							name: "unsupported.mp3",
+							path: unsupported,
+						},
+					],
+				}),
+			),
+		).rejects.toMatchObject({
+			operation: "upsert-resource",
+			message: expect.stringContaining("in the Editor before upload"),
+		});
+		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
+			project,
 		);
 	} finally {
 		await harness.close();

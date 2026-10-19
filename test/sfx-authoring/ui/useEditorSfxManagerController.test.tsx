@@ -134,22 +134,3 @@ it("routes a library drag to the exact slot and reveals the committed assignment
 		Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
 	}
 });
-
-it("optimizes every existing SFX regardless of the current view", async () => {
-	await act(async () => readFn().setViewFn("unused"));
-	await act(async () => readFn().onOptimizeFn());
-	await act(async () => {
-		await vi.waitFor(() =>
-			expect(fixture.optimizeResourcesFn).toHaveBeenCalledExactlyOnceWith({
-				projectId: "visual-a",
-				expectedRevision: 1,
-				resourceUids: [
-					"old-start",
-					"shared-sfx",
-					"unused-sfx",
-				],
-				type: "sfx",
-			}),
-		);
-	});
-});

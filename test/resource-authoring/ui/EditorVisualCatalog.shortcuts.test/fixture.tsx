@@ -71,7 +71,6 @@ export const createFixtureFn = async ({
 	filterLoaderFn,
 	outsideLoaderFn,
 	importGateFn,
-	optimizeGateFn,
 	deleteViewFn,
 	editViewFn,
 	boardViewFn,
@@ -82,7 +81,6 @@ export const createFixtureFn = async ({
 	readonly filterLoaderFn?: (view?: string) => Promise<void> | undefined;
 	readonly outsideLoaderFn?: () => Promise<void>;
 	readonly importGateFn?: () => Promise<void>;
-	readonly optimizeGateFn?: () => Promise<void>;
 	readonly deleteViewFn?: () => ReactNode;
 	readonly editViewFn?: () => ReactNode;
 	readonly boardViewFn?: () => ReactNode;
@@ -213,10 +211,6 @@ export const createFixtureFn = async ({
 			};
 		},
 	);
-	const optimizeResourcesFn = vi.fn(async () => {
-		await optimizeGateFn?.();
-		throw new Error("Optimizer failed.");
-	});
 	vi.stubGlobal("serakki", {
 		file: {
 			readPathFn: (file: File) => `/selected/${file.name}`,
@@ -230,8 +224,6 @@ export const createFixtureFn = async ({
 			importResourcesFn,
 			replaceConfigFn,
 			readProjectFn,
-			optimizeResourcesFn,
-			onOptimizeResourcesProgressFn: () => () => undefined,
 			listNotesFn: async () => ({
 				type: "success",
 				value: [],
@@ -427,7 +419,6 @@ export const createFixtureFn = async ({
 		importResourcesFn,
 		replaceConfigFn,
 		readProjectFn,
-		optimizeResourcesFn,
 		leaveFn,
 		admission: RendererRuntime.runSync(ProjectWriteAdmission),
 		exitFn: () => buttonFn("EditorExit").click(),

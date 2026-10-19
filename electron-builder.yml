@@ -51,6 +51,8 @@ files:
     filter:
       - '**/*'
 extraResources:
+  - from: public/licenses/audio-opus.txt
+    to: licenses/audio-opus.txt
   - from: .out/desktop/legal
     to: licenses
     filter:

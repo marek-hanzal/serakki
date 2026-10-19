@@ -49,11 +49,6 @@ import {
 } from "~/resource-authoring/service/EditorResourceFiles";
 import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
 import {
-	EditorResourceOptimization,
-	type EditorResourceOptimizationService,
-} from "~/resource-authoring/service/EditorResourceOptimization";
-import { createTestEditorResourceOptimizationFx } from "~test/support/fx/createTestEditorResourceOptimizationFx";
-import {
 	EditorBuildExport,
 	type EditorBuildExportService,
 } from "~/editor-build/service/EditorBuildExport";
@@ -125,7 +120,6 @@ export interface TestRendererRuntimeProps {
 	readonly editorProjectDirectoryHost?: EditorProjectDirectoryHost;
 	readonly editorMcp?: EditorMcpService | null;
 	readonly editorResourceFiles?: EditorResourceFilesService | null;
-	readonly editorResourceOptimization?: EditorResourceOptimizationService | null;
 	readonly editorBuildExport?: EditorBuildExportService | null;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
 	readonly createResourceFx: (
@@ -219,7 +213,6 @@ export const createTestRendererRuntime = ({
 	editorResourceFiles = Effect.runSync(
 		createTestEditorResourceFilesFx(() => readTestRendererApiFn()),
 	),
-	editorResourceOptimization,
 	editorBuildExport = Effect.runSync(
 		createElectronEditorBuildExportFx(() => readTestRendererApiFn().editor),
 	),
@@ -365,16 +358,6 @@ export const createTestRendererRuntime = ({
 									},
 								})),
 					}),
-			editorResourceOptimization === null
-				? Layer.empty
-				: Layer.effect(
-						EditorResourceOptimization,
-						editorResourceOptimization === undefined
-							? createTestEditorResourceOptimizationFx(
-									() => readTestRendererApiFn().editor,
-								)
-							: Effect.succeed(editorResourceOptimization),
-					).pipe(Layer.provide(editorCoreLayer)),
 			editorBuildExport === null
 				? Layer.empty
 				: Layer.succeed(EditorBuildExport, editorBuildExport),

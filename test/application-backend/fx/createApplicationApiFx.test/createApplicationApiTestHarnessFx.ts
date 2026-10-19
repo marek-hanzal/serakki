@@ -102,7 +102,6 @@ export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApi
 				awaitIdleFx: unusedFx,
 				importResourcesFx: () => unusedFx,
 				notifyProjectChangedFn: () => {},
-				publishOptimizationProgressFn: () => {},
 				...provided.projectBackend,
 			},
 			localEditor: {

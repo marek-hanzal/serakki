@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
 
+// These tests own picker admission and settlement; byte decoding has its own boundary proofs.
+vi.mock("~/audio-authoring/fx/prepareEditorAudioFilesFx", async () => {
+	const { Effect } = await import("effect");
+	return {
+		prepareEditorAudioFilesFx: (files: ReadonlyArray<File>) => Effect.succeed(files),
+	};
+});
+
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
@@ -252,36 +260,7 @@ describe.each([
 	});
 });
 
-it("rejects a stale SFX picker in the tick optimization starts and after it settles", async () => {
-	const gate = Promise.withResolvers<void>();
-	fixture = await createFixtureFn({
-		family: "sfx",
-		optimizeGateFn: () => gate.promise,
-	});
-	const f = fixture;
-	const old = controllers.sfx;
-	if (!old) throw new Error("Missing SFX.");
-	const input = inputFn();
-	await act(async () => old.openFilesImportFn());
-	const click = vi.spyOn(input, "click");
-	try {
-		await act(async () => {
-			controllers.assignment?.onOptimizeFn();
-			old.openFilesImportFn();
-			old.onFilesChangeFn(selectionFn(input));
-		});
-		await vi.waitFor(() => expect(f.optimizeResourcesFn).toHaveBeenCalledOnce());
-		expect(f.importResourcesFn).not.toHaveBeenCalled();
-		expect(click).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => gate.resolve());
-	}
-	await vi.waitFor(() => expect(controllers.assignment?.optimizePending).toBe(false));
-	await act(async () => old.onFilesChangeFn(selectionFn(input)));
-	expect(f.importResourcesFn).not.toHaveBeenCalled();
-});
-
-it("keeps SFX assignment and optimization excluded while an accepted import is pending", async () => {
+it("keeps SFX assignment excluded while an accepted import is pending", async () => {
 	const gate = Promise.withResolvers<void>();
 	fixture = await createFixtureFn({
 		family: "sfx",
@@ -296,10 +275,8 @@ it("keeps SFX assignment and optimization excluded while an accepted import is p
 		await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
 		await act(async () => {
 			controllers.assignment?.assignResourceFn("job:started", "sample-sfx");
-			controllers.assignment?.onOptimizeFn();
 		});
 		expect(f.replaceConfigFn).not.toHaveBeenCalled();
-		expect(f.optimizeResourcesFn).not.toHaveBeenCalled();
 	} finally {
 		await act(async () => gate.resolve());
 	}

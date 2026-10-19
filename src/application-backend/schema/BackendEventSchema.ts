@@ -24,23 +24,6 @@ export const BackendEventSchema = z.discriminatedUnion("type", [
 		.strict(),
 	z
 		.object({
-			type: z.literal("optimization-progress"),
-			projectId: IdSchema,
-			expectedRevision: z.number().int().nonnegative(),
-			progress: z
-				.object({
-					completedResourceCount: z.number().int().nonnegative(),
-					phase: z.enum([
-						"optimizing",
-						"saving",
-					]),
-					totalResourceCount: z.number().int().nonnegative(),
-				})
-				.strict(),
-		})
-		.strict(),
-	z
-		.object({
 			type: z.literal("mcp-overview-changed"),
 			overview: EditorMcpOverviewSchema,
 		})

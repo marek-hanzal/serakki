@@ -149,19 +149,4 @@ export namespace TestEditorProjectTransport {
 		readonly projectId: string;
 		readonly resource: unknown;
 	}
-
-	export interface OptimizeResourcesRequest {
-		readonly expectedRevision: number;
-		readonly projectId: string;
-		readonly resourceUids: ReadonlyArray<string>;
-		readonly type: "sfx";
-	}
-
-	export interface OptimizeResourcesResult {
-		readonly optimizedResourceCount: number;
-		readonly originalBytes: number;
-		readonly optimizedBytes: number;
-		readonly processedResourceCount: number;
-		readonly project: Project;
-	}
 }

@@ -4,7 +4,6 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it } from "vitest";
 
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
-import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
@@ -79,9 +78,6 @@ it("shares one HTTP connection and write authority while resolving media against
 		expect(JSON.parse(parsed.searchParams.get("projectId")!)).toBe("project-\ud800");
 		expect(fixture.listeners.size).toBe(0);
 		expect(Option.isNone(runtime.runSync(Effect.serviceOption(EditorMcp)))).toBe(true);
-		expect(
-			Option.isNone(runtime.runSync(Effect.serviceOption(EditorResourceOptimization))),
-		).toBe(true);
 		expect(runtime.runSync(EditorProjectHost).subscribeProjectChangesFx).toBeUndefined();
 	} finally {
 		await runtime.dispose();
@@ -90,7 +86,7 @@ it("shares one HTTP connection and write authority while resolving media against
 	expect(fixture.listeners.size).toBe(0);
 });
 
-it("adds desktop MCP and optimization only with the local event port and releases its listeners", async () => {
+it("adds desktop MCP only with the local event port and releases its listeners", async () => {
 	const fixture = createProjectApiFixtureFn();
 	const registry = AtomRegistry.make();
 	const runtime = ManagedRuntime.make(
@@ -107,9 +103,6 @@ it("adds desktop MCP and optimization only with the local event port and release
 	);
 	try {
 		expect(Option.isSome(await runtime.runPromise(Effect.serviceOption(EditorMcp)))).toBe(true);
-		expect(
-			Option.isSome(runtime.runSync(Effect.serviceOption(EditorResourceOptimization))),
-		).toBe(true);
 		expect(runtime.runSync(EditorProjectHost).subscribeProjectChangesFx).toBeTypeOf("function");
 		expect(fixture.listeners.size).toBe(1);
 	} finally {

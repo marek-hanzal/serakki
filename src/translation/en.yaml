@@ -91,6 +91,8 @@ Artwork usage help:
   value: Shows every saved Item that references this Artwork.
 Assigned:
   value: Assigned
+Audio format check unavailable. You can still try importing a file.:
+  value: Audio format check unavailable. You can still try importing a file.
 Audio not found:
   value: Audio not found
 Authored Interval summary help:
@@ -283,6 +285,8 @@ Chance percentage help:
     **0%** never does. **100%** always does. One percentage check covers the whole roll.
 Changes were saved while you were editing:
   value: Changes were saved while you were editing
+Checking audio formats supported here…:
+  value: Checking audio formats supported here…
 Choose a counterpart to inspect its relationships…:
   value: Choose a counterpart to inspect its relationships…
 Choose a different Project ID.:
@@ -1239,6 +1243,8 @@ No template selected:
   value: No template selected
 No templates yet:
   value: No templates yet
+No tested audio format decoded successfully here.:
+  value: No tested audio format decoded successfully here.
 No unassigned slots:
   value: No unassigned slots
 No unused templates:
@@ -1288,10 +1294,6 @@ Open this item's Inventory, an item-owned Space initialized from a template on f
   value: Open this item's Inventory, an item-owned Space initialized from a template on first use.
 Open your project:
   value: Open your project
-Optimize:
-  value: Optimize
-Optimizing:
-  value: Optimizing
 Optional:
   value: Optional
 Optional explanation shown while this rule applies:
@@ -1626,7 +1628,7 @@ SFX help:
     - **Play** previews one sound effect at a time, from either the library or an assigned slot.
     - Use the slot's remove button to clear its assignment.
     - **Volume** changes only the preview volume on this page.
-    - **Optimize** trims silence from the beginning and end of existing sound effects.
+    - Imported sounds automatically trim silence from the beginning and end.
 Safe item deletion help:
   value: |
     Nothing in the saved project uses this item. It can be deleted without changing anything else.
@@ -1636,8 +1638,6 @@ Save as…:
   value: Save as…
 Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.:
   value: Save your draft over the current version? Changes to the same settings or entry may be overwritten. Other entries will be kept.
-Saving…:
-  value: Saving…
 Screen (light):
   value: Screen (light)
 Search:
@@ -1763,6 +1763,8 @@ Stop this batch and throw it away. Materials already used are lost.:
   value: Stop this batch and throw it away. Materials already used are lost.
 Suffix:
   value: Suffix
+Support can vary by file and codec profile.:
+  value: Support can vary by file and codec profile.
 Target:
   value: Target
 Target effect:
@@ -1924,6 +1926,8 @@ User override:
   value: User override
 Validation findings:
   value: Validation findings
+"Verified here:":
+  value: "Verified here:"
 Version:
   value: Version
 Visibility:

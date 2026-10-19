@@ -78,23 +78,6 @@ export const createEditorProjectIpcRepository = (): OwnedEditorProjectRepository
 	deleteItemFx: vi.fn(() => Effect.succeed(editorProjectIpcCommit)),
 	saveResourceMetadataFx: vi.fn(() => Effect.succeed(editorProjectIpcProject)),
 	deleteResourceFx: vi.fn(() => Effect.succeed(editorProjectIpcProject)),
-	optimizeResourcesFx: vi.fn(({ onProgressFn }) =>
-		Effect.sync(() =>
-			onProgressFn?.({
-				completedResourceCount: 1,
-				phase: "optimizing",
-				totalResourceCount: 2,
-			}),
-		).pipe(
-			Effect.as({
-				optimizedResourceCount: 0,
-				originalBytes: 0,
-				optimizedBytes: 0,
-				processedResourceCount: 2,
-				project: editorProjectIpcProject,
-			}),
-		),
-	),
 	listProjectsFx: Effect.succeed([
 		{
 			type: "valid" as const,

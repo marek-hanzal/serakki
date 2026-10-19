@@ -38,19 +38,6 @@ export const createProjectApiFixtureFn = (unavailableMessage?: string) => {
 			}),
 		),
 		notifyProjectChangedFn: vi.fn(),
-		publishOptimizationProgressFn: vi.fn((_clientId, progress) => {
-			for (const listenerFn of listeners)
-				listenerFn({
-					type: "optimization-progress",
-					projectId: progress.projectId,
-					expectedRevision: progress.expectedRevision,
-					progress: {
-						completedResourceCount: progress.completedResourceCount,
-						phase: progress.phase,
-						totalResourceCount: progress.totalResourceCount,
-					},
-				});
-		}),
 	};
 	const app = createDataApiTestFn({
 		projectBackend: backend,

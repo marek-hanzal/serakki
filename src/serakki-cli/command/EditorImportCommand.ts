@@ -8,6 +8,7 @@ import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/f
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
+import type { EditorCliImportSchema } from "~/resource-authoring/schema/EditorCliImportSchema";
 
 const toUserErrorFn = (cause: unknown) =>
 	new CliError.UserError({
@@ -22,7 +23,7 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 }: {
 	readonly files: ReadonlyArray<string>;
 	readonly projectId: string;
-	readonly type: importEditorSelectedResourceFilesFx.Props["type"];
+	readonly type: EditorCliImportSchema.Type["type"];
 }) {
 	if (files.length > ResourceImportLimit)
 		return yield* Effect.fail(
@@ -70,7 +71,7 @@ const importFilesFx = Effect.fn("importEditorFilesCliFx")(function* ({
 	);
 });
 
-const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["type"]) =>
+const importTypeCommandFn = (type: EditorCliImportSchema.Type["type"]) =>
 	Command.make(
 		type,
 		{
@@ -88,9 +89,7 @@ const importTypeCommandFn = (type: importEditorSelectedResourceFilesFx.Props["ty
 			}).pipe(Effect.mapError(toUserErrorFn)),
 	).pipe(
 		Command.withDescription(
-			type === "artwork" || type === "image"
-				? `Import up to ${ResourceImportLimit} PNG, WebP or AVIF files; PNG/WebP become lossless AVIF.${type === "artwork" ? " Artwork must be square." : ""}`
-				: `Import ${type} files into an Editor project.`,
+			`Import up to ${ResourceImportLimit} PNG, WebP or AVIF files; PNG/WebP become lossless AVIF.${type === "artwork" ? " Artwork must be square." : ""}`,
 		),
 	);
 
@@ -99,8 +98,10 @@ export const EditorImportCommand = Command.make("import")
 		Command.withSubcommands([
 			importTypeCommandFn("artwork"),
 			importTypeCommandFn("image"),
-			importTypeCommandFn("music"),
-			importTypeCommandFn("sfx"),
 		]),
 	)
-	.pipe(Command.withDescription("Import local files into an Editor project by project ID."));
+	.pipe(
+		Command.withDescription(
+			"Import local Artwork and Images into an Editor project by project ID.",
+		),
+	);

@@ -6,6 +6,7 @@ import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteA
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
+import { prepareEditorAudioFilesFx } from "~/audio-authoring/fx/prepareEditorAudioFilesFx";
 
 export namespace importEditorResourcesFx {
 	export interface Props {
@@ -41,8 +42,20 @@ export const importEditorResourcesFx = Effect.fn("importEditorResourcesFx")(func
 							message: "Resource imports are unavailable in this Editor.",
 						}),
 					);
+				const files = yield* props.type === "music" || props.type === "sfx"
+					? prepareEditorAudioFilesFx(props.files).pipe(
+							Effect.mapError(
+								(cause) =>
+									new ProjectRepositoryError({
+										operation: "upsert-resource",
+										message: cause.message,
+										cause,
+									}),
+							),
+						)
+					: Effect.succeed(props.files);
 				const result = yield* resourceFiles.importResourcesFx({
-					files: props.files,
+					files,
 					projectId: props.projectId,
 					type: props.type,
 				});

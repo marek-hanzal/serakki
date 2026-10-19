@@ -1,6 +1,7 @@
 import { Context, Deferred, Effect, Exit, Layer, Scope } from "effect";
 import * as RpcClient from "effect/rpc/RpcClient";
 import * as Worker from "effect/workers/Worker";
+import { createWorkerFailurePlatformFx } from "~/worker-rpc/fx/createWorkerFailurePlatformFx";
 import { ImageProcessingError } from "../error/ImageProcessingError";
 import { ImageProcessing } from "../service/ImageProcessing";
 import { ImageProcessingRpc } from "../worker/ImageProcessingRpc";
@@ -19,30 +20,22 @@ export const withImageProcessingFx = <Value, Failure, Requirements>(
 				const clientFx = yield* Effect.cached(
 					Effect.gen(function* () {
 						const host = yield* Layer.buildWithScope(platform, scope);
-						const workerPlatform = Context.get(host, Worker.WorkerPlatform);
-						// SDK transport fibers can fail before an RPC subscriber exists. Retain that failure.
-						const guardedHost = Context.add(host, Worker.WorkerPlatform, {
-							spawn: <O, I>(id: number) =>
-								workerPlatform.spawn<O, I>(id).pipe(
-									Effect.map(
-										(worker): Worker.Worker<O, I> => ({
-											...worker,
-											run: (handler, options) =>
-												worker.run(handler, options).pipe(
-													Effect.tapCause((cause) =>
-														Deferred.fail(
-															failure,
-															new ImageProcessingError({
-																message: "Image worker failed.",
-																cause,
-															}),
-														),
-													),
-												),
-										}),
-									),
+						const failurePlatform = yield* createWorkerFailurePlatformFx(
+							Context.get(host, Worker.WorkerPlatform),
+							(cause) =>
+								Deferred.fail(
+									failure,
+									new ImageProcessingError({
+										message: "Image worker failed.",
+										cause,
+									}),
 								),
-						});
+						);
+						const guardedHost = Context.add(
+							host,
+							Worker.WorkerPlatform,
+							failurePlatform,
+						);
 						const context = yield* Layer.buildWithScope(
 							RpcClient.layerProtocolWorker({
 								size: 2,

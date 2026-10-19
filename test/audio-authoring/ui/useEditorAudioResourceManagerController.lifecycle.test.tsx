@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
 
+// These tests own picker admission and settlement; byte decoding has its own boundary proofs.
+vi.mock("~/audio-authoring/fx/prepareEditorAudioFilesFx", async () => {
+	const { Effect } = await import("effect");
+	return {
+		prepareEditorAudioFilesFx: (files: ReadonlyArray<File>) => Effect.succeed(files),
+	};
+});
+
 import { Effect } from "effect";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 

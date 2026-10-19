@@ -1,5 +1,4 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import type { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
@@ -8,7 +7,6 @@ import { use, useCallback, useLayoutEffect, useMemo, useState } from "react";
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorResourceOptimizationAtom } from "~/resource-authoring/atom/EditorResourceOptimizationAtom";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";
@@ -31,10 +29,6 @@ export namespace useEditorSfxManagerController {
 		readonly assignmentPending: boolean;
 		readonly mutationDisabled: boolean;
 		readonly dropResourceFn: (event: SfxEventEnumSchema.Type) => void;
-		readonly onOptimizeFn: () => void;
-		readonly optimizationProgress?: EditorResourceOptimization.OptimizeResourcesProgress;
-		readonly optimizeError?: unknown;
-		readonly optimizePending: boolean;
 		readonly setViewFn: (view: View) => void;
 		readonly sfx: ReadonlyArray<ProjectResourceSchema.Type>;
 		readonly assignResourceFn: (
@@ -80,14 +74,10 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 			project.projectId,
 		],
 	);
-	const optimizationAtom = EditorResourceOptimizationAtom(project.projectId);
 	const isImportBlockedFn = useCallback(
-		() =>
-			registry.get(optimizationAtom).kind === "optimizing" ||
-			registry.get(assignmentAtom).waiting,
+		() => registry.get(assignmentAtom).waiting,
 		[
 			registry,
-			optimizationAtom,
 			assignmentAtom,
 		],
 	);
@@ -97,8 +87,6 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 	});
 	const assignmentResult = useAtomValue(assignmentAtom);
 	const assignSfxFn = useAtomSet(assignmentAtom);
-	const optimizationState = useAtomValue(optimizationAtom);
-	const optimizeResourcesFn = useAtomSet(optimizationAtom);
 	const [assignment, setAssignmentFn] = useState<{
 		readonly event: SfxEventEnumSchema.Type;
 		readonly resourceUid?: string;
@@ -138,17 +126,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 	const assignmentError = RendererRuntime.runSync(
 		readSettledAsyncResultErrorFx(assignmentResult),
 	);
-	const optimizePending = optimizationState.kind === "optimizing";
-	const optimizeError =
-		optimizationState.kind === "failure" && optimizationState.type === "sfx"
-			? optimizationState.error
-			: undefined;
-	const optimizationProgress =
-		optimizationState.kind === "optimizing" && optimizationState.type === "sfx"
-			? optimizationState.progress
-			: undefined;
-	const mutationDisabled =
-		!navigation.enabled || assignmentPending || optimizePending || audio.importPending;
+	const mutationDisabled = !navigation.enabled || assignmentPending || audio.importPending;
 	const owner = useMemo(
 		() => ({
 			active: false,
@@ -160,7 +138,6 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 			studioEntry,
 			navigation.enabled,
 			assignmentPending,
-			optimizePending,
 			audio.importPending,
 		],
 	);
@@ -192,10 +169,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 			);
 	};
 	const canMutateFn = () =>
-		isCurrentFn() &&
-		!registry.get(assignmentAtom).waiting &&
-		registry.get(optimizationAtom).kind !== "optimizing" &&
-		!audio.isImportPendingFn();
+		isCurrentFn() && !registry.get(assignmentAtom).waiting && !audio.isImportPendingFn();
 	const setDraggedResourceUidFn = (resourceUid: string | undefined) => {
 		if (!isCurrentFn()) return;
 		if (
@@ -252,19 +226,6 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 		registry.set(owner.drag, undefined);
 		if (current !== undefined) assignResourceFn(event, current.resourceUid);
 	};
-	const onOptimizeFn = () => {
-		if (!canMutateFn()) return;
-		const resourceUids = project.resources
-			.filter(({ type }) => type === "sfx")
-			.map(({ uid }) => uid);
-		if (resourceUids.length === 0) return;
-		optimizeResourcesFn({
-			expectedRevision: project.revision,
-			kind: "optimize",
-			resourceUids,
-			type: "sfx",
-		});
-	};
 
 	return {
 		activeResourceUid: audio.activeResourceUid,
@@ -280,11 +241,7 @@ export const useEditorSfxManagerController = (): useEditorSfxManagerController.O
 		importPending: audio.importPending,
 		isImportPendingFn: audio.isImportPendingFn,
 		onFilesChangeFn: audio.onFilesChangeFn,
-		onOptimizeFn,
 		openFilesImportFn: audio.openFilesImportFn,
-		optimizationProgress,
-		optimizeError,
-		optimizePending,
 		playbackError: audio.playbackError,
 		playbackProgress: audio.playbackProgress,
 		playing: audio.playing,

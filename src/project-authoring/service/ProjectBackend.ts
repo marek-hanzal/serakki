@@ -24,10 +24,5 @@ export interface ProjectBackend {
 		excludeClientId?: string,
 		excludeGeneration?: string,
 	) => void;
-	readonly publishOptimizationProgressFn: (
-		clientId: string,
-		progress: EditorProjectTransport.OptimizeResourcesProgress,
-		clientGeneration?: string,
-	) => void;
 }
 export const ProjectBackend = Context.Service<ProjectBackend>("ProjectBackend");

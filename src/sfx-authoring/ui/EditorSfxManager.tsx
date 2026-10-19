@@ -1,8 +1,4 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { Effect, Option } from "effect";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
-import { EditorResourceOptimizationLabel } from "~/resource-authoring/ui/EditorResourceOptimizationLabel";
 import { match } from "ts-pattern";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import {
@@ -11,7 +7,6 @@ import {
 	LoaderCircle,
 	Pause,
 	Play,
-	Sparkles,
 	SearchX,
 	Trash2,
 } from "lucide-react";
@@ -30,19 +25,7 @@ import { Status } from "~/ui/ui/Status";
 /** Renders the project SFX library over the shared audio authoring surface. */
 export const EditorSfxManager = createClientOnlyFn(() => {
 	const translator = useTranslator();
-	const optimizationCapability = Option.getOrUndefined(
-		RendererRuntime.runSync(Effect.serviceOption(EditorResourceOptimization)),
-	);
 	const controller = useEditorSfxManagerController();
-	const optimizationPercent =
-		controller.optimizationProgress === undefined ||
-		controller.optimizationProgress.totalResourceCount === 0
-			? 0
-			: Math.round(
-					(controller.optimizationProgress.completedResourceCount /
-						controller.optimizationProgress.totalResourceCount) *
-						100,
-				);
 	const viewOptions = [
 		{
 			label: translator.textFn("All"),
@@ -95,30 +78,9 @@ export const EditorSfxManager = createClientOnlyFn(() => {
 			}
 			onResourceDragEndFn={() => controller.setDraggedResourceUidFn(undefined)}
 			sidePanel={<EditorSfxSlots controller={controller} />}
-			extraError={controller.assignmentError ?? controller.optimizeError}
+			extraError={controller.assignmentError}
 			renderResourceActionFn={renderResourceActionFn}
 			resources={controller.sfx}
-			secondaryActions={
-				optimizationCapability === undefined ? null : (
-					<LinkButton
-						data-action="optimize sfx"
-						className="inline-flex min-w-28 shrink-0 items-center justify-end gap-1.5 whitespace-nowrap"
-						cursorIntent={controller.optimizePending ? "progress" : undefined}
-						data-ui="EditorSfxOptimize"
-						disabled={
-							controller.mutationDisabled || controller.totalResourceCount === 0
-						}
-						onClick={controller.onOptimizeFn}
-					>
-						<Sparkles className="size-4" />
-						<EditorResourceOptimizationLabel
-							pending={controller.optimizePending}
-							phase={controller.optimizationProgress?.phase}
-							percent={optimizationPercent}
-						/>
-					</LinkButton>
-				)
-			}
 			secondaryNavigation={
 				<EditorSectionShortcutNavigation
 					dataUi="EditorSfxView"

@@ -4,9 +4,8 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
-import type { ChildProcessSpawner } from "effect/process/ChildProcessSpawner";
 
-import { prepareEditorAudioFileFx } from "~/audio-authoring/fx/prepareEditorAudioFileFx";
+import { validateOggOpusFileFx } from "~/game-config-resource/fx/validateOggOpusFileFx";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 import { readResourceImportTitleFn } from "~/resource-authoring/fn/readResourceImportTitleFn";
@@ -84,31 +83,31 @@ const prepareVisualFilesFx = Effect.fn("prepareVisualFilesFx")(
 	Effect.mapError((cause) => failFn(cause.message, cause)),
 );
 
-const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* (
-	{
-		files,
-		type,
-	}: Pick<importEditorSelectedResourceFilesFx.Props, "files"> & {
-		readonly type: "music" | "sfx";
-	},
-	temporaryRoot: string,
-) {
+const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* ({
+	files,
+	type,
+}: Pick<importEditorSelectedResourceFilesFx.Props, "files"> & {
+	readonly type: "music" | "sfx";
+}) {
 	return yield* Effect.forEach(
 		files,
-		(file, index) =>
+		(file) =>
 			Effect.gen(function* () {
 				const uid = createId();
-				const prepared = yield* prepareEditorAudioFileFx({
-					uid,
-					source: file.path,
-					target: join(temporaryRoot, `${index}.ogg`),
-				}).pipe(Effect.mapError((cause) => failFn(cause.message, cause)));
+				const size = yield* validateOggOpusFileFx(file.path, uid).pipe(
+					Effect.mapError((cause) =>
+						failFn(
+							"Audio must be converted to Ogg/Opus in the Editor before upload.",
+							cause,
+						),
+					),
+				);
 				return {
 					uid,
 					type,
 					title: readResourceImportTitleFn(file.name),
-					path: prepared.path,
-					size: prepared.size,
+					path: file.path,
+					size,
 				};
 			}),
 		{
@@ -117,7 +116,7 @@ const prepareAudioFilesFx = Effect.fn("prepareAudioFilesFx")(function* (
 	);
 });
 
-/** Visual imports have no native process capability; only audio preparation starts FFmpeg. */
+/** Native uploads admit prepared audio; conversion belongs to the Editor renderer. */
 export function importEditorSelectedResourceFilesFx(
 	props: importEditorSelectedResourceFilesFx.Props & {
 		readonly type: "artwork" | "image";
@@ -128,18 +127,10 @@ export function importEditorSelectedResourceFilesFx(
 >;
 export function importEditorSelectedResourceFilesFx(
 	props: importEditorSelectedResourceFilesFx.Props,
-): Effect.Effect<
-	importEditorSelectedResourceFilesFx.Result,
-	ProjectRepositoryError,
-	ChildProcessSpawner
->;
+): Effect.Effect<importEditorSelectedResourceFilesFx.Result, ProjectRepositoryError>;
 export function importEditorSelectedResourceFilesFx(
 	props: importEditorSelectedResourceFilesFx.Props,
-): Effect.Effect<
-	importEditorSelectedResourceFilesFx.Result,
-	ProjectRepositoryError,
-	ChildProcessSpawner
-> {
+): Effect.Effect<importEditorSelectedResourceFilesFx.Result, ProjectRepositoryError> {
 	return Effect.gen(function* () {
 		if (props.files.length > ResourceImportLimit)
 			return yield* Effect.fail(
@@ -167,13 +158,10 @@ export function importEditorSelectedResourceFilesFx(
 								},
 								temporaryRoot,
 							)
-						: prepareAudioFilesFx(
-								{
-									files: props.files,
-									type,
-								},
-								temporaryRoot,
-							);
+						: prepareAudioFilesFx({
+								files: props.files,
+								type,
+							});
 					const saved = yield* props.repository.upsertResourceFilesFx({
 						expectedRevision: props.expectedRevision,
 						admitWriteFn: props.admitWriteFn,

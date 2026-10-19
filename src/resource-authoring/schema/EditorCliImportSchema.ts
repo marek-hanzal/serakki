@@ -19,8 +19,6 @@ export const EditorCliImportSchema = z
 		type: z.enum([
 			"artwork",
 			"image",
-			"music",
-			"sfx",
 		]),
 	})
 	.strict();

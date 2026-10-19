@@ -50,7 +50,6 @@ const operations: Readonly<Record<string, unknown>> = {
 	"/api/projects/dismiss": NativeProject.projectDismissFn,
 	"/api/projects/build": NativeProject.projectBuildFn,
 	"/api/projects/build/version": NativeProject.projectBuildVersionFn,
-	"/api/projects/resources/optimize": NativeProject.projectResourcesOptimizeFn,
 	"/api/editor-mcp/overview": Mcp.editorMcpOverviewFn,
 	"/api/editor-mcp/configure": Mcp.editorMcpConfigureFn,
 	"/api/editor-mcp/command": Mcp.editorMcpCommandFn,

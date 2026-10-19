@@ -5,7 +5,6 @@ import { expect, it, vi } from "vitest";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
-import { optimizeEditorResourcesFx } from "~/resource-authoring/fx/optimizeEditorResourcesFx";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
 it("rejects omitted resource tools without native fallback or retaining write admission", async () => {
@@ -19,7 +18,6 @@ it("rejects omitted resource tools without native fallback or retaining write ad
 	const { rendererRuntime: runtime, atomRegistry: registry } = createTestRendererRuntime({
 		createResourceFx: () => Effect.die("Unexpected installed Game."),
 		editorResourceFiles: null,
-		editorResourceOptimization: null,
 	});
 	try {
 		await expect(
@@ -33,19 +31,6 @@ it("rejects omitted resource tools without native fallback or retaining write ad
 		).rejects.toMatchObject({
 			operation: "upsert-resource",
 			message: "Resource imports are unavailable in this Editor.",
-		});
-		await expect(
-			runtime.runPromise(
-				optimizeEditorResourcesFx({
-					projectId: "project",
-					expectedRevision: 1,
-					type: "sfx",
-					resourceUids: [],
-				}),
-			),
-		).rejects.toMatchObject({
-			operation: "optimize-resources",
-			message: "Resource optimization is unavailable in this Editor.",
 		});
 		expect(registry.get(EditorProjectAtom("project"))).toBeUndefined();
 		await runtime.runPromise(

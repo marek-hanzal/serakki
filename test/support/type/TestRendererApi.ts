@@ -175,14 +175,6 @@ export namespace TestRendererApi {
 				request: TestEditorProjectTransport.RefreshProjectRequest,
 			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Project>>;
 			readonly onProjectChangedFn: (listenerFn: (projectId: string) => void) => () => void;
-			readonly optimizeResourcesFn: (
-				request: TestEditorProjectTransport.OptimizeResourcesRequest,
-			) => Promise<
-				EditorProjectTransport.Result<TestEditorProjectTransport.OptimizeResourcesResult>
-			>;
-			readonly onOptimizeResourcesProgressFn: (
-				listenerFn: (progress: EditorProjectTransport.OptimizeResourcesProgress) => void,
-			) => () => void;
 			readonly replaceConfigFn: (
 				request: TestEditorProjectTransport.ReplaceConfigRequest,
 			) => Promise<EditorProjectTransport.Result<TestEditorProjectTransport.Commit>>;

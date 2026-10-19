@@ -394,17 +394,6 @@ export const electronMainFx = Effect.fn("electronMainFx")(function* () {
 							request,
 						}).pipe(Effect.provide(mainContext)),
 			notifyProjectChangedFn,
-			publishOptimizationProgressFn: (id, progress, generation) =>
-				clients.readFn(id, generation)?.sendFn({
-					type: "optimization-progress",
-					projectId: progress.projectId,
-					expectedRevision: progress.expectedRevision,
-					progress: {
-						completedResourceCount: progress.completedResourceCount,
-						phase: progress.phase,
-						totalResourceCount: progress.totalResourceCount,
-					},
-				}),
 		},
 		localEditor: {
 			mcpFetchFn,

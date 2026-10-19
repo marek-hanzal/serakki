@@ -13,8 +13,6 @@ import { createHttpEditorBuildRepositoryFx } from "~/editor-build/fx/createHttpE
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { createBrowserEditorResourceFilesFx } from "~/resource-authoring/fx/createBrowserEditorResourceFilesFx";
 import { createHttpEditorResourceFilesFx } from "~/resource-authoring/fx/createHttpEditorResourceFilesFx";
-import { EditorResourceOptimization } from "~/resource-authoring/service/EditorResourceOptimization";
-import { createHttpEditorResourceOptimizationFx } from "~/resource-authoring/fx/createHttpEditorResourceOptimizationFx";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { createHttpEditorMcpFx } from "~/authoring-mcp/fx/createHttpEditorMcpFx";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -201,10 +199,6 @@ export const HttpBackendLayer = Layer.unwrap(
 						),
 						Layer.effect(EditorBuildRepository, createHttpEditorBuildRepositoryFx),
 						Layer.effect(EditorResourceFiles, createHttpEditorResourceFilesFx),
-						Layer.effect(
-							EditorResourceOptimization,
-							createHttpEditorResourceOptimizationFx(events),
-						),
 						Layer.effect(EditorMcp, createHttpEditorMcpFx(events)),
 					),
 		).pipe(Layer.provideMerge(EditorSessionLayer), Layer.provideMerge(dataLayer));
