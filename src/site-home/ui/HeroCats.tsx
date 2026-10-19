@@ -16,7 +16,7 @@ const catVariants = [
 	},
 ];
 
-export function DownloadWorld() {
+export function HeroCats() {
 	const catsRef = useRef<HTMLDivElement>(null);
 	const offscreenRef = useRef<HTMLDivElement>(null);
 	const cats = useScrollArtworkController({
@@ -33,7 +33,7 @@ export function DownloadWorld() {
 		<div
 			ref={cats.hostRef}
 			{...readDataUiFn({
-				dataUi: "DownloadWorld",
+				dataUi: "HeroCats",
 				state: {
 					pose,
 				},
@@ -43,7 +43,7 @@ export function DownloadWorld() {
 			<div
 				ref={catsRef}
 				className="absolute z-[2] left-[120px] bottom-[-50px] size-[218px] group-data-[ui-pose=fighting]/download:left-[calc(50%_+_235px)] group-data-[ui-pose=fighting]/download:bottom-[-44px] group-data-[ui-pose=fighting]/download:size-[280px] group-data-[ui-pose=shorn]/download:left-[calc(50%_-_440px)] group-data-[ui-pose=shorn]/download:bottom-[-30px] group-data-[ui-pose=shorn]/download:size-[210px]"
-				data-ui="DownloadCats"
+				data-ui="HeroCatArtwork"
 			>
 				<ArtworkImage
 					className="absolute bottom-0 left-0 object-contain group-data-[ui-pose=paired]/download:rotate-[-6deg] drop-shadow-[0_10px_16px_color-mix(in_srgb,var(--color-accent-paper)_20%,transparent)] w-full h-full"

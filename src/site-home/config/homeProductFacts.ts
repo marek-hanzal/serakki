@@ -6,30 +6,34 @@ export const homeProductFacts = {
 		"Craft.",
 		"Merge.",
 	],
-	miniDownloadNotice:
-		"By downloading Serakki Mini, you agree to the license. Read it before downloading.",
+	account: {
+		destination: "/my/games",
+		invitation:
+			"Create an account and claim Serakki Mini, a complete adventure with a story of its own. Hop in through your browser. And if the full Serakki catches your eye, that one comes with a price tag.",
+	},
 	miniBoundary:
-		"Mini is a complete, compact merge and crafting game with its own content and community worlds. Download it to play offline. Serakki goes bigger, with the original Serakki world and the Editor.",
+		"Wander through a compact world, follow its lore and see what your ideas set in motion. Mini has its own beginning and ending. It’s yours to claim as a welcome gift.",
 	experienceDescription: [
-		"Mini is a ",
+		"Turn resources into a ",
 		{
-			emphasis: "complete",
+			emphasis: "working economy",
 		},
-		", compact adventure. Serakki takes you ",
+		". Shape its systems, then make worlds with ",
 		{
-			emphasis: "further",
+			emphasis: "your own rules",
 		},
 		".",
 	],
 	experienceFeatures: [
 		{
-			title: "The Serakki experience",
+			title: "An economy of your own",
 			description:
-				"A rich world of combinations, small dungeons and puzzles hiding rare materials.",
+				"Connect resources, recipes and production chains. Find the combinations that make it all work.",
 		},
 		{
-			title: "Free seasonal content & paid DLC",
-			description: "More worlds and content are planned beyond the base game.",
+			title: "More worlds, over time",
+			description:
+				"Further Serapacks are planned. Some may be free; paid DLC is sold separately. Community releases depend on their creators.",
 		},
 		{
 			title: "The World Editor, included",
@@ -37,7 +41,7 @@ export const homeProductFacts = {
 				"Create worlds others can play, with your own rules, creatures and recipes.",
 		},
 	],
-	experienceStatus: "The full Serakki game is in development and requires a paid licence.",
+	experienceStatus: "Full game. Studio included. Separate purchase.",
 	experienceSteam: "Coming to Steam",
 	editor: {
 		invent: "Creatures, recipes, art and music. Give them your rules.",

@@ -123,7 +123,7 @@ export function SerakkiExperience() {
 					</div>
 					<div>
 						<span className="block text-[12px] font-semibold tracking-[0.14em] uppercase text-muted mb-[4px]">
-							In development
+							{homeProductFacts.experienceStatus}
 						</span>
 						<strong className="block text-portal-glow text-[48px] font-[750] leading-[1.1] tracking-[-0.03em]">
 							{homeProductFacts.experienceSteam}

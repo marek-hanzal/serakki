@@ -1,8 +1,7 @@
-import { miniDownloadPlatforms } from "~/site-download/config/miniDownloadPlatforms";
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
-/** Mini is available for free; the full game has no published offer or rating. */
+/** The public offer enters account registration; Mini is a free claim within the Hub. */
 export function readHomeStructuredDataFn() {
 	const url = `${siteIdentity.origin}/`;
 	const creator = {
@@ -79,15 +78,12 @@ export function readHomeStructuredDataFn() {
 				image: new URL(siteIdentity.miniImagePath.slice(1), siteIdentity.assetBaseUrl).href,
 				creator,
 				applicationCategory: "GameApplication",
-				operatingSystem: miniDownloadPlatforms.map((platform) =>
-					platform.name === "Mac" ? "macOS" : platform.name,
-				),
-				downloadUrl: miniDownloadPlatforms.map((platform) => platform.href),
+				operatingSystem: "Desktop web browser",
 				isAccessibleForFree: true,
 				offers: {
 					"@type": "Offer",
 					price: 0,
-					url: `${url}#download`,
+					url: `${siteIdentity.origin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}`,
 				},
 				license: `${url}legal/license/`,
 			},

@@ -7,7 +7,7 @@ The root Start application owns public `/`, `/legal/license`, `/legal/terms`, `/
 | [HomePage](ui/HomePage.tsx), [Home](ui/Home.tsx) | Lazy public composition, fragment navigation and independent desktop/mobile document layouts. The 1280px boundary belongs only to the public site. |
 | [Registration](../registration/ui/Registration.tsx) | Login, registration and their outcomes share one stable paper frame; CSS selects its desktop/mobile placement before first paint. |
 | [DesktopHome](ui/DesktopHome.tsx), [MobileHome](ui/MobileHome.tsx) | Authored product story and the placement of existing visual owners. |
-| [homeProductFacts](config/homeProductFacts.ts) | Mini is claimed free through Hub before its desktop download is offered. Public platform links enter `/my/downloads`; the protected API admits the desktop entitlement, while Mini CDN bytes remain public. The full paid game and its included Editor remain in development. Steam has no link or price until supplied by the owner. |
+| [homeProductFacts](config/homeProductFacts.ts) | The public offer enters `/my/games` through account registration. Mini is a complete welcome adventure to claim at no cost; access to the full Serakki and its included Editor requires a separate purchase. The landing offers no installers. Existing protected desktop downloads remain in the My zone. Steam has no link or price until supplied by the owner. |
 | [siteIdentity](../site-head/config/siteIdentity.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Canonical document origin and build-base asset URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage with its CDN image, login and registration. Root documents default to noindex; only these three leaves opt into indexing. |
 | [SiteHeader](../site-shell/ui/SiteHeader.tsx), [SiteFooter](../site-shell/ui/SiteFooter.tsx), [SiteShell](../site-shell/ui/SiteShell.tsx) | One server-rendered header and footer for landing, legal and account documents, with shared logo/navigation geometry. The shell owns landing/legal composition. Product layouts do not consume these public owners. |
 | [prepareWebsiteFx](../site-build/fx/prepareWebsiteFx.ts) | Current authored Serakki Web inputs, exact resource references and staged public media. |
@@ -30,7 +30,7 @@ section objects or a generated table of contents. Shared public `.site-document`
 typography styles the native HTML; [`LegalDocument`](../legal-document/ui/LegalDocument.tsx)
 only owns the page frame, original Markdown download and contact footer. Start
 prerender and hydration consume the same compiled HTML. Canonical Markdown download
-and mail attachment paths remain independent of HTML compilation. Download notice
+and mail attachment paths remain independent of HTML compilation. Product and account invitation
 copy belongs to [`homeProductFacts`](config/homeProductFacts.ts); route descriptions
 belong to their route heads.
 
@@ -47,11 +47,11 @@ form and POST body. Public documents acquire no account or product runtime;
 request and verification ServerFns own Auth work. No provider callback or
 pre-hydration error handoff remains.
 
-The landing and registration completion link to `/my/serapacks`. Hub admission preserves this destination through login or registration. Catalogue navigation grants no license; acquisition awaits Stripe integration.
+The landing’s repeated registration actions enter `/register?return=%2Fmy%2Fgames`. Header entry also defaults to My Games after registration. Account creation grants no paid licence and does not claim Mini automatically; the player claims the welcome gift in the Mini section. Mini and Serakki have separate entries, and Serakki opens only after purchase. Public copy promises these two offers, not a free catalogue of playable games or worlds; it does not market the account as Serakki Hub. Desktop and mobile keep the existing illustrated scenes and scroll-triggered character behavior. Public metadata and generated Markdown describe the same account offer and contain no installer links. Welcome mail is still sent under its existing contract; its later removal is a separate step.
 
 The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its component utilities fix the brand/navigation rows and reserve the account/legal header height. Return-link hydration changes destinations without replacing the header or form.
 
-Directional UI symbols use Lucide SVGs with reserved dimensions. Download metadata keeps plain text labels; the renderer adds its icons. Their inline sizing lives on the icon beside its owning link.
+Directional UI symbols use Lucide SVGs with reserved dimensions. The shared landing registration action owns its route, return destination and raised brand presentation; it creates no account or product runtime.
 
 The mounted page selects the shell's landing or document composition explicitly. A pending URL change must not add document spacing or remove landing content before that page leaves the screen.
 

@@ -1,5 +1,0 @@
-html[data-ui-download-platform="mac"] .download-platform[data-ui-platform="mac"],
-html[data-ui-download-platform="windows"] .download-platform[data-ui-platform="windows"],
-html[data-ui-download-platform="linux"] .download-platform[data-ui-platform="linux"] {
-	--download-button-surface: var(--color-panel);
-}

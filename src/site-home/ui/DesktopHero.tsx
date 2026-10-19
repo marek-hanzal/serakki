@@ -1,8 +1,9 @@
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { HeroInvitation } from "~/site-home/ui/HeroInvitation";
 import { HeroWorld } from "~/site-home/ui/HeroWorld";
-import { DownloadChoices } from "~/site-download/ui/DownloadChoices";
-import { DownloadWorld } from "~/site-download/ui/DownloadWorld";
+import { HeroCats } from "./HeroCats";
+import { RegistrationAction } from "./RegistrationAction";
+import { Link } from "@tanstack/react-router";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 
@@ -20,13 +21,13 @@ export function DesktopHero() {
 				</div>
 			</div>
 			<div
-				className="shadow-scene relative isolate w-[1120px] pt-[24px] px-[28px] pb-[20px] z-[2] bg-paper text-ink rounded-[32px_88px_32px_32px] m-auto"
+				className="shadow-scene relative isolate w-[1120px] p-[32px] z-[2] bg-paper text-ink rounded-[32px_88px_32px_32px] m-auto"
 				id="mini"
-				data-ui="HeroDownloads"
+				data-ui="HeroRegistration"
 			>
-				<div className="hero-download-atmosphere absolute inset-0 z-[-1] rounded-[inherit] overflow-hidden pointer-events-none">
+				<div className="hero-invitation-atmosphere absolute inset-0 z-[-1] rounded-[inherit] overflow-hidden pointer-events-none">
 					<ArtworkImage
-						className="hero-download-art blur-[7px] absolute w-[440px] h-[440px] left-[-85px] top-[-140px] rotate-[-14deg] opacity-[0.18]"
+						className="hero-invitation-art blur-[7px] absolute w-[440px] h-[440px] left-[-85px] top-[-140px] rotate-[-14deg] opacity-[0.18]"
 						src={readWebsiteImageSourceFn("world-packed-tent")}
 						width="640"
 						height="640"
@@ -34,24 +35,36 @@ export function DesktopHero() {
 						alt=""
 					/>
 				</div>
-				<div
-					className="flex items-center justify-between mb-[24px] scroll-mt-[32px]"
-					id="download"
-				>
-					<h2 className="text-[38px] m-0">
-						Download <em className="text-accent-paper">Serakki Mini</em>
-					</h2>
-					<span className="inline-flex items-center gap-[8px] py-[6px] px-[14px] border border-border-accent rounded-[6px_16px_6px_14px] bg-paper text-accent-paper text-[14px] font-[650] rotate-[-3deg]">
-						<span className="text-[22px]">✦</span> Free to play
-					</span>
+				<div className="grid grid-cols-[minmax(0,1fr)_360px] items-center gap-12">
+					<div>
+						<h2 className="text-[48px] leading-[1.05] m-0">
+							Your first world
+							<br />
+							<em className="text-accent-paper">is on me.</em>
+						</h2>
+						<p className="text-[17px] leading-[1.65] text-muted-paper mt-5 mb-0 max-w-[580px]">
+							{homeProductFacts.account.invitation}
+						</p>
+					</div>
+					<div className="pt-3">
+						<RegistrationAction className="w-full" />
+						<p className="mt-6 mb-0 text-center text-[13px] text-muted-paper">
+							Already registered?{" "}
+							<Link
+								className="underline underline-offset-4 hover:text-accent-paper"
+								to="/login"
+								search={{
+									return: homeProductFacts.account.destination,
+								}}
+							>
+								Sign in
+							</Link>
+						</p>
+					</div>
 				</div>
-				<DownloadChoices />
-				<p className="text-[12px] text-muted-paper mt-[18px] mx-0 mb-0 pt-[12px] border-t border-t-border-paper">
-					{homeProductFacts.miniBoundary}
-				</p>
 			</div>
 			<div className="relative z-[3] h-[112px] mt-[48px] mx-0 mb-[-48px]">
-				<DownloadWorld />
+				<HeroCats />
 				<h2 className="text-shadow-[3px_4px_0_var(--color-paper)] relative z-[1] text-[112px] leading-none m-0 text-center text-accent rotate-[-4deg]">
 					<em>
 						<span data-nosnippet="">…why?</span>

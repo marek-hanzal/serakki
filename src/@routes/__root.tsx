@@ -1,7 +1,6 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import { DownloadPlatformScript } from "~/site-download/ui/DownloadPlatformScript";
 import { NavigationProgress } from "~/application-shell/ui/NavigationProgress";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
@@ -11,7 +10,6 @@ function RootDocument({ children }: { readonly children: ReactNode }) {
 			suppressHydrationWarning
 		>
 			<head>
-				<DownloadPlatformScript />
 				<HeadContent />
 			</head>
 			<body>

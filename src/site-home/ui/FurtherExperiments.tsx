@@ -1,6 +1,6 @@
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { PrimaryDownload } from "~/site-download/ui/PrimaryDownload";
+import { RegistrationAction } from "./RegistrationAction";
 
 /** Close the journey with the player's choice, without acquiring another game session. */
 export function FurtherExperiments() {
@@ -22,9 +22,12 @@ export function FurtherExperiments() {
 						</span>
 					</h3>
 					<p className="text-[17px] text-muted my-[24px] mx-0">
-						Free to play. Offline. Mac, Windows & Linux.
+						Start with Mini. Decide about the full Serakki whenever you’re ready.
 					</p>
-					<PrimaryDownload />
+					<RegistrationAction
+						className="w-[450px]"
+						label="Start my adventure"
+					/>
 				</div>
 				<ArtworkImage
 					className="drop-shadow-[0_20px_25px_color-mix(in_srgb,var(--color-media)_40%,transparent)] absolute pointer-events-none object-contain w-[450px] h-[450px] right-[-10px] bottom-[-25px]"

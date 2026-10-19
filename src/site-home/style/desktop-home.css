@@ -44,14 +44,14 @@
 	.hero-backdrop {
 		mask-image: linear-gradient(90deg, transparent, black 35%, transparent);
 	}
-	.hero-download-atmosphere {
+	.hero-invitation-atmosphere {
 		background: radial-gradient(
 			ellipse 400px 220px at 100% 0,
 			color-mix(in srgb, var(--color-accent) 14.902%, transparent),
 			transparent
 		);
 	}
-	.hero-download-art {
+	.hero-invitation-art {
 		mask-image: radial-gradient(ellipse, black 25%, transparent 68%);
 	}
 

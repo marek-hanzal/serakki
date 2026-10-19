@@ -1,5 +1,6 @@
 import { OnlineInvitation } from "./OnlineInvitation";
-import { LinuxGlyph } from "~/site-download/ui/LinuxGlyph";
+import { Link } from "@tanstack/react-router";
+import { RegistrationAction } from "./RegistrationAction";
 import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
@@ -58,7 +59,10 @@ function MobileHomeContent() {
 			data-ui="MobileHome"
 		>
 			<MobileHero />
-			<OnlineInvitation fullGameHref="#mobile-serakki" />
+			<OnlineInvitation
+				fullGameHref="#mobile-serakki"
+				playHref="#mobile-game"
+			/>
 			<MobileCuriosity />
 			<MobileDiscoveryChain />
 			<MobileExperience />
@@ -99,14 +103,18 @@ function MobileHomeContent() {
 				/>
 				<h2 className="leading-[1.08] text-balance text-[clamp(34px,_9.5vw,_48px)]">
 					<span data-nosnippet="">
-						Your journey starts
-						<em className="block text-accent-paper mt-[5px]">on your computer.</em>
+						Save your place.
+						<em className="block text-accent-paper mt-[5px]">Come back to play.</em>
 					</span>
 				</h2>
 				<p className="text-[15px] text-muted-paper mt-[16px] mx-0 mb-0 leading-[1.6]">
-					Open serakki.dev on your computer to play online or download Mini.{" "}
-					<span data-nosnippet="">Your first adventure is waiting.</span>
+					Create your account here, then open Mini on your computer when you’re ready to
+					play.
 				</p>
+				<RegistrationAction
+					className="mt-6 w-full"
+					label="Start my adventure"
+				/>
 			</section>
 		</div>
 	);
@@ -174,24 +182,13 @@ function MobileHero() {
 						className="absolute w-[320px] h-[320px] top-[-120px] right-[-120px] opacity-[0.15] rotate-[-14deg] blur-[8px]"
 					/>
 				</div>
-				<div className="flex items-center justify-between gap-[12px]">
-					<h2 className="leading-[1.08] text-balance text-[clamp(25px,_6.8vw,_33px)] m-0">
-						Serakki Mini
-					</h2>
-					<span className="text-accent-paper text-[11px] font-semibold whitespace-nowrap rotate-[-3deg]">
-						Free to play
-					</span>
-				</div>
-				<div className="grid grid-cols-[minmax(0,_1fr)_94px] items-center gap-[12px] mt-[24px] mx-0 mb-[20px]">
-					<p className="text-[13px] m-0 leading-[1.6]">
-						<span data-nosnippet="">
-							Yep, you can download it.
-							<strong className="block text-accent-paper text-[clamp(26px,_7.5vw,_36px)] leading-[1.05] tracking-[-0.03em] mt-[7px]">
-								On your
-								<br />
-								computer.
-							</strong>
-						</span>
+				<h2 className="leading-[1.08] text-[clamp(34px,_9.5vw,_48px)] m-0">
+					Your first world
+					<em className="block text-accent-paper">is on me.</em>
+				</h2>
+				<div className="grid grid-cols-[minmax(0,_1fr)_94px] items-center gap-[12px] mt-[24px] mx-0 mb-[24px]">
+					<p className="text-[15px] text-muted-paper m-0 leading-[1.65]">
+						{homeProductFacts.account.invitation}
 					</p>
 					<svg
 						className="rotate-[8deg] w-full h-auto"
@@ -236,26 +233,18 @@ function MobileHero() {
 						/>
 					</svg>
 				</div>
-				<ul className="flex items-center gap-[20px] list-none p-0 m-0 text-muted-paper text-[12px]">
-					<li className="flex items-center gap-[6px]">
-						<span className="text-accent-paper text-[15px] w-[16px] h-[16px] leading-none">
-							⌘
-						</span>{" "}
-						Mac
-					</li>
-					<li className="flex items-center gap-[6px]">
-						<span className="text-accent-paper text-[15px] w-[16px] h-[16px] leading-none">
-							⊞
-						</span>{" "}
-						Windows
-					</li>
-					<li className="flex items-center gap-[6px]">
-						<LinuxGlyph className="size-[16px] text-accent-paper fill-current leading-none" />
-						Linux
-					</li>
-				</ul>
-				<p className="text-[12px] text-muted-paper mt-[18px] mx-0 mb-0 pt-[14px] border-t border-t-border-paper leading-[1.6]">
-					{homeProductFacts.miniBoundary}
+				<RegistrationAction className="w-full" />
+				<p className="mt-6 mb-0 text-center text-[13px] text-muted-paper">
+					Already registered?{" "}
+					<Link
+						className="underline underline-offset-4 hover:text-accent-paper"
+						to="/login"
+						search={{
+							return: homeProductFacts.account.destination,
+						}}
+					>
+						Sign in
+					</Link>
 				</p>
 			</div>
 			<MobileCats />
@@ -560,7 +549,7 @@ function MobileExperience() {
 							className="absolute size-[19px] right-0 bottom-0"
 						/>
 					</div>
-					<span>In development</span>
+					<span>{homeProductFacts.experienceStatus}</span>
 				</div>
 				<strong className="block text-portal-glow text-[clamp(28px,_7.8vw,_40px)] font-[750] leading-[1.15] tracking-[-0.04em]">
 					{homeProductFacts.experienceSteam}
