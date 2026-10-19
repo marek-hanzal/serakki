@@ -72,7 +72,11 @@ export const useItemSpotlightController = ({
 	const resultsRef = useRef<HTMLDivElement>(null);
 	const keyboardScrollPendingRef = useRef(false);
 	const [query, setQueryFn] = useState("");
-	const [selectedIndex, setSelectedIndexFn] = useState(0);
+	const [cursor, setCursorFn] = useState<{
+		readonly results: object;
+		readonly index: number;
+	}>();
+	const committedSelectRef = useRef<useItemSpotlightController.Output["selectItemFn"]>(undefined);
 	const candidates = useMemo(
 		() =>
 			searchFn === undefined
@@ -121,10 +125,33 @@ export const useItemSpotlightController = ({
 		optionsById,
 		resultLimit,
 	]);
+	const resultKey = JSON.stringify([
+		searchQuery,
+		results.map(({ itemUid }) => itemUid),
+	]);
+	// A new query or result order retires its cursor, even when an earlier order returns.
+	const resultSet = useMemo(
+		() => ({}),
+		[
+			resultKey,
+		],
+	);
+	const selectedIndex = cursor?.results === resultSet ? cursor.index : 0;
+	const setSelectedIndexFn = useCallback(
+		(index: number) => {
+			setCursorFn({
+				results: resultSet,
+				index,
+			});
+		},
+		[
+			resultSet,
+		],
+	);
 	const updateQueryFn = (value: string) => {
 		keyboardScrollPendingRef.current = true;
 		setQueryFn(value);
-		setSelectedIndexFn(0);
+		setCursorFn(undefined);
 		onQueryChangeFn?.(value);
 	};
 	const navigateSelectionFn = (index: number) => {
@@ -150,7 +177,7 @@ export const useItemSpotlightController = ({
 	]);
 	const selectItemFn = useCallback(
 		({ index, itemUid }: useItemSpotlightController.SelectItemProps) => {
-			if (searchPending) return;
+			if (committedSelectRef.current !== selectItemFn || searchPending) return;
 			const option = results[index];
 			if (option?.itemUid !== itemUid || option.disabled === true) return;
 			setSelectedIndexFn(index);
@@ -160,8 +187,18 @@ export const useItemSpotlightController = ({
 			onSelectItemFn,
 			results,
 			searchPending,
+			setSelectedIndexFn,
 		],
 	);
+	useLayoutEffect(() => {
+		// A queued result event may outlive publication of its rendered catalog or the whole picker.
+		committedSelectRef.current = selectItemFn;
+		return () => {
+			committedSelectRef.current = undefined;
+		};
+	}, [
+		selectItemFn,
+	]);
 	const requestSelectedFn = () => {
 		const selected = results[selectedIndex];
 		if (selected === undefined) return;
@@ -177,16 +214,6 @@ export const useItemSpotlightController = ({
 		onCloseFn();
 	};
 
-	useEffect(() => {
-		setSelectedIndexFn(0);
-	}, [
-		searchQuery,
-	]);
-	useEffect(() => {
-		setSelectedIndexFn((current) => Math.min(current, Math.max(0, results.length - 1)));
-	}, [
-		results.length,
-	]);
 	useEffect(() => {
 		const previousFocus =
 			document.activeElement instanceof HTMLElement ? document.activeElement : null;
