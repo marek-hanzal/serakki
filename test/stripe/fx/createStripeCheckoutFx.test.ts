@@ -250,7 +250,9 @@ it.effect(
 				expect(fields.get("cancel_url")).toBeNull();
 				if (amount === 0) {
 					expect(
-						[...fields.keys()].some((key) => key.startsWith("branding_settings[")),
+						[
+							...fields.keys(),
+						].some((key) => key.startsWith("branding_settings[")),
 					).toBe(false);
 					expect(fields.get("automatic_tax[enabled]")).toBe("false");
 					expect(fields.get("return_url")).toBe(

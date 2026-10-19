@@ -67,9 +67,13 @@ it.effect(
 			yield* bootstrapFx;
 			expect(readFn).toHaveBeenCalledTimes(2);
 			expect(registry.get(SoundSettingsAtom)).toEqual(stored.sound);
-			expect(registry.get(SoundSettingsAtom)).toEqual(yield* preferences.soundPreferences.readFx);
+			expect(registry.get(SoundSettingsAtom)).toEqual(
+				yield* preferences.soundPreferences.readFx,
+			);
 			expect(registry.get(CheatAvailabilityAtom)).toBe(stored.cheats);
-			expect(registry.get(CheatAvailabilityAtom)).toBe(yield* preferences.cheatPreferences.readFx);
+			expect(registry.get(CheatAvailabilityAtom)).toBe(
+				yield* preferences.cheatPreferences.readFx,
+			);
 			expect(readFn).toHaveBeenCalledTimes(2);
 			expect(writeFn).not.toHaveBeenCalled();
 		}),

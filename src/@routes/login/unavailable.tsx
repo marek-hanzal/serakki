@@ -42,9 +42,7 @@ function Notice() {
 				</>
 			}
 		>
-			<p className="m-0">
-				We couldn’t complete your sign-in. Please try again in a moment.
-			</p>
+			<p className="m-0">We couldn’t complete your sign-in. Please try again in a moment.</p>
 		</AccountNotice>
 	);
 }

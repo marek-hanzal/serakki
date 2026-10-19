@@ -220,16 +220,20 @@ describe("LauncherStartupAtom", () => {
 			await vi.waitFor(() => {
 				const startup = registry.get(LauncherStartupAtom);
 				expect(AsyncResult.isFailure(startup) && !startup.waiting).toBe(true);
-				if (AsyncResult.isFailure(startup)) expect(Cause.squash(startup.cause)).toBe(unavailable);
+				if (AsyncResult.isFailure(startup))
+					expect(Cause.squash(startup.cause)).toBe(unavailable);
 			});
 			expect(registry.get(SoundSettingsAtom)).toEqual(previousSound);
-			expect(await Effect.runPromise(preferences.soundPreferences.readFx)).toEqual(stored.sound);
+			expect(await Effect.runPromise(preferences.soundPreferences.readFx)).toEqual(
+				stored.sound,
+			);
 
 			registry.set(retryLauncherStartupAtom, undefined);
 			await vi.waitFor(() => {
 				const startup = registry.get(LauncherStartupAtom);
 				expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
-				if (AsyncResult.isSuccess(startup)) expect(startup.value.sound).toEqual(stored.sound);
+				if (AsyncResult.isSuccess(startup))
+					expect(startup.value.sound).toEqual(stored.sound);
 			});
 			expect(registry.get(SoundSettingsAtom)).toEqual(stored.sound);
 			expect(registry.get(CheatAvailabilityAtom)).toBe(stored.cheats);
