@@ -8,7 +8,7 @@ import {
 	ArrowUp,
 	type LucideIcon,
 } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode } from "react";
 import { motion } from "motion/react";
 
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
@@ -27,9 +27,7 @@ import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatal
 import { Mx } from "~/translation/ui/Mx";
 import { Status } from "~/ui/ui/Status";
 import { Tx } from "~/translation/ui/Tx";
-import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-
-type Collection = "games" | "projects";
+import { useYourGamesCollectionController } from "~/game-selector/ui/useYourGamesCollectionController";
 
 const GameCatalogPanel = ({
 	active,
@@ -39,7 +37,7 @@ const GameCatalogPanel = ({
 	children,
 }: {
 	readonly active: boolean;
-	readonly collection: Collection;
+	readonly collection: useYourGamesCollectionController.Collection;
 	readonly blocked: boolean;
 	readonly onSelectFn: () => void;
 	readonly children: ReactNode;
@@ -139,7 +137,6 @@ export const YourGames = () => {
 		fuzzy: true,
 		includeSearch: false,
 	});
-	const [collection, setCollectionFn] = useState<Collection>("games");
 	const projectActions = useProjectCatalogActions();
 	const dialogs = useYourGamesProjectDialogsController({
 		error: projectActions.error,
@@ -152,22 +149,18 @@ export const YourGames = () => {
 		readExternallyBlockedFn: dialogs.readBlockedFn,
 	});
 	const blocked = actions.blocked;
-	useSectionShortcuts({
-		enabled: !blocked,
-		options: [
-			{
-				shortcut: "g",
-				collection: "games",
-			},
-			{
-				shortcut: "e",
-				collection: "projects",
-			},
-		] as const,
-		onSelectFn: (option) => {
-			if (!actions.readBlockedFn()) setCollectionFn(option.collection);
-		},
+	const controls = useYourGamesCollectionController({
+		blocked,
+		readBlockedFn: actions.readBlockedFn,
+		refreshGamesFn: actions.refreshGamesFn,
+		refreshProjectsFn: projectActions.refreshProjectsFn,
+		uploadFn: actions.uploadFn,
+		removeGameDirectoryFn: actions.removeGameDirectoryFn,
+		importJsonDirectoryFn: projectActions.importJsonDirectoryFn,
+		dismissInvalidProjectFn: projectActions.dismissInvalidProjectFn,
+		openProjectFolderFn: projectActions.openProjectFolderFn,
 	});
+	const collection = controls.collection;
 	const visibleProjects = projectActions.projects.filter((candidate) =>
 		candidate.type === "invalid"
 			? !projectActions.dismissedProjectRoots.has(candidate.root)
@@ -188,14 +181,7 @@ export const YourGames = () => {
 							disabled={blocked}
 							cursorIntent={blocked ? "progress" : undefined}
 							className="inline-flex items-center gap-1.5"
-							onClick={
-								collection === "games"
-									? actions.refreshGamesFn
-									: () => {
-											if (!actions.readBlockedFn())
-												projectActions.refreshProjectsFn();
-										}
-							}
+							onClick={controls.refreshFn}
 						>
 							<RefreshCw className="size-4" />
 							<Tx label="Refresh" />
@@ -242,7 +228,7 @@ export const YourGames = () => {
 						openingProjectId={openingProject ? openingProject.projectId : undefined}
 						collection={collection}
 						blocked={blocked}
-						readBlockedFn={actions.readBlockedFn}
+						readBlockedFn={controls.readBlockedFn}
 						projects={visibleProjects}
 						state={actions.state}
 						importCard={actions.importCard}
@@ -256,7 +242,7 @@ export const YourGames = () => {
 										description={<Tx label="My Games import description" />}
 										blocked={blocked}
 										dataUi="YourGamesGameDirectoryImport"
-										onClickFn={() => void actions.uploadFn()}
+										onClickFn={controls.uploadFn}
 									/>
 								)
 							) : (
@@ -269,10 +255,10 @@ export const YourGames = () => {
 										blocked={blocked}
 										dataUi="YourGamesProjectCreateOpen"
 										onClickFn={() =>
-											dialogs.openCreateFn(actions.readBlockedFn)
+											dialogs.openCreateFn(controls.readBlockedFn)
 										}
 									/>
-									{projectActions.importJsonDirectoryFn === undefined ? null : (
+									{controls.importJsonDirectoryFn === undefined ? null : (
 										<CatalogActionCard
 											action="open project folder"
 											icon={FileJson2}
@@ -280,35 +266,18 @@ export const YourGames = () => {
 											description={<Tx label="My Games open description" />}
 											blocked={blocked}
 											dataUi="YourGamesOpenProjectFolder"
-											onClickFn={() => {
-												if (!actions.readBlockedFn())
-													projectActions.importJsonDirectoryFn?.();
-											}}
+											onClickFn={controls.importJsonDirectoryFn}
 										/>
 									)}
 								</>
 							)
 						}
 						onDeleteProjectFn={(candidate) =>
-							dialogs.openDeleteFn(candidate, actions.readBlockedFn)
+							dialogs.openDeleteFn(candidate, controls.readBlockedFn)
 						}
-						onDismissInvalidProjectFn={
-							projectActions.dismissInvalidProjectFn === undefined
-								? undefined
-								: (root) => {
-										if (!actions.readBlockedFn())
-											projectActions.dismissInvalidProjectFn?.(root);
-									}
-						}
-						onOpenProjectFolderFn={
-							projectActions.openProjectFolderFn === undefined
-								? undefined
-								: (root) => {
-										if (!actions.readBlockedFn())
-											projectActions.openProjectFolderFn?.(root);
-									}
-						}
-						onRemoveGameDirectoryFn={actions.removeGameDirectoryFn}
+						onDismissInvalidProjectFn={controls.dismissInvalidProjectFn}
+						onOpenProjectFolderFn={controls.openProjectFolderFn}
+						onRemoveGameDirectoryFn={controls.removeGameDirectoryFn}
 					/>
 				</Scrollable>
 			)}
@@ -336,9 +305,7 @@ export const YourGames = () => {
 							active={collection === panel}
 							collection={panel}
 							blocked={blocked}
-							onSelectFn={() => {
-								if (!actions.readBlockedFn()) setCollectionFn(panel);
-							}}
+							onSelectFn={() => controls.selectCollectionFn(panel)}
 						>
 							{activeContent}
 						</GameCatalogPanel>
