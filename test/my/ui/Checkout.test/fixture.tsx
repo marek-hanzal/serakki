@@ -73,9 +73,7 @@ export const actionsFn = (amount = 0) => ({
 const disposals: (() => Promise<void>)[] = [];
 beforeEach(() => {
 	rpc.checkoutFn.mockReset().mockResolvedValue(checkout);
-	rpc.refreshFn.mockReset().mockResolvedValue({
-		refreshed: true,
-	});
+	rpc.refreshFn.mockReset().mockResolvedValue([]);
 	sdk.confirmFn.mockReset().mockResolvedValue({
 		type: "success",
 		session: {

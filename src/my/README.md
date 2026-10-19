@@ -59,8 +59,9 @@ acquisition retains its own admission. Missing metadata or unavailable ownership
 selects a substitute. Game exit returns to `/my/serapacks`.
 Tab changes project the same snapshot without fetching again. The old catalog URL redirects to `/my/serapacks`
 while retaining Checkout search for the canonical route's loader. Refresh first reconciles current entitlements through the shared Stripe synchronizer,
-then invalidates successful cached values and refreshes the mounted SQL/CDN read.
-A failed reconciliation remains visible and preserves the previous SQL snapshot. Last-waiter cancellation interrupts
+then accepts its returned SQL projection into the same thirty-second ownership cache and refreshes the mounted CDN reads without a second entitlement request.
+A synchronization failure remains visible and preserves the previous SQL snapshot.
+A subsequent SQL read failure accepts no browser value and does not roll back the completed synchronization. Last-waiter cancellation interrupts
 the shared Effect read. There is no generic query client or query-options layer.
 
 Terraform publishes applied Stripe offers to CDN `catalog/stripe.json`; the
@@ -76,7 +77,7 @@ redirect. Paid offers mount native embedded Checkout in a Hub dialog. The mounte
 Atom owns creation, confirmation and access refresh; closing retires it and late
 SDK results cannot mount or refresh a successor. A failed post-confirmation refresh
 retries only reconciliation, preserving payment settlement.
-Completed Checkout returns reconcile before their SQL reread to cover webhook latency.
+Completed Checkout returns reconcile and accept the returned SQL projection to cover webhook latency.
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 

@@ -40,9 +40,7 @@ export const syncHttpEntitlementsFx = (fetchFn: typeof fetch) =>
 				await value.body?.cancel();
 				throw new Error("Entitlement refresh failed.");
 			}
-			z.strictObject({
-				refreshed: z.literal(true),
-			}).parse(value);
+			return z.array(EntitlementSchema).parse(value);
 		},
 		catch: () =>
 			new EntitlementError({

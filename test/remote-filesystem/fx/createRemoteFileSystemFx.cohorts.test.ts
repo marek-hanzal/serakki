@@ -10,7 +10,7 @@ import { RemoteFileRequestSchema } from "~/remote-filesystem/schema/RemoteFileRe
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
 
 it.effect(
-	"warms save writes and inventory on current read without caching data or extending expiry",
+	"warms exact save reads, writes and inventory on current read without caching data or extending expiry",
 	() =>
 		Effect.gen(function* () {
 			const fixture = yield* createGameGrantFixtureFx();
@@ -25,7 +25,7 @@ it.effect(
 			const requests = RemoteFileRequestSchema.array().parse(
 				JSON.parse(String(fixture.signingFetchFn.mock.calls[0]?.[1]?.body)),
 			);
-			expect(requests).toHaveLength(7);
+			expect(requests).toHaveLength(11);
 			expect(requests[0]).toEqual({
 				action: "read",
 				path,
@@ -34,20 +34,39 @@ it.effect(
 				action: "list",
 				path: "game/saves/game/",
 			});
-			expect(requests.slice(1, -1).map((request) => request.action)).toEqual([
-				"write",
-				"write",
-				"write",
-				"write",
-				"write",
-			]);
-			for (const request of requests.slice(1, -1))
+			const writes = requests.filter((request) => request.action === "write");
+			expect(writes).toHaveLength(5);
+			for (const request of writes)
 				expect(request).toMatchObject({
 					contentType: "application/octet-stream",
 				});
 			expect(fixture.objects.size).toBe(0);
 			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);
 			expect(fixture.dataFetchFn.mock.calls[0]?.[1]?.method).toBe("GET");
+			for (const slot of [
+				"manual",
+				"5-min",
+				"30-min",
+				"4-hour",
+			] as const) {
+				const slotPath = `game/saves/game/${slot}.serasave`;
+				expect(requests).toContainEqual({
+					action: "read",
+					path: slotPath,
+				});
+				fixture.objects.set(slotPath, {
+					bytes: Uint8Array.of(8),
+					modifiedAtMs: 1000,
+				});
+				expect(yield* saves.readFx(key, slot)).toEqual(Uint8Array.of(8));
+				fixture.objects.set(slotPath, {
+					bytes: Uint8Array.of(9),
+					modifiedAtMs: 2000,
+				});
+				expect(yield* saves.readFx(key, slot)).toEqual(Uint8Array.of(9));
+				fixture.objects.delete(slotPath);
+			}
+			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
 			fixture.objects.set(path, {
 				bytes: Uint8Array.of(7),
 				modifiedAtMs: 1000,

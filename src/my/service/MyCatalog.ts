@@ -10,7 +10,7 @@ import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 /** One admitted document's presentation reads; this capability grants no product access. */
 export interface MyCatalog {
 	readonly readFx: Effect.Effect<MyCatalog.Snapshot>;
-	/** Clears completed projections; the reader/Atom owns pending cancellation. */
+	/** Reconciles ownership and clears public projections; the reader/Atom owns pending cancellation. */
 	readonly refreshFx: Effect.Effect<void, EntitlementError>;
 	readonly invalidateFx: Effect.Effect<void>;
 	readonly createCheckoutFx: (

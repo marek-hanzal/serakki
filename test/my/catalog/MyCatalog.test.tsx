@@ -28,9 +28,7 @@ const rpc = vi.hoisted(() => ({
 		>(),
 }));
 vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
-	syncEntitlementsFn: async () => ({
-		refreshed: true,
-	}),
+	syncEntitlementsFn: async () => [],
 	readEntitlementsFn: rpc.entitlementsFn,
 }));
 

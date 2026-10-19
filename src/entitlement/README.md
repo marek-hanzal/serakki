@@ -19,7 +19,7 @@ and Feature key. Every returned row grants its Feature; at least one source suff
 joins its parent using all three identity columns, with no Stripe I/O.
 [`EntitlementServerFns`](serverfn/EntitlementServerFns.ts) publishes protected GET
 and POST reconciliation through existing Origin, live-ban and request-budget
-admission. Browser input selects no identity. The bounded account transport is
+admission. Reconciliation returns the current admitted account projection after synchronization commits, so Hub needs no follow-up GET. Browser input selects no identity. The bounded account transport is
 [`readHttpEntitlementsFx`](fx/readHttpEntitlementsFx.ts). Hub consumes these rows for
 ownership display. Hosted Game and Studio enforce current SQL grants independently of that display. Runtime Features (`mini`, `serakki`), official-content Features (`serapack-mini`, `serapack-serakki`), Studio and edition-specific desktop Features have separate responsibilities. Official Game reads and renewals require runtime plus content; community requires the full runtime. Studio entry and private Editor signing require `studio`. Missing grants return403; SQL failures return503 without protected work or Stripe fallback. Existing signed grants retain expiry. Desktop downloads independently require `desktop-mini` or `desktop-serakki` before issuing any destination; other runtime/content Features never substitute for them.
 

@@ -51,6 +51,13 @@ export const readRelatedUserFileRequestsFn = (
 			...writeRequest,
 			path: `${directory}${slot}.serasave`,
 		})),
+		...GameSaveSlotSchema.options.map(
+			(slot) =>
+				({
+					action: "read",
+					path: `${directory}${slot}.serasave`,
+				}) satisfies RemoteFileRequestSchema.Type,
+		),
 		{
 			action: "list",
 			path: directory,

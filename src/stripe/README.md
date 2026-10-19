@@ -184,8 +184,10 @@ and atomically replace the same snapshot.
 Hub reads account-scoped SQL entitlements through authenticated `no-store` admission,
 with no Stripe requests. Its private document cache retains successful ownership
 presentation for thirty seconds. Manual Refresh calls the same Stripe synchronizer,
-then invalidates and rereads presentation; failure remains visible and leaves SQL
-unchanged. The shared verified-user request budget applies to manual refresh.
+then returns the current SQL projection into the same ownership cache and refreshes CDN presentation.
+Synchronization failure preserves the previous SQL snapshot. A read failure after
+commit remains retryable and seeds no browser value; it does not roll back the
+completed synchronization. The shared verified-user request budget applies to manual refresh.
 
 [`Checkout`](../my/ui/Checkout.tsx) offers explicit EUR/USD selection. One mounted
 Atom owns creation, [`completeBrowserCheckoutFx`](fx/completeBrowserCheckoutFx.ts)
@@ -195,7 +197,7 @@ Paid Checkout mounts the native embedded page in the Hub dialog. SDK initializat
 is bounded to twenty seconds; paid form entry waits for native completion. Closing
 cancels the operation, destroys the embedded page and discards late instances and
 callbacks. A failed post-confirmation refresh can repeat reconciliation only.
-Completed return URLs also reconcile before rereading SQL; cancelled returns only
+Completed return URLs also reconcile and accept the returned SQL projection; cancelled returns only
 invalidate presentation. Neither a callback nor URL marker grants access.
 Application capability gates remain separate work. Hub ownership
 and public offers do not authorize Game, Studio, premium media or cloud sync. API

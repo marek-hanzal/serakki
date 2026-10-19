@@ -1,4 +1,4 @@
-import { Effect, Exit, Fiber } from "effect";
+import { Cache, Effect, Exit, Fiber, Option } from "effect";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
 import {
@@ -28,9 +28,18 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 		readInScopeFx(readHttpStripeCatalogFx(publicFetchFn)),
 		(exit) => (Exit.isSuccess(exit) ? "5 minutes" : 0),
 	);
-	const [entitlementsFx, invalidateEntitlementsFx] = yield* Effect.cachedInvalidateWithTTL(
-		readInScopeFx(readHttpEntitlementsFx(fetchFn)),
-		(exit) => (Exit.isSuccess(exit) ? "30 seconds" : 0),
+	const entitlements = yield* Cache.makeWith(
+		(_key: void) => readInScopeFx(readHttpEntitlementsFx(fetchFn)),
+		{
+			capacity: 1,
+			timeToLive: (exit) => (Exit.isSuccess(exit) ? "30 seconds" : 0),
+		},
+	);
+	// Like the other projections, invalidation clears settled values and keeps shared pending reads.
+	const invalidateEntitlementsFx = Cache.getSuccess(entitlements, undefined).pipe(
+		Effect.flatMap((current) =>
+			Option.isSome(current) ? Cache.invalidate(entitlements, undefined) : Effect.void,
+		),
 	);
 	const sources = yield* Effect.forEach(
 		[
@@ -68,12 +77,13 @@ export const createMyCatalogFx = Effect.fn("createMyCatalogFx")(function* ({
 	return {
 		refreshFx: readInScopeFx(syncHttpEntitlementsFx(fetchFn)).pipe(
 			Effect.ensuring(invalidateFx),
+			Effect.flatMap((rows) => Cache.set(entitlements, undefined, rows)),
 		),
 		createCheckoutFx: (input) => readInScopeFx(createHttpStripeCheckoutFx(fetchFn, input)),
 		readFx: Effect.all(
 			{
 				products: Effect.result(productsFx),
-				entitlements: Effect.result(entitlementsFx),
+				entitlements: Effect.result(Cache.get(entitlements, undefined)),
 				sources: Effect.forEach(
 					sources,
 					({ url, readFx }) =>

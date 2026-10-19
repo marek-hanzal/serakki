@@ -15,6 +15,7 @@ interface Request {
 const rpc = vi.hoisted(() => ({
 	productsFn: vi.fn<(input: Request) => Promise<readonly ProductSchema.Type[]>>(),
 	entitlementsFn: vi.fn<(input: Request) => Promise<readonly EntitlementSchema.Type[]>>(),
+	syncFn: vi.fn<(input: Request) => Promise<readonly EntitlementSchema.Type[]>>(),
 	catalogFn:
 		vi.fn<
 			(
@@ -27,9 +28,7 @@ const rpc = vi.hoisted(() => ({
 		>(),
 }));
 vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
-	syncEntitlementsFn: async () => ({
-		refreshed: true,
-	}),
+	syncEntitlementsFn: rpc.syncFn,
 	readEntitlementsFn: rpc.entitlementsFn,
 }));
 
@@ -73,6 +72,7 @@ beforeEach(() => {
 	publicFetchFn.mockClear();
 	rpc.productsFn.mockReset().mockResolvedValue([]);
 	rpc.entitlementsFn.mockReset().mockResolvedValue([]);
+	rpc.syncFn.mockReset().mockResolvedValue([]);
 	rpc.catalogFn.mockReset().mockImplementation(async ({ data }) => ({
 		url: data.url,
 		channel: "premium",
@@ -106,6 +106,9 @@ it.effect(
 				const first = yield* catalog.readFx.pipe(Effect.forkChild);
 				const second = yield* catalog.readFx.pipe(Effect.forkChild);
 				yield* TestClock.adjust(0);
+				yield* catalog.invalidateFx;
+				const third = yield* catalog.readFx.pipe(Effect.forkChild);
+				yield* TestClock.adjust(0);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(1);
 				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
 				expect(rpc.catalogFn).toHaveBeenCalledTimes(1);
@@ -118,6 +121,7 @@ it.effect(
 				});
 				const snapshot = yield* Fiber.join(first);
 				expect(yield* Fiber.join(second)).toEqual(snapshot);
+				expect(yield* Fiber.join(third)).toEqual(snapshot);
 				expect(yield* catalog.readFx).toEqual(snapshot);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(1);
 				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
@@ -278,6 +282,23 @@ it.effect("keeps account-bound factories and exact configured sources isolated",
 				bobFetchFn,
 				aliceFetchFn,
 			]);
+			const refreshed = [
+				{
+					product: "shared",
+					code: "shared",
+					feature: "alice-refreshed",
+				},
+			];
+			rpc.syncFn.mockResolvedValueOnce(refreshed);
+			yield* alice.refreshFx;
+			expect((yield* alice.readFx).entitlements).toEqual(Result.succeed(refreshed));
+			expect(yield* bob.readFx).toEqual(bobSnapshot);
+			expect(rpc.entitlementsFn).toHaveBeenCalledTimes(3);
+			rpc.syncFn.mockRejectedValueOnce(new Error("Refresh unavailable."));
+			expect(Result.isFailure(yield* Effect.result(alice.refreshFx))).toBe(true);
+			expect((yield* alice.readFx).entitlements).toEqual(aliceSnapshot.entitlements);
+			expect(rpc.entitlementsFn).toHaveBeenCalledTimes(4);
+			expect(yield* bob.readFx).toEqual(bobSnapshot);
 		}),
 	),
 );
@@ -328,6 +349,7 @@ it.effect(
 			rpc.entitlementsFn.mockImplementationOnce(() => new Promise(() => undefined));
 			rpc.catalogFn.mockImplementationOnce(() => new Promise(() => undefined));
 			const documentScope = yield* Scope.make();
+			rpc.syncFn.mockImplementationOnce(() => new Promise(() => undefined));
 			const catalog = yield* createMyCatalogFx({
 				catalogUrls: [
 					source,
@@ -335,14 +357,20 @@ it.effect(
 				fetchFn: fetch,
 			}).pipe(Effect.provideService(Scope.Scope, documentScope));
 			const pending = yield* catalog.readFx.pipe(Effect.forkChild);
+			const refreshing = yield* catalog.refreshFx.pipe(Effect.forkChild);
 			yield* TestClock.adjust(0);
 			yield* Scope.close(documentScope, Exit.void);
 			const exit = yield* Fiber.await(pending);
 			expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+			const refreshExit = yield* Fiber.await(refreshing);
+			expect(Exit.isFailure(refreshExit) && Cause.hasInterruptsOnly(refreshExit.cause)).toBe(
+				true,
+			);
 			for (const signal of [
 				rpc.productsFn.mock.calls[0]?.[0].signal,
 				rpc.entitlementsFn.mock.calls[0]?.[0].signal,
 				rpc.catalogFn.mock.calls[0]?.[0].signal,
+				rpc.syncFn.mock.calls[0]?.[0].signal,
 			])
 				expect(signal?.aborted).toBe(true);
 		}),
@@ -354,9 +382,21 @@ it.effect(
 		Effect.scoped(
 			Effect.gen(function* () {
 				const previousProducts = yield* Deferred.make<readonly ProductSchema.Type[]>();
+				const previousEntitlements =
+					yield* Deferred.make<readonly EntitlementSchema.Type[]>();
 				const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
 				const previousResponse = runPromiseFn(Deferred.await(previousProducts));
+				const previousOwnership = runPromiseFn(Deferred.await(previousEntitlements));
 				rpc.productsFn.mockImplementationOnce(() => previousResponse);
+				rpc.entitlementsFn.mockImplementationOnce(() => previousOwnership);
+				const refreshed = [
+					{
+						product: "current",
+						code: "current",
+						feature: "mini",
+					},
+				];
+				rpc.syncFn.mockResolvedValue(refreshed);
 				rpc.productsFn.mockResolvedValueOnce([
 					productFn("current"),
 				]);
@@ -368,9 +408,12 @@ it.effect(
 				});
 				const previous = yield* catalog.readFx.pipe(Effect.forkChild);
 				yield* TestClock.adjust(0);
-				yield* catalog.invalidateFx;
+				yield* catalog.refreshFx;
 				yield* Fiber.interrupt(previous);
 				const current = yield* catalog.readFx;
+				expect(current.entitlements).toEqual(Result.succeed(refreshed));
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
+				expect(rpc.syncFn.mock.calls[0]?.[0].fetch).toBe(fetch);
 				expect(current.products).toEqual(
 					Result.succeed([
 						productFn("current"),
@@ -380,9 +423,17 @@ it.effect(
 					productFn("obsolete"),
 				]);
 				yield* Effect.promise(() => previousResponse);
+				yield* Deferred.succeed(previousEntitlements, []);
+				yield* Effect.promise(() => previousOwnership);
 				yield* TestClock.adjust(0);
 				expect(yield* catalog.readFx).toEqual(current);
 				expect(rpc.productsFn).toHaveBeenCalledTimes(2);
+				yield* TestClock.adjust(29_999);
+				expect((yield* catalog.readFx).entitlements).toEqual(Result.succeed(refreshed));
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(1);
+				yield* TestClock.adjust(1);
+				expect((yield* catalog.readFx).entitlements).toEqual(Result.succeed([]));
+				expect(rpc.entitlementsFn).toHaveBeenCalledTimes(2);
 			}),
 		),
 );

@@ -11,11 +11,7 @@ import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 
 const rpc = vi.hoisted(() => ({
 	entitlementsFn: vi.fn<() => Promise<EntitlementSchema.Type[]>>(),
-	syncFn: vi.fn<
-		() => Promise<{
-			refreshed: true;
-		}>
-	>(),
+	syncFn: vi.fn<() => Promise<EntitlementSchema.Type[]>>(),
 }));
 vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
 	syncEntitlementsFn: rpc.syncFn,
@@ -37,7 +33,7 @@ it.each([
 	"/my/serapacks",
 	"/my/dashboard/catalog",
 ])(
-	"reconciles completed Checkout before its SQL reread and preserves cancellation through %s",
+	"accepts reconciled Checkout entitlements without another GET and preserves cancellation through %s",
 	async (path) => {
 		const scope = Scope.makeUnsafe();
 		const registry = AtomRegistry.make();
@@ -106,9 +102,7 @@ it.each([
 					startedFn();
 					await pending;
 					rpc.entitlementsFn.mockResolvedValue(expected);
-					return {
-						refreshed: true,
-					};
+					return expected;
 				});
 				const calls = rpc.entitlementsFn.mock.calls.length;
 				const loading = router.load();
@@ -126,7 +120,9 @@ it.each([
 				await Effect.runPromise(catalog.readFx);
 				await new Promise((resolveFn) => setTimeout(resolveFn, 0));
 				expect(router.state.matches.at(-1)?.status).toBe("success");
-				expect(rpc.entitlementsFn.mock.calls.length).toBeGreaterThan(calls);
+				expect(rpc.entitlementsFn.mock.calls.length).toBe(
+					calls + (checkout === "complete" ? 0 : 1),
+				);
 				const current = registry.get(atom);
 				expect(current).not.toBe(cached);
 				if (current._tag !== "Success") throw new Error("Catalogue did not settle.");

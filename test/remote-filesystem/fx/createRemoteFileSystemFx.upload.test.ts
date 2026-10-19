@@ -70,7 +70,7 @@ it.each([
 	{
 		path: "game/saves/%2Fgame/current.serasave",
 		reusable: true,
-		grantCount: 6,
+		grantCount: 11,
 		nextBytes: Uint8Array.of(4, 5, 6, 7, 8),
 		signedHeaders: "content-type;host",
 		bytes: Uint8Array.of(1, 2, 3),
@@ -162,7 +162,9 @@ it.each([
 			const uploaded = nextBytes ?? bytes;
 			if (reusable) await Effect.runPromise(fileSystem.writeFx(path, uploaded, contentType));
 			expect(metadata).toHaveLength(grantCount);
-			expect(metadata.filter((request) => request.path === path)).toEqual([
+			expect(
+				metadata.filter((request) => request.path === path && request.action === "write"),
+			).toEqual([
 				{
 					action: "write",
 					path,

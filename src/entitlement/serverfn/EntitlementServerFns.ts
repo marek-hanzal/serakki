@@ -77,7 +77,9 @@ export const syncEntitlementsFn = createServerFn({
 			});
 		const { cloud, session, request } = applicationRequest;
 		const result = await cloudRuntime.runPromise(
-			cloud.syncEntitlementsFx(session.user.id).pipe(Effect.result),
+			cloud
+				.syncEntitlementsFx(session.user.id)
+				.pipe(Effect.andThen(cloud.readEntitlementsFx(session.user.id)), Effect.result),
 			{
 				signal: request.signal,
 			},
@@ -86,7 +88,5 @@ export const syncEntitlementsFn = createServerFn({
 			throw new Response("Your entitlements couldn’t be refreshed.", {
 				status: 503,
 			});
-		return {
-			refreshed: true,
-		};
+		return result.success;
 	});
