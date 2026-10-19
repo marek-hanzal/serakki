@@ -104,7 +104,9 @@ The `site` Storage Zone serves actual prerendered documents first, then its emit
 `/_shell.html` through native `custom_404_file_path` and `rewrite_404_to_200` for
 missing extensionless paths. Missing assets retain real 404 responses. The CDN
 Storage Zone has no document fallback and enables CORS for JavaScript, CSS, fonts
-and shared application media. Vite emits direct CDN asset URLs; no Node redirect
+and shared application media, including the Editor's encoded audio probes
+(`ogg`, `wav`, `mp3`, `m4a` and `flac`). Browser-native decoding of those samples
+owns the runtime format list. Vite emits direct CDN asset URLs; no Node redirect
 is involved in an asset request.
 
 The site's priority-zero `desktop_protocols` Edge Rules return403 for the twelve
