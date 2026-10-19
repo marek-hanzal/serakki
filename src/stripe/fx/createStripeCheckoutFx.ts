@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import { Effect, Schedule } from "effect";
+import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { StripeError } from "../error/StripeError";
+import { postStripeFormFx } from "./postStripeFormFx";
 import { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
 import { CheckoutSchema } from "../schema/CheckoutSchema";
 import { ProductSchema } from "../schema/ProductSchema";
@@ -19,12 +20,6 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 	readonly fetchFn?: typeof fetch;
 }) {
 	const fetchFn = props.fetchFn ?? fetch;
-	const unavailable = new StripeError({
-		reason: "unavailable",
-	});
-	const transient = new StripeError({
-		reason: "unavailable",
-	});
 	const configuration = new StripeError({
 		reason: "configuration",
 	});
@@ -106,53 +101,13 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 					]),
 				)
 				.digest("hex");
-			const value = yield* Effect.tryPromise({
-				try: async (signal): Promise<unknown> => {
-					const response = await fetchFn("https://api.stripe.com/v1/checkout/sessions", {
-						method: "POST",
-						headers: {
-							Authorization: `Bearer ${props.key}`,
-							"Stripe-Version": "2026-09-30.endive",
-							"Content-Type": "application/x-www-form-urlencoded",
-							"Idempotency-Key": key,
-						},
-						body,
-						redirect: "error",
-						signal,
-					});
-					if (!response.ok) {
-						await response.body?.cancel().catch(() => undefined);
-						const retry = response.headers.get("Stripe-Should-Retry");
-						throw retry === "true" ||
-							(retry !== "false" &&
-								(response.status === 409 ||
-									response.status === 429 ||
-									response.status >= 500))
-							? transient
-							: unavailable;
-					}
-					return await response.json();
-				},
-				catch: (cause) => {
-					if (cause instanceof StripeError) return cause;
-					if (cause instanceof SyntaxError) return source;
-					return transient;
-				},
-			}).pipe(
-				Effect.timeoutOrElse({
-					duration: 4_000,
-					orElse: () => Effect.fail(transient),
-				}),
-				Effect.retry({
-					times: 2,
-					schedule: Schedule.exponential(500).pipe(Schedule.jittered),
-					while: (error) => error === transient,
-				}),
-				Effect.timeoutOrElse({
-					duration: 15_000,
-					orElse: () => Effect.fail(unavailable),
-				}),
-			);
+			const value = yield* postStripeFormFx({
+				key: props.key,
+				path: "checkout/sessions",
+				body,
+				idempotencyKey: key,
+				fetchFn,
+			});
 			return yield* Effect.try({
 				try: () => {
 					const session = z
