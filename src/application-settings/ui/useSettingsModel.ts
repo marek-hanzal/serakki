@@ -46,7 +46,7 @@ export const useSettingsModel = ({
 	const setSoundVolumeFn = useAtomSet(setSoundVolumeAtom);
 	const [commandState, runCommandFn] = useAtom(SettingsCommandAtom);
 	const blocked = commandState.kind === "pending";
-	// Navigation callbacks retire with their view; accepted commands remain registry-owned.
+	// View callbacks retire together; accepted commands remain registry-owned.
 	const admission = useMemo(
 		() => ({
 			active: false,
@@ -100,18 +100,21 @@ export const useSettingsModel = ({
 		selectWindowModeFn: !windowModeAvailable
 			? undefined
 			: (mode: WindowModeSchema.Type) => {
+					if (!admission.active) return;
 					runCommandFn({
 						action: "window-mode",
 						mode,
 					});
 				},
 		setCheatToolsAvailableFn: (available: boolean) => {
+			if (!admission.active) return;
 			runCommandFn({
 				action: "cheat-tools",
 				available,
 			});
 		},
 		setSoundVolumeFn: (channel, volume) => {
+			if (!admission.active || registry.get(SettingsCommandAtom).kind === "pending") return;
 			setSoundVolumeFn({
 				channel,
 				volume,
