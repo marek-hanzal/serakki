@@ -86,7 +86,7 @@ describe("EditorCollectionSelector", () => {
 		expect(container.querySelector("output")?.textContent).toBe("1");
 	});
 
-	it("duplicates the selected entry and moves selection to the inserted copy", async () => {
+	it("keeps selection on the intended entry after synchronous collection mutations", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -101,6 +101,15 @@ describe("EditorCollectionSelector", () => {
 					count={items.length}
 					itemLabelFn={(index) => items[index]}
 					label="Entries"
+					onAddFn={() =>
+						setItems([
+							...items,
+							"Appended",
+						])
+					}
+					onRemoveFn={(index) =>
+						setItems(items.filter((_, candidate) => candidate !== index))
+					}
 					onDuplicateFn={(index) =>
 						setItems([
 							...items.slice(0, index + 1),
@@ -129,6 +138,16 @@ describe("EditorCollectionSelector", () => {
 		expect(container.querySelector('[data-ui="SelectedEntry"]')?.textContent).toBe(
 			"First copy",
 		);
+		await act(async () =>
+			container
+				.querySelector<HTMLButtonElement>('[data-ui="EditorCollectionRemove"]')
+				?.click(),
+		);
+		expect(container.querySelector('[data-ui="SelectedEntry"]')?.textContent).toBe("First");
+		await act(async () =>
+			container.querySelector<HTMLButtonElement>('[data-ui="EditorCollectionAdd"]')?.click(),
+		);
+		expect(container.querySelector('[data-ui="SelectedEntry"]')?.textContent).toBe("Appended");
 	});
 
 	it("keeps an invalid empty collection visible, marked, and ready to add", async () => {

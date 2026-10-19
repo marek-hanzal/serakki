@@ -1,41 +1,23 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { CopyPlus, Plus, Trash2 } from "lucide-react";
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import { ActionMenu, type ActionMenuOption } from "~/ui/ui/ActionMenu";
+import { ActionMenu } from "~/ui/ui/ActionMenu";
+import { useEditorCollectionSelectorController } from "./useEditorCollectionSelectorController";
 
-export namespace EditorCollectionSelector {
-	export interface FocusRequest {
-		readonly index: number;
-		readonly attempt: number;
-	}
-}
-
-interface EditorCollectionSelectorProps {
+interface EditorCollectionSelectorProps extends useEditorCollectionSelectorController.Props {
 	readonly children: (activeIndex: number) => ReactNode;
-	readonly count: number;
 	readonly dataUi?: string;
 	readonly error?: string;
-	readonly itemLabelFn: (index: number) => string;
-	readonly itemMetaFn?: (index: number) => string | undefined;
-	readonly itemRelatedSearchTermsFn?: (index: number) => ReadonlyArray<string>;
-	readonly itemSearchTermsFn?: (index: number) => ReadonlyArray<string>;
-	readonly initialSelectedIndex?: number;
 	readonly label: string;
 	readonly navigationCard?: boolean;
 	readonly navigationHeader?: ReactNode;
-	readonly onAddFn?: () => void;
-	readonly addOptions?: readonly ActionMenuOption[];
-	readonly onDuplicateFn?: (activeIndex: number) => void;
-	readonly onRemoveFn?: (activeIndex: number) => void;
-	readonly removeDisabled?: boolean;
 	readonly renderItemContentFn?: (index: number, label: string) => ReactNode;
 	readonly renderItemPreviewFn?: (index: number) => ReactNode;
 	readonly renderSelectedItemPreviewFn?: (index: number | undefined) => ReactNode;
-	readonly focusRequest?: EditorCollectionSelector.FocusRequest;
 }
 
 /** Shows exactly one selected collection item when the collection is nonempty. */
@@ -63,15 +45,28 @@ export const EditorCollectionSelector = ({
 	focusRequest,
 }: EditorCollectionSelectorProps) => {
 	const translator = useTranslator();
-	const [selectedIndex, selectIndexFn] = useState(initialSelectedIndex);
-	// Validation requests focus once; subsequent user selection still owns the edited entry.
-	useLayoutEffect(() => {
-		if (focusRequest !== undefined) selectIndexFn(focusRequest.index);
-	}, [
-		focusRequest?.index,
-		focusRequest?.attempt,
-	]);
-	const activeIndex = count === 0 ? undefined : Math.min(selectedIndex, count - 1);
+	const {
+		activeIndex,
+		searchOptions,
+		selectIndexFn,
+		addFn,
+		duplicateFn,
+		removeFn,
+		appendOptions,
+	} = useEditorCollectionSelectorController({
+		count,
+		itemLabelFn,
+		itemMetaFn,
+		itemSearchTermsFn,
+		itemRelatedSearchTermsFn,
+		initialSelectedIndex,
+		onAddFn,
+		addOptions,
+		onDuplicateFn,
+		onRemoveFn,
+		removeDisabled,
+		focusRequest,
+	});
 	const navigation = (
 		<>
 			{navigationHeader}
@@ -85,34 +80,7 @@ export const EditorCollectionSelector = ({
 						label={label}
 						labelVisible={false}
 						optionContentLayout={itemMetaFn === undefined ? "stacked" : "inline"}
-						options={Array.from(
-							{
-								length: count,
-							},
-							(_, index) => {
-								const optionLabel = itemLabelFn(index);
-								const optionMeta = itemMetaFn?.(index);
-								return {
-									id: String(index),
-									relatedTerms: itemRelatedSearchTermsFn?.(index),
-									label: optionLabel,
-									...(optionMeta === undefined
-										? {}
-										: {
-												meta: optionMeta,
-											}),
-									terms: [
-										optionLabel,
-										...(optionMeta === undefined
-											? []
-											: [
-													optionMeta,
-												]),
-										...(itemSearchTermsFn?.(index) ?? []),
-									],
-								};
-							},
-						)}
+						options={searchOptions}
 						renderOptionContentFn={
 							renderItemContentFn === undefined
 								? undefined
@@ -134,20 +102,14 @@ export const EditorCollectionSelector = ({
 					/>
 				</div>
 				<div className="flex shrink-0 items-center">
-					{addOptions !== undefined ? (
+					{appendOptions !== undefined ? (
 						<ActionMenu
-							options={addOptions.map((option) => ({
-								...option,
-								onSelectFn: () => {
-									option.onSelectFn();
-									selectIndexFn(count);
-								},
-							}))}
+							options={appendOptions}
 							renderTriggerFn={(props) => (
 								<EditorIconButton
 									data-action="open collection add options"
 									{...props}
-									disabled={addOptions.every((option) => option.disabled)}
+									disabled={appendOptions.every((option) => option.disabled)}
 									data-ui="EditorCollectionAdd"
 								>
 									<Plus className="size-5" />
@@ -155,14 +117,11 @@ export const EditorCollectionSelector = ({
 							)}
 						/>
 					) : null}
-					{addOptions === undefined && onAddFn !== undefined ? (
+					{appendOptions === undefined && onAddFn !== undefined ? (
 						<EditorIconButton
 							data-action="add collection entry"
 							data-ui="EditorCollectionAdd"
-							onClick={() => {
-								onAddFn();
-								selectIndexFn(count);
-							}}
+							onClick={addFn}
 						>
 							<Plus className="size-5" />
 						</EditorIconButton>
@@ -172,11 +131,7 @@ export const EditorCollectionSelector = ({
 							data-action="duplicate collection entry"
 							data-ui="EditorCollectionDuplicate"
 							disabled={activeIndex === undefined}
-							onClick={() => {
-								if (activeIndex === undefined) return;
-								onDuplicateFn(activeIndex);
-								selectIndexFn(activeIndex + 1);
-							}}
+							onClick={duplicateFn}
 						>
 							<CopyPlus className="size-4" />
 						</EditorIconButton>
@@ -186,11 +141,7 @@ export const EditorCollectionSelector = ({
 							data-action="remove collection entry"
 							data-ui="EditorCollectionRemove"
 							disabled={removeDisabled || activeIndex === undefined}
-							onClick={() => {
-								if (removeDisabled || activeIndex === undefined) return;
-								onRemoveFn(activeIndex);
-								selectIndexFn(Math.max(0, activeIndex - 1));
-							}}
+							onClick={removeFn}
 						>
 							<Trash2 className="size-4" />
 						</EditorIconButton>

@@ -11,6 +11,7 @@ import { useStore } from "@tanstack/react-form";
 
 import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
+import type { useEditorCollectionSelectorController } from "~/editor-control/ui/useEditorCollectionSelectorController";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { MergeField } from "~/item-authoring/ui/MergeField";
@@ -30,7 +31,7 @@ const MergeFields = ({
 }: {
 	readonly currentItemUid: string;
 	readonly initialSelectedIndex: number;
-	readonly invalidMergeFocus?: EditorCollectionSelector.FocusRequest;
+	readonly invalidMergeFocus?: useEditorCollectionSelectorController.FocusRequest;
 	readonly onChangeFn: (value: ProductionDraft.Merge[] | undefined) => void;
 	readonly sourceUnitsEnabled: boolean;
 	readonly targetItems: GameConfig["itemById"];
