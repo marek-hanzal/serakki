@@ -1,8 +1,5 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useLocation } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
+import { useItemNotFoundDiagnostic } from "~/item-authoring/ui/useItemNotFoundDiagnostic";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
@@ -16,32 +13,10 @@ export const NotFound = ({ uid }: { readonly uid: string }) => {
 
 	const project = useEditorProject();
 	const translator = useTranslator();
-	const pathname = useLocation({
-		select: (location) => location.pathname,
-	});
-	useEffect(() => {
-		RendererRuntime.runSync(
-			writeDiagnosticRecordFx({
-				level: "warning",
-				category: [
-					"editor",
-					"item-save",
-				],
-				event: "item-detail-not-found",
-				data: {
-					projectId: project.projectId,
-					itemUid: uid,
-					visibleRevision: project.revision,
-					itemCount: project.config.itemById.size,
-					pathname,
-				},
-			}),
-		);
-	}, [
-		pathname,
+	useItemNotFoundDiagnostic({
 		project,
 		uid,
-	]);
+	});
 	return (
 		<EditorSectionPage
 			header={

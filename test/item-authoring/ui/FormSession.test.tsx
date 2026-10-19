@@ -42,6 +42,7 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 	return {
 		...original,
 		useLocation: () => "/desktop/studio/editor-test/editor/items/item/detail/identity",
+		useMatches: () => "/desktop/studio/editor-test/editor/items/item/detail/identity",
 		useNavigate: () => state.navigate,
 		useRouter: () => sectionRouter,
 	};
