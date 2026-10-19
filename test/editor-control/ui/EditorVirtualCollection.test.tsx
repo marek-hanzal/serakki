@@ -11,7 +11,9 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 let root: ReturnType<typeof createRoot>;
 let container: HTMLDivElement;
 let width = 600;
+let contentOffset = 0;
 const resizeCallbacks = new Set<() => void>();
+const resizeTargets = new Map<() => void, ReadonlySet<Element>>();
 const items = Array.from(
 	{
 		length: 1000,
@@ -52,7 +54,9 @@ const renderFn = async (values = items, minColumnWidthRem?: number) => {
 
 beforeEach(() => {
 	width = 600;
+	contentOffset = 0;
 	resizeCallbacks.clear();
+	resizeTargets.clear();
 	vi.stubGlobal(
 		"ResizeObserver",
 		class implements ResizeObserver {
@@ -60,16 +64,23 @@ beforeEach(() => {
 			private readonly elements = new Set<Element>();
 			constructor(callback: ResizeObserverCallback) {
 				this.callback = callback;
-				resizeCallbacks.add(this.notify);
 			}
 			observe(element: Element) {
 				this.elements.add(element);
+				resizeCallbacks.add(this.notify);
+				resizeTargets.set(this.notify, this.elements);
 			}
 			unobserve(element: Element) {
 				this.elements.delete(element);
+				if (this.elements.size === 0) {
+					resizeCallbacks.delete(this.notify);
+					resizeTargets.delete(this.notify);
+				}
 			}
 			disconnect() {
+				this.elements.clear();
 				resizeCallbacks.delete(this.notify);
+				resizeTargets.delete(this.notify);
 			}
 			notify = () =>
 				this.callback(
@@ -119,7 +130,11 @@ beforeEach(() => {
 			x: 0,
 			y: 0,
 			left: 0,
-			top: this === scroll ? 0 : -(scroll?.scrollTop ?? 0),
+			top:
+				this === scroll
+					? 0
+					: (this.dataset.ui === "EditorVirtualCollection" ? contentOffset : 0) -
+						(scroll?.scrollTop ?? 0),
 			width,
 			height: 100,
 			right: width,
@@ -155,6 +170,30 @@ describe("EditorVirtualCollection", () => {
 			"/item-100",
 		);
 		expect(container.querySelectorAll("[data-item]").length).toBeLessThan(20);
+	});
+
+	it("remeasures a content offset without a viewport resize and disconnects on unmount", async () => {
+		await renderFn();
+		const scroll = container.querySelector<HTMLElement>('[data-ui="EditorSectionPage"]')!;
+		const content = container.querySelector<HTMLElement>(
+			'[data-ui="EditorSectionPageContent"]',
+		)!;
+		await act(async () => {
+			scroll.scrollTop = 10_800;
+			scroll.dispatchEvent(new Event("scroll"));
+		});
+		expect(container.querySelector('[data-item="item-100"]')).not.toBeNull();
+		await act(async () => {
+			contentOffset = 10_800;
+			for (const [notifyFn, targets] of resizeTargets) {
+				if (targets.has(content)) notifyFn();
+			}
+		});
+		expect(container.querySelector('[data-item="item-0"]')).not.toBeNull();
+		expect(container.querySelector('[data-item="item-100"]')).toBeNull();
+		await act(async () => root.render(null));
+		expect(resizeCallbacks.size).toBe(0);
+		expect(resizeTargets.size).toBe(0);
 	});
 
 	it("repartitions gallery rows on resize and applies filtered identity immediately", async () => {
