@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Sparkle } from "lucide-react";
 import { Link, useHydrated, useLocation } from "@tanstack/react-router";
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 
@@ -21,7 +21,7 @@ export function SiteHeader() {
 				to="/"
 			>
 				Serakki
-				<span className="mt-0.5 self-start text-[18px] leading-6 text-accent">✦</span>
+				<Sparkle className="mt-0.5 size-[18px] shrink-0 self-start fill-current text-accent" />
 			</Link>
 			<nav className="flex h-7 items-center self-center gap-6 text-[14px] leading-7 font-semibold whitespace-nowrap max-[1280px]:gap-3 max-[1280px]:text-[12px]">
 				<Link

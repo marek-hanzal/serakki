@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createFixtureFx } from "./RegistrationServerFns.test/fixture";
 
 describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account completion", () => {
-	it("records the first verified Welcome time without a registration cookie and keeps revisits read-only, including revoked roles", async () => {
+	it("settles the first verified account without follow-up mail and keeps revisits read-only, including revoked roles", async () => {
 		await Effect.runPromise(
 			Effect.scoped(
 				Effect.gen(function* () {
@@ -32,6 +32,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account complet
 					expect((yield* Effect.promise(() => completeRegistrationFn())).status).toBe(
 						200,
 					);
+					expect(mailFn).not.toHaveBeenCalled();
 					const terms = yield* Effect.promise(() =>
 						database.selectFrom("user_terms").selectAll().execute(),
 					);
@@ -46,7 +47,6 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Welcome account complet
 						]),
 					);
 					stripeFn.mockClear();
-					mailFn.mockClear();
 					// Even conflict-ignored inserts must not be attempted on a completed revisit.
 					yield* Effect.promise(() =>
 						pool.query(

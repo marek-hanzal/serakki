@@ -7,13 +7,12 @@ export const createAccountMailDocumentFn = ({
 	preview,
 	title,
 	emphasis,
-	variant,
 	content,
 }: createAccountMailDocumentFn.Props): string => {
 	const background = `{{ if (it.artworkCssUrl) { }}background-image: linear-gradient(90deg, #1c1223 0%, rgba(28,18,35,0.92) 30%, rgba(28,18,35,0.25) 65%, rgba(28,18,35,0.05) 100%), url('{{~ it.artworkCssUrl }}');
 				background-repeat: no-repeat;
-				background-position: ${variant === "auth" ? "center, calc(50% + 210px) 12px" : "center, calc(50% + 235px) 32px"};
-				background-size: ${variant === "auth" ? "100% 100%, 660px 660px" : "100% 100%, 720px 720px"};{{ } }}`;
+				background-position: center, calc(50% + 210px) 12px;
+				background-size: 100% 100%, 660px 660px;{{ } }}`;
 
 	return `<mjml lang="en">
 		<mj-head>
@@ -22,8 +21,6 @@ export const createAccountMailDocumentFn = ({
 			<mj-attributes>
 				<mj-all font-family="Avenir Next, Avenir, Segoe UI, Arial, sans-serif" />
 				<mj-text padding="0" font-size="16px" line-height="26px" color="#28192e" />
-				<mj-button padding="0" inner-padding="16px 24px" border-radius="8px" background-color="#f39ecc" color="#28192e" font-size="16px" line-height="22px" font-weight="700" />
-				<mj-divider padding="24px 0" border-color="#d0c7cc" border-width="1px" />
 			</mj-attributes>
 			<mj-style>
 				body { margin: 0; }
@@ -68,7 +65,6 @@ export namespace createAccountMailDocumentFn {
 		readonly preview: string;
 		readonly title: string;
 		readonly emphasis: string;
-		readonly variant: "auth" | "welcome";
 		/** Trusted, owner-authored MJML whose dynamic values are already escaped. */
 		readonly content: string;
 	}

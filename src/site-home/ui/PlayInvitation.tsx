@@ -9,6 +9,7 @@ import { buildingVariants, companionVariants, cropVariants } from "~/site-home/c
 import { SceneEdges } from "~/site-home/ui/SceneEdges";
 import { HomeStory } from "~/site-home/ui/HomeStory";
 import { useRef } from "react";
+import { Sparkle } from "lucide-react";
 
 export function PlayInvitation() {
 	const cropSeenRef = useRef<HTMLDivElement>(null);
@@ -58,9 +59,23 @@ export function PlayInvitation() {
 					fill="none"
 				>
 					<g className="stroke-accent-paper opacity-[0.6]">
-						<path d="M23 8L28 22L42 27L28 32L23 47L18 32L4 27L18 22Z" />
+						<Sparkle
+							className="text-accent-paper"
+							x={0}
+							y={4}
+							width={46}
+							height={46}
+							strokeWidth={1}
+						/>
 						<path d="M522 -64L533 -49M552 -76L551 -55M576 -63L564 -49" />
-						<path d="M592 324L596 334L607 338L596 342L592 354L588 342L577 338L588 334Z" />
+						<Sparkle
+							className="text-accent-paper"
+							x={574}
+							y={320}
+							width={36}
+							height={36}
+							strokeWidth={1.3}
+						/>
 						<path d="M567 368L562 379M611 366L620 374" />
 						<circle
 							cx="557"

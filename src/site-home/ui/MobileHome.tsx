@@ -18,7 +18,7 @@ import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtwork
 import { companionVariants, heroVariants } from "~/site-home/config/homeArtwork";
 import { useRef } from "react";
 import { match } from "ts-pattern";
-import { Cog } from "lucide-react";
+import { Cog, Sparkle } from "lucide-react";
 
 const mobileCatSource = readWebsiteImageSourceFn("world-british-shorthair");
 const mobileShornCatSource = readWebsiteImageSourceFn("world-british-shorthair-shorn");
@@ -59,10 +59,7 @@ function MobileHomeContent() {
 			data-ui="MobileHome"
 		>
 			<MobileHero />
-			<OnlineInvitation
-				fullGameHref="#mobile-serakki"
-				playHref="#mobile-game"
-			/>
+			<OnlineInvitation />
 			<MobileCuriosity />
 			<MobileDiscoveryChain />
 			<MobileExperience />
@@ -183,8 +180,10 @@ function MobileHero() {
 					/>
 				</div>
 				<h2 className="leading-[1.08] text-[clamp(34px,_9.5vw,_48px)] m-0">
-					Your first world
-					<em className="block text-accent-paper">is on me.</em>
+					{homeProductFacts.account.heading.lead}
+					<em className="block text-accent-paper">
+						{homeProductFacts.account.heading.emphasis}
+					</em>
 				</h2>
 				<div className="grid grid-cols-[minmax(0,_1fr)_94px] items-center gap-[12px] mt-[24px] mx-0 mb-[24px]">
 					<p className="text-[15px] text-muted-paper m-0 leading-[1.65]">
@@ -223,13 +222,21 @@ function MobileHero() {
 							fill="var(--color-accent)"
 							opacity="0.22"
 						/>
-						<path
-							d="M55 26L61 40L75 46L61 52L55 66L49 52L35 46L49 40Z"
+						<Sparkle
+							x={31}
+							y={22}
+							width={48}
+							height={48}
 							fill="var(--color-portal-glow)"
+							stroke="none"
 						/>
-						<path
-							d="M104 0L108 10L118 14L108 18L104 28L100 18L90 14L100 10Z"
+						<Sparkle
+							x={87}
+							y={-3}
+							width={34}
+							height={34}
 							fill="var(--color-accent-paper)"
+							stroke="none"
 						/>
 					</svg>
 				</div>

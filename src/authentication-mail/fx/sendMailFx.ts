@@ -4,7 +4,7 @@ import { readRetryAfterFn } from "~/backend-connection/fn/readRetryAfterFn";
 import { MailError } from "../error/MailError";
 import type { MailContent } from "../type/MailContent";
 
-/** One direct provider boundary serves Auth and welcome; callers own admission, keys and delivery state. */
+/** Direct Auth provider boundary; the caller owns admission, keys and delivery state. */
 export const sendMailFx = Effect.fn("sendMailFx")(
 	(options: {
 		readonly apiKey: string | undefined;
@@ -50,15 +50,7 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 						}),
 					});
 					if (!response.ok) {
-						// Resend also uses 409 for changed payloads; only the in-flight-key variant is transient.
-						const concurrent =
-							response.status === 409 &&
-							z
-								.object({
-									name: z.literal("concurrent_idempotent_requests"),
-								})
-								.safeParse(await response.json().catch(() => undefined)).success;
-						if (response.status !== 409) await response.body?.cancel();
+						await response.body?.cancel();
 						throw new MailError({
 							reason: "unavailable",
 							status: response.status,
@@ -66,8 +58,6 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 								response.headers.get("Retry-After"),
 								clock.currentTimeMillisUnsafe(),
 							),
-							retryable:
-								concurrent || response.status === 429 || response.status >= 500,
 						});
 					}
 					z.object({
@@ -79,7 +69,6 @@ export const sendMailFx = Effect.fn("sendMailFx")(
 						? cause
 						: new MailError({
 								reason: "unavailable",
-								retryable: true,
 							}),
 			});
 		}),

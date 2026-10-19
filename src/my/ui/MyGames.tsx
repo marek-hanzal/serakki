@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkle, Sparkles } from "lucide-react";
 import { PrimaryButtonLink } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
 
@@ -30,12 +30,8 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 							>
 								<div className="pointer-events-none absolute top-6 -z-1 size-64 rounded-full bg-accent/8 blur-3xl" />
 								<div className="relative flex h-64 w-full flex-col items-center justify-center">
-									<span className="absolute top-4 left-9 -rotate-12 text-3xl text-accent/65">
-										✧
-									</span>
-									<span className="absolute right-7 bottom-8 rotate-12 text-xl text-accent/45">
-										✦
-									</span>
+									<Sparkle className="absolute top-4 left-9 size-7.5 -rotate-12 text-accent/65" />
+									<Sparkle className="absolute right-7 bottom-8 size-5 rotate-12 fill-current text-accent/45" />
 									<p className="mb-2 text-xl font-bold tracking-[-0.06em]">
 										Serakki
 									</p>
@@ -59,7 +55,7 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 									{hasMini ? "My Games" : "Make it yours"}
 									<ArrowRight className="size-6 shrink-0" />
 								</PrimaryButtonLink>
-								<p className="mt-5 text-sm text-subtle">This one is on me</p>
+								<p className="mt-5 text-sm text-subtle">Your welcome gift</p>
 							</section>
 							<section
 								className="relative flex flex-col items-center px-12 text-center"
@@ -71,9 +67,7 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 										className="absolute top-5 right-10 size-7 -rotate-12 text-accent"
 										strokeWidth={1.5}
 									/>
-									<span className="absolute bottom-8 left-10 text-xl text-muted/60">
-										✧
-									</span>
+									<Sparkle className="absolute bottom-8 left-10 size-5 text-muted/60" />
 									<h2 className="text-[72px] leading-none font-bold tracking-[-0.07em]">
 										Serakki<span className="text-accent">.</span>
 									</h2>

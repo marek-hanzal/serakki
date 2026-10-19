@@ -32,10 +32,7 @@ function DesktopHomeContent() {
 		>
 			<PageArtwork />
 			<DesktopHero />
-			<OnlineInvitation
-				fullGameHref="#serakki"
-				playHref="#game"
-			/>
+			<OnlineInvitation />
 			<PlayInvitation />
 			<WorldDiscoveries />
 			<SerakkiExperience />

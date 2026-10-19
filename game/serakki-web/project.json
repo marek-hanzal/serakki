@@ -1,6 +1,6 @@
 {
 	"serakki": "0.5.2-dev.2",
-	"revision": 1791216058530,
+	"revision": 1792417616728,
 	"version": {
 		"major": 1,
 		"minor": 0
@@ -4587,6 +4587,11 @@
 			"uid": "rqnaxq061p1er16aa7e8hpgx",
 			"type": "music",
 			"title": "Open Vowels"
+		},
+		{
+			"uid": "f9rqzmuatuej5rs8px6vyjyt",
+			"type": "image",
+			"title": "social-preview"
 		}
 	],
 	"notes": {}

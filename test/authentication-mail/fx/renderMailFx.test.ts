@@ -3,7 +3,6 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { compileMailFx } from "~/authentication-mail-build/fx/compileMailFx";
 import { renderAuthMailFx } from "~/authentication-mail/fx/renderAuthMailFx";
-import { renderWelcomeMailFx } from "~/authentication-mail/fx/renderWelcomeMailFx";
 
 it("escapes account values without interpreting templates or fetching code contents", async () => {
 	const fetchFn = vi.fn<typeof fetch>();
@@ -23,25 +22,6 @@ it("escapes account values without interpreting templates or fetching code conte
 	expect(document.querySelector("img, script, [onerror]")).toBeNull();
 	expect(content.text).toContain("012345");
 	expect(fetchFn).not.toHaveBeenCalled();
-});
-
-it("escapes welcome values and keeps product destinations intact when rendering without artwork", async () => {
-	const name = 'Serakki <img src="x" onerror="alert(1)"> & friends';
-	const content = await Effect.runPromise(
-		renderWelcomeMailFx({
-			name,
-			email: "player@example.test",
-			origin: "https://dev.serakki.test",
-		}),
-	);
-	const document = new DOMParser().parseFromString(content.html, "text/html");
-	expect(document.body.textContent).toContain(name);
-	expect(document.querySelector("img, script, [onerror]")).toBeNull();
-	expect(document.querySelector("a")?.getAttribute("href")).toBe(
-		"https://dev.serakki.test/my/serapacks",
-	);
-	expect(content.text).toContain(name);
-	expect(content.text).toContain("https://dev.serakki.test/my/serapacks");
 });
 
 it("keeps account values and optional artwork separate when reusing a compiled template", async () => {

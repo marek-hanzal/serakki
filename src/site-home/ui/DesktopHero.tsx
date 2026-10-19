@@ -38,9 +38,11 @@ export function DesktopHero() {
 				<div className="grid grid-cols-[minmax(0,1fr)_360px] items-center gap-12">
 					<div>
 						<h2 className="text-[48px] leading-[1.05] m-0">
-							Your first world
+							{homeProductFacts.account.heading.lead}
 							<br />
-							<em className="text-accent-paper">is on me.</em>
+							<em className="text-accent-paper">
+								{homeProductFacts.account.heading.emphasis}
+							</em>
 						</h2>
 						<p className="text-[17px] leading-[1.65] text-muted-paper mt-5 mb-0 max-w-[580px]">
 							{homeProductFacts.account.invitation}

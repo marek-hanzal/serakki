@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, MousePointer2, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, MousePointer2, Sparkle, Sparkles } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Effect } from "effect";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
@@ -86,7 +86,7 @@ export function MyMiniClaim({
 							>
 								Claim Mini <ArrowRight className="size-6 shrink-0" />
 							</PrimaryButton>
-							<p className="mt-5 text-sm text-subtle">This one is on me</p>
+							<p className="mt-5 text-sm text-subtle">Your welcome gift</p>
 						</div>
 						<div className="relative isolate flex h-80 flex-col items-center justify-center">
 							<div className="pointer-events-none absolute inset-0 -z-1 rounded-full bg-accent/10 blur-3xl" />
@@ -98,9 +98,7 @@ export function MyMiniClaim({
 							<p className="-rotate-6 text-[120px] leading-none font-bold italic tracking-[-0.07em] text-accent">
 								Mini.
 							</p>
-							<span className="absolute bottom-8 left-5 text-3xl text-accent/60">
-								✧
-							</span>
+							<Sparkle className="absolute bottom-8 left-5 size-7.5 text-accent/60" />
 						</div>
 						<div className="col-start-1 h-44">
 							{claim?.origin === "hero" ? (

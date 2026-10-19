@@ -65,6 +65,7 @@ export const WebsiteImagesSchema = z.record(
 		"world-workshop-portal",
 		"hero",
 		"marek",
+		"social-preview",
 	]),
 	IdSchema,
 );

@@ -48,7 +48,7 @@ export const createFixtureFx = Effect.gen(function* () {
 	);
 	const mailFn = vi.fn<typeof fetch>(async () =>
 		Response.json({
-			id: "resend-welcome",
+			id: "resend-mail",
 		}),
 	);
 	vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: RequestInit) => {

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Sparkle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
@@ -14,7 +14,7 @@ export function SiteFooter() {
 				to="/"
 			>
 				Serakki
-				<span className="ml-[7px] inline-block align-top text-[18px] text-accent">✦</span>
+				<Sparkle className="ml-[7px] inline-block size-[18px] fill-current align-top text-accent" />
 			</Link>
 			<Link to="/register">Create an account</Link>
 			<Link to="/login">Sign in</Link>
@@ -41,7 +41,8 @@ export function SiteFooter() {
 					className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-accent hover:text-accent-hover"
 					href={siteIdentity.madeIn.href}
 				>
-					<span>✦</span> {siteIdentity.madeIn.label}{" "}
+					<Sparkle className="size-3.5 shrink-0 fill-current" />{" "}
+					{siteIdentity.madeIn.label}{" "}
 					<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
 				</a>
 			</div>

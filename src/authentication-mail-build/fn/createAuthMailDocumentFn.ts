@@ -8,7 +8,6 @@ export const createAuthMailDocumentFn = (): string =>
 		title: "Your next",
 		emphasis: "what if?",
 		preview: `Your Serakki code. It expires in ${EmailOtp.expires / 60} minutes.`,
-		variant: "auth",
 		content: `
 		<mj-text padding="0 0 24px">Enter this code on the Serakki page where you requested it. You can read this email on any device.</mj-text>
 		<mj-text align="center" font-size="40px" font-weight="700" letter-spacing="8px" padding="12px 0 28px">{{=it.otp}}</mj-text>

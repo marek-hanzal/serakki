@@ -6,17 +6,15 @@ import type { HostedAuth } from "~/authentication/type/HostedAuth";
 import { RegistrationCompletionError } from "../error/RegistrationCompletionError";
 import type { StripeCustomer } from "~/stripe/service/StripeCustomer";
 import { ensureStripeCustomerFx } from "~/stripe/fx/ensureStripeCustomerFx";
-import type { WelcomeMail } from "~/authentication-mail/service/WelcomeMail";
 
 /** Only the current verified caller settles Terms and its fixed default role in one database transaction. */
 export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistrationFx")(function* ({
 	database,
 	session,
 	customer,
-	welcome,
 }: completeHostedRegistrationFx.Props) {
 	const { user, cookies } = session;
-	const completed = yield* Effect.gen(function* () {
+	yield* Effect.gen(function* () {
 		const existing = yield* Effect.tryPromise(() =>
 			database
 				.selectFrom("user_terms")
@@ -25,8 +23,8 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 				.where("user_terms.user", "=", user.id)
 				.executeTakeFirst(),
 		);
-		// A revisit must not restore a revoked role or repeat welcome delivery.
-		if (existing !== undefined) return true;
+		// A completed revisit must not restore a revoked role or repeat account setup.
+		if (existing !== undefined) return;
 		const now = yield* Clock.currentTimeMillis;
 		yield* withDatabaseTransactionFx({
 			database,
@@ -60,7 +58,6 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 			customer,
 			user,
 		});
-		return false;
 	}).pipe(
 		Effect.mapError(
 			(cause) =>
@@ -70,15 +67,6 @@ export const completeHostedRegistrationFx = Effect.fn("completeHostedRegistratio
 				}),
 		),
 	);
-	// Welcome is best effort after account settlement; mail outages must not undo a usable account.
-	if (!completed)
-		yield* welcome
-			.sendFx(user)
-			.pipe(
-				Effect.catchTag("MailError", () =>
-					Effect.logWarning("Registration welcome mail unavailable."),
-				),
-			);
 	return {
 		user,
 		cookies,
@@ -90,6 +78,5 @@ export namespace completeHostedRegistrationFx {
 		readonly database: Kysely<Database>;
 		readonly session: HostedAuth.Session;
 		readonly customer: StripeCustomer;
-		readonly welcome: WelcomeMail;
 	}
 }

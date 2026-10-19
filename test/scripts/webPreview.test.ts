@@ -36,12 +36,12 @@ afterEach(async () => {
 		force: true,
 	});
 });
-const runFn = (env: NodeJS.ProcessEnv = {}) => {
+const runFn = (env: NodeJS.ProcessEnv = {}, command: "preview-web" | "dev-web" = "preview-web") => {
 	const child = execFileFn(
 		"bash",
 		[
 			"Argcfile.sh",
-			"preview-web",
+			command,
 		],
 		{
 			cwd: root,
@@ -68,6 +68,7 @@ const callsFn = async () =>
 const runtimeCredentialNames = [
 	"DATABASE_URL",
 	"SERAKKI_AUTH_SECRET",
+	"SERAKKI_AUTH_MAIL_KEY",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
 	"SERAKKI_CATALOG_PUBLICATION_STORAGE",
@@ -82,7 +83,6 @@ const providerCredentialNames = [
 	"BUNNYNET_API_KEY",
 	"NEON_API_KEY",
 	"RESEND_API_KEY",
-	"SERAKKI_AUTH_MAIL_KEY",
 	"AWS_ACCESS_KEY_ID",
 	"AWS_SECRET_ACCESS_KEY",
 	"STRIPE_SECRET_KEY",
@@ -159,6 +159,7 @@ it("runs the prepared application without building or migrating and confines cre
 		secretAccessKey: "fixture-user-data-secret",
 	});
 	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
+	expect(listener.env.SERAKKI_AUTH_MAIL_KEY).toBe("synthetic-mail-key");
 	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
 	expect(listener.env.STRIPE_PUBLIC_KEY).toBe("pk_test_fixture");
 	expect(listener.env.SERAKKI_STRIPE_OFFERS).toBe("fixture-checkout-offers");
@@ -196,7 +197,7 @@ it("runs the prepared application without building or migrating and confines cre
 		"--",
 		"bash",
 		"-c",
-		"_web_preview_run",
+		"_web_local_run",
 	]);
 	for (const call of portless) {
 		for (const name of credentialNames) expect(call.env[name]).toBeUndefined();
@@ -223,6 +224,63 @@ it("runs the prepared application without building or migrating and confines cre
 				call.args.includes("stop"),
 		),
 	).toBe(false);
+});
+
+it("serves current source without an application build and keeps runtime credentials out of asset preparation and the proxy", async () => {
+	await rm(join(root, ".out/web-build"), {
+		recursive: true,
+		force: true,
+	});
+	await runFn(
+		Object.fromEntries(
+			credentialNames.map((name) => [
+				name,
+				`inherited-${name}`,
+			]),
+		),
+		"dev-web",
+	);
+	const calls = await callsFn();
+	const preparation = calls.find((call) => call.args.includes("src/site-build/main.ts"));
+	const listener = calls.find((call) => call.args[0] === "vite");
+	expect(preparation).toBeDefined();
+	if (listener === undefined) throw new Error("Missing source development server.");
+	expect(listener.args).toEqual([
+		"vite",
+		"--host",
+		"127.0.0.1",
+		"--port",
+		"4567",
+		"--strictPort",
+	]);
+	expect(listener.env.DATABASE_URL).toBe(
+		"postgresql://fixture:database-secret@dev.example.test/app",
+	);
+	expect(listener.env.SERAKKI_AUTH_SECRET).toBe("fixture-session-secret");
+	expect(listener.env.SERAKKI_AUTH_MAIL_KEY).toBe("synthetic-mail-key");
+	expect(listener.env.STRIPE_API_KEY).toBe("fixture-runtime-stripe-key");
+	expect(listener.env.SERAKKI_HOST).toBe("cloud");
+	expect(listener.env.SERAKKI_APP_ORIGIN).toBe("https://serakki.localhost:1355");
+	for (const call of [
+		preparation,
+		...calls.filter((call) => call.args[0] === "portless"),
+	]) {
+		for (const name of credentialNames) expect(call?.env[name]).toBeUndefined();
+	}
+	for (const name of providerCredentialNames) expect(listener.env[name]).toBeUndefined();
+	expect(
+		calls.some((call) =>
+			call.args.some((arg) =>
+				[
+					"srvx",
+					"src/application-build/script/build.ts",
+					"migration",
+					"apply",
+				].includes(arg),
+			),
+		),
+	).toBe(false);
+	await expect(readFile(join(root, ".out/web-build/server/index.mjs"))).rejects.toThrow();
 });
 
 it("refuses a missing dev secret file even when production credentials exist", async () => {

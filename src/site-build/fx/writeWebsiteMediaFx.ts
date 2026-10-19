@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { Effect } from "effect";
 
 import { AuthMailArtwork } from "~/authentication-mail/constant/AuthMailArtwork";
-import { WelcomeMailArtwork } from "~/authentication-mail/constant/WelcomeMailArtwork";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
@@ -50,13 +49,23 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		catch: (cause) => cause,
 	});
 	const processing = yield* ImageProcessing;
-	for (const mail of [
-		AuthMailArtwork,
-		WelcomeMailArtwork,
-	]) {
-		const artwork = resources.get(images[mail.role]);
+	for (const media of [
+		{
+			role: AuthMailArtwork.role,
+			path: AuthMailArtwork.path,
+			width: AuthMailArtwork.pixels,
+			height: AuthMailArtwork.pixels,
+		},
+		{
+			role: "social-preview",
+			path: siteIdentity.socialImagePath,
+			width: siteIdentity.socialImageWidth,
+			height: siteIdentity.socialImageHeight,
+		},
+	] as const) {
+		const artwork = resources.get(images[media.role]);
 		if (artwork === undefined)
-			return yield* Effect.fail(new Error(`Website requires its ${mail.role} mail artwork.`));
+			return yield* Effect.fail(new Error(`Website requires its ${media.role} image.`));
 		const source = yield* Effect.tryPromise({
 			try: () => readFile(artwork.path),
 			catch: (cause) => cause,
@@ -65,12 +74,12 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 			bytes: source,
 			format: "avif",
 			output: "png",
-			width: mail.pixels,
-			height: mail.pixels,
+			width: media.width,
+			height: media.height,
 			fit: "cover",
 		});
 		yield* Effect.tryPromise({
-			try: () => writeFile(join(publicRoot, mail.path.slice(1)), image.bytes),
+			try: () => writeFile(join(publicRoot, media.path.slice(1)), image.bytes),
 			catch: (cause) => cause,
 		});
 	}

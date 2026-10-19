@@ -2,8 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://serakki.dev/</loc>
-    <lastmod>2026-10-17</lastmod>
-    <image:image><image:loc>https://cdn.serakki.dev/media/serakki-board-social.png</image:loc></image:image>
+    <lastmod>2026-10-19</lastmod>
+    <image:image><image:loc>https://cdn.serakki.dev/media/serakki-social.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://serakki.dev/register</loc>

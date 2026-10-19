@@ -702,17 +702,28 @@ build-web() (
 	tsx src/application-build/script/build.ts start "$mode"
 )
 
+# @cmd Serve current web source with HMR against cloud dev over local HTTPS
+dev-web() (
+	_infra_no_arguments dev-web "$@" || return $?
+	_web_local_start dev
+)
+
 # @cmd Run the prepared local HTTPS application against cloud dev
 preview-web() (
-	_infra_no_arguments preview-web "$@"
-	if [[ "$(uname -s)" != Darwin ]]; then echo 'preview-web supports macOS only.' >&2; return 1; fi
-	local environment=dev _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id file
+	_infra_no_arguments preview-web "$@" || return $?
+	local file
 	for file in .out/web-build/server/index.mjs .out/web-build/client/index.html .out/web-build/client/_shell.html; do
 		if [[ ! -f "$file" ]]; then
 			echo "Missing prepared web application: $file. Run argc build-web first." >&2
 			return 1
 		fi
 	done
+	_web_local_start preview
+)
+
+_web_local_start() (
+	if [[ "$(uname -s)" != Darwin ]]; then echo 'Local HTTPS web commands support macOS only.' >&2; return 1; fi
+	local server="$1" environment=dev _infra_dir _infra_bucket _infra_region _infra_key _infra_zone_id
 	unset DATABASE_URL S3_ENDPOINT S3_REGION S3_BUCKET S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY SERAKKI_AUTH_SECRET SERAKKI_PREMIUM_KEY SERAKKI_CATALOG_STORAGE SERAKKI_CATALOG_PUBLICATION_STORAGE BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY
 	unset SERAKKI_USER_DATA_KEY SERAKKI_USER_DATA_STORAGE SERAKKI_AUTH_MAIL_KEY
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS
@@ -720,6 +731,10 @@ preview-web() (
 	_infra_provider_config "$_infra_dir/.terraform/providers" || return $?
 	_infra_require_secrets
 	_infra_require_backend
+	if [[ "$server" == dev ]]; then
+		_web_local_environment
+		prepare_website
+	fi
 	portless --version >/dev/null
 	# The shared proxy never receives runtime credentials; only its application child reads dev state.
 	portless proxy start --https --port 1355
@@ -727,12 +742,13 @@ preview-web() (
 		echo 'Portless is already running with different HTTPS/domain settings. Stop that proxy before starting Serakki preview.' >&2
 		return 1
 	fi
-	export -f _web_preview_run _web_preview_app _web_local_environment
+	export SERAKKI_WEB_SERVER="$server"
+	export -f _web_local_run _web_local_app _web_local_environment
 	# Portless owns the port, child lifetime and route cleanup; SOPS runs only in that child.
-	exec portless --name serakki -- bash -c _web_preview_run
+	exec portless --name serakki -- bash -c _web_local_run
 )
 
-_web_preview_run() {
+_web_local_run() {
 	set -euo pipefail
 	set +x
 	# Chrome resolves .localhost itself; Safari and Node use the macOS resolver.
@@ -752,10 +768,10 @@ on run arguments
 end run
 APPLESCRIPT
 	fi
-	exec sops exec-env --same-process infra/secrets.dev.enc.json 'exec bash -c _web_preview_app'
+	exec sops exec-env --same-process infra/secrets.dev.enc.json 'exec bash -c _web_local_app'
 }
 
-_web_preview_app() {
+_web_local_app() {
 	set -euo pipefail
 	set +x
 	unset STRIPE_SECRET_KEY STRIPE_PUBLIC_KEY STRIPE_API_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public SERAKKI_STRIPE_OFFERS
@@ -778,6 +794,10 @@ _web_preview_app() {
 	done
 	unset runtime value BUNNYNET_API_KEY NEON_API_KEY RESEND_API_KEY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 	unset STRIPE_SECRET_KEY STRIPE_ACCOUNT TF_VAR_stripe TF_VAR_stripe_public
+	if [[ "$SERAKKI_WEB_SERVER" == dev ]]; then
+		printf '\nSerakki dev (HMR, cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
+		exec vite --host 127.0.0.1 --port "$PORT" --strictPort
+	fi
 	printf '\nSerakki preview (cloud dev): https://serakki.localhost:1355\nCtrl+C stops this server and removes its route.\n'
 	exec srvx --prod --host 127.0.0.1 --port "$PORT" --static "$PWD/.out/web-build/client" "$PWD/.out/web-build/server/index.mjs"
 }

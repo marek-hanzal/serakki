@@ -1,7 +1,7 @@
 import { getRouteApi, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { resolveAuthReturnFx } from "~/authentication/fx/resolveAuthReturnFx";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Sparkle, Sparkles } from "lucide-react";
 import { companion, kit, lantern, portal } from "virtual:registration-artwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { Canvas } from "~/ui/ui/Canvas";
@@ -37,7 +37,7 @@ export function MyWelcome() {
 				<div className="m-auto w-280">
 					<header className="flex items-center px-4">
 						<div className="flex items-start gap-1.5 text-[28px] font-bold tracking-[-0.055em]">
-							Serakki <span className="mt-1 text-base text-accent">✦</span>
+							Serakki <Sparkle className="mt-1 size-4 fill-current text-accent" />
 						</div>
 					</header>
 					<main className="grid min-h-145 grid-cols-[600px_1fr] items-center gap-12">
@@ -75,12 +75,8 @@ export function MyWelcome() {
 								height="512"
 								alt=""
 							/>
-							<span className="absolute top-20 left-3 -rotate-12 text-4xl text-accent">
-								✧
-							</span>
-							<span className="absolute top-61 right-1 rotate-12 text-2xl text-foreground/70">
-								✦
-							</span>
+							<Sparkle className="absolute top-20 left-3 size-9 -rotate-12 text-accent" />
+							<Sparkle className="absolute top-61 right-1 size-6 rotate-12 fill-current text-foreground/70" />
 							<div className="absolute bottom-7 left-48 -rotate-6 border-b border-accent/40 pb-1 text-lg font-medium italic text-muted">
 								Good to have you here.
 							</div>

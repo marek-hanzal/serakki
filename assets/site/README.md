@@ -4,7 +4,9 @@ Drop candidate recordings, screenshots, artwork, source exports, and notes here.
 Files may be useful later; their presence does not mean the website uses them.
 This directory is not copied into the public build. Keep private material out of Git.
 
-When selecting a file for the site, prepare a web-sized export in `../public/media/`
-and reference its `/media/` URL from the owning component. Keep source exports here
-only while useful, then remove them during normal cleanup. Preserve attribution
-and licensing notes alongside supplied material.
+Import selected decorative images into `game/serakki-web` through the Editor or
+its CLI. Exact resource titles select website roles; the shared Build owns their
+delivery. Website preparation derives public PNG/JPEG exports when required by
+social metadata or email. Do not copy decorative images directly into `public/`.
+Keep candidate sources here only while useful. Preserve attribution and licensing
+notes alongside supplied material.

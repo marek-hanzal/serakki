@@ -74,7 +74,7 @@ export function readHomeStructuredDataFn() {
 				...mini,
 				name: "Serakki Mini",
 				url,
-				description: homeProductFacts.miniBoundary,
+				description: homeProductFacts.comparison.mini.description,
 				image: new URL(siteIdentity.miniImagePath.slice(1), siteIdentity.assetBaseUrl).href,
 				creator,
 				applicationCategory: "GameApplication",

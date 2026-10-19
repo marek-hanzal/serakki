@@ -29,16 +29,25 @@ HTML strings: authored headings and dates live in the Markdown, without frontmat
 section objects or a generated table of contents. Shared public `.site-document`
 typography styles the native HTML; [`LegalDocument`](../legal-document/ui/LegalDocument.tsx)
 only owns the page frame, original Markdown download and contact footer. Start
-prerender and hydration consume the same compiled HTML. Canonical Markdown download
-and mail attachment paths remain independent of HTML compilation. Product and account invitation
+prerender and hydration consume the same compiled HTML. Canonical Markdown downloads
+remain independent of HTML compilation. Product and account invitation
 copy belongs to [`homeProductFacts`](config/homeProductFacts.ts); route descriptions
-belong to their route heads.
+belong to their route heads. Offer copy focuses on what the player receives and
+can do, rather than repeating author-gives framing. The account heading is shared
+by desktop, mobile, public metadata and generated Markdown.
 
-Website media preparation also publishes the account mail's decorative
-[Portal](../authentication-mail/constant/AuthMailArtwork.ts) and
-[Base Camp](../authentication-mail/constant/WelcomeMailArtwork.ts) as transparent PNGs.
-They derive from the existing authored website roles; email clients
-may omit the background without affecting their content or layout.
+Website media preparation also publishes the OTP mail's decorative
+[Portal](../authentication-mail/constant/AuthMailArtwork.ts) as a transparent PNG.
+It derives from its authored Serakki Web role; email clients may omit the
+background without affecting content or layout.
+
+The shared Open Graph, Twitter and structured-data image is the authored
+`social-preview` Image in Serakki Web. Website preparation exports it as an opaque
+1200 × 630 PNG at `siteIdentity.socialImagePath`; sitemap references the same public
+media. Its hero composition includes the brand and claim and carries no product
+runtime or browser capture dependency during builds. The old Board screenshot is
+not staged. All decorative website images enter through Serakki Web, including
+static sharing artwork.
 
 `/register`, `/login` and their code-entry documents prerender neutral HTML,
 served directly by Bunny even with search parameters. Hydration admits only the
@@ -47,11 +56,11 @@ form and POST body. Public documents acquire no account or product runtime;
 request and verification ServerFns own Auth work. No provider callback or
 pre-hydration error handoff remains.
 
-The landing’s repeated registration actions enter `/register?return=%2Fmy%2Fgames`. Header entry also defaults to My Games after registration. Account creation grants no paid licence and does not claim Mini automatically; the player claims the welcome gift in the Mini section. Mini and Serakki have separate entries, and Serakki opens only after purchase. Public copy promises these two offers, not a free catalogue of playable games or worlds; it does not market the account as Serakki Hub. Desktop and mobile keep the existing illustrated scenes and scroll-triggered character behavior. Public metadata and generated Markdown describe the same account offer and contain no installer links. Welcome mail is still sent under its existing contract; its later removal is a separate step.
+The landing’s repeated registration actions enter `/register?return=%2Fmy%2Fgames`. Header entry also defaults to My Games after registration. Account creation grants no paid licence and does not claim Mini automatically; the player claims the welcome gift in the Mini section. Mini and Serakki have separate entries, and Serakki opens only after purchase. Public copy promises these two offers, not a free catalogue of playable games or worlds; it does not market the account as Serakki Hub. Desktop and mobile keep the existing illustrated scenes and scroll-triggered character behavior. Public metadata and generated Markdown describe the same account offer and contain no installer links. The landing replaces the welcome mail; registration sends only its verification code and completes the account without follow-up delivery. Legal documents remain on the public legal pages and their raw downloads.
 
 The public header is outside both deferred home compositions, so its first paint and placement do not depend on viewport hydration. Its component utilities fix the brand/navigation rows and reserve the account/legal header height. Return-link hydration changes destinations without replacing the header or form.
 
-Directional UI symbols use Lucide SVGs with reserved dimensions. The shared landing registration action owns its route, return destination and raised brand presentation; it creates no account or product runtime.
+Directional UI symbols and decorative stars use Lucide SVGs with reserved dimensions, never text glyphs or independently drawn star paths. The same `Sparkle` icon accompanies public and My branding and account artwork. The shared landing registration action owns its route, return destination and raised brand presentation; it creates no account or product runtime. The Mini/Serakki introduction has no navigation actions: the illustrated story continues in document order through scrolling. Its shared comparison presents each complete game, its play focus, included content and gift/purchase terms from `homeProductFacts.comparison`. Desktop places the two offers side by side; the mobile document stacks the same content without a horizontally scrolling table. Only the Serakki card owns the outlook in `homeProductFacts.comparison.serakki.outlook`: possible free or paid Serapacks and creator-dependent community worlds. Mini plays only its own complete adventure; its separate `assurance` closes the card with the complete gift and no required Serakki purchase. Both cards have matching desktop height; mobile keeps intrinsic content height. Future releases and timing are not guaranteed; paid DLC is purchased separately. The outlook remains outside the included-content rows, with the same Serakki-only scope in generated Markdown.
 
 The mounted page selects the shell's landing or document composition explicitly. A pending URL change must not add document spacing or remove landing content before that page leaves the screen.
 

@@ -160,6 +160,7 @@ const names = [
 	"S3SYNC_ACCESS_KEY",
 	"S3SYNC_SECRET_KEY",
 	"SERAKKI_AUTH_SECRET",
+	"SERAKKI_AUTH_MAIL_KEY",
 	"SERAKKI_PREMIUM_KEY",
 	"SERAKKI_CATALOG_STORAGE",
 	"SERAKKI_CATALOG_PUBLICATION_STORAGE",
@@ -175,6 +176,7 @@ const names = [
 		"vite",
 		"srvx",
 		"portless",
+		"tsx",
 	].includes(tool)
 		? [
 				"AWS_SECRET_ACCESS_KEY",
@@ -389,7 +391,7 @@ if (tool === "portless" && args[0] === "get")
 	);
 
 if (
-	tool === "vite" ||
+	(tool === "vite" && args[0] === "build") ||
 	(tool === "tsx" && args[0] === "src/application-build/script/build.ts" && args[1] === "start")
 ) {
 	if (process.env.FAIL_WEB_BUILD) process.exit(17);

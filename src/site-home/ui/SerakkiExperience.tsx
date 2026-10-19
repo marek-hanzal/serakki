@@ -52,13 +52,13 @@ export function SerakkiExperience() {
 						</em>
 					</h2>
 				</div>
-				<ScrollArtwork
-					className="experience-character absolute top-[-125px] right-[10px] w-[340px] h-[340px] object-contain pointer-events-none"
-					alt="A fantasy character from Serakki's world."
-					initialSource={readWebsiteImageSourceFn("world-unicorn")}
-					variants={experienceCharacterVariants}
-				/>
 			</div>
+			<ScrollArtwork
+				className="experience-character absolute top-[-60px] right-[40px] z-[2] w-[340px] h-[340px] object-contain pointer-events-none"
+				alt="A fantasy character from Serakki's world."
+				initialSource={readWebsiteImageSourceFn("world-unicorn")}
+				variants={experienceCharacterVariants}
+			/>
 			<div className="relative z-[1] w-[1120px] mt-[35px] mb-0 grid grid-cols-[700px_360px] gap-[60px] mx-auto">
 				<div
 					className="experience-board relative z-[1] w-[700px]"

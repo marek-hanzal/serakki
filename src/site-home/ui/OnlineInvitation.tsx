@@ -1,17 +1,10 @@
-import { ArrowUpRight } from "lucide-react";
-import { Link } from "@tanstack/react-router";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import { homeProductFacts } from "../config/homeProductFacts";
+import { Coins, Gift } from "lucide-react";
 
 /** Present Mini's gift and Serakki's paid access as two explicit, separate offers. */
-export function OnlineInvitation({
-	fullGameHref,
-	playHref,
-}: {
-	readonly fullGameHref: string;
-	readonly playHref: string;
-}) {
+export function OnlineInvitation() {
 	return (
 		<section
 			className="w-[1120px] mt-[20px] mb-[120px] scroll-mt-[48px] max-[1280px]:w-[calc(100%_-_40px)] max-[1280px]:mt-[60px] max-[1280px]:mb-[80px] mx-auto"
@@ -28,57 +21,78 @@ export function OnlineInvitation({
 				</div>
 				<ArtworkImage
 					className="w-[380px] h-[380px] object-contain max-[1280px]:size-[270px] max-[1280px]:mx-auto drop-shadow-[0_20px_40px_var(--color-media)]"
-					src={readWebsiteImageSourceFn("world-workshop-portal")}
+					src={readWebsiteImageSourceFn("world-food-market")}
 					width="1254"
 					height="1254"
 					loading="lazy"
-					alt="A portal opening into a world ready to explore."
+					alt="A market stall filled with fresh produce and bread."
 				/>
 			</div>
-			<div className="grid grid-cols-2 gap-[70px] mt-[40px] max-[1280px]:grid-cols-1 max-[1280px]:gap-[38px] max-[1280px]:mt-[20px]">
-				<article className="flex flex-col items-start border-t border-t-border-dark pt-[28px]">
-					<h3 className="mt-0 mx-0 mb-[18px] font-bold text-[34px] leading-[1.15] font-display tracking-[-0.04em] max-[1280px]:text-[30px]">
-						Serakki Mini
-					</h3>
-					<p className="mt-0 mx-0 mb-[28px] text-[16px] leading-[1.75] text-muted">
-						{homeProductFacts.miniBoundary}
-					</p>
-					<a
-						className="py-[18px] text-accent font-[650] mt-auto"
-						href={playHref}
-					>
-						Try a first move{" "}
-						<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-					</a>
-				</article>
-				<article className="flex flex-col items-start border-t border-t-border-dark pt-[28px]">
-					<h3 className="mt-0 mx-0 mb-[18px] font-bold text-[34px] leading-[1.15] font-display tracking-[-0.04em] max-[1280px]:text-[30px]">
-						Serakki
-					</h3>
-					<p className="mt-0 mx-0 mb-[28px] text-[16px] leading-[1.75] text-muted">
-						Turn resources into a working economy and create worlds with the included
-						Studio. Access to the full game unlocks after a separate purchase.
-					</p>
-					<a
-						className="py-[18px] text-accent font-[650] mt-auto"
-						href={fullGameHref}
-					>
-						See Serakki in action{" "}
-						<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-					</a>
-				</article>
-			</div>
-			<div className="flex gap-[35px] mt-[40px] text-[15px] max-[1280px]:flex-col max-[1280px]:gap-[18px]">
-				<Link
-					to="/register"
-					search={{
-						return: homeProductFacts.account.destination,
-					}}
-					className="underline underline-offset-[4px]"
-				>
-					Ready for your first adventure?{" "}
-					<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
-				</Link>
+			<div
+				className="mt-[40px] grid grid-cols-2 gap-[28px] max-[1280px]:mt-[28px] max-[1280px]:grid-cols-1 max-[1280px]:gap-[20px]"
+				data-ui="GameComparison"
+			>
+				{Object.values(homeProductFacts.comparison).map((product) => {
+					const OfferIcon = product.edition === "mini" ? Gift : Coins;
+					const closing =
+						product.edition === "mini" ? product.assurance : product.outlook;
+					return (
+						<article
+							key={product.edition}
+							className="flex min-w-0 flex-col rounded-[32px_12px_32px_12px] border border-border-dark bg-panel/65 px-[36px] pt-[32px] pb-[28px] shadow-[0_24px_48px_-32px_var(--color-media)] max-[1280px]:rounded-[24px_10px_24px_10px] max-[1280px]:px-[24px] max-[1280px]:pt-[26px] max-[1280px]:pb-[24px]"
+							data-ui="GameOffer"
+							data-ui-edition={product.edition}
+						>
+							<h3 className="m-0 font-display text-[52px] leading-[1.1] font-bold tracking-[-0.055em] text-paper max-[1280px]:text-[40px]">
+								Serakki
+								{product.edition === "mini" ? (
+									<em className="ml-[0.18em] text-accent">Mini.</em>
+								) : (
+									<span className="text-accent">.</span>
+								)}
+							</h3>
+							<p className="mt-[20px] mb-[12px] text-[24px] leading-[1.3] font-semibold tracking-[-0.025em] text-paper max-[1280px]:mt-[16px] max-[1280px]:text-[22px]">
+								{product.pitch}
+							</p>
+							<p className="m-0 min-h-[108px] text-[17px] leading-[1.65] text-muted max-[1280px]:min-h-0 max-[1280px]:text-[16px]">
+								{product.description}
+							</p>
+							<dl className="mt-[24px] mb-[28px] grid gap-[16px]">
+								<div className="grid grid-cols-[70px_minmax(0,1fr)] items-baseline gap-[16px] border-t border-border-dark pt-[16px] max-[1280px]:grid-cols-[58px_minmax(0,1fr)] max-[1280px]:gap-[12px]">
+									<dt className="text-[14px] text-muted">Play</dt>
+									<dd className="m-0 text-[17px] leading-[1.5] font-semibold text-paper max-[1280px]:text-[16px]">
+										{product.play}
+									</dd>
+								</div>
+								<div className="grid grid-cols-[70px_minmax(0,1fr)] items-baseline gap-[16px] border-t border-border-dark pt-[16px] max-[1280px]:grid-cols-[58px_minmax(0,1fr)] max-[1280px]:gap-[12px]">
+									<dt className="text-[14px] text-muted">Included</dt>
+									<dd className="m-0 text-[17px] leading-[1.5] font-semibold text-paper max-[1280px]:text-[16px]">
+										{product.included}
+									</dd>
+								</div>
+							</dl>
+							<div className="flex items-start gap-[14px] border-t border-border-dark pt-[22px]">
+								<OfferIcon className="mt-0.5 size-[26px] shrink-0 text-accent" />
+								<div>
+									<p className="m-0 text-[20px] leading-[1.3] font-bold text-accent">
+										{product.offer}
+									</p>
+									<p className="mt-[7px] mb-0 text-[14px] leading-[1.55] text-muted">
+										{product.terms}
+									</p>
+								</div>
+							</div>
+							<div className="mt-[24px] border-t border-border-dark pt-[22px]">
+								<h4 className="m-0 text-[24px] leading-[1.25] font-bold tracking-[-0.035em] text-accent">
+									{closing.title}
+								</h4>
+								<p className="mt-[10px] mb-0 text-[15px] leading-[1.65] text-muted">
+									{closing.description}
+								</p>
+							</div>
+						</article>
+					);
+				})}
 			</div>
 		</section>
 	);

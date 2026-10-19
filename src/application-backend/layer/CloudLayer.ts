@@ -21,7 +21,6 @@ import { createUserDataFileSignerFx } from "~/user-data/fx/createUserDataFileSig
 import { UserDataCdn } from "~/user-data/service/UserDataCdn";
 import { AuthMail } from "~/authentication-mail/service/AuthMail";
 import { createAuthMailFx } from "~/authentication-mail/fx/createAuthMailFx";
-import { createWelcomeMailFx } from "~/authentication-mail/fx/createWelcomeMailFx";
 import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import { createStripeCustomerFx } from "~/stripe/fx/createStripeCustomerFx";
 import { createStripeCheckoutFx } from "~/stripe/fx/createStripeCheckoutFx";
@@ -55,13 +54,6 @@ export const CloudLayer = Layer.effectContext(
 		});
 		const stripeWebhookSecret = env.STRIPE_WEBHOOK_SECRET;
 		const authMail = yield* createAuthMailFx({
-			origin,
-			assetOrigin: env.SERAKKI_ASSET_ORIGIN,
-			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
-			sender: env.SERAKKI_AUTH_MAIL_SENDER,
-			name: env.SERAKKI_AUTH_MAIL_NAME,
-		});
-		const welcome = yield* createWelcomeMailFx({
 			origin,
 			assetOrigin: env.SERAKKI_ASSET_ORIGIN,
 			apiKey: env.SERAKKI_AUTH_MAIL_KEY,
@@ -241,12 +233,6 @@ export const CloudLayer = Layer.effectContext(
 					environment,
 				},
 			),
-			welcome: {
-				sendFx: (user) =>
-					measureCloudOperationFx("mail.welcome", welcome.sendFx(user), {
-						environment,
-					}),
-			},
 			readEntitlementsFx: readUserEntitlementsFx,
 			syncEntitlementsFx: (user) =>
 				measureCloudOperationFx(

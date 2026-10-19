@@ -55,7 +55,25 @@ through the authenticated API. Open `POST /api/catalog/refresh` also publishes
 the same JSONs without purge. It admits one global attempt per five minutes,
 returns429 with `Retry-After: 300` for excess attempts and uses current CDN freshness. See [catalogue publication](infra/README.md#public-catalogue-publication).
 
-Build and run are explicit separate operations:
+For ongoing web work, run the current source with HMR:
+
+```bash
+argc dev-web
+```
+
+This prepares Serakki Web's authored assets once, then runs the root Start app's
+Vite development server at https://serakki.localhost:1355. Source and stylesheet
+edits update through HMR without compiling the production application. Auth and
+protected pages use the same deployed dev runtime configuration as `preview-web`.
+The dev server uses same-origin module URLs and its own `.out/web-dev` output,
+so prepared application documents cannot shadow source routes. Generated `.out`
+and `.output` files do not trigger source-page reloads.
+Website preparation and the HTTPS proxy receive no runtime credentials; only the
+application child loads them. Restart this command after changing authored
+Serakki Web resources. Dev and preview share one local route; stop the current
+run before starting the other.
+
+For production-output verification, build and preview remain separate operations:
 
 ```bash
 argc build-web
@@ -368,4 +386,4 @@ native packaging reuses exact handoffs.
 
 `game/serakki-web` is the website's portable authored project. Application builds internally validate/build it and emit `.out/website-playground` metadata and prepared public inputs. `argc build-web` invokes this preparation before the root build; `argc preview-web` serves the prepared output without repeating any content preparation.
 
-The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon and social formats; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation also stages `assets/hero.png` and `assets/icon-512.png` under their original `/hero.png` and `/icon-512.png` URLs; cloud preparation never stages these native assets.
+The root build prerenders landing, legal and public Auth entry/outcome documents and emits the product SPA shell. Login and registration use neutral static forms; their code forms hydrate only admitted email and return search values; OTP travels only in POST bodies. Board, production and memory-router Editor frames are routes in that same build with independent physical document lifetimes. `src/site-home/README.md` owns exact slot/Image bindings. Website media preparation copies admitted opaque pack bodies and creates only the site favicon, social formats and OTP mail decoration; it never changes authored sources or the game resource contract. `public/` contains only web inputs. Native preparation also stages `assets/hero.png` and `assets/icon-512.png` under their original `/hero.png` and `/icon-512.png` URLs; cloud preparation never stages these native assets.

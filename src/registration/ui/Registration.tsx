@@ -2,6 +2,7 @@ import { SiteHeader } from "~/site-shell/ui/SiteHeader";
 import { SiteFooter } from "~/site-shell/ui/SiteFooter";
 import { companion, kit, lantern, portal } from "virtual:registration-artwork";
 import type { ReactNode } from "react";
+import { Sparkle } from "lucide-react";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 
 /** This public document uses finite registration requests without mounting the launcher or product runtime. */
@@ -56,12 +57,8 @@ export function Registration({ form }: { readonly form: ReactNode }) {
 								decoding="async"
 								alt=""
 							/>
-							<span className="pointer-events-none absolute top-50 left-[15px] rotate-12 text-[34px] text-portal-glow max-[1280px]:top-[53px] max-[1280px]:left-[3px] max-[1280px]:rotate-0 max-[1280px]:text-[29px]">
-								✦
-							</span>
-							<span className="pointer-events-none absolute top-52 right-[25px] rotate-[-15deg] text-[54px] text-portal-glow max-[1280px]:hidden">
-								✧
-							</span>
+							<Sparkle className="pointer-events-none absolute top-50 left-[15px] size-[34px] rotate-12 fill-current text-portal-glow max-[1280px]:top-[53px] max-[1280px]:left-[3px] max-[1280px]:size-[29px] max-[1280px]:rotate-0" />
+							<Sparkle className="pointer-events-none absolute top-52 right-[25px] size-[54px] rotate-[-15deg] text-portal-glow max-[1280px]:hidden" />
 						</div>
 					</div>
 					<div className="relative isolate mt-5 min-h-170 rounded-[60px_14px_50px_14px] bg-paper px-[43px] pt-11 pb-8 shadow-account-panel-desktop max-[1280px]:mx-auto max-[1280px]:mt-0 max-[1280px]:w-[min(100%_-_32px,460px)] max-[1280px]:rounded-[42px_10px_34px_10px] max-[1280px]:p-[25px] max-[1280px]:pt-[26px] max-[1280px]:shadow-account-panel-mobile">

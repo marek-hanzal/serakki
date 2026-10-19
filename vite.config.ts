@@ -12,125 +12,142 @@ import { compileAccountMailTemplatesFx } from "./src/authentication-mail-build/f
 import { markdownHtmlPlugin } from "./src/application-build/plugin/markdownHtmlPlugin.ts";
 
 const cloud = process.env.SERAKKI_HOST === "cloud";
-const output = fileURLToPath(new URL(cloud ? "./.out/web-build" : "./.output", import.meta.url));
-const clientOutput = `${output}/${cloud ? "client" : "public"}`;
+const buildOutput = cloud ? "./.out/web-build" : "./.output";
 const publicRoot = fileURLToPath(new URL("./.out/website-playground/public", import.meta.url));
 const accountMailTemplates = await Effect.runPromise(compileAccountMailTemplatesFx());
-export default defineConfig({
-	base: `${(process.env.SERAKKI_ASSET_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
-	preview: {
-		host: "127.0.0.1",
-	},
-	publicDir: publicRoot,
-	worker: {
-		format: "es",
-	},
-	define: {
-		"import.meta.env.VITE_SERAKKI_APP_ORIGIN": JSON.stringify(
-			process.env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev",
-		),
-		__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
-		__WEBSITE_PLAYGROUND__: readFileSync(
-			new URL("./.out/website-playground/data.json", import.meta.url),
-			"utf8",
-		),
-	},
-	resolve: {
-		alias: {
-			"~": fileURLToPath(new URL("./src", import.meta.url)),
-			"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
-			"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
-		},
-	},
-	build: {
-		outDir: clientOutput,
-		rolldownOptions: {
-			checks: {
-				moduleLevelDirective: false,
+export default defineConfig(({ command }) => {
+	const output = fileURLToPath(
+		new URL(command === "serve" ? "./.out/web-dev" : buildOutput, import.meta.url),
+	);
+	const clientOutput = `${output}/${cloud ? "client" : "public"}`;
+	return {
+		base:
+			command === "serve"
+				? "/"
+				: `${(process.env.SERAKKI_ASSET_ORIGIN ?? "").replace(/\/+$/u, "")}/`,
+		server: {
+			host: "127.0.0.1",
+			watch: {
+				ignored: [
+					"**/.out/**",
+					"**/.output/**",
+				],
 			},
 		},
-	},
-	environments: {
-		client: {
-			build: {
-				outDir: clientOutput,
+		preview: {
+			host: "127.0.0.1",
+		},
+		publicDir: publicRoot,
+		worker: {
+			format: "es",
+		},
+		define: {
+			"import.meta.env.VITE_SERAKKI_APP_ORIGIN": JSON.stringify(
+				process.env.SERAKKI_APP_ORIGIN ?? "https://serakki.dev",
+			),
+			__SERAKKI_MAIL_TEMPLATES__: JSON.stringify(accountMailTemplates),
+			__WEBSITE_PLAYGROUND__: readFileSync(
+				new URL("./.out/website-playground/data.json", import.meta.url),
+				"utf8",
+			),
+		},
+		resolve: {
+			alias: {
+				"~": fileURLToPath(new URL("./src", import.meta.url)),
+				"~electron": fileURLToPath(new URL("./electron", import.meta.url)),
+				"~shared": fileURLToPath(new URL("./shared", import.meta.url)),
 			},
 		},
-	},
-	plugins: [
-		viteYamlPluginFn(),
-		markdownHtmlPlugin,
-		registrationArtworkPlugin,
-		tanstackStart({
-			serverFns: {
-				base: "/_server",
-			},
-			router: {
-				basepath: "/",
-				routesDirectory: "./@routes",
-				generatedRouteTree: "./_route.ts",
-				tmpDir: ".out/cache/tanstack-start",
-				quoteStyle: "double",
-			},
-			spa: {
-				enabled: true,
-				maskPath: "/my/dashboard",
-			},
-			sitemap: {
-				enabled: false,
-			},
-			prerender: {
-				enabled: cloud,
-				autoSubfolderIndex: true,
-				autoStaticPathsDiscovery: false,
-				crawlLinks: false,
-				failOnError: true,
-			},
-			pages: [
-				"/",
-				"/login",
-				"/register",
-				"/legal/license",
-				"/legal/terms",
-				"/legal/privacy",
-				"/login/check-email",
-				"/login/unavailable",
-				"/register/check-email",
-				"/register/exists",
-				"/register/unknown",
-				"/register/unavailable",
-				"/register/setup-failed",
-				"/board-demo",
-				"/editor-demo",
-				"/production-demo",
-			].map((path) => ({
-				path,
-			})),
-		}),
-		nitro({
-			preset: "standard",
-			node: true,
-			minify: true,
-			publicAssets: [
-				{
-					dir: publicRoot,
+		build: {
+			outDir: clientOutput,
+			rolldownOptions: {
+				checks: {
+					moduleLevelDirective: false,
 				},
-			],
-			inlineDynamicImports: true,
-			noExternals: true,
-			serveStatic: !cloud,
-			output: {
-				dir: output,
-				serverDir: `${output}/server`,
-				publicDir: clientOutput,
 			},
-			rollupConfig: {
+		},
+		environments: {
+			client: {
+				build: {
+					outDir: clientOutput,
+				},
+			},
+		},
+		plugins: [
+			viteYamlPluginFn(),
+			markdownHtmlPlugin,
+			registrationArtworkPlugin,
+			tanstackStart({
+				serverFns: {
+					base: "/_server",
+				},
+				router: {
+					basepath: "/",
+					routesDirectory: "./@routes",
+					generatedRouteTree: "./_route.ts",
+					tmpDir: ".out/cache/tanstack-start",
+					quoteStyle: "double",
+				},
+				spa: {
+					enabled: true,
+					maskPath: "/my/dashboard",
+				},
+				sitemap: {
+					enabled: false,
+				},
+				prerender: {
+					enabled: cloud,
+					autoSubfolderIndex: true,
+					autoStaticPathsDiscovery: false,
+					crawlLinks: false,
+					failOnError: true,
+				},
+				pages: [
+					"/",
+					"/login",
+					"/register",
+					"/legal/license",
+					"/legal/terms",
+					"/legal/privacy",
+					"/login/check-email",
+					"/login/unavailable",
+					"/register/check-email",
+					"/register/exists",
+					"/register/unknown",
+					"/register/unavailable",
+					"/register/setup-failed",
+					"/board-demo",
+					"/editor-demo",
+					"/production-demo",
+				].map((path) => ({
+					path,
+				})),
+			}),
+			nitro({
+				preset: "standard",
+				node: true,
+				minify: true,
+				publicAssets: [
+					{
+						dir: publicRoot,
+					},
+				],
+				inlineDynamicImports: true,
+				noExternals: true,
+				serveStatic: !cloud,
 				output: {
-					entryFileNames: "index.mjs",
+					dir: output,
+					serverDir: `${output}/server`,
+					publicDir: clientOutput,
 				},
-			},
-		}),
-		tailwindcss(),
-		viteReact(),
-	],
+				rollupConfig: {
+					output: {
+						entryFileNames: "index.mjs",
+					},
+				},
+			}),
+			tailwindcss(),
+			viteReact(),
+		],
+	};
 });

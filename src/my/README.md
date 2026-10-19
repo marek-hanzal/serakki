@@ -139,7 +139,7 @@ Completed Checkout returns reconcile and accept the returned SQL projection to c
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 
-[`MyDownloads`](ui/MyDownloads.tsx) at `/my/downloads` presents both desktop editions and reuses Checkout for missing grants. The shared DesktopDownloadButton binds the document account and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server appends the canonical unsigned CDN URL, admitted user, reported source pathname and DB time to `user_download` before returning a destination. Failed audit writes prevent issuance. This records requests, not completed transfers. No signed destination is retained by the UI or its catalog cache. Public site and welcome-mail links enter this Hub page.
+[`MyDownloads`](ui/MyDownloads.tsx) at `/my/downloads` presents both desktop editions and reuses Checkout for missing grants. The shared DesktopDownloadButton binds the document account and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server appends the canonical unsigned CDN URL, admitted user, reported source pathname and DB time to `user_download` before returning a destination. Failed audit writes prevent issuance. This records requests, not completed transfers. No signed destination is retained by the UI or its catalog cache. Desktop downloads remain behind My admission; the public landing offers registration.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand
@@ -151,7 +151,7 @@ browser where the code was entered. Its cancellable loader calls registration co
 [`MyWelcome`](ui/MyWelcome.tsx); there is no effect-driven fetch in the view.
 Completion records the first verified Welcome time, grants the initial role and
 ensures the existing Stripe Customer binding. A complete account only reads its
-settlement on revisit, without writes or welcome delivery. Success stays on this
+settlement on revisit, without writes. Completion sends no follow-up mail. Success stays on this
 URL; Continue opens `/my/games` by default or the validated requested return. An expired session returns to login with this Welcome URL as its destination;
 setup failures leave My for the public retry document. No registration receipt, cookie, pending
 record, extra protocol route or new hosting rule is involved.
