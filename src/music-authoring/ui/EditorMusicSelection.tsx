@@ -1,8 +1,5 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useCallback, useMemo } from "react";
 import { Pause, Play, Trash2 } from "lucide-react";
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
-import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
 import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
@@ -11,60 +8,36 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { useEditorMusicSelectionController } from "~/music-authoring/ui/useEditorMusicSelectionController";
+
+interface EditorMusicSelectionProps extends useEditorMusicSelectionController.Props {
+	readonly error?: string;
+}
 
 /** Selects an item-detail track with one shared preview session for options and the selected track. */
 export const EditorMusicSelection = ({
 	resourceUid,
 	onChangeFn,
 	error,
-}: {
-	readonly resourceUid?: string;
-	readonly onChangeFn?: (resourceUid: string | undefined) => void;
-	readonly error?: string;
-}) => {
+}: EditorMusicSelectionProps) => {
 	const studioEntry = useStudioEntry();
 
-	const project = useEditorProject();
-	const search = useEditorProjectSearch();
-	const searchFn = useCallback(
-		(query: string) => search.searchResourcesFn("music", query).map(({ uid }) => uid),
-		[
-			search,
-		],
-	);
 	const translator = useTranslator();
-	const music = useMemo(
-		() => project.resources.filter((resource) => resource.type === "music"),
-		[
-			project.resources,
-		],
-	);
-	const resourceUids = useMemo(
-		() => music.map(({ uid }) => uid),
-		[
-			music,
-		],
-	);
-	const options = useMemo(
-		() =>
-			music.map((resource) => ({
-				id: resource.uid,
-				label: resource.title ?? resource.uid,
-				terms: [
-					resource.title ?? resource.uid,
-					resource.uid,
-				],
-			})),
-		[
-			music,
-		],
-	);
-	const preview = useEditorAudioPreview({
-		resourceUids,
-		type: "music",
+	const {
+		projectId,
+		options,
+		searchFn,
+		selected,
+		selectedActive,
+		preview,
+		chooseMusicFn,
+		clearMusicFn,
+		seekSelectedFn,
+		toggleSelectedFn,
+	} = useEditorMusicSelectionController({
+		resourceUid,
+		onChangeFn,
 	});
-	const selected = music.find(({ uid }) => uid === resourceUid);
-	const selectedActive = preview.activeResourceUid === resourceUid;
 	return (
 		<div
 			className="grid gap-4 data-[ui-read-only=true]:gap-1"
@@ -91,7 +64,7 @@ export const EditorMusicSelection = ({
 									from={studioEntry}
 									to="./music/$resourceUid/$sectionId"
 									params={{
-										projectId: project.projectId,
+										projectId,
 										resourceUid: selected.uid,
 										sectionId: "view",
 									}}
@@ -115,7 +88,7 @@ export const EditorMusicSelection = ({
 							options={options}
 							searchFn={searchFn}
 							error={error}
-							onChangeFn={(id) => onChangeFn(id || undefined)}
+							onChangeFn={chooseMusicFn}
 							renderPreviewFn={() => null}
 							renderOptionContentFn={(option) => (
 								<span className="flex min-w-0 flex-1 items-center gap-3">
@@ -146,7 +119,7 @@ export const EditorMusicSelection = ({
 							data-action="clear music selection"
 							className="grid size-10 shrink-0 place-items-center"
 							title={translator.textFn("Clear")}
-							onClick={() => onChangeFn(undefined)}
+							onClick={clearMusicFn}
 						>
 							<Trash2 className="size-4" />
 						</LinkButton>
@@ -165,12 +138,8 @@ export const EditorMusicSelection = ({
 				error={preview.playbackError}
 				progress={selected !== undefined && selectedActive ? preview.playbackProgress : 0}
 				playing={selected !== undefined && selectedActive && preview.playing}
-				seekFn={(progress) => {
-					if (selected !== undefined) preview.seekPlaybackFn(selected.uid, progress);
-				}}
-				toggleFn={() => {
-					if (selected !== undefined) preview.togglePlaybackFn(selected.uid);
-				}}
+				seekFn={seekSelectedFn}
+				toggleFn={toggleSelectedFn}
 			/>
 		</div>
 	);
