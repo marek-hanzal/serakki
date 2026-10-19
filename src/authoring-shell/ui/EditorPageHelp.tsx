@@ -1,11 +1,12 @@
 import { CircleHelp, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 import { useTranslator } from "~/translation/ui/useTranslator";
+import { useEditorPageHelpController } from "~/authoring-shell/ui/useEditorPageHelpController";
 
 export interface EditorPageHelpContent {
 	readonly content: ReactNode;
@@ -26,11 +27,14 @@ const EditorPageHelpDialog = ({
 	content,
 	title,
 	onCloseFn,
+	restoreFocusFn,
 }: EditorPageHelpContent & {
 	readonly onCloseFn: () => void;
+	readonly restoreFocusFn: () => void;
 }) => {
 	const focus = useOverlayFocus({
 		onCloseFn,
+		restoreFocusFn,
 	});
 	const translator = useTranslator();
 	return (
@@ -91,7 +95,7 @@ const EditorPageHelpDialog = ({
 
 /** Presents optional page-owned guidance from the shared editor header. */
 export const EditorPageHelp = ({ content, title }: EditorPageHelpContent) => {
-	const [open, setOpenFn] = useState(false);
+	const controller = useEditorPageHelpController();
 	const translator = useTranslator();
 	return (
 		<>
@@ -100,20 +104,22 @@ export const EditorPageHelp = ({ content, title }: EditorPageHelpContent) => {
 				className="inline-flex size-9 items-center justify-center text-foreground no-underline hover:text-accent"
 				data-ui="EditorPageHelpOpen"
 				title={translator.textFn("Page help")}
-				onClick={() => setOpenFn(true)}
+				ref={controller.triggerRef}
+				onClick={controller.openFn}
 			>
 				<CircleHelp className="size-5" />
 			</LinkButton>
 			{createPortal(
 				<AnimatePresence>
-					{open ? (
+					{controller.dialog === undefined ? null : (
 						<EditorPageHelpDialog
 							content={content}
-							key="page-help"
+							key={controller.dialog.key}
 							title={title}
-							onCloseFn={() => setOpenFn(false)}
+							onCloseFn={controller.dialog.closeFn}
+							restoreFocusFn={controller.dialog.restoreFocusFn}
 						/>
-					) : null}
+					)}
 				</AnimatePresence>,
 				document.body,
 			)}

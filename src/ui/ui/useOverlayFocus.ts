@@ -3,17 +3,23 @@ import { type KeyboardEvent as ReactKeyboardEvent, useEffect, useRef } from "rea
 import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
 
 /** Owns modal keyboard isolation, focus containment, Escape, and focus return. */
-export const useOverlayFocus = ({ onCloseFn }: { readonly onCloseFn: () => void }) => {
+export const useOverlayFocus = ({
+	onCloseFn,
+	restoreFocusFn,
+}: {
+	readonly onCloseFn: () => void;
+	readonly restoreFocusFn?: () => void;
+}) => {
 	const overlayRef = useRef<HTMLDivElement>(null);
-	const previousFocusRef = useRef<HTMLElement | null>(null);
 
 	useEffect(() => {
-		previousFocusRef.current =
+		const previousFocus =
 			document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		overlayRef.current?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus();
 		return () => {
-			const previousFocus = previousFocusRef.current;
-			if (previousFocus?.isConnected === true) previousFocus.focus();
+			// The mounted overlay captures its return policy, including an exact caller-owned lifetime.
+			if (restoreFocusFn !== undefined) restoreFocusFn();
+			else if (previousFocus?.isConnected === true) previousFocus.focus();
 		};
 	}, []);
 
