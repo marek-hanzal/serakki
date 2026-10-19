@@ -1,9 +1,8 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import type { MouseEvent, ReactNode } from "react";
-import { useState } from "react";
+import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
 import { AnimatePresence, motion } from "motion/react";
 import type { useGameDirectorySelectorActions } from "~/game-selector/ui/useGameDirectorySelectorActions";
 import {
@@ -151,44 +150,47 @@ const GamePreview = ({
 	kind,
 	pending = false,
 }: {
-	readonly iconUrl?: MediaUrl;
 	readonly kind: "directory" | "project";
-	readonly pending?: boolean;
-}) => {
-	const [failedUrl, setFailedUrlFn] = useState<MediaUrl>();
+} & useGamePreviewController.Props) => {
+	const preview = useGamePreviewController({
+		iconUrl,
+		pending,
+	});
 	return (
 		<div className="absolute inset-0 grid place-items-center bg-[color-mix(in_srgb,var(--ak-accent)_8%,var(--ak-canvas))] group-data-[ui-locked=true]/game:saturate-35">
-			{match({
-				pending,
-				iconUrl,
-				kind,
-			})
+			{match(preview)
 				.with(
 					{
-						pending: true,
+						status: "pending",
 					},
 					() => <LoaderCircle className="size-12 animate-spin text-accent" />,
 				)
-				.when(
-					({ iconUrl }) => iconUrl !== undefined && failedUrl !== iconUrl,
-					({ iconUrl }) => (
+				.with(
+					{
+						status: "image",
+					},
+					({ url, key, onFailureFn }) => (
 						<MediaImage
-							src={iconUrl ?? ""}
+							key={key}
+							src={url}
 							alt=""
 							className="size-full object-cover"
-							onFailureFn={() => setFailedUrlFn(iconUrl)}
+							onFailureFn={onFailureFn}
 						/>
 					),
 				)
 				.with(
 					{
-						kind: "directory",
+						status: "fallback",
 					},
-					() => <Play className="size-14 text-accent" />,
+					() =>
+						kind === "directory" ? (
+							<Play className="size-14 text-accent" />
+						) : (
+							<FolderKanban className="size-14 text-accent" />
+						),
 				)
-				.otherwise(() => (
-					<FolderKanban className="size-14 text-accent" />
-				))}
+				.exhaustive()}
 		</div>
 	);
 };
