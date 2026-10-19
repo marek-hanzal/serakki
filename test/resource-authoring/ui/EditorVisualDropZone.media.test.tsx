@@ -16,7 +16,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(Layer.empty)));
 afterAll(() => RendererRuntime.dispose());
 
-it("retires a pending CDN preview when an owned draft blob replaces it and releases only the draft URL", async () => {
+it("retires a pending CDN preview and releases each draft blob on replacement, discard and unmount", async () => {
 	const host = document.createElement("div");
 	document.body.append(host);
 	const root = createRoot(host);
@@ -37,7 +37,11 @@ it("retires a pending CDN preview when an owned draft blob replaces it and relea
 	};
 	const createDescriptor = Object.getOwnPropertyDescriptor(URL, "createObjectURL");
 	const revokeDescriptor = Object.getOwnPropertyDescriptor(URL, "revokeObjectURL");
-	const createFn = vi.fn(() => "blob:test:replacement");
+	const createFn = vi
+		.fn()
+		.mockReturnValueOnce("blob:test:replacement")
+		.mockReturnValueOnce("blob:test:second")
+		.mockReturnValueOnce("blob:test:third");
 	const revokeFn = vi.fn();
 	Object.defineProperty(URL, "createObjectURL", {
 		configurable: true,
@@ -58,6 +62,7 @@ it("retires a pending CDN preview when an owned draft blob replaces it and relea
 				/>,
 			),
 		);
+	let mounted = true;
 	try {
 		await renderFn(source);
 		expect(requestedFn).toHaveBeenCalledOnce();
@@ -79,19 +84,134 @@ it("retires a pending CDN preview when an owned draft blob replaces it and relea
 			Effect.runSync(Deferred.succeed(ready, undefined));
 		});
 		expect(host.querySelector("img")?.getAttribute("src")).toBe("blob:test:replacement");
+		// Canonical URL/callback publications do not replace the exact File's blob lease.
+		await renderFn("/api/media/editor/updated-native-resource", file);
+		expect(host.querySelector("img")?.getAttribute("src")).toBe("blob:test:replacement");
+		expect(createFn).toHaveBeenCalledOnce();
+		expect(revokeFn).not.toHaveBeenCalled();
+		const nextFile = new File(
+			[
+				"second",
+			],
+			"second.avif",
+			{
+				type: "image/avif",
+			},
+		);
+		await renderFn("/api/media/editor/updated-native-resource", nextFile);
+		expect(host.querySelector("img")?.getAttribute("src")).toBe("blob:test:second");
+		expect(createFn).toHaveBeenLastCalledWith(nextFile);
+		expect(revokeFn).toHaveBeenCalledExactlyOnceWith("blob:test:replacement");
 		await renderFn("/api/media/editor/native-resource");
 		expect(host.querySelector("img")?.getAttribute("src")).toBe(
 			"/api/media/editor/native-resource",
 		);
-		expect(revokeFn).toHaveBeenCalledExactlyOnceWith("blob:test:replacement");
+		expect(revokeFn.mock.calls).toEqual([
+			[
+				"blob:test:replacement",
+			],
+			[
+				"blob:test:second",
+			],
+		]);
 		expect(requestedFn).toHaveBeenCalledOnce();
+		await renderFn("/api/media/editor/native-resource", file);
+		expect(host.querySelector("img")?.getAttribute("src")).toBe("blob:test:third");
+		expect(createFn).toHaveBeenCalledTimes(3);
+		await act(async () => root.unmount());
+		mounted = false;
+		expect(revokeFn.mock.calls).toEqual([
+			[
+				"blob:test:replacement",
+			],
+			[
+				"blob:test:second",
+			],
+			[
+				"blob:test:third",
+			],
+		]);
 	} finally {
 		Effect.runSync(Deferred.succeed(ready, undefined));
-		await act(async () => root.unmount());
+		if (mounted) await act(async () => root.unmount());
 		host.remove();
 		if (createDescriptor === undefined) Reflect.deleteProperty(URL, "createObjectURL");
 		else Object.defineProperty(URL, "createObjectURL", createDescriptor);
 		if (revokeDescriptor === undefined) Reflect.deleteProperty(URL, "revokeObjectURL");
 		else Object.defineProperty(URL, "revokeObjectURL", revokeDescriptor);
+	}
+});
+
+it("finishes a file drop without inventing a preview when the parent declines its file", async () => {
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	const onFileFn = vi.fn();
+	const file = new File(
+		[
+			"draft",
+		],
+		"dropped.png",
+		{
+			type: "image/png",
+		},
+	);
+	try {
+		await act(async () =>
+			root.render(
+				<EditorVisualDropZone
+					currentUrl="/accepted.avif"
+					dataUi="VisualDropZone"
+					onFileFn={onFileFn}
+				/>,
+			),
+		);
+		const button = host.querySelector("button");
+		if (button === null) throw new Error("Missing drop zone.");
+		await act(async () =>
+			button.dispatchEvent(
+				new Event("dragenter", {
+					bubbles: true,
+					cancelable: true,
+				}),
+			),
+		);
+		expect(button.dataset.uiDragging).toBe("true");
+		await act(async () =>
+			button.dispatchEvent(
+				new Event("dragleave", {
+					bubbles: true,
+					cancelable: true,
+				}),
+			),
+		);
+		expect(button.dataset.uiDragging).toBe("false");
+		await act(async () =>
+			button.dispatchEvent(
+				new Event("dragenter", {
+					bubbles: true,
+					cancelable: true,
+				}),
+			),
+		);
+		const drop = new Event("drop", {
+			bubbles: true,
+			cancelable: true,
+		});
+		Object.defineProperty(drop, "dataTransfer", {
+			value: {
+				files: {
+					item: () => file,
+				},
+			},
+		});
+		await act(async () => button.dispatchEvent(drop));
+		expect(drop.defaultPrevented).toBe(true);
+		expect(onFileFn).toHaveBeenCalledExactlyOnceWith(file);
+		expect(button.dataset.uiDragging).toBe("false");
+		expect(host.querySelector("img")?.getAttribute("src")).toBe("/accepted.avif");
+	} finally {
+		await act(async () => root.unmount());
+		host.remove();
 	}
 });

@@ -1,55 +1,32 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import { type DragEvent, useLayoutEffect, useRef, useState } from "react";
+import { useEditorVisualDropZoneController } from "./useEditorVisualDropZoneController";
 
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
-/** The Artwork and Image editors share one visual selection and draft-preview control. */
-export const EditorVisualDropZone = ({
-	currentUrl,
-	dataUi,
-	error,
-	file,
-	onFileFn,
-}: {
-	readonly currentUrl?: MediaUrl;
+interface Props extends useEditorVisualDropZoneController.Props {
 	readonly dataUi: string;
 	readonly error?: string;
-	readonly file?: File;
-	readonly onFileFn: (file: File | undefined) => void;
-}) => {
+}
+
+/** The Artwork and Image editors share one visual selection and draft-preview control. */
+export const EditorVisualDropZone = ({ currentUrl, dataUi, error, file, onFileFn }: Props) => {
 	const translator = useTranslator();
-	const inputRef = useRef<HTMLInputElement>(null);
-	const pickerRef = useRef<HTMLInputElement | null>(null);
-	useLayoutEffect(
-		() => () => {
-			pickerRef.current = null;
-		},
-		[
-			onFileFn,
-		],
-	);
-	const [dragging, setDraggingFn] = useState(false);
-	const [selectedUrl, setSelectedUrlFn] = useState<string>();
-	useLayoutEffect(() => {
-		if (file === undefined) {
-			setSelectedUrlFn(undefined);
-			return;
-		}
-		const url = URL.createObjectURL(file);
-		setSelectedUrlFn(url);
-		return () => URL.revokeObjectURL(url);
-	}, [
+	const {
+		inputRef,
+		previewUrl,
+		dragging,
+		openPickerFn,
+		pickedFn,
+		dragEnterFn,
+		dragLeaveFn,
+		dropFn,
+	} = useEditorVisualDropZoneController({
+		currentUrl,
 		file,
-	]);
-	const dropFn = (event: DragEvent<HTMLButtonElement>) => {
-		event.preventDefault();
-		setDraggingFn(false);
-		onFileFn(event.dataTransfer.files.item(0) ?? undefined);
-	};
-	const previewUrl = selectedUrl ?? currentUrl;
+		onFileFn,
+	});
 	return (
 		<>
 			<input
@@ -57,29 +34,15 @@ export const EditorVisualDropZone = ({
 				type="file"
 				accept=".png,.webp,.avif"
 				className="hidden"
-				onChange={(event) => {
-					const ownsSelection = pickerRef.current === event.currentTarget;
-					pickerRef.current = null;
-					if (ownsSelection) onFileFn(event.currentTarget.files?.[0]);
-					event.currentTarget.value = "";
-				}}
+				onChange={pickedFn}
 			/>
 			<button
 				data-action="replace image"
 				type="button"
 				className="grid min-h-48 w-full cursor-pointer place-items-center rounded-xl border border-dashed border-control-border bg-[var(--ak-editor-background)] p-6 text-center data-[ui-dragging=true]:border-control-drag data-[ui-dragging=true]:bg-accent/10 data-[ui-invalid=true]:border-control-invalid data-[ui-invalid=true]:ring-2 data-[ui-invalid=true]:ring-control-invalid/35"
-				onClick={() => {
-					pickerRef.current = inputRef.current;
-					inputRef.current?.click();
-				}}
-				onDragEnter={(event) => {
-					event.preventDefault();
-					setDraggingFn(true);
-				}}
-				onDragLeave={(event) => {
-					event.preventDefault();
-					setDraggingFn(false);
-				}}
+				onClick={openPickerFn}
+				onDragEnter={dragEnterFn}
+				onDragLeave={dragLeaveFn}
 				onDragOver={(event) => event.preventDefault()}
 				onDrop={dropFn}
 				{...readDataUiFn({
