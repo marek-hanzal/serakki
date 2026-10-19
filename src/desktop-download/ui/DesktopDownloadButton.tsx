@@ -1,8 +1,8 @@
-import { useAtom } from "@effect/atom-react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
 import { useRouterState } from "@tanstack/react-router";
 import * as Atom from "effect/reactivity/Atom";
 import { Effect } from "effect";
-import { useMemo, type PropsWithChildren } from "react";
+import { use, useLayoutEffect, useMemo, type PropsWithChildren } from "react";
 import { z } from "zod";
 import { useMyAuth } from "~/my/ui/MyAuthContext";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -27,13 +27,19 @@ export const DesktopDownloadButton = ({
 	readonly className?: string;
 }>) => {
 	const auth = useMyAuth();
+	const registry = use(RegistryContext);
 	const source = useRouterState({
 		select: (state) => state.location.pathname,
 	});
-	const atom = useMemo(
-		() =>
-			Atom.fn((_: void) =>
+	const { atom, lifetime } = useMemo(() => {
+		const lifetime = {
+			active: false,
+		};
+		return {
+			lifetime,
+			atom: Atom.fn((_: void) =>
 				Effect.tryPromise(async (signal) => {
+					if (!lifetime.active || auth.isRevokedFn()) return;
 					const response = await auth.fetchFn("/api/my/download", {
 						method: "POST",
 						headers: {
@@ -48,15 +54,25 @@ export const DesktopDownloadButton = ({
 					if (!response.ok) throw new Error("Download is unavailable.");
 					const { url } = responseSchema.parse(await response.json());
 					signal.throwIfAborted();
-					if (!auth.isRevokedFn()) window.location.assign(url);
+					if (lifetime.active && !auth.isRevokedFn()) window.location.assign(url);
 				}),
 			).pipe(Atom.setIdleTTL(0)),
-		[
-			auth,
-			file,
-			source,
-		],
-	);
+		};
+	}, [
+		auth,
+		file,
+		source,
+		registry,
+	]);
+	useLayoutEffect(() => {
+		lifetime.active = true;
+		return () => {
+			// Retained callbacks cannot revive an Atom after its committed owner retires.
+			lifetime.active = false;
+		};
+	}, [
+		lifetime,
+	]);
 	const [result, downloadFn] = useAtom(atom);
 	const Control = variant === "card" ? Button : LinkButton;
 	return (
@@ -68,7 +84,16 @@ export const DesktopDownloadButton = ({
 				data-action={`download ${file}`}
 				disabled={disabled || result.waiting}
 				className={className}
-				onClick={() => downloadFn()}
+				onClick={(event) => {
+					if (
+						!lifetime.active ||
+						event.currentTarget.disabled ||
+						auth.isRevokedFn() ||
+						registry.get(atom).waiting
+					)
+						return;
+					downloadFn();
+				}}
 			>
 				{children}
 			</Control>
