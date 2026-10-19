@@ -1,0 +1,208 @@
+import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import {
+	createMemoryHistory,
+	createRootRoute,
+	createRoute,
+	createRouter,
+	Outlet,
+	RouterProvider,
+} from "@tanstack/react-router";
+import { Effect, Layer, SubscriptionRef } from "effect";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import * as Reactivity from "effect/reactivity/Reactivity";
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, vi } from "vitest";
+import { Route as MainMenuRoute } from "~/@routes/desktop/_launcher/main-menu";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
+import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
+import type { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
+import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
+import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
+import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
+import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+
+const cleanups: Array<() => Promise<void>> = [];
+afterEach(async () => {
+	for (const cleanupFn of cleanups.splice(0).reverse()) await cleanupFn();
+	vi.restoreAllMocks();
+});
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+export const mountMainMenuNavigationFn = async ({
+	beforeLoadFn = () => Promise.resolve(),
+	requestCloseFx = Effect.void,
+}: {
+	readonly beforeLoadFn?: () => Promise<void>;
+	readonly requestCloseFx?: Effect.Effect<void, RendererLifecycleError>;
+} = {}) => {
+	const listener = vi.spyOn(window, "addEventListener");
+	const data = vi.spyOn(MainMenuRoute, "useLoaderData").mockReturnValue({
+		packageId: "alpha",
+		saves: [
+			{
+				slot: "current",
+				savedAt: 1,
+			},
+		],
+	});
+	const catalogState = {
+		type: "ready" as const,
+		games: [
+			{
+				packageId: "alpha",
+				contentHash: "a".repeat(64),
+				title: "Alpha",
+				runtime: "mini" as const,
+				version: "1.0",
+				serakki: "0.5.2",
+				projectRevision: 1,
+				source: "bundled" as const,
+			},
+		],
+	};
+	const state = Effect.runSync(SubscriptionRef.make<GameDirectoryCatalog.State>(catalogState));
+	const catalog: GameDirectoryCatalog = {
+		state,
+		awaitIdleFx: Effect.void,
+		refreshFx: Effect.void,
+		importFileFx: () => Effect.die("unused"),
+		installFx: () => Effect.die("unused"),
+		removeFx: () => Effect.die("unused"),
+	};
+	const closeFn = vi.fn();
+	const lifecycle: RendererLifecycle = {
+		requestCloseFx: Effect.sync(closeFn).pipe(Effect.andThen(requestCloseFx)),
+		waitUntilVisibleFx: Effect.succeed(0),
+		subscribeSystemPauseFx: () => Effect.void,
+		subscribeCloseFailuresFx: () => Effect.void,
+	};
+	const registry = AtomRegistry.make({
+		scheduleTask,
+		defaultIdleTTL: 400,
+		initialValues: [
+			[
+				RendererCommandRuntime.layer,
+				Layer.mergeAll(
+					Layer.succeed(RendererLifecycle, lifecycle),
+					Layer.succeed(DiagnosticsFiles, {}),
+					Layer.effect(
+						ApplicationDiagnostics,
+						createTestApplicationDiagnosticsFx(() => undefined),
+					),
+				).pipe(Layer.provideMerge(Reactivity.layer)),
+			],
+		],
+	});
+	registry.set(GameDirectoryCatalogOwnerAtom, catalog);
+	registry.set(RendererLifecycleOwnerAtom, lifecycle);
+	registry.set(LauncherStartupConfigAtom, {
+		heroUrl: "/hero.png",
+		bootstrapFx: Effect.die("unused"),
+	});
+	const Menu = MainMenuRoute.options.component;
+	if (!Menu) throw new Error("Missing MainMenu route.");
+	const rootRoute = createRootRoute({
+		component: Outlet,
+	});
+	const desktop = createRoute({
+		getParentRoute: () => rootRoute,
+		path: "desktop",
+	});
+	const launcher = createRoute({
+		getParentRoute: () => desktop,
+		id: "_launcher",
+	});
+	const menu = createRoute({
+		getParentRoute: () => launcher,
+		path: "main-menu",
+		component: Menu,
+	});
+	const settings = createRoute({
+		getParentRoute: () => launcher,
+		path: "settings",
+		beforeLoad: beforeLoadFn,
+		component: () => <div data-ui="OtherPage" />,
+	});
+	const about = createRoute({
+		getParentRoute: () => launcher,
+		path: "about",
+		beforeLoad: beforeLoadFn,
+		component: () => <div data-ui="OtherPage" />,
+	});
+	const games = createRoute({
+		getParentRoute: () => launcher,
+		path: "games",
+		beforeLoad: beforeLoadFn,
+		component: () => <div data-ui="OtherPage" />,
+	});
+	const game = createRoute({
+		getParentRoute: () => desktop,
+		path: "action/load-game/$packageId",
+		beforeLoad: beforeLoadFn,
+		component: () => <div data-ui="AcceptedGame" />,
+	});
+	const router = createRouter({
+		routeTree: rootRoute.addChildren([
+			desktop.addChildren([
+				launcher.addChildren([
+					menu,
+					settings,
+					about,
+					games,
+				]),
+				game,
+			]),
+		]),
+		history: createMemoryHistory({
+			initialEntries: [
+				"/desktop/main-menu",
+			],
+		}),
+		defaultPendingMs: 60_000,
+		defaultPendingMinMs: 0,
+	});
+	const navigateFn = router.navigate;
+	const navigation = vi.spyOn(router, "navigate");
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	cleanups.push(async () => {
+		await act(async () => root.unmount());
+		host.remove();
+		router.history.destroy();
+		registry.dispose();
+	});
+	await router.load();
+	const renderFn = () =>
+		act(async () =>
+			root.render(
+				<RegistryContext.Provider value={registry}>
+					<TranslationTestProvider>
+						<RouterProvider router={router} />
+					</TranslationTestProvider>
+				</RegistryContext.Provider>,
+			),
+		);
+	await renderFn();
+	const retained = listener.mock.calls.findLast(([event]) => event === "keydown")?.[1];
+	if (typeof retained !== "function") throw new Error("Missing MainMenu listener.");
+	return {
+		router,
+		navigation,
+		navigateFn,
+		host,
+		registry,
+		closeFn,
+		data,
+		state,
+		catalogState,
+		lifecycle,
+		renderFn,
+		retained,
+	};
+};

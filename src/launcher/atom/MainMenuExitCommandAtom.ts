@@ -6,7 +6,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
 
-type MainMenuExitCommandState =
+export type MainMenuExitCommandState =
 	| {
 			readonly kind: "idle";
 	  }

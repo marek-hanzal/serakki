@@ -1,10 +1,9 @@
 import { Tx } from "~/translation/ui/Tx";
 import { match } from "ts-pattern";
 import { useAtom, useAtomValue } from "@effect/atom-react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { LoaderCircle } from "lucide-react";
-import { useEffect } from "react";
 import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -13,8 +12,7 @@ import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useGames } from "~/game-selector/ui/useGames";
 import { Button, ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
-import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
+import { useMainMenuNavigationController } from "~/launcher/ui/useMainMenuNavigationController";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
 import { MainMenu } from "~/launcher/ui/MainMenu";
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
@@ -46,82 +44,24 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 			},
 		),
 	component: createClientOnlyFn(() => {
-		const navigateFn = useNavigate();
-		const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
-		const canExit = lifecycle?.requestCloseFx !== undefined;
 		const diagnosticsFiles = useAtomValue(DiagnosticsFilesAvailabilityAtom);
 		const canExportDiagnostics =
 			AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canExport;
 		const { packageId, saves } = Route.useLoaderData();
-		const canContinue = saves.some((save) => save.slot === "current" && save.savedAt !== null);
 		const { state: catalogState } = useGames();
-		const [exitState, requestExitFn] = useAtom(MainMenuExitCommandAtom);
 		const [diagnosticsExportState, exportDiagnosticsFn] = useAtom(ExportDiagnosticsAtom);
-		const exitPending = exitState.kind === "pending";
 		const diagnosticsExportPending = diagnosticsExportState.kind === "pending";
 		const defaultPackageAvailable =
 			packageId !== null &&
 			catalogState.type === "ready" &&
 			catalogState.games.some((directory) => directory.packageId === packageId);
 
-		useEffect(() => {
-			const onKeyDownFn = (event: KeyboardEvent) => {
-				if (event.defaultPrevented || event.repeat || event.isComposing) return;
-				if (event.altKey || event.ctrlKey || event.metaKey) return;
-				if (
-					event.target instanceof HTMLElement &&
-					(event.target.isContentEditable ||
-						event.target.closest("input, textarea, select") !== null)
-				)
-					return;
+		const navigation = useMainMenuNavigationController({
+			packageId: defaultPackageAvailable ? packageId : null,
+			saves,
+		});
+		const { canExit, exitState } = navigation;
 
-				match(event.key)
-					.with("c", () => {
-						if (packageId === null || !defaultPackageAvailable || !canContinue) return;
-						event.preventDefault();
-						void navigateFn({
-							to: "/desktop/action/load-game/$packageId",
-							params: {
-								packageId,
-							},
-						});
-					})
-					.with("g", () => {
-						event.preventDefault();
-						void navigateFn({
-							to: "/desktop/games",
-						});
-					})
-					.with("s", () => {
-						event.preventDefault();
-						void navigateFn({
-							to: "/desktop/settings",
-						});
-					})
-					.with("a", () => {
-						event.preventDefault();
-						void navigateFn({
-							to: "/desktop/about",
-						});
-					})
-					.with("e", () => {
-						if (!canExit || exitPending) return;
-						event.preventDefault();
-						requestExitFn(undefined);
-					})
-					.otherwise(() => undefined);
-			};
-			window.addEventListener("keydown", onKeyDownFn);
-			return () => window.removeEventListener("keydown", onKeyDownFn);
-		}, [
-			canExit,
-			canContinue,
-			defaultPackageAvailable,
-			packageId,
-			exitPending,
-			navigateFn,
-			requestExitFn,
-		]);
 		if (diagnosticsExportState.kind === "fatal") throw diagnosticsExportState.cause;
 
 		return (
@@ -198,7 +138,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 										: {}
 								}
 								preload={false}
-								disabled={disabled}
+								disabled={disabled || navigation.blocked}
 								onClick={(event) => {
 									// Modified clicks do not enter the Router's navigation command.
 									if (
@@ -209,7 +149,10 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 										event.shiftKey
 									)
 										return;
-									if (!event.defaultPrevented && !admitFn())
+									if (
+										!event.defaultPrevented &&
+										(!navigation.canNavigateFn() || !admitFn())
+									)
 										event.preventDefault();
 								}}
 								className={className}
@@ -221,6 +164,10 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 				>
 					<ButtonLink
 						data-action="open my games"
+						disabled={navigation.blocked}
+						onClick={(event) => {
+							if (!navigation.canNavigateFn()) event.preventDefault();
+						}}
 						to="/desktop/games"
 						className="main-menu-tinted-action rounded-xl"
 					>
@@ -228,6 +175,10 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					</ButtonLink>
 					<ButtonLink
 						data-action="open settings"
+						disabled={navigation.blocked}
+						onClick={(event) => {
+							if (!navigation.canNavigateFn()) event.preventDefault();
+						}}
 						to="/desktop/settings"
 						className="main-menu-tinted-action rounded-xl"
 					>
@@ -235,6 +186,10 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					</ButtonLink>
 					<ButtonLink
 						data-action="open about"
+						disabled={navigation.blocked}
+						onClick={(event) => {
+							if (!navigation.canNavigateFn()) event.preventDefault();
+						}}
 						to="/desktop/about"
 						className="main-menu-tinted-action rounded-xl"
 					>
@@ -244,9 +199,9 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 						<Button
 							data-action="exit serakki"
 							className="main-menu-tinted-action rounded-xl"
-							cursorIntent={exitPending ? "progress" : undefined}
-							disabled={exitPending}
-							onClick={() => requestExitFn(undefined)}
+							cursorIntent={exitState.kind === "pending" ? "progress" : undefined}
+							disabled={navigation.blocked}
+							onClick={navigation.requestExitFn}
 						>
 							Exit
 						</Button>
@@ -274,6 +229,14 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 							</button>
 						) : null}
 					</div>
+					{navigation.error === undefined ? null : (
+						<p
+							data-ui="MainMenuNavigationError"
+							className="text-center text-sm text-danger"
+						>
+							Navigation failed: {navigation.error}
+						</p>
+					)}
 					{match({
 						catalogState,
 						exitState,
