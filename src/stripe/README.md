@@ -2,8 +2,16 @@
 
 Stripe owns product definitions and completed purchases; Terraform publishes
 the public offer snapshot. Terraform's
-[`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices; application code
-never reads that file. SQL stores the unique account-to-Customer binding
+[`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices.
+[`configuredOffers`](config/configuredOffers.ts) is the sole application import of that
+authored file: it validates the public pricing fields and provides reusable, compiled
+offer presentation through `readConfiguredOfferFn`, defaulting to EUR. It selects only
+the configured named discount and shares Checkout's integer-cent rounding. Missing,
+inactive and explicitly unpriced offers produce no purchasable display; an invalid
+discount selector fails configuration admission. This projection contains no native
+Stripe IDs and grants no access. Changing it requires a web rebuild; native Checkout
+continues to use the separately applied server offer and Coupon.
+SQL stores the unique account-to-Customer binding
 in `stripe(user, customer)`. The [`entitlement`](../entitlement/README.md) domain owns
 the current account/Product/Feature projection. Reading an account without a binding
 returns no entitlements and creates no Customer.

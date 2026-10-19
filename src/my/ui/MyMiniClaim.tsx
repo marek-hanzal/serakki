@@ -7,7 +7,7 @@ import { PrimaryButton } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import type { MyCatalog } from "../service/MyCatalog";
 import { MyMiniClaimProgress } from "./MyMiniClaimProgress";
-import { MyMiniLayout } from "./MyMiniLayout";
+import { MyGameLayout } from "./MyGameLayout";
 
 const claimActionClassName =
 	"h-16 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
@@ -53,7 +53,10 @@ export function MyMiniClaim({
 		],
 	);
 	return (
-		<MyMiniLayout contentClassName="block py-0">
+		<MyGameLayout
+			edition="mini"
+			contentClassName="block py-0"
+		>
 			<div
 				className="w-full"
 				data-ui="MyMiniClaim"
@@ -258,6 +261,6 @@ export function MyMiniClaim({
 					</footer>
 				</section>
 			</div>
-		</MyMiniLayout>
+		</MyGameLayout>
 	);
 }

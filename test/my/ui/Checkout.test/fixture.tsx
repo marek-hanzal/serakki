@@ -41,8 +41,8 @@ vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
 	syncEntitlementsFn: rpcState.refreshFn,
 	readEntitlementsFn: async () => [],
 }));
-vi.mock("~/my/ui/MyMiniLayout", () => ({
-	MyMiniLayout: ({ children }: PropsWithChildren) => children,
+vi.mock("~/my/ui/MyGameLayout", () => ({
+	MyGameLayout: ({ children }: PropsWithChildren) => children,
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.svg",

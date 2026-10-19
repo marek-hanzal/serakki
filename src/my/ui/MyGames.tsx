@@ -1,11 +1,11 @@
 import { ArrowRight, Sparkles } from "lucide-react";
-import { PrimaryButton, PrimaryButtonLink } from "~/ui/ui/Button";
+import { PrimaryButtonLink } from "~/ui/ui/Button";
 import { Canvas } from "~/ui/ui/Canvas";
 
 const entryActionClassName =
 	"mt-8 h-16 w-66 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
 
-/** The admitted account projection selects Mini's entry; Serakki remains a visual sketch. */
+/** Mini projects admitted access; Serakki's offer route owns its access redirect. */
 export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 	return (
 		<Canvas>
@@ -85,16 +85,16 @@ export function MyGames({ hasMini }: { readonly hasMini: boolean }) {
 									Explore the full game and its Serapacks. Find a world that
 									sparks your curiosity.
 								</p>
-								<PrimaryButton
+								<PrimaryButtonLink
 									className={entryActionClassName}
 									data-action="discover serakki"
+									to="/my/serakki/claim"
+									preload={false}
 								>
 									Discover
 									<ArrowRight className="size-6 shrink-0" />
-								</PrimaryButton>
-								<p className="mt-5 text-sm text-subtle">
-									This one costs real money
-								</p>
+								</PrimaryButtonLink>
+								<p className="mt-5 text-sm text-subtle">Bring your own coins</p>
 							</section>
 						</div>
 					</div>

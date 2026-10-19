@@ -1,12 +1,12 @@
 import { ArrowRight, Check } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import { PrimaryButtonLink } from "~/ui/ui/Button";
-import { MyMiniLayout } from "./MyMiniLayout";
+import { MyGameLayout } from "./MyGameLayout";
 
 /** The route admits current Mini access before showing this reusable welcome. */
 export function MyMiniWelcome() {
 	return (
-		<MyMiniLayout>
+		<MyGameLayout edition="mini">
 			<section
 				className="grid w-full grid-cols-[1fr_22rem] items-center gap-16"
 				data-ui="MyMiniWelcome"
@@ -40,6 +40,6 @@ export function MyMiniWelcome() {
 					draggable={false}
 				/>
 			</section>
-		</MyMiniLayout>
+		</MyGameLayout>
 	);
 }

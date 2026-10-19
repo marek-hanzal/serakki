@@ -76,6 +76,8 @@ import { Route as MyDashboardIndexRouteImport } from "./@routes/my/dashboard.ind
 import { Route as MyDashboardCatalogRouteImport } from "./@routes/my/dashboard.catalog"
 import { Route as MyGamePackageIdRouteImport } from "./@routes/my/game/$packageId"
 import { Route as MyMiniSerapacksRouteImport } from "./@routes/my/mini/serapacks"
+import { Route as MySerakkiClaimRouteImport } from "./@routes/my/serakki/claim"
+import { Route as MySerakkiSerapacksRouteImport } from "./@routes/my/serakki/serapacks"
 import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
 import { Route as MyStudioHomeRouteImport } from "./@routes/my/studio/home"
@@ -621,6 +623,16 @@ const MyGamePackageIdRoute = MyGamePackageIdRouteImport.update({
 const MyMiniSerapacksRoute = MyMiniSerapacksRouteImport.update({
   id: "/mini/serapacks",
   path: "/mini/serapacks",
+  getParentRoute: () => MyRoute,
+} as any)
+const MySerakkiClaimRoute = MySerakkiClaimRouteImport.update({
+  id: "/serakki/claim",
+  path: "/serakki/claim",
+  getParentRoute: () => MyRoute,
+} as any)
+const MySerakkiSerapacksRoute = MySerakkiSerapacksRouteImport.update({
+  id: "/serakki/serapacks",
+  path: "/serakki/serapacks",
   getParentRoute: () => MyRoute,
 } as any)
 const MyStudioIndexRoute = MyStudioIndexRouteImport.update({
@@ -1933,6 +1945,8 @@ export interface FileRoutesByFullPath {
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
   "/my/mini/serapacks": typeof MyMiniSerapacksRoute
+  "/my/serakki/claim": typeof MySerakkiClaimRoute
+  "/my/serakki/serapacks": typeof MySerakkiSerapacksRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
@@ -2197,6 +2211,8 @@ export interface FileRoutesByTo {
   "/desktop/game/$packageId": typeof DesktopGamePackageIdRouteWithChildren
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/mini/serapacks": typeof MyMiniSerapacksRoute
+  "/my/serakki/claim": typeof MySerakkiClaimRoute
+  "/my/serakki/serapacks": typeof MySerakkiSerapacksRoute
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio": typeof DesktopStudioIndexRoute
   "/my/dashboard": typeof MyDashboardIndexRoute
@@ -2432,6 +2448,8 @@ export interface FileRoutesById {
   "/my/dashboard/catalog": typeof MyDashboardCatalogRoute
   "/my/game/$packageId": typeof MyGamePackageIdRouteWithChildren
   "/my/mini/serapacks": typeof MyMiniSerapacksRoute
+  "/my/serakki/claim": typeof MySerakkiClaimRoute
+  "/my/serakki/serapacks": typeof MySerakkiSerapacksRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
@@ -2711,6 +2729,8 @@ export interface FileRouteTypes {
     | "/my/dashboard/catalog"
     | "/my/game/$packageId"
     | "/my/mini/serapacks"
+    | "/my/serakki/claim"
+    | "/my/serakki/serapacks"
     | "/my/studio/$projectId"
     | "/my/studio/home"
     | "/desktop/studio/"
@@ -2975,6 +2995,8 @@ export interface FileRouteTypes {
     | "/desktop/game/$packageId"
     | "/my/dashboard/catalog"
     | "/my/mini/serapacks"
+    | "/my/serakki/claim"
+    | "/my/serakki/serapacks"
     | "/my/studio/home"
     | "/desktop/studio"
     | "/my/dashboard"
@@ -3209,6 +3231,8 @@ export interface FileRouteTypes {
     | "/my/dashboard/catalog"
     | "/my/game/$packageId"
     | "/my/mini/serapacks"
+    | "/my/serakki/claim"
+    | "/my/serakki/serapacks"
     | "/my/studio/$projectId"
     | "/my/studio/home"
     | "/desktop/studio/"
@@ -3922,6 +3946,20 @@ declare module "@tanstack/react-router" {
       path: "/mini/serapacks"
       fullPath: "/my/mini/serapacks"
       preLoaderRoute: typeof MyMiniSerapacksRouteImport
+      parentRoute: typeof MyRoute
+    }
+    "/my/serakki/claim": {
+      id: "/my/serakki/claim"
+      path: "/serakki/claim"
+      fullPath: "/my/serakki/claim"
+      preLoaderRoute: typeof MySerakkiClaimRouteImport
+      parentRoute: typeof MyRoute
+    }
+    "/my/serakki/serapacks": {
+      id: "/my/serakki/serapacks"
+      path: "/serakki/serapacks"
+      fullPath: "/my/serakki/serapacks"
+      preLoaderRoute: typeof MySerakkiSerapacksRouteImport
       parentRoute: typeof MyRoute
     }
     "/my/studio/": {
@@ -6913,6 +6951,8 @@ interface MyRouteChildren {
   MyIndexRoute: typeof MyIndexRoute
   MyGamePackageIdRoute: typeof MyGamePackageIdRouteWithChildren
   MyMiniSerapacksRoute: typeof MyMiniSerapacksRoute
+  MySerakkiClaimRoute: typeof MySerakkiClaimRoute
+  MySerakkiSerapacksRoute: typeof MySerakkiSerapacksRoute
   MyMiniClaimWelcomeRoute: typeof MyMiniClaimWelcomeRoute
   MyMiniClaimIndexRoute: typeof MyMiniClaimIndexRoute
 }
@@ -6928,6 +6968,8 @@ const MyRouteChildren: MyRouteChildren = {
   MyIndexRoute: MyIndexRoute,
   MyGamePackageIdRoute: MyGamePackageIdRouteWithChildren,
   MyMiniSerapacksRoute: MyMiniSerapacksRoute,
+  MySerakkiClaimRoute: MySerakkiClaimRoute,
+  MySerakkiSerapacksRoute: MySerakkiSerapacksRoute,
   MyMiniClaimWelcomeRoute: MyMiniClaimWelcomeRoute,
   MyMiniClaimIndexRoute: MyMiniClaimIndexRoute,
 }

@@ -46,7 +46,12 @@ read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
 never missing-access evidence, and route or document retirement cancels the waiter.
 These presentation checks grant no protected API access. Stripe and preferences are not read.
-[`MyMiniLayout`](ui/MyMiniLayout.tsx) shares only Mini presentation.
+[`MyGameLayout`](ui/MyGameLayout.tsx) shares the fixed desktop frame for the handwritten
+Mini and Serakki zones, with an explicit edition and a product header:
+My Games returns to the selector, the centered brand names the current product,
+and Profile plus Sign out icons borrow the exact document account. Their hover
+changes only icon color, without tooltips or borders. Header navigation does not preload private data. The shared
+SignOutButton retains its existing admission, cancellation and retry owner.
 [`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
 Its route reads the existing account projection and redirects a current Mini owner
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
@@ -64,10 +69,29 @@ refresh-only retry and never starts another purchase. Welcome independently chec
 the same account projection and redirects missing access to Claim. It displays
 [`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to the Mini collection.
 [`MyMiniSerapacks`](ui/MyMiniSerapacks.tsx) links its whole Mini card to the exact
-`serakki-mini` Game without preloading it. Community cards reuse the public site's
-Discord invitation and YouTube channel. Mini desktop downloads reuse the shared
-platform matrix and account-bound issuance; no catalog read is needed. Serakki's Discover is still unbound.
+`serakki-mini` Game without preloading it. Its Serakki invitation projects the same
+entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
+collection, and its absence links to the Serakki offer. No second ownership read
+or public catalog acquisition is added. The community card reuses the public site's
+Discord invitation. Mini desktop downloads reuse the shared
+platform matrix, artwork-card presentation and account-bound issuance; no catalog read is needed.
 The existing `/my/serapacks` selection remains live.
+
+Handwritten `/my/serakki/claim` and `/my/serakki/serapacks` borrow the same account
+projection. The offer redirects an existing runtime owner to the collection;
+the collection redirects missing runtime access to the offer. Failures stay route
+errors, and the exact navigation signal cancels its waiter. Neither route loads
+public catalogs or preferences. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a visual
+offer draft; its purchase controls are not connected to Checkout. Both purchase
+actions show the same compiled EUR offer, selected named discount and regular price
+through Stripe's shared `readConfiguredOfferFn`; the component imports no infrastructure
+JSON and offers no currency switch. No catalog request or new cache is involved. It presents the
+base economy game, base Serapack, Studio and desktop access separately from possible
+future free additions, separately purchased DLC and creator-dependent community
+content. [`MySerakkiSerapacks`](ui/MySerakkiSerapacks.tsx) is a collection sketch with
+the exact base Game entry and a link to the existing catalog. The Serakki Discover
+link on My Games enters the offer without preloading; that route redirects current
+runtime owners to their collection.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
 presentation cache over exact configured sources. Public products and game

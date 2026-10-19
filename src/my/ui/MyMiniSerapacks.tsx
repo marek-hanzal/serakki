@@ -1,38 +1,29 @@
-import { ArrowRight, ArrowUpRight, Download, MessagesSquare, Play, SquarePlay } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, MessagesSquare, Play } from "lucide-react";
 import { readDesktopDownloadPlatformsFn } from "~/desktop-download/fn/readDesktopDownloadPlatformsFn";
 import { DesktopDownloadButton } from "~/desktop-download/ui/DesktopDownloadButton";
-import { LinuxGlyph } from "~/site-download/ui/LinuxGlyph";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { ArtworkCardContent, artworkCardClassName } from "~/ui/ui/ArtworkCard";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
-import { MyMiniLayout } from "./MyMiniLayout";
-
-const communityCards = [
-	{
-		label: "Discord",
-		description: "Ideas, questions and discoveries.",
-		url: siteIdentity.discord,
-		action: "join serakki discord",
-		icon: MessagesSquare,
-	},
-	{
-		label: "YouTube",
-		description: "See what’s taking shape.",
-		url: siteIdentity.youtube,
-		action: "watch serakki on youtube",
-		icon: SquarePlay,
-	},
-] as const;
+import { MyGameLayout } from "./MyGameLayout";
 
 /** The handwritten Mini entry selects its exact Game; downloads retain fresh server admission. */
-export function MyMiniSerapacks() {
+export function MyMiniSerapacks({ hasSerakki }: { readonly hasSerakki: boolean }) {
 	return (
-		<MyMiniLayout contentClassName="block py-12">
+		<MyGameLayout
+			edition="mini"
+			contentClassName="block py-12"
+		>
 			<div
 				className="w-full"
 				data-ui="MyMiniSerapacks"
 			>
 				<header className="mb-8">
-					<h1 className="text-5xl font-bold tracking-tight">Your Serapacks.</h1>
+					<h1 className="text-5xl font-bold tracking-tight">
+						Make yourself{" "}
+						<span className="inline-block rounded-2xl bg-accent/10 px-3 py-1 italic text-accent">
+							at home.
+						</span>
+					</h1>
 				</header>
 				<div className="grid grid-cols-3 gap-5">
 					<ArtworkCardLink
@@ -56,39 +47,49 @@ export function MyMiniSerapacks() {
 							</span>
 						}
 					/>
-					{communityCards.map(({ label, description, url, action, icon: Icon }) => (
-						<ArtworkCardLink
-							key={label}
-							data-action={action}
-							to={url}
-							target="_blank"
-							rel="noopener noreferrer"
-							preload={false}
-							className="hover:border-accent"
-							label={label}
-							description={description}
-							artwork={
-								<span className="relative isolate grid h-48 w-full place-items-center text-muted group-hover:text-accent">
-									<span className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/8 blur-2xl" />
-									<Icon
-										className="size-20"
-										strokeWidth={1.25}
-									/>
+					<ArtworkCardLink
+						data-action={hasSerakki ? "open serakki serapacks" : "get serakki"}
+						to={hasSerakki ? "/my/serakki/serapacks" : "/my/serakki/claim"}
+						preload={false}
+						className="hover:border-accent"
+						label={hasSerakki ? "Your Serakki games" : "Go further"}
+						description={hasSerakki ? "Your next world is ready." : "See what’s inside"}
+						artwork={
+							<span className="relative isolate grid h-48 w-full place-items-center">
+								<span className="pointer-events-none absolute inset-6 -z-1 rounded-full bg-accent/8 blur-2xl" />
+								<span className="text-4xl font-bold tracking-[-0.07em]">
+									Serakki<span className="text-accent">.</span>
 								</span>
-							}
-							details={<ArrowUpRight className="mb-1 size-5 shrink-0 text-accent" />}
-						/>
-					))}
+							</span>
+						}
+						details={<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />}
+					/>
+					<ArtworkCardLink
+						data-action="join serakki discord"
+						to={siteIdentity.discord}
+						target="_blank"
+						rel="noopener noreferrer"
+						preload={false}
+						className="hover:border-accent"
+						label="Discord"
+						description="Ideas, questions and discoveries."
+						artwork={
+							<span className="relative isolate grid h-48 w-full place-items-center text-muted group-hover:text-accent">
+								<span className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/8 blur-2xl" />
+								<MessagesSquare
+									className="size-20"
+									strokeWidth={1.25}
+								/>
+							</span>
+						}
+						details={<ArrowUpRight className="mb-1 size-5 shrink-0 text-accent" />}
+					/>
 				</div>
 				<section
 					className="mt-12 border-t border-line pt-8"
 					data-ui="MyMiniDownloads"
 				>
-					<h2 className="text-2xl font-bold tracking-tight">Take Mini with you.</h2>
-					<p className="mt-2 text-sm text-muted">
-						The same adventure, ready to play offline.
-					</p>
-					<div className="mt-6 grid grid-cols-3 gap-5">
+					<div className="grid grid-cols-3 gap-5">
 						{readDesktopDownloadPlatformsFn("mini").map((platform) => (
 							<div
 								key={platform.id}
@@ -97,24 +98,22 @@ export function MyMiniSerapacks() {
 								<DesktopDownloadButton
 									file={platform.file}
 									variant="card"
-									className="group block min-h-32 w-full rounded-xl border border-line-strong bg-surface-raised/60 p-4 text-left hover:border-accent hover:bg-surface-raised"
+									className={`${artworkCardClassName} h-32 w-full grid-cols-1 grid-rows-1 items-stretch justify-stretch border-0 border-l-2 p-0 font-normal shadow-none hover:border-accent disabled:hover:border-line-strong`}
 								>
-									<span className="flex items-center justify-between text-accent">
-										<span className="grid size-8 place-items-center font-mono text-3xl leading-none">
-											{platform.id === "linux" ? (
-												<LinuxGlyph className="size-7 fill-current" />
-											) : (
-												platform.glyph
-											)}
-										</span>
-										<Download className="size-5" />
-									</span>
-									<span className="mt-4 block text-lg font-bold">
-										{platform.name}
-									</span>
-									<span className="mt-1 block text-xs font-normal text-muted">
-										{platform.format}
-									</span>
+									<ArtworkCardContent
+										artworkClassName="pointer-events-none absolute inset-0 min-h-0 p-0"
+										label={platform.name}
+										description={platform.format}
+										artwork={
+											<span className="relative isolate grid h-14 w-full place-items-center text-accent group-hover:text-accent-hover">
+												<span className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/6 blur-2xl" />
+												<Download
+													className="size-14"
+													strokeWidth={1.5}
+												/>
+											</span>
+										}
+									/>
 								</DesktopDownloadButton>
 								<div className="mt-3 px-1">
 									<DesktopDownloadButton
@@ -130,6 +129,6 @@ export function MyMiniSerapacks() {
 					</div>
 				</section>
 			</div>
-		</MyMiniLayout>
+		</MyGameLayout>
 	);
 }

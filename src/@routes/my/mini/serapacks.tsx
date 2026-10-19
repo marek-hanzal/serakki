@@ -21,5 +21,11 @@ export const Route = createFileRoute("/my/mini/serapacks")({
 		],
 	}),
 	beforeLoad: miniRouteAdmission.beforeLoad,
-	component: createClientOnlyFn(() => <MyMiniSerapacks />),
+	component: createClientOnlyFn(() => (
+		<MyMiniSerapacks
+			hasSerakki={Route.useRouteContext().entitlements.some(
+				({ feature }) => feature === "serakki",
+			)}
+		/>
+	)),
 });

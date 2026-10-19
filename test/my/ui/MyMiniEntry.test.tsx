@@ -1,22 +1,9 @@
 // @vitest-environment jsdom
-import {
-	createMemoryHistory,
-	Outlet,
-	RouterProvider,
-	type RootRouteOptions,
-} from "@tanstack/react-router";
-import { Context, Effect, Exit, Layer, ManagedRuntime, Scope } from "effect";
+import { Effect } from "effect";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
-import { Route as GamesRoute } from "~/@routes/my/games";
-import { MyGames } from "~/my/ui/MyGames";
-import { MyAuthContext } from "~/my/ui/MyAuthContext";
-import { MyCatalog } from "~/my/service/MyCatalog";
-import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
-import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
+import { mountEntryFn } from "./MyMiniEntry.test/fixture";
 
 const rpc = vi.hoisted(() => ({
 	readFn: vi.fn<
@@ -39,109 +26,133 @@ vi.mock("~/site-shell/ui/SiteShell", () => ({
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-async function mountEntryFn(path = "/my/games") {
-	const scope = Scope.makeUnsafe();
-	const auth: BrowserAuth = {
-		user: {
-			id: "account-a",
-			email: "a@example.test",
-		},
-		fetchFn: vi.fn<typeof fetch>(),
-		isRevokedFn: () => false,
-		signOutFx: Effect.void,
-	};
-	const publicFetchFn = vi.fn<typeof fetch>(async () => {
-		throw new Error("Mini entry must not read public catalogs.");
-	});
-	const catalog = Effect.runSync(
-		createMyCatalogFx({
-			catalogUrls: [
-				"https://packs.example.test/",
-			],
-			fetchFn: auth.fetchFn,
-			publicFetchFn,
-		}).pipe(Effect.provideService(Scope.Scope, scope)),
-	);
-	const context = Context.make(MyCatalog, catalog);
-	const runtime = ManagedRuntime.make(
-		Layer.succeedContext(Context.makeUnsafe<unknown>(context.mapUnsafe)),
-	);
-	const router = Effect.runSync(
-		createSerakkiRouterFx({
-			rendererRuntime: runtime,
-			documentScope: scope,
-		}),
-	);
-	const rootOptions = {
-		component: Outlet,
-		shellComponent: ({ children }) => children,
-	} satisfies RootRouteOptions;
-	router.routeTree.update(rootOptions);
-	router.routesById["/my"].update({
-		component: () => (
-			<MyAuthContext value={auth}>
-				<Outlet />
-			</MyAuthContext>
-		),
-	});
-	const enterGameFn = vi.fn();
-	// Keep the actual Mini link and route identity; Game lifecycle has its own boundary tests.
-	router.routesById["/my/game/$packageId"].options.beforeLoad = ({ params }) => {
-		enterGameFn(params.packageId);
-	};
-	router.routesById["/my/game/$packageId"].update({
-		component: () => null,
-	});
-	// Keep the real loader-to-view binding without timing the first React.lazy import.
-	router.routesById["/my/games"].update({
-		component: () => <MyGames hasMini={GamesRoute.useLoaderData()} />,
-	});
-	router.routesById["/my/profile"].update({
-		component: () => null,
-	});
-	router.update({
-		context: {
-			...router.options.context,
-			cloudActivationFx: Effect.succeed({
-				cloudAuth: auth,
-				rendererRuntime: runtime,
-				cloudPreferencesFx: Effect.die("Mini entry must not read preferences."),
-			}),
-		},
-		history: createMemoryHistory({
-			initialEntries: [
-				path,
-			],
-		}),
-	});
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	await act(async () => {
-		await router.load();
-		root.render(<RouterProvider router={router} />);
-	});
-	return {
-		auth,
-		catalog,
-		publicFetchFn,
-		router,
-		container,
-		enterGameFn,
-		async closeFn() {
-			await act(async () => root.unmount());
-			container.remove();
-			await Effect.runPromise(Scope.close(scope, Exit.void));
-			await runtime.dispose();
-		},
-	};
-}
-
 function readEntryLinkFn(container: HTMLElement) {
 	const link = container.querySelector('[data-ui="MyGamesMini"] a');
 	if (!(link instanceof HTMLAnchorElement)) throw new Error("Mini entry link is missing.");
 	return link;
 }
+
+it.each([
+	{
+		feature: "serakki",
+		destination: "/my/serakki/serapacks",
+	},
+	{
+		feature: "desktop-serakki",
+		destination: "/my/serakki/claim",
+	},
+])(
+	"routes Mini's Serakki invitation from the admitted $feature snapshot without another read",
+	async ({ feature, destination }) => {
+		rpc.readFn.mockReset().mockResolvedValue([
+			{
+				product: "mini-product",
+				code: "serakki-mini",
+				feature: "mini",
+			},
+			{
+				product: "serakki-product",
+				code: "serakki",
+				feature,
+			},
+		]);
+		const fixture = await mountEntryFn("/my/mini/serapacks");
+		try {
+			await vi.waitFor(() =>
+				expect(fixture.container.querySelector(`a[href="${destination}"]`)).not.toBeNull(),
+			);
+			const invitation = fixture.container.querySelector(`a[href="${destination}"]`);
+			if (!(invitation instanceof HTMLAnchorElement))
+				throw new Error("Serakki invitation is missing.");
+			await act(async () =>
+				invitation.dispatchEvent(
+					new MouseEvent("mouseover", {
+						bubbles: true,
+					}),
+				),
+			);
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			await act(async () => invitation.click());
+			await vi.waitFor(() =>
+				expect(fixture.router.state.location.pathname).toBe(destination),
+			);
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			expect(fixture.enterGameFn).not.toHaveBeenCalled();
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);
+
+it.each([
+	{
+		path: "/my/serakki/claim",
+		feature: "serakki",
+		destination: "/my/serakki/serapacks",
+	},
+	{
+		path: "/my/serakki/serapacks",
+		feature: "serapack-serakki",
+		destination: "/my/serakki/claim",
+	},
+])(
+	"admits a direct Serakki $path visit from its exact runtime grant",
+	async ({ path, feature, destination }) => {
+		rpc.readFn.mockReset().mockResolvedValue([
+			{
+				product: "serakki-product",
+				code: "serakki",
+				feature,
+			},
+		]);
+		const fixture = await mountEntryFn(path);
+		try {
+			expect(fixture.router.state.location.pathname).toBe(destination);
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);
+
+it("borrows the admitted account for Mini sign-out and Profile navigation without product reads", async () => {
+	rpc.readFn.mockReset().mockResolvedValue([
+		{
+			product: "mini-product",
+			code: "serakki-mini",
+			feature: "mini",
+		},
+	]);
+	const fixture = await mountEntryFn("/my/mini/serapacks");
+	try {
+		await vi.waitFor(() =>
+			expect(fixture.container.querySelector('[data-action="sign out"]')).not.toBeNull(),
+		);
+		const signOut = fixture.container.querySelector('[data-action="sign out"]');
+		const profile = fixture.container.querySelector('[data-action="open profile"]');
+		if (!(signOut instanceof HTMLButtonElement && profile instanceof HTMLAnchorElement))
+			throw new Error("Mini account actions are missing.");
+		await act(async () => signOut.click());
+		expect(fixture.signOutFn).toHaveBeenCalledOnce();
+		await act(async () => {
+			profile.dispatchEvent(
+				new MouseEvent("mouseover", {
+					bubbles: true,
+				}),
+			);
+		});
+		expect(fixture.router.state.location.pathname).toBe("/my/mini/serapacks");
+		await act(async () => profile.click());
+		expect(fixture.router.state.location.pathname).toBe("/my/profile");
+		expect(rpc.readFn).toHaveBeenCalledOnce();
+		expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+		expect(fixture.enterGameFn).not.toHaveBeenCalled();
+	} finally {
+		await fixture.closeFn();
+	}
+});
 
 it.each([
 	{
@@ -251,6 +262,8 @@ it.each([
 	"/my/mini/serapacks",
 	"/my/mini/claim",
 	"/my/mini/claim/welcome",
+	"/my/serakki/claim",
+	"/my/serakki/serapacks",
 ])(
 	"keeps an unavailable read at %s as an error instead of suggesting a new claim",
 	async (path) => {
@@ -303,41 +316,59 @@ it.each([
 	},
 );
 
-it("aborts a refreshed Mini check on departure and ignores its late denial", async () => {
-	rpc.readFn.mockReset().mockResolvedValue([
-		{
-			product: "exact-product",
-			code: "bundle",
-			feature: "mini",
-		},
-	]);
-	const fixture = await mountEntryFn();
-	let releaseFn = (_grants: EntitlementSchema.Type[]) => {};
-	let signal: AbortSignal | undefined;
-	try {
-		await Effect.runPromise(fixture.catalog.invalidateFx);
-		rpc.readFn.mockImplementation((input) => {
-			signal = input.signal;
-			return new Promise((resolveFn) => {
-				releaseFn = resolveFn;
+it.each([
+	"/my/mini/serapacks",
+	"/my/serakki/claim",
+] as const)(
+	"aborts a refreshed %s check on departure and ignores its late redirect",
+	async (path) => {
+		rpc.readFn.mockReset().mockResolvedValue([
+			{
+				product: "exact-product",
+				code: "bundle",
+				feature: "mini",
+			},
+		]);
+		const fixture = await mountEntryFn();
+		let releaseFn = (_grants: EntitlementSchema.Type[]) => {};
+		let signal: AbortSignal | undefined;
+		try {
+			await Effect.runPromise(fixture.catalog.invalidateFx);
+			rpc.readFn.mockImplementation((input) => {
+				signal = input.signal;
+				return new Promise((resolveFn) => {
+					releaseFn = resolveFn;
+				});
 			});
-		});
-		await act(async () => {
-			readEntryLinkFn(fixture.container).click();
-		});
-		await vi.waitFor(() => expect(signal).toBeDefined());
-		await act(async () => {
-			await fixture.router.navigate({
-				to: "/my/profile",
+			await act(async () => {
+				void fixture.router.navigate({
+					to: path,
+				});
 			});
-		});
-		expect(signal?.aborted).toBe(true);
-		await act(async () => {
-			releaseFn([]);
-		});
-		expect(fixture.router.state.location.pathname).toBe("/my/profile");
-		expect(rpc.readFn).toHaveBeenCalledTimes(2);
-	} finally {
-		await fixture.closeFn();
-	}
-});
+			await vi.waitFor(() => expect(signal).toBeDefined());
+			await act(async () => {
+				await fixture.router.navigate({
+					to: "/my/profile",
+				});
+			});
+			expect(signal?.aborted).toBe(true);
+			await act(async () => {
+				releaseFn(
+					path === "/my/mini/serapacks"
+						? []
+						: [
+								{
+									product: "serakki-product",
+									code: "serakki",
+									feature: "serakki",
+								},
+							],
+				);
+			});
+			expect(fixture.router.state.location.pathname).toBe("/my/profile");
+			expect(rpc.readFn).toHaveBeenCalledTimes(2);
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);

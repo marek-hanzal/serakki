@@ -26,6 +26,9 @@ export const miniRouteAdmission = {
 					to: "/my/mini/claim",
 					replace: true,
 				});
+			return {
+				entitlements: grants,
+			};
 		},
 	),
 };
