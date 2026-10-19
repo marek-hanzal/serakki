@@ -6,16 +6,22 @@ import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { createFixtureFn } from "./EditorMcp.shortcuts.test/fixture";
 
 const actions = vi.hoisted(() => ({
 	startFn: (): void => undefined,
+	stopFn: (): void => undefined,
 }));
 vi.mock("~/authoring-mcp/ui/EditorMcpServer", () => ({
-	EditorMcpServer: (props: { readonly onStartLocalFn: () => void }) => {
+	EditorMcpServer: (props: {
+		readonly onStartLocalFn: () => void;
+		readonly onStopLocalFn: () => void;
+	}) => {
 		actions.startFn = props.onStartLocalFn;
+		actions.stopFn = props.onStopLocalFn;
 		return null;
 	},
 }));
@@ -100,3 +106,32 @@ it("retires server callbacks across project replacement and departure", async ()
 	await act(async () => successorStartFn());
 	expect(f.commandFn).not.toHaveBeenCalled();
 });
+
+it.each([
+	"start-local",
+	"stop-local",
+] as const)(
+	"binds %s to the exact canonical publication before React retires the old callback",
+	async (command) => {
+		fixture = await createFixtureFn({
+			initialPath: path,
+		});
+		const f = fixture;
+		await vi.waitFor(() => expect(f.readOverviewFn).toHaveBeenCalled());
+		const retainedFn = command === "start-local" ? actions.startFn : actions.stopFn;
+		const atom = EditorProjectAtom("mcp-a");
+		const publication = RendererAtomRegistry.get(atom);
+		if (publication === undefined) throw new Error("Missing canonical MCP project.");
+		await act(async () => {
+			RendererAtomRegistry.set(atom, {
+				replacement: {
+					...publication,
+				},
+			});
+			retainedFn();
+		});
+		expect(f.commandFn).not.toHaveBeenCalled();
+		await act(async () => (command === "start-local" ? actions.startFn() : actions.stopFn()));
+		expect(f.commandFn).toHaveBeenCalledExactlyOnceWith(command);
+	},
+);
