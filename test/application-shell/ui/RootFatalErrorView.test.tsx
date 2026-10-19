@@ -28,6 +28,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const openFx = vi.fn<() => Effect.Effect<void, unknown>>();
+const exportFx = vi.fn<() => Effect.Effect<boolean, unknown>>();
 const logFx = vi.fn<ApplicationDiagnostics["writeApplicationLogFx"]>();
 const diagnostic = vi.fn<typeof console.error>();
 let host: HTMLDivElement;
@@ -36,11 +37,13 @@ let root: ReturnType<typeof createRoot>;
 beforeEach(() => {
 	vi.spyOn(console, "error").mockImplementation(diagnostic);
 	openFx.mockReturnValue(Effect.void);
+	exportFx.mockReturnValue(Effect.succeed(false));
 	logFx.mockReturnValue(Effect.void);
 	runtime = ManagedRuntime.make(
 		Layer.mergeAll(
 			Layer.succeed(DiagnosticsFiles, {
 				openDirectoryFx: Effect.suspend(() => openFx()),
+				exportFx: Effect.suspend(() => exportFx()),
 			}),
 			Layer.succeed(ApplicationDiagnostics, {
 				writeApplicationLogFx: logFx,
@@ -98,6 +101,7 @@ it("keeps Close usable when host acquisition or fatal log delivery fails", async
 		),
 	);
 	expect(host.querySelector('[data-action="open diagnostics folder"]')).toBeNull();
+	expect(host.querySelector('[data-action="export diagnostics"]')).toBeNull();
 	await act(async () => clickFn("close serakki"));
 	expect(closeFn).toHaveBeenCalledTimes(2);
 	expect(diagnostic.mock.calls.every((args) => args.length === 1)).toBe(true);
@@ -194,19 +198,23 @@ it("retires cached controls on replacement and unmount while allowing another op
 	const current = outputs.at(-1);
 	await act(async () => {
 		old?.openDiagnosticsFn();
+		old?.exportDiagnosticsFn();
 		old?.closeFn?.();
 		current?.openDiagnosticsFn();
 	});
 	expect(oldCloseFn).not.toHaveBeenCalled();
+	expect(exportFx).not.toHaveBeenCalled();
 	expect(openFx).toHaveBeenCalledOnce();
 	await act(async () => current?.openDiagnosticsFn());
 	expect(openFx).toHaveBeenCalledTimes(2);
 	await act(async () => root.render(null));
 	await act(async () => {
 		current?.openDiagnosticsFn();
+		current?.exportDiagnosticsFn();
 		current?.closeFn?.();
 	});
 	expect(closeFn).not.toHaveBeenCalled();
+	expect(exportFx).not.toHaveBeenCalled();
 	expect(openFx).toHaveBeenCalledTimes(2);
 });
 
@@ -233,8 +241,10 @@ it("keeps Close terminal when the same fatal screen republishes its inline callb
 	await act(async () => {
 		clickFn("close serakki");
 		clickFn("open diagnostics folder");
+		clickFn("export diagnostics");
 	});
 	expect(closeFn).toHaveBeenCalledOnce();
 	expect(replacementCloseFn).not.toHaveBeenCalled();
 	expect(openFx).not.toHaveBeenCalled();
+	expect(exportFx).not.toHaveBeenCalled();
 });

@@ -228,9 +228,7 @@ describe("StartupSplash", () => {
 		);
 		expect(harness.router.state.location.pathname).toBe("/desktop");
 		expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(false);
-		const retry = Array.from(harness.container.querySelectorAll("button")).find(
-			(button) => button.textContent === "Retry",
-		);
+		const retry = harness.container.querySelector('[data-action="retry startup"]');
 		if (!(retry instanceof HTMLButtonElement)) throw new Error("Retry button missing.");
 		await act(async () => retry.click());
 
@@ -259,9 +257,7 @@ describe("StartupSplash", () => {
 		await act(async () => harness.resolveVisible(performance.now()));
 		await act(async () => vi.advanceTimersByTime(6_000));
 		expect(harness.router.state.location.pathname).toBe("/desktop");
-		const retry = Array.from(harness.container.querySelectorAll("button")).find(
-			(button) => button.textContent === "Retry",
-		);
+		const retry = harness.container.querySelector('[data-action="retry startup"]');
 		if (!(retry instanceof HTMLButtonElement)) throw new Error("Retry button missing.");
 		await act(async () => retry.click());
 		await vi.waitFor(() => expect(attempt).toBe(2));
