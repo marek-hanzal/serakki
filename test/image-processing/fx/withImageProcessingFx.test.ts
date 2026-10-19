@@ -4,6 +4,69 @@ import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
 import { withImageProcessingFx } from "~/image-processing/fx/withImageProcessingFx";
+import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
+
+it("retains the caller's exact subview across repeated real-worker transfers", async () => {
+	const owned = new Uint8Array([
+		99,
+		1,
+		2,
+		3,
+		255,
+		88,
+	]);
+	const bytes = owned.subarray(1, 5);
+	const outputs = await Effect.runPromise(
+		Effect.gen(function* () {
+			const processing = yield* ImageProcessing;
+			return yield* Effect.forEach(
+				[
+					0,
+					1,
+				],
+				() =>
+					processing.processFx({
+						bytes,
+						format: "rgba",
+						inputWidth: 1,
+						inputHeight: 1,
+						output: "rgba",
+					}),
+				{
+					concurrency: 1,
+				},
+			);
+		}).pipe(withNodeImageProcessingFx),
+	);
+	for (const output of outputs) {
+		expect(output.bytes).toEqual(
+			new Uint8Array([
+				1,
+				2,
+				3,
+				255,
+			]),
+		);
+		expect([
+			output.width,
+			output.height,
+		]).toEqual([
+			1,
+			1,
+		]);
+	}
+	expect(owned).toEqual(
+		new Uint8Array([
+			99,
+			1,
+			2,
+			3,
+			255,
+			88,
+		]),
+	);
+	expect(bytes.byteLength).toBe(4);
+});
 
 it("returns constructor failure and closes a successfully started sibling before settling", async () => {
 	const workers: Worker[] = [];

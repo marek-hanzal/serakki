@@ -1,108 +1,43 @@
-import { Context, Deferred, Effect, Exit, Layer, Scope } from "effect";
+import { Effect, type Layer } from "effect";
 import * as RpcClient from "effect/rpc/RpcClient";
-import * as Worker from "effect/workers/Worker";
-import { createWorkerFailurePlatformFx } from "~/worker-rpc/fx/createWorkerFailurePlatformFx";
+import type * as Worker from "effect/workers/Worker";
+import { withWorkerRpcFx } from "~/worker-rpc/fx/withWorkerRpcFx";
 import { ImageProcessingError } from "../error/ImageProcessingError";
 import { ImageProcessing } from "../service/ImageProcessing";
 import { ImageProcessingRpc } from "../worker/ImageProcessingRpc";
 
-/** A batch owns both workers. Hard termination precedes the RPC scope's graceful cleanup. */
+/** Image policy retains its two-worker pool and exact caller-owned byte copies. */
 export const withImageProcessingFx = <Value, Failure, Requirements>(
 	effect: Effect.Effect<Value, Failure, Requirements>,
 	platform: Layer.Layer<Worker.WorkerPlatform | Worker.Spawner>,
 	terminateFx: Effect.Effect<void>,
 ) =>
-	Effect.acquireUseRelease(
-		Scope.make(),
-		(scope) =>
-			Effect.gen(function* () {
-				const failure = yield* Deferred.make<never, ImageProcessingError>();
-				const clientFx = yield* Effect.cached(
-					Effect.gen(function* () {
-						const host = yield* Layer.buildWithScope(platform, scope);
-						const failurePlatform = yield* createWorkerFailurePlatformFx(
-							Context.get(host, Worker.WorkerPlatform),
-							(cause) =>
-								Deferred.fail(
-									failure,
-									new ImageProcessingError({
-										message: "Image worker failed.",
-										cause,
-									}),
-								),
-						);
-						const guardedHost = Context.add(
-							host,
-							Worker.WorkerPlatform,
-							failurePlatform,
-						);
-						const context = yield* Layer.buildWithScope(
-							RpcClient.layerProtocolWorker({
-								size: 2,
-								concurrency: 1,
-							}).pipe(Layer.provide(Layer.succeedContext(guardedHost))),
-							scope,
-						).pipe(
-							Effect.raceFirst(Deferred.await(failure)),
-							Effect.mapError(
-								(cause) =>
-									new ImageProcessingError({
-										message: "Image workers could not start.",
-										cause,
-									}),
-							),
-						);
-						const client = yield* RpcClient.make(ImageProcessingRpc).pipe(
-							Effect.provide(context),
-							Effect.provideService(Scope.Scope, scope),
-							Effect.mapError(
-								(cause) =>
-									new ImageProcessingError({
-										message: "Image workers could not start.",
-										cause,
-									}),
-							),
-						);
-						// A broken entry/transport fails startup instead of leaving an import waiting forever.
-						yield* client.Ready().pipe(
-							Effect.timeout("15 seconds"),
-							Effect.mapError(
-								(cause) =>
-									new ImageProcessingError({
-										message: "Image workers did not become ready.",
-										cause,
-									}),
-							),
-						);
-						return client;
-					}),
-				);
-				return yield* Effect.provideService(effect, ImageProcessing, {
-					processFx: (request) =>
-						Effect.flatMap(clientFx, (client) =>
-							client.Process({
-								...request,
-								// Callers retain ownership; only an exact, private view crosses the transferable boundary.
-								bytes: Uint8Array.from(request.bytes),
-							}),
-						).pipe(
-							Effect.raceFirst(Deferred.await(failure)),
-							Effect.mapError(
-								(cause) =>
-									new ImageProcessingError({
-										message:
-											typeof cause === "string"
-												? cause
-												: "Image worker failed.",
-										cause,
-									}),
-							),
-							Effect.interruptible,
-						),
-				}).pipe(Effect.interruptible);
+	withWorkerRpcFx(
+		{
+			platform,
+			terminateFx,
+			size: 2,
+			clientFx: RpcClient.make(ImageProcessingRpc),
+			readyFx: (client) => client.Ready(),
+			errorFn: (phase, cause) =>
+				new ImageProcessingError({
+					message: {
+						startup: "Image workers could not start.",
+						ready: "Image workers did not become ready.",
+						request: typeof cause === "string" ? cause : "Image worker failed.",
+					}[phase],
+					cause,
+				}),
+		},
+		(client) =>
+			Effect.provideService(effect, ImageProcessing, {
+				processFx: (request) =>
+					client.requestFx((rpc) =>
+						rpc.Process({
+							...request,
+							// Only this exact private view crosses the transferable boundary.
+							bytes: Uint8Array.from(request.bytes),
+						}),
+					),
 			}),
-		(scope, exit) =>
-			terminateFx.pipe(
-				Effect.andThen(Scope.close(scope, Exit.isSuccess(exit) ? Exit.void : exit)),
-			),
 	);
