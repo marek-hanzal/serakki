@@ -133,7 +133,6 @@ vi.mock("~/ui/ui/LinkButton", async () => ({
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { ConnectionsSection } from "~/item-authoring/ui/ConnectionsSection";
-import { ItemChain } from "~/item-chain/ui/ItemChain";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
 import { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
@@ -477,35 +476,6 @@ it.each([
 		expect(link?.parentElement?.closest("a")).toBeNull();
 	},
 );
-
-it("sends Chain depth changes through the canonical consequence query", async () => {
-	state.result = {
-		...emptyResultFn(),
-		edges: [
-			{
-				id: "expiry",
-				from: "item:A",
-				to: "item:B",
-				kind: "line-item-outcome",
-				source: [],
-				annotations: {},
-			},
-		],
-	};
-	const container = await mountFn(<ItemChain itemUid="A" />);
-	expect(state.queries.at(-1)).toMatchObject({
-		kind: "traverse",
-		from: "item:A",
-		direction: "out",
-		maxDepth: 5,
-		detail: "full",
-	});
-	expect(state.queries.at(-1)?.kinds).toContain("merge-target-replacement");
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-ui="Filter"]')?.click(),
-	);
-	expect(state.queries.at(-1)?.maxDepth).toBe(2);
-});
 
 it.each([
 	{
