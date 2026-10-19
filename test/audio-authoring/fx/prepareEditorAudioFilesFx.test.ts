@@ -1,6 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { prepareEditorAudioFilesFx } from "~/audio-authoring/fx/prepareEditorAudioFilesFx";
+import { AudioProcessingError } from "~/audio-processing/error/AudioProcessingError";
 import { AudioProcessing } from "~/audio-processing/service/AudioProcessing";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 
@@ -90,7 +91,39 @@ it("decodes a batch sequentially at 48 kHz before returning canonical upload fil
 	expect(new Uint8Array(await input.arrayBuffer())).toEqual(canonical);
 });
 
-it("fails an unsupported or multichannel input without handing it to the encoder", async () => {
+it("retains a native decoder rejection for the selected file without starting encoding", async () => {
+	const cause = new DOMException("Unable to decode audio data", "EncodingError");
+	const processFx = vi.fn(() => Effect.succeed(Uint8Array.from(createTestOggOpusBytesFn())));
+	vi.stubGlobal(
+		"OfflineAudioContext",
+		class {
+			async decodeAudioData() {
+				throw cause;
+			}
+		},
+	);
+	const error = await Effect.runPromise(
+		prepareEditorAudioFilesFx([
+			new File(
+				[
+					"input",
+				],
+				"Unsupported.m4a",
+			),
+		]).pipe(
+			Effect.provideService(AudioProcessing, {
+				processFx,
+			}),
+			Effect.flip,
+		),
+	);
+	expect(error).toBeInstanceOf(AudioProcessingError);
+	expect(error.cause).toBe(cause);
+	expect(error.message).toContain("Unsupported.m4a");
+	expect(processFx).not.toHaveBeenCalled();
+});
+
+it("fails a multichannel input without handing it to the encoder", async () => {
 	const processFx = vi.fn(() => Effect.succeed(Uint8Array.from(createTestOggOpusBytesFn())));
 	vi.stubGlobal(
 		"OfflineAudioContext",

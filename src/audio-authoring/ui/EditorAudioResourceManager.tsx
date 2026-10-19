@@ -1,6 +1,4 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import { useAtomValue } from "@effect/atom-react";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -16,8 +14,6 @@ import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import type { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { useEditorAudioResourceListController } from "~/audio-authoring/ui/useEditorAudioResourceListController";
-import { EditorAudioFormatsAtom } from "~/audio-authoring/atom/EditorAudioFormatsAtom";
-import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { Link } from "@tanstack/react-router";
 
 import { Mx } from "~/translation/ui/Mx";
@@ -37,51 +33,6 @@ interface EditorAudioResourceManagerProps extends useEditorAudioResourceListCont
 	readonly secondaryActions?: ReactNode;
 	readonly secondaryNavigation: ReactNode;
 }
-
-const EditorAudioImportFormats = () => {
-	const formats = useAtomValue(EditorAudioFormatsAtom);
-	const translator = useTranslator();
-	if (AsyncResult.isFailure(formats) && Option.isNone(readExactCauseFailureFn(formats.cause)))
-		throw formats.cause;
-	return (
-		<p
-			className="mb-3 text-xs text-muted"
-			data-ui="EditorAudioImportFormats"
-		>
-			{match(formats)
-				.with(
-					{
-						_tag: "Success",
-					},
-					({ value }) =>
-						value.length === 0 ? (
-							translator.textFn("No tested audio format decoded successfully here.")
-						) : (
-							<>
-								{translator.textFn("Verified here:")} {value.join(", ")}.{" "}
-								{translator.textFn("Support can vary by file and codec profile.")}
-							</>
-						),
-				)
-				.with(
-					{
-						_tag: "Failure",
-					},
-					() =>
-						translator.textFn(
-							"Audio format check unavailable. You can still try importing a file.",
-						),
-				)
-				.with(
-					{
-						_tag: "Initial",
-					},
-					() => translator.textFn("Checking audio formats supported here…"),
-				)
-				.exhaustive()}
-		</p>
-	);
-};
 
 /** Renders the shared Music/SFX library, import controls and lazy preview rows. */
 export const EditorAudioResourceManager = ({
@@ -247,9 +198,6 @@ export const EditorAudioResourceManager = ({
 					className="h-full min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain p-3 pb-[50dvh]"
 					data-ui={`${dataUiPrefix}Scroll`}
 				>
-					{importCapability?.types.includes(controller.type) === true ? (
-						<EditorAudioImportFormats />
-					) : null}
 					{errorMessage === undefined ? null : (
 						<p
 							className="mb-3 rounded-xl border border-error-border bg-error-surface p-3 text-sm text-error-foreground"

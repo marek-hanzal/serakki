@@ -18,7 +18,12 @@ const decodeFx = Effect.fn("decodeEditorAudioFileFx")((file: File) =>
 			const bytes = new Uint8Array(input);
 			const context = new OfflineAudioContext(2, 1, 48000);
 			// decodeAudioData takes ownership of its input. Keep canonical bytes for a clean pass-through.
-			const decoded = await context.decodeAudioData(input.slice(0));
+			const decoded = await context.decodeAudioData(input.slice(0)).catch((cause) => {
+				throw new AudioProcessingError({
+					message: `Could not import ${file.name}. This browser could not decode its audio. The codec may be unsupported or the file may be damaged. Try MP3 or WAV.`,
+					cause,
+				});
+			});
 			if (decoded.numberOfChannels < 1 || decoded.numberOfChannels > 2)
 				throw new Error("Import mono or stereo audio.");
 			if (decoded.length === 0 || decoded.duration > MaxDurationSeconds)
@@ -36,10 +41,12 @@ const decodeFx = Effect.fn("decodeEditorAudioFileFx")((file: File) =>
 			};
 		},
 		catch: (cause) =>
-			new AudioProcessingError({
-				message: `Could not import ${file.name}. ${cause instanceof Error ? cause.message : "This browser could not decode its audio codec/container. Try MP3 or WAV."}`,
-				cause,
-			}),
+			cause instanceof AudioProcessingError
+				? cause
+				: new AudioProcessingError({
+						message: `Could not import ${file.name}. ${cause instanceof Error ? cause.message : "This browser could not decode its audio codec/container. Try MP3 or WAV."}`,
+						cause,
+					}),
 	}),
 );
 

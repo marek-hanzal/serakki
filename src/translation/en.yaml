@@ -91,8 +91,6 @@ Artwork usage help:
   value: Shows every saved Item that references this Artwork.
 Assigned:
   value: Assigned
-Audio format check unavailable. You can still try importing a file.:
-  value: Audio format check unavailable. You can still try importing a file.
 Audio not found:
   value: Audio not found
 Authored Interval summary help:
@@ -283,8 +281,6 @@ Chance percentage help:
     **0%** never does. **100%** always does. One percentage check covers the whole roll.
 Changes were saved while you were editing:
   value: Changes were saved while you were editing
-Checking audio formats supported here…:
-  value: Checking audio formats supported here…
 Choose a counterpart to inspect its relationships…:
   value: Choose a counterpart to inspect its relationships…
 Choose a different Project ID.:
@@ -1212,8 +1208,6 @@ No template selected:
   value: No template selected
 No templates yet:
   value: No templates yet
-No tested audio format decoded successfully here.:
-  value: No tested audio format decoded successfully here.
 No unassigned slots:
   value: No unassigned slots
 No unused templates:
@@ -1720,8 +1714,6 @@ Stop this batch and throw it away. Materials already used are lost.:
   value: Stop this batch and throw it away. Materials already used are lost.
 Suffix:
   value: Suffix
-Support can vary by file and codec profile.:
-  value: Support can vary by file and codec profile.
 Target:
   value: Target
 Target effect:
@@ -1883,8 +1875,6 @@ User override:
   value: User override
 Validation findings:
   value: Validation findings
-"Verified here:":
-  value: "Verified here:"
 Version:
   value: Version
 Visibility:
