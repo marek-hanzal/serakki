@@ -17,13 +17,18 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 vi.mock("~/board-authoring/ui/BoardGrid", () => ({
 	BoardGrid: ({
 		cells,
+		width,
+		height,
 	}: {
 		readonly cells: ReadonlyArray<{
 			readonly itemUid: string;
 		}>;
+		readonly width: number;
+		readonly height: number;
 	}) =>
 		createElement("div", {
 			"data-items": cells.map((cell) => cell.itemUid).join(","),
+			"data-size": `${width}x${height}`,
 			"data-ui": "EditorBoardGrid",
 		}),
 }));
@@ -75,6 +80,64 @@ afterEach(async () => {
 });
 
 describe("project Board detail", () => {
+	it("retains requested Space intent while canonical availability and template dimensions change", async () => {
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		const renderFn = async (project: ProjectPayloadSchema.Type) => {
+			await act(async () =>
+				root.render(
+					<TranslationTestProvider>
+						<ProjectBoardDetail project={project} />
+					</TranslationTestProvider>,
+				),
+			);
+		};
+		const readSelectFn = () => {
+			const select = container.querySelector("select");
+			if (select === null) throw new Error("Missing Space selector.");
+			return select;
+		};
+		const readSizeFn = () =>
+			container.querySelector<HTMLElement>('[data-ui="EditorBoardGrid"]')?.dataset.size;
+		await renderFn(boardSpaceProject);
+		await act(async () => {
+			readSelectFn().value = "1";
+			readSelectFn().dispatchEvent(
+				new Event("change", {
+					bubbles: true,
+				}),
+			);
+		});
+		expect(readSizeFn()).toBe("4x2");
+		const missingSpace = {
+			...boardSpaceProject,
+			config: {
+				...boardSpaceProject.config,
+				start: {
+					...boardSpaceProject.config.start,
+					spaces: boardSpaceProject.config.start.spaces.slice(0, 1),
+				},
+			},
+		};
+		await renderFn(missingSpace);
+		expect(readSelectFn().value).toBe("0");
+		expect(readSizeFn()).toBe("3x3");
+		await renderFn({
+			...boardSpaceProject,
+			config: {
+				...boardSpaceProject.config,
+				templates: boardSpaceProject.config.templates?.map((template) => ({
+					...template,
+					width: template.width + 1,
+				})),
+			},
+		});
+		expect(readSelectFn().value).toBe("1");
+		expect(readSizeFn()).toBe("5x2");
+	});
+
 	it.each([
 		undefined,
 		4,

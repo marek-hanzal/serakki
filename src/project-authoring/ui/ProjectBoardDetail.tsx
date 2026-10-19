@@ -1,39 +1,24 @@
 import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useState } from "react";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
 
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { LinkButtonLink } from "~/ui/ui/LinkButton";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
+import { useProjectBoardDetailController } from "~/project-authoring/ui/useProjectBoardDetailController";
 
-export const ProjectBoardDetail = ({
-	project,
-	initialSpace,
-}: {
-	readonly project: ProjectPayloadSchema.Type;
-	readonly initialSpace?: number;
-}) => {
+interface ProjectBoardDetailProps extends useProjectBoardDetailController.Props {}
+
+export const ProjectBoardDetail = ({ project, initialSpace }: ProjectBoardDetailProps) => {
 	const studioEntry = useStudioEntry();
 
 	const translator = useTranslator();
-	const spaces = [
-		...new Set([
-			project.config.start.currentSpace,
-			...project.config.start.spaces.map((entry) => entry.space),
-		]),
-	].sort((a, b) => a - b);
-	const [requestedSpace, setRequestedSpaceFn] = useState(
-		initialSpace ?? project.config.start.currentSpace,
-	);
-	const selectedSpace = spaces.includes(requestedSpace) ? requestedSpace : spaces[0]!;
-	const uid = project.config.start.spaces.find(
-		(entry) => entry.space === selectedSpace,
-	)?.templateUid;
-	const template = project.config.templates?.find((entry) => entry.uid === uid);
-	const size = template ?? project.config.meta.board;
+	const { selectedSpace, options, template, width, height, selectSpaceFn } =
+		useProjectBoardDetailController({
+			project,
+			initialSpace,
+		});
 	return (
 		<div className="grid gap-6">
 			<EditorRootCard
@@ -44,16 +29,10 @@ export const ProjectBoardDetail = ({
 					displaySelectedLabel
 					emptyLabel={translator.textFn("No configured Space matches this search.")}
 					label={translator.textFn("Space")}
-					options={spaces.map((space) => ({
-						id: String(space),
-						label: `${translator.textFn("Space")} · ${space}`,
-						terms: [
-							String(space),
-						],
-					}))}
+					options={options}
 					renderPreviewFn={() => null}
 					value={String(selectedSpace)}
-					onChangeFn={(space) => setRequestedSpaceFn(Number(space))}
+					onChangeFn={selectSpaceFn}
 				/>
 				<EditorValueField
 					as="div"
@@ -89,8 +68,8 @@ export const ProjectBoardDetail = ({
 			<EditorRootCard dataUi="EditorProjectSpacePreviewCard">
 				<BoardGrid
 					cells={template?.board ?? []}
-					height={size.height}
-					width={size.width}
+					height={height}
+					width={width}
 					items={project.config.itemById}
 					mode="detail"
 					projectId={project.projectId}
