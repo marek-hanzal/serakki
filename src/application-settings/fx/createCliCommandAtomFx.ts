@@ -8,7 +8,7 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 
 type CliCommand = "read" | "install" | "replace" | "uninstall";
 
-type CliState<Status> =
+export type CliState<Status> =
 	| {
 			readonly kind: "uninitialized" | "loading";
 	  }

@@ -1,10 +1,22 @@
 import { match, P } from "ts-pattern";
-import { useAtom } from "@effect/atom-react";
-import { useEffect } from "react";
+import { RegistryContext, useAtom } from "@effect/atom-react";
+import { useContext, useEffect, useLayoutEffect, useMemo } from "react";
 
 import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
-import { useCliCompletionModel } from "~/application-settings/ui/useCliCompletionModel";
+import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
+import type { CliState } from "~/application-settings/fx/createCliCommandAtomFx";
+
+export namespace useCliModel {
+	export interface Output {
+		readonly installationStatus: CliState<InstallationStatus>;
+		readonly installationDescription: string;
+		readonly installationPending: boolean;
+		readonly installationDisabled: boolean;
+		readonly installationActionLabel: string;
+		readonly toggleInstallationFn: () => void;
+	}
+}
 
 const describeInstallationFn = (status: InstallationStatus | undefined) =>
 	match(status)
@@ -30,8 +42,25 @@ const describeInstallationFn = (status: InstallationStatus | undefined) =>
 		)
 		.exhaustive();
 
-export const useCliModel = () => {
+export const useCliModel = (): useCliModel.Output => {
+	const registry = useContext(RegistryContext);
 	const [state, runCommandFn] = useAtom(CliCommandAtom);
+	const owner = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			registry,
+		],
+	);
+	useLayoutEffect(() => {
+		owner.active = true;
+		return () => {
+			owner.active = false;
+		};
+	}, [
+		owner,
+	]);
 	useEffect(() => {
 		runCommandFn("read");
 	}, [
@@ -40,11 +69,7 @@ export const useCliModel = () => {
 
 	const status = "status" in state ? state.status : undefined;
 	const pending = state.kind === "pending";
-	const completion = useCliCompletionModel({
-		commandInstalled: status?.type === "installed",
-	});
 	return {
-		...completion,
 		installationStatus: state,
 		installationDescription: describeInstallationFn(status),
 		installationPending: pending,
@@ -60,19 +85,23 @@ export const useCliModel = () => {
 			.with("conflict", () => "Replace")
 			.with(undefined, "not-installed", "unavailable", () => "Install")
 			.exhaustive(),
-		toggleInstallationFn: () =>
+		toggleInstallationFn: () => {
+			if (!owner.active || registry.get(SettingsCommandAtom).kind === "pending") return;
+			const live = registry.get(CliCommandAtom);
+			// Replacement consent belongs to this exact observed file status, including a repeated conflict.
+			if (status === undefined || !("status" in live) || live.status !== status) return;
 			runCommandFn(
-				match(status?.type)
+				match(status.type)
 					.with("installed", () => "uninstall" as const)
 					.with("conflict", () => "replace" as const)
 					.with(
-						undefined,
 						"repairable",
 						"not-installed",
 						"unavailable",
 						() => "install" as const,
 					)
 					.exhaustive(),
-			),
+			);
+		},
 	};
 };

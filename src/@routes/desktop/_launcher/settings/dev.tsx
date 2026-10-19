@@ -13,9 +13,11 @@ import { SettingsHardReset } from "~/application-settings/ui/SettingsHardReset";
 import { SettingsOpenActionRow } from "~/application-settings/ui/SettingsOpenActionRow";
 import { useSettingsDirectoryController } from "~/application-settings/ui/useSettingsDirectoryController";
 import { useCliModel } from "~/application-settings/ui/useCliModel";
+import { useCliCompletionModel } from "~/application-settings/ui/useCliCompletionModel";
 
 const SettingsCliControls = () => {
 	const cli = useCliModel();
+	const completion = useCliCompletionModel();
 	return (
 		<>
 			<SettingsOpenActionRow
@@ -30,20 +32,20 @@ const SettingsCliControls = () => {
 			<SettingsOpenActionRow
 				dataUi="SettingsCliCompletion"
 				title="Shell completion"
-				description={cli.completionDescription}
-				pending={cli.completionPending}
-				disabled={cli.completionDisabled}
-				idleLabel={cli.completionActionLabel}
-				onClickFn={cli.toggleCompletionFn}
+				description={completion.completionDescription}
+				pending={completion.completionPending}
+				disabled={completion.completionDisabled}
+				idleLabel={completion.completionActionLabel}
+				onClickFn={completion.toggleCompletionFn}
 			/>
 			{cli.installationStatus.kind === "error" ? (
 				<p className="text-center text-sm text-danger">
 					CLI installation failed: {cli.installationStatus.message}
 				</p>
 			) : null}
-			{cli.completionStatus.kind === "error" ? (
+			{completion.completionStatus.kind === "error" ? (
 				<p className="text-center text-sm text-danger">
-					Shell completion failed: {cli.completionStatus.message}
+					Shell completion failed: {completion.completionStatus.message}
 				</p>
 			) : null}
 		</>
