@@ -1,17 +1,16 @@
-import { useCallback, useEffectEvent, useRef, useState, type ComponentProps } from "react";
-import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { Effect } from "effect";
-import { decodeArtworkFx, watchArtworkDecodeFx } from "~/site-artwork/fx/decodeArtworkFx";
-import { useLayoutEffect } from "@tanstack/react-router";
-import { flushSync } from "react-dom";
+import type { ComponentProps } from "react";
 
-type Props = ComponentProps<"img"> & {
+import { useArtworkImageController } from "~/site-artwork/ui/useArtworkImageController";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+
+interface ArtworkImageProps
+	extends Omit<ComponentProps<"img">, "ref">,
+		useArtworkImageController.Props {
 	readonly src: string;
-	readonly onReadyFn?: () => void;
-};
+}
 
 /** Every replacement owns a fresh decode, including returning to a previously shown source. */
-export function ArtworkImage(props: Props) {
+export function ArtworkImage(props: ArtworkImageProps) {
 	return (
 		<DecodedArtworkImage
 			key={props.src}
@@ -20,62 +19,21 @@ export function ArtworkImage(props: Props) {
 	);
 }
 
-function DecodedArtworkImage({ ref, onReadyFn, ...props }: Props) {
-	const imageRef = useRef<HTMLImageElement>(null);
-	const attachImageFn = useCallback(
-		(image: HTMLImageElement | null) => {
-			imageRef.current = image;
-			if (typeof ref === "function") return ref(image);
-			if (ref) ref.current = image;
-		},
-		[
-			ref,
-		],
-	);
-	const [reveal, setReveal] = useState<"pending" | "fade" | "page">("pending");
-	const notifyReadyFn = useEffectEvent(() => onReadyFn?.());
-	useLayoutEffect(() => {
-		const image = imageRef.current;
-		if (!image) return;
-		let active = true;
-		const stopWatchingFn = Effect.runSync(
-			watchArtworkDecodeFx(image, () => {
-				// Leave cached layout-effect delivery, then commit visibility before native capture.
-				queueMicrotask(() => {
-					if (!active) return;
-					// A native page transition captures the final image and owns its fade.
-					const pageTransition =
-						window.CSS?.supports?.("selector(:active-view-transition)") &&
-						document.documentElement.matches(":active-view-transition");
-					flushSync(() => setReveal(pageTransition ? "page" : "fade"));
-					notifyReadyFn();
-				});
-			}),
-		);
-		const revealFn = () => {
-			void Effect.runPromise(decodeArtworkFx(image)).catch(() => {});
-		};
-		if (image.complete && image.naturalWidth > 0) revealFn();
-		else
-			image.addEventListener("load", revealFn, {
-				once: true,
-			});
-		return () => {
-			active = false;
-			stopWatchingFn();
-			image.removeEventListener("load", revealFn);
-		};
-	}, []);
+function DecodedArtworkImage({ ref, onReadyFn, ...props }: ArtworkImageProps) {
+	const controller = useArtworkImageController({
+		ref,
+		onReadyFn,
+	});
 	return (
 		<img
 			decoding="async"
 			{...props}
-			ref={attachImageFn}
+			ref={controller.attachImageFn}
 			{...readDataUiFn({
 				dataUi: "ArtworkImage",
 				state: {
-					ready: reveal !== "pending",
-					fade: reveal === "fade",
+					ready: controller.reveal !== "pending",
+					fade: controller.reveal === "fade",
 				},
 			})}
 			fetchPriority={
