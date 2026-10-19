@@ -2,6 +2,7 @@
 .serakki/
 .out/
 .output/
+/output/
 .DS_Store
 .env
 .env.*
