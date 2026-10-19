@@ -2,10 +2,8 @@ import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsF
 import { useMemo, useState } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import {
-	EditorSearchCombobox,
-	type EditorSearchOption,
-} from "~/editor-control/ui/EditorSearchCombobox";
+import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import { EditorSelect } from "~/editor-control/ui/EditorSelect";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";

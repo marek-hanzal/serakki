@@ -1,6 +1,6 @@
 import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { EditorSearchOption } from "~/editor-control/ui/EditorSearchCombobox";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 
 export namespace useBoardItemPickerController {
 	export interface Props {

@@ -2,7 +2,7 @@ import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsF
 import { useCallback, useMemo } from "react";
 
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
-import type { EditorSearchOption } from "~/editor-control/ui/EditorSearchCombobox";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
 const includeEveryItemFn = (_item: ItemSchema.Type) => true;

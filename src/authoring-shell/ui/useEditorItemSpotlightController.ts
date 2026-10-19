@@ -5,7 +5,7 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
 import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
-import type { EditorSearchOption } from "~/editor-control/ui/EditorSearchCombobox";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 
 export namespace useEditorItemSpotlightController {

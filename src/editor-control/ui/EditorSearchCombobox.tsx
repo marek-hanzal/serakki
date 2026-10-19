@@ -1,56 +1,23 @@
-import { match } from "ts-pattern";
-import { useTranslator } from "~/translation/ui/useTranslator";
-import { useVirtualizer } from "@tanstack/react-virtual";
+import { FloatingPortal } from "@floating-ui/react";
 import { Search } from "lucide-react";
-
-import {
-	autoUpdate,
-	flip,
-	FloatingPortal,
-	offset,
-	shift,
-	size,
-	useDismiss,
-	useFloating,
-	useInteractions,
-} from "@floating-ui/react";
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-
+import { useMemo, type ReactNode } from "react";
+import { useTranslator } from "~/translation/ui/useTranslator";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
-import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
-import { useFuseSearch } from "~/ui/ui/useFuseSearch";
+import { useEditorSearchComboboxController } from "~/editor-control/ui/useEditorSearchComboboxController";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { editorDisabledInputClassName } from "~/editor-control/constant/EditorInputClassName";
 
-export interface EditorSearchOption {
-	readonly id: string;
-	readonly label: string;
-	readonly meta?: string;
-	readonly terms: readonly string[];
-	readonly identityTerms?: readonly string[];
-	readonly descriptionTerms?: readonly string[];
-	readonly keywordTerms?: readonly string[];
-	readonly relatedTerms?: readonly string[];
-}
-
-interface EditorSearchComboboxProps {
+interface EditorSearchComboboxProps extends useEditorSearchComboboxController.Props {
 	readonly density?: "default" | "compact";
-	readonly disabled?: boolean;
-	readonly displaySelectedLabel?: boolean;
 	readonly label: string;
 	readonly labelVisible?: boolean;
 	readonly description?: ReactNode;
 	readonly emptyLabel: string;
 	readonly error?: string;
-	readonly options: readonly EditorSearchOption[];
-	readonly searchFn?: (query: string) => readonly string[];
 	readonly placeholder?: string;
 	readonly required?: boolean;
-	readonly value: string;
-	readonly onBlurFn?: () => void;
-	readonly onChangeFn: (value: string) => void;
-	readonly onInputChangeFn?: (value: string) => void;
 	readonly optionContentLayout?: "inline" | "stacked";
 	readonly renderOptionContentFn?: (option: EditorSearchOption) => ReactNode;
 	readonly renderPreviewFn: (option: EditorSearchOption) => ReactNode;
@@ -80,241 +47,40 @@ export const EditorSearchCombobox = ({
 	searchFn,
 	value,
 }: EditorSearchComboboxProps) => {
-	const selectedOption = options.find((option) => option.id === value);
-	const selectedPreview = renderSelectedPreviewFn?.(selectedOption);
-	const selectedLabel = displaySelectedLabel ? (selectedOption?.label ?? value) : value;
-	const translator = useTranslator();
-	// Undefined is closed; only an open search owns a draft, including the empty query.
-	const [search, setSearchFn] = useState<string>();
-	const open = search !== undefined && !disabled;
-	const query = search === undefined || disabled ? selectedLabel : search;
-	const [cursor, setCursorFn] = useState<{
-		readonly results: object;
-		readonly index: number;
-	}>();
-	const keyboardScrollPendingRef = useRef(false);
-	const committedChooseRef = useRef<((option: EditorSearchOption) => void) | undefined>(
-		undefined,
-	);
-	const handleOpenChangeFn = useCallback(
-		(nextOpen: boolean) => {
-			if (nextOpen) {
-				if (!disabled) setSearchFn((current) => current ?? "");
-			} else {
-				committedChooseRef.current = undefined;
-				keyboardScrollPendingRef.current = false;
-				setSearchFn(undefined);
-				setCursorFn(undefined);
-			}
-		},
-		[
-			disabled,
-		],
-	);
-	useLayoutEffect(() => {
-		if (disabled) handleOpenChangeFn(false);
-	}, [
-		disabled,
-		handleOpenChangeFn,
-	]);
-	const { context, elements, floatingStyles, refs } = useFloating({
+	const {
+		selectedOption,
+		query,
 		open,
-		onOpenChange: handleOpenChangeFn,
-		placement: "bottom-start",
-		middleware: [
-			offset(4),
-			flip(),
-			shift({
-				padding: 8,
-			}),
-			size({
-				padding: 8,
-				apply: ({ availableHeight, elements, rects }) => {
-					elements.floating.style.width = `${rects.reference.width}px`;
-					elements.floating.style.maxHeight = `${Math.min(560, availableHeight)}px`;
-				},
-			}),
-		],
-		whileElementsMounted: autoUpdate,
-	});
-	const dismiss = useDismiss(context);
-	const { getFloatingProps: getFloatingPropsFn, getReferenceProps: getReferencePropsFn } =
-		useInteractions([
-			dismiss,
-		]);
-	const candidates = useMemo(
-		() =>
-			searchFn === undefined
-				? options.map(
-						({
-							id,
-							terms,
-							identityTerms,
-							descriptionTerms,
-							keywordTerms,
-							relatedTerms,
-						}) => ({
-							identity: id,
-							terms,
-							identityTerms,
-							descriptionTerms,
-							keywordTerms,
-							relatedTerms,
-						}),
-					)
-				: [],
-		[
-			options,
-			searchFn,
-		],
-	);
-	const searchQuery = useDebouncedSearchQuery(open ? query : "");
-	const searchPending = open && query !== searchQuery;
-	const matchingIds = useFuseSearch(candidates, searchQuery, searchFn);
-	const optionsById = useMemo(
-		() =>
-			new Map(
-				options.map((option) => [
-					option.id,
-					option,
-				]),
-			),
-		[
-			options,
-		],
-	);
-	const matches = useMemo(
-		() =>
-			matchingIds.flatMap((id) => {
-				const option = optionsById.get(id);
-				return option === undefined
-					? []
-					: [
-							option,
-						];
-			}),
-		[
-			matchingIds,
-			optionsById,
-		],
-	);
-	const resultKey = useMemo(
-		() =>
-			JSON.stringify([
-				searchQuery,
-				matches.map(({ id }) => id),
-			]),
-		[
-			searchQuery,
-			matches,
-		],
-	);
-	// Revisiting an earlier query/result order starts a new cursor lifetime too.
-	const results = useMemo(
-		() => ({}),
-		[
-			resultKey,
-		],
-	);
-	const activeIndex = cursor?.results === results ? cursor.index : 0;
-	// Small result sets retain natural flow; large catalogs mount only the menu viewport.
-	const virtualized = matches.length > 20;
-	const getScrollElementFn = useCallback(
-		() => elements.floating,
-		[
-			elements.floating,
-		],
-	);
-	const getOptionKeyFn = useCallback(
-		(index: number) => matches[index]?.id ?? index,
-		[
-			matches,
-		],
-	);
-	const virtualizer = useVirtualizer({
-		count: matches.length,
-		enabled: open && virtualized,
-		getScrollElement: getScrollElementFn,
-		getItemKey: getOptionKeyFn,
-		estimateSize: () => 112,
-		gap: 4,
-		paddingStart: 6,
-		paddingEnd: 6,
-		overscan: 3,
-	});
-	const virtualOptions = virtualizer.getVirtualItems();
-	useLayoutEffect(() => {
-		if (open && virtualized) virtualizer.scrollToOffset(0);
-	}, [
-		results,
-		open,
-		virtualized,
-		virtualizer,
-	]);
-	useLayoutEffect(() => {
-		const menu = elements.floating;
-		if (!open || menu === null || !keyboardScrollPendingRef.current) return;
-		if (virtualized) {
-			keyboardScrollPendingRef.current = false;
-			virtualizer.scrollToIndex(activeIndex, {
-				align: "auto",
-			});
-			return;
-		}
-		const activeOption = menu.querySelector<HTMLElement>(
-			'[data-ui="EditorSearchComboboxOption"][data-ui-active="true"]',
-		);
-		if (activeOption === null) return;
-		keyboardScrollPendingRef.current = false;
-		// Keep keyboard navigation inside the menu; scrollIntoView also moves outer scrollers.
-		const viewportTop = menu.getBoundingClientRect().top + menu.clientTop;
-		const viewportBottom = viewportTop + menu.clientHeight;
-		const optionBounds = activeOption.getBoundingClientRect();
-		if (optionBounds.top < viewportTop) {
-			menu.scrollTop -= viewportTop - optionBounds.top;
-		} else if (optionBounds.bottom > viewportBottom) {
-			menu.scrollTop += optionBounds.bottom - viewportBottom;
-		}
-	}, [
+		matches,
+		searchPending,
 		activeIndex,
-		elements.floating,
-		open,
 		virtualized,
-		virtualizer,
-	]);
-
-	const chooseFn = useCallback(
-		(option: EditorSearchOption): void => {
-			if (committedChooseRef.current !== chooseFn) return;
-			if (disabled || !open || searchPending || !matches.includes(option)) return;
-			handleOpenChangeFn(false);
-			onChangeFn(option.id);
-		},
-		[
-			disabled,
-			open,
-			matches,
-			handleOpenChangeFn,
-			onChangeFn,
-			searchPending,
-		],
-	);
-	useLayoutEffect(() => {
-		// Only the exact committed menu may choose; close and unmount retire this capability.
-		committedChooseRef.current = chooseFn;
-		return () => {
-			committedChooseRef.current = undefined;
-		};
-	}, [
+		virtualOptions,
+		menuHeight,
+		floatingStyles,
+		referenceRefFn,
+		menuRefFn,
+		measureOptionFn,
+		getReferencePropsFn,
+		getFloatingPropsFn,
+		beginSearchFn,
+		blurFn,
+		updateQueryFn,
+		keyDownFn,
+		hoverOptionFn,
 		chooseFn,
-	]);
-	const beginSearchFn = () => handleOpenChangeFn(true);
-	const updateQueryFn = (nextQuery: string) => {
-		if (disabled) return;
-		keyboardScrollPendingRef.current = false;
-		setSearchFn(nextQuery);
-		onInputChangeFn?.(nextQuery);
-	};
+	} = useEditorSearchComboboxController({
+		disabled,
+		displaySelectedLabel,
+		options,
+		searchFn,
+		value,
+		onBlurFn,
+		onChangeFn,
+		onInputChangeFn,
+	});
+	const selectedPreview = renderSelectedPreviewFn?.(selectedOption);
+	const translator = useTranslator();
 
 	const resultOptions = useMemo(
 		() =>
@@ -332,7 +98,7 @@ export const EditorSearchCombobox = ({
 							<button
 								data-action={`select ${option.label.toLowerCase()}`}
 								key={option.id}
-								ref={virtualized ? virtualizer.measureElement : undefined}
+								ref={virtualized ? measureOptionFn : undefined}
 								data-index={index}
 								style={
 									"start" in row
@@ -345,13 +111,7 @@ export const EditorSearchCombobox = ({
 								disabled={searchPending}
 								className="flex w-full min-w-0 cursor-pointer items-center gap-3 overflow-hidden rounded-lg px-2.5 py-2 text-left data-[ui-selected=false]:enabled:hover:bg-surface-raised data-[ui-selected=false]:data-[ui-active=true]:enabled:bg-surface-raised data-[ui-selected=true]:bg-selection data-[ui-selected=true]:enabled:hover:bg-selection-hover data-[ui-selected=true]:data-[ui-active=true]:enabled:bg-selection-hover data-[ui-virtual=true]:absolute data-[ui-virtual=true]:top-0 data-[ui-virtual=true]:left-1.5 data-[ui-virtual=true]:w-[calc(100%-0.75rem)]"
 								onMouseDown={(event) => event.preventDefault()}
-								onMouseEnter={() => {
-									keyboardScrollPendingRef.current = false;
-									setCursorFn({
-										results,
-										index,
-									});
-								}}
+								onMouseEnter={() => hoverOptionFn(index)}
 								onClick={() => chooseFn(option)}
 								{...readDataUiFn({
 									dataUi: "EditorSearchComboboxOption",
@@ -410,8 +170,8 @@ export const EditorSearchCombobox = ({
 			optionContentLayout,
 			virtualized,
 			virtualOptions,
-			virtualizer,
-			results,
+			measureOptionFn,
+			hoverOptionFn,
 		],
 	);
 
@@ -438,7 +198,7 @@ export const EditorSearchCombobox = ({
 					</span>
 				)}
 				<span
-					ref={refs.setReference}
+					ref={referenceRefFn}
 					className="relative min-w-0 flex-1"
 					{...getReferencePropsFn()}
 				>
@@ -452,48 +212,11 @@ export const EditorSearchCombobox = ({
 							placeholder ??
 							`${translator.textFn("Search")} ${label.toLocaleLowerCase()}…`
 						}
-						onBlur={() => {
-							handleOpenChangeFn(false);
-							onBlurFn?.();
-						}}
+						onBlur={blurFn}
 						onValueChangeFn={updateQueryFn}
 						onClick={beginSearchFn}
 						onFocus={beginSearchFn}
-						onKeyDown={(event) => {
-							if (disabled) return;
-							match(event.key)
-								.with("Escape", () => {
-									// Native search clearing would emit another input and reopen the draft.
-									event.preventDefault();
-									handleOpenChangeFn(false);
-								})
-								.with("ArrowDown", "ArrowUp", () => {
-									event.preventDefault();
-									keyboardScrollPendingRef.current = true;
-									handleOpenChangeFn(true);
-									setCursorFn((current) => {
-										const index =
-											current?.results === results ? current.index : 0;
-										const offset = event.key === "ArrowDown" ? 1 : -1;
-										return {
-											results,
-											index:
-												matches.length === 0
-													? 0
-													: (index + offset + matches.length) %
-														matches.length,
-										};
-									});
-								})
-								.with("Enter", () => {
-									if (!open) return;
-
-									event.preventDefault();
-									if (matches[activeIndex] !== undefined)
-										chooseFn(matches[activeIndex]);
-								})
-								.otherwise(() => undefined);
-						}}
+						onKeyDown={keyDownFn}
 						{...readDataUiFn({
 							dataUi: "EditorSearchComboboxInput",
 							state: {
@@ -507,7 +230,7 @@ export const EditorSearchCombobox = ({
 			{open && !disabled ? (
 				<FloatingPortal>
 					<span
-						ref={refs.setFloating}
+						ref={menuRefFn}
 						style={floatingStyles}
 						className="z-50 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto rounded-xl border border-control-border bg-[var(--ak-editor-background)] p-1.5 shadow-2xl data-[ui-virtual=true]:block data-[ui-virtual=true]:p-0"
 						{...readDataUiFn({
@@ -527,7 +250,7 @@ export const EditorSearchCombobox = ({
 							<span
 								className="relative block w-full"
 								style={{
-									height: virtualizer.getTotalSize(),
+									height: menuHeight,
 								}}
 							>
 								{resultOptions}

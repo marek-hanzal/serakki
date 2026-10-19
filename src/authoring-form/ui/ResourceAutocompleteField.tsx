@@ -4,10 +4,8 @@ import { useCallback, useMemo } from "react";
 import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
 import { useFieldContext } from "~/editor-control/ui/EditorFormContexts";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
-import {
-	EditorSearchCombobox,
-	type EditorSearchOption,
-} from "~/editor-control/ui/EditorSearchCombobox";
+import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
 
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";

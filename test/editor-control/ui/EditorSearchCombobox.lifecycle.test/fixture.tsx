@@ -2,10 +2,8 @@ import { act, useLayoutEffect, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
-import {
-	EditorSearchCombobox,
-	type EditorSearchOption,
-} from "~/editor-control/ui/EditorSearchCombobox";
+import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
+import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
