@@ -3,8 +3,7 @@ import { useTemplateCommands } from "~/template-authoring/ui/useTemplateCommands
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTemplateDeleteBlockersFn";
-import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
-import type { SectionId } from "~/item-authoring/type/Section";
+import { readTemplateDeleteBlockerLocationFn } from "~/template-authoring/fn/readTemplateDeleteBlockerLocationFn";
 import { Status } from "~/ui/ui/Status";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { DetailFact, DetailFacts, DetailSection } from "~/item-authoring/ui/DetailDefinition";
@@ -23,14 +22,6 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
 
-const sectionLabelById: Partial<Record<SectionId, string>> = {
-	production: "Production",
-	interval: "Interval",
-	lifetime: "Lifetime",
-	merges: "Merges",
-	units: "Units",
-};
-
 const TemplateDeleteBlockerLink = ({
 	blocker,
 	project,
@@ -41,91 +32,46 @@ const TemplateDeleteBlockerLink = ({
 	const studioEntry = useStudioEntry();
 
 	const translator = useTranslator();
-	const path = blocker.path;
+	const target = readTemplateDeleteBlockerLocationFn({
+		config: project.config,
+		path: blocker.path,
+		translator,
+	});
+	if (target === undefined) return null;
 	const className =
 		"ak-list-row ak-list-row-interactive flex min-h-0 min-w-0 items-center justify-start gap-4 p-4 text-left";
-	if (path[0] === "start" && path[1] === "spaces" && typeof path[2] === "number") {
-		const assignment = project.config.start.spaces[path[2]];
-		if (assignment !== undefined)
-			return (
-				<ButtonLink
-					data-action="edit starting board"
-					from={studioEntry}
-					to="./project/form/$sectionId"
-					params={{
-						projectId: project.projectId,
-						sectionId: "board",
-					}}
-					search={{
-						space: assignment.space,
-					}}
-					className={className}
-					data-ui="TemplateDeleteBlocker"
-				>
-					<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
-						<PanelsTopLeft className="size-5" />
+	if (target.kind === "board") {
+		return (
+			<ButtonLink
+				data-action="edit starting board"
+				from={studioEntry}
+				to="./project/form/$sectionId"
+				params={{
+					projectId: project.projectId,
+					sectionId: "board",
+				}}
+				search={{
+					space: target.space,
+				}}
+				className={className}
+				data-ui="TemplateDeleteBlocker"
+			>
+				<span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-accent">
+					<PanelsTopLeft className="size-5" />
+				</span>
+				<span className="min-w-0 flex-1">
+					<span className="block truncate text-sm font-semibold">
+						{translator.textFn("Project")} · {translator.textFn("Board")}
 					</span>
-					<span className="min-w-0 flex-1">
-						<span className="block truncate text-sm font-semibold">
-							{translator.textFn("Project")} · {translator.textFn("Board")}
-						</span>
-						<span className="mt-1 block text-xs leading-5 text-muted">
-							{translator.textFn("Space")} {assignment.space}
-						</span>
+					<span className="mt-1 block text-xs leading-5 text-muted">
+						{translator.textFn("Space")} {target.space}
 					</span>
-					<ChevronRight className="size-5 shrink-0 text-subtle" />
-				</ButtonLink>
-			);
+				</span>
+				<ChevronRight className="size-5 shrink-0 text-subtle" />
+			</ButtonLink>
+		);
 	}
-	if (path[0] !== "items" || typeof path[1] !== "string") return null;
-	const item = project.config.itemById.get(path[1]);
-	if (item === undefined) return null;
-	const lineIndex = path[2] === "lines" && typeof path[3] === "number" ? path[3] : undefined;
-	const mergeIndex = path[2] === "merge" && typeof path[3] === "number" ? path[3] : undefined;
-	const sectionId = readSectionForPathFn(path.slice(2), item.lines);
-	const sectionLabel = sectionLabelById[sectionId] ?? "Item";
-	const readIndexFn = (name: string) => {
-		const position = path.indexOf(name);
-		const value = path[position + 1];
-		return position >= 0 && typeof value === "number" ? value : undefined;
-	};
-	const tablePosition = path.indexOf("outcome");
-	const setValue = path[tablePosition + 1];
-	const outcomePosition = path.lastIndexOf("outcome");
-	const outcomeValue = path[outcomePosition + 1];
-	const outcomeSet = tablePosition >= 0 && typeof setValue === "number" ? setValue : undefined;
-	const outcomeRoll = readIndexFn("roll");
-	const outcomeIndex =
-		outcomePosition >= 0 && typeof outcomeValue === "number" ? outcomeValue : undefined;
-	const location = [
-		...(lineIndex === undefined
-			? []
-			: [
-					item.lines[lineIndex]?.title ||
-						`${translator.textFn("Production line")} ${lineIndex + 1}`,
-				]),
-		...(mergeIndex === undefined
-			? []
-			: [
-					`${translator.textFn("Merge")} ${mergeIndex + 1}`,
-				]),
-		...(outcomeSet === undefined
-			? []
-			: [
-					`${translator.textFn("Outcome set")} ${outcomeSet + 1}`,
-				]),
-		...(outcomeRoll === undefined
-			? []
-			: [
-					`${translator.textFn("Roll")} ${outcomeRoll + 1}`,
-				]),
-		...(outcomeIndex === undefined
-			? []
-			: [
-					`${translator.textFn("Outcome")} ${outcomeIndex + 1}`,
-				]),
-		translator.textFn(path.includes("space") ? "Inventory" : "Template"),
-	];
+	const { item, sectionId, sectionLabel } = target;
 	return (
 		<ButtonLink
 			data-action={`edit item ${item.uid} ${sectionId}`}
@@ -136,13 +82,7 @@ const TemplateDeleteBlockerLink = ({
 				itemUid: item.uid,
 				sectionId,
 			}}
-			search={{
-				lineUid: lineIndex === undefined ? undefined : item.lines[lineIndex]?.uid,
-				merge: mergeIndex,
-				outcomeSet,
-				outcomeRoll,
-				outcomeIndex,
-			}}
+			search={target.search}
 			className={className}
 			data-ui="TemplateDeleteBlocker"
 		>
@@ -152,11 +92,9 @@ const TemplateDeleteBlockerLink = ({
 			/>
 			<span className="min-w-0 flex-1">
 				<span className="block truncate text-sm font-semibold">
-					{item.title || item.uid} · {translator.textFn(sectionLabel)}
+					{item.title || item.uid} · {sectionLabel}
 				</span>
-				<span className="mt-1 block text-xs leading-5 text-muted">
-					{location.join(" › ")}
-				</span>
+				<span className="mt-1 block text-xs leading-5 text-muted">{target.location}</span>
 			</span>
 			<ChevronRight className="size-5 shrink-0 text-subtle" />
 		</ButtonLink>
