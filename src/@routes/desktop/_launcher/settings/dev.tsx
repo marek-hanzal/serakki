@@ -1,7 +1,7 @@
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { Effect, Option } from "effect";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
@@ -11,11 +11,8 @@ import { ShellCompletionInstallation } from "~/cli-installation/service/ShellCom
 import { ApplicationUserData } from "~/application-data/service/ApplicationUserData";
 import { SettingsHardReset } from "~/application-settings/ui/SettingsHardReset";
 import { SettingsOpenActionRow } from "~/application-settings/ui/SettingsOpenActionRow";
-import { SettingsDiagnosticsCommandAtom } from "~/application-settings/atom/SettingsDiagnosticsCommandAtom";
-import { SettingsUserDataCommandAtom } from "~/application-settings/atom/SettingsUserDataCommandAtom";
+import { useSettingsDirectoryController } from "~/application-settings/ui/useSettingsDirectoryController";
 import { useCliModel } from "~/application-settings/ui/useCliModel";
-
-const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 const SettingsCliControls = () => {
 	const cli = useCliModel();
@@ -54,44 +51,48 @@ const SettingsCliControls = () => {
 };
 
 const SettingsDiagnostics = () => {
-	const [status, openFn] = useAtom(SettingsDiagnosticsCommandAtom);
+	const controller = useSettingsDirectoryController({
+		directory: "diagnostics",
+	});
 	return (
 		<>
 			<SettingsOpenActionRow
 				dataUi="SettingsDiagnostics"
 				title="Diagnostics"
 				description="Open the bounded rotating logs used to investigate crashes and broken gameplay sessions."
-				pending={status.kind === "pending"}
+				pending={controller.pending}
 				idleLabel="Open logs"
-				onClickFn={() => openFn(undefined)}
+				onClickFn={controller.openFn}
 			/>
-			{status.kind === "error" ? (
+			{controller.error === undefined ? null : (
 				<p className="text-center text-sm text-danger">
-					Diagnostics failed: {errorMessageFn(status.error)}
+					Diagnostics failed: {controller.error}
 				</p>
-			) : null}
+			)}
 		</>
 	);
 };
 
 const SettingsUserDataControls = () => {
-	const [status, openFn] = useAtom(SettingsUserDataCommandAtom);
+	const controller = useSettingsDirectoryController({
+		directory: "user-data",
+	});
 	return (
 		<>
 			<SettingsOpenActionRow
 				dataUi="SettingsUserData"
 				title="Application data"
 				description="Open Serakki's data root containing editor projects, Games, saves, preferences, and logs."
-				pending={status.kind === "pending"}
+				pending={controller.pending}
 				idleLabel="Open data folder"
-				onClickFn={() => openFn(undefined)}
+				onClickFn={controller.openFn}
 			/>
 			<SettingsHardReset />
-			{status.kind === "error" ? (
+			{controller.error === undefined ? null : (
 				<p className="text-center text-sm text-danger">
-					Opening data folder failed: {errorMessageFn(status.error)}
+					Opening data folder failed: {controller.error}
 				</p>
-			) : null}
+			)}
 		</>
 	);
 };
