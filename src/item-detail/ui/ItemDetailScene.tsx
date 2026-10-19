@@ -2,11 +2,11 @@ import { ItemDetailDefault } from "~/item-detail/ui/ItemDetailDefault";
 import { ItemDetailSimple } from "~/item-detail/ui/ItemDetailSimple";
 import { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 import { useItemDetailPresentation } from "~/item-detail/ui/useItemDetailPresentation";
+import { useItemDetailContentController } from "~/item-detail/ui/useItemDetailContentController";
 import { Tx } from "~/translation/ui/Tx";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { useLayoutEffect, useRef } from "react";
 import { match } from "ts-pattern";
-import { AnimatePresence, motion, useIsPresent } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
 interface ItemDetailSceneProps extends useItemDetailSceneController.Props {
 	readonly disabled: boolean;
@@ -21,18 +21,10 @@ const ItemDetailContent = ({
 }: useItemDetailPresentation.Props & {
 	readonly disabled: boolean;
 }) => {
-	const present = useIsPresent();
-	const contentRef = useRef<HTMLDivElement>(null);
-	useLayoutEffect(() => {
-		if (detail?.ui !== "default") return;
-		const content = contentRef.current;
-		const panel = content?.parentElement;
-		const lines = content?.querySelector<HTMLElement>('[data-ui="ItemLines"]');
-		if (panel === null || panel === undefined || lines === null || lines === undefined) return;
-		panel.scrollTop += lines.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-	}, [
-		detail?.ui,
-	]);
+	const controller = useItemDetailContentController({
+		ui: detail?.ui,
+		disabled,
+	});
 	const content = match(detail)
 		.with(
 			{
@@ -41,7 +33,7 @@ const ItemDetailContent = ({
 			(detail) => (
 				<ItemDetailDefault
 					detail={detail}
-					disabled={disabled || !present}
+					disabled={controller.disabled}
 					stale={stale}
 					target={target}
 				/>
@@ -54,7 +46,7 @@ const ItemDetailContent = ({
 			(detail) => (
 				<ItemDetailSimple
 					detail={detail}
-					disabled={disabled || !present}
+					disabled={controller.disabled}
 					ownerItemId={target.kind === "runtime" ? target.itemId : undefined}
 					stale={stale}
 				/>
@@ -67,7 +59,7 @@ const ItemDetailContent = ({
 		));
 	return (
 		<motion.div
-			ref={contentRef}
+			ref={controller.contentRef}
 			className="min-w-0 [grid-area:1/1]"
 			initial={{
 				opacity: 0,
@@ -81,11 +73,11 @@ const ItemDetailContent = ({
 			transition={{
 				duration: 0.12,
 			}}
-			inert={disabled || !present}
+			inert={controller.disabled}
 			{...readDataUiFn({
 				dataUi: "ItemDetailContent",
 				state: {
-					present,
+					present: controller.present,
 					stale,
 				},
 			})}
