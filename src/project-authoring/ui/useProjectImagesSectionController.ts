@@ -1,7 +1,7 @@
+import { Effect } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import {
 	useCallback,
-	useEffect,
 	useLayoutEffect,
 	useMemo,
 	useRef,
@@ -13,6 +13,7 @@ import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject"
 import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 type ProjectAvatarSlot = (typeof ProjectAvatarKeys)[number];
 
@@ -91,15 +92,26 @@ export const useProjectImagesSectionController = ({
 			project.resources,
 		],
 	);
-	useEffect(() => {
+	// Destination controls can commit before routed write admission opens; focus uses native DOM locking.
+	useLayoutEffect(() => {
 		if (initialAvatarIndex === undefined) return;
+		if (!owner.active || form.state.isSubmitting || owner.picker.value !== undefined) return;
 		const slot = ProjectAvatarKeys[initialAvatarIndex];
 		if (slot === undefined) return;
-		avatarGridRef.current
-			?.querySelector<HTMLButtonElement>(
-				`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
-			)
-			?.focus();
+		const grid = avatarGridRef.current;
+		if (grid === null || !grid.isConnected) return;
+		if (Effect.runSync(readTopOverlayFx(grid.ownerDocument)) !== undefined) return;
+		const target = grid.querySelector<HTMLButtonElement>(
+			`[data-ui="EditorProjectAvatarSelect"][data-avatar-slot="${slot}"]`,
+		);
+		if (
+			target === null ||
+			target.matches(":disabled") ||
+			target.closest("[hidden], [inert]") !== null
+		)
+			return;
+		target.focus();
+		// An index is a one-shot request; publication, unlocking or closing a cover must not replay it.
 	}, [
 		initialAvatarIndex,
 	]);

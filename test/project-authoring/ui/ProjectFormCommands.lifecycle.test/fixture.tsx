@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
-import { act } from "react";
+import { act, useState } from "react";
 import { vi } from "vitest";
 import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormContext";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
@@ -42,6 +42,12 @@ export const mountProjectFormFn = async ({
 	let controller: useProjectFormController.Output | undefined;
 	let navigation: useProjectFormNavigation.Output | undefined;
 	let board: useProjectBoardController.Output | undefined;
+	let setAvatarIndexFn: ((index: number | undefined) => void) | undefined;
+	const ImagesProbe = () => {
+		const [avatarIndex, changeAvatarIndexFn] = useState(initialAvatarIndex);
+		setAvatarIndexFn = changeAvatarIndexFn;
+		return <ProjectImagesSection initialAvatarIndex={avatarIndex} />;
+	};
 	const BoardProbe = () => {
 		board = useProjectBoardController({
 			initialSpace: 0,
@@ -66,7 +72,7 @@ export const mountProjectFormFn = async ({
 		});
 		return (
 			<ProjectFormProvider value={controller}>
-				<ProjectImagesSection initialAvatarIndex={initialAvatarIndex} />
+				<ImagesProbe />
 				<BoardProbe />
 			</ProjectFormProvider>
 		);
@@ -110,5 +116,9 @@ export const mountProjectFormFn = async ({
 		...f,
 		readFn,
 		openAvatarFn,
+		changeInitialAvatarIndexFn: async (index: number | undefined) => {
+			if (setAvatarIndexFn === undefined) throw new Error("Images not mounted.");
+			await act(async () => setAvatarIndexFn?.(index));
+		},
 	};
 };
