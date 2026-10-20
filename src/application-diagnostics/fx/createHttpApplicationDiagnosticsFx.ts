@@ -1,5 +1,5 @@
 import { diagnosticsBatchFn } from "~/application-backend/serverfn/diagnosticsBatchFn";
-import { Effect, Semaphore } from "effect";
+import { Effect, FiberHandle, Semaphore } from "effect";
 import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { type ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { type DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
@@ -9,11 +9,11 @@ interface PendingRecord {
 	readonly value: DiagnosticBatchSchema.Type["records"][number];
 	readonly bytes: number;
 }
-/** One scoped sender batches a bounded diagnostic tail; lifecycle and fatal flushes share its write lock. */
+/** One explicit writer coalesces flush requests; the periodic sender shares its write lock. */
 export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicationDiagnosticsFx")(
 	function* (connection: BackendConnection) {
-		const scope = yield* Effect.scope;
 		const writes = yield* Semaphore.make(1);
+		const explicitWriter = yield* FiberHandle.make<void, never>();
 		const encoder = new TextEncoder();
 		const emptyBytes = encoder.encode(
 			JSON.stringify({
@@ -22,6 +22,7 @@ export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicati
 		).byteLength;
 		let pending: PendingRecord[] = [];
 		let pendingBytes = emptyBytes;
+		let flushRequested = false;
 		let warned = false;
 		const reportFailureFx = (cause: unknown) =>
 			Effect.sync(() => {
@@ -77,12 +78,23 @@ export const createHttpApplicationDiagnosticsFx = Effect.fn("createHttpApplicati
 				);
 			}),
 		);
-		const flushInScopeFx = flushFx.pipe(
-			Effect.forkIn(scope, {
-				startImmediately: true,
-			}),
-			Effect.asVoid,
-		);
+		const flushInScopeFx = Effect.gen(function* () {
+			flushRequested = true;
+			yield* FiberHandle.run(
+				explicitWriter,
+				Effect.gen(function* () {
+					while (flushRequested) {
+						flushRequested = false;
+						yield* flushFx;
+					}
+				}),
+				{
+					onlyIfMissing: true,
+					startImmediately: true,
+				},
+			);
+		});
+		// The next interval follows this flush's settlement even if an explicit burst continues.
 		yield* Effect.sleep("5 minutes").pipe(
 			Effect.andThen(flushFx),
 			Effect.forever,
