@@ -7,7 +7,7 @@ import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import type { ResourceDescriptorSchema } from "~/game-config-resource/schema/ResourceDescriptorSchema";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { siteImages } from "~/site-head/constant/siteImages";
 import type { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
 
 export namespace writeWebsiteMediaFx {
@@ -58,9 +58,9 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 		},
 		{
 			role: "social-preview",
-			path: siteIdentity.socialImagePath,
-			width: siteIdentity.socialImageWidth,
-			height: siteIdentity.socialImageHeight,
+			path: siteImages.socialImagePath,
+			width: siteImages.socialImageWidth,
+			height: siteImages.socialImageHeight,
 		},
 	] as const) {
 		const artwork = resources.get(images[media.role]);
@@ -103,7 +103,7 @@ export const writeWebsiteMediaFx = Effect.fn("writeWebsiteMediaFx")(function* ({
 	});
 	yield* Effect.tryPromise({
 		try: () =>
-			writeFile(join(publicRoot, siteIdentity.miniImagePath.slice(1)), socialImage.bytes),
+			writeFile(join(publicRoot, siteImages.miniImagePath.slice(1)), socialImage.bytes),
 		catch: (cause) => cause,
 	});
 	const iconSource = yield* Effect.tryPromise({

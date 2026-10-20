@@ -1,5 +1,5 @@
 import serakkiTerms from "../../../TERMS.md?html";
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { LegalDocument } from "~/legal-document/ui/LegalDocument";
 
 export function TermsOfService() {
@@ -12,7 +12,7 @@ export function TermsOfService() {
 					Service and legal contact:{" "}
 					<a
 						className="underline underline-offset-3 hover:text-link-hover"
-						href={siteIdentity.contact}
+						href={serakkiIdentity.contact}
 					>
 						support@serakki.dev
 					</a>

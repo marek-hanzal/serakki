@@ -3,7 +3,7 @@ import { desktopMediaQuery } from "~/ui/constant/desktopMediaQuery";
 import stylesheetUrl from "~/site-style/style/site.css?url";
 import { readPageHeadFn } from "~/site-head/fn/readPageHeadFn";
 import homeStylesheetUrl from "~/site-home/style/home-document.css?url";
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { readHomeStructuredDataFn } from "~/site-head/fn/readHomeStructuredDataFn";
 
 export const Route = createFileRoute("/")({
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
 		await composition.preload?.();
 	},
 	head: () => {
-		const pageHead = readPageHeadFn("/", siteIdentity.homeTitle, siteIdentity.description);
+		const pageHead = readPageHeadFn("/", homeProductFacts.homeTitle, homeProductFacts.description);
 		return {
 			...pageHead,
 			meta: [

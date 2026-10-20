@@ -1,8 +1,9 @@
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
+import { siteImages } from "~/site-head/constant/siteImages";
 
 export function readPageHeadFn(path: string, title: string, description: string) {
-	const url = `${siteIdentity.origin}${path}`;
-	const image = new URL(siteIdentity.socialImagePath.slice(1), siteIdentity.assetBaseUrl).href;
+	const url = `${serakkiIdentity.origin}${path}`;
+	const image = new URL(siteImages.socialImagePath.slice(1), siteImages.assetBaseUrl).href;
 	return {
 		meta: [
 			{
@@ -46,15 +47,15 @@ export function readPageHeadFn(path: string, title: string, description: string)
 			},
 			{
 				property: "og:image:width",
-				content: String(siteIdentity.socialImageWidth),
+				content: String(siteImages.socialImageWidth),
 			},
 			{
 				property: "og:image:height",
-				content: String(siteIdentity.socialImageHeight),
+				content: String(siteImages.socialImageHeight),
 			},
 			{
 				property: "og:image:alt",
-				content: siteIdentity.socialImageDescription,
+				content: siteImages.socialImageDescription,
 			},
 			{
 				name: "twitter:card",
@@ -74,7 +75,7 @@ export function readPageHeadFn(path: string, title: string, description: string)
 			},
 			{
 				name: "twitter:image:alt",
-				content: siteIdentity.socialImageDescription,
+				content: siteImages.socialImageDescription,
 			},
 		],
 		links: [

@@ -8,7 +8,7 @@ The root Start application owns public `/`, `/credits`, `/legal/license`, `/lega
 | [Registration](../registration/ui/Registration.tsx) | Login, registration and their outcomes share one stable paper frame; CSS selects its desktop/mobile placement before first paint. |
 | [DesktopHome](ui/DesktopHome.tsx), [MobileHome](ui/MobileHome.tsx) | Authored product story and the placement of existing visual owners. |
 | [homeProductFacts](constant/homeProductFacts.ts) | The landing offer retains `/my/mini/claim` through account registration and welcome. Mini is a complete welcome adventure to claim at no cost. Serakki release copy derives from [readConfiguredOfferFn](../stripe/fn/readConfiguredOfferFn.ts): development says Coming soon independently of pricing, Early Access retains purchasing with its label, and released retains ordinary purchase language. Missing or inactive products and unpriced purchasable stages say unavailable. The landing offers no installers. Existing protected desktop downloads remain in the My zone. Steam has no link or price until supplied by the owner. |
-| [siteIdentity](../site-head/config/siteIdentity.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Canonical document origin and build-base asset URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage with its CDN image, login and registration. Root documents default to noindex; only these three leaves opt into indexing. |
+| [serakkiIdentity](../serakki-brand/constant/serakkiIdentity.ts), [siteImages](../site-head/constant/siteImages.ts), [readHomeStructuredDataFn](../site-head/fn/readHomeStructuredDataFn.ts) | Public identity owns the canonical origin, creator and contact/community links; `homeProductFacts` owns the homepage title and description. `siteImages` owns build-base image URLs for social metadata and JSON-LD. `public/sitemap.xml` lists the homepage with its CDN image, login and registration. Root documents default to noindex; only these three leaves opt into indexing. |
 | [SiteHeader](../site-shell/ui/SiteHeader.tsx), [SiteFooter](../site-shell/ui/SiteFooter.tsx), [SiteShell](../site-shell/ui/SiteShell.tsx) | One server-rendered header and footer for landing, legal and account documents, with shared logo/navigation geometry. The shell owns landing/legal composition. Product layouts do not consume these public owners. |
 | [prepareWebsiteFx](../site-build/fx/prepareWebsiteFx.ts) | Current authored Serakki Web inputs, exact resource references and staged public media. |
 
@@ -43,7 +43,7 @@ background without affecting content or layout.
 
 The shared Open Graph, Twitter and structured-data image is the authored
 `social-preview` Image in Serakki Web. Website preparation exports it as an opaque
-1200 × 630 PNG at `siteIdentity.socialImagePath`; sitemap references the same public
+1200 × 630 PNG at `siteImages.socialImagePath`; sitemap references the same public
 media. Its hero composition includes the brand and claim and carries no product
 runtime or browser capture dependency during builds. The old Board screenshot is
 not staged. All decorative website images enter through Serakki Web, including

@@ -1,12 +1,12 @@
 import { ArrowUpRight, MessagesSquare } from "lucide-react";
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 
 export function MyDiscordCard() {
 	return (
 		<ArtworkCardLink
 			data-action="join serakki discord"
-			to={siteIdentity.discord}
+			to={serakkiIdentity.discord}
 			target="_blank"
 			rel="noopener noreferrer"
 			preload={false}

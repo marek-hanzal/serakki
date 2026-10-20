@@ -2,7 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Effect } from "effect";
 import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 
 /** Public agent references link to the canonical legal pages instead of repeating their text. */
 export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocumentsFx")(function* (
@@ -40,11 +40,11 @@ export const writeWebsiteAgentDocumentsFx = Effect.fn("writeWebsiteAgentDocument
 });
 
 function readHomeMarkdownFn(origin?: string) {
-	const accountOrigin = (origin ?? siteIdentity.origin).replace(/\/+$/, "");
+	const accountOrigin = (origin ?? serakkiIdentity.origin).replace(/\/+$/, "");
 	return [
 		"# Serakki",
-		`> ${siteIdentity.description}`,
-		`Canonical page: ${siteIdentity.origin}/\n\nThis is the factual text reference for the illustrated homepage.`,
+		`> ${homeProductFacts.description}`,
+		`Canonical page: ${serakkiIdentity.origin}/\n\nThis is the factual text reference for the illustrated homepage.`,
 		"## Play and experiment",
 		homeProductFacts.playActions.join(" "),
 		homeProductFacts.identity,
@@ -81,26 +81,26 @@ function readHomeMarkdownFn(origin?: string) {
 		"## Return to your game",
 		`[Hub](${accountOrigin}/my/hub) offers separate Mini and Serakki entries. Mini requires claiming the welcome gift; existing Serakki owners retain access independently of new-purchase availability. [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/hub")}) if you already have an account. Playing is a desktop experience; you can register from any device.`,
 		"## Creator and community",
-		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
-		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
-		`[Credits](${siteIdentity.origin}/credits): Tools and resources used to make Serakki.`,
+		`[${serakkiIdentity.madeIn.label}](${serakkiIdentity.madeIn.href}).`,
+		`Created by ${serakkiIdentity.author}.\n\n- [Discord](${serakkiIdentity.discord})\n- [YouTube](${serakkiIdentity.youtube})\n- [Contact support](${serakkiIdentity.contact})`,
+		`[Credits](${serakkiIdentity.origin}/credits): Tools and resources used to make Serakki.`,
 		"## Legal pages",
-		`- [License](${siteIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${siteIdentity.origin}/legal/terms)\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy)`,
+		`- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms)\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy)`,
 	].join("\n\n");
 }
 
 function readLlmsIndexFn(origin?: string) {
-	const accountOrigin = (origin ?? siteIdentity.origin).replace(/\/+$/, "");
+	const accountOrigin = (origin ?? serakkiIdentity.origin).replace(/\/+$/, "");
 	return [
 		"# Serakki",
-		`> ${siteIdentity.description}`,
+		`> ${homeProductFacts.description}`,
 		`This file indexes the homepage's Markdown reference and native legal documents. ${homeProductFacts.experienceStatus} Desktop Editor MCP capabilities are separate from the browser previews.`,
 		"## Product",
-		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): Account registration, the Mini welcome gift, the full game and Studio with their current release stage, and optional community content and MCP.`,
+		`- [Serakki homepage reference](${serakkiIdentity.origin}/index.md): Account registration, the Mini welcome gift, the full game and Studio with their current release stage, and optional community content and MCP.`,
 		"## Enter Serakki",
 		`- [Create an account](${accountOrigin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}): Claim Mini as a welcome gift. ${homeProductFacts.experienceStatus}`,
 		`- [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/hub")}): Return to Hub.`,
 		"## Optional",
-		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${siteIdentity.origin}/legal/terms): Available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy): Available as native HTML.`,
+		`- [Full homepage reference](${serakkiIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms): Available as native HTML.\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy): Available as native HTML.`,
 	].join("\n\n");
 }

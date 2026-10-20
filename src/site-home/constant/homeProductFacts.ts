@@ -31,14 +31,20 @@ const serakkiPresentation = match(
 	}))
 	.exhaustive();
 
+const playActions = [
+	"Interact.",
+	"Discover.",
+	"Build.",
+	"Craft.",
+];
+const accountHeading = {
+	lead: "Your first adventure.",
+	emphasis: "All yours.",
+};
+
 /** Current product promises shared by desktop, mobile and public metadata. */
 export const homeProductFacts = {
-	playActions: [
-		"Interact.",
-		"Discover.",
-		"Build.",
-		"Craft.",
-	],
+	playActions,
 	identity:
 		"Objects, animals, strange creatures: pick them up, move them around and try them together.",
 	personality: "Cute creatures. Dark humour. Questionable ideas welcome.",
@@ -50,10 +56,7 @@ export const homeProductFacts = {
 	},
 	account: {
 		destination: "/my/mini/claim",
-		heading: {
-			lead: "Your first adventure.",
-			emphasis: "All yours.",
-		},
+		heading: accountHeading,
 		invitation:
 			"Pick up curious creatures, try unlikely combinations and follow a story to its ending. Serakki Mini is a complete adventure you can play in your computer’s browser. No installation.",
 		offer: "Free to claim",
@@ -129,4 +132,6 @@ export const homeProductFacts = {
 	},
 	finalInvitation:
 		"A complete adventure. Free to claim. Play Mini in your computer’s browser, with nothing to install.",
+	homeTitle: `Serakki — ${playActions.join(" ")}`,
+	description: `${accountHeading.lead} ${accountHeading.emphasis} Claim Mini, a complete adventure free to play in your computer’s browser. Explore a world of unexpected interactions. ${serakkiPresentation.status}`,
 };

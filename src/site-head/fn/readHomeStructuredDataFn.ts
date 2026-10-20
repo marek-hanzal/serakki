@@ -1,9 +1,10 @@
 import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
-import { siteIdentity } from "~/site-head/config/siteIdentity";
+import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
+import { siteImages } from "~/site-head/constant/siteImages";
 
 /** The public Mini offer retains its claim destination through account registration. */
 export function readHomeStructuredDataFn() {
-	const url = `${siteIdentity.origin}/`;
+	const url = `${serakkiIdentity.origin}/`;
 	const creator = {
 		"@id": `${url}#creator`,
 	};
@@ -13,7 +14,7 @@ export function readHomeStructuredDataFn() {
 	const game = {
 		"@id": `${url}#serakki`,
 	};
-	const image = new URL(siteIdentity.socialImagePath.slice(1), siteIdentity.assetBaseUrl).href;
+	const image = new URL(siteImages.socialImagePath.slice(1), siteImages.assetBaseUrl).href;
 	const primaryImage = {
 		"@id": `${url}#primary-image`,
 	};
@@ -24,8 +25,8 @@ export function readHomeStructuredDataFn() {
 				"@type": "WebPage",
 				"@id": `${url}#webpage`,
 				url,
-				name: siteIdentity.homeTitle,
-				description: siteIdentity.description,
+				name: homeProductFacts.homeTitle,
+				description: homeProductFacts.description,
 				inLanguage: "en",
 				isPartOf: {
 					"@id": `${url}#website`,
@@ -41,16 +42,16 @@ export function readHomeStructuredDataFn() {
 				...primaryImage,
 				url: image,
 				contentUrl: image,
-				width: siteIdentity.socialImageWidth,
-				height: siteIdentity.socialImageHeight,
-				caption: siteIdentity.socialImageDescription,
+				width: siteImages.socialImageWidth,
+				height: siteImages.socialImageHeight,
+				caption: siteImages.socialImageDescription,
 			},
 			{
 				"@type": "WebSite",
 				"@id": `${url}#website`,
 				name: "Serakki",
 				url,
-				description: siteIdentity.description,
+				description: homeProductFacts.description,
 				inLanguage: "en",
 				creator,
 				about: [
@@ -58,13 +59,13 @@ export function readHomeStructuredDataFn() {
 					game,
 				],
 				sameAs: [
-					siteIdentity.youtube,
+					serakkiIdentity.youtube,
 				],
 			},
 			{
 				"@type": "Person",
 				...creator,
-				name: siteIdentity.author,
+				name: serakkiIdentity.author,
 			},
 			{
 				"@type": [
@@ -75,7 +76,7 @@ export function readHomeStructuredDataFn() {
 				name: "Serakki Mini",
 				url,
 				description: homeProductFacts.comparison.mini.description,
-				image: new URL(siteIdentity.miniImagePath.slice(1), siteIdentity.assetBaseUrl).href,
+				image: new URL(siteImages.miniImagePath.slice(1), siteImages.assetBaseUrl).href,
 				creator,
 				applicationCategory: "GameApplication",
 				operatingSystem: "Desktop web browser",
@@ -83,7 +84,7 @@ export function readHomeStructuredDataFn() {
 				offers: {
 					"@type": "Offer",
 					price: 0,
-					url: `${siteIdentity.origin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}`,
+					url: `${serakkiIdentity.origin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}`,
 				},
 				license: `${url}legal/license/`,
 			},
