@@ -43,16 +43,27 @@ export const mountProjectFormFn = async ({
 	let navigation: useProjectFormNavigation.Output | undefined;
 	let board: useProjectBoardController.Output | undefined;
 	let setAvatarIndexFn: ((index: number | undefined) => void) | undefined;
+	let setBoardSpaceFn: ((space: number) => void) | undefined;
 	const ImagesProbe = () => {
 		const [avatarIndex, changeAvatarIndexFn] = useState(initialAvatarIndex);
 		setAvatarIndexFn = changeAvatarIndexFn;
 		return <ProjectImagesSection initialAvatarIndex={avatarIndex} />;
 	};
-	const BoardProbe = () => {
+	const BoardProbe = ({ space }: { readonly space: number }) => {
 		board = useProjectBoardController({
-			initialSpace: 0,
+			initialSpace: space,
 		});
 		return null;
+	};
+	const BoardHost = () => {
+		const [space, changeSpaceFn] = useState(0);
+		setBoardSpaceFn = changeSpaceFn;
+		return (
+			<BoardProbe
+				key={space}
+				space={space}
+			/>
+		);
 	};
 	const Probe = ({
 		projectId,
@@ -73,7 +84,7 @@ export const mountProjectFormFn = async ({
 		return (
 			<ProjectFormProvider value={controller}>
 				<ImagesProbe />
-				<BoardProbe />
+				<BoardHost />
 			</ProjectFormProvider>
 		);
 	};
@@ -116,6 +127,10 @@ export const mountProjectFormFn = async ({
 		...f,
 		readFn,
 		openAvatarFn,
+		remountBoardFn: async (space: number) => {
+			if (setBoardSpaceFn === undefined) throw new Error("Board not mounted.");
+			await act(async () => setBoardSpaceFn?.(space));
+		},
 		changeInitialAvatarIndexFn: async (index: number | undefined) => {
 			if (setAvatarIndexFn === undefined) throw new Error("Images not mounted.");
 			await act(async () => setAvatarIndexFn?.(index));

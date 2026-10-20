@@ -1,10 +1,10 @@
 import { useStore } from "@tanstack/react-form";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { EditorFormValidationIssue } from "~/editor-control/type/EditorFormValidationIssue";
-import type { StartSchema } from "~/game-start/schema/StartSchema";
+import type { ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { assignProjectSpaceTemplateFn } from "~/project-authoring/fn/assignProjectSpaceTemplateFn";
 import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
@@ -26,18 +26,24 @@ export namespace useProjectBoardController {
 	}
 }
 
-const readInvalidSpaceFn = (
-	issue: EditorFormValidationIssue | undefined,
-	start: StartSchema.Type,
-	templates: ReadonlyArray<TemplateSchema.Type>,
-): number | undefined => {
-	if (issue?.path[0] === "start" && typeof issue.path[2] === "number")
-		return start.spaces[issue.path[2]]?.space;
-	if (issue?.path[0] === "templates" && typeof issue.path[1] === "number") {
-		const templateUid = templates[issue.path[1]]?.uid;
-		return start.spaces.find((entry) => entry.templateUid === templateUid)?.space;
-	}
-	return undefined;
+const ownsIssueFn = (
+	issue: EditorFormValidationIssue,
+	values: Pick<ProjectFormSchema.Type, "start" | "templates">,
+	space: number,
+	templateUid: string | undefined,
+): boolean => {
+	if (
+		issue.path[0] === "start" &&
+		issue.path[1] === "spaces" &&
+		typeof issue.path[2] === "number"
+	)
+		return values.start.spaces[issue.path[2]]?.space === space;
+	return (
+		issue.path[0] === "templates" &&
+		typeof issue.path[1] === "number" &&
+		templateUid !== undefined &&
+		values.templates[issue.path[1]]?.uid === templateUid
+	);
 };
 
 const replaceTemplateBoardFn = (
@@ -60,28 +66,49 @@ const replaceTemplateBoardFn = (
 export const useProjectBoardController = ({
 	initialSpace,
 }: useProjectBoardController.Props): useProjectBoardController.Output => {
-	const { form, validationIssues, canEditFn } = useProjectFormSession();
+	const { form, boardReveal, validationIssues, canEditFn } = useProjectFormSession();
 	const start = useStore(form.store, (state) => state.values.start);
 	const templates = useStore(form.store, (state) => state.values.templates);
-	const [selectedSpace, setSelectedSpaceFn] = useState(initialSpace ?? start.currentSpace);
+	const [selection, setSelectionFn] = useState<{
+		readonly form: typeof form;
+		readonly reveal: typeof boardReveal;
+		readonly space: number;
+	}>(() => ({
+		form,
+		reveal: boardReveal,
+		space: initialSpace ?? boardReveal?.space ?? start.currentSpace,
+	}));
+	// Form owns failed-Save reveals; only a subsequent manual choice overrides that exact request.
+	const selectedSpace =
+		selection.form === form && selection.reveal === boardReveal
+			? selection.space
+			: (boardReveal?.space ?? initialSpace ?? start.currentSpace);
 	const templateUid = start.spaces.find((entry) => entry.space === selectedSpace)?.templateUid;
 	const template = templates.find((entry) => entry.uid === templateUid);
-	const firstIssue = validationIssues.find(
-		(issue) => issue.path[0] === "start" || issue.path[0] === "templates",
+	const firstIssue = validationIssues.find((issue) =>
+		ownsIssueFn(
+			issue,
+			{
+				start,
+				templates,
+			},
+			selectedSpace,
+			templateUid,
+		),
 	);
-	const invalidSpace = readInvalidSpaceFn(firstIssue, start, templates);
-	useEffect(() => {
-		if (invalidSpace !== undefined) setSelectedSpaceFn(invalidSpace);
-	}, [
-		invalidSpace,
-	]);
 	const selectSpaceFn = useCallback(
 		(space: number) => {
 			if (canEditFn() && AuthoredSpaceSchema.safeParse(space).success)
-				setSelectedSpaceFn(space);
+				setSelectionFn({
+					form,
+					reveal: boardReveal,
+					space,
+				});
 		},
 		[
 			canEditFn,
+			form,
+			boardReveal,
 		],
 	);
 	const assignTemplateFn = useCallback(

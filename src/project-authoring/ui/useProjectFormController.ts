@@ -212,6 +212,10 @@ export const useProjectFormController = ({
 			);
 		},
 	});
+	const [boardReveal, setBoardRevealFn] = useState<{
+		readonly form: typeof form;
+		readonly space: number;
+	}>();
 	const currentFormRef = useRef<typeof form>(undefined);
 	useLayoutEffect(() => {
 		// Retained callbacks may admit work only for their still-committed native Form.
@@ -291,8 +295,19 @@ export const useProjectFormController = ({
 							!form.state.isSubmitting
 						);
 					};
-					if (!isValidationCurrentFn()) return false;
-					const destination = readProjectFormDestinationForPathFn(issue.path);
+					if (
+						!isValidationCurrentFn() ||
+						!submission.canAdmitFn() ||
+						!navigation.canNavigateFn()
+					)
+						return false;
+					const destination = readProjectFormDestinationForPathFn(issue.path, values);
+					// Each admitted failed Save is a new reveal intent; live diagnostics never move the user's Space.
+					if (destination.space !== undefined)
+						setBoardRevealFn({
+							form,
+							space: destination.space,
+						});
 					await onInvalidDestinationFn(destination);
 					const root = rootRef.current;
 					if (root === null || root.dataset.uiProjectSection !== destination.sectionId)
@@ -325,6 +340,7 @@ export const useProjectFormController = ({
 				}
 			}
 			if (submission.succeeded) {
+				setBoardRevealFn(undefined);
 				setDraftSourceFn(undefined);
 				session.settleFn(session.expectedTokenRef.current);
 				if (submission.notify) await onSavedFn?.();
@@ -367,6 +383,7 @@ export const useProjectFormController = ({
 		if (currentFormRef.current !== form) return;
 		session.resetFn();
 		form.reset(canonicalValues);
+		setBoardRevealFn(undefined);
 		setDraftSourceFn(undefined);
 	}, [
 		canonicalValues,
@@ -397,6 +414,7 @@ export const useProjectFormController = ({
 			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues, translator.textFn)}: ${firstValidationIssue.message}`);
 	return useMemo(
 		() => ({
+			boardReveal: boardReveal?.form === form ? boardReveal : undefined,
 			rootRef,
 			canonicalValues,
 			canEditFn,
@@ -411,6 +429,7 @@ export const useProjectFormController = ({
 			validationIssues,
 		}),
 		[
+			boardReveal,
 			canonicalValues,
 			canEditFn,
 			session.confirmation,
