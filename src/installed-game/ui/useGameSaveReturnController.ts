@@ -1,5 +1,5 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
-import { Effect, Exit } from "effect";
+import { Cause, Effect, Exit } from "effect";
 import { useLayoutEffect, useMemo } from "react";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -54,6 +54,7 @@ export const useGameSaveReturnController = ({
 	]);
 	resource.assertUsableFn();
 	if (error instanceof CriticalGameLifecycleError) throw error;
+	if (Cause.isCause(error)) throw error;
 	if (match.error !== error) throw error;
 	const canReturnFn = () => {
 		if (

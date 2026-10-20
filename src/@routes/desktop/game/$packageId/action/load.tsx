@@ -1,9 +1,10 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { z } from "zod";
 
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 		.strict(),
 	loaderDeps: ({ search }) => search,
 	loader: async ({ context, params, deps }) => {
-		await context.rendererRuntime.runPromise(
+		const completed = await context.rendererRuntime.runPromiseExit(
 			runActionRouteFx(
 				GameEngineResourceFx.pipe(
 					Effect.flatMap((service) =>
@@ -31,6 +32,11 @@ export const Route = createFileRoute("/desktop/game/$packageId/action/load")({
 				),
 			),
 		);
+		if (Exit.isFailure(completed)) {
+			const failure = readExactCauseFailureFn(completed.cause);
+			if (Option.isSome(failure)) throw failure.value;
+			throw completed.cause;
+		}
 		throw redirect({
 			to: "/desktop/action/load-game/$packageId",
 			params,
