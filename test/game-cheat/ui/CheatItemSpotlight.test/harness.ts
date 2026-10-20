@@ -22,6 +22,7 @@ import type { GameSession } from "~/game-session/type/GameSession";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
+import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -29,7 +30,14 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const state = vi.hoisted(() => {
 	let complete: (() => void) | undefined;
 	let mode: "pending" | "success" = "success";
+	let failure: unknown;
 	return {
+		get failure() {
+			return failure;
+		},
+		set failure(next: unknown) {
+			failure = next;
+		},
 		get complete() {
 			return complete;
 		},
@@ -55,6 +63,7 @@ vi.mock("~/game-cheat/fx/spawnCheatItemFx", async () => {
 		spawnCheatItemFx: ({ itemUid }: { readonly itemUid: string }) =>
 			Effect.suspend(() => {
 				state.spawn(itemUid);
+				if (state.failure !== undefined) return Effect.fail(state.failure);
 				if (state.mode === "success") return Effect.void;
 				return Effect.callback<void>((resume) => {
 					state.complete = () => {
@@ -131,6 +140,7 @@ export const beforeEachSpotlightTest = () => {
 	registries.push(registry);
 	registry.set(CheatAvailabilityAtom, true);
 	state.complete = undefined;
+	state.failure = undefined;
 	state.interrupted.mockReset();
 	state.mode = "success";
 	state.spawn.mockReset();
@@ -237,6 +247,7 @@ export const renderSpotlight = async ({
 	return {
 		container,
 		game: mountedGame,
+		readSpawnState: () => registry.get(CheatItemSpawnCommandAtom(mountedGame)),
 		render,
 		readMenu: () => {
 			if (menu === undefined) throw new Error("Missing Menu.");

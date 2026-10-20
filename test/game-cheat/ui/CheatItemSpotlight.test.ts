@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 
 import { act } from "react";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
+import { PlacementSchema } from "~/item-placement/schema/PlacementSchema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -141,6 +143,32 @@ describe("CheatItemSpotlight", () => {
 		expect(options[0]?.dataset.itemUid).toBe("item:beta");
 		await act(async () => options[0]?.click());
 		expect(spotlightState.spawn).toHaveBeenCalledExactlyOnceWith("item:beta");
+	});
+
+	it("preserves a typed Board-full rejection while presenting its reason and admitting a retry", async () => {
+		const { container, readSpawnState } = await renderSpotlight();
+		const failure = new PlacementUnavailableError({
+			itemUid: "item:alpha",
+			placement: PlacementSchema.enum.Drop,
+			quantity: 1,
+			reason: PlacementUnavailableError.Reason.BoardFull,
+			remainingQuantity: 1,
+		});
+		spotlightState.failure = failure;
+		await toggleSpotlight();
+		const option = container.querySelector<HTMLButtonElement>('[data-item-uid="item:alpha"]');
+		if (option === null) throw new Error("Expected Alpha spawn option.");
+		await act(async () => option.click());
+		const status = container.querySelector('[data-ui="CheatItemSpotlightStatus"]');
+		expect(status?.getAttribute("data-ui-status")).toBe("error");
+		const state = readSpawnState();
+		if (state.kind !== "error") throw new Error("Expected recoverable spawn rejection.");
+		expect(state.error).toBe(failure);
+		expect(status?.textContent).toMatch(/board.*full/i);
+
+		spotlightState.failure = undefined;
+		await act(async () => option.click());
+		expect(status?.getAttribute("data-ui-status")).toBe("success");
 	});
 
 	it("renders the complete default artwork composition", async () => {

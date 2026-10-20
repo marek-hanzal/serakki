@@ -12,9 +12,17 @@ import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContex
 import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
+import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";
 
 const errorMessageFn = (error: unknown) =>
 	match(error)
+		.with(
+			{
+				_tag: "PlacementUnavailableError",
+				reason: PlacementUnavailableError.Reason.BoardFull,
+			},
+			() => "The Board is full. Free a cell and try again.",
+		)
 		.with(P.instanceOf(Error), (current) => current.message)
 		.otherwise(String);
 
