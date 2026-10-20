@@ -1,15 +1,18 @@
+import { Effect } from "effect";
 import {
 	type KeyboardEvent,
 	type ReactNode,
 	type RefObject,
 	useCallback,
 	useEffect,
+	useEffectEvent,
 	useLayoutEffect,
 	useMemo,
 	useRef,
 	useState,
 } from "react";
 
+import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 import { useDebouncedSearchQuery } from "~/ui/ui/useDebouncedSearchQuery";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
@@ -43,6 +46,7 @@ export namespace useItemSpotlightController {
 	}
 
 	export interface Output {
+		readonly pickerRef: RefObject<HTMLDivElement | null>;
 		readonly inputRef: RefObject<HTMLInputElement | null>;
 		readonly resultsRef: RefObject<HTMLDivElement | null>;
 		readonly navigateSelectionFn: (index: number) => void;
@@ -68,6 +72,7 @@ export const useItemSpotlightController = ({
 	resultLimit,
 	searchFn,
 }: useItemSpotlightController.Props): useItemSpotlightController.Output => {
+	const pickerRef = useRef<HTMLDivElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const resultsRef = useRef<HTMLDivElement>(null);
 	const keyboardScrollPendingRef = useRef(false);
@@ -214,19 +219,41 @@ export const useItemSpotlightController = ({
 		onCloseFn();
 	};
 
+	const canReturnFocusFn = useEffectEvent(() => canRestoreFocusFn?.() !== false);
 	useEffect(() => {
+		const picker = pickerRef.current;
+		const input = inputRef.current;
+		if (picker === null || input === null) return;
+		const document = picker.ownerDocument;
 		const previousFocus =
 			document.activeElement instanceof HTMLElement ? document.activeElement : null;
-		inputRef.current?.focus();
+		const foreground = Effect.runSync(readTopOverlayFx(document));
+		if (
+			(foreground === undefined || foreground.contains(picker)) &&
+			!picker.contains(previousFocus) &&
+			!input.matches(":disabled") &&
+			input.closest("[hidden], [inert]") === null
+		)
+			input.focus();
 		return () => {
-			if (canRestoreFocusFn?.() === false) return;
-			if (previousFocus?.isConnected === true) previousFocus.focus();
+			const current = document.activeElement;
+			if (current !== document.body && !picker.contains(current)) return;
+			const remaining = Effect.runSync(readTopOverlayFx(document, picker));
+			if (remaining !== undefined && !remaining.contains(previousFocus)) return;
+			if (
+				canReturnFocusFn() &&
+				previousFocus?.isConnected === true &&
+				!picker.contains(previousFocus) &&
+				!previousFocus.matches(":disabled") &&
+				previousFocus.closest("[hidden], [inert]") === null
+			)
+				previousFocus.focus();
 		};
-	}, [
-		canRestoreFocusFn,
-	]);
+		// One mount owns its opener; passive cleanup lets parent layout guards retire before focus returns.
+	}, []);
 
 	return {
+		pickerRef,
 		inputRef,
 		resultsRef,
 		navigateSelectionFn,
