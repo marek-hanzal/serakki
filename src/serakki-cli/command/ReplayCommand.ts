@@ -100,26 +100,20 @@ const resolveReplayPathsFn = ({
 };
 
 const waitForFatalFx = (session: GameSession, timeoutMs: number) =>
-	Effect.callback<"fatal" | "timeout">((resume) => {
-		let settled = false;
-		let timeout: ReturnType<typeof setTimeout> | undefined;
-		let unsubscribeFn: () => void = () => undefined;
-		const settleFn = (result: "fatal" | "timeout") => {
-			if (settled) return;
-			settled = true;
+	Effect.callback<"fatal">((resumeFn) => {
+		const onFatalFn = () => {
 			unsubscribeFn();
-			if (timeout !== undefined) clearTimeout(timeout);
-			resume(Effect.succeed(result));
+			resumeFn(Effect.succeed("fatal"));
 		};
-		unsubscribeFn = session.subscribeFatalErrorFn(() => settleFn("fatal"));
-		timeout = setTimeout(() => settleFn("timeout"), timeoutMs);
-		if (session.getFatalErrorFn() !== null) settleFn("fatal");
-		return Effect.sync(() => {
-			settled = true;
-			unsubscribeFn();
-			if (timeout !== undefined) clearTimeout(timeout);
-		});
-	});
+		const unsubscribeFn = session.subscribeFatalErrorFn(onFatalFn);
+		if (session.getFatalErrorFn() !== null) onFatalFn();
+		return Effect.sync(unsubscribeFn);
+	}).pipe(
+		Effect.timeoutOrElse({
+			duration: timeoutMs,
+			orElse: () => Effect.succeed<"timeout">("timeout"),
+		}),
+	);
 
 const runReplayFx = Effect.fn("runReplayFx")(function* ({
 	game: gameOption,
