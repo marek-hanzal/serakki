@@ -7,22 +7,26 @@ import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionD
 
 import { EditorMusicSelection } from "~/music-authoring/ui/EditorMusicSelection";
 import { Mx } from "~/translation/ui/Mx";
+import { useIdentitySectionFocus } from "~/item-authoring/ui/useIdentitySectionFocus";
 
 export const IdentitySection = () => {
 	const { form } = useFormSession();
 	const translator = useTranslator();
+	const rootRef = useIdentitySectionFocus();
 	return (
-		<div className="grid gap-[var(--ak-viewport-gap)]">
+		<div
+			className="grid gap-[var(--ak-viewport-gap)]"
+			data-ui="ItemIdentitySection"
+			ref={rootRef}
+		>
 			<EditorFormSectionDivider title={translator.textFn("Item details")} />
 			<div className="grid grid-cols-2 items-stretch gap-4">
 				<div className="grid content-start gap-4">
 					<div className="grid min-w-0 items-start gap-3">
-						{/* After submit, the exact validation request owns focus on section arrivals. */}
 						<form.AppField name="title">
 							{(field) => (
 								<EditorTextControl
 									autoComplete="off"
-									autoFocus={form.state.submissionAttempts === 0}
 									label={translator.textFn("Title")}
 									name={field.name}
 									value={field.state.value}

@@ -7,8 +7,8 @@ import { mountFocusFormFn } from "./Form.focus.test/fixture";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 let fixture: Awaited<ReturnType<typeof mountFocusFormFn>> | undefined;
-const mountFn = async () => {
-	fixture = await mountFocusFormFn();
+const mountFn = async (props?: { readonly invalidTitle?: boolean }) => {
+	fixture = await mountFocusFormFn(props);
 	return fixture;
 };
 afterEach(async () => {
@@ -23,6 +23,52 @@ const saveFn = (host: HTMLElement) => {
 	if (save === null) throw new Error("Missing Save.");
 	return save;
 };
+
+it("keeps confirmation focus on the first pristine Identity return without creating a draft", async () => {
+	const f = await mountFn({
+		invalidTitle: false,
+	});
+	const form = f.readFn().form;
+	const values = form.state.values;
+	expect(document.activeElement).toBe(f.titleFn());
+	await f.navigateFn(pathFn("artwork"));
+	const foreground = await f.coverFormFn();
+	await f.navigateFn(pathFn("identity"));
+	expect(document.activeElement).toBe(foreground);
+	expect(f.readFn().form).toBe(form);
+	expect(form.state.values).toBe(values);
+	expect(form.state.isDefaultValue).toBe(true);
+	expect(form.state.submissionAttempts).toBe(0);
+	await act(async () =>
+		foreground.dispatchEvent(
+			new KeyboardEvent("keydown", {
+				key: "Escape",
+				bubbles: true,
+			}),
+		),
+	);
+	expect(document.activeElement).not.toBe(f.titleFn());
+	expect(f.frames).toHaveLength(0);
+});
+
+it("focuses uncovered Identity before first submit without replaying on draft edits", async () => {
+	const f = await mountFn({
+		invalidTitle: false,
+	});
+	const form = f.readFn().form;
+	await act(async () => form.setFieldValue("title", "Unsubmitted draft"));
+	await f.navigateFn(pathFn("artwork"));
+	await f.navigateFn(pathFn("identity"));
+	expect(document.activeElement).toBe(f.titleFn());
+	const save = saveFn(f.host);
+	await act(async () => {
+		save.focus();
+		form.setFieldValue("description", "Still editing before Save");
+	});
+	expect(document.activeElement).toBe(save);
+	expect(f.titleFn().value).toBe("Unsubmitted draft");
+	expect(form.state.submissionAttempts).toBe(0);
+});
 
 it("focuses the newly mounted invalid section without replacing the native draft", async () => {
 	const f = await mountFn();

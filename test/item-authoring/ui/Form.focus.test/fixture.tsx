@@ -17,7 +17,7 @@ vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
 	useResourceUrls: () => new Map(),
 }));
 
-export const mountFocusFormFn = async () => {
+export const mountFocusFormFn = async ({ invalidTitle = true } = {}) => {
 	let current: useFormController.Output | undefined;
 	let coverFn: (() => void) | undefined;
 	const Content = ({ identity }: { readonly identity: boolean }) => {
@@ -84,7 +84,7 @@ export const mountFocusFormFn = async () => {
 		if (frame === undefined) throw new Error("Validation focus frame missing.");
 		return frame;
 	};
-	await act(async () => readFn().form.setFieldValue("title", ""));
+	if (invalidTitle) await act(async () => readFn().form.setFieldValue("title", ""));
 	return {
 		...f,
 		readFn,
