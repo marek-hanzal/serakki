@@ -44,6 +44,7 @@ const EditorPageHelpDialog = ({
 			}}
 			className="fixed inset-0 z-[100] grid place-items-center bg-overlay/95 p-[var(--ak-viewport-padding)]"
 			data-ui="EditorPageHelpBackdrop"
+			data-ui-overlay-layer="modal"
 			ref={focus.overlayRef}
 			tabIndex={-1}
 			onKeyDown={focus.onKeyDownFn}

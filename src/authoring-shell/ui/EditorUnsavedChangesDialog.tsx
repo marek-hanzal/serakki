@@ -17,6 +17,7 @@ const EditorUnsavedChangesPrompt = ({ state }: EditorUnsavedChangesPromptProps) 
 	});
 	return (
 		<div
+			data-ui-overlay-layer="modal"
 			ref={controller.overlayRef}
 			tabIndex={-1}
 			onKeyDownCapture={controller.onShortcutKeyDownFn}
