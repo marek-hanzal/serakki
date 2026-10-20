@@ -2,23 +2,9 @@ import { Effect } from "effect";
 import { type KeyboardEvent as ReactKeyboardEvent, useLayoutEffect, useMemo, useRef } from "react";
 
 import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
+import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 const overlaySelector = "[data-ui-overlay-layer]";
-
-// DOM presence, paint order and the explicit confirmation layer own the current input surface.
-const readTopOverlayFx = (document: Document, retiring?: HTMLElement) =>
-	Effect.sync(() => {
-		const overlays = Array.from(document.querySelectorAll<HTMLElement>(overlaySelector)).filter(
-			(overlay) =>
-				overlay !== retiring &&
-				!retiring?.contains(overlay) &&
-				overlay.closest("[hidden], [inert]") === null,
-		);
-		return (
-			overlays.findLast((overlay) => overlay.dataset.uiOverlayLayer === "confirmation") ??
-			overlays.at(-1)
-		);
-	});
 
 const readOverlayControlsFx = (overlay: HTMLElement) =>
 	Effect.sync(() =>

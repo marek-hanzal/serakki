@@ -1,4 +1,4 @@
-import { Equal } from "effect";
+import { Effect, Equal } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import {
 	useCallback,
@@ -15,6 +15,7 @@ import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { readProjectIdCollisionErrorFn } from "~/project-authoring/fn/readProjectIdCollisionErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
+import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 export namespace useProjectIdDialogFormController {
 	export interface Props {
@@ -127,12 +128,19 @@ export const useProjectIdDialogFormController = ({
 		let active = true;
 		const frame = requestAnimationFrame(() => {
 			if (
-				active &&
-				draftOwner.value === draft &&
-				formRef.current === form &&
-				form.isConnected
+				!active ||
+				draftOwner.value !== draft ||
+				formRef.current !== form ||
+				!form.isConnected
 			)
-				form.querySelector<HTMLElement>("[data-ui-invalid='true']")?.focus();
+				return;
+			// A live draft can be covered while its validation frame waits.
+			if (
+				form.closest("[data-ui-overlay-layer]") !==
+				Effect.runSync(readTopOverlayFx(form.ownerDocument))
+			)
+				return;
+			form.querySelector<HTMLElement>("[data-ui-invalid='true']")?.focus();
 		});
 		return () => {
 			active = false;
