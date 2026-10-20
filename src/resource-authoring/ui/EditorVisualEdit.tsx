@@ -120,7 +120,11 @@ export const EditorVisualEdit = ({
 				/>
 			}
 		>
-			<div className="grid w-full max-w-3xl gap-6">
+			<div
+				className="grid w-full max-w-3xl gap-6"
+				data-ui="EditorVisualEdit"
+				ref={controller.formRef}
+			>
 				{controller.missing ? <EditorDraftUnavailableNotice /> : null}
 				<EditorTextControl
 					autoFocus

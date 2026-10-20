@@ -9,7 +9,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import { Effect, Exit } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
@@ -22,6 +22,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
+import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 interface VisualDraft {
 	readonly identity: string;
@@ -95,6 +96,7 @@ export namespace useEditorVisualEditController {
 	}
 
 	export interface Output {
+		readonly formRef: RefObject<HTMLDivElement | null>;
 		readonly confirmation?: useEditorDraftSession.Confirmation;
 		readonly titleError?: string;
 		readonly currentUrl?: MediaUrl;
@@ -124,6 +126,7 @@ export const useEditorVisualEditController = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useEditorProject();
+	const formRef = useRef<HTMLDivElement>(null);
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const resource = project.resources.find(
 		(entry) => entry.uid === resourceUid && entry.type === type,
@@ -178,7 +181,12 @@ export const useEditorVisualEditController = ({
 	}, [
 		resetSessionFn,
 	]);
-	const [titleError, setTitleErrorFn] = useState<string>();
+	const [titleValidation, setTitleValidationFn] = useState<{
+		readonly identity: string;
+		readonly message: string;
+	}>();
+	const titleError =
+		titleValidation?.identity === identity ? titleValidation.message : undefined;
 	const setTitleFn = useCallback(
 		(value: string) => {
 			if (!canActFn() || pendingSaveRef.current !== undefined || result.waiting) return;
@@ -195,7 +203,7 @@ export const useEditorVisualEditController = ({
 					file: previous?.file,
 				};
 			});
-			setTitleErrorFn(undefined);
+			setTitleValidationFn(undefined);
 		},
 		[
 			canActFn,
@@ -231,23 +239,24 @@ export const useEditorVisualEditController = ({
 			resource,
 		],
 	);
-	const showTitleErrorFn = useCallback(
-		(message: string) => {
-			setTitleErrorFn(message);
-			const focusInvalidFieldFn = () => {
-				if (canActFn())
-					document.querySelector<HTMLElement>("input[data-ui-invalid='true']")?.focus();
-			};
-			if (typeof requestAnimationFrame === "function") {
-				requestAnimationFrame(focusInvalidFieldFn);
-			} else {
-				setTimeout(focusInvalidFieldFn, 0);
-			}
-		},
-		[
-			canActFn,
-		],
-	);
+	useLayoutEffect(() => {
+		if (titleValidation === undefined || titleError === undefined || !canActFn()) return;
+		const root = formRef.current;
+		if (root === null) return;
+		if (RendererRuntime.runSync(readTopOverlayFx(root.ownerDocument)) !== undefined) return;
+		const target = root.querySelector<HTMLInputElement>("input[data-ui-invalid='true']");
+		if (
+			target === null ||
+			!target.isConnected ||
+			target.matches(":disabled") ||
+			target.closest("[hidden], [inert]") !== null
+		)
+			return;
+		target.focus();
+		// Each failed validation owns one commit-time focus request; publications or closing a cover never replay it.
+	}, [
+		titleValidation,
+	]);
 	const persistFn = useCallback(
 		async (canAdmitFn?: () => boolean) => {
 			const isCurrentFn = captureFn();
@@ -272,10 +281,13 @@ export const useEditorVisualEditController = ({
 				// Validation is outside the command Atom: a discarded draft must never submit later.
 				if (!isCurrentFn() || canAdmitFn?.() === false) return false;
 				if ("issue" in validation) {
-					showTitleErrorFn(validation.issue.message);
+					setTitleValidationFn({
+						identity,
+						message: validation.issue.message,
+					});
 					return false;
 				}
-				setTitleErrorFn(undefined);
+				setTitleValidationFn(undefined);
 				const nextTitle = title.trim();
 				try {
 					commandCurrentRef.current = isCurrentFn;
@@ -340,7 +352,7 @@ export const useEditorVisualEditController = ({
 			settleFn,
 			resourceUid,
 			result.waiting,
-			showTitleErrorFn,
+			identity,
 			type,
 		],
 	);
@@ -385,7 +397,7 @@ export const useEditorVisualEditController = ({
 	const resetDraftFn = useCallback(() => {
 		invalidateSaveFn();
 		setDraftFn(undefined);
-		setTitleErrorFn(undefined);
+		setTitleValidationFn(undefined);
 	}, [
 		invalidateSaveFn,
 	]);
@@ -476,6 +488,7 @@ export const useEditorVisualEditController = ({
 	const resourceFound = resource !== undefined;
 
 	return {
+		formRef,
 		confirmation: session.confirmation,
 		titleError,
 		currentUrl,

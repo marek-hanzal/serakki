@@ -192,7 +192,9 @@ describe("useEditorVisualEditController", () => {
 			});
 			return createElement(
 				"div",
-				null,
+				{
+					ref: controller.formRef,
+				},
 				createElement(EditorTextControl, {
 					error: controller.titleError,
 					label: "Title",
@@ -250,13 +252,6 @@ describe("useEditorVisualEditController", () => {
 			await Promise.resolve();
 			await Promise.resolve();
 		});
-		await act(
-			() =>
-				new Promise<void>((resolve) => {
-					requestAnimationFrame(() => resolve());
-				}),
-		);
-
 		expect(input.dataset.uiInvalid).toBe("true");
 		expect(container.textContent).toContain("Title: Artwork title must not be empty.");
 		expect(document.activeElement).toBe(input);
