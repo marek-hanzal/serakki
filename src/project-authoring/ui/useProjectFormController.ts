@@ -30,6 +30,7 @@ import {
 } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 const ProjectFormPathLabelBySegment = {
 	avatars: "About avatars",
@@ -99,6 +100,7 @@ export const useProjectFormController = ({
 
 	const translator = useTranslator();
 	const project = useEditorProject();
+	const rootRef = useRef<HTMLElement>(null);
 	const canonicalValues = useMemo(
 		() => readProjectFormValuesFn(project),
 		[
@@ -270,26 +272,56 @@ export const useProjectFormController = ({
 				notify,
 				succeeded: false,
 			};
-			await form.handleSubmit(submission);
+			const values = form.state.values;
+			const validation = form.handleSubmit(submission);
+			const attempt = form.state.submissionAttempts;
+			await validation;
 			if (!submission.isCurrentFn()) return false;
 			if (!submission.succeeded) {
 				const issue = readEditorFormIssuesFn({
 					errors: form.state.errorMap.onDynamic,
 				})[0];
 				if (issue !== undefined) {
-					await onInvalidDestinationFn(readProjectFormDestinationForPathFn(issue.path));
+					const isValidationCurrentFn = () => {
+						if (!submission.isCurrentFn() || currentFormRef.current !== form)
+							return false;
+						return (
+							form.state.values === values &&
+							form.state.submissionAttempts === attempt &&
+							!form.state.isSubmitting
+						);
+					};
+					if (!isValidationCurrentFn()) return false;
+					const destination = readProjectFormDestinationForPathFn(issue.path);
+					await onInvalidDestinationFn(destination);
+					const root = rootRef.current;
+					if (root === null || root.dataset.uiProjectSection !== destination.sectionId)
+						return false;
+					const target = root.querySelector<HTMLElement>(
+						"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], button[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
+					);
+					if (target === null) return false;
 					const focusInvalidFieldFn = () => {
+						if (!isValidationCurrentFn() || !navigation.canNavigateFn()) return;
+						// Focus belongs to this rendered section and validation, never a successor control.
 						if (
-							!submission.isCurrentFn() ||
-							currentFormRef.current !== form ||
-							!navigation.canNavigateFn()
+							rootRef.current !== root ||
+							root.dataset.uiProjectSection !== destination.sectionId ||
+							!target.isConnected
 						)
 							return;
-						document
-							.querySelector<HTMLElement>(
-								"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], button[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
-							)
-							?.focus();
+						if (
+							RendererRuntime.runSync(readTopOverlayFx(root.ownerDocument)) !==
+							undefined
+						)
+							return;
+						if (
+							target.matches(":disabled") ||
+							target.closest("[hidden], [inert]") !== null ||
+							target.closest("[data-ui-invalid='true']") === null
+						)
+							return;
+						target.focus();
 					};
 					if (typeof requestAnimationFrame === "function") {
 						requestAnimationFrame(focusInvalidFieldFn);
@@ -371,6 +403,7 @@ export const useProjectFormController = ({
 			: `${readProjectFormValidationLocationFn(firstValidationIssue.path, currentValues, translator.textFn)}: ${firstValidationIssue.message}`);
 	return useMemo(
 		() => ({
+			rootRef,
 			canonicalValues,
 			canEditFn,
 			confirmation: session.confirmation,

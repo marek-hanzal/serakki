@@ -41,6 +41,8 @@ export const ProjectFormSession = ({
 			<section
 				className="h-full min-h-0"
 				data-ui="EditorProjectForm"
+				data-ui-project-section={sectionId}
+				ref={controller.rootRef}
 			>
 				<EditorFormSectionPage
 					confirmation={controller.confirmation}
