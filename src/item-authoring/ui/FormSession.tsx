@@ -130,6 +130,8 @@ export const FormSession = ({
 			<section
 				className="h-full min-h-0"
 				data-ui="EditorItemForm"
+				data-ui-item-section={sectionId}
+				ref={controller.rootRef}
 			>
 				<EditorFormSectionPage
 					confirmation={controller.confirmation}

@@ -30,7 +30,7 @@ import {
 } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
+import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
 
 const ProjectFormPathLabelBySegment = {
 	avatars: "About avatars",
@@ -307,21 +307,15 @@ export const useProjectFormController = ({
 						if (
 							rootRef.current !== root ||
 							root.dataset.uiProjectSection !== destination.sectionId ||
-							!target.isConnected
-						)
-							return;
-						if (
-							RendererRuntime.runSync(readTopOverlayFx(root.ownerDocument)) !==
-							undefined
-						)
-							return;
-						if (
-							target.matches(":disabled") ||
-							target.closest("[hidden], [inert]") !== null ||
 							target.closest("[data-ui-invalid='true']") === null
 						)
 							return;
-						target.focus();
+						RendererRuntime.runSync(
+							focusEditorFieldFx({
+								root,
+								field: target,
+							}),
+						);
 					};
 					if (typeof requestAnimationFrame === "function") {
 						requestAnimationFrame(focusInvalidFieldFn);

@@ -31,6 +31,7 @@ import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErr
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { readEditorFormValidationMessageFn as readSharedValidationMessageFn } from "~/editor-control/fn/readEditorFormValidationMessageFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
+import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
 
 const createSaveCommandAtomFn = (projectId: string) =>
 	RendererCommandRuntime.fn((props: Omit<saveFx.Props, "projectId">) =>
@@ -121,6 +122,7 @@ export const useFormController = ({
 	const navigation = useEditorShellNavigation();
 
 	const project = useEditorProject();
+	const rootRef = useRef<HTMLElement>(null);
 	const missing = !isNew && project.config.itemById.get(initialItem.uid) === undefined;
 	const missingRef = useRef(missing);
 	missingRef.current = missing;
@@ -389,33 +391,51 @@ export const useFormController = ({
 				notify,
 				succeeded: false,
 			};
-			await form.handleSubmit(submission);
+			const validation = form.handleSubmit(submission);
+			const values = form.state.values;
+			const attempt = form.state.submissionAttempts;
+			await validation;
 			// An accepted save can replace the pristine Form; retired validation cannot admit its write.
 			if (!isCurrentFn()) return false;
 			if (submission.succeeded) return true;
 			if (currentFormRef.current !== form) return false;
+			const isValidationCurrentFn = () =>
+				isCurrentFn() &&
+				currentFormRef.current === form &&
+				form.state.values === values &&
+				form.state.submissionAttempts === attempt &&
+				!form.state.isSubmitting;
+			if (!isValidationCurrentFn()) return false;
 
 			const issue = readEditorFormIssuesFn({
 				errors: form.state.errorMap.onDynamic,
 			})[0];
 			if (issue === undefined) return false;
 
-			await onInvalidSectionFn(
-				readSectionForPathFn(issue.path, form.state.values.lines),
-				issue.path,
+			const section = readSectionForPathFn(issue.path, values.lines);
+			await onInvalidSectionFn(section, issue.path);
+			if (!isValidationCurrentFn()) return false;
+			const root = rootRef.current;
+			if (root === null || root.dataset.uiItemSection !== section) return false;
+			const target = root.querySelector<HTMLElement>(
+				"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], button[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
 			);
+			if (target === null) return false;
 			const focusInvalidFieldFn = () => {
+				if (!isValidationCurrentFn() || !navigation.canNavigateFn()) return;
+				// Keep this frame on its exact rendered destination, even if the same Form later returns to it.
 				if (
-					!isCurrentFn() ||
-					!navigation.canNavigateFn() ||
-					currentFormRef.current !== form
+					rootRef.current !== root ||
+					root.dataset.uiItemSection !== section ||
+					target.closest("[data-ui-invalid='true']") === null
 				)
 					return;
-				document
-					.querySelector<HTMLElement>(
-						"input[data-ui-invalid='true'], textarea[data-ui-invalid='true'], [data-ui-invalid='true'] input, [data-ui-invalid='true'] textarea, [data-ui-invalid='true'] button",
-					)
-					?.focus();
+				RendererRuntime.runSync(
+					focusEditorFieldFx({
+						root,
+						field: target,
+					}),
+				);
 			};
 			if (typeof requestAnimationFrame === "function") {
 				requestAnimationFrame(focusInvalidFieldFn);
@@ -479,6 +499,7 @@ export const useFormController = ({
 	const persistenceError = isEditorWriteConflictFn(commandError) ? undefined : commandError;
 	return useMemo(
 		() => ({
+			rootRef,
 			confirmation: session.confirmation,
 			canonicalItem: initialItem,
 			discardFn,

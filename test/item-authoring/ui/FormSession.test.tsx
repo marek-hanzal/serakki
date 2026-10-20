@@ -1161,7 +1161,8 @@ describe("item section form session", () => {
 		state.persisted = producer;
 		setFixtureItem(item);
 		setFixtureItem(producer);
-		const { container } = await render(<ProductionSection />);
+		const { container, renderSection } = await render(<ProductionSection />);
+		await renderSection(<ProductionSection />, "production");
 		const addOutputSet = container.querySelector<HTMLButtonElement>(
 			'[data-ui="EditorOutcomeSetsCollection"] [data-ui="EditorCollectionAdd"]',
 		);
