@@ -6,6 +6,7 @@ import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { GameSearchSchema } from "~/cloud-game/schema/GameSearchSchema";
 
 export const Route = createFileRoute("/my/game/$packageId")({
+	codeSplitGroupings: [],
 	validateSearch: GameSearchSchema,
 	beforeLoad: ({ context, abortController }) =>
 		Effect.runPromise(context.cloudPreferencesFx, {

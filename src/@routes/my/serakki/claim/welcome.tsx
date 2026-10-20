@@ -4,6 +4,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { serakkiRouteAdmissionFx } from "~/my/fx/serakkiRouteAdmissionFx";
 
 export const Route = createFileRoute("/my/serakki/claim/welcome")({
+	codeSplitGroupings: [],
 	preload: false,
 	head: () => ({
 		meta: [

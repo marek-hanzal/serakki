@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
 
 export const Route = createFileRoute("/my/serakki/claim/")({
+	codeSplitGroupings: [],
 	preload: false,
 	beforeLoad: ({ context, abortController }) =>
 		createClientOnlyFn(async () => {

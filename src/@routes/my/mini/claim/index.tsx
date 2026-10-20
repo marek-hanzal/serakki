@@ -5,6 +5,7 @@ import { Effect } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
 
 export const Route = createFileRoute("/my/mini/claim/")({
+	codeSplitGroupings: [],
 	preload: false,
 	beforeLoad: ({ context, abortController }) =>
 		createClientOnlyFn(async () => {

@@ -10,6 +10,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 
 export const Route = createFileRoute("/my/serakki/home")({
+	codeSplitGroupings: [],
 	preload: false,
 	validateSearch: MyCheckoutSearchSchema,
 	beforeLoad: (input) =>

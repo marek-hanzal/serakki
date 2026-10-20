@@ -3,6 +3,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { readMyGameAccessFx } from "~/my/fx/readMyGameAccessFx";
 
 export const Route = createFileRoute("/my/hub")({
+	codeSplitGroupings: [],
 	head: () => ({
 		meta: [
 			{

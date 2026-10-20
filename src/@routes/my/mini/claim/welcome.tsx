@@ -4,6 +4,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
 
 export const Route = createFileRoute("/my/mini/claim/welcome")({
+	codeSplitGroupings: [],
 	preload: false,
 	head: () => ({
 		meta: [

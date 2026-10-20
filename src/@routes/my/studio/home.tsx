@@ -3,6 +3,7 @@ import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 
 export const Route = createFileRoute("/my/studio/home")({
+	codeSplitGroupings: [],
 	preload: false,
 	head: () => ({
 		meta: [

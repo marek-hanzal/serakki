@@ -22,7 +22,9 @@ outside its MyLayout scope.
 Route pending presentation waits one second while NavigationProgress reports
 foreground work. My route components use Router's `lazyRouteComponent`, so their
 client-only imports settle before route publication instead of suspending after
-the previous page has disappeared. Catalog Suspense and Game session loading keep
+the previous page has disappeared. These explicit component importers set
+`codeSplitGroupings: []`: automatic splitting must not wrap them in a second lazy
+boundary that finishes preload before the actual UI import starts. Catalog Suspense and Game session loading keep
 their existing owners and delay only their spinner by the same second.
 
 [`MyViewportMinimumWidth`](constant/MyViewportMinimumWidth.ts) sets one 1280 CSS-pixel

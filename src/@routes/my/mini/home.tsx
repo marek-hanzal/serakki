@@ -6,6 +6,7 @@ import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
 
 export const Route = createFileRoute("/my/mini/home")({
+	codeSplitGroupings: [],
 	preload: false,
 	head: () => ({
 		meta: [
