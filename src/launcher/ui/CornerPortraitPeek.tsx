@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useCornerPortraitPeek } from "~/launcher/ui/useCornerPortraitPeek";
 
 const cornerPresentation = {
 	"bottom-left": {
@@ -30,100 +30,22 @@ const cornerPresentation = {
 
 type Corner = keyof typeof cornerPresentation;
 
-interface CornerPortraitPeekState {
-	readonly activePortraitIndex: number | undefined;
-	readonly sizePx: number;
+interface CornerPortraitPeekProps extends useCornerPortraitPeek.Props {
+	readonly corner: Corner;
 }
 
-const initialState: CornerPortraitPeekState = {
-	activePortraitIndex: undefined,
-	sizePx: 208,
-};
-
-/** Randomly selects which already-mounted portrait peeks from this corner. */
-const useCornerPortraitPeek = (active: boolean, portraitUrls: readonly string[]) => {
-	const [peek, setPeekFn] = useState(initialState);
-	const previousPortraitIndexRef = useRef<number | undefined>(undefined);
-
-	useEffect(() => {
-		const randomBetweenFn = (minimum: number, maximum: number) =>
-			minimum + Math.random() * (maximum - minimum);
-		if (!active) {
-			setPeekFn((current) => ({
-				...current,
-				activePortraitIndex: undefined,
-			}));
-			return;
-		}
-
-		let disposed = false;
-		let timeout: number | undefined;
-
-		const schedulePeekFn = () => {
-			timeout = window.setTimeout(
-				() => {
-					if (disposed) return;
-
-					const candidates = portraitUrls
-						.map((_, index) => index)
-						.filter((index) => index !== previousPortraitIndexRef.current);
-					const nextIndex =
-						candidates[Math.floor(Math.random() * candidates.length)] ?? 0;
-					previousPortraitIndexRef.current = nextIndex;
-					setPeekFn({
-						activePortraitIndex: nextIndex,
-						sizePx: Math.round(randomBetweenFn(176, 248)),
-					});
-
-					timeout = window.setTimeout(
-						() => {
-							if (disposed) return;
-							setPeekFn((current) => ({
-								...current,
-								activePortraitIndex: undefined,
-							}));
-							timeout = window.setTimeout(
-								schedulePeekFn,
-								randomBetweenFn(700, 3_200),
-							);
-						},
-						randomBetweenFn(1_100, 2_300),
-					);
-				},
-				randomBetweenFn(350, 2_800),
-			);
-		};
-
-		schedulePeekFn();
-		return () => {
-			disposed = true;
-			if (timeout !== undefined) window.clearTimeout(timeout);
-		};
-	}, [
+/** Keeps all portraits mounted in one corner and lets a random one peek inward. */
+export const CornerPortraitPeek = ({ active, corner, portraitUrls }: CornerPortraitPeekProps) => {
+	const { activePortraitUrl, sizePx } = useCornerPortraitPeek({
 		active,
 		portraitUrls,
-	]);
-
-	return peek;
-};
-
-/** Keeps all portraits mounted in one corner and lets a random one peek inward. */
-export const CornerPortraitPeek = ({
-	active,
-	corner,
-	portraitUrls,
-}: {
-	readonly active: boolean;
-	readonly corner: Corner;
-	readonly portraitUrls: readonly string[];
-}) => {
-	const { activePortraitIndex, sizePx } = useCornerPortraitPeek(active, portraitUrls);
+	});
 	const presentation = cornerPresentation[corner];
 	const hiddenOffsetPx = sizePx * 1.05;
 	const peekOffsetPx = sizePx * 0.2;
 
-	return portraitUrls.map((portraitUrl, portraitIndex) => {
-		const visible = activePortraitIndex === portraitIndex;
+	return portraitUrls.map((portraitUrl) => {
+		const visible = activePortraitUrl === portraitUrl;
 		const offsetPx = visible ? peekOffsetPx : hiddenOffsetPx;
 
 		return (
