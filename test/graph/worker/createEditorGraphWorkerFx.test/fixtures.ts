@@ -3,6 +3,7 @@ import { expect, vi } from "vitest";
 import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerResponse";
+import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerRequest";
 import { projectFn } from "../../fx/createProjectGraphFx.test/fixtures";
 
 vi.mock("~/graph/worker/projectGraph.worker.ts?worker&url", () => ({
@@ -26,14 +27,17 @@ export const resultFn = (revision = 3): GraphResult => ({
 	expansions: 0,
 });
 export const harnessFn = async () => {
-	const sent: unknown[] = [];
+	const sent: GraphWorkerRequest[] = [];
+	const postMessageFn = vi.fn((message: GraphWorkerRequest) => {
+		sent.push(message);
+	});
 	const terminateFn = vi.fn();
 	class TestWorker extends EventTarget implements Worker {
 		onerror = null;
 		onmessage = null;
 		onmessageerror = null;
-		postMessage(message: unknown) {
-			sent.push(message);
+		postMessage(message: GraphWorkerRequest) {
+			postMessageFn(message);
 		}
 		terminate() {
 			terminateFn();
@@ -51,6 +55,7 @@ export const harnessFn = async () => {
 	return {
 		graph,
 		sent,
+		postMessageFn,
 		terminateFn,
 		replyFn: (response: GraphWorkerResponse, index = workers.length - 1) =>
 			workers[index]?.dispatchEvent(

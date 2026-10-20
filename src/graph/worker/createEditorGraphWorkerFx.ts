@@ -84,79 +84,63 @@ export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(
 	);
 	yield* spawnWorkerFx;
 	const sendFx = (target: Worker, requestFn: (requestId: number) => GraphWorkerRequest) =>
-		Effect.tryPromise({
-			try: (signal) =>
-				new Promise<
-					Exclude<
-						GraphWorkerResponse,
-						{
-							status: "error";
-						}
-					>
-				>((resolveFn, rejectFn) => {
-					if (failure !== undefined) {
-						rejectFn(new Error(failure));
-						return;
-					}
-					if (worker !== target) {
-						rejectFn(new Error("Graph publication is no longer current."));
-						return;
-					}
-					const requestId = ++nextRequestId;
-					const request = requestFn(requestId);
-					const cleanUpFn = () => {
+		Effect.callback<
+			Exclude<
+				GraphWorkerResponse,
+				{
+					status: "error";
+				}
+			>,
+			GraphWorkerError
+		>((resumeFn) => {
+			const failFn = (cause: unknown) =>
+				resumeFn(
+					Effect.fail(
+						new GraphWorkerError({
+							message: cause instanceof Error ? cause.message : String(cause),
+						}),
+					),
+				);
+			if (failure !== undefined) return failFn(failure);
+			if (worker !== target) return failFn("Graph publication is no longer current.");
+			const requestId = ++nextRequestId;
+			try {
+				const request = requestFn(requestId);
+				pending.set(requestId, {
+					completeFn: (response) => {
+						// Resuming may synchronously send or retire work; release this request first.
 						pending.delete(requestId);
-						signal.removeEventListener("abort", abortFn);
-					};
-					const abortFn = () => {
-						cleanUpFn();
-						// A busy synchronous compiler cannot receive a cancel message. Retire its
-						// native thread; the next publication lazily gets a fresh generation.
-						if (request.kind === "publish") {
-							retireWorkerFn(target);
-							failPendingFn("Graph publication compilation cancelled.");
-							rejectFn(new Error("Graph request cancelled."));
-							return;
-						}
-						try {
-							target.postMessage({
-								kind: "cancel",
-								requestId,
-							} satisfies GraphWorkerRequest);
-						} catch (cause) {
-							failAllFn(cause instanceof Error ? cause.message : String(cause));
-						}
-						rejectFn(new Error("Graph request cancelled."));
-					};
-					pending.set(requestId, {
-						completeFn: (response) => {
-							cleanUpFn();
-							if (response.status === "error") rejectFn(new Error(response.message));
-							else resolveFn(response);
-						},
-						failFn: (message) => {
-							cleanUpFn();
-							rejectFn(new Error(message));
-						},
-					});
-					signal.addEventListener("abort", abortFn, {
-						once: true,
-					});
-					if (signal.aborted) {
-						abortFn();
+						if (response.status === "error") failFn(response.message);
+						else resumeFn(Effect.succeed(response));
+					},
+					failFn: (message) => {
+						pending.delete(requestId);
+						failFn(message);
+					},
+				});
+				target.postMessage(request);
+				return Effect.sync(() => {
+					pending.delete(requestId);
+					// A busy synchronous compiler cannot receive a cancel message. Retire its
+					// native thread; the next publication lazily gets a fresh generation.
+					if (request.kind === "publish") {
+						retireWorkerFn(target);
+						failPendingFn("Graph publication compilation cancelled.");
 						return;
 					}
 					try {
-						target.postMessage(request);
+						target.postMessage({
+							kind: "cancel",
+							requestId,
+						} satisfies GraphWorkerRequest);
 					} catch (cause) {
-						cleanUpFn();
-						rejectFn(cause);
+						failAllFn(cause instanceof Error ? cause.message : String(cause));
 					}
-				}),
-			catch: (cause) =>
-				new GraphWorkerError({
-					message: cause instanceof Error ? cause.message : String(cause),
-				}),
+				});
+			} catch (cause) {
+				pending.delete(requestId);
+				failFn(cause);
+			}
 		});
 	const publishFx = Effect.fn("EditorGraphWorker.publishFx")(function* (
 		project: ProjectPayloadSchema.Type,
