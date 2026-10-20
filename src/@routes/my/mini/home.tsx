@@ -1,18 +1,9 @@
 import { Effect, Exit, Option } from "effect";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy } from "react";
 import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
-
-const MyMiniHome = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MyMiniHome").then((module) => ({
-			default: module.MyMiniHome,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/mini/home")({
 	preload: false,
@@ -42,14 +33,22 @@ export const Route = createFileRoute("/my/mini/home")({
 				});
 			return exit.value.value;
 		})(),
-	component: createClientOnlyFn(() => (
-		<MyMiniHome
-			hasSerakki={Route.useRouteContext().entitlements.some(
-				({ feature }) => feature === "serakki",
-			)}
-			hasDesktopAccess={Route.useRouteContext().entitlements.some(
-				({ feature }) => feature === "desktop-mini",
-			)}
-		/>
-	)),
+	component: lazyRouteComponent(
+		createClientOnlyFn(async () => {
+			const { MyMiniHome } = await import("~/my/ui/MyMiniHome");
+			return {
+				default: () => {
+					const { entitlements } = Route.useRouteContext();
+					return (
+						<MyMiniHome
+							hasSerakki={entitlements.some(({ feature }) => feature === "serakki")}
+							hasDesktopAccess={entitlements.some(
+								({ feature }) => feature === "desktop-mini",
+							)}
+						/>
+					);
+				},
+			};
+		}),
+	),
 });

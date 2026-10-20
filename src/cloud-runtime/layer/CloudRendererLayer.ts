@@ -11,6 +11,7 @@ import { createBrowserClipboardFx } from "~/clipboard/fx/createBrowserClipboardF
 import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import { createMyViewportTickClockFx } from "~/my/fx/createMyViewportTickClockFx";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
@@ -26,10 +27,7 @@ const BrowserHostLayer = Layer.mergeAll(
 	Layer.succeed(AtomRegistry.AtomRegistry, RendererAtomRegistry),
 	Layer.effect(RendererLifecycle, createBrowserRendererLifecycleFx),
 	Layer.effect(Clipboard, createBrowserClipboardFx),
-	Layer.succeed(
-		TickClockFx,
-		Effect.sync(() => performance.now()),
-	),
+	Layer.effect(TickClockFx, createMyViewportTickClockFx()),
 );
 /** The cloud document installs shared Game and Editor capabilities once; routes borrow child sessions. */
 export const CloudRendererLayer = (

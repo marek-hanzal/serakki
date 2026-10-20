@@ -1,7 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 import { Effect, Result } from "effect";
-import { lazy } from "react";
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { GameSearchSchema } from "~/cloud-game/schema/GameSearchSchema";
@@ -23,11 +22,8 @@ export const Route = createFileRoute("/my/game/$packageId")({
 			packageId: encodeRouteIdFn(packageId),
 		}),
 	},
-	component: lazy(
-		createClientOnlyFn(() =>
-			import("~/cloud-game/ui/HostedGameApp").then((module) => ({
-				default: module.HostedGameApp,
-			})),
-		),
+	component: lazyRouteComponent(
+		createClientOnlyFn(() => import("~/cloud-game/ui/HostedGameApp")),
+		"HostedGameApp",
 	),
 });

@@ -21,7 +21,7 @@ export function MyWelcome() {
 			],
 			fallback: new URL(
 				router.buildLocation({
-					to: "/my/games",
+					to: "/my/hub",
 				}).href,
 				window.location.origin,
 			).href,
@@ -33,7 +33,6 @@ export function MyWelcome() {
 				className="relative isolate grid size-full overflow-auto px-12 py-9 font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
 				data-ui="MyWelcome"
 			>
-				<div className="pointer-events-none absolute inset-0 -z-1 bg-[radial-gradient(ellipse_at_27%_48%,var(--ak-surface-raised),transparent_58%)]" />
 				<div className="m-auto w-280">
 					<header className="flex items-center px-4">
 						<div className="flex items-start gap-1.5 text-[28px] font-bold tracking-[-0.055em]">

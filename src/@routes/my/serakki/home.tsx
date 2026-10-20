@@ -1,21 +1,13 @@
 import { Effect, Exit, Option } from "effect";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
 import { serakkiRouteAdmissionFx } from "~/my/fx/serakkiRouteAdmissionFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
-
-const MySerakkiHome = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MySerakkiHome").then((module) => ({
-			default: module.MySerakkiHome,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/serakki/home")({
 	preload: false,
@@ -50,9 +42,16 @@ export const Route = createFileRoute("/my/serakki/home")({
 			},
 		],
 	}),
-	component: createClientOnlyFn(() => (
-		<Suspense fallback={<LoadingScreen />}>
-			<MySerakkiHome catalog={RendererRuntime.runSync(MyCatalog)} />
-		</Suspense>
-	)),
+	component: lazyRouteComponent(
+		createClientOnlyFn(async () => {
+			const { MySerakkiHome } = await import("~/my/ui/MySerakkiHome");
+			return {
+				default: () => (
+					<Suspense fallback={<LoadingScreen delayMs={1_000} />}>
+						<MySerakkiHome catalog={RendererRuntime.runSync(MyCatalog)} />
+					</Suspense>
+				),
+			};
+		}),
+	),
 });

@@ -10,7 +10,7 @@ import { auth, rpc, createRouterFn, disposeRouterFn } from "./MyWelcome.test/fix
 it.each([
 	{
 		entry: "/my/welcome",
-		destination: "/my/games",
+		destination: "/my/hub",
 	},
 	{
 		entry: "/my/welcome?return=%2Fmy%2Fprofile",
@@ -18,7 +18,7 @@ it.each([
 	},
 	{
 		entry: "/my/welcome?return=https%3A%2Felsewhere.example%2Fmy%2Fmini%2Fclaim",
-		destination: "/my/games",
+		destination: "/my/hub",
 	},
 ])(
 	"continues from $entry to $destination after account settlement",

@@ -1,16 +1,6 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { createFileRoute } from "@tanstack/react-router";
-import { lazy } from "react";
-import { MyDocument } from "~/my/ui/MyDocument";
+import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
 import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
-
-const MyStudioHome = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MyStudioHome").then((module) => ({
-			default: module.MyStudioHome,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/studio/home")({
 	preload: false,
@@ -25,9 +15,8 @@ export const Route = createFileRoute("/my/studio/home")({
 		context.rendererRuntime.runPromise(loadProjectCatalogFx, {
 			signal: abortController.signal,
 		}),
-	component: createClientOnlyFn(() => (
-		<MyDocument>
-			<MyStudioHome />
-		</MyDocument>
-	)),
+	component: lazyRouteComponent(
+		createClientOnlyFn(() => import("~/my/ui/MyStudioHome")),
+		"MyStudioHome",
+	),
 });

@@ -52,7 +52,12 @@ const parseSnapshotFx = (path: string, bytes: Uint8Array | null) =>
 
 /** One document owns canonical authored state; Bunny is its single asynchronous persistence target. */
 export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRepositoryFx")(
-	function* (fileSystem: RemoteFileSystem) {
+	function* (
+		fileSystem: RemoteFileSystem,
+		assertProjectIdAvailableFx: (
+			projectId: string,
+		) => Effect.Effect<void, ProjectRepositoryError>,
+	) {
 		const admission = yield* ProjectWriteAdmission;
 		const operations = yield* Semaphore.make(1);
 		const roots = new Map<string, string>();
@@ -304,20 +309,23 @@ export const createRemoteProjectRepositoryFx = Effect.fn("createRemoteProjectRep
 					"create-project",
 					runFx(
 						"create-project",
-						Effect.uninterruptible(
-							Effect.gen(function* () {
-								const projectId = props.config.meta.id;
-								if ((yield* ensureFx(projectId)) !== null)
-									return yield* Effect.fail(
-										new Error(`Project ${projectId} already exists.`),
-									);
-								const suffix = Math.abs(yield* Random.nextInt).toString(36);
-								const root = `editor/projects/${encodeGameProjectFileStemFn(projectId).replaceAll("%2E", ".")}-${suffix}/`;
-								roots.set(projectId, root);
-								const created = yield* core.createProjectFx(props);
-								return created;
-							}),
-						),
+						Effect.gen(function* () {
+							yield* assertProjectIdAvailableFx(props.config.meta.id);
+							return yield* Effect.uninterruptible(
+								Effect.gen(function* () {
+									const projectId = props.config.meta.id;
+									if ((yield* ensureFx(projectId)) !== null)
+										return yield* Effect.fail(
+											new Error(`Project ${projectId} already exists.`),
+										);
+									const suffix = Math.abs(yield* Random.nextInt).toString(36);
+									const root = `editor/projects/${encodeGameProjectFileStemFn(projectId).replaceAll("%2E", ".")}-${suffix}/`;
+									roots.set(projectId, root);
+									const created = yield* core.createProjectFx(props);
+									return created;
+								}),
+							);
+						}),
 					),
 				),
 			deleteProjectFx: (projectId) =>

@@ -8,6 +8,11 @@
 	--color-selection: var(--ak-selection);
 	--color-selection-hover: var(--ak-selection-hover);
 	--color-foreground: var(--ak-foreground);
+	--color-paper: var(--serakki-paper);
+	--color-ink: var(--serakki-ink);
+	--color-muted-paper: var(--serakki-muted-paper);
+	--color-border-paper: color-mix(in srgb, var(--serakki-ink) 19%, transparent);
+	--color-input-paper: color-mix(in srgb, var(--serakki-paper) 35%, white);
 	--color-muted: var(--ak-muted);
 	--color-subtle: var(--ak-subtle);
 	--color-line: var(--ak-line);
@@ -23,6 +28,7 @@
 	--color-accent: var(--ak-accent);
 	--color-accent-hover: var(--ak-accent-hover);
 	--color-accent-contrast: var(--ak-accent-contrast);
+	--color-primary-action-foreground: var(--ak-primary-action-foreground);
 	--color-info: var(--ak-info);
 	--color-info-contrast: var(--ak-info-contrast);
 	--color-secondary-subtle: var(--ak-secondary-subtle);
@@ -56,6 +62,8 @@
 	--shadow-raised-action-pressed: 0 0.125rem 0
 		color-mix(in srgb, var(--ak-accent) 65%, var(--ak-canvas));
 	--text-shadow-caption: 0 1px 5px var(--ak-overlay);
+	--text-shadow-primary-action: var(--ak-primary-action-text-shadow);
+	--text-shadow-raised-action: 1px 2px 0 var(--ak-accent-contrast);
 	--radius-xs: var(--ak-radius-xs);
 	--radius-sm: var(--ak-radius-sm);
 	--radius-md: var(--ak-radius-md);
@@ -90,6 +98,9 @@
 	--ak-accent: var(--serakki-accent);
 	--ak-accent-hover: color-mix(in srgb, var(--ak-accent) 75%, white);
 	--ak-accent-contrast: color-mix(in srgb, var(--ak-accent) 15%, var(--ak-canvas));
+	--ak-primary-action-foreground: var(--ak-accent-contrast);
+	--ak-primary-action-text-shadow: none;
+	--ak-primary-action-font-weight: 600;
 	--ak-info: #8e90f8;
 	--ak-info-contrast: #0c1030;
 	--ak-success: #caa9df;

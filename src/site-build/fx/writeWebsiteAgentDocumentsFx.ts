@@ -79,7 +79,7 @@ function readHomeMarkdownFn(origin?: string) {
 		"Desktop Studio includes agent connections and tools; playing and ordinary authoring do not require an agent. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
 		"MCP runs only in local desktop Studio; Serakki does not provide a cloud MCP service. Browser Studio and the website's Editor preview do not host an MCP server. The preview uses a temporary in-memory project without native project import, Build or filesystem access. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Return to your game",
-		`[My Games](${accountOrigin}/my/games) offers separate Mini and Serakki entries. Mini requires claiming the welcome gift; existing Serakki owners retain access independently of new-purchase availability. [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/games")}) if you already have an account. Playing is a desktop experience; you can register from any device.`,
+		`[Hub](${accountOrigin}/my/hub) offers separate Mini and Serakki entries. Mini requires claiming the welcome gift; existing Serakki owners retain access independently of new-purchase availability. [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/hub")}) if you already have an account. Playing is a desktop experience; you can register from any device.`,
 		"## Creator and community",
 		`[${siteIdentity.madeIn.label}](${siteIdentity.madeIn.href}).`,
 		`Created by ${siteIdentity.author}.\n\n- [Discord](${siteIdentity.discord})\n- [YouTube](${siteIdentity.youtube})\n- [Contact support](${siteIdentity.contact})`,
@@ -99,7 +99,7 @@ function readLlmsIndexFn(origin?: string) {
 		`- [Serakki homepage reference](${siteIdentity.origin}/index.md): Account registration, the Mini welcome gift, the full game and Studio with their current release stage, and optional community content and MCP.`,
 		"## Enter Serakki",
 		`- [Create an account](${accountOrigin}/register?return=${encodeURIComponent(homeProductFacts.account.destination)}): Claim Mini as a welcome gift. ${homeProductFacts.experienceStatus}`,
-		`- [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/games")}): Return to My Games.`,
+		`- [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/hub")}): Return to Hub.`,
 		"## Optional",
 		`- [Full homepage reference](${siteIdentity.origin}/llms-full.txt): The homepage's factual text; legal documents are linked separately.\n- [License](${siteIdentity.origin}/legal/license): Application end user license agreement, available as native HTML.\n- [Terms of Service](${siteIdentity.origin}/legal/terms): Available as native HTML.\n- [Privacy Policy](${siteIdentity.origin}/legal/privacy): Available as native HTML.`,
 	].join("\n\n");

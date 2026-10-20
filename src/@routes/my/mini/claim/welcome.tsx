@@ -1,16 +1,7 @@
 import { Exit, Option } from "effect";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy } from "react";
 import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
-
-const MyGameWelcome = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MyGameWelcome").then((module) => ({
-			default: module.MyGameWelcome,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/mini/claim/welcome")({
 	preload: false,
@@ -34,5 +25,12 @@ export const Route = createFileRoute("/my/mini/claim/welcome")({
 				});
 			return exit.value.value;
 		})(),
-	component: createClientOnlyFn(() => <MyGameWelcome edition="mini" />),
+	component: lazyRouteComponent(
+		createClientOnlyFn(async () => {
+			const { MyGameWelcome } = await import("~/my/ui/MyGameWelcome");
+			return {
+				default: () => <MyGameWelcome edition="mini" />,
+			};
+		}),
+	),
 });

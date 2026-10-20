@@ -42,7 +42,7 @@ const HostedGameSession = (props: useHostedGameController.Props & GameDocumentNa
 			{
 				kind: "loading",
 			},
-			() => <LoadingScreen />,
+			() => <LoadingScreen delayMs={1_000} />,
 		)
 		.with(
 			{

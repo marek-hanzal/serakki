@@ -8,6 +8,13 @@ export const readProjectIdCollisionErrorFn = (error: unknown) => {
 		.with(
 			{
 				operation: "create-project",
+				reason: "published-id",
+			},
+			() => "A published Serapack already uses this ID.",
+		)
+		.with(
+			{
+				operation: "create-project",
 				message: P.string.regex(/^Editor project .+ already exists\.$/),
 			},
 			() => "A project with this ID already exists.",

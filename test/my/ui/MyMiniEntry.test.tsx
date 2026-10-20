@@ -6,6 +6,7 @@ import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { mountEntryFn } from "./MyMiniEntry.test/fixture";
 
 const rpc = vi.hoisted(() => ({
+	requireStudioFn: vi.fn(),
 	readFn: vi.fn<
 		(input: {
 			fetch?: typeof fetch;
@@ -15,6 +16,10 @@ const rpc = vi.hoisted(() => ({
 }));
 vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.readFn,
+}));
+
+vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
+	requireStudioFn: rpc.requireStudioFn,
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
@@ -33,6 +38,94 @@ function readEntryLinkFn(container: HTMLElement) {
 	if (!(link instanceof HTMLAnchorElement)) throw new Error("Mini entry link is missing.");
 	return link;
 }
+
+it.each([
+	"/my/hub",
+	"/my/profile",
+	"/my/serakki/home",
+])("does not infer a Studio entry at %s from the Product code or Serakki runtime", async (path) => {
+	rpc.readFn.mockReset().mockResolvedValue([
+		{
+			product: "exact-product",
+			code: "studio",
+			feature: "mini",
+		},
+		{
+			product: "exact-product",
+			code: "studio",
+			feature: "serakki",
+		},
+	]);
+	rpc.requireStudioFn.mockReset();
+	const fixture = await mountEntryFn(path);
+	try {
+		if (path === "/my/serakki/home")
+			await vi.waitFor(() =>
+				expect(fixture.container.querySelector('[data-ui="MySerakkiHome"]')).not.toBeNull(),
+			);
+		expect(fixture.container.querySelector('a[href="/my/studio/home"]')).toBeNull();
+		expect(rpc.readFn).toHaveBeenCalledOnce();
+		expect(rpc.requireStudioFn).not.toHaveBeenCalled();
+		if (path !== "/my/serakki/home") expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+	} finally {
+		await fixture.closeFn();
+	}
+});
+
+it.each([
+	"/my/hub",
+	"/my/profile",
+	"/my/serakki/home",
+])(
+	"opens Studio from %s only for the exact Studio grant, retaining account-bound admission until click",
+	async (path) => {
+		rpc.readFn.mockReset().mockResolvedValue([
+			{
+				product: "exact-product",
+				code: "unrelated-bundle",
+				feature: "studio",
+			},
+			{
+				product: "game-product",
+				code: "serakki",
+				feature: "serakki",
+			},
+		]);
+		rpc.requireStudioFn.mockReset().mockResolvedValue(null);
+		const fixture = await mountEntryFn(path);
+		try {
+			await vi.waitFor(() =>
+				expect(
+					fixture.container.querySelector('[data-action="open studio"]'),
+				).not.toBeNull(),
+			);
+			const link = fixture.container.querySelector('[data-action="open studio"]');
+			if (!(link instanceof HTMLAnchorElement)) throw new Error("Studio entry is missing.");
+			expect(new URL(link.href).pathname).toBe("/my/studio/home");
+			await act(async () => {
+				link.dispatchEvent(
+					new MouseEvent("mouseover", {
+						bubbles: true,
+					}),
+				);
+			});
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			expect(rpc.requireStudioFn).not.toHaveBeenCalled();
+			await act(async () => link.click());
+			expect(fixture.router.state.location.pathname).toBe("/my/studio/home");
+			expect(rpc.requireStudioFn).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({
+					fetch: fixture.auth.fetchFn,
+					signal: expect.any(AbortSignal),
+				}),
+			);
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			if (path !== "/my/serakki/home") expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);
 
 it.each([
 	{
@@ -161,17 +254,15 @@ it("borrows the admitted account for Mini sign-out and Profile navigation withou
 it.each([
 	{
 		feature: "mini",
-		label: "My Games",
 		path: "/my/mini/home",
 	},
 	{
 		feature: "desktop-mini",
-		label: "Make it yours",
 		path: "/my/mini/claim",
 	},
 ])(
-	"selects $label for the admitted account's $feature without a second entitlement request",
-	async ({ feature, label, path }) => {
+	"opens the whole Mini entry at $path for the admitted account's $feature without a second entitlement request",
+	async ({ feature, path }) => {
 		rpc.readFn.mockReset().mockResolvedValue([
 			{
 				product: "exact-product",
@@ -182,7 +273,7 @@ it.each([
 		const fixture = await mountEntryFn();
 		try {
 			const link = readEntryLinkFn(fixture.container);
-			expect(link.textContent).toBe(label);
+			expect(new URL(link.href).pathname).toBe(path);
 			expect(rpc.readFn).toHaveBeenCalledOnce();
 			await act(async () => {
 				link.dispatchEvent(
@@ -193,7 +284,9 @@ it.each([
 			});
 			expect(rpc.readFn).toHaveBeenCalledOnce();
 			await act(async () => {
-				link.click();
+				const title = link.querySelector("h2");
+				if (!(title instanceof HTMLElement)) throw new Error("Mini title is missing.");
+				title.click();
 			});
 			await vi.waitFor(() => expect(fixture.router.state.location.pathname).toBe(path));
 			expect(rpc.readFn).toHaveBeenCalledOnce();
@@ -291,7 +384,7 @@ it.each([
 );
 
 it.each([
-	"/my/games",
+	"/my/hub",
 	"/my/mini/home",
 	"/my/mini/claim",
 	"/my/mini/claim/welcome",

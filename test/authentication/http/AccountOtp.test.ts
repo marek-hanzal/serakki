@@ -13,7 +13,7 @@ it("lands a verified sign-in on My Games while retaining an explicit product ret
 	const response = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, input);
 	expect(response.status).toBe(200);
 	expect(await response.json()).toEqual({
-		destination: `${appOrigin}/my/games`,
+		destination: `${appOrigin}/my/hub`,
 	});
 	const returnTo = "/my/studio/example/editor/items/list";
 	const resumed = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {

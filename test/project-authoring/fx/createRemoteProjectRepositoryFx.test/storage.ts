@@ -5,6 +5,7 @@ import { onTestFinished } from "vitest";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 
 export const createStorageFn = () => {
@@ -96,12 +97,18 @@ export const createStorageFn = () => {
 	};
 };
 
-export const createRepositoryFx = (fileSystem: RemoteFileSystem) =>
+export const createRepositoryFx = (
+	fileSystem: RemoteFileSystem,
+	assertProjectIdAvailableFx: (
+		projectId: string,
+	) => Effect.Effect<void, ProjectRepositoryError> = () => Effect.void,
+) =>
 	Effect.gen(function* () {
 		const admission = yield* createProjectWriteAdmissionFx;
-		const repository = yield* createRemoteProjectRepositoryFx(fileSystem).pipe(
-			Effect.provideService(ProjectWriteAdmission, admission),
-		);
+		const repository = yield* createRemoteProjectRepositoryFx(
+			fileSystem,
+			assertProjectIdAvailableFx,
+		).pipe(Effect.provideService(ProjectWriteAdmission, admission));
 		onTestFinished(() => Effect.runPromise(repository.closeFx));
 		return repository;
 	});

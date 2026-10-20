@@ -1,0 +1,29 @@
+/* Repaint one viewport-anchored light wash on opaque route surfaces, below content and Pixi. */
+[data-ui="MyLayout"]
+:is(
+	[data-ui="Canvas"],
+	[data-ui="MyGameLayout"],
+	[data-ui="MyGames"],
+	[data-ui="MyProfile"],
+	[data-ui="MyViewportNotice"],
+	[data-ui="LoadingScreen"],
+	[data-ui="EditorContent"],
+	[data-ui="EditorNavigation"],
+	[data-ui="GameSceneBackdrop"],
+	[data-ui="HostedGameFailure"],
+	[data-ui="HostedGameNewConfirmation"]
+) {
+	background-image:
+		radial-gradient(
+			ellipse 75vw 85vh at 0% 0%,
+			color-mix(in srgb, var(--ak-accent) 5%, transparent),
+			transparent 72%
+		),
+		radial-gradient(
+			ellipse 70vw 90vh at 100% 100%,
+			color-mix(in srgb, var(--ak-info) 6%, transparent),
+			transparent 74%
+		);
+	background-attachment: fixed;
+	background-repeat: no-repeat;
+}

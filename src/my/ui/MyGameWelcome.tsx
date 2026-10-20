@@ -1,4 +1,4 @@
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { MyGameLayout } from "./MyGameLayout";
@@ -13,9 +13,6 @@ export function MyGameWelcome({ edition }: { readonly edition: "mini" | "serakki
 				data-ui="MyGameWelcome"
 			>
 				<div>
-					<span className="mb-6 inline-flex items-center gap-2 text-sm text-accent">
-						<Check className="size-5" /> {mini ? "Mini" : "Serakki"} is in your games
-					</span>
 					<h1 className="text-6xl leading-tight font-bold tracking-tight">
 						It’s yours.
 						<br />
@@ -34,7 +31,8 @@ export function MyGameWelcome({ edition }: { readonly edition: "mini" | "serakki
 						to={mini ? "/my/mini/home" : "/my/serakki/home"}
 						preload={false}
 					>
-						Open My Games <ArrowRight className="size-6 shrink-0" />
+						{mini ? "Explore Mini" : "Explore Serakki"}{" "}
+						<ArrowRight className="size-6 shrink-0" />
 					</PrimaryButtonLink>
 				</div>
 				<img

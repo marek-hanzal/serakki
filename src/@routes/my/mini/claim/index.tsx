@@ -1,16 +1,8 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect, useRouter } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { Effect } from "effect";
 import { MyCatalog } from "~/my/service/MyCatalog";
-
-const MyMiniClaim = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MyMiniClaim").then((module) => ({
-			default: module.MyMiniClaim,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/mini/claim/")({
 	preload: false,
@@ -35,29 +27,34 @@ export const Route = createFileRoute("/my/mini/claim/")({
 			},
 		],
 	}),
-	component: createClientOnlyFn(ClaimPage),
+	component: lazyRouteComponent(
+		createClientOnlyFn(async () => {
+			const { MyMiniClaim } = await import("~/my/ui/MyMiniClaim");
+			return {
+				default: function ClaimPage() {
+					const router = useRouter();
+					const [visit] = useState(() => router.state.location);
+					const navigateFn = Route.useNavigate();
+					const onClaimedFn = useCallback(() => {
+						// Accepted departure retires this visit's navigation before its retained checkout unmounts.
+						if (router.state.location !== visit) return;
+						void navigateFn({
+							to: "/my/mini/claim/welcome",
+							replace: true,
+						});
+					}, [
+						navigateFn,
+						router,
+						visit,
+					]);
+					return (
+						<MyMiniClaim
+							catalog={Route.useRouteContext().rendererRuntime.runSync(MyCatalog)}
+							onClaimedFn={onClaimedFn}
+						/>
+					);
+				},
+			};
+		}),
+	),
 });
-
-function ClaimPage() {
-	const router = useRouter();
-	const [visit] = useState(() => router.state.location);
-	const navigateFn = Route.useNavigate();
-	const onClaimedFn = useCallback(() => {
-		// Accepted departure retires this visit's navigation before its retained checkout unmounts.
-		if (router.state.location !== visit) return;
-		void navigateFn({
-			to: "/my/mini/claim/welcome",
-			replace: true,
-		});
-	}, [
-		navigateFn,
-		router,
-		visit,
-	]);
-	return (
-		<MyMiniClaim
-			catalog={Route.useRouteContext().rendererRuntime.runSync(MyCatalog)}
-			onClaimedFn={onClaimedFn}
-		/>
-	);
-}

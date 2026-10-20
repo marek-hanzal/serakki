@@ -6,6 +6,15 @@
 	}
 }
 
+@keyframes serakki-loading-reveal {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
 [data-ui="LoadingScreen"] {
 	position: fixed;
 	inset: 0;
@@ -18,5 +27,7 @@
 [data-ui="LoadingScreen"] > svg {
 	width: 36px;
 	height: 36px;
-	animation: serakki-loading-spin 900ms linear infinite;
+	animation:
+		serakki-loading-spin 900ms linear infinite,
+		serakki-loading-reveal 0s both;
 }

@@ -13,7 +13,7 @@ import { MySerakkiHome } from "~/my/ui/MySerakkiHome";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
-import { Route as GamesRoute } from "~/@routes/my/games";
+import { Route as GamesRoute } from "~/@routes/my/hub";
 import { Route as ProfileRoute } from "~/@routes/my/profile";
 import { MyGames } from "~/my/ui/MyGames";
 import { MyProfile } from "~/my/ui/MyProfile";
@@ -22,7 +22,7 @@ import { MyCatalog } from "~/my/service/MyCatalog";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 
-export async function mountEntryFn(path = "/my/games") {
+export async function mountEntryFn(path = "/my/hub") {
 	const scope = Scope.makeUnsafe();
 	const signOutFn = vi.fn();
 	const auth: BrowserAuth = {
@@ -102,25 +102,32 @@ export async function mountEntryFn(path = "/my/games") {
 	router.routesById["/my/game/$packageId"].update({
 		component: () => null,
 	});
+	// Studio admission stays real; project-list lifecycle has its own boundary suite.
+	router.routesById["/my/studio/home"].options.loader = undefined;
+	router.routesById["/my/studio/home"].update({
+		component: () => null,
+	});
 	// Keep the real loader-to-view binding without timing the first React.lazy import.
-	router.routesById["/my/games"].update({
+	router.routesById["/my/hub"].update({
 		component: () => {
-			const { hasMini, hasSerakki } = GamesRoute.useLoaderData();
+			const { hasMini, hasSerakki, hasStudio } = GamesRoute.useLoaderData();
 			return (
 				<MyGames
 					hasMini={hasMini}
 					hasSerakki={hasSerakki}
+					hasStudio={hasStudio}
 				/>
 			);
 		},
 	});
 	router.routesById["/my/profile"].update({
 		component: () => {
-			const { hasMini, hasSerakki } = ProfileRoute.useLoaderData();
+			const { hasMini, hasSerakki, hasStudio } = ProfileRoute.useLoaderData();
 			return (
 				<MyProfile
 					hasMini={hasMini}
 					hasSerakki={hasSerakki}
+					hasStudio={hasStudio}
 				/>
 			);
 		},

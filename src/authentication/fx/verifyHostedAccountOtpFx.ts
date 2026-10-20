@@ -52,7 +52,7 @@ export const verifyHostedAccountOtpFx = Effect.fn("verifyHostedAccountOtpFx")(fu
 		],
 		fallback: new URL(
 			router.buildLocation({
-				to: "/my/games",
+				to: "/my/hub",
 			}).href,
 			origin,
 		).href,

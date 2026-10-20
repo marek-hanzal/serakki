@@ -2,15 +2,43 @@
 
 Hub is the public name of Serakki's account dashboard, catalog and games area.
 Use **Serakki Hub** on first introduction and **Hub** in navigation and copy.
-`my`, its existing route paths, module names and `data-ui` identities remain
-internal implementation names. Ordinary possessive labels such as "My Games"
-do not name the application. Game and Studio retain their own product names.
+The account selector lives at `/my/hub`. Internal `my` module names and `data-ui`
+identities remain implementation names. Game and Studio retain their own product names.
 
 The document owner admits the account in its Effect Scope before cloud host
 acquisition. [`MyLayout`](ui/MyLayout.tsx) provides that exact [`BrowserAuth`](../authentication/type/BrowserAuth.ts)
 capability through React Context and never enters serialized route data.
 Dashboard, Game and Studio share that identity during same-document navigation.
 Retirement interrupts pending requests and discards their late results.
+
+MyLayout scopes primary action typography to bold light text with the shared dark
+offset, including product-entry action spans. Public documents and native desktop
+controls retain their default primary typography.
+[`my-atmosphere.css`](style/my-atmosphere.css) paints one static, viewport-anchored
+rose and violet wash on opaque page backgrounds throughout My, including cloud
+Game and Studio. It stays below content and Pixi; public and native surfaces are
+outside its MyLayout scope.
+
+Route pending presentation waits one second while NavigationProgress reports
+foreground work. My route components use Router's `lazyRouteComponent`, so their
+client-only imports settle before route publication instead of suspending after
+the previous page has disappeared. Catalog Suspense and Game session loading keep
+their existing owners and delay only their spinner by the same second.
+
+[`MyViewportMinimumWidth`](constant/MyViewportMinimumWidth.ts) sets one 1280 CSS-pixel
+minimum for every `/my` route, independent of device or platform. MyLayout keeps
+its Outlet mounted at the admitted layout width, hides and inerts it while narrow,
+and shows [`MyViewportNotice`](ui/MyViewportNotice.tsx) above product and portal controls.
+[`useMyViewportController`](ui/useMyViewportController.ts) blocks hidden application
+shortcuts without preventing native browser actions. Widening restores the same
+route, drafts, overlays and accepted commands; it never navigates, resets or remounts them.
+[`createMyViewportTickClockFx`](fx/createMyViewportTickClockFx.ts) supplies the cloud
+host's existing TickClockFx and excludes every narrow interval. Installed Game and
+Editor Board inherit that exact clock, so automatic simulation does not advance or
+catch up for the covered time. Game Menu and Editor Manual mode retain their own
+playback intent. Clock reads never wait for width: accepted saves, project autosave
+and resource release can settle while the notice is visible. Unsubmitted form
+values remain in their mounted owners; this notice makes no extra save promise.
 
 Hub admission publishes the document lifecycle without reading private sound or
 cheat preferences. Game and opened Studio projects await one lazy, document-owned preference
@@ -23,33 +51,53 @@ cheat projections together. A transport failure prevents product entry instead o
 publishing independent defaults; reloading the document starts a fresh attempt.
 Missing or malformed content retains the owner's shared default-snapshot policy.
 
-[`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
-the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
-`/my/profile`, `/my/games` and `/my/studio/home`; its account
-rail owns sign-out. `/my/` redirects to the canonical profile; `/my/dashboard` is removed.
-`/my/studio` redirects to its Home index. That selection page reuses the Hub
-frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
-Create/Open/Refresh. Entry joins an accepted command before refreshing; typed listing
-failures remain visible without replaying a creation. No new API or data cache is involved.
-Cloud Game and opened Studio projects retain their own settlement and guarded
-return navigation rather than mounting the dashboard rail around their sessions. Studio exit
-returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$projectId`.
+`/my/` redirects to the canonical profile; `/my/dashboard` is removed.
+`/my/studio` redirects to its Home index. [`MyStudioHome`](ui/MyStudioHome.tsx)
+uses the same fixed handwritten product frame as Mini and Serakki, with no dashboard
+rail. Its three-column grid starts with New project, then whole-card project links
+showing only their title and configured icon. Projects without icons use a folder
+placeholder; invalid projects retain their validation error and cannot open.
+The page reuses ProjectCatalogAtom and catalog commands for Open/Refresh. New project
+links to [`MyStudioNew`](ui/MyStudioNew.tsx) at `/my/studio/new`, under the same Studio
+admission. Its illustrated page collects the exact Project ID and shows pending and
+typed failure states inline. Cloud project creation checks fresh public, premium and
+community catalog snapshots before any private storage or memory mutation through
+[`assertUnpublishedProjectIdFx`](../project-authoring/fx/assertUnpublishedProjectIdFx.ts).
+Every configured source must load successfully; licenses never filter this check.
+Published IDs are rejected at the form field. Publication must recheck collisions
+at its own admission boundary.
+[`useMyStudioNewController`](ui/useMyStudioNewController.ts)
+owns only the draft, submission identity and visit-bound return to Home. The existing
+ProjectCatalogCommandAtom owns creation, canonical reread and settlement independently
+of route retirement. A completed creation never repeats after a failed listing; Home
+retains its listing retry. A departure retires only that visit's completion navigation.
+Both entry loaders join accepted work before refreshing. The desktop Create dialog
+retains its existing presentation and lifecycle.
+[`createMyStudioProjectIconAtomFn`](atom/createMyStudioProjectIconAtomFn.ts) reads the admitted
+canonical project's icon identity without opening an Editor session. Each mounted card memoizes its Atom by exact catalog receipt, avoiding structural memoization of display metadata. That owner retains a scoped resource-URL lease; refreshed receipts and route
+retirement release old leases. MediaImage retains lazy signed loading, and missing
+or failed images use the placeholder. No new API or independent catalog cache is added.
+Cloud Game and opened Studio projects retain their own settlement and guarded return
+navigation. Studio exit returns to `/my/studio/home`; project URLs remain under
+`/my/studio/$projectId`. MyLayout retains only admitted account context and the route
+outlet; the former My/MyDocument sidebar presentation is removed.
 
 [`MyProfile`](ui/MyProfile.tsx) is a standalone fixed desktop page in the handwritten
 account style, without the Editor dashboard rail. It displays only the admitted
-email, sign-out and two whole-row Mini/Serakki links. Its cancellable loader shares
-[`readMyGameAccessFx`](fx/readMyGameAccessFx.ts) with My Games: exact runtime grants
+email, sign-out and whole-row Mini/Serakki links. An exact `studio` grant adds a final Serakki Studio row linking to `/my/studio/home`; without it that row is absent. Its cancellable loader shares
+[`readMyGameAccessFx`](fx/readMyGameAccessFx.ts) with Hub: exact runtime grants
 select each collection; absent grants select its claim page. Failed ownership reads
 remain route errors. Links do not preload, and no public catalogs, preferences or
 product runtime are acquired.
 
-[`MyGames`](ui/MyGames.tsx) at `/my/games` borrows the admitted account context
+[`MyGames`](ui/MyGames.tsx) at `/my/hub` borrows the admitted account context
 and owns its standalone canvas without the dashboard rail or section header.
-Its loader borrows the existing thirty-second account projection through
+Its fixed two- or three-column row retains the same layout above the shared minimum
+width, with clearance around vertical separators. Its loader borrows the existing thirty-second account projection through
 `MyCatalog.readEntitlementsFx`, without acquiring product or pack catalogs.
 The same snapshot projects runtime `serakki` directly to its collection, so the
-development offer never hides an existing owner's entry. Feature `mini` presents My Games linking to the handwritten `/my/mini/home`;
-its absence presents Make it yours linking to `/my/mini/claim`. Neither link preloads.
+development offer never hides an existing owner's entry. Each product is one whole-card link, with a raised hover treatment and an inset action label. Owned entries distinguish Explore Mini and Explore Serakki; Studio uses Open Studio. Feature `mini` links to the handwritten `/my/mini/home`;
+its absence presents Make it yours linking to `/my/mini/claim`. Feature `studio` adds a third, final Studio entry in the same product selection, linking to `/my/studio/home`. Without that exact grant, Studio is absent; Product codes and Serakki runtime ownership do not imply it. The same shared access read supplies Profile and Hub, without another request. None of these links preloads; Studio entry retains its independent protected admission.
 Mini Home checks the same projection, so immediate navigation reuses one
 read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
@@ -58,8 +106,9 @@ These presentation checks grant no protected API access. Live Stripe catalogs an
 unowned Serakki invitations borrow only the compiled configured-offer stage label.
 [`MyGameLayout`](ui/MyGameLayout.tsx) shares the fixed desktop frame for the handwritten
 Mini and Serakki zones, with an explicit edition and a product header:
-My Games returns to the selector, the centered brand names the current product,
-and Profile plus Sign out icons borrow the exact document account. Their hover
+Hub returns to the selector, the centered brand names the current product,
+and Profile plus Sign out icons borrow the exact document account. Studio New replaces
+the header back link with its guarded return to Workshop. Their hover
 changes only icon color, without tooltips or borders. Header navigation does not preload private data. The shared
 SignOutButton retains its existing admission, cancellation and retry owner.
 [`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
@@ -89,7 +138,9 @@ entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
 collection, and its absence links to the Serakki offer. No second ownership read
 or public catalog acquisition is added. Both product homes share
 [`MyDiscordCard`](ui/MyDiscordCard.tsx), the public site's Discord invitation;
-Serakki places it after the published packs in the same three-column grid.
+Serakki places it after the published packs in the same three-column grid. An exact
+`studio` grant from the same mounted entitlement snapshot inserts a Studio card
+between those packs and Discord, linking to `/my/studio/home` without preloading.
 Mini desktop downloads reuse the shared
 platform matrix, artwork-card presentation and account-bound issuance; the same
 admitted snapshot's `desktop-mini` grant selects their visibility. A full Serakki
@@ -117,7 +168,7 @@ exact runtime plus content Features admit playable cards independently of the
 source Product. Serakki's Product includes Mini runtime and content access.
 The same mounted snapshot selects `desktop-serakki` for desktop downloads;
 runtime or content ownership alone never exposes them. The Serakki Discover
-link on My Games enters the offer without preloading; that route redirects current
+link on Hub enters the offer without preloading; that route redirects current
 runtime owners to their collection.
 
 [`createMyCatalogFx`](fx/createMyCatalogFx.ts) owns one admitted document's
@@ -185,6 +236,6 @@ browser where the code was entered. Its cancellable loader calls registration co
 Completion records the first verified Welcome time, grants the initial role and
 ensures the existing Stripe Customer binding. A complete account only reads its
 settlement on revisit, without writes. Completion sends no follow-up mail. Generic registration stays on this
-URL; Continue opens `/my/games` by default or the validated requested return. The landing’s exact same-origin Mini Claim intent skips this greeting after settlement and account-identity checks, using a typed route redirect. Other returns do not trigger automatic navigation. An expired session returns to login with this Welcome URL as its destination;
+URL; Continue opens `/my/hub` by default or the validated requested return. The landing’s exact same-origin Mini Claim intent skips this greeting after settlement and account-identity checks, using a typed route redirect. Other returns do not trigger automatic navigation. An expired session returns to login with this Welcome URL as its destination;
 setup failures leave My for the public retry document. No registration receipt, cookie, pending
 record, extra protocol route or new hosting rule is involved.

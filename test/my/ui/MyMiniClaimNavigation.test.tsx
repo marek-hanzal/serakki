@@ -205,7 +205,7 @@ async function mountClaimFn() {
 	};
 }
 
-it("keeps a real pending My Games departure when the retained claim finishes after ownership expiry", async () => {
+it("keeps a real pending Hub departure when the retained claim finishes after ownership expiry", async () => {
 	const confirm = Promise.withResolvers<unknown>();
 	const reconcile = Promise.withResolvers<EntitlementSchema.Type[]>();
 	const read = Promise.withResolvers<EntitlementSchema.Type[]>();
@@ -220,9 +220,9 @@ it("keeps a real pending My Games departure when the retained claim finishes aft
 		vi.spyOn(Date, "now").mockImplementation(() => nowFn() + 31_000);
 		await fixture.clickFn("accept mini adventure");
 		await vi.waitFor(() => expect(rpc.confirmFn).toHaveBeenCalledOnce());
-		await fixture.clickFn("return to my games");
+		await fixture.clickFn("return to hub");
 		await vi.waitFor(() => expect(rpc.readFn).toHaveBeenCalledTimes(2));
-		expect(fixture.router.state.location.pathname).toBe("/my/games");
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
 		expect(fixture.router.state.status).toBe("pending");
 		expect(fixture.container.querySelector('[data-ui="MyMiniClaimProgress"]')).not.toBeNull();
 		await act(async () => confirm.resolve(confirmation));
@@ -235,12 +235,12 @@ it("keeps a real pending My Games departure when the retained claim finishes aft
 				),
 			).toHaveLength(3),
 		);
-		expect(fixture.router.state.location.pathname).toBe("/my/games");
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
 		expect(fixture.router.state.status).toBe("pending");
 		expect(fixture.destinations).not.toContain("/my/mini/claim/welcome");
 		await act(async () => read.resolve(grants));
 		await vi.waitFor(() => expect(fixture.router.state.status).toBe("idle"));
-		expect(fixture.router.state.location.pathname).toBe("/my/games");
+		expect(fixture.router.state.location.pathname).toBe("/my/hub");
 		expect(fixture.destinations).not.toContain("/my/mini/claim/welcome");
 		expect(rpc.checkoutFn).toHaveBeenCalledOnce();
 		expect(rpc.confirmFn).toHaveBeenCalledOnce();

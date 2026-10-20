@@ -3,8 +3,8 @@
 /* Public Serakki pages share their palette and type, independently of product chrome. */
 @theme static {
 	--color-canvas: #1c1223;
-	--color-ink: #28192e;
-	--color-paper: #f7f0e4;
+	--color-ink: var(--serakki-ink);
+	--color-paper: var(--serakki-paper);
 	--color-paper-tint: color-mix(in srgb, var(--color-paper) 85%, var(--color-accent));
 	--color-accent: color-mix(in srgb, var(--serakki-accent) 55%, var(--color-paper));
 	--color-accent-hover: color-mix(in srgb, var(--color-accent) 60%, white);
@@ -14,7 +14,7 @@
 	--color-workshop-glow: #b8a0ff;
 	--color-meadow-glow: #b5d9a9;
 	--color-muted: #c9bacb;
-	--color-muted-paper: #685969;
+	--color-muted-paper: var(--serakki-muted-paper);
 	--color-link-hover: color-mix(in srgb, var(--color-accent-paper) 84%, var(--color-accent));
 	--color-media: #191120;
 	--color-panel: #302037;

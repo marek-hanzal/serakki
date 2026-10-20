@@ -1,162 +1,161 @@
-import { FilePlus2, FolderKanban, RefreshCw } from "lucide-react";
-import { match } from "ts-pattern";
-import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { ProjectCreateDialog } from "~/project-authoring/ui/ProjectCreateDialog";
+import { ArrowRight, FilePlus2, FolderKanban, RefreshCw } from "lucide-react";
+import { Option } from "effect";
+import { useMemo } from "react";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { useAtomValue } from "@effect/atom-react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
+import { useGamePreviewController } from "~/game-selector/ui/useGamePreviewController";
+import { MediaImage } from "~/resource-delivery/ui/MediaImage";
 import { ArtworkCard } from "~/ui/ui/ArtworkCard";
+import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
-import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { Status } from "~/ui/ui/Status";
-import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
+import { readDataUiFn } from "~/ui/fn/readDataUiFn";
+import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+import { createMyStudioProjectIconAtomFn } from "../atom/createMyStudioProjectIconAtomFn";
+import { MyGameLayout } from "./MyGameLayout";
 
-/** Cloud selection binds the same catalog commands and creation dialog as the desktop launcher. */
+function ProjectArtwork({ candidate }: { readonly candidate: ProjectCandidateSchema.Type }) {
+	const iconAtom = useMemo(
+		() => createMyStudioProjectIconAtomFn(candidate),
+		[
+			candidate,
+		],
+	);
+	const icon = useAtomValue(iconAtom);
+	RendererRuntime.runSync(readSettledAsyncResultErrorFx(icon));
+	const preview = useGamePreviewController({
+		iconUrl: Option.getOrUndefined(AsyncResult.value(icon)),
+	});
+	return (
+		<span className="relative isolate grid h-48 w-full place-items-center">
+			{preview.status === "image" ? (
+				<MediaImage
+					key={preview.key}
+					src={preview.url}
+					onFailureFn={preview.onFailureFn}
+					alt=""
+					draggable={false}
+					className="size-48 object-contain drop-shadow-artwork"
+				/>
+			) : (
+				<FolderKanban
+					className="size-20 text-muted group-hover:text-accent"
+					strokeWidth={1.25}
+				/>
+			)}
+		</span>
+	);
+}
+
+/** Cloud selection binds the existing catalog commands; card media owns only mounted URL leases. */
 export const MyStudioHome = () => {
 	const actions = useProjectCatalogActions();
-	const create = useExclusiveAction<object>();
-	const createOpen = create.active !== null && actions.completedIdentity !== create.active;
-	const blocked = actions.blocked || createOpen;
-	const statusTitle = match({
-		loading: actions.refreshingProjects,
-		error: actions.projectCatalogError,
-	})
-		.with(
-			{
-				loading: true,
-			},
-			() => "Loading projects…",
-		)
-		.with(
-			{
-				error: undefined,
-			},
-			() => "No projects yet",
-		)
-		.otherwise(() => "Projects unavailable");
-	const readCreateOpenFn = () => {
-		const active = create.readActiveFn();
-		return active !== null && actions.completedIdentity !== active;
-	};
-	const openCreateFn = () => {
-		if (actions.readBlockedFn() || readCreateOpenFn()) return;
-		const previous = create.readActiveFn();
-		if (previous !== null) create.releaseFn(previous);
-		create.claimFn({});
-	};
 	return (
-		<EditorSectionPage
-			contentClassName="data-[ui-content-mode=scroll]:pb-3"
-			header={
-				<EditorSectionNavigation
-					title={<h1 className="text-base font-semibold">Studio</h1>}
-					action={
-						<div className="flex items-center gap-4">
-							<LinkButton
-								data-action="refresh projects"
-								disabled={blocked}
-								onClick={() => {
-									if (!readCreateOpenFn()) actions.refreshProjectsFn();
-								}}
-							>
-								<RefreshCw className="mr-1.5 inline size-4" />
-								Refresh
-							</LinkButton>
-							<PrimaryButton
-								data-action="create project"
-								disabled={blocked}
-								onClick={openCreateFn}
-								data-ui="StudioProjectCreate"
-							>
-								<FilePlus2 className="size-4" />
-								Create project
-							</PrimaryButton>
-						</div>
-					}
-				/>
-			}
+		<MyGameLayout
+			edition="studio"
+			contentClassName="block py-10"
 		>
-			<div data-ui="MyStudioHome">
-				{actions.projectRefreshError === undefined ? null : (
-					<p className="mb-3 text-danger">
+			<section
+				className="w-full"
+				data-ui="MyStudioHome"
+			>
+				<header className="mb-8 flex items-center justify-between gap-8">
+					<h1 className="text-5xl font-bold tracking-tight">
+						Your <span className="italic text-accent">workshop.</span>
+					</h1>
+					<LinkButton
+						data-action="refresh projects"
+						disabled={actions.blocked}
+						className="inline-flex items-center gap-2"
+						onClick={actions.refreshProjectsFn}
+					>
+						<RefreshCw className="size-4" /> Refresh
+					</LinkButton>
+				</header>
+				{actions.projectRefreshError === undefined &&
+				actions.projectCatalogError === undefined ? null : (
+					<p className="mb-5 text-danger">
 						Projects could not be loaded. Refresh to try again.
 					</p>
 				)}
-				{actions.error === undefined || createOpen ? null : (
-					<p className="mb-3 text-danger">{String(actions.error)}</p>
+				{actions.error === undefined ? null : (
+					<p className="mb-5 text-danger">{String(actions.error)}</p>
 				)}
-				{actions.projects.length === 0 ? (
-					<Status
-						dataUi="StudioProjectsStatus"
-						icon={actions.refreshingProjects ? RefreshCw : FolderKanban}
-						iconSpin={actions.refreshingProjects}
-						title={statusTitle}
-						description={
-							actions.projectCatalogError === undefined
-								? "Create a project to start building your game."
-								: "Refresh to try again."
+				<div className="grid grid-cols-3 gap-5">
+					<ArtworkCardLink
+						data-action="create project"
+						{...readDataUiFn({
+							dataUi: "StudioProjectCreate",
+							state: {
+								disabled: actions.blocked,
+							},
+						})}
+						to="/my/studio/new"
+						preload={false}
+						className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
+						onClick={(event) => {
+							if (actions.readBlockedFn()) event.preventDefault();
+						}}
+						label="New project"
+						artwork={
+							<span className="relative isolate grid h-48 w-full place-items-center text-muted group-hover:text-accent">
+								<span className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/8 blur-2xl" />
+								<FilePlus2
+									className="size-20"
+									strokeWidth={1.25}
+								/>
+							</span>
 						}
-						size="large"
-						variant="flat"
+						details={<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />}
 					/>
-				) : (
-					<div className="grid grid-cols-3 gap-3">
-						{actions.projects.map((candidate) =>
-							candidate.type === "invalid" ? (
-								<ArtworkCard
-									key={candidate.root}
-									label={candidate.title}
-									artwork={<FolderKanban className="size-12 text-subtle" />}
-									description={
-										<span className="whitespace-normal text-danger">
-											{candidate.validationError}
-										</span>
-									}
-								/>
-							) : (
-								<ArtworkCard
-									key={candidate.project.projectId}
-									label={candidate.project.title}
-									artwork={<FolderKanban className="size-12 text-subtle" />}
-									description={candidate.project.projectId}
-									details={
-										<LinkButtonLink
-											data-action={`open project ${candidate.project.projectId}`}
-											to="/my/studio/$projectId/editor/items/list"
-											params={{
-												projectId: candidate.project.projectId,
-											}}
-											preload={false}
-											disabled={blocked}
-											onClick={(event) => {
-												if (actions.readBlockedFn() || readCreateOpenFn())
-													event.preventDefault();
-											}}
-											data-ui="StudioProjectOpen"
-										>
-											Open
-										</LinkButtonLink>
-									}
-								/>
-							),
-						)}
-					</div>
-				)}
-			</div>
-			{!createOpen ? null : (
-				<ProjectCreateDialog
-					error={actions.request?.identity === create.active ? actions.error : undefined}
-					pending={actions.blocked}
-					onCancelFn={() => {
-						const active = create.readActiveFn();
-						if (active !== null && !actions.readBlockedFn()) create.releaseFn(active);
-					}}
-					onCreateFn={(projectId) => {
-						const identity = create.readActiveFn();
-						if (identity !== null) actions.createProjectFn(projectId, identity);
-					}}
-				/>
-			)}
-		</EditorSectionPage>
+					{actions.projects.map((candidate) =>
+						candidate.type === "invalid" ? (
+							<ArtworkCard
+								key={candidate.root}
+								label={candidate.title}
+								artwork={
+									<FolderKanban
+										className="size-20 text-subtle"
+										strokeWidth={1.25}
+									/>
+								}
+								description={
+									<span className="whitespace-normal text-danger">
+										{candidate.validationError}
+									</span>
+								}
+							/>
+						) : (
+							<ArtworkCardLink
+								key={candidate.project.projectId}
+								{...readDataUiFn({
+									dataUi: "StudioProjectOpen",
+									state: {
+										disabled: actions.blocked,
+									},
+								})}
+								data-action={`open project ${candidate.project.projectId}`}
+								to="/my/studio/$projectId/editor/items/list"
+								params={{
+									projectId: candidate.project.projectId,
+								}}
+								preload={false}
+								className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
+								onClick={(event) => {
+									if (actions.readBlockedFn()) event.preventDefault();
+								}}
+								label={candidate.project.title}
+								artwork={<ProjectArtwork candidate={candidate} />}
+								details={
+									<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />
+								}
+							/>
+						),
+					)}
+				</div>
+			</section>
+		</MyGameLayout>
 	);
 };

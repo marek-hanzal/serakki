@@ -1,16 +1,7 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { Effect } from "effect";
-import { lazy } from "react";
 import { MyCatalog } from "~/my/service/MyCatalog";
-
-const MySerakkiClaim = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MySerakkiClaim").then((module) => ({
-			default: module.MySerakkiClaim,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/serakki/claim/")({
 	preload: false,
@@ -35,5 +26,8 @@ export const Route = createFileRoute("/my/serakki/claim/")({
 			},
 		],
 	}),
-	component: createClientOnlyFn(() => <MySerakkiClaim />),
+	component: lazyRouteComponent(
+		createClientOnlyFn(() => import("~/my/ui/MySerakkiClaim")),
+		"MySerakkiClaim",
+	),
 });

@@ -58,9 +58,7 @@ function SerakkiPurchaseAction({
 				<span>{available ? label : unavailableLabel}</span>
 				<span className="flex items-center gap-5">
 					{!available || offer === undefined ? null : (
-						<span className="text-2xl text-foreground text-shadow-[1px_2px_0_var(--color-accent-contrast)]">
-							{formatter.format(offer.amount / 100)}
-						</span>
+						<span className="text-2xl">{formatter.format(offer.amount / 100)}</span>
 					)}
 					<ActionIcon className="size-6 shrink-0" />
 				</span>

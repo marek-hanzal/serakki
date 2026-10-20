@@ -1,8 +1,11 @@
+import { ArrowRight } from "lucide-react";
 import { DesktopDownloads } from "~/desktop-download/ui/DesktopDownloads";
+import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import type { MyCatalog as Catalog } from "../service/MyCatalog";
 import { MyCatalog } from "./MyCatalog";
 import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
+import { MyStudioArtwork } from "./MyStudioArtwork";
 import { useMyCatalogController } from "./useMyCatalogController";
 
 export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
@@ -12,6 +15,7 @@ export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
 	const hasDesktopAccess = controller.entitlements.some(
 		({ feature }) => feature === "desktop-serakki",
 	);
+	const hasStudio = controller.entitlements.some(({ feature }) => feature === "studio");
 	return (
 		<MyGameLayout
 			edition="serakki"
@@ -28,6 +32,17 @@ export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
 					</span>
 				</h1>
 				<MyCatalog controller={controller}>
+					{hasStudio ? (
+						<ArtworkCardLink
+							data-action="open studio"
+							to="/my/studio/home"
+							preload={false}
+							className="hover:border-accent"
+							label="Studio"
+							artwork={<MyStudioArtwork className="h-48" />}
+							details={<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />}
+						/>
+					) : null}
 					<MyDiscordCard />
 				</MyCatalog>
 				{hasDesktopAccess ? (

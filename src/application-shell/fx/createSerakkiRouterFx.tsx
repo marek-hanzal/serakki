@@ -110,6 +110,7 @@ export const createSerakkiRouterFx = Effect.fn("createSerakkiRouterFx")(
 				context: routeContext,
 				defaultPreload: "intent",
 				defaultPendingComponent: context.pendingComponent,
+				defaultPendingMs: 1_000,
 				defaultViewTransition: supportsTypedViewTransitions
 					? {
 							types: ({

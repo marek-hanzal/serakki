@@ -7,13 +7,15 @@ import { useMyAuth } from "~/my/ui/useMyAuth";
 const gameRowClassName =
 	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
 
-/** Profile borrows the admitted identity and the same runtime-access projection as My Games. */
+/** Profile borrows the admitted identity and the same runtime-access projection as Hub. */
 export function MyProfile({
 	hasMini,
 	hasSerakki,
+	hasStudio,
 }: {
 	readonly hasMini: boolean;
 	readonly hasSerakki: boolean;
+	readonly hasStudio: boolean;
 }) {
 	const auth = useMyAuth();
 	return (
@@ -26,8 +28,8 @@ export function MyProfile({
 					<header className="flex items-center justify-between border-b border-line pb-6">
 						<Link
 							className="text-xl font-bold tracking-[-0.055em]"
-							data-action="return to my games"
-							to="/my/games"
+							data-action="return to hub"
+							to="/my/hub"
 							preload={false}
 						>
 							Serakki<span className="text-accent">.</span>
@@ -82,7 +84,7 @@ export function MyProfile({
 									</p>
 								</div>
 								<span className="flex items-center gap-4 text-base font-semibold text-accent">
-									{hasMini ? "My games" : "Claim Mini"}
+									{hasMini ? "Explore Mini" : "Claim Mini"}
 									<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
 								</span>
 							</Link>
@@ -106,10 +108,34 @@ export function MyProfile({
 									</p>
 								</div>
 								<span className="flex items-center gap-4 text-base font-semibold text-accent">
-									{hasSerakki ? "My games" : "Discover"}
+									{hasSerakki ? "Explore Serakki" : "Discover"}
 									<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
 								</span>
 							</Link>
+							{hasStudio ? (
+								<Link
+									className={gameRowClassName}
+									data-action="open studio"
+									to="/my/studio/home"
+									preload={false}
+								>
+									<div>
+										<h2 className="text-3xl font-bold tracking-[-0.055em]">
+											Serakki{" "}
+											<span className="italic text-accent transition-colors group-hover:text-foreground">
+												Studio.
+											</span>
+										</h2>
+										<p className="mt-2 text-base font-normal text-muted">
+											Make something of your own.
+										</p>
+									</div>
+									<span className="flex items-center gap-4 text-base font-semibold text-accent">
+										Open Studio{" "}
+										<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+									</span>
+								</Link>
+							) : null}
 						</nav>
 					</div>
 				</div>

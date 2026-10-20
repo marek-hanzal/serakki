@@ -1,16 +1,7 @@
 import { Exit, Option } from "effect";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, lazyRouteComponent, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { lazy } from "react";
 import { serakkiRouteAdmissionFx } from "~/my/fx/serakkiRouteAdmissionFx";
-
-const MyGameWelcome = lazy(
-	createClientOnlyFn(() =>
-		import("~/my/ui/MyGameWelcome").then((module) => ({
-			default: module.MyGameWelcome,
-		})),
-	),
-);
 
 export const Route = createFileRoute("/my/serakki/claim/welcome")({
 	preload: false,
@@ -37,5 +28,12 @@ export const Route = createFileRoute("/my/serakki/claim/welcome")({
 				});
 			return exit.value.value;
 		})(),
-	component: createClientOnlyFn(() => <MyGameWelcome edition="serakki" />),
+	component: lazyRouteComponent(
+		createClientOnlyFn(async () => {
+			const { MyGameWelcome } = await import("~/my/ui/MyGameWelcome");
+			return {
+				default: () => <MyGameWelcome edition="serakki" />,
+			};
+		}),
+	),
 });

@@ -1,5 +1,6 @@
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer, Option } from "effect";
+import { z } from "zod";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { EditorSessionLayer } from "~/authoring-session/layer/EditorSessionLayer";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
@@ -38,6 +39,7 @@ import { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
 import { createRemoteGameSaveStorageFx } from "~/game-persistence/fx/createRemoteGameSaveStorageFx";
 import { createRemotePreferencesFx } from "~/application-settings/fx/createRemotePreferencesFx";
 import { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
+import { assertUnpublishedProjectIdFx } from "~/project-authoring/fx/assertUnpublishedProjectIdFx";
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";
 import { AppearanceAccentError } from "~/application-settings/error/AppearanceAccentError";
 import { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
@@ -70,7 +72,15 @@ export const HttpBackendLayer = Layer.unwrap(
 					)
 				: Layer.unwrap(
 						Effect.gen(function* () {
-							const repository = yield* createRemoteProjectRepositoryFx(fileSystem);
+							const catalogUrls = z
+								.array(z.url())
+								.parse(
+									JSON.parse(import.meta.env.VITE_SERAKKI_CATALOG_URLS ?? "[]"),
+								);
+							const repository = yield* createRemoteProjectRepositoryFx(
+								fileSystem,
+								(projectId) => assertUnpublishedProjectIdFx(projectId, catalogUrls),
+							);
 							yield* Effect.addFinalizer(() => repository.closeFx);
 							const urls = yield* createMemoryProjectResourceUrlsFx({
 								readResourcesFn: repository.readResourcesFn,

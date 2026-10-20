@@ -40,7 +40,7 @@ import { Route as LoginIndexRouteImport } from "./@routes/login/index"
 import { Route as LoginCheckEmailRouteImport } from "./@routes/login/check-email"
 import { Route as LoginUnavailableRouteImport } from "./@routes/login/unavailable"
 import { Route as MyIndexRouteImport } from "./@routes/my/index"
-import { Route as MyGamesRouteImport } from "./@routes/my/games"
+import { Route as MyHubRouteImport } from "./@routes/my/hub"
 import { Route as MyProfileRouteImport } from "./@routes/my/profile"
 import { Route as MyStudioRouteImport } from "./@routes/my/studio"
 import { Route as MyWelcomeRouteImport } from "./@routes/my/welcome"
@@ -77,6 +77,7 @@ import { Route as MySerakkiHomeRouteImport } from "./@routes/my/serakki/home"
 import { Route as MyStudioIndexRouteImport } from "./@routes/my/studio/index"
 import { Route as MyStudioProjectIdRouteImport } from "./@routes/my/studio/$projectId"
 import { Route as MyStudioHomeRouteImport } from "./@routes/my/studio/home"
+import { Route as MyStudioNewRouteImport } from "./@routes/my/studio/new"
 import { Route as ApiArtworksIdPreviewRouteImport } from "./@routes/api/artworks/$id/preview"
 import { Route as ApiBoardScreenshotsImageRouteImport } from "./@routes/api/board/screenshots/$image"
 import { Route as ApiEditorResourcesImportRouteImport } from "./@routes/api/editor/resources/import"
@@ -440,9 +441,9 @@ const MyIndexRoute = MyIndexRouteImport.update({
   path: "/",
   getParentRoute: () => MyRoute,
 } as any)
-const MyGamesRoute = MyGamesRouteImport.update({
-  id: "/games",
-  path: "/games",
+const MyHubRoute = MyHubRouteImport.update({
+  id: "/hub",
+  path: "/hub",
   getParentRoute: () => MyRoute,
 } as any)
 const MyProfileRoute = MyProfileRouteImport.update({
@@ -626,6 +627,11 @@ const MyStudioProjectIdRoute = MyStudioProjectIdRouteImport.update({
 const MyStudioHomeRoute = MyStudioHomeRouteImport.update({
   id: "/home",
   path: "/home",
+  getParentRoute: () => MyStudioRoute,
+} as any)
+const MyStudioNewRoute = MyStudioNewRouteImport.update({
+  id: "/new",
+  path: "/new",
   getParentRoute: () => MyStudioRoute,
 } as any)
 const ApiArtworksIdPreviewRoute = ApiArtworksIdPreviewRouteImport.update({
@@ -1895,7 +1901,7 @@ export interface FileRoutesByFullPath {
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
-  "/my/games": typeof MyGamesRoute
+  "/my/hub": typeof MyHubRoute
   "/my/profile": typeof MyProfileRoute
   "/my/studio": typeof MyStudioRouteWithChildren
   "/my/welcome": typeof MyWelcomeRoute
@@ -1934,6 +1940,7 @@ export interface FileRoutesByFullPath {
   "/my/serakki/home": typeof MySerakkiHomeRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
+  "/my/studio/new": typeof MyStudioNewRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
   "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
@@ -2166,7 +2173,7 @@ export interface FileRoutesByTo {
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
-  "/my/games": typeof MyGamesRoute
+  "/my/hub": typeof MyHubRoute
   "/my/profile": typeof MyProfileRoute
   "/my/welcome": typeof MyWelcomeRoute
   "/register/check-email": typeof RegisterCheckEmailRoute
@@ -2198,6 +2205,7 @@ export interface FileRoutesByTo {
   "/my/mini/home": typeof MyMiniHomeRoute
   "/my/serakki/home": typeof MySerakkiHomeRoute
   "/my/studio/home": typeof MyStudioHomeRoute
+  "/my/studio/new": typeof MyStudioNewRoute
   "/desktop/studio": typeof DesktopStudioIndexRoute
   "/my/studio": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
@@ -2395,7 +2403,7 @@ export interface FileRoutesById {
   "/legal/terms": typeof LegalTermsRoute
   "/login/check-email": typeof LoginCheckEmailRoute
   "/login/unavailable": typeof LoginUnavailableRoute
-  "/my/games": typeof MyGamesRoute
+  "/my/hub": typeof MyHubRoute
   "/my/profile": typeof MyProfileRoute
   "/my/studio": typeof MyStudioRouteWithChildren
   "/my/welcome": typeof MyWelcomeRoute
@@ -2434,6 +2442,7 @@ export interface FileRoutesById {
   "/my/serakki/home": typeof MySerakkiHomeRoute
   "/my/studio/$projectId": typeof MyStudioProjectIdRouteWithChildren
   "/my/studio/home": typeof MyStudioHomeRoute
+  "/my/studio/new": typeof MyStudioNewRoute
   "/desktop/studio/": typeof DesktopStudioIndexRoute
   "/my/studio/": typeof MyStudioIndexRoute
   "/api/artworks/$id/preview": typeof ApiArtworksIdPreviewRoute
@@ -2674,7 +2683,7 @@ export interface FileRouteTypes {
     | "/legal/terms"
     | "/login/check-email"
     | "/login/unavailable"
-    | "/my/games"
+    | "/my/hub"
     | "/my/profile"
     | "/my/studio"
     | "/my/welcome"
@@ -2713,6 +2722,7 @@ export interface FileRouteTypes {
     | "/my/serakki/home"
     | "/my/studio/$projectId"
     | "/my/studio/home"
+    | "/my/studio/new"
     | "/desktop/studio/"
     | "/my/studio/"
     | "/api/artworks/$id/preview"
@@ -2945,7 +2955,7 @@ export interface FileRouteTypes {
     | "/legal/terms"
     | "/login/check-email"
     | "/login/unavailable"
-    | "/my/games"
+    | "/my/hub"
     | "/my/profile"
     | "/my/welcome"
     | "/register/check-email"
@@ -2977,6 +2987,7 @@ export interface FileRouteTypes {
     | "/my/mini/home"
     | "/my/serakki/home"
     | "/my/studio/home"
+    | "/my/studio/new"
     | "/desktop/studio"
     | "/my/studio"
     | "/api/artworks/$id/preview"
@@ -3173,7 +3184,7 @@ export interface FileRouteTypes {
     | "/legal/terms"
     | "/login/check-email"
     | "/login/unavailable"
-    | "/my/games"
+    | "/my/hub"
     | "/my/profile"
     | "/my/studio"
     | "/my/welcome"
@@ -3212,6 +3223,7 @@ export interface FileRouteTypes {
     | "/my/serakki/home"
     | "/my/studio/$projectId"
     | "/my/studio/home"
+    | "/my/studio/new"
     | "/desktop/studio/"
     | "/my/studio/"
     | "/api/artworks/$id/preview"
@@ -3675,11 +3687,11 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof MyIndexRouteImport
       parentRoute: typeof MyRoute
     }
-    "/my/games": {
-      id: "/my/games"
-      path: "/games"
-      fullPath: "/my/games"
-      preLoaderRoute: typeof MyGamesRouteImport
+    "/my/hub": {
+      id: "/my/hub"
+      path: "/hub"
+      fullPath: "/my/hub"
+      preLoaderRoute: typeof MyHubRouteImport
       parentRoute: typeof MyRoute
     }
     "/my/profile": {
@@ -3932,6 +3944,13 @@ declare module "@tanstack/react-router" {
       path: "/home"
       fullPath: "/my/studio/home"
       preLoaderRoute: typeof MyStudioHomeRouteImport
+      parentRoute: typeof MyStudioRoute
+    }
+    "/my/studio/new": {
+      id: "/my/studio/new"
+      path: "/new"
+      fullPath: "/my/studio/new"
+      preLoaderRoute: typeof MyStudioNewRouteImport
       parentRoute: typeof MyStudioRoute
     }
     "/api/artworks/$id/preview": {
@@ -6860,12 +6879,14 @@ const MyStudioProjectIdRouteWithChildren =
 interface MyStudioRouteChildren {
   MyStudioProjectIdRoute: typeof MyStudioProjectIdRouteWithChildren
   MyStudioHomeRoute: typeof MyStudioHomeRoute
+  MyStudioNewRoute: typeof MyStudioNewRoute
   MyStudioIndexRoute: typeof MyStudioIndexRoute
 }
 
 const MyStudioRouteChildren: MyStudioRouteChildren = {
   MyStudioProjectIdRoute: MyStudioProjectIdRouteWithChildren,
   MyStudioHomeRoute: MyStudioHomeRoute,
+  MyStudioNewRoute: MyStudioNewRoute,
   MyStudioIndexRoute: MyStudioIndexRoute,
 }
 
@@ -6892,7 +6913,7 @@ const MyGamePackageIdRouteWithChildren = MyGamePackageIdRoute._addFileChildren(
 )
 
 interface MyRouteChildren {
-  MyGamesRoute: typeof MyGamesRoute
+  MyHubRoute: typeof MyHubRoute
   MyProfileRoute: typeof MyProfileRoute
   MyStudioRoute: typeof MyStudioRouteWithChildren
   MyWelcomeRoute: typeof MyWelcomeRoute
@@ -6907,7 +6928,7 @@ interface MyRouteChildren {
 }
 
 const MyRouteChildren: MyRouteChildren = {
-  MyGamesRoute: MyGamesRoute,
+  MyHubRoute: MyHubRoute,
   MyProfileRoute: MyProfileRoute,
   MyStudioRoute: MyStudioRouteWithChildren,
   MyWelcomeRoute: MyWelcomeRoute,

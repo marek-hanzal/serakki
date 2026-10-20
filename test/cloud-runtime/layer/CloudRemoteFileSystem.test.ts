@@ -7,6 +7,7 @@ import { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
 const clientLifetime = vi.hoisted(() => ({
@@ -21,6 +22,12 @@ vi.mock("~/application-backend/serverfn/clientCloseFn", () => ({
 }));
 
 it("selects direct remote persistence while keeping authenticated app fetch out of Bunny CORS requests", async () => {
+	vi.stubEnv(
+		"VITE_SERAKKI_CATALOG_URLS",
+		JSON.stringify([
+			"https://published.example.test/",
+		]),
+	);
 	const files = new Map<string, Uint8Array>();
 	let clock = 0;
 	const metadataFn = vi.fn<typeof fetch>(async (input, init) => {
@@ -63,6 +70,23 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 		expect(init?.credentials).toBe("omit");
 		expect(new Headers(init?.headers).has("x-serakki-client")).toBe(false);
 		const url = new URL(input instanceof Request ? input.url : String(input));
+		if (url.origin === "https://published.example.test") {
+			expect(url.pathname).toBe("/catalog/games.json");
+			return Response.json({
+				url: "https://published.example.test/",
+				channel: "premium",
+				games: [
+					{
+						projectId: "published-game",
+						title: "Published game",
+						runtime: "game",
+						version: "1.0",
+						hash: "a".repeat(64),
+						packUrl: "https://published.example.test/published-game/pack.json",
+					},
+				],
+			});
+		}
 		expect(url.origin).toBe("https://bunny.example.test");
 		const path = url.searchParams.get("path") ?? "";
 		const action = url.searchParams.get("action");
@@ -117,6 +141,14 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 			operation: "delete-project",
 		});
 		await runtime.runPromise(release);
+		expect(
+			await runtime.runPromise(Effect.flip(createFreshProjectFx("published-game"))),
+		).toMatchObject({
+			operation: "create-project",
+			reason: "published-id",
+		});
+		expect(files.size).toBe(0);
+		expect(metadataFn).not.toHaveBeenCalled();
 		await runtime.runPromise(
 			saves.writeFx(
 				{
@@ -189,6 +221,7 @@ it("selects direct remote persistence while keeping authenticated app fetch out 
 		).toBe(false);
 	} finally {
 		await runtime.dispose();
+		vi.unstubAllEnvs();
 	}
 	// Preferences acknowledge accepted memory; retiring the document settles its final snapshot.
 	const preferences = files.get("game/preferences.json");

@@ -1,19 +1,21 @@
 import { ArrowLeft, UserRound } from "lucide-react";
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import { twMerge } from "tailwind-merge";
 import { Canvas } from "~/ui/ui/Canvas";
 import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { useMyAuth } from "~/my/ui/useMyAuth";
 
-/** Handwritten game zones share a frame and borrow the document account for header actions. */
+/** Handwritten product zones share a frame and borrow the document account for header actions. */
 export function MyGameLayout({
 	children,
 	edition,
 	contentClassName,
+	back,
 }: PropsWithChildren<{
-	readonly edition: "mini" | "serakki";
+	readonly edition: "mini" | "serakki" | "studio";
 	readonly contentClassName?: string;
+	readonly back?: ReactNode;
 }>) {
 	const auth = useMyAuth();
 	return (
@@ -24,19 +26,21 @@ export function MyGameLayout({
 			>
 				<div className="mx-auto flex min-h-full w-264 shrink-0 flex-col px-12 py-8">
 					<header className="grid grid-cols-[1fr_auto_1fr] items-center gap-8 border-b border-line pb-6">
-						<LinkButtonLink
-							className="inline-flex items-center gap-2 justify-self-start text-sm"
-							data-action="return to my games"
-							to="/my/games"
-							preload={false}
-						>
-							<ArrowLeft className="size-4" /> My Games
-						</LinkButtonLink>
+						{back ?? (
+							<LinkButtonLink
+								className="inline-flex items-center gap-2 justify-self-start text-sm"
+								data-action="return to hub"
+								to="/my/hub"
+								preload={false}
+							>
+								<ArrowLeft className="size-4" /> Hub
+							</LinkButtonLink>
+						)}
 						<p className="text-xl font-bold tracking-[-0.055em]">
 							Serakki
-							{edition === "mini" ? (
+							{edition !== "serakki" ? (
 								<span className="relative -top-1.5 ml-1 inline-block text-base leading-none italic text-accent">
-									Mini
+									{edition === "mini" ? "Mini" : "Studio"}
 								</span>
 							) : (
 								<span className="text-accent">.</span>

@@ -97,7 +97,8 @@ export const invokeProjectTransportFx = <Value, Output>({
 					try: () =>
 						new ProjectRepositoryError({
 							operation: result.error.operation,
-							...(result.error.reason === "revision-conflict"
+							...(result.error.reason === "revision-conflict" ||
+							result.error.reason === "published-id"
 								? {
 										reason: result.error.reason,
 									}

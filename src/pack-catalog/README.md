@@ -19,6 +19,7 @@ source; its host spelling does not identify a channel.
 | [catalog/refresh](../@routes/api/catalog/refresh.ts) | Open POST with its own global refresh budget; no session, role or request-selected sources. |
 | [createMyCatalogFx](../my/fx/createMyCatalogFx.ts) | Account-bound document presentation cache over exact source URLs, using native Effect caching with five-minute successful freshness. |
 | [PackCatalogSchema](schema/PackCatalogSchema.ts) | Returned source, channel and game cards with exact project/content identities and URLs. This is public discovery data, never gameplay or entitlement authority. |
+| [assertUnpublishedProjectIdFx](../project-authoring/fx/assertUnpublishedProjectIdFx.ts) | Cloud authoring checks every configured public snapshot before creating a private project; published IDs are unavailable independently of player licenses. |
 
 These are behavior edges; `CatalogStorageSchema` is private runtime configuration.
 Hub consumes the public snapshot directly from each configured CDN root. The
@@ -95,6 +96,9 @@ explicit pack and channel identities; Stripe owns the commercial catalogue and
 purchase evidence. Community discovery uses its published snapshot. Hub preserves the
 exact source URL with each pack. Discovery grants no license or gameplay access.
 
-Native installed-directory catalog, Editor projects, game simulation and saves
-retain their existing owners. Cloud Game and explicit refresh share trusted storage reads. The Hub snapshot
+Cloud authoring reads those snapshots anew for creation and rejects unavailable
+sources. Publication must recheck identity collisions independently.
+Native installed-directory catalog, Editor
+projects, game simulation and saves retain their existing owners.
+Cloud Game and explicit refresh share trusted storage reads. The Hub snapshot
 grants neither acquisition nor an activation lifecycle.
