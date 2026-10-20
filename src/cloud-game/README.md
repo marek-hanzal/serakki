@@ -20,6 +20,9 @@ navigation to `/my/mini/home` for the exact Mini package and `/my/serakki/home` 
 package view's waiter and continuation to its exact AbortSignal. Accepted reset,
 restore, recovery and release operations retain canonical Installed Game
 settlement. Late results cannot navigate or publish into a successor package.
+Host commands pass their complete Effect Cause to Game Menu. Only one isolated
+typed rejection becomes a recoverable notice; defects and composite Causes
+fail-stop the exact Game, while pure interruption stays a lifecycle result.
 [`createCloudGameSessionFx`](fx/createCloudGameSessionFx.ts) joins that route's
 producers, then closes its exact last adopted resource on departure. Returning
 to the same package waits for the accepted save and acquires a fresh resource.

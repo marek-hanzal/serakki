@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Deferred, Effect } from "effect";
+import { Cause, Deferred, Effect, Exit } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
@@ -26,6 +26,52 @@ vi.mock("../../../src/cloud-game/fx/resolveHostedGameEntryFx", () => ({
 		}),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
+it.each([
+	[
+		"typed failure",
+		Cause.fail(new Error("Restore rejected")),
+	],
+	[
+		"mixed failure",
+		Cause.combine(
+			Cause.fail("Restore rejected"),
+			Cause.combine(Cause.die(new Error("Restore defect")), Cause.interrupt(42)),
+		),
+	],
+	[
+		"interruption",
+		Cause.interrupt(42),
+	],
+] as const)(
+	"passes the complete %s Cause from the active cloud command to its caller",
+	async (_name, cause: Cause.Cause<unknown>) => {
+		const resource = makeResource({
+			packageId: "A",
+			prepareRestoreFx: () => Effect.failCause(cause),
+		});
+		const harness = createHarness(() => Effect.succeed(resource));
+		runtimeEdge.runPromiseExitFn.mockImplementation(harness.runtime.runPromiseExit);
+		const route = await mountGameRouteFn();
+		try {
+			await act(async () => {
+				const pending = route.readControllerFn("A").navigation.loadFn("manual");
+				const rejection = pending.catch((error: unknown) => error);
+				const exit: Exit.Exit<unknown, unknown> =
+					await runtimeEdge.runPromiseExitFn.mock.results[1].value;
+				if (Exit.isSuccess(exit)) throw new Error("Restore unexpectedly succeeded.");
+				expect(await rejection).toBe(exit.cause);
+				expect(exit.cause.reasons.map((reason) => reason._tag)).toEqual(
+					cause.reasons.map((reason) => reason._tag),
+				);
+			});
+			expect(route.router.state.matches.at(-1)?.routeId).toBe("/my/game/$packageId/board");
+			expect(await harness.current()).toBe(resource);
+		} finally {
+			await route.unmountFn();
+		}
+	},
+);
 
 it.each([
 	"load",

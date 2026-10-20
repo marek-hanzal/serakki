@@ -565,6 +565,68 @@ describe("GameMenu", () => {
 		expect(buttonByText(container, "Save").disabled).toBe(false);
 	});
 
+	it("keeps one typed navigation Cause recoverable and settles its admission", async () => {
+		const game = await createLiveGameFn(Effect.succeed([]));
+		const failStopFn = vi.spyOn(game, "failStopFn");
+		const { container, caughtFn } = await renderMenu({
+			game,
+			navigation: {
+				mainMenuFn: () => Promise.reject(Cause.fail(new Error("Game operation rejected"))),
+				loadFn: async () => undefined,
+				hardResetFn: async () => undefined,
+			},
+		});
+		await openMenu(container);
+		await act(async () => buttonByText(container, "Main Menu").click());
+		expect(container.textContent).toContain("Navigation failed: Game operation rejected");
+		expect(buttonByText(container, "Save").disabled).toBe(false);
+		expect(caughtFn).not.toHaveBeenCalled();
+		expect(failStopFn).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		[
+			"defect",
+			Cause.die(new Error("Navigation defect")),
+			true,
+		],
+		[
+			"mixed failure",
+			Cause.combine(
+				Cause.fail("Navigation rejected"),
+				Cause.combine(Cause.die(new Error("Navigation defect")), Cause.interrupt(42)),
+			),
+			true,
+		],
+		[
+			"interruption",
+			Cause.interrupt(42),
+			false,
+		],
+	] as const)(
+		"raises the complete navigation %s Cause with the exact Game lifecycle",
+		async (_name, cause, fatal) => {
+			const game = await createLiveGameFn(Effect.succeed([]));
+			const failStopFn = vi.spyOn(game, "failStopFn");
+			const { container, caughtFn } = await renderMenu({
+				game,
+				navigation: {
+					mainMenuFn: () => Promise.reject(cause),
+					loadFn: async () => undefined,
+					hardResetFn: async () => undefined,
+				},
+			});
+			await openMenu(container);
+			await act(async () => buttonByText(container, "Main Menu").click());
+			expect(caughtFn).toHaveBeenCalledOnce();
+			expect(caughtFn.mock.calls[0][0]).toBe(cause);
+			if (fatal) expect(failStopFn).toHaveBeenCalledExactlyOnceWith("ui", cause);
+			else expect(failStopFn).not.toHaveBeenCalled();
+			expect(game.getFatalErrorFn()?.cause ?? null).toBe(fatal ? cause : null);
+			expect(container.querySelector('[data-ui="GameSaveNotice"]')).toBeNull();
+		},
+	);
+
 	it("does not renew the displayed save failure while a later quick-load waits or settles", async () => {
 		const lookupGate = deferred();
 		const readSavesFn = vi.fn(() => lookupGate.promise);
@@ -683,32 +745,47 @@ describe("GameMenu", () => {
 		}
 	});
 
-	it("does not publish a departed Game's late navigation failure into its replacement", async () => {
-		const gate = deferred();
-		const failure = new Error("Departed Game navigation failed");
-		const mainMenuFn = vi.fn(async () => {
-			await gate.promise;
-			throw failure;
-		});
-		const { container, setGameFn, caughtFn } = await renderMenu({
-			navigation: {
-				mainMenuFn,
-				loadFn: async () => undefined,
-				hardResetFn: async () => undefined,
-			},
-		});
-		await openMenu(container);
-		await act(async () => buttonByText(container, "Main Menu").click());
-		expect(mainMenuFn).toHaveBeenCalledOnce();
-		await act(async () => setGameFn(createGame()));
-		await act(async () => {
-			gate.resolve();
-			await mainMenuFn.mock.results[0]?.value.catch(() => undefined);
-		});
-		expect(container.textContent).not.toContain(failure.message);
-		expect(caughtFn).not.toHaveBeenCalled();
-		expect(buttonByText(container, "Save").disabled).toBe(false);
-	});
+	it.each([
+		new Error("Departed Game navigation failed"),
+		Cause.combine(
+			Cause.fail("Departed Game navigation failed"),
+			Cause.die(new Error("Retired navigation defect")),
+		),
+	])(
+		"does not publish a departed Game's late navigation failure %s into its replacement",
+		async (failure) => {
+			const gate = deferred();
+			const original = createGame();
+			const replacement = createGame();
+			const originalFailStopFn = vi.spyOn(original, "failStopFn");
+			const replacementFailStopFn = vi.spyOn(replacement, "failStopFn");
+			const mainMenuFn = vi.fn(async () => {
+				await gate.promise;
+				throw failure;
+			});
+			const { container, setGameFn, caughtFn } = await renderMenu({
+				game: original,
+				navigation: {
+					mainMenuFn,
+					loadFn: async () => undefined,
+					hardResetFn: async () => undefined,
+				},
+			});
+			await openMenu(container);
+			await act(async () => buttonByText(container, "Main Menu").click());
+			expect(mainMenuFn).toHaveBeenCalledOnce();
+			await act(async () => setGameFn(replacement));
+			await act(async () => {
+				gate.resolve();
+				await mainMenuFn.mock.results[0]?.value.catch(() => undefined);
+			});
+			expect(container.textContent).not.toContain("Departed Game navigation failed");
+			expect(caughtFn).not.toHaveBeenCalled();
+			expect(originalFailStopFn).not.toHaveBeenCalled();
+			expect(replacementFailStopFn).not.toHaveBeenCalled();
+			expect(buttonByText(container, "Save").disabled).toBe(false);
+		},
+	);
 
 	it("joins host navigation before admitting another menu action without a router", async () => {
 		const gate = deferred();

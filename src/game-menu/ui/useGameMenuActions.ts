@@ -200,9 +200,21 @@ export const useGameMenuActions = ({
 
 	const reportNavigationFailureFn = (lease: MenuLease, error: unknown) => {
 		if (leaseRef.current !== lease) return;
+		let rejection = error;
+		if (Cause.isCause(error)) {
+			const failure = readExactCauseFailureFn(error);
+			if (Option.isNone(failure)) {
+				if (!Cause.hasInterruptsOnly(error)) game.failStopFn("ui", error);
+				owner.stateRef.set({
+					navigationCause: error,
+				});
+				return;
+			}
+			rejection = failure.value;
+		}
 		owner.stateRef.set({
 			navigationFailure: {
-				error,
+				error: rejection,
 				noticeExpiresAt: RendererRuntime.runSync(readGameMenuNoticeDeadlineFx),
 			},
 		});
@@ -234,15 +246,7 @@ export const useGameMenuActions = ({
 			const exit = await RendererRuntime.runPromiseExit(game.listSavesFx);
 			if (leaseRef.current !== lease) return;
 			if (Exit.isFailure(exit)) {
-				const failure = readExactCauseFailureFn(exit.cause);
-				if (Option.isSome(failure)) {
-					reportNavigationFailureFn(lease, failure.value);
-					return;
-				}
-				if (!Cause.hasInterruptsOnly(exit.cause)) game.failStopFn("ui", exit.cause);
-				owner.stateRef.set({
-					navigationCause: exit.cause,
-				});
+				reportNavigationFailureFn(lease, exit.cause);
 				return;
 			}
 			if (!exit.value.some((save) => save.slot === slot && save.savedAt !== null)) {

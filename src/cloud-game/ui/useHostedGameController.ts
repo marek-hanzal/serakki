@@ -179,7 +179,7 @@ export const useHostedGameController = ({
 				signal: controller.signal,
 			});
 			if (controller.signal.aborted) return;
-			if (Exit.isFailure(exit)) throw Cause.squash(exit.cause);
+			if (Exit.isFailure(exit)) throw exit.cause;
 			return exit.value;
 		};
 		const openPanelFn = (next: "settings" | "cheats") =>
