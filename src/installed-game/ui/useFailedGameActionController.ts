@@ -4,9 +4,10 @@ import { Cause } from "effect";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { useLayoutEffect, useMemo } from "react";
 
-export namespace useSaveRecoveryFailureController {
+export namespace useFailedGameActionController {
 	export interface Props {
 		readonly error: unknown;
+		readonly from: "/desktop/action/recover-game-save" | "/desktop/action/discard-failed-game";
 	}
 	export interface Output {
 		readonly blocked: boolean;
@@ -15,12 +16,13 @@ export namespace useSaveRecoveryFailureController {
 }
 
 /** Owns one failure visit's retry consent; Router and the installed resource retain cleanup settlement. */
-export const useSaveRecoveryFailureController = ({
+export const useFailedGameActionController = ({
 	error,
-}: useSaveRecoveryFailureController.Props): useSaveRecoveryFailureController.Output => {
+	from,
+}: useFailedGameActionController.Props): useFailedGameActionController.Output => {
 	const router = useRouter();
 	const match = useMatch({
-		from: "/desktop/action/recover-game-save",
+		from,
 		structuralSharing: false,
 	});
 	const location = useRouterState({
@@ -51,7 +53,7 @@ export const useSaveRecoveryFailureController = ({
 	}, [
 		owner,
 	]);
-	// A controller/render failure cannot become another save-cleanup offer.
+	// A controller/render failure cannot become another failed-Game action offer.
 	if (match.error !== error) throw error;
 	if (failure !== undefined) throw failure;
 	const reportRejectionFn = (rejection: unknown) => {

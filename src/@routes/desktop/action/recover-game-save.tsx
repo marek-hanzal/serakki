@@ -6,7 +6,7 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { useSaveRecoveryFailureController } from "~/installed-game/ui/useSaveRecoveryFailureController";
+import { useFailedGameActionController } from "~/installed-game/ui/useFailedGameActionController";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
@@ -42,8 +42,9 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 		<ActionLoadingScreen label="Clearing failed save…" />
 	)),
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
-		const controller = useSaveRecoveryFailureController({
+		const controller = useFailedGameActionController({
 			error: props.error,
+			from: "/desktop/action/recover-game-save",
 		});
 		return (
 			<ActionErrorPage
