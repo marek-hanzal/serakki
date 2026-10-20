@@ -131,7 +131,11 @@ export const createSignedAccessFx = Effect.fn("createSignedAccessFx")(function* 
 				access = yield* admitFx(input, access);
 				const exit = yield* Effect.exit(consumeFx(access));
 				if (Exit.isSuccess(exit)) return exit.value;
-				if (!options.retryRead || Cause.hasInterrupts(exit.cause))
+				if (
+					!options.retryRead ||
+					Cause.hasInterrupts(exit.cause) ||
+					Cause.hasDies(exit.cause)
+				)
 					return yield* Effect.failCause(exit.cause);
 				const now = yield* clock.currentTimeMillis;
 				if (access.expiresAt * 1000 > now + renewalMarginMs)
