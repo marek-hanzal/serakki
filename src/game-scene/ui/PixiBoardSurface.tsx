@@ -1,21 +1,6 @@
-import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
-import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
-import { useAtom } from "@effect/atom-react";
-import { useCallback } from "react";
+import { usePixiBoardSurfaceController } from "./usePixiBoardSurfaceController";
 
-import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { TileDefaultLineCommandAtom } from "~/tile-interaction/atom/TileDefaultLineCommandAtom";
-import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
-import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
-import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
-import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
-import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
-import type { MainRuntime } from "~/game-scene/service/MainRuntime";
-import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+interface PixiBoardSurfaceProps extends usePixiBoardSurfaceController.Props {}
 
 /**
  * Mounts the one Pixi-native Board scene into the React-owned game shell.
@@ -24,81 +9,8 @@ import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagno
  * while Ctrl+left fills its queue; unavailable actions fall back to Detail. Queue playback
  * owns Autofill and start; the scene owns pointer and display lifecycle.
  */
-export const PixiBoardSurface = ({
-	onRuntimeReadyFn,
-}: {
-	readonly onRuntimeReadyFn?: (runtime: MainRuntime) => () => void;
-}) => {
-	const game = useGameEngine();
-	const { playSfxEventFn } = useGameAudioControl();
-	const onRejectedDropFn = useCallback(
-		() => playSfxEventFn(PresentationSfxEventEnumSchema.enum.ItemDropRejected),
-		[
-			playSfxEventFn,
-		],
-	);
-	const { openItemDetailFx } = useItemDetailControl();
-	const { textures } = usePixiGameRuntime();
-	const [, enqueueLineFn] = useAtom(TileDefaultLineCommandAtom(game));
-	const activateFn = useCallback(
-		(item: TileActorItem, intent: MainActivationIntent, origin: HTMLElement) => {
-			if (
-				intent !== "detail" &&
-				item.location.scope === "board" &&
-				item.primaryAction.kind === "enqueue-default-line" &&
-				item.primaryAction.canEnqueue
-			) {
-				enqueueLineFn({
-					kind: intent === "fill-default-line-queue" ? "fill" : "enqueue",
-					ownerItemId: item.id,
-				});
-				return;
-			}
-			RendererRuntime.runSync(
-				openItemDetailFx({
-					itemId: item.id,
-					origin,
-				}),
-			);
-		},
-		[
-			enqueueLineFn,
-			openItemDetailFx,
-		],
-	);
-
-	const createRuntimeFx = useCallback(
-		(host: HTMLElement) =>
-			createMainRuntimeFx({
-				onCaptureDiagnosticFn: (record) => {
-					const frame = toDiagnosticValueResultFn(record.data, 48 * 1024);
-					RendererRuntime.runSync(
-						writeDiagnosticRecordFx({
-							...record,
-							data: {
-								frame: frame.value,
-								frameTruncated: frame.truncated,
-							},
-						}),
-					);
-				},
-				dragThreshold: PointerDragThreshold,
-				game,
-				host,
-				onActivateFn: activateFn,
-				onRejectedDropFn,
-				textures,
-			}),
-		[
-			activateFn,
-			game,
-			onRejectedDropFn,
-			textures,
-		],
-	);
-	const { hostRef } = useBoardRuntime({
-		createRuntimeFx,
-		game,
+export const PixiBoardSurface = ({ onRuntimeReadyFn }: PixiBoardSurfaceProps) => {
+	const { hostRef } = usePixiBoardSurfaceController({
 		onRuntimeReadyFn,
 	});
 
