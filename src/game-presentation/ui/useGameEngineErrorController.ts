@@ -1,5 +1,6 @@
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
+import { Cause } from "effect";
 
 export namespace useGameEngineErrorController {
 	export interface Props {
@@ -51,6 +52,7 @@ export const useGameEngineErrorController = ({
 	]);
 	// A presentation failure cannot authorize another discard or save cleanup.
 	if (match.error !== error) throw error;
+	if (Cause.isCause(error)) throw error;
 	const canExitFn = () =>
 		owner.active &&
 		router.state.status !== "pending" &&

@@ -84,7 +84,7 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 				if (deps.newGame && failure.value instanceof GameSaveBootstrapError) {
 					// Confirmed new-game intent may discard this verified save failure,
 					// but package/bootstrap failures never authorize deleting player data.
-					await context.rendererRuntime.runPromise(
+					const cleanup = await context.rendererRuntime.runPromiseExit(
 						runActionRouteFx(
 							GameEngineResourceFx.pipe(
 								Effect.flatMap((service) =>
@@ -95,6 +95,12 @@ export const Route = createFileRoute("/desktop/action/load-game/$packageId")({
 							),
 						),
 					);
+					if (Exit.isFailure(cleanup)) {
+						const failure = readExactCauseFailureFn(cleanup.cause);
+						if (Option.isSome(failure)) throw failure.value;
+						throw cleanup.cause;
+					}
+
 					throw redirect({
 						to: "/desktop/action/load-game/$packageId",
 						params,
