@@ -1,11 +1,15 @@
 // @vitest-environment jsdom
-import { createMemoryHistory } from "@tanstack/react-router";
-import { Effect, Exit, Layer, ManagedRuntime, Scope } from "effect";
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { Cause, Effect, Exit } from "effect";
+import { expect, it, vi } from "vitest";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
-import { MyCatalog } from "~/my/service/MyCatalog";
+import {
+	createRouterFn,
+	entries,
+	grants,
+	readFn,
+	refreshFn,
+} from "./ProductRouteAdmission.test/fixture";
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
@@ -13,97 +17,27 @@ vi.mock("~/site-playground/config/websitePlayground", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 
-const entries = [
-	{
-		path: "/my/mini/claim/welcome",
-		feature: "mini",
-		claim: "/my/mini/claim",
-	},
-	{
-		path: "/my/mini/home",
-		feature: "mini",
-		claim: "/my/mini/claim",
-	},
-	{
-		path: "/my/serakki/claim/welcome",
-		feature: "serakki",
-		claim: "/my/serakki/claim",
-	},
-	{
-		path: "/my/serakki/home",
-		feature: "serakki",
-		claim: "/my/serakki/claim",
-	},
-] as const;
-const grants: readonly EntitlementSchema.Type[] = [
-	{
-		product: "mini-product",
-		code: "serakki-mini",
-		feature: "mini",
-	},
-];
-const readFn = vi.fn<() => MyCatalog["readEntitlementsFx"]>();
-const disposals: (() => Promise<void>)[] = [];
-beforeEach(() => readFn.mockReset().mockReturnValue(Effect.succeed(grants)));
-afterEach(async () => {
-	for (const disposeFn of disposals.splice(0)) await disposeFn();
-});
-
-/** Execute the actual file-route guards; Auth is already admitted and no page needs mounting. */
-const createRouterFn = async () => {
-	const scope = Scope.makeUnsafe();
-	const catalog: MyCatalog = {
-		readEntitlementsFx: Effect.suspend(readFn),
-		readFx: Effect.die("Product admission must not read public catalogs."),
-		refreshFx: Effect.die("Ordinary product admission must not reconcile purchases."),
-		invalidateFx: Effect.void,
-		createCheckoutFx: () => Effect.die("Product admission must not start Checkout."),
-	};
-	const runtime = ManagedRuntime.make(Layer.succeed(MyCatalog, catalog));
-	const router = Effect.runSync(
-		createSerakkiRouterFx({
-			rendererRuntime: runtime,
-			documentScope: scope,
-		}),
-	);
-	router.routesById["/my"].options.beforeLoad = undefined;
-	// Profile is only the inert departure target in these product guard tests.
-	router.routesById["/my/profile"].options.loader = undefined;
-	router.update({
-		context: router.options.context,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/my/profile",
-			],
-		}),
-	});
-	disposals.push(async () => {
-		router.history.destroy();
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-		await runtime.dispose();
-	});
-	await router.load();
-	return router;
-};
-
 it.each(entries)(
 	"admits $path from the exact document's $feature grant on repeat visits",
 	async ({ path, feature }) => {
-		readFn.mockReturnValue(
-			Effect.succeed([
-				{
-					product: "exact-product",
-					code: "bundle",
-					feature,
-				},
-			]),
-		);
+		const entitlements = [
+			{
+				product: "exact-product",
+				code: "bundle",
+				feature,
+			},
+		];
+		readFn.mockReturnValue(Effect.succeed(entitlements));
 		const router = await createRouterFn();
 		await router.navigate({
 			to: path,
 		});
 		expect(router.state.location.pathname).toBe(path);
 		expect(router.state.matches.at(-1)?.status).toBe("success");
+		const context = router.state.matches.at(-1)?.context;
+		expect(context && "entitlements" in context ? context.entitlements : undefined).toBe(
+			entitlements,
+		);
 		expect(readFn).toHaveBeenCalledOnce();
 		await router.navigate({
 			to: "/my/profile",
@@ -142,50 +76,88 @@ it.each(entries)(
 	"keeps failed reads at $path as errors rather than missing-access redirects",
 	async ({ path }) => {
 		const router = await createRouterFn();
-		readFn.mockReturnValueOnce(
-			Effect.fail(
-				new EntitlementError({
-					reason: "unavailable",
-				}),
-			),
+		const cause = Cause.fail(
+			new EntitlementError({
+				reason: "unavailable",
+			}),
 		);
+		readFn.mockReturnValueOnce(Effect.failCause(cause));
 		await router.navigate({
 			to: path,
 		});
 		expect(router.state.location.pathname).toBe(path);
 		expect(router.state.matches.at(-1)?.status).toBe("error");
+		expect(router.state.matches.at(-1)?.error).toBe(cause);
 	},
 );
 
 it.each(entries)(
 	"keeps a defect at $path observable rather than interpreting it as an absent grant",
 	async ({ path }) => {
-		const defect = new Error("Catalog owner failed.");
+		const cause = Cause.die(new Error("Catalog owner failed."));
 		const router = await createRouterFn();
-		readFn.mockReturnValueOnce(Effect.die(defect));
+		readFn.mockReturnValueOnce(Effect.failCause(cause));
 		await router.navigate({
 			to: path,
 		});
 		expect(router.state.location.pathname).toBe(path);
 		expect(router.state.matches.at(-1)?.status).toBe("error");
-		expect(String(router.state.matches.at(-1)?.error)).toContain(defect.message);
+		expect(router.state.matches.at(-1)?.error).toBe(cause);
 	},
 );
 
 it.each(entries)(
-	"cancels $path's exact waiter and ignores a late denial after superseding navigation",
+	"preserves every failure, defect and interruption from $path's entitlement read",
 	async ({ path }) => {
+		const cause = Cause.combine(
+			Cause.fail(
+				new EntitlementError({
+					reason: "unavailable",
+				}),
+			),
+			Cause.combine(Cause.die(new Error("Catalog teardown failed.")), Cause.interrupt(42)),
+		);
+		const router = await createRouterFn();
+		readFn.mockReturnValueOnce(Effect.failCause(cause));
+		await router.navigate({
+			to: path,
+		});
+		expect(router.state.location.pathname).toBe(path);
+		expect(router.state.matches.at(-1)?.status).toBe("error");
+		expect(router.state.matches.at(-1)?.error).toBe(cause);
+	},
+);
+
+it.each([
+	...entries.map((entry) => ({
+		...entry,
+		reconcile: false,
+	})),
+	...entries
+		.filter(({ path }) => path.endsWith("/home"))
+		.map((entry) => ({
+			...entry,
+			reconcile: true,
+		})),
+])(
+	"cancels $path's exact waiter (reconcile=$reconcile) and ignores a late result after departure",
+	async ({ path, reconcile }) => {
 		const response = Promise.withResolvers<readonly EntitlementSchema.Type[]>();
 		let signal: AbortSignal | undefined;
-		readFn.mockReturnValueOnce(
-			Effect.promise((current) => {
-				signal = current;
-				return response.promise;
-			}),
-		);
+		const waiting = Effect.promise((current) => {
+			signal = current;
+			return response.promise;
+		});
+		if (reconcile) refreshFn.mockReturnValueOnce(waiting.pipe(Effect.asVoid));
+		else readFn.mockReturnValueOnce(waiting);
 		const router = await createRouterFn();
 		const pending = router.navigate({
 			to: path,
+			search: reconcile
+				? {
+						checkout: "complete",
+					}
+				: {},
 		});
 		await vi.waitFor(() => expect(signal).toBeDefined());
 		await router.navigate({
@@ -196,6 +168,55 @@ it.each(entries)(
 		await pending;
 		expect(router.state.location.pathname).toBe("/my/profile");
 		expect(router.state.matches.at(-1)?.status).toBe("success");
-		expect(readFn).toHaveBeenCalledOnce();
+		expect(readFn).toHaveBeenCalledTimes(reconcile ? 0 : 1);
+	},
+);
+
+it.each([
+	"/my/mini/home",
+	"/my/serakki/home",
+] as const)(
+	"preserves the complete reconciliation Cause at %s before attempting admission",
+	async (path) => {
+		const rejection = new EntitlementError({
+			reason: "unavailable",
+		});
+		const defect = new Error("Reconciliation teardown failed.");
+		refreshFn.mockReturnValueOnce(
+			Effect.failCause(
+				Cause.combine(
+					Cause.fail(rejection),
+					Cause.combine(Cause.die(defect), Cause.interrupt(42)),
+				),
+			),
+		);
+		const router = await createRouterFn();
+		const executionFn = vi.spyOn(router.options.context.rendererRuntime, "runPromiseExit");
+		await router.navigate({
+			to: path,
+			search: {
+				checkout: "complete",
+			},
+		});
+		expect(executionFn).toHaveBeenCalledOnce();
+		const exit = await executionFn.mock.results[0].value;
+		if (Exit.isSuccess(exit)) throw new Error("Reconciliation unexpectedly succeeded.");
+		expect(router.state.location.pathname).toBe(path);
+		expect(router.state.matches.at(-1)?.error).toBe(exit.cause);
+		expect(exit.cause.reasons).toMatchObject([
+			{
+				_tag: "Fail",
+				error: rejection,
+			},
+			{
+				_tag: "Die",
+				defect,
+			},
+			{
+				_tag: "Interrupt",
+				fiberId: 42,
+			},
+		]);
+		expect(readFn).not.toHaveBeenCalled();
 	},
 );

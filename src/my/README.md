@@ -96,7 +96,7 @@ admitted snapshot's `desktop-mini` grant selects their visibility. A full Serakk
 Product alone includes Mini play, not Mini installers. No catalog read is needed.
 
 Handwritten `/my/serakki/claim`, `/my/serakki/claim/welcome` and `/my/serakki/home` borrow the same account
-projection. Welcome and Home share [`serakkiRouteAdmission`](route/serakkiRouteAdmission.ts); Welcome displays the same product welcome composition with Serakki copy and a link to its Home. It admits only the Serakki runtime and redirects missing access to Claim. The offer redirects an existing runtime owner to the collection;
+projection. Welcome and Home share [`serakkiRouteAdmissionFx`](fx/serakkiRouteAdmissionFx.ts); Welcome displays the same product welcome composition with Serakki copy and a link to its Home. It admits only the Serakki runtime and redirects missing access to Claim. The offer redirects an existing runtime owner to the collection;
 the collection redirects missing runtime access to the offer. Failures stay route
 errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a visual
 offer draft; its purchase controls are not connected to Checkout. Both purchase

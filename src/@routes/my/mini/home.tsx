@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Effect, Exit, Option } from "effect";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { lazy } from "react";
-import { miniRouteAdmission } from "~/my/route/miniRouteAdmission";
+import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
 
@@ -25,13 +26,21 @@ export const Route = createFileRoute("/my/mini/home")({
 	validateSearch: MyCheckoutSearchSchema,
 	beforeLoad: (input) =>
 		createClientOnlyFn(async () => {
-			await input.context.rendererRuntime.runPromise(
-				reconcileMyCheckoutReturnFx(input.search.checkout),
+			const exit = await input.context.rendererRuntime.runPromiseExit(
+				reconcileMyCheckoutReturnFx(input.search.checkout).pipe(
+					Effect.andThen(miniRouteAdmissionFx),
+				),
 				{
 					signal: input.abortController.signal,
 				},
 			);
-			return miniRouteAdmission.beforeLoad(input);
+			if (Exit.isFailure(exit)) throw exit.cause;
+			if (Option.isNone(exit.value))
+				throw redirect({
+					to: "/my/mini/claim",
+					replace: true,
+				});
+			return exit.value.value;
 		})(),
 	component: createClientOnlyFn(() => (
 		<MyMiniHome

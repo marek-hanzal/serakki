@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Exit, Option } from "effect";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { lazy } from "react";
-import { miniRouteAdmission } from "~/my/route/miniRouteAdmission";
+import { miniRouteAdmissionFx } from "~/my/fx/miniRouteAdmissionFx";
 
 const MyGameWelcome = lazy(
 	createClientOnlyFn(() =>
@@ -20,6 +21,18 @@ export const Route = createFileRoute("/my/mini/claim/welcome")({
 			},
 		],
 	}),
-	beforeLoad: miniRouteAdmission.beforeLoad,
+	beforeLoad: (input) =>
+		createClientOnlyFn(async () => {
+			const exit = await input.context.rendererRuntime.runPromiseExit(miniRouteAdmissionFx, {
+				signal: input.abortController.signal,
+			});
+			if (Exit.isFailure(exit)) throw exit.cause;
+			if (Option.isNone(exit.value))
+				throw redirect({
+					to: "/my/mini/claim",
+					replace: true,
+				});
+			return exit.value.value;
+		})(),
 	component: createClientOnlyFn(() => <MyGameWelcome edition="mini" />),
 });
