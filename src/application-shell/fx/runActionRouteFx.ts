@@ -4,25 +4,23 @@ import { ActionLoadingMinimumDurationMs } from "~/launcher/constant/ActionLoadin
 import { waitForActiveViewTransitionFx } from "~/application-shell/fx/waitForActiveViewTransitionFx";
 
 const waitForVisibleActionHoldFx = () =>
-	Effect.callback<void>((resumeFn) => {
-		if (document.visibilityState === "hidden") {
-			resumeFn(Effect.void);
-			return;
-		}
-		const cleanupFn = () => {
-			document.removeEventListener("visibilitychange", onVisibilityChangeFn);
-			window.clearTimeout(holdId);
-		};
-		const completeFn = () => {
-			cleanupFn();
-			resumeFn(Effect.void);
-		};
-		const onVisibilityChangeFn = () => {
-			if (document.visibilityState === "hidden") completeFn();
-		};
-		document.addEventListener("visibilitychange", onVisibilityChangeFn);
-		const holdId = window.setTimeout(completeFn, ActionLoadingMinimumDurationMs);
-		return Effect.sync(cleanupFn);
+	Effect.gen(function* () {
+		if (document.visibilityState === "hidden") return;
+		yield* Effect.raceFirst(
+			Effect.sleep(ActionLoadingMinimumDurationMs),
+			Effect.callback<void>((resumeFn) => {
+				const cleanupFn = () =>
+					document.removeEventListener("visibilitychange", onVisibilityChangeFn);
+				const onVisibilityChangeFn = () => {
+					// Sample at dispatch: even a same-turn hidden interval releases this hold.
+					if (document.visibilityState !== "hidden") return;
+					cleanupFn();
+					resumeFn(Effect.void);
+				};
+				document.addEventListener("visibilitychange", onVisibilityChangeFn);
+				return Effect.sync(cleanupFn);
+			}),
+		);
 	});
 
 /** Lets an action route enter cleanly, then remain pending long enough to read deliberately. */
