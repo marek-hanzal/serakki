@@ -1,0 +1,41 @@
+import { DesktopDownloads } from "~/desktop-download/ui/DesktopDownloads";
+import type { MyCatalog as Catalog } from "../service/MyCatalog";
+import { MyCatalog } from "./MyCatalog";
+import { MyGameLayout } from "./MyGameLayout";
+import { useMyCatalogController } from "./useMyCatalogController";
+
+export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
+	const controller = useMyCatalogController({
+		catalog,
+	});
+	const hasDesktopAccess = controller.entitlements.some(
+		({ feature }) => feature === "desktop-serakki",
+	);
+	return (
+		<MyGameLayout
+			edition="serakki"
+			contentClassName="block py-12"
+		>
+			<section
+				className="w-full"
+				data-ui="MySerakkiHome"
+			>
+				<h1 className="mb-8 text-5xl font-bold tracking-tight">
+					Come on in.{" "}
+					<span className="inline-block -rotate-2 rounded-2xl bg-accent/10 px-3 py-1 italic text-accent">
+						Make some trouble.
+					</span>
+				</h1>
+				<MyCatalog controller={controller} />
+				{hasDesktopAccess ? (
+					<section
+						className="mt-12 border-t border-line pt-8"
+						data-ui="MySerakkiDownloads"
+					>
+						<DesktopDownloads edition="serakki" />
+					</section>
+				) : null}
+			</section>
+		</MyGameLayout>
+	);
+}

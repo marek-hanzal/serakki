@@ -101,7 +101,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Mini Checkout and webho
 						"automatic_tax[enabled]": "false",
 						"invoice_creation[enabled]": "false",
 						integration_identifier: expect.stringMatching(/^serakki_[a-z]{8}$/),
-						return_url: "https://dev.serakki.test/my/serapacks?checkout=complete",
+						return_url: "https://dev.serakki.test/my/mini/home?checkout=complete",
 					});
 					expect(
 						yield* Effect.tryPromise(() =>

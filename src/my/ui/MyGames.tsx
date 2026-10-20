@@ -67,8 +67,8 @@ export function MyGames({
 								</p>
 								<PrimaryButtonLink
 									className={entryActionClassName}
-									data-action={hasMini ? "open mini serapacks" : "get mini"}
-									to={hasMini ? "/my/mini/serapacks" : "/my/mini/claim"}
+									data-action={hasMini ? "open mini home" : "get mini"}
+									to={hasMini ? "/my/mini/home" : "/my/mini/claim"}
 									preload={false}
 								>
 									{hasMini ? "My Games" : "Make it yours"}
@@ -101,9 +101,9 @@ export function MyGames({
 								<PrimaryButtonLink
 									className={entryActionClassName}
 									data-action={
-										hasSerakki ? "open serakki serapacks" : "discover serakki"
+										hasSerakki ? "open serakki home" : "discover serakki"
 									}
-									to={hasSerakki ? "/my/serakki/serapacks" : "/my/serakki/claim"}
+									to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
 									preload={false}
 								>
 									{hasSerakki ? "My Games" : "Discover"}

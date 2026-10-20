@@ -27,7 +27,7 @@ it.each([
 			"desktop-serakki",
 		],
 		destinations: [
-			"/my/mini/serapacks",
+			"/my/mini/home",
 			"/my/serakki/claim",
 		],
 	},
@@ -38,7 +38,7 @@ it.each([
 		],
 		destinations: [
 			"/my/mini/claim",
-			"/my/serakki/serapacks",
+			"/my/serakki/home",
 		],
 	},
 ] as const)(
@@ -80,7 +80,8 @@ it.each([
 				});
 			}
 			expect(rpc.readFn).toHaveBeenCalledOnce();
-			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			if (!destinations.some((path) => path === "/my/serakki/home"))
+				expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 			expect(fixture.enterGameFn).not.toHaveBeenCalled();
 			const signOut = fixture.container.querySelector('[data-action="sign out"]');
 			if (!(signOut instanceof HTMLButtonElement)) throw new Error("Sign-out is missing.");

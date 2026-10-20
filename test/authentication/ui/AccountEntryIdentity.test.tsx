@@ -115,7 +115,7 @@ it("retires Login callbacks and pending navigation when only the return target c
 		await view.renderFn({
 			type: "login",
 			search: {
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 		expect(signal.aborted).toBe(true);
@@ -138,7 +138,7 @@ it("retires Login callbacks and pending navigation when only the return target c
 			to: "/login/check-email",
 			search: {
 				email: "player@example.test",
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 	} finally {
@@ -165,7 +165,7 @@ it.each([
 	{
 		email: "player@example.test",
 		intent: "login",
-		return: "/my/serapacks",
+		return: "/my/serakki/home",
 	},
 ] as const)(
 	"retires OTP callbacks and verification on identity replacement: %j",

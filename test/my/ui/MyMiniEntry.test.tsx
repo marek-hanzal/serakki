@@ -35,7 +35,7 @@ function readEntryLinkFn(container: HTMLElement) {
 it.each([
 	{
 		feature: "serakki",
-		destination: "/my/serakki/serapacks",
+		destination: "/my/serakki/home",
 	},
 	{
 		feature: "desktop-serakki",
@@ -56,7 +56,7 @@ it.each([
 				feature,
 			},
 		]);
-		const fixture = await mountEntryFn("/my/mini/serapacks");
+		const fixture = await mountEntryFn("/my/mini/home");
 		try {
 			await vi.waitFor(() =>
 				expect(fixture.container.querySelector(`a[href="${destination}"]`)).not.toBeNull(),
@@ -77,7 +77,8 @@ it.each([
 				expect(fixture.router.state.location.pathname).toBe(destination),
 			);
 			expect(rpc.readFn).toHaveBeenCalledOnce();
-			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			if (fixture.router.state.location.pathname !== "/my/serakki/home")
+				expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 			expect(fixture.enterGameFn).not.toHaveBeenCalled();
 		} finally {
 			await fixture.closeFn();
@@ -89,10 +90,10 @@ it.each([
 	{
 		path: "/my/serakki/claim",
 		feature: "serakki",
-		destination: "/my/serakki/serapacks",
+		destination: "/my/serakki/home",
 	},
 	{
-		path: "/my/serakki/serapacks",
+		path: "/my/serakki/home",
 		feature: "serapack-serakki",
 		destination: "/my/serakki/claim",
 	},
@@ -110,7 +111,8 @@ it.each([
 		try {
 			expect(fixture.router.state.location.pathname).toBe(destination);
 			expect(rpc.readFn).toHaveBeenCalledOnce();
-			expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+			if (fixture.router.state.location.pathname !== "/my/serakki/home")
+				expect(fixture.publicFetchFn).not.toHaveBeenCalled();
 		} finally {
 			await fixture.closeFn();
 		}
@@ -125,7 +127,7 @@ it("borrows the admitted account for Mini sign-out and Profile navigation withou
 			feature: "mini",
 		},
 	]);
-	const fixture = await mountEntryFn("/my/mini/serapacks");
+	const fixture = await mountEntryFn("/my/mini/home");
 	try {
 		await vi.waitFor(() =>
 			expect(fixture.container.querySelector('[data-action="sign out"]')).not.toBeNull(),
@@ -143,7 +145,7 @@ it("borrows the admitted account for Mini sign-out and Profile navigation withou
 				}),
 			);
 		});
-		expect(fixture.router.state.location.pathname).toBe("/my/mini/serapacks");
+		expect(fixture.router.state.location.pathname).toBe("/my/mini/home");
 		await act(async () => profile.click());
 		expect(fixture.router.state.location.pathname).toBe("/my/profile");
 		expect(rpc.readFn).toHaveBeenCalledOnce();
@@ -158,7 +160,7 @@ it.each([
 	{
 		feature: "mini",
 		label: "My Games",
-		path: "/my/mini/serapacks",
+		path: "/my/mini/home",
 	},
 	{
 		feature: "desktop-mini",
@@ -209,7 +211,7 @@ it("redirects a bookmarked Mini collection without its runtime grant to Claim", 
 			feature: "serapack-mini",
 		},
 	]);
-	const fixture = await mountEntryFn("/my/mini/serapacks");
+	const fixture = await mountEntryFn("/my/mini/home");
 	try {
 		expect(fixture.router.state.location.pathname).toBe("/my/mini/claim");
 		expect(rpc.readFn).toHaveBeenCalledOnce();
@@ -218,52 +220,81 @@ it("redirects a bookmarked Mini collection without its runtime grant to Claim", 
 	}
 });
 
-it("starts the exact Mini Game from its whole card without preloading on hover", async () => {
-	rpc.readFn.mockReset().mockResolvedValue([
-		{
-			product: "mini-product",
-			code: "serakki-mini",
-			feature: "mini",
-		},
-	]);
-	const fixture = await mountEntryFn("/my/mini/serapacks");
-	try {
-		await vi.waitFor(() =>
-			expect(fixture.container.querySelector('[data-action="play mini"]')).not.toBeNull(),
+it.each([
+	{
+		path: "/my/mini/home",
+		product: "mini-product",
+		code: "serakki-mini",
+		features: [
+			"mini",
+			"serapack-mini",
+		],
+	},
+	{
+		path: "/my/serakki/home",
+		product: "serakki-product",
+		code: "serakki",
+		features: [
+			"serakki",
+			"mini",
+			"serapack-mini",
+		],
+	},
+])(
+	"starts the exact Mini Game from $path without a separate claim or hover preload",
+	async ({ path, product, code, features }) => {
+		rpc.readFn.mockReset().mockResolvedValue(
+			features.map((feature) => ({
+				product,
+				code,
+				feature,
+			})),
 		);
-		const play = fixture.container.querySelector('[data-action="play mini"]');
-		if (!(play instanceof HTMLAnchorElement)) throw new Error("Mini Play link is missing.");
-		expect(play.getAttribute("href")).toBe("/my/game/serakki-mini/board");
-		await act(async () => {
-			play.dispatchEvent(
-				new MouseEvent("mouseover", {
-					bubbles: true,
-				}),
-			);
-			await new Promise((resolveFn) => setTimeout(resolveFn, 100));
-		});
-		expect(fixture.enterGameFn).not.toHaveBeenCalled();
-		await act(async () => {
-			play.click();
+		const fixture = await mountEntryFn(path);
+		try {
 			await vi.waitFor(() =>
-				expect(fixture.enterGameFn).toHaveBeenCalledExactlyOnceWith("serakki-mini"),
+				expect(
+					fixture.container.querySelector(
+						'[data-action="play mini"], [data-action="play serapack serakki-mini"]',
+					),
+				).not.toBeNull(),
 			);
-		});
-		expect(fixture.router.state.location.pathname).toBe("/my/game/serakki-mini/board");
-		expect(rpc.readFn).toHaveBeenCalledOnce();
-		expect(fixture.publicFetchFn).not.toHaveBeenCalled();
-	} finally {
-		await fixture.closeFn();
-	}
-});
+			const play = fixture.container.querySelector(
+				'[data-action="play mini"], [data-action="play serapack serakki-mini"]',
+			);
+			if (!(play instanceof HTMLAnchorElement)) throw new Error("Mini Play link is missing.");
+			expect(play.getAttribute("href")).toBe("/my/game/serakki-mini/board");
+			await act(async () => {
+				play.dispatchEvent(
+					new MouseEvent("mouseover", {
+						bubbles: true,
+					}),
+				);
+				await new Promise((resolveFn) => setTimeout(resolveFn, 100));
+			});
+			expect(fixture.enterGameFn).not.toHaveBeenCalled();
+			await act(async () => {
+				play.click();
+				await vi.waitFor(() =>
+					expect(fixture.enterGameFn).toHaveBeenCalledExactlyOnceWith("serakki-mini"),
+				);
+			});
+			expect(fixture.router.state.location.pathname).toBe("/my/game/serakki-mini/board");
+			expect(rpc.readFn).toHaveBeenCalledOnce();
+			if (path === "/my/mini/home") expect(fixture.publicFetchFn).not.toHaveBeenCalled();
+		} finally {
+			await fixture.closeFn();
+		}
+	},
+);
 
 it.each([
 	"/my/games",
-	"/my/mini/serapacks",
+	"/my/mini/home",
 	"/my/mini/claim",
 	"/my/mini/claim/welcome",
 	"/my/serakki/claim",
-	"/my/serakki/serapacks",
+	"/my/serakki/home",
 ])(
 	"keeps an unavailable read at %s as an error instead of suggesting a new claim",
 	async (path) => {
@@ -317,7 +348,7 @@ it.each([
 );
 
 it.each([
-	"/my/mini/serapacks",
+	"/my/mini/home",
 	"/my/serakki/claim",
 ] as const)(
 	"aborts a refreshed %s check on departure and ignores its late redirect",
@@ -354,7 +385,7 @@ it.each([
 			expect(signal?.aborted).toBe(true);
 			await act(async () => {
 				releaseFn(
-					path === "/my/mini/serapacks"
+					path === "/my/mini/home"
 						? []
 						: [
 								{

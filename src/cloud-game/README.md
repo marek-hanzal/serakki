@@ -15,7 +15,7 @@ before destructive confirmation; admission and the live installed resource remai
 owned by their Effect lifecycle.
 
 [`useCloudGameNavigation`](ui/useCloudGameNavigation.ts) supplies typed return
-navigation to `/my/serapacks` directly to the cloud package view.
+navigation to `/my/mini/home` for the exact Mini package and `/my/serakki/home` for other packages directly to the cloud package view.
 [`useHostedGameController`](ui/useHostedGameController.ts) binds each keyed
 package view's waiter and continuation to its exact AbortSignal. Accepted reset,
 restore, recovery and release operations retain canonical Installed Game

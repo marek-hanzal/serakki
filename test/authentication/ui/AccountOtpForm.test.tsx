@@ -78,7 +78,7 @@ const mountFn = async () => {
 					intent="registration"
 					search={{
 						email: "player@example.test",
-						return: "/my/serapacks",
+						return: "/my/serakki/home",
 					}}
 				/>
 			</RouterContextProvider>,
@@ -177,7 +177,7 @@ it("spreads pasted digits from any box, preserves leading zeros and verifies the
 			intent: "registration",
 			email: "player@example.test",
 			otp: "012345",
-			return: "/my/serapacks",
+			return: "/my/serakki/home",
 		});
 		expect(rpc.navigateFn).not.toHaveBeenCalled();
 		expect(view.code.map((input) => input.value).join("")).toBe("012345");

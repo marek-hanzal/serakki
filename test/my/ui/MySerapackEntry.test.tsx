@@ -13,6 +13,14 @@ import { Effect, Result } from "effect";
 import { expect, it, vi } from "vitest";
 import { getRouter } from "~/router";
 import { MyCatalog } from "~/my/ui/MyCatalog";
+import { useMyCatalogController } from "~/my/ui/useMyCatalogController";
+
+function CatalogView({ catalog }: { readonly catalog: Catalog }) {
+	const controller = useMyCatalogController({
+		catalog,
+	});
+	return <MyCatalog controller={controller} />;
+}
 import type { MyCatalog as Catalog } from "~/my/service/MyCatalog";
 import { MyCatalogAtom } from "~/my/atom/MyCatalogAtom";
 
@@ -38,6 +46,7 @@ it.each([
 	async ({ runtime, channel, feature, desktop, packageId }) => {
 		const grants: string[] = [
 			desktop,
+			runtime === "mini" ? "serapack-mini" : `serapack-${packageId}`,
 		];
 		const readFn = vi.fn(
 			() =>
@@ -104,10 +113,11 @@ it.each([
 		router.routesById["/my"].update({
 			component: Outlet,
 		});
-		router.routesById["/my/serapacks"].update({
+		router.routesById["/my/serakki/home"].options.beforeLoad = undefined;
+		router.routesById["/my/serakki/home"].update({
 			component: () => (
 				<Suspense>
-					<MyCatalog catalog={catalog} />
+					<CatalogView catalog={catalog} />
 				</Suspense>
 			),
 		});
@@ -131,7 +141,7 @@ it.each([
 			context: router.options.context,
 			history: createMemoryHistory({
 				initialEntries: [
-					"/my/serapacks",
+					"/my/serakki/home",
 				],
 			}),
 		});

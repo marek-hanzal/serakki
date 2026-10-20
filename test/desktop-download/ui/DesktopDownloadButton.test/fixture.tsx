@@ -65,7 +65,7 @@ export const createFixtureFn = async () => {
 			}),
 			createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/my/serapacks",
+				path: "/my/serakki/home",
 			}),
 		]),
 		history: createMemoryHistory({

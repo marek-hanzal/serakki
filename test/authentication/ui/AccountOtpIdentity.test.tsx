@@ -88,7 +88,7 @@ it("preserves native credential drafts across return changes and replaces them f
 			intent: "login",
 			search: {
 				email: "original@example.test",
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 		expect(emailFn()).toBe(original);
@@ -106,14 +106,14 @@ it("preserves native credential drafts across return changes and replaces them f
 			intent: "login",
 			email: "draft@example.test",
 			otp: "102345",
-			return: "/my/serapacks",
+			return: "/my/serakki/home",
 		});
 		expect(element.textContent).toContain("invalid or expired");
 		await renderFn({
 			intent: "login",
 			search: {
 				email: "replacement@example.test",
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 		expect(emailFn()).not.toBe(original);
@@ -133,14 +133,14 @@ it("preserves native credential drafts across return changes and replaces them f
 			intent: "login",
 			email: "replacement@example.test",
 			otp: "222222",
-			return: "/my/serapacks",
+			return: "/my/serakki/home",
 		});
 		const previous = emailFn();
 		await renderFn({
 			intent: "registration",
 			search: {
 				email: "replacement@example.test",
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 		expect(emailFn()).not.toBe(previous);

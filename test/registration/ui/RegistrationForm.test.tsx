@@ -88,7 +88,7 @@ it("submits the edited handoff email only after explicit Terms agreement and pre
 		root.render(
 			<RegistrationForm
 				search={{
-					return: "/my/serapacks",
+					return: "/my/serakki/home",
 					email: "unknown@example.test",
 				}}
 			/>,
@@ -114,13 +114,13 @@ it("submits the edited handoff email only after explicit Terms agreement and pre
 	expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
 		email: "player@example.test",
 		terms: true,
-		return: "/my/serapacks",
+		return: "/my/serakki/home",
 	});
 	expect(rpc.navigateFn).toHaveBeenCalledWith({
 		to: "/register/check-email",
 		search: {
 			email: "player@example.test",
-			return: "/my/serapacks",
+			return: "/my/serakki/home",
 		},
 	});
 	const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -205,7 +205,7 @@ it("routes a completed account separately from unavailable delivery and keeps th
 				<RegistrationForm
 					key={status}
 					search={{
-						return: "/my/serapacks",
+						return: "/my/serakki/home",
 					}}
 				/>,
 			),
@@ -227,7 +227,7 @@ it("routes a completed account separately from unavailable delivery and keeps th
 		expect(rpc.navigateFn).toHaveBeenCalledWith({
 			to,
 			search: {
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 	}

@@ -81,7 +81,7 @@ const replaceOwnerFn = (boundary: (typeof ownerBoundaries)[number], replacement:
 		.with("source", () =>
 			act(() =>
 				fixture.router.navigate({
-					to: "/my/serapacks",
+					to: "/my/serakki/home",
 				}),
 			),
 		)
@@ -142,7 +142,7 @@ it.each(ownerBoundaries)(
 					boundary === "file"
 						? "serakki-macos-arm64.dmg"
 						: "serakki-mini-macos-arm64.dmg",
-				source: boundary === "source" ? "/my/serapacks" : "/my/downloads",
+				source: boundary === "source" ? "/my/serakki/home" : "/my/downloads",
 			});
 		}
 	},

@@ -238,7 +238,7 @@ it("hydrates neutral static login HTML without losing the catalog return or an e
 		routeTree,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/login?return=%2Fmy%2Fserapacks",
+				"/login?return=%2Fmy%2Fserakki%2Fhome",
 			],
 		}),
 	});
@@ -253,7 +253,7 @@ it("hydrates neutral static login HTML without losing the catalog return or an e
 		expect(input.disabled).toBe(false);
 		expect(submit.disabled).toBe(false);
 		const register = element.querySelector<HTMLAnchorElement>('a[href^="/register"]');
-		expect(new URL(register?.href ?? "").searchParams.get("return")).toBe("/my/serapacks");
+		expect(new URL(register?.href ?? "").searchParams.get("return")).toBe("/my/serakki/home");
 	} finally {
 		await act(() => hydrated?.unmount());
 		element.remove();

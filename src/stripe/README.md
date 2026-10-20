@@ -152,8 +152,10 @@ A second refresh waits before its own Stripe read; other Customers remain indepe
 There is no persisted state, history, timestamp, raw event archive or event-ID receipt table.
 
 Terraform declares native `stripe_entitlements_feature` resources and exact
-`stripe_product_feature` attachments. Mini grants `mini` and `desktop-mini`; Serakki
-grants `serakki`, `studio` and `desktop-serakki`. Desktop grants cover only their own
+`stripe_product_feature` attachments. Mini grants `mini`, `serapack-mini` and
+`desktop-mini`; Serakki grants `serakki`, `serapack-serakki`, `mini`, `serapack-mini`,
+`studio` and `desktop-serakki`. Full Serakki includes the Mini adventure without
+a separate claim. Desktop grants cover only their own
 edition. Assignment changes affect the next complete
 synchronization; deploying Features alone does not refresh existing accounts.
 

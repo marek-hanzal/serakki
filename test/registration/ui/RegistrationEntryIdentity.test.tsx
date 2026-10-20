@@ -96,7 +96,7 @@ it("retires replaced registration requests without letting old completion releas
 		const signal = rpc.requestFn.mock.calls[0]?.[0]?.signal;
 		await view.renderFn("/my/profile");
 		expect(signal.aborted).toBe(false);
-		await view.renderFn("/my/serapacks");
+		await view.renderFn("/my/serakki/home");
 		expect(signal.aborted).toBe(true);
 		expect(view.readFn().pending).toBe(false);
 		await view.submitFn();
@@ -121,7 +121,7 @@ it("retires replaced registration requests without letting old completion releas
 			to: "/register/check-email",
 			search: {
 				email: "player@example.test",
-				return: "/my/serapacks",
+				return: "/my/serakki/home",
 			},
 		});
 		await view.submitFn();
@@ -154,7 +154,7 @@ it("rejects unstarted callbacks from an old return target or unmounted form befo
 	const view = await mountFn();
 	try {
 		const oldReturn = view.readFn().submitFn;
-		await view.renderFn("/my/serapacks");
+		await view.renderFn("/my/serakki/home");
 		await view.submitFn(oldReturn);
 		expect(rpc.requestFn).not.toHaveBeenCalled();
 		const terms = view.element.querySelector<HTMLInputElement>('input[name="terms"]');
@@ -163,7 +163,7 @@ it("rejects unstarted callbacks from an old return target or unmounted form befo
 		await view.submitFn(oldReturn);
 		expect(rpc.navigateFn).not.toHaveBeenCalled();
 		const detached = view.readFn().submitFn;
-		await view.renderFn("/my/serapacks", true);
+		await view.renderFn("/my/serakki/home", true);
 		await view.submitFn(detached);
 		expect(rpc.requestFn).not.toHaveBeenCalled();
 		expect(rpc.navigateFn).not.toHaveBeenCalled();
@@ -171,7 +171,7 @@ it("rejects unstarted callbacks from an old return target or unmounted form befo
 		expect(rpc.requestFn.mock.calls[0]?.[0]?.data).toEqual({
 			email: "player@example.test",
 			terms: true,
-			return: "/my/serapacks",
+			return: "/my/serakki/home",
 		});
 	} finally {
 		await view.closeFn();

@@ -24,7 +24,7 @@ export const Route = createFileRoute("/my/serakki/claim")({
 			);
 			if (grants.some(({ feature }) => feature === "serakki"))
 				throw redirect({
-					to: "/my/serakki/serapacks",
+					to: "/my/serakki/home",
 					replace: true,
 				});
 		})(),

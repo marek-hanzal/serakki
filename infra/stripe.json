@@ -54,6 +54,8 @@
 			"features": [
 				"serakki",
 				"serapack-serakki",
+				"mini",
+				"serapack-mini",
 				"studio",
 				"desktop-serakki"
 			]

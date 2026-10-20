@@ -83,7 +83,7 @@ it("keeps one native pending admission and retries failed reconciliation without
 	);
 	await act(() => fixture.readOutputFn().retryFn());
 	expect(fixture.readOutputFn().refreshFailed).toBe(true);
-	expect(fixture.readOutputFn().games[0]?.entitlement?.product).toBe("account-A");
+	expect(fixture.readOutputFn().entitlements[0]?.product).toBe("account-A");
 	await act(() => fixture.readOutputFn().retryFn());
 	expect(account.refreshFn).toHaveBeenCalledTimes(3);
 	expect(fixture.readOutputFn().refreshFailed).toBe(false);
@@ -127,7 +127,7 @@ it.each([
 			expect(first.refreshFn).toHaveBeenCalledOnce();
 			expect(second.refreshFn).not.toHaveBeenCalled();
 			if (boundary !== "disposed")
-				expect(fixture.readOutputFn().games[0]?.entitlement?.product).toBe("account-B");
+				expect(fixture.readOutputFn().entitlements[0]?.product).toBe("account-B");
 		} finally {
 			cleanup.released.resolve();
 		}

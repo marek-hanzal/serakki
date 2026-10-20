@@ -5,7 +5,6 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 		{
 			id: "windows",
 			name: "Windows",
-			glyph: "⊞",
 			file: `${prefix}-windows-x64.exe`,
 			format: "EXE installer",
 			alternativeFile: `${prefix}-windows-x64.zip`,
@@ -14,7 +13,6 @@ export const readDesktopDownloadPlatformsFn = (edition: "mini" | "serakki") => {
 		{
 			id: "mac",
 			name: "Mac",
-			glyph: "⌘",
 			file: `${prefix}-macos-arm64.dmg`,
 			format: "DMG · Apple Silicon",
 			alternativeFile: `${prefix}-macos-arm64.zip`,

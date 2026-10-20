@@ -25,7 +25,7 @@ Missing or malformed content retains the owner's shared default-snapshot policy.
 
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
-`/my/profile`, `/my/games`, `/my/serapacks`, `/my/downloads` and `/my/studio/home`; its account
+`/my/profile`, `/my/games` and `/my/studio/home`; its account
 rail owns sign-out. `/my/` and the dashboard index redirect to the canonical profile.
 `/my/studio` redirects to its Home index. That selection page reuses the Hub
 frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
@@ -48,9 +48,9 @@ and owns its standalone canvas without the dashboard rail or section header.
 Its loader borrows the existing thirty-second account projection through
 `MyCatalog.readEntitlementsFx`, without acquiring product or pack catalogs.
 The same snapshot projects runtime `serakki` directly to its collection, so the
-development offer never hides an existing owner's entry. Feature `mini` presents My Games linking to the handwritten `/my/mini/serapacks`;
+development offer never hides an existing owner's entry. Feature `mini` presents My Games linking to the handwritten `/my/mini/home`;
 its absence presents Make it yours linking to `/my/mini/claim`. Neither link preloads.
-Serapacks entry checks the same projection, so immediate navigation reuses one
+Mini Home checks the same projection, so immediate navigation reuses one
 read; expired ownership refreshes through the existing bounded HTTP reader.
 Missing runtime access redirects to Claim. Failed reads remain route errors,
 never missing-access evidence, and route or document retirement cancels the waiter.
@@ -82,21 +82,21 @@ visit still owns the Router location. An accepted departure revokes that navigat
 even while the retained Checkout finishes confirmation and reconciliation. Missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
 the same account projection and redirects missing access to Claim. It displays
-[`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to the Mini collection.
-[`MyMiniSerapacks`](ui/MyMiniSerapacks.tsx) links its whole Mini card to the exact
+[`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to Mini Home.
+[`MyMiniHome`](ui/MyMiniHome.tsx) links its whole Mini card to the exact
 `serakki-mini` Game without preloading it. Its Serakki invitation projects the same
 entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
 collection, and its absence links to the Serakki offer. No second ownership read
 or public catalog acquisition is added. The community card reuses the public site's
 Discord invitation. Mini desktop downloads reuse the shared
-platform matrix, artwork-card presentation and account-bound issuance; no catalog read is needed.
-The existing `/my/serapacks` selection remains live.
+platform matrix, artwork-card presentation and account-bound issuance; the same
+admitted snapshot's `desktop-mini` grant selects their visibility. A full Serakki
+Product alone includes Mini play, not Mini installers. No catalog read is needed.
 
-Handwritten `/my/serakki/claim` and `/my/serakki/serapacks` borrow the same account
+Handwritten `/my/serakki/claim` and `/my/serakki/home` borrow the same account
 projection. The offer redirects an existing runtime owner to the collection;
 the collection redirects missing runtime access to the offer. Failures stay route
-errors, and the exact navigation signal cancels its waiter. Neither route loads
-public catalogs or preferences. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a visual
+errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a visual
 offer draft; its purchase controls are not connected to Checkout. Both purchase
 actions show the same compiled EUR offer, selected named discount and regular price
 through Stripe's shared `readConfiguredOfferFn`; the component imports no infrastructure
@@ -107,8 +107,14 @@ development stays Coming soon even before prices exist, through the same owner's
 `readConfiguredProductStageFn`. No catalog request or new cache is involved. It presents the
 base economy game, base Serapack, Studio and desktop access separately from possible
 future free additions, separately purchased DLC and creator-dependent community
-content. [`MySerakkiSerapacks`](ui/MySerakkiSerapacks.tsx) is a collection sketch with
-the exact base Game entry and a link to the existing catalog. The Serakki Discover
+content. [`MySerakkiHome`](ui/MySerakkiHome.tsx) integrates the official collection:
+all published Public and Premium packs remain visible in three columns, with the
+base Serakki Game first and Mini second. Names and covers come only from CDN
+pack metadata. Read-only cards retain missing-access games without a Play link;
+exact runtime plus content Features admit playable cards independently of the
+source Product. Serakki's Product includes Mini runtime and content access.
+The same mounted snapshot selects `desktop-serakki` for desktop downloads;
+runtime or content ownership alone never exposes them. The Serakki Discover
 link on My Games enters the offer without preloading; that route redirects current
 runtime owners to their collection.
 
@@ -121,21 +127,17 @@ or interrupted reads are not retained. Scope retirement interrupts producers and
 invalidates cached values; the cache never enters SSR or serialized route data.
 
 [`useMyCatalogController`](ui/useMyCatalogController.ts) uses a shared native
-Effect Atom keyed by that exact capability. Atom/AsyncResult and Suspense own async
-presentation; the controller selects the visible channel and joins offers to
-published packs. The default My tab starts from the current exact-Product entitlements
-across all channels, with one card per Product even when several Features are granted.
-A withdrawn or unavailable offer keeps its owned card under the granted Product code;
-missing catalog metadata never removes ownership or invents a pack identity.
-Pack metadata retains the Product's channel and exact source provenance.
-Premium, Free and Community remain discovery tabs. Play links use the selected
-published pack's exact identity and the already accepted entitlement snapshot;
-hover never preloads Game or its private data. Owned official packs expose Play
-when their runtime is granted; community entries require the full runtime. Game
-acquisition retains its own admission. Missing metadata or unavailable ownership never
-selects a substitute. Game exit returns to `/my/serapacks`.
-Tab changes project the same snapshot without fetching again. The old catalog URL redirects to `/my/serapacks`
-while retaining Checkout search for the canonical route's loader. Refresh first reconciles current entitlements through the shared Stripe synchronizer,
+Effect Atom keyed by that exact capability. Atom/AsyncResult and Suspense own
+async presentation. Published Public and Premium packs supply discovery without
+joining Stripe offers or using Product ownership to hide content. Community
+publication remains available to its existing owners, outside this collection.
+Every card retains its exact source and project identity. Mini requires `mini`
+plus `serapack-mini`; other official packs require `serakki` plus their exact
+`serapack-<projectId>` grant. Missing grants or unavailable ownership leave cards
+read-only. Whole-card links do not preload Game, whose acquisition independently
+checks current SQL. The former standalone catalog routes and portal are removed.
+Game exit selects Mini Home for the Mini package and Serakki Home otherwise.
+Refresh first reconciles current entitlements through the shared Stripe synchronizer,
 then accepts its returned SQL projection into the same thirty-second ownership cache and refreshes the mounted CDN reads without a second entitlement request.
 A synchronization failure remains visible and preserves the previous SQL snapshot.
 A subsequent SQL read failure accepts no browser value and does not roll back the completed synchronization. Last-waiter cancellation interrupts
@@ -144,9 +146,7 @@ the shared Effect read. There is no generic query client or query-options layer.
 Terraform publishes applied Stripe offers to CDN `catalog/stripe.json`; the
 manual game-catalog refresh publishes `catalog/games.json` at each source root.
 These static projections supply products, versions and covers using exact pack
-identity and channel. Personal ownership reads the current account-scoped SQL entitlement snapshot through the API. Products remain visible without
-published content; storage alone never creates a public or premium offer.
-Community discovery preserves exact source provenance. Expected provider/source
+identity and channel. Personal ownership reads the current account-scoped SQL entitlement snapshot through the API. Pack discovery neither creates an offer nor starts Checkout. Expected provider/source
 failures remain independent, retain other available data, and never become empty
 ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices.
 The applied Product stage gates new actions: development disables Checkout and
@@ -166,11 +166,11 @@ SDK results cannot mount or refresh a successor. A failed post-confirmation refr
 retries only reconciliation, preserving payment settlement.
 Refresh callbacks belong to the exact command Atom and registry and retire before
 touching a replaced or disposed owner.
-Completed Checkout returns reconcile and accept the returned SQL projection to cover webhook latency.
+[`reconcileMyCheckoutReturnFx`](fx/reconcileMyCheckoutReturnFx.ts) reconciles completed Checkout returns before either Home’s runtime guard and accepts the returned SQL projection to cover webhook latency. Mini Checkout returns to Mini Home; other offers return to Serakki Home.
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 
-[`MyDownloads`](ui/MyDownloads.tsx) at `/my/downloads` presents both desktop editions and reuses Checkout for missing grants. The shared DesktopDownloadButton binds the document account and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server appends the canonical unsigned CDN URL, admitted user, reported source pathname and DB time to `user_download` before returning a destination. Failed audit writes prevent issuance. This records requests, not completed transfers. No signed destination is retained by the UI or its catalog cache. Desktop downloads remain behind My admission; the public landing offers registration.
+[`DesktopDownloads`](../desktop-download/ui/DesktopDownloads.tsx) shares the platform cards and alternative files between the Mini and Serakki collection pages. Missing desktop access starts no purchase. The former standalone Downloads page is removed. The shared DesktopDownloadButton binds the document account and enters `POST /api/my/download`; that server route reads current SQL after live-session, ban and budget admission. Only `desktop-mini` or `desktop-serakki` admits its respective edition. Mini uses public CDN bytes; Serakki receives an exact-file one-hour signature. The server appends the canonical unsigned CDN URL, admitted user, reported source pathname and DB time to `user_download` before returning a destination. Failed audit writes prevent issuance. This records requests, not completed transfers. No signed destination is retained by the UI or its catalog cache. Desktop downloads remain behind My admission; the public landing offers registration.
 
 Public `/login` and `/register` belong to authentication and registration owners.
 They acquire no Game or Editor host and share only the immutable Serakki brand

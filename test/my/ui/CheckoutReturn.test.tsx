@@ -30,8 +30,8 @@ vi.mock("~/site-home/ui/Home", () => ({
 }));
 
 it.each([
-	"/my/serapacks",
-	"/my/dashboard/catalog",
+	"/my/serakki/home",
+	"/my/mini/home",
 ])(
 	"accepts reconciled Checkout entitlements without another GET and preserves cancellation through %s",
 	async (path) => {
@@ -78,18 +78,31 @@ it.each([
 						],
 					}),
 				});
-				rpc.entitlementsFn.mockResolvedValue([]);
+				rpc.entitlementsFn.mockResolvedValue([
+					{
+						product: "runtime-product",
+						code: "serakki",
+						feature: "serakki",
+					},
+					{
+						product: "runtime-product",
+						code: "serakki",
+						feature: "mini",
+					},
+				]);
 				rpc.syncFn.mockReset();
-				const expected: EntitlementSchema.Type[] =
-					checkout === "complete"
-						? [
-								{
-									product: "prod_mini",
-									code: "serakki-mini",
-									feature: "mini",
-								},
-							]
-						: [];
+				const expected: EntitlementSchema.Type[] = [
+					{
+						product: "runtime-product",
+						code: "serakki",
+						feature: "serakki",
+					},
+					{
+						product: "runtime-product",
+						code: "serakki",
+						feature: "mini",
+					},
+				];
 				let releaseFn = () => {};
 				let startedFn = () => {};
 				const started = new Promise<void>((resolveFn) => {
@@ -112,7 +125,7 @@ it.each([
 					releaseFn();
 				}
 				await loading;
-				expect(router.state.location.pathname).toBe("/my/serapacks");
+				expect(router.state.location.pathname).toBe(path);
 				expect(router.state.matches.at(-1)?.search).toMatchObject({
 					checkout,
 				});

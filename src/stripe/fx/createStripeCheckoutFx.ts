@@ -87,7 +87,8 @@ export const createStripeCheckoutFx = Effect.fn("createStripeCheckoutFx")(functi
 			});
 			if (product.discount) fields.set("discounts[0][coupon]", product.discount.id);
 			if (amount === 0) {
-				fields.set("return_url", `${origin}/my/serapacks?checkout=complete`);
+				const home = product.license === "serakki-mini" ? "mini" : "serakki";
+				fields.set("return_url", `${origin}/my/${home}/home?checkout=complete`);
 				fields.set("automatic_tax[enabled]", "false");
 				fields.set("invoice_creation[enabled]", "false");
 			} else {

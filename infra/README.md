@@ -457,8 +457,9 @@ Price/Coupon only from applied server offers. No SQL product
 catalogue is stored.
 
 `stripe_entitlements_feature.access` declares native Feature lookup keys and
-`stripe_product_feature.access` attaches them to applied Products. Mini has `mini`
-and `desktop-mini`; Serakki has `serakki`, `studio` and `desktop-serakki`. Each
+`stripe_product_feature.access` attaches them to applied Products. Mini has `mini`,
+`serapack-mini` and `desktop-mini`; Serakki has `serakki`, `serapack-serakki`,
+`mini`, `serapack-mini`, `studio` and `desktop-serakki`, including Mini play. Each
 desktop grant covers only its own edition. Attachments settle before
 Function deployment. Native Active Entitlements require subscriptions and are not
 used: one-time purchase evidence and Product Features determine our local rows.

@@ -26,8 +26,8 @@ export function MyMiniWelcome() {
 					</p>
 					<PrimaryButtonLink
 						className="mt-8 h-16 w-72 justify-between rounded-raised-action px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed"
-						data-action="open mini serapacks"
-						to="/my/mini/serapacks"
+						data-action="open mini home"
+						to="/my/mini/home"
 						preload={false}
 					>
 						Open My Games <ArrowRight className="size-6 shrink-0" />

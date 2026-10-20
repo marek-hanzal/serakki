@@ -64,8 +64,8 @@ export function MyProfile({
 						>
 							<Link
 								className={gameRowClassName}
-								data-action={hasMini ? "open mini serapacks" : "get mini"}
-								to={hasMini ? "/my/mini/serapacks" : "/my/mini/claim"}
+								data-action={hasMini ? "open mini home" : "get mini"}
+								to={hasMini ? "/my/mini/home" : "/my/mini/claim"}
 								preload={false}
 							>
 								<div>
@@ -88,10 +88,8 @@ export function MyProfile({
 							</Link>
 							<Link
 								className={gameRowClassName}
-								data-action={
-									hasSerakki ? "open serakki serapacks" : "discover serakki"
-								}
-								to={hasSerakki ? "/my/serakki/serapacks" : "/my/serakki/claim"}
+								data-action={hasSerakki ? "open serakki home" : "discover serakki"}
+								to={hasSerakki ? "/my/serakki/home" : "/my/serakki/claim"}
 								preload={false}
 							>
 								<div>

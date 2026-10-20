@@ -5,7 +5,10 @@ import {
 	type RootRouteOptions,
 } from "@tanstack/react-router";
 import { Context, Effect, Exit, Layer, ManagedRuntime, Scope } from "effect";
-import { act } from "react";
+import { act, Suspense } from "react";
+import { RegistryContext } from "@effect/atom-react";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
+import { MySerakkiHome } from "~/my/ui/MySerakkiHome";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
@@ -30,19 +33,40 @@ export async function mountEntryFn(path = "/my/games") {
 		isRevokedFn: () => false,
 		signOutFx: Effect.sync(signOutFn),
 	};
-	const publicFetchFn = vi.fn<typeof fetch>(async () => {
-		throw new Error("Mini entry must not read public catalogs.");
+	const publicFetchFn = vi.fn<typeof fetch>(async (input) => {
+		if (String(input).endsWith("/catalog/stripe.json")) return Response.json([]);
+		const url = new URL("../../", String(input)).href;
+		const mini = url === "https://public.example.test/";
+		const projectId = mini ? "serakki-mini" : "serakki";
+		return Response.json({
+			url,
+			channel: mini ? "public" : "premium",
+			games: [
+				{
+					projectId,
+					title: mini ? "Mini from CDN" : "Serakki from CDN",
+					runtime: mini ? "mini" : "game",
+					version: "1.0",
+					hash: "a".repeat(64),
+					packUrl: `${url}${projectId}/pack.json`,
+				},
+			],
+		});
 	});
 	const catalog = Effect.runSync(
 		createMyCatalogFx({
 			catalogUrls: [
-				"https://packs.example.test/",
+				"https://premium.example.test/",
+				"https://public.example.test/",
 			],
 			fetchFn: auth.fetchFn,
 			publicFetchFn,
 		}).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
-	const context = Context.make(MyCatalog, catalog);
+	const registry = AtomRegistry.make();
+	const context = Context.make(MyCatalog, catalog).pipe(
+		Context.add(AtomRegistry.AtomRegistry, registry),
+	);
 	const runtime = ManagedRuntime.make(
 		Layer.succeedContext(Context.makeUnsafe<unknown>(context.mapUnsafe)),
 	);
@@ -53,7 +77,11 @@ export async function mountEntryFn(path = "/my/games") {
 		}),
 	);
 	const rootOptions = {
-		component: Outlet,
+		component: () => (
+			<RegistryContext value={registry}>
+				<Outlet />
+			</RegistryContext>
+		),
 		shellComponent: ({ children }) => children,
 	} satisfies RootRouteOptions;
 	router.routeTree.update(rootOptions);
@@ -95,6 +123,13 @@ export async function mountEntryFn(path = "/my/games") {
 			);
 		},
 	});
+	router.routesById["/my/serakki/home"].update({
+		component: () => (
+			<Suspense>
+				<MySerakkiHome catalog={catalog} />
+			</Suspense>
+		),
+	});
 	router.update({
 		context: {
 			...router.options.context,
@@ -129,6 +164,7 @@ export async function mountEntryFn(path = "/my/games") {
 			await act(async () => root.unmount());
 			container.remove();
 			await Effect.runPromise(Scope.close(scope, Exit.void));
+			registry.dispose();
 			await runtime.dispose();
 		},
 	};

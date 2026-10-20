@@ -15,7 +15,7 @@ vi.mock("~/site-playground/config/websitePlayground", () => ({
 
 const paths = [
 	"/my/mini/claim/welcome",
-	"/my/mini/serapacks",
+	"/my/mini/home",
 ] as const;
 const grants: readonly EntitlementSchema.Type[] = [
 	{

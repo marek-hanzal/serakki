@@ -212,10 +212,10 @@ run "native_feature_assignments" {
   assert {
     condition = length(stripe_entitlements_feature.access) == 7 && toset(keys(stripe_product_feature.access)) == toset([
       "serakki-mini/mini", "serakki-mini/desktop-mini", "serakki-mini/serapack-mini",
-      "serakki/serakki", "serakki/serapack-serakki", "serakki/studio", "serakki/desktop-serakki"
+      "serakki/serakki", "serakki/serapack-serakki", "serakki/mini", "serakki/serapack-mini", "serakki/studio", "serakki/desktop-serakki"
       ]) && alltrue([
       for key, assignment in stripe_product_feature.access : assignment.product == stripe_product.license[local.stripe_product_features[key].code].id && assignment.entitlement_feature == stripe_entitlements_feature.access[local.stripe_product_features[key].feature].id
     ])
-    error_message = "Each edition must receive only its own desktop Feature with exact native Product assignments."
+    error_message = "Full Serakki must include Mini runtime and content; each edition must retain only its own desktop Feature with exact native Product assignments."
   }
 }

@@ -21,6 +21,7 @@ Hosted Game admits Mini only from its exact configured public origin and `serakk
 Owning Serakki provides:
 
 - The full base Serakki game content.
+- The complete Serakki Mini adventure.
 - **Studio**, the game's authoring tools.
 - The ability to acquire free DLC released for Serakki.
 - The ability to purchase paid DLC released for Serakki.
@@ -33,8 +34,9 @@ content; paid DLC is purchased separately from Serakki.
 
 Native Stripe Product Features express the included capabilities. Mini provides
 `mini`, `serapack-mini` and `desktop-mini`; Serakki provides `serakki`,
-`serapack-serakki`, `studio` and `desktop-serakki`. Runtime Features (`mini`,
-`serakki`) authorize their application, content Features authorize their exact
+`serapack-serakki`, `mini`, `serapack-mini`, `studio` and `desktop-serakki`.
+Serakki's Mini Features include its adventure without a separate Mini claim.
+Runtime Features (`mini`, `serakki`) authorize their application, content Features authorize their exact
 official serapack, and `studio` authorizes authoring. Hosted official content
 requires both its runtime and content Features; community content requires the
 full runtime. Other official packs use `serapack-<projectId>`; Mini maps its

@@ -17,7 +17,7 @@ export const HostedGameApp = () => {
 	const { packageId } = useParams({
 		from: "/my/game/$packageId",
 	});
-	const navigation = useCloudGameNavigation();
+	const navigation = useCloudGameNavigation(packageId);
 	const entry = useSearch({
 		from: "/my/game/$packageId",
 	});

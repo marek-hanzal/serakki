@@ -326,7 +326,7 @@ it.effect(
 					).toBe(false);
 					expect(fields.get("automatic_tax[enabled]")).toBe("false");
 					expect(fields.get("return_url")).toBe(
-						"https://app.example.test/my/serapacks?checkout=complete",
+						"https://app.example.test/my/serakki/home?checkout=complete",
 					);
 				} else {
 					expect(fields.has("branding_settings[background_color]")).toBe(true);
