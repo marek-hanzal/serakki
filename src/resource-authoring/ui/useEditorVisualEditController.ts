@@ -23,6 +23,7 @@ import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
+import { useEditorResourceEditFocus } from "~/resource-authoring/ui/useEditorResourceEditFocus";
 
 interface VisualDraft {
 	readonly identity: string;
@@ -127,6 +128,7 @@ export const useEditorVisualEditController = ({
 
 	const project = useEditorProject();
 	const formRef = useRef<HTMLDivElement>(null);
+	useEditorResourceEditFocus(formRef);
 	const admission = RendererRuntime.runSync(ProjectWriteAdmission);
 	const resource = project.resources.find(
 		(entry) => entry.uid === resourceUid && entry.type === type,
@@ -185,8 +187,7 @@ export const useEditorVisualEditController = ({
 		readonly identity: string;
 		readonly message: string;
 	}>();
-	const titleError =
-		titleValidation?.identity === identity ? titleValidation.message : undefined;
+	const titleError = titleValidation?.identity === identity ? titleValidation.message : undefined;
 	const setTitleFn = useCallback(
 		(value: string) => {
 			if (!canActFn() || pendingSaveRef.current !== undefined || result.waiting) return;

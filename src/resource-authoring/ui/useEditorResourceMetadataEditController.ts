@@ -4,7 +4,7 @@ import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectRe
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { useRouter } from "@tanstack/react-router";
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type RefObject } from "react";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -15,6 +15,7 @@ import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { useEditorResourceEditFocus } from "~/resource-authoring/ui/useEditorResourceEditFocus";
 
 interface TitleDraft {
 	readonly source: ProjectResourceSchema.Type;
@@ -38,6 +39,7 @@ export namespace useEditorResourceMetadataEditController {
 		readonly type: "music" | "sfx";
 	}
 	export interface Output {
+		readonly formRef: RefObject<HTMLElement | null>;
 		readonly confirmation?: useEditorDraftSession.Confirmation;
 		readonly title: string;
 		readonly setTitleFn: (title: string) => void;
@@ -61,6 +63,8 @@ export const useEditorResourceMetadataEditController = ({
 	const studioEntry = useStudioEntry();
 
 	const project = useEditorProject();
+	const formRef = useRef<HTMLElement>(null);
+	useEditorResourceEditFocus(formRef);
 	const router = useRouter();
 	const { canActFn, navigateFn } = useEditorFormNavigation({
 		projectId: project.projectId,
@@ -287,6 +291,7 @@ export const useEditorResourceMetadataEditController = ({
 		saveFn: persistFn,
 	});
 	return {
+		formRef,
 		confirmation: session.confirmation,
 		title,
 		setTitleFn,

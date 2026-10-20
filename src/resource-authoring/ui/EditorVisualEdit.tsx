@@ -127,7 +127,7 @@ export const EditorVisualEdit = ({
 			>
 				{controller.missing ? <EditorDraftUnavailableNotice /> : null}
 				<EditorTextControl
-					autoFocus
+					name="title"
 					error={controller.titleError}
 					label={translator.textFn("Title")}
 					onChangeFn={controller.setTitleFn}

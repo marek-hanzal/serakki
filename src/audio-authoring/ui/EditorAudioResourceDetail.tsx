@@ -200,10 +200,11 @@ const EditorAudioResourceEdit = ({
 			<section
 				data-ui="EditorAudioResourceEdit"
 				className="grid w-full max-w-3xl gap-6"
+				ref={controller.formRef}
 			>
 				{controller.missing ? <EditorDraftUnavailableNotice /> : null}
 				<EditorTextControl
-					autoFocus
+					name="title"
 					label={translator.textFn("Name")}
 					value={controller.title}
 					onChangeFn={controller.setTitleFn}
