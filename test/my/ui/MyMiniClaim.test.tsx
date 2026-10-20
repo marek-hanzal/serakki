@@ -4,6 +4,31 @@ import { expect, it, vi } from "vitest";
 import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import { mountFn, rpc, sdk } from "./Checkout.test/fixture";
 
+it("keeps a confirmed claim refresh-only when the callback rerenders, settling its admitted continuation", async () => {
+	rpc.refreshFn.mockRejectedValueOnce(new Error("Reconciliation unavailable")).mockResolvedValue([
+		{
+			product: "mini-product",
+			code: "serakki-mini",
+			feature: "mini",
+		},
+	]);
+	const view = await mountFn("mini-claim");
+	await act(async () => view.buttonFn("claim mini").click());
+	await vi.waitFor(() =>
+		expect(view.buttonFn("refresh purchased access").isConnected).toBe(true),
+	);
+	const successorFn = vi.fn();
+	await view.updateClaimedFn(successorFn);
+	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
+	expect(sdk.confirmFn).toHaveBeenCalledOnce();
+	expect(successorFn).not.toHaveBeenCalled();
+	await act(async () => view.buttonFn("refresh purchased access").click());
+	await vi.waitFor(() => expect(view.claimedFn).toHaveBeenCalledOnce());
+	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
+	expect(sdk.confirmFn).toHaveBeenCalledOnce();
+	expect(successorFn).not.toHaveBeenCalled();
+});
+
 it("does not offer a new claim retry when the server rejects a stale released offer", async () => {
 	rpc.checkoutFn.mockRejectedValue(
 		new Response("Coming soon", {

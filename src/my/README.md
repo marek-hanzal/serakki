@@ -57,7 +57,11 @@ SignOutButton retains its existing admission, cancellation and retry owner.
 [`MyMiniClaim`](ui/MyMiniClaim.tsx) presents an invitation and illustrated story.
 Its route reads the existing account projection and redirects a current Mini owner
 to `/my/mini/claim/welcome`. No public catalogs or preferences are acquired.
-Claim Mini and Claim your adventure mount inline
+[`useMyMiniClaimController`](ui/useMyMiniClaimController.ts) owns one exact catalog's
+accepted intent and attempt-bound retry. The admitted attempt retains its completion
+continuation, so callback-only rerenders preserve confirmation and refresh-only retry.
+Catalog replacement or unmount retires that acceptance; old callbacks cannot start,
+retry or complete its successor. Claim Mini and Claim your adventure mount inline
 [`MyMiniClaimProgress`](ui/MyMiniClaimProgress.tsx) for `serakki-mini` in EUR;
 server admission enforces Mini's zero price and product stage. The compiled stage
 disables new claim actions during development without retiring accepted progress. Space is reserved at both entry

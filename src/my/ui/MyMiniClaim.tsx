@@ -1,68 +1,27 @@
 import { ArrowDown, ArrowRight, MousePointer2, Sparkle, Sparkles } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import { Effect } from "effect";
-import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import { PrimaryButton } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import type { MyCatalog } from "../service/MyCatalog";
 import { MyMiniClaimProgress } from "./MyMiniClaimProgress";
 import { MyGameLayout } from "./MyGameLayout";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
-import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
+import { useMyMiniClaimController } from "./useMyMiniClaimController";
 
 const claimActionClassName =
 	"h-16 justify-between rounded-raised-action bg-accent px-6 text-xl font-extrabold shadow-raised-action transition-[background,transform,box-shadow] duration-180 active:translate-y-1 active:shadow-raised-action-pressed";
 
 /** The invitation stays static; an explicit acceptance mounts the existing zero-price Checkout owner. */
-export function MyMiniClaim({
-	catalog,
-	onClaimedFn,
-}: {
-	readonly catalog: MyCatalog;
-	readonly onClaimedFn: () => void;
-}) {
-	const storyRef = useRef<HTMLElement>(null);
-	const offer = readConfiguredOfferFn("serakki-mini");
-	const stage = readConfiguredProductStageFn("serakki-mini");
-	const available = offer !== undefined && canCheckoutFn(offer.stage);
-	const unavailableLabel =
-		stage === "development" ? readProductStageLabelFn(stage) : "Currently unavailable";
-	const [claim, setClaimFn] = useState<{
-		readonly origin: "hero" | "footer";
-		readonly attempt: number;
-	}>();
-	const retryClaimFn = () =>
-		setClaimFn((current) =>
-			current === undefined
-				? undefined
-				: {
-						...current,
-						attempt: current.attempt + 1,
-					},
-		);
-	const completeClaimFx = useMemo(
-		() =>
-			catalog.readEntitlementsFx.pipe(
-				Effect.flatMap((grants) =>
-					grants.some(({ feature }) => feature === "mini")
-						? Effect.sync(onClaimedFn)
-						: Effect.fail(
-								new EntitlementError({
-									reason: "unavailable",
-								}),
-							),
-				),
-			),
-		[
-			catalog,
-			onClaimedFn,
-		],
-	);
+export function MyMiniClaim(props: useMyMiniClaimController.Props) {
+	const { catalog } = props;
+	const {
+		storyRef,
+		available,
+		unavailableLabel,
+		claim,
+		retryClaimFn,
+		completeClaimFx,
+		claimFn,
+		scrollToStoryFn,
+	} = useMyMiniClaimController(props);
 	return (
 		<MyGameLayout
 			edition="mini"
@@ -88,12 +47,7 @@ export function MyMiniClaim({
 								className={`mt-8 w-66 ${claimActionClassName}`}
 								data-action="claim mini"
 								disabled={!available || claim !== undefined}
-								onClick={() =>
-									setClaimFn({
-										origin: "hero",
-										attempt: 0,
-									})
-								}
+								onClick={() => claimFn("hero")}
 							>
 								{available ? "Claim Mini" : unavailableLabel}{" "}
 								<ArrowRight className="size-6 shrink-0" />
@@ -127,12 +81,7 @@ export function MyMiniClaim({
 						<LinkButton
 							className="inline-flex flex-col items-center gap-3 text-sm text-muted hover:text-accent"
 							data-action="discover mini adventure"
-							onClick={() =>
-								storyRef.current?.scrollIntoView({
-									behavior: "smooth",
-									block: "start",
-								})
-							}
+							onClick={scrollToStoryFn}
 						>
 							Step inside <ArrowDown className="size-5" />
 						</LinkButton>
@@ -249,12 +198,7 @@ export function MyMiniClaim({
 							className={`mt-8 w-84 ${claimActionClassName}`}
 							data-action="accept mini adventure"
 							disabled={!available || claim !== undefined}
-							onClick={() =>
-								setClaimFn({
-									origin: "footer",
-									attempt: 0,
-								})
-							}
+							onClick={() => claimFn("footer")}
 						>
 							{available ? "Claim your adventure" : unavailableLabel}{" "}
 							<ArrowRight className="size-6 shrink-0" />

@@ -13,6 +13,8 @@ import type { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
 import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import { publicKey } from "../../../stripe/http/MiniCheckout.test/fixture";
 
+Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+
 const sdkState = vi.hoisted(() => ({
 	loadStripeFn: vi.fn(),
 	loadActionsFn: vi.fn(),
@@ -122,13 +124,16 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 		mounted = false;
 		await act(() => root.unmount());
 	};
-	const renderFn = (product: ProductSchema.Type | "mini-claim") =>
+	const renderFn = (
+		product: ProductSchema.Type | "mini-claim",
+		onClaimedFn: () => void = claimedFn,
+	) =>
 		root.render(
 			<RegistryContext value={registry}>
 				{product === "mini-claim" ? (
 					<MyMiniClaim
 						catalog={catalog}
-						onClaimedFn={claimedFn}
+						onClaimedFn={onClaimedFn}
 					/>
 				) : (
 					<Checkout
@@ -151,6 +156,8 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 		claimedFn,
 		unmountFn,
 		updateProductFn: (product: ProductSchema.Type) => act(() => renderFn(product)),
+		updateClaimedFn: (onClaimedFn: () => void) =>
+			act(() => renderFn("mini-claim", onClaimedFn)),
 		buttonFn: (action: string) => {
 			const button = element.querySelector(`[data-action="${action}"]`);
 			if (!(button instanceof HTMLButtonElement))
