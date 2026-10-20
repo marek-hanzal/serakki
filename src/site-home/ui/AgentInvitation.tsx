@@ -5,15 +5,22 @@ import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlaygr
 export function AgentInvitation() {
 	return (
 		<section
-			className="home-agents relative isolate z-[1] pt-[48px] px-0 pb-[85px]"
+			className="relative isolate z-[1] pt-[24px] px-0 pb-[85px] text-paper"
 			id="agents"
 			data-ui="AgentInvitation"
 		>
+			<div className="mx-auto mb-[64px] flex w-[1120px] items-center gap-[24px]">
+				<span className="h-px min-w-0 flex-1 bg-linear-to-r from-transparent to-accent/45" />
+				<p className="m-0 shrink-0 text-[28px] font-medium italic text-accent">
+					{homeProductFacts.agents.interlude}
+				</p>
+				<span className="h-px min-w-0 flex-1 bg-linear-to-l from-transparent to-accent/45" />
+			</div>
 			<div className="relative z-[1] w-[1120px] min-h-[139px] grid grid-cols-[560px_1fr] gap-x-[48px] content-start m-auto">
 				<h2 className="contents text-[64px]">
 					<span className="col-[1] row-[1]">{homeProductFacts.agents.title}</span>
 					<em className="col-[2] row-[1_/_3] justify-self-end mt-[36px] whitespace-nowrap">
-						<span data-nosnippet="">Let it play.</span>
+						<span data-nosnippet="">{homeProductFacts.agents.tagline}</span>
 					</em>
 				</h2>
 				<p className="col-[1] row-[2] mt-[8px] mx-0 mb-0 text-[19px] leading-[1.6] text-panel-text">
@@ -64,7 +71,7 @@ export function AgentInvitation() {
 						</span>
 						<a
 							className="flex items-center justify-center gap-[14px] mb-[16px]"
-							href="https://chatgpt.com/"
+							href={homeProductFacts.agents.example.href}
 						>
 							<img
 								src={`${import.meta.env.BASE_URL}media/agents/openai-blossom-white.svg`}
@@ -74,7 +81,9 @@ export function AgentInvitation() {
 								alt=""
 								className="block drop-shadow-[0_0_30px_color-mix(in_srgb,var(--color-workshop-glow)_25.098%,transparent)]"
 							/>
-							<h3 className="font-medium m-0 text-[36px]">ChatGPT</h3>
+							<h3 className="font-medium m-0 text-[36px]">
+								{homeProductFacts.agents.example.label}
+							</h3>
 						</a>
 						<p className="text-[20px] leading-[1.55] text-paper m-0">
 							{homeProductFacts.agents.play}
@@ -91,9 +100,6 @@ export function AgentInvitation() {
 					</article>
 				</div>
 			</div>
-			<p className="relative z-[1] w-[1120px] mx-auto mt-8 mb-0 text-[18px] leading-[1.6] text-panel-text">
-				{homeProductFacts.agents.boundary}
-			</p>
 		</section>
 	);
 }

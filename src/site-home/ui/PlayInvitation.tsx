@@ -54,8 +54,7 @@ export function PlayInvitation() {
 				</p>
 			</div>
 			<p className="relative z-[1] w-[1120px] mx-auto mb-[38px] text-[19px] leading-[1.6] text-muted-paper">
-				{homeProductFacts.identity} {homeProductFacts.personality} Try these two separate
-				playgrounds.
+				{homeProductFacts.identity} {homeProductFacts.personality} Go on. See what happens.
 			</p>
 			<div className="curiosity-playground relative z-[1] isolate w-[1120px] h-[700px] m-auto">
 				<svg

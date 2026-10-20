@@ -87,7 +87,7 @@ function DesktopHomeContent() {
 				</div>
 			</section>
 			<section
-				className="relative isolate z-[1] mx-[48px] mt-[72px] mb-[32px] rounded-[24px_88px_24px_24px] border border-border-dark bg-panel pt-[65px] px-0 pb-[55px] shadow-[0_24px_64px_color-mix(in_srgb,var(--color-media)_35%,transparent)] [&_[data-ui=ProductionDemo]]:relative [&_[data-ui=ProductionDemo]]:z-[2] [&_[data-ui=ProductionDemo]]:m-0 [&_[data-ui=ProductionDemoFrame]]:h-[744px] [&_[data-ui=ProductionDemoFrame]]:border [&_[data-ui=ProductionDemoFrame]]:border-border-dark [&_[data-ui=ProductionDemoFrame]]:shadow-[0_25px_60px_var(--color-media)]"
+				className="relative isolate z-[1] py-[72px] px-0 [&_[data-ui=ProductionDemo]]:relative [&_[data-ui=ProductionDemo]]:z-[2] [&_[data-ui=ProductionDemo]]:m-0 [&_[data-ui=ProductionDemoFrame]]:h-[744px] [&_[data-ui=ProductionDemoFrame]]:border [&_[data-ui=ProductionDemoFrame]]:border-border-dark [&_[data-ui=ProductionDemoFrame]]:shadow-[0_25px_60px_var(--color-media)]"
 				data-ui="HomeMaking"
 			>
 				<div className="w-[1120px] relative z-[1] [&_h2]:text-[60px] mx-auto">

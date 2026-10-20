@@ -57,7 +57,8 @@ export const homeProductFacts = {
 			emphasis: "All yours.",
 		},
 		invitation:
-			"Pick up curious creatures, try unlikely combinations and follow a story to its ending. Serakki Mini is a complete adventure, free to claim and play in your computer’s browser. No installation.",
+			"Pick up curious creatures, try unlikely combinations and follow a story to its ending. Serakki Mini is a complete adventure you can play in your computer’s browser. No installation.",
+		offer: "Free to claim",
 		steps: "Create an account. Claim Mini. Jump in.",
 	},
 	comparison: {
@@ -80,17 +81,6 @@ export const homeProductFacts = {
 			terms: serakkiPresentation.terms,
 		},
 	} as const,
-	experienceDescription: [
-		"Dungeons to explore. An ",
-		{
-			emphasis: "economy you set in motion",
-		},
-		". And ",
-		{
-			emphasis: "Studio",
-		},
-		", to make the rules your own.",
-	],
 	experienceFeatures: [
 		{
 			title: "Follow more than a recipe.",
@@ -112,7 +102,7 @@ export const homeProductFacts = {
 	outlook: {
 		title: "Room for other worlds, too.",
 		description:
-			"Future Serapacks could bring free additions, separately paid DLC and worlds shared by other players. These are possibilities, not part of today’s included content; what arrives and when depends on future releases and their creators.",
+			"More Serapacks could follow: free additions, DLC sold separately and worlds shared by other players. The next chapters aren’t written yet.",
 	},
 	editor: {
 		context: "Included with Serakki. Make worlds, creatures and the rules between them.",
@@ -127,14 +117,17 @@ export const homeProductFacts = {
 		mobile: "Even a healing kit can change a creature’s story. On a computer, you can try the workshop here and help this bear yourself.",
 	},
 	agents: {
+		interlude: "One more thing…",
 		title: "You & your agent.",
-		context: "An optional extra for desktop Studio. You don’t need AI to play or create.",
-		create: "Connect your own agent through MCP, Studio’s tool connection. With its own image tools, it can make and import art, items, recipes and Boards.",
-		play: "It can move items and run production in your project. Give it a challenge, work together, or see what it tries.",
-		inspect:
-			"Actual artwork and Board screenshots let it check what happened and adjust the rules.",
-		boundary:
-			"Bring a compatible agent and any external tools you want to use. Those services are separate from Serakki.",
+		tagline: "Build together.",
+		context: "Agent tools are built into Studio; the AI itself isn’t included.",
+		example: {
+			label: "Codex",
+			href: "https://openai.com/codex/",
+		},
+		create: "Dream up creatures, items and worlds. Let your agent help bring them to life.",
+		play: "Give it a challenge. Watch it move items, make things and test your rules.",
+		inspect: "It sees the real Board, checks results and refines your rules.",
 	},
 	finalInvitation:
 		"A complete adventure. Free to claim. Play Mini in your computer’s browser, with nothing to install.",

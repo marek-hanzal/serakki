@@ -6,6 +6,7 @@ import { RegistrationAction } from "./RegistrationAction";
 import { Link } from "@tanstack/react-router";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { Gift } from "lucide-react";
 
 export function DesktopHero() {
 	return (
@@ -49,6 +50,10 @@ export function DesktopHero() {
 						</p>
 					</div>
 					<div className="pt-3">
+						<p className="mt-0 mb-4 flex items-center justify-center gap-2 text-[18px] font-semibold text-accent-paper">
+							<Gift className="size-5 shrink-0" />
+							{homeProductFacts.account.offer}
+						</p>
 						<RegistrationAction className="w-full" />
 						<p className="mt-5 mb-0 text-center text-[16px] text-muted-paper">
 							{homeProductFacts.account.steps}

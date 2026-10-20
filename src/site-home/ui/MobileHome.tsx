@@ -18,7 +18,7 @@ import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtwork
 import { companionVariants, heroVariants } from "~/site-home/config/homeArtwork";
 import { useRef } from "react";
 import { match } from "ts-pattern";
-import { Sparkle } from "lucide-react";
+import { Gift, Sparkle } from "lucide-react";
 
 const mobileCatSource = readWebsiteImageSourceFn("world-british-shorthair");
 const mobileShornCatSource = readWebsiteImageSourceFn("world-british-shorthair-shorn");
@@ -64,7 +64,7 @@ function MobileHomeContent() {
 			<MobileExperience />
 			<MobileAuthoring />
 			<section
-				className="mx-[20px] mt-[40px] mb-[16px] rounded-[24px_52px_24px_24px] border border-border-dark bg-panel pt-[32px] px-[24px] pb-[24px]"
+				className="mt-[40px] px-[24px] pt-[16px] pb-[52px]"
 				data-ui="MobileMaking"
 			>
 				<h2 className="text-[clamp(34px,9.5vw,48px)] leading-[1.08] text-balance">
@@ -89,7 +89,7 @@ function MobileHomeContent() {
 			</section>
 			<MobileAgents />
 			<section
-				className="mobile-farewell m-0 pt-[20px] px-[24px] pb-[36px] rounded-[0_52px_18px_0] shadow-scene relative isolate bg-paper text-ink"
+				className="mobile-farewell m-0 pt-[20px] px-[24px] pb-[24px] rounded-[0_52px_18px_0] shadow-scene relative isolate bg-paper text-ink"
 				data-ui="MobileFarewell"
 			>
 				<ArtworkImage
@@ -241,6 +241,10 @@ function MobileHero() {
 						/>
 					</svg>
 				</div>
+				<p className="mt-0 mb-4 flex items-center justify-center gap-2 text-[17px] font-semibold text-accent-paper">
+					<Gift className="size-5 shrink-0" />
+					{homeProductFacts.account.offer}
+				</p>
 				<RegistrationAction className="w-full" />
 				<p className="mt-5 mb-0 text-center text-[15px] text-muted-paper">
 					{homeProductFacts.account.steps}
@@ -502,20 +506,6 @@ function MobileExperience() {
 					<span data-nosnippet="">Go all in.</span>
 				</em>
 			</h2>
-			<p className="text-[21px] font-semibold leading-[1.35] mt-0 mx-0 mb-[22px]">
-				{homeProductFacts.experienceDescription.map((part) =>
-					typeof part === "string" ? (
-						part
-					) : (
-						<em
-							key={part.emphasis}
-							className=" not-italic"
-						>
-							{part.emphasis}
-						</em>
-					),
-				)}
-			</p>
 			<figure
 				className="my-6"
 				data-ui="MobileGameplayPreview"
@@ -632,14 +622,21 @@ function MobileAuthoring() {
 function MobileAgents() {
 	return (
 		<section
-			className="pt-[52px] px-[32px] pb-[58px]"
+			className="pt-[8px] px-[32px] pb-[58px]"
 			id="mobile-agents"
 			data-ui="MobileAgents"
 		>
+			<div className="mb-[36px] flex items-center gap-[12px]">
+				<span className="h-px min-w-0 flex-1 bg-linear-to-r from-transparent to-accent/45" />
+				<p className="m-0 shrink-0 text-[22px] font-medium italic text-accent">
+					{homeProductFacts.agents.interlude}
+				</p>
+				<span className="h-px min-w-0 flex-1 bg-linear-to-l from-transparent to-accent/45" />
+			</div>
 			<h2 className="text-[clamp(34px,9.5vw,48px)] leading-[1.08] text-balance">
 				{homeProductFacts.agents.title}
 				<em className="block text-right mt-[8px]">
-					<span data-nosnippet="">Let it play.</span>
+					<span data-nosnippet="">{homeProductFacts.agents.tagline}</span>
 				</em>
 			</h2>
 			<p className="mt-5 text-[18px] text-paper">{homeProductFacts.agents.context}</p>
@@ -671,7 +668,7 @@ function MobileAgents() {
 				</span>
 				<a
 					className="flex justify-center items-center gap-[14px] mb-[14px]"
-					href="https://chatgpt.com/"
+					href={homeProductFacts.agents.example.href}
 				>
 					<img
 						src={`${import.meta.env.BASE_URL}media/agents/openai-blossom-white.svg`}
@@ -680,7 +677,7 @@ function MobileAgents() {
 						loading="lazy"
 						alt=""
 					/>
-					<h3 className="m-0 text-[32px]">ChatGPT</h3>
+					<h3 className="m-0 text-[32px]">{homeProductFacts.agents.example.label}</h3>
 				</a>
 				<p className="text-paper text-[18px] m-0 leading-[1.6]">
 					{homeProductFacts.agents.play}
@@ -695,9 +692,6 @@ function MobileAgents() {
 					{homeProductFacts.agents.inspect}
 				</p>
 			</div>
-			<p className="mt-7 mb-0 text-[17px] leading-[1.6] text-panel-text">
-				{homeProductFacts.agents.boundary}
-			</p>
 		</section>
 	);
 }

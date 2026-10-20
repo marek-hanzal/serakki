@@ -45,9 +45,9 @@ export function SerakkiExperience() {
 			</div>
 			<div className="relative z-[2] w-[1120px] m-auto">
 				<div className="relative z-[2]">
-					<h2 className="flex items-baseline gap-[32px] text-[106px] text-shadow-[0_8px_35px_color-mix(in_srgb,var(--color-ink)_37.647%,transparent)]">
+					<h2 className="flex items-start gap-[16px] text-[106px] text-shadow-[0_8px_35px_color-mix(in_srgb,var(--color-ink)_37.647%,transparent)]">
 						Serakki.
-						<em className="text-accent text-[64px] rotate-[-4deg]">
+						<em className="mt-[12px] text-accent text-[64px] rotate-[-4deg]">
 							<span data-nosnippet="">Go all in.</span>
 						</em>
 					</h2>
@@ -76,20 +76,6 @@ export function SerakkiExperience() {
 					</p>
 				</div>
 				<div className="flex flex-col">
-					<p className="text-[30px] font-semibold leading-[1.25] tracking-[-0.025em] mt-0 mx-0 mb-[28px]">
-						{homeProductFacts.experienceDescription.map((part) =>
-							typeof part === "string" ? (
-								part
-							) : (
-								<em
-									key={part.emphasis}
-									className="text-accent not-italic"
-								>
-									{part.emphasis}
-								</em>
-							),
-						)}
-					</p>
 					<ul className="list-none m-0 p-0 grid gap-[20px]">
 						{experienceFeatures.map((feature) => (
 							<li

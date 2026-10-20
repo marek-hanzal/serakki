@@ -3,26 +3,26 @@ import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
 import { RegistrationAction } from "./RegistrationAction";
 
-/** Close the journey with the player's choice, without acquiring another game session. */
+/** Offer the player's next adventure without acquiring another game session. */
 export function FurtherExperiments() {
 	return (
 		<section
-			className="home-experiments relative pt-[65px] px-0 pb-[90px] mt-[-20px] mr-[var(--scene-inset)] mb-0 ml-0 z-[1] text-ink rounded-[0_88px_24px_0] w-[calc(100%_-_var(--scene-inset))] isolate"
+			className="home-experiments relative pt-[65px] px-0 pb-[48px] mt-0 mr-[var(--scene-inset)] mb-0 ml-0 z-[1] text-ink rounded-[0_88px_24px_0] w-[calc(100%_-_var(--scene-inset))] isolate"
 			data-ui="FurtherExperiments"
 			id="experiments"
 		>
 			<div
-				className="experiments-farewell shadow-[0_30px_50px_-35px_color-mix(in_srgb,var(--color-ink)_56.471%,transparent)] relative block w-[1120px] min-h-[370px] my-0 p-[50px] isolate text-paper rounded-[65px_24px_65px_24px] mx-auto"
+				className="relative w-[1120px] min-h-[370px] mx-auto"
 				data-ui="FinalPlayInvitation"
 			>
 				<div className="relative z-[2] w-[620px]">
 					<h3 className="font-display text-[58px] font-[750] leading-[1.05] tracking-[-0.035em] m-0">
 						<span data-nosnippet="">
 							Your next “what if?”
-							<em className="block text-accent text-[74px]">starts here.</em>
+							<em className="block text-accent-paper text-[74px]">starts here.</em>
 						</span>
 					</h3>
-					<p className="text-[19px] text-panel-text my-[24px] mx-0">
+					<p className="text-[19px] text-muted-paper my-[24px] mx-0">
 						{homeProductFacts.finalInvitation}
 					</p>
 					<RegistrationAction
