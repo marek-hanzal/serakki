@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { Clock, Context, Effect, Layer, Option } from "effect";
+import { Cause, Clock, Context, Effect, Layer, Option } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { act } from "react";
@@ -183,3 +183,80 @@ it.effect("a settled failure from a replaced source cannot report failure of the
 		expect(currentFailure).not.toHaveBeenCalled();
 	}),
 );
+
+it("same-turn unmount cancels native image failure before its lease starts recovery", async () => {
+	const recoveringFn = vi.fn(),
+		failedFn = vi.fn();
+	const src: MediaUrl = {
+		key: "retiring-image",
+		useFx: (consumeFx) =>
+			consumeFx("https://cdn.test/retiring.avif").pipe(
+				Effect.tapError(() => Effect.sync(recoveringFn)),
+			),
+	};
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	roots.push(root);
+	await act(async () =>
+		root.render(
+			<MediaImage
+				src={src}
+				onFailureFn={failedFn}
+			/>,
+		),
+	);
+	const image = host.querySelector("img");
+	if (image === null) throw new Error("Image missing.");
+	const removed = vi.spyOn(image, "removeEventListener");
+	await act(async () => {
+		image.dispatchEvent(new Event("error"));
+		root.unmount();
+	});
+	roots.splice(roots.indexOf(root), 1);
+	expect(recoveringFn).not.toHaveBeenCalled();
+	expect(failedFn).not.toHaveBeenCalled();
+	expect(image.getAttribute("src")).toBeNull();
+	expect(removed.mock.calls.map(([type]) => type)).toEqual(
+		expect.arrayContaining([
+			"load",
+			"error",
+		]),
+	);
+});
+
+it("a throwing native image assignment remains a recoverable failure for the lease", async () => {
+	const failure = new Error("Native image assignment failed.");
+	const observed: unknown[] = [],
+		failedFn = vi.fn();
+	const src: MediaUrl = {
+		key: "rejected-image",
+		useFx: (consumeFx) =>
+			consumeFx("https://cdn.test/rejected.avif").pipe(
+				Effect.tapError((error) => Effect.sync(() => observed.push(error))),
+			),
+	};
+	const setter = vi.spyOn(HTMLImageElement.prototype, "src", "set").mockImplementation(() => {
+		throw failure;
+	});
+	const host = document.createElement("div");
+	document.body.append(host);
+	const root = createRoot(host);
+	roots.push(root);
+	try {
+		await act(async () =>
+			root.render(
+				<MediaImage
+					src={src}
+					onFailureFn={failedFn}
+				/>,
+			),
+		);
+		expect(observed).toHaveLength(1);
+		expect(observed[0]).toBeInstanceOf(Cause.UnknownError);
+		expect(observed[0]).toHaveProperty("cause", failure);
+		expect(failedFn).toHaveBeenCalledOnce();
+	} finally {
+		setter.mockRestore();
+	}
+});

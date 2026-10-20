@@ -38,62 +38,57 @@ export const createMediaElementSourcesFx = Effect.fn("createMediaElementSourcesF
 		let assigned = false;
 		return new Promise<void>((resolve, reject) => {
 			const loadFx = useMediaUrlFx(url, (actualUrl) =>
-				Effect.tryPromise(
-					(signal) =>
-						new Promise<void>((_resolve, rejectRead) => {
-							let active = true;
-							const cleanupFn = () => {
-								active = false;
-								element.removeEventListener("error", failedFn);
-								element.removeEventListener("loadedmetadata", loadedFn);
-								signal.removeEventListener("abort", abortedFn);
-							};
-							const failedFn = () => {
-								if (!active) return;
-								source.position = element.currentTime;
-								// Source failure can reject native play after error listeners start renewal.
-								source.revision = Symbol();
-								cleanupFn();
-								rejectRead(new Error("Native media read failed."));
-							};
-							const abortedFn = () => {
-								cleanupFn();
-								rejectRead(new Error("Native media read interrupted."));
-							};
-							const loadedFn = () => {
-								if (first) return;
-								element.currentTime = source.position;
-								if (source.playing) {
-									const revision = source.revision;
-									void element.play().catch(() => {
-										if (
-											active &&
-											source.playing &&
-											source.revision === revision
-										)
-											failedFn();
-									});
-								}
-							};
-							element.addEventListener("error", failedFn);
-							signal.addEventListener("abort", abortedFn, {
+				Effect.callback<void, Cause.UnknownError>((resumeFn) => {
+					let active = true;
+					const cleanupFn = () => {
+						active = false;
+						element.removeEventListener("error", failedFn);
+						element.removeEventListener("loadedmetadata", loadedFn);
+					};
+					const rejectReadFn = (cause: unknown) => {
+						cleanupFn();
+						const failure = new Cause.UnknownError(cause, "Native media read failed.");
+						// Keep lease recovery outside native dispatch so same-turn clear/close wins.
+						queueMicrotask(() => resumeFn(Effect.fail(failure)));
+					};
+					const failedFn = () => {
+						if (!active) return;
+						source.position = element.currentTime;
+						// Source failure can reject native play after error listeners start renewal.
+						source.revision = Symbol();
+						rejectReadFn(new Error("Native media read failed."));
+					};
+					const loadedFn = () => {
+						if (first) return;
+						element.currentTime = source.position;
+						if (source.playing) {
+							const revision = source.revision;
+							void element.play().catch(() => {
+								if (active && source.playing && source.revision === revision)
+									failedFn();
+							});
+						}
+					};
+					try {
+						element.addEventListener("error", failedFn);
+						if (!first)
+							element.addEventListener("loadedmetadata", loadedFn, {
 								once: true,
 							});
-							if (!first)
-								element.addEventListener("loadedmetadata", loadedFn, {
-									once: true,
-								});
-							// Changing src already invokes native load and can abort pending play promises.
-							source.revision = Symbol();
-							element.src = actualUrl;
-							element.load();
-							if (first) {
-								first = false;
-								assigned = true;
-								resolve();
-							}
-						}),
-				),
+						// Changing src already invokes native load and can abort pending play promises.
+						source.revision = Symbol();
+						element.src = actualUrl;
+						element.load();
+						if (first) {
+							first = false;
+							assigned = true;
+							resolve();
+						}
+					} catch (cause) {
+						rejectReadFn(cause);
+					}
+					return Effect.sync(cleanupFn);
+				}),
 			);
 			void runPromiseExitFn(loadFx, {
 				signal: source.controller.signal,

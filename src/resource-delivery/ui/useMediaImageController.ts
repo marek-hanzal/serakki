@@ -26,34 +26,31 @@ export const useMediaImageController = ({
 		if (image === null) return;
 		const controller = new AbortController();
 		const loadFx = useMediaUrlFx(src, (url) =>
-			Effect.tryPromise(
-				(signal) =>
-					new Promise<void>((resolve, reject) => {
-						const cleanupFn = () => {
-							image.removeEventListener("load", loadedFn);
-							image.removeEventListener("error", failedFn);
-							signal.removeEventListener("abort", abortedFn);
-						};
-						const loadedFn = () => {
-							cleanupFn();
-							resolve();
-						};
-						const failedFn = () => {
-							cleanupFn();
-							reject(new Error("Media image load failed."));
-						};
-						const abortedFn = () => {
-							cleanupFn();
-							reject(new Error("Media image load interrupted."));
-						};
-						image.addEventListener("load", loadedFn);
-						image.addEventListener("error", failedFn);
-						signal.addEventListener("abort", abortedFn, {
-							once: true,
-						});
-						image.src = url;
-					}),
-			),
+			Effect.callback<void, Cause.UnknownError>((resumeFn) => {
+				const cleanupFn = () => {
+					image.removeEventListener("load", loadedFn);
+					image.removeEventListener("error", failedFn);
+				};
+				const rejectReadFn = (cause: unknown) => {
+					cleanupFn();
+					const failure = new Cause.UnknownError(cause, "Media image load failed.");
+					// Same-turn retirement must still cancel recovery before the lease continues.
+					queueMicrotask(() => resumeFn(Effect.fail(failure)));
+				};
+				const loadedFn = () => {
+					cleanupFn();
+					queueMicrotask(() => resumeFn(Effect.void));
+				};
+				const failedFn = () => rejectReadFn(new Error("Media image load failed."));
+				try {
+					image.addEventListener("load", loadedFn);
+					image.addEventListener("error", failedFn);
+					image.src = url;
+				} catch (cause) {
+					rejectReadFn(cause);
+				}
+				return Effect.sync(cleanupFn);
+			}),
 		);
 		void RendererRuntime.runPromiseExit(loadFx, {
 			signal: controller.signal,
