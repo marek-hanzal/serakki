@@ -13,7 +13,7 @@ import { DesktopHero } from "~/site-home/ui/DesktopHero";
 import { MakingBear } from "~/site-home/ui/MakingBear";
 import { PlayInvitation } from "~/site-home/ui/PlayInvitation";
 import { PageArtwork } from "~/site-home/ui/PageArtwork";
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 
 export function DesktopHome() {
 	const desktop = useDesktopViewport(true);

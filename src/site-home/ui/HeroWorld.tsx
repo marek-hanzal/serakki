@@ -2,7 +2,7 @@ import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageS
 import { CampArtwork } from "~/site-home/ui/CampArtwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { ScrollArtwork } from "~/scroll-artwork/ui/ScrollArtwork";
-import { heroVariants } from "~/site-home/config/heroVariants";
+import { heroVariants } from "~/site-home/constant/heroVariants";
 
 /** Desktop owns these visit instances; mobile mounts independent illustrated visits. */
 export function HeroWorld() {

@@ -1,4 +1,4 @@
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { HeroInvitation } from "~/site-home/ui/HeroInvitation";
 import { HeroWorld } from "~/site-home/ui/HeroWorld";
 import { HeroCats } from "./HeroCats";

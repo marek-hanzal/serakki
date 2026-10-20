@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { homeProductFacts } from "../config/homeProductFacts";
+import { homeProductFacts } from "../constant/homeProductFacts";
 
 /** Landing registration retains the Mini claim intent; claiming remains an explicit decision. */
 export function RegistrationAction({

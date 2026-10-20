@@ -1,4 +1,4 @@
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
 /** The public Mini offer retains its claim destination through account registration. */

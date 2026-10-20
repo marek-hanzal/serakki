@@ -9,12 +9,12 @@ import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResour
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { MobileBear } from "~/site-home/ui/MobileBear";
 import { MobileExperienceCharacter } from "~/site-home/ui/MobileExperienceCharacter";
 import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtworkController";
-import { companionVariants } from "~/site-home/config/companionVariants";
-import { heroVariants } from "~/site-home/config/heroVariants";
+import { companionVariants } from "~/site-home/constant/companionVariants";
+import { heroVariants } from "~/site-home/constant/heroVariants";
 import { useRef } from "react";
 import { match } from "ts-pattern";
 import { Gift, Sparkle } from "lucide-react";

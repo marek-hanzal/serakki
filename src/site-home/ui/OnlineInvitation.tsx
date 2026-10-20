@@ -1,4 +1,4 @@
-import { homeProductFacts } from "../config/homeProductFacts";
+import { homeProductFacts } from "../constant/homeProductFacts";
 import { Coins, Gift } from "lucide-react";
 
 /** The short comparison explains today's two offers; future worlds belong to the Studio story. */

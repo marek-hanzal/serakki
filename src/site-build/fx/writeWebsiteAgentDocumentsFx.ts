@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { Effect } from "effect";
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { siteIdentity } from "~/site-head/config/siteIdentity";
 
 /** Public agent references link to the canonical legal pages instead of repeating their text. */

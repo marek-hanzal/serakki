@@ -1,6 +1,6 @@
 import { ArrowUpRight, Sparkle } from "lucide-react";
 import { Link, useHydrated, useLocation } from "@tanstack/react-router";
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 
 /** One prerendered header owns public-page geometry; hydration changes only return links. */
 export function SiteHeader() {

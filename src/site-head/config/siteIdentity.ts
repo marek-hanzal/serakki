@@ -1,4 +1,4 @@
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 
 export const siteIdentity = {
 	origin: "https://serakki.dev",

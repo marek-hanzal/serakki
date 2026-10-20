@@ -3,13 +3,13 @@ import { BoardDemo } from "~/board-demo/ui/BoardDemo";
 import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
 import { ScrollArtwork } from "~/scroll-artwork/ui/ScrollArtwork";
-import { buildingVariants } from "~/site-home/config/buildingVariants";
-import { companionVariants } from "~/site-home/config/companionVariants";
-import { cropVariants } from "~/site-home/config/cropVariants";
+import { buildingVariants } from "~/site-home/constant/buildingVariants";
+import { companionVariants } from "~/site-home/constant/companionVariants";
+import { cropVariants } from "~/site-home/constant/cropVariants";
 import { SceneEdges } from "~/site-home/ui/SceneEdges";
 import { HomeStory } from "~/site-home/ui/HomeStory";
 import { useRef } from "react";
-import { homeProductFacts } from "~/site-home/config/homeProductFacts";
+import { homeProductFacts } from "~/site-home/constant/homeProductFacts";
 import { Sparkle } from "lucide-react";
 
 export function PlayInvitation() {
