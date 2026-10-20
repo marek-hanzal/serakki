@@ -3,18 +3,20 @@ import { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import { match, P } from "ts-pattern";
 import { X } from "lucide-react";
 import { useItemLineInputController } from "~/item-detail/ui/useItemLineInputController";
-import { Equal, Exit } from "effect";
-import { useCallback } from "react";
+import { useItemLineInputs } from "~/item-detail/ui/useItemLineInputs";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
 import { BoardDistancePresentation } from "~/item-query/ui/QueryPresentation";
+
+interface ItemLineInputsProps extends useItemLineInputs.Props {
+	readonly idle: boolean;
+	readonly compact?: boolean;
+	readonly disabled: boolean;
+}
 
 /** Shared input thumbnails; unit payers stay in place while material slots support delivery and withdrawal. */
 export const ItemLineInputs = ({
@@ -23,11 +25,7 @@ export const ItemLineInputs = ({
 	idle,
 	compact = false,
 	disabled,
-}: Omit<readItemLineInputsFx.Props, "runtime"> & {
-	readonly idle: boolean;
-	readonly compact?: boolean;
-	readonly disabled: boolean;
-}) => {
+}: ItemLineInputsProps) => {
 	const game = useGameEngine();
 	const translator = useTranslator();
 	const controller = useItemLineInputController({
@@ -35,31 +33,10 @@ export const ItemLineInputs = ({
 		lineUid: line.uid,
 		disabled,
 	});
-	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			const result = game.readFn(
-				readItemLineInputsFx({
-					ownerItemId,
-					line,
-					runtime,
-				}),
-			);
-			if (Exit.isFailure(result)) throw result.cause;
-			const liveLine = runtime.items
-				.find((item) => item.id === ownerItemId)
-				?.item.lines.find((candidate) => candidate.uid === line.uid);
-			return result.value.filter((input) => {
-				const requirement = (liveLine ?? line).input[input.inputIndex];
-				return requirement.type !== "units" || requirement.query.distance !== "self";
-			});
-		},
-		[
-			game,
-			ownerItemId,
-			line,
-		],
-	);
-	const inputs = useRuntimeSelector(game, selectorFn, Equal.equals);
+	const inputs = useItemLineInputs({
+		ownerItemId,
+		line,
+	});
 	if (inputs.length === 0) return null;
 	return (
 		<div
