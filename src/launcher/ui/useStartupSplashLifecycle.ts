@@ -1,13 +1,15 @@
-import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { useNavigate } from "@tanstack/react-router";
-import { Effect, Fiber, Option } from "effect";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { RegistryContext, useAtomRef, useAtomSet, useAtomValue } from "@effect/atom-react";
+import { useRouter, useRouterState } from "@tanstack/react-router";
+import { Cause, Effect, Option } from "effect";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRef from "effect/reactivity/AtomRef";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo } from "react";
 import { match, P } from "ts-pattern";
 
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererLifecycleUnavailableError } from "~/application-runtime/error/RendererLifecycleUnavailableError";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherVisualReadyAtom } from "~/launcher/atom/LauncherVisualReadyAtom";
@@ -43,116 +45,200 @@ type StartupSplashView =
 			readonly content: StartupSplashContent;
 	  };
 
-/** Owns native visibility timing, startup completion, skip input, retry, and navigation. */
-export const useStartupSplashLifecycle = () => {
+export namespace useStartupSplashLifecycle {
+	export interface Output {
+		readonly skipFn: () => void;
+		readonly retryFn: () => void;
+		readonly view: StartupSplashView;
+	}
+}
+
+/** Owns one lifecycle's visibility and admission; Router settlement may outlive the splash. */
+export const useStartupSplashLifecycle = (): useStartupSplashLifecycle.Output => {
+	const registry = useContext(RegistryContext);
 	const startup = useAtomValue(LauncherStartupAtom);
 	const visualReady = useAtomValue(LauncherVisualReadyAtom);
 	const lifecycle = useAtomValue(RendererLifecycleOwnerAtom);
 	const completeSplashFn = useAtomSet(completeLauncherSplashAtom);
 	const retryStartupFn = useAtomSet(retryLauncherStartupAtom);
-	const navigateFn = useNavigate();
-	const [visibleAtMs, setVisibleAtMsFn] = useState<number | null>(null);
-	const [minimumSplashComplete, setMinimumSplashCompleteFn] = useState(false);
-	const [visibilityError, setVisibilityErrorFn] = useState<unknown | null>(null);
-	const [visibilityAttempt, setVisibilityAttemptFn] = useState(0);
-	const [navigationError, setNavigationErrorFn] = useState<unknown | null>(null);
-	const navigationStartedRef = useRef(false);
-	const splashReady = visibleAtMs !== null && visualReady;
-	const canContinue = startup._tag === "Success" && !startup.waiting && splashReady;
-
-	useEffect(() => {
-		if (lifecycle === undefined) {
-			setVisibilityErrorFn(new RendererLifecycleUnavailableError());
-			return;
-		}
-		const fiber = RendererRuntime.runFork(
-			lifecycle.waitUntilVisibleFx.pipe(
-				Effect.match({
-					onFailure: (error) => setVisibilityErrorFn(error),
-					onSuccess: (nextVisibleAtMs) => setVisibleAtMsFn(nextVisibleAtMs),
-				}),
-			),
-		);
+	const router = useRouter();
+	const routePending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
+	const owner = useMemo(
+		() => ({
+			active: false,
+			navigation: AtomRef.make<AsyncResult.AsyncResult<void, unknown>>(AsyncResult.initial()),
+		}),
+		[
+			registry,
+			router,
+			lifecycle,
+		],
+	);
+	const navigation = useAtomRef(owner.navigation);
+	useLayoutEffect(() => {
+		owner.active = true;
 		return () => {
-			void RendererRuntime.runFork(Fiber.interrupt(fiber));
+			owner.active = false;
 		};
+	}, [
+		owner,
+	]);
+	// Each lifecycle borrows its own Atom scope; refresh and retirement cannot publish into a successor.
+	const visibilityAtom = useMemo(() => {
+		const visibilityFx: Effect.Effect<number, unknown> =
+			lifecycle?.waitUntilVisibleFx ?? Effect.fail(new RendererLifecycleUnavailableError());
+		return Atom.make(visibilityFx).pipe(Atom.setIdleTTL(0));
 	}, [
 		lifecycle,
-		visibilityAttempt,
 	]);
-
-	useEffect(() => {
-		if (!splashReady) return;
-		const minimumTimer = window.setTimeout(
-			() => setMinimumSplashCompleteFn(true),
-			minimumSplashMs,
-		);
-		return () => {
-			window.clearTimeout(minimumTimer);
-		};
-	}, [
-		splashReady,
-	]);
-
+	const visibility = useAtomValue(visibilityAtom);
+	const splashReady = AsyncResult.isSuccess(visibility) && !visibility.waiting && visualReady;
+	// Even an immediately visible replacement starts its own presentation interval.
+	const minimumAtom = useMemo(
+		() =>
+			Atom.make(
+				splashReady
+					? Effect.sleep(minimumSplashMs).pipe(Effect.as(true))
+					: Effect.succeed(false),
+			).pipe(Atom.setIdleTTL(0)),
+		[
+			splashReady,
+			lifecycle,
+		],
+	);
+	const minimum = useAtomValue(minimumAtom);
+	const minimumSplashComplete = AsyncResult.isSuccess(minimum) && minimum.value;
+	const admitsFn = useCallback(
+		() =>
+			owner.active &&
+			registry.get(RendererLifecycleOwnerAtom) === lifecycle &&
+			router.state.status !== "pending" &&
+			router
+				.matchRoutes(router.state.location)
+				.some((route) => route.routeId === "/desktop/"),
+		[
+			owner,
+			registry,
+			lifecycle,
+			router,
+		],
+	);
 	const completeFn = useCallback(() => {
-		if (!canContinue || navigationStartedRef.current) return;
-		navigationStartedRef.current = true;
-		setNavigationErrorFn(null);
-		void navigateFn({
-			to: "/desktop/main-menu",
-			replace: true,
-		})
-			.then(() => {
+		if (!admitsFn() || owner.navigation.value.waiting) return false;
+		const currentStartup = registry.get(LauncherStartupAtom);
+		const currentVisibility = registry.get(visibilityAtom);
+		if (!AsyncResult.isSuccess(currentStartup) || currentStartup.waiting) return false;
+		if (!AsyncResult.isSuccess(currentVisibility) || currentVisibility.waiting) return false;
+		if (!registry.get(LauncherVisualReadyAtom)) return false;
+		const source = router.state.location;
+		const pending = AsyncResult.initial<void, unknown>(true);
+		owner.navigation.set(pending);
+		void (async () => {
+			let settled: AsyncResult.AsyncResult<void, unknown>;
+			try {
+				await router.navigate({
+					to: "/desktop/main-menu",
+					replace: true,
+				});
+				settled = AsyncResult.success(undefined);
+			} catch (error) {
+				settled = AsyncResult.failure(Cause.isCause(error) ? error : Cause.fail(error));
+			}
+			if (
+				registry.get(RendererLifecycleOwnerAtom) !== lifecycle ||
+				owner.navigation.value !== pending
+			)
+				return;
+			// Reaching Main Menu completes the global fact even after this splash unmounts.
+			// A canceled/superseded request, requested URL or replacement lifecycle is insufficient.
+			if (
+				AsyncResult.isSuccess(settled) &&
+				router.state.status === "idle" &&
+				router.state.matches.some(
+					(route) =>
+						route.routeId === "/desktop/_launcher/main-menu" &&
+						route.status === "success",
+				)
+			)
 				completeSplashFn();
-			})
-			.catch((error) => {
-				navigationStartedRef.current = false;
-				setNavigationErrorFn(error);
-			});
+			if (!owner.active) return;
+			owner.navigation.set(
+				router.state.location === source && router.state.status !== "pending"
+					? settled
+					: AsyncResult.success(undefined),
+			);
+		})();
+		return true;
 	}, [
-		canContinue,
+		admitsFn,
+		owner,
+		registry,
+		visibilityAtom,
+		router,
+		lifecycle,
 		completeSplashFn,
-		navigateFn,
 	]);
 
 	useEffect(() => {
-		if (minimumSplashComplete) completeFn();
+		if (!minimumSplashComplete || owner.navigation.value._tag !== "Initial") return;
+		completeFn();
 	}, [
-		completeFn,
 		minimumSplashComplete,
+		startup,
+		splashReady,
+		routePending,
+		owner,
+		completeFn,
 	]);
-
 	useEffect(() => {
 		const onKeyDownFn = (event: KeyboardEvent) => {
-			if (event.key !== "Escape" || !canContinue || minimumSplashComplete) return;
-			event.preventDefault();
-			completeFn();
+			if (event.key !== "Escape" || event.defaultPrevented || event.repeat || !admitsFn())
+				return;
+			if (completeFn()) event.preventDefault();
 		};
 		window.addEventListener("keydown", onKeyDownFn);
 		return () => window.removeEventListener("keydown", onKeyDownFn);
 	}, [
-		canContinue,
+		admitsFn,
 		completeFn,
-		minimumSplashComplete,
 	]);
-
 	const retryFn = useCallback(() => {
-		if (visibilityError !== null) {
-			setVisibilityErrorFn(null);
-			setVisibilityAttemptFn((attempt) => attempt + 1);
+		if (!admitsFn() || owner.navigation.value.waiting) return;
+		const currentVisibility = registry.get(visibilityAtom);
+		if (AsyncResult.isFailure(currentVisibility) && !currentVisibility.waiting) {
+			registry.refresh(visibilityAtom);
 			return;
 		}
-		if (navigationError !== null) {
+		if (AsyncResult.isFailure(owner.navigation.value)) {
 			completeFn();
 			return;
 		}
-		retryStartupFn();
+		const currentStartup = registry.get(LauncherStartupAtom);
+		if (AsyncResult.isFailure(currentStartup) && !currentStartup.waiting) retryStartupFn();
 	}, [
+		admitsFn,
+		owner,
+		registry,
+		visibilityAtom,
 		completeFn,
-		navigationError,
 		retryStartupFn,
-		visibilityError,
 	]);
+	const visibilityFailure =
+		AsyncResult.isFailure(visibility) && !visibility.waiting
+			? readExactCauseFailureFn(visibility.cause)
+			: Option.none();
+	if (
+		AsyncResult.isFailure(visibility) &&
+		!visibility.waiting &&
+		Option.isNone(visibilityFailure)
+	)
+		throw visibility.cause;
+	const visibilityError = Option.getOrNull(visibilityFailure);
+	const navigationError = AsyncResult.isFailure(navigation)
+		? Option.getOrElse(readExactCauseFailureFn(navigation.cause), () => navigation.cause)
+		: null;
 
 	const lifecycleError = visibilityError ?? navigationError;
 	const settledStartupFailure = startup._tag === "Failure" && !startup.waiting;
@@ -164,34 +250,14 @@ export const useStartupSplashLifecycle = () => {
 		onNone: () => "",
 		onSome: (failure) => (failure instanceof Error ? failure.message : String(failure)),
 	});
-	const content = match({
-		lifecycleError,
-		startup,
-		minimumSplashComplete,
-	})
+	const startupContent = match(startup)
 		.returnType<StartupSplashContent>()
 		.with(
 			{
-				lifecycleError: P.not(null),
-			},
-			({ lifecycleError }) => ({
-				kind: "failure",
-				message:
-					lifecycleError instanceof Error
-						? lifecycleError.message
-						: String(lifecycleError),
-			}),
-		)
-		.with(
-			{
-				startup: {
-					waiting: true,
-				},
+				waiting: true,
 			},
 			{
-				startup: {
-					_tag: "Initial",
-				},
+				_tag: "Initial",
 			},
 			() => ({
 				kind: "loading",
@@ -199,9 +265,7 @@ export const useStartupSplashLifecycle = () => {
 		)
 		.with(
 			{
-				startup: {
-					_tag: "Failure",
-				},
+				_tag: "Failure",
 			},
 			() => ({
 				kind: "failure",
@@ -210,27 +274,23 @@ export const useStartupSplashLifecycle = () => {
 		)
 		.with(
 			{
-				startup: {
-					_tag: "Success",
-				},
-				minimumSplashComplete: true,
+				_tag: "Success",
 			},
 			() => ({
-				kind: "empty",
-			}),
-		)
-		.with(
-			{
-				startup: {
-					_tag: "Success",
-				},
-				minimumSplashComplete: false,
-			},
-			() => ({
-				kind: "prompt",
+				kind: navigation.waiting ? "empty" : "prompt",
 			}),
 		)
 		.exhaustive();
+	const content: StartupSplashContent =
+		lifecycleError === null
+			? startupContent
+			: {
+					kind: "failure",
+					message:
+						lifecycleError instanceof Error
+							? lifecycleError.message
+							: String(lifecycleError),
+				};
 
 	const view = match({
 		visibilityError,
