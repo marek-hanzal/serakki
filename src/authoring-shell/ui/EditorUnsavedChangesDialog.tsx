@@ -1,53 +1,26 @@
 import { Mx } from "~/translation/ui/Mx";
-import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
-import { useEditorDiscardShortcut } from "~/editor-control/ui/useEditorDiscardShortcut";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Save, Trash2, X } from "lucide-react";
-import { useSyncExternalStore, type KeyboardEvent } from "react";
+import { useSyncExternalStore } from "react";
 
 import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { Button, PrimaryButton } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
-import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
-import type { EditorUnsavedChangesSnapshot } from "~/authoring-session/service/EditorUnsavedChanges";
+import { useEditorUnsavedChangesDialogController } from "./useEditorUnsavedChangesDialogController";
 
-const EditorUnsavedChangesPrompt = ({
-	state,
-}: {
-	readonly state: EditorUnsavedChangesSnapshot;
-}) => {
+interface EditorUnsavedChangesPromptProps extends useEditorUnsavedChangesDialogController.Props {}
+
+const EditorUnsavedChangesPrompt = ({ state }: EditorUnsavedChangesPromptProps) => {
 	const translator = useTranslator();
-	const owner = useEditorUnsavedChangesOwner();
-	const focus = useOverlayFocus({
-		onCloseFn: () => void owner.decideFn("discard"),
+	const controller = useEditorUnsavedChangesDialogController({
+		state,
 	});
-
-	useEditorSaveShortcut({
-		target: focus.overlayRef,
-		saveEnabled: !state.saving && state.canSave,
-		saveFn: () => owner.decideFn("save"),
-	});
-	useEditorDiscardShortcut({
-		discardEnabled: !state.saving,
-		discardFn: () => owner.decideFn("discard"),
-		scope: "dialog",
-	});
-	const onShortcutKeyDownFn = (event: KeyboardEvent<HTMLDivElement>) => {
-		const isDecisionShortcut = event.key === "c" || event.key === "s";
-		if (event.defaultPrevented || hasModifierKeyFn(event) || !isDecisionShortcut) return;
-		event.preventDefault();
-		event.stopPropagation();
-		if (event.repeat || event.nativeEvent.isComposing || state.saving) return;
-		if (event.key === "s" && !state.canSave) return;
-		void owner.decideFn(event.key === "c" ? "cancel" : "save");
-	};
 	return (
 		<div
-			ref={focus.overlayRef}
+			ref={controller.overlayRef}
 			tabIndex={-1}
-			onKeyDownCapture={onShortcutKeyDownFn}
-			onKeyDown={focus.onKeyDownFn}
+			onKeyDownCapture={controller.onShortcutKeyDownFn}
+			onKeyDown={controller.onKeyDownFn}
 			className="fixed inset-0 z-[100] grid place-items-center bg-overlay/95 p-[var(--ak-viewport-padding)]"
 		>
 			<div
@@ -68,7 +41,7 @@ const EditorUnsavedChangesPrompt = ({
 						data-action="discard unsaved changes"
 						className="inline-flex items-center gap-1.5"
 						disabled={state.saving}
-						onClick={() => void owner.decideFn("discard")}
+						onClick={controller.discardFn}
 					>
 						<Trash2 className="size-4" />
 						{translator.textFn("Discard")}
@@ -78,7 +51,7 @@ const EditorUnsavedChangesPrompt = ({
 							data-action="cancel navigation"
 							className="gap-1.5"
 							disabled={state.saving}
-							onClick={() => void owner.decideFn("cancel")}
+							onClick={controller.cancelFn}
 						>
 							<X className="size-4" />
 							{translator.textFn("Cancel")}
@@ -93,7 +66,7 @@ const EditorUnsavedChangesPrompt = ({
 									: translator.textFn("Fix the highlighted fields before saving.")
 							}
 							cursorIntent={state.saving ? "progress" : undefined}
-							onClick={() => void owner.decideFn("save")}
+							onClick={controller.saveFn}
 						>
 							<Save className="size-4" />
 							{translator.textFn("Save")}
