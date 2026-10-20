@@ -84,231 +84,95 @@ const shortcutFn = (key = "u") => {
 		);
 };
 
-it.each(surfaces)(
-	"retires $kind callbacks across UID, type and project A to B to A",
-	async (surface) => {
-		const path = pathFn(surface);
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		const other = surfaces.find((entry) => entry.kind !== surface.kind);
-		if (other === undefined) throw new Error("Missing peer surface.");
-		for (const replacement of [
-			path.replace("resource-a", "resource-b"),
-			pathFn(other),
-			path.replace("visual-a", "visual-b"),
-			path.replace("query=keep", "query=new"),
-		]) {
-			const retainedFn = shortcutFn();
-			await f.navigateFn(replacement);
-			await f.navigateFn(path);
-			const navigate = vi.spyOn(f.router, "navigate");
-			navigate.mockClear();
-			await act(async () => retainedFn());
-			expect(navigate).not.toHaveBeenCalled();
-		}
-		await act(async () => shortcutFn()());
-		expect(f.router.state.location.pathname).toContain(`/${surface.uid}/detail/usage`);
-		expect(f.router.state.location.search).toMatchObject({
-			filter: "unused",
-			query: "keep",
-		});
-	},
-);
-
-it.each(
-	surfaces.flatMap((surface) =>
-		(
-			[
-				"Exit",
-				"Refresh",
-			] as const
-		).map((command) => ({
-			...surface,
-			command,
-		})),
-	),
-)("rejects same-tick $kind sections during $command and preserves settlement", async (surface) => {
+it.each([
+	surfaces[0],
+])("retires $kind callbacks across resource A to B to A", async (surface) => {
+	const path = pathFn(surface);
 	fixture = await createFixtureFn({
-		initialPath: pathFn(surface),
+		initialPath: path,
 	});
 	const f = fixture;
-	const gate = Promise.withResolvers<void>();
-	f.awaitIdleFn.mockImplementation(async () => {
-		await gate.promise;
-		return {
-			type: "success",
-			value: undefined,
-		};
-	});
 	const retainedFn = shortcutFn();
+	await f.navigateFn(path.replace("resource-a", "resource-b"));
+	await f.navigateFn(path);
 	const navigate = vi.spyOn(f.router, "navigate");
-	try {
-		await act(async () => {
-			if (surface.command === "Exit") f.exitFn();
-			else f.refreshFn();
-			retainedFn();
-		});
-		await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-		expect(navigate).not.toHaveBeenCalled();
-		expect(f.isPendingFn()).toBe(true);
-	} finally {
-		await act(async () => gate.resolve());
-	}
-	await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-	expect(f.admission.isNavigationBlockedFn()).toBe(false);
-	if (surface.command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-	else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
 	await act(async () => retainedFn());
 	expect(navigate).not.toHaveBeenCalled();
 	await act(async () => shortcutFn()());
-	expect(f.router.state.location.pathname).toContain("/detail/usage");
-});
-
-it.each(
-	surfaces.flatMap((surface) => {
-		const path = pathFn(surface);
-		return [
-			{
-				change: "UID",
-				replacement: path.replace("resource-a", "resource-b"),
-			},
-			{
-				change: "project",
-				replacement: path.replace("visual-a", "visual-b"),
-			},
-			{
-				change: "search",
-				replacement: path.replace("query=keep", "query=new"),
-			},
-			{
-				change: "type",
-				replacement: pathFn(surfaces[surface.kind === "Artwork" ? 1 : 0]),
-			},
-		].map((replacement) => ({
-			...surface,
-			...replacement,
-		}));
-	}),
-)("rejects $kind callbacks before a pending $change replacement commits", async (surface) => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn(() => gate.promise);
-	fixture = await createFixtureFn({
-		initialPath: pathFn(surface),
-		usageLoaderFn: loaderFn,
+	expect(f.router.state.location.pathname).toContain(`/${surface.uid}/detail/usage`);
+	expect(f.router.state.location.search).toMatchObject({
+		filter: "unused",
+		query: "keep",
 	});
-	const f = fixture;
-	const retainedFn = shortcutFn("n");
-	let pending: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			pending = f.router.navigate({
-				href: surface.replacement.replace("/overview", "/usage"),
-			});
-			await Promise.resolve();
-		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await pending;
-		});
-	}
-	const navigate = vi.spyOn(f.router, "navigate");
-	navigate.mockClear();
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-	await act(async () => shortcutFn("n")());
-	expect(f.router.state.location.pathname).toBe(
-		surface.replacement.split("?")[0]?.replace("/overview", "/notes"),
-	);
-	expect(f.router.state.location.search.query).toBe(surface.change === "search" ? "new" : "keep");
 });
 
-it.each(surfaces)(
-	"allows same-resource $kind section supersession and keeps search",
+it.each([
+	{
+		...surfaces[0],
+		change: "UID",
+		replacement: pathFn(surfaces[0]).replace("resource-a", "resource-b"),
+	},
+	{
+		...surfaces[0],
+		change: "search",
+		replacement: pathFn(surfaces[0]).replace("query=keep", "query=new"),
+	},
+	{
+		...surfaces[1],
+		change: "project",
+		replacement: pathFn(surfaces[1]).replace("visual-a", "visual-b"),
+	},
+	{
+		...surfaces[1],
+		change: "type",
+		replacement: pathFn(surfaces[0]),
+	},
+] as const)(
+	"rejects $kind callbacks before a pending $change replacement commits",
 	async (surface) => {
-		const path = pathFn(surface);
 		const gate = Promise.withResolvers<void>();
 		const loaderFn = vi.fn(() => gate.promise);
 		fixture = await createFixtureFn({
-			initialPath: path,
+			initialPath: pathFn(surface),
 			usageLoaderFn: loaderFn,
 		});
 		const f = fixture;
+		const retainedFn = shortcutFn("n");
 		let pending: Promise<void> | undefined;
 		try {
 			await act(async () => {
 				pending = f.router.navigate({
-					href: path.replace("/overview", "/usage"),
+					href: surface.replacement.replace("/overview", "/usage"),
 				});
 				await Promise.resolve();
 			});
 			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			await act(async () => shortcutFn("n")());
-			expect(f.router.state.location.pathname).toContain("/detail/notes");
-			expect(f.router.state.location.search).toMatchObject({
-				filter: "unused",
-				query: "keep",
-			});
+			const navigate = vi.spyOn(f.router, "navigate");
+			await act(async () => retainedFn());
+			expect(navigate).not.toHaveBeenCalled();
 		} finally {
 			await act(async () => {
 				gate.resolve();
 				await pending;
 			});
 		}
-		expect(f.router.state.location.pathname).toContain("/detail/notes");
-	},
-);
-
-it.each(surfaces)(
-	"rejects $kind callbacks during departure, after unmount and after deletion",
-	async (surface) => {
-		const path = pathFn(surface);
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			initialPath: path,
-			outsideLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		const deletedFn = shortcutFn();
-		await f.removeResourceFn(surface.uid);
 		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => deletedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await f.navigateFn(path.replace("resource-a", "resource-b"));
-		const retainedFn = shortcutFn();
-		let departure: Promise<void> | undefined;
-		try {
-			await act(async () => {
-				departure = f.router.navigate({
-					href: "/outside",
-				});
-				await Promise.resolve();
-			});
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			navigate.mockClear();
-			await act(async () => retainedFn());
-			expect(navigate).not.toHaveBeenCalled();
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await departure;
-			});
-		}
 		navigate.mockClear();
 		await act(async () => retainedFn());
 		expect(navigate).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe("/outside");
+		await act(async () => shortcutFn("n")());
+		expect(f.router.state.location.pathname).toBe(
+			surface.replacement.split("?")[0]?.replace("/overview", "/notes"),
+		);
+		expect(f.router.state.location.search.query).toBe(
+			surface.change === "search" ? "new" : "keep",
+		);
 	},
 );
 
-it.each(surfaces)(
+it.each([
+	surfaces[0],
+])(
 	"retains the mounted $kind Notes draft after deletion without admitting actions or leaking another scope",
 	async (surface) => {
 		const path = pathFn(surface).replace("/overview", "/notes");

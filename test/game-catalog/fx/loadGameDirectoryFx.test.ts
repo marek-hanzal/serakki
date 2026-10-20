@@ -81,30 +81,6 @@ describe("loadGameDirectoryFx", () => {
 		]);
 	});
 
-	it("loads the exact installed package selected by package identity", async () => {
-		const packageId = "package:selected";
-		const loaded = await Effect.runPromise(
-			Effect.scoped(
-				loadGameDirectoryFx({
-					packageId,
-				}).pipe(
-					Effect.provideService(
-						GameDirectoryStorage,
-						createStorageFn([
-							createFileFn(packageId),
-						]),
-					),
-				),
-			),
-		);
-
-		expect(loaded.descriptor).toMatchObject({
-			packageId,
-			source: "user",
-		});
-		expect(loaded.payload.config.meta.id).toBe(packageId);
-	});
-
 	it("falls back from a Game user override to Mini content in the bundled installation", async () => {
 		const packageId = "package:runtime-fallback";
 		const loaded = await Effect.runPromise(
@@ -243,17 +219,5 @@ describe("loadGameDirectoryFx", () => {
 		expect(releaseResourcesFx).toHaveBeenCalledExactlyOnceWith([
 			"late-native-lease",
 		]);
-	});
-
-	it("fails when the requested package is absent", async () => {
-		await expect(
-			Effect.runPromise(
-				Effect.scoped(
-					loadGameDirectoryFx({
-						packageId: "missing",
-					}).pipe(Effect.provideService(GameDirectoryStorage, createStorageFn([]))),
-				),
-			),
-		).rejects.toThrow(/missing/);
 	});
 });

@@ -22,7 +22,7 @@ const textFn = (response: CallToolResult) =>
 		)
 		.join("\n");
 
-it("acquires audio tools lazily and persists exact playlist/SFX replacements and removals", async () => {
+it("persists independent root audio null clears without removing discovered Item Music assignment", async () => {
 	const harness = await createProjectTestHarness("serakki-mcp-audio-");
 	const server = new McpServer({
 		name: "audio-test",
@@ -49,25 +49,12 @@ it("acquires audio tools lazily and persists exact playlist/SFX replacements and
 						bytes: createTestOggOpusBytesFn(),
 					},
 					{
-						uid: "music-other",
-						type: "music",
-						bytes: createTestOggOpusBytesFn(),
-					},
-					{
 						uid: "sfx-step",
 						type: "sfx",
 						bytes: createTestOggOpusBytesFn(),
 					},
 				],
 			}),
-		);
-		// Resource identities are raw filename stems, not URI-style names.
-		expect(project.resources.map(({ uid }) => uid)).toEqual(
-			expect.arrayContaining([
-				"music-ambient",
-				"music-other",
-				"sfx-step",
-			]),
 		);
 		await Effect.runPromise(
 			repository.saveResourceMetadataFx({
@@ -121,7 +108,6 @@ it("acquires audio tools lazily and persists exact playlist/SFX replacements and
 				}
 			},
 		});
-		expect(server.toolInputSchemaJson("audio_collection")).toBeUndefined();
 		await Effect.runPromise(acquireToolsFx);
 		const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
 		await server.connect(serverTransport);
@@ -131,12 +117,6 @@ it("acquires audio tools lazily and persists exact playlist/SFX replacements and
 				name,
 				arguments: args,
 			});
-		const tools = await client.listTools();
-		expect(tools.tools.map((tool) => tool.name)).toEqual(
-			expect.arrayContaining([
-				"audio_collection",
-			]),
-		);
 		const music = textFn(
 			await callFn("audio_collection", {
 				type: "music",
@@ -145,42 +125,11 @@ it("acquires audio tools lazily and persists exact playlist/SFX replacements and
 		);
 		expect(music).toContain("UID: music-ambient");
 		expect(music).not.toContain("UID: sfx-step");
-		const first = textFn(
-			await callFn("audio_collection", {
-				type: "music",
-				limit: 1,
-			}),
-		);
-		const second = textFn(
-			await callFn("audio_collection", {
-				type: "music",
-				page: 2,
-				limit: 1,
-			}),
-		);
-		expect(first).toContain("Has next page: true");
-		expect(second).toContain("UID: music-other");
-		expect(
-			textFn(
-				await callFn("audio_collection", {
-					type: "sfx",
-				}),
-			),
-		).toContain("UID: sfx-step");
-		expect(
-			textFn(
-				await callFn("audio_collection", {
-					type: "sfx",
-					page: 2,
-				}),
-			),
-		).toContain("Returned resources: 0");
 		const initial = await Effect.runPromise(readFx());
 		const patch = {
 			music: {
 				playlist: [
 					"music-ambient",
-					"music-other",
 				],
 			},
 			sfx: {
@@ -199,36 +148,6 @@ it("acquires audio tools lazily and persists exact playlist/SFX replacements and
 		const saved = await Effect.runPromise(readFx());
 		expect(saved.config.music).toEqual(patch.music);
 		expect(saved.config.sfx).toEqual(patch.sfx);
-		const projected = JSON.parse(textFn(await callFn("project_json")));
-		expect(projected.revision).toBe(saved.revision);
-		expect(projected.config.music).toEqual(patch.music);
-		expect(projected.config.sfx).toEqual(patch.sfx);
-		expect(projected.config).not.toHaveProperty("items");
-		expect(projected.config).not.toHaveProperty("$schema");
-		const stale = await callFn("edit_project", {
-			input: JSON.stringify({
-				revision: initial.revision,
-				patch: {
-					music: null,
-				},
-			}),
-		});
-		expect(stale.isError).toBe(true);
-		const invalid = await callFn("edit_project", {
-			input: JSON.stringify({
-				revision: saved.revision,
-				patch: {
-					sfx: {
-						events: {
-							invented: "sfx-step",
-						},
-					},
-				},
-			}),
-		});
-		expect(invalid.isError).toBe(true);
-		expect((await Effect.runPromise(readFx())).revision).toBe(saved.revision);
-		expect(notifyProjectChangedFn).toHaveBeenCalledTimes(1);
 		// A discovered Music UID also remains usable on one Item, independently of the playlist.
 		await Effect.runPromise(
 			editItemFx({

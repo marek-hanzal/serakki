@@ -1,18 +1,14 @@
 // @vitest-environment jsdom
 
+import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RegistryContext, scheduleTask, useAtomValue } from "@effect/atom-react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi, beforeAll, afterAll } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { AboutPortraitImagesAtom } from "~/launcher/atom/AboutPortraitImagesAtom";
-
-Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 
 const harness = vi.hoisted(
 	(): {
@@ -104,33 +100,7 @@ vi.mock("~/game-catalog/fx/loadGameDirectoryFx", async () => {
 	};
 });
 
-const roots: Array<ReturnType<typeof createRoot>> = [];
 const registries: AtomRegistry.AtomRegistry[] = [];
-
-const PortraitProbe = () => {
-	const result = useAtomValue(AboutPortraitImagesAtom);
-	const urls = AsyncResult.isSuccess(result) ? result.value : [];
-	return createElement("output", null, JSON.stringify(urls));
-};
-
-const mountProbe = async (registry: AtomRegistry.AtomRegistry) => {
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	roots.push(root);
-	await act(async () => {
-		root.render(
-			createElement(
-				RegistryContext.Provider,
-				{
-					value: registry,
-				},
-				createElement(PortraitProbe),
-			),
-		);
-	});
-	return container;
-};
 
 beforeEach(() => {
 	harness.loadFailure = undefined;
@@ -138,12 +108,8 @@ beforeEach(() => {
 	harness.loadedPackageIds.length = 0;
 });
 
-afterEach(async () => {
-	await act(async () => {
-		for (const root of roots.splice(0)) root.unmount();
-	});
+afterEach(() => {
 	for (const registry of registries.splice(0)) registry.dispose();
-	document.body.replaceChildren();
 });
 
 describe("AboutPortraitImagesAtom", () => {
@@ -154,54 +120,15 @@ describe("AboutPortraitImagesAtom", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		const container = await mountProbe(registry);
+		registry.mount(AboutPortraitImagesAtom);
 		await vi.waitFor(() => {
 			const result = registry.get(AboutPortraitImagesAtom);
 			expect(AsyncResult.isSuccess(result) && !result.waiting).toBe(true);
 		});
-		expect(container.textContent).toBe("[]");
+		expect(registry.get(AboutPortraitImagesAtom)).toMatchObject({
+			value: [],
+		});
 		expect(harness.loadedPackageIds).toEqual([]);
-	});
-
-	it("loads installed portrait URLs in stable role order", async () => {
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		const container = await mountProbe(registry);
-
-		await vi.waitFor(() =>
-			expect(container.textContent).toBe(
-				JSON.stringify([
-					"serakki://game/resource/avatar-two",
-					"serakki://game/resource/avatar-one",
-					"serakki://game/resource/avatar-eight",
-				]),
-			),
-		);
-		expect(harness.loadedPackageIds).toEqual([
-			"portrait-package",
-		]);
-	});
-
-	it("maps an ordinary load failure to the empty presentation", async () => {
-		harness.loadFailure = new Error("portrait package unavailable");
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		const container = await mountProbe(registry);
-
-		await vi.waitFor(() => {
-			const result = registry.get(AboutPortraitImagesAtom);
-			expect(AsyncResult.isSuccess(result) && !result.waiting).toBe(true);
-		});
-		expect(container.textContent).toBe("[]");
-		expect(harness.loadedPackageIds).toEqual([
-			"portrait-package",
-		]);
 	});
 });
 

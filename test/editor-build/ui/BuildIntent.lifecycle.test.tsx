@@ -23,45 +23,34 @@ afterEach(async () => {
 	fixture = undefined;
 });
 
-it.each([
-	"departure",
-	"Refresh",
-	"project replacement",
-] as const)(
-	"retires retained Build admission after %s and a later return to the original project",
-	async (retirement) => {
-		fixture = await createFixtureFn(`build-retired-${retirement}`);
-		const f = fixture;
-		const oldBuildFn = f.readControllerFn().buildFn;
-		if (retirement === "Refresh") {
-			await act(async () =>
-				RendererRuntime.runPromise(
-					refreshEditorProjectFx({
-						projectId: f.project.projectId,
-						isNavigationPendingFn: () => false,
-					}),
-				),
-			);
-		} else if (retirement === "project replacement") {
-			await f.renderFn(true, await f.createProjectFn("build-project-b"));
-		} else await f.renderFn(false);
-		await act(async () => {
-			oldBuildFn();
-			await vi.waitFor(() =>
-				expect(
-					RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId)).waiting,
-				).toBe(false),
-			);
-		});
-		expect(f.saveBuildVersionFn).not.toHaveBeenCalled();
-		expect(f.buildProjectFn).not.toHaveBeenCalled();
-		await f.renderFn();
-		await act(async () => oldBuildFn());
-		expect(f.saveBuildVersionFn).not.toHaveBeenCalled();
-		await f.buildFn();
-		expect(f.saveBuildVersionFn).toHaveBeenCalledTimes(1);
-	},
-);
+it("retires a retained Build after hard Refresh of the same project", async () => {
+	fixture = await createFixtureFn("build-retired-refresh");
+	const f = fixture;
+	const oldBuildFn = f.readControllerFn().buildFn;
+	await act(async () =>
+		RendererRuntime.runPromise(
+			refreshEditorProjectFx({
+				projectId: f.project.projectId,
+				isNavigationPendingFn: () => false,
+			}),
+		),
+	);
+	await act(async () => {
+		oldBuildFn();
+		await vi.waitFor(() =>
+			expect(
+				RendererAtomRegistry.get(BuildCommandAtoms.build(f.project.projectId)).waiting,
+			).toBe(false),
+		);
+	});
+	expect(f.saveBuildVersionFn).not.toHaveBeenCalled();
+	expect(f.buildProjectFn).not.toHaveBeenCalled();
+	await f.renderFn();
+	await act(async () => oldBuildFn());
+	expect(f.saveBuildVersionFn).not.toHaveBeenCalled();
+	await f.buildFn();
+	expect(f.saveBuildVersionFn).toHaveBeenCalledTimes(1);
+});
 
 it("does not let old project setters erase the successor's draft or revive after A to B to A", async () => {
 	fixture = await createFixtureFn("draft-project-a");

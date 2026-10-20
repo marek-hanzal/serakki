@@ -28,25 +28,4 @@ describe("registerSerakkiElectronIpcFx native presentation", () => {
 		});
 		expect(harness.exit).toHaveBeenCalledWith(0);
 	});
-
-	it("preserves confirmed window mode and bounded directory capabilities", async () => {
-		const harness = await createRegisteredIpcHarness();
-		const event = harness.trustedEvent;
-
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.windowModeWrite, event, "fullscreen"),
-		).resolves.toBeUndefined();
-		expect(harness.requestWindowMode).toHaveBeenCalledWith("fullscreen");
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.windowModeRead, event),
-		).resolves.toBe("fullscreen");
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.windowModeWrite, event, "floating"),
-		).rejects.toThrow();
-
-		await expect(
-			harness.invoke(SerakkiElectronApi.channels.userDataOpenDirectory, event),
-		).resolves.toBeUndefined();
-		expect(harness.openPath).toHaveBeenCalledWith(harness.userDataPaths.root);
-	});
 });

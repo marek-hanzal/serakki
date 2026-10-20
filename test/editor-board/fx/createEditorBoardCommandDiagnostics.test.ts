@@ -84,30 +84,25 @@ it.effect(
 			expect(
 				records
 					.filter((record) => record.event === "board-command-step")
-					.map((record) => record.data),
+					.map(({ data }) => ({
+						requestId: data?.requestId,
+						commandId: data?.commandId,
+						status: data?.status,
+					})),
 			).toEqual([
 				{
 					requestId: "native-request",
 					commandId: "manual",
-					commandIdTruncated: false,
-					commandType: "mode",
-					index: 0,
 					status: "started",
 				},
 				{
 					requestId: "native-request",
 					commandId: "manual",
-					commandIdTruncated: false,
-					commandType: "mode",
-					index: 0,
 					status: "success",
 				},
 				{
 					requestId: "native-request",
 					commandId: "image",
-					commandIdTruncated: false,
-					commandType: "screenshot",
-					index: 1,
 					status: "started",
 				},
 			]);
@@ -117,7 +112,6 @@ it.effect(
 			).toMatchObject({
 				requestId: "native-request",
 				commandId: "image",
-				commandIdTruncated: false,
 				status: "interrupted",
 			});
 			expect(

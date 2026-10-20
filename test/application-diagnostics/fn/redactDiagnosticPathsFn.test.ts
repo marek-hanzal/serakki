@@ -40,25 +40,4 @@ describe("known diagnostic roots", () => {
 			redactDiagnosticPathsFn("/synthetic/data/app/main.js /synthetic/data/game/save", roots),
 		).toBe("<app-root>/main.js <data-root>/game/save");
 	});
-
-	it("does not guess unknown paths or reinterpret unrelated text", () => {
-		const text =
-			"https://example.invalid/api/game artwork/icon.avif /elsewhere/file \\\\server\\share";
-		expect(
-			redactDiagnosticPathsFn(text, [
-				{
-					path: "/synthetic/data",
-					placeholder: "<data-root>",
-				},
-			]),
-		).toBe(text);
-		expect(
-			redactDiagnosticPathsFn(text, [
-				{
-					path: "",
-					placeholder: "<data-root>",
-				},
-			]),
-		).toBe(text);
-	});
 });

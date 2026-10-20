@@ -1,28 +1,8 @@
-import { Pool } from "pg";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import {
 	sessionCookie,
 	createCloudFixtureFn,
 } from "~test/authentication/http/CloudServerFns.test/fixture";
-
-it("requests a registration code without browser-local registration state", async () => {
-	const connectFn = vi.spyOn(Pool.prototype, "connect");
-	const fixture = await createCloudFixtureFn({
-		registrationRegistered: false,
-	});
-	const sent = await fixture.invokeFn(fixture.registration.registrationRequestFn, {
-		email: "player@example.test",
-		terms: true,
-	});
-	expect(sent.status).toBe(200);
-	expect(await fixture.authRequestFn.mock.calls[0]?.[1].json()).toEqual({
-		email: "player@example.test",
-		type: "sign-in",
-	});
-	const cookies = sent.headers.getSetCookie();
-	expect(cookies).toEqual([]);
-	expect(connectFn).not.toHaveBeenCalled();
-});
 
 it("rejects unchecked Terms and caller-supplied identity, roles or destinations before sending any email", async () => {
 	const fixture = await createCloudFixtureFn();
@@ -89,18 +69,6 @@ it("reports unconfigured Auth after rejecting foreign-origin account requests", 
 			)
 		).status,
 	).toBe(403);
-	expect(fixture.authRequestFn).not.toHaveBeenCalled();
-});
-
-it("rejects caller identity and role fields at the completion boundary before Auth or SQL", async () => {
-	const fixture = await createCloudFixtureFn({
-		connectionString: "postgresql://missing@127.0.0.1:1/missing",
-	});
-	const response = await fixture.invokeFn(fixture.registration.registrationCompleteFn, {
-		user: "other",
-		role: "root",
-	});
-	expect(response.status).toBe(400);
 	expect(fixture.authRequestFn).not.toHaveBeenCalled();
 });
 

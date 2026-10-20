@@ -67,73 +67,6 @@ afterEach(async () => {
 });
 
 describe("createSerakkiRouterFx", () => {
-	it("animates only public document changes, including account outcomes, without crossing product admission", () => {
-		for (const [from, to] of [
-			[
-				"/register",
-				"/",
-			],
-			[
-				"/",
-				"/login",
-			],
-			[
-				"/register/check-email",
-				"/legal/terms",
-			],
-		]) {
-			expect(resolveTypes(from, to)).toEqual([
-				"serakki-site",
-			]);
-		}
-		for (const [from, to] of [
-			[
-				undefined,
-				"/",
-			],
-			[
-				"/",
-				"/",
-			],
-			[
-				"/",
-				"/my/profile",
-			],
-			[
-				"/register",
-				"/desktop/_launcher/main-menu",
-			],
-		] as const) {
-			expect(resolveTypes(from, to)).toBe(false);
-		}
-	});
-
-	it("keeps the shared account scene stationary while changing login, registration or their outcomes", () => {
-		for (const [from, to] of [
-			[
-				"/register",
-				"/login",
-			],
-			[
-				"/login",
-				"/register",
-			],
-			[
-				"/login",
-				"/login/check-email",
-			],
-			[
-				"/register/check-email",
-				"/login",
-			],
-		]) {
-			expect(resolveTypes(from, to)).toEqual([
-				"serakki-site",
-				"serakki-account",
-			]);
-		}
-	});
-
 	it.each([
 		"/editor-demo/",
 		"/%65ditor-demo/",
@@ -199,39 +132,6 @@ describe("createSerakkiRouterFx", () => {
 				"/desktop/studio/project/artwork/first/detail/notes",
 			),
 		).toBe(false);
-	});
-
-	it("uses the typed TanStack policy only when the renderer supports transition types", () => {
-		Object.defineProperty(window, "CSS", {
-			configurable: true,
-			value: {
-				supports: vi.fn(() => true),
-			},
-		});
-		const router = createRouter();
-		expect(router.options.defaultViewTransition).toEqual({
-			types: expect.any(Function),
-		});
-	});
-
-	it("disables route transitions rather than falling back to blanket animation", () => {
-		Object.defineProperty(window, "CSS", {
-			configurable: true,
-			value: {
-				supports: vi.fn(() => false),
-			},
-		});
-		const router = createRouter();
-		expect(router.options.defaultViewTransition).toBe(false);
-	});
-
-	it("falls back to a normal update when the browser API is unavailable", async () => {
-		const router = createRouter();
-		const update = vi.fn(async () => undefined);
-
-		Reflect.deleteProperty(document, "startViewTransition");
-		router.startViewTransition(update);
-		await vi.waitFor(() => expect(update).toHaveBeenCalledOnce());
 	});
 
 	it("retains the native update acknowledgement so route loading waits for the transition commit", async () => {

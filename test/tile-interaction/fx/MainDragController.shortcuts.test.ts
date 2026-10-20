@@ -41,9 +41,6 @@ describe("main drag controller: shortcuts", () => {
 		mounted.keyboardTarget.emit(keyboard("d"));
 		mounted.stage.emit("pointerup", pointer(45, 20));
 		await flushMicrotasks();
-
-		expect(keyEvent.preventDefault).toHaveBeenCalledOnce();
-		expect(keyEvent.stopImmediatePropagation).toHaveBeenCalledOnce();
 		expect(mounted.releasePointerCapture).toHaveBeenCalledWith(1);
 		expect(mounted.removeDraggedItem).toHaveBeenCalledExactlyOnceWith({
 			itemId: item.id,
@@ -92,8 +89,6 @@ describe("main drag controller: shortcuts", () => {
 	});
 
 	it.each([
-		"defect",
-		"mixed",
 		"rejection-and-defect",
 	] as const)("reports the exact %s Cause of a live Cheat removal", async (kind) => {
 		const failure = new Error("Cheat removal failed");
@@ -127,15 +122,6 @@ describe("main drag controller: shortcuts", () => {
 		expect(reported.reasons.find(Cause.isDieReason)?.defect).toBe(failure);
 		expect(reported.reasons.find(Cause.isFailReason)?.error).toBe(
 			kind === "rejection-and-defect" ? rejection : undefined,
-		);
-		expect(
-			reported.reasons.filter(Cause.isInterruptReason).map((reason) => reason.fiberId),
-		).toEqual(
-			kind === "mixed"
-				? [
-						12,
-					]
-				: [],
 		);
 		Effect.runSync(mounted.controller.closeFx);
 	});

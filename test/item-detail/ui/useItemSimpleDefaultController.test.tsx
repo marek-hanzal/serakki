@@ -112,7 +112,6 @@ it("admits a newly ready Default immediately and blocks a same-tick double start
 
 it("retires old start callbacks on Default, owner, disabled state, Game replacement and unmount", async () => {
 	const { readFn, renderFn, unmountFn } = await renderController();
-	const retired: Array<() => void> = [];
 	for (const props of [
 		{
 			...base,
@@ -126,20 +125,20 @@ it("retires old start callbacks on Default, owner, disabled state, Game replacem
 			...base,
 			disabled: true,
 		},
-		base,
 	]) {
-		retired.push(readFn().startFn);
+		const retiredFn = readFn().startFn;
 		await renderFn(props);
+		await act(async () => retiredFn());
+		expect(state.enqueueFx).not.toHaveBeenCalled();
+		await renderFn(base);
 	}
-	retired.push(readFn().startFn);
+	const retiredFn = readFn().startFn;
 	state.game = {
 		...state.game,
 		committedTransitionAtom: {},
 	};
 	await renderFn(base);
-	await act(async () => {
-		for (const startFn of retired) startFn();
-	});
+	await act(async () => retiredFn());
 	expect(state.enqueueFx).not.toHaveBeenCalled();
 	await act(async () => readFn().startFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({

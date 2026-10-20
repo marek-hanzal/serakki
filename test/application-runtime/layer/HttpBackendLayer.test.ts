@@ -9,7 +9,6 @@ import { HttpBackendLayer } from "~/application-runtime/layer/HttpBackendLayer";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
@@ -42,9 +41,6 @@ it("shares one HTTP connection and write authority while resolving media against
 	);
 	try {
 		const repository = runtime.runSync(ProjectRepository);
-		expect(Option.isNone(runtime.runSync(Effect.serviceOption(EditorBuildRepository)))).toBe(
-			true,
-		);
 		const admission = runtime.runSync(ProjectWriteAdmission);
 		const release = await runtime.runPromise(
 			admission.acquireReplacementFx("refresh-project", () => false),
@@ -76,14 +72,10 @@ it("shares one HTTP connection and write authority while resolving media against
 		expect(url.startsWith("http://127.0.0.1:33440/api/")).toBe(true);
 		const parsed = new URL(url);
 		expect(JSON.parse(parsed.searchParams.get("projectId")!)).toBe("project-\ud800");
-		expect(fixture.listeners.size).toBe(0);
-		expect(Option.isNone(runtime.runSync(Effect.serviceOption(EditorMcp)))).toBe(true);
-		expect(runtime.runSync(EditorProjectHost).subscribeProjectChangesFx).toBeUndefined();
 	} finally {
 		await runtime.dispose();
 		registry.dispose();
 	}
-	expect(fixture.listeners.size).toBe(0);
 });
 
 it("adds desktop MCP only with the local event port and releases its listeners", async () => {

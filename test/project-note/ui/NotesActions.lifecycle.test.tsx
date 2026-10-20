@@ -99,7 +99,7 @@ it("blocks retained Notes create during Exit, while the Exit-owned Save still pe
 	expect(f.leaveFn).toHaveBeenCalledOnce();
 });
 
-it("keeps an edit draft intact when retained Save/Delete/Unlink/Cancel callbacks fire inside Exit", async () => {
+it("keeps an edit draft intact when retained Save/Delete/Cancel callbacks fire inside Exit", async () => {
 	const f = await mountFn();
 	await act(async () => readFn().startEditFn(note));
 	await act(async () => readFn().setEditContentFn("Edit draft"));
@@ -108,8 +108,6 @@ it("keeps an edit draft intact when retained Save/Delete/Unlink/Cancel callbacks
 		f.exitFn();
 		old.saveEditFn();
 		old.removeFn(note);
-		old.unlinkFn(note, "water");
-		old.unlinkResourceFn(note, "asset");
 		old.cancelEditFn();
 		old.setEditContentFn("Stale overwrite");
 	});

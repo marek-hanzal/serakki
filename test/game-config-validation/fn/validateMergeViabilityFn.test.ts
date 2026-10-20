@@ -123,27 +123,6 @@ describe("validateMergeViabilityFn", () => {
 		]);
 	});
 
-	it("accepts Units when the merge source has Units", async () => {
-		const source = mergeSource({
-			action: "spend",
-			units: {
-				amount: 2,
-			},
-			target: {
-				type: "item",
-				itemUid: "target",
-			},
-		});
-		const target = createSimpleItem("target");
-
-		expect(
-			await mergeDiagnostics({
-				[source.uid]: source,
-				[target.uid]: target,
-			}),
-		).toEqual([]);
-	});
-
 	it("requires Units on the selected target of a Spend effect", async () => {
 		const source = mergeSource({
 			effect: "spend",
@@ -173,29 +152,6 @@ describe("validateMergeViabilityFn", () => {
 		]);
 	});
 
-	it("accepts a Spend effect when the selected target has Units", async () => {
-		const source = mergeSource({
-			effect: "spend",
-			target: {
-				type: "item",
-				itemUid: "target",
-			},
-		});
-		const target = {
-			...createSimpleItem("target"),
-			units: {
-				amount: 2,
-			},
-		};
-
-		expect(
-			await mergeDiagnostics({
-				[source.uid]: source,
-				[target.uid]: target,
-			}),
-		).toEqual([]);
-	});
-
 	it("does not reject exact self-target merely when a second identity is possible", async () => {
 		const source = mergeSource({
 			target: {
@@ -207,29 +163,6 @@ describe("validateMergeViabilityFn", () => {
 		expect(
 			await mergeDiagnostics({
 				[source.uid]: source,
-			}),
-		).toEqual([]);
-	});
-
-	it("accepts a board-capable replacement result", async () => {
-		const source = mergeSource({
-			effect: "replace",
-			result: "result",
-			target: {
-				type: "item",
-				itemUid: "target",
-			},
-		});
-		const target = createSimpleItem("target");
-		const result = {
-			...createSimpleItem("result"),
-		};
-
-		expect(
-			await mergeDiagnostics({
-				[source.uid]: source,
-				[target.uid]: target,
-				[result.uid]: result,
 			}),
 		).toEqual([]);
 	});

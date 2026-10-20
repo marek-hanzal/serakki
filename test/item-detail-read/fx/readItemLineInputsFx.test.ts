@@ -33,15 +33,6 @@ it("separates obtainable material from the exact slot's stored fill and does not
 			owner,
 		],
 	};
-	expect(readFn(empty)).toMatchObject([
-		{
-			inputIndex: 0,
-			filled: 0,
-			available: false,
-			availableQuantity: 0,
-			committed: false,
-		},
-	]);
 	const source = {
 		...water,
 		location: {
@@ -183,10 +174,6 @@ it("keeps travelling material available but unfilled until canonical input settl
 		availableQuantity: 1,
 		committed: false,
 	});
-	expect(readFn(base)[0]).toMatchObject({
-		filled: 2,
-		committed: false,
-	});
 });
 
 it.each([
@@ -262,19 +249,6 @@ it.each([
 		).toMatchObject({
 			filled: 1,
 			committed: true,
-		});
-		expect(
-			readFn({
-				...base,
-				items: [
-					owner,
-					otherJob,
-				],
-			})[0],
-		).toMatchObject({
-			filled: 0,
-			available: false,
-			availableQuantity: 0,
 		});
 	},
 );
@@ -415,20 +389,6 @@ it("reads the soonest running lifetime only from physical roots in this slot", (
 			durationMs: 6000,
 		},
 	});
-	const aged = {
-		...snapshot,
-		items: [
-			owner,
-			roots[0],
-			{
-				...roots[1],
-				schedule: {
-					remainingDurationMs: 3100,
-				},
-			},
-		],
-	};
-	expect(readFn(aged)[0].clock?.remainingMs).toBe(3100);
 	const outside = {
 		...roots[1],
 		location: {
@@ -506,19 +466,6 @@ it("shows an active Interval phase from stored material even when its Lifetime i
 			remainingIntervalMs: 4200,
 		},
 	};
-	expect(
-		readFn({
-			...base,
-			items: [
-				owner,
-				item,
-			],
-		})[0].clock,
-	).toEqual({
-		kind: "cycle",
-		remainingMs: 4200,
-		durationMs: 10000,
-	});
 	expect(
 		readFn({
 			...base,

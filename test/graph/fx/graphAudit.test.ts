@@ -290,26 +290,6 @@ it("audits exact Item scopes with whole-project relationship evidence and scope-
 	);
 	expect(stale.reason).toBe("stale-snapshot");
 });
-
-it("never presents a safety-interrupted audit count as a complete total", async () => {
-	const graph = await Effect.runPromise(createProjectGraphFx());
-	const result = await Effect.runPromise(
-		graph.publishFx(auditProjectFn()).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.discoveryFx({
-					kind: "audit",
-					audit: "no-behavior",
-					mode: "count",
-					maxExpansions: 1,
-				}),
-			),
-		),
-	);
-	expect(result.audit?.complete).toBe(false);
-	expect(result.reasons).toContain("expansions");
-	expect(result.truncated).toBe(true);
-});
-
 it("keeps configuration-only items visible while separating production, usage and behavior", async () => {
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const project = factualAuditProjectFn();

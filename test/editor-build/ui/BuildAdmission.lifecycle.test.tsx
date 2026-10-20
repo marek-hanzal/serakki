@@ -56,41 +56,34 @@ const invokeFn = (
 	c.dismissValidationFn();
 	c.setMajorFn(7);
 };
-it.each([
-	"Exit",
-	"Refresh",
-])(
-	"rejects captured Build actions/version during and after %s without retiring fresh actions",
-	async (command) => {
-		fixture = await createFixtureFn(`build-admission-${command.toLowerCase()}`);
-		const f = fixture;
-		const old = f.readControllerFn();
-		const original = old.version;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
+it("rejects captured Build actions/version through Exit while admitting fresh actions afterward", async () => {
+	fixture = await createFixtureFn("build-admission-exit");
+	const f = fixture;
+	const old = f.readControllerFn();
+	const original = old.version;
+	const gate = Promise.withResolvers<void>();
+	f.awaitIdleFn.mockImplementation(async () => {
+		await gate.promise;
+		return {
+			type: "success",
+			value: undefined,
+		};
+	});
+	try {
+		await act(async () => {
+			f.exitFn();
+			invokeFn(old);
 		});
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				invokeFn(old);
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
-			expect(f.readControllerFn().version).toEqual(original);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
-		await act(async () => invokeFn(old));
+		await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
 		for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
-		await act(async () => invokeFn(f.readControllerFn()));
-		for (const action of Object.values(actions)) expect(action).toHaveBeenCalledOnce();
-		expect(f.readControllerFn().version.major).toBe(7);
-	},
-);
+		expect(f.readControllerFn().version).toEqual(original);
+	} finally {
+		await act(async () => gate.resolve());
+	}
+	await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
+	await act(async () => invokeFn(old));
+	for (const action of Object.values(actions)) expect(action).not.toHaveBeenCalled();
+	await act(async () => invokeFn(f.readControllerFn()));
+	for (const action of Object.values(actions)) expect(action).toHaveBeenCalledOnce();
+	expect(f.readControllerFn().version.major).toBe(7);
+});

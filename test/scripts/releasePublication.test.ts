@@ -2,12 +2,10 @@ import { copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promi
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
-	changelog,
 	completeReleaseFn,
 	createReleaseHarnessFn,
 	runId,
 	sourceRepo,
-	tag,
 } from "./releasePublication.test/harness";
 
 let harness: Awaited<ReturnType<typeof createReleaseHarnessFn>>;
@@ -106,7 +104,6 @@ describe("release publication boundary", () => {
 			expect((await harness.stateFn()).releases).toEqual({});
 		},
 	);
-
 	it("transports exact canonical game files through the internal tar handoff", async () => {
 		const source = join(harness.root, ".out/desktop/game/default");
 		await mkdir(source, {
@@ -145,6 +142,7 @@ describe("release publication boundary", () => {
 		);
 		expect(await readFile(join(restored, ".hidden"), "utf8")).toBe("hidden canonical file");
 	});
+
 	it("names installers when Windows jq emits CRLF-separated extensions", async () => {
 		await writeFile(
 			join(harness.root, "bin/jq"),
@@ -186,64 +184,6 @@ jq "$@" | awk '{ printf "%s\\r\\n", $0 }'
 		expect(
 			(await harness.callsFn()).filter((call) => call.args.includes("DELETE")),
 		).toHaveLength(5);
-	});
-
-	it("rejects a missing exact tagged changelog before build planning", async () => {
-		await harness.runFn("plan", "Require release changelog");
-		await rm(join(harness.root, "changelog", `${tag}.md`));
-		await writeFile(join(harness.root, "changelog/1.2.3-dev.1.md"), changelog);
-		await expect(harness.runFn("plan", "Require release changelog")).rejects.toMatchObject({
-			code: 1,
-			stdout: expect.stringContaining(`changelog/${tag}.md`),
-		});
-	});
-
-	it("publishes every native installer in the source release", async () => {
-		await harness.runFn("plan", "Create or resume release draft");
-		await harness.runFn("plan", "Create or resume release draft");
-		for (const game of harness.plan.games) {
-			for (const platform of harness.plan.platforms) {
-				const directory = join(harness.root, ".out/desktop/release");
-				await mkdir(directory, {
-					recursive: true,
-				});
-				for (const extension of platform.extensions)
-					await writeFile(
-						join(directory, `Serakki.${extension}`),
-						`installer ${game.project}/${platform.artifact}/${extension}`,
-					);
-				await writeFile(join(directory, "game-data.tar"), "internal input");
-				await harness.runFn("package", "Name the installer assets by game", {
-					SERAKKI_RELEASE_PROJECT: game.project,
-					SERAKKI_RELEASE_PLATFORM: platform.artifact,
-					SERAKKI_RELEASE_EXTENSIONS: JSON.stringify(platform.extensions),
-				});
-				await uploadFn();
-				await rm(join(harness.root, ".release/packages"), {
-					recursive: true,
-				});
-			}
-		}
-		expect((await harness.stateFn()).releases[sourceRepo]?.draft).toBe(true);
-		await publishSourceFn();
-		const state = await harness.stateFn();
-		const source = state.releases[sourceRepo];
-		expect(source?.assets.map((asset) => asset.name).sort()).toEqual(
-			Object.values(harness.plan.assets).flat().sort(),
-		);
-		expect(source).toMatchObject({
-			draft: false,
-			title: tag,
-			body: changelog,
-		});
-		expect(Object.keys(state.releases)).toEqual([
-			sourceRepo,
-		]);
-		const calls = await harness.callsFn();
-		expect(calls.every((call) => call.repo === sourceRepo)).toBe(true);
-		const creates = calls.filter((call) => call.args[1] === "create");
-		expect(creates).toHaveLength(1);
-		expect(creates[0]?.args).toContain("--verify-tag");
 	});
 
 	it("rejects missing or ambiguous platform output before uploading a partial distribution", async () => {

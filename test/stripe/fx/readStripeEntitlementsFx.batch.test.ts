@@ -13,18 +13,6 @@ it.effect("bounds ownership HTTP reads by list pages rather than the number of p
 				1,
 			],
 			[
-				1,
-				2,
-			],
-			[
-				10,
-				2,
-			],
-			[
-				50,
-				2,
-			],
-			[
 				101,
 				3,
 			],

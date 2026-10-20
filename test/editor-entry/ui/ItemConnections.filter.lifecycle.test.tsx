@@ -60,10 +60,7 @@ const mountFn = async () => {
 	}
 	return fixture;
 };
-it.each([
-	"exit",
-	"refresh",
-] as const)("rejects old Connections filters during %s", async (kind) => {
+it("rejects old Connections filters through Exit", async () => {
 	const f = await mountFn();
 	const oldFn = current.onFilterChangeFn;
 	const gate = Promise.withResolvers<void>();
@@ -75,8 +72,7 @@ it.each([
 		};
 	});
 	await act(async () => {
-		if (kind === "exit") f.exitFn();
-		else f.refreshFn();
+		f.exitFn();
 		oldFn("inputs");
 	});
 	const before = f.router.state.location.search;
@@ -88,13 +84,11 @@ it.each([
 	await act(async () => current.onFilterChangeFn("produces"));
 	expect(f.router.state.location.search).toHaveProperty("filter", "produces");
 });
-it("keeps old Item/project/section callbacks retired through round trips", async () => {
+it("keeps an old Item filter retired after returning from another Item", async () => {
 	const f = await mountFn();
 	const oldFn = current.onFilterChangeFn;
 	for (const next of [
 		pathFn("view-a", "stone"),
-		pathFn("view-b", "water"),
-		pathFn().replace("connections", "identity"),
 		pathFn(),
 	]) {
 		await f.navigateFn(next);

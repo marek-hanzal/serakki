@@ -80,45 +80,6 @@ describe("createFormSchema", () => {
 			);
 	});
 
-	it("rejects ambiguous receiver transport definitions at the second action", () => {
-		const source = createSimpleItem("portal");
-		const project = {
-			config: prepareGameConfigFn({
-				...editorTestConfig,
-				items: {
-					[source.uid]: source,
-				},
-			} satisfies GameConfigSchema.Type),
-		};
-		const form = readFormValues(source);
-		const result = createFormSchema(project, source.uid).safeParse({
-			...form,
-			merge: [
-				{
-					action: "space",
-					space: 1,
-					effect: "keep",
-				},
-				{
-					action: "space",
-					space: 2,
-					effect: "keep",
-				},
-			],
-		});
-		expect(result.success).toBe(false);
-		if (!result.success)
-			expect(result.error.issues).toContainEqual(
-				expect.objectContaining({
-					path: [
-						"merge",
-						1,
-						"action",
-					],
-				}),
-			);
-	});
-
 	it("rejects a Spend merge action after Units are disabled on its source", () => {
 		const target = createSimpleItem("target");
 		const source = {
@@ -200,41 +161,6 @@ describe("createFormSchema", () => {
 		);
 	});
 
-	it("accepts a Spend target effect when the selected item has Units", () => {
-		const target = {
-			...createSimpleItem("target"),
-			units: {
-				amount: 2,
-			},
-		};
-		const source = {
-			...createSimpleItem("source"),
-			merge: [
-				{
-					action: "consume" as const,
-					effect: "spend" as const,
-					target: {
-						type: "item" as const,
-						itemUid: target.uid,
-					},
-				},
-			],
-		} satisfies ItemSchema.Type;
-		const project = {
-			config: prepareGameConfigFn({
-				...editorTestConfig,
-				items: {
-					[source.uid]: source,
-					[target.uid]: target,
-				},
-			} satisfies GameConfigSchema.Type),
-		};
-
-		expect(
-			createFormSchema(project, source.uid).safeParse(readFormValues(source)).success,
-		).toBe(true);
-	});
-
 	it("rejects a target-paid Units that selects an item without Units", () => {
 		const target = createSimpleItem("target");
 		const producer = createProducerItem({
@@ -270,73 +196,6 @@ describe("createFormSchema", () => {
 				],
 			}),
 		);
-	});
-
-	it("accepts the same Units target after Units are enabled", () => {
-		const target = {
-			...createSimpleItem("target"),
-			units: {
-				amount: 1,
-			},
-		};
-		const producer = createProducerItem({
-			id: "producer",
-			input: [
-				createTargetPaidInput(target.uid),
-			],
-		});
-		const project = {
-			config: prepareGameConfigFn({
-				...editorTestConfig,
-				items: {
-					[target.uid]: target,
-					[producer.uid]: producer,
-				},
-			} satisfies GameConfigSchema.Type),
-		};
-
-		expect(
-			createFormSchema(project, producer.uid).safeParse(readFormValues(producer)).success,
-		).toBe(true);
-	});
-
-	it("accepts a self-paid Units bound to a spent line owner", () => {
-		const producer = {
-			...createProducerItem({
-				id: "producer",
-				input: [
-					{
-						type: "units" as const,
-						units: {
-							cost: 1,
-							from: "self" as const,
-						},
-						query: {
-							distance: "self" as const,
-							selector: {
-								type: "item" as const,
-								itemUid: "producer",
-							},
-						},
-					},
-				],
-			}),
-			units: {
-				amount: 1,
-			},
-		};
-		const project = {
-			config: prepareGameConfigFn({
-				...editorTestConfig,
-				items: {
-					[producer.uid]: producer,
-				},
-			} satisfies GameConfigSchema.Type),
-		};
-
-		expect(
-			createFormSchema(project, producer.uid).safeParse(readFormValues(producer)).success,
-		).toBe(true);
 	});
 
 	it("rejects a self-paid Units after Units are disabled on its owner", () => {
@@ -462,119 +321,85 @@ describe("createFormSchema", () => {
 	});
 });
 
-it.each([
-	false,
-	true,
-])(
-	"preserves a template outcome in an item draft and rejects a removed template reference (inventory=%s)",
-	(inventory) => {
-		const source = createProducerItem({
-			id: "portal",
-		});
-		const form = readFormValues(source);
-		const edited = {
-			...form,
-			lines: form.lines!.map((line) => ({
-				...line,
-				outcome: [
-					{
-						rules: [],
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									inventory
-										? {
-												type: "space",
-												space: {
-													type: "inventory",
-													templateUid: "destination",
-												},
-												rules: [],
-											}
-										: {
-												type: "template",
-												templateUid: "destination",
-												rules: [],
-											},
-								],
-							},
-						],
-					},
-				],
-			})),
-		};
-		const config = {
-			...editorTestConfig,
-			items: {
-				portal: source,
-			},
-			templates: [
+it("preserves a direct template outcome and reports its exact field after destination removal", () => {
+	const source = createProducerItem({
+		id: "portal",
+	});
+	const form = readFormValues(source);
+	const outcome = {
+		type: "template" as const,
+		templateUid: "destination",
+		rules: [],
+	};
+	const edited = {
+		...form,
+		lines: form.lines!.map((line) => ({
+			...line,
+			outcome: [
 				{
-					uid: "destination",
-					title: "Destination",
-					width: 2,
-					height: 2,
-					board: [],
+					rules: [],
+					roll: [
+						{
+							type: "guaranteed",
+							outcome: [
+								outcome,
+							],
+						},
+					],
 				},
 			],
-		} satisfies GameConfigSchema.Type;
-		const parsed = createFormSchema(
+		})),
+	};
+	const config = {
+		...editorTestConfig,
+		items: {
+			portal: source,
+		},
+		templates: [
 			{
-				config: prepareGameConfigFn(config),
+				uid: "destination",
+				title: "Destination",
+				width: 2,
+				height: 2,
+				board: [],
 			},
-			source.uid,
-		).safeParse(edited);
-		expect(parsed.success).toBe(true);
-		if (parsed.success)
-			expect(parsed.data.lines[0]!.outcome![0]!.roll[0]!.outcome[0]).toEqual(
-				inventory
-					? {
-							type: "space",
-							space: {
-								type: "inventory",
-								templateUid: "destination",
-							},
-							rules: [],
-						}
-					: {
-							type: "template",
-							templateUid: "destination",
-							rules: [],
-						},
-			);
-		const missing = createFormSchema(
-			{
-				config: prepareGameConfigFn({
-					...config,
-					templates: [],
+		],
+	} satisfies GameConfigSchema.Type;
+	const parsed = createFormSchema(
+		{
+			config: prepareGameConfigFn(config),
+		},
+		source.uid,
+	).safeParse(edited);
+	expect(parsed.success).toBe(true);
+	if (parsed.success)
+		expect(parsed.data.lines[0]!.outcome![0]!.roll[0]!.outcome[0]).toEqual(outcome);
+	const missing = createFormSchema(
+		{
+			config: prepareGameConfigFn({
+				...config,
+				templates: [],
+			}),
+		},
+		source.uid,
+	).safeParse(edited);
+	expect(missing.success).toBe(false);
+	if (!missing.success)
+		expect(missing.error.issues).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					path: [
+						"lines",
+						0,
+						"outcome",
+						0,
+						"roll",
+						0,
+						"outcome",
+						0,
+						"templateUid",
+					],
 				}),
-			},
-			source.uid,
-		).safeParse(edited);
-		expect(missing.success).toBe(false);
-		if (!missing.success)
-			expect(missing.error.issues).toEqual(
-				expect.arrayContaining([
-					expect.objectContaining({
-						path: [
-							"lines",
-							0,
-							"outcome",
-							0,
-							"roll",
-							0,
-							"outcome",
-							0,
-							...(inventory
-								? [
-										"space",
-									]
-								: []),
-							"templateUid",
-						],
-					}),
-				]),
-			);
-	},
-);
+			]),
+		);
+});

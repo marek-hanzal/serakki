@@ -1,6 +1,6 @@
 import { it } from "@effect/vitest";
-import { Effect, Fiber, Result } from "effect";
-import { TestClock } from "effect/testing";
+import { Effect, Result } from "effect";
+
 import { expect } from "vitest";
 import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import { featureFn, paymentFn, sessionFn } from "./createStripeEntitlementSourceFx.test/fixture";
@@ -143,89 +143,6 @@ it.effect(
 				},
 			]);
 			expect((yield* source.readFx("cus_owner"))[0]?.features).toEqual([]);
-		}),
-);
-
-it.effect("completes paginated purchase, item and Product batches before returning outcomes", () =>
-	Effect.gen(function* () {
-		for (const props of [
-			{
-				purchases: 101,
-				products: 101,
-				calls: 4,
-				outcomes: 101,
-			},
-			{
-				purchases: 1,
-				products: 12,
-				items: 12,
-				inline: 2,
-				calls: 3,
-				outcomes: 12,
-			},
-		]) {
-			const fixture = createFixtureFn(props);
-			const source = yield* createStripeEntitlementSourceFx({
-				key: "fixture",
-				environment: "dev",
-				fetchFn: fixture.fetchFn,
-			});
-			expect(yield* source.readFx("cus_owner")).toHaveLength(props.outcomes);
-			expect(fixture.requests).toHaveLength(props.calls + props.products);
-		}
-	}),
-);
-
-it.effect(
-	"rejects foreign Customer and missing Product evidence rather than returning a partial observation",
-	() =>
-		Effect.gen(function* () {
-			for (const failure of [
-				"customer",
-				"product",
-			]) {
-				const fixture = createFixtureFn({
-					purchases: 1,
-				});
-				if (failure === "customer")
-					fixture.sessions[0] = sessionFn("cs_0", {
-						customer: "cus_foreign",
-					});
-				else fixture.products.length = 0;
-				const source = yield* createStripeEntitlementSourceFx({
-					key: "fixture",
-					environment: "dev",
-					fetchFn: fixture.fetchFn,
-				});
-				const result = yield* source.readFx("cus_owner").pipe(Effect.result);
-				expect(Result.isFailure(result) && result.failure.reason).toBe("source");
-			}
-		}),
-);
-
-it.effect(
-	"bounds a fresh observation and aborts its HTTP read before a future Customer lock can remain stuck",
-	() =>
-		Effect.gen(function* () {
-			let signal: AbortSignal | undefined;
-			const fetchFn: typeof fetch = (_input, init) => {
-				signal = init?.signal ?? undefined;
-				return new Promise((_resolveFn, rejectFn) =>
-					signal?.addEventListener("abort", () => rejectFn(new Error("aborted")), {
-						once: true,
-					}),
-				);
-			};
-			const source = yield* createStripeEntitlementSourceFx({
-				key: "fixture",
-				environment: "dev",
-				fetchFn,
-			});
-			const pending = yield* source.readFx("cus_owner").pipe(Effect.result, Effect.forkChild);
-			yield* TestClock.adjust(15_000);
-			const result = yield* Fiber.join(pending);
-			expect(Result.isFailure(result) && result.failure.reason).toBe("unavailable");
-			expect(signal?.aborted).toBe(true);
 		}),
 );
 

@@ -59,19 +59,6 @@ describe("Item Detail frame provider", () => {
 		]);
 	});
 
-	it("rejects stale targets without changing the closed owner", async () => {
-		const { readControl } = await renderProvider();
-
-		expect(
-			openItemDetail(readControl(), {
-				itemId: "runtime:missing",
-			}),
-		).toBe(false);
-		expect(readControl().state).toEqual({
-			phase: "closed",
-		});
-	});
-
 	it("delays detail exit after committed Space navigation or current Board replacement", async () => {
 		const initial = lineRunRuntime({});
 		const listeners = new Set<

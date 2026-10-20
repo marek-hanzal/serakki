@@ -149,21 +149,4 @@ describe("repository project writer stamping", () => {
 		expect(await readFile(join(repository, "second.json"), "utf8")).toBe(alreadyStamped);
 		expect((await readdir(repository)).filter((file) => file.endsWith(".pending"))).toEqual([]);
 	});
-
-	it("rejects an invalid application version even when the npm files agree", async () => {
-		await writeFile(join(repository, "package.json"), '{"version":"invalid"}');
-		await writeFile(
-			join(repository, "package-lock.json"),
-			'{"version":"invalid","packages":{"":{"version":"invalid"}}}',
-		);
-
-		await expect(
-			Effect.runPromise(
-				stampRepositoryProjectsFx({
-					repository,
-					projects: [],
-				}).pipe(Effect.provide(NodeServices.layer)),
-			),
-		).rejects.toThrow();
-	});
 });

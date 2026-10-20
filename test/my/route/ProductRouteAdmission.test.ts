@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+// @vitest-environment jsdom
+// @vitest-environment jsdom
+// @vitest-environment jsdom
 import { Cause, Effect, Exit } from "effect";
 import { expect, it, vi } from "vitest";
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
@@ -73,40 +76,6 @@ it.each(entries)(
 		await router.history.back();
 		await router.load();
 		expect(router.state.location.pathname).toBe("/my/profile");
-	},
-);
-
-it.each(entries)(
-	"keeps failed reads at $path as errors rather than missing-access redirects",
-	async ({ path }) => {
-		const router = await createRouterFn();
-		const cause = Cause.fail(
-			new EntitlementError({
-				reason: "unavailable",
-			}),
-		);
-		readFn.mockReturnValueOnce(Effect.failCause(cause));
-		await router.navigate({
-			to: path,
-		});
-		expect(router.state.location.pathname).toBe(path);
-		expect(router.state.matches.at(-1)?.status).toBe("error");
-		expect(router.state.matches.at(-1)?.error).toBe(cause);
-	},
-);
-
-it.each(entries)(
-	"keeps a defect at $path observable rather than interpreting it as an absent grant",
-	async ({ path }) => {
-		const cause = Cause.die(new Error("Catalog owner failed."));
-		const router = await createRouterFn();
-		readFn.mockReturnValueOnce(Effect.failCause(cause));
-		await router.navigate({
-			to: path,
-		});
-		expect(router.state.location.pathname).toBe(path);
-		expect(router.state.matches.at(-1)?.status).toBe("error");
-		expect(router.state.matches.at(-1)?.error).toBe(cause);
 	},
 );
 

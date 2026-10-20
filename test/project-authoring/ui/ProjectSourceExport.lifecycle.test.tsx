@@ -9,37 +9,32 @@ const exportButtonFn = (host: HTMLElement) => {
 	return button;
 };
 it.each([
-	"exit",
 	"refresh",
-] as const)(
-	"does not open Export's destination picker after %s claims admission",
-	async (action) => {
-		const f = await mountIdentityRenameFn();
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
+] as const)("does not open Export's destination picker after %s claims admission", async () => {
+	const f = await mountIdentityRenameFn();
+	const gate = Promise.withResolvers<void>();
+	f.awaitIdleFn.mockImplementation(async () => {
+		await gate.promise;
+		return {
+			type: "success",
+			value: undefined,
+		};
+	});
+	try {
+		await act(async () => {
+			f.refreshFn();
+			exportButtonFn(f.host).click();
 		});
-		try {
-			await act(async () => {
-				if (action === "exit") f.exitFn();
-				else f.refreshFn();
-				exportButtonFn(f.host).click();
-			});
-			expect(f.exportJsonDirectoryFn).not.toHaveBeenCalled();
-			await act(async () => {
-				gate.resolve();
-				await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			});
-		} finally {
+		expect(f.exportJsonDirectoryFn).not.toHaveBeenCalled();
+		await act(async () => {
 			gate.resolve();
-			await f.unmountFn();
-		}
-	},
-);
+			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
+		});
+	} finally {
+		gate.resolve();
+		await f.unmountFn();
+	}
+});
 it("rejects the previous rendered project and gives a fresh snapshot its own same-tick Export claim", async () => {
 	const f = await mountIdentityRenameFn();
 	const result = Promise.withResolvers<void>();

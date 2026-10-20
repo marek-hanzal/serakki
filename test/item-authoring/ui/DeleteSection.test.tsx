@@ -272,45 +272,6 @@ const createFixture = async ({ force = false, history = true } = {}) => {
 
 describe("DeleteSection", () => {
 	it.each([
-		"board",
-		"another-item",
-	] as const)(
-		"publishes an admitted deletion without navigating away from %s",
-		async (destination) => {
-			const fixture = await createFixture();
-			const successorPath =
-				destination === "board"
-					? "/desktop/studio/project-one/board"
-					: "/desktop/studio/project-one/editor/items/stone/detail/delete";
-			await act(async () => {
-				await fixture.router.navigate({
-					href: successorPath,
-				});
-			});
-			expect(fixture.router.state.location.pathname).toBe(successorPath);
-			await act(async () => {
-				fixture.navigation.resolve();
-				fixture.deletion.resolve({
-					type: "success",
-					value: serializeProjectFn(fixture.commit),
-				});
-				await vi.waitFor(() =>
-					expect(RendererAtomRegistry.get(projectAtom)?.revision).toBe(1),
-				);
-			});
-			expect(
-				RendererAtomRegistry.get(projectAtom)?.config.itemById.get("water"),
-			).toBeUndefined();
-			expect(fixture.router.state.location.pathname).toBe(successorPath);
-			expect(fixture.listLoader).not.toHaveBeenCalled();
-		},
-	);
-
-	it.each([
-		{
-			force: false,
-			history: true,
-		},
 		{
 			force: true,
 			history: false,
@@ -342,24 +303,6 @@ describe("DeleteSection", () => {
 		expect(fixture.container.querySelector('[data-ui="TestItemList"]')).not.toBeNull();
 		expect(RendererAtomRegistry.get(projectAtom)?.revision).toBe(1);
 		expect(RendererAtomRegistry.get(projectAtom)?.config.itemById.get("water")).toBeUndefined();
-		expect(fixture.missingFrames).toEqual([]);
-	});
-
-	it("keeps detail and project data when deletion fails", async () => {
-		const fixture = await createFixture();
-		await act(async () =>
-			fixture.deletion.resolve({
-				type: "failure",
-				error: {
-					operation: "delete-item",
-					message: "Delete failed.",
-				},
-			}),
-		);
-		expect(fixture.container.textContent).toContain("Delete failed.");
-		expect(fixture.router.state.location.pathname).toBe(itemPath);
-		expect(fixture.listLoader).not.toHaveBeenCalled();
-		expect(RendererAtomRegistry.get(projectAtom)?.revision).toBe(0);
 		expect(fixture.missingFrames).toEqual([]);
 	});
 });

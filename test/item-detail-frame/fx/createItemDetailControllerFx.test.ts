@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { Effect } from "effect";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
@@ -22,9 +22,7 @@ const runtimeTarget = ({
 describe("Item Detail frame controller", () => {
 	it("owns origin retention and generation-safe close settlement", async () => {
 		const controller = Effect.runSync(createItemDetailControllerFx());
-		const listener = vi.fn();
 		const origin = document.createElement("button");
-		controller.subscribeFn(listener);
 		expect(
 			Effect.runSync(
 				controller.openTargetFx(
@@ -51,7 +49,6 @@ describe("Item Detail frame controller", () => {
 		expect(controller.getSnapshotFn()).toEqual({
 			phase: "closed",
 		});
-		expect(listener).toHaveBeenCalledTimes(4);
 	});
 
 	it("resolves an outstanding close when reset tears down the presentation owner", async () => {

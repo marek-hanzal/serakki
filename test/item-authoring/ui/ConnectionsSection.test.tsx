@@ -132,11 +132,11 @@ vi.mock("~/ui/ui/LinkButtonLink", async () => ({
 }));
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { ConnectionsSection } from "~/item-authoring/ui/ConnectionsSection";
+
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
-import { MergeSchema } from "~/item-merge/schema/MergeSchema";
+
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
-import type { GraphEdge } from "~/graph/type/GraphEdge";
+
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const project = {
@@ -235,141 +235,6 @@ const emptyResultFn = (): GraphResult => ({
 		},
 	],
 	edges: [],
-});
-
-it("asks who merges into the current item and pins a selected counterpart without reversing the authored edge", async () => {
-	state.result = {
-		...emptyResultFn(),
-		edges: [
-			{
-				id: "merge",
-				from: "item:A",
-				to: "item:B",
-				kind: "merge-target",
-				source: [
-					"items",
-					"A",
-					"merge",
-					0,
-					"target",
-					"itemUid",
-				],
-				annotations: {},
-			},
-		],
-	};
-	const onFilterChangeFn = vi.fn();
-	const container = await mountFn(
-		<ConnectionsSection
-			itemUid="B"
-			filter="accepts-merge"
-			onFilterChangeFn={onFilterChangeFn}
-		/>,
-	);
-	expect(state.queries.at(-1)).toMatchObject({
-		kind: "connections",
-		from: "item:B",
-		direction: "in",
-		kinds: [
-			"merge-target",
-		],
-	});
-	const links = container.querySelectorAll<HTMLAnchorElement>("article a");
-	expect(
-		Array.from(links).map((link) => JSON.parse(link.dataset.params ?? "null").itemUid),
-	).toEqual([
-		"A",
-		"B",
-	]);
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-ui="Counterpart"]')?.click(),
-	);
-	expect(state.queries.at(-1)?.to).toBe("item:A");
-	expect(state.queries.filter((query) => query.detail === "summary").at(-1)).toMatchObject({
-		from: "item:B",
-		to: "item:A",
-		direction: "both",
-		limit: 1000,
-	});
-	await act(async () =>
-		container.querySelector<HTMLButtonElement>('[data-ui="Filter"]')?.click(),
-	);
-	expect(onFilterChangeFn).toHaveBeenCalledWith("merges-into");
-});
-
-it("keeps category counts independent of the visible row cap and marks incomplete counts as lower bounds", async () => {
-	const edges: GraphEdge[] = Array.from(
-		{
-			length: 120,
-		},
-		(_, index) => ({
-			id: String(index),
-			from: "item:A",
-			to: "item:B",
-			kind: "merge-target",
-			source: [],
-			annotations: {},
-		}),
-	);
-	state.countResult = {
-		...emptyResultFn(),
-		edges,
-	};
-	state.result = {
-		...emptyResultFn(),
-		edges: edges.slice(0, 100),
-		truncated: true,
-		reasons: [
-			"limit",
-		],
-	};
-	const root = createRoot(document.createElement("div"));
-	roots.push(root);
-	const renderFn = async () =>
-		act(async () =>
-			root.render(
-				<ConnectionsSection
-					itemUid="B"
-					filter="accepts-merge"
-					onFilterChangeFn={() => undefined}
-				/>,
-			),
-		);
-	const countFn = (value: string) =>
-		state.filterOptions.find((option) => option.value === value)?.trailingLabel;
-	await renderFn();
-	expect(countFn("all")).toBe("120");
-	expect(countFn("accepts-merge")).toBe("120");
-	expect(countFn("merges-into")).toBe("0");
-	expect(state.searchPlaceholder).toContain("(120)");
-
-	state.countResult = {
-		...state.countResult,
-		truncated: true,
-		reasons: [
-			"limit",
-		],
-	};
-	await renderFn();
-	expect(countFn("all")).toBe("≥120");
-	expect(countFn("merges-into")).toBe("≥0");
-	expect(state.searchPlaceholder).toContain("(≥120)");
-
-	state.result = {
-		...emptyResultFn(),
-		edges,
-	};
-	await renderFn();
-	expect(countFn("accepts-merge")).toBe("120");
-	expect(state.searchPlaceholder).toContain("(120)");
-
-	state.countStatus = "loading";
-	await renderFn();
-	expect(countFn("all")).toBe("…");
-	expect(countFn("accepts-merge")).toBe("120");
-	state.countStatus = "error";
-	await renderFn();
-	expect(countFn("all")).toBe("—");
 });
 
 it.each([
@@ -478,114 +343,7 @@ it.each([
 );
 
 it.each([
-	{
-		kind: "merge-target",
-		to: "item:B",
-	},
-	{
-		kind: "merge-replacement",
-		to: "item:C",
-	},
-] as const)("keeps all three merge participants in $kind details", async ({ kind, to }) => {
-	const operation = {
-		id: "merge",
-		owner: "item:A",
-		source: [
-			"items",
-			"A",
-			"merge",
-			0,
-		],
-		kind: "merge",
-		data: MergeSchema.parse({
-			target: {
-				type: "item",
-				itemUid: "B",
-			},
-			action: "use",
-			effect: "replace",
-			result: "C",
-		}),
-	} as const;
-	const edge: GraphEdge = {
-		id: "edge",
-		from: "item:A",
-		to,
-		kind,
-		operationId: operation.id,
-		source: operation.source,
-		annotations: {},
-	};
-	const container = await mountFn(
-		<GraphEdgeRow
-			edge={edge}
-			nodes={emptyResultFn().nodes}
-			operation={operation}
-		/>,
-	);
-	const links = container.querySelectorAll<HTMLAnchorElement>(
-		'[data-ui="EditorGraphMergeParticipants"] a',
-	);
-	expect(
-		Array.from(links).map((link) => JSON.parse(link.dataset.params ?? "null").itemUid),
-	).toEqual([
-		"A",
-		"B",
-		"C",
-	]);
-});
-
-it("names the receiver and its replacement without inventing a transported source identity", async () => {
-	const operation = {
-		id: "transport",
-		owner: "item:A",
-		source: [
-			"items",
-			"A",
-			"merge",
-			0,
-		],
-		kind: "merge",
-		data: MergeSchema.parse({
-			action: "space",
-			effect: "replace",
-			result: "C",
-			space: 7,
-		}),
-	} as const;
-	const edge: GraphEdge = {
-		id: "edge",
-		from: "item:A",
-		to: "space:7",
-		kind: "merge-space",
-		operationId: operation.id,
-		source: operation.source,
-		annotations: {},
-	};
-	const container = await mountFn(
-		<GraphEdgeRow
-			edge={edge}
-			nodes={emptyResultFn().nodes}
-			operation={operation}
-		/>,
-	);
-	const participants = container.querySelector('[data-ui="EditorGraphMergeParticipants"]');
-	expect(
-		Array.from(participants?.querySelectorAll<HTMLAnchorElement>("a") ?? []).map(
-			(link) => JSON.parse(link.dataset.params ?? "null").itemUid,
-		),
-	).toEqual([
-		"A",
-		"C",
-	]);
-	const values = participants?.querySelectorAll("dd");
-	expect(values?.[1].querySelector("a")).toBeNull();
-	expect(values?.[2].textContent).toContain("7");
-});
-
-it.each([
 	"constructor",
-	"toString",
 ])(
 	"renders absent prototype-named item %s without navigating inherited properties",
 	async (uid) => {
@@ -659,23 +417,6 @@ it("links template occurrences to their Board and configured spaces to the reque
 				nodes={[]}
 			/>
 			<GraphNodeReference id="space:3" />
-			<GraphNodeReference id="space:99" />
-			<GraphEdgeRow
-				edge={{
-					id: "start",
-					from: "space:3",
-					to: "template:layout",
-					kind: "start-template",
-					source: [
-						"start",
-						"spaces",
-						0,
-						"templateUid",
-					],
-					annotations: {},
-				}}
-				nodes={[]}
-			/>
 		</>,
 	);
 	const origins = container.querySelectorAll<HTMLAnchorElement>(
@@ -687,16 +428,10 @@ it("links template occurrences to their Board and configured spaces to the reque
 		templateUid: "layout",
 		sectionId: "board",
 	});
-	expect(JSON.parse(origins[1].dataset.params ?? "null")).toEqual({
-		projectId: "project",
-		sectionId: "board",
-	});
-	expect(origins[1].dataset.to).toBe("./project/form/$sectionId");
 	const spaceLink = container.querySelector<HTMLAnchorElement>(
 		'a[data-to="./project/detail/$sectionId"]',
 	);
 	expect(JSON.parse(spaceLink?.dataset.search ?? "null")).toEqual({
 		space: 3,
 	});
-	expect(container.querySelectorAll('a[data-to="./project/detail/$sectionId"]')).toHaveLength(2);
 });

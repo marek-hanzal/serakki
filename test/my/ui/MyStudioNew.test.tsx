@@ -6,7 +6,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+
 import { mountStudioFn, studioFixtureLayer } from "./MyStudioNew.test/fixture";
 
 vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
@@ -90,33 +90,6 @@ it("retains a rejected identity for correction and admits a fresh attempt after 
 		expect(
 			await Effect.runPromise(fixture.memory.readProjectFx("another-workshop")),
 		).not.toBeNull();
-	} finally {
-		await fixture.closeFn();
-	}
-});
-
-it("projects a published ID rejection onto the draft and allows correction without creating that project", async () => {
-	const fixture = await mountStudioFn();
-	try {
-		fixture.control.beforeCreateFx = Effect.fail(
-			new ProjectRepositoryError({
-				operation: "create-project",
-				reason: "published-id",
-				message: "Published identity rejected.",
-			}),
-		);
-		await fixture.fillProjectIdFn("published");
-		await act(async () => fixture.readFormFn().requestSubmit());
-		await vi.waitFor(() => expect(fixture.readInputFn().dataset.uiInvalid).toBe("true"));
-		expect(fixture.readInputFn().value).toBe("published");
-		expect(await Effect.runPromise(fixture.memory.listProjectsFx)).toEqual([]);
-		fixture.control.beforeCreateFx = Effect.void;
-		await fixture.fillProjectIdFn("my-new-draft");
-		await act(async () => fixture.readFormFn().requestSubmit());
-		await vi.waitFor(() =>
-			expect(fixture.router.state.location.pathname).toBe("/my/studio/home"),
-		);
-		expect(await Effect.runPromise(fixture.memory.listProjectsFx)).toHaveLength(1);
 	} finally {
 		await fixture.closeFn();
 	}

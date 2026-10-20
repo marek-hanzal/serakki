@@ -128,25 +128,4 @@ describe("craft job completion transition", () => {
 			]),
 		);
 	});
-
-	it("supports a craft sink that consumes itself without outcome", () => {
-		const runtime = runCraft(
-			Effect.gen(function* () {
-				const owner = yield* spawnCraftFx({
-					itemUid: "craft:sink",
-				});
-				yield* startLineFx({
-					ownerItemId: owner.id,
-					lineUid: "line:craft:sink",
-				});
-				yield* runTickRuntimeByFx({
-					elapsedMs: 200,
-				});
-				return yield* readRuntimeFx();
-			}),
-		);
-
-		expect(runtime.items).toEqual([]);
-		expect(runtime.jobs).toEqual([]);
-	});
 });

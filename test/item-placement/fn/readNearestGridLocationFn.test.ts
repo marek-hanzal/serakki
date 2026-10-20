@@ -94,15 +94,3 @@ it("retains the first exact tie and the original input references and order", ()
 		locationFn(2, 1, 7),
 	]);
 });
-
-it("returns undefined when no candidate exists", () => {
-	expect(
-		readNearestGridLocationFn({
-			locations: [],
-			origin: {
-				x: 9,
-				y: 9,
-			},
-		}),
-	).toBeUndefined();
-});

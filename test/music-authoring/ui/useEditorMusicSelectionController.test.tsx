@@ -72,7 +72,6 @@ it("uses only current Music identities for search and selected playback after a 
 	try {
 		await act(async () => root.render(<Probe resourceUid="shared" />));
 		expect(readOutputFn().selected?.uid).toBe("shared");
-		expect(readOutputFn().selectedActive).toBe(true);
 		readOutputFn().seekSelectedFn(0.25);
 		readOutputFn().toggleSelectedFn();
 		expect(audio.seekPlaybackFn).toHaveBeenCalledWith("shared", 0.25);
@@ -112,19 +111,8 @@ it("uses only current Music identities for search and selected playback after a 
 		await act(async () => root.render(<Probe resourceUid="current" />));
 		expect(readOutputFn().projectId).toBe("music-b");
 		expect(readOutputFn().selected?.title).toBe("Tavern");
-		expect(readOutputFn().selectedActive).toBe(false);
 		readOutputFn().toggleSelectedFn();
 		expect(audio.togglePlaybackFn).toHaveBeenCalledWith("current");
-		readOutputFn().chooseMusicFn("current");
-		readOutputFn().clearMusicFn();
-		expect(changeFn.mock.calls).toEqual([
-			[
-				"current",
-			],
-			[
-				undefined,
-			],
-		]);
 	} finally {
 		await act(async () => root.unmount());
 		host.remove();

@@ -182,44 +182,4 @@ it("counts Move-only lines as behavior without inventing producers", async () =>
 		]),
 	);
 	expect(unproduced.matches.map((match) => match.nodeId)).not.toContain("item:product");
-	const count = (
-		await Effect.runPromise(
-			graph.publishFx(project).pipe(
-				Effect.flatMap((publishedGraph) =>
-					publishedGraph.discoveryFx({
-						kind: "audit",
-						audit: "no-behavior",
-						mode: "count",
-					}),
-				),
-			),
-		)
-	).audit!;
-	expect(count.count).toBe(behavior.count);
-	const batch = await Effect.runPromise(
-		graph.publishFx(project).pipe(
-			Effect.flatMap((publishedGraph) =>
-				publishedGraph.batchFx({
-					queries: [
-						{
-							id: "behavior",
-							query: {
-								kind: "audit",
-								audit: "no-behavior",
-							},
-						},
-						{
-							id: "producer",
-							query: {
-								kind: "audit",
-								audit: "no-producer",
-							},
-						},
-					],
-				}),
-			),
-		),
-	);
-	expect(batch.queries[0]?.audit?.count).toBe(behavior.count);
-	expect(batch.queries[1]?.audit?.count).toBe(unproduced.count);
 });

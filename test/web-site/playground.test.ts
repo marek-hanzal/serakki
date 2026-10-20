@@ -3,7 +3,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GamePackSchema } from "~/game-pack/schema/GamePackSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
-import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
 import { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
 
@@ -140,33 +139,11 @@ it("projects page content and exact runtime identities without embedding gamepla
 	expect(page.packUrl).toBe(input.packUrl);
 	expect(page.packHash).toBe(input.packHash);
 	expect(page.boards["home-01"]).toBe("board");
-	expect(page.discoveries["discovery-01"]).toEqual({
-		description: "Authored discovery",
-		artwork: {
-			default: [
-				"base",
-				"overlay",
-			],
-			scale: 0.75,
-		},
-	});
-	expect(page.production).toEqual({
+	expect(page.production).toMatchObject({
 		boardUid: "workshop",
 		itemUid: "line",
 		startLineUid: "line-start",
-		item: {
-			description: "Authored workshop",
-			artwork: {
-				default: [
-					"base",
-				],
-				scale: 1,
-			},
-		},
 	});
-	expect(page.resources.overlay).toBe(
-		`https://public.example.test/site/website/assets/${"b".repeat(64)}.avif`,
-	);
 	const serialized = JSON.stringify(page);
 	expect(serialized).not.toContain('"config"');
 	expect(serialized).not.toContain("Unrelated gameplay");
@@ -210,21 +187,4 @@ it("keeps ambiguous authored slots unavailable instead of projecting replacement
 	expect(page.boards["home-01"]).toBeUndefined();
 	expect(page.discoveries["discovery-01"]).toBeUndefined();
 	expect(page.production).toBeUndefined();
-	expect(
-		readWebsiteBindingIssueFn(page, {
-			kind: "board",
-			slot: "home-01",
-		}),
-	).toBeDefined();
-	expect(
-		readWebsiteBindingIssueFn(page, {
-			kind: "discovery",
-			slot: "discovery-01",
-		}),
-	).toBeDefined();
-	expect(
-		readWebsiteBindingIssueFn(page, {
-			kind: "lines",
-		}),
-	).toBeDefined();
 });

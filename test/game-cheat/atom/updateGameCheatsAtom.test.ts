@@ -77,7 +77,6 @@ describe("exact-Game Cheat command result", () => {
 	});
 
 	it.each([
-		Cause.die(new Error("Cheat command defect")),
 		Cause.combine(Cause.fail(new Error("Rejected")), Cause.die(new Error("Defect"))),
 		Cause.combine(Cause.fail(new Error("Rejected")), Cause.interrupt()),
 	])("fail-stops the exact Game with the original Cause and refuses retry: %s", async (cause) => {

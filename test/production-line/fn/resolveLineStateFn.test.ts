@@ -82,5 +82,19 @@ describe("line run rule projections", () => {
 				],
 			}),
 		).toBe(false);
+		expect(
+			resolveLineEnableFn({
+				line: {
+					enable: true,
+				},
+				rules: [
+					...activeRules,
+					{
+						type: "enable",
+						active: false,
+					},
+				],
+			}),
+		).toBe(false);
 	});
 });

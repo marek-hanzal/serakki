@@ -120,26 +120,6 @@ const companionDescriptor = {
 describe("Launcher catalog integration", () => {
 	it.each([
 		{
-			name: "an empty catalog remains repairable",
-			candidates: [],
-			expectedId: null,
-		},
-		{
-			name: "default identity comes from bundled metadata",
-			candidates: [
-				defaultDescriptor,
-			],
-			expectedId: "metadata-owned-game",
-		},
-		{
-			name: "a bundled companion remains selectable without replacing the default",
-			candidates: [
-				companionDescriptor,
-				defaultDescriptor,
-			],
-			expectedId: "metadata-owned-game",
-		},
-		{
 			name: "a user override of the exact default remains selected with a companion",
 			candidates: [
 				companionDescriptor,

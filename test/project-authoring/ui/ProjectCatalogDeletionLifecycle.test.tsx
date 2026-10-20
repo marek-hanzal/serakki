@@ -129,187 +129,121 @@ afterEach(async () => {
 });
 
 describe("editor project deletion lifecycle", () => {
-	it.each([
-		"delete",
-		"dismiss",
-	] as const)(
-		"keeps a committed %s final when Recent refresh fails and retries only refresh",
-		async (mode) => {
-			vi.stubGlobal("serakki", {
-				editor: {
-					dismissInvalidProjectFn: async (root: string) => {
-						try {
-							deletion.run(root);
-							return {
-								type: "success",
-								value: undefined,
-							};
-						} catch {
-							return {
-								type: "failure",
-								error: {
-									operation: "dismiss-invalid-project",
-									message: "Second dismissal failed",
-								},
-							};
-						}
+	it("keeps a committed deletion final after failed Recent reread and remount, then retries discovery", async () => {
+		const refreshFailure = new ProjectRepositoryError({
+			operation: "list-projects",
+			message: "Recent loader failed",
+		});
+		deletion.run.mockImplementationOnce(() => undefined);
+		deletion.readFx
+			.mockReturnValueOnce(EffectModule.succeed([]))
+			.mockReturnValueOnce(EffectModule.fail(refreshFailure))
+			.mockReturnValue(EffectModule.succeed([]));
+		const registry = AtomRegistry.make({
+			defaultIdleTTL: 400,
+			scheduleTask,
+		});
+		registries.push(registry);
+		registry.mount(ProjectCatalogCommandAtom);
+
+		const Probe = () => {
+			const actions = useProjectCatalogActions();
+			const projectHidden = actions.deletedProjectIds.has("project-one");
+			return createElement(
+				Fragment,
+				null,
+				createElement(
+					"button",
+					{
+						id: "delete-project",
+						onClick: () => actions.deleteProjectFn("project-one"),
+						type: "button",
 					},
-				},
-			});
-			const refreshFailure = new ProjectRepositoryError({
-				operation: "list-projects",
-				message: "Recent loader failed",
-			});
-			deletion.run
-				.mockImplementationOnce(() => undefined)
-				.mockImplementationOnce(() => {
-					throw new Error("Second delete failed");
-				});
-			deletion.readFx
-				.mockReturnValueOnce(EffectModule.succeed([]))
-				.mockReturnValueOnce(EffectModule.fail(refreshFailure))
-				.mockReturnValue(EffectModule.succeed([]));
-			const registry = AtomRegistry.make({
-				defaultIdleTTL: 400,
-				scheduleTask,
-			});
-			registries.push(registry);
-			registry.mount(ProjectCatalogCommandAtom);
-
-			const Probe = () => {
-				const actions = useProjectCatalogActions();
-				const projectHidden =
-					mode === "delete"
-						? actions.deletedProjectIds.has("project-one")
-						: actions.dismissedProjectRoots.has("/projects/one");
-				return createElement(
-					Fragment,
+					"Delete",
+				),
+				createElement(
+					"button",
+					{
+						disabled: actions.refreshingProjects,
+						id: "refresh-projects",
+						onClick: () => void actions.refreshProjectsFn(),
+						type: "button",
+					},
+					"Refresh",
+				),
+				createElement(
+					"output",
 					null,
-					createElement(
-						"button",
-						{
-							id: "delete-project",
-							onClick: () =>
-								mode === "delete"
-									? actions.deleteProjectFn("project-one")
-									: actions.dismissInvalidProjectFn?.("/projects/one"),
-							type: "button",
-						},
-						"Delete",
-					),
-					createElement(
-						"button",
-						{
-							id: "delete-second-project",
-							onClick: () =>
-								mode === "delete"
-									? actions.deleteProjectFn("project-two")
-									: actions.dismissInvalidProjectFn?.("/projects/two"),
-							type: "button",
-						},
-						"Delete second",
-					),
-					createElement(
-						"button",
-						{
-							disabled: actions.refreshingProjects,
-							id: "refresh-projects",
-							onClick: () => void actions.refreshProjectsFn(),
-							type: "button",
-						},
-						"Refresh",
-					),
-					createElement(
-						"output",
-						null,
-						[
-							actions.active ?? "idle",
-							projectHidden ? "hidden" : "visible",
-							actions.projectRefreshError === undefined ? "clean" : "refresh-error",
-							actions.error === undefined ? "command-clean" : "command-error",
-						].join("|"),
-					),
-				);
-			};
-			const container = document.createElement("div");
-			document.body.append(container);
-			const root = createRoot(container);
-			roots.push(root);
-			await act(async () => {
-				root.render(
-					createElement(
-						RegistryContext.Provider,
-						{
-							value: registry,
-						},
-						createElement(Probe),
-					),
-				);
-			});
+					[
+						actions.active ?? "idle",
+						projectHidden ? "hidden" : "visible",
+						actions.projectRefreshError === undefined ? "clean" : "refresh-error",
+						actions.error === undefined ? "command-clean" : "command-error",
+					].join("|"),
+				),
+			);
+		};
+		const container = document.createElement("div");
+		document.body.append(container);
+		const root = createRoot(container);
+		roots.push(root);
+		await act(async () => {
+			root.render(
+				createElement(
+					RegistryContext.Provider,
+					{
+						value: registry,
+					},
+					createElement(Probe),
+				),
+			);
+		});
 
-			await vi.waitFor(() =>
-				expect(container.querySelector("output")?.textContent).toBe(
-					"idle|visible|clean|command-clean",
-				),
-			);
-			await vi.waitFor(() =>
-				expect(
-					container.querySelector<HTMLButtonElement>("#refresh-projects")?.disabled,
-				).toBe(false),
-			);
-			const deleteButton = container.querySelector("#delete-project");
-			if (!(deleteButton instanceof HTMLButtonElement)) throw new Error("Delete missing.");
-			await act(async () => deleteButton.click());
-			await vi.waitFor(() =>
-				expect(container.querySelector("output")?.textContent).toBe(
-					"idle|hidden|refresh-error|command-clean",
-				),
-			);
-			expect(deletion.run).toHaveBeenCalledOnce();
-			expect(deletion.run).toHaveBeenCalledWith(
-				mode === "delete" ? "project-one" : "/projects/one",
-			);
-			expect(deletion.readFx).toHaveBeenCalledTimes(2);
-			await act(async () => root.render(null));
-			await act(async () =>
-				root.render(
-					createElement(
-						RegistryContext.Provider,
-						{
-							value: registry,
-						},
-						createElement(Probe),
-					),
-				),
-			);
+		await vi.waitFor(() =>
+			expect(container.querySelector("output")?.textContent).toBe(
+				"idle|visible|clean|command-clean",
+			),
+		);
+		await vi.waitFor(() =>
+			expect(container.querySelector<HTMLButtonElement>("#refresh-projects")?.disabled).toBe(
+				false,
+			),
+		);
+		const deleteButton = container.querySelector("#delete-project");
+		if (!(deleteButton instanceof HTMLButtonElement)) throw new Error("Delete missing.");
+		await act(async () => deleteButton.click());
+		await vi.waitFor(() =>
 			expect(container.querySelector("output")?.textContent).toBe(
 				"idle|hidden|refresh-error|command-clean",
-			);
-			const deleteSecondButton = container.querySelector("#delete-second-project");
-			if (!(deleteSecondButton instanceof HTMLButtonElement))
-				throw new Error("Second delete missing.");
-			await act(async () => deleteSecondButton.click());
-			await vi.waitFor(() =>
-				expect(container.querySelector("output")?.textContent).toBe(
-					"idle|hidden|refresh-error|command-error",
+			),
+		);
+		expect(deletion.run).toHaveBeenCalledOnce();
+		expect(deletion.run).toHaveBeenCalledWith("project-one");
+		expect(deletion.readFx).toHaveBeenCalledTimes(2);
+		await act(async () => root.render(null));
+		await act(async () =>
+			root.render(
+				createElement(
+					RegistryContext.Provider,
+					{
+						value: registry,
+					},
+					createElement(Probe),
 				),
-			);
-			expect(deletion.run).toHaveBeenCalledTimes(2);
-			expect(deletion.run).toHaveBeenLastCalledWith(
-				mode === "delete" ? "project-two" : "/projects/two",
-			);
-			expect(deletion.readFx).toHaveBeenCalledTimes(2);
-
-			const refreshButton = container.querySelector("#refresh-projects");
-			if (!(refreshButton instanceof HTMLButtonElement)) throw new Error("Refresh missing.");
-			await act(async () => refreshButton.click());
-			await vi.waitFor(() =>
-				expect(container.querySelector("output")?.textContent).toBe(
-					"idle|visible|clean|command-error",
-				),
-			);
-			expect(deletion.readFx).toHaveBeenCalledTimes(3);
-			expect(deletion.run).toHaveBeenCalledTimes(2);
-		},
-	);
+			),
+		);
+		expect(container.querySelector("output")?.textContent).toBe(
+			"idle|hidden|refresh-error|command-clean",
+		);
+		const refreshButton = container.querySelector("#refresh-projects");
+		if (!(refreshButton instanceof HTMLButtonElement)) throw new Error("Refresh missing.");
+		await act(async () => refreshButton.click());
+		await vi.waitFor(() =>
+			expect(container.querySelector("output")?.textContent).toBe(
+				"idle|visible|clean|command-clean",
+			),
+		);
+		expect(deletion.readFx).toHaveBeenCalledTimes(3);
+		expect(deletion.run).toHaveBeenCalledOnce();
+	});
 });

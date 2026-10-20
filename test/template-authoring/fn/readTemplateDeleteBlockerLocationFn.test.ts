@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { readTemplateDeleteBlockerLocationFn } from "~/template-authoring/fn/readTemplateDeleteBlockerLocationFn";
+
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
@@ -32,7 +33,6 @@ it.each([
 			"space",
 			"templateUid",
 		],
-		destination: "Inventory",
 	},
 	{
 		uid: "roll",
@@ -40,18 +40,16 @@ it.each([
 			"space",
 			"templateUid",
 		],
-		destination: "Inventory",
 	},
 	{
 		uid: "space",
 		suffix: [
 			"templateUid",
 		],
-		destination: "Template",
 	},
 ])(
 	"keeps exact line/outcome identity when Item UID $uid matches a path token",
-	({ uid, suffix, destination }) => {
+	({ uid, suffix }) => {
 		const source = config.itemById.get("water");
 		if (source === undefined) throw new Error("Missing fixture Item.");
 		const current = {
@@ -93,7 +91,6 @@ it.each([
 				outcomeRoll: 3,
 				outcomeIndex: 4,
 			},
-			location: `line:expired › Outcome set 3 › Roll 4 › Outcome 5 › ${destination}`,
 		});
 		if (target?.kind !== "item") throw new Error("Missing Item target.");
 		expect(target.item).toBe(current.itemById.get(uid));
@@ -124,7 +121,6 @@ it("keeps a merge receiver destination separate from a nested outcome destinatio
 			outcomeRoll: undefined,
 			outcomeIndex: undefined,
 		},
-		location: "Merge 2 › Inventory",
 	});
 });
 

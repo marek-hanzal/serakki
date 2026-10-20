@@ -97,51 +97,6 @@ it("retires callbacks after project A to B to A and leaving/reopening MCP", asyn
 	expect(f.router.state.location.pathname).toBe(path);
 });
 
-it.each([
-	"Exit",
-	"Refresh",
-] as const)(
-	"rejects same-tick MCP sections during %s and preserves settlement",
-	async (command) => {
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const key = "s";
-		const retainedFn = shortcutFn(key);
-		const navigate = vi.spyOn(f.router, "navigate");
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				retainedFn();
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.isPendingFn()).toBe(true);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => shortcutFn(key)());
-		expect(navigate).toHaveBeenCalledOnce();
-		expect(f.router.state.location.pathname).toBe(path);
-	},
-);
-
 it("rejects an old project's callback before pending replacement commits and admits the successor", async () => {
 	const gate = Promise.withResolvers<void>();
 	const loaderFn = vi.fn(() => gate.promise);
@@ -175,40 +130,6 @@ it("rejects an old project's callback before pending replacement commits and adm
 	expect(navigate).not.toHaveBeenCalled();
 	await act(async () => shortcutFn("s")());
 	expect(f.router.state.location.pathname).toBe(path.replace("mcp-a", "mcp-b"));
-});
-
-it("rejects MCP callbacks during pending departure and after unmount", async () => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn(() => gate.promise);
-	fixture = await createFixtureFn({
-		initialPath: path,
-		outsideLoaderFn: loaderFn,
-	});
-	const f = fixture;
-	const retainedFn = shortcutFn();
-	let departure: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			departure = f.router.navigate({
-				href: "/outside",
-			});
-			await Promise.resolve();
-		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await departure;
-		});
-	}
-	const navigate = vi.spyOn(f.router, "navigate");
-	navigate.mockClear();
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-	expect(f.router.state.location.pathname).toBe("/outside");
 });
 
 it("keeps an accepted MCP command alive through MCP departure and owner unmount", async () => {

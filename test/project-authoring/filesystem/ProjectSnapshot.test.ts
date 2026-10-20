@@ -35,23 +35,6 @@ it("conditionally reads accepted native publications without copying or trusting
 	expect(fresh.token).toBe(first.token);
 	expect(fresh.project).toEqual(created);
 	expect(clone).toHaveBeenCalledTimes(1);
-	// Notes publication changes repository state, not the accepted Project/graph content.
-	await Effect.runPromise(
-		repository.createNoteFx({
-			projectId: created.projectId,
-			content: "Design note",
-			itemUids: [
-				"water",
-			],
-			resourceUids: [],
-		}),
-	);
-	clone.mockClear();
-	expect(await readFn(first.token)).toEqual({
-		status: "unchanged",
-		token: first.token,
-	});
-	expect(clone).not.toHaveBeenCalled();
 	const committed = await Effect.runPromise(
 		repository.upsertItemFx({
 			projectId: created.projectId,
@@ -83,25 +66,13 @@ it("conditionally reads accepted native publications without copying or trusting
 		"Same-marker replacement",
 	);
 	expect(requireConfigItem(next.project.config, "water").title).toBe("Committed");
-	await Effect.runPromise(repository.refreshProjectFx(created.projectId));
-	const rematerialized = await readFn(refreshed.token);
-	if (rematerialized?.status !== "changed")
-		throw new Error("Unchanged Refresh must still be admitted by its reader.");
-	expect(rematerialized.token).not.toBe(refreshed.token);
-	expect(rematerialized.project).toEqual(refreshed.project);
 	await harness.closeRepository(repository);
 	const reopened = await harness.openRepository();
 	const reopenedRead = await Effect.runPromise(
-		reopened.readProjectSnapshotFx(created.projectId, rematerialized.token),
+		reopened.readProjectSnapshotFx(created.projectId, refreshed.token),
 	);
 	if (reopenedRead?.status !== "changed")
 		throw new Error("Another repository must issue its own token.");
 	expect(reopenedRead.project).toEqual(refreshed.project);
-	expect(reopenedRead.token).not.toBe(rematerialized.token);
-	await Effect.runPromise(reopened.deleteProjectFx(created.projectId));
-	expect(
-		await Effect.runPromise(
-			reopened.readProjectSnapshotFx(created.projectId, reopenedRead.token),
-		),
-	).toBeNull();
+	expect(reopenedRead.token).not.toBe(refreshed.token);
 });

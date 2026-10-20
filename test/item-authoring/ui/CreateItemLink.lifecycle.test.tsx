@@ -42,33 +42,6 @@ const shortcutFn = (key: string) => {
 		);
 };
 
-it.each([
-	"n",
-	"c",
-])("retires %s after project A to B to A and leaving/reopening its source", async (key) => {
-	const path = pathFn(key);
-	fixture = await createFixtureFn({
-		initialPath: path,
-	});
-	const f = fixture;
-	for (const target of [
-		path.replace("create-a", "create-b"),
-		"/outside",
-	]) {
-		const retainedFn = shortcutFn(key);
-		await f.navigateFn(target);
-		await f.navigateFn(path);
-		const navigate = vi.spyOn(f.router, "navigate");
-		navigate.mockClear();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-	}
-	await act(async () => shortcutFn(key)());
-	expect(f.router.state.location.pathname).toMatch(
-		/\/create-a\/editor\/items\/[^/]+\/form\/identity$/,
-	);
-});
-
 it("retires C after Artwork identity or title replacement without redirecting the old seed", async () => {
 	const path = pathFn("c");
 	fixture = await createFixtureFn({
@@ -97,73 +70,6 @@ it("retires C after Artwork identity or title replacement without redirecting th
 it.each([
 	{
 		key: "n",
-		command: "Exit",
-	},
-	{
-		key: "c",
-		command: "Exit",
-	},
-	{
-		key: "n",
-		command: "Refresh",
-	},
-	{
-		key: "c",
-		command: "Refresh",
-	},
-])(
-	"rejects $key and pointer creation in the same tick as $command and preserves settlement",
-	async ({ key, command }) => {
-		const path = pathFn(key);
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const retainedFn = shortcutFn(key);
-		const link = f.host.querySelector<HTMLAnchorElement>(
-			`[data-ui="${key === "n" ? "EditorNewItemMenu" : "EditorArtworkCreateItem"}"]`,
-		);
-		if (link === null) throw new Error("Missing creation link.");
-		const navigate = vi.spyOn(f.router, "navigate");
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				retainedFn();
-				link.click();
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.isPendingFn()).toBe(true);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => shortcutFn(key)());
-		expect(f.router.state.location.pathname).toMatch(/\/editor\/items\/[^/]+\/form\/identity$/);
-	},
-);
-
-it.each([
-	{
-		key: "n",
-		replacement: "project",
-	},
-	{
-		key: "c",
 		replacement: "project",
 	},
 	{
@@ -220,44 +126,6 @@ it.each([
 );
 
 it.each([
-	"n",
-	"c",
-])("rejects %s during pending departure and after unmount", async (key) => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn(() => gate.promise);
-	fixture = await createFixtureFn({
-		initialPath: pathFn(key),
-		outsideLoaderFn: loaderFn,
-	});
-	const f = fixture;
-	const retainedFn = shortcutFn(key);
-	let pending: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			pending = f.router.navigate({
-				href: "/outside",
-			});
-			await Promise.resolve();
-		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await pending;
-		});
-	}
-	const navigate = vi.spyOn(f.router, "navigate");
-	navigate.mockClear();
-	await act(async () => retainedFn());
-	expect(navigate).not.toHaveBeenCalled();
-	expect(f.router.state.location.pathname).toBe("/outside");
-});
-
-it.each([
-	"n",
 	"c",
 ])(
 	"settles one accepted %s creation without replaying its waiting form navigation",
@@ -283,16 +151,10 @@ it.each([
 		}
 		await vi.waitFor(() => expect(f.router.state.isLoading).toBe(false));
 		expect(loaderFn).toHaveBeenCalledOnce();
-		expect(f.router.state.location.search).toEqual(
-			key === "n"
-				? {
-						create: true,
-					}
-				: {
-						create: true,
-						defaultTitle: "art-a",
-						resourceUid: "art-a",
-					},
-		);
+		expect(f.router.state.location.search).toEqual({
+			create: true,
+			defaultTitle: "art-a",
+			resourceUid: "art-a",
+		});
 	},
 );

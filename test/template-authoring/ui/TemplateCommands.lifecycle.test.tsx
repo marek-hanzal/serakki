@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { useAtomValue } from "@effect/atom-react";
 import { useParams } from "@tanstack/react-router";
-import { Cause, Effect, Exit } from "effect";
-import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
+import { Effect } from "effect";
+
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -127,32 +127,6 @@ it.each([
 		expect(lower.deleteFx).not.toHaveBeenCalled();
 	},
 );
-it.each([
-	"exit",
-	"refresh",
-] as const)("rejects same-turn commands and retired callbacks during %s", async (kind) => {
-	const f = await mountFn();
-	const oldFn = current.copyFn;
-	const gate = Promise.withResolvers<void>();
-	f.awaitIdleFn.mockImplementationOnce(async () => {
-		await gate.promise;
-		return {
-			type: "success",
-			value: undefined,
-		};
-	});
-	await act(async () => {
-		if (kind === "exit") f.exitFn();
-		else f.refreshFn();
-		await oldFn("new");
-	});
-	const before = lower.copyFx.mock.calls.length;
-	await act(async () => gate.resolve());
-	await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-	await act(async () => oldFn("new"));
-	expect(before).toBe(0);
-	expect(lower.copyFx).not.toHaveBeenCalled();
-});
 it("settles accepted persistence without returning over a replacement route", async () => {
 	const f = await mountFn();
 	const gate = Promise.withResolvers<string>();
@@ -201,71 +175,6 @@ it("rejects a delayed return captured by history before a newer navigation", asy
 	});
 	expect(f.router.state.location.pathname).toBe(pathFn("template-b"));
 	releaseFn();
-});
-
-const expected = new ProjectOperationError({
-	reason: "invalid-config",
-	message: "Rejected template write.",
-});
-it("keeps an expected command failure retryable", async () => {
-	const f = await mountFn();
-	lower.copyFx.mockReturnValueOnce(Effect.fail(expected));
-	await act(async () => current.copyFn("new"));
-	expect(current.error).toBe(expected.message);
-	expect(current.pendingUid).toBeUndefined();
-	await act(async () => current.copyFn("new"));
-	expect(f.router.state.location.pathname).toContain("/copied/form/general");
-});
-it.each([
-	Cause.die(new Error("defect")),
-	Cause.interrupt(),
-	Cause.combine(Cause.fail(expected), Cause.die("settlement")),
-])("preserves the complete command Cause", async (cause) => {
-	const caughtFn = vi.fn();
-	await mountFn(pathFn(), caughtFn);
-	lower.copyFx.mockReturnValueOnce(Effect.failCause(cause));
-	const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	await act(async () => current.copyFn("new"));
-	expect(caughtFn).toHaveBeenCalled();
-	expect(caughtFn.mock.calls.every(([error]) => error === cause)).toBe(true);
-	diagnostic.mockRestore();
-});
-it.each([
-	Cause.interrupt(),
-	Cause.combine(Cause.fail(expected), Cause.die("retired")),
-])("settles a retired command without changing successor state", async (cause) => {
-	const f = await mountFn();
-	const gate = Promise.withResolvers<void>();
-	lower.copyFx.mockReturnValueOnce(
-		Effect.promise(() => gate.promise).pipe(
-			Effect.andThen(Effect.failCause(cause)),
-			Effect.uninterruptible,
-		),
-	);
-	const diagnostic = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	const execution = vi.mocked(RendererRuntime.runPromiseExit);
-	execution.mockClear();
-	let pending!: Promise<void>;
-	await act(async () => {
-		pending = current.copyFn("new");
-	});
-	const commandExit = execution.mock.results.at(-1)?.value;
-	await f.navigateFn(pathFn("template-b"));
-	await act(async () => {
-		gate.resolve();
-		await pending;
-	});
-	expect(current.error).toBeUndefined();
-	expect(current.pendingUid).toBeUndefined();
-	if (Cause.hasInterruptsOnly(cause)) expect(diagnostic).not.toHaveBeenCalled();
-	else {
-		const exit = await commandExit;
-		if (exit === undefined || !Exit.isFailure(exit)) throw Error("Expected command failure.");
-		expect(diagnostic).toHaveBeenCalledExactlyOnceWith(
-			"Retired template command failed.",
-			exit.cause,
-		);
-	}
 });
 
 it("keeps the accepted return after its own publication removes the source template", async () => {

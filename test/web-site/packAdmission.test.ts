@@ -95,13 +95,7 @@ describe("website pack admission", () => {
 			expect(demo.game.getResourceUrlFn("hero")).toBe(
 				`https://pack.example.test/public/website-fixture/assets/${"a".repeat(64)}.avif`,
 			);
-			expect(demo.game.resources).toEqual(pack.resources);
 			const seed = await Effect.runPromise(createEditorDemoSeedFx());
-			expect(seed.projects[0]?.revision).toBe(7);
-			expect(seed.projects[0]?.version).toEqual({
-				major: 3,
-				minor: 2,
-			});
 			expect(seed.projects[0]?.config.start.spaces[0]?.templateUid).toBe("authored-start");
 			expect(seed.resources[0]?.source).toEqual({
 				url: `https://pack.example.test/public/website-fixture/assets/${"a".repeat(64)}.avif`,

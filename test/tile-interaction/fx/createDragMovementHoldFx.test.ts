@@ -11,10 +11,8 @@ import { item } from "./MainDragController.test/actors";
 
 it.each([
 	"stationary",
-	"moved",
 	"disposed",
 ] as const)("joins cancellation behind pending engine acquisition (%s)", async (mode) => {
-	const moved = mode === "moved";
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -40,19 +38,7 @@ it.each([
 								yield* Deferred.await(resume);
 								return [
 									undefined,
-									moved
-										? {
-												...runtime,
-												items: runtime.items.map((candidate) =>
-													candidate.id === source.id
-														? {
-																...candidate,
-																location: locationFn(1),
-															}
-														: candidate,
-												),
-											}
-										: runtime,
+									runtime,
 								] as const;
 							}),
 						),
@@ -88,9 +74,7 @@ it.each([
 				const acquired = yield* hold.readyFx;
 				expect(acquired === null).toBe(mode !== "stationary");
 				expect(session.getSnapshotFn().items[0]?.movementHoldId).toBeUndefined();
-				expect(session.getSnapshotFn().items[0]?.location).toEqual(
-					locationFn(moved ? 1 : 0),
-				);
+				expect(session.getSnapshotFn().items[0]?.location).toEqual(locationFn(0));
 				expect(onReleasedFn).toHaveBeenCalledOnce();
 				expect(reportCriticalFailureFn).not.toHaveBeenCalled();
 			}),

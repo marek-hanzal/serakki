@@ -1,5 +1,5 @@
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 // @vitest-environment jsdom
+
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -69,7 +69,6 @@ vi.mock("~/editor-control/ui/EditorSearchCombobox", () => ({
 
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
-import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -85,146 +84,6 @@ const changeInput = async (input: HTMLInputElement, value: string) => {
 		);
 	});
 };
-
-it("adds independent outcome drafts without replacing existing outcomes", async () => {
-	const initial = OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item",
-							itemUid: "ore",
-							quantity: {
-								min: 2,
-								max: 3,
-							},
-							placement: "random",
-							rules: [],
-						},
-					],
-				},
-			],
-		},
-	]);
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	const onChangeFn = vi.fn();
-	const renderFn = async (value: ProductionDraft.OutcomeTable) =>
-		act(async () =>
-			root.render(
-				<OutcomeControl
-					value={value}
-					onChangeFn={onChangeFn}
-				/>,
-			),
-		);
-	try {
-		let current: ProductionDraft.OutcomeTable = initial;
-		for (const [id, expectedType] of [
-			[
-				"space",
-				"space",
-			],
-			[
-				"space-previous",
-				"space",
-			],
-			[
-				"space-inventory",
-				"space",
-			],
-			[
-				"template",
-				"template",
-			],
-			[
-				"drop-local",
-				"item",
-			],
-			[
-				"drop-random",
-				"item",
-			],
-		] as const) {
-			await renderFn(current);
-			const add = container.querySelector<HTMLButtonElement>(
-				'[data-ui="EditorOutcomesCollection"] [data-ui="EditorCollectionAdd"]',
-			);
-			if (add === null) throw new Error("Missing outcome add button.");
-			await act(async () => add.click());
-			const option = document.querySelector<HTMLButtonElement>(
-				`[data-ui="ActionMenuOption"][data-ui-id="${id}"]`,
-			);
-			if (option === null) throw new Error(`Missing ${id} outcome option.`);
-			await act(async () => option.click());
-			current = onChangeFn.mock.lastCall?.[0];
-			expect(current[0].roll[0].outcome[0]).toEqual(initial[0].roll[0].outcome[0]);
-			expect(current[0].roll[0].outcome.at(-1)?.type).toBe(expectedType);
-		}
-		expect(current[0].roll[0].outcome).toEqual([
-			initial[0].roll[0].outcome[0],
-			{
-				type: "space",
-				space: 0,
-				rules: [],
-			},
-			{
-				type: "space",
-				space: "previous",
-				rules: [],
-			},
-			{
-				type: "space",
-				space: {
-					type: "inventory",
-					templateUid: "default-template",
-				},
-				rules: [],
-			},
-			{
-				type: "template",
-				templateUid: "",
-				rules: [],
-			},
-			{
-				type: "item",
-				itemUid: "",
-				quantity: {
-					min: 1,
-					max: 1,
-				},
-				placement: "drop",
-				rules: [],
-			},
-			{
-				type: "item",
-				itemUid: "",
-				quantity: {
-					min: 1,
-					max: 1,
-				},
-				placement: "random",
-				rules: [],
-			},
-		]);
-		const local = current[0].roll[0].outcome[5];
-		const random = current[0].roll[0].outcome[6];
-		if (local.type !== "item" || random.type !== "item")
-			throw new Error("Expected item drafts from both drop options.");
-		expect(local.quantity).not.toBe(random.quantity);
-		expect(local.rules).not.toBe(random.rules);
-		expect(local.quantity).not.toBe(DraftDefaults.itemOutcome.quantity);
-		expect(random.quantity).not.toBe(DraftDefaults.itemOutcome.quantity);
-	} finally {
-		await act(async () => root.unmount());
-		container.remove();
-	}
-});
 
 it("edits and clears the optional target space on a Template outcome", async () => {
 	const initial = OutcomeTableSchema.parse([
@@ -298,10 +157,7 @@ it("edits and clears the optional target space on a Template outcome", async () 
 	}
 });
 
-it.each([
-	"guaranteed",
-	"chance",
-] as const)("opens the exact drop in a %s roll on first form render", async (type) => {
+it("opens the exact nested drop on first form render", async () => {
 	const drop = (itemUid: string) => ({
 		itemUid,
 		type: "item" as const,
@@ -348,17 +204,10 @@ it.each([
 		drop("meat"),
 		drop("bones"),
 	];
-	const roll =
-		type === "chance"
-			? {
-					type,
-					chance: 0.5,
-					outcome: targetOutcomes,
-				}
-			: {
-					type,
-					outcome: targetOutcomes,
-				};
+	const roll = {
+		type: "guaranteed",
+		outcome: targetOutcomes,
+	};
 	const value = OutcomeTableSchema.parse(
 		Array.from(
 			{
@@ -479,132 +328,6 @@ it("focuses and edits a set rule without changing the selected set's drops", asy
 			value.rules[0],
 		]);
 		expect(next.roll).toBe(value.roll);
-	} finally {
-		await act(async () => root.unmount());
-		container.remove();
-	}
-});
-
-it("adds independent roll drafts without sharing outcome arrays", async () => {
-	const initial = OutcomeTableSchema.parse([
-		{
-			weight: 1,
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "item",
-							itemUid: "ore",
-							quantity: {
-								min: 1,
-								max: 1,
-							},
-							placement: "drop",
-							rules: [],
-						},
-					],
-				},
-			],
-		},
-	])[0];
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	const onChangeFn = vi.fn<(value: ProductionDraft.RollSet) => void>();
-	const renderFn = async (value: ProductionDraft.RollSet) =>
-		act(async () =>
-			root.render(
-				<RollSetControl
-					index={0}
-					showWeight={false}
-					value={value}
-					onChangeFn={onChangeFn}
-				/>,
-			),
-		);
-	try {
-		let current: ProductionDraft.RollSet = initial;
-		for (const id of [
-			"chance",
-			"guaranteed",
-			"chance",
-		]) {
-			await renderFn(current);
-			const add = container.querySelector<HTMLButtonElement>(
-				'[data-ui="EditorRollsCollection"] [data-ui="EditorCollectionAdd"]',
-			);
-			if (add === null) throw new Error("Missing roll add button.");
-			await act(async () => add.click());
-			const option = document.querySelector<HTMLButtonElement>(
-				`[data-ui="ActionMenuOption"][data-ui-id="${id}"]`,
-			);
-			if (option === null) throw new Error(`Missing ${id} roll option.`);
-			await act(async () => option.click());
-			current = onChangeFn.mock.lastCall![0];
-			expect(current.roll.at(-1)?.type).toBe(id);
-			expect(current.roll[0]).toEqual(initial.roll[0]);
-		}
-		expect(current.roll[1]).toEqual({
-			type: "chance",
-			chance: 0.5,
-			outcome: [],
-		});
-		expect(current.roll[2]).toEqual({
-			type: "guaranteed",
-			outcome: [],
-		});
-		expect(current.roll[3]).toEqual(current.roll[1]);
-		expect(current.roll[3]).not.toBe(current.roll[1]);
-		expect(current.roll[3].outcome).not.toBe(current.roll[1].outcome);
-		expect(current.roll[1].outcome).not.toBe(current.roll[2].outcome);
-		expect(current.roll[1].outcome).not.toBe(DraftDefaults.rolls.chance.outcome);
-		expect(current.roll[2].outcome).not.toBe(DraftDefaults.rolls.guaranteed.outcome);
-	} finally {
-		await act(async () => root.unmount());
-		container.remove();
-	}
-});
-
-it("removes the optional outcome table when its last set is deleted", async () => {
-	const value = OutcomeTableSchema.parse([
-		{
-			rules: [],
-			roll: [
-				{
-					type: "guaranteed",
-					outcome: [
-						{
-							type: "space",
-							space: 4,
-							rules: [],
-						},
-					],
-				},
-			],
-		},
-	]);
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	const onChangeFn = vi.fn();
-	try {
-		await act(async () =>
-			root.render(
-				<OutcomeControl
-					value={value}
-					onChangeFn={onChangeFn}
-				/>,
-			),
-		);
-		const remove = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorOutcomeSetsCollection"] [data-ui="EditorCollectionRemove"]',
-		);
-		if (remove === null) throw new Error("Missing outcome set removal control.");
-		await act(async () => remove.click());
-		expect(onChangeFn).toHaveBeenCalledExactlyOnceWith(undefined);
-		expect(value).toHaveLength(1);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

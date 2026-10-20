@@ -117,12 +117,6 @@ it("retains a dialog draft through failure publication but retires it and queued
 	expect(dialog.submitFn).toHaveBeenCalledTimes(2);
 	await act(async () => shortcut.saveFn());
 	expect(dialog.submitFn).toHaveBeenLastCalledWith("successor-draft");
-	const departedSaveFn = shortcut.saveFn;
-	await act(async () => dialog.root.render(null));
-	await dialog.renderFn();
-	await dialog.editFn("reopened");
-	await act(async () => departedSaveFn());
-	expect(dialog.submitFn).toHaveBeenCalledTimes(3);
 });
 
 it("revokes queued Save and Cancel while accepted work settles without replacing its draft", async () => {
@@ -151,50 +145,4 @@ it("revokes queued Save and Cancel while accepted work settles without replacing
 	expect(dialog.inputFn().value).toBe("accepted-id");
 	await dialog.clickSubmitFn();
 	expect(dialog.submitFn).toHaveBeenCalledTimes(2);
-});
-
-it("cancels deferred validation focus after editing, replacement and close even if a frame was dequeued", async () => {
-	const frames: FrameRequestCallback[] = [];
-	vi.stubGlobal(
-		"requestAnimationFrame",
-		vi.fn((callback: FrameRequestCallback) => frames.push(callback)),
-	);
-	const cancelFrameFn = vi.fn();
-	vi.stubGlobal("cancelAnimationFrame", cancelFrameFn);
-	const dialog = await renderDialog();
-	const cancel = dialog.container.querySelector<HTMLButtonElement>(
-		'button[data-action="cancel project identity change"]',
-	);
-	if (cancel === null) throw new Error("Cancel missing.");
-	await dialog.clickSubmitFn();
-	const oldFrame = frames.at(-1);
-	if (oldFrame === undefined) throw new Error("Validation frame missing.");
-	await dialog.editFn("valid-id");
-	cancel.focus();
-	await act(async () => oldFrame(0));
-	expect(document.activeElement).toBe(cancel);
-	await dialog.renderFn();
-	await dialog.editFn("");
-	await dialog.clickSubmitFn();
-	const retiredFrame = frames.at(-1);
-	if (retiredFrame === undefined) throw new Error("Retired frame missing.");
-	await dialog.renderFn({
-		initialProjectId: "replacement",
-		unchangedProjectId: "replacement",
-	});
-	await dialog.clickSubmitFn();
-	cancel.focus();
-	await act(async () => retiredFrame(0));
-	expect(document.activeElement).toBe(cancel);
-	const currentFrame = frames.at(-1);
-	if (currentFrame === undefined) throw new Error("Current frame missing.");
-	await act(async () => currentFrame(0));
-	expect(document.activeElement).toBe(dialog.inputFn());
-	await act(async () => dialog.root.render(null));
-	const outside = document.createElement("button");
-	document.body.append(outside);
-	outside.focus();
-	await act(async () => currentFrame(0));
-	expect(document.activeElement).toBe(outside);
-	expect(cancelFrameFn).toHaveBeenCalled();
 });

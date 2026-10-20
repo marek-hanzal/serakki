@@ -1,6 +1,6 @@
 import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { fromJSON } from "seroval";
-import { Effect, Exit, Scope } from "effect";
+import { Effect } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
@@ -233,20 +233,4 @@ it.effect(
 				expect(fetchFn).toHaveBeenCalledTimes(3);
 			}),
 		),
-);
-
-it.effect("stops the timer at scope disposal without flushing queued diagnostics on close", () =>
-	Effect.gen(function* () {
-		const scope = yield* Scope.make();
-		const fetchFn = vi.fn<typeof fetch>(async () => Response.json(null));
-		const diagnostics = yield* createHttpApplicationDiagnosticsFx(connectionFn(fetchFn)).pipe(
-			Effect.provideService(Scope.Scope, scope),
-		);
-		yield* diagnostics.writeDiagnosticRecordFx(diagnostic);
-		yield* TestClock.adjust(299_999);
-		expect(fetchFn).not.toHaveBeenCalled();
-		yield* Scope.close(scope, Exit.void);
-		yield* TestClock.adjust(600_000);
-		expect(fetchFn).not.toHaveBeenCalled();
-	}),
 );

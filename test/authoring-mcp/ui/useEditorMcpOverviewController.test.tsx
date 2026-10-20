@@ -112,7 +112,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("subscribes before reading, retires late events and lets an admitted command settle across a fresh remount", async () => {
+it("subscribes before the seed read and rejects retired events before a fresh remount read", async () => {
 	let listenerFn: ((overview: EditorMcpOverviewSchema.Type) => void) | undefined;
 	const unsubscribeFn = vi.fn();
 	native.onOverviewChangedFn.mockImplementation((listener) => {
@@ -134,44 +134,24 @@ it("subscribes before reading, retires late events and lets an admitted command 
 	const { renderFn, registry } = await mountFn();
 	expect(control.overview).toEqual(newer);
 	expect(native.readOverviewFn).toHaveBeenCalledOnce();
-	let settleFn!: () => void;
-	const pending = new Promise<void>((resolveFn) => {
-		settleFn = resolveFn;
-	});
-	const settled = {
-		...initial,
-		local: {
-			type: "inactive" as const,
-		},
-	};
-	native.commandFn.mockImplementationOnce(async () => {
-		await pending;
-		return {
-			overview: settled,
-		};
-	});
-	await act(async () => control.startLocalFn());
-	expect(control.pending).toBe(true);
 	await renderFn(false);
 	expect(unsubscribeFn).toHaveBeenCalledOnce();
-	expect(native.readOverviewFn).toHaveBeenCalledOnce();
-	await act(async () => {
+	await act(async () =>
 		listenerFn?.({
 			...initial,
 			local: {
 				type: "unavailable",
 				message: "Retired event",
 			},
-		});
-		settleFn();
-	});
+		}),
+	);
 	expect(native.readOverviewFn).toHaveBeenCalledOnce();
 	expect(registry.get(EditorMcpCommandAtom)).toMatchObject({
 		kind: "ready",
-		overview: settled,
+		overview: newer,
 	});
 	const remounted = {
-		...settled,
+		...initial,
 		local: {
 			type: "ready" as const,
 		},
@@ -180,7 +160,7 @@ it("subscribes before reading, retires late events and lets an admitted command 
 	await renderFn(true);
 	expect(control.overview).toEqual(remounted);
 	expect(control.pending).toBe(false);
-	expect(native.commandFn).toHaveBeenCalledOnce();
+	expect(native.commandFn).not.toHaveBeenCalled();
 	expect(native.readOverviewFn).toHaveBeenCalledTimes(2);
 });
 

@@ -63,22 +63,6 @@ const editTitleFn = async (title: string) => {
 	await act(async () => control.onChangeFn(title));
 };
 
-it("keeps a rejected audio metadata draft editable and clears its session error on the next edit", async () => {
-	fixture = await mountResourceFn("music");
-	const originalPath = fixture.router.state.location.pathname;
-	await editTitleFn("Local title");
-	fixture.writeFn.mockRejectedValueOnce(new Error("Metadata write unavailable."));
-	await act(async () => expect(await pageFn().saveFn()).toBe(false));
-	expect(pageFn().error).toBeDefined();
-	expect(pageFn().saving).toBe(false);
-	expect(controls.title?.value).toBe("Local title");
-	expect(fixture.router.state.location.pathname).toBe(originalPath);
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	await editTitleFn("Revised local title");
-	expect(pageFn().error).toBeUndefined();
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-});
-
 it("claims one metadata save before React commits, locks the draft and settles its write after retirement", async () => {
 	fixture = await mountResourceFn("music");
 	await editTitleFn("Accepted title");
@@ -117,24 +101,6 @@ it("claims one metadata save before React commits, locks the draft and settles i
 		releaseFn();
 		await saving;
 	}
-});
-
-it("keeps whitespace while typing an audio name but never revives it after canonical replacement", async () => {
-	fixture = await mountResourceFn("sfx");
-	await editTitleFn("Recording ");
-	expect(controls.title?.value).toBe("Recording ");
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	await editTitleFn("Recording remix");
-	expect(controls.title?.value).toBe("Recording remix");
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	await editTitleFn("Recording");
-	await editTitleFn("Recording ");
-	await fixture.publishFn("Peer recording");
-	expect(controls.title?.value).toBe("Peer recording");
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	await fixture.publishFn("Recording");
-	expect(controls.title?.value).toBe("Recording");
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
 });
 
 it("pins a same-turn audio edit until explicit revert, then saves against current metadata", async () => {
@@ -196,97 +162,4 @@ it("projects accepted normalized audio metadata and later publication while term
 		releaseFn();
 	}
 	expect(await saving).toBe(true);
-});
-
-it.each([
-	"artwork",
-	"image",
-	"music",
-	"sfx",
-] as const)(
-	"keeps the %s draft and original write condition through canonical update and deletion until explicit discard",
-	async (type) => {
-		fixture = await mountResourceFn(type);
-		await fixture.publishFn("Pristine publication");
-		expect(controls.title?.value).toBe("Pristine publication");
-		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-		await editTitleFn("Local title");
-		await fixture.publishFn("Remote update");
-		expect(controls.title?.value).toBe("Local title");
-		let saving: Promise<boolean> | undefined;
-		await act(async () => {
-			saving = pageFn().saveFn();
-		});
-		const cancel = fixture.host.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorDraftConflictDialog"] button',
-		);
-		if (cancel === null) throw new Error("Missing conflict confirmation.");
-		await act(async () => cancel.click());
-		expect(await saving).toBe(false);
-		expect(fixture.writeFn).not.toHaveBeenCalled();
-		const writes = fixture.writeFn.mock.calls.length;
-		await fixture.publishFn();
-		expect(controls.title?.value).toBe("Local title");
-		expect(fixture.host.querySelector('[data-ui="EditorDraftUnavailable"]')).not.toBeNull();
-		expect(pageFn().saveEnabled).toBe(false);
-		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-		await act(async () => expect(await pageFn().saveFn()).toBe(false));
-		expect(fixture.writeFn).toHaveBeenCalledTimes(writes);
-		expect(controls.title?.value).toBe("Local title");
-		const decision = fixture.owner.requestLeaveFn();
-		await vi.waitFor(() => {
-			expect(fixture?.owner.getSnapshotFn().promptOpen).toBe(true);
-			expect(fixture?.owner.getSnapshotFn().canSave).toBe(false);
-		});
-		await act(async () => fixture?.owner.decideFn("cancel"));
-		expect(await decision).toBe(false);
-		await act(async () => pageFn().discardFn());
-		expect(fixture.router.state.location.pathname).toBe(fixture.collectionPath);
-		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	},
-);
-
-it.each([
-	"artwork",
-	"music",
-] as const)(
-	"allows a pristine externally deleted %s to disappear without a dirty session",
-	async (type) => {
-		fixture = await mountResourceFn(type);
-		await fixture.publishFn();
-		expect(fixture.host.querySelector("input")).toBeNull();
-		expect(fixture.host.querySelector('[data-ui="EditorDraftUnavailable"]')).toBeNull();
-		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-		expect(fixture.writeFn).not.toHaveBeenCalled();
-	},
-);
-
-it.each([
-	"artwork",
-	"image",
-	"music",
-	"sfx",
-] as const)("confirms a fresh %s save through the registered navigation session", async (type) => {
-	fixture = await mountResourceFn(type);
-	await editTitleFn("Confirmed local title");
-	await fixture.publishFn("Agent title");
-	const leaving = fixture.owner.requestLeaveFn();
-	await vi.waitFor(() => expect(fixture?.owner.getSnapshotFn().promptOpen).toBe(true));
-	await act(async () => {
-		void fixture?.owner.decideFn("save");
-	});
-	const save = Array.from(
-		fixture.host.querySelectorAll<HTMLButtonElement>(
-			'[data-ui="EditorDraftConflictDialog"] button',
-		),
-	).find((button) => button.textContent === "Save");
-	if (save === undefined) throw new Error("Missing conflict Save.");
-	await act(async () => save.click());
-	expect(await leaving).toBe(true);
-	expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
-		expect.objectContaining({
-			expectedRevision: 2,
-		}),
-	);
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
 });

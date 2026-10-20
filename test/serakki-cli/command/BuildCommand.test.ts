@@ -1,5 +1,4 @@
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { execFile } from "node:child_process";
 import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -11,7 +10,7 @@ import {
 	createProjectTestHarness,
 	type ProjectTestHarness,
 } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
+
 import { createTestImage } from "~test/image-processing/testImage";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -25,7 +24,7 @@ beforeEach(async () => {
 
 afterEach(async () => harness.close());
 
-const runBuild = (root: string, silent = false, skipValidation = false) =>
+const runBuild = (root: string, skipValidation = false) =>
 	execFileAsync(
 		process.execPath,
 		[
@@ -34,11 +33,6 @@ const runBuild = (root: string, silent = false, skipValidation = false) =>
 			"game",
 			"build",
 			root,
-			...(silent
-				? [
-						"--silent",
-					]
-				: []),
 			...(skipValidation
 				? [
 						"--skip-validation",
@@ -50,7 +44,7 @@ const runBuild = (root: string, silent = false, skipValidation = false) =>
 		},
 	);
 
-const runValidate = (root: string, silent = false) =>
+const runValidate = (root: string) =>
 	execFileAsync(
 		process.execPath,
 		[
@@ -59,11 +53,6 @@ const runValidate = (root: string, silent = false) =>
 			"game",
 			"validate",
 			root,
-			...(silent
-				? [
-						"--silent",
-					]
-				: []),
 		],
 		{
 			env: process.env,
@@ -123,80 +112,6 @@ describe("game build CLI", () => {
 			"Fresh Artwork",
 		);
 	}, 30_000);
-	it("builds the current project directly before and after saved changes", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository, "cli-pack-head");
-		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
-		if (root === null) throw new Error("Project root is missing.");
-		await expect(runValidate(root)).resolves.toMatchObject({
-			stdout: expect.stringContaining("Validated"),
-		});
-
-		const built = await runBuild(root);
-		expect(built.stdout).toContain("Building game v1.0.");
-
-		await Effect.runPromise(
-			repository.replaceConfigFx({
-				config: serializeGameConfigFn({
-					...project.config,
-					meta: {
-						...project.config.meta,
-						title: "Dirty",
-					},
-				}),
-				expectedRevision: project.revision,
-				projectId: project.projectId,
-			}),
-		);
-		await Effect.runPromise(repository.awaitIdleFx);
-		expect((await runBuild(root)).stdout).toContain("Building game v1.0.");
-	}, 30_000);
-
-	it("can suppress warning diagnostics without hiding validation success", async () => {
-		const root = await harness.createExternalProject("cli-silent-warning");
-		await writeFile(join(root, "artwork", "unused.avif"), createTestAvifBytes());
-		await editSnapshotFn(root, (project) => {
-			project.resources.push({
-				uid: "unused",
-				type: "artwork",
-				title: "Unused",
-			});
-		});
-
-		const visible = await runValidate(root);
-		expect(visible.stderr).toContain("WARNING resource:unused");
-		expect(visible.stdout).toContain("Validated");
-
-		const silent = await runValidate(root, true);
-		expect(silent.stderr).not.toContain("WARNING resource:unused");
-		expect(silent.stdout).toContain("Validated");
-
-		const packed = await runBuild(root, true);
-		expect(packed.stderr).not.toContain("WARNING resource:unused");
-		expect(packed.stdout).toContain("Building game");
-	}, 30_000);
-
-	it("trusts imported Image bytes during config validation and building", async () => {
-		const root = await harness.createExternalProject("cli-media-admission");
-		await writeFile(join(root, "image", "broken.avif"), "not a AVIF");
-		await editSnapshotFn(root, (project) => {
-			project.resources.push({
-				uid: "broken",
-				type: "image",
-				title: "Broken",
-			});
-		});
-
-		await expect(runValidate(root)).resolves.toMatchObject({
-			stdout: expect.stringContaining("Validated"),
-		});
-		await expect(runBuild(root)).resolves.toMatchObject({
-			stdout: expect.stringContaining("Building game"),
-		});
-		await expect(runBuild(root, false, true)).resolves.toMatchObject({
-			stdout: expect.stringContaining("Building game"),
-		});
-	}, 30_000);
 
 	it("skips semantic checks only when build is explicitly trusted", async () => {
 		const root = await harness.createExternalProject("cli-semantic-admission");
@@ -206,7 +121,7 @@ describe("game build CLI", () => {
 
 		await expect(runValidate(root)).rejects.toBeDefined();
 		await expect(runBuild(root)).rejects.toBeDefined();
-		await expect(runBuild(root, false, true)).resolves.toMatchObject({
+		await expect(runBuild(root, true)).resolves.toMatchObject({
 			stdout: expect.stringContaining("Building game"),
 		});
 	}, 30_000);

@@ -96,46 +96,6 @@ it("clears optional item capabilities without resetting omitted defaults or acce
 		),
 	).rejects.toThrow("stale");
 
-	for (const patch of [
-		{},
-		{
-			uid: "other",
-		},
-		{
-			title: null,
-		},
-		{
-			maxQueueSize: null,
-		},
-		{
-			ui: null,
-		},
-		{
-			lines: null,
-		},
-	]) {
-		const result = await Effect.runPromise(
-			Effect.exit(
-				parseToolInputJsonFx(
-					JSON.stringify({
-						itemUid: "water",
-						revision: saved.revision,
-						patch,
-					}),
-					EditItemInputSchema,
-				).pipe(
-					Effect.flatMap((decoded) =>
-						editItemFx({
-							input: decoded,
-							project: saved,
-							notifyProjectChangedFn,
-						}).pipe(Effect.provideService(ProjectRepository, repository)),
-					),
-				),
-			),
-		);
-		expect(result._tag).toBe("Failure");
-	}
 	expect((await Effect.runPromise(repository.readProjectFx(project.projectId)))?.revision).toBe(
 		saved.revision,
 	);

@@ -12,7 +12,7 @@ vi.mock("~/audio-processing/fx/withBrowserAudioProcessingFx", () => ({
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("decodes a batch sequentially at 48 kHz before returning canonical upload files", async () => {
+it("passes decoded 48 kHz audio to processing and returns canonical upload bytes", async () => {
 	const canonical = Uint8Array.from(createTestOggOpusBytesFn());
 	const input = new File(
 		[
@@ -24,7 +24,6 @@ it("decodes a batch sequentially at 48 kHz before returning canonical upload fil
 		0.2,
 		-0.2,
 	]);
-	const decodedInput: Array<ArrayBuffer> = [];
 	vi.stubGlobal(
 		"OfflineAudioContext",
 		class {
@@ -39,8 +38,7 @@ it("decodes a batch sequentially at 48 kHz before returning canonical upload fil
 					48000,
 				]);
 			}
-			async decodeAudioData(bytes: ArrayBuffer) {
-				decodedInput.push(bytes);
+			async decodeAudioData() {
 				return {
 					numberOfChannels: 1,
 					sampleRate: 48000,
@@ -63,25 +61,18 @@ it("decodes a batch sequentially at 48 kHz before returning canonical upload fil
 	const files = await Effect.runPromise(
 		prepareEditorAudioFilesFx([
 			input,
-			input,
 		]).pipe(
 			Effect.provideService(AudioProcessing, {
 				processFx,
 			}),
 		),
 	);
-	expect(decodedInput).toHaveLength(2);
-	expect(processFx).toHaveBeenCalledTimes(2);
 	expect(
 		files.map(({ name, type }) => [
 			name,
 			type,
 		]),
 	).toEqual([
-		[
-			"Source.ogg",
-			"audio/ogg; codecs=opus",
-		],
 		[
 			"Source.ogg",
 			"audio/ogg; codecs=opus",

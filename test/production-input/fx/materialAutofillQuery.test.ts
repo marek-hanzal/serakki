@@ -14,7 +14,6 @@ import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { planLineInputAutofillFx } from "~/production-input/fx/planLineInputAutofillFx";
 import { autofillLineInputFx } from "~/production-input/fx/autofillLineInputFx";
-import { bufferInputMaterialForTestFx } from "~test/support/bufferInputMaterialForTestFx";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
 import { resolveLineRunFx } from "~/production-line/fx/resolveLineRunFx";
 
@@ -381,7 +380,7 @@ it("allocates same-definition instances by each slot's reach without double spen
 		),
 	);
 });
-it("excludes an in-flight identity from availability and accepts manual material outside autofill reach", () => {
+it("excludes an in-flight identity from sibling input availability", () => {
 	const query = {
 		distance: "close" as const,
 		selector,
@@ -399,21 +398,22 @@ it("excludes an in-flight identity from availability and accepts manual material
 			expect(runtime.items.find((item) => item.id === "close")?.location.scope).toBe(
 				"delivery",
 			);
-			const source = runtime.items.find((item) => item.id === "far")!;
-			yield* bufferInputMaterialForTestFx({
-				...target,
-				inputIndex: 1,
-				sourceItemId: source.id,
-				sourceItemRevision: source.revision,
+			const owner = runtime.items.find((item) => item.id === target.ownerItemId)!;
+			const details = yield* readItemLineInputsFx({
+				ownerItemId: owner.id,
+				runtime,
+				line: owner.item.lines[0]!,
 			});
-			const stored = yield* readRuntimeFx();
-			expect(
-				stored.items
-					.filter((item) => item.location.scope === "input")
-					.map((item) => item.id),
-			).toEqual([
-				"far",
-			]);
+			expect(details[1]).toMatchObject({
+				availableQuantity: 0,
+				canAutofill: false,
+			});
+			const plan = yield* planLineInputAutofillFx({
+				...target,
+				runtime,
+			});
+			expect(plan.entry).toEqual([]);
+			expect(plan.materialByInputIndex.get(1)?.sourceQuantity).toBe(0);
 		}).pipe(
 			useGameFx({
 				config: configFn([

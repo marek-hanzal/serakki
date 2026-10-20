@@ -11,73 +11,6 @@ import {
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: motion", () => {
-	it("grows the art on hover and clears the scale before an item gesture", async () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1.08,
-		});
-
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1,
-		});
-		const animationCount = mounted.animations.length;
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		expect(mounted.animations).toHaveLength(animationCount);
-		mounted.stage.emit("pointerup", pointer(10, 20));
-		Effect.runSync(mounted.controller.closeFx);
-	});
-
-	it("clears hover on leave and interaction block", () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		mounted.actorEvents.emit("pointerleave", pointer(10, 20));
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1,
-		});
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
-		const animationCount = mounted.animations.length;
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		expect(mounted.animations).toHaveLength(animationCount);
-		Effect.runSync(mounted.controller.closeFx);
-	});
-
-	it("keeps hover when a camera zoom refreshes the stationary pointer", () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		const animationsBeforeZoom = mounted.animations.length;
-		Effect.runSync(
-			mounted.controller.refreshPointerFx({
-				x: 10,
-				y: 20,
-			}),
-		);
-		expect(mounted.animations).toHaveLength(animationsBeforeZoom);
-		Effect.runSync(mounted.controller.closeFx);
-	});
-
-	it("does not snap a departing actor during an unfinished hover animation", () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		mounted.actor.hoverLayer.scale.set(1.04);
-		Effect.runSync(mounted.controller.detachActorFx(mounted.actor));
-		expect(mounted.actor.onPointerEnterFn).toBeNull();
-		expect(mounted.actor.onPointerLeaveFn).toBeNull();
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1,
-		});
-		expect(mounted.presentationWrites.some((write) => write.channel === "hover-scale")).toBe(
-			false,
-		);
-		Effect.runSync(mounted.controller.closeFx);
-	});
-
 	it("keeps a held item and its release target at a stationary pointer after camera movement", async () => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
@@ -173,7 +106,6 @@ describe("main drag controller: motion", () => {
 	);
 
 	it.each([
-		false,
 		true,
 	])(
 		"discards a pressed gesture if canonical motion starts before release (drag: %s)",

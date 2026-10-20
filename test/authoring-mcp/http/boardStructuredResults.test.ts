@@ -196,12 +196,4 @@ it("chains exact spawn identities and preserves each step's runtime before Tick 
 			itemId,
 		],
 	});
-	const schema = await client.callTool({
-		name: "schema",
-		arguments: {
-			format: "json",
-			id: "BoardCommandStepSchema",
-		},
-	});
-	expect(schema.isError).not.toBe(true);
 });

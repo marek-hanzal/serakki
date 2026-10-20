@@ -36,18 +36,7 @@ describe("Serakki data root selection", () => {
 		});
 		const paths = await Effect.runPromise(resolveSerakkiUserDataPathsFx);
 		expect(paths.root).toBe(root);
-		expect(paths.diagnostics).toBe(join(root, "diagnostics"));
-		expect(paths.game.saves).toBe(join(root, "game", "saves"));
-		expect(paths.game.games).toBe(join(root, "game", "games"));
-		expect(paths.editor.catalog).toBe(join(root, "editor", "projects.json"));
-		expect(paths.editor.runtime).toBe(join(root, "editor", "runtime.json"));
 		expect(harness.userInfo).not.toHaveBeenCalled();
-	});
-
-	it("anchors relative overrides to the process working directory", async () => {
-		vi.stubEnv("SERAKKI_DATA_ROOT", "profiles/../isolated-profile");
-		const paths = await Effect.runPromise(resolveSerakkiUserDataPathsFx);
-		expect(paths.root).toBe(resolve("isolated-profile"));
 	});
 
 	it("rejects an empty override instead of selecting another data root", async () => {

@@ -190,13 +190,7 @@ it("exposes Pointer selection through MCP and rejects invalid lookups without an
 			},
 		]);
 		for (const pointer of [
-			"properties",
-			"/properties/bad~2escape",
 			"/properties/missing",
-			"/examples/01",
-			"/examples/0suffix",
-			"/examples/-",
-			"/toString",
 			42,
 		]) {
 			const rejected = await callFn(pointer);

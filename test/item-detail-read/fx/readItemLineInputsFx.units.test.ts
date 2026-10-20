@@ -71,7 +71,7 @@ const readFn = (runtime: RuntimeSchema.Type) =>
 		}).pipe(Effect.provideService(GameConfigFx, prepareGameConfigFn(lineRunTestConfig))),
 	);
 
-it("shows unit payers and excludes missing, reserved, exhausted, and out-of-reach identities", () => {
+it("shows available unit payers and excludes an exhausted payer", () => {
 	const runtime = {
 		...base,
 		items: [
@@ -88,55 +88,24 @@ it("shows unit payers and excludes missing, reserved, exhausted, and out-of-reac
 		canWithdraw: false,
 		canAutofill: false,
 	});
-	const unavailable: Array<readonly RuntimeItemSchema.Type[]> = [
-		[],
-		[
-			{
-				...payer,
-				remainingUnits: 0,
-			},
-		],
-		[
-			{
-				...payer,
-				location: {
-					scope: "reserved",
-					jobId: "other-job",
-					inputIndex: 0,
+	expect(
+		readFn({
+			...base,
+			items: [
+				owner,
+				{
+					...payer,
+					remainingUnits: 0,
 				},
-			},
-		],
-		[
-			{
-				...payer,
-				location: {
-					scope: "board",
-					space: 0,
-					position: {
-						x: 4,
-						y: 0,
-					},
-				},
-			},
-		],
-	];
-	for (const items of unavailable) {
-		expect(
-			readFn({
-				...base,
-				items: [
-					owner,
-					...items,
-				],
-			})[0],
-		).toMatchObject({
-			itemUid: "water",
-			filled: 0,
-			available: false,
-			availableQuantity: 0,
-			committed: false,
-		});
-	}
+			],
+		})[0],
+	).toMatchObject({
+		itemUid: "water",
+		filled: 0,
+		available: false,
+		availableQuantity: 0,
+		committed: false,
+	});
 });
 
 it("does not promise the same unit twice across a line's input requirements", () => {

@@ -53,11 +53,6 @@ describe("Editor Board createEditorBoardGameFx", () => {
 				},
 			},
 		});
-		const createObjectUrl = vi
-			.spyOn(URL, "createObjectURL")
-			.mockReturnValueOnce("blob:editor-hero")
-			.mockReturnValueOnce("blob:editor-water");
-		const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
 		const game = await Effect.runPromise(
 			createEditorBoardGameFx({
 				project,
@@ -105,7 +100,6 @@ describe("Editor Board createEditorBoardGameFx", () => {
 				version: "1",
 			}),
 		);
-		expect(createObjectUrl).not.toHaveBeenCalled();
 		expect("directory" in game).toBe(false);
 		expect("saveKey" in game).toBe(false);
 
@@ -152,7 +146,6 @@ describe("Editor Board createEditorBoardGameFx", () => {
 			event: "session-ended",
 			sessionId: game.diagnosticSessionId,
 		});
-		expect(revokeObjectUrl).not.toHaveBeenCalled();
 		expect(() => game.getResourceUrlFn("item-water")).toThrow("unavailable");
 		await expect(
 			game.runFn(

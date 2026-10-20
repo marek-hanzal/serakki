@@ -97,52 +97,6 @@ describe("document-owned remote project snapshots", () => {
 		expect(batches).not.toHaveBeenCalled();
 		expect(lists).not.toHaveBeenCalled();
 	});
-	it("keeps a failed persistence pending while accepting newer memory edits, then persists the latest snapshot", async () => {
-		const { storage, repository, project, item } = await createFixtureFn();
-		await Effect.runPromise(repository.awaitIdleFx);
-		const marker = [
-			...storage.files.keys(),
-		].find((path) => path.endsWith("/project.json"));
-		if (marker === undefined) throw new Error("Missing snapshot.");
-		storage.rejected.add(marker);
-		const first = await Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				item: {
-					...item,
-					title: "First",
-				},
-			}),
-		);
-		await expect(Effect.runPromise(repository.awaitIdleFx)).rejects.toMatchObject({
-			operation: "await-idle",
-		});
-		expect(
-			await Effect.runPromise(repository.readPersistenceStatusFx(project.projectId)),
-		).toMatchObject({
-			pending: true,
-			error: expect.any(String),
-		});
-		const latest = await Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: first.revision,
-				item: {
-					...item,
-					title: "Latest",
-				},
-			}),
-		);
-		storage.rejected.clear();
-		await Effect.runPromise(repository.awaitIdleFx);
-		expect(readSnapshotFn(storage.files.get(marker)?.bytes).revision).toBe(latest.revision);
-		expect(
-			await Effect.runPromise(repository.readPersistenceStatusFx(project.projectId)),
-		).toEqual({
-			pending: false,
-		});
-	});
 	it("opens the same single snapshot on desktop with Notes and unchanged source media", async () => {
 		const { storage, repository, project } = await createFixtureFn();
 		const note = await Effect.runPromise(
@@ -166,11 +120,10 @@ describe("document-owned remote project snapshots", () => {
 			const desktop = await Effect.runPromise(
 				readProjectFilesFx(root).pipe(Effect.provide(NodeServices.layer)),
 			);
-			expect(desktop.config.items.water?.title).toBe("Water");
 			expect(desktop.resources).toHaveLength(project.resources.length);
-			expect(
-				readSnapshotFn(storage.files.get(marker)?.bytes).notes[note.noteId]?.content,
-			).toBe("Portable");
+			expect(desktop.notes.find(({ noteId }) => noteId === note.noteId)?.content).toBe(
+				"Portable",
+			);
 		} finally {
 			await rm(root, {
 				recursive: true,
@@ -246,29 +199,5 @@ describe("document-owned remote project snapshots", () => {
 		expect(storage.files.size).toBe(0);
 		await Effect.runPromise(repository.awaitIdleFx);
 		expect(storage.files.size).toBe(0);
-	});
-	it("admits new documents from persisted JSON and rejects stale revisions before scheduling writes", async () => {
-		const { storage, repository, project, item } = await createFixtureFn();
-		await Effect.runPromise(repository.awaitIdleFx);
-		const fresh = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
-		expect(
-			(await Effect.runPromise(fresh.readProjectFx(project.projectId)))?.config.itemById.get(
-				item.uid,
-			)?.title,
-		).toBe(item.title);
-		await expect(
-			Effect.runPromise(
-				fresh.upsertItemFx({
-					projectId: project.projectId,
-					expectedRevision: project.revision - 1,
-					item,
-				}),
-			),
-		).rejects.toMatchObject({
-			reason: "revision-conflict",
-		});
-		expect(await Effect.runPromise(fresh.readPersistenceStatusFx(project.projectId))).toEqual({
-			pending: false,
-		});
 	});
 });

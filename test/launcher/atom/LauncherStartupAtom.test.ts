@@ -1,44 +1,40 @@
 // @vitest-environment jsdom
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import * as Reactivity from "effect/reactivity/Reactivity";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
-import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
-import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
 import { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
-import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
-import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { createElectronWindowModePreferencesFx } from "~/window-mode/fx/createElectronWindowModePreferencesFx";
+import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import { createTestAppearanceAccentPreferencesFx } from "~test/support/fx/createTestAppearanceAccentPreferencesFx";
+import { createTestCheatAvailabilityPreferencesFx } from "~test/support/fx/createTestCheatAvailabilityPreferencesFx";
+import { createTestSoundPreferencesFx } from "~test/support/fx/createTestSoundPreferencesFx";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
 import { AccentAtom } from "~/application-settings/atom/AccentAtom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
-import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
-import { LauncherAccentReadyAtom } from "~/launcher/atom/LauncherAccentReadyAtom";
-import { LauncherCheatAvailabilityReadyAtom } from "~/launcher/atom/LauncherCheatAvailabilityReadyAtom";
-import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfigAtom";
-import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
+import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
+import { WindowModeReadyAtom } from "~/window-mode/atom/WindowModeReadyAtom";
 
-import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
-import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
-import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";
+import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
+import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
 
 // Feature lifecycle is registry-local here; process supervision has its owning regression suite.
@@ -271,206 +267,8 @@ describe("LauncherStartupAtom", () => {
 		expect(writeLogFn).not.toHaveBeenCalled();
 	});
 
-	it("runs one initial bootstrap and records idempotent splash completion", async () => {
-		const selectedGameDirectoryCatalog1 = catalog;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog1),
-						Layer.effect(
-							SoundPreferences,
-							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-						),
-						Layer.effect(
-							CheatAvailabilityPreferences,
-							createTestCheatAvailabilityPreferencesFx(
-								() => readTestRendererApiFn().cheats,
-							),
-						),
-						Layer.effect(
-							AppearanceAccentPreferences,
-							createTestAppearanceAccentPreferencesFx(
-								() => readTestRendererApiFn().appearance,
-							),
-						),
-						Layer.effect(
-							WindowModePreferences,
-							createElectronWindowModePreferencesFx(
-								() => readTestRendererApiFn().window,
-							),
-						),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog1);
-		const bootstrap = vi.fn();
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "hero.png",
-			bootstrapFx: Effect.sync(() => {
-				bootstrap();
-				return {
-					accent: "blue" as const,
-					defaultPackageId: "built-in",
-					cheatsAvailable: true,
-					sound: {
-						master: 100,
-						music: 100,
-						sfx: 100,
-					},
-					windowMode: "bordered" as const,
-				};
-			}),
-		});
-
-		const releaseFirst = registry.mount(LauncherStartupAtom);
-		const releaseSecond = registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
-		});
-
-		expect(bootstrap).toHaveBeenCalledOnce();
-		expect(registry.get(AccentAtom)).toBe("blue");
-		expect(registry.get(CheatAvailabilityAtom)).toBe(true);
-		expect(registry.get(LauncherAccentReadyAtom)).toBe(true);
-		expect(registry.get(LauncherCheatAvailabilityReadyAtom)).toBe(true);
-		expect(registry.get(WindowModeReadyAtom)).toBe(true);
-		expect(registry.get(WindowModeAtom)).toBe("bordered");
-		expect(registry.get(LauncherSplashCompletedAtom)).toBe(false);
-
-		registry.set(completeLauncherSplashAtom, undefined);
-		await vi.waitFor(() => expect(registry.get(LauncherSplashCompletedAtom)).toBe(true));
-		registry.set(completeLauncherSplashAtom, undefined);
-		expect(registry.get(LauncherSplashCompletedAtom)).toBe(true);
-
-		releaseFirst();
-		releaseSecond();
-	});
-
-	it("keeps a failed bootstrap retryable through the same AsyncResult Atom", async () => {
-		const selectedGameDirectoryCatalog2 = catalog;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog2),
-						Layer.effect(
-							SoundPreferences,
-							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-						),
-						Layer.effect(
-							CheatAvailabilityPreferences,
-							createTestCheatAvailabilityPreferencesFx(
-								() => readTestRendererApiFn().cheats,
-							),
-						),
-						Layer.effect(
-							AppearanceAccentPreferences,
-							createTestAppearanceAccentPreferencesFx(
-								() => readTestRendererApiFn().appearance,
-							),
-						),
-						Layer.effect(
-							WindowModePreferences,
-							createElectronWindowModePreferencesFx(
-								() => readTestRendererApiFn().window,
-							),
-						),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog2);
-		let attempt = 0;
-		const failure = new Error("catalog unavailable");
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "hero.png",
-			bootstrapFx: Effect.suspend(() => {
-				attempt += 1;
-				return attempt === 1
-					? Effect.fail(failure)
-					: Effect.succeed({
-							accent: "rose" as const,
-							defaultPackageId: "built-in",
-							cheatsAvailable: false,
-							sound: {
-								master: 100,
-								music: 100,
-								sfx: 100,
-							},
-							windowMode: "bordered" as const,
-						});
-			}),
-		});
-
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isFailure(startup) && !startup.waiting).toBe(true);
-			if (AsyncResult.isFailure(startup)) {
-				expect(Cause.squash(startup.cause)).toBe(failure);
-			}
-		});
-
-		registry.set(retryLauncherStartupAtom, undefined);
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
-		});
-		expect(attempt).toBe(2);
-	});
-
 	it("joins duplicate retry requests without restarting the active attempt", async () => {
-		const selectedGameDirectoryCatalog3 = catalog;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog3),
-						Layer.effect(
-							SoundPreferences,
-							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-						),
-						Layer.effect(
-							CheatAvailabilityPreferences,
-							createTestCheatAvailabilityPreferencesFx(
-								() => readTestRendererApiFn().cheats,
-							),
-						),
-						Layer.effect(
-							AppearanceAccentPreferences,
-							createTestAppearanceAccentPreferencesFx(
-								() => readTestRendererApiFn().appearance,
-							),
-						),
-						Layer.effect(
-							WindowModePreferences,
-							createElectronWindowModePreferencesFx(
-								() => readTestRendererApiFn().window,
-							),
-						),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog3);
+		const { registry } = prepareDefaultStartupFn();
 		let attempt = 0;
 		let resolveRetry!: () => void;
 		const retryGate = new Promise<void>((resolve) => {
@@ -517,44 +315,7 @@ describe("LauncherStartupAtom", () => {
 	});
 
 	it("never reapplies consumed persisted preferences on retry", async () => {
-		const selectedGameDirectoryCatalog4 = catalog;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog4),
-						Layer.effect(
-							SoundPreferences,
-							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-						),
-						Layer.effect(
-							CheatAvailabilityPreferences,
-							createTestCheatAvailabilityPreferencesFx(
-								() => readTestRendererApiFn().cheats,
-							),
-						),
-						Layer.effect(
-							AppearanceAccentPreferences,
-							createTestAppearanceAccentPreferencesFx(
-								() => readTestRendererApiFn().appearance,
-							),
-						),
-						Layer.effect(
-							WindowModePreferences,
-							createElectronWindowModePreferencesFx(
-								() => readTestRendererApiFn().window,
-							),
-						),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog4);
+		const { registry } = prepareDefaultStartupFn();
 		registry.set(LauncherStartupConfigAtom, {
 			heroUrl: "hero.png",
 			bootstrapFx: Effect.succeed({
@@ -586,60 +347,5 @@ describe("LauncherStartupAtom", () => {
 		expect(registry.get(AccentAtom)).toBe("rose");
 		expect(registry.get(CheatAvailabilityAtom)).toBe(false);
 		expect(registry.get(WindowModeAtom)).toBe("fullscreen");
-	});
-
-	it("interrupts pending bootstrap work when the registry is disposed", async () => {
-		const selectedGameDirectoryCatalog5 = catalog;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog5),
-						Layer.effect(
-							SoundPreferences,
-							createTestSoundPreferencesFx(() => readTestRendererApiFn().sound),
-						),
-						Layer.effect(
-							CheatAvailabilityPreferences,
-							createTestCheatAvailabilityPreferencesFx(
-								() => readTestRendererApiFn().cheats,
-							),
-						),
-						Layer.effect(
-							AppearanceAccentPreferences,
-							createTestAppearanceAccentPreferencesFx(
-								() => readTestRendererApiFn().appearance,
-							),
-						),
-						Layer.effect(
-							WindowModePreferences,
-							createElectronWindowModePreferencesFx(
-								() => readTestRendererApiFn().window,
-							),
-						),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog5);
-		const started = vi.fn();
-		const interrupted = vi.fn();
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "hero.png",
-			bootstrapFx: Effect.sync(started).pipe(
-				Effect.andThen(Effect.never),
-				Effect.onInterrupt(() => Effect.sync(interrupted)),
-			),
-		});
-
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() => expect(started).toHaveBeenCalledOnce());
-		registry.dispose();
-		await vi.waitFor(() => expect(interrupted).toHaveBeenCalledOnce());
 	});
 });

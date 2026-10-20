@@ -149,11 +149,6 @@ it("rolls back every earlier drop when a later drop cannot be placed", () => {
 				itemUid: "blocker",
 				location: boardLocation(3),
 			});
-			for (const {} of [
-				0,
-				1,
-			]) {
-			}
 			const before = yield* readRuntimeFx();
 			const placement = yield* Effect.result(
 				placeOutputForTestFx({

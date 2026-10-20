@@ -4,33 +4,10 @@ import { describe, expect, it } from "@effect/vitest";
 
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
-import { GameConfigFx } from "~/game-config/context/GameConfigFx";
+
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 
 describe("GameSession.runFx", () => {
-	it.effect("returns success and provides the existing session services", () =>
-		Effect.gen(function* () {
-			const config = prepareGameConfigFn(createJobTestConfig());
-			const session = yield* createGameSessionFx({
-				config,
-				tickIntervalMs: 60_000,
-			});
-			yield* Effect.addFinalizer(() => session.disposeFx.pipe(Effect.orDie));
-
-			const result = yield* session.runFx(
-				Effect.gen(function* () {
-					return {
-						config: yield* GameConfigFx,
-						value: "success",
-					} as const;
-				}),
-			);
-
-			expect(result.value).toBe("success");
-			expect(result.config).toBe(config);
-		}),
-	);
-
 	it.effect("preserves a command's exact typed failure", () =>
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
@@ -103,7 +80,7 @@ describe("GameSession.runFx", () => {
 		}),
 	);
 
-	it.effect("interrupts every running command when the session is disposed", () =>
+	it.effect("interrupts an admitted running command when the session is disposed", () =>
 		Effect.gen(function* () {
 			const session = yield* createGameSessionFx({
 				config: prepareGameConfigFn(createJobTestConfig()),

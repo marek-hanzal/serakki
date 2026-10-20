@@ -6,28 +6,6 @@ import { expect, it, vi } from "vitest";
 
 import { createGameFn, observers, renderBoardFn } from "./useBoardRuntime.test/fixture";
 
-it("projects canonical Menu admission through every phase before React renders without reacquiring the scene", async () => {
-	const { runtimes, readMenuFn } = await renderBoardFn();
-	const runtime = runtimes[0];
-	if (runtime === undefined) throw new Error("Missing scene.");
-	expect(runtime.blocks.at(-1)).toBe(false);
-	await act(async () => {
-		readMenuFn().openFn();
-		expect(runtime.blocks.at(-1)).toBe(true);
-	});
-	await act(async () => {
-		readMenuFn().completeEnterFn();
-		expect(runtime.blocks.at(-1)).toBe(true);
-		readMenuFn().closeFn();
-		expect(runtime.blocks.at(-1)).toBe(true);
-	});
-	await act(async () => {
-		readMenuFn().completeExitFn();
-		expect(runtime.blocks.at(-1)).toBe(false);
-	});
-	expect(runtimes).toHaveLength(1);
-});
-
 it("keeps overlapping Menu and Detail admission blocked until both owners finish leaving", async () => {
 	const { runtimes, readMenuFn, readDetailFn } = await renderBoardFn();
 	const runtime = runtimes[0];

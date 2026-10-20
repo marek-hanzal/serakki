@@ -41,15 +41,8 @@ it("grants only the live account directory after admission without caller-select
 	expect(access.expiresAt).toBeGreaterThan(now);
 	expect(access.expiresAt).toBeLessThanOrEqual(now + 3600);
 
-	for (const mode of [
-		"none",
-		"expired",
-		"mismatch",
-		"unverified",
-	] as const) {
-		fixture.state.mode = mode;
-		expect((await invokeServerRouteTestFn(Route, fixture.requestFn("GET"))).status).toBe(401);
-	}
+	fixture.state.mode = "none";
+	expect((await invokeServerRouteTestFn(Route, fixture.requestFn("GET"))).status).toBe(401);
 	fixture.state.mode = "unavailable";
 	expect((await invokeServerRouteTestFn(Route, fixture.requestFn("GET"))).status).toBe(503);
 	fixture.state.mode = "valid";

@@ -45,7 +45,6 @@ vi.mock("~/resource-authoring/ui/EditorResourceUsageRow", () => ({
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 it.each([
-	"artwork",
 	"image",
 ] as const)(
 	"keeps wrong-type references visible by exact UID in %s and follows current UID and config",

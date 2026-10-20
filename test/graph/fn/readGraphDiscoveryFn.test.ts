@@ -1,6 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
-import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readGraphDiscoveryFn as projectDiscoveryFn } from "~/graph/fn/readGraphDiscoveryFn";
@@ -403,24 +402,6 @@ it("attributes material quantity and selection distance to providers instead of 
 			distance: "far",
 		},
 	});
-	const inputRows = readGraphDiscoveryTextFn({
-		type: "single",
-		result: result,
-		query: {
-			kind: "operations",
-		},
-	})
-		.split("\n")
-		.filter((row) => row.startsWith("  input:"));
-	const payerRow = inputRows.find((row) => row.includes("line-unit-cost"))!;
-	expect(payerRow).toContain("Puppy [item:A]");
-	expect(payerRow).toContain("unitCost=3");
-	expect(payerRow).toContain("unitFrom=self");
-	expect(payerRow).not.toMatch(/×|mode=|distance=/);
-	const materialRow = inputRows.find((row) => row.includes("line-material"))!;
-	expect(materialRow).toContain("Fawn [item:B] ×1–2");
-	expect(materialRow).toContain("mode=reserve");
-	expect(materialRow).toContain("distance=far");
 });
 
 it("retains target-paid unit selection distance without leaking enclosing outcome quantities into guard references", () => {

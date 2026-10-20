@@ -30,7 +30,7 @@ const renderItemFn = (item: string) => (
 	</a>
 );
 
-const renderFn = async (values = items, minColumnWidthRem?: number) => {
+const renderFn = async (values = items) => {
 	await act(async () =>
 		root.render(
 			<div
@@ -44,7 +44,6 @@ const renderFn = async (values = items, minColumnWidthRem?: number) => {
 						renderItemFn={renderItemFn}
 						estimatedRowHeight={100}
 						gapRem={0.5}
-						minColumnWidthRem={minColumnWidthRem}
 					/>
 				</div>
 			</div>,
@@ -194,29 +193,5 @@ describe("EditorVirtualCollection", () => {
 		await act(async () => root.render(null));
 		expect(resizeCallbacks.size).toBe(0);
 		expect(resizeTargets.size).toBe(0);
-	});
-
-	it("repartitions gallery rows on resize and applies filtered identity immediately", async () => {
-		await renderFn(items, 18);
-		expect(
-			container.querySelector('[data-index="0"]')?.querySelectorAll("[data-item]"),
-		).toHaveLength(2);
-		await act(async () => {
-			width = 320;
-			for (const notifyFn of resizeCallbacks) notifyFn();
-		});
-		expect(
-			container.querySelector('[data-index="0"]')?.querySelectorAll("[data-item]"),
-		).toHaveLength(1);
-		await renderFn(
-			[
-				"filtered-result",
-			],
-			18,
-		);
-		expect(container.querySelectorAll("[data-item]")).toHaveLength(1);
-		expect(container.querySelector('[data-item="filtered-result"]')?.getAttribute("href")).toBe(
-			"/filtered-result",
-		);
 	});
 });

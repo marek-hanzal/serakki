@@ -81,8 +81,8 @@ const project = ProjectPayloadSchema.parse({
 	updatedAtMs: 1,
 	resources: [],
 });
-const template = project.config.templates!.at(-1)!;
 
+const template = project.config.templates!.at(-1)!;
 let form: ReturnType<typeof useTemplateFormController>;
 const Surface = (_: { mode: "save" }) => {
 	form = useTemplateFormController({

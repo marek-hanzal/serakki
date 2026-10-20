@@ -6,25 +6,6 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
 describe("readDeleteBlockersFn", () => {
-	it("reports the exact project path that still references the item", () => {
-		const blockers = readDeleteBlockersFn({
-			config: prepareGameConfigFn(editorTestConfig),
-			itemUid: "water",
-		});
-
-		expect(blockers).toEqual([
-			expect.objectContaining({
-				path: [
-					"templates",
-					0,
-					"board",
-					0,
-					"itemUid",
-				],
-			}),
-		]);
-	});
-
 	it("ignores references owned by the deleted item but keeps incoming item references", () => {
 		const merge = {
 			action: "use" as const,

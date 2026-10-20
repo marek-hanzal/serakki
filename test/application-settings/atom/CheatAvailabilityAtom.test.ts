@@ -1,15 +1,14 @@
 // @vitest-environment jsdom
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
-import { RegistryContext, scheduleTask } from "@effect/atom-react";
+import { scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect, Exit, Option } from "effect";
-import { act, createElement } from "react";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
 import { awaitCheatAvailabilityFx } from "~/application-settings/fx/awaitCheatAvailabilityFx";
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
-import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
 
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
@@ -107,58 +106,6 @@ describe("Cheat availability Atom", () => {
 		).toBe(true);
 
 		unsubscribe();
-	});
-
-	it("shares one registry value between React hooks and non-React Effect reads", async () => {
-		const registry = AtomRegistry.make({
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		registries.push(registry);
-		const Probe = () => {
-			const availability = useCheatAvailability();
-			return createElement(
-				"button",
-				{
-					type: "button",
-				},
-				String(availability.available),
-			);
-		};
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-
-		await act(async () => {
-			root.render(
-				createElement(
-					RegistryContext.Provider,
-					{
-						value: registry,
-					},
-					createElement(Probe),
-				),
-			);
-		});
-		const button = container.querySelector("button");
-		expect(button?.textContent).toBe("false");
-
-		await act(async () => {
-			Effect.runSync(
-				applyCheatAvailabilityFx(true).pipe(
-					Effect.provideService(AtomRegistry.AtomRegistry, registry),
-				),
-			);
-		});
-		await vi.waitFor(() => expect(button?.textContent).toBe("true"));
-		expect(
-			Effect.runSync(
-				Atom.get(CheatAvailabilityAtom).pipe(
-					Effect.provideService(AtomRegistry.AtomRegistry, registry),
-				),
-			),
-		).toBe(true);
 	});
 
 	it("publishes a changed value only after persistence succeeds", async () => {

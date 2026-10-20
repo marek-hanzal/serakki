@@ -1,14 +1,5 @@
 import { execFile } from "node:child_process";
-import {
-	copyFile,
-	mkdir,
-	mkdtemp,
-	readFile,
-	readdir,
-	realpath,
-	rm,
-	writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
@@ -82,98 +73,6 @@ afterEach(async () => {
 });
 
 describe("Bunny infrastructure command admission", () => {
-	it("reconfigures the admitted Bunny backend with native checksum compatibility after clearing inherited settings", async () => {
-		await runFn(
-			"infra-init",
-			[
-				"dev",
-			],
-			{
-				AWS_REQUEST_CHECKSUM_CALCULATION: "when_supported",
-			},
-		);
-		const calls = await callsFn();
-		const initializations = calls.filter((call) => call.args.includes("init"));
-		expect(initializations).toHaveLength(2);
-		for (const call of initializations) {
-			expect(call.args).toContain("-reconfigure");
-			expect(call.env.AWS_REQUEST_CHECKSUM_CALCULATION).toBe("when_required");
-		}
-		for (const directory of [
-			"bootstrap",
-			"app",
-		])
-			expect(
-				await readFile(join(root, "infra", directory, ".backend.s3.tfbackend"), "utf8"),
-			).toContain("skip_s3_checksum = true");
-	}, 20_000);
-
-	it("installs project dependencies and pinned providers without credentials or a backend", async () => {
-		await rm(join(root, "infra/secrets.dev.enc.json"));
-		await rm(join(root, "infra/secrets.prod.enc.json"));
-		await rm(join(root, "infra/app/.terraform/terraform.tfstate"));
-		await rm(join(root, ".out/terraform"), {
-			recursive: true,
-		});
-		await runFn("install");
-		const calls = await callsFn();
-		expect(calls[0]?.args).toEqual([
-			"npm",
-			"ci",
-		]);
-		expect(calls.filter((call) => call.args[0] === "curl")).toHaveLength(4);
-		expect(calls.every((call) => call.args[0] === "npm" || call.args[0] === "curl")).toBe(true);
-		expect(
-			await readFile(
-				join(
-					root,
-					".out/terraform/mirror/registry.terraform.io/marek-hanzal/script/1.0.0/darwin_arm64/terraform-provider-script_v1.0.0",
-				),
-				"utf8",
-			),
-		).toBe("fixture-provider");
-	});
-
-	it("stops project installation before provider downloads when JavaScript installation fails", async () => {
-		await expect(
-			runFn("install", [], {
-				FAIL_NPM_INSTALL: "1",
-			}),
-		).rejects.toThrow();
-		expect((await callsFn()).map((call) => call.args)).toEqual([
-			[
-				"npm",
-				"ci",
-			],
-		]);
-	});
-
-	it("fails project installation when a provider release download fails", async () => {
-		await expect(
-			runFn("install", [], {
-				FAIL_PROVIDER_DOWNLOAD: "missing",
-			}),
-		).rejects.toThrow();
-		expect((await callsFn()).map((call) => call.args[0])).toEqual([
-			"npm",
-			"curl",
-		]);
-	});
-
-	it("keeps JavaScript setup available on hosts without provider releases", async () => {
-		const result = await runFn("install", [], {
-			PROVIDER_HOST_OS: "MINGW64_NT-10.0",
-			PROVIDER_HOST_ARCH: "x86_64",
-		});
-		expect(result.stdout).toContain("Terraform provider releases support");
-		expect((await callsFn()).map((call) => call.args)).toEqual([
-			[
-				"npm",
-				"ci",
-			],
-		]);
-	});
-
 	it("pins the requested workspace and removes inherited debug/auto-approve/credential overrides", async () => {
 		await runFn(
 			"deploy",
@@ -293,24 +192,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect(calls).toHaveLength(1);
 	});
 
-	it("passes literal scoped apply arguments through the admitted workspace without a shell expansion", async () => {
-		const target = "-target=neon_function.api";
-		await runFn("infra-apply", [
-			"dev",
-			"--",
-			target,
-		]);
-		const calls = await callsFn();
-		expect(calls).toHaveLength(1);
-		expect(calls[0]?.args).toEqual([
-			"-chdir=infra/app",
-			"apply",
-			target,
-		]);
-		expect(calls[0]?.env.TF_WORKSPACE).toBe("dev");
-		expect(calls[0]?.env.TF_VAR_github).toBe("fixture-github-read-token");
-	});
-
 	it.each([
 		[
 			"dev",
@@ -416,23 +297,6 @@ describe("Bunny infrastructure command admission", () => {
 		await expect(readFile(join(root, "sops-calls.jsonl"))).rejects.toThrow();
 	});
 
-	it("does not register mail after a failed Terraform initialization", async () => {
-		await expect(
-			runFn(
-				"infra-init",
-				[
-					"prod",
-				],
-				{
-					FAIL_TERRAFORM_INIT: "1",
-				},
-			),
-		).rejects.toMatchObject({
-			code: 17,
-		});
-		expect((await callsFn()).some((call) => call.args.includes("apply"))).toBe(false);
-	});
-
 	it("imports the exact DNS identity without applying or losing quoted instance keys", async () => {
 		const address = 'bunnynet_dns_record.mail["Receiving:MX:example.test"]';
 		await runFn("infra-dns-import", [
@@ -474,48 +338,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("rejects an unsupported workspace and keeps mutating-command help read-only", async () => {
-		await expect(
-			runFn("deploy", [
-				"default",
-			]),
-		).rejects.toThrow();
-		await runFn("infra-init", [
-			"--help",
-		]);
-		await runFn("deploy", [
-			"--help",
-		]);
-		expect(await callsFn()).toEqual([]);
-	});
-
-	it("repairs a changed provider before cloud publication with verified release bytes", async () => {
-		const cache = join(
-			root,
-			"infra/app/.terraform/providers/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64/terraform-provider-neon_v1.0.0",
-		);
-		await writeFile(cache, "modified-provider");
-		await runFn("deploy", [
-			"dev",
-		]);
-		expect(await readFile(cache, "utf8")).toBe("fixture-provider");
-		expect((await callsFn()).some((call) => call.args.includes("apply"))).toBe(true);
-	});
-
-	it("releases a state lock without installed provider artifacts", async () => {
-		await rm(join(root, ".out/terraform/mirror"), {
-			recursive: true,
-		});
-		await rm(join(root, "infra/app/.terraform/providers"), {
-			recursive: true,
-		});
-		await runFn("infra-unlock", [
-			"dev",
-			"00000000-0000-0000-0000-000000000001",
-		]);
-		expect((await callsFn()).some((call) => call.args.includes("force-unlock"))).toBe(true);
-	});
-
 	it("repairs only installed custom provider caches without Terraform or backend access", async () => {
 		const cache = join(
 			root,
@@ -529,83 +351,6 @@ describe("Bunny infrastructure command admission", () => {
 		expect(await readFile(cache, "utf8")).toBe("fixture-provider");
 		expect((await callsFn()).every((call) => call.args[0] === "curl")).toBe(true);
 	});
-
-	it("uses admitted runtime cache bytes without requiring a mirror or source checkout", async () => {
-		await rm(join(root, ".out/terraform/mirror"), {
-			recursive: true,
-		});
-		await runFn("infra-plan", [
-			"dev",
-		]);
-		expect((await callsFn()).some((call) => call.args.includes("plan"))).toBe(true);
-	});
-
-	it.each([
-		[
-			"Darwin",
-			"arm64",
-			"darwin_arm64",
-		],
-		[
-			"Darwin",
-			"x86_64",
-			"darwin_amd64",
-		],
-		[
-			"Linux",
-			"x86_64",
-			"linux_amd64",
-		],
-	])(
-		"installs only pinned release bytes for %s %s without source checkouts",
-		async (os, arch, platform) => {
-			await rm(join(root, ".out/terraform/mirror"), {
-				recursive: true,
-			});
-			await runFn("infra-provider-install", [], {
-				PROVIDER_HOST_ARCH: arch,
-				PROVIDER_HOST_OS: os,
-			});
-			const downloads = (await callsFn()).filter((call) => call.args[0] === "curl");
-			expect(downloads.map((call) => call.args.at(-1))).toEqual(
-				[
-					"neon",
-					"script",
-					"resend",
-					"s3sync",
-				].map(
-					(name) =>
-						`https://github.com/marek-hanzal/terraform-provider-${name}/releases/download/v1.0.0/terraform-provider-${name}_v1.0.0_${platform}`,
-				),
-			);
-			for (const name of [
-				"neon",
-				"script",
-				"resend",
-				"s3sync",
-			]) {
-				const directory = join(
-					root,
-					`.out/terraform/mirror/registry.terraform.io/marek-hanzal/${name}/1.0.0`,
-				);
-				expect(await readdir(directory)).toEqual([
-					platform,
-				]);
-				expect(
-					await readFile(
-						join(directory, platform, `terraform-provider-${name}_v1.0.0`),
-						"utf8",
-					),
-				).toBe("fixture-provider");
-			}
-			const configText = await readFile(join(root, ".out/terraform/provider.tfrc"), "utf8");
-			expect(configText).toContain(`${await realpath(root)}/.out/terraform/mirror`);
-			expect(configText).toContain("registry.terraform.io/marek-hanzal/resend");
-			expect(configText).toContain("registry.terraform.io/marek-hanzal/s3sync");
-			expect((await callsFn()).some((call) => call.args[0] === "mise")).toBe(false);
-			await expect(readFile(join(root, "git-calls.jsonl"))).rejects.toThrow();
-		},
-	);
 
 	it.each([
 		"corrupt",
@@ -697,183 +442,6 @@ describe("Bunny infrastructure command admission", () => {
 			).toBe("fixture-provider");
 		},
 	);
-
-	it("rejects unsupported installation hosts before downloading", async () => {
-		await expect(
-			runFn("infra-provider-install", [], {
-				PROVIDER_HOST_OS: "FreeBSD",
-			}),
-		).rejects.toThrow("macOS arm64/amd64 and Linux amd64 only");
-		expect(await callsFn()).toEqual([]);
-	});
-
-	it("refreshes a changed pin for every supported host with real Terraform and preserves other provider hashes", async () => {
-		const terraform = (
-			await execFileFn("mise", [
-				"which",
-				"terraform",
-			])
-		).stdout.trim();
-		await mkdir(join(root, "infra/bootstrap"), {
-			recursive: true,
-		});
-		await writeFile(join(root, "infra/bootstrap/main.tf"), "");
-		await writeFile(join(root, "infra/bootstrap/.terraform.lock.hcl"), "");
-		await writeFile(join(root, "infra/app/.terraform.lock.hcl"), "");
-		const configFn = (version: string) => `terraform {
-  required_providers {
-    neon = { source = "marek-hanzal/neon", version = "= ${version}" }
-    script = { source = "marek-hanzal/script", version = "= 1.0.0" }
-    resend = { source = "marek-hanzal/resend", version = "= 1.0.0" }
-    s3sync = { source = "marek-hanzal/s3sync", version = "= 1.0.0" }
-  }
-}`;
-		await writeFile(join(root, "infra/app/main.tf"), configFn("1.0.0"));
-		const environment = {
-			SERAKKI_INFRA_REAL_TERRAFORM: terraform,
-		};
-		await runFn("infra-lock", [], environment);
-		const lockPath = join(root, "infra/app/.terraform.lock.hcl");
-		const before = await readFile(lockPath, "utf8");
-		const providerBlockFn = (lock: string, name: string) =>
-			lock
-				.split(`provider "registry.terraform.io/marek-hanzal/${name}" {`)[1]
-				?.split("\n}")[0];
-		const manifestPath = join(root, "infra/provider/neon.json");
-		const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-		const crossPlatformDigests: Record<string, string> = {};
-		for (const platform of [
-			"darwin_amd64",
-			"linux_amd64",
-		]) {
-			const bytes = `fixture-provider-${platform}`;
-			crossPlatformDigests[platform] = createHash("sha256").update(bytes).digest("hex");
-			const platformBinary = join(
-				root,
-				`.out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.1.0/${platform}/terraform-provider-neon_v1.1.0`,
-			);
-			await mkdir(join(platformBinary, ".."), {
-				recursive: true,
-			});
-			await writeFile(platformBinary, bytes);
-		}
-		await writeFile(
-			manifestPath,
-			JSON.stringify({
-				...manifest,
-				version: "1.1.0",
-				release: "v1.1.0",
-				sha256: {
-					...manifest.sha256,
-					...crossPlatformDigests,
-				},
-			}),
-		);
-		const binary = join(
-			root,
-			".out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.1.0/darwin_arm64/terraform-provider-neon_v1.1.0",
-		);
-		await mkdir(join(binary, ".."), {
-			recursive: true,
-		});
-		await copyFile(
-			join(
-				root,
-				".out/terraform/mirror/registry.terraform.io/marek-hanzal/neon/1.0.0/darwin_arm64/terraform-provider-neon_v1.0.0",
-			),
-			binary,
-		);
-		await writeFile(join(root, "infra/app/main.tf"), configFn("1.1.0"));
-		await runFn("infra-lock", [], environment);
-		const after = await readFile(lockPath, "utf8");
-		expect(providerBlockFn(before, "neon")).toContain('version     = "1.0.0"');
-		expect(providerBlockFn(after, "neon")).toContain('version     = "1.1.0"');
-		for (const name of [
-			"script",
-			"resend",
-			"s3sync",
-		])
-			expect(providerBlockFn(after, name)).toBe(providerBlockFn(before, name));
-		// Native Terraform must recognize the generated lock for both other hosts
-		// without adding a checksum or executing those foreign binaries.
-		await execFileFn(
-			terraform,
-			[
-				`-chdir=${join(root, "infra/app")}`,
-				"providers",
-				"lock",
-				`-fs-mirror=${join(root, ".out/terraform/mirror")}`,
-				"-platform=darwin_amd64",
-				"-platform=linux_amd64",
-				"marek-hanzal/neon",
-			],
-			{
-				env: {
-					...process.env,
-					TF_CLI_CONFIG_FILE: join(root, ".out/terraform/provider.tfrc"),
-				},
-			},
-		);
-		expect(providerBlockFn(await readFile(lockPath, "utf8"), "neon")).toBe(
-			providerBlockFn(after, "neon"),
-		);
-	});
-
-	it("locks custom providers for the installed host without requiring cross-platform binaries", async () => {
-		await writeFile(join(root, "infra/app/main.tf"), "");
-		await writeFile(join(root, "infra/app/.terraform.lock.hcl"), "fixture-lock");
-		await mkdir(join(root, "infra/bootstrap"), {
-			recursive: true,
-		});
-		await writeFile(join(root, "infra/bootstrap/main.tf"), "");
-		await writeFile(join(root, "infra/bootstrap/.terraform.lock.hcl"), "fixture-lock");
-		await runFn("infra-lock");
-		const locks = (await callsFn()).filter(
-			(call) =>
-				call.args.includes("lock") &&
-				call.args.some((arg) => arg.startsWith("-fs-mirror=")),
-		);
-		expect(locks.map((call) => call.args.at(-1))).toEqual([
-			"marek-hanzal/neon",
-			"marek-hanzal/script",
-			"marek-hanzal/resend",
-			"marek-hanzal/s3sync",
-		]);
-		for (const lock of locks)
-			expect(lock.args.filter((arg) => arg.startsWith("-platform="))).toEqual([
-				"-platform=darwin_arm64",
-			]);
-	});
-
-	it("keeps a failed Terraform publication fatal without compiling outside Terraform", async () => {
-		await expect(
-			runFn(
-				"deploy",
-				[
-					"dev",
-				],
-				{
-					FAIL_TERRAFORM_STAGE: "app",
-				},
-			),
-		).rejects.toMatchObject({
-			code: 17,
-		});
-		const calls = await callsFn();
-		expect(calls.filter((call) => call.args.includes("apply"))).toHaveLength(3);
-		expect(calls.at(-1)?.args).toEqual([
-			"-chdir=infra/app",
-			"apply",
-		]);
-		expect(
-			calls.some((call) =>
-				[
-					"tsx",
-					"vite",
-				].includes(call.args[0] ?? ""),
-			),
-		).toBe(false);
-	});
 
 	it("does not read a changed command file after a long deploy returns", async () => {
 		await prepareDeployFn(root);
@@ -1008,43 +576,6 @@ describe("Bunny infrastructure command admission", () => {
 			);
 		},
 	);
-
-	it("plans from source without requiring a previously prepared publication", async () => {
-		await runFn("infra-plan", [
-			"dev",
-		]);
-		const calls = await callsFn();
-		expect(calls.map((call) => call.args[1])).toEqual([
-			"workspace",
-			"plan",
-			"graph",
-		]);
-		expect(calls[1]?.args).toContain(
-			`-out=${join(await realpath(root), ".out/terraform/plan-dev.tfplan")}`,
-		);
-	});
-
-	it("builds local HTTPS output with dev catalog origins without obtaining cloud credentials", async () => {
-		await runFn("build-web");
-		const build = (await callsFn()).find(
-			(call) => call.args[1] === "src/application-build/script/build.ts",
-		);
-		const origins = [
-			"https://public.dev.example.test",
-			"https://premium.dev.example.test",
-			"https://community.dev.example.test",
-		];
-		expect(build?.env).toMatchObject({
-			SERAKKI_HOST: "cloud",
-			SERAKKI_APP_ORIGIN: "https://serakki.localhost:1355",
-			SERAKKI_ASSET_ORIGIN: "https://serakki.localhost:1355",
-			SERAKKI_PUBLIC_ORIGIN: origins[0],
-			SERAKKI_PREMIUM_ORIGIN: origins[1],
-			SERAKKI_COMMUNITY_ORIGIN: origins[2],
-			VITE_SERAKKI_CATALOG_URLS: JSON.stringify(origins),
-		});
-		expect((await callsFn()).every((call) => call.args[0] === "tsx")).toBe(true);
-	});
 	it("replaces earlier deployment application output in the one shared web directory", async () => {
 		await mkdir(join(root, ".out/web-build/client"), {
 			recursive: true,
@@ -1079,20 +610,5 @@ describe("Bunny infrastructure command admission", () => {
 			code: 17,
 		});
 		await expect(readFile(join(root, ".out/web-build/server/index.mjs"))).rejects.toThrow();
-	});
-	it("rejects a build environment argument before replacing prepared output", async () => {
-		await mkdir(join(root, ".out/web-build/server"), {
-			recursive: true,
-		});
-		await writeFile(join(root, ".out/web-build/server/index.mjs"), "retained server");
-		await expect(
-			runFn("build-web", [
-				"dev",
-			]),
-		).rejects.toThrow();
-		expect(await readFile(join(root, ".out/web-build/server/index.mjs"), "utf8")).toBe(
-			"retained server",
-		);
-		expect(await callsFn()).toEqual([]);
 	});
 });

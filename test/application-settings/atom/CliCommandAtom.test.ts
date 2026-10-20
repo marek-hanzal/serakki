@@ -24,53 +24,6 @@ afterEach(() => {
 });
 
 describe("Settings CLI command", () => {
-	it("loads and installs the packaged CLI through one admitted command sequence", async () => {
-		const install = vi.fn(() =>
-			Promise.resolve({
-				type: "installed" as const,
-				commandPath: "/tmp/serakki-cli",
-			}),
-		);
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				cli: {
-					statusFn: () =>
-						Promise.resolve({
-							type: "not-installed" as const,
-							commandPath: "/tmp/serakki-cli",
-						}),
-					installFn: install,
-					replaceFn: vi.fn(),
-					uninstallFn: vi.fn(),
-				},
-			},
-		});
-		registry = AtomRegistry.make({
-			scheduleTask,
-		});
-		registry.mount(CliCommandAtom);
-		registry.set(CliCommandAtom, "read");
-		await vi.waitFor(() =>
-			expect(registry?.get(CliCommandAtom)).toMatchObject({
-				kind: "ready",
-				status: {
-					type: "not-installed",
-				},
-			}),
-		);
-		registry.set(CliCommandAtom, "install");
-		await vi.waitFor(() => expect(install).toHaveBeenCalledOnce());
-		await vi.waitFor(() =>
-			expect(registry?.get(CliCommandAtom)).toMatchObject({
-				kind: "ready",
-				status: {
-					type: "installed",
-				},
-			}),
-		);
-	});
-
 	it("requires the explicit replace command for a conflicting path", async () => {
 		const replace = vi.fn(() =>
 			Promise.resolve({

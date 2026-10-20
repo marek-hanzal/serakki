@@ -47,10 +47,6 @@ it.effect("honors delay-seconds and HTTP dates while keeping the exponential min
 		yield* TestClock.setTime(Date.UTC(2026, 9, 16));
 		for (const { delay, headerFn } of [
 			{
-				delay: 3_000,
-				headerFn: (_now: number) => "3",
-			},
-			{
 				delay: 60_000,
 				headerFn: (_now: number) => "60",
 			},

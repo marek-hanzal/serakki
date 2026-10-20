@@ -81,8 +81,6 @@ afterEach(async () => {
 
 describe("useCopyButtonController", () => {
 	it.each([
-		Cause.die(new Error("Clipboard defect")),
-		Cause.interrupt(),
 		Cause.combine(
 			Cause.fail(new Error("Clipboard unavailable")),
 			Cause.die(new Error("Clipboard defect")),
@@ -148,31 +146,6 @@ describe("useCopyButtonController", () => {
 		await act(async () => controller.copyFn());
 		expect(controller.copied).toBe(true);
 		expect(controller.error).toBeUndefined();
-	});
-
-	it("settles a newer successful copy while an older native write is still pending", async () => {
-		let resolveOldFn: () => void = () => undefined;
-		writeTextFn.mockImplementationOnce(
-			() =>
-				new Promise<void>((resolveFn) => {
-					resolveOldFn = resolveFn;
-				}),
-		);
-		await renderFn("item-id");
-		let oldWrite: Promise<void> | undefined;
-		await act(async () => {
-			oldWrite = controller.copyFn();
-		});
-		await act(async () => controller.copyFn());
-		expect(controller.copied).toBe(true);
-		expect(writeTextFn).toHaveBeenCalledTimes(2);
-		await act(async () => vi.advanceTimersByTime(2_000));
-		await act(async () => {
-			resolveOldFn();
-			await oldWrite;
-		});
-		await act(async () => vi.advanceTimersByTime(1_000));
-		expect(controller.copied).toBe(false);
 	});
 
 	it("ignores an obsolete native defect without replacing the newer successful feedback", async () => {

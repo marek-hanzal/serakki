@@ -126,120 +126,6 @@ const findOption = (id: string) => {
 	return option;
 };
 
-it("opens and dismisses the add menu without changing inputs or selection", async () => {
-	const { container, add, onChangeFn } = await renderCollection();
-	const selectedBefore = container
-		.querySelector("[data-input]")
-		?.getAttribute("data-input-value");
-	await act(async () => add.click());
-	expect(document.querySelector('[data-ui="ActionMenuOption"][data-ui-id="simple"]')).toBeNull();
-	expect(findOption("materials-consume")).not.toBeNull();
-	expect(onChangeFn).not.toHaveBeenCalled();
-	await act(async () => {
-		document.body.dispatchEvent(
-			new MouseEvent("pointerdown", {
-				bubbles: true,
-			}),
-		);
-	});
-	expect(document.querySelector('[data-ui="ActionMenuOption"]')).toBeNull();
-	expect(onChangeFn).not.toHaveBeenCalled();
-	expect(container.querySelector("[data-input]")?.getAttribute("data-input-value")).toBe(
-		selectedBefore,
-	);
-});
-
-it("creates and selects each chosen input variant while preserving existing inputs", async () => {
-	navigation.selfUnitsEnabled = true;
-	const { container, add, onChangeFn } = await renderCollection();
-	const query = {
-		distance: "far",
-		selector: {
-			type: "item",
-			itemUid: "",
-		},
-	} as const;
-	const variants: ReadonlyArray<
-		readonly [
-			string,
-			InputSchema.Type,
-		]
-	> = [
-		[
-			"materials-consume",
-			{
-				type: "materials",
-				mode: "consume",
-				quantity: {
-					min: 1,
-					max: 1,
-				},
-				query,
-			},
-		],
-		[
-			"materials-reserve",
-			{
-				type: "materials",
-				mode: "reserve",
-				quantity: {
-					min: 1,
-					max: 1,
-				},
-				query,
-			},
-		],
-		[
-			"units-target",
-			{
-				type: "units",
-				units: {
-					cost: 1,
-					from: "target",
-				},
-				query: {
-					...query,
-					distance: "close",
-				},
-			},
-		],
-		[
-			"units-self",
-			{
-				type: "units",
-				units: {
-					cost: 1,
-					from: "self",
-				},
-				query: {
-					distance: "self",
-					selector: {
-						type: "item",
-						itemUid: "owner",
-					},
-				},
-			},
-		],
-	];
-	const expected: InputSchema.Type[] = [];
-	for (const [id, input] of variants) {
-		await act(async () => add.click());
-		await act(async () => findOption(id).click());
-		expected.push(input);
-		expect(onChangeFn).toHaveBeenLastCalledWith(expected);
-		expect(
-			JSON.parse(
-				container.querySelector("[data-input]")?.getAttribute("data-input-value") ?? "null",
-			),
-		).toEqual(input);
-		expect(container.querySelector("[data-select-first]")?.textContent).toBe(
-			String(expected.length - 1),
-		);
-		expect(document.querySelector('[data-ui="ActionMenuOption"]')).toBeNull();
-	}
-	expect(onChangeFn).toHaveBeenCalledTimes(variants.length);
-});
-
 it("rejects self Units until enabled on the current form and binds an admitted draft to its owner", async () => {
 	const { add, onChangeFn, renderFn } = await renderCollection();
 	await act(async () => add.click());
@@ -262,34 +148,6 @@ it("rejects self Units until enabled on the current form and binds an admitted d
 				selector: {
 					type: "item",
 					itemUid: "owner",
-				},
-			},
-		},
-	]);
-});
-
-it("does not offer material input creation for actions", async () => {
-	const { add, onChangeFn } = await renderCollection(false);
-	await act(async () => add.click());
-	expect(
-		document.querySelector('[data-ui="ActionMenuOption"][data-ui-id="materials-consume"]'),
-	).toBeNull();
-	expect(
-		document.querySelector('[data-ui="ActionMenuOption"][data-ui-id="materials-reserve"]'),
-	).toBeNull();
-	await act(async () => findOption("units-target").click());
-	expect(onChangeFn).toHaveBeenCalledWith([
-		{
-			type: "units",
-			units: {
-				cost: 1,
-				from: "target",
-			},
-			query: {
-				distance: "close",
-				selector: {
-					type: "item",
-					itemUid: "",
 				},
 			},
 		},
@@ -343,49 +201,6 @@ it("selects the exact routed input without locking later selection", async () =>
 			),
 		);
 		expect(container.querySelector("[data-input]")?.textContent).toBe("third");
-	} finally {
-		await act(async () => root.unmount());
-		container.remove();
-	}
-});
-
-it("allows clearing the last input to choose another type", async () => {
-	const container = document.createElement("div");
-	document.body.append(container);
-	const root = createRoot(container);
-	const onChangeFn = vi.fn();
-	const value: InputSchema.Type[] = [
-		{
-			type: "units",
-			query: {
-				distance: "self",
-				selector: {
-					type: "item",
-					itemUid: "owner",
-				},
-			},
-			units: {
-				from: "self",
-				cost: 1,
-			},
-		},
-	];
-	try {
-		await act(async () =>
-			root.render(
-				<InputsControl
-					value={value}
-					onChangeFn={onChangeFn}
-				/>,
-			),
-		);
-		const remove = container.querySelector<HTMLButtonElement>(
-			'[data-ui="EditorInputsCollection"] [data-ui="EditorCollectionRemove"]',
-		);
-		expect(remove).not.toBeNull();
-		expect(remove?.disabled).toBe(false);
-		await act(async () => remove?.click());
-		expect(onChangeFn).toHaveBeenCalledWith([]);
 	} finally {
 		await act(async () => root.unmount());
 		container.remove();

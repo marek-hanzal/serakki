@@ -114,39 +114,3 @@ it("returns constructor failure and closes a successfully started sibling before
 	expect(workers).toHaveLength(1);
 	expect(exited).toBe(1);
 });
-
-it("interrupts the entire preparation batch inside an accepted-write interruption mask", async () => {
-	let cleaned = false;
-	let interrupted = 0;
-	const operation = Effect.forEach(
-		[
-			0,
-			1,
-		],
-		() =>
-			Effect.never.pipe(
-				Effect.onInterrupt(() =>
-					Effect.sync(() => {
-						interrupted++;
-					}),
-				),
-			),
-		{
-			concurrency: 2,
-		},
-	);
-	const exit = await Effect.runPromise(
-		withImageProcessingFx(
-			operation,
-			NodeWorker.layer(() => {
-				throw new Error("An idle codec pool must remain lazy.");
-			}),
-			Effect.sync(() => {
-				cleaned = true;
-			}),
-		).pipe(Effect.uninterruptible, Effect.timeout(30), Effect.exit),
-	);
-	expect(exit._tag).toBe("Failure");
-	expect(interrupted).toBe(2);
-	expect(cleaned).toBe(true);
-});

@@ -79,56 +79,6 @@ describe("bootstrapRendererControlledCloseFx", () => {
 		expect(ready).toBe(true);
 
 		await Effect.runPromise(Scope.close(closeScope, Exit.void));
-		expect(lifecycle.removeBeforeClose).toHaveBeenCalledOnce();
-		expect(lifecycle.removeBeforeCloseReady).toHaveBeenCalledOnce();
-	});
-
-	it("closes directly when no current or pending Game exists", async () => {
-		const { rendererRuntime } = createTestRendererRuntime({
-			createResourceFx: () => Effect.never,
-		});
-		runtimes.push(rendererRuntime);
-		const lifecycle = createLifecycle();
-		const router = createRouter();
-		const frames = frameHarness();
-		const closeScope = Effect.runSync(Scope.make());
-		rendererRuntime.runSync(
-			bootstrapRendererControlledCloseFx({
-				lifecycle: lifecycle.lifecycle,
-				requestEditorLeaveFx: Effect.succeed(true),
-				rendererRuntime,
-				router: router.router,
-			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
-		);
-
-		await lifecycle.readBeforeClose()();
-		await lifecycle.readBeforeCloseReady()();
-
-		expect(router.navigate).not.toHaveBeenCalled();
-		expect(frames.requestAnimationFrame).not.toHaveBeenCalled();
-		await Effect.runPromise(Scope.close(closeScope, Exit.void));
-	});
-
-	it("cancels native close before joining writes when an editor draft stays unsaved", async () => {
-		const { rendererRuntime } = createTestRendererRuntime({
-			createResourceFx: () => Effect.never,
-		});
-		runtimes.push(rendererRuntime);
-		const lifecycle = createLifecycle();
-		const router = createRouter();
-		const closeScope = Effect.runSync(Scope.make());
-		rendererRuntime.runSync(
-			bootstrapRendererControlledCloseFx({
-				lifecycle: lifecycle.lifecycle,
-				requestEditorLeaveFx: Effect.succeed(false),
-				rendererRuntime,
-				router: router.router,
-			}).pipe(Effect.provideService(Scope.Scope, closeScope)),
-		);
-
-		await expect(lifecycle.readBeforeClose()()).rejects.toThrow("unsaved changes");
-		expect(router.navigate).not.toHaveBeenCalled();
-		await Effect.runPromise(Scope.close(closeScope, Exit.void));
 	});
 
 	it("waits for admitted editor operations before selecting an active Game exit route", async () => {

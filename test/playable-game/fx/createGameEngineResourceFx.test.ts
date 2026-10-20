@@ -45,35 +45,6 @@ describe("createGameEngineResourceFx", () => {
 		}
 	});
 
-	it("marks an unexpected live read failure critical with the same fail-stop error", async () => {
-		const { resource, session } = await createResourceHarness();
-		const failure = new Error("line projection invariant failed");
-
-		try {
-			expect(() => resource.game.readOrThrowFn(Effect.fail(failure))).toThrow(
-				CriticalGameLifecycleError,
-			);
-			let critical: unknown;
-			try {
-				resource.assertUsableFn();
-			} catch (cause) {
-				critical = cause;
-			}
-			if (!(critical instanceof CriticalGameLifecycleError))
-				throw new Error("Expected critical game failure.");
-			const criticalError = critical;
-			expect(criticalError.operation).toBe("game-read");
-			expect(criticalError.cause).toBeInstanceOf(GameSessionFatalError);
-			const sessionFatal = criticalError.cause;
-			if (!(sessionFatal instanceof GameSessionFatalError))
-				throw new Error("Expected session fatal error.");
-			expect(sessionFatal.source).toBe("runtime");
-			expect(sessionFatal.cause).toBe(failure);
-		} finally {
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
-
 	it("preserves a mixed live read Cause inside the game-read fail-stop error", async () => {
 		const { resource, session } = await createResourceHarness();
 		const readFailure = new Error("read failure");

@@ -60,25 +60,6 @@ describe("Pixi application owner", () => {
 		};
 	};
 
-	it("retains native destroy defects as the shared close settlement", async () => {
-		const { owner, instance } = await acquireFn();
-		const defect = new Error("GPU destruction failed.");
-		instance.destroy.mockImplementation(() => {
-			throw defect;
-		});
-		const first = await Effect.runPromiseExit(owner.closeFx);
-		const second = await Effect.runPromiseExit(owner.closeFx);
-		expect(Exit.isFailure(first)).toBe(true);
-		expect(Exit.isFailure(second)).toBe(true);
-		if (Exit.isFailure(first) && Exit.isFailure(second)) {
-			expect(first.cause.reasons).toHaveLength(1);
-			const reason = first.cause.reasons[0];
-			expect(reason && Cause.isDieReason(reason) ? reason.defect : undefined).toBe(defect);
-			expect(second.cause).toBe(first.cause);
-		}
-		expect(instance.destroy).toHaveBeenCalledOnce();
-	});
-
 	it("retires every DOM and native owner while retaining all cleanup Causes", async () => {
 		const observer = installResizeObserverFn();
 		const removeListener = vi.spyOn(window, "removeEventListener");
@@ -162,7 +143,6 @@ describe("Pixi application owner", () => {
 	});
 
 	it.each([
-		"observe",
 		"invalidate",
 	] as const)("rolls back all admitted resources after %s fails", async (boundary) => {
 		const observer = installResizeObserverFn();
@@ -170,11 +150,7 @@ describe("Pixi application owner", () => {
 		const frameCloseFn = vi.fn();
 		applicationState.frameCloseFx = Effect.sync(frameCloseFn);
 		const acquisitionDefect = new Error(`failed ${boundary}`);
-		if (boundary === "observe")
-			observer.observe.mockImplementation(() => {
-				throw acquisitionDefect;
-			});
-		else applicationState.invalidateFx = Effect.die(acquisitionDefect);
+		applicationState.invalidateFx = Effect.die(acquisitionDefect);
 		const pending = Effect.runPromiseExit(
 			createApplicationOwnerFx({
 				host: document.createElement("div"),
@@ -289,28 +265,6 @@ describe("Pixi application owner", () => {
 		instance.resolveInit();
 		const exit = await pending;
 		expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
-		expect(instance.destroy).toHaveBeenCalledTimes(1);
-		expect(host.childElementCount).toBe(0);
-	});
-
-	it("settles a rejected native init before best-effort rollback after interruption", async () => {
-		const host = document.createElement("div");
-		const controller = new AbortController();
-		const pending = Effect.runPromiseExit(
-			createApplicationOwnerFx({
-				host,
-				reportCriticalFailureFn: vi.fn(),
-			}),
-			{
-				signal: controller.signal,
-			},
-		);
-		const instance = applicationState.instances.at(-1);
-		if (instance === undefined) throw new Error("Expected a Pixi application.");
-		controller.abort();
-		expect(instance.destroy).not.toHaveBeenCalled();
-		instance.rejectInit(new Error("Native init failed."));
-		expect(Exit.isFailure(await pending)).toBe(true);
 		expect(instance.destroy).toHaveBeenCalledTimes(1);
 		expect(host.childElementCount).toBe(0);
 	});

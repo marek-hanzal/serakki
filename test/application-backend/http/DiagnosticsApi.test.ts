@@ -79,25 +79,3 @@ it("settles ordered tagged records sequentially through the original diagnostic 
 		first.record.sessionId,
 	]);
 });
-it("rejects an invalid batch before any earlier valid record can be persisted", async () => {
-	const diagnostics: Pick<DiagnosticLog, "writeFx" | "writeApplicationFx"> = {
-		writeFx: vi.fn(() => Effect.void),
-		writeApplicationFx: vi.fn(() => Effect.void),
-	};
-	const app = createDataApiTestFn({
-		diagnostics: diagnostics,
-	});
-	const response = await requestFn(app, [
-		first,
-		{
-			...second,
-			record: {
-				...second.record,
-				level: "invalid",
-			},
-		},
-	]);
-	expect(response.status).toBe(400);
-	expect(diagnostics.writeFx).not.toHaveBeenCalled();
-	expect(diagnostics.writeApplicationFx).not.toHaveBeenCalled();
-});

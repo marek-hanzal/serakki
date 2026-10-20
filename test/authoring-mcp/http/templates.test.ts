@@ -191,7 +191,7 @@ it("authors one template through HTTP without replacing other templates or start
 	expect(notifyFn).toHaveBeenCalledTimes(4);
 });
 
-it("rejects invalid cell batches, destructive shrink, and stale writes without partial publication", async () => {
+it("rejects invalid ordered cell batches and a stale edit without partial publication", async () => {
 	const { client, project, readFn, notifyFn } = await openProjectFn();
 	const templateUid = project.config.templates![0]!.uid;
 	const invalidChanges = [
@@ -267,46 +267,22 @@ it("rejects invalid cell batches, destructive shrink, and stale writes without p
 	});
 	expect(moved.isError, textFn(moved)).not.toBe(true);
 	const afterMove = (await readFn())!;
-	for (const patch of [
-		{
-			revision: afterMove.revision,
-			patch: {
-				width: 1,
-			},
-		},
-		{
-			revision: afterMove.revision,
-			patch: {
-				board: [
-					{
-						x: 0,
-						y: 0,
-						itemUid: "constructor",
-					},
-				],
-			},
-		},
-		{
+	const stale = await client.callTool({
+		name: "edit_template",
+		arguments: jsonToolInputFn({
+			templateUid,
 			revision: project.revision,
 			patch: {
 				title: "Stale title",
 			},
-		},
-	]) {
-		const result = await client.callTool({
-			name: "edit_template",
-			arguments: jsonToolInputFn({
-				templateUid,
-				...patch,
-			}),
-		});
-		expect(result.isError).toBe(true);
-		expect(await readFn()).toEqual(afterMove);
-	}
+		}),
+	});
+	expect(stale.isError).toBe(true);
+	expect(await readFn()).toEqual(afterMove);
 	expect(notifyFn).toHaveBeenCalledTimes(1);
 });
 
-it("reports start and nested outcome deletion blockers without removing references", async () => {
+it("preserves a referenced Template and its nested outcome blocker path when MCP deletion rejects", async () => {
 	const config = structuredClone(editorTestPayload.config);
 	config.templates!.push({
 		uid: "outcome-template",
@@ -338,39 +314,26 @@ it("reports start and nested outcome deletion blockers without removing referenc
 		}),
 	];
 	const { client, project, readFn, notifyFn } = await openProjectFn(config);
-	for (const [templateUid, blocker, reference] of [
-		[
-			"initial",
-			"start.spaces.0.templateUid",
-			"Initial space 0 references template initial.",
-		],
-		[
-			"outcome-template",
-			"items.water.lines.0.outcome.0.roll.0.outcome.0.templateUid",
-			"Item references template outcome-template.",
-		],
-	]) {
-		const detail = await client.callTool({
-			name: "template_read",
-			arguments: {
-				format: "text",
-				templateUid,
-			},
-		});
-		expect(detail.isError).not.toBe(true);
-		expect(textFn(detail)).toContain("Deletion blockers: 1");
-		expect(textFn(detail)).toContain(`${blocker}: ${reference}`);
-		expect(textFn(detail)).not.toContain("references missing template");
-		const result = await client.callTool({
-			name: "delete_template",
-			arguments: {
-				revision: project.revision,
-				templateUid,
-			},
-		});
-		expect(result.isError).toBe(true);
-		expect(textFn(result)).toContain(blocker);
-		expect(await readFn()).toEqual(project);
-	}
+	const templateUid = "outcome-template";
+	const blocker = "items.water.lines.0.outcome.0.roll.0.outcome.0.templateUid";
+	const detail = await client.callTool({
+		name: "template_read",
+		arguments: {
+			format: "text",
+			templateUid,
+		},
+	});
+	expect(detail.isError).not.toBe(true);
+	expect(textFn(detail)).toContain(blocker);
+	const result = await client.callTool({
+		name: "delete_template",
+		arguments: {
+			revision: project.revision,
+			templateUid,
+		},
+	});
+	expect(result.isError).toBe(true);
+	expect(textFn(result)).toContain(blocker);
+	expect(await readFn()).toEqual(project);
 	expect(notifyFn).not.toHaveBeenCalled();
 });

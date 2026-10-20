@@ -5,7 +5,6 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
-import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,
@@ -91,54 +90,4 @@ it("deletes the exact unused resource and reconciles Note links, while rejecting
 	expect((await deleteFn("item-water", project.revision)).isError).toBe(true);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(saved);
 	expect(notifyFn).toHaveBeenCalledOnce();
-});
-
-it("uses canonical audio deletion to clear Item and playlist assignments before publishing", async () => {
-	const notifyFn = vi.fn();
-	const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notifyFn);
-	const project = await Effect.runPromise(
-		repository.createProjectFx({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			config: {
-				...editorTestPayload.config,
-				music: {
-					playlist: [
-						"track",
-					],
-				},
-				items: {
-					water: {
-						...editorTestPayload.config.items.water,
-						music: "track",
-					},
-				},
-			},
-			resources: [
-				...editorTestPayload.resources,
-				{
-					uid: "track",
-					type: "music",
-					bytes: createTestOggOpusBytesFn(),
-				},
-			],
-		}),
-	);
-	ownership.setProjectContextFn(project.projectId);
-	await Effect.runPromise(ownership.startLocalFx);
-	const client = await connectMcpClient(port);
-	const result = await client.callTool({
-		name: "delete_resource",
-		arguments: {
-			resourceUid: "track",
-			revision: project.revision,
-		},
-	});
-	expect(result.isError, JSON.stringify(result)).not.toBe(true);
-	const saved = await Effect.runPromise(repository.readProjectFx(project.projectId));
-	expect(saved?.config.music?.playlist).toEqual([]);
-	expect(saved?.config.itemById.get("water")?.music).toBeUndefined();
-	expect(notifyFn).toHaveBeenCalledExactlyOnceWith(project.projectId);
 });

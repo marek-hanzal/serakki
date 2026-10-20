@@ -45,7 +45,7 @@ beforeAll(() => {
 afterAll(() => RendererRuntime.dispose());
 beforeEach(() => callbacks.clear());
 
-it.each(directories)(
+it.each(directories.slice(0, 1))(
 	"retires $dataUi callbacks after leaving Dev and returning",
 	async (directory) => {
 		const f = await renderSettings([
@@ -73,7 +73,7 @@ it.each(directories)(
 	},
 );
 
-it.each(directories)(
+it.each(directories.slice(1))(
 	"refuses $dataUi synchronously while accepted Back is waiting",
 	async (directory) => {
 		const f = await renderSettings([

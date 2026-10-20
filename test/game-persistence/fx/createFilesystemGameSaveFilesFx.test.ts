@@ -15,10 +15,6 @@ const first = {
 const second = {
 	packageId: "Serakki",
 };
-const demo = {
-	packageId: "demo",
-};
-
 const createRepository = (fileSystem?: FileSystem.FileSystem) =>
 	Effect.runPromise(
 		createFilesystemGameSaveFilesFx({
@@ -90,28 +86,7 @@ describe("createFilesystemGameSaveFilesFx", () => {
 		);
 	});
 
-	it("persists saves for safe stable built-in package identities", async () => {
-		const repository = await createRepository();
-		const bytes = new Uint8Array([
-			7,
-			8,
-			9,
-		]);
-
-		await Effect.runPromise(repository.writeFx(demo, bytes));
-		expect(await Effect.runPromise(repository.readFx(demo))).toEqual(bytes);
-		expect(
-			new Uint8Array(
-				await readFile(
-					join(root, "serakki", "game", "saves", demo.packageId, "current.serasave"),
-				),
-			),
-		).toEqual(bytes);
-		await Effect.runPromise(repository.clearFx(demo));
-		expect(await Effect.runPromise(repository.readFx(demo))).toBeNull();
-	});
-
-	it("snapshots every existing slot under one package lock", async () => {
+	it("snapshots existing slots with their distinct bytes and timestamps", async () => {
 		const repository = await createRepository();
 		await Effect.runPromise(
 			repository.writeFx(

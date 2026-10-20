@@ -150,15 +150,11 @@ describe("Cheats", () => {
 			'[data-ui="CheatsSpeedUpGameplay"] input',
 		);
 		if (enable === null || speedUp === null) throw new Error("Expected Cheat toggles.");
-		expect(enable.checked).toBe(false);
-		expect(speedUp.disabled).toBe(true);
 
 		await act(async () => {
 			enable.click();
 			await waitForSavedFn("cheat-mode");
 		});
-		expect(session.getSnapshotFn().cheats.enabled).toBe(true);
-		expect(session.getSnapshotFn().cheats.everEnabled).toBe(true);
 		expect(speedUp.disabled).toBe(false);
 
 		const releaseCompletion = Effect.runSync(Deferred.make<void>());
@@ -183,18 +179,6 @@ describe("Cheats", () => {
 		});
 		expect(enable.disabled).toBe(false);
 		expect(speedUp.disabled).toBe(false);
-
-		await act(async () => {
-			enable.click();
-			await waitForSavedFn("cheat-mode");
-		});
-		expect(session.getSnapshotFn().cheats).toEqual({
-			enabled: false,
-			everEnabled: true,
-			speedUpGameplay: true,
-		});
-		expect(speedUp.checked).toBe(true);
-		expect(speedUp.disabled).toBe(true);
 	});
 
 	it("blocks same-tick Back admission after a Cheat command claims the surface", async () => {

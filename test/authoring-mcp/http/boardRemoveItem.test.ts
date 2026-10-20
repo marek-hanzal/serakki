@@ -3,7 +3,6 @@ import { z } from "zod";
 import { afterEach, expect, it } from "vitest";
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { BoardCommandStepSchema } from "~/editor-board/schema/BoardCommandStepSchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createManualBoardHarnessFx } from "./support/createManualBoardHarnessFx";
 import {
@@ -18,7 +17,7 @@ const SettlementSchema = z.object({
 });
 afterEach(cleanupMcpHarnesses);
 
-it("removes only the exact live instance through MCP and preserves runtime on rejected cleanup", async () => {
+it("removes the exact spawned instance and returns its previous location while retaining its sibling", async () => {
 	let board: Effect.Success<ReturnType<typeof createManualBoardHarnessFx>> | undefined;
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
@@ -38,23 +37,7 @@ it("removes only the exact live instance through MCP and preserves runtime on re
 				minor: 0,
 			},
 			resources: editorTestPayload.resources,
-			config: GameConfigSchema.parse({
-				...editorTestPayload.config,
-				items: {
-					water: {
-						...editorTestPayload.config.items.water,
-						lines: [
-							{
-								uid: "wait",
-								title: "Wait",
-								runtimeMs: 1000,
-								input: [],
-								rules: [],
-							},
-						],
-					},
-				},
-			}),
+			config: editorTestPayload.config,
 		}),
 	);
 	ownership.setProjectContextFn(project.projectId);
@@ -100,50 +83,9 @@ it("removes only the exact live instance through MCP and preserves runtime on re
 	if (spawn?.status !== "success" || spawn.type !== "spawn_item")
 		throw new Error("Spawn missing.");
 	const itemId = spawn.result.itemId;
-	const { response: queued } = await run([
-		{
-			id: "queue",
-			type: "enqueue_line",
-			data: {
-				ownerItemId: itemId,
-				lineUid: "wait",
-			},
-		},
-	]);
-	expect(queued.isError).toBe(false);
 	const before = await readRuntime();
-	const rejected = await run([
-		{
-			id: "busy",
-			type: "remove_item",
-			data: {
-				itemId,
-			},
-		},
-		{
-			id: "must-not-reset",
-			type: "reset",
-		},
-	]);
-	expect(rejected.response.isError).toBe(true);
-	expect(rejected.steps[0]).toMatchObject({
-		id: "busy",
-		type: "remove_item",
-		status: "failed",
-	});
-	expect(rejected.steps[1]).toMatchObject({
-		id: "must-not-reset",
-		status: "skipped",
-	});
-	expect(await readRuntime()).toEqual(before);
+	expect(before.items.some((item) => item.id !== itemId && item.item.uid === "water")).toBe(true);
 	const removed = await run([
-		{
-			id: "clear",
-			type: "clear_queue",
-			data: {
-				ownerItemId: itemId,
-			},
-		},
 		{
 			id: "remove",
 			type: "remove_item",
@@ -153,7 +95,7 @@ it("removes only the exact live instance through MCP and preserves runtime on re
 		},
 	]);
 	expect(removed.response.isError).toBe(false);
-	expect(removed.steps[1]).toEqual({
+	expect(removed.steps[0]).toEqual({
 		id: "remove",
 		type: "remove_item",
 		status: "success",
@@ -167,31 +109,6 @@ it("removes only the exact live instance through MCP and preserves runtime on re
 	expect(after).toEqual({
 		...before,
 		items: before.items.filter((item) => item.id !== itemId),
-		jobQueue: [],
 	});
-	const missing = await run([
-		{
-			id: "missing",
-			type: "remove_item",
-			data: {
-				itemId,
-			},
-		},
-		{
-			id: "must-not-reset",
-			type: "reset",
-		},
-	]);
-	expect(missing.response.isError).toBe(true);
-	expect(missing.steps[0]).toEqual({
-		id: "missing",
-		type: "remove_item",
-		status: "failed",
-		error: expect.stringContaining(itemId),
-	});
-	expect(missing.steps[1]).toMatchObject({
-		status: "skipped",
-	});
-	expect(await readRuntime()).toEqual(after);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
 });

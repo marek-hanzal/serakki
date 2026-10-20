@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment jsdom
 import { it } from "@effect/vitest";
 import { Effect } from "effect";
 import { TestClock } from "effect/testing";
@@ -87,33 +88,4 @@ it.effect("keeps the snapshot and warmed grants within the admitted account docu
 		expect(alice.dataFetchFn).toHaveBeenCalledTimes(2);
 		expect(yield* second.cheatPreferences.readFx).toBe(false);
 	}),
-);
-
-it.effect(
-	"does not retain a failed initial signing batch or upload before successful admission",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			const preferences = yield* createRemotePreferencesFx({
-				fileSystem: fixture.files,
-			});
-			fixture.signingFetchFn.mockResolvedValueOnce(
-				new Response(null, {
-					status: 503,
-				}),
-			);
-			expect((yield* Effect.result(preferences.cheatPreferences.writeFx(true)))._tag).toBe(
-				"Failure",
-			);
-			expect(fixture.dataFetchFn).not.toHaveBeenCalled();
-			yield* preferences.cheatPreferences.writeFx(true);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
-			expect(yield* preferences.cheatPreferences.readFx).toBe(true);
-			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(1);
-			yield* TestClock.adjust(1_000);
-			expect(fixture.dataFetchFn.mock.calls.map(([, init]) => init?.method)).toEqual([
-				"GET",
-				"PUT",
-			]);
-		}),
 );

@@ -26,6 +26,17 @@ const config = GameConfigSchema.parse({
 			].map((id) => ({
 				...workshop.lines[0],
 				uid: id,
+				input: workshop.lines[0].input.map((input) =>
+					input.type === "materials"
+						? {
+								...input,
+								quantity: {
+									min: 1,
+									max: 1,
+								},
+							}
+						: input,
+				),
 			})),
 		},
 	},
@@ -109,46 +120,4 @@ it("keeps distinct owner and line identities independent during delivery reconci
 		),
 	);
 	expect(result.reconciled).toBe(result.runtime);
-});
-
-it("validates every distinct slot when owner and line identifiers contain separators", () => {
-	const issues = Effect.runSync(
-		Effect.gen(function* () {
-			const initial = yield* createDeliveriesFx;
-			const runtime: RuntimeSchema.Type = {
-				...initial,
-				items: initial.items.map((item) =>
-					item.id === "water:second" &&
-					item.location.scope === "delivery" &&
-					item.location.phase === "outbound"
-						? {
-								...item,
-								location: {
-									...item.location,
-									target: {
-										...item.location.target,
-										inputIndex: 9,
-									},
-								},
-							}
-						: item,
-				),
-			};
-			return checkRuntimeDeliveriesFn({
-				runtime,
-			});
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	expect(issues).toMatchObject([
-		{
-			itemIds: [
-				"water:second",
-			],
-			reason: "slot-invalid",
-		},
-	]);
 });

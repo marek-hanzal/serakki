@@ -131,18 +131,6 @@ Credential-free application builds and Terraform plan never run migrations.
 Published game packs and storage discovery have no PostgreSQL tables or activation
 lifecycle. Their storage admission is independent of SQL schema history.
 
-PostgreSQL suites use `SERAKKI_TEST_DATABASE_URL` and disposable local databases.
-The selected local role needs `CREATEDB`; the Auth DDL failure probe also creates
-an event trigger in its disposable database. Each fixture runs the real shared
-Auth and application migrations, without sharing account rows or requiring an
-email service. The compiled-runner tests hold the outer gate to prove admission
-precedes Auth DDL, then cover concurrent/repeated runs, retained rows, interrupted
-Auth rollback and recovery, and application rollback plus nonzero exit and retry.
-Domain suites protect native Admin permissions, registration role/Terms settlement,
-five-minute cache renewal, durable logout and live ban admission.
-The Stripe suite protects exclusive account/Customer ownership under concurrent
-inserts and account-scoped cleanup through the Auth foreign key.
-
 `user_download(user, url, source, at)` is an append-only audit without a primary or
 unique key. Every append remains a separate row, including identical requests with
 the same timestamp. `(user, at)` indexes account history. The native Auth UUID FK

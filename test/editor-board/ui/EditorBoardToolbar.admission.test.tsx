@@ -39,48 +39,41 @@ afterEach(async () => {
 	await fixture?.closeFn();
 	fixture = undefined;
 });
-it.each([
-	"Exit",
-	"Refresh",
-] as const)(
-	"rejects a captured Board mode during %s and admits a fresh callback after settlement",
-	async (command) => {
-		fixture = await createFixtureFn({
-			family: "artwork",
-			initialPath: "/desktop/studio/visual-a/board",
-			boardViewFn: () => <Board />,
-		});
-		const f = fixture;
-		const owner = RendererRuntime.runSync(EditorBoardGameResource);
-		const project = RendererAtomRegistry.get(EditorProjectAtom("visual-a"));
-		if (!project) throw Error("Missing project.");
+it("rejects a captured Board mode through Exit and admits a fresh callback afterward", async () => {
+	fixture = await createFixtureFn({
+		family: "artwork",
+		initialPath: "/desktop/studio/visual-a/board",
+		boardViewFn: () => <Board />,
+	});
+	const f = fixture;
+	const owner = RendererRuntime.runSync(EditorBoardGameResource);
+	const project = RendererAtomRegistry.get(EditorProjectAtom("visual-a"));
+	if (!project) throw Error("Missing project.");
+	await act(async () => {
+		await RendererRuntime.runPromise(owner.syncFx(project));
+	});
+	const retainedFn = callbacks.modeFn;
+	const gate = Promise.withResolvers<void>();
+	f.awaitIdleFn.mockImplementation(async () => {
+		await gate.promise;
+		return {
+			type: "success",
+			value: undefined,
+		};
+	});
+	try {
 		await act(async () => {
-			await RendererRuntime.runPromise(owner.syncFx(project));
+			f.exitFn();
+			retainedFn("manual");
 		});
-		const retainedFn = callbacks.modeFn;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				retainedFn("manual");
-			});
-			expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		await act(async () => retainedFn("manual"));
 		expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
-		// This fixture deliberately keeps the Shell mounted after its host acknowledges Exit.
-		await act(async () => callbacks.modeFn("manual"));
-		expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
-	},
-);
+	} finally {
+		await act(async () => gate.resolve());
+	}
+	await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
+	await act(async () => retainedFn("manual"));
+	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(false);
+	// This fixture deliberately keeps the Shell mounted after its host acknowledges Exit.
+	await act(async () => callbacks.modeFn("manual"));
+	expect(RendererRuntime.runSync(SubscriptionRef.get(owner.manualMode))).toBe(true);
+});

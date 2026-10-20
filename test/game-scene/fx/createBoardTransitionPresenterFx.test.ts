@@ -166,18 +166,15 @@ describe("native Board transition ownership", () => {
 	});
 
 	it.each([
-		"unavailable",
 		"routed",
 	] as const)(
 		"settles the Board when native animation is %s without superseding a routed transition",
-		async (mode) => {
+		async (_mode) => {
 			const scene = harness();
-			if (mode === "unavailable") Reflect.deleteProperty(document, "startViewTransition");
-			else
-				Object.defineProperty(document, "activeViewTransition", {
-					configurable: true,
-					value: {},
-				});
+			Object.defineProperty(document, "activeViewTransition", {
+				configurable: true,
+				value: {},
+			});
 			scene.presentFn(transition(1, 1));
 			await drainFn();
 			expect(scene.requests).toEqual([]);

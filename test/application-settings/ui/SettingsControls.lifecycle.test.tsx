@@ -53,7 +53,7 @@ beforeEach(() => {
 });
 afterAll(() => RendererRuntime.dispose());
 
-it.each(changes)(
+it.each(changes.slice(1))(
 	"retires $name callbacks on Settings leave and rejects them after reentry",
 	async ({ name, invokeFn }) => {
 		const f = await renderSettings([

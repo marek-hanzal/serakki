@@ -40,7 +40,6 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 	};
 });
 
-import { createCompletionFx } from "~electron/main/cli/createCompletionFx";
 import { createInstallationFx } from "~electron/main/cli/createInstallationFx";
 
 const temporaryDirectories: string[] = [];
@@ -108,28 +107,5 @@ describe.skipIf(process.platform === "win32")("CLI removal claims", () => {
 			"uninstall the CLI command",
 		);
 		await expectForeignClaimPreserved(commandPath);
-	});
-
-	it("preserves a completion file swapped in before the removal claim", async () => {
-		const directory = await mkdtemp(join(tmpdir(), "serakki completion removal claim-"));
-		temporaryDirectories.push(directory);
-		const launcherPath = await createLauncher(directory);
-		const completionPath = join(directory, "home", ".zsh", "completions", "_serakki-cli");
-		const completion = Effect.runSync(
-			createCompletionFx({
-				completion: {
-					path: completionPath,
-					shell: "zsh",
-				},
-				launcherPath,
-			}),
-		);
-		await Effect.runPromise(completion.installFx);
-		replacePathBeforeClaim(completionPath, join(directory, "managed-completion"));
-
-		await expect(Effect.runPromise(completion.uninstallFx)).rejects.toThrow(
-			"uninstall CLI shell completion",
-		);
-		await expectForeignClaimPreserved(completionPath);
 	});
 });

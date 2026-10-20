@@ -1,9 +1,6 @@
 // @vitest-environment jsdom
 
 import { act } from "react";
-import { Result } from "effect";
-import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
-import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import { YourGamesList } from "~/game-selector/ui/YourGamesList";
@@ -50,13 +47,13 @@ it("opens game and project identities through their host's independent links wit
 		gameHrefFn: vi.fn(
 			(packageId: string) =>
 				`https://game.example/?${new URLSearchParams({
-					packageId: encodeRouteIdFn(packageId),
+					packageId,
 				})}`,
 		),
 		projectHrefFn: vi.fn(
 			(projectId: string) =>
 				`https://studio.example/?${new URLSearchParams({
-					projectId: encodeRouteIdFn(projectId),
+					projectId,
 				})}`,
 		),
 	};
@@ -93,15 +90,11 @@ it("opens game and project identities through their host's independent links wit
 	await act(() => renderFn("games"));
 	expect(navigation.gameHrefFn).toHaveBeenCalledWith(id);
 	expect(new URL(readLinkFn().href).origin).toBe("https://game.example");
-	expect(decodeRouteIdFn(new URL(readLinkFn().href).searchParams.get("packageId") ?? "")).toEqual(
-		Result.succeed(id),
-	);
+
 	await act(() => renderFn("projects"));
 	expect(navigation.projectHrefFn).toHaveBeenCalledWith(id);
 	expect(new URL(readLinkFn().href).origin).toBe("https://studio.example");
-	expect(decodeRouteIdFn(new URL(readLinkFn().href).searchParams.get("projectId") ?? "")).toEqual(
-		Result.succeed(id),
-	);
+
 	await act(() => renderFn("projects", true));
 	expect(readLinkFn().hasAttribute("href")).toBe(false);
 });

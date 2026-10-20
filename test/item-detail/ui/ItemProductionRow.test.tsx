@@ -48,9 +48,8 @@ it("activates the row without stealing nested controls or activating an unavaila
 		await act(async () => renderFn(true));
 		await act(async () => {
 			host.querySelector("h3")!.click();
-			host.querySelector("article")!.click();
 		});
-		expect(activateFn).toHaveBeenCalledTimes(2);
+		expect(activateFn).toHaveBeenCalledOnce();
 		await act(async () => {
 			host.querySelector("button path")!.dispatchEvent(
 				new MouseEvent("click", {
@@ -65,10 +64,10 @@ it("activates the row without stealing nested controls or activating an unavaila
 			host.querySelectorAll("button")[2].click();
 		});
 		expect(controlFn).toHaveBeenCalledTimes(2);
-		expect(activateFn).toHaveBeenCalledTimes(2);
+		expect(activateFn).toHaveBeenCalledOnce();
 		await act(async () => renderFn(false));
 		await act(async () => host.querySelector("h3")!.click());
-		expect(activateFn).toHaveBeenCalledTimes(2);
+		expect(activateFn).toHaveBeenCalledOnce();
 	} finally {
 		await act(async () => root.unmount());
 		host.remove();

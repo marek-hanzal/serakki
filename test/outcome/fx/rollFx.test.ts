@@ -19,19 +19,35 @@ const logDrop: OutcomeSchema.Type = {
 describe("rollFx", () => {
 	it("dispatches guaranteed rolls without asking for random input", () => {
 		const result = Effect.runSync(
-			rollFx({
-				roll: {
-					type: "guaranteed",
-					outcome: [
-						logDrop,
-					],
-				},
-			}),
+			Effect.gen(function* () {
+				const outcome = yield* rollFx({
+					roll: {
+						type: "guaranteed",
+						outcome: [
+							logDrop,
+						],
+					},
+				});
+				return {
+					outcome,
+					nextRandom: yield* Random.next,
+				};
+			}).pipe(
+				Effect.provideServiceEffect(
+					Random.Random,
+					makeFixedRandomFx([
+						0.25,
+						0.75,
+					]),
+				),
+			),
 		);
-
-		expect(result).toEqual([
-			logDrop,
-		]);
+		expect(result).toEqual({
+			outcome: [
+				logDrop,
+			],
+			nextRandom: 0.25,
+		});
 	});
 
 	it.each([
@@ -62,6 +78,7 @@ describe("rollFx", () => {
 					Random.Random,
 					makeFixedRandomFx([
 						random,
+						1 - random,
 					]),
 				),
 			),

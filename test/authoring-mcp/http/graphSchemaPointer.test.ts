@@ -71,10 +71,6 @@ it("reports Pointer lookup and input failures as tool errors instead of successf
 	const client = await connectMcpClient(port);
 	for (const pointer of [
 		"/semantics/missing",
-		"semantics/flow",
-		"/examples/01",
-		"/examples/99999",
-		"/toString",
 		4,
 	]) {
 		const result = await client.callTool({

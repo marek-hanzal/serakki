@@ -82,67 +82,6 @@ export const mergeConfig = GameConfigSchema.parse({
 	},
 });
 
-export const removeMergeConfig = GameConfigSchema.parse({
-	...configInput,
-	meta: {
-		...configInput.meta,
-		id: "game:drop-item-remove-merge",
-	},
-	items: {
-		...configInput.items,
-		water: {
-			...configInput.items.water,
-			merge: [
-				{
-					target: {
-						type: "item",
-						itemUid: "stone",
-					},
-					action: "consume",
-					effect: "remove",
-				},
-			],
-		},
-	},
-});
-
-export const replaceMergeConfig = GameConfigSchema.parse({
-	...configInput,
-	meta: {
-		...configInput.meta,
-		id: "game:drop-item-replace-merge",
-	},
-	items: {
-		...configInput.items,
-		water: {
-			...configInput.items.water,
-			merge: [
-				{
-					target: {
-						type: "item",
-						itemUid: "stone",
-					},
-					action: "consume",
-					effect: "replace",
-					result: "mud",
-				},
-			],
-		},
-		mud: {
-			...configInput.items.stone,
-			uid: "mud",
-			title: "Mud",
-			description: "Mud",
-			artwork: {
-				scale: 0.8,
-				default: [
-					"artwork:mud",
-				],
-			},
-		},
-	},
-});
-
 export const sourceLocation = {
 	scope: "board" as const,
 	space: 0,

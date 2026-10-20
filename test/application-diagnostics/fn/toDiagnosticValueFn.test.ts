@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
 import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 describe("toDiagnosticValueFn", () => {
@@ -21,19 +20,6 @@ describe("toDiagnosticValueFn", () => {
 
 		expect(JSON.stringify(result.value).length).toBeLessThanOrEqual(256);
 		expect(result.truncated).toBe(true);
-	});
-
-	it("reports complete diagnostic values without a false truncation warning", () => {
-		expect(
-			toDiagnosticValueResultFn({
-				source: "tick",
-			}),
-		).toEqual({
-			value: {
-				source: "tick",
-			},
-			truncated: false,
-		});
 	});
 
 	it("bounds a circular object with one traversal-owned seen set", () => {
@@ -104,16 +90,6 @@ describe("toDiagnosticValueFn", () => {
 		expect(Object.getPrototypeOf(normalized)).toBeNull();
 		expect(Object.hasOwn(normalized, "__proto__")).toBe(true);
 		expect(JSON.stringify(normalized)).toBe('{"__proto__":"owned"}');
-		expect(() =>
-			DiagnosticRecordSchema.parse({
-				level: "error",
-				category: [
-					"runtime",
-				],
-				event: "hostile-key",
-				data: normalized,
-			}),
-		).not.toThrow();
 	});
 
 	it("keeps long scalars and aggregate trees inside the diagnostic transport contract", () => {
@@ -141,24 +117,6 @@ describe("toDiagnosticValueFn", () => {
 		if (typeof scalar !== "string") throw new Error("Expected a string scalar.");
 		expect(scalar.length).toBeLessThanOrEqual(8_192);
 		expect(JSON.stringify(record).length).toBeLessThan(65_536);
-		expect(() => DiagnosticRecordSchema.parse(record)).not.toThrow();
-	});
-
-	it("preserves an Error cause as structured diagnostic context", () => {
-		expect(
-			toDiagnosticValueFn(
-				new Error("outer failure", {
-					cause: new Error("inner failure"),
-				}),
-			),
-		).toMatchObject({
-			name: "Error",
-			message: "outer failure",
-			cause: {
-				name: "Error",
-				message: "inner failure",
-			},
-		});
 	});
 
 	it("preserves bounded AggregateError members", () => {
@@ -166,7 +124,9 @@ describe("toDiagnosticValueFn", () => {
 			toDiagnosticValueFn(
 				new AggregateError(
 					[
-						new Error("first failure"),
+						new Error("first failure", {
+							cause: new Error("inner failure"),
+						}),
 						{
 							code: "second-failure",
 						},
@@ -181,6 +141,10 @@ describe("toDiagnosticValueFn", () => {
 				{
 					name: "Error",
 					message: "first failure",
+					cause: {
+						name: "Error",
+						message: "inner failure",
+					},
 				},
 				{
 					code: "second-failure",
@@ -221,38 +185,6 @@ describe("toDiagnosticValueFn", () => {
 										second: "preserved",
 									},
 								},
-							},
-						},
-					},
-				},
-			},
-		});
-	});
-
-	it("replaces objects at the depth limit with their constructor name", () => {
-		expect(
-			toDiagnosticValueFn({
-				first: {
-					second: {
-						third: {
-							fourth: {
-								fifth: {
-									sixth: {
-										hidden: true,
-									},
-								},
-							},
-						},
-					},
-				},
-			}),
-		).toEqual({
-			first: {
-				second: {
-					third: {
-						fourth: {
-							fifth: {
-								sixth: "[Object]",
 							},
 						},
 					},

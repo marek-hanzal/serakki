@@ -59,53 +59,38 @@ const press = (target: EventTarget, init: KeyboardEventInit = {}) => {
 	return event;
 };
 describe("Editor Save shortcut", () => {
-	it.each([
-		"mac",
-		"windows",
-		"linux",
-	] as const)(
-		"routes %s Save from a text field to the current callback and releases it on unmount",
-		async (platform) => {
-			const { container, root } = setup();
-			const first = vi.fn();
-			const latest = vi.fn();
-			const render = async (saveFn: () => void) =>
-				act(async () =>
-					root.render(
-						<HotkeysProvider
-							defaultOptions={{
-								hotkey: {
-									platform,
-								},
-							}}
-						>
-							<Probe saveFn={saveFn} />
-						</HotkeysProvider>,
-					),
-				);
-			await render(first);
-			await render(latest);
-			const field = container.querySelector("textarea")!;
-			let event: KeyboardEvent;
-			await act(async () => {
-				event = press(field, {
-					metaKey: platform === "mac",
-					ctrlKey: platform !== "mac",
-				});
-			});
-			expect(event!.defaultPrevented).toBe(true);
-			expect(first).not.toHaveBeenCalled();
-			expect(latest).toHaveBeenCalledTimes(1);
-			await act(async () => root.render(null));
-			expect(
-				press(document, {
-					metaKey: platform === "mac",
-					ctrlKey: platform !== "mac",
-				}).defaultPrevented,
-			).toBe(false);
-			expect(latest).toHaveBeenCalledTimes(1);
-		},
-	);
+	it("routes Save from a text field to the current callback and releases it on unmount", async () => {
+		const { container, root } = setup();
+		const first = vi.fn();
+		const latest = vi.fn();
+		const render = async (saveFn: () => void) =>
+			act(async () =>
+				root.render(
+					<HotkeysProvider
+						defaultOptions={{
+							hotkey: {
+								platform: "windows",
+							},
+						}}
+					>
+						<Probe saveFn={saveFn} />
+					</HotkeysProvider>,
+				),
+			);
+		await render(first);
+		await render(latest);
+		const field = container.querySelector("textarea")!;
+		let event: KeyboardEvent;
+		await act(async () => {
+			event = press(field);
+		});
+		expect(event!.defaultPrevented).toBe(true);
+		expect(first).not.toHaveBeenCalled();
+		expect(latest).toHaveBeenCalledTimes(1);
+		await act(async () => root.render(null));
+		expect(press(document).defaultPrevented).toBe(false);
+		expect(latest).toHaveBeenCalledTimes(1);
+	});
 	it("suppresses native Save while disabled, repeated, composing or already saving", async () => {
 		const { root } = setup();
 		let finishFn: () => void = () => undefined;

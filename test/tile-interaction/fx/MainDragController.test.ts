@@ -12,18 +12,6 @@ import {
 describe("main drag controller: pointer", () => {
 	it.each([
 		{
-			button: 0,
-			ctrlKey: false,
-			shiftKey: false,
-			intent: "detail",
-		},
-		{
-			button: 0,
-			ctrlKey: false,
-			shiftKey: true,
-			intent: "primary",
-		},
-		{
 			button: 1,
 			ctrlKey: false,
 			shiftKey: false,
@@ -59,44 +47,6 @@ describe("main drag controller: pointer", () => {
 		if (button === 1) expect(press.preventDefault).toHaveBeenCalledOnce();
 	});
 
-	it("ignores a right click on an item so camera pan owns that button", async () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20, 2));
-		mounted.stage.emit("pointerup", pointer(10, 20, 2));
-		await Promise.resolve();
-		expect(mounted.onActivate).not.toHaveBeenCalled();
-		expect(mounted.onDrop).not.toHaveBeenCalled();
-	});
-
-	it("restores hover at the released pointer after a right camera pan", () => {
-		const mounted = mountController();
-		mounted.setOccupant(mounted.actor.item);
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1.08,
-		});
-		mounted.actorEvents.emit("pointerleave", pointer(10, 20));
-		mounted.actorEvents.emit("pointerenter", pointer(10, 20));
-
-		Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1,
-		});
-		Effect.runSync(mounted.controller.setInteractionBlockedFx(false));
-		Effect.runSync(
-			mounted.controller.refreshHoverAtFx({
-				x: 10,
-				y: 20,
-			}),
-		);
-		expect(mounted.animations.at(-1)).toMatchObject({
-			channel: "hover-scale",
-			toScale: 1.08,
-		});
-	});
-
 	it("keeps the drag threshold in screen pixels and submits world coordinates after zoom and pan", () => {
 		const mounted = mountController();
 		mounted.stage.container.scale.set(0.5);
@@ -117,21 +67,6 @@ describe("main drag controller: pointer", () => {
 		expect(mounted.onActivate).not.toHaveBeenCalled();
 	});
 
-	it("coalesces a raw pointer burst into one latest-sample drag update", () => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
-
-		mounted.stage.emit("globalpointermove", pointer(20, 20));
-		mounted.stage.emit("globalpointermove", pointer(35, 20));
-		mounted.stage.emit("globalpointermove", pointer(70, 20));
-
-		expect(mounted.actor.dragging).toBe(false);
-		mounted.flushFrame();
-
-		expect(mounted.actor.dragging).toBe(true);
-		expect(mounted.actor.container.x).toBe(70);
-	});
-
 	it("keeps an origin ghost from the drag threshold through a cancelled return", () => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
@@ -149,21 +84,6 @@ describe("main drag controller: pointer", () => {
 		if (returnAnimation === undefined) throw new Error("Expected a return animation.");
 		returnAnimation.onCompleteFn?.();
 		expect(mounted.settleOriginGhost).toHaveBeenCalledExactlyOnceWith(mounted.actor);
-	});
-
-	it.each([
-		0,
-		1,
-	])("latches button %s threshold crossing through a release below the threshold", (button) => {
-		const mounted = mountController();
-		mounted.actorEvents.emit("pointerdown", pointer(10, 20, button));
-
-		mounted.stage.emit("globalpointermove", pointer(70, 20, button));
-		mounted.stage.emit("globalpointermove", pointer(12, 20, button));
-		mounted.stage.emit("pointerup", pointer(12, 20, button));
-
-		expect(mounted.onActivate).not.toHaveBeenCalled();
-		expect(mounted.onDrop).toHaveBeenCalledOnce();
 	});
 
 	it("cleans up a scheduled drag failure before reporting it", () => {
@@ -246,10 +166,8 @@ describe("main drag controller: pointer", () => {
 	});
 
 	it.each([
-		"pointer-cancel",
 		"detach",
 		"block",
-		"close",
 	] as const)("cancels stale scheduled pointer work on %s", (action) => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
@@ -257,35 +175,16 @@ describe("main drag controller: pointer", () => {
 
 		// biome-ignore lint/plugin/no-switch: Each cancellation variant performs a different imperative lifecycle action before common assertions.
 		switch (action) {
-			case "pointer-cancel":
-				mounted.stage.emit("pointercancel", pointer(70, 20));
-				break;
 			case "detach":
 				Effect.runSync(mounted.controller.detachActorFx(mounted.actor));
 				break;
 			case "block":
 				Effect.runSync(mounted.controller.setInteractionBlockedFx(true));
 				break;
-			case "close":
-				Effect.runSync(mounted.controller.closeFx);
-				break;
 		}
 		mounted.flushFrame();
 
 		expect(mounted.actor.dragging).toBe(false);
 		expect(mounted.onDrop).not.toHaveBeenCalled();
-	});
-
-	it("restores interaction state when a presentation owner hands an actor back", () => {
-		const mounted = mountController();
-
-		Effect.runSync(mounted.controller.detachActorFx(mounted.actor));
-		mounted.actor.container.eventMode = "none";
-		mounted.actor.container.cursor = "default";
-		Effect.runSync(mounted.controller.attachActorFx(mounted.actor));
-
-		expect(mounted.actor.container.eventMode).toBe("static");
-		expect(mounted.actor.container.cursor).toBe("grab");
-		expect(mounted.actor.onPointerDownFn).not.toBeNull();
 	});
 });

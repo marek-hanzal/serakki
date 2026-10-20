@@ -182,7 +182,7 @@ it("keeps the whole multi-space completion pending, persists it, and retries on 
 	});
 });
 
-it("random remote output uses the target dimensions after navigation and leaves rules anchored at the owner", () => {
+it("places random output on the addressed Board after navigation while rules keep the owner origin", () => {
 	const { config, state } = fixtureFn();
 	state.items = state.items.filter(({ id }) => id === "first");
 	const output = config.items.warehouse!.lines[0]!.outcome![0]!.roll[0]!.outcome;

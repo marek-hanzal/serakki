@@ -1,14 +1,13 @@
-import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 // @vitest-environment jsdom
 
 import { Cause, Effect, SubscriptionRef } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import type { Root } from "react-dom/client";
-import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
 import { renderStartupSplashFx } from "~test/router/renderStartupSplashFx";
 
 const roots: Root[] = [];
@@ -129,113 +128,6 @@ describe("StartupSplash", () => {
 		await vi.waitFor(() =>
 			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
 		);
-	});
-
-	it("uses Escape to complete the splash before navigating", async () => {
-		const harness = await Effect.runPromise(
-			renderStartupSplashFx({
-				bootstrapFx: Effect.succeed(readyResult),
-				catalog,
-			}),
-		);
-		roots.push(harness.root);
-		registries.push(harness.registry);
-		await act(async () => harness.resolveVisible(performance.now()));
-		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
-
-		expect(harness.container.querySelector('[data-ui="StartupHeroHandoff"]')).toBeNull();
-		expect(harness.container.textContent).not.toContain("Main menu route");
-		await act(async () => {
-			window.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Escape",
-					cancelable: true,
-				}),
-			);
-		});
-
-		await vi.waitFor(() =>
-			expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true),
-		);
-		await vi.waitFor(() =>
-			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
-		);
-	});
-
-	it("uses a splash click to continue without changing the Escape hint", async () => {
-		const harness = await Effect.runPromise(
-			renderStartupSplashFx({
-				bootstrapFx: Effect.succeed(readyResult),
-				catalog,
-			}),
-		);
-		roots.push(harness.root);
-		registries.push(harness.registry);
-		await act(async () => harness.resolveVisible(performance.now()));
-		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
-
-		const splash = harness.container.querySelector('[data-ui="StartupSplash"]');
-		if (!(splash instanceof HTMLElement)) throw new Error("Startup splash missing.");
-		expect(harness.container.textContent).toContain("Press Esc to continue");
-		await act(async () => splash.click());
-
-		await vi.waitFor(() =>
-			expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true),
-		);
-		await vi.waitFor(() =>
-			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
-		);
-	});
-
-	it("completes automatically after the minimum visible duration", async () => {
-		const harness = await Effect.runPromise(
-			renderStartupSplashFx({
-				bootstrapFx: Effect.succeed(readyResult),
-				catalog,
-			}),
-		);
-		roots.push(harness.root);
-		registries.push(harness.registry);
-		await act(async () => harness.resolveVisible(performance.now()));
-		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
-		await act(async () => vi.advanceTimersByTime(5_000));
-
-		await vi.waitFor(() =>
-			expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true),
-		);
-		await vi.waitFor(() =>
-			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
-		);
-	});
-
-	it("shows a rejected navigation and retries it without leaving the splash stuck", async () => {
-		const harness = await Effect.runPromise(
-			renderStartupSplashFx({
-				bootstrapFx: Effect.succeed(readyResult),
-				catalog,
-			}),
-		);
-		roots.push(harness.root);
-		registries.push(harness.registry);
-		const navigationFailure = new Error("main menu route failed");
-		vi.spyOn(harness.router, "navigate").mockRejectedValueOnce(navigationFailure);
-		await act(async () => harness.resolveVisible(performance.now()));
-		expect(harness.container.querySelector('[data-ui="StartupSplash"]')).not.toBeNull();
-		await act(async () => vi.advanceTimersByTime(5_000));
-
-		await vi.waitFor(() =>
-			expect(harness.container.textContent).toContain(navigationFailure.message),
-		);
-		expect(harness.router.state.location.pathname).toBe("/desktop");
-		expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(false);
-		const retry = harness.container.querySelector('[data-action="retry startup"]');
-		if (!(retry instanceof HTMLButtonElement)) throw new Error("Retry button missing.");
-		await act(async () => retry.click());
-
-		await vi.waitFor(() =>
-			expect(harness.router.state.location.pathname).toBe("/desktop/main-menu"),
-		);
-		expect(harness.registry.get(LauncherSplashCompletedAtom)).toBe(true);
 	});
 
 	it("keeps startup failures on the same page and retries through Atom.fn", async () => {

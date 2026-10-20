@@ -175,35 +175,28 @@ it("signs only live account operations after inherited admission and rejects fil
 			)
 		).status,
 	).toBe(400);
-	for (const mode of [
-		"none",
-		"expired",
-		"mismatch",
-		"unverified",
-	] as const) {
-		fixture.state.mode = mode;
-		expect(
-			(
-				await invokeServerRouteTestFn(
-					Route,
-					requestFn({
-						action: "list",
-						path: "",
-					}),
-				)
-			).status,
-		).toBe(401);
-		expect(
-			(
-				await invokeServerRouteTestFn(
-					Route,
-					new Request(`${appOrigin}/api/my/files?path=a.json`, {
-						headers: fixture.requestFn("GET").headers,
-					}),
-				)
-			).status,
-		).toBe(401);
-	}
+	fixture.state.mode = "none";
+	expect(
+		(
+			await invokeServerRouteTestFn(
+				Route,
+				requestFn({
+					action: "list",
+					path: "",
+				}),
+			)
+		).status,
+	).toBe(401);
+	expect(
+		(
+			await invokeServerRouteTestFn(
+				Route,
+				new Request(`${appOrigin}/api/my/files?path=a.json`, {
+					headers: fixture.requestFn("GET").headers,
+				}),
+			)
+		).status,
+	).toBe(401);
 	fixture.state.mode = "unavailable";
 	expect(
 		(

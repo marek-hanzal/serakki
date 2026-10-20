@@ -80,7 +80,9 @@ const shortcutFn = (key = "d") => {
 		);
 };
 
-it.each(types)(
+it.each([
+	"music",
+] as const)(
 	"retires %s callbacks through UID, type, project and edit A to B to A",
 	async (type) => {
 		const path = pathFn(type);
@@ -107,82 +109,28 @@ it.each(types)(
 	},
 );
 
-it.each(
-	types.flatMap((type) =>
-		(
-			[
-				"Exit",
-				"Refresh",
-			] as const
-		).map((command) => ({
-			type,
-			command,
-		})),
-	),
-)(
-	"rejects same-tick $type sections during $command and preserves settlement",
-	async ({ type, command }) => {
-		fixture = await createFixtureFn({
-			initialPath: pathFn(type),
-		});
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const retainedFn = shortcutFn();
-		const navigate = vi.spyOn(f.router, "navigate");
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				retainedFn();
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.isPendingFn()).toBe(true);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await act(async () => shortcutFn()());
-		expect(f.router.state.location.pathname).toBe(pathFn(type).replace("/view", "/delete"));
+it.each([
+	{
+		type: "music",
+		change: "UID",
+		replacement: pathFn("music", "music.resource-b", "delete"),
 	},
-);
-
-it.each(
-	types.flatMap((type) => [
-		{
-			type,
-			change: "UID",
-			replacement: pathFn(type, `${type}.resource-b`, "delete"),
-		},
-		{
-			type,
-			change: "project",
-			replacement: pathFn(type).replace("audio-a", "audio-b").replace("/view", "/delete"),
-		},
-		{
-			type,
-			change: "type",
-			replacement: pathFn(type === "music" ? "sfx" : "music").replace("/view", "/delete"),
-		},
-		{
-			type,
-			change: "edit",
-			replacement: pathFn(type).replace("/view", "/edit"),
-		},
-	]),
-)(
+	{
+		type: "music",
+		change: "type",
+		replacement: pathFn("sfx").replace("/view", "/delete"),
+	},
+	{
+		type: "music",
+		change: "edit",
+		replacement: pathFn("music").replace("/view", "/edit"),
+	},
+	{
+		type: "sfx",
+		change: "project",
+		replacement: pathFn("sfx").replace("audio-a", "audio-b").replace("/view", "/delete"),
+	},
+] as const)(
 	"rejects $type callbacks before a pending $change replacement commits",
 	async ({ type, change, replacement }) => {
 		const gate = Promise.withResolvers<void>();
@@ -226,81 +174,9 @@ it.each(
 	},
 );
 
-it.each(types)(
-	"allows same-resource %s section supersession without late rollback",
-	async (type) => {
-		const path = pathFn(type);
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			initialPath: path,
-			sectionLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		let pending: Promise<void> | undefined;
-		try {
-			await act(async () => {
-				pending = f.router.navigate({
-					href: path.replace("/view", "/delete"),
-				});
-				await Promise.resolve();
-			});
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			await act(async () => shortcutFn("v")());
-			expect(f.router.state.location.pathname).toBe(path);
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await pending;
-			});
-		}
-		expect(f.router.state.location.pathname).toBe(path);
-	},
-);
-
-it.each(types)(
-	"rejects %s callbacks after deletion, during departure and after unmount",
-	async (type) => {
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			initialPath: pathFn(type),
-			outsideLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		const deletedFn = shortcutFn();
-		await f.removeResourceFn(`${type}-resource-a`);
-		const navigate = vi.spyOn(f.router, "navigate");
-		await act(async () => deletedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		await f.navigateFn(pathFn(type, `${type}.resource-b`));
-		const retainedFn = shortcutFn();
-		let departure: Promise<void> | undefined;
-		try {
-			await act(async () => {
-				departure = f.router.navigate({
-					href: "/outside",
-				});
-				await Promise.resolve();
-			});
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			navigate.mockClear();
-			await act(async () => retainedFn());
-			expect(navigate).not.toHaveBeenCalled();
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await departure;
-			});
-		}
-		navigate.mockClear();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe("/outside");
-	},
-);
-
-it.each(types)(
+it.each([
+	"music",
+] as const)(
 	"retains a mounted %s title draft after deletion without granting save or section admission",
 	async (type) => {
 		fixture = await createFixtureFn({

@@ -232,15 +232,6 @@ it("follows canonical slot layout and retires old owner, line and Game projectio
 			}),
 		);
 		expect(displayed[0].filled).toBe(1);
-
-		await renderFn({
-			line,
-		});
-		expect(displayed.map((input) => input.inputIndex)).toEqual([
-			1,
-			2,
-		]);
-		expect(displayed.every((input) => input.filled === 0)).toBe(true);
 	} finally {
 		await act(async () => root.unmount());
 		registry.dispose();

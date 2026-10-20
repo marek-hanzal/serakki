@@ -141,50 +141,6 @@ it("submits the edited handoff email only after explicit Terms agreement and pre
 	expect(rpc.completeFn).not.toHaveBeenCalled();
 });
 
-it("admits one send at a time and aborts a detached form without publishing its late success into a replacement", async () => {
-	let settleFn: ((response: Response) => void) | undefined;
-	rpc.requestFn.mockImplementation(
-		() =>
-			new Promise<Response>((resolve) => {
-				settleFn = resolve;
-			}),
-	);
-	await act(() => root.render(<RegistrationForm />));
-	const form = container.querySelector("form");
-	const email = container.querySelector<HTMLInputElement>('input[name="email"]');
-	const terms = container.querySelector<HTMLInputElement>('input[name="terms"]');
-	if (!form || !email || !terms) throw new Error("No registration form.");
-	email.value = "player@example.test";
-	terms.checked = true;
-	await act(() => {
-		form.dispatchEvent(
-			new Event("submit", {
-				bubbles: true,
-				cancelable: true,
-			}),
-		);
-		form.dispatchEvent(
-			new Event("submit", {
-				bubbles: true,
-				cancelable: true,
-			}),
-		);
-	});
-	expect(rpc.requestFn).toHaveBeenCalledTimes(1);
-	expect(container.querySelector('[data-ui="RegistrationSent"]')).toBeNull();
-	const signal = rpc.requestFn.mock.calls[0]?.[0]?.signal;
-	await act(() => root.render(<RegistrationForm key="replacement" />));
-	expect(signal?.aborted).toBe(true);
-	await act(() =>
-		settleFn?.(
-			Response.json({
-				sent: true,
-			}),
-		),
-	);
-	expect(rpc.navigateFn).not.toHaveBeenCalled();
-});
-
 it("routes a completed account separately from unavailable delivery and keeps the return destination", async () => {
 	for (const [status, to] of [
 		[

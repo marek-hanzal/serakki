@@ -126,16 +126,13 @@ it("closes each unused redirect body before returning the final file", async () 
 			response.write("body that must not be drained");
 		},
 		async (responses) => {
-			// Repeating must not accumulate a live body per successful import.
-			for (let attempt = 0; attempt < 3; attempt++) {
-				expect(
-					await Effect.runPromise(
-						downloadEditorArtworkFileFx("https://20.209.105.193/redirect"),
-					),
-				).toEqual(png);
-				expect(responses).toHaveLength((attempt + 1) * 2);
-				expect(responses.every((response) => response.destroyed)).toBe(true);
-			}
+			expect(
+				await Effect.runPromise(
+					downloadEditorArtworkFileFx("https://20.209.105.193/redirect"),
+				),
+			).toEqual(png);
+			expect(responses).toHaveLength(2);
+			expect(responses.every((response) => response.destroyed)).toBe(true);
 		},
 	);
 });

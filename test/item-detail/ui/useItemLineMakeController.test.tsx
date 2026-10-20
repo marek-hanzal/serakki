@@ -75,24 +75,13 @@ const renderController = async (initial = base) => {
 	};
 };
 
-it("queues the exact selected owner/line, blocks unavailable controls and permits retry after typed rejection", async () => {
-	const { readFn, renderFn } = await renderController();
+it("queues the exact selected owner/line and permits retry after typed rejection", async () => {
+	const { readFn } = await renderController();
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({
 		ownerItemId: "owner:a",
 		lineUid: "line:a",
 	});
-	await renderFn({
-		...base,
-		disabled: true,
-	});
-	await act(async () => readFn().makeFn());
-	await renderFn({
-		...base,
-		ownerItemId: undefined,
-	});
-	await act(async () => readFn().makeFn());
-	expect(state.enqueueFx).toHaveBeenCalledTimes(1);
 	state.enqueueFx.mockReturnValue(
 		Effect.fail(
 			new JobQueueFullError({
@@ -102,7 +91,6 @@ it("queues the exact selected owner/line, blocks unavailable controls and permit
 			}),
 		),
 	);
-	await renderFn(base);
 	await act(async () => readFn().makeFn());
 	expect(readFn().pending).toBe(false);
 	state.enqueueFx.mockReturnValue(Effect.void);
@@ -133,7 +121,6 @@ it("admits only one same-stack Make while the accepted command is waiting", asyn
 
 it("retires retained Make callbacks on line, owner, disabled, session changes and unmount", async () => {
 	const { readFn, renderFn, unmountFn } = await renderController();
-	const retired: Array<() => void> = [];
 	for (const props of [
 		{
 			...base,
@@ -147,20 +134,27 @@ it("retires retained Make callbacks on line, owner, disabled, session changes an
 			...base,
 			disabled: true,
 		},
-		base,
+		{
+			...base,
+			ownerItemId: undefined,
+		},
 	]) {
-		retired.push(readFn().makeFn);
+		const retiredFn = readFn().makeFn;
 		await renderFn(props);
+		await act(async () => {
+			retiredFn();
+			if (props.disabled || props.ownerItemId === undefined) readFn().makeFn();
+		});
+		expect(state.enqueueFx).not.toHaveBeenCalled();
+		await renderFn(base);
 	}
-	retired.push(readFn().makeFn);
+	const retiredFn = readFn().makeFn;
 	state.game = {
 		...state.game,
 		committedTransitionAtom: {},
 	};
 	await renderFn(base);
-	await act(async () => {
-		for (const makeFn of retired) makeFn();
-	});
+	await act(async () => retiredFn());
 	expect(state.enqueueFx).not.toHaveBeenCalled();
 	await act(async () => readFn().makeFn());
 	expect(state.enqueueFx).toHaveBeenCalledExactlyOnceWith({

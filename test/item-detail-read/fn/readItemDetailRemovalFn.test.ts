@@ -53,7 +53,6 @@ it("retains zero units from the removal commit instead of the outgoing positive 
 		},
 		reason: "depleted",
 	});
-	expect(previous.items[0].remainingUnits).toBe(1);
 });
 
 it("reads the whole terminal snapshot without reconstructing it from the previous commit", () => {

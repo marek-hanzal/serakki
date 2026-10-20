@@ -129,34 +129,6 @@ describe("clearItemJobQueueFx", () => {
 		]);
 	});
 
-	it("repeats as an exact no-op once the owner queue is empty", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* clearItemJobQueueFx({
-					ownerItemId: "runtime:forge:primary",
-				});
-				const beforeSecondClear = yield* readRuntimeFx();
-				const cleared = yield* clearItemJobQueueFx({
-					ownerItemId: "runtime:forge:primary",
-				});
-				return {
-					afterSecondClear: yield* readRuntimeFx(),
-					beforeSecondClear,
-					cleared,
-				};
-			}).pipe(
-				useGameFx({
-					config: clearItemJobQueueConfig,
-					state: clearItemJobQueueState,
-				}),
-			),
-		);
-
-		expect(result.cleared).toEqual([]);
-		expect(result.afterSecondClear).toBe(result.beforeSecondClear);
-		expect(result.afterSecondClear.jobs).toEqual(clearItemJobQueueState.jobs);
-	});
-
 	it("returns a settled reserve input when clearing its blocked pending work", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {

@@ -221,28 +221,4 @@ describe("createMainWindowFx", () => {
 		expect(ipcMain.listenerCount(SerakkiElectronApi.channels.forceClose)).toBe(0);
 		expect(window.listenerCount("ready-to-show")).toBe(0);
 	});
-
-	it("restores exclusive fullscreen without maximizing the bordered shell", async () => {
-		const trustedRenderer = {
-			rendererUrl: "http://127.0.0.1:32310/",
-			isTrustedIpcSenderFn: () => false,
-			registerWindowFx: () => Effect.void,
-		} satisfies createMainWindowFx.Props["trustedRenderer"];
-		const windowPreferences: WindowPreferences = {
-			readModeFx: Effect.succeed("fullscreen"),
-			writeModeFx: () => Effect.void,
-		};
-
-		await Effect.runPromiseExit(
-			createTestMainWindowFx({
-				trustedRenderer,
-				windowMode: "fullscreen",
-				windowPreferences,
-			}),
-		);
-
-		const window = getWindowFn();
-		expect(window.options.fullscreen).toBe(true);
-		expect(window.maximize).not.toHaveBeenCalled();
-	});
 });

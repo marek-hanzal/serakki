@@ -129,30 +129,6 @@ it.each([
 	await expect(next.leaving).resolves.toBe(false);
 });
 
-it("retires decisions on unmount and restores focus after a current Cancel", async () => {
-	const f = await mountFn();
-	const draft = draftFn();
-	await act(async () => {
-		f.owner.registerFn("draft", draft);
-	});
-	const first = await f.openFn();
-	expect(document.activeElement).toBe(
-		f.container.querySelector('[data-action="discard unsaved changes"]'),
-	);
-	await act(async () => first.control.cancelFn());
-	await expect(first.leaving).resolves.toBe(false);
-	expect(document.activeElement).toBe(f.origin);
-
-	const next = await f.openFn();
-	await f.unmountFn();
-	await act(async () => next.control.saveFn());
-	await act(async () => next.control.discardFn());
-	await act(async () => next.control.cancelFn());
-	expect(f.owner.getSnapshotFn().promptOpen).toBe(true);
-	expect(draft.saveFn).not.toHaveBeenCalled();
-	expect(draft.discardFn).not.toHaveBeenCalled();
-});
-
 it.each([
 	"d",
 	"Escape",

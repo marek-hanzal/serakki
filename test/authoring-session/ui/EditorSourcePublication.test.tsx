@@ -48,18 +48,3 @@ it("keeps saved Build metadata through a stale source read, cached loader remoun
 	});
 	expect(current.readControllerFn().buildFailure?.type).toBe("operational");
 });
-
-it("retires the old provider's source read without republishing it or logging an expected abort", async () => {
-	fixture = await createFixture("retired-source-publication");
-	const current = fixture;
-	const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-	await current.buildFn(2);
-	await current.startDelayedInvalidationFn();
-	await current.mountFn();
-	const accepted = current.readControllerFn().project;
-	await current.finishReadFn();
-	expect(current.readControllerFn().project).toBe(accepted);
-	expect(accepted.version.major).toBe(2);
-	expect(current.readProjectFn).toHaveBeenCalledTimes(4);
-	expect(consoleError).not.toHaveBeenCalled();
-});

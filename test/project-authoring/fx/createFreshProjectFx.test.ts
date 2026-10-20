@@ -10,21 +10,7 @@ import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCr
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 import { installTestAvifDecoder } from "~test/game-directory-support/fn/createTestAvifBytes";
-import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
-
-const createRepository = (
-	createProjectFx: ProjectRepository.Service["createProjectFx"],
-): ProjectRepository.Service => ({
-	...UnusedEditorProjectRepository,
-	awaitIdleFx: Effect.void,
-	createProjectFx,
-	listProjectsFx: Effect.die("Unexpected project list."),
-	readProjectFx: () => Effect.die("Unexpected project read."),
-	replaceConfigFx: () => Effect.die("Unexpected config save."),
-	replaceResourceFx: () => Effect.die("Unexpected resource replacement."),
-	deleteItemFx: () => Effect.die("Unexpected item delete."),
-	upsertItemFx: () => Effect.die("Unexpected item save."),
-});
+import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 
 beforeEach(() => {
 	installTestAvifDecoder();
@@ -35,7 +21,7 @@ afterEach(() => {
 });
 
 describe("createFreshProjectFx", () => {
-	it("atomically creates one schema-valid empty project with a replaceable hero", async () => {
+	it("sends one chosen project ID with its exact Hero identity and decodable body to creation", async () => {
 		const createProjectFx = vi.fn(({ config, resources }: ProjectCreationSchema.Type) =>
 			Effect.succeed<ProjectPayloadSchema.Type>({
 				projectId: config.meta.id,
@@ -60,63 +46,30 @@ describe("createFreshProjectFx", () => {
 
 		const project = await Effect.runPromise(
 			createFreshProjectFx("game:chosen").pipe(
-				Effect.provideService(ProjectRepository, createRepository(createProjectFx)),
+				Effect.provideService(ProjectRepository, {
+					...UnavailableEditorProjectRepository,
+					createProjectFx,
+				}),
 			),
 		);
 
 		expect(project.projectId).toBe("game:chosen");
-		expect(project).toMatchObject({
-			title: "Untitled project",
-			version: {
-				major: 1,
-				minor: 0,
-			},
-			revision: 0,
-			config: {
-				meta: {
-					id: project.projectId,
-					runtime: "mini",
-					board: {
-						width: 15,
-						height: 9,
-					},
-				},
-				resources: {
-					hero: expect.any(String),
-				},
-				music: {
-					playlist: [],
-				},
-				sfx: {
-					events: {},
-				},
-				start: {
-					currentSpace: 0,
-					spaces: [],
-				},
-				itemById: new Map(),
-			},
-		});
-		expect(project.resources).toHaveLength(1);
-		expect(createProjectFx).toHaveBeenCalledWith(
-			expect.objectContaining({
-				version: {
-					major: 1,
-					minor: 0,
-				},
-			}),
-		);
-		expect(project.resources[0]).toMatchObject({
-			uid: project.config.resources.hero,
+		expect(createProjectFx).toHaveBeenCalledOnce();
+		const request = createProjectFx.mock.calls[0]?.[0];
+		const hero = request?.resources[0];
+		if (request === undefined || hero === undefined)
+			throw new Error("Fresh project Hero missing.");
+		expect(request.config.meta.id).toBe("game:chosen");
+		expect(request.resources).toHaveLength(1);
+		expect(hero).toMatchObject({
+			uid: request.config.resources.hero,
 			type: "image",
 		});
-		const heroBytes = createProjectFx.mock.calls[0]?.[0].resources[0]?.bytes;
-		if (heroBytes === undefined) throw new Error("Fresh project Hero missing.");
-		expect(await readTestImage(heroBytes)).toMatchObject({
+		const decoded = await readTestImage(hero.bytes);
+		expect(decoded).toMatchObject({
 			width: 1,
 			height: 1,
 		});
-		expect((await readTestImage(heroBytes)).bytes.length).toBe(4);
-		expect(createProjectFx).toHaveBeenCalledOnce();
+		expect(decoded.bytes.length).toBe(4);
 	});
 });

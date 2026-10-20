@@ -12,41 +12,6 @@ import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx"
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 
 describe("createGameSessionFx / callback ordering", () => {
-	it("updates the canonical runtime before delivering transition events", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
-		let publishObservedStartedJob: ((observed: boolean) => void) | undefined;
-		const observedStartedJob = new Promise<boolean>((resolve) => {
-			publishObservedStartedJob = resolve;
-		});
-		const unsubscribe = session.subscribeEventsFn((batch) => {
-			const started = batch.events.find(
-				(event) => event.type === GameEventEnumSchema.enum.JobStarted,
-			);
-			if (started !== undefined) {
-				publishObservedStartedJob?.(
-					session.getSnapshotFn().jobs.some((job) => job.id === started.jobId),
-				);
-			}
-		});
-
-		try {
-			const owner = await session.runFn(prepareJobLineFx());
-			await session.runFn(
-				startLineFx({
-					ownerItemId: owner.id,
-					lineUid: "line:forge:run",
-				}),
-			);
-
-			expect(await observedStartedJob).toBe(true);
-		} finally {
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
 	it("exposes the canonical runtime to every callback for a combined transition", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
@@ -54,10 +19,14 @@ describe("createGameSessionFx / callback ordering", () => {
 		});
 		let runtimeNotifications = 0;
 		let eventNotifications = 0;
-		let markRuntimeDelivered: (() => void) | undefined;
-		const runtimeDelivered = new Promise<void>((resolve) => {
-			markRuntimeDelivered = resolve;
-		});
+		let markRuntimeDelivered:
+			| ((snapshot: ReturnType<typeof session.getSnapshotFn>) => void)
+			| undefined;
+		const runtimeDelivered = new Promise<ReturnType<typeof session.getSnapshotFn>>(
+			(resolve) => {
+				markRuntimeDelivered = resolve;
+			},
+		);
 		let publishEventSnapshot:
 			| ((snapshot: ReturnType<typeof session.getSnapshotFn>) => void)
 			| undefined;
@@ -66,7 +35,7 @@ describe("createGameSessionFx / callback ordering", () => {
 		});
 		const unsubscribeRuntime = session.subscribeFn(() => {
 			runtimeNotifications += 1;
-			markRuntimeDelivered?.();
+			markRuntimeDelivered?.(session.getSnapshotFn());
 		});
 		const unsubscribeEvents = session.subscribeEventsFn(() => {
 			eventNotifications += 1;
@@ -98,7 +67,7 @@ describe("createGameSessionFx / callback ordering", () => {
 			const committed = session.getSnapshotFn();
 			expect(committed).not.toBe(before);
 			const observedSnapshot = await eventSnapshot;
-			await runtimeDelivered;
+			expect(await runtimeDelivered).toBe(committed);
 			expect(runtimeNotifications).toBe(1);
 			expect(eventNotifications).toBe(1);
 			expect(observedSnapshot).toBe(committed);

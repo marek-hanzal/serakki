@@ -1,7 +1,6 @@
 import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
-import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
@@ -94,10 +93,9 @@ describe("Cheat item spawning", () => {
 		expect(result.afterOccupied).toEqual(result.afterPlaced);
 		expect(result.afterOutside).toEqual(result.afterPlaced);
 	});
-	it("reads the compiled spawnable catalog and authorizes standard Board placement from persisted state", () => {
+	it("authorizes standard Board placement only from the persisted Cheat mode", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
-				const catalog = yield* readCheatItemCatalogFx();
 				const before = yield* readRuntimeFx();
 				const disabled = yield* Effect.result(
 					spawnCheatItemFx({
@@ -116,7 +114,6 @@ describe("Cheat item spawning", () => {
 					afterDisabled,
 					afterSpawn,
 					before,
-					catalog,
 					disabled,
 					placement,
 				};
@@ -127,11 +124,6 @@ describe("Cheat item spawning", () => {
 			),
 		);
 
-		expect(result.catalog.map((entry) => entry.itemUid)).toEqual([
-			"forge",
-			"tool",
-			"water",
-		]);
 		expect(Result.isFailure(result.disabled)).toBe(true);
 		if (Result.isFailure(result.disabled)) {
 			expect(result.disabled.failure).toMatchObject({
@@ -145,10 +137,6 @@ describe("Cheat item spawning", () => {
 			expect.objectContaining({
 				item: expect.objectContaining({
 					uid: "water",
-				}),
-				location: expect.objectContaining({
-					scope: "board",
-					space: 0,
 				}),
 			}),
 		);

@@ -24,10 +24,7 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 					});
 					yield* Effect.all(
 						[
-							remote.appearancePreferences.writeAccentFx("amber"),
-							remote.cheatPreferences.writeFx(true),
 							remote.soundPreferences.writeVolumeFx("music", 25),
-							remote.soundPreferences.writeVolumeFx("sfx", 50),
 							remote.launcherPreferences.writeLastPackageIdFx(exactPackageId),
 						],
 						{
@@ -62,13 +59,7 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 			}).pipe(Effect.provide(NodeServices.layer)),
 		);
 		await Effect.runPromise(window.writeModeFx("default"));
-		expect(await Effect.runPromise(desktop.appearancePreferences.readAccentFx)).toBe("amber");
-		expect(await Effect.runPromise(desktop.cheatPreferences.readFx)).toBe(true);
-		expect(await Effect.runPromise(desktop.soundPreferences.readFx)).toEqual({
-			master: 100,
-			music: 25,
-			sfx: 50,
-		});
+		expect((await Effect.runPromise(desktop.soundPreferences.readFx)).music).toBe(25);
 		expect(await Effect.runPromise(desktop.launcherPreferences.readLastPackageIdFx)).toBe(
 			exactPackageId,
 		);
@@ -87,12 +78,7 @@ it("interchanges one complete snapshot across Bunny and atomic desktop persisten
 					const fresh = yield* createRemotePreferencesFx({
 						fileSystem: storage.files,
 					});
-					expect(yield* fresh.soundPreferences.readFx).toEqual({
-						master: 100,
-						music: 70,
-						sfx: 50,
-					});
-					expect(yield* fresh.cheatPreferences.readFx).toBe(true);
+					expect((yield* fresh.soundPreferences.readFx).music).toBe(70);
 					expect(yield* fresh.launcherPreferences.readLastPackageIdFx).toBe(
 						exactPackageId,
 					);

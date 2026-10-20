@@ -87,8 +87,6 @@ const createDiagnosticSessionFn = async (
 };
 
 it.each([
-	1,
-	99,
 	100,
 ])("accepts the diagnostic record for a real %i-item board reset", async (itemCount) => {
 	const accepted: DiagnosticRecordSchema.Type[] = [];

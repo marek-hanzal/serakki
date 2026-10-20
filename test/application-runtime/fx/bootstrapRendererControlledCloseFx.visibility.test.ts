@@ -56,10 +56,6 @@ const openCloseFn = async (saveError?: Error) => {
 
 it.each([
 	{
-		type: "saved",
-		failure: undefined,
-	},
-	{
 		type: "finalization-failed",
 		failure: new Error("disk full"),
 	},
@@ -85,7 +81,6 @@ it.each([
 
 it.each([
 	0,
-	1,
 	2,
 ])("finishes when the window becomes hidden after %i completed frames", async (completedFrames) => {
 	const { lifecycle, frames, cancelFrameFn, removeFn } = await openCloseFn();

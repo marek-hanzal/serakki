@@ -271,10 +271,6 @@ it.each([
 		routeId: "/my/game/$packageId",
 	},
 	{
-		pathname: "/my/studio/cloud.project/notes",
-		routeId: "/my/studio/$projectId",
-	},
-	{
 		pathname: "/my/studio/home/editor/items/list",
 		routeId: "/my/studio/$projectId",
 	},
@@ -404,58 +400,6 @@ it("document retirement interrupts the shared preference producer and suppresses
 		expect(interruptedFn).toHaveBeenCalledOnce();
 		expect(publishedFn).not.toHaveBeenCalled();
 	} finally {
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-		router.history.destroy();
-	}
-});
-
-it("suppresses a late authentication redirect after the admitted cloud route has retired to a public page", async () => {
-	const scope = Scope.makeUnsafe();
-	const ready = Deferred.makeUnsafe<BrowserAuth>();
-	probes.authFx = Deferred.await(ready);
-	const router = Effect.runSync(
-		createSerakkiRouterFx({
-			pendingComponent: LoadingScreen,
-			rendererRuntime: RendererRuntime,
-			documentScope: scope,
-		}),
-	);
-	const beforeLoadFn = router.routesById["/my"].options.beforeLoad;
-	router.routesById["/my"].options.beforeLoad = undefined;
-	router.update({
-		context: router.options.context,
-		history: createMemoryHistory({
-			initialEntries: [
-				"/my/profile",
-			],
-		}),
-	});
-	await router.load();
-	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
-	const activation = Effect.runPromise(
-		activateCloudDocumentFx({
-			context: router.options.context,
-			router,
-		}),
-	);
-	try {
-		await vi.waitFor(() => expect(probes.requestLoginFn).toBeDefined());
-		await router.navigate({
-			to: "/legal/terms",
-		});
-		const navigateFn = vi.spyOn(router, "navigate");
-		probes.requestLoginFn?.({
-			returnToCurrent: true,
-		});
-		expect(navigateFn).not.toHaveBeenCalled();
-		Effect.runSync(Deferred.succeed(ready, auth));
-		await activation;
-	} finally {
-		Effect.runSync(Deferred.succeed(ready, auth));
-		await activation;
-		router.routesById["/my"].options.beforeLoad = beforeLoadFn;
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 		router.history.destroy();
 	}

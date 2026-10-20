@@ -184,6 +184,10 @@ describe("createGameSessionFx bootstrap lifecycle", () => {
 					}
 					expectSingleOrderedRelease();
 					expect(writes).toBeGreaterThanOrEqual(2);
+					const writesAfterInterruption = writes;
+					yield* TestClock.adjust(1000);
+					expect(writes).toBe(writesAfterInterruption);
+					expectSingleOrderedRelease();
 				}).pipe(Effect.ensuring(Fiber.interrupt(creating)));
 			}),
 	);

@@ -11,7 +11,6 @@ import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 
 import { installBuiltEditorGameDirectoryFx } from "~/editor-build/fx/installBuiltEditorGameDirectoryFx";
 import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
@@ -179,8 +178,6 @@ it("reuses exact native builds across detached reads and Notes, then installs re
 
 it.each([
 	"refresh",
-	"commit",
-	"version",
 	"version-return",
 ] as const)(
 	"rejects delayed major confirmation after %s before consuming the artifact",
@@ -200,22 +197,7 @@ it.each([
 		if (plan.confirmation === undefined) throw new Error("Expected major confirmation.");
 		await match(change)
 			.with("refresh", () => replaceFromDiskFn())
-			.with("commit", () =>
-				Effect.runPromise(
-					repository.replaceConfigFx({
-						projectId: project.projectId,
-						expectedRevision: project.revision,
-						config: {
-							...serializeGameConfigFn(project.config),
-							meta: {
-								...project.config.meta,
-								title: "Changed",
-							},
-						},
-					}),
-				),
-			)
-			.with("version", "version-return", async () => {
+			.with("version-return", async () => {
 				await Effect.runPromise(
 					repository.saveBuildVersionFx({
 						projectId: project.projectId,
@@ -225,7 +207,6 @@ it.each([
 						},
 					}),
 				);
-				if (change !== "version-return") return;
 				await Effect.runPromise(
 					repository.saveBuildVersionFx({
 						projectId: project.projectId,

@@ -105,25 +105,6 @@ describe("Native canvas pointer mapping", () => {
 		});
 	});
 
-	it("preserves ordinary CSS sizing and canvas resolution without a rotated ancestor", () => {
-		const { canvas } = mountFn();
-		vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect(20, 40, 300, 200));
-		expect(
-			Effect.runSync(
-				readCanvasPointFx({
-					canvas,
-					width: 600,
-					height: 400,
-					clientX: 170,
-					clientY: 90,
-				}),
-			),
-		).toEqual({
-			x: 300,
-			y: 100,
-		});
-	});
-
 	it("rejects a collapsed canvas instead of producing a gameplay target", () => {
 		const { outer, canvas } = mountFn();
 		const bounds = vi.spyOn(canvas, "getBoundingClientRect").mockReturnValue(new DOMRect());

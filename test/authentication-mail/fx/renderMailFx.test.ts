@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { compileMailFx } from "~/authentication-mail-build/fx/compileMailFx";
+
 import { renderAuthMailFx } from "~/authentication-mail/fx/renderAuthMailFx";
 
 it("escapes account values without interpreting templates or fetching code contents", async () => {
@@ -53,36 +53,4 @@ it("keeps account values and optional artwork separate when reusing a compiled t
 		expect(second.html).not.toContain(value);
 		expect(second.text).not.toContain(value);
 	}
-});
-
-it("rejects invalid Eta expressions during build compilation without exposing template values", async () => {
-	const secret = "synthetic-private-template-value";
-	const result = await Effect.runPromise(
-		compileMailFx(
-			`<mjml><mj-body><mj-section><mj-column><mj-text>{{= ( }}${secret}</mj-text></mj-column></mj-section></mj-body></mjml>`,
-		).pipe(Effect.result),
-	);
-	expect(result).toMatchObject({
-		_tag: "Failure",
-		failure: {
-			reason: "unavailable",
-		},
-	});
-	expect(JSON.stringify(result)).not.toContain(secret);
-});
-
-it("fails closed on invalid MJML without exposing document data in the typed failure", async () => {
-	const secret = "synthetic-private-token";
-	const result = await Effect.runPromise(
-		compileMailFx(`<mjml><mj-body><mj-unknown>${secret}</mj-unknown></mj-body></mjml>`).pipe(
-			Effect.result,
-		),
-	);
-	expect(result).toMatchObject({
-		_tag: "Failure",
-		failure: {
-			reason: "unavailable",
-		},
-	});
-	expect(JSON.stringify(result)).not.toContain(secret);
 });

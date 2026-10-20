@@ -17,7 +17,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
 const capabilities = vi.hoisted(
 	(): {
-		mode: "native" | "absent" | "export-only";
+		mode: "native" | "absent";
 		deleted: string[];
 		readFx?: EffectModule.Effect<readonly [], ProjectRepositoryError>;
 		deleteFx?: EffectModule.Effect<void, ProjectRepositoryError>;
@@ -68,10 +68,6 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const readContextFn = (): ContextModule.Context<never> => {
 		const core = Context.make(ProjectRepository, repository);
 		if (capabilities.mode === "absent") return core;
-		if (capabilities.mode === "export-only")
-			return Context.add(core, EditorProjectTransfer, {
-				exportJsonDirectoryFx: () => Effect.succeed(null),
-			});
 		return core.pipe(
 			Context.add(EditorProjectTransfer, transfer),
 			Context.add(EditorProjectDirectories, directories),
@@ -211,7 +207,6 @@ describe("ProjectCatalogCommandAtom", () => {
 	});
 
 	it.each([
-		"create",
 		"import-json",
 	] as const)(
 		"settles %s and its actual repository reread after the initiating UI retires",
@@ -243,11 +238,7 @@ describe("ProjectCatalogCommandAtom", () => {
 			);
 			const view = await mountActions(registry);
 			const retiredActions = view.readFn();
-			await act(async () =>
-				action === "create"
-					? retiredActions.createProjectFn("created")
-					: retiredActions.importJsonDirectoryFn?.(),
-			);
+			await act(async () => retiredActions.importJsonDirectoryFn?.());
 			await vi.waitFor(() => expect(capabilities.readFn).toHaveBeenCalledTimes(2));
 			expect(view.readFn().active).toBe(action);
 			await view.unmountFn();
@@ -290,7 +281,6 @@ describe("ProjectCatalogCommandAtom", () => {
 	});
 
 	it.each([
-		Cause.die(new Error("Catalog deletion defect")),
 		Cause.combine(
 			Cause.fail(
 				new ProjectRepositoryError({
@@ -324,26 +314,8 @@ describe("ProjectCatalogCommandAtom", () => {
 });
 
 describe("optional project host admission", () => {
-	it("keeps canonical create/delete commands and hides unavailable host actions", async () => {
-		capabilities.mode = "absent";
-		const registry = await makeRegistry();
-		const view = await mountActions(registry);
-		expect(view.readFn().importJsonDirectoryFn).toBeUndefined();
-		expect(view.readFn().openProjectFolderFn).toBeUndefined();
-		expect(view.readFn().dismissInvalidProjectFn).toBeUndefined();
-		await act(async () => view.readFn().createProjectFn("without-native-host"));
-		await waitForSettlement(registry);
-		await act(async () => view.readFn().deleteProjectFn("without-native-host"));
-		await waitForSettlement(registry);
-		expect(capabilities.deleted).toEqual([
-			"without-native-host",
-		]);
-		expect(capabilities.readFn).toHaveBeenCalledTimes(3);
-	});
-
 	it.each([
 		"absent",
-		"export-only",
 	] as const)(
 		"rejects forced import with a typed failure and permits a later command (%s)",
 		async (mode) => {

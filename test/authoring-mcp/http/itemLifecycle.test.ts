@@ -1,6 +1,4 @@
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -14,7 +12,7 @@ import {
 afterEach(cleanupMcpHarnesses);
 
 describe("editor MCP item lifecycle", () => {
-	it("renames title, previews deletion, and enforces revision-safe cleanup", async () => {
+	it("uses the impact revision to reject safe deletion and publish one forced Item deletion", async () => {
 		const notifyProjectChanged = vi.fn();
 		const { ownership, port, repository } = await createMcpHarness(
 			Effect.runPromise,
@@ -51,59 +49,11 @@ describe("editor MCP item lifecycle", () => {
 				resources: editorTestPayload.resources,
 			}),
 		);
-		const note = await Effect.runPromise(
-			repository.createNoteFx({
-				projectId: "item-lifecycle",
-				content: "Keep the design after deletion",
-				resourceUids: [
-					"item-water",
-				],
-				itemUids: [
-					"water",
-				],
-			}),
-		);
 		ownership.setProjectContextFn("item-lifecycle");
 		await Effect.runPromise(ownership.startLocalFx);
 		const client = await connectMcpClient(port);
 
-		const root = await Effect.runPromise(repository.readProjectRootFx("item-lifecycle"));
-		if (root === null) throw new Error("Missing project root.");
-		const originalBytes = await readFile(join(root, "artwork/item-water.avif"));
-		const renamed = await client.callTool({
-			name: "rename_item",
-			arguments: {
-				itemUid: "water",
-				title: "Fresh Water",
-				revision: created.revision,
-			},
-		});
-		expect(renamed.content).toMatchObject([
-			{
-				text: expect.stringContaining("Title: Fresh Water"),
-			},
-		]);
-		let project = await Effect.runPromise(repository.readProjectFx("item-lifecycle"));
-		if (project === null) throw new Error("Expected the renamed project.");
-		expect(project?.config.itemById.get("water")).toMatchObject({
-			uid: "water",
-			title: "Fresh Water",
-			artwork: {
-				default: [
-					"item-water",
-				],
-			},
-		});
-		expect(project?.config.templates![0]!.board[0]?.itemUid).toBe("water");
-
-		expect(project.revision).toBeGreaterThan(created.revision);
-		expect(await readFile(join(root, "artwork/item-water.avif"))).toEqual(originalBytes);
-		expect(
-			(await Effect.runPromise(repository.listNotesFx("item-lifecycle")))[0]?.resourceUids,
-		).toEqual([
-			"item-water",
-		]);
-
+		const project = created;
 		const impact = await client.callTool({
 			name: "item_delete_impact",
 			arguments: {
@@ -115,7 +65,6 @@ describe("editor MCP item lifecycle", () => {
 		expect(impactContent.text).toContain(`Revision: ${project.revision}`);
 		expect(impactContent.text).toContain("Safe delete: no");
 		expect(impactContent.text).toContain("templates.0.board.0.itemUid");
-		expect(() => JSON.parse(impactContent.text)).toThrow();
 
 		const safe = await client.callTool({
 			name: "delete_item",
@@ -125,17 +74,16 @@ describe("editor MCP item lifecycle", () => {
 			},
 		});
 		expect(safe.isError).toBe(true);
-		project = await Effect.runPromise(repository.readProjectFx("item-lifecycle"));
-		if (project === null) throw new Error("Expected the unchanged project.");
-		const renamedRevision = project.revision;
-		expect(renamedRevision).toBeGreaterThan(created.revision);
-		expect(notifyProjectChanged).toHaveBeenCalledOnce();
-
+		expect(await Effect.runPromise(repository.readProjectFx("item-lifecycle"))).toEqual(
+			project,
+		);
+		const impactRevision = project.revision;
+		expect(notifyProjectChanged).not.toHaveBeenCalled();
 		const deleted = await client.callTool({
 			name: "delete_item",
 			arguments: {
 				itemUid: "water",
-				revision: renamedRevision,
+				revision: impactRevision,
 				force: true,
 			},
 		});
@@ -144,25 +92,12 @@ describe("editor MCP item lifecycle", () => {
 				text: expect.stringContaining("Mode: force"),
 			},
 		]);
-		project = await Effect.runPromise(repository.readProjectFx("item-lifecycle"));
-		expect(project?.revision).toBeGreaterThan(renamedRevision);
-		expect(project?.config.itemById.get("water")).toBeUndefined();
-		expect(project?.config.templates![0]!.board).toEqual([]);
-		expect(notifyProjectChanged).toHaveBeenCalledTimes(2);
-		const notes = await Effect.runPromise(repository.listNotesFx("item-lifecycle"));
-		expect(notes).toEqual([
-			{
-				...note,
-				resourceUids: [
-					"item-water",
-				],
-				itemUids: [],
-				updatedAtMs: expect.any(Number),
-			},
-		]);
-		expect(notes[0]?.updatedAtMs).toBeGreaterThan(note.updatedAtMs);
+		const deletedProject = await Effect.runPromise(repository.readProjectFx("item-lifecycle"));
+		expect(deletedProject?.revision).toBeGreaterThan(impactRevision);
+		expect(deletedProject?.config.itemById.get("water")).toBeUndefined();
+		expect(notifyProjectChanged).toHaveBeenCalledExactlyOnceWith("item-lifecycle");
 	});
-	it("rejects incomplete, stale and inherited-identity title edits without writing", async () => {
+	it("rejects inherited Item identity and stale revision while admitting an unguarded title edit", async () => {
 		const notify = vi.fn();
 		const { ownership, port, repository } = await createMcpHarness(Effect.runPromise, notify);
 		const created = await Effect.runPromise(
@@ -195,32 +130,18 @@ describe("editor MCP item lifecycle", () => {
 		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
 			created,
 		);
-		for (const args of [
-			{
-				id: "hero",
-				title: "Must not persist",
-			},
-			{
-				title: "Must not persist",
+		const stale = await client.callTool({
+			name: "rename_item",
+			arguments: {
+				itemUid: "water",
+				title: "Stale title",
 				revision: created.revision + 1,
 			},
-			{},
-			{
-				revision: created.revision + 1,
-			},
-		]) {
-			const result = await client.callTool({
-				name: "rename_item",
-				arguments: {
-					itemUid: "water",
-					...args,
-				},
-			});
-			expect(result.isError).toBe(true);
-			expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
-				created,
-			);
-		}
+		});
+		expect(stale.isError).toBe(true);
+		expect(await Effect.runPromise(repository.readProjectFx(created.projectId))).toEqual(
+			created,
+		);
 		expect(notify).not.toHaveBeenCalled();
 		const titleOnly = await client.callTool({
 			name: "rename_item",

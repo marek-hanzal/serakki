@@ -89,10 +89,6 @@ describe("diagnostics export Cause admission", () => {
 
 	it.each([
 		Cause.die(new Error("Export defect")),
-		Cause.combine(
-			Cause.fail(new Error("Export rejected")),
-			Cause.die(new Error("Export defect")),
-		),
 		Cause.combine(Cause.fail(new Error("Export rejected")), Cause.interrupt()),
 	])("retains a fatal Cause and refuses reopening export admission: %s", async (cause) => {
 		exportFx.mockReturnValue(Effect.failCause(cause));

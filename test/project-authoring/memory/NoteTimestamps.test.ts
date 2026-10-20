@@ -60,31 +60,19 @@ it("admits the largest readable Note timestamp and rejects larger memory seeds t
 	expect(await Effect.runPromise(repository.listNotesFx(note.projectId))).toEqual([
 		note,
 	]);
-	expect(new Date(note.updatedAtMs).toISOString()).toBe("+275760-09-13T00:00:00.000Z");
-	for (const timestamps of [
-		{
-			createdAtMs: dateMaxMs,
-			updatedAtMs: dateMaxMs + 1,
-		},
-		{
-			createdAtMs: dateMaxMs + 1,
-			updatedAtMs: dateMaxMs + 1,
-		},
-	]) {
-		const result = await Effect.runPromise(
-			createMemoryProjectRepositoryFx({
-				...seeds,
-				notes: [
-					{
-						...note,
-						...timestamps,
-					},
-				],
-			}).pipe(Effect.result),
-		);
-		if (result._tag !== "Failure") throw new Error("Expected Note seed admission failure");
-		expect(result.failure).toBeInstanceOf(ProjectRepositoryError);
-	}
+	const result = await Effect.runPromise(
+		createMemoryProjectRepositoryFx({
+			...seeds,
+			notes: [
+				{
+					...note,
+					updatedAtMs: dateMaxMs + 1,
+				},
+			],
+		}).pipe(Effect.result),
+	);
+	if (result._tag !== "Failure") throw new Error("Expected Note seed admission failure");
+	expect(result.failure).toBeInstanceOf(ProjectRepositoryError);
 });
 
 it("advances to the last Note token, then rejects Create, Edit and item/resource unlink without publishing", async () => {

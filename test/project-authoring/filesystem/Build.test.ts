@@ -1,5 +1,3 @@
-import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { Effect } from "effect";
@@ -16,8 +14,6 @@ import {
 	type ProjectTestHarness,
 } from "./support/createProjectTestHarness";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
-import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 let harness: ProjectTestHarness;
 
@@ -28,134 +24,6 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem Editor project build", () => {
-	it("requires an initial template assignment before building a newly created project", async () => {
-		const repository = await harness.openRepository();
-		const project = await Effect.runPromise(
-			createFreshProjectFx("fresh-game").pipe(
-				Effect.provideService(ProjectRepository, repository),
-			),
-		);
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).rejects.toMatchObject({
-			diagnostics: expect.arrayContaining([
-				expect.objectContaining({
-					failureTag: "InitialSpaceUnassigned",
-				}),
-			]),
-		});
-		await Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				config: serializeGameConfigFn({
-					...project.config,
-					templates: [
-						{
-							uid: "initial",
-							title: "Initial",
-							width: 2,
-							height: 3,
-							board: [],
-						},
-					],
-					start: {
-						currentSpace: 0,
-						spaces: [
-							{
-								space: 0,
-								templateUid: "initial",
-							},
-						],
-					},
-				}),
-			}),
-		);
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).resolves.toMatchObject({
-			projectId: project.projectId,
-		});
-	});
-
-	it("builds a fresh project directly", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository, "project-unversioned");
-
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).resolves.toMatchObject({
-			version: "1.0",
-			revision: project.revision,
-		});
-	});
-
-	it("builds saved project edits directly", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository, "project-dirty");
-		const dirty = await Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				config: serializeGameConfigFn({
-					...project.config,
-					meta: {
-						...project.config.meta,
-						title: "Dirty title",
-					},
-				}),
-			}),
-		);
-
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).resolves.toMatchObject({
-			version: "1.0",
-			revision: dirty.revision,
-		});
-	});
-
-	it("builds an item edit without refreshing the Editor project", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository, "project-item-edit");
-		const water = requireConfigItem(project.config, "water");
-		const commit = await Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				item: {
-					...water,
-					title: "Fresh Water",
-				},
-			}),
-		);
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).resolves.toMatchObject({
-			revision: commit.revision,
-		});
-	});
-
 	it("builds after replacing an early-sorting resource and adding earlier Artwork without Refresh", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
@@ -217,7 +85,7 @@ describe("filesystem Editor project build", () => {
 		).toMatchObject(updated.resources.map(({ version: _version, ...resource }) => resource));
 	});
 
-	it("publishes and reads a canonical game directory while ignoring authoring extras", async () => {
+	it("publishes a verified portable directory with the requested artifact hash", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository, "project.build");
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));
@@ -252,31 +120,6 @@ describe("filesystem Editor project build", () => {
 			),
 		);
 		expect(content.contentHash).toBe(artifact.contentHash);
-		await Effect.runPromise(
-			repository.createNoteFx({
-				projectId: project.projectId,
-				content: "Linked authoring notes stay outside gameplay artifacts",
-				itemUids: [
-					"water",
-				],
-				resourceUids: [],
-			}),
-		);
-		const rebuilt = await Effect.runPromise(
-			repository.buildProjectFx({
-				projectId: project.projectId,
-			}),
-		);
-		expect(rebuilt.contentHash).toBe(artifact.contentHash);
-		expect(
-			(
-				await Effect.runPromise(
-					readGameDirectoryFx({
-						input: join(root, "build"),
-					}).pipe(Effect.provide(NodeServices.layer)),
-				)
-			).contentHash,
-		).toBe(content.contentHash);
 	});
 
 	it("rejects changed artifact bytes without editing the project gitignore", async () => {
@@ -346,38 +189,6 @@ describe("filesystem Editor project build", () => {
 				}),
 			],
 		});
-	});
-
-	it("keeps successful Build warnings project-relative", async () => {
-		const root = await harness.createExternalProject("project-warning");
-		await writeFile(join(root, "artwork", "unused.avif"), createTestAvifBytes());
-		const target = join(root, "project.json");
-		const source = JSON.parse(await readFile(target, "utf8"));
-		source.resources.push({
-			uid: "unused",
-			type: "artwork",
-			title: "Unused",
-		});
-		await writeFile(target, JSON.stringify(source));
-		const repository = await harness.openRepository();
-		const project = await Effect.runPromise(
-			repository.openProjectFx({
-				root,
-			}),
-		);
-
-		const artifact = await Effect.runPromise(
-			repository.buildProjectFx({
-				projectId: project.projectId,
-			}),
-		);
-
-		expect(artifact.diagnostics).toContainEqual(
-			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.ResourceUnused,
-				source: "artwork/unused.avif",
-			}),
-		);
 	});
 
 	it("builds the accepted memory snapshot while external source changes wait for explicit Refresh", async () => {

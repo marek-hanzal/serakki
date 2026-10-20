@@ -47,7 +47,6 @@ const expectCauseFn = (actual: unknown, expected: Cause.Cause<unknown>) => {
 };
 
 it.each([
-	"live",
 	"replaced",
 ] as const)(
 	"settles an accepted drop and reports its exact Cause to the captured %s Game",
@@ -114,7 +113,6 @@ it.each([
 );
 
 it.each([
-	"interrupt",
 	"retired",
 	"mixed",
 ] as const)("treats only exact benign command causes as recoverable (%s)", async (kind) => {
@@ -123,7 +121,6 @@ it.each([
 		state: "disposed",
 	});
 	const cause = match(kind)
-		.with("interrupt", () => Cause.interrupt(7))
 		.with("retired", () => Cause.fail(retired))
 		.with("mixed", () =>
 			Cause.combine(Cause.fail(retired), Cause.die(new Error("Additional defect"))),

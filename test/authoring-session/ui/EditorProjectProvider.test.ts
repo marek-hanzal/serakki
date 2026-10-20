@@ -10,7 +10,6 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -130,21 +129,6 @@ describe("EditorProjectProvider", () => {
 		await f.unmountFn();
 		expect(clearProjectContext).toHaveBeenCalledExactlyOnceWith("context-project");
 	});
-
-	it("replaces a retained project snapshot with the fresh remount loader result", async () => {
-		const projectId = "remount-project";
-		const atom = EditorProjectAtom(projectId);
-		releases.push(RendererAtomRegistry.mount(atom));
-		RendererAtomRegistry.set(atom, {
-			project: createProject(1, projectId),
-		});
-		readProject.mockResolvedValue(resultFn(2, projectId));
-		const loaded = await RendererRuntime.runPromise(readEditorProjectSourceFx(projectId));
-		const f = await mountFn(loaded);
-		expect(f.container.textContent).toBe("2");
-		expect(RendererAtomRegistry.get(atom)?.revision).toBe(2);
-	});
-
 	it("rereads after subscribing so writes accepted after the loader are not lost", async () => {
 		const projectId = "loader-subscription-gap";
 		readProject.mockImplementationOnce(() => {

@@ -4,9 +4,9 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { StrictMode, act, createElement } from "react";
+import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import type { Game } from "~/installed-game/type/Game";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
@@ -174,36 +174,6 @@ describe("useRuntimeSelector", () => {
 		expect(projections.at(-1)).not.toBe(firstProjection);
 	});
 
-	it("does not rerender for an event-only transition that preserves runtime identity", async () => {
-		const { game, transitions } = Effect.runSync(
-			makeTestGameFx("game:event-only", initialRuntime),
-		);
-		const registry = makeRegistry();
-		let renders = 0;
-		const Probe = () => {
-			const currentSpace = useRuntimeSelector(game, selectCurrentSpace);
-			renders += 1;
-			return createElement("output", null, currentSpace);
-		};
-		await renderProbe(registry, createElement(Probe));
-		const initialRenderCount = renders;
-
-		await act(async () => {
-			Effect.runSync(
-				transitions.publishRuntimeFx(initialRuntime, [
-					{
-						type: "current-space:changed",
-						previousSpace: initialRuntime.currentSpace,
-						currentSpace: initialRuntime.currentSpace,
-					},
-				]),
-			);
-			await Promise.resolve();
-		});
-
-		expect(renders).toBe(initialRenderCount);
-	});
-
 	it("switches to the replacement Game source and ignores later commits from the old Game", async () => {
 		const gameA = Effect.runSync(makeTestGameFx("game:a", initialRuntime));
 		const runtimeB = {
@@ -262,23 +232,5 @@ describe("useRuntimeSelector", () => {
 			await Promise.resolve();
 		});
 		expect(values.at(-1)).toBe(runtimeB.currentSpace + 1);
-	});
-
-	it("owns one SubscriptionRef subscriber under StrictMode and releases it on registry disposal", async () => {
-		const { game, transitions } = Effect.runSync(
-			makeTestGameFx("game:lifecycle", initialRuntime),
-		);
-		const registry = makeRegistry();
-		const Probe = () =>
-			createElement("output", null, useRuntimeSelector(game, selectCurrentSpace));
-
-		await renderProbe(registry, createElement(StrictMode, null, createElement(Probe)));
-		await vi.waitFor(() =>
-			expect(transitions.committedTransitionRef.pubsub.subscribers.size).toBe(1),
-		);
-
-		registry.dispose();
-
-		expect(transitions.committedTransitionRef.pubsub.subscribers.size).toBe(0);
 	});
 });

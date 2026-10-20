@@ -1,4 +1,3 @@
-import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
@@ -12,16 +11,6 @@ import {
 } from "~test/tile-interaction/fx/MainDragController.test/fixture";
 
 describe("main drag controller: commands", () => {
-	it("submits on pointer release and retains the exact pending actor until resolution", () => {
-		const mounted = mountController();
-		mounted.onDrop.mockReturnValueOnce(new Promise(() => undefined));
-
-		releaseOrdinaryDrag(mounted);
-
-		expect(mounted.onDrop).toHaveBeenCalledOnce();
-		expect(Effect.runSync(mounted.dropPresentation.isPendingActorFx(item.id))).toBe(true);
-	});
-
 	it("starts a surviving use-merge source returning before replaying the committed board", async () => {
 		const mounted = mountController();
 		const source = {

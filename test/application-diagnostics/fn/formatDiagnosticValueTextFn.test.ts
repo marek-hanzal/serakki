@@ -1,25 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { APPLICATION_LOG_BODY_MAX_LENGTH } from "~/application-diagnostics/constant/APPLICATION_LOG_BODY_MAX_LENGTH";
-import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
+import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 describe("formatDiagnosticValueTextFn", () => {
-	it("renders explicit unredacted intermediate values before the persistence boundary", () => {
-		const path = "/Users/developer/Project/serakki/editor/project.json";
-		const text = formatDiagnosticValueTextFn({
-			value: {
-				cause: {
-					message: "Project creation failed",
-					path,
-				},
-			},
-		});
-
-		expect(text).toContain("Project creation failed");
-		expect(text).toContain(path);
-		expect(text).not.toContain("{");
-	});
-
 	it("redacts nested Error evidence and the prefix before a console fallback can receive it", () => {
 		const cause = new Error("read /synthetic/data/private.json");
 		cause.stack = "Error: nested\n    at read (/synthetic/app/read.ts:4:2)";

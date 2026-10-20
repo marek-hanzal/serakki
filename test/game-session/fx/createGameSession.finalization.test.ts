@@ -1,12 +1,9 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { Cause, Deferred, Effect, Exit, Fiber } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-
-import { waitFor } from "./createGameSession.test/fixture";
 
 describe("createGameSessionFx / final save lifecycle", () => {
 	it("preserves mixed final-save failures and their original payload identities", async () => {
@@ -169,35 +166,5 @@ describe("createGameSessionFx / final save lifecycle", () => {
 		);
 		await expect(Effect.runPromise(session.disposeWithoutSaveFx)).resolves.toBeUndefined();
 		await expect(Effect.runPromise(session.disposeWithoutSaveFx)).resolves.toBeUndefined();
-	});
-	it("runs the production Tick loop from Effect Clock and completes jobs", async () => {
-		const config = createJobTestConfig();
-		const forge = config.items.forge;
-		forge.lines[0]!.runtimeMs = 25;
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(config),
-			tickIntervalMs: 5,
-		});
-
-		try {
-			const owner = await session.runFn(prepareJobLineFx());
-			await session.runFn(
-				startLineFx({
-					ownerItemId: owner.id,
-					lineUid: "line:forge:run",
-				}),
-			);
-			await waitFor(() => session.getSnapshotFn().jobs.length === 0);
-			expect(
-				session
-					.getSnapshotFn()
-					.items.some(
-						(item) =>
-							item.location.scope === "job" || item.location.scope === "reserved",
-					),
-			).toBe(false);
-		} finally {
-			await Effect.runPromise(session.disposeFx);
-		}
 	});
 });

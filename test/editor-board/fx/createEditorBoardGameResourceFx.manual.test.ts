@@ -24,7 +24,6 @@ describe("Editor Board Manual settlement", () => {
 	for (const mode of [
 		"manual",
 		"default",
-		"speed_up",
 		"batch-manual",
 	] as const) {
 		it.effect(`settles admitted ${mode} before a rebuild despite caller cancellation`, () =>
@@ -50,7 +49,7 @@ describe("Editor Board Manual settlement", () => {
 				);
 				try {
 					yield* owner.syncFx(project);
-					if (mode === "default" || mode === "speed_up") yield* owner.setModeFx("manual");
+					if (mode === "default") yield* owner.setModeFx("manual");
 					const before = yield* SubscriptionRef.get(owner.state);
 					holdRebase = true;
 					const command =

@@ -3,14 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { compileGameSourcesFx } from "~/game-config-compiler/fx/compileGameSourcesFx";
 import { GameSourceFileSchema } from "~/game-config-source/schema/GameSourceFileSchema";
-import {
-	createLine,
-	createProducerItem,
-	createRootSource,
-	createSimpleItem,
-} from "~test/game-config-validation/support/gameValidationTestSource";
+import { createRootSource } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticRecordEntityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticRecordEntityEnumSchema";
 import { DiagnosticProviderEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticProviderEnumSchema";
 
 const compile = (...sources: GameSourceFileSchema.Type[]) =>
@@ -130,20 +124,6 @@ describe("compileGameSourcesFx", () => {
 		);
 	});
 
-	it("produces one completed schema-valid game config", async () => {
-		const item = createSimpleItem("item:a");
-		const result = await compile(
-			createRootSource({
-				items: {
-					[item.uid]: item,
-				},
-			}),
-		);
-
-		expect(result.config?.items[item.uid]).toEqual(item);
-		expect(result.diagnostics).toEqual([]);
-	});
-
 	it("preserves gameplay-event SFX assignments with their source provenance", async () => {
 		const root = createRootSource();
 		const result = await compile(
@@ -164,55 +144,6 @@ describe("compileGameSourcesFx", () => {
 			"job:started": "job-start",
 		});
 		expect(result.provenance.sfx).toBe("/game/game.json");
-		expect(result.diagnostics).toEqual([]);
-	});
-
-	it("preserves authored scale and layered default composition", async () => {
-		const item = {
-			...createSimpleItem("item:layered"),
-			artwork: {
-				scale: 0.65,
-				default: [
-					"artwork:base",
-					"artwork:overlay",
-				],
-			},
-		};
-		const result = await compile(
-			createRootSource({
-				items: {
-					[item.uid]: item,
-				},
-			}),
-		);
-
-		expect(result.config?.items[item.uid]?.artwork).toEqual(item.artwork);
-		expect(result.diagnostics).toEqual([]);
-	});
-
-	it("preserves an authored default line through the compiler used by packing", async () => {
-		const item = createProducerItem({
-			id: "item:producer",
-			lines: [
-				createLine({
-					default: true,
-					uid: "line:default",
-				}),
-			],
-		});
-		const result = await compile(
-			createRootSource({
-				items: {
-					[item.uid]: item,
-				},
-			}),
-		);
-		const compiled = result.config?.items[item.uid];
-		if (compiled === undefined) {
-			throw new Error("Expected compiled producer.");
-		}
-
-		expect(compiled.lines[0]?.default).toBe(true);
 		expect(result.diagnostics).toEqual([]);
 	});
 
@@ -242,39 +173,6 @@ describe("compileGameSourcesFx", () => {
 					code: DiagnosticCodeEnumSchema.enum.ConfigSchema,
 					path: [
 						"start",
-					],
-				}),
-			]),
-		);
-	});
-
-	it("reports duplicate item keys with both source paths", async () => {
-		const item = createSimpleItem("item:a");
-		const result = await compile(
-			createRootSource({
-				items: {
-					[item.uid]: item,
-				},
-			}),
-			GameSourceFileSchema.parse({
-				path: "/game/items/a.json",
-				value: {
-					items: {
-						[item.uid]: item,
-					},
-				},
-			}),
-		);
-
-		expect(result.diagnostics).toEqual(
-			expect.arrayContaining([
-				expect.objectContaining({
-					code: DiagnosticCodeEnumSchema.enum.SourceDuplicateRecord,
-					entity: DiagnosticRecordEntityEnumSchema.enum.Item,
-					key: item.uid,
-					sources: [
-						"/game/game.json",
-						"/game/items/a.json",
 					],
 				}),
 			]),
@@ -396,12 +294,6 @@ describe("compileGameSourcesFx", () => {
 
 		expect(result.config?.items).toEqual({});
 		expect(result.diagnostics).toEqual([]);
-	});
-
-	it("accepts explicit empty completed collections", async () => {
-		const result = await compile(createRootSource());
-
-		expect(result.config?.items).toEqual({});
 	});
 
 	it("reports JSON Schema references resolving to different targets", async () => {

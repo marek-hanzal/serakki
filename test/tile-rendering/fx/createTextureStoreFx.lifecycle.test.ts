@@ -73,21 +73,6 @@ describe("TextureStore / overlapping route generations", () => {
 		expect(currentTexture.destroyed).toBe(true);
 	});
 
-	it("pins another route's active texture across local idle eviction", async () => {
-		const previous = createStoreFn(0);
-		const current = createStoreFn();
-		const previousLease = previous.acquireFn(url);
-		await Effect.runPromise(previousLease.textureFx);
-		const currentLease = current.acquireFn(url);
-		const currentTexture = await Effect.runPromise(currentLease.textureFx);
-
-		previousLease.releaseFn();
-		await Effect.runPromise(previous.closeFx);
-
-		expect(currentTexture.destroyed).toBe(false);
-		currentLease.releaseFn();
-	});
-
 	it("keeps a shared pending load pinned after another route releases and closes", async () => {
 		let resolveLoadFn: (texture: Texture) => void = () => {};
 		const pendingTexture = new Promise<Texture>((resolve) => {

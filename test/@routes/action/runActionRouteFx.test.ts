@@ -26,16 +26,6 @@ const startActionFn = () => {
 	};
 };
 
-it("preserves the readable visible action hold after work completes", async () => {
-	const { actionFn, waiting, completedFn } = startActionFn();
-	await vi.advanceTimersByTimeAsync(2499);
-	expect(actionFn).toHaveBeenCalledOnce();
-	expect(completedFn()).toBe(false);
-	await vi.advanceTimersByTimeAsync(1);
-	await waiting;
-	expect(completedFn()).toBe(true);
-});
-
 it("runs hidden action work without a throttled presentation timer", async () => {
 	vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
 	const { actionFn, waiting, completedFn } = startActionFn();

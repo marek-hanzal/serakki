@@ -43,10 +43,7 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
-it.each([
-	true,
-	false,
-])("publishes deletion and preserves navigation ownership (departed: %s)", async (departed) => {
+it("publishes accepted deletion without returning over a successor Notes route", async () => {
 	const project: ProjectPayloadSchema.Type = {
 		projectId: "artwork-delete-session",
 		title: editorTestPayload.config.meta.title,
@@ -177,27 +174,26 @@ it.each([
 			host.querySelector<HTMLButtonElement>('[data-ui="EditorArtworkDeleteConfirm"]')!
 				.disabled,
 		).toBe(true);
-		if (departed) {
-			await act(async () => {
-				document.dispatchEvent(
-					new KeyboardEvent("keydown", {
-						key: "n",
-						code: "KeyN",
-						ctrlKey: true,
-						shiftKey: true,
-						bubbles: true,
-						cancelable: true,
-					}),
-				);
-				await Promise.resolve();
-			});
-			await vi.waitFor(() =>
-				expect(router.state.location.pathname).toBe(
-					"/desktop/studio/artwork-delete-session/notes",
-				),
+		await act(async () => {
+			document.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "n",
+					code: "KeyN",
+					ctrlKey: true,
+					shiftKey: true,
+					bubbles: true,
+					cancelable: true,
+				}),
 			);
-			expect(host.querySelector('[data-ui="EditorArtworkDeleteDialog"]')).toBeNull();
-		}
+			await Promise.resolve();
+		});
+		await vi.waitFor(() =>
+			expect(router.state.location.pathname).toBe(
+				"/desktop/studio/artwork-delete-session/notes",
+			),
+		);
+		expect(host.querySelector('[data-ui="EditorArtworkDeleteDialog"]')).toBeNull();
+
 		await act(async () => {
 			finishFn({
 				type: "success",
@@ -214,9 +210,7 @@ it.each([
 		await act(async () => {
 			await Promise.resolve();
 		});
-		expect(router.state.location.pathname).toBe(
-			`/desktop/studio/artwork-delete-session/${departed ? "notes" : "artwork"}`,
-		);
+		expect(router.state.location.pathname).toBe("/desktop/studio/artwork-delete-session/notes");
 	} finally {
 		finishFn({
 			type: "failure",

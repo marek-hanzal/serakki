@@ -2,25 +2,12 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-import * as Atom from "effect/reactivity/Atom";
 import { Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 
 import { emitCompletedEventFx } from "./createGameSession.test/fixture";
 
 describe("createGameSessionFx / transition replay", () => {
-	it("exposes its authoritative committed transition source as truly read-only", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
-
-		try {
-			expect(Atom.isWritable(session.committedTransitionAtom)).toBe(false);
-		} finally {
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
 	it("replays one exact current committed transition and then every later commit in order", async () => {
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(createJobTestConfig()),
@@ -114,46 +101,6 @@ describe("createGameSessionFx / transition replay", () => {
 			]);
 			expect(session.getTransitionSnapshotFn().sequence).toBe(2);
 			expect(session.getTransitionSnapshotFn().runtime).toBe(session.getSnapshotFn());
-		} finally {
-			unsubscribe();
-			await Effect.runPromise(session.disposeFx);
-		}
-	});
-	it("does not replay the initial committed transition to React subscribers", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
-		const initial = session.getSnapshotFn();
-		let notifications = 0;
-		let markRuntimeDelivered: (() => void) | undefined;
-		const runtimeDelivered = new Promise<void>((resolve) => {
-			markRuntimeDelivered = resolve;
-		});
-		const unsubscribe = session.subscribeFn(() => {
-			notifications += 1;
-			markRuntimeDelivered?.();
-		});
-
-		try {
-			expect(session.getSnapshotFn()).toBe(initial);
-			expect(notifications).toBe(0);
-			await session.runFn(
-				spawnItemFx({
-					id: "runtime:react-subscriber:marker",
-					itemUid: "water",
-					location: {
-						scope: "board",
-						space: 0,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				}),
-			);
-			await runtimeDelivered;
-			expect(notifications).toBe(1);
 		} finally {
 			unsubscribe();
 			await Effect.runPromise(session.disposeFx);

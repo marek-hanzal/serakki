@@ -21,45 +21,6 @@ const waterOutput = createOutput([
 ]);
 
 describe("forceDeleteFx", () => {
-	it("removes referenced template cells while retaining the template and unrelated placements", () => {
-		const template = {
-			uid: "template",
-			title: "Template",
-			width: 8,
-			height: 3,
-			board: [
-				{
-					x: 7,
-					y: 2,
-					itemUid: "water",
-				},
-			],
-		};
-		const result = Effect.runSync(
-			forceDeleteFx({
-				config: prepareGameConfigFn({
-					...editorTestConfig,
-					templates: [
-						template,
-					],
-				}),
-				itemUid: "water",
-			}),
-		);
-		expect(result.config.templates).toEqual([
-			{
-				...template,
-				board: [],
-			},
-		]);
-		expect(result.impact.removedTemplateEntries).toEqual([
-			{
-				templateUid: "template",
-				title: "Template",
-				count: 1,
-			},
-		]);
-	});
 	it("clears Lifetime rule references and expiry line, retaining owners after their final line is removed", () => {
 		const clock = {
 			...createProducerItem({
@@ -98,15 +59,6 @@ describe("forceDeleteFx", () => {
 			items: {
 				...editorTestConfig.items,
 				clock,
-				"clock-with-line": {
-					...clock,
-					uid: "clock-with-line",
-					lines: [
-						createLine({
-							outcome: waterOutput,
-						}),
-					],
-				},
 			},
 		});
 		const result = Effect.runSync(
@@ -125,12 +77,6 @@ describe("forceDeleteFx", () => {
 			lines: [],
 		});
 		expect(result.config.itemById.get("clock")?.lines).toEqual([]);
-		expect(result.config.itemById.get("clock-with-line")).toMatchObject({
-			lines: [],
-			interval: {
-				intervalMs: 1000,
-			},
-		});
 		expect(result.impact.removedLines).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({

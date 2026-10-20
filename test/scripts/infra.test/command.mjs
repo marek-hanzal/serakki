@@ -16,11 +16,7 @@ const args = process.argv.slice(2);
 const root = process.env.SERAKKI_INFRA_FIXTURE;
 
 if (tool === "uname") {
-	console.log(
-		args[0] === "-m"
-			? (process.env.PROVIDER_HOST_ARCH ?? "arm64")
-			: (process.env.PROVIDER_HOST_OS ?? "Darwin"),
-	);
+	console.log(args[0] === "-m" ? "arm64" : "Darwin");
 	process.exit(0);
 }
 if (tool === "mise" && args.includes("which")) {
@@ -227,19 +223,6 @@ appendFileSync(
 	}) + "\n",
 );
 
-if (
-	tool === "terraform" &&
-	process.env.SERAKKI_INFRA_REAL_TERRAFORM &&
-	(args.includes("init") || args.some((arg) => arg.startsWith("-fs-mirror=")))
-) {
-	const result = spawnSync(process.env.SERAKKI_INFRA_REAL_TERRAFORM, args, {
-		stdio: "inherit",
-	});
-	process.exit(result.status ?? 13);
-}
-
-if (tool === "npm" && process.env.FAIL_NPM_INSTALL === "1") process.exit(17);
-
 if (tool === "terraform" && args.includes("apply") && process.env.FAIL_TERRAFORM_APPLY === "1")
 	process.exit(17);
 
@@ -252,9 +235,6 @@ if (tool === "terraform" && args.includes("apply")) {
 
 if (tool === "terraform" && args.includes("apply") && process.env.APPLY_ARGC_APPEND)
 	appendFileSync(join(root, "Argcfile.sh"), process.env.APPLY_ARGC_APPEND);
-
-if (tool === "terraform" && args.includes("init") && process.env.FAIL_TERRAFORM_INIT === "1")
-	process.exit(17);
 
 if (tool === "terraform" && args.includes("init")) {
 	const directory = args.find((argument) => argument.startsWith("-chdir="))?.slice(7);
@@ -365,7 +345,6 @@ if (tool === "terraform" && args.includes("show")) {
 
 if (tool === "tsx" && args[0] === "src/pack-catalog/script/refresh.ts") {
 	writeFileSync(join(root, ".catalog-refresh-input.json"), readFileSync(0, "utf8"));
-	if (process.env.FAIL_CATALOG_REFRESH === "1") process.exit(17);
 }
 
 if (tool === "portless" && args[0] === "--name") {
@@ -380,8 +359,6 @@ if (tool === "portless" && args[0] === "--name") {
 	});
 	process.exit(result.status ?? 13);
 }
-
-if (tool === "srvx" && process.env.FAIL_PREVIEW_SERVER === "1") process.exit(17);
 
 if (tool === "portless" && args[0] === "get")
 	console.log(

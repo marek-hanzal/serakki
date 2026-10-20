@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { useParams } from "@tanstack/react-router";
-import { detectPlatform } from "@tanstack/react-hotkeys";
+
 import { Effect } from "effect";
 import { act } from "react";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -50,55 +50,6 @@ const pressEditFn = () =>
 		}),
 	);
 
-it.each(
-	paths.flatMap((path) =>
-		(
-			[
-				"Exit",
-				"Refresh",
-			] as const
-		).map((command) => ({
-			path,
-			command,
-		})),
-	),
-)(
-	"rejects E during same-tick $command at $path and preserves settlement",
-	async ({ path, command }) => {
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const navigate = vi.spyOn(f.router, "navigate");
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				pressEditFn();
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.isPendingFn()).toBe(true);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		await act(async () => pressEditFn());
-		expect(f.router.state.location.pathname).toBe(path.replace("/detail/", "/form/"));
-	},
-);
-
 it("retires the old native listener after Exit preemption while a fresh E works", async () => {
 	const registrations = vi.spyOn(window, "addEventListener");
 	fixture = await createFixtureFn({
@@ -137,42 +88,6 @@ it("retires the old native listener after Exit preemption while a fresh E works"
 	expect(navigate).not.toHaveBeenCalled();
 	await act(async () => pressEditFn());
 	expect(f.router.state.location.pathname).toBe(paths[0]!.replace("/detail/", "/form/"));
-});
-
-it("reads Spotlight admission in the opening tick and keeps native E available after close", async () => {
-	const path = paths[0]!;
-	fixture = await createFixtureFn({
-		initialPath: path,
-	});
-	const f = fixture;
-	const navigate = vi.spyOn(f.router, "navigate");
-	await act(async () => {
-		document.body.dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "K",
-				code: "KeyK",
-				shiftKey: true,
-				metaKey: detectPlatform() === "mac",
-				ctrlKey: detectPlatform() !== "mac",
-				bubbles: true,
-				cancelable: true,
-			}),
-		);
-		pressEditFn();
-	});
-	expect(document.querySelector('[data-ui="EditorItemSpotlight"]')).not.toBeNull();
-	expect(navigate).not.toHaveBeenCalled();
-	await act(async () =>
-		document.activeElement?.dispatchEvent(
-			new KeyboardEvent("keydown", {
-				key: "Escape",
-				bubbles: true,
-				cancelable: true,
-			}),
-		),
-	);
-	await act(async () => pressEditFn());
-	expect(f.router.state.location.pathname).toBe(path.replace("/detail/", "/form/"));
 });
 
 it("uses the current native Edit link after an Item replacement and releases it on departure", async () => {

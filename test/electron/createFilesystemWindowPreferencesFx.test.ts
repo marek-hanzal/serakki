@@ -30,13 +30,6 @@ afterEach(async () => {
 });
 
 describe("createFilesystemWindowPreferencesFx", () => {
-	it("round-trips one native window mode with its exact scalar JSON format", async () => {
-		const preferences = await createPreferences();
-		await Effect.runPromise(preferences.writeModeFx("fullscreen"));
-		expect(await readFile(modePath(), "utf8")).toBe('"fullscreen"');
-		expect(await Effect.runPromise(preferences.readModeFx)).toBe("fullscreen");
-	});
-
 	it("recovers absent or corrupt content without hiding a supplied filesystem read failure", async () => {
 		const native = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),

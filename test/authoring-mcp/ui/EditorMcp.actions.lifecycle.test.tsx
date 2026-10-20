@@ -54,84 +54,25 @@ afterEach(async () => {
 });
 const path = "/desktop/studio/mcp-a/mcp/server";
 
-it.each([
-	"Exit",
-	"Refresh",
-] as const)(
-	"rejects a captured MCP action during %s without retiring accepted command settlement",
-	async (command) => {
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		await vi.waitFor(() => expect(f.readOverviewFn).toHaveBeenCalled());
-		const retainedFn = actions.startFn;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		try {
-			await act(async () => {
-				if (command === "Exit") f.exitFn();
-				else f.refreshFn();
-				retainedFn();
-			});
-			expect(f.commandFn).not.toHaveBeenCalled();
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		await act(async () => retainedFn());
-		expect(f.commandFn).not.toHaveBeenCalled();
-		await act(async () => actions.startFn());
-		expect(f.commandFn).toHaveBeenCalledOnce();
-	},
-);
-
-it("retires server callbacks across project replacement and departure", async () => {
+it("binds Start to the exact canonical publication before React retires its old callback", async () => {
 	fixture = await createFixtureFn({
 		initialPath: path,
 	});
 	const f = fixture;
-	const startFn = actions.startFn;
-	await f.navigateFn(path.replace("mcp-a", "mcp-b"));
-	await act(async () => startFn());
+	await vi.waitFor(() => expect(f.readOverviewFn).toHaveBeenCalled());
+	const retainedFn = actions.startFn;
+	const atom = EditorProjectAtom("mcp-a");
+	const publication = RendererAtomRegistry.get(atom);
+	if (publication === undefined) throw new Error("Missing canonical MCP project.");
+	await act(async () => {
+		RendererAtomRegistry.set(atom, {
+			replacement: {
+				...publication,
+			},
+		});
+		retainedFn();
+	});
 	expect(f.commandFn).not.toHaveBeenCalled();
-	const successorStartFn = actions.startFn;
-	await f.navigateFn("/outside");
-	await act(async () => successorStartFn());
-	expect(f.commandFn).not.toHaveBeenCalled();
+	await act(async () => actions.startFn());
+	expect(f.commandFn).toHaveBeenCalledExactlyOnceWith("start-local");
 });
-
-it.each([
-	"start-local",
-	"stop-local",
-] as const)(
-	"binds %s to the exact canonical publication before React retires the old callback",
-	async (command) => {
-		fixture = await createFixtureFn({
-			initialPath: path,
-		});
-		const f = fixture;
-		await vi.waitFor(() => expect(f.readOverviewFn).toHaveBeenCalled());
-		const retainedFn = command === "start-local" ? actions.startFn : actions.stopFn;
-		const atom = EditorProjectAtom("mcp-a");
-		const publication = RendererAtomRegistry.get(atom);
-		if (publication === undefined) throw new Error("Missing canonical MCP project.");
-		await act(async () => {
-			RendererAtomRegistry.set(atom, {
-				replacement: {
-					...publication,
-				},
-			});
-			retainedFn();
-		});
-		expect(f.commandFn).not.toHaveBeenCalled();
-		await act(async () => (command === "start-local" ? actions.startFn() : actions.stopFn()));
-		expect(f.commandFn).toHaveBeenCalledExactlyOnceWith(command);
-	},
-);

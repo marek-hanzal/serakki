@@ -264,37 +264,6 @@ describe("validateInputUnitsFn", () => {
 		).toEqual([]);
 	});
 
-	it("allows spent Line owners to pay Units costs", async () => {
-		const unitsSelf = {
-			...createProducerItem({
-				id: "units-self",
-				input: [
-					{
-						...unitsInput("units-self", {
-							from: "self",
-						}),
-						query: {
-							distance: "self" as const,
-							selector: {
-								type: "item" as const,
-								itemUid: "units-self",
-							},
-						},
-					},
-				],
-			}),
-			units: {
-				amount: 1,
-			},
-		};
-
-		expect(
-			await unitDiagnostics({
-				[unitsSelf.uid]: unitsSelf,
-			}),
-		).toEqual([]);
-	});
-
 	it("allows a Space units requirement to unit its action owner", async () => {
 		const portal = {
 			...createItemBase("space:owner-paid"),

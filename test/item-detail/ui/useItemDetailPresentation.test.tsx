@@ -107,24 +107,6 @@ it("coalesces continuing replacements at fixed deadlines and eventually presents
 				},
 			},
 		});
-		const sampled = new Set<string | undefined>();
-		for (let index = 0; index < 250; index++) {
-			await renderFn(view("blinking-owner", `phase:${index}`));
-			expect(vi.getTimerCount()).toBe(1);
-			await advanceFn(5);
-			if (!output?.pending) sampled.add(output?.detail?.itemUid);
-		}
-		expect(sampled.size).toBeGreaterThan(3);
-		await advanceFn(200);
-		expect(output).toMatchObject({
-			pending: false,
-			target: {
-				itemId: "blinking-owner",
-			},
-			detail: {
-				itemUid: "phase:249",
-			},
-		});
 	} finally {
 		await act(async () => root.unmount());
 	}

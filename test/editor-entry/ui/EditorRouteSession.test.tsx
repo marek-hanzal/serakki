@@ -317,77 +317,71 @@ it("cancels a pending successor load and joins the active Board before retiring 
 	});
 });
 
-it.each([
-	project,
-	browserProject,
-])(
-	"preserves the launcher query's project identity $projectId through normal browser history and restores its workspace after a new mount",
-	async (targetProject) => {
-		const originalUrl = window.location.href;
-		const entryUrl = new URL(
-			`/?${new URLSearchParams({
-				projectId: encodeRouteIdFn(targetProject.projectId),
-			})}`,
-			window.location.origin,
+it("preserves the exact launcher project identity through browser history and restores its workspace after remount", async () => {
+	const targetProject = browserProject;
+	const originalUrl = window.location.href;
+	const entryUrl = new URL(
+		`/?${new URLSearchParams({
+			projectId: encodeRouteIdFn(targetProject.projectId),
+		})}`,
+		window.location.origin,
+	);
+	const queryId = Result.getOrThrowWith(
+		decodeRouteIdFn(entryUrl.searchParams.get("projectId") ?? ""),
+		(message) => new Error(message),
+	);
+	expect(queryId).toBe(targetProject.projectId);
+	const encodedId = encodeURIComponent(encodeRouteIdFn(queryId));
+	window.history.replaceState(
+		null,
+		"",
+		`/desktop/studio/${encodedId}/editor/items/water/form/identity`,
+	);
+	const history = createBrowserHistory();
+	let reopenedHistory: RouterHistory | undefined;
+	try {
+		const first = await mountFn(history);
+		await act(async () => {
+			await first.router.load();
+		});
+		await vi.waitFor(() =>
+			expect(document.querySelector('[data-ui="EditorItemForm"]')).not.toBeNull(),
 		);
-		const queryId = Result.getOrThrowWith(
-			decodeRouteIdFn(entryUrl.searchParams.get("projectId") ?? ""),
-			(message) => new Error(message),
+		expect(readProjectFn).toHaveBeenLastCalledWith(targetProject.projectId);
+		await act(async () => {
+			await first.router.navigate({
+				to: "/desktop/studio/$projectId/images",
+				params: {
+					projectId: targetProject.projectId,
+				},
+			});
+		});
+		const savedPath = window.location.pathname;
+		await act(async () => {
+			await Effect.runPromise(Scope.close(first.scope, Exit.void));
+		});
+		history.destroy();
+		reopenedHistory = createBrowserHistory();
+		const reopened = await mountFn(reopenedHistory);
+		await act(async () => {
+			await reopened.router.load();
+		});
+		await vi.waitFor(() =>
+			expect(document.querySelector('[data-ui="EditorImageManager"]')).not.toBeNull(),
 		);
-		expect(queryId).toBe(targetProject.projectId);
-		const encodedId = encodeURIComponent(encodeRouteIdFn(queryId));
-		window.history.replaceState(
-			null,
-			"",
-			`/desktop/studio/${encodedId}/editor/items/water/form/identity`,
+		const params = reopened.router.state.matches.find(
+			(entry) => entry.routeId === "/desktop/studio/$projectId",
+		)?.params;
+		expect(params !== undefined && "projectId" in params ? params.projectId : undefined).toBe(
+			targetProject.projectId,
 		);
-		const history = createBrowserHistory();
-		let reopenedHistory: RouterHistory | undefined;
-		try {
-			const first = await mountFn(history);
-			await act(async () => {
-				await first.router.load();
-			});
-			await vi.waitFor(() =>
-				expect(document.querySelector('[data-ui="EditorItemForm"]')).not.toBeNull(),
-			);
-			expect(readProjectFn).toHaveBeenLastCalledWith(targetProject.projectId);
-			await act(async () => {
-				await first.router.navigate({
-					to: "/desktop/studio/$projectId/images",
-					params: {
-						projectId: targetProject.projectId,
-					},
-				});
-			});
-			const savedPath = window.location.pathname;
-			await act(async () => {
-				await Effect.runPromise(Scope.close(first.scope, Exit.void));
-			});
-			history.destroy();
-			reopenedHistory = createBrowserHistory();
-			const reopened = await mountFn(reopenedHistory);
-			await act(async () => {
-				await reopened.router.load();
-			});
-			await vi.waitFor(() =>
-				expect(document.querySelector('[data-ui="EditorImageManager"]')).not.toBeNull(),
-			);
-			const params = reopened.router.state.matches.find(
-				(entry) => entry.routeId === "/desktop/studio/$projectId",
-			)?.params;
-			expect(
-				params !== undefined && "projectId" in params ? params.projectId : undefined,
-			).toBe(targetProject.projectId);
-			expect(window.location.pathname).toBe(savedPath);
-			expect(window.location.hash).toBe("");
-		} finally {
-			history.destroy();
-			reopenedHistory?.destroy();
-			window.history.replaceState(null, "", originalUrl);
-		}
-	},
-);
+		expect(window.location.pathname).toBe(savedPath);
+	} finally {
+		history.destroy();
+		reopenedHistory?.destroy();
+		window.history.replaceState(null, "", originalUrl);
+	}
+});
 
 it("retains the entire Board release Cause at the mounted Editor Scope boundary", async () => {
 	const { router, scope } = await mountFn(
@@ -407,8 +401,8 @@ it("retains the entire Board release Cause at the mounted Editor Scope boundary"
 		if (Exit.isSuccess(exit)) throw new Error("Expected route finalizer defect.");
 		const payload = exit.cause.reasons.find(Cause.isDieReason)?.defect;
 		if (!Cause.isCause(payload)) throw new Error("Expected entire Cause as defect payload.");
-		expect(payload.reasons.map((reason) => reason.toJSON())).toEqual(
-			cause.reasons.map((reason) => reason.toJSON()),
+		expect(payload.reasons.map((reason) => reason._tag)).toEqual(
+			cause.reasons.map((reason) => reason._tag),
 		);
 		expect(payload.reasons.find(Cause.isFailReason)?.error).toBe(
 			cause.reasons.find(Cause.isFailReason)?.error,
@@ -457,9 +451,8 @@ it("settles an already admitted React render acknowledgement when its Editor vie
 		void acknowledgement.then((rendered) => {
 			acknowledgementResult = rendered;
 		});
-		expect(router._rendered?.[1]).toBeTypeOf("function");
+		expect(acknowledgementResult).toBeUndefined();
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	});
 	expect(acknowledgementResult).toBe(false);
-	expect(router._rendered).toHaveLength(0);
 });

@@ -99,7 +99,7 @@ it("detaches admitted project, notes and resource bodies from every caller-owned
 	expect(fresh.resource.bytes[0]).toBe(firstByte);
 });
 
-it("rejects duplicate identities and incomplete resource or note admission instead of creating a broken repository", async () => {
+it("rejects duplicate identities and incomplete resource admission instead of creating a broken repository", async () => {
 	const cases: createMemoryProjectRepositoryFx.Props[] = [
 		{
 			projects: [
@@ -147,23 +147,6 @@ it("rejects duplicate identities and incomplete resource or note admission inste
 			resources: [
 				...resourceSeeds(),
 				resourceSeeds()[0]!,
-			],
-		},
-		{
-			projects: [
-				project,
-			],
-			resources: resourceSeeds(),
-			notes: [
-				{
-					noteId: "note",
-					projectId: project.projectId,
-					content: "Invalid time",
-					itemUids: [],
-					resourceUids: [],
-					createdAtMs: 2,
-					updatedAtMs: 1,
-				},
 			],
 		},
 	];

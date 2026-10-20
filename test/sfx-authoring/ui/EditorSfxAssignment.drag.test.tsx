@@ -37,16 +37,6 @@ it("retires a hovered slot with the drag instead of restoring it when the same r
 	expect(slotFn(f.host).getAttribute("data-ui-drop-target")).toBe("false");
 	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 });
-
-it("does not turn a retiring project drag into a successor project assignment", async () => {
-	fixture = await mountFn();
-	const f = fixture;
-	await dragFn(rowFn(f.host), "dragstart");
-	await f.navigateFn("/desktop/studio/visual-b/sfx");
-	await dragFn(slotFn(f.host), "drop");
-	expect(f.replaceConfigFn).not.toHaveBeenCalled();
-});
-
 it("consumes one native drop once and rejects a later drop after dragend", async () => {
 	fixture = await mountFn();
 	const f = fixture;

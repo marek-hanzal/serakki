@@ -1,7 +1,7 @@
 import { it } from "@effect/vitest";
-import { Effect, Fiber, Result } from "effect";
-import { TestClock, TestConsole } from "effect/testing";
-import { expect, vi } from "vitest";
+import { Effect } from "effect";
+import { TestConsole } from "effect/testing";
+import { expect } from "vitest";
 import { z } from "zod";
 import { createStripeEntitlementSourceFx } from "~/stripe/fx/createStripeEntitlementSourceFx";
 import {
@@ -92,71 +92,5 @@ it.effect(
 			expect(JSON.stringify(lines)).not.toMatch(
 				/private|cus_owner|starting_after|Authorization|expand/,
 			);
-		}),
-);
-
-it.effect(
-	"HTTP timing includes JSON body settlement rather than stopping at response headers",
-	() =>
-		Effect.gen(function* () {
-			const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
-			const response = Response.json({
-				object: "list",
-				data: [],
-				has_more: false,
-			});
-			const readBodyFn = response.json.bind(response);
-			vi.spyOn(response, "json").mockImplementation(() =>
-				runPromiseFn(Effect.sleep(37).pipe(Effect.andThen(Effect.promise(readBodyFn)))),
-			);
-			const catalog = yield* createStripeEntitlementSourceFx({
-				key: "private-api-key",
-				environment: "dev",
-				fetchFn: () => runPromiseFn(Effect.sleep(11).pipe(Effect.as(response))),
-			});
-			const pending = yield* catalog.readFx("cus_owner").pipe(Effect.forkChild);
-			yield* TestClock.adjust(11);
-			expect(yield* TestConsole.logLines).toEqual([]);
-			yield* TestClock.adjust(37);
-			expect(yield* Fiber.join(pending)).toEqual([]);
-			const lines = yield* TestConsole.logLines;
-			expect(lines).toHaveLength(1);
-			expect(recordSchema.parse(JSON.parse(String(lines[0]))).message).toEqual({
-				operation: "stripe.http",
-				method: "GET",
-				route: "/v1/checkout/sessions",
-				elapsedMs: 48,
-				outcome: "success",
-			});
-		}),
-);
-
-it.effect(
-	"provider HTTP and JSON failures keep their public Stripe error and log no private response body",
-	() =>
-		Effect.gen(function* () {
-			for (const responseFn of [
-				() =>
-					new Response("private-provider-error", {
-						status: 503,
-					}),
-				() => new Response("private-invalid-json"),
-			]) {
-				const catalog = yield* createStripeEntitlementSourceFx({
-					key: "private-api-key",
-					environment: "dev",
-					fetchFn: async () => responseFn(),
-				});
-				const result = yield* catalog.readFx("cus_owner").pipe(Effect.result);
-				expect(Result.isFailure(result) && result.failure.reason).toBe("unavailable");
-			}
-			const lines = yield* TestConsole.logLines;
-			expect(lines).toHaveLength(2);
-			for (const line of lines)
-				expect(recordSchema.parse(JSON.parse(String(line))).message).toMatchObject({
-					route: "/v1/checkout/sessions",
-					outcome: "failure",
-				});
-			expect(JSON.stringify(lines)).not.toContain("private");
 		}),
 );

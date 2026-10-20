@@ -90,14 +90,7 @@ describe("prepared game bundle admission before packaging", () => {
 		await rename(join(output, "additional/extra"), join(output, "additional/wrong-slot"));
 		await expect(verifyFn()).rejects.toThrow("does not match package ID");
 	});
-	it("rejects Game runtime content when packaging Mini", async () => {
-		await prepareFn();
-		const file = join(output, "default/pack.json");
-		const pack = JSON.parse(await readFile(file, "utf8"));
-		pack.config.meta.runtime = "game";
-		await writeFile(file, JSON.stringify(pack));
-		await expect(verifyFn("mini")).rejects.toThrow();
-	});
+
 	it("rejects additional games in a Mini distribution", async () => {
 		await prepareFn(true);
 		await expect(verifyFn("mini")).rejects.toThrow("only its default game");

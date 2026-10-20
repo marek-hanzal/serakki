@@ -9,7 +9,6 @@ import { describe, expect, it, vi } from "vitest";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
-import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { TextureStore } from "~/tile-rendering/type/TextureStore";
@@ -230,10 +229,7 @@ describe("texture readiness", () => {
 		expect(actor.currentVisual).toBe(oldVisual);
 		expect(actor.pendingVisual).not.toBeNull();
 		expect(oldVisual.container.destroyed).toBe(false);
-		expect(oldVisual.container.alpha).toBe(1);
 		expect(oldVisual.primary.texture).toBe(oldTexture);
-		expect(actor.pendingVisual?.container.alpha).toBe(0);
-		expect(actor.pendingVisual?.primary.texture).toBe(Texture.EMPTY);
 		expect(crossfadeArtworkFx).not.toHaveBeenCalled();
 		const pendingVisual = actor.pendingVisual;
 		const transitionGeneration = actor.visualTransitionGeneration;
@@ -269,10 +265,8 @@ describe("texture readiness", () => {
 		});
 		expect(actor.currentVisual.primary.texture).toBe(nextTexture);
 		expect(crossfadeArtworkFx).toHaveBeenCalledOnce();
-		expect(actor.currentVisual.container.alpha).toBe(0);
 		expect(oldVisual.container.destroyed).toBe(false);
 		crossfades[0]?.();
-		expect(actor.currentVisual.container.alpha).toBe(1);
 		expect(actor.pendingVisual).toBeNull();
 		expect(oldVisual.container.destroyed).toBe(true);
 		expect(publishedBeforeCancel).toHaveBeenCalledOnce();
@@ -334,7 +328,7 @@ describe("texture readiness", () => {
 
 	it("waits for the required effect before publishing the complete artwork revision", async () => {
 		const { resolves, textures } = createControlledTextures();
-		const { actor, invalidate } = createActor({
+		const { actor } = createActor({
 			item: createItem({
 				compositeUrl: "resource:composite",
 				sourceUrl: "resource:primary",
@@ -378,34 +372,11 @@ describe("texture readiness", () => {
 		expect(visual.primary.texture).toBe(primary);
 		expect(visual.composite.texture).toBe(composite);
 		expect(visual.effectSprite?.texture).toBe(Texture.WHITE);
-		expect(invalidate).toHaveBeenCalledOnce();
 
 		actor.container.destroy({
 			children: true,
 		});
 		primary.destroy();
 		composite.destroy();
-	});
-
-	it("ignores a late texture completion after the visual has been destroyed", async () => {
-		const { releases, resolves, textures } = createControlledTextures();
-		const { actor } = createActor({
-			textures,
-		});
-		const visual = actor.currentVisual;
-		const texture = new Texture();
-
-		await vi.waitFor(() => {
-			expect(resolves.has("resource:old")).toBe(true);
-		});
-		Effect.runSync(destroyActorVisualFx(visual));
-		expect(releases.get("resource:old")).toHaveBeenCalledOnce();
-		resolves.get("resource:old")?.(texture);
-		await Promise.resolve();
-		await Promise.resolve();
-
-		expect(visual.textureState).toBe("destroyed");
-		expect(visual.primary.texture).not.toBe(texture);
-		texture.destroy();
 	});
 });

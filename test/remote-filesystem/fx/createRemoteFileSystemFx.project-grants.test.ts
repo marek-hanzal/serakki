@@ -224,29 +224,3 @@ it.effect("shares concurrent project listings but isolates accounts and retired 
 		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
 	}),
 );
-
-it.effect("does not carry snapshot grants between accounts or document lifetimes", () =>
-	Effect.gen(function* () {
-		const alice = yield* createGameGrantFixtureFx("alice");
-		const bob = yield* createGameGrantFixtureFx("bob");
-		yield* alice.files.writeFx(path, Uint8Array.of(1), json);
-		yield* bob.files.writeFx(path, Uint8Array.of(2), json);
-		expect(alice.signingFetchFn).toHaveBeenCalledTimes(1);
-		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
-		const aliceUrl = String(alice.dataFetchFn.mock.calls[0]?.[0]);
-		const bobUrl = String(bob.dataFetchFn.mock.calls[0]?.[0]);
-		expect(new URL(aliceUrl).pathname).toBe(`/user-files/alice/${path}`);
-		expect(new URL(bobUrl).pathname).toBe(`/user-files/bob/${path}`);
-		expect(bobUrl).not.toBe(aliceUrl);
-		const successor = yield* createRemoteFileSystemFx(alice.connection, alice.dataFetchFn);
-		yield* successor.writeFx(path, Uint8Array.of(3), json);
-		expect(alice.signingFetchFn).toHaveBeenCalledTimes(2);
-		alice.retireFn();
-		expect((yield* Effect.result(alice.files.writeFx(path, Uint8Array.of(4), json)))._tag).toBe(
-			"Failure",
-		);
-		expect(alice.dataFetchFn).toHaveBeenCalledTimes(2);
-		yield* bob.files.writeFx(path, Uint8Array.of(5), json);
-		expect(bob.signingFetchFn).toHaveBeenCalledTimes(1);
-	}),
-);

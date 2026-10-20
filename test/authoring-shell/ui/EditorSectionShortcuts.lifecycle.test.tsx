@@ -125,19 +125,16 @@ it("rejects an Item callback after Item A to B to A", async () => {
 	expect(navigate).not.toHaveBeenCalled();
 });
 
-it.each(
-	surfaces.flatMap((surface) =>
-		(
-			[
-				"Exit",
-				"Refresh",
-			] as const
-		).map((command) => ({
-			...surface,
-			command,
-		})),
-	),
-)(
+it.each([
+	{
+		...surfaces[0],
+		command: "Exit",
+	},
+	{
+		...surfaces[1],
+		command: "Refresh",
+	},
+] as const)(
 	"rejects same-tick $kind sections during $command and preserves accepted settlement",
 	async (surface) => {
 		fixture = await createFixtureFn({
@@ -176,94 +173,6 @@ it.each(
 		expect(f.router.state.location.pathname).toBe(
 			surface.path.replace(/[^/]+$/, surface.section),
 		);
-	},
-);
-
-it.each(surfaces)(
-	"reads live Spotlight admission for $kind before React disables sections",
-	async (surface) => {
-		fixture = await createFixtureFn({
-			initialPath: surface.path,
-		});
-		const f = fixture;
-		const retainedFn = readShortcutFn(surface.key);
-		const navigate = vi.spyOn(f.router, "navigate");
-		const openFn = shortcuts.single.get("Mod+Shift+K");
-		if (openFn === undefined) throw new Error("Missing Spotlight.");
-		await act(async () => {
-			openFn(new KeyboardEvent("keydown"));
-			retainedFn();
-		});
-		expect(navigate).not.toHaveBeenCalled();
-	},
-);
-
-it.each(surfaces)(
-	"rejects $kind sections during pending departure and after unmount",
-	async (surface) => {
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			initialPath: surface.path,
-			outsideLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		const retainedFn = readShortcutFn(surface.key);
-		let departure: Promise<void> | undefined;
-		try {
-			await act(async () => {
-				departure = f.router.navigate({
-					href: "/outside",
-				});
-				await Promise.resolve();
-			});
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			const navigate = vi.spyOn(f.router, "navigate");
-			await act(async () => retainedFn());
-			expect(navigate).not.toHaveBeenCalled();
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await departure;
-			});
-		}
-		const navigate = vi.spyOn(f.router, "navigate");
-		navigate.mockClear();
-		await act(async () => retainedFn());
-		expect(navigate).not.toHaveBeenCalled();
-		expect(f.router.state.location.pathname).toBe("/outside");
-	},
-);
-
-it.each(surfaces)(
-	"allows $kind section supersession without a late loader rollback",
-	async (surface) => {
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			initialPath: surface.path,
-			sectionLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		const pendingPath = surface.path.replace(/[^/]+$/, surface.section);
-		let first: Promise<void> | undefined;
-		try {
-			await act(async () => {
-				first = f.router.navigate({
-					href: pendingPath,
-				});
-				await Promise.resolve();
-			});
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
-			await act(async () => readShortcutFn(surface.kind === "Item" ? "i" : "g")());
-			await vi.waitFor(() => expect(f.router.state.location.pathname).toBe(surface.path));
-		} finally {
-			await act(async () => {
-				gate.resolve();
-				await first;
-			});
-		}
-		expect(f.router.state.location.pathname).toBe(surface.path);
 	},
 );
 

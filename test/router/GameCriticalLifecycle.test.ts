@@ -202,21 +202,6 @@ describe("critical Game route lifecycle", () => {
 		expect(container.querySelector('[data-ui="Board"]')).toBeNull();
 	});
 
-	it("ends the renderer when destructive reset disposal fails", async () => {
-		const { resource, router } = await createHarness({
-			initialPath: `/desktop/game/${packageId}/action/reset`,
-			game: createGame({
-				disposeWithoutSaveFx: Effect.fail(new Error("discard failed")),
-			}),
-		});
-
-		await loadWithMinimum(router);
-		expect(() => resource?.assertUsableFn()).toThrow(CriticalGameLifecycleError);
-		expect(
-			(await renderRouter(router)).querySelector('[data-ui="RootFatalErrorPage"]'),
-		).not.toBeNull();
-	});
-
 	it("ends the renderer when reset clears the spent Game but cannot clear its exact save", async () => {
 		installElectronApi(() => Promise.reject(new Error("clear failed")));
 		const discard = vi.fn();

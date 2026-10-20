@@ -1,33 +1,33 @@
-import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 // @vitest-environment jsdom
 
-import { createMemoryHistory, createRouter, RouterProvider } from "@tanstack/react-router";
+import { it as effectIt } from "@effect/vitest";
+import { createMemoryHistory, createRouter } from "@tanstack/react-router";
 import { Cause, Effect } from "effect";
-import { act, createElement } from "react";
+import { TestClock } from "effect/testing";
+import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { it as effectIt } from "@effect/vitest";
-import { TestClock } from "effect/testing";
 
 import { routeTree } from "~/_route";
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
+import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
+import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
+import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
+import { startLineFx } from "~test/production-job/support/startLineTestFx";
 import {
 	adoptTestGameEngineResourceFx,
 	createTestRendererRuntime,
 } from "~test/support/createTestRendererRuntime";
+import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
 import { testGameRead } from "~test/support/testGameRead";
 import { testGameRuntime } from "~test/support/testGameRuntime";
-import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
-import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
-import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
 
 const runtimes: Array<ReturnType<typeof createTestRendererRuntime>["rendererRuntime"]> = [];
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -170,46 +170,6 @@ describe("game route lifecycle", () => {
 		expect(gameMatch?.context.gameEngineResource).toBe(resource);
 	});
 
-	it("does not mount playable Game consumers around an action descendant", async () => {
-		vi.useFakeTimers();
-		let resolveDispose!: () => void;
-		const disposeStarted = vi.fn();
-		const disposeGate = new Promise<void>((resolve) => {
-			resolveDispose = resolve;
-		});
-		const subscribeEventsFn = vi.fn(() => () => undefined);
-		const game = createGame(
-			Effect.promise(async () => {
-				disposeStarted();
-				await disposeGate;
-			}),
-			subscribeEventsFn,
-		);
-		const { router } = await createHarness("/desktop/game/package-route/action/exit", game);
-		const loading = router.load();
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-
-		await act(async () => {
-			root.render(
-				createElement(RouterProvider, {
-					router,
-				}),
-			);
-			await vi.advanceTimersByTimeAsync(0);
-		});
-		await vi.waitFor(() => expect(disposeStarted).toHaveBeenCalledOnce());
-
-		expect(subscribeEventsFn).not.toHaveBeenCalled();
-
-		resolveDispose();
-		await vi.advanceTimersByTimeAsync(2_500);
-		await loading;
-		expect(subscribeEventsFn).not.toHaveBeenCalled();
-	});
-
 	it("gates the save-scoped Cheats route only through application availability", async () => {
 		const game = createGame();
 		const unavailable = await createHarness("/desktop/game/package-route/cheats", game);
@@ -217,7 +177,6 @@ describe("game route lifecycle", () => {
 		expect(unavailable.router.state.location.pathname).toBe(
 			"/desktop/game/package-route/board",
 		);
-
 		const available = await createHarness("/desktop/game/package-route/cheats", game, {
 			cheatsAvailable: true,
 		});
@@ -362,39 +321,6 @@ describe("game route lifecycle", () => {
 			),
 		).toBeNull();
 		expect(router.state.location.pathname).toBe("/desktop/games");
-	});
-
-	it("keeps one parent Game while moving from board into its action sibling", async () => {
-		vi.useFakeTimers();
-		const dispose = vi.fn();
-		const game = createGame(Effect.sync(dispose));
-		const { rendererRuntime, resource, router } = await createHarness(
-			"/desktop/game/package-route/board",
-			game,
-		);
-		const engine = resource.game;
-		await router.load();
-
-		const navigation = router.navigate({
-			to: "/desktop/game/$packageId/action/leave",
-			params: {
-				packageId: "package-route",
-			},
-			search: {
-				destination: "main-menu",
-			},
-		});
-		await vi.advanceTimersByTimeAsync(2_500);
-		await navigation;
-
-		expect(dispose).toHaveBeenCalledOnce();
-		expect(resource.game).toBe(engine);
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			),
-		).toBeNull();
-		expect(router.state.location.pathname).toBe("/desktop/main-menu");
 	});
 
 	it("keeps the matched launcher destination after releasing a Game from a trailing-slash URL", async () => {

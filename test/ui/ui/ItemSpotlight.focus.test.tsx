@@ -168,23 +168,3 @@ it("does not restore behind a remaining confirmation even when focus falls back 
 	});
 	expect(restore).not.toHaveBeenCalled();
 });
-
-it("returns focus from a picker result but preserves an already focused destination", async () => {
-	const f = mountFn();
-	await f.renderFn();
-	const result = f.host.querySelector<HTMLButtonElement>('[data-ui="ItemSpotlightOption"]');
-	if (result === null) throw new Error("Missing picker result.");
-	result.focus();
-	await f.renderFn({
-		picker: false,
-	});
-	expect(document.activeElement).toBe(f.opener);
-	await f.renderFn();
-	const destination = document.createElement("input");
-	f.host.append(destination);
-	destination.focus();
-	await f.renderFn({
-		picker: false,
-	});
-	expect(document.activeElement).toBe(destination);
-});

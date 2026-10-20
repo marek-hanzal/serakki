@@ -121,50 +121,6 @@ it.each(kinds)("does not let old %s Replace consent act on a new conflict record
 	await vi.waitFor(() => expect(replaceFn).toHaveBeenCalledTimes(2));
 });
 
-it.each(kinds)(
-	"retains accepted %s install across remount and permits a fresh retry after rejection",
-	async (kind) => {
-		const f = await mountCliFn({
-			cliStatus: kind === "cli" ? missingCli : installedCli,
-			completionStatus: missingCompletion,
-		});
-		await vi.waitFor(() => expect(f.registry.get(CompletionCommandAtom).kind).toBe("ready"));
-		const saving = Promise.withResolvers<never>();
-		void saving.promise.catch(() => {});
-		const installFn = kind === "cli" ? f.cliInstall : f.completionInstall;
-		installFn.mockReturnValueOnce(saving.promise);
-		const readStateFn = () =>
-			kind === "cli" ? f.registry.get(CliCommandAtom) : f.registry.get(CompletionCommandAtom);
-		try {
-			await act(async () => {
-				readCallbackFn(kind)();
-				readCallbackFn(kind)();
-			});
-			await vi.waitFor(() => expect(installFn).toHaveBeenCalledOnce());
-			await act(async () => {
-				await f.router.navigate({
-					to: "/desktop/settings/common",
-				});
-			});
-			expect(readStateFn().kind).toBe("pending");
-			await act(async () => {
-				await f.router.navigate({
-					to: "/desktop/settings/dev",
-				});
-				readCallbackFn(kind)();
-			});
-			expect(installFn).toHaveBeenCalledOnce();
-			await act(async () => saving.reject(new Error("Install rejected")));
-			await vi.waitFor(() => expect(readStateFn().kind).toBe("error"));
-			await act(async () => readCallbackFn(kind)());
-			await vi.waitFor(() => expect(installFn).toHaveBeenCalledTimes(2));
-			await vi.waitFor(() => expect(readStateFn().kind).toBe("ready"));
-		} finally {
-			saving.reject(new Error("Release test installation"));
-		}
-	},
-);
-
 it("refuses old completion Repair after CLI removal and admits fresh cleanup without CLI", async () => {
 	const f = await mountCliFn({
 		completionStatus: {

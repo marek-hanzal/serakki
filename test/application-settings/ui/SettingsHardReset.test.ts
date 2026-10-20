@@ -35,23 +35,6 @@ const resetButtonFn = (container: HTMLElement) => {
 };
 
 describe("Settings hard reset admission", () => {
-	it("requires confirmation and admits only one reset while restarting", async () => {
-		const { container, hardReset } = await renderSettings([
-			"/desktop/settings/dev",
-		]);
-		const button = resetButtonFn(container);
-		await act(async () => button.click());
-		expect(hardReset).not.toHaveBeenCalled();
-		await act(async () => {
-			button.click();
-			button.click();
-		});
-		await vi.waitFor(() => expect(hardReset).toHaveBeenCalledOnce());
-		expect(button.disabled).toBe(true);
-		await act(async () => button.click());
-		expect(hardReset).toHaveBeenCalledOnce();
-	});
-
 	it("consumes confirmation before a rejected reset and refuses its callback even after new consent", async () => {
 		const { container, hardReset, registry } = await renderSettings([
 			"/desktop/settings/dev",

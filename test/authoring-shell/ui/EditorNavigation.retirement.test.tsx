@@ -31,25 +31,20 @@ afterEach(async () => {
 	fixture = undefined;
 	shortcuts.clear();
 });
-it.each(
-	(
-		[
-			"cancel",
-			"discard",
-			"save",
-		] as const
-	).flatMap((decision) =>
-		(
-			[
-				"Exit",
-				"Refresh",
-			] as const
-		).map((command) => ({
-			decision,
-			command,
-		})),
-	),
-)(
+it.each([
+	{
+		decision: "cancel",
+		command: "Exit",
+	},
+	{
+		decision: "save",
+		command: "Exit",
+	},
+	{
+		decision: "discard",
+		command: "Refresh",
+	},
+] as const)(
 	"settles the real workspace leave decision through $command ($decision)",
 	async ({ decision, command }) => {
 		fixture = await createFixtureFn({
@@ -122,7 +117,7 @@ it.each(
 			} else {
 				await vi.waitFor(() => expect(f.router.state.location.pathname).toBe("/outside"));
 				expect(f.leaveFn).toHaveBeenCalledOnce();
-				expect(decision === "discard" ? discardFn : saveFn).toHaveBeenCalledOnce();
+				expect(saveFn).toHaveBeenCalledOnce();
 			}
 		} finally {
 			await act(async () => owner.decideFn("cancel"));

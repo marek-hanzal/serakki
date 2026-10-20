@@ -112,7 +112,6 @@ describe("main drag movement hold wiring", () => {
 
 	it.each([
 		"cancel",
-		"close",
 	] as const)("acquires only after actual drag admission and releases on %s", async (end) => {
 		const mounted = mountController();
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));

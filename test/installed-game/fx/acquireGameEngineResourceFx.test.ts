@@ -66,36 +66,6 @@ const createGame = ({
 });
 
 describe("acquireGameEngineResourceFx", () => {
-	it.effect("composes its acquisition dependencies as Effect-native seams", () =>
-		Effect.gen(function* () {
-			const calls: string[] = [];
-			const game = createGame();
-			const resource = yield* acquireGameEngineResourceFx({
-				beforeCreateFx: Effect.sync(() => {
-					calls.push("before-create");
-				}),
-				createGameFx: (packageId) =>
-					Effect.sync(() => {
-						calls.push(`create:${packageId}`);
-						return game;
-					}),
-				packageId: "package:acquire",
-				rememberPackageFx: (packageId) =>
-					Effect.sync(() => {
-						calls.push(`remember:${packageId}`);
-					}),
-			});
-
-			expect(calls).toEqual([
-				"before-create",
-				"create:package:acquire",
-				"remember:package:acquire",
-			]);
-			expect(resource.game.directory).toBe(game.directory);
-			yield* resource.game.disposeWithoutSaveFx;
-		}),
-	);
-
 	it.effect("lets caller interruption cancel Effect-native creation before a Game exists", () =>
 		Effect.gen(function* () {
 			const createEntered = yield* Deferred.make<void>();

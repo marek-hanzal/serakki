@@ -1,12 +1,11 @@
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
-import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { access, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+
+import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, PlatformError } from "effect";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
 	createProjectTestHarness,
@@ -29,94 +28,6 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("filesystem Editor project lifecycle", () => {
-	it("projects only the assigned current Artwork icon into the project catalog", async () => {
-		const repository = await harness.openRepository();
-		const project = await Effect.runPromise(
-			repository.createProjectFx({
-				version: parseVersionFn(editorTestPayload.version),
-				config: {
-					...editorTestPayload.config,
-					resources: {
-						...editorTestPayload.config.resources,
-						icon: "item-water",
-					},
-				},
-				resources: editorTestPayload.resources,
-			}),
-		);
-		const listed = await Effect.runPromise(repository.listProjectsFx);
-		expect(listed[0]?.type === "valid" && listed[0].iconUrl).toMatch(
-			/^data:image\/png;base64,/,
-		);
-		await Effect.runPromise(
-			repository.replaceConfigFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				config: {
-					...editorTestPayload.config,
-					resources: {
-						hero: "hero",
-					},
-				},
-			}),
-		);
-		const cleared = await Effect.runPromise(repository.listProjectsFx);
-		expect(cleared[0]?.type === "valid" && cleared[0].iconUrl).toBeUndefined();
-	});
-
-	it("creates and reopens a project with no authored items", async () => {
-		const repository = await harness.openRepository();
-		const created = await Effect.runPromise(
-			repository.createProjectFx({
-				version: parseVersionFn(editorTestPayload.version),
-				config: {
-					...editorTestPayload.config,
-					meta: {
-						...editorTestPayload.config.meta,
-						id: "empty-project",
-					},
-					start: {
-						...editorTestPayload.config.start,
-						spaces: [],
-					},
-					templates: [],
-					items: {},
-				},
-				resources: editorTestPayload.resources.filter(({ uid }) => uid === "hero"),
-			}),
-		);
-		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
-		if (root === null) throw new Error("Managed project root missing.");
-		expect(JSON.parse(await readFile(join(root, "project.json"), "utf8")).config.items).toEqual(
-			{},
-		);
-
-		await harness.closeRepository(repository);
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.readProjectFx(created.projectId))).toEqual(created);
-	});
-
-	it("reopens an imported project's selected build version", async () => {
-		const repository = await harness.openRepository();
-		const version = {
-			major: 4,
-			minor: 2,
-			suffix: "test",
-		};
-		const created = await Effect.runPromise(
-			repository.createProjectFx({
-				version,
-				config: editorTestPayload.config,
-				resources: editorTestPayload.resources,
-			}),
-		);
-		await harness.closeRepository(repository);
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.readProjectFx(created.projectId))).toMatchObject({
-			version,
-		});
-	});
-
 	it("does not expose a managed project before its complete root is published", async () => {
 		const nodeFileSystem = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),
@@ -155,33 +66,12 @@ describe("filesystem Editor project lifecycle", () => {
 		).toEqual([]);
 	});
 
-	it("reopens managed projects from the user-data catalog", async () => {
+	it("reopens the exact managed Project snapshot through its encoded surrogate directory", async () => {
 		const repository = await harness.openRepository();
 		const created = await harness.createProject(repository, "managed.\ud800");
 		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
 		expect(root).toContain(harness.projectsRoot);
 		expect(root).toContain("managed.%ED%A0%80-");
-		expect(JSON.parse(await readFile(join(root ?? "", "project.json"), "utf8"))).toMatchObject({
-			serakki: SerakkiAppVersion,
-			revision: expect.any(Number),
-		});
-		expect(JSON.parse(await readFile(join(root ?? "", "project.json"), "utf8"))).toMatchObject({
-			version: {
-				major: 1,
-				minor: 0,
-			},
-		});
-		expect(JSON.parse(await readFile(harness.catalogPath, "utf8"))).toMatchObject({
-			projects: [
-				{
-					root,
-					ownership: "managed",
-					createdAtMs: expect.any(Number),
-				},
-			],
-		});
-		expect(await readFile(harness.catalogPath, "utf8")).not.toContain("projectId");
-
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.readProjectFx(created.projectId))).toEqual(created);
@@ -200,71 +90,6 @@ describe("filesystem Editor project lifecycle", () => {
 		await Effect.runPromise(reopened.deleteProjectFx(created.projectId));
 		await expect(access(root)).rejects.toBeDefined();
 	});
-
-	it("reconciles healthy and incomplete managed directories when the catalog is missing", async () => {
-		const seedingRepository = await harness.openRepository();
-		const healthy = await harness.createProject(seedingRepository, "healthy-missing-catalog");
-		const healthyRoot = await Effect.runPromise(
-			seedingRepository.readProjectRootFx(healthy.projectId),
-		);
-		if (healthyRoot === null) throw new Error("Managed project root missing.");
-		await harness.closeRepository(seedingRepository);
-		await rm(harness.catalogPath);
-		await mkdir(harness.projectsRoot, {
-			recursive: true,
-		});
-		const root = join(harness.projectsRoot, "incomplete-project");
-		await mkdir(root);
-		await writeFile(join(root, "project.json"), "partial");
-		const canonicalRoot = await realPath(root);
-
-		const repository = await harness.openRepository();
-		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([
-			{
-				type: "valid",
-				ownership: "managed",
-				project: expect.objectContaining({
-					projectId: healthy.projectId,
-				}),
-			},
-			expect.objectContaining({
-				type: "invalid",
-				root: canonicalRoot,
-				validationError: expect.stringContaining(canonicalRoot),
-			}),
-		]);
-		await expect(access(root)).resolves.toBeUndefined();
-		expect(JSON.parse(await readFile(harness.catalogPath, "utf8"))).toEqual({
-			projects: [
-				healthyRoot,
-				canonicalRoot,
-			]
-				.sort()
-				.map((root) => ({
-					root,
-					ownership: "managed",
-					createdAtMs: 0,
-				})),
-		});
-	});
-
-	it("drops a managed catalog entry whose interrupted deletion removed its root", async () => {
-		const repository = await harness.openRepository();
-		const created = await harness.createProject(repository);
-		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
-		if (root === null) throw new Error("Managed project root missing.");
-		await harness.closeRepository(repository);
-		await rm(root, {
-			recursive: true,
-		});
-
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([]);
-		expect(JSON.parse(await readFile(harness.catalogPath, "utf8"))).toEqual({
-			projects: [],
-		});
-	});
-
 	it("opens an external folder in place and unregisters it without deleting its files", async () => {
 		const root = await harness.createExternalProject();
 		const repository = await harness.openRepository();

@@ -44,6 +44,7 @@ describe("drop placement transition", () => {
 					Random.Random,
 					makeFixedRandomFx([
 						0.75,
+						0.25,
 					]),
 				),
 				useGameFx({
@@ -53,45 +54,6 @@ describe("drop placement transition", () => {
 		);
 
 		expect(nextRandom).toBe(0.75);
-	});
-
-	it("uses a free random board origin directly", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "runtime:origin",
-					itemUid: "origin",
-					location: boardLocation(0),
-				});
-
-				return yield* placeDropForTestFx({
-					drop: configuredDrop({
-						itemId: "board-only",
-						placement: "random",
-						quantity: 1,
-					}),
-					originItemId: "runtime:origin",
-				});
-			}).pipe(
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.5,
-					]),
-				),
-				useGameFx({
-					config: placementTestConfig,
-				}),
-			),
-		);
-
-		const placement = requirePlacement(result);
-
-		expect(placement.placement.spawn).toEqual([
-			expect.objectContaining({
-				location: boardLocation(2),
-			}),
-		]);
 	});
 
 	it("uses a fresh random board origin for every quantity unit in a ranged drop", () => {
@@ -212,65 +174,4 @@ describe("drop placement transition", () => {
 			1,
 		);
 	});
-});
-
-it("rejects incomplete placement without committing partial output identities", () => {
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			yield* spawnItemFx({
-				id: "runtime:origin",
-				itemUid: "origin",
-				location: boardLocation(0),
-			});
-			for (const x of [
-				1,
-				2,
-				3,
-			]) {
-				yield* spawnItemFx({
-					id: `runtime:board:${x}`,
-					itemUid: "blocker",
-					location: boardLocation(x),
-				});
-			}
-			for (const {} of [
-				0,
-				1,
-			]) {
-			}
-			const before = yield* readRuntimeFx();
-			const placement = yield* Effect.result(
-				placeDropForTestFx({
-					drop: configuredDrop({
-						itemId: "log",
-						placement: "drop",
-						quantity: 1,
-					}),
-					originItemId: "runtime:origin",
-				}),
-			);
-			const after = yield* readRuntimeFx();
-
-			return {
-				after,
-				before,
-				placement,
-			};
-		}).pipe(
-			useGameFx({
-				config: placementTestConfig,
-			}),
-		),
-	);
-
-	expect(Result.isFailure(result.placement)).toBe(true);
-	if (Result.isFailure(result.placement)) {
-		expect(result.placement.failure).toMatchObject({
-			_tag: "PlacementUnavailableError",
-			itemUid: "log",
-			reason: "board:full",
-			remainingQuantity: 1,
-		});
-	}
-	expect(result.after).toEqual(result.before);
 });

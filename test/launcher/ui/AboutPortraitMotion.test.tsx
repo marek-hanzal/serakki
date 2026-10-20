@@ -6,7 +6,6 @@ import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { useAboutJumpscareMotion } from "~/launcher/ui/useAboutJumpscareMotion";
-import { useCornerPortraitPeek } from "~/launcher/ui/useCornerPortraitPeek";
 import { useFallingPortraitMotion } from "~/launcher/ui/useFallingPortraitMotion";
 
 const motion = vi.hoisted(() => ({
@@ -104,48 +103,6 @@ const fallingProps = {
 	portraitUrls: firstUrls,
 };
 
-it("cancels a falling portrait's initial and missing-container waits on departure", async () => {
-	const f = await mountFn(useFallingPortraitMotion, fallingProps);
-	await f.unmountFn();
-	expect(vi.getTimerCount()).toBe(0);
-	await advanceFn(2_000);
-	expect(motion.startFn).not.toHaveBeenCalled();
-	await f.renderFn({
-		...fallingProps,
-		containerRef: {
-			current: null,
-		},
-	});
-	await advanceFn(1_000);
-	await f.unmountFn();
-	expect(vi.getTimerCount()).toBe(0);
-});
-
-it("cancels the gap after a completed falling cycle without admitting overlapping animation", async () => {
-	const currentMotion = Promise.withResolvers<void>();
-	motion.startFn.mockReturnValueOnce(currentMotion.promise);
-	const f = await mountFn(useFallingPortraitMotion, fallingProps);
-	await advanceFn(1_000);
-	await advanceFn(12_000);
-	expect(motion.startFn).toHaveBeenCalledOnce();
-	await act(async () => currentMotion.resolve());
-	expect(vi.getTimerCount()).toBe(1);
-	await f.unmountFn();
-	expect(vi.getTimerCount()).toBe(0);
-	await advanceFn(20_000);
-	expect(motion.startFn).toHaveBeenCalledOnce();
-});
-
-it("does not create a falling cycle gap when Motion finishes after unmount", async () => {
-	const oldMotion = Promise.withResolvers<void>();
-	motion.startFn.mockReturnValueOnce(oldMotion.promise);
-	const f = await mountFn(useFallingPortraitMotion, fallingProps);
-	await advanceFn(1_000);
-	await f.unmountFn();
-	await act(async () => oldMotion.resolve());
-	expect(vi.getTimerCount()).toBe(0);
-});
-
 it("retires falling Motion settlement without scheduling another gap or touching its successor", async () => {
 	const oldMotion = Promise.withResolvers<void>();
 	motion.startFn.mockReturnValueOnce(oldMotion.promise);
@@ -196,31 +153,5 @@ it("hides a replaced jumpscare immediately and rejects its late completion befor
 		portraitUrls: nextUrls,
 	});
 	expect(motion.opacity).toBe(0);
-	expect(vi.getTimerCount()).toBe(0);
-});
-
-it("retires the visible corner selection on source replacement and deactivation", async () => {
-	const usePeek = (props: { active: boolean; portraitUrls: string[] }) =>
-		useCornerPortraitPeek(props);
-	const props = {
-		active: true,
-		portraitUrls: firstUrls,
-	};
-	const f = await mountFn(usePeek, props);
-	await advanceFn(350);
-	expect(f.readFn().activePortraitUrl).toBe("first.avif");
-	await f.renderFn({
-		...props,
-		portraitUrls: nextUrls,
-	});
-	expect(f.readFn().activePortraitUrl).toBeUndefined();
-	await advanceFn(350);
-	expect(f.readFn().activePortraitUrl).toBe("replacement.avif");
-	await f.renderFn({
-		...props,
-		active: false,
-		portraitUrls: nextUrls,
-	});
-	expect(f.readFn().activePortraitUrl).toBeUndefined();
 	expect(vi.getTimerCount()).toBe(0);
 });

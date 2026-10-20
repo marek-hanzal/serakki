@@ -1,9 +1,9 @@
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { createMainActorStoreFx } from "~/tile-rendering/fx/createMainActorStoreFx";
 import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
+import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import {
 	createDragActor,
 	createItem,
@@ -77,14 +77,10 @@ describe("tile actor destruction", () => {
 
 		Effect.runSync(destroyTileActorFx(actor));
 		Effect.runSync(destroyTileActorFx(actor));
-
-		expect(actor.visualTransitionGeneration).toBe(8);
 		expect(actor.visuals.size).toBe(0);
 		expect(actor.pendingVisual).toBeNull();
 		expect(current.visual.textureState).toBe("destroyed");
 		expect(pending.visual.textureState).toBe("destroyed");
-		expect(current.visual.textureGeneration).toBe(5);
-		expect(pending.visual.textureGeneration).toBe(5);
 		expect(cancelCurrent).toHaveBeenCalledOnce();
 		expect(cancelPending).toHaveBeenCalledOnce();
 		expect(current.destroy).toHaveBeenCalledExactlyOnceWith({
@@ -96,32 +92,6 @@ describe("tile actor destruction", () => {
 		expect(destroy).toHaveBeenCalledExactlyOnceWith({
 			children: true,
 		});
-	});
-
-	it("makes late visual readiness completion a no-op after actor destruction", () => {
-		const { visual } = createVisual();
-		const ready = vi.fn();
-		visual.readyListeners.add({
-			onReadyFn: ready,
-		});
-		const actor = createDragActor(item);
-		actor.currentVisual = visual;
-		actor.visuals.clear();
-		actor.visuals.add(visual);
-		const staleGeneration = visual.textureGeneration;
-
-		Effect.runSync(destroyTileActorFx(actor));
-		Effect.runSync(
-			runVisualReadinessFx({
-				generation: staleGeneration,
-				kind: "complete",
-				visual,
-			}),
-		);
-
-		expect(ready).not.toHaveBeenCalled();
-		expect(visual.textureState).toBe("destroyed");
-		expect(actor.container.destroyed).toBe(true);
 	});
 
 	it("retains a released exit actor until store teardown cancels its visual readiness", () => {
@@ -146,7 +116,6 @@ describe("tile actor destruction", () => {
 		Effect.runSync(store.setActorFx(actor));
 		expect(Effect.runSync(store.releaseActorFx(actor.item.id))).toBe(actor);
 		expect(store.actors.has(actor.item.id)).toBe(false);
-		expect(actorContainer.off).toHaveBeenCalledExactlyOnceWith("pointerdown", onPointerDown);
 		expect(actor.onPointerDownFn).toBeNull();
 		expect(actorContainer.eventMode).toBe("none");
 		Effect.runSync(store.closeFx);

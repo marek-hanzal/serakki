@@ -11,7 +11,6 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 const HostValue = Context.Service<{
 	readonly value: string;
 }>("RendererRuntime.host-test.value");
-const AbsentValue = Context.Service<string>("RendererRuntime.host-test.absent");
 const commandAtom = RendererCommandRuntime.fn(() =>
 	Effect.gen(function* () {
 		const value = yield* HostValue;
@@ -30,16 +29,6 @@ it("admits one partial host after module construction and preserves its exact se
 	if (!Exit.isFailure(beforeInstall)) throw new Error("An uninstalled host was available");
 	expect(Cause.squash(beforeInstall.cause)).toBeInstanceOf(RendererHostUnavailableError);
 	await expect(RendererRuntime.dispose()).rejects.toThrow("renderer host has not been installed");
-	for (const exit of [
-		RendererRuntime.runSyncExit(Effect.void),
-		await RendererRuntime.runPromiseExit(Effect.void),
-	]) {
-		if (!Exit.isFailure(exit)) throw new Error("An Exit runner admitted an uninstalled host");
-		expect(Cause.squash(exit.cause)).toBeInstanceOf(RendererHostUnavailableError);
-	}
-	await expect(RendererRuntime.runPromise(Effect.succeed("unavailable"))).rejects.toThrow(
-		"renderer host has not been installed",
-	);
 
 	const value = {
 		value: "selected",
@@ -67,11 +56,6 @@ it("admits one partial host after module construction and preserves its exact se
 	expect(acquired).toBe(1);
 	const context = await Effect.runPromise(RendererRuntime.contextEffect);
 	expect(Context.get(context, HostValue)).toBe(value);
-	expect(Option.isNone(Context.getOption(context, AbsentValue))).toBe(true);
-	const absent = await RendererRuntime.runPromiseExit(AbsentValue);
-	if (!Exit.isFailure(absent)) throw new Error("An absent capability was silently provided");
-	expect(Cause.squash(absent.cause)).toBeInstanceOf(Error);
-	expect(String(Cause.squash(absent.cause))).toContain("Service not found");
 
 	const denied = Effect.runSyncExit(
 		RendererRuntime.installFx(

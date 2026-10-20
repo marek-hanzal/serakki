@@ -1,5 +1,5 @@
 import { Effect } from "effect";
-import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { onTestFinished } from "vitest";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -17,7 +17,6 @@ export const createStorageFn = () => {
 			etag: string;
 		}
 	>();
-	const rejected = new Set<string>();
 	let revision = 0;
 	const fileSystem: RemoteFileSystem = {
 		readFilesFx: (paths) =>
@@ -41,15 +40,12 @@ export const createStorageFn = () => {
 			Effect.forEach(paths, (path) => fileSystem.removeFx(path)).pipe(Effect.asVoid),
 		readFx: (path) => Effect.sync(() => files.get(path)?.bytes.slice() ?? null),
 		writeFx: (path, bytes) =>
-			Effect.suspend(() => {
-				if (rejected.has(path)) return Effect.fail(new Error(`Upload rejected: ${path}`));
-				return Effect.sync(() => {
-					revision += 1;
-					files.set(path, {
-						bytes: Uint8Array.from(bytes),
-						modifiedAtMs: revision,
-						etag: String(revision),
-					});
+			Effect.sync(() => {
+				revision += 1;
+				files.set(path, {
+					bytes: Uint8Array.from(bytes),
+					modifiedAtMs: revision,
+					etag: String(revision),
 				});
 			}),
 		removeFx: (path) =>
@@ -92,7 +88,6 @@ export const createStorageFn = () => {
 	};
 	return {
 		files,
-		rejected,
 		fileSystem,
 	};
 };
@@ -122,26 +117,5 @@ export const downloadFn = async (fileSystem: RemoteFileSystem, prefix: string, r
 			recursive: true,
 		});
 		await writeFile(target, bytes);
-	}
-};
-
-export const uploadFn = async (fileSystem: RemoteFileSystem, prefix: string, root: string) => {
-	const directories = [
-		"",
-	];
-	for (const directory of directories) {
-		for (const entry of await readdir(join(root, directory), {
-			withFileTypes: true,
-		})) {
-			const relative = directory + entry.name;
-			if (entry.isDirectory()) directories.push(`${relative}/`);
-			else
-				await Effect.runPromise(
-					fileSystem.writeFx(
-						`${prefix}${relative}`,
-						await readFile(join(root, relative)),
-					),
-				);
-		}
 	}
 };

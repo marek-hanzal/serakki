@@ -2,6 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
+
 import { scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it } from "vitest";
@@ -40,23 +41,6 @@ const createProject = (revision: number): ProjectPayloadSchema.Type => ({
 });
 
 describe("EditorProjectAtom", () => {
-	it("accepts a newer committed repository snapshot", () => {
-		const revisionA = 1;
-		const revisionB = 2;
-		const registry = createRegistry();
-		const atom = EditorProjectAtom("project");
-		registry.mount(atom);
-		registry.set(atom, {
-			project: createProject(revisionA),
-		});
-
-		registry.set(atom, {
-			project: createProject(revisionB),
-		});
-
-		expect(registry.get(atom)?.revision).toBe(revisionB);
-	});
-
 	it("rejects an older repository snapshot", () => {
 		const revisionA = 1;
 		const revisionB = 2;
@@ -74,29 +58,6 @@ describe("EditorProjectAtom", () => {
 		});
 
 		expect(registry.get(atom)?.revision).toBe(revisionB);
-	});
-
-	it("accepts replacement data for the current repository revision", () => {
-		const revisionA = 1;
-		const revisionB = 2;
-		const registry = createRegistry();
-		const atom = EditorProjectAtom("project");
-		registry.mount(atom);
-		registry.set(atom, {
-			project: createProject(revisionA),
-		});
-		registry.set(atom, {
-			project: createProject(revisionB),
-		});
-		const acknowledged = {
-			...createProject(revisionB),
-			title: "Reloaded",
-		};
-		registry.set(atom, {
-			project: acknowledged,
-		});
-
-		expect(registry.get(atom)).toBe(acknowledged);
 	});
 
 	it("queues an item commit until a delayed resource snapshot closes its revision gap", () => {

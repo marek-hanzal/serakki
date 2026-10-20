@@ -130,7 +130,7 @@ describe("enqueueLineFx", () => {
 		expect(result.after).toEqual(result.before);
 	});
 
-	it("appends an idle ready line without starting or filling it", () => {
+	it("appends an idle ready line without starting it", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				yield* prepareJobLineFx();

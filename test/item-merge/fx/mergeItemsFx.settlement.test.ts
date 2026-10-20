@@ -188,18 +188,44 @@ describe("merge settlement", () => {
 			sourceTerminationOutcome: guaranteedMergeOutput(),
 			targetTerminationOutcome: guaranteedMergeOutput(),
 		});
+		for (const item of [
+			config.items.source,
+			config.items.target,
+		]) {
+			item.terminationMode = "loose-kill";
+			item.lifetime = {
+				durationMs: 100,
+				enable: true,
+				rules: [],
+			};
+			item.lines = item.lines.map((line) => ({
+				...line,
+				terminationCause: "expired" as const,
+				runtimeMs: 1000,
+			}));
+		}
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "source",
 					itemUid: "source",
 					location: boardFn(0),
 				});
-				const target = yield* spawnItemFx({
+				yield* spawnItemFx({
 					id: "target",
 					itemUid: "target",
 					location: boardFn(1),
 				});
+				yield* advanceRuntimeElapsedFx({
+					elapsedMs: 600,
+				});
+				const active = yield* readRuntimeFx();
+				expect(active.jobs.map((job) => job.ownerItemId).sort()).toEqual([
+					"source",
+					"target",
+				]);
+				const source = active.items.find(({ id }) => id === "source")!;
+				const target = active.items.find(({ id }) => id === "target")!;
 				yield* mergeItemsFx({
 					sourceItemId: source.id,
 					sourceRevision: source.revision,

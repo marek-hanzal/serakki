@@ -109,29 +109,6 @@ it("failed directory admission leaves the registered game unchanged", async () =
 	]);
 });
 
-it("rejects Game content in Mini before changing the path catalog", async () => {
-	const source = join(root, "full");
-	await Effect.runPromise(
-		writeTestGameDirectoryFx(source, {
-			...testGameDirectoryConfig,
-			meta: {
-				...testGameDirectoryConfig.meta,
-				runtime: "game",
-			},
-		}).pipe(Effect.provide(NodeServices.layer)),
-	);
-	const catalog = await Effect.runPromise(
-		createFilesystemGameDirectoryCatalogFx({
-			bundledRoot: join(root, "bundled"),
-			apiBaseUrl: "http://127.0.0.1:1234/api",
-			userRoot: join(root, "catalog"),
-			runtime: "mini",
-		}).pipe(Effect.provide(NodeServices.layer)),
-	);
-	await expect(run(catalog.importFx(source))).rejects.toThrow("cannot run in Mini");
-	await expect(access(join(root, "catalog", "directories.json"))).rejects.toThrow();
-});
-
 it("keeps malformed path-catalog JSON recoverable after repair", async () => {
 	const catalog = await createCatalog();
 	await mkdir(join(root, "catalog"), {

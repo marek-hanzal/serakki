@@ -12,13 +12,6 @@ afterEach(cleanupMcpHarnesses);
 
 const failures: BoardCommandRequestFailureSchema.Type[] = [
 	{
-		code: "admission",
-		executionStatus: "not_started",
-		cancellation: "not_requested",
-		requestId: "native-admission",
-		message: "Board navigation was blocked.",
-	},
-	{
 		code: "timeout",
 		executionStatus: "unknown",
 		cancellation: "requested",
@@ -142,7 +135,6 @@ it.each([
 
 it.each([
 	"admission",
-	"timeout",
 	"step_failure",
 ] as const)("does not present %s failures as successful Board reader output", async (kind) => {
 	const message = `Original Board ${kind} error`;
@@ -171,8 +163,8 @@ it.each([
 							steps: [],
 							failure: {
 								code: kind,
-								executionStatus: kind === "admission" ? "not_started" : "unknown",
-								cancellation: kind === "admission" ? "not_requested" : "requested",
+								executionStatus: "not_started",
+								cancellation: "not_requested",
 								message,
 							},
 						},

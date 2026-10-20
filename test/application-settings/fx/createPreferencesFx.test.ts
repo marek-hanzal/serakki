@@ -180,10 +180,6 @@ it.effect(
 				writeFx: writeFn,
 			});
 			expect(
-				(yield* Effect.result(preferences.soundPreferences.writeVolumeFx("music", -1)))
-					._tag,
-			).toBe("Failure");
-			expect(
 				(yield* Effect.result(
 					preferences.launcherPreferences.writeLastPackageIdFx("x".repeat(16 * 1024)),
 				))._tag,

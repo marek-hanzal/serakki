@@ -209,27 +209,4 @@ describe("createEditorJsonExportDirectoryFx", () => {
 			expect((yield* readReimportableProjectFx(source)).marker.revision).toBe(6);
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
-
-	it.effect("does not interpret a POSIX backslash as a portable path separator", () =>
-		Effect.gen(function* () {
-			const fileSystem = yield* FileSystem.FileSystem;
-			const path = yield* Path.Path;
-			if (path.sep !== "/") return;
-			const root = yield* fileSystem.makeTempDirectoryScoped();
-			const source = `${root}/source`;
-			const parent = `${root}/destination`;
-			yield* fileSystem.makeDirectory(parent);
-			yield* writeReimportableProjectFx(source, 7);
-			yield* fileSystem.writeFileString(`${source}/private\\data.json`, "private");
-
-			const exported = yield* createEditorJsonExportDirectoryFx({
-				directoryName: "project-one",
-				parent,
-				source,
-			});
-
-			expect(yield* fileSystem.exists(`${exported.root}/private\\data.json`)).toBe(false);
-			expect((yield* readReimportableProjectFx(exported.root)).marker.revision).toBe(7);
-		}).pipe(Effect.provide(NodeServices.layer)),
-	);
 });

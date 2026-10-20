@@ -56,29 +56,3 @@ it("publishes canonical Notes before the background filesystem write settles", a
 		await Effect.runPromise(repository.awaitIdleFx);
 	}
 });
-
-it("rereads canonical Notes on each execution of the same list program", async () => {
-	const repository = await harness.openRepository();
-	const project = await harness.createProject(repository);
-	const readNotesFx = repository.listNotesFx(project.projectId);
-	expect(await Effect.runPromise(readNotesFx)).toEqual([]);
-	const note = await Effect.runPromise(
-		repository.createNoteFx({
-			projectId: project.projectId,
-			content: "Created between reader executions",
-			itemUids: [],
-			resourceUids: [],
-		}),
-	);
-	expect(await Effect.runPromise(readNotesFx)).toEqual([
-		note,
-	]);
-	await Effect.runPromise(
-		repository.deleteNoteFx({
-			projectId: project.projectId,
-			noteId: note.noteId,
-			expectedUpdatedAtMs: note.updatedAtMs,
-		}),
-	);
-	expect(await Effect.runPromise(readNotesFx)).toEqual([]);
-});

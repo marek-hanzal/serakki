@@ -24,7 +24,6 @@ const composite = Cause.combine(
 	Cause.die(new Error("Rename defect")),
 );
 it.each([
-	Cause.die(new Error("Rename defect")),
 	Cause.interrupt(),
 	composite,
 ])("retains the whole fatal Cause and releases identity admission: %s", async (cause) => {

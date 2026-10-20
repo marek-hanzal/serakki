@@ -112,7 +112,7 @@ describe("setLineSelectionFx", () => {
 		expect(result.effectiveLine?.uid).toBe("line:first");
 	});
 
-	it("persists one exact default without reordering authored lines and makes the owner impure", () => {
+	it("persists one exact default override through save and hydration", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const started = yield* startFx();
@@ -199,6 +199,14 @@ describe("setLineSelectionFx", () => {
 		expect(result.restored.defaultLineByOwnerItemId).toEqual(
 			result.runtime.defaultLineByOwnerItemId,
 		);
+		const restoredOwner = result.restored.items[0]!;
+		expect(
+			readEffectiveLineFn({
+				ownerItemId: restoredOwner.id,
+				ownerItem: restoredOwner.item,
+				runtime: result.restored,
+			}),
+		).toBeUndefined();
 	});
 
 	it("rejects foreign lines and reports stale persisted selections", () => {

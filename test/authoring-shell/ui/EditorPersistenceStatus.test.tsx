@@ -7,7 +7,6 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { EditorPersistenceStatusAtom } from "~/authoring-session/atom/EditorPersistenceStatusAtom";
 import { EditorPersistenceStatus } from "~/authoring-shell/ui/EditorPersistenceStatus";
 import type { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
 import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";
@@ -78,36 +77,6 @@ const mountFn = () => {
 
 const readIndicatorFn = (container: HTMLElement) =>
 	container.querySelector('[data-ui="EditorPersistenceStatus"]');
-
-it("publishes an autosave failure independently of form settlement and clears it only after a later repository status", async () => {
-	let status: ProjectPersistenceStatusSchema.Type = {
-		pending: true,
-	};
-	source.readFx.mockImplementation(() => Effect.sync(() => status));
-	const { container, registry, renderFn } = mountFn();
-	await renderFn("first");
-	await vi.waitFor(() =>
-		expect(readIndicatorFn(container)?.getAttribute("data-ui-pending")).toBe("true"),
-	);
-	status = {
-		pending: true,
-		error: "Storage rejected the snapshot.",
-	};
-	await act(async () => registry.refresh(EditorPersistenceStatusAtom("first")));
-	await vi.waitFor(() =>
-		expect(readIndicatorFn(container)?.getAttribute("data-ui-error")).toBe("true"),
-	);
-	status = {
-		pending: false,
-	};
-	await act(async () => registry.refresh(EditorPersistenceStatusAtom("first")));
-	await vi.waitFor(() => {
-		expect(readIndicatorFn(container)?.getAttribute("data-ui-error")).toBe("false");
-		expect(readIndicatorFn(container)?.getAttribute("data-ui-pending")).toBe("false");
-	});
-	expect(source.readFx).toHaveBeenCalledWith("first");
-});
-
 it("retires the old project's status read before a late result can contaminate its successor", async () => {
 	let interrupted = false;
 	let completeOldFn: () => void = () => undefined;

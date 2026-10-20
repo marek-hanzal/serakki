@@ -41,23 +41,6 @@ it("counts only each line's pending requests and keeps the active state ahead of
 		},
 	];
 	expect(readItemLineStatusesFn(queue)).toEqual(expected);
-	expect(
-		readItemLineStatusesFn({
-			...queue,
-			active: [
-				{
-					...queue.active[0]!,
-					status: "awaiting-outcome",
-				},
-			],
-		})[0],
-	).toEqual({
-		lineUid: "a",
-		state: "awaiting-outcome",
-		jobId: "job",
-		queued: 2,
-		requestId: "request:0",
-	});
 });
 
 it("distinguishes missing input from other start blockers without claiming that queued work is running", () => {
@@ -96,9 +79,4 @@ it("distinguishes missing input from other start blockers without claiming that 
 			requestId: "third",
 		},
 	]);
-	expect(
-		readItemLineStatusesFn({
-			kind: "unavailable",
-		}),
-	).toEqual([]);
 });

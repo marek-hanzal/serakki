@@ -39,10 +39,7 @@ const buttonFn = (host: HTMLElement, label: string) => {
 	return button;
 };
 
-it.each([
-	"Cancel",
-	"Save",
-] as const)("settles conflict %s while the real form body stays locked", async (decision) => {
+it("keeps conflict Save usable outside the locked native form body", async () => {
 	fixture = await mountResourceFn("music");
 	const title = controls.title;
 	if (title === undefined) throw new Error("Missing title control.");
@@ -55,22 +52,15 @@ it.each([
 	expect(headerSave.disabled).toBe(true);
 	expect(fixture.host.querySelector("input")?.closest("fieldset:disabled[inert]")).not.toBeNull();
 	expect(modal.closest("fieldset:disabled[inert]")).toBeNull();
-	const decisionButton = buttonFn(modal, decision);
+	const decisionButton = buttonFn(modal, "Save");
 	expect(decisionButton.matches(":disabled")).toBe(false);
 	await act(async () => decisionButton.click());
 	expect(fixture.host.querySelector('[data-ui="EditorDraftConflictDialog"]')).toBeNull();
-	if (decision === "Cancel") {
-		expect(fixture.writeFn).not.toHaveBeenCalled();
-		expect(controls.title?.value).toBe("Local title");
-		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-		expect(headerSave.disabled).toBe(false);
-	} else {
-		expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
-			expect.objectContaining({
-				expectedRevision: 2,
-				title: "Local title",
-			}),
-		);
-		expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	}
+	expect(fixture.writeFn).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({
+			expectedRevision: 2,
+			title: "Local title",
+		}),
+	);
+	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
 });

@@ -1,5 +1,5 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { LineSchema } from "~/production-line/schema/LineSchema";
+
 import { Effect, Random } from "effect";
 import { describe, expect, it } from "vitest";
 import { useGameFx } from "~test/support/useGameFx";
@@ -285,68 +285,6 @@ describe("Inventory", () => {
 		expect(loaded.after.currentSpace).toBe(result.second.currentSpace);
 		expect(loaded.after.items.map((item) => item.id)).toEqual(
 			result.second.items.map((item) => item.id),
-		);
-	});
-
-	it("allocates Inventories in their own range independently of authored destinations", () => {
-		const config = inventoryTestConfigFn();
-		config.items.token!.merge = [
-			{
-				action: "space",
-				space: 1,
-				effect: "keep",
-			},
-		];
-		config.items.upgrade!.lines = [
-			LineSchema.parse({
-				...config.items.warehouse!.lines[0]!,
-				uid: "fixed",
-				title: "Fixed",
-				description: "Fixed",
-				runtimeMs: 0,
-				input: [],
-				rules: [],
-				outcome: [
-					{
-						rules: [],
-						roll: [
-							{
-								type: "guaranteed",
-								outcome: [
-									{
-										type: "space",
-										space: 2,
-										rules: [],
-									},
-									{
-										type: "template",
-										templateUid: "room",
-										space: 3,
-										rules: [],
-									},
-								],
-							},
-						],
-					},
-				],
-			}),
-		];
-		const runtime = Effect.runSync(
-			enterInventoryFx("first").pipe(
-				useGameFx({
-					config,
-					state: inventoryStateFn(),
-				}),
-			),
-		);
-		expect([
-			0,
-			1,
-			2,
-			3,
-		]).not.toContain(runtime.currentSpace);
-		expect(runtime.items.find((item) => item.id === "first")?.inventories?.room).toBe(
-			runtime.currentSpace,
 		);
 	});
 });

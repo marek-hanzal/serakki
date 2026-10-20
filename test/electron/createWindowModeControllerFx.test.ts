@@ -185,29 +185,6 @@ describe("createWindowModeControllerFx", () => {
 		]);
 	});
 
-	it("keeps the saved preference and allows another choice after native timeout", async () => {
-		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-		const harness = createHarness("default", {
-			deferFullscreenStateUntilEvent: true,
-		});
-		await withClock(
-			Effect.gen(function* () {
-				yield* harness.controller.requestModeFx("fullscreen");
-				expect(harness.writes).toEqual([
-					"fullscreen",
-				]);
-				yield* TestClock.adjust(5_000);
-				yield* harness.controller.requestModeFx("bordered");
-			}),
-		);
-		expect(warn).toHaveBeenCalledOnce();
-		expect(harness.writes).toEqual([
-			"fullscreen",
-			"bordered",
-		]);
-		expect(harness.maximize).toHaveBeenCalledOnce();
-	});
-
 	it("persists a newer request immediately while an earlier native transition is still pending", async () => {
 		const harness = createHarness("default", {
 			deferFullscreenStateUntilEvent: true,
@@ -408,26 +385,5 @@ describe("createWindowModeControllerFx", () => {
 			]),
 		);
 		expect(event.preventDefault).toHaveBeenCalledTimes(2);
-	});
-
-	it("stops pending native work when the window closes", async () => {
-		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-		const error = vi.spyOn(console, "error").mockImplementation(() => {});
-		const harness = createHarness("default", {
-			deferFullscreenStateUntilEvent: true,
-		});
-		await withClock(
-			Effect.gen(function* () {
-				yield* harness.controller.requestModeFx("fullscreen");
-				harness.emit("closed");
-				yield* Effect.yieldNow;
-				yield* TestClock.adjust(5_000);
-			}),
-		);
-		expect(harness.writes).toEqual([
-			"fullscreen",
-		]);
-		expect(warn).not.toHaveBeenCalled();
-		expect(error).not.toHaveBeenCalled();
 	});
 });

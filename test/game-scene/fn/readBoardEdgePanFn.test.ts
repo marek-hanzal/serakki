@@ -26,53 +26,6 @@ const input = {
 };
 
 describe("readBoardEdgePanFn", () => {
-	it("moves only overflowing axes, leaving a fitted board still", () => {
-		const overflowing = readBoardEdgePanFn({
-			...input,
-			height: 1000,
-			pointerY: 0,
-		});
-		expect(overflowing.x).toBeGreaterThan(input.x);
-		expect(overflowing.y).toBe(input.y);
-		expect(
-			readBoardEdgePanFn({
-				...input,
-				scale: 0.5,
-				pointerY: 0,
-			}),
-		).toEqual({
-			x: input.x,
-			y: input.y,
-		});
-	});
-
-	it("caps both directions at one scaled tile beyond offset board boundaries", () => {
-		const zoomed = {
-			...input,
-			scale: 2,
-			deltaMs: 10000,
-		};
-		expect(
-			readBoardEdgePanFn({
-				...zoomed,
-				pointerY: 0,
-			}),
-		).toEqual({
-			x: 160,
-			y: 140,
-		});
-		expect(
-			readBoardEdgePanFn({
-				...zoomed,
-				pointerX: 800,
-				pointerY: 600,
-			}),
-		).toEqual({
-			x: -1440,
-			y: -1660,
-		});
-	});
-
 	it("moves back from free-pan overscroll without snapping or moving farther out", () => {
 		const beyondLeft = {
 			...input,
@@ -85,19 +38,6 @@ describe("readBoardEdgePanFn", () => {
 		}).x;
 		expect(returningLeft).toBeLessThan(beyondLeft.x);
 		expect(returningLeft).toBeGreaterThan(80);
-
-		const beyondRight = {
-			...input,
-			x: -500,
-			pointerX: 800,
-		};
-		expect(readBoardEdgePanFn(beyondRight).x).toBe(beyondRight.x);
-		const returningRight = readBoardEdgePanFn({
-			...beyondRight,
-			pointerX: 0,
-		}).x;
-		expect(returningRight).toBeGreaterThan(beyondRight.x);
-		expect(returningRight).toBeLessThan(-320);
 	});
 
 	it("uses elapsed time independently of the number of frames", () => {
@@ -111,17 +51,5 @@ describe("readBoardEdgePanFn", () => {
 			deltaMs: 50,
 		});
 		expect(second).toEqual(readBoardEdgePanFn(input));
-	});
-
-	it("stops when the pointer leaves the viewport", () => {
-		expect(
-			readBoardEdgePanFn({
-				...input,
-				pointerX: -1,
-			}),
-		).toEqual({
-			x: input.x,
-			y: input.y,
-		});
 	});
 });

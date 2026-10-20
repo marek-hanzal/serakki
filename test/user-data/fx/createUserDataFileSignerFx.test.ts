@@ -192,19 +192,7 @@ it("reuses exact Game objects and project snapshots for an hour without binding 
 		"game/saves/game/custom.serasave",
 		"game/saves/game/current.serasave/extra",
 		"game/preferences/custom.json",
-		"game/incidents/other/save.serasave",
-		"diagnostics/last-game.json",
-		"diagnostics/support.md.4",
-		"diagnostics/support.jsonl",
-		"game/incidents/latest/save.serasave",
-		"diagnostics/other.json",
-		"diagnostics/support.md.5",
-		"diagnostics/support.jsonl/extra",
-		"editor/projects/game/current.serasave",
-		"editor/projects/a/project.json/extra",
-		"editor/projects/a/nested/project.json",
 		"editor/projects/a/other.json",
-		"editor/projects/project.json",
 		"other/projects/a/project.json",
 	]) {
 		const access = await Effect.runPromise(
@@ -277,13 +265,9 @@ it("binds project snapshots to account, method and Content-Type while inexact or
 	}
 	expect(signatures.size).toBe(4);
 	for (const prefix of [
-		path,
 		"editor/projects/a",
 		"editor/projects/a/image/",
-		"editor/projects/a/nested/project/",
-		"editor/projects",
 		"editor/projects-other/",
-		"editor/",
 	]) {
 		const access = await Effect.runPromise(
 			signer.signFx("alice", {

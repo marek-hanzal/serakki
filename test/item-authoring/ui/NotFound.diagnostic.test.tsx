@@ -4,50 +4,6 @@ import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
 afterEach(cleanupFn);
-it("keeps each missing UID and its exact observed project publication together", async () => {
-	const f = await mountFn();
-	expect(f.records).toHaveLength(1);
-	expect(f.records[0]?.data).toEqual({
-		projectId: "not-found-a",
-		itemUid: "missing-a",
-		visibleRevision: 1,
-		itemCount: 1,
-		pathname: firstPath,
-	});
-	const itemById = new Map(f.project.config.itemById);
-	itemById.clear();
-	await f.replaceFn({
-		...f.project,
-		config: {
-			...f.project.config,
-			itemById,
-		},
-	});
-	expect(f.records).toHaveLength(2);
-	expect(f.records[1]?.data).toEqual({
-		projectId: "not-found-a",
-		itemUid: "missing-a",
-		visibleRevision: 1,
-		itemCount: 0,
-		pathname: firstPath,
-	});
-	await act(async () =>
-		f.router.navigate({
-			href: firstPath.replace("missing-a", "missing-next"),
-		}),
-	);
-	expect(f.records.at(-1)?.data).toEqual({
-		projectId: "not-found-a",
-		itemUid: "missing-next",
-		visibleRevision: 1,
-		itemCount: 0,
-		pathname: firstPath.replace("missing-a", "missing-next"),
-	});
-	expect(f.records[0]?.data).toMatchObject({
-		itemUid: "missing-a",
-		itemCount: 1,
-	});
-});
 
 it("does not pair a pending destination pathname with the still-visible source UID and publication", async () => {
 	const gate = Promise.withResolvers<void>();

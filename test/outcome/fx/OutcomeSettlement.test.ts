@@ -201,7 +201,13 @@ describe("Outcome settlement", () => {
 		);
 		expect(result.runtime.items).toHaveLength(0);
 		expect(result.runtime.currentSpace).toBe(2);
-		expect(result.events.map((event) => event.type)).toContain("item:disappeared");
+		expect(result.events).toContainEqual({
+			type: "item:disappeared",
+			space: origin.space,
+			itemId: "owner-live",
+			itemUid: "owner",
+			location: origin,
+		});
 	});
 
 	it("reports disappearance when a later template erases the expiry Item output", () => {
@@ -269,6 +275,7 @@ describe("Outcome settlement", () => {
 	it("does not publish a round-trip Space event or apply rejected Space outcomes", () => {
 		const outcome = tableFn([
 			spaceFn(2),
+			spaceFn(0),
 			{
 				type: "space",
 				space: 3,
@@ -290,7 +297,6 @@ describe("Outcome settlement", () => {
 					},
 				],
 			},
-			spaceFn(0),
 		]);
 		const result = Effect.runSync(
 			Effect.gen(function* () {

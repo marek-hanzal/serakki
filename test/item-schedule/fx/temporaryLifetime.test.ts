@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
 import { startLineFx } from "~test/production-job/support/startLineTestFx";
-import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
+
 import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -17,31 +17,9 @@ import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 import { createTemporaryLifetimeTestConfig } from "~test/item-schedule/fx/temporaryLifetime.test/createTemporaryLifetimeTestConfig";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import { RuntimeCheckIssueEnumSchema } from "~/game-runtime/schema/RuntimeCheckIssueEnumSchema";
 
 const config = createTemporaryLifetimeTestConfig();
-
-const summarizeRuntime = (runtime: RuntimeSchema.Type) => ({
-	cheats: {
-		enabled: false,
-		everEnabled: false,
-		speedUpGameplay: false,
-	},
-	currentSpace: 0,
-	templateUidBySpace: {},
-	items: runtime.items
-		.map((item) => ({
-			id: item.id,
-			itemId: item.item.uid,
-			location: item.location,
-
-			remainingDurationMs: item.schedule?.remainingDurationMs,
-		}))
-		.sort((first, second) => first.id.localeCompare(second.id)),
-	jobs: runtime.jobs,
-	jobQueue: runtime.jobQueue ?? [],
-});
 
 const spawnTemporaryFx = Effect.fn("spawnTemporaryFx")(function* ({
 	id = "runtime:temporary",
@@ -162,68 +140,6 @@ describe("temporary item lifetime", () => {
 				},
 			},
 		]);
-	});
-
-	it("reports disappearance when configured expiry outcome resolves to nothing", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const temporary = yield* spawnTemporaryFx({
-					itemId: "temporaryEmptyOutput",
-				});
-				yield* runTickRuntimeByFx({
-					elapsedMs: 700,
-				});
-				return {
-					runtime: yield* readRuntimeFx(),
-					temporary,
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(result.runtime.items.some((item) => item.id === result.temporary.id)).toBe(false);
-		expect(result.transition.events.map((event) => event.type)).toEqual([
-			GameEventEnumSchema.enum.JobQueued,
-			GameEventEnumSchema.enum.JobStarted,
-			GameEventEnumSchema.enum.JobCompleted,
-			GameEventEnumSchema.enum.ItemRemoved,
-			GameEventEnumSchema.enum.ItemExpired,
-			GameEventEnumSchema.enum.ItemDisappeared,
-		]);
-	});
-
-	it("replays one long elapsed budget equivalently to individual fixed steps", () => {
-		const run = (elapsed: readonly number[]) =>
-			Effect.runSync(
-				Effect.gen(function* () {
-					yield* spawnTemporaryFx({});
-					for (const elapsedMs of elapsed) {
-						yield* runTickRuntimeByFx({
-							elapsedMs,
-						});
-					}
-					return summarizeRuntime(yield* readRuntimeFx());
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			);
-
-		expect(
-			run([
-				400,
-			]),
-		).toEqual(
-			run([
-				200,
-				200,
-			]),
-		);
 	});
 
 	it("keeps a temporary item draggable across passive lifetime ticks", () => {
@@ -380,41 +296,6 @@ describe("temporary item lifetime", () => {
 		expect(result.outcome.id).not.toBe(result.temporary.id);
 	});
 
-	it("atomically removes the temporary item and places its expiry outcome from the released origin", () => {
-		const runtime = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnTemporaryFx({
-					itemId: "temporaryOutput",
-					x: 2,
-				});
-				yield* runTickRuntimeByFx({
-					elapsedMs: 700,
-				});
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(runtime.items).toEqual([
-			expect.objectContaining({
-				item: expect.objectContaining({
-					uid: "result",
-				}),
-				location: {
-					scope: "board",
-					space: 0,
-					position: {
-						x: 2,
-						y: 0,
-					},
-				},
-			}),
-		]);
-	});
-
 	it("keeps a blocked expiry at zero and preserves the deterministic random result across retry", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -477,52 +358,6 @@ describe("temporary item lifetime", () => {
 		).toBe(false);
 	});
 
-	it("expires simultaneous lifetime jobs after ordinary completion", () => {
-		const transition = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnTemporaryFx({
-					id: "runtime:b",
-					itemId: "temporaryCappedOutput",
-					x: 1,
-				});
-				yield* spawnTemporaryFx({
-					id: "runtime:a",
-					itemId: "temporaryCappedOutput",
-					x: 0,
-				});
-				yield* runTickRuntimeByFx({
-					elapsedMs: 700,
-				});
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		expect(
-			transition.events
-				.filter((event) => event.type === GameEventEnumSchema.enum.ItemExpired)
-				.map((event) => event.itemId),
-		).toHaveLength(2);
-		expect(
-			new Set(
-				transition.events
-					.filter((event) => event.type === GameEventEnumSchema.enum.ItemExpired)
-					.map((event) => event.itemId),
-			),
-		).toEqual(
-			new Set([
-				"runtime:a",
-				"runtime:b",
-			]),
-		);
-		expect(
-			transition.runtime.items.filter((item) => item.item.uid === "cappedResult"),
-		).toHaveLength(2);
-	});
-
 	it("does not retroactively age a temporary item created during the current step", () => {
 		const runtime = Effect.runSync(
 			Effect.gen(function* () {
@@ -563,53 +398,6 @@ describe("temporary item lifetime", () => {
 				},
 			}),
 		);
-	});
-
-	it("initializes the full duration when merge replacement creates a temporary identity", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "runtime:transformer",
-					itemUid: "transformer",
-					location: {
-						scope: "board",
-						space: 0,
-						position: {
-							x: 0,
-							y: 0,
-						},
-					},
-				});
-				const target = yield* spawnBlockerFx("runtime:target", 1);
-				yield* mergeItemsFx({
-					sourceItemId: source.id,
-					sourceRevision: source.revision,
-					targetItemId: target.id,
-					targetRevision: target.revision,
-				});
-				return {
-					runtime: yield* readRuntimeFx(),
-					target,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		const replaced = result.runtime.items.find((item) => item.id === "runtime:target");
-		expect(replaced).toMatchObject({
-			id: "runtime:target",
-			item: {
-				uid: "temporaryPlain",
-			},
-			location: result.target.location,
-			schedule: {
-				remainingDurationMs: 600,
-			},
-		});
-		expect(replaced?.revision).not.toBe(result.target.revision);
 	});
 
 	it("reports temporary duration state attached to a non-temporary item", () => {

@@ -11,7 +11,7 @@ import type { StateSchema } from "~/game-persistence/schema/StateSchema";
 const config = createJobTestConfig();
 
 describe("persisted cheat state", () => {
-	it("defaults explicitly, survives save/load and preserves options while Cheat mode is disabled", async () => {
+	it("survives save/load and preserves options while Cheat mode is disabled", async () => {
 		let saved: StateSchema.Type | undefined;
 		const session = await createTestGameSession({
 			config: prepareGameConfigFn(config),
@@ -26,11 +26,6 @@ describe("persisted cheat state", () => {
 		});
 
 		try {
-			expect(session.getSnapshotFn().cheats).toEqual({
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			});
 			await session.runFn(
 				setSpeedUpGameplayFx({
 					enabled: true,

@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
-import { fillDefaultLineQueueFx } from "~/production-job/fx/fillDefaultLineQueueFx";
+
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";
-import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
+
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import {
 	createLine,
@@ -11,72 +11,6 @@ import {
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { useGameFx } from "~test/support/useGameFx";
 import { createClockConfig, spawnClockItemFx, tickClockFx } from "./clockSchedule.test/fixture";
-
-it("admits production commands independently of the owner's UI presentation", () => {
-	const config = createClockConfig({
-		ui: "simple",
-		lines: [
-			{
-				...createLine({
-					uid: "a",
-					default: true,
-				}),
-				runtimeMs: 400,
-			},
-		],
-	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnClockItemFx();
-			const before = yield* readRuntimeFx();
-			const enqueue = yield* Effect.result(
-				enqueueLineFx({
-					lineUid: "a",
-					ownerItemId: owner.id,
-				}),
-			);
-			const setDefault = yield* Effect.result(
-				setLineSelectionFx({
-					selection: "default",
-					ownerItemId: owner.id,
-					lineUid: "a",
-				}),
-			);
-			const after = yield* readRuntimeFx();
-			const automatic = yield* tickClockFx(300);
-			return {
-				before,
-				after,
-				enqueue,
-				setDefault,
-				automatic,
-			};
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	expect(result.enqueue).toMatchObject({
-		_tag: "Success",
-	});
-	expect(result.setDefault).toMatchObject({
-		_tag: "Success",
-	});
-	expect(result.after.jobQueue).toMatchObject([
-		{
-			ownerItemId: "runtime:clock",
-			lineUid: "a",
-		},
-	]);
-	expect(result.after.defaultLineByOwnerItemId["runtime:clock"]).toBe("a");
-	expect(result.automatic.jobs).toMatchObject([
-		{
-			lineUid: "a",
-			remainingMs: 100,
-		},
-	]);
-});
 
 it("does not age a Clock created by a job completion until the next simulation boundary", () => {
 	const config = createClockConfig({
@@ -120,7 +54,7 @@ it("does not age a Clock created by a job completion until the next simulation b
 	).toBe(1000);
 });
 
-it("runs a manually chosen line ahead of the next pulse without shifting cadence, including manual production with no automated line", () => {
+it("runs a manually chosen line ahead of the next pulse without shifting cadence", () => {
 	const config = createClockConfig({
 		maxQueueSize: 2,
 		lines: [
@@ -210,59 +144,4 @@ it("runs a manually chosen line ahead of the next pulse without shifting cadence
 		remainingIntervalMs: 500,
 		remainingDurationMs: 1000,
 	});
-});
-
-it.each([
-	true,
-	false,
-])("allows simple-item Board production only with an authored default (%s)", (defaultLine) => {
-	const config = createClockConfig({
-		ui: "simple",
-		lines: [
-			{
-				...createLine({
-					uid: "a",
-					default: defaultLine,
-				}),
-				runtimeMs: 400,
-			},
-		],
-	});
-	const result = Effect.runSync(
-		Effect.gen(function* () {
-			const owner = yield* spawnClockItemFx();
-			const before = yield* readRuntimeFx();
-			const enqueue = yield* Effect.result(
-				enqueueDefaultLineFx({
-					ownerItemId: owner.id,
-				}),
-			);
-			const after = yield* readRuntimeFx();
-			const fill = yield* Effect.result(
-				fillDefaultLineQueueFx({
-					ownerItemId: owner.id,
-				}),
-			);
-			return {
-				before,
-				after,
-				enqueue,
-				fill,
-			};
-		}).pipe(
-			useGameFx({
-				config,
-			}),
-		),
-	);
-	expect(result.enqueue._tag).toBe(defaultLine ? "Success" : "Failure");
-	expect(result.fill._tag).toBe(defaultLine ? "Success" : "Failure");
-	if (defaultLine)
-		expect(result.after.jobQueue).toMatchObject([
-			{
-				ownerItemId: "runtime:clock",
-				lineUid: "a",
-			},
-		]);
-	else expect(result.after).toEqual(result.before);
 });

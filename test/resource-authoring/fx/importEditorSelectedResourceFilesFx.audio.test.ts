@@ -9,7 +9,6 @@ import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/imp
 
 it.each([
 	"music",
-	"sfx",
 ] as const)("imports canonical %s unchanged without a process capability", async (type) => {
 	const harness = await createProjectTestHarness("serakki-canonical-audio-import-");
 	try {

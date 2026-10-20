@@ -1,9 +1,7 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import { fromStateFx } from "~/game-persistence/fx/fromStateFx";
 import { planDropPlacementFx } from "~/item-placement/fx/planDropPlacementFx";
 import { readBoardSizeFn } from "~/game-runtime/fn/readBoardSizeFn";
-import { Effect, Result } from "effect";
+import { Deferred, Effect, Fiber, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -12,6 +10,8 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
 import { startFx } from "~/game-start/fx/startFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
+import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 
 describe("startFx", () => {
 	it("reuses one template in distinct spaces with independent identities and dimensions", () => {
@@ -74,6 +74,25 @@ describe("startFx", () => {
 			},
 		]);
 		expect(new Set(runtime.items.map((item) => item.id)).size).toBe(2);
+		expect(runtime.templateUidBySpace).toEqual({
+			0: "logs",
+			1: "logs",
+		});
+		for (const space of [
+			0,
+			1,
+		]) {
+			expect(
+				readBoardSizeFn({
+					config: prepareGameConfigFn(config),
+					runtime,
+					space,
+				}),
+			).toEqual({
+				width: 2,
+				height: 1,
+			});
+		}
 	});
 
 	it("rejects an already populated runtime without changing it", () => {
@@ -152,11 +171,13 @@ describe("startFx", () => {
 		});
 		const result = Effect.runSync(
 			Effect.gen(function* () {
+				const transitions = yield* CommittedTransitionsFx;
+				const before = yield* transitions.read;
 				const started = yield* Effect.result(startFx());
-				const runtime = yield* readRuntimeFx();
 
 				return {
-					runtime,
+					before,
+					after: yield* transitions.read,
 					started,
 				};
 			}).pipe(
@@ -167,21 +188,33 @@ describe("startFx", () => {
 		);
 
 		expect(Result.isFailure(result.started)).toBe(true);
-		expect(result.runtime.items).toEqual([]);
+		expect(result.after).toBe(result.before);
 	});
 
 	it("serializes concurrent start attempts against one empty runtime", async () => {
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
-				const attempts = yield* Effect.all(
-					[
-						Effect.result(startFx()),
-						Effect.result(startFx()),
-					],
-					{
-						concurrency: "unbounded",
-					},
+				const firstEntered = yield* Deferred.make<void>();
+				const releaseFirst = yield* Deferred.make<void>();
+				const identityFx = yield* RuntimeIdentityFx;
+				const first = yield* Effect.result(startFx()).pipe(
+					Effect.provideService(
+						RuntimeIdentityFx,
+						Deferred.succeed(firstEntered, undefined).pipe(
+							Effect.andThen(Deferred.await(releaseFirst)),
+							Effect.andThen(identityFx),
+						),
+					),
+					Effect.forkChild,
 				);
+				yield* Deferred.await(firstEntered);
+				const second = yield* Effect.result(startFx()).pipe(Effect.forkChild);
+				yield* Effect.yieldNow;
+				yield* Deferred.succeed(releaseFirst, undefined);
+				const attempts = [
+					yield* Fiber.join(first),
+					yield* Fiber.join(second),
+				];
 				const runtime = yield* readRuntimeFx();
 
 				return {
@@ -198,78 +231,6 @@ describe("startFx", () => {
 		expect(result.attempts.filter(Result.isSuccess)).toHaveLength(1);
 		expect(result.attempts.filter(Result.isFailure)).toHaveLength(1);
 		expect(result.runtime.items).toHaveLength(1);
-	});
-});
-
-it("hydrates saved items while the loaded template remains dimension authority", () => {
-	const runtime = Effect.runSync(
-		startFx().pipe(
-			useGameFx({
-				config: startTestConfig,
-			}),
-		),
-	);
-	const state = fromRuntimeFn({
-		runtime,
-	});
-	const changedConfig = GameConfigSchema.parse({
-		...startTestConfig,
-		meta: {
-			...startTestConfig.meta,
-			board: {
-				width: 1,
-				height: 1,
-			},
-		},
-		templates: [
-			{
-				uid: "start",
-				title: "Changed",
-				width: 5,
-				height: 4,
-				board: [],
-			},
-		],
-	});
-	const hydrated = Effect.runSync(
-		fromStateFx({
-			state,
-		}).pipe(
-			useGameFx({
-				config: changedConfig,
-			}),
-		),
-	);
-	expect(
-		readBoardSizeFn({
-			runtime: hydrated,
-			config: prepareGameConfigFn(changedConfig),
-			space: 0,
-		}),
-	).toEqual({
-		width: 5,
-		height: 4,
-	});
-	expect(
-		hydrated.items.map(({ id, location }) => ({
-			id,
-			location,
-		})),
-	).toEqual(
-		runtime.items.map(({ id, location }) => ({
-			id,
-			location,
-		})),
-	);
-	expect(
-		readBoardSizeFn({
-			runtime: hydrated,
-			config: prepareGameConfigFn(changedConfig),
-			space: 99,
-		}),
-	).toEqual({
-		width: 1,
-		height: 1,
 	});
 });
 

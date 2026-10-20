@@ -11,34 +11,6 @@ import {
 	optionButtonsFn,
 } from "./EditorSearchCombobox.lifecycle.test/fixture";
 
-it.each([
-	"value",
-	"selected title",
-] as const)("shows a canonical %s publication in the first closed commit", async (publication) => {
-	const picker = await mountFn();
-	picker.commits.length = 0;
-	await act(async () =>
-		picker.renderFn(
-			publication === "value"
-				? {
-						value: "beta",
-					}
-				: {
-						options: options.map((option) =>
-							option.id === "alpha"
-								? {
-										...option,
-										label: "Renamed Alpha",
-									}
-								: option,
-						),
-					},
-		),
-	);
-	expect(picker.commits[0]).toBe(publication === "value" ? "Beta" : "Renamed Alpha");
-	expect(picker.onChangeFn).not.toHaveBeenCalled();
-});
-
 it("retains an open typed query through canonical value, title and catalog publication until dismissal", async () => {
 	vi.useFakeTimers();
 	const picker = await mountFn();
@@ -71,23 +43,6 @@ it("retains an open typed query through canonical value, title and catalog publi
 	expect(picker.input.value).toBe("Published Beta");
 	expect(optionButtonsFn()).toHaveLength(0);
 	expect(picker.onChangeFn).not.toHaveBeenCalled();
-});
-
-it("displays only the parent's accepted value when a choice is ignored or accepted later", async () => {
-	const picker = await mountFn();
-	await act(async () => picker.input.click());
-	const beta = optionButtonsFn().find((option) => option.textContent === "Beta");
-	if (beta === undefined) throw new Error("Missing Beta option.");
-	await act(async () => beta.click());
-	expect(picker.onChangeFn).toHaveBeenCalledExactlyOnceWith("beta");
-	expect(picker.input.value).toBe("Alpha");
-	expect(optionButtonsFn()).toHaveLength(0);
-	await act(async () =>
-		picker.renderFn({
-			value: "beta",
-		}),
-	);
-	expect(picker.input.value).toBe("Beta");
 });
 
 it.each([

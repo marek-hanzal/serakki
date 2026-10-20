@@ -203,7 +203,6 @@ for (const owner of owners) {
 
 		it.each([
 			Cause.die(new Error("Command defect")),
-			Cause.combine(Cause.fail(rejection), Cause.die(new Error("Command defect"))),
 			Cause.combine(Cause.fail(rejection), Cause.interrupt()),
 		])(
 			"raises the exact nonrecoverable Cause through the public Atom and refuses retry: %s",

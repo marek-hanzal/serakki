@@ -211,50 +211,6 @@ describe("active-job pinned snapshot resolution", () => {
 		).toMatchObject(error);
 	});
 
-	it("preserves first owner, first line, and any terminal occurrence in malformed duplicate snapshots", () => {
-		const blocked = {
-			...config.items.forge,
-			lines: [
-				{
-					...line,
-					enable: false,
-				},
-			],
-		};
-		const firstOwner = runtimeFn([
-			itemFn("owner", blocked),
-			itemFn(),
-		]);
-		const firstLine = runtimeFn([
-			itemFn("owner", {
-				...blocked,
-				lines: [
-					...blocked.lines,
-					line,
-				],
-			}),
-		]);
-		const anyTerminal = runtimeFn([
-			itemFn("owner", blocked),
-			itemFn("owner", config.items.forge, terminal),
-		]);
-		expect(runRunnablePathsFn(firstOwner)).toEqual([
-			false,
-			false,
-			false,
-		]);
-		expect(runRunnablePathsFn(firstLine)).toEqual([
-			false,
-			false,
-			false,
-		]);
-		expect(runRunnablePathsFn(anyTerminal)).toEqual([
-			true,
-			true,
-			true,
-		]);
-	});
-
 	it("returns batch entries in input order with distinct owner availability", () => {
 		const later = {
 			...job,

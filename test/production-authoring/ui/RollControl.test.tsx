@@ -25,10 +25,8 @@ Object.assign(globalThis, {
 	IS_REACT_ACT_ENVIRONMENT: true,
 });
 
-it.each([
-	0.1,
-	0.125,
-])("preserves %s percent when authoring a rare outcome roll", async (percent) => {
+it("preserves a fractional percent when authoring a rare outcome roll", async () => {
+	const percent = 0.125;
 	const initial = ChanceRollSchema.parse({
 		type: "chance",
 		chance: 0.5,

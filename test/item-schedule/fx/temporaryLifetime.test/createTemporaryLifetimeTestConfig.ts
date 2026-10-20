@@ -48,34 +48,7 @@ const guaranteedOutput = ({
 	},
 ];
 
-const emptyChanceOutput = (itemId: string) => [
-	{
-		rules: [],
-		roll: [
-			{
-				type: "chance" as const,
-				chance: 0,
-				outcome: [
-					{
-						type: "item" as const,
-						itemUid: itemId,
-						quantity: {
-							min: 1,
-							max: 1,
-						},
-						placement: "drop" as const,
-						rules: [],
-					},
-				],
-			},
-		],
-	},
-];
-
-const expiryLineFn = (
-	uid: string,
-	outcome: ReturnType<typeof guaranteedOutput> | ReturnType<typeof emptyChanceOutput>,
-) => ({
+const expiryLineFn = (uid: string, outcome: ReturnType<typeof guaranteedOutput>) => ({
 	uid,
 	title: "Expiry",
 	description: "Expiry",
@@ -106,26 +79,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 			spaces: [],
 		},
 		items: {
-			transformer: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem({
-					id: "transformer",
-				}),
-
-				merge: [
-					{
-						target: {
-							type: "item",
-							itemUid: "blocker",
-						},
-						action: "consume",
-						effect: "replace",
-						result: "temporaryPlain",
-					},
-				],
-			},
 			blocker: {
 				maxQueueSize: 1,
 				lines: [],
@@ -140,14 +93,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 
 				...baseItem({
 					id: "result",
-				}),
-			},
-			cappedResult: {
-				maxQueueSize: 1,
-				lines: [],
-
-				...baseItem({
-					id: "cappedResult",
 				}),
 			},
 			temporaryPlain: {
@@ -183,21 +128,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 					durationMs: 600,
 				},
 			},
-			temporaryEmptyOutput: {
-				...baseItem({
-					id: "temporaryEmptyOutput",
-				}),
-
-				lines: [
-					expiryLineFn("expiry:temporaryEmptyOutput", emptyChanceOutput("result")),
-				],
-				maxQueueSize: 1,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 600,
-				},
-			},
 			temporaryRandomOutput: {
 				...baseItem({
 					id: "temporaryRandomOutput",
@@ -213,26 +143,6 @@ export const createTemporaryLifetimeTestConfig = () =>
 								min: 2,
 								max: 3,
 							},
-						}),
-					),
-				],
-				maxQueueSize: 1,
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 600,
-				},
-			},
-			temporaryCappedOutput: {
-				...baseItem({
-					id: "temporaryCappedOutput",
-				}),
-
-				lines: [
-					expiryLineFn(
-						"expiry:temporaryCappedOutput",
-						guaranteedOutput({
-							itemId: "cappedResult",
 						}),
 					),
 				],

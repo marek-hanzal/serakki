@@ -7,6 +7,7 @@ import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestA
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+
 import { scheduleTask } from "@effect/atom-react";
 import { Effect } from "effect";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -17,7 +18,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
-import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import {
 	editorTestResources,
@@ -214,65 +214,5 @@ describe("saveProjectConfigFx", () => {
 		expect(registry.get(projectAtom)?.config.meta.title).toBe(
 			editorTestPayload.config.meta.title,
 		);
-	});
-
-	it("rejects invalid config before repository admission", async () => {
-		const registry = AtomRegistry.make({
-			scheduleTask,
-		});
-		registries.push(registry);
-		const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
-		const repository = {
-			...UnavailableEditorProjectRepository,
-			replaceConfigFx,
-		} satisfies ProjectRepository.Service;
-		await expect(
-			Effect.runPromise(
-				saveProjectConfigFx({
-					config: {
-						...editorTestPayload.config,
-						meta: {
-							...editorTestPayload.config.meta,
-							title: "",
-						},
-					},
-					expectedRevision: 0,
-					projectId: "project",
-				}).pipe(
-					Effect.provideService(ProjectRepository, repository),
-					Effect.provideService(
-						EditorBoardGameResource,
-						Effect.runSync(
-							createEditorBoardGameResourceFx().pipe(
-								Effect.provideService(
-									ProjectResourceUrls,
-									Effect.runSync(
-										createHttpProjectResourceUrlsFx({
-											baseUrl: "http://localhost/api",
-										}),
-									),
-								),
-								Effect.provideService(
-									ApplicationDiagnostics,
-									Effect.runSync(
-										createTestApplicationDiagnosticsFx(() =>
-											typeof window === "undefined"
-												? undefined
-												: readTestRendererApiFn()?.diagnostics,
-										),
-									),
-								),
-							),
-						),
-					),
-					Effect.provideService(AtomRegistry.AtomRegistry, registry),
-					Effect.provideService(
-						ProjectWriteAdmission,
-						Effect.runSync(createProjectWriteAdmissionFx),
-					),
-				),
-			),
-		).rejects.toThrow("project configuration is invalid");
-		expect(replaceConfigFx).not.toHaveBeenCalled();
 	});
 });

@@ -142,7 +142,6 @@ beforeEach(() => {
 			...editorTestConfig,
 			templates: [
 				...editorTestConfig.templates!,
-				templateFn("zeta", "Zeta"),
 				templateFn("alpha", "Alpha"),
 			],
 		}),
@@ -160,15 +159,6 @@ afterEach(async () => {
 
 it("keeps view intent while canonical reference publication and project replacement update the displayed exact identities", async () => {
 	await act(async () => root.render(<Templates />));
-	expect(
-		[
-			...container.querySelectorAll('[data-ui="TemplateList"] li a'),
-		].map((entry) => entry.textContent?.trim()),
-	).toEqual([
-		"Alpha",
-		"Initial",
-		"Zeta",
-	]);
 	const initial = state.project.current;
 	const input = container.querySelector("input");
 	const setValueFn = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;

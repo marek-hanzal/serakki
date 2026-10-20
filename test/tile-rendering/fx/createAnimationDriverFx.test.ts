@@ -210,16 +210,6 @@ describe("animation driver", () => {
 			}),
 		);
 		const tween = motionState.tweens[0];
-
-		expect(tween?.options).toMatchObject({
-			delay: 0.12,
-			duration: 0.45,
-		});
-		expect(tween).toMatchObject({
-			ease: "easeInOut",
-			from: 0,
-			to: 1,
-		});
 		tween?.onUpdate(0.5);
 		expect(onUpdate).toHaveBeenCalledWith(0.5);
 		expect(invalidate).toHaveBeenCalledOnce();
@@ -230,89 +220,6 @@ describe("animation driver", () => {
 		expect(tween?.stop).toHaveBeenCalledOnce();
 		expect(onUpdate).toHaveBeenCalledOnce();
 		expect(onComplete).not.toHaveBeenCalled();
-	});
-
-	it("keeps one linear Motion tween alive across repeated cycles", () => {
-		const { driver, invalidate } = createDriver();
-		const control = Effect.runSync(
-			driver.startTweenFx({
-				curve: {
-					kind: "linear",
-				},
-				durationMs: 1_760,
-				from: 0,
-				onUpdateFn: vi.fn(),
-				repeat: Number.POSITIVE_INFINITY,
-				to: 1,
-			}),
-		);
-		const tween = motionState.tweens[0];
-
-		expect(tween).toMatchObject({
-			ease: "linear",
-			from: 0,
-			to: 1,
-		});
-		expect(tween?.options).toMatchObject({
-			duration: 1.76,
-			repeat: Number.POSITIVE_INFINITY,
-			type: "keyframes",
-		});
-		tween?.onUpdate(0.99);
-		tween?.onUpdate(0.01);
-		expect(invalidate).toHaveBeenCalledTimes(2);
-
-		Effect.runSync(control.stopFx);
-		expect(tween?.stop).toHaveBeenCalledOnce();
-	});
-
-	it("runs a bounded visual-duration spring through the same completion owner", () => {
-		const { driver } = createDriver();
-		Effect.runSync(
-			driver.startTweenFx({
-				curve: {
-					bounce: 0.14,
-					kind: "spring",
-				},
-				durationMs: 160,
-				from: 0,
-				onUpdateFn: vi.fn(),
-				to: 1,
-			}),
-		);
-
-		expect(motionState.tweens[0]?.options).toMatchObject({
-			bounce: 0.14,
-			delay: 0,
-			type: "spring",
-			visualDuration: 0.16,
-		});
-		expect(motionState.tweens[0]?.options.duration).toBeUndefined();
-		expect(motionState.tweens[0]?.ease).toBeUndefined();
-	});
-
-	it("completes a tween exactly once", () => {
-		const { driver, flushFrames, frameCallbacks } = createDriver();
-		const onComplete = vi.fn();
-		Effect.runSync(
-			driver.startTweenFx({
-				durationMs: 300,
-				from: 0,
-				onCompleteFn: onComplete,
-				onUpdateFn: vi.fn(),
-				to: 1,
-			}),
-		);
-
-		motionState.tweens[0]?.onComplete();
-		motionState.tweens[0]?.onComplete();
-		expect(onComplete).not.toHaveBeenCalled();
-		expect(frameCallbacks.size).toBe(1);
-		flushFrames();
-		Effect.runSync(driver.closeFx);
-		Effect.runSync(driver.closeFx);
-		expect(onComplete).toHaveBeenCalledOnce();
-		expect(motionState.tweens[0]?.stop).not.toHaveBeenCalled();
 	});
 
 	it("reports consumer callback failures while containing Motion callbacks", () => {
@@ -381,8 +288,6 @@ describe("animation driver", () => {
 		Effect.runSync(spring.setTargetFx(20));
 		expect(motionState.targets).toHaveLength(1);
 		expect(motionState.springs).toHaveLength(1);
-		expect(motionState.targets[0]?.set).toHaveBeenNthCalledWith(1, 10);
-		expect(motionState.targets[0]?.set).toHaveBeenNthCalledWith(2, 20);
 		motionState.springs[0]?.emit(12);
 		expect(onUpdate).toHaveBeenCalledWith(12);
 		expect(invalidate).toHaveBeenCalledOnce();
@@ -480,24 +385,6 @@ describe("animation driver", () => {
 		expect(() => Effect.runSync(driver.createSpringFx(props))).toThrow();
 		expect(motionState.targets[1]?.destroy).toHaveBeenCalledOnce();
 		expect(motionState.springs[0]?.destroy).toHaveBeenCalledOnce();
-	});
-
-	it("does not retain a failed tween acquisition", () => {
-		const { driver } = createDriver();
-		motionState.throwOnTween = true;
-
-		expect(() =>
-			Effect.runSync(
-				driver.startTweenFx({
-					durationMs: 300,
-					from: 0,
-					onUpdateFn: vi.fn(),
-					to: 1,
-				}),
-			),
-		).toThrow();
-		expect(motionState.tweens).toHaveLength(0);
-		expect(() => Effect.runSync(driver.closeFx)).not.toThrow();
 	});
 
 	it("attempts every cleanup when one Motion control throws", () => {

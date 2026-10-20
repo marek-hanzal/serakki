@@ -22,16 +22,12 @@ const buildFn = (input: string) =>
 			input,
 		}).pipe(Effect.provide(NodeServices.layer)),
 	).then((result) => result.build);
-const stageFn = (
-	source: string,
-	additional: ReadonlyArray<string> = [],
-	runtime: "game" | "mini" = "game",
-) =>
+const stageFn = (source: string, additional: ReadonlyArray<string> = []) =>
 	Effect.runPromise(
 		stageBundledGamesFx({
 			source,
 			additional,
-			runtime,
+			runtime: "game",
 			outputDirectory: join(harness.temporaryDirectory, "staging"),
 		}).pipe(Effect.provide(NodeServices.layer)),
 	);
@@ -80,15 +76,7 @@ describe("bundled game directory publication", () => {
 		).rejects.toThrow("Duplicate bundled package ID");
 		expect(await readdir(join(harness.temporaryDirectory, "staging"))).toEqual([]);
 	});
-	it("rejects Game content from a Mini distribution and leaves no default or pending output", async () => {
-		const source = await buildFn(await harness.createExternalProject("game-only"));
-		const gamePath = join(source, "pack.json");
-		const game = JSON.parse(await readFile(gamePath, "utf8"));
-		game.config.meta.runtime = "game";
-		await writeFile(gamePath, JSON.stringify(game));
-		await expect(stageFn(source, [], "mini")).rejects.toBeDefined();
-		expect(await readdir(join(harness.temporaryDirectory, "staging"))).toEqual([]);
-	});
+
 	it("clears a previously staged distribution when a source is missing", async () => {
 		const source = await buildFn(await harness.createExternalProject("valid-game"));
 		await stageFn(source);

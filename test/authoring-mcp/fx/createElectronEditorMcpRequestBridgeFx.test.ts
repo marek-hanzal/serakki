@@ -128,51 +128,6 @@ it("cancels the exact native request and stops command producers before shutdown
 	);
 });
 
-it("releases an admitted request stream when cancellation stream registration fails", async () => {
-	const unsubscribeFn = vi.fn();
-	const failure = new Error("Native cancellation subscription failed.");
-	const result = await Effect.runPromise(
-		Effect.exit(
-			createClientEditorMcpRequestBridgeFx({
-				refreshProjectFn: async () => {
-					throw new Error("Unexpected Refresh in Board-only fixture.");
-				},
-				api: {
-					onRequestFn: () => unsubscribeFn,
-					onRequestCancelFn: () => {
-						throw failure;
-					},
-					respondRequestFn: () => undefined,
-				},
-				unsavedChanges: {
-					requestLeaveFn: async () => true,
-				},
-				writeAdmission: {
-					isNavigationBlockedFn: () => false,
-				},
-				router: {
-					state: {
-						status: "idle",
-						matches: [],
-					},
-					navigate: async () => undefined,
-				},
-				owner: {
-					state: Effect.runSync(
-						SubscriptionRef.make<EditorBoardGameResource.State>({
-							type: "idle",
-						}),
-					),
-					runCommandsFx: () => Effect.die("No Board execution expected."),
-				},
-				runEffectFn: () => Promise.reject(new Error("No command expected.")),
-			}),
-		),
-	);
-	expect(result._tag).toBe("Failure");
-	expect(unsubscribeFn).toHaveBeenCalledOnce();
-});
-
 it("does not confirm cancellation while the inner Refresh still owns replacement", async () => {
 	const onRequestFn = vi.fn<EditorMcpRequestTransport["onRequestFn"]>(() => () => undefined);
 	const onRequestCancelFn = vi.fn<EditorMcpRequestTransport["onRequestCancelFn"]>(

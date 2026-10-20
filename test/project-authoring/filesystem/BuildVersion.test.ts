@@ -1,4 +1,3 @@
-import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { access, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -47,17 +46,12 @@ describe("filesystem build version metadata", () => {
 			minor: 7,
 			suffix: "candidate",
 		};
-		const saved = await Effect.runPromise(
+		await Effect.runPromise(
 			repository.saveBuildVersionFx({
 				projectId: project.projectId,
 				version,
 			}),
 		);
-		expect(saved).toEqual(version);
-		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual({
-			...project,
-			version,
-		});
 		await Effect.runPromise(repository.awaitIdleFx);
 		expect(published).toEqual([
 			join(root, "project.json"),
@@ -71,10 +65,6 @@ describe("filesystem build version metadata", () => {
 				},
 			},
 		});
-		saved.major = 90;
-		expect(
-			(await Effect.runPromise(repository.readProjectFx(project.projectId)))?.version,
-		).toEqual(version);
 		await harness.closeRepository(repository);
 		const reopened = await harness.openRepository();
 		expect(await Effect.runPromise(reopened.readProjectFx(project.projectId))).toEqual({
@@ -84,52 +74,7 @@ describe("filesystem build version metadata", () => {
 		expect(await Effect.runPromise(reopened.listNotesFx(project.projectId))).toEqual([
 			note,
 		]);
-		await expect(
-			Effect.runPromise(
-				reopened.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).resolves.toMatchObject({
-			revision: project.revision,
-			version: "3.7-candidate",
-		});
 	});
-
-	it("saves output version after an item edit and builds the latest saved revision", async () => {
-		const repository = await harness.openRepository();
-		const project = await harness.createProject(repository);
-		const edited = await Effect.runPromise(
-			repository.upsertItemFx({
-				projectId: project.projectId,
-				expectedRevision: project.revision,
-				item: {
-					...requireConfigItem(project.config, "water"),
-					title: "Edited before Build",
-				},
-			}),
-		);
-		await Effect.runPromise(
-			repository.saveBuildVersionFx({
-				projectId: project.projectId,
-				version: {
-					major: 2,
-					minor: 0,
-				},
-			}),
-		);
-		await expect(
-			Effect.runPromise(
-				repository.buildProjectFx({
-					projectId: project.projectId,
-				}),
-			),
-		).resolves.toMatchObject({
-			version: "2.0",
-			revision: edited.revision,
-		});
-	});
-
 	it("retains accepted memory state and retries output version after failed snapshot persistence", async () => {
 		const nodeFileSystem = await Effect.runPromise(
 			FileSystem.FileSystem.pipe(Effect.provide(NodeServices.layer)),

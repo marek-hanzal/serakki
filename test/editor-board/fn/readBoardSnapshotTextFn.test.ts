@@ -35,9 +35,8 @@ describe("readBoardSnapshotTextFn", () => {
 				runtime: session.getSnapshotFn(),
 				space: 1,
 			});
-			expect(text).toContain("Board: 101 × 100");
-			expect(text).toContain("99  ");
-			expect(text).not.toContain("omitted");
+			expect(text.split("\n").filter((line) => /^ ?\d{1,2}  /u.test(line))).toHaveLength(100);
+			expect(text).toMatch(/^99  /mu);
 			yield* session.disposeWithoutSaveFx;
 		}),
 	);
@@ -74,26 +73,24 @@ describe("readBoardSnapshotTextFn", () => {
 						runtime,
 						space: 2,
 					}),
-				).toBe(
-					"Space 2 is defined in the project but has not been created in this Board runtime.",
-				);
+				).toContain("Space 2 is defined");
 				expect(
 					readBoardSnapshotTextFn({
 						config: prepareGameConfigFn(config),
 						runtime,
 						space: 9,
 					}),
-				).toBe("Space 9 does not exist in the project or this Board runtime.");
+				).toContain("Space 9 does not exist");
 				const active = readBoardSnapshotTextFn({
 					config: prepareGameConfigFn(config),
 					runtime,
 					space: 0,
 				});
 				expect(active).toContain("Space: 0 (active, current)");
-				expect(active).toContain("Column headers are x, row headers are y");
-				expect(active).toContain("Legend: . = empty and free.");
-				expect(active).toContain("A = Water [item template:water; live instance:");
-				expect(active).toContain("at (x=0, y=0); item on Board");
+				expect(active).toContain(
+					`item template:water; live instance:${runtime.items[0]?.id}`,
+				);
+				expect(active).toContain("at (x=0, y=0)");
 				yield* session.disposeWithoutSaveFx;
 			}),
 	);

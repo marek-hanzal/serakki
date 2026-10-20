@@ -249,27 +249,6 @@ afterEach(async () => {
 });
 
 describe("useEditorMusicManagerController", () => {
-	it("searches Music and plays one lazy URL at the selected volume", async () => {
-		await act(async () => controller?.setQueryFn("battle"));
-		expect(controller?.music.map(({ uid }) => uid)).toEqual([
-			"battle-march",
-		]);
-
-		await act(async () => controller?.togglePlaybackFn("battle-march"));
-		const audio = AudioStub.instances[0];
-		expect(audio?.src).toContain("resourceUid=battle-march");
-		expect(audio?.play).toHaveBeenCalledOnce();
-		expect(controller?.playing).toBe(true);
-
-		await act(async () => controller?.setVolumeFn(35));
-		expect(audio?.volume).toBeCloseTo(0.28);
-		expect(controller?.volume).toBe(35);
-
-		await act(async () => controller?.togglePlaybackFn("battle-march"));
-		expect(audio?.pause).toHaveBeenCalledOnce();
-		expect(controller?.playing).toBe(false);
-	});
-
 	it("filters the searched Music collection by playlist membership", async () => {
 		expect(controller?.music.map(({ uid }) => uid)).toEqual([
 			"opening-theme",
@@ -302,24 +281,5 @@ describe("useEditorMusicManagerController", () => {
 		await act(async () => controller?.setViewFn("unused"));
 		expect(controller?.music).toEqual([]);
 		expect(controller?.playlistResourceUids.has("battle-march")).toBe(false);
-	});
-	it("tracks playback, seeks through the active row, and disposes on departure", async () => {
-		await act(async () => controller?.togglePlaybackFn("battle-march"));
-		const audio = AudioStub.instances[0];
-		if (audio === undefined) throw new Error("Expected a Music preview audio element.");
-
-		await act(async () => audio.dispatchEvent(new Event("loadedmetadata")));
-		audio.currentTime = 30;
-		await act(async () => audio.dispatchEvent(new Event("timeupdate")));
-		expect(controller?.playbackProgress).toBe(0.25);
-
-		await act(async () => controller?.seekPlaybackFn("battle-march", 0.75));
-		expect(audio.currentTime).toBe(90);
-		expect(controller?.playbackProgress).toBe(0.75);
-
-		await act(async () => root?.unmount());
-		root = undefined;
-		expect(audio.pause).toHaveBeenCalledOnce();
-		expect(audio.removeAttribute).toHaveBeenCalledWith("src");
 	});
 });

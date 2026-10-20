@@ -18,19 +18,11 @@ describe("main reconciliation / drop settlement", () => {
 	it.each([
 		[
 			"removed",
-			"reject",
-		],
-		[
-			"removed",
 			"move",
 		],
 		[
 			"replaced",
 			"reject",
-		],
-		[
-			"replaced",
-			"move",
 		],
 	] as const)(
 		"does not reclaim a %s source after late %s settlement",

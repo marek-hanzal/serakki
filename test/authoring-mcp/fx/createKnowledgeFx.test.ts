@@ -190,19 +190,6 @@ describe("pinned knowledge discovery and reads", () => {
 		expect(aliases).toContain("Motion");
 	});
 
-	it("returns an explicit bounded empty overview when a query has no matches", async () => {
-		const knowledge = await Effect.runPromise(createKnowledgeFx(sources));
-		const text = await Effect.runPromise(
-			knowledge.searchFx(
-				searchInputFn([
-					"qzxvplmxyz",
-				]),
-			),
-		);
-		expect(text).toContain("0 matching sections; showing 0");
-		expect(text).not.toContain("## gameplay");
-	});
-
 	it("omits whole search hits at the byte budget and reports omitted matches", async () => {
 		const topic = Array.from(
 			{

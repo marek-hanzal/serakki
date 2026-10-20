@@ -42,21 +42,6 @@ it("toggles the current canonical Default before React renders it, even with a f
 		selection: "default",
 	});
 	expect(readFn().selected).toBe(true);
-	await act(async () =>
-		publishFn({
-			...runtime,
-			defaultLineByOwnerItemId: {
-				"owner:a": null,
-			},
-		}),
-	);
-	expect(readFn().selected).toBe(false);
-	await act(async () => readFn().toggleFn());
-	expect(state.selectFx).toHaveBeenLastCalledWith({
-		ownerItemId: "owner:a",
-		lineUid: "line:a",
-		selection: "default",
-	});
 });
 
 it("blocks missing and off-Board owners even while their previous controls are still rendered", async () => {
@@ -177,7 +162,6 @@ it("retains accepted selection through live/metadata/disabled changes and allows
 
 it("retires stored callbacks on line, owner, disabled and session changes and unmount", async () => {
 	const { game, createGameFn, readFn, renderFn, unmountFn } = await renderController();
-	const retired: Array<() => void> = [];
 	for (const props of [
 		{
 			...base,
@@ -196,21 +180,21 @@ it("retires stored callbacks on line, owner, disabled and session changes and un
 			...base,
 			ownerItemId: undefined,
 		},
-		base,
 	]) {
-		retired.push(readFn().toggleFn);
+		const retiredFn = readFn().toggleFn;
 		await renderFn(props);
+		await act(async () => retiredFn());
+		expect(state.selectFx).not.toHaveBeenCalled();
+		await renderFn(base);
 	}
-	retired.push(readFn().toggleFn);
+	const retiredFn = readFn().toggleFn;
 	const nextGame = createGameFn();
 	state.game = nextGame;
 	await renderFn();
 	game.getSnapshotFn.mockClear().mockImplementation(() => {
 		throw new Error("Disposed Game read");
 	});
-	await act(async () => {
-		for (const toggleFn of retired) toggleFn();
-	});
+	await act(async () => retiredFn());
 	expect(game.getSnapshotFn).not.toHaveBeenCalled();
 	expect(state.selectFx).not.toHaveBeenCalled();
 	await act(async () => readFn().toggleFn());

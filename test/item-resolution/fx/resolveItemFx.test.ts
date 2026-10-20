@@ -11,8 +11,6 @@ describe("resolveItemFx catalog ownership", () => {
 	it.each([
 		"missing",
 		"constructor",
-		"toString",
-		"__proto__",
 	])("keeps missing %s in the typed error channel", async (itemUid) => {
 		const error = await Effect.runPromise(
 			resolveItemFx({

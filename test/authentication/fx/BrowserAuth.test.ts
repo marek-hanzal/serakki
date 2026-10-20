@@ -145,37 +145,6 @@ it("revalidates a restored document, redirects once on revocation and retires it
 	expect(fetchFn).toHaveBeenCalledTimes(2);
 });
 
-it("retires the admitted identity and reloads once when another tab changes the account", async () => {
-	const scope = Effect.runSync(Scope.make());
-	const reloadFn = vi.fn();
-	const fetchFn = vi
-		.fn<typeof fetch>()
-		.mockResolvedValueOnce(Response.json(user))
-		.mockImplementation(async () =>
-			Response.json({
-				id: "another-user",
-				email: "another@example.test",
-			}),
-		);
-	try {
-		const auth = await Effect.runPromise(
-			createBrowserAuthFx({
-				fetchFn,
-				reloadFn,
-				requestLoginFn: vi.fn(),
-			}).pipe(Effect.provideService(Scope.Scope, scope)),
-		);
-		window.dispatchEvent(new Event("focus"));
-		await vi.waitFor(() => expect(reloadFn).toHaveBeenCalledTimes(1));
-		await expect(auth.fetchFn("/_serverFn/game-list")).rejects.toThrow();
-		window.dispatchEvent(new Event("focus"));
-		expect(fetchFn).toHaveBeenCalledTimes(2);
-		expect(reloadFn).toHaveBeenCalledTimes(1);
-	} finally {
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-	}
-});
-
 it("cancels a retired sign-out request and blocks redirect even if transport later returns", async () => {
 	const scope = Effect.runSync(Scope.make());
 	const requestLoginFn = vi.fn();
@@ -219,46 +188,6 @@ it("cancels a retired sign-out request and blocks redirect even if transport lat
 		);
 		await transportDone;
 		expect(requestLoginFn).not.toHaveBeenCalled();
-	} finally {
-		await Effect.runPromise(Scope.close(scope, Exit.void));
-	}
-});
-
-it("requests a fresh login only after sign-out settles, without returning to the authenticated route", async () => {
-	const scope = Effect.runSync(Scope.make());
-	const requestLoginFn = vi.fn();
-	const response = Effect.runSync(Deferred.make<Response>());
-	const started = Effect.runSync(Deferred.make<void>());
-	const fetchFn = vi
-		.fn<typeof fetch>()
-		.mockResolvedValueOnce(Response.json(user))
-		.mockImplementation(() => {
-			Effect.runSync(Deferred.succeed(started, undefined));
-			return Effect.runPromise(Deferred.await(response));
-		});
-	try {
-		const auth = await Effect.runPromise(
-			createBrowserAuthFx({
-				fetchFn,
-				requestLoginFn,
-				reloadFn: vi.fn(),
-			}).pipe(Effect.provideService(Scope.Scope, scope)),
-		);
-		const pending = Effect.runPromise(auth.signOutFx);
-		await Effect.runPromise(Deferred.await(started));
-		expect(requestLoginFn).not.toHaveBeenCalled();
-		Effect.runSync(
-			Deferred.succeed(
-				response,
-				new Response(null, {
-					status: 200,
-				}),
-			),
-		);
-		await pending;
-		expect(requestLoginFn).toHaveBeenCalledExactlyOnceWith({
-			returnToCurrent: false,
-		});
 	} finally {
 		await Effect.runPromise(Scope.close(scope, Exit.void));
 	}

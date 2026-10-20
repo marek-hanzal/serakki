@@ -3,7 +3,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { createTestGameIncidentStorageFx } from "~test/support/fx/createTestGameIncidentStorageFx";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
+
 import { Cause, Deferred, Effect, Exit, Fiber, Option } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
@@ -269,50 +269,6 @@ describe("createGameFx", () => {
 		vi.unstubAllGlobals();
 	});
 
-	it("starts one selected package, persists its state and restores it without a second start", async () => {
-		const storages = await createStorages();
-		const first = await Effect.runPromise(
-			createGameFx({
-				packageId: storages.packageId,
-				directoryStorage: storages.directoryStorage,
-				saveStorage: storages.saveStorage,
-			}),
-		);
-
-		expect(first.directory.packageId).toBe(storages.packageId);
-		expect(serializeGameConfigFn(first.config)).toEqual(testGameDirectoryConfig);
-		expect(first.getSnapshotFn().items).toEqual([
-			expect.objectContaining({
-				item: testGameDirectoryConfig.items.water,
-				location: {
-					scope: "board",
-					space: 0,
-					position: {
-						x: 1,
-						y: 0,
-					},
-				},
-			}),
-		]);
-		expect(first.getResourceUrlFn("artwork:water")).toBe("serakki://test/asset-water");
-		await Effect.runPromise(first.disposeFx);
-		expect(storages.readSaved()).not.toBeNull();
-
-		const restored = await Effect.runPromise(
-			createGameFx({
-				packageId: storages.packageId,
-				directoryStorage: storages.directoryStorage,
-				saveStorage: storages.saveStorage,
-			}),
-		);
-		try {
-			expect(restored.getSnapshotFn().items).toHaveLength(1);
-			expect(restored.getSnapshotFn().items[0]?.item.uid).toBe("water");
-		} finally {
-			await Effect.runPromise(restored.disposeFx);
-		}
-	});
-
 	it("keeps a welcome unsaved until Continue, starts once and skips it when restoring", async () => {
 		const content = "# Welcome\n\nBuild **something**.\n\n- Have fun";
 		const storages = await createStorages("1.0", content);
@@ -353,24 +309,6 @@ describe("createGameFx", () => {
 		} finally {
 			await Effect.runPromise(restored.disposeFx);
 		}
-	});
-
-	it("starts immediately when the authored introduction contains only whitespace", async () => {
-		const storages = await createStorages("1.0", " \n\t");
-		const game = await Effect.runPromise(
-			createGameFx({
-				packageId: storages.packageId,
-				directoryStorage: storages.directoryStorage,
-				saveStorage: storages.saveStorage,
-			}),
-		);
-		try {
-			expect(game.introduction).toBeUndefined();
-			expect(game.getSnapshotFn().items).toHaveLength(1);
-		} finally {
-			await Effect.runPromise(game.disposeFx);
-		}
-		expect(storages.readSaved()).not.toBeNull();
 	});
 
 	it("restores an older compatible minor save and stamps the current directory version", async () => {

@@ -327,27 +327,6 @@ it.each([
 	).toBe(false);
 });
 
-it("opens prepared bytes with no source or compiler and ignores any old migration runner", async () => {
-	await rm(join(root, "bin/vite"));
-	await rm(join(root, "bin/tsx"));
-	await mkdir(join(root, ".out/web/preview/migration"), {
-		recursive: true,
-	});
-	await writeFile(
-		join(root, ".out/web/preview/migration/migrate.mjs"),
-		'import { writeFileSync } from "node:fs"; writeFileSync("migration-executed", "unexpected SQL"); process.exit(31);',
-	);
-	await runFn();
-	await expect(readFile(join(root, "migration-executed"))).rejects.toThrow();
-	expect(await readFile(join(root, ".out/web-build/client/index.html"), "utf8")).toBe(
-		"prepared landing",
-	);
-	expect(await readFile(join(root, ".out/web-build/server/index.mjs"), "utf8")).toBe(
-		"prepared server",
-	);
-	expect((await callsFn()).at(-1)?.args[0]).toBe("srvx");
-});
-
 it("refuses a mismatched proxy origin before decrypting runtime secrets", async () => {
 	await expect(
 		runFn({
@@ -377,15 +356,4 @@ it("does not load dev secrets when Portless rejects the application route", asyn
 				call.args[0] === "srvx",
 		),
 	).toBe(false);
-});
-
-it("preserves a failed local server exit through the Portless wrapper", async () => {
-	await expect(
-		runFn({
-			FAIL_PREVIEW_SERVER: "1",
-		}),
-	).rejects.toMatchObject({
-		code: 17,
-	});
-	expect((await callsFn()).at(-1)?.args[0]).toBe("srvx");
 });

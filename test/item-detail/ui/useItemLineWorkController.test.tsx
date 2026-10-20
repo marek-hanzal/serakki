@@ -3,7 +3,6 @@ import { Deferred, Effect } from "effect";
 import { act } from "react";
 import { expect, it, vi } from "vitest";
 
-import type { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
 import { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 
 import { base, runtime, state, renderController } from "./useItemLineWorkController.test/fixture";
@@ -188,7 +187,6 @@ it("retains exact Abort settlement and mutual admission across job, metadata and
 
 it("retires stored callbacks on owner, line, job, disabled and session replacement and unmount", async () => {
 	const { game, createGameFn, readFn, renderFn, unmountFn } = await renderController();
-	const retired: useItemLineWorkController.Output[] = [];
 	for (const props of [
 		{
 			...base,
@@ -210,22 +208,26 @@ it("retires stored callbacks on owner, line, job, disabled and session replaceme
 			...base,
 			ownerItemId: undefined,
 		},
-		base,
 	]) {
-		retired.push(readFn());
+		const retired = readFn();
 		await renderFn(props);
+		await act(async () => {
+			retired.clearFn();
+			retired.cancelJobFn();
+		});
+		expect(state.clearFx).not.toHaveBeenCalled();
+		expect(state.cancelFx).not.toHaveBeenCalled();
+		await renderFn(base);
 	}
-	retired.push(readFn());
+	const retired = readFn();
 	state.game = createGameFn();
 	await renderFn();
 	game.getSnapshotFn.mockClear().mockImplementation(() => {
 		throw new Error("Disposed Game read");
 	});
 	await act(async () => {
-		for (const old of retired) {
-			old.clearFn();
-			old.cancelJobFn();
-		}
+		retired.clearFn();
+		retired.cancelJobFn();
 	});
 	expect(game.getSnapshotFn).not.toHaveBeenCalled();
 	expect(state.clearFx).not.toHaveBeenCalled();

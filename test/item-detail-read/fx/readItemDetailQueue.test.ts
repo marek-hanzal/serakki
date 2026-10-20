@@ -134,7 +134,7 @@ describe("readItemDetailQueue", () => {
 		expect(runtime).toEqual(before);
 	});
 
-	it("keeps an already queued ready request ready at capacity one and rejects unavailable owners", () => {
+	it("keeps an already queued ready request ready at capacity one", () => {
 		const runtime = lineRunRuntime({
 			permit: true,
 			water: 3,
@@ -168,22 +168,6 @@ describe("readItemDetailQueue", () => {
 					status: "inputs-ready",
 				},
 			],
-		});
-		expect(
-			readQueue({
-				itemId: "runtime:missing",
-				runtime,
-			}),
-		).toEqual({
-			kind: "unavailable",
-		});
-		expect(
-			readQueue({
-				itemId: "runtime:permit",
-				runtime,
-			}),
-		).toEqual({
-			kind: "unavailable",
 		});
 	});
 

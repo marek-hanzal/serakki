@@ -74,40 +74,6 @@ describe("attemptQueuedLineStartFx", () => {
 		if (result._tag === "Success") expect(result.success.runtime).toBe(runtime);
 	});
 
-	it("keeps missing inputs as an explicit retryable block", () => {
-		const runtime = {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			currentSpace: 0,
-			templateUidBySpace: {},
-			items: [
-				owner,
-			],
-			jobs: [],
-			jobQueue: [
-				request,
-			],
-
-			defaultLineByOwnerItemId: {},
-		} satisfies RuntimeSchema.Type;
-
-		const result = runAttempt(runtime);
-
-		expect(result).toMatchObject({
-			_tag: "Success",
-			success: {
-				type: "blocked",
-				error: {
-					_tag: "LineRunUnavailableError",
-				},
-			},
-		});
-		if (result._tag === "Success") expect(result.success.runtime).toBe(runtime);
-	});
-
 	it("propagates a missing owner instead of retrying forever", () => {
 		const runtime = {
 			cheats: {

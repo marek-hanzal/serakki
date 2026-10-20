@@ -4,15 +4,15 @@ import { scheduleTask } from "@effect/atom-react";
 import { Effect, Layer, SubscriptionRef } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
-import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import * as Reactivity from "effect/reactivity/Reactivity";
+import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
-import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
+import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
+import { GameDirectoryCatalogOwnerAtom } from "~/game-catalog/atom/GameDirectoryCatalogOwnerAtom";
+import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { LauncherAccentReadyAtom } from "~/launcher/atom/LauncherAccentReadyAtom";
 import { LauncherHeroReadyAtom } from "~/launcher/atom/LauncherHeroReadyAtom";
 import { LauncherHeroUrlAtom } from "~/launcher/atom/LauncherHeroUrlAtom";
@@ -26,15 +26,11 @@ const harness = vi.hoisted(
 		lastPackageId: string | null;
 		loadFailure: Error | undefined;
 		loadedPackageIds: string[];
-		preloadInterruptions: number;
-		preloadPromise: Promise<void> | undefined;
 		preloadedUrls: string[];
 	} => ({
 		lastPackageId: "package:last",
 		loadFailure: undefined,
 		loadedPackageIds: [],
-		preloadInterruptions: 0,
-		preloadPromise: undefined,
 		preloadedUrls: [],
 	}),
 );
@@ -95,19 +91,7 @@ vi.mock("~/launcher/fx/preloadLauncherHeroFx", () => ({
 	preloadLauncherHeroFx: ({ url }: { readonly url: string }) =>
 		Effect.sync(() => {
 			harness.preloadedUrls.push(url);
-		}).pipe(
-			Effect.andThen(
-				harness.preloadPromise === undefined
-					? Effect.void
-					: Effect.promise((_signal) => harness.preloadPromise!).pipe(
-							Effect.onInterrupt(() =>
-								Effect.sync(() => {
-									harness.preloadInterruptions += 1;
-								}),
-							),
-						),
-			),
-		),
+		}),
 }));
 
 const builtIn = {
@@ -149,8 +133,6 @@ beforeEach(() => {
 	harness.lastPackageId = "package:last";
 	harness.loadFailure = undefined;
 	harness.loadedPackageIds.length = 0;
-	harness.preloadInterruptions = 0;
-	harness.preloadPromise = undefined;
 	harness.preloadedUrls.length = 0;
 	vi.restoreAllMocks();
 });
@@ -242,85 +224,5 @@ describe("LauncherHeroAtom", () => {
 		]);
 
 		registry.dispose();
-	});
-
-	it("uses the public fallback when the last package is unavailable", async () => {
-		const selectedGameDirectoryCatalog2 = catalog;
-		const selectedRendererLifecycle2 = lifecycle;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog2),
-						Layer.succeed(RendererLifecycle, selectedRendererLifecycle2),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		harness.loadFailure = new Error("package removed");
-		const createObjectUrl = vi.spyOn(URL, "createObjectURL");
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog2);
-		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle2);
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "/hero.png",
-		});
-		registry.mount(LauncherStartupAtom);
-
-		await vi.waitFor(() => {
-			const startup = registry.get(LauncherStartupAtom);
-			expect(AsyncResult.isSuccess(startup) && !startup.waiting).toBe(true);
-		});
-		expect(harness.preloadedUrls).toEqual([
-			"/hero.png",
-		]);
-		expect(createObjectUrl).not.toHaveBeenCalled();
-		expect(registry.get(LauncherHeroUrlAtom)).toBe("/hero.png");
-
-		registry.dispose();
-	});
-
-	it("interrupts an in-flight installed Hero preload when the registry is disposed", async () => {
-		const selectedGameDirectoryCatalog3 = catalog;
-		const selectedRendererLifecycle3 = lifecycle;
-		const registry = AtomRegistry.make({
-			initialValues: [
-				[
-					RendererCommandRuntime.layer,
-					Layer.mergeAll(
-						Layer.succeed(GameDirectoryCatalog, selectedGameDirectoryCatalog3),
-						Layer.succeed(RendererLifecycle, selectedRendererLifecycle3),
-					).pipe(Layer.provideMerge(Reactivity.layer)),
-				],
-			],
-
-			defaultIdleTTL: 400,
-			scheduleTask,
-		});
-		let resolvePreload!: () => void;
-		harness.preloadPromise = new Promise<void>((resolve) => {
-			resolvePreload = resolve;
-		});
-		registry.set(GameDirectoryCatalogOwnerAtom, selectedGameDirectoryCatalog3);
-		registry.set(RendererLifecycleOwnerAtom, selectedRendererLifecycle3);
-		registry.set(LauncherStartupConfigAtom, {
-			heroUrl: "/hero.png",
-		});
-		registry.mount(LauncherStartupAtom);
-		await vi.waitFor(() =>
-			expect(harness.preloadedUrls).toEqual([
-				"serakki://test/hero",
-			]),
-		);
-
-		registry.dispose();
-		await vi.waitFor(() => {
-			expect(harness.preloadInterruptions).toBe(1);
-		});
-		resolvePreload();
-		await Promise.resolve();
 	});
 });

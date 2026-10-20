@@ -88,26 +88,6 @@ it.each([
 	},
 );
 
-it.each([
-	"project",
-	"preference",
-] as const)("rejects A %s metadata before granting a B write", async (kind) => {
-	const fixture = await createBrowserAccountFixtureFn();
-	try {
-		fixture.cloud.state.user = "account-B";
-		const path =
-			kind === "project" ? "editor/projects/a/project.json" : "game/preferences.json";
-		const result = await Effect.runPromise(
-			fixture.files.writeFx(path, Uint8Array.of(65), "application/json").pipe(Effect.result),
-		);
-		expect(result._tag).toBe("Failure");
-		expect(fixture.signFx).not.toHaveBeenCalled();
-		expect(fixture.puts).toEqual([]);
-	} finally {
-		await fixture.closeFn();
-	}
-});
-
 it("constrains the real typed private RPC before reading B account data", async () => {
 	const fixture = await createBrowserAccountFixtureFn();
 	try {

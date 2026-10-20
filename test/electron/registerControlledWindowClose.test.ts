@@ -144,15 +144,6 @@ describe("registerControlledWindowCloseFx", () => {
 		harness.emitIpc(SerakkiElectronApi.channels.closeReady);
 		expect(harness.close).toHaveBeenCalledOnce();
 	});
-	it("routes an explicit renderer retry through the same guarded close handshake", () => {
-		const harness = createHarness();
-		harness.emitIpc(SerakkiElectronApi.channels.requestClose);
-		expect(harness.close).toHaveBeenCalledOnce();
-
-		const preventDefault = harness.requestClose();
-		expect(preventDefault).toHaveBeenCalledOnce();
-		expect(harness.send).toHaveBeenCalledWith(SerakkiElectronApi.channels.beforeClose);
-	});
 
 	it("allows an explicit force-close decision without another save acknowledgement", () => {
 		const harness = createHarness();

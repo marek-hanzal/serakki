@@ -1,4 +1,4 @@
-import { act, useLayoutEffect, type ComponentProps } from "react";
+import { act, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
 
@@ -45,7 +45,6 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 	const root = createRoot(container);
 	roots.push(root);
 	const onChangeFn = vi.fn();
-	const commits: string[] = [];
 	let props: PickerProps = {
 		label: "Item",
 		emptyLabel: "No matches",
@@ -56,13 +55,6 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 		renderPreviewFn: () => null,
 		...initial,
 	};
-	const Probe = (props: PickerProps) => {
-		useLayoutEffect(() => {
-			const input = container.querySelector<HTMLInputElement>('input[type="search"]');
-			if (input !== null) commits.push(input.value);
-		});
-		return <EditorSearchCombobox {...props} />;
-	};
 	const renderFn = (next: Partial<PickerProps> = {}) => {
 		props = {
 			...props,
@@ -70,7 +62,7 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 		};
 		root.render(
 			<TranslationTestProvider>
-				<Probe {...props} />
+				<EditorSearchCombobox {...props} />
 			</TranslationTestProvider>,
 		);
 	};
@@ -79,7 +71,6 @@ export const mountFn = async (initial: Partial<PickerProps> = {}) => {
 	if (input === null) throw new Error("Missing picker input.");
 	return {
 		input,
-		commits,
 		onChangeFn,
 		renderFn,
 		unmountFn: () => {

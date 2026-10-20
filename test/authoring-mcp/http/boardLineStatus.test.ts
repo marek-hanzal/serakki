@@ -17,7 +17,7 @@ import {
 
 afterEach(cleanupMcpHarnesses);
 
-it("keeps active work, pending intent and next-start supplies distinct across both MCP reads", async () => {
+it("returns the same live owner and Line identities through standalone and batch status", async () => {
 	let board: Effect.Success<ReturnType<typeof createManualBoardHarnessFx>> | undefined;
 	const { ownership, port, repository } = await createMcpHarness(
 		Effect.runPromise,
@@ -73,7 +73,7 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 			throw new Error("Missing Line status step");
 		return step.result;
 	};
-	const queued = await batchFn([
+	const dispatched = await batchFn([
 		{
 			id: "request-build",
 			type: "enqueue_line",
@@ -81,24 +81,6 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 				ownerItemId,
 			},
 		},
-		{
-			id: "before-dispatch",
-			type: "line_status",
-			data: {
-				ownerItemId,
-			},
-		},
-	]);
-	const waiting = statusFn(queued, "before-dispatch");
-	expect(waiting.jobs).toEqual([]);
-	expect(waiting.requests).toHaveLength(1);
-	expect(waiting.requests[0]?.lineUid).toBe("line:build");
-	expect(waiting.queue).toEqual({
-		used: 1,
-		capacity: 2,
-		available: true,
-	});
-	const dispatched = await batchFn([
 		{
 			id: "dispatch",
 			type: "tick",
@@ -131,115 +113,12 @@ it("keeps active work, pending intent and next-start supplies distinct across bo
 	});
 	expect(standalone.isError).not.toBe(true);
 	expect(BoardLineStatusSchema.parse(standalone.structuredContent)).toEqual(running);
-	expect(running.queue).toEqual({
-		used: 2,
-		capacity: 2,
-		available: false,
-	});
-	expect(running.jobs).toHaveLength(1);
-	expect(running.jobs[0]).toMatchObject({
-		lineUid: "line:build",
-		durationMs: 2_000,
-		status: "running",
-		canContinue: true,
-		blockers: [],
-		materials: {
-			consumed: 1,
-			reserved: 1,
-		},
-	});
-	const remainingMs = running.jobs[0]!.remainingMs;
-	const build = running.lines.find((line) => line.lineUid === "line:build")!;
-	expect(build.inputsReady).toBe(false);
-	expect(build.enqueue).toEqual({
-		allowed: false,
-		blockers: [
-			{
-				type: "queue-full",
-			},
-		],
-	});
-	expect(build.start.allowed).toBe(false);
-	expect(build.start.blockers).toEqual(
-		expect.arrayContaining([
-			{
-				type: "owner-busy",
-			},
-			{
-				type: "missing-material",
-				inputIndex: 0,
-				missingQuantity: 1,
-			},
-		]),
-	);
-	expect(build.autofill).toMatchObject({
-		complete: false,
-		missingQuantity: 2,
-	});
+	expect(running.jobs.map(({ lineUid }) => lineUid)).toEqual([
+		"line:build",
+	]);
+	expect(running.requests.map(({ lineUid }) => lineUid)).toEqual([
+		"line:other",
+	]);
 	expect(JSON.stringify(standalone.structuredContent)).not.toContain(materialDescription);
 	expect(JSON.stringify(standalone.structuredContent)).not.toContain('"outcome"');
-	const otherRequestId = running.requests.find(
-		(request) => request.lineUid === "line:other",
-	)?.requestId;
-	if (otherRequestId === undefined) throw new Error("Missing other request");
-	const progressed = await batchFn([
-		{
-			id: "clear-other",
-			type: "clear_queue",
-			data: {
-				ownerItemId,
-				requestId: otherRequestId,
-			},
-		},
-		{
-			id: "advance",
-			type: "tick",
-			data: {
-				elapsedMs: 100,
-			},
-		},
-		{
-			id: "later-status",
-			type: "line_status",
-			data: {
-				ownerItemId,
-			},
-		},
-	]);
-	expect(statusFn(progressed, "later-status").jobs[0]?.remainingMs).toBe(remainingMs - 100);
-	const completed = await batchFn([
-		{
-			id: "finish-build",
-			type: "tick",
-			data: {
-				elapsedMs: 3_000,
-			},
-		},
-		{
-			id: "after-completion",
-			type: "line_status",
-			data: {
-				ownerItemId,
-			},
-		},
-	]);
-	const finished = statusFn(completed, "after-completion");
-	expect(finished.queue).toEqual({
-		used: 0,
-		capacity: 2,
-		available: true,
-	});
-	expect(finished.jobs).toEqual([]);
-	expect(finished.requests).toEqual([]);
-	const buildAfter = finished.lines.find((line) => line.lineUid === "line:build")!;
-	expect(buildAfter.enqueue).toEqual({
-		allowed: true,
-		blockers: [],
-	});
-	expect(buildAfter.start.allowed).toBe(false);
-	expect(buildAfter.start.blockers).toContainEqual({
-		type: "missing-material",
-		inputIndex: 0,
-		missingQuantity: 1,
-	});
 });

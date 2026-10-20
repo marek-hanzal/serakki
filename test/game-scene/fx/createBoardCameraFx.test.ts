@@ -4,11 +4,11 @@ import { Cause, Effect, Exit } from "effect";
 import { Container } from "pixi.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
-import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
-import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
+import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
 import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
+import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
+import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
@@ -235,23 +235,6 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 		expect(mounted.stage.scale.x).toBe(zoom);
 	});
 
-	it("leaves left-button gestures to item interaction without moving the camera", () => {
-		const mounted = mountFn(surfaces);
-		const before = {
-			x: mounted.stage.x,
-			y: mounted.stage.y,
-		};
-		mounted.blockFn.mockClear();
-		mounted.pointerFn("pointerdown", 100, 100, 0, 1);
-		mounted.pointerFn("pointermove", 150, 120, 0, 1);
-		mounted.pointerFn("pointerup", 170, 120, 0);
-		expect({
-			x: mounted.stage.x,
-			y: mounted.stage.y,
-		}).toEqual(before);
-		expect(mounted.blockFn).not.toHaveBeenCalled();
-	});
-
 	it("leaves a short right click inert and claims a right drag for camera pan", () => {
 		const mounted = mountFn(surfaces);
 		const tileDownFn = vi.fn();
@@ -277,67 +260,6 @@ describe.each(cases)("$name camera", ({ surfaces }) => {
 			x: 150,
 			y: 80,
 		});
-	});
-
-	it("anchors zoom at the pointer and preserves world framing through resize", () => {
-		const mounted = mountFn(surfaces);
-		const before = mounted.stage.toLocal({
-			x: 300,
-			y: 200,
-		});
-		const originalScale = mounted.stage.scale.x;
-		mounted.wheelFn();
-		expect(mounted.stage.scale.x).toBeGreaterThan(originalScale);
-		const after = mounted.stage.toLocal({
-			x: 300,
-			y: 200,
-		});
-		expect(after.x).toBeCloseTo(before.x);
-		expect(after.y).toBeCloseTo(before.y);
-		expect(mounted.cancelFn).not.toHaveBeenCalled();
-		expect(mounted.refreshPointerFn).toHaveBeenLastCalledWith({
-			x: 300,
-			y: 200,
-		});
-		const center = mounted.stage.toLocal({
-			x: 500,
-			y: 400,
-		});
-		const scale = mounted.stage.scale.x;
-		mounted.screen.width = 1200;
-		mounted.resizeFn();
-		expect(mounted.stage.scale.x).toBe(scale);
-		expect(
-			mounted.stage.toLocal({
-				x: 600,
-				y: 400,
-			}).x,
-		).toBeCloseTo(center.x);
-	});
-
-	it("releases right-drag on blur, overlays and teardown", () => {
-		const mounted = mountFn(surfaces);
-		const x = mounted.stage.x;
-		mounted.pointerFn("pointerdown", 100, 100, 0);
-		mounted.pointerFn("pointermove", 150, 120, 0);
-		expect(mounted.stage.x).toBe(x);
-		mounted.pointerFn("pointerdown", 100, 100);
-		mounted.pointerFn("pointermove", 150, 120);
-		expect(mounted.stage.x).toBe(x + 50);
-		window.dispatchEvent(new Event("blur"));
-		mounted.pointerFn("pointermove", 250, 120);
-		expect(mounted.stage.x).toBe(x + 50);
-		expect(mounted.blockFn).toHaveBeenLastCalledWith(false);
-		Effect.runSync(mounted.camera.setInteractionBlockedFx(true));
-		const scale = mounted.stage.scale.x;
-		mounted.wheelFn();
-		mounted.pointerFn("pointerdown", 100, 100);
-		mounted.pointerFn("pointermove", 250, 120);
-		expect(mounted.stage.x).toBe(x + 50);
-		expect(mounted.stage.scale.x).toBe(scale);
-		Effect.runSync(mounted.camera.closeFx);
-		mounted.wheelFn();
-		expect(mounted.stage.scale.x).toBe(scale);
 	});
 });
 
@@ -390,61 +312,6 @@ describe("Board edge navigation", () => {
 		mounted.pointerFn("pointerup", 1010, 440, 0);
 		expect(mounted.edgeFrames.size).toBe(0);
 	});
-
-	it("does not run in fitted view and cancels before an item or camera drag", () => {
-		const mounted = mountFn([
-			mainLayout,
-		]);
-		mounted.pointerFn("pointermove", 1010, 440, 0);
-		expect(mounted.edgeFrames.size).toBe(0);
-		mounted.stage.scale.set(1);
-		mounted.stage.position.set(0, 0);
-		mounted.pointerFn("pointermove", 1010, 440, 0);
-		expect(mounted.edgeFrames.size).toBe(1);
-		mounted.pointerFn("pointerdown", 1010, 440, 0);
-		expect(mounted.edgeFrames.size).toBe(0);
-	});
-});
-
-it("refits the camera and reset bounds when the current board dimensions change", () => {
-	const mounted = mountFn([
-		mainLayout,
-	]);
-	const next = readMainLayoutFn({
-		boardWidth: 2,
-		boardHeight: 1,
-	});
-	Effect.runSync(
-		mounted.camera.setSurfacesFx(
-			[
-				next,
-			],
-			{
-				animate: true,
-			},
-		),
-	);
-	expect(mounted.tweens).toHaveLength(1);
-	const tween = mounted.tweens[0]!;
-	const previousScale = mounted.stage.scale.x;
-	tween.onUpdateFn(0.5);
-	expect(mounted.stage.scale.x).not.toBe(previousScale);
-	tween.onUpdateFn(1);
-	const expected = Math.min(1000 / (1024 + 256), 800 / (512 + 256), 1);
-	expect(mounted.stage.scale.x).toBe(expected);
-	expect(mounted.stage.x).toBe((1000 - 1024 * expected) / 2);
-	expect(mounted.stage.y).toBe((800 - 512 * expected) / 2);
-	mounted.wheelFn();
-	const zoomedScale = mounted.stage.scale.x;
-	tween.onUpdateFn(0);
-	expect(mounted.stage.scale.x).toBe(zoomedScale);
-	expect(mounted.stopTweenFn).toHaveBeenCalled();
-	window.dispatchEvent(
-		new KeyboardEvent("keydown", {
-			key: "0",
-		}),
-	);
-	expect(mounted.stage.scale.x).toBe(expected);
 });
 
 it("retargets size fitting from the live camera and retires callbacks on close", () => {

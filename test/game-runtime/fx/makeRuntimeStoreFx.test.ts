@@ -72,10 +72,11 @@ describe("makeRuntimeStoreFx", () => {
 			const store = yield* RuntimeStoreFx;
 			const before = yield* store.read;
 			const next = yield* advanceTransitionFx(before);
+			const marker = yield* advanceTransitionFx(next);
 			const replaySeen = yield* Deferred.make<void>();
 			const publishedFiber = yield* store.changes.pipe(
 				Stream.tap(() => Deferred.succeed(replaySeen, undefined)),
-				Stream.take(2),
+				Stream.takeUntil((transition) => transition === marker),
 				Stream.runCollect,
 				Effect.forkChild,
 			);
@@ -87,15 +88,21 @@ describe("makeRuntimeStoreFx", () => {
 					next,
 				] as const),
 			);
-			const published = Array.from(yield* Fiber.join(publishedFiber));
-
 			const after = yield* store.read;
+			yield* store.modifyEffectFx(() =>
+				Effect.succeed([
+					undefined,
+					marker,
+				] as const),
+			);
+			const published = Array.from(yield* Fiber.join(publishedFiber));
 
 			expect(commandResult).toBe("committed");
 			expect(after).toBe(next);
-			expect(published).toHaveLength(2);
+			expect(published).toHaveLength(3);
 			expect(published[0]).toBe(before);
 			expect(published[1]).toBe(next);
+			expect(published[2]).toBe(marker);
 		}).pipe(Effect.provide(RuntimeStoreTestLayer)),
 	);
 

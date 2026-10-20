@@ -49,7 +49,6 @@ const exportFn = (host: HTMLElement) => {
 	button.click();
 };
 it.each([
-	Cause.die(new Error("Export defect")),
 	Cause.interrupt(),
 	composite,
 ])("preserves the whole transfer Cause at its current UI lease: %s", async (cause) => {

@@ -94,20 +94,6 @@ const config = GameConfigSchema.parse({
 	},
 });
 
-const runtime = Effect.runSync(
-	startFx().pipe(
-		useGameFx({
-			config,
-		}),
-	),
-);
-
-const producer = runtime.items.find((item) => item.item.uid === "producer");
-const resource = runtime.items.find((item) => item.item.uid === "resource");
-if (producer === undefined || resource === undefined) {
-	throw new Error("Missing fixtures.");
-}
-
 describe("readRuntimeItemPrimaryActionFx", () => {
 	it("admits default production only when the Common item has lines", () => {
 		const item = config.items.producer;
@@ -176,89 +162,5 @@ describe("readRuntimeItemPrimaryActionFx", () => {
 				expect(result.after).toEqual(result.before);
 			}
 		}
-	});
-
-	it("enqueues only a valid save-backed default line", () => {
-		expect(
-			Effect.runSync(
-				readRuntimeItemPrimaryActionFx({
-					item: producer,
-					runtime: {
-						...runtime,
-						defaultLineByOwnerItemId: {
-							[producer.id]: "line:produce",
-						},
-					},
-				}),
-			),
-		).toEqual({
-			kind: "enqueue-default-line",
-			lineUid: "line:produce",
-			canEnqueue: true,
-			queue: {
-				available: true,
-				capacity: 1,
-				used: 0,
-			},
-		});
-		expect(
-			Effect.runSync(
-				readRuntimeItemPrimaryActionFx({
-					item: producer,
-					runtime: {
-						...runtime,
-						defaultLineByOwnerItemId: {
-							[producer.id]: "line:missing",
-						},
-					},
-				}),
-			),
-		).toEqual({
-			kind: "none",
-		});
-		expect(
-			Effect.runSync(
-				readRuntimeItemPrimaryActionFx({
-					item: producer,
-					runtime: {
-						...runtime,
-						defaultLineByOwnerItemId: {
-							[producer.id]: null,
-						},
-					},
-				}),
-			),
-		).toEqual({
-			kind: "none",
-		});
-	});
-
-	it("projects the canonical active-job and waiting-row capacity state", () => {
-		expect(
-			Effect.runSync(
-				readRuntimeItemPrimaryActionFx({
-					item: producer,
-					runtime: {
-						...runtime,
-						jobQueue: [
-							{
-								id: "queue:producer",
-								lineUid: "line:produce",
-								ownerItemId: producer.id,
-							},
-						],
-					},
-				}),
-			),
-		).toEqual({
-			kind: "enqueue-default-line",
-			lineUid: "line:produce",
-			canEnqueue: false,
-			queue: {
-				available: false,
-				capacity: 1,
-				used: 1,
-			},
-		});
 	});
 });

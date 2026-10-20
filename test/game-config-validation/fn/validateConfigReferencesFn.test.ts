@@ -257,7 +257,7 @@ describe("completed config reference validation", () => {
 		);
 	});
 
-	it("validates selectors in output set rules before their drops", async () => {
+	it("validates selectors authored in output set rules", async () => {
 		const producer = createProducerItem({
 			id: "item:producer",
 			lines: [

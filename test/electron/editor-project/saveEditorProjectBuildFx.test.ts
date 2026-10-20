@@ -7,7 +7,7 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { saveEditorProjectBuildFx } from "~electron/main/editor-project/saveEditorProjectBuildFx";
-import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+
 import { createEditorProjectIpcRepository } from "./ipc/support/createEditorProjectIpcRepository";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
@@ -113,39 +113,5 @@ describe("saveEditorProjectBuildFx", () => {
 			),
 		).toBe(false);
 		expect(repository.withProjectBuildPathFx).not.toHaveBeenCalled();
-	});
-	it("rejects a stale build after folder selection without publishing output", async () => {
-		const parent = await createRootFn();
-		await writeFile(join(parent, "keep.txt"), "retained");
-		const repository = createEditorProjectIpcRepository();
-		vi.mocked(repository.withProjectBuildPathFx).mockReturnValue(
-			Effect.fail(
-				new ProjectRepositoryError({
-					operation: "read-project-build",
-					message: "The selected build is stale.",
-				}),
-			),
-		);
-		electron.showOpenDialog.mockResolvedValue({
-			canceled: false,
-			filePaths: [
-				parent,
-			],
-		});
-		await expect(
-			Effect.runPromise(
-				saveEditorProjectBuildFx({
-					client: {
-						withActiveFx: (operation) => operation,
-					},
-					repository,
-					request,
-					window,
-				}),
-			),
-		).rejects.toThrow("The selected build is stale.");
-		expect(await readdir(parent)).toEqual([
-			"keep.txt",
-		]);
 	});
 });

@@ -62,15 +62,14 @@ it("rechecks a draft edited while the desktop host waits for catalog settlement"
 
 it.each([
 	"project",
-	"unmount",
 ] as const)(
 	"retires desktop host continuation on %s change while catalog work still settles",
-	async (retirement) => {
+	async (_retirement) => {
 		const work = gateFn();
 		removeCatalogFn.mockReturnValueOnce(work.promise);
 		const acceptedWork = RendererRuntime.runPromise(catalog.removeFx("pending"));
 		await vi.waitFor(() => expect(removeCatalogFn).toHaveBeenCalledOnce());
-		const { button, router, replaceProjectFn, unmountFn } = await renderFn({
+		const { button, router, replaceProjectFn } = await renderFn({
 			desktopHost: true,
 		});
 		const navigateFn = vi.spyOn(router, "navigate");
@@ -78,8 +77,7 @@ it.each([
 			await act(async () => button.click());
 			await vi.waitFor(() => expect(catalogIdleFn).toHaveBeenCalledOnce());
 			await act(async () => {
-				if (retirement === "project") await replaceProjectFn();
-				else unmountFn();
+				await replaceProjectFn();
 			});
 			navigateFn.mockClear();
 			await act(async () => {
@@ -88,9 +86,7 @@ it.each([
 			});
 			expect(removeCatalogFn).toHaveBeenCalledOnce();
 			expect(navigateFn).not.toHaveBeenCalled();
-			expect(router.state.location.pathname).toBe(
-				retirement === "project" ? "/desktop/studio/successor" : "/desktop/studio/project",
-			);
+			expect(router.state.location.pathname).toBe("/desktop/studio/successor");
 		} finally {
 			work.resolveFn();
 			await acceptedWork;

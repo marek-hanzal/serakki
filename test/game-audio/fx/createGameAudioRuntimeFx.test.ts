@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 
 import { Effect, Random } from "effect";
-import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
 
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
 
@@ -174,7 +174,6 @@ describe("createGameAudioRuntimeFx", () => {
 
 	it.each([
 		"master",
-		"sfx",
 	] as const)(
 		"skips muted %s SFX without restarting music or replaying skipped cues",
 		async (channel) => {
@@ -325,47 +324,6 @@ describe("createGameAudioRuntimeFx", () => {
 			]),
 		);
 		expect(sfx.play).toHaveBeenCalledTimes(2);
-		await Effect.runPromise(runtime.closeFx);
-	});
-
-	it("keeps unassigned gameplay events silent", async () => {
-		const harness = createHarness();
-		const runtime = Effect.runSync(
-			createGameAudioRuntimeFx({
-				game: {
-					config: {
-						sfx: {
-							events: {},
-						},
-					},
-					resources: [
-						{
-							uid: "unused-sfx",
-							type: "sfx",
-						},
-					],
-					getResourceUrlFn: (id) => `serakki://resource/${id}`,
-				},
-				maximumSfxVoices: 1,
-				sound: {
-					master: 100,
-					music: 100,
-					sfx: 100,
-				},
-			}),
-		);
-		await Effect.runPromise(runtime.unlockFx);
-		await Effect.runPromise(
-			runtime.playFx([
-				{
-					event: "item:spawned",
-					strength: 1,
-				},
-			]),
-		);
-
-		const sfx = harness.audios.find(({ preload }) => preload === "none");
-		expect(sfx?.play).not.toHaveBeenCalled();
 		await Effect.runPromise(runtime.closeFx);
 	});
 

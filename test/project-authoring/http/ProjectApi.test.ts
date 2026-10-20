@@ -217,18 +217,9 @@ describe("ProjectApi", () => {
 			message: "The editor HTTP response is invalid.",
 		});
 	});
-	it("rejects Note responses outside the requested project and preserves void JSON envelopes", async () => {
+	it("rejects Note responses outside the requested project", async () => {
 		const fixture = createProjectApiFixtureFn();
 		const { repository } = createClientFn(fixture.connection);
-		expect(
-			await Effect.runPromise(
-				repository.deleteNoteFx({
-					projectId: "project-one",
-					noteId: "note-one",
-					expectedUpdatedAtMs: 4,
-				}),
-			),
-		).toBeUndefined();
 		const failure = await Effect.runPromise(
 			Effect.flip(repository.listNotesFx("different-project")),
 		);

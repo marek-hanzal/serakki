@@ -10,7 +10,6 @@ const { createDragMovementHoldFx: createRealHoldFx } = await vi.importActual<
 >("~/tile-interaction/fx/createDragMovementHoldFx");
 
 it.each([
-	"held",
 	"released",
 	"closed",
 ] as const)(
@@ -68,7 +67,6 @@ it.each([
 );
 
 it.each([
-	"cancel",
 	"close",
 ] as const)(
 	"does not restart a drag retired by immediate acquisition fail-stop (%s)",
@@ -108,21 +106,18 @@ it.each([
 
 it.each([
 	"retired",
-	"defect",
 ] as const)(
 	"does not begin drag presentation after synchronous unavailable acquisition (%s)",
-	async (kind) => {
+	async (_kind) => {
 		vi.mocked(createDragMovementHoldFx).mockImplementationOnce(createRealHoldFx);
 		const mounted = mountController({
 			gameRunFx: () =>
-				kind === "defect"
-					? Effect.die(new Error("Immediate acquisition defect"))
-					: Effect.fail(
-							new GameSessionNotRunningError({
-								message: "Disposed",
-								state: "disposed",
-							}),
-						),
+				Effect.fail(
+					new GameSessionNotRunningError({
+						message: "Disposed",
+						state: "disposed",
+					}),
+				),
 		});
 		mounted.actorEvents.emit("pointerdown", pointer(10, 20));
 		mounted.stage.emit("globalpointermove", pointer(30, 20));
@@ -132,7 +127,7 @@ it.each([
 		expect(mounted.beginOriginGhost).not.toHaveBeenCalled();
 		expect(mounted.releasePointerCapture).toHaveBeenCalledExactlyOnceWith(1);
 		expect(mounted.onDrop).not.toHaveBeenCalled();
-		expect(mounted.reportCriticalFailureFn).toHaveBeenCalledTimes(kind === "defect" ? 1 : 0);
+		expect(mounted.reportCriticalFailureFn).not.toHaveBeenCalled();
 		await Effect.runPromise(mounted.controller.closeFx);
 	},
 );

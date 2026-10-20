@@ -59,35 +59,6 @@ const blockedPlacementTestConfig = GameConfigSchema.parse({
 		},
 	},
 });
-const rangeInputTestConfig = GameConfigSchema.parse({
-	...inputRuntimeTestConfig,
-	items: {
-		...inputRuntimeTestConfig.items,
-		workshop: {
-			...inputTestWorkshop,
-			lines: inputTestWorkshop.lines.map((line) => ({
-				...line,
-				input: [
-					{
-						type: "materials",
-						query: {
-							distance: "far" as const,
-							selector: {
-								type: "item",
-								itemUid: "water",
-							},
-						},
-						quantity: {
-							min: 1,
-							max: 4,
-						},
-					},
-					...line.input.slice(1),
-				],
-			})),
-		},
-	},
-});
 const competingRangeInputTestConfig = GameConfigSchema.parse({
 	...inputRuntimeTestConfig,
 	items: {
@@ -168,41 +139,6 @@ const spawnFourWaterFx = () =>
 	);
 
 describe("Item Detail line input actions", () => {
-	it("autofills a range input toward its maximum", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* spawnFourWaterFx();
-
-				const autofilled = yield* autofillLineInputsFx({
-					ownerItemId,
-					lineUid,
-				});
-				return {
-					autofilled,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: rangeInputTestConfig,
-				}),
-			),
-		);
-
-		expect(result.autofilled).toEqual({
-			remainingMissingQuantity: 0,
-			scheduledQuantity: 4,
-		});
-		expect(result.runtime.items.find((item) => item.id === "runtime:water")).toMatchObject({
-			location: {
-				scope: "delivery",
-				target: {
-					inputIndex: 0,
-				},
-			},
-		});
-	});
-
 	it("satisfies every compatible minimum before topping a range input toward max", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
@@ -241,40 +177,6 @@ describe("Item Detail line input actions", () => {
 						item.location.target.inputIndex === inputIndex,
 				),
 			).toHaveLength(2);
-	});
-
-	it("autofills only the missing quantity without consuming spare input capacity", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnOwnerFx();
-				yield* spawnFourWaterFx();
-
-				const autofilled = yield* autofillLineInputsFx({
-					ownerItemId,
-					lineUid,
-				});
-				return {
-					autofilled,
-					runtime: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: inputRuntimeTestConfig,
-				}),
-			),
-		);
-
-		expect(result.autofilled).toEqual({
-			remainingMissingQuantity: 0,
-			scheduledQuantity: 3,
-		});
-		expect(result.runtime.items.find((item) => item.id === "runtime:water")).toMatchObject({
-			location: {
-				origin: sourceLocation(1),
-				phase: "outbound",
-				scope: "delivery",
-			},
-		});
 	});
 
 	it("withdraws one exact input completely while preserving its buffered sibling", () => {

@@ -176,7 +176,6 @@ it("ignores queued native pause callbacks from a replaced Game and a departed Bo
 it.each([
 	"mounted",
 	"replacement",
-	"departure",
 ] as const)(
 	"keeps the accepted rebase failure in its canonical Game after %s without a UI error mirror",
 	async (retirement) => {
@@ -203,7 +202,6 @@ it.each([
 		await harness.renderFn(first);
 		await Effect.runPromise(Deferred.await(started));
 		if (retirement === "replacement") await harness.renderFn(second);
-		if (retirement === "departure") await harness.renderFn();
 		expect(first.game.getFatalErrorFn()).toBeNull();
 		await act(async () => {
 			Effect.runSync(Deferred.succeed(release, undefined));

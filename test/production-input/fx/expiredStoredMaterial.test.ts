@@ -171,7 +171,17 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 	const delivering = StateSchema.parse({
 		...state,
 		items: [
-			...state.items.filter((item) => item.id !== "stale" && item.id !== "blocker:1"),
+			...state.items.filter(
+				(item) => item.id !== "stale" && item.id !== "blocker:1" && item.id !== "blocker:2",
+			),
+			{
+				id: "fresh",
+				itemUid: "food",
+				location: boardFn(2),
+				schedule: {
+					remainingDurationMs: 10_000,
+				},
+			},
 			{
 				id: "outbound",
 				itemUid: "food",
@@ -215,12 +225,20 @@ it("does not count an expiring in-flight claim as usable or available capacity",
 					[
 						0,
 						{
-							sourceQuantity: 0,
+							sourceQuantity: 1,
 							incomingClaimQuantity: 1,
 						},
 					],
 				]),
 			});
+			expect(
+				yield* autofillLineInputFx({
+					ownerItemId: "owner",
+					lineUid: "work",
+					inputIndex: 0,
+				}),
+			).toBe(0);
+			expect(yield* readRuntimeFx()).toBe(runtime);
 		}).pipe(
 			useGameFx({
 				config,

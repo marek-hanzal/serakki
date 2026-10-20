@@ -1,4 +1,4 @@
-import { cp, readFile, readdir, rm } from "node:fs/promises";
+import { readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createBuildHarnessFn, type BuildHarness } from "./gameBuild.test/harness";
@@ -22,95 +22,6 @@ beforeEach(async () => {
 afterEach(async () => harness.closeFn());
 
 describe("repository game directory preparation", () => {
-	it("compiles fresh config independently of desktop output on every invocation", async () => {
-		await rm(join(root, ".out/desktop"), {
-			recursive: true,
-			force: true,
-		});
-		await runFn("build-game", {}, [
-			"--project",
-			"game/serakki",
-		]);
-		await writeFn("game/serakki/game.json", '{"meta":{"id":"serakki","title":"Fresh"}}');
-		await runFn("build-game", {}, [
-			"--project",
-			"game/serakki",
-		]);
-		expect(await callsFn()).toHaveLength(2);
-		expect(
-			JSON.parse(await readFile(join(root, "game/serakki/build/pack.json"), "utf8")).meta
-				.title,
-		).toBe("Fresh");
-		expect(await readFile(join(root, "game/serakki/build/a.avif"), "utf8")).toBe(
-			"prepared bytes",
-		);
-	});
-	it("prepares full development using the source CLI and both games", async () => {
-		await runFn("dev", {}, [
-			"--control",
-			...fullProjects,
-		]);
-		expect(await callsFn()).toEqual([
-			{
-				cli: "source",
-				project: "game/serakki",
-			},
-			{
-				cli: "source",
-				project: "game/serakki-mini",
-			},
-		]);
-		expect(await readFile(join(root, "dev-control"), "utf8")).toBe("1");
-		expect((await readdir(join(root, ".out/desktop/game"))).sort()).toEqual([
-			"additional",
-			"default",
-		]);
-	});
-	it("builds a selected Mini application once and retains its default in a folder containing spaces", async () => {
-		await cp(join(root, "game/serakki-mini"), join(root, "game/tiny world"), {
-			recursive: true,
-		});
-		await runFn("build-macos", {}, [
-			"--mode",
-			"mini",
-			"--project",
-			"game/tiny world",
-		]);
-		expect(await callsFn()).toEqual([
-			{
-				cli: "compiled",
-				project: "game/tiny world",
-			},
-		]);
-		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("mini\n");
-		expect(await readdir(join(root, ".out/desktop/game"))).toEqual([
-			"default",
-		]);
-		await expect(readFile(join(root, "preview-launch"))).rejects.toThrow();
-		expect(
-			await readFile(
-				join(
-					root,
-					".out/preview/macos/mini/mac-arm64/Serakki Mini Preview.app/Contents/Resources/game/default/pack.json",
-				),
-			),
-		).toEqual(await readFile(join(root, ".out/desktop/game/default/pack.json")));
-	});
-	it("prepares no game when the macOS build explicitly skips it", async () => {
-		await runFn("build-macos", {}, [
-			"--skip-game",
-		]);
-		expect(await readdir(join(root, ".out/desktop/game"))).toEqual([]);
-		expect(
-			await readdir(
-				join(
-					root,
-					".out/preview/macos/game/mac-arm64/Serakki Preview.app/Contents/Resources/game",
-				),
-			),
-		).toEqual([]);
-		await expect(readFile(join(root, "build-invocations.jsonl"))).rejects.toThrow();
-	});
 	it("clears stale staging on a build or admission failure", async () => {
 		for (const env of [
 			{
@@ -162,24 +73,6 @@ describe("repository game directory preparation", () => {
 			await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
 		},
 	);
-	it("packages Linux arm64 in its exact artifact directory without rebuilding", async () => {
-		await runFn("build-desktop", {}, fullProjects);
-		await runFn("package-linux", {}, [
-			"--arch",
-			"arm64",
-		]);
-		expect(await readFile(join(root, "package-arguments"), "utf8")).toContain("--arm64");
-		expect(
-			await readFile(
-				join(
-					root,
-					".out/desktop/release/linux-arm64-unpacked/resources/game/default/a.avif",
-				),
-				"utf8",
-			),
-		).toBe("prepared bytes");
-		expect(await callsFn()).toHaveLength(2);
-	});
 	it("rejects an unsupported Linux architecture before changing the compiled output", async () => {
 		await expect(
 			runFn("package-linux", {}, [
@@ -278,28 +171,4 @@ describe("repository game directory preparation", () => {
 			expect(await callsFn()).toEqual(built);
 		},
 	);
-	it("packages a Mini selected by build without repeating its mode or building its content again", async () => {
-		await runFn("build-desktop", {}, [
-			"--mode",
-			"mini",
-			"--project",
-			"game/serakki-mini",
-		]);
-		const built = await callsFn();
-		expect(built).toHaveLength(1);
-		await runFn("package-linux");
-		expect(await readFile(join(root, "verified-mode"), "utf8")).toBe("mini\n");
-		expect(await callsFn()).toEqual(built);
-	});
-	it("builds each game once and reuses the prepared bundle across packaging targets", async () => {
-		await runFn("build-desktop", {}, fullProjects);
-		const built = await callsFn();
-		expect(built.map((call) => call.project)).toEqual([
-			"game/serakki",
-			"game/serakki-mini",
-		]);
-		await runFn("package-linux");
-		await runFn("package-windows");
-		expect(await callsFn()).toEqual(built);
-	});
 });

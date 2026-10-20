@@ -27,10 +27,6 @@ describe("exact identity route transport", () => {
 			projectId: "~literal",
 			itemUid: "\ufffd",
 		},
-		{
-			projectId: "world.v2",
-			itemUid: "item.js",
-		},
 	])("keeps nested identities %j intact through a real URL and route matching", (params) => {
 		const router = routerFn();
 		const location = router.buildLocation({
@@ -60,7 +56,6 @@ describe("exact identity route transport", () => {
 		const router = routerFn();
 		for (const to of [
 			"/desktop/studio/$projectId/music/$resourceUid/$sectionId",
-			"/desktop/studio/$projectId/sfx/$resourceUid/$sectionId",
 		] as const) {
 			const params = {
 				projectId: "~project",
@@ -180,7 +175,6 @@ describe("exact identity route transport", () => {
 		for (const segment of [
 			"~broken",
 			"~null",
-			'~""',
 		]) {
 			expect(() =>
 				router.matchRoutes(

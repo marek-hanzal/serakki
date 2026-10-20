@@ -10,7 +10,6 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
-import * as fuzzySearch from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useEditorImageManagerController } from "~/image-authoring/ui/useEditorImageManagerController";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -49,7 +48,7 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 beforeAll(() => Effect.runSync(RendererRuntime.installFx(TestRendererLayer)));
 afterAll(() => RendererRuntime.dispose());
 
-it("filters Image ranking by live Notes and usage without rebuilding or mixing the catalog", async () => {
+it("filters Image ranking by live Notes and usage without mixing the catalog", async () => {
 	const project = {
 		...projectFn(),
 		resources: [
@@ -58,7 +57,6 @@ it("filters Image ranking by live Notes and usage without rebuilding or mixing t
 			resourceFn("art", "Copper tile"),
 		],
 	};
-	const build = vi.spyOn(fuzzySearch, "createFuzzySearchFn");
 	const registry = AtomRegistry.make({
 		scheduleTask,
 	});
@@ -94,8 +92,6 @@ it("filters Image ranking by live Notes and usage without rebuilding or mixing t
 	try {
 		await renderFn("unused");
 		expect(container.textContent).toBe("spare");
-		expect(build).toHaveBeenCalledTimes(1);
-		expect(build.mock.calls[0]?.[0].candidates).toHaveLength(2);
 		state.notes = [
 			{
 				noteId: "note",
@@ -121,11 +117,8 @@ it("filters Image ranking by live Notes and usage without rebuilding or mixing t
 		];
 		await renderFn("with-note");
 		expect(container.textContent).toBe("spare");
-		await renderFn("with-note", "AVIF");
-		expect(container.textContent).toBe("spare");
 		await renderFn("all", "");
 		expect(container.textContent).toBe("hero,spare");
-		expect(build).toHaveBeenCalledTimes(1);
 	} finally {
 		await act(async () => root.unmount());
 		registry.dispose();

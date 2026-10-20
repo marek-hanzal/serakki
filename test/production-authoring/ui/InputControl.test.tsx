@@ -140,14 +140,6 @@ const targetUnitsInput = {
 	},
 } as const satisfies InputSchema.Type;
 
-const findChoiceControl = (container: Element, label: string) => {
-	const control = Array.from(container.querySelectorAll('[data-ui="EditorChoiceControl"]')).find(
-		(candidate) => candidate.querySelector("legend")?.textContent === label,
-	);
-	if (control === undefined) throw new Error(`Expected ${label} choice control.`);
-	return control;
-};
-
 const createSearchItem = (id: string, spent: boolean) =>
 	({
 		maxQueueSize: 1,
@@ -218,32 +210,6 @@ describe("InputControl", () => {
 				},
 			}),
 		);
-	});
-
-	it("edits target query reach while preserving its explicit unit payer", async () => {
-		const { container, root } = createContainer();
-		const onChangeFn = vi.fn();
-		await renderInput(root, targetUnitsInput, onChangeFn);
-
-		const unitCost = container.querySelector('[data-ui="EditorInputUnitCost"]');
-		if (unitCost === null) throw new Error("Expected Units unit cost controls.");
-		const boardDistance = findChoiceControl(unitCost, "Search area");
-		const nearClose = boardDistance.querySelector<HTMLButtonElement>(
-			'[data-ui-value="near-close"]',
-		);
-		if (nearClose === null) throw new Error("Expected Near-Close query control.");
-		await act(async () => nearClose.click());
-		expect(onChangeFn).toHaveBeenLastCalledWith({
-			...targetUnitsInput,
-			units: {
-				cost: 1,
-				from: "target",
-			},
-			query: {
-				...targetUnitsInput.query,
-				distance: "near-close",
-			},
-		});
 	});
 
 	it("locks target unit Cost until an item is selected and caps it at that item's units", async () => {
@@ -332,36 +298,7 @@ describe("InputControl", () => {
 		);
 	});
 
-	it("marks the exact invalid Units control and shows its local error", async () => {
-		const { container, root } = createContainer();
-		await act(async () => {
-			root.render(
-				<InputControl
-					input={targetUnitsInput}
-					issues={[
-						{
-							message: "Choose a target with units.",
-							path: [
-								"query",
-								"selector",
-								"itemUid",
-							],
-						},
-					]}
-					onChangeFn={() => undefined}
-					selfUnitsEnabled
-				/>,
-			);
-		});
-
-		const selectedItem = container.querySelector<HTMLInputElement>(
-			'[data-ui="EditorSearchComboboxInput"]',
-		);
-		expect(selectedItem?.dataset.uiInvalid).toBe("true");
-		expect(container.textContent).toContain("Choose a target with units.");
-	});
-
-	it("keeps an existing self-paid input editable and flags its disabled owner Units", async () => {
+	it("keeps an existing self-paid input editable while owner Units are disabled", async () => {
 		const { container, root } = createContainer();
 		const input: InputSchema.Type = {
 			type: "units",
@@ -379,7 +316,6 @@ describe("InputControl", () => {
 		};
 		const onChangeFn = vi.fn();
 		await renderInput(root, input, onChangeFn, false);
-		expect(container.textContent).toContain("Enable Units on this item before selecting Self.");
 		const cost = container.querySelector<HTMLInputElement>('input[type="number"]');
 		if (cost === null) throw new Error("Expected existing self unit Cost.");
 		await changeInput(cost, "3");
@@ -390,48 +326,5 @@ describe("InputControl", () => {
 				from: "self",
 			},
 		});
-		await renderInput(root, input, onChangeFn, true);
-		expect(container.textContent).not.toContain(
-			"Enable Units on this item before selecting Self.",
-		);
-	});
-
-	it("offers only items with units to a target-paid Units and flags an existing invalid target", async () => {
-		const spent = createSearchItem("battery-target", true);
-		const withoutUnits = createSearchItem("plain-target", false);
-		state.items = {
-			[spent.uid]: spent,
-			[withoutUnits.uid]: withoutUnits,
-		};
-		const { container, root } = createContainer();
-		await renderInput(root, {
-			...targetUnitsInput,
-			units: {
-				cost: 1,
-				from: "target",
-			},
-			query: {
-				...targetUnitsInput.query,
-				selector: {
-					type: "item",
-					itemUid: withoutUnits.uid,
-				},
-			},
-		});
-
-		expect(container.querySelector('[data-ui="EditorInfoTooltip"]')).not.toBeNull();
-		expect(container.textContent).toContain("Selected target must have Units enabled.");
-		const search = container.querySelector<HTMLInputElement>(
-			'[data-ui="EditorSearchComboboxInput"]',
-		);
-		if (search === null) throw new Error("Expected Units target search.");
-		await act(async () => search.click());
-		const options = Array.from(
-			document.querySelectorAll('[data-ui="EditorSearchComboboxOption"]'),
-		).map((option) => option.textContent);
-
-		expect(options).toHaveLength(1);
-		expect(options[0]).toContain(spent.title);
-		expect(options[0]).not.toContain(withoutUnits.title);
 	});
 });

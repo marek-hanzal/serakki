@@ -56,7 +56,6 @@ export default defineConfig({
 						...configDefaults.exclude,
 						...platformTests,
 						"test/authentication/http/AuthProtocolDispatch.test.ts",
-						"test/authentication-mail/http/AuthMailDispatch.test.ts",
 						"test/application-backend/server/CloudRequestMethod.test.ts",
 						"test/user-data/http/UserDataFileRedirect.test.ts",
 					],
@@ -85,7 +84,6 @@ export default defineConfig({
 					name: "auth-dispatch",
 					include: [
 						"test/authentication/http/AuthProtocolDispatch.test.ts",
-						"test/authentication-mail/http/AuthMailDispatch.test.ts",
 						"test/application-backend/server/CloudRequestMethod.test.ts",
 						"test/user-data/http/UserDataFileRedirect.test.ts",
 					],

@@ -13,14 +13,7 @@ export const spawnBlueprintFx = Effect.fn("spawnBlueprintFx")(function* ({
 	y,
 }: {
 	id: string;
-	itemUid:
-		| "blueprint:depletion-capped"
-		| "blueprint:depletion-random"
-		| "blueprint:depletion-self"
-		| "blueprint:outcome"
-		| "blueprint:plain"
-		| "blueprint:range"
-		| "blueprint:reserve";
+	itemUid: "blueprint:outcome" | "blueprint:plain" | "blueprint:reserve";
 	space: number;
 	x: number;
 	y: number;

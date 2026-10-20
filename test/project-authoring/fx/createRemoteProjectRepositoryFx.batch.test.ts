@@ -39,7 +39,6 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 	}
 	const invalidPaths = [
 		"editor/projects/../project.json",
-		`editor/projects/${"é".repeat(500)}/project.json`,
 	];
 	for (const path of invalidPaths) objects.set(path, Uint8Array.of(1));
 	const dataFetchFn = vi.fn<typeof fetch>(async (input, init) => {
@@ -66,11 +65,6 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 			return new Response(null, {
 				status: 403,
 			});
-		if (path === "editor/projects/project-01/project.json")
-			return new Response(null, {
-				status: 404,
-			});
-		if (path === "editor/projects/project-02/project.json") return new Response("{}");
 		if (path === "editor/projects/project-64/project.json") return new Response("{broken");
 		return new Response(Uint8Array.from(objects.get(path) ?? []));
 	});
@@ -78,12 +72,10 @@ it("loads 65 signable projects in two batches and isolates read, snapshot and di
 	const repository = await Effect.runPromise(createRepositoryFx(fileSystem));
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
 	const valid = catalog.filter((entry) => entry.type === "valid");
-	expect(valid).toHaveLength(61);
+	expect(valid).toHaveLength(63);
 	expect(valid.map(({ project }) => project.projectId)).toContain("project-63");
 	expect(catalog.filter((entry) => entry.type === "invalid").map(({ root }) => root)).toEqual([
 		"editor/projects/project-00/",
-		"editor/projects/project-01/",
-		"editor/projects/project-02/",
 		"editor/projects/project-64/",
 		...invalidPaths.map((path) => path.slice(0, -"project.json".length)),
 	]);

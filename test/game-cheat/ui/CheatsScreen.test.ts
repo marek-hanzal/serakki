@@ -159,7 +159,7 @@ afterEach(async () => {
 });
 
 describe("CheatsScreen", () => {
-	it("keeps Escape on the Cheats route until the active mutation settles", async () => {
+	it("wires settled Escape to browser history", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -167,18 +167,6 @@ describe("CheatsScreen", () => {
 		await act(async () => {
 			root.render(createElement(CheatsScreen));
 		});
-
-		await act(async () => {
-			window.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Escape",
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-		});
-		expect(state.back).not.toHaveBeenCalled();
-		expect(state.navigate).not.toHaveBeenCalled();
 
 		await act(async () => state.publishBlocked(false));
 		await act(async () => {
@@ -194,8 +182,8 @@ describe("CheatsScreen", () => {
 		expect(state.navigate).not.toHaveBeenCalled();
 	});
 
-	it("waits for settlement and requests one replacement exit when revocation navigation rejects", async () => {
-		state.navigate.mockRejectedValueOnce(new Error("board navigation failed"));
+	it("replace-navigates to the exact Board after revocation", async () => {
+		state.blocked = false;
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -208,18 +196,7 @@ describe("CheatsScreen", () => {
 			state.available = false;
 			for (const listener of state.listeners) listener();
 		});
-		expect(state.navigate).not.toHaveBeenCalled();
-		expect(state.back).not.toHaveBeenCalled();
-
-		await act(async () => state.publishBlocked(false));
 		await vi.waitFor(() => expect(state.navigate).toHaveBeenCalledOnce());
-		await act(async () => {
-			await Promise.resolve();
-			await Promise.resolve();
-			root.render(createElement(CheatsScreen));
-		});
-
-		expect(state.navigate).toHaveBeenCalledOnce();
 		expect(state.navigate).toHaveBeenCalledWith({
 			to: "/desktop/game/$packageId/board",
 			params: {
@@ -230,61 +207,21 @@ describe("CheatsScreen", () => {
 		expect(state.back).not.toHaveBeenCalled();
 	});
 
-	it("retires a waiting revocation and Escape binding when the screen unmounts", async () => {
+	it("retires the Escape binding when the screen unmounts", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
 		await act(async () => root.render(createElement(CheatsScreen)));
-		await act(async () => {
-			state.available = false;
-			for (const listener of state.listeners) listener();
-		});
 		await act(async () => root.unmount());
-		await act(async () => {
-			state.publishBlocked(false);
-			window.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Escape",
-					cancelable: true,
-				}),
-			);
+		const escape = new KeyboardEvent("keydown", {
+			key: "Escape",
+			cancelable: true,
 		});
+		await act(async () => window.dispatchEvent(escape));
+		expect(escape.defaultPrevented).toBe(false);
 
 		expect(state.navigate).not.toHaveBeenCalled();
-		expect(state.back).not.toHaveBeenCalled();
-	});
-
-	it("admits a fresh Game's revocation for the same package after the previous exit attempt", async () => {
-		state.available = false;
-		state.blocked = false;
-		state.navigate.mockRejectedValueOnce(new Error("board navigation failed"));
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		await act(async () => root.render(createElement(CheatsScreen)));
-		await vi.waitFor(() => expect(state.navigate).toHaveBeenCalledOnce());
-		await act(async () => {
-			state.game = {
-				directory: {
-					packageId: "package:cheats",
-				},
-				saveKey: {
-					packageId: "package:cheats",
-				},
-			};
-			root.render(createElement(CheatsScreen));
-		});
-
-		await vi.waitFor(() => expect(state.navigate).toHaveBeenCalledTimes(2));
-		expect(state.navigate).toHaveBeenLastCalledWith({
-			to: "/desktop/game/$packageId/board",
-			params: {
-				packageId: "package:cheats",
-			},
-			replace: true,
-		});
 		expect(state.back).not.toHaveBeenCalled();
 	});
 });

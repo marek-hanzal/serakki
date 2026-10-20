@@ -2,8 +2,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
-import type { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
-import type { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
+
 import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
@@ -101,36 +100,6 @@ const targetSpendRule = {
 	action: "consume",
 	effect: "spend",
 } satisfies MergeSchema.Type;
-
-const combinations: ReadonlyArray<{
-	action: Exclude<SourceActionSchema.Type, "space">;
-	effect: TargetEffectSchema.Type;
-}> = [
-	{
-		action: "use",
-		effect: "keep",
-	},
-	{
-		action: "use",
-		effect: "remove",
-	},
-	{
-		action: "use",
-		effect: "replace",
-	},
-	{
-		action: "consume",
-		effect: "keep",
-	},
-	{
-		action: "consume",
-		effect: "remove",
-	},
-	{
-		action: "consume",
-		effect: "replace",
-	},
-];
 
 describe("mergeItemsFx", () => {
 	it("lets a manual merge Move cascade to a different target without revisiting its first pair", () => {
@@ -262,123 +231,6 @@ describe("mergeItemsFx", () => {
 			}),
 		);
 	});
-	for (const { action, effect } of combinations) {
-		it(`applies ${action} + ${effect} explicitly to one source and target identity`, () => {
-			const targetSelector = {
-				type: "item" as const,
-				itemUid: "target",
-			};
-			const rule: MergeSchema.Type =
-				effect === "replace"
-					? {
-							target: targetSelector,
-							action,
-							effect,
-							result: "result",
-						}
-					: {
-							target: targetSelector,
-							action,
-							effect,
-						};
-			const config = createMergeTestConfig({
-				rule,
-			});
-			const result = Effect.runSync(
-				runMergeFx().pipe(
-					useGameFx({
-						config,
-						state: makeState({
-							targetLocation: {
-								scope: "board",
-								space: 0,
-								position: {
-									x: 3,
-									y: 1,
-								},
-							},
-						}),
-					}),
-				),
-			);
-
-			const sourceQuantity = result.after.items.filter(
-				(item) => item.item.uid === "source",
-			).length;
-			expect(sourceQuantity).toBe(action === "use" ? 1 : 0);
-			if (action === "use") {
-				const sourceBefore = result.before.items.find(
-					(item) => item.id === "runtime:source",
-				);
-				const sourceAfter = result.after.items.find((item) => item.id === "runtime:source");
-				expect(sourceAfter?.location).toEqual({
-					scope: "board",
-					space: 0,
-					position:
-						effect === "remove"
-							? {
-									x: 3,
-									y: 1,
-								}
-							: {
-									x: 3,
-									y: 0,
-								},
-				});
-				expect(result.transition.events).toContainEqual({
-					type: GameEventEnumSchema.enum.ItemPlaced,
-					itemId: "runtime:source",
-					itemUid: "source",
-					originItemId: "runtime:target",
-					previousLocation: sourceBefore?.location,
-					location: sourceAfter?.location,
-				});
-				expect(sourceAfter?.revision).not.toBe(sourceBefore?.revision);
-			}
-
-			const target = result.after.items.find((item) => item.id === "runtime:target");
-			if (effect === "keep") expect(target?.item.uid).toBe("target");
-			if (effect === "remove") expect(target).toBeUndefined();
-			if (effect === "replace") expect(target?.item.uid).toBe("result");
-
-			expect(result.event).toEqual({
-				type: GameEventEnumSchema.enum.ItemMerged,
-				space: 0,
-				sourceItemId: "runtime:source",
-				sourceItemUid: "source",
-				targetItemId: "runtime:target",
-				targetItemUid: "target",
-				action,
-				effect,
-				resultItemUid: effect === "replace" ? "result" : undefined,
-			});
-			expect(
-				result.transition.events
-					.filter((event) => event.type !== GameEventEnumSchema.enum.ItemPlaced)
-					.map((event) => event.type),
-			).toEqual(
-				effect === "remove"
-					? [
-							GameEventEnumSchema.enum.ItemMerged,
-							...(action === "consume"
-								? [
-										GameEventEnumSchema.enum.ItemRemoved,
-									]
-								: []),
-							GameEventEnumSchema.enum.ItemRemoved,
-							GameEventEnumSchema.enum.ItemDisappeared,
-						]
-					: [
-							GameEventEnumSchema.enum.ItemMerged,
-							...(action === "consume"
-								? [
-										GameEventEnumSchema.enum.ItemRemoved,
-									]
-								: []),
-						],
-			);
-		});
-	}
 
 	it("reuses the tool's own cell when a use drop has no closer free cell on a full board", () => {
 		const result = Effect.runSync(

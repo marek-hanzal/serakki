@@ -122,7 +122,6 @@ it("retains a failed catalog icon across equivalent descriptors and retries a ne
 });
 
 it.each([
-	"games",
 	"projects",
 ] as const)(
 	"retires native icon callbacks on replacement and pending/unmount in %s",

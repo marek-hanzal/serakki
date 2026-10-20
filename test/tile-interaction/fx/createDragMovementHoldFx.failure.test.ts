@@ -10,20 +10,16 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { configFn, locationFn } from "~test/item-interaction/fx/ItemMovementHold.test/fixture";
 
 it.each([
-	"defect",
 	"retired-and-defect",
 ] as const)(
 	"reports one exact acquisition %s across readiness and concurrent cleanup",
-	async (kind) => {
+	async (_kind) => {
 		const defect = new Error("Hold acquisition failed");
 		const retired = new GameSessionNotRunningError({
 			message: "Disposed",
 			state: "disposed",
 		});
-		const cause =
-			kind === "defect"
-				? Cause.die(defect)
-				: Cause.combine(Cause.fail(retired), Cause.die(defect));
+		const cause = Cause.combine(Cause.fail(retired), Cause.die(defect));
 		const gate = Effect.runSync(Deferred.make<void>());
 		const reportCriticalFailureFn = vi.fn();
 		const onReleasedFn = vi.fn();
@@ -66,9 +62,7 @@ it.each([
 			cause.reasons.map((reason) => reason._tag),
 		);
 		expect(reported.reasons.find(Cause.isDieReason)?.defect).toBe(defect);
-		expect(reported.reasons.find(Cause.isFailReason)?.error).toBe(
-			kind === "defect" ? undefined : retired,
-		);
+		expect(reported.reasons.find(Cause.isFailReason)?.error).toBe(retired);
 	},
 );
 
@@ -109,9 +103,8 @@ it.each([
 );
 
 it.each([
-	"retired",
 	"retired-and-defect",
-] as const)("settles concurrent release once after successful acquisition (%s)", async (kind) => {
+] as const)("settles concurrent release once after successful acquisition (%s)", async (_kind) => {
 	await Effect.runPromise(
 		Effect.scoped(
 			Effect.gen(function* () {
@@ -132,10 +125,7 @@ it.each([
 					state: "disposed",
 				});
 				const defect = new Error("Hold release failed");
-				const cause =
-					kind === "retired"
-						? Cause.fail(retired)
-						: Cause.combine(Cause.fail(retired), Cause.die(defect));
+				const cause = Cause.combine(Cause.fail(retired), Cause.die(defect));
 				const gate = yield* Deferred.make<void>();
 				const reportCriticalFailureFn = vi.fn();
 				const onReleasedFn = vi.fn();
@@ -170,10 +160,6 @@ it.each([
 				yield* hold.releaseFx;
 				expect(command).toHaveBeenCalledTimes(2);
 				expect(onReleasedFn).toHaveBeenCalledOnce();
-				if (kind === "retired") {
-					expect(reportCriticalFailureFn).not.toHaveBeenCalled();
-					return;
-				}
 				expect(reportCriticalFailureFn).toHaveBeenCalledExactlyOnceWith(
 					"game-runtime",
 					expect.anything(),

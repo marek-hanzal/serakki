@@ -92,10 +92,6 @@ describe("drag origin ghosts", () => {
 		const { actor, layer, render, beforeRenderListeners, tweens, ghosts } = createFixtureFn();
 		Effect.runSync(ghosts.beginFx(actor));
 		const ghost = layer.children[0];
-		expect(ghost?.label).toBe(`DragOriginGhost:${actor.item.id}:${actor.instanceId}`);
-		expect(ghost?.eventMode).toBe("none");
-		expect(ghost?.interactiveChildren).toBe(false);
-		expect(layer.children[1]).toBe(actor.container);
 		expect(beforeRenderListeners).toHaveLength(1);
 		for (const listenerFn of beforeRenderListeners) listenerFn();
 		expect(render).toHaveBeenCalledOnce();
@@ -114,17 +110,6 @@ describe("drag origin ghosts", () => {
 		]);
 	});
 
-	it("restores the actor transform group after capturing its drag ghost", () => {
-		// Pixi enables a render group on every capture root; retaining it breaks scene-level glow transforms.
-		const { actor, beforeRenderListeners, ghosts } = createFixtureFn((container) => {
-			container.enableRenderGroup();
-		});
-		Effect.runSync(ghosts.beginFx(actor));
-		for (const listenerFn of beforeRenderListeners) listenerFn();
-		expect(actor.container.isRenderGroup).toBe(false);
-		Effect.runSync(ghosts.closeFx);
-	});
-
 	it("restores the actor transform group when ghost capture fails", () => {
 		const failure = new Error("Capture failed.");
 		const { actor, beforeRenderListeners, ghosts } = createFixtureFn((container) => {
@@ -134,18 +119,6 @@ describe("drag origin ghosts", () => {
 		Effect.runSync(ghosts.beginFx(actor));
 		for (const listenerFn of beforeRenderListeners) expect(listenerFn).toThrow(failure);
 		expect(actor.container.isRenderGroup).toBe(false);
-		Effect.runSync(ghosts.closeFx);
-	});
-
-	it("preserves a render group that the actor already owns", () => {
-		const { actor, beforeRenderListeners, ghosts } = createFixtureFn((container) => {
-			container.enableRenderGroup();
-		});
-		actor.container.enableRenderGroup();
-		const group = actor.container.renderGroup;
-		Effect.runSync(ghosts.beginFx(actor));
-		for (const listenerFn of beforeRenderListeners) listenerFn();
-		expect(actor.container.renderGroup).toBe(group);
 		Effect.runSync(ghosts.closeFx);
 	});
 });

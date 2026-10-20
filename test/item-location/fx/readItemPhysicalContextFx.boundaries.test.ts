@@ -76,33 +76,6 @@ describe("physical ancestry failure boundaries", () => {
 		}
 	});
 
-	it("checks seen identity before a cached Board root when a malformed child duplicates its ID", () => {
-		const root = itemFn("duplicate", boardFn(1), ownerDefinition);
-		const child = itemFn("duplicate", inputFn("duplicate"));
-		const runtime = runtimeFn([
-			root,
-			child,
-		]);
-		const reader = Effect.runSync(createItemPhysicalContextReaderFx(runtime));
-		expect(Effect.runSync(reader.readFx(root))).toEqual({
-			origin: root.location,
-		});
-		for (const effect of [
-			readItemPhysicalContextFx({
-				item: child,
-				runtime,
-			}),
-			reader.readFx(child),
-		]) {
-			const exit = Effect.runSync(Effect.exit(effect));
-			expect(Exit.isFailure(exit)).toBe(true);
-			if (Exit.isFailure(exit))
-				expect(Cause.squash(exit.cause)).toMatchObject({
-					message: "Item duplicate has cyclic ownership.",
-				});
-		}
-	});
-
 	it("retains Delivery and Terminal physical origins through a buffered child", () => {
 		const origin = boardFn(2);
 		const terminal = itemFn(

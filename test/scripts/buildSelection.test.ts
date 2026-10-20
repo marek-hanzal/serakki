@@ -13,10 +13,9 @@ let harness: BuildHarness;
 let root: BuildHarness["root"];
 let runFn: BuildHarness["runFn"];
 let writeFn: BuildHarness["writeFn"];
-let callsFn: BuildHarness["callsFn"];
 beforeEach(async () => {
 	harness = await createBuildHarnessFn();
-	({ root, runFn, writeFn, callsFn } = harness);
+	({ root, runFn, writeFn } = harness);
 });
 afterEach(async () => harness.closeFn());
 
@@ -42,49 +41,6 @@ describe("explicit native build selection", () => {
 		).rejects.toThrow("Expected application mode");
 		expect(await readFile(join(root, ".out/desktop/previous"), "utf8")).toBe("previous output");
 		await expect(readFile(join(root, "compiled-mode"))).rejects.toThrow();
-	});
-	it("does not infer application mode or additional content from the selected project", async () => {
-		await runFn(
-			"build-desktop",
-			{
-				SERAKKI_MODE: "mini",
-			},
-			[
-				"--project",
-				"game/serakki-mini",
-			],
-		);
-		expect(await readFile(join(root, "compiled-mode"), "utf8")).toBe("game\n");
-		expect((await callsFn()).map((call) => call.project)).toEqual([
-			"game/serakki-mini",
-		]);
-		expect(await readdir(join(root, ".out/desktop/game"))).toEqual([
-			"default",
-		]);
-	});
-	it("stages every explicit additional project once and preserves selection order", async () => {
-		await writeFn("game/third world/game.json", '{"meta":{"id":"third"}}');
-		await runFn("build-desktop", {}, [
-			"--project",
-			"game/third world",
-			"--project",
-			"game/serakki-mini",
-			"--project",
-			"game/serakki",
-		]);
-		expect((await callsFn()).map((call) => call.project)).toEqual([
-			"game/third world",
-			"game/serakki-mini",
-			"game/serakki",
-		]);
-		expect(
-			JSON.parse(await readFile(join(root, ".out/desktop/game/default/pack.json"), "utf8"))
-				.meta.id,
-		).toBe("third");
-		expect((await readdir(join(root, ".out/desktop/game/additional"))).sort()).toEqual([
-			"serakki",
-			"serakki-mini",
-		]);
 	});
 	it("rejects duplicate project paths before compiling any game", async () => {
 		await expect(

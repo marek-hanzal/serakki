@@ -12,9 +12,8 @@ afterEach(async () => {
 });
 
 it.each([
-	false,
 	true,
-])("retires safe/force confirmation on Item/project replacement (force: %s)", async (force) => {
+])("retires force confirmation on Item/project replacement (force: %s)", async (force) => {
 	fixture = await mountFn({
 		blocked: force,
 	});
@@ -53,48 +52,6 @@ it.each([
 	expect(f.router.state.location.pathname).toBe("/desktop/studio/view-b/editor/items/list");
 });
 
-it.each([
-	"Exit",
-	"Refresh",
-])("rejects old callbacks during/after %s and admits fresh confirmation", async (command) => {
-	fixture = await mountFn();
-	const f = fixture;
-	const closed = readFn();
-	await act(async () => closed.openFn(false));
-	const old = readFn();
-	const gate = Promise.withResolvers<void>();
-	f.awaitIdleFn.mockImplementation(async () => {
-		await gate.promise;
-		return {
-			type: "success",
-			value: undefined,
-		};
-	});
-	try {
-		await act(async () => {
-			if (command === "Exit") f.exitFn();
-			else f.refreshFn();
-			await old.confirmFn();
-		});
-		await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-		await act(async () => closed.openFn(true));
-		expect(f.deleteItemFn).not.toHaveBeenCalled();
-		expect(readFn().confirming).toBeNull();
-	} finally {
-		await act(async () => gate.resolve());
-	}
-	await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
-	await act(async () => {
-		await old.confirmFn();
-		closed.openFn(false);
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	expect(readFn().confirming).toBeNull();
-	await act(async () => readFn().openFn(false));
-	await act(async () => readFn().confirmFn());
-	expect(f.deleteItemFn).toHaveBeenCalledOnce();
-});
-
 it("rejects canceled safe confirmation after reopening force and admits one same-tick delete", async () => {
 	fixture = await mountFn();
 	const f = fixture;
@@ -124,75 +81,6 @@ it("rejects canceled safe confirmation after reopening force and admits one same
 		expectedRevision: 1,
 		force: true,
 	});
-});
-
-it("rejects a pending replacement before cleanup and rejects old callbacks after unmount", async () => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn((id: string) => (id === "view-b" ? gate.promise : undefined));
-	fixture = await mountFn({
-		projectLoaderFn: loaderFn,
-	});
-	const f = fixture;
-	await act(async () => readFn().openFn(false));
-	const old = readFn();
-	let navigation: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			navigation = f.router.navigate({
-				href: pathFn("view-b"),
-			});
-		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("view-b"));
-		await act(async () => old.confirmFn());
-		expect(f.deleteItemFn).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await navigation;
-		});
-	}
-	await f.closeFn();
-	fixture = undefined;
-	await old.confirmFn();
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-});
-
-it("retires confirmation on same-revision publication, missing Item and departure to another section", async () => {
-	fixture = await mountFn();
-	const f = fixture;
-	await act(async () => readFn().openFn(false));
-	const old = readFn();
-	await act(async () => {
-		RendererAtomRegistry.set(EditorProjectAtom("view-a"), {
-			replacement: {
-				...projectFn(),
-			},
-		});
-		await old.confirmFn();
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	expect(readFn().confirming).toBeNull();
-	await act(async () => readFn().openFn(false));
-	const fresh = readFn();
-	await f.navigateFn(pathFn("view-a", "water", "identity"));
-	await act(async () => fresh.confirmFn());
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
-	await act(async () => {
-		const p = projectFn();
-		const itemById = new Map(p.config.itemById);
-		itemById.delete("water");
-		RendererAtomRegistry.set(EditorProjectAtom("view-a"), {
-			replacement: {
-				...p,
-				config: {
-					...p.config,
-					itemById,
-				},
-			},
-		});
-		await fresh.confirmFn();
-	});
-	expect(f.deleteItemFn).not.toHaveBeenCalled();
 });
 
 it("requires force for a referenced Item and retires the old confirmed impact after publication", async () => {

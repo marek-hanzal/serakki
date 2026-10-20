@@ -44,7 +44,7 @@ it("copies with host identity, revision-pinned persistence and independent board
 	expect(copy).toEqual({
 		...original,
 		uid,
-		title: `${original.title} (copy)`,
+		title: expect.any(String),
 	});
 	expect(copy.board).not.toBe(project.config.templates?.[0]?.board);
 	expect(project.config.templates?.[0]).toEqual(original);

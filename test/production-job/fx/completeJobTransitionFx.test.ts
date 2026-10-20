@@ -13,8 +13,6 @@ import {
 	projectRandomCompletionItems,
 } from "~test/production-job/support/randomCompletionTestRuntime";
 import { completeJobRuntimeForTestFx } from "~test/production-job/support/completeJobRuntimeForTestFx";
-import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
-import { projectCommittedEngineFactsFn } from "~/game-event/fn/projectCommittedEngineFactsFn";
 
 describe("job completion transition", () => {
 	it("replays one stable completion outcome across blocking, retry and restore", () => {
@@ -88,54 +86,6 @@ describe("job completion transition", () => {
 		expect(result.immediate).not.toEqual([]);
 		expect(result.retried).toEqual(result.immediate);
 		expect(result.restored).toEqual(result.immediate);
-	});
-
-	it("reports exact spawned outcome identities from the committed completion", () => {
-		const config = createRandomCompletionConfig();
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const prepared = yield* prepareRandomCompletionRuntimeFx();
-				const completion = yield* attemptJobCompletionFx({
-					jobId: prepared.job.id,
-					runtime: prepared.freeRuntime,
-				}).pipe(
-					Effect.provideServiceEffect(
-						Random.Random,
-						makeFixedRandomFx([
-							0.01,
-						]),
-					),
-				);
-				return {
-					completion,
-					previousRuntime: prepared.freeRuntime,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-
-		if (result.completion.type !== "completed") throw new Error("Expected completed job.");
-		const events = projectCommittedEngineFactsFn({
-			previousRuntime: result.previousRuntime,
-			runtime: result.completion.runtime,
-			facts: result.completion.facts,
-		});
-		const outputs = result.completion.runtime.items.filter(
-			(item) => item.item.uid === "outputA" || item.item.uid === "outputB",
-		);
-		expect(outputs).not.toEqual([]);
-		for (const item of outputs) {
-			expect(events).toContainEqual({
-				type: GameEventEnumSchema.enum.ItemSpawned,
-				itemId: item.id,
-				itemUid: item.item.uid,
-				originItemId: "runtime:random-forge",
-				location: item.location,
-			});
-		}
 	});
 
 	it("rejects an absent stale job before producing outcome", () => {

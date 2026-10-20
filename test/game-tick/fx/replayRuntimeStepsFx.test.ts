@@ -116,7 +116,7 @@ describe("replayRuntimeStepsFx", () => {
 		expect(result.transition.events.some((event) => event.type === "job:started")).toBe(false);
 	});
 
-	it("keeps Autofill only while its exact admitted delivery is outbound at replay publication", () => {
+	it("publishes Autofill only while its delivery remains outbound at replay publication", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const runtime = yield* prepareQueueFx(

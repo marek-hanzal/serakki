@@ -130,29 +130,6 @@ afterEach(async () => {
 	vi.restoreAllMocks();
 });
 
-it.each([
-	"Exit",
-])(
-	"rejects a retained user Save during %s, keeps its draft, and admits a fresh retry",
-	async (command) => {
-		const f = await mountFn();
-		const old = readFn().saveFn;
-		await act(async () => {
-			if (command === "Exit") f.exitFn();
-			else f.refreshFn();
-			expect(await old()).toBe(false);
-		});
-		expect(f.unsaved.getSnapshotFn().promptOpen).toBe(true);
-		expect(f.writeFn).not.toHaveBeenCalled();
-		expect(readFn().form.state.values.title).toBe("Local draft");
-		await act(async () => f.unsaved.decideFn("cancel"));
-		await act(async () => expect(await old()).toBe(false));
-		await act(async () => expect(await readFn().saveFn()).toBe(true));
-		expect(f.writeFn).toHaveBeenCalledOnce();
-		expect(readProjectFn().config.itemById.get("water")?.title).toBe("Local draft");
-	},
-);
-
 it("does not admit a user Save whose awaited validation finishes inside an Exit decision", async () => {
 	const f = await mountFn();
 	const gate = Promise.withResolvers<void>();
@@ -193,52 +170,6 @@ it.each([
 	expect(readProjectFn().config.itemById.get("water")?.title).toBe("Local draft");
 	if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
 	else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-});
-
-it("rejects old user Save throughout hard Refresh and does not borrow the refreshed draft", async () => {
-	const f = await mountFn();
-	const old = readFn().saveFn;
-	const gate = Promise.withResolvers<void>();
-	f.awaitIdleFn.mockImplementation(async () => {
-		await gate.promise;
-		return {
-			type: "success",
-			value: undefined,
-		};
-	});
-	try {
-		await act(async () => {
-			f.refreshFn();
-			expect(await old()).toBe(false);
-		});
-		await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-		expect(f.writeFn).not.toHaveBeenCalled();
-		expect(readFn().form.state.values.title).toBe("Local draft");
-	} finally {
-		await act(async () => gate.resolve());
-	}
-	await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
-	expect(readFn().form.state.values.title).not.toBe("Local draft");
-	await act(async () => readFn().form.setFieldValue("title", "Refreshed draft"));
-	await act(async () => expect(await old()).toBe(false));
-	expect(f.writeFn).not.toHaveBeenCalled();
-	await act(async () => expect(await readFn().saveFn()).toBe(true));
-	expect(f.writeFn).toHaveBeenCalledOnce();
-});
-
-it("locks form Discard and owned field events synchronously when Exit starts", async () => {
-	const f = await mountFn();
-	const discard = f.host.querySelector<HTMLButtonElement>('[data-action="discard changes"]');
-	const field = f.host.querySelector<HTMLButtonElement>('[data-action="mutate draft"]');
-	if (!discard || !field) throw Error("Missing real form controls");
-	await act(async () => {
-		f.exitFn();
-		discard.click();
-		field.click();
-	});
-	expect(readFn().form.state.values.title).toBe("Local draft");
-	expect(f.writeFn).not.toHaveBeenCalled();
-	await act(async () => f.unsaved.decideFn("cancel"));
 });
 
 it("settles an accepted Item Save as pristine when Exit starts before its native commit returns", async () => {

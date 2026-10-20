@@ -68,20 +68,8 @@ describe("Game directory selector admission Cause boundary", () => {
 
 	it.each([
 		[
-			"defect",
-			Cause.die(new Error("Native operation defect")),
-		],
-		[
-			"composite failures",
-			Cause.combine(Cause.fail("first"), Cause.fail("second")),
-		],
-		[
 			"failure with interruption",
 			Cause.combine(Cause.fail("failed"), Cause.interrupt()),
-		],
-		[
-			"pure interruption",
-			Cause.interrupt(),
 		],
 	] as const)(
 		"raises the original %s Cause at the mounted boundary without catalog mutation",

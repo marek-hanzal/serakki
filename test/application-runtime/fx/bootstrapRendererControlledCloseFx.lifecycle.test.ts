@@ -37,17 +37,14 @@ it("rolls back the first native close subscription immediately when the second r
 	}
 });
 
-it.each([
-	false,
-	true,
-])("releases both subscriptions on Scope close even if one disposer throws: %s", async (throws) => {
+it("releases both subscriptions on Scope close even if one disposer throws", async () => {
 	const { rendererRuntime } = createTestRendererRuntime({
 		createResourceFx: () => Effect.never,
 	});
 	const scope = Effect.runSync(Scope.make());
 	const first = vi.fn();
 	const second = vi.fn(() => {
-		if (throws) throw new Error("Ready release failed");
+		throw new Error("Ready release failed");
 	});
 	try {
 		rendererRuntime.runSync(
@@ -63,7 +60,7 @@ it.each([
 			}).pipe(Effect.provideService(Scope.Scope, scope)),
 		);
 		const exit = await Effect.runPromiseExit(Scope.close(scope, Exit.void));
-		expect(Exit.isFailure(exit)).toBe(throws);
+		expect(Exit.isFailure(exit)).toBe(true);
 		expect(first).toHaveBeenCalledOnce();
 		expect(second).toHaveBeenCalledOnce();
 	} finally {

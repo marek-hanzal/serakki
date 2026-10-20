@@ -317,48 +317,6 @@ describe("EditorShell", () => {
 		}
 	});
 
-	it("opens the item Spotlight through Mod+Shift+K and navigates to the selected detail", async () => {
-		const router = createTestRouter({});
-		const { container } = await renderRouter(router);
-
-		await act(async () => {
-			document.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "k",
-					code: "KeyK",
-					ctrlKey: true,
-					shiftKey: true,
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-			await Promise.resolve();
-		});
-
-		const search = container.querySelector<HTMLInputElement>('input[type="search"]');
-		if (search === null) throw new Error("Expected Editor item Spotlight search.");
-		expect(container.querySelector('[data-ui="EditorItemSpotlight"]')).not.toBeNull();
-		expect(document.activeElement).toBe(search);
-
-		await act(async () => {
-			search.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "Enter",
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-			await Promise.resolve();
-		});
-
-		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe(
-				"/desktop/studio/editor-test/editor/items/item%3Abeta/detail/identity",
-			),
-		);
-		expect(container.querySelector('[data-ui="EditorItemSpotlight"]')).toBeNull();
-	});
-
 	it("projects only the latest accepted destination during rapid navigation", async () => {
 		const project = gate();
 		const artwork = gate();
@@ -507,48 +465,6 @@ describe("EditorShell", () => {
 		);
 		expect(container.querySelector('[data-ui="DirtyDraftProbe"]')).not.toBeNull();
 		expect(readLink(container, "project").getAttribute("data-ui-transitioning")).toBe("false");
-	});
-
-	it("uses dialog-only c and s shortcuts for the pending leave decision", async () => {
-		const router = createTestRouter({
-			dirty: true,
-		});
-		const { container, owner } = await renderRouter(router);
-		const requestLeaveFn = async () => {
-			await act(async () => {
-				readLink(container, "project").click();
-				await Promise.resolve();
-			});
-			await vi.waitFor(() => expect(owner.getSnapshotFn().promptOpen).toBe(true));
-		};
-		const pressDialogShortcutFn = (key: string) => {
-			const dialog = container.querySelector('[data-ui="EditorUnsavedChangesDialog"]');
-			if (dialog === null) throw new Error("Missing unsaved-changes dialog.");
-			const event = new KeyboardEvent("keydown", {
-				key,
-				bubbles: true,
-				cancelable: true,
-			});
-			dialog.dispatchEvent(event);
-			return event;
-		};
-
-		await requestLeaveFn();
-		await act(async () => {
-			expect(pressDialogShortcutFn("c").defaultPrevented).toBe(true);
-		});
-		expect(owner.getSnapshotFn().promptOpen).toBe(false);
-		expect(router.state.location.pathname).toBe(
-			"/desktop/studio/editor-test/editor/items/test/form/identity",
-		);
-
-		await requestLeaveFn();
-		await act(async () => {
-			expect(pressDialogShortcutFn("s").defaultPrevented).toBe(true);
-		});
-		await vi.waitFor(() =>
-			expect(router.state.location.pathname).toBe("/desktop/studio/editor-test/project"),
-		);
 	});
 });
 

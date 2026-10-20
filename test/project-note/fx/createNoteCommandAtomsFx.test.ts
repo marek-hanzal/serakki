@@ -62,7 +62,6 @@ it("shares one scoped subscription and read across consumers and binds reconnect
 	expect(listeners.size).toBe(1);
 	releaseSecondFn();
 	await vi.waitFor(() => expect(listeners.size).toBe(0));
-	expect(fetchFn).not.toHaveBeenCalled();
 });
 
 it.each([

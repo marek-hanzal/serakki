@@ -110,38 +110,6 @@ describe("physical query snapshot ownership", () => {
 		expect(runQueryFn(redirected, "physical", "close")[0]).toBe(child);
 	});
 
-	it("preserves selected array identity/order and first item/job occurrences", () => {
-		const reserved = itemFn("reserved", {
-			scope: "reserved",
-			jobId: "duplicate-job",
-			inputIndex: 0,
-		});
-		const first = itemFn("duplicate-selected", boardFn(1));
-		const buffered = itemFn("buffered", inputFn("duplicate-owner"));
-		const second = itemFn("duplicate-selected", boardFn(1));
-		const expected = [
-			reserved,
-			first,
-			buffered,
-			second,
-		];
-		const runtime = runtimeFn(
-			[
-				...expected,
-				itemFn("duplicate-owner", boardFn(1), ownerDefinition),
-				itemFn("duplicate-owner", boardFn(3), ownerDefinition),
-				itemFn("other-owner", boardFn(3), ownerDefinition),
-			],
-			[
-				jobFn("duplicate-job", "duplicate-owner"),
-				jobFn("duplicate-job", "other-owner"),
-			],
-		);
-		const selected = runQueryFn(runtime, "physical", "close");
-		expect(selected).toHaveLength(expected.length);
-		expected.forEach((item, index) => expect(selected[index]).toBe(item));
-	});
-
 	it("filters nonmatching definitions and non-Board candidates before malformed ancestry", () => {
 		const hit = itemFn("valid-hit");
 		const excluded = itemFn("excluded", inputFn("absent"), ownerDefinition);

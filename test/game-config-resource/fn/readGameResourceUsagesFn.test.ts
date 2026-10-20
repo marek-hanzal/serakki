@@ -1,143 +1,196 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { describe, expect, it } from "vitest";
+import { expect, it } from "vitest";
 
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
-describe("readGameResourceUsagesFn", () => {
-	it("counts artwork used only by a production line as an item resource reference", () => {
-		const config = GameConfigSchema.parse({
-			...editorTestConfig,
-			items: {
-				water: {
-					...editorTestConfig.items.water,
-					lines: [
-						{
-							uid: "gather",
-							title: "Gather",
-							description: "Gather water",
-							artwork: "line-art",
-							runtimeMs: 0,
-							input: [],
-							rules: [],
-						},
-					],
-				},
+it("retains every authored resource identity and field path without inventing optional references", () => {
+	const config = GameConfigSchema.parse({
+		...editorTestConfig,
+		resources: {
+			hero: "hero",
+			icon: "icon",
+			"avatar-02": "avatar",
+		},
+		music: {
+			playlist: [
+				"theme",
+			],
+		},
+		sfx: {
+			events: {
+				"job:started": "job-start",
+				"item-detail:opened": "detail-open",
 			},
-		});
-		expect(readGameResourceUsagesFn(prepareGameConfigFn(config))).toContainEqual(
-			expect.objectContaining({
-				resourceUid: "line-art",
-				resourceType: "artwork",
-				owner: "item",
-				ownerId: "water",
-				ownerUid: "water",
-				path: [
-					"items",
-					"water",
-					"lines",
-					0,
-					"artwork",
+		},
+		items: {
+			water: {
+				...editorTestConfig.items.water,
+				music: "detail-track",
+				artwork: {
+					...editorTestConfig.items.water.artwork,
+					default: [
+						"base",
+						"overlay",
+					],
+					effect: {
+						artworkUid: "glow",
+						color: "#FFD080",
+						scale: 1.5,
+						intensity: 0.7,
+						offsetX: 0,
+						offsetY: 0,
+						blend: "screen",
+					},
+				},
+				lines: [
+					{
+						uid: "gather",
+						title: "Gather",
+						artwork: "line-art",
+						runtimeMs: 0,
+						input: [],
+						rules: [],
+					},
 				],
-			}),
-		);
+			},
+		},
 	});
-
-	it("projects project and item references with stable owner facts", () => {
-		expect(readGameResourceUsagesFn(prepareGameConfigFn(editorTestConfig))).toEqual([
-			{
-				resourceUid: "hero",
-				resourceType: "image",
-				owner: "project",
-				ownerLabel: "Project",
-				roleLabel: "Hero",
-				path: [
+	const usages = readGameResourceUsagesFn(prepareGameConfigFn(config));
+	const references = usages.map(({ resourceUid, resourceType, owner, path }) => [
+		resourceUid,
+		resourceType,
+		owner,
+		path,
+	]);
+	// These are the exact reference facts used for deletion safety and diagnostics.
+	expect(references).toEqual(
+		expect.arrayContaining([
+			[
+				"hero",
+				"image",
+				"project",
+				[
 					"resources",
 					"hero",
 				],
-			},
-			{
-				resourceUid: "item-water",
-				resourceType: "artwork",
-				owner: "item",
-				ownerId: "water",
-				ownerUid: "water",
-				ownerLabel: "Water",
-				roleLabel: "Default artwork 1",
-				path: [
+			],
+			[
+				"icon",
+				"artwork",
+				"project",
+				[
+					"resources",
+					"icon",
+				],
+			],
+			[
+				"avatar",
+				"image",
+				"project",
+				[
+					"resources",
+					"avatar-02",
+				],
+			],
+			[
+				"theme",
+				"music",
+				"project",
+				[
+					"music",
+					"playlist",
+					0,
+				],
+			],
+			[
+				"job-start",
+				"sfx",
+				"project",
+				[
+					"sfx",
+					"events",
+					"job:started",
+				],
+			],
+			[
+				"detail-open",
+				"sfx",
+				"project",
+				[
+					"sfx",
+					"events",
+					"item-detail:opened",
+				],
+			],
+			[
+				"detail-track",
+				"music",
+				"item",
+				[
+					"items",
+					"water",
+					"music",
+				],
+			],
+			[
+				"base",
+				"artwork",
+				"item",
+				[
 					"items",
 					"water",
 					"artwork",
 					"default",
 					0,
 				],
-			},
-		]);
-	});
-
-	it("projects random playlist Music as an explicit project resource usage", () => {
-		expect(
-			readGameResourceUsagesFn(
-				prepareGameConfigFn({
-					...editorTestConfig,
-					music: {
-						playlist: [
-							"theme",
-						],
-					},
-				}),
-			),
-		).toContainEqual({
-			owner: "project",
-			ownerLabel: "Project",
-			path: [
-				"music",
-				"playlist",
-				0,
 			],
-			resourceUid: "theme",
-			resourceType: "music",
-			roleLabel: "Random playlist track 1",
-		});
-	});
-
-	it("projects gameplay and presentation SFX assignments as explicit project resource usages", () => {
-		const usages = readGameResourceUsagesFn(
-			prepareGameConfigFn({
-				...editorTestConfig,
-				sfx: {
-					events: {
-						"item-detail:opened": "detail-open",
-						"job:started": "job-start",
-					},
-				},
+			[
+				"overlay",
+				"artwork",
+				"item",
+				[
+					"items",
+					"water",
+					"artwork",
+					"default",
+					1,
+				],
+			],
+			[
+				"glow",
+				"artwork",
+				"item",
+				[
+					"items",
+					"water",
+					"artwork",
+					"effect",
+					"artworkUid",
+				],
+			],
+			[
+				"line-art",
+				"artwork",
+				"item",
+				[
+					"items",
+					"water",
+					"lines",
+					0,
+					"artwork",
+				],
+			],
+		]),
+	);
+	expect(references).toHaveLength(11);
+	expect(usages.filter(({ owner }) => owner === "item")).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({
+				ownerId: "water",
+				ownerUid: "water",
 			}),
-		);
-
-		expect(usages).toContainEqual({
-			owner: "project",
-			ownerLabel: "Project",
-			path: [
-				"sfx",
-				"events",
-				"job:started",
-			],
-			resourceUid: "job-start",
-			resourceType: "sfx",
-			roleLabel: "job:started",
-		});
-		expect(usages).toContainEqual({
-			owner: "project",
-			ownerLabel: "Project",
-			path: [
-				"sfx",
-				"events",
-				"item-detail:opened",
-			],
-			resourceUid: "detail-open",
-			resourceType: "sfx",
-			roleLabel: "item-detail:opened",
-		});
-	});
+		]),
+	);
 });

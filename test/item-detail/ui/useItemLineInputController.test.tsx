@@ -80,8 +80,8 @@ const renderController = async (initial = base) => {
 	};
 };
 
-it("keeps fill/withdraw slot intent exact and withdraws one while blocking disabled or missing owners", async () => {
-	const { readFn, renderFn } = await renderController();
+it("keeps fill/withdraw slot intent exact and withdraws one", async () => {
+	const { readFn } = await renderController();
 	await act(async () => readFn().activateFn(1, "autofill"));
 	expect(state.autofillFx).toHaveBeenCalledExactlyOnceWith(
 		expect.objectContaining({
@@ -100,24 +100,6 @@ it("keeps fill/withdraw slot intent exact and withdraws one while blocking disab
 			amount: "one",
 		}),
 	);
-	for (const props of [
-		{
-			...base,
-			disabled: true,
-		},
-		{
-			...base,
-			ownerItemId: undefined,
-		},
-	]) {
-		await renderFn(props);
-		await act(async () => {
-			readFn().activateFn(3, "autofill");
-			readFn().activateFn(3, "withdraw");
-		});
-	}
-	expect(state.autofillFx).toHaveBeenCalledTimes(1);
-	expect(state.withdrawFx).toHaveBeenCalledTimes(1);
 });
 
 it("does not replace an accepted fill with a same-stack withdrawal or another slot", async () => {
@@ -153,7 +135,6 @@ it("does not replace an accepted fill with a same-stack withdrawal or another sl
 
 it("retires stored slot callbacks on line, owner, disabled, session changes and unmount", async () => {
 	const { readFn, renderFn, unmountFn } = await renderController();
-	const retired: Array<useItemLineInputController.Output["activateFn"]> = [];
 	for (const props of [
 		{
 			...base,
@@ -167,22 +148,34 @@ it("retires stored slot callbacks on line, owner, disabled, session changes and 
 			...base,
 			disabled: true,
 		},
-		base,
+		{
+			...base,
+			ownerItemId: undefined,
+		},
 	]) {
-		retired.push(readFn().activateFn);
+		const retiredFn = readFn().activateFn;
 		await renderFn(props);
+		await act(async () => {
+			retiredFn(1, "autofill");
+			retiredFn(2, "withdraw");
+			if (props.disabled || props.ownerItemId === undefined) {
+				readFn().activateFn(3, "autofill");
+				readFn().activateFn(3, "withdraw");
+			}
+		});
+		expect(state.autofillFx).not.toHaveBeenCalled();
+		expect(state.withdrawFx).not.toHaveBeenCalled();
+		await renderFn(base);
 	}
-	retired.push(readFn().activateFn);
+	const retiredFn = readFn().activateFn;
 	state.game = {
 		...state.game,
 		committedTransitionAtom: {},
 	};
 	await renderFn(base);
 	await act(async () => {
-		for (const activateFn of retired) {
-			activateFn(1, "autofill");
-			activateFn(2, "withdraw");
-		}
+		retiredFn(1, "autofill");
+		retiredFn(2, "withdraw");
 	});
 	expect(state.autofillFx).not.toHaveBeenCalled();
 	expect(state.withdrawFx).not.toHaveBeenCalled();

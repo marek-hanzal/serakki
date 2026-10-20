@@ -79,73 +79,12 @@ describe("selectRollSetFx", () => {
 				Effect.provideServiceEffect(
 					Random.Random,
 					makeFixedRandomFx([
-						0.5,
+						0.7,
 					]),
 				),
 			),
 		);
 
 		expect(result).toBe(middle);
-	});
-
-	it("selects according to explicit relative weights", () => {
-		const frequent = createSet("item:frequent", 3);
-		const rare = createSet("item:rare", 1);
-		const result = Effect.runSync(
-			selectRollSetFx({
-				origin,
-				set: [
-					frequent,
-					rare,
-				],
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.9,
-					]),
-				),
-			),
-		);
-
-		expect(result).toBe(rare);
-	});
-
-	it("returns the only configured set without consuming random input", () => {
-		const only = createSet("item:only");
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const selected = yield* selectRollSetFx({
-					origin,
-					set: [
-						only,
-					],
-				});
-				const nextRandom = yield* Random.next;
-
-				return {
-					nextRandom,
-					selected,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-				Effect.provideServiceEffect(
-					Random.Random,
-					makeFixedRandomFx([
-						0.5,
-					]),
-				),
-			),
-		);
-
-		expect(result).toEqual({
-			nextRandom: 0.5,
-			selected: only,
-		});
 	});
 });

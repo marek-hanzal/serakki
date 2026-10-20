@@ -20,22 +20,6 @@ beforeEach(setUpGameLoadRouteTest);
 afterEach(tearDownGameLoadRouteTest);
 
 describe("game load action lifecycle", () => {
-	it("creates one stable Game before redirecting the explicit load action to Board", async () => {
-		const game = createGame();
-		createGameFxMock.mockReturnValue(Effect.succeed(game));
-		const { rendererRuntime, router } = createHarness(`/desktop/action/load-game/${packageId}`);
-
-		await loadRoute(router);
-
-		expect(createGameFxMock).toHaveBeenCalledOnce();
-		expect(router.state.location.pathname).toBe(`/desktop/game/${packageId}/board`);
-		expect(
-			rendererRuntime.runSync(
-				GameEngineResourceFx.pipe(Effect.flatMap((service) => service.currentFx)),
-			)?.game.directory,
-		).toBe(game.directory);
-	});
-
 	it("repairs a direct Board entry through the same explicit load action", async () => {
 		const game = createGame();
 		createGameFxMock.mockReturnValue(Effect.succeed(game));

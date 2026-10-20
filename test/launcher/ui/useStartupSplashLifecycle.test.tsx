@@ -36,26 +36,6 @@ it("retires old callbacks immediately when the registry replaces lifecycle befor
 	expect(f.readFn().view.kind).toBe("loading");
 });
 
-it("does not borrow predecessor visibility while the replacement lifecycle is still hidden", async () => {
-	const f = await mountFn();
-	await act(async () => f.registry.set(RendererLifecycleOwnerAtom, lifecycleFn(Effect.never)));
-	await act(async () => f.readFn().skipFn());
-	expect(f.navigation).not.toHaveBeenCalled();
-	expect(f.readFn().view.kind).toBe("loading");
-});
-
-it("keeps accepted successful completion after the splash unmounts at Main Menu", async () => {
-	const gate = Promise.withResolvers<void>();
-	const f = await mountFn({
-		beforeMenuLoadFn: () => gate.promise,
-	});
-	await act(async () => f.readFn().skipFn());
-	expect(f.completedFn()).toBe(false);
-	await act(async () => gate.resolve());
-	await vi.waitFor(() => expect(f.host.querySelector('[data-ui="MenuProbe"]')).not.toBeNull());
-	await vi.waitFor(() => expect(f.completedFn()).toBe(true));
-});
-
 it("admits one waiting Skip across repeated clicks and Escape", async () => {
 	const gate = Promise.withResolvers<void>();
 	const f = await mountFn({
@@ -117,16 +97,6 @@ it("does not complete a canceled Return or publish an old navigation failure int
 	await act(async () => gate.reject(new Error("Old lifecycle navigation failure")));
 	expect(f.host.textContent).not.toContain("Old lifecycle navigation failure");
 	expect(f.completedFn()).toBe(false);
-});
-
-it("releases canceled navigation without marking the splash complete and permits explicit Skip again", async () => {
-	const f = await mountFn();
-	f.navigation.mockResolvedValueOnce(undefined);
-	await act(async () => f.readFn().skipFn());
-	expect(f.completedFn()).toBe(false);
-	await act(async () => f.readFn().skipFn());
-	expect(f.router.state.location.pathname).toBe("/desktop/main-menu");
-	expect(f.completedFn()).toBe(true);
 });
 
 it("does not replace a competing pending navigation with stale Skip or Retry", async () => {

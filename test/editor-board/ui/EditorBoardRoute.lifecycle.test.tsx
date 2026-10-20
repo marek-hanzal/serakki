@@ -149,7 +149,6 @@ it("settles Detail close when publication replaces the Board and retires the nex
 		expect(readControlFn().state).toMatchObject({
 			phase: "exiting",
 			restoreFocus: false,
-			exitDelayMs: 360,
 		});
 		const closing = Effect.runPromise(
 			readControlFn().closeFx({

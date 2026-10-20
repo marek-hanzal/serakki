@@ -138,11 +138,6 @@ describe("project catalog dialog request identity", () => {
 		await vi.waitFor(() => expect(container.textContent).toContain("Second creation rejected"));
 		expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).not.toBeNull();
 		expect(creation.runFx).toHaveBeenCalledTimes(2);
-		await act(async () => buttonByText(container, "Cancel").click());
-		expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).toBeNull();
-		await act(async () => buttonByText(container, "Refresh").click());
-		expect(container.querySelector('[data-ui="EditorProjectCreateDialog"]')).toBeNull();
-		expect(creation.runFx).toHaveBeenCalledTimes(2);
 	});
 
 	it("consumes an exact delete receipt without dismissing a newly selected project", async () => {

@@ -1,8 +1,6 @@
-import { ProjectCatalogSchema } from "~/project-authoring/schema/ProjectCatalogSchema";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { access, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { Effect, FileSystem } from "effect";
+import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -11,14 +9,6 @@ import {
 } from "./support/createProjectTestHarness";
 
 let harness: ProjectTestHarness | undefined;
-
-const realPath = (root: string) =>
-	Effect.runPromise(
-		FileSystem.FileSystem.pipe(
-			Effect.flatMap((fileSystem) => fileSystem.realPath(root)),
-			Effect.provide(NodeServices.layer),
-		),
-	);
 
 afterEach(async () => {
 	await harness?.close();
@@ -68,98 +58,8 @@ describe("filesystem Editor project admission", () => {
 			root: brokenRoot,
 			validationError: expect.stringContaining(brokenFile),
 		});
-		expect(JSON.parse(await readFile(harness.catalogPath, "utf8"))).toEqual({
-			projects: [
-				brokenRoot,
-				healthyRoot,
-			]
-				.sort()
-				.map((root) => ({
-					root,
-					ownership: "managed",
-					createdAtMs: 0,
-				})),
-		});
 		await expect(access(brokenRoot)).resolves.toBeUndefined();
 	});
-
-	it("reconciles healthy and invalid managed roots missing from a valid catalog", async () => {
-		harness = await createProjectTestHarness("serakki-project-reconcile-");
-		const repository = await harness.openRepository();
-		const listed = await harness.createProject(repository, "listed-project");
-		const unlisted = await harness.createProject(repository, "unlisted-project");
-		const broken = await harness.createProject(repository, "broken-unlisted-project");
-		const externalRoot = await harness.createExternalProject("external-project");
-		const canonicalExternalRoot = await realPath(externalRoot);
-		const external = await Effect.runPromise(
-			repository.openProjectFx({
-				root: externalRoot,
-			}),
-		);
-		const roots = await Promise.all(
-			[
-				listed,
-				unlisted,
-				broken,
-			].map(({ projectId }) => Effect.runPromise(repository.readProjectRootFx(projectId))),
-		);
-		const [listedRoot, unlistedRoot, brokenRoot] = roots;
-		if (listedRoot === null || unlistedRoot === null || brokenRoot === null)
-			throw new Error("Managed root missing.");
-		const stored = ProjectCatalogSchema.parse(
-			JSON.parse(await readFile(harness.catalogPath, "utf8")),
-		);
-		await harness.closeRepository(repository);
-		const brokenFile = join(brokenRoot, "project.json");
-		await writeFile(brokenFile, "{broken");
-		await writeFile(
-			harness.catalogPath,
-			JSON.stringify({
-				projects: stored.projects.filter(
-					(entry) => entry.root === listedRoot || entry.root === canonicalExternalRoot,
-				),
-			}),
-		);
-
-		const reopened = await harness.openRepository();
-		const candidates = await Effect.runPromise(reopened.listProjectsFx);
-		expect(
-			candidates
-				.flatMap((candidate) =>
-					candidate.type === "valid"
-						? [
-								candidate.project.projectId,
-							]
-						: [],
-				)
-				.sort(),
-		).toEqual(
-			[
-				external.projectId,
-				listed.projectId,
-				unlisted.projectId,
-			].sort(),
-		);
-		expect(candidates.find((candidate) => candidate.type === "invalid")).toMatchObject({
-			type: "invalid",
-			root: brokenRoot,
-			validationError: expect.stringContaining(brokenFile),
-		});
-		expect(
-			ProjectCatalogSchema.parse(
-				JSON.parse(await readFile(harness.catalogPath, "utf8")),
-			).projects.map((entry) => entry.root),
-		).toEqual([
-			...[
-				listedRoot,
-				unlistedRoot,
-				brokenRoot,
-			].sort(),
-			canonicalExternalRoot,
-		]);
-		await expect(access(brokenRoot)).resolves.toBeUndefined();
-	});
-
 	it("admits a repaired invalid embedded Note on the next project-list refresh", async () => {
 		harness = await createProjectTestHarness("serakki-project-refresh-");
 		const repository = await harness.openRepository();

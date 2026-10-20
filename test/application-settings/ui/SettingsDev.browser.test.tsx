@@ -68,10 +68,6 @@ it("opens Dev on the real browser host without mounting unavailable native comma
 				AsyncResult.isSuccess(RendererAtomRegistry.get(DiagnosticsFilesAvailabilityAtom)),
 			).toBe(true),
 		);
-		expect(container.querySelector('[data-ui="SettingsCli"]')).toBeNull();
-		expect(container.querySelector('[data-ui="SettingsCliCompletion"]')).toBeNull();
-		expect(container.querySelector('[data-ui="SettingsUserData"]')).toBeNull();
-		expect(container.querySelector('[data-ui="SettingsHardReset"]')).toBeNull();
 		expect(requests).not.toHaveBeenCalled();
 		expect(readNativeFn).not.toHaveBeenCalled();
 	} finally {

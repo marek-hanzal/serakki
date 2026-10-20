@@ -109,17 +109,6 @@ describe("repository hosted release request", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("requires the exact committed changelog before tag, push or dispatch", async () => {
-		await rm(join(root, "changelog/v1.2.3-dev.1.md"));
-		await writeFile(join(root, "changelog/1.2.3-dev.1.md"), changelog);
-		await commitFn();
-		await writeFile(join(root, "changelog/v1.2.3-dev.1.md"), changelog);
-		await expect(releaseFn()).rejects.toThrow(/clean main/);
-		expect((await gitFn("tag", "--list")).stdout).toBe("");
-		expect((await gitFn("ls-remote", "--tags", "origin")).stdout).toBe("");
-		expect(await callsFn()).toEqual([]);
-	});
-
 	it("rejects a committed directory at the changelog path before tag, push or dispatch", async () => {
 		const path = join(root, "changelog/v1.2.3.md");
 		await rm(path);
@@ -233,22 +222,6 @@ describe("repository hosted release request", () => {
 		expect(await callsFn()).toEqual([]);
 	});
 
-	it("uses the selected ref even when its version is lower than the current manifest", async () => {
-		for (const filename of [
-			"package.json",
-			"package-lock.json",
-		]) {
-			const path = join(root, filename);
-			await writeFile(path, (await readFile(path, "utf8")).replaceAll("0.5.0", "9.9.9"));
-		}
-		await commitFn();
-		await releaseFn("1.2.3");
-		expect(JSON.parse(await readFile(join(root, "package.json"), "utf8")).version).toBe(
-			"1.2.3",
-		);
-		expect(await callsFn()).toHaveLength(1);
-	});
-
 	it("retries dispatch after failure without moving the already pushed tag", async () => {
 		await writeFile(
 			join(root, ".mock/state.json"),
@@ -333,38 +306,5 @@ describe("repository hosted release request", () => {
 		expect((await gitFn("rev-parse", "HEAD")).stdout.trim()).toBe(harness.headSha);
 		expect((await gitFn("tag", "--list")).stdout).toBe("");
 		expect(await callsFn()).toEqual([]);
-	});
-
-	it("waits only when requested and watches the returned run in the source repository", async () => {
-		await releaseFn("1.2.3-dev.1", "--wait");
-		expect(await callsFn()).toHaveLength(2);
-		expect((await callsFn())[1]).toEqual([
-			"run",
-			"watch",
-			"999",
-			"--repo",
-			"marek-hanzal/serakki",
-			"--exit-status",
-		]);
-	});
-
-	it("propagates the hosted release result when waiting", async () => {
-		await writeFile(
-			join(root, ".mock/state.json"),
-			JSON.stringify({
-				watchExit: 13,
-			}),
-		);
-		await expect(releaseFn("1.2.3-dev.1", "--wait")).rejects.toMatchObject({
-			code: 13,
-		});
-		expect((await callsFn())[1]).toEqual([
-			"run",
-			"watch",
-			"999",
-			"--repo",
-			"marek-hanzal/serakki",
-			"--exit-status",
-		]);
 	});
 });

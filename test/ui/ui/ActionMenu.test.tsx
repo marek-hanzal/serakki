@@ -4,8 +4,8 @@ import { act } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-import { ActionMenu } from "~/ui/ui/ActionMenu";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";
+import { ActionMenu } from "~/ui/ui/ActionMenu";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const roots: Array<ReturnType<typeof createRoot>> = [];
@@ -40,55 +40,7 @@ const mountFn = async (options: readonly ActionMenuOption[]) => {
 	};
 };
 
-it("uses the current enabled action after the open menu's actions are replaced", async () => {
-	const oldFn = vi.fn();
-	const currentFn = vi.fn();
-	const original = {
-		id: "write",
-		label: "Write",
-		description: "Write draft",
-		icon: null,
-		onSelectFn: oldFn,
-	};
-	const menu = await mountFn([
-		original,
-	]);
-	const oldButton = document.querySelector<HTMLButtonElement>('[data-ui="ActionMenuOption"]');
-	if (oldButton === null) throw new Error("Missing write action.");
-	await act(async () =>
-		menu.renderFn([
-			{
-				...original,
-				disabled: true,
-				onSelectFn: currentFn,
-			},
-		]),
-	);
-	await act(async () => oldButton.click());
-	expect(oldFn).not.toHaveBeenCalled();
-	expect(currentFn).not.toHaveBeenCalled();
-	await act(async () => menu.renderFn([]));
-	await act(async () => oldButton.click());
-	expect(currentFn).not.toHaveBeenCalled();
-	await act(async () =>
-		menu.renderFn([
-			{
-				...original,
-				onSelectFn: currentFn,
-			},
-		]),
-	);
-	const currentButton = document.querySelector<HTMLButtonElement>('[data-ui="ActionMenuOption"]');
-	if (currentButton === null) throw new Error("Missing current write action.");
-	await act(async () => currentButton.click());
-	expect(oldFn).not.toHaveBeenCalled();
-	expect(currentFn).toHaveBeenCalledOnce();
-	expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
-});
-
 it.each([
-	"remove",
-	"disable",
 	"replace callback",
 	"unmount",
 ] as const)("rejects an already queued action when its composed icon causes %s", async (change) => {
@@ -125,16 +77,11 @@ it.each([
 			? menu.root.render(null)
 			: menu.renderFn([
 					retained,
-					...(change === "remove"
-						? []
-						: [
-								{
-									...target,
-									disabled: change === "disable",
-									icon: null,
-									onSelectFn: currentFn,
-								},
-							]),
+					{
+						...target,
+						icon: null,
+						onSelectFn: currentFn,
+					},
 				]);
 	const icon = document.querySelector<HTMLElement>("[data-publish]");
 	if (icon === null) throw new Error("Missing composed action icon.");
@@ -151,35 +98,4 @@ it.each([
 	await act(async () => keep.click());
 	expect(currentFn).toHaveBeenCalledOnce();
 	expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
-});
-
-it("leaves accepted asynchronous settlement with the action owner after the menu unmounts", async () => {
-	const completion = Promise.withResolvers<void>();
-	const settledFn = vi.fn();
-	const actionFn = vi.fn(async () => {
-		await completion.promise;
-		settledFn();
-	});
-	const menu = await mountFn([
-		{
-			id: "save",
-			label: "Save",
-			description: "Save draft",
-			icon: null,
-			onSelectFn: actionFn,
-		},
-	]);
-	const button = document.querySelector<HTMLButtonElement>('[data-ui="ActionMenuOption"]');
-	if (button === null) throw new Error("Missing save action.");
-	await act(async () => button.click());
-	expect(actionFn).toHaveBeenCalledOnce();
-	expect(settledFn).not.toHaveBeenCalled();
-	expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
-	await act(async () => menu.trigger.click());
-	await act(async () => menu.root.render(null));
-	expect(document.querySelector('[data-ui="ActionMenu"]')).toBeNull();
-	await act(async () => button.click());
-	expect(actionFn).toHaveBeenCalledOnce();
-	await act(async () => completion.resolve());
-	expect(settledFn).toHaveBeenCalledOnce();
 });

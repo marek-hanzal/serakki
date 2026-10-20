@@ -3,6 +3,7 @@ import { Effect, Result } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
+import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
 import { modifyRuntimeFx } from "~/game-runtime/fx/modifyRuntimeFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
@@ -31,6 +32,9 @@ describe("modifyRuntimeFx", () => {
 					] as const;
 				});
 			}).pipe(
+				Effect.provideService(RuntimeFx, {
+					read: Effect.die("Unexpected ambient Runtime read"),
+				}),
 				useGameFx({
 					config: startTestConfig,
 				}),

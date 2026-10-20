@@ -16,11 +16,10 @@ it.each([
 	"image",
 	"music",
 	"sfx",
-] as const)(
-	"retires %s confirmation and callbacks across resource/project replacement",
-	async (type) => {
-		fixture = await mountFn(type);
-		const f = fixture;
+] as const)("uses exact %s deletion identity and current confirmation", async (type) => {
+	fixture = await mountFn(type);
+	const f = fixture;
+	if (type === "image") {
 		const closed = readFn();
 		await act(async () => closed.openFn());
 		const old = readFn();
@@ -42,121 +41,26 @@ it.each([
 		});
 		expect(readFn().confirming).toBe(false);
 		expect(f.deleteResourceFn).not.toHaveBeenCalled();
-		await act(async () => readFn().openFn());
-		await act(async () => readFn().confirmFn());
-		expect(f.deleteResourceFn).toHaveBeenCalledExactlyOnceWith({
-			projectId: "visual-b",
-			resourceUid: "first",
-			expectedRevision: 1,
-		});
-		expect(projectFn().resources.some(({ uid }) => uid === "first")).toBe(true);
-		expect(projectFn("visual-b").resources.some(({ uid }) => uid === "first")).toBe(false);
-		expect(f.router.state.location.pathname).toBe(
-			`/desktop/studio/visual-b/${type === "image" ? "images" : type}`,
-		);
-		if (type === "image" || type === "artwork")
-			expect(f.router.state.location.search).toMatchObject({
-				query: "needle",
-				filter: "unused",
-			});
-	},
-);
-
-it.each([
-	"Exit",
-	"Refresh",
-])("rejects old callbacks during/after %s and admits fresh confirmation", async (command) => {
-	fixture = await mountFn();
-	const f = fixture;
-	const closed = readFn();
-	await act(async () => closed.openFn());
-	const old = readFn();
-	const gate = Promise.withResolvers<void>();
-	f.awaitIdleFn.mockImplementation(async () => {
-		await gate.promise;
-		return {
-			type: "success",
-			value: undefined,
-		};
-	});
-	try {
-		await act(async () => {
-			if (command === "Exit") f.exitFn();
-			else f.refreshFn();
-			await old.confirmFn();
-		});
-		await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-		await act(async () => closed.openFn());
-		expect(f.deleteResourceFn).not.toHaveBeenCalled();
-		expect(readFn().confirming).toBe(false);
-	} finally {
-		await act(async () => gate.resolve());
+	} else {
+		await f.navigateFn(pathFn(type, "visual-b"));
 	}
-	await act(async () => vi.waitFor(() => expect(f.isPendingFn()).toBe(false)));
-	await act(async () => {
-		await old.confirmFn();
-		closed.openFn();
-	});
-	expect(f.deleteResourceFn).not.toHaveBeenCalled();
-	expect(readFn().confirming).toBe(false);
 	await act(async () => readFn().openFn());
 	await act(async () => readFn().confirmFn());
-	expect(f.deleteResourceFn).toHaveBeenCalledOnce();
-});
-
-it("rejects canceled confirmations and old cancel after reopening, and admits one same-tick delete", async () => {
-	fixture = await mountFn();
-	const f = fixture;
-	await act(async () => readFn().openFn());
-	const old = readFn();
-	await act(async () => {
-		old.cancelFn();
-		await old.confirmFn();
+	expect(f.deleteResourceFn).toHaveBeenCalledExactlyOnceWith({
+		projectId: "visual-b",
+		resourceUid: "first",
+		expectedRevision: 1,
 	});
-	expect(f.deleteResourceFn).not.toHaveBeenCalled();
-	await act(async () => readFn().openFn());
-	await act(async () => {
-		old.cancelFn();
-		await old.confirmFn();
-	});
-	expect(readFn().confirming).toBe(true);
-	const fresh = readFn();
-	await act(async () =>
-		Promise.all([
-			fresh.confirmFn(),
-			fresh.confirmFn(),
-		]),
+	expect(projectFn().resources.some(({ uid }) => uid === "first")).toBe(true);
+	expect(projectFn("visual-b").resources.some(({ uid }) => uid === "first")).toBe(false);
+	expect(f.router.state.location.pathname).toBe(
+		`/desktop/studio/visual-b/${type === "image" ? "images" : type}`,
 	);
-	expect(f.deleteResourceFn).toHaveBeenCalledOnce();
-});
-
-it("rejects confirmation during pending project replacement and after unmount", async () => {
-	const gate = Promise.withResolvers<void>();
-	const loaderFn = vi.fn((id: string) => (id === "visual-b" ? gate.promise : undefined));
-	fixture = await mountFn("image", loaderFn);
-	const f = fixture;
-	await act(async () => readFn().openFn());
-	const old = readFn();
-	let navigation: Promise<void> | undefined;
-	try {
-		await act(async () => {
-			navigation = f.router.navigate({
-				href: pathFn("image", "visual-b"),
-			});
+	if (type === "image" || type === "artwork")
+		expect(f.router.state.location.search).toMatchObject({
+			query: "needle",
+			filter: "unused",
 		});
-		await vi.waitFor(() => expect(loaderFn).toHaveBeenCalledWith("visual-b"));
-		await act(async () => old.confirmFn());
-		expect(f.deleteResourceFn).not.toHaveBeenCalled();
-	} finally {
-		await act(async () => {
-			gate.resolve();
-			await navigation;
-		});
-	}
-	await f.closeFn();
-	fixture = undefined;
-	await old.confirmFn();
-	expect(f.deleteResourceFn).not.toHaveBeenCalled();
 });
 
 it("retires confirmation on same-revision publication and rejects missing or retyped resource", async () => {

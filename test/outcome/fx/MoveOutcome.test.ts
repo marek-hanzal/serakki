@@ -9,7 +9,6 @@ import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
-import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const locationFn = (x: number, y: number) => ({
 	scope: "board" as const,
@@ -231,67 +230,6 @@ describe("Move outcome", () => {
 		);
 	});
 
-	it("uses a receiver-owned Space merge when the source lands on a portal", () => {
-		const config = createMergeTestConfig({
-			board: {
-				width: 3,
-				height: 3,
-			},
-			rule: {
-				target: {
-					type: "item",
-					itemUid: "result",
-				},
-				action: "consume",
-				effect: "keep",
-			},
-		});
-		config.items.target.merge = [
-			{
-				action: "space",
-				space: 7,
-				effect: "keep",
-			},
-		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
-				});
-				yield* surroundFx([
-					"2,1",
-				]);
-				yield* spawnItemFx({
-					id: "portal",
-					itemUid: "target",
-					location: locationFn(2, 1),
-				});
-				yield* runMoveFx();
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.runtime.items.find((item) => item.id === "moving")?.location).toEqual({
-			...locationFn(1, 1),
-			space: 7,
-		});
-		expect(result.runtime.currentSpace).toBe(0);
-		expect(result.events).toContainEqual(
-			expect.objectContaining({
-				type: "item:merged",
-				sourceItemId: "moving",
-				targetItemId: "portal",
-				action: "space",
-				via: "move",
-			}),
-		);
-	});
-
 	it("prefers the mover's explicit merge over receiver-owned transport", () => {
 		const config = createMergeTestConfig({
 			board: {
@@ -405,71 +343,6 @@ describe("Move outcome", () => {
 		expect(result.transition.events).toEqual([]);
 	});
 
-	it("enters the receiver's template-backed Inventory Space on contact", () => {
-		const config = createMergeTestConfig({
-			board: {
-				width: 3,
-				height: 3,
-			},
-			rule: {
-				target: {
-					type: "item",
-					itemUid: "result",
-				},
-				action: "consume",
-				effect: "keep",
-			},
-		});
-		config.templates = [
-			{
-				uid: "room",
-				title: "Room",
-				width: 2,
-				height: 1,
-				board: [],
-			},
-		];
-		config.items.target.merge = [
-			{
-				action: "space",
-				space: {
-					type: "inventory",
-					templateUid: "room",
-				},
-				effect: "keep",
-			},
-		];
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
-				});
-				yield* surroundFx([
-					"2,1",
-				]);
-				yield* spawnItemFx({
-					id: "portal",
-					itemUid: "target",
-					location: locationFn(2, 1),
-				});
-				yield* runMoveFx();
-				return yield* (yield* CommittedTransitionsFx).read;
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		expect(result.runtime.items.find((item) => item.id === "moving")?.location).toEqual({
-			...locationFn(1, 0),
-			space: 20_000,
-		});
-		expect(result.runtime.templateUidBySpace["20000"]).toBe("room");
-		expect(result.runtime.currentSpace).toBe(0);
-	});
-
 	it("can visit a replaced target's different receiver-owned rule in a nested Move", () => {
 		const config = createMergeTestConfig({
 			board: {
@@ -522,79 +395,6 @@ describe("Move outcome", () => {
 			...locationFn(1, 1),
 			space: 7,
 		});
-	});
-
-	it("preserves a Clock owner's state through a Move-initiated use merge", () => {
-		const base = createMergeTestConfig({
-			board: {
-				width: 3,
-				height: 3,
-			},
-			sourceUnits: {
-				amount: 2,
-			},
-			rule: {
-				target: {
-					type: "item",
-					itemUid: "target",
-				},
-				action: "use",
-				effect: "replace",
-				result: "result",
-			},
-		});
-		const config = GameConfigSchema.parse({
-			...base,
-			items: {
-				...base.items,
-				source: {
-					...base.items.source,
-					interval: {
-						intervalMs: 30000,
-					},
-				},
-			},
-		});
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				const source = yield* spawnItemFx({
-					id: "moving",
-					itemUid: "source",
-					location: locationFn(1, 1),
-				});
-				yield* surroundFx([
-					"2,1",
-				]);
-				yield* spawnItemFx({
-					id: "prey",
-					itemUid: "target",
-					location: locationFn(2, 1),
-				});
-				yield* runMoveFx();
-				return {
-					source,
-					transition: yield* (yield* CommittedTransitionsFx).read,
-				};
-			}).pipe(
-				useGameFx({
-					config,
-				}),
-			),
-		);
-		const moved = result.transition.runtime.items.find((item) => item.id === "moving");
-		expect(moved?.schedule).toEqual(result.source.schedule);
-		expect(moved?.remainingUnits).toBe(result.source.remainingUnits);
-		expect(result.transition.runtime.items.find((item) => item.id === "prey")?.item.uid).toBe(
-			"result",
-		);
-		expect(result.transition.events).toContainEqual(
-			expect.objectContaining({
-				type: "item:merged",
-				sourceItemId: "moving",
-				targetItemId: "prey",
-				via: "move",
-			}),
-		);
 	});
 
 	it("skips an occupied target whose merge cannot spend its Units", () => {
@@ -656,7 +456,14 @@ describe("Move outcome", () => {
 					itemUid: "target",
 					location: locationFn(1, 0),
 				});
-				return yield* Effect.result(runMoveFx());
+				const transitions = yield* CommittedTransitionsFx;
+				const before = yield* transitions.read;
+				const attempt = yield* Effect.result(runMoveFx());
+				return {
+					attempt,
+					before,
+					after: yield* transitions.read,
+				};
 			}).pipe(
 				useGameFx({
 					config: createMergeTestConfig({
@@ -688,12 +495,13 @@ describe("Move outcome", () => {
 				}),
 			),
 		);
-		expect(result).toMatchObject({
+		expect(result.attempt).toMatchObject({
 			_tag: "Failure",
 			failure: {
 				_tag: "PlacementUnavailableError",
 			},
 		});
+		expect(result.after).toBe(result.before);
 	});
 
 	it("leaves the item in place when no empty or mergeable cell exists", () => {

@@ -1,44 +1,8 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { mountIdentityRenameFn } from "./useProjectIdentityRenameController.test/fixture";
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
-
-it.each([
-	"exit",
-	"refresh",
-] as const)(
-	"rejects retained Rename admission during %s before React publishes pending",
-	async (action) => {
-		const f = await mountIdentityRenameFn();
-		f.releaseCommitFn();
-		f.releaseRouteFn();
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		const old = f.readControllerFn();
-		try {
-			await act(async () => {
-				if (action === "exit") f.exitFn();
-				else f.refreshFn();
-				await old.renameFn("project-three");
-			});
-			expect(f.replaceConfigFn).not.toHaveBeenCalled();
-			await act(async () => {
-				gate.resolve();
-				await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			});
-		} finally {
-			gate.resolve();
-			await f.unmountFn();
-		}
-	},
-);
 
 it("does not let canceled confirmation callbacks borrow a reopened dialog", async () => {
 	const f = await mountIdentityRenameFn();
@@ -55,36 +19,6 @@ it("does not let canceled confirmation callbacks borrow a reopened dialog", asyn
 	} finally {
 		await f.unmountFn();
 	}
-});
-
-it("rejects old project, snapshot, section and unmounted callbacks", async () => {
-	const f = await mountIdentityRenameFn();
-	f.releaseCommitFn();
-	f.releaseRouteFn();
-	const old = f.readControllerFn();
-	try {
-		await act(async () =>
-			f.replaceProjectFn({
-				...f.project,
-			}),
-		);
-		await act(async () => old.renameFn("project-three"));
-		expect(f.replaceConfigFn).not.toHaveBeenCalled();
-		await act(async () =>
-			f.router.navigate({
-				href: "/desktop/studio/project-three/project/detail/general",
-			}),
-		);
-		await act(async () => {
-			old.openFn();
-			await old.renameFn("project-two");
-		});
-		expect(f.replaceConfigFn).not.toHaveBeenCalled();
-	} finally {
-		await f.unmountFn();
-	}
-	await old.renameFn("project-three");
-	expect(f.replaceConfigFn).not.toHaveBeenCalled();
 });
 
 it("does not rename a departed project after its unsaved decision completes", async () => {

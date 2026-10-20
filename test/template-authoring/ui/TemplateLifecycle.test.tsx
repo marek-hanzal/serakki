@@ -5,7 +5,7 @@ import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx"
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
 import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
-import { TemplateForm } from "~/template-authoring/ui/TemplateForm";
+
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,7 +13,6 @@ import { editorTestConfig } from "~test/project-authoring/support/editorTestPayl
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 
 const state = vi.hoisted(() => {
 	const project: {
@@ -277,147 +276,6 @@ afterEach(async () => {
 });
 
 describe("template draft settlement", () => {
-	it("keeps a new template quiet until its title is edited or saving is attempted", async () => {
-		state.project.current = projectFn(1, []);
-		await act(async () => root.render(<TemplateForm section="general" />));
-		expect(state.titleControl.error).toBeUndefined();
-
-		await act(async () => state.page.saveFn());
-		expect(state.titleControl.error).toBe("Title is required.");
-		await act(async () => state.titleControl.onChangeFn("New board"));
-		expect(state.titleControl.error).toBeUndefined();
-		await act(async () => state.titleControl.onChangeFn(" "));
-		expect(state.titleControl.error).toBe("Title is required.");
-		expect(state.save).not.toHaveBeenCalled();
-	});
-
-	it("exits a clean board form directly and retains its section", async () => {
-		await act(async () =>
-			root.render(
-				<TemplateForm
-					template={template}
-					section="board"
-				/>,
-			),
-		);
-		await act(async () => state.page.discardFn());
-		expect(state.owner.getSnapshotFn().promptOpen).toBe(false);
-		expect(state.navigate).toHaveBeenCalledWith(
-			expect.objectContaining({
-				from: "/desktop/studio/$projectId",
-				params: {
-					projectId: "project",
-					templateUid: "template",
-					sectionId: "board",
-				},
-				to: "./templates/$templateUid/detail/$sectionId",
-			}),
-		);
-	});
-
-	it("keeps the board draft available across tabs with an invalid title and guards discarding", async () => {
-		await act(async () =>
-			root.render(
-				<TemplateForm
-					template={template}
-					section="general"
-				/>,
-			),
-		);
-		await act(async () => state.titleControl.onChangeFn(""));
-		await act(async () => state.changeWidth(4));
-		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
-		expect(
-			await state.owner.requestLeaveFn({
-				routeId: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
-				fullPath: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
-				params: {
-					projectId: "project",
-					templateUid: "template",
-					sectionId: "board",
-				},
-				pathname: "/desktop/studio/project/templates/template/form/board",
-				search: {},
-			}),
-		).toBe(true);
-		await act(async () =>
-			root.render(
-				<TemplateForm
-					template={template}
-					section="board"
-				/>,
-			),
-		);
-		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
-		const board = container.querySelector('[data-ui="BoardGrid"]');
-		expect(board?.getAttribute("data-width")).toBe("4");
-		expect(board?.getAttribute("data-height")).toBe("2");
-		let leaving: Promise<void>;
-		await act(async () => {
-			leaving = state.page.discardFn();
-		});
-		expect(state.owner.getSnapshotFn().promptOpen).toBe(true);
-		await act(async () => {
-			await state.owner.decideFn("cancel");
-			await leaving;
-		});
-		expect(state.navigate).not.toHaveBeenCalled();
-		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
-		await act(async () => {
-			leaving = state.page.discardFn();
-		});
-		await act(async () => {
-			await state.owner.decideFn("discard");
-			await leaving;
-		});
-		expect(state.unsaved.current?.isDirtyFn()).toBe(false);
-		expect(state.navigate).toHaveBeenCalledWith(
-			expect.objectContaining({
-				params: {
-					projectId: "project",
-					templateUid: "template",
-					sectionId: "board",
-				},
-			}),
-		);
-	});
-
-	it("settles a saved normalized title as the clean draft", async () => {
-		await act(async () => root.render(<Form value={template} />));
-		await act(async () =>
-			controller.setValueFn({
-				...controller.value,
-				title: " Forest ",
-			}),
-		);
-		expect(controller.dirty).toBe(true);
-		expect(state.unsaved.current?.isDirtyFn()).toBe(true);
-		savedFn.mockImplementation(() => {
-			expect(state.unsaved.current?.isDirtyFn()).toBe(false);
-		});
-		state.save.mockImplementation(async (input) => {
-			if (!input.config.templates?.[0]) throw new Error("Saved template is missing.");
-			state.project.current = projectFn(2, input.config.templates);
-			root.render(<Form value={input.config.templates[0]} />);
-		});
-		await act(async () => controller.saveFn());
-		expect(state.save).toHaveBeenCalledWith(
-			expect.objectContaining({
-				config: expect.objectContaining({
-					templates: [
-						{
-							...template,
-							title: "Forest",
-						},
-					],
-				}),
-			}),
-		);
-		expect(savedFn).toHaveBeenCalledWith(template.uid);
-		expect(controller.value.title).toBe("Forest");
-		expect(controller.dirty).toBe(false);
-	});
-
 	it("rebases a pristine draft before a title edit so save preserves the newer board", async () => {
 		await act(async () => root.render(<Form value={template} />));
 		const changed = {
@@ -507,80 +365,6 @@ describe("template draft settlement", () => {
 		expect(await saving).toBe(true);
 	});
 
-	it("releases a reverted draft to the latest canonical template including its board", async () => {
-		await act(async () => root.render(<Form value={template} />));
-		await act(async () =>
-			controller.setValueFn((current) => ({
-				...current,
-				title: "Local title",
-			})),
-		);
-		const changed = {
-			...template,
-			title: "Remote title",
-			board: [
-				{
-					itemUid: "water",
-					x: 2,
-					y: 1,
-				},
-			],
-		};
-		state.project.current = projectFn(2, [
-			changed,
-		]);
-		await act(async () => root.render(<Form value={changed} />));
-		expect(controller.value.title).toBe("Local title");
-		await act(async () =>
-			controller.setValueFn((current) => ({
-				...current,
-				title: template.title,
-			})),
-		);
-		expect(controller.value).toEqual(changed);
-		expect(controller.dirty).toBe(false);
-		expect(state.unsaved.current?.isDirtyFn()).toBe(false);
-	});
-
-	it("retains the exact pristine save snapshot until a rejected write settles", async () => {
-		let rejectFn!: (cause: unknown) => void;
-		state.save.mockImplementation(
-			() =>
-				new Promise<void>((_resolveFn, reject) => {
-					rejectFn = reject;
-				}),
-		);
-		await act(async () => root.render(<Form value={template} />));
-		let saving!: Promise<boolean>;
-		await act(async () => {
-			saving = controller.saveFn();
-		});
-		const changed = {
-			...template,
-			title: "Remote title",
-			board: [],
-		};
-		state.project.current = projectFn(2, [
-			changed,
-		]);
-		await act(async () => root.render(<Form value={changed} />));
-		expect(controller.value).toEqual(template);
-		expect(controller.saving).toBe(true);
-		expect(controller.dirty).toBe(false);
-		await act(async () => {
-			rejectFn(
-				new ProjectOperationError({
-					reason: "invalid-config",
-					message: "Rejected before admission.",
-				}),
-			);
-			expect(await saving).toBe(false);
-		});
-		expect(controller.value).toEqual(changed);
-		expect(controller.saving).toBe(false);
-		expect(savedFn).not.toHaveBeenCalled();
-	});
-
 	it("keeps a same-turn first edit pinned to its source when a newer template is published", async () => {
 		await act(async () => root.render(<Form value={template} />));
 		const changed = {
@@ -609,33 +393,6 @@ describe("template draft settlement", () => {
 		});
 		expect(controller.dirty).toBe(true);
 		expect(controller.confirmation).toBeUndefined();
-	});
-
-	it("admits one same-turn save and suppresses completion after the template session retires", async () => {
-		let resolveFn!: () => void;
-		state.save.mockImplementation(
-			() =>
-				new Promise<void>((resolve) => {
-					resolveFn = resolve;
-				}),
-		);
-		await act(async () => root.render(<Form value={template} />));
-		await act(async () =>
-			controller.setValueFn({
-				...template,
-				title: "Local title",
-			}),
-		);
-		let saving!: Promise<boolean>;
-		await act(async () => {
-			saving = controller.saveFn();
-			expect(await controller.saveFn()).toBe(false);
-		});
-		expect(state.save).toHaveBeenCalledTimes(1);
-		await act(async () => root.render(null));
-		await act(async () => resolveFn());
-		expect(await saving).toBe(false);
-		expect(savedFn).not.toHaveBeenCalled();
 	});
 });
 

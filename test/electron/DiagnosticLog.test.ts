@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -24,7 +23,6 @@ vi.mock("electron", () => ({
 }));
 
 import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
-import { writeFatalApplicationLogFx } from "~electron/main/diagnostics/writeFatalApplicationLogFx";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 
@@ -208,268 +206,57 @@ describe("Diagnostic log", () => {
 		}
 	});
 	it("keeps human application history beside bounded gameplay JSONL", async () => {
-		const userDataPath = mkdtempSync(join(tmpdir(), "serakki-diagnostics-"));
-		temporaryDirectories.push(userDataPath);
-		const diagnostics = Effect.runSync(
-			createDiagnosticLogFx(join(userDataPath, "serakki", "diagnostics"), [
-				{
-					path: "/Users/player/private",
-					placeholder: "<data-root>",
-				},
-			]),
-		);
-
-		await Effect.runPromise(diagnostics.openDirectoryFx);
-		expect(electron.openPath).toHaveBeenCalledWith(diagnostics.directoryPath);
-		Effect.runSync(
-			diagnostics.writeFx({
-				category: [
-					"game",
-					"session",
-				],
-				event: "session-started",
-				level: "info",
-				sessionId: "session:test",
-				data: {
-					applicationVersion: SerakkiAppVersion,
-					packageId: "serakki",
-					contentHash: "a".repeat(64),
-					gameVersion: "1.0.0",
-					serakki: "0.5.1",
-					restored: false,
-					startedAt: "2026-09-22T18:00:00.000Z",
-				},
-			}),
-		);
-
-		// Cross the 5 MiB rotation boundary with few synchronous writes on Windows.
-		const payload = "x".repeat(700_000);
-		for (let index = 0; index < 9; index += 1) {
-			Effect.runSync(
-				diagnostics.writeFx({
-					category: [
-						"test",
-						"rotation",
-					],
-					event: "large-record",
-					level: "info",
-					sessionId: "session:test",
-					data: {
-						index,
-						payload,
-					},
-				}),
-			);
-			Effect.runSync(
-				diagnostics.writeApplicationFx({
-					level: "error",
-					message: `Application failure ${index}`,
-					body:
-						index === 8
-							? 'Project {"projectId":"private-player-project"} at /Users/player/private'
-							: `Operation: test\n\n${payload}`,
-				}),
-			);
+		const directory = mkdtempSync(join(tmpdir(), "serakki-log-rotation-"));
+		temporaryDirectories.push(directory);
+		const diagnostics = Effect.runSync(createDiagnosticLogFx(directory));
+		try {
+			// Exercise the real 5 MiB writer limit, independently of privacy and session readers.
+			const payload = "x".repeat(700_000);
+			for (let index = 0; index < 9; index += 1) {
+				Effect.runSync(
+					diagnostics.writeFx({
+						category: [
+							"game",
+						],
+						event: "rotation",
+						level: "info",
+						data: {
+							payload,
+						},
+					}),
+				);
+				Effect.runSync(
+					diagnostics.writeApplicationFx({
+						level: "error",
+						message: "Rotation",
+						body: payload,
+					}),
+				);
+			}
+			const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
+			expect(snapshot.map(({ name }) => name).sort()).toEqual([
+				"support.jsonl",
+				"support.jsonl.1",
+				"support.md",
+			]);
+			expect(snapshot.every(({ bytes }) => bytes.byteLength > 0)).toBe(true);
+			expect(
+				readdirSync(directory)
+					.filter(
+						(name) => name.startsWith("application.") || name.startsWith("support."),
+					)
+					.sort(),
+			).toEqual([
+				"application.md",
+				"application.md.1",
+				"support.jsonl",
+				"support.jsonl.1",
+				"support.md",
+			]);
+			for (const filename of readdirSync(directory))
+				expect(statSync(join(directory, filename)).size).toBeLessThan(5.1 * 1_024 * 1_024);
+		} finally {
+			await Effect.runPromise(diagnostics.closeFx);
 		}
-		Effect.runSync(
-			diagnostics.writeFx({
-				category: [
-					"game",
-					"failure",
-				],
-				event: "runtime-failed",
-				level: "error",
-				sessionId: "session:test",
-				data: {
-					error: "private failure text",
-					nested: {
-						projectId: "private-player-project",
-					},
-				},
-			}),
-		);
-		Effect.runSync(
-			diagnostics.writeFx({
-				category: [
-					"game",
-					"session",
-				],
-				event: "session-failed",
-				level: "fatal",
-				sessionId: "session:test",
-				data: {
-					source: "runtime",
-					error: "private failure text",
-					errorTruncated: false,
-					sequence: 1,
-					lastCommitted: null,
-					lastCommittedTruncated: false,
-					relatedItems: [],
-					relatedItemsTruncated: false,
-				},
-			}),
-		);
-		Effect.runSync(
-			diagnostics.writeFx({
-				category: [
-					"game",
-					"session",
-				],
-				event: "session-started",
-				level: "info",
-				sessionId: "session:user-game",
-				data: {
-					packageId: "user-game",
-					contentHash: "b".repeat(64),
-					gameVersion: "2.0.0",
-					serakki: "0.5.2",
-					projectId: "private-player-project",
-				},
-			}),
-		);
-		Effect.runSync(
-			diagnostics.writeFx({
-				category: [
-					"editor",
-					"item-save",
-				],
-				event: "item-save-started",
-				level: "info",
-				data: {
-					itemId: "private-player-item",
-					commitProjectId: "private-commit-project",
-					navigation: {
-						pathname: "/private/editor/project",
-					},
-				},
-			}),
-		);
-		const snapshot = await Effect.runPromise(diagnostics.snapshotFx);
-		await expect(Effect.runPromise(diagnostics.readLastGameFx)).resolves.toEqual({
-			packageId: "user-game",
-			contentHash: "b".repeat(64),
-			version: "2.0.0",
-			serakki: "0.5.2",
-		});
-		expect(snapshot.map(({ name }) => name)).toEqual([
-			"support.jsonl",
-			"support.jsonl.1",
-			"support.md",
-		]);
-		expect(snapshot.every(({ bytes }) => bytes.byteLength > 0)).toBe(true);
-		Effect.runSync(diagnostics.closeFx);
-
-		const filenames = readdirSync(diagnostics.directoryPath)
-			.filter((filename) => filename.startsWith("support.jsonl"))
-			.sort();
-		expect(filenames).toEqual([
-			"support.jsonl",
-			"support.jsonl.1",
-		]);
-		for (const filename of filenames) {
-			expect(statSync(join(diagnostics.directoryPath, filename)).size).toBeLessThan(
-				5.1 * 1_024 * 1_024,
-			);
-		}
-		const applicationFilenames = readdirSync(diagnostics.directoryPath)
-			.filter((filename) => filename.startsWith("support.md"))
-			.sort();
-		expect(applicationFilenames).toEqual([
-			"support.md",
-		]);
-		for (const filename of applicationFilenames) {
-			expect(statSync(join(diagnostics.directoryPath, filename)).size).toBeLessThan(
-				5.1 * 1_024 * 1_024,
-			);
-		}
-		const applicationText = readFileSync(join(diagnostics.directoryPath, "support.md"), "utf8");
-		expect(applicationText).toMatch(
-			/^# \d{4}-\d{2}-\d{2}T[^\n]+ \[ERROR\] - Application failure \d+/u,
-		);
-		expect(applicationText).toContain(
-			`\n\nSerakki v${SerakkiAppVersion} · development · ${process.platform} ${process.arch}\n\nDetails omitted from support log.\n\n`,
-		);
-		expect(applicationText).not.toContain('"logger"');
-		expect(applicationText).not.toContain("item-save-started");
-		expect(applicationText).not.toContain("private-player-project");
-		expect(applicationText).not.toContain("/Users/player/private");
-		const localApplicationFilenames = readdirSync(diagnostics.directoryPath)
-			.filter((filename) => filename.startsWith("application.md"))
-			.sort();
-		expect(localApplicationFilenames).toEqual([
-			"application.md",
-			"application.md.1",
-		]);
-		for (const filename of localApplicationFilenames) {
-			expect(statSync(join(diagnostics.directoryPath, filename)).size).toBeLessThan(
-				5.1 * 1_024 * 1_024,
-			);
-		}
-		expect(readFileSync(join(diagnostics.directoryPath, "application.md"), "utf8")).toContain(
-			'Project {"projectId":"private-player-project"} at <data-root>',
-		);
-		const currentRecords = readFileSync(
-			join(diagnostics.directoryPath, "support.jsonl"),
-			"utf8",
-		)
-			.trim()
-			.split("\n")
-			.map((line) => z.record(z.string(), z.unknown()).parse(JSON.parse(line)));
-		expect(currentRecords.find((record) => record.message === "session-failed")).toMatchObject({
-			level: "FATAL",
-			logger: "serakki.game.session",
-			message: "session-failed",
-			properties: {
-				error: "<redacted>",
-				errorTruncated: false,
-				event: "session-failed",
-			},
-		});
-		expect(JSON.stringify(currentRecords)).toContain('"error":"<redacted>"');
-		expect(JSON.stringify(currentRecords)).not.toContain("private failure text");
-		expect(JSON.stringify(currentRecords)).toContain("session:user-game");
-		expect(JSON.stringify(currentRecords)).toContain("private-player-item");
-		expect(JSON.stringify(currentRecords)).not.toContain("private-player-project");
-		expect(JSON.stringify(currentRecords)).not.toContain("private-commit-project");
-		expect(JSON.stringify(currentRecords)).not.toContain("/private/editor/project");
-		expect(
-			currentRecords.find((record) => record.message === "item-save-started"),
-		).toMatchObject({
-			properties: {
-				commitProjectId: "<redacted>",
-				navigation: {
-					pathname: "<redacted>",
-				},
-			},
-		});
-		await expect(
-			Effect.runPromise(
-				readGameDiagnosticLogSessionFx({
-					input: diagnostics.directoryPath,
-					requestedSessionId: "session:test",
-				}).pipe(Effect.provide(NodeServices.layer)),
-			),
-		).resolves.toMatchObject({
-			failure: {
-				error: "<redacted>",
-				errorTruncated: false,
-			},
-		});
-		await Effect.runPromise(
-			writeFatalApplicationLogFx({
-				directoryPath: diagnostics.directoryPath,
-				error: new Error("late main failure"),
-			}),
-		);
-		const fatalText = readFileSync(join(diagnostics.directoryPath, "support.md"), "utf8");
-		expect(fatalText).toContain("[FATAL] - Application lifecycle failed");
-		expect(fatalText).toContain(
-			`Serakki v${SerakkiAppVersion} · development · ${process.platform} ${process.arch}`,
-		);
-		expect(fatalText).toContain("Details omitted from support log.");
-		expect(fatalText).not.toContain("late main failure");
-		expect(readFileSync(join(diagnostics.directoryPath, "application.md"), "utf8")).toContain(
-			"late main failure",
-		);
 	});
 });

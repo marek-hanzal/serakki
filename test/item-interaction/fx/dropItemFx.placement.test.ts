@@ -213,7 +213,7 @@ describe("dropItemFx / move storage and swap", () => {
 	});
 });
 
-it("rejects a new move outside configured bounds at commit without rejecting existing saved coordinates", () => {
+it("rejects an out-of-bounds move atomically at commit", () => {
 	const result = run(
 		Effect.gen(function* () {
 			const source = yield* spawnItemFx({

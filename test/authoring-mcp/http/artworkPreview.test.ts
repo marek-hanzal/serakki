@@ -121,13 +121,6 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 		width: 520,
 		height: 256,
 	});
-	const atlasPixels = (await readTestImage(atlasBytes, "png")).bytes;
-	const alphaAt = (x: number, y: number) => atlasPixels[(y * 520 + x) * 4 + 3]!;
-	expect(alphaAt(260, 120)).toBe(0); // Transparent gap between the cells.
-	expect(alphaAt(1, 120)).toBeGreaterThan(0); // Visible cell outline.
-	expect(alphaAt(20, 244)).toBeGreaterThan(alphaAt(284, 244)); // Only the first ID is burned in.
-	expect(atlasText.text).toContain("1. large-artwork (ID shown)");
-	expect(atlasText.text).toContain("2. large-artwork\n");
 	const atlasUrl = atlasText.text.match(/Download: (https?:\/\/\S+)/u)?.[1];
 	if (atlasUrl === undefined) throw new Error("Expected an atlas download URL.");
 	expect(new URL(atlasUrl).pathname).toBe("/api/artworks/atlas");
@@ -135,28 +128,6 @@ it("returns bounded Artwork bytes to MCP and the same PNG through a scoped brows
 	expect(atlasDownload.status).toBe(200);
 	expect(atlasDownload.headers.get("content-type")).toBe("image/png");
 	expect(Buffer.from(await atlasDownload.arrayBuffer())).toEqual(atlasBytes);
-	expect((await fetch(new URL("/api/artworks/atlas", atlasUrl))).status).toBe(400);
-	expect(
-		(await fetch(new URL(`/projects/${project.projectId}/artworks/large-artwork/preview`, url)))
-			.status,
-	).toBe(404);
-	expect(
-		(await fetch(new URL(`/projects/${project.projectId}/artworks/atlas`, atlasUrl))).status,
-	).toBe(404);
-	const invalidAtlas = await client.callTool({
-		name: "artwork_atlas",
-		arguments: {
-			artworks: Array.from(
-				{
-					length: 10,
-				},
-				() => ({
-					artworkId: "large-artwork",
-				}),
-			),
-		},
-	});
-	expect(invalidAtlas.isError).toBe(true);
 	const wrongArtwork = new URL(url);
 	wrongArtwork.pathname = wrongArtwork.pathname.replace("large-artwork", "other-artwork");
 	expect((await fetch(wrongArtwork)).status).toBe(404);

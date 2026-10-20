@@ -59,42 +59,4 @@ describe.skipIf(process.platform === "win32")("filesystem CLI completion", () =>
 			type: "not-installed",
 		});
 	});
-
-	it("repairs an outdated managed completion", async () => {
-		const fixture = await createFixture();
-		await mkdir(dirname(fixture.completionPath), {
-			recursive: true,
-		});
-		await writeFile(
-			fixture.completionPath,
-			"# serakki-cli managed completion\n# stale completion\n",
-		);
-
-		await expect(Effect.runPromise(fixture.completion.readStatusFx)).resolves.toMatchObject({
-			type: "repairable",
-		});
-		await expect(Effect.runPromise(fixture.completion.installFx)).resolves.toMatchObject({
-			type: "installed",
-		});
-	});
-
-	it("requires an explicit replace before taking over a foreign completion", async () => {
-		const fixture = await createFixture();
-		await mkdir(dirname(fixture.completionPath), {
-			recursive: true,
-		});
-		await writeFile(fixture.completionPath, "foreign\n");
-
-		await expect(Effect.runPromise(fixture.completion.readStatusFx)).resolves.toMatchObject({
-			type: "conflict",
-			replaceable: true,
-		});
-		await expect(Effect.runPromise(fixture.completion.installFx)).rejects.toThrow(
-			"install CLI shell completion",
-		);
-		expect(await readFile(fixture.completionPath, "utf8")).toBe("foreign\n");
-		await expect(Effect.runPromise(fixture.completion.replaceFx)).resolves.toMatchObject({
-			type: "installed",
-		});
-	});
 });

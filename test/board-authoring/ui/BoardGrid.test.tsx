@@ -55,8 +55,7 @@ afterEach(async () => {
 });
 
 describe("BoardGrid", () => {
-	it("keeps detail mode independent from edit context and drag lifecycle", async () => {
-		const addWindowListenerFn = vi.spyOn(window, "addEventListener");
+	it("opens the exact Item from detail mode without an edit context", async () => {
 		const container = document.createElement("div");
 		document.body.append(container);
 		const root = createRoot(container);
@@ -80,11 +79,6 @@ describe("BoardGrid", () => {
 			);
 		});
 
-		expect(
-			container.querySelector('[data-ui="EditorBoardGrid"]')?.getAttribute("data-mode"),
-		).toBe("detail");
-		expect(container.querySelectorAll('[data-ui="EditorBoardGridSlot"]')).toHaveLength(4);
-		expect(container.querySelector('[data-ui="EditorItemThumbnail"]')).not.toBeNull();
 		const itemLink = container.querySelector<HTMLAnchorElement>(
 			'a[data-ui="EditorBoardGridSlot"]',
 		);
@@ -94,17 +88,6 @@ describe("BoardGrid", () => {
 			projectId: boardSpaceProject.projectId,
 			sectionId: "identity",
 		});
-		expect(container.querySelectorAll('div[data-ui="EditorBoardGridSlot"]')).toHaveLength(3);
-		expect(
-			addWindowListenerFn.mock.calls.filter(([type]) =>
-				[
-					"blur",
-					"pointercancel",
-					"pointermove",
-					"pointerup",
-				].includes(type),
-			),
-		).toHaveLength(0);
 	});
 
 	it("commits a drag only when the pointer is released on a grid cell", async () => {

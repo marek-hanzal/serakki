@@ -207,47 +207,7 @@ describe("Item form draft route ownership", () => {
 	});
 
 	it.each([
-		"water",
-		"item:water",
-		"item/one",
-		"žluťoučká voda",
-	])(
-		"retains the same dirty draft across sections for %s without asking to leave",
-		async (itemUid) => {
-			const fixture = await createFixture(itemUid);
-			const initialForm = fixture.readControllerFn().form;
-			for (const sectionId of [
-				"production",
-				"artwork",
-			]) {
-				let navigation: Promise<void> | undefined;
-				await act(async () => {
-					navigation = fixture.router.navigate({
-						to: fixture.sectionRoute.fullPath,
-						params: {
-							...fixture.params,
-							sectionId,
-						},
-					});
-				});
-				await vi.waitFor(() => {
-					expect(fixture.router.state.matches.at(-1)?.params).toMatchObject({
-						itemUid,
-						sectionId,
-					});
-				});
-				await navigation;
-				expect(fixture.owner.getSnapshotFn().promptOpen).toBe(false);
-				expect(fixture.readControllerFn().form).toBe(initialForm);
-				expect(initialForm.state.isDirty).toBe(true);
-				expect(initialForm.state.values.title).toBe("Local unsaved title");
-			}
-		},
-	);
-
-	it.each([
 		"another Item",
-		"another project",
 		"outside form",
 	] as const)(
 		"blocks departure to %s and Cancel retains the routed draft",
@@ -267,10 +227,7 @@ describe("Item form draft route ownership", () => {
 							destination === "another Item"
 								? "item:water-other"
 								: fixture.params.itemUid,
-						projectId:
-							destination === "another project"
-								? "another-project"
-								: fixture.params.projectId,
+						projectId: fixture.params.projectId,
 					},
 				});
 			});

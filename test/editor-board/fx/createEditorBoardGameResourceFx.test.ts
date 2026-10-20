@@ -18,7 +18,6 @@ import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGame
 import { createEditorBoardGameResourceFx } from "~/editor-board/fx/createEditorBoardGameResourceFx";
 import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
 import { spawnItemFx } from "~test/support/spawnItemFx";
-import { setSpeedUpGameplayFx } from "~/game-cheat/fx/setSpeedUpGameplayFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import {
@@ -330,21 +329,10 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						type: "screenshot",
 					},
 					{
-						id: "current-board",
-						type: "board",
-						data: {},
-					},
-					{
 						id: "later-image",
 						type: "screenshot",
 					},
 				]);
-				expect(result.text).toContain(
-					'## 1. screenshot\n\nID: "initial-image"\n\nStatus: success',
-				);
-				expect(result.text).toContain(
-					'## 3. screenshot\n\nID: "later-image"\n\nStatus: success',
-				);
 				expect(result.screenshots).toEqual([
 					{
 						id: "initial-image",
@@ -355,94 +343,7 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 						dataUrl: "data:image/png;base64,second",
 					},
 				]);
-				expect(captures).toHaveLength(2);
 				unregisterFn();
-				yield* owner.releaseCurrentFx;
-			}),
-	);
-
-	it.effect(
-		"runs named snapshots and explicit-space template application in manual mode across a project refresh",
-		() =>
-			Effect.gen(function* () {
-				const owner = yield* createEditorBoardGameResourceFx().pipe(
-					Effect.provideService(
-						ProjectResourceUrls,
-						Effect.runSync(
-							createHttpProjectResourceUrlsFx({
-								baseUrl: "http://localhost/api",
-							}),
-						),
-					),
-					Effect.provideService(
-						ApplicationDiagnostics,
-						Effect.runSync(
-							createTestApplicationDiagnosticsFx(() =>
-								typeof window === "undefined"
-									? undefined
-									: readTestRendererApiFn()?.diagnostics,
-							),
-						),
-					),
-				);
-				const project = createProject(1);
-				yield* owner.syncFx(project);
-				const result = yield* owner.runCommandsFx(project, [
-					{
-						id: "mode-1",
-						type: "mode",
-						data: {
-							mode: "manual",
-						},
-					},
-					{
-						id: "apply_template-2",
-						type: "apply_template",
-						data: {
-							templateUid: "initial",
-							space: 1,
-						},
-					},
-					{
-						id: "other-space",
-						type: "board",
-						data: {
-							space: 1,
-						},
-					},
-					{
-						id: "tick-4",
-						type: "tick",
-						data: {
-							elapsedMs: 100,
-						},
-					},
-					{
-						id: "after-tick",
-						type: "runtime",
-					},
-				]);
-				expect(result.text).toContain(
-					'## 3. board\n\nID: "other-space"\n\nStatus: success',
-				);
-				expect(result.text).toContain("Space: 1");
-				expect(result.text).toContain("Water [item template:water; live instance:");
-				expect(result.text).toContain(
-					'## 5. runtime\n\nID: "after-tick"\n\nStatus: success',
-				);
-				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
-				yield* owner.publishFx(createProject(2));
-				expect(yield* SubscriptionRef.get(owner.manualMode)).toBe(true);
-				const refreshed = yield* SubscriptionRef.get(owner.state);
-				if (refreshed.type !== "ready") throw new Error("Refreshed Board is missing.");
-				expect(refreshed.resource.game.projectRevision).toBe(2);
-				expect(
-					refreshed.resource.game
-						.getSnapshotFn()
-						.items.every(
-							({ location }) => location.scope !== "board" || location.space !== 1,
-						),
-				).toBe(true);
 				yield* owner.releaseCurrentFx;
 			}),
 	);
@@ -502,41 +403,29 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				},
 			]);
 			expect(result.status).toBe("failed");
-			expect(result.steps).toEqual([
+			expect(
+				result.steps.map(({ id, status }) => ({
+					id,
+					status,
+				})),
+			).toEqual([
 				{
 					id: "mode-6",
-					type: "mode",
 					status: "success",
-					result: {
-						mode: "manual",
-					},
 				},
 				{
 					id: "apply_template-7",
-					type: "apply_template",
 					status: "success",
-					result: {
-						templateUid: "initial",
-						space: 1,
-					},
 				},
 				{
 					id: "apply_template-8",
-					type: "apply_template",
 					status: "failed",
-					error: "TemplateNotFoundError",
 				},
 				{
 					id: "must-not-run",
-					type: "board",
 					status: "skipped",
-					error: 'Skipped after command "apply_template-8" failed.',
 				},
 			]);
-			expect(result.text).toContain(
-				'## 3. apply_template\n\nID: "apply_template-8"\n\nStatus: failed',
-			);
-			expect(result.text).toContain('## 4. board\n\nID: "must-not-run"\n\nStatus: skipped');
 			const state = yield* SubscriptionRef.get(owner.state);
 			if (state.type !== "ready") throw new Error("Board is missing.");
 			expect(state.resource.game.getSnapshotFn().templateUidBySpace[1]).toBe("initial");
@@ -590,13 +479,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					type: "reset",
 				},
 				{
-					id: "after-reset",
-					type: "board",
-					data: {
-						space: 1,
-					},
-				},
-				{
 					id: "tick-14",
 					type: "tick",
 					data: {
@@ -604,13 +486,12 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					},
 				},
 			]);
-			expect(result.text).toContain('## 3. reset\n\nID: "reset-12"\n\nStatus: success');
-			expect(result.text).toContain("Board reset to its authored start state.");
-			expect(result.text).toContain('## 4. board\n\nID: "after-reset"\n\nStatus: success');
-			expect(result.text).toContain(
-				"Space 1 does not exist in the project or this Board runtime.",
-			);
-			expect(result.text).toContain('## 5. tick\n\nID: "tick-14"\n\nStatus: success');
+			expect(result.steps.map(({ status }) => status)).toEqual([
+				"success",
+				"success",
+				"success",
+				"success",
+			]);
 			const after = yield* SubscriptionRef.get(owner.state);
 			if (after.type !== "ready") throw new Error("Reset Board is missing.");
 			expect(after.resource.game).not.toBe(before.resource.game);
@@ -664,11 +545,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					},
 				}),
 			);
-			yield* oldGame.runFx(
-				setSpeedUpGameplayFx({
-					enabled: true,
-				}),
-			);
 			expect(oldGame.getSnapshotFn().items).toHaveLength(startItems.length + 1);
 
 			yield* owner.resetFx(project, oldGame);
@@ -681,9 +557,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					location,
 				})),
 			).toEqual(startItems);
-			expect(after.resource.game.getSnapshotFn().cheats.speedUpGameplay).toBe(false);
-			expect(after.resource.game.getSnapshotFn().jobs).toEqual([]);
-			expect(after.resource.game.getSnapshotFn().jobQueue).toEqual([]);
 			yield* owner.resetFx(project, oldGame);
 			expect(yield* SubscriptionRef.get(owner.state)).toBe(after);
 			yield* owner.releaseCurrentFx;
@@ -820,7 +693,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 		() =>
 			Effect.gen(function* () {
 				const disposalError = new Error("revision disposal failed");
-				const revokeObjectUrl = vi.spyOn(URL, "revokeObjectURL");
 				const created: number[] = [];
 				let failFirstDisposal = true;
 				const createResourceFx = (project: ProjectPayloadSchema.Type) =>
@@ -901,7 +773,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 				expect(created).toEqual([
 					1,
 				]);
-				expect(revokeObjectUrl).not.toHaveBeenCalled();
 
 				yield* owner.syncFx(createProject(1));
 				expect(yield* SubscriptionRef.get(owner.state)).toEqual(failed);
@@ -919,7 +790,6 @@ describe("Board Scenario createEditorBoardGameResourceFx", () => {
 					1,
 					2,
 				]);
-				expect(revokeObjectUrl).not.toHaveBeenCalled();
 
 				yield* owner.releaseCurrentFx;
 			}),

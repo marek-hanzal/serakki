@@ -80,7 +80,6 @@ describe("main scene ownership", () => {
 		await Effect.runPromise(runtime.closeFx);
 	});
 	it.each([
-		"fail",
 		"cancel",
 	] as const)("rejects %s of a cold face without acknowledging a Board render", async (kind) => {
 		const actor = createDragActor(createItem("unavailable-face", 0));
@@ -89,18 +88,10 @@ describe("main scene ownership", () => {
 		const runtime = await Effect.runPromise(createFx());
 		const rendered = state.renderBoardFn();
 		Effect.runSync(
-			runVisualReadinessFx(
-				kind === "fail"
-					? {
-							kind,
-							generation: 0,
-							visual: actor.currentVisual,
-						}
-					: {
-							kind,
-							visual: actor.currentVisual,
-						},
-			),
+			runVisualReadinessFx({
+				kind,
+				visual: actor.currentVisual,
+			}),
 		);
 		await expect(rendered).rejects.toThrow("The Board artwork is unavailable.");
 		expect(state.flush).not.toHaveBeenCalled();

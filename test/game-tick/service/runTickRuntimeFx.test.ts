@@ -1,4 +1,4 @@
-import { Effect } from "effect";
+import { Deferred, Effect, Fiber } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { useGameFx } from "~test/support/useGameFx";
@@ -12,6 +12,8 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { advanceRuntimeStepFx } from "~/game-tick/fx/advanceRuntimeStepFx";
 import { runTickRuntimeByFx } from "~test/game-tick/support/runTickRuntimeByFx";
+import { TickClockFx } from "~/game-tick/context/TickClockFx";
+import { TickFx } from "~/game-tick/service/TickFx";
 import { createJobTestConfig, prepareJobLineFx } from "~test/production-job/support/jobTestConfig";
 import { existsWhen } from "~test/production-line/support/lineTestRuntime";
 import {
@@ -190,63 +192,42 @@ describe("TickFx elapsed budget", () => {
 		expect(result.afterRearmedTick.runtime.jobs[0]?.remainingMs).toBe(800);
 	});
 
-	it("does not replay one successful elapsed budget", () => {
-		const result = Effect.runSync(
-			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
-				yield* runTickRuntimeByFx({
-					elapsedMs: 500,
-				});
-				const afterFirst = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
-					elapsedMs: 0,
-				});
-				const afterSecond = yield* readRuntimeFx();
-				yield* runTickRuntimeByFx({
-					elapsedMs: 100,
-				});
-				return {
-					afterFirst,
-					afterSecond,
-					afterRemainder: yield* readRuntimeFx(),
-				};
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(),
-				}),
-			),
-		);
-
-		expect(result.afterFirst.jobs[0]?.remainingMs).toBe(500);
-		expect(result.afterSecond).toEqual(result.afterFirst);
-		expect(result.afterRemainder.jobs[0]?.remainingMs).toBe(400);
-	});
-
 	it("serializes concurrent elapsed impulses without losing time", async () => {
 		const result = await Effect.runPromise(
 			Effect.gen(function* () {
-				yield* prepareJobLineFx();
-				yield* startLineFx(props);
-				yield* Effect.all(
-					[
-						runTickRuntimeByFx({
-							elapsedMs: 200,
-						}),
-						runTickRuntimeByFx({
-							elapsedMs: 300,
-						}),
-					],
-					{
-						concurrency: "unbounded",
-					},
+				const firstObserved = yield* Deferred.make<void>();
+				const releaseFirst = yield* Deferred.make<void>();
+				let nowMs = 0;
+				const clockFx = Effect.suspend(() => {
+					const observed = nowMs;
+					return observed === 200
+						? Deferred.succeed(firstObserved, undefined).pipe(
+								Effect.andThen(Deferred.await(releaseFirst)),
+								Effect.as(observed),
+							)
+						: Effect.succeed(observed);
+				});
+				return yield* Effect.gen(function* () {
+					yield* prepareJobLineFx();
+					yield* startLineFx(props);
+					const tick = yield* TickFx;
+					nowMs = 200;
+					const first = yield* tick.advanceRuntime.pipe(Effect.forkChild);
+					yield* Deferred.await(firstObserved);
+					nowMs = 500;
+					const second = yield* tick.advanceRuntime.pipe(Effect.forkChild);
+					yield* Effect.yieldNow;
+					yield* Deferred.succeed(releaseFirst, undefined);
+					yield* Fiber.join(first);
+					yield* Fiber.join(second);
+					return yield* readRuntimeFx();
+				}).pipe(
+					useGameFx({
+						config: createJobTestConfig(),
+					}),
+					Effect.provideService(TickClockFx, clockFx),
 				);
-				return yield* readRuntimeFx();
-			}).pipe(
-				useGameFx({
-					config: createJobTestConfig(),
-				}),
-			),
+			}),
 		);
 
 		expect(result.jobs[0]?.remainingMs).toBe(500);

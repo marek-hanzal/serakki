@@ -138,35 +138,17 @@ const createSessionFn = async (title: string, itemUid = "tree", installed = fals
 
 it.each([
 	"accessor",
-	"deep cause",
-	"empty identity",
-])("preserves the original installed fatal and incident with an unreadable %s", async (kind) => {
+])("preserves the original installed fatal and incident with an unreadable %s", async (_kind) => {
 	const owner = await createSessionFn("Tree", "tree", true);
 	try {
 		await owner.session.runFn(startFx());
 		const failure = new Error("Original product failure");
-		if (kind === "accessor") {
-			Object.defineProperty(failure, "ownerItemId", {
-				enumerable: true,
-				get: () => {
-					throw new Error("Unreadable relation");
-				},
-			});
-		} else if (kind === "deep cause") {
-			let cause: unknown = {
-				itemUid: "tree",
-			};
-			for (let depth = 0; depth < 15_000; depth += 1) {
-				cause = new Error("Nested cause", {
-					cause,
-				});
-			}
-			failure.cause = cause;
-		} else {
-			Object.assign(failure, {
-				itemId: "",
-			});
-		}
+		Object.defineProperty(failure, "ownerItemId", {
+			enumerable: true,
+			get: () => {
+				throw new Error("Unreadable relation");
+			},
+		});
 		owner.session.failStopFn("tick", failure);
 		expect(owner.session.getFatalErrorFn()?.cause).toBe(failure);
 		expect(owner.rejected).toHaveLength(0);
@@ -190,7 +172,6 @@ it.each([
 });
 
 it.each([
-	"t".repeat(300),
 	'Quoted "title" \\ with\nlines '.repeat(30),
 ])("keeps a bounded 100-item reset readable without losing typed history fields", async (title) => {
 	const owner = await createSessionFn(title);

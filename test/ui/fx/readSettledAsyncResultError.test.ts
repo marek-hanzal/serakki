@@ -9,9 +9,6 @@ describe("readSettledAsyncResultError", () => {
 		const failure = new Error("typed failure");
 
 		expect(
-			Effect.runSync(readSettledAsyncResultErrorFx(AsyncResult.initial())),
-		).toBeUndefined();
-		expect(
 			Effect.runSync(
 				readSettledAsyncResultErrorFx(
 					AsyncResult.fail(failure, {

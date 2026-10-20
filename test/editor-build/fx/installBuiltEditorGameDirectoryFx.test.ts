@@ -1,6 +1,6 @@
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
-import { Effect, SubscriptionRef } from "effect";
+import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -67,16 +67,9 @@ describe("Editor Build install admission", () => {
 		expect(bundledUpdate.confirmation).toBeUndefined();
 	});
 
-	it.each([
-		[
-			"1.9",
-			"2.0",
-		],
-		[
-			"2.0",
-			"1.9",
-		],
-	] as const)("requires confirmation for gameplay major mismatch %s → %s", async (from, to) => {
+	it("requires confirmation for a gameplay major downgrade", async () => {
+		const from = "2.0";
+		const to = "1.9";
 		const plan = readEditorBuildInstallPlanFn({
 			games: [
 				descriptor(from),
@@ -150,44 +143,6 @@ describe("Editor Build install admission", () => {
 			packageId: artifact.projectId,
 			expectedRevision: artifact.revision,
 			contentHash: artifact.contentHash,
-		});
-	});
-
-	it("installs a same-major update and publishes the refreshed catalog before settling", async () => {
-		let descriptors = [
-			descriptor("1.2"),
-		];
-		const updated = descriptor("1.9", "user", artifact.contentHash);
-		const install = vi.fn(() =>
-			Effect.sync(() => {
-				descriptors = [
-					updated,
-				];
-				return updated;
-			}),
-		);
-		const catalog = Effect.runSync(
-			createGameDirectoryCatalogFx({
-				listFx: Effect.sync(() => descriptors),
-				installFx: install,
-			}).pipe(Effect.provideService(GameDirectoryStorage, UnusedGameDirectoryStorage)),
-		);
-		await Effect.runPromise(catalog.refreshFx);
-
-		await Effect.runPromise(
-			installBuiltEditorGameDirectoryFx({
-				artifact: {
-					...artifact,
-					version: "1.9",
-				},
-				catalog,
-			}),
-		);
-		expect(Effect.runSync(SubscriptionRef.get(catalog.state))).toEqual({
-			type: "ready",
-			games: [
-				updated,
-			],
 		});
 	});
 });

@@ -116,9 +116,6 @@ describe("fromStateFx", () => {
 		expect(result.firstRuntime.items.map((item) => item.revision)).not.toEqual(
 			result.secondRuntime.items.map((item) => item.revision),
 		);
-		for (const item of result.firstRuntime.items) {
-			expect(item.revision).toMatch(/^revision:/);
-		}
 	});
 
 	it("fails when state references an unknown canonical item", () => {

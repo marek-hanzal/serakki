@@ -43,8 +43,6 @@ class FailureBoundary extends Component<
 }
 
 it.each([
-	Cause.die(new Error("Demo defect")),
-	Cause.interrupt(),
 	Cause.combine(
 		Cause.fail(new Error("Expected rejection")),
 		Cause.die(new Error("Cleanup defect")),

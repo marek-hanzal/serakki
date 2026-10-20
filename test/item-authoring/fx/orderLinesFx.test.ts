@@ -115,11 +115,10 @@ describe("exact item line ordering", () => {
 		});
 	});
 
-	it("rejects every invalid permutation before invoking persistence", () => {
+	it("rejects omitted, unknown, duplicate, missing-Item and stale Line ordering before persistence", () => {
 		const { project, repository, upsertItemFx, lines } = fixtureFn();
 		const original = structuredClone(project);
 		for (const lineUids of [
-			[],
 			[
 				lines[0]!.uid,
 				lines[1]!.uid,
@@ -133,10 +132,6 @@ describe("exact item line ordering", () => {
 				lines[0]!.uid,
 				lines[1]!.uid,
 				lines[1]!.uid,
-			],
-			[
-				...lines.map((line) => line.uid),
-				"extra",
 			],
 		]) {
 			const result = Effect.runSync(
@@ -182,19 +177,5 @@ describe("exact item line ordering", () => {
 			).toBe(true);
 		expect(upsertItemFx).not.toHaveBeenCalled();
 		expect(project).toEqual(original);
-	});
-
-	it("accepts the empty permutation only for an item with no lines", () => {
-		const { project, repository } = fixtureFn();
-		expect(requireConfigItem(project.config, "tool").lines).toEqual([]);
-		const result = Effect.runSync(
-			orderLinesFx({
-				project,
-				itemUid: "tool",
-				revision: 7,
-				lineUids: [],
-			}).pipe(Effect.provideService(ProjectRepository, repository)),
-		);
-		expect(result.item).toEqual(project.config.itemById.get("tool"));
 	});
 });

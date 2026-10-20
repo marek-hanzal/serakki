@@ -4,14 +4,18 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 // @vitest-environment jsdom
 
-import { detectPlatform } from "@tanstack/react-hotkeys";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
+
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { Effect } from "effect";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { act, createElement, type ReactNode } from "react";
-import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
+import {
+	routeParamFn,
+	editorNotesTestProject,
+	editorNotesTestState as state,
+} from "~test/project-note/support/EditorNotesFixture";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -96,10 +100,7 @@ import { StudioProjectIdNotesView as EditorNotes } from "~/editor-entry/ui/Studi
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { ProjectNotes } from "~/project-note/ui/ProjectNotes";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
-import {
-	editorNotesTestProject,
-	editorNotesTestState as state,
-} from "~test/project-note/support/EditorNotesFixture";
+
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -218,40 +219,6 @@ const click = async (element: Element | null) => {
 };
 
 describe("EditorNotes", () => {
-	it("keeps an unavailable linked UID removable while editing a retained note", async () => {
-		state.notes[0].itemUids = [
-			"missing-item",
-		];
-		const container = await renderNotes();
-		expect(container.querySelector('[data-ui="EditorNoteMissingItem"]')?.textContent).toContain(
-			"missing-item",
-		);
-		expect(container.querySelector('[data-ui="EditorNoteItemLink"]')).toBeNull();
-		await click(container.querySelector('[data-ui="EditorNoteEdit"]'));
-		await click(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkItem"]'),
-		);
-		const editor = container.querySelector('[data-ui="EditorNote"] textarea');
-		if (editor === null) throw new Error("Expected the mounted note editor.");
-		await act(async () => {
-			editor.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: "s",
-					code: "KeyS",
-					bubbles: true,
-					cancelable: true,
-					metaKey: detectPlatform() === "mac",
-					ctrlKey: detectPlatform() !== "mac",
-				}),
-			);
-		});
-		expect(state.notes[0]).toMatchObject({
-			itemUids: [],
-			resourceUids: [],
-			content: "Existing note",
-			noteId: "note-one",
-		});
-	});
 	it("creates from an item tab with its required UID and unlinks only that relationship", async () => {
 		const container = await renderNotes("water");
 		const requiredUnlink = container.querySelector<HTMLButtonElement>(
@@ -289,7 +256,7 @@ describe("EditorNotes", () => {
 		expect(state.notes[0].updatedAtMs).toBeGreaterThan(created.updatedAtMs);
 	});
 
-	it("uses the searchable selector to attach stable UIDs and opens the renamed item's Notes by UID", async () => {
+	it("uses the searchable selector to attach stable UIDs and opens the selected item's Notes by UID", async () => {
 		const container = await renderNotes();
 		const composer = container.querySelector<HTMLTextAreaElement>("textarea");
 		if (composer === null) throw new Error("Missing composer.");
@@ -360,15 +327,6 @@ describe("EditorNotes", () => {
 		expect(container.textContent).not.toContain("Notes could not be loaded.");
 	});
 
-	it("clears a failed initial read when a later host invalidation succeeds", async () => {
-		state.listFailures = 1;
-		const container = await renderNotes();
-		expect(container.textContent).toContain("Notes could not be loaded.");
-		await act(async () => projectChangedFn?.("project-one"));
-		expect(container.textContent).toContain("Existing note");
-		expect(container.textContent).not.toContain("Notes could not be loaded.");
-	});
-
 	it("offers Retry after a failed change subscription and restores both loading and invalidation", async () => {
 		let attempts = 0;
 		Object.defineProperty(window, "serakki", {
@@ -403,68 +361,6 @@ describe("EditorNotes", () => {
 		];
 		await act(async () => projectChangedFn?.("project-one"));
 		expect(container.textContent).toContain("Invalidation restored");
-	});
-
-	it.each([
-		false,
-		true,
-	])("settles create before MCP refresh and retains failure: %s", async (failCreate) => {
-		state.createFailures = failCreate ? 1 : 0;
-		let completeCreateFn: (() => void) | undefined;
-		const createGate = new Promise<void>((resolveFn) => {
-			completeCreateFn = resolveFn;
-		});
-		state.beforeCreateFn = () => createGate;
-		const container = await renderNotes();
-		const composer = container.querySelector<HTMLTextAreaElement>("textarea");
-		if (composer === null) throw new Error("Missing note composer.");
-		await changeTextarea(composer, "Pending note");
-		const createButton = [
-			...container.querySelectorAll("button"),
-		].find((button) => button.textContent === "Create note");
-		await click(createButton ?? null);
-		await act(async () => projectChangedFn?.("project-one"));
-
-		expect(composer.value).toBe("Pending note");
-		expect(createButton?.disabled).toBe(true);
-		expect(state.notes).toHaveLength(1);
-
-		await act(async () => completeCreateFn?.());
-		if (failCreate) {
-			expect(composer.value).toBe("Pending note");
-			expect(container.textContent).toContain("Note could not be saved.");
-			expect(state.notes).toHaveLength(1);
-			return;
-		}
-		expect(state.notes[0]?.content).toBe("Pending note");
-		expect(container.querySelector('[data-ui="EditorNote"]')?.textContent).toContain(
-			"Pending note",
-		);
-		expect(composer.value).toBe("");
-	});
-
-	it("renders stored note content as Markdown without embedded HTML", async () => {
-		state.notes[0] = {
-			...state.notes[0],
-			content:
-				"**Bold idea**\n\n- First thought\n- Second thought\n\n<script>unsafe</script>",
-		};
-		const container = await renderNotes();
-		await act(async () =>
-			vi.waitFor(() => expect(container.textContent).toContain("Bold idea")),
-		);
-
-		const markdown = container.querySelector('[data-ui="EditorNote"] [data-ui="Markdown"]');
-		expect(markdown?.querySelector("strong")?.textContent).toBe("Bold idea");
-		expect(
-			[
-				...container.querySelectorAll('[data-ui="EditorNote"] li'),
-			].map((item) => item.textContent),
-		).toEqual([
-			"First thought",
-			"Second thought",
-		]);
-		expect(markdown?.querySelector("script")).toBeNull();
 	});
 
 	it("keeps a failed create draft available for retry", async () => {

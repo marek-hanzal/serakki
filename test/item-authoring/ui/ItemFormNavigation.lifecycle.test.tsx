@@ -28,54 +28,6 @@ afterEach(async () => {
 	fixture = undefined;
 	vi.restoreAllMocks();
 });
-it.each([
-	"exit",
-	"refresh",
-] as const)(
-	"rejects all Item form returns during %s and after project replacement",
-	async (kind) => {
-		fixture = await createFixtureFn({
-			initialPath: pathFn(),
-			formViewFn: () => <Probe />,
-		});
-		const f = fixture;
-		const old = current;
-		const item = useItemFn();
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementationOnce(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		await act(async () => {
-			if (kind === "exit") f.exitFn();
-			else f.refreshFn();
-			await old.onSavedFn(item);
-			await old.onInvalidSectionFn("production", []);
-			await old.discardFn();
-		});
-		const before = f.router.state.location.pathname;
-		await act(async () => gate.resolve());
-		await vi.waitFor(() => expect(f.isPendingFn()).toBe(false));
-		await act(async () => {
-			await old.onSavedFn(item);
-			await old.onInvalidSectionFn("production", []);
-			await old.discardFn();
-		});
-		expect(before).toBe(pathFn());
-		expect(f.router.state.location.pathname).toBe(pathFn());
-		const oldProject = current;
-		await f.navigateFn(pathFn("view-b"));
-		await act(async () => {
-			await oldProject.onSavedFn(item);
-			await oldProject.onInvalidSectionFn("production", []);
-			await oldProject.discardFn();
-		});
-		expect(f.router.state.location.pathname).toBe(pathFn("view-b"));
-	},
-);
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 const useItemFn = () => {

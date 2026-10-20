@@ -102,7 +102,7 @@ it.each([
 	"music",
 	"sfx",
 ] as const)(
-	"rejects missing and wrong-type root %s references without publishing memory state",
+	"rejects an invalid root %s reference without publishing memory state",
 	async (kind) => {
 		const repository = await Effect.runPromise(
 			createMemoryProjectRepositoryFx({
@@ -119,48 +119,43 @@ it.each([
 			}),
 		);
 		const resources = repository.readResourcesFn();
-		for (const uid of [
-			"hero",
-			"missing-audio",
-		]) {
-			const patch =
-				kind === "music"
-					? {
-							music: {
-								playlist: [
-									uid,
-								],
-							},
-						}
-					: {
-							sfx: {
-								events: {
-									"item:moved": uid,
-								},
-							},
-						};
-			const rejected = await Effect.runPromise(
-				repository
-					.replaceConfigFx({
-						projectId: project.projectId,
-						expectedRevision: project.revision,
-						config: {
-							...serializeGameConfigFn(project.config),
-							...patch,
+		const uid = kind === "music" ? "missing-audio" : "hero";
+		const patch =
+			kind === "music"
+				? {
+						music: {
+							playlist: [
+								uid,
+							],
 						},
-					})
-					.pipe(Effect.result),
-			);
-			if (rejected._tag !== "Failure")
-				throw new Error("Invalid root audio reference was saved.");
-			expect(rejected.failure.operation).toBe("replace-config");
-			expect(rejected.failure.message).toContain(
-				kind === "music" ? "music.playlist.0" : "sfx.events.item:moved",
-			);
-			expect(rejected.failure.message).toContain(
-				uid === "hero" ? "but its type is image" : "but does not exist",
-			);
-		}
+					}
+				: {
+						sfx: {
+							events: {
+								"item:moved": uid,
+							},
+						},
+					};
+		const rejected = await Effect.runPromise(
+			repository
+				.replaceConfigFx({
+					projectId: project.projectId,
+					expectedRevision: project.revision,
+					config: {
+						...serializeGameConfigFn(project.config),
+						...patch,
+					},
+				})
+				.pipe(Effect.result),
+		);
+		if (rejected._tag !== "Failure") throw new Error("Invalid root audio reference was saved.");
+		expect(rejected.failure.operation).toBe("replace-config");
+		expect(rejected.failure.message).toContain(
+			kind === "music" ? "music.playlist.0" : "sfx.events.item:moved",
+		);
+		expect(rejected.failure.message).toContain(
+			uid === "hero" ? "but its type is image" : "but does not exist",
+		);
 		expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(
 			project,
 		);

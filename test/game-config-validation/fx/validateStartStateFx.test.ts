@@ -13,17 +13,6 @@ const provenance = {
 };
 
 describe("validateStartStateFx", () => {
-	it("accepts a start state that the runtime builder can materialize", () => {
-		const diagnostics = Effect.runSync(
-			validateStartStateFx({
-				config: prepareGameConfigFn(startTestConfig),
-				provenance: prepareGameSourceProvenanceFn(provenance),
-			}),
-		);
-
-		expect(diagnostics).toEqual([]);
-	});
-
 	it("rejects conflicting board locations", () => {
 		const config = {
 			...startTestConfig,

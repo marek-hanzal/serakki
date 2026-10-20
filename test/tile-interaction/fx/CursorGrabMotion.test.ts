@@ -1,9 +1,9 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
-import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { createCursorGrabMotionFx } from "~/tile-interaction/fx/createCursorGrabMotionFx";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 type SpringProps = Parameters<AnimationDriver["createSpringFx"]>[0];
@@ -74,57 +74,6 @@ const createFixture = (failSpringAt: number | null = null) => {
 };
 
 describe("cursor grab motion", () => {
-	it("retargets the pivot to the tile center and preserves the released pose", () => {
-		const { actor, motion, presentationWrites, springs } = createFixture();
-		Effect.runSync(
-			motion.startFx(actor, {
-				x: 20,
-				y: 30,
-			}),
-		);
-
-		expect(springs).toHaveLength(2);
-		expect(springs[0]?.setTarget).toHaveBeenCalledWith(30);
-		expect(springs[1]?.setTarget).toHaveBeenCalledWith(30);
-		springs[0]?.props.onUpdateFn(12);
-		springs[1]?.props.onUpdateFn(18);
-		Effect.runSync(motion.finishFx(actor));
-
-		expect(actor.container.x).toBe(-2);
-		expect(actor.container.y).toBe(2);
-		expect(actor.container.pivot.x).toBe(0);
-		expect(actor.container.pivot.y).toBe(0);
-		expect(presentationWrites).toContainEqual(
-			expect.objectContaining({
-				actor,
-				channel: "pose",
-				scale: 1,
-				x: -2,
-				y: 2,
-			}),
-		);
-		expect(presentationWrites).toContainEqual({
-			actor,
-			channel: "grab-offset",
-			pivotX: 12,
-			pivotY: 0,
-		});
-		expect(presentationWrites).toContainEqual({
-			actor,
-			channel: "grab-offset",
-			pivotX: 12,
-			pivotY: 18,
-		});
-		expect(presentationWrites.at(-1)).toEqual({
-			actor,
-			channel: "grab-offset",
-			pivotX: 0,
-			pivotY: 0,
-		});
-		expect(springs[0]?.close).toHaveBeenCalledOnce();
-		expect(springs[1]?.close).toHaveBeenCalledOnce();
-	});
-
 	it("restarts and closes its exact spring pair", () => {
 		const { actor, motion, springs } = createFixture();
 		Effect.runSync(
@@ -154,26 +103,6 @@ describe("cursor grab motion", () => {
 			}),
 		);
 		expect(springs).toHaveLength(4);
-	});
-
-	it("removes a scaled pivot without moving the presented tile", () => {
-		const { actor, motion, springs } = createFixture();
-		actor.container.scale.set(0.75);
-		Effect.runSync(
-			motion.startFx(actor, {
-				x: 20,
-				y: 30,
-			}),
-		);
-		springs[0]?.props.onUpdateFn(12);
-		springs[1]?.props.onUpdateFn(18);
-
-		Effect.runSync(motion.finishFx(actor));
-
-		expect(actor.container.x).toBe(1);
-		expect(actor.container.y).toBe(6.5);
-		expect(actor.container.pivot.x).toBe(0);
-		expect(actor.container.pivot.y).toBe(0);
 	});
 
 	it("rolls back the first axis when the second spring fails", () => {

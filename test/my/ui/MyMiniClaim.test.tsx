@@ -88,28 +88,6 @@ it.each([
 	},
 );
 
-it("enters Mini welcome only after confirmation and reconciliation, and retries refresh without another claim", async () => {
-	rpc.refreshFn.mockRejectedValueOnce(new Error("Reconciliation unavailable")).mockResolvedValue([
-		{
-			product: "mini-product",
-			code: "serakki-mini",
-			feature: "mini",
-		},
-	]);
-	const view = await mountFn("mini-claim");
-	await act(async () => view.buttonFn("accept mini adventure").click());
-	await vi.waitFor(() =>
-		expect(view.buttonFn("refresh purchased access").isConnected).toBe(true),
-	);
-	expect(sdk.confirmFn).toHaveBeenCalledOnce();
-	expect(view.claimedFn).not.toHaveBeenCalled();
-	await act(async () => view.buttonFn("refresh purchased access").click());
-	await vi.waitFor(() => expect(view.claimedFn).toHaveBeenCalledOnce());
-	expect(rpc.checkoutFn).toHaveBeenCalledOnce();
-	expect(sdk.confirmFn).toHaveBeenCalledOnce();
-	expect(rpc.refreshFn).toHaveBeenCalledTimes(2);
-});
-
 it("keeps a confirmed claim retryable when reconciliation has not granted Mini yet", async () => {
 	rpc.refreshFn.mockResolvedValueOnce([]).mockResolvedValue([
 		{

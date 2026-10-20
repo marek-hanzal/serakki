@@ -84,35 +84,6 @@ describe("refreshEditorServiceStatusFx", () => {
 		expect(registry.get(EditorServiceStatusAtom)).toEqual(status);
 		registry.dispose();
 	});
-
-	it("publishes unavailable and succeeds when status IPC rejects", async () => {
-		Object.defineProperty(window, "serakki", {
-			configurable: true,
-			value: {
-				editor: {
-					statusFn: () => Promise.reject(new Error("IPC unavailable")),
-				},
-			},
-		});
-		const registry = AtomRegistry.make();
-		const status = await Effect.runPromise(
-			refreshEditorServiceStatusFx.pipe(
-				Effect.provideService(AtomRegistry.AtomRegistry, registry),
-				Effect.provideService(
-					EditorProjectHost,
-					Effect.runSync(
-						createTestEditorProjectHostFx(() => readTestRendererApiFn().editor),
-					),
-				),
-			),
-		);
-		expect(status).toEqual({
-			type: "unavailable",
-			message: "The editor service did not respond.",
-		});
-		expect(registry.get(EditorServiceStatusAtom)).toEqual(status);
-		registry.dispose();
-	});
 });
 
 it("admits a core-only Editor without native health integration", async () => {

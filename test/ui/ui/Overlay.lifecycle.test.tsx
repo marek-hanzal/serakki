@@ -123,6 +123,7 @@ it("returns focus to the remaining dialog when the old return control was replac
 		f.renderFn(
 			<>
 				<Dialog key="lower">
+					<button data-action="first">First</button>
 					<button
 						key={revision}
 						data-action="lower"
@@ -141,37 +142,15 @@ it("returns focus to the remaining dialog when the old return control was replac
 			</>,
 		);
 	await renderFn(false, 0);
+	const opener = controlFn(f.host, "lower");
+	opener.focus();
+	await renderFn(true, 0);
+	await renderFn(false, 0);
+	expect(document.activeElement).toBe(opener);
 	await renderFn(true, 0);
 	await renderFn(true, 1);
 	await renderFn(false, 1);
-	expect(document.activeElement).toBe(controlFn(f.host, "lower"));
-});
-
-it("preserves the exact surviving control that opened the foreground confirmation", async () => {
-	const f = mountFn();
-	const renderFn = (upper: boolean) =>
-		f.renderFn(
-			<>
-				<Dialog key="lower">
-					<button data-action="first">First</button>
-					<button data-action="opener">Open confirmation</button>
-				</Dialog>
-				{upper ? (
-					<Dialog
-						key="upper"
-						layer="confirmation"
-					>
-						<button>Confirm</button>
-					</Dialog>
-				) : null}
-			</>,
-		);
-	await renderFn(false);
-	const opener = controlFn(f.host, "opener");
-	opener.focus();
-	await renderFn(true);
-	await renderFn(false);
-	expect(document.activeElement).toBe(opener);
+	expect(document.activeElement).toBe(controlFn(f.host, "first"));
 });
 
 it("returns outside the whole retiring nested overlay subtree", async () => {

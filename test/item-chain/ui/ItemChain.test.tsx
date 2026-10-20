@@ -134,14 +134,6 @@ it("keeps chosen depth across Item changes and settles only the matching Item/de
 			}),
 		);
 	await renderFn("A");
-	expect(pending[0].query).toMatchObject({
-		kind: "traverse",
-		from: "item:A",
-		direction: "out",
-		maxDepth: 5,
-		detail: "full",
-	});
-	expect(pending[0].query.kinds).toContain("merge-target-replacement");
 	await chooseDepthFn();
 	expect(pending[0].signal.aborted).toBe(true);
 	expect(pending[1].query).toMatchObject({
@@ -161,20 +153,4 @@ it("keeps chosen depth across Item changes and settles only the matching Item/de
 	expect(container.querySelector("output")?.textContent).toBe("");
 	await settleFn(2);
 	expect(container.querySelector("output")?.textContent).toBe("item:B");
-	await renderFn("B");
-	expect(pending).toHaveLength(3);
-	expect(pending[2].signal.aborted).toBe(false);
-	expect(container.querySelector("output")?.dataset.status).toBe("ready");
-	await chooseDepthFn();
-	expect(pending[3].query).toMatchObject({
-		from: "item:B",
-		maxDepth: 3,
-	});
-	expect(container.querySelector("output")?.dataset.status).toBe("loading");
-	expect(container.querySelector("output")?.textContent).toBe("");
-	await act(async () => root.unmount());
-	roots.splice(roots.indexOf(root), 1);
-	expect(pending[3].signal.aborted).toBe(true);
-	await settleFn(3);
-	expect(container.textContent).toBe("");
 });

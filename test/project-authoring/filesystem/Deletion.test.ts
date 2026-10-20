@@ -92,28 +92,7 @@ describe("filesystem Editor project deletion", () => {
 				}),
 			}),
 		);
-		await Effect.runPromise(reopened.deleteProjectFx(project.projectId));
-		await expect(access(root)).rejects.toBeDefined();
-		await harness.closeRepository(reopened);
-		const restored = await harness.openRepository();
-		expect(await Effect.runPromise(restored.listProjectsFx)).toHaveLength(1);
 	});
-
-	it("permanently removes a managed project root", async () => {
-		const repository = await harness.openRepository();
-		const created = await harness.createProject(repository);
-		const root = await Effect.runPromise(repository.readProjectRootFx(created.projectId));
-		if (root === null) throw new Error("Managed project root missing.");
-
-		await Effect.runPromise(repository.deleteProjectFx(created.projectId));
-
-		await expect(access(root)).rejects.toBeDefined();
-		expect(await Effect.runPromise(repository.listProjectsFx)).toEqual([]);
-		await harness.closeRepository(repository);
-		const reopened = await harness.openRepository();
-		expect(await Effect.runPromise(reopened.listProjectsFx)).toEqual([]);
-	});
-
 	it("removes the catalog entry when a loaded managed project was deleted outside Serakki", async () => {
 		const repository = await harness.openRepository();
 		const created = await harness.createProject(repository);

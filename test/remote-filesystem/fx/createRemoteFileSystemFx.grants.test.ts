@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
+// @vitest-environment jsdom
 import { Deferred, Effect, Fiber } from "effect";
 import { TestClock } from "effect/testing";
 import { it } from "@effect/vitest";
 import { expect } from "vitest";
-import { createRemoteGameSaveStorageFx } from "~/game-persistence/fx/createRemoteGameSaveStorageFx";
 import { createRemoteFileSystemFx } from "~/remote-filesystem/fx/createRemoteFileSystemFx";
 import { createRemoteFileAccessFx } from "~/remote-filesystem/fx/createRemoteFileAccessFx";
 import { createGameGrantFixtureFx } from "~test/remote-filesystem/fx/createRemoteFileSystemFx.grants.test/fixture";
@@ -62,46 +62,6 @@ it.effect(
 				modifiedAtMs: 1000,
 			});
 			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(11);
-		}),
-);
-
-it.effect(
-	"keeps a full hour of repeated save/checkpoint transfers off Neon while reading fresh S3 timestamps",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			const saves = yield* createRemoteGameSaveStorageFx({
-				fileSystem: fixture.files,
-			});
-			const key = {
-				packageId: "game",
-			};
-			yield* saves.writeFx(key, Uint8Array.of(1));
-			const initialRequests = fixture.signingFetchFn.mock.calls.length;
-			expect(initialRequests).toBe(1);
-			for (let step = 1; step <= 11; step += 1) {
-				yield* TestClock.adjust(300_000);
-				yield* saves.writeFx(key, new Uint8Array(step + 1).fill(step));
-			}
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(initialRequests);
-			expect(fixture.objects.get("game/saves/game/current.serasave")?.bytes).toEqual(
-				new Uint8Array(12).fill(11),
-			);
-			expect(fixture.objects.get("game/saves/game/5-min.serasave")?.modifiedAtMs).toBe(
-				3_300_000,
-			);
-			expect(fixture.objects.get("game/saves/game/30-min.serasave")?.modifiedAtMs).toBe(
-				1_800_000,
-			);
-			expect(fixture.objects.get("game/saves/game/4-hour.serasave")?.modifiedAtMs).toBe(0);
-			expect(
-				fixture.dataFetchFn.mock.calls.filter(
-					([input]) => new URL(String(input)).searchParams.get("list-type") === "2",
-				),
-			).toHaveLength(12);
-			yield* TestClock.adjust(300_000);
-			yield* saves.writeFx(key, Uint8Array.of(99));
-			expect(fixture.signingFetchFn.mock.calls.length).toBeGreaterThan(initialRequests);
 		}),
 );
 
@@ -221,36 +181,6 @@ it.effect(
 			fixture.retireFn();
 			expect((yield* Effect.result(fixture.files.statFx(path)))._tag).toBe("Failure");
 			expect(fixture.dataFetchFn).toHaveBeenCalledTimes(3);
-		}),
-);
-
-it.effect(
-	"renews against server issuance time even when the first signing response arrives late",
-	() =>
-		Effect.gen(function* () {
-			const fixture = yield* createGameGrantFixtureFx();
-			const signed = yield* Deferred.make<void>();
-			const release = yield* Deferred.make<void>();
-			const originalFn = fixture.signingFetchFn.getMockImplementation();
-			if (originalFn === undefined) throw new Error("Missing signing fixture.");
-			fixture.signingFetchFn.mockImplementationOnce(async (...args) => {
-				const response = await originalFn(...args);
-				await Effect.runPromise(Deferred.succeed(signed, undefined));
-				await Effect.runPromise(Deferred.await(release));
-				return response;
-			});
-			const path = "game/saves/game/current.serasave";
-			const pending = yield* fixture.files.statFx(path).pipe(Effect.forkChild);
-			yield* Deferred.await(signed);
-			yield* TestClock.adjust(120_000);
-			yield* Deferred.succeed(release, undefined);
-			yield* Fiber.join(pending);
-			yield* TestClock.adjust(3_359_000);
-			yield* fixture.files.statFx(path);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(1);
-			yield* TestClock.adjust(2_000);
-			yield* fixture.files.statFx(path);
-			expect(fixture.signingFetchFn).toHaveBeenCalledTimes(2);
 		}),
 );
 

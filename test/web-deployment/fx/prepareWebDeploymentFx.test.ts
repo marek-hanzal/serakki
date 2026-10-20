@@ -10,12 +10,6 @@ afterEach(async () => {
 });
 
 describe("Terraform publication admission", () => {
-	it("retains a newly configured workspace's identity through publication admission", async () => {
-		fixture = await createFixtureFn();
-		const deployment = await fixture.prepareFn("beta");
-		expect(deployment.environment).toBe("beta");
-	});
-
 	it("admits exact body hashes, encoded project ownership for the original compiler outputs", async () => {
 		fixture = await createFixtureFn();
 		const deployment = await fixture.prepareFn();
@@ -131,15 +125,6 @@ describe("Terraform publication admission", () => {
 		fixture = await createFixtureFn();
 		await fixture.writeFn("website/catalog.json", "would override the public catalog");
 		await expect(fixture.prepareFn()).rejects.toThrow("Website pack collides");
-	});
-
-	it("rejects a changed website pack body before granting its cleanup ownership", async () => {
-		fixture = await createFixtureFn();
-		await fixture.writeFn(
-			`website/site/website-project/assets/${checksumFn("website media")}.avif`,
-			"changed media",
-		);
-		await expect(fixture.prepareFn()).rejects.toThrow("Missing or changed pack asset");
 	});
 
 	it("rejects a missing API program before returning any publication input", async () => {

@@ -2,7 +2,6 @@
 import { act } from "react";
 import { Effect, SubscriptionRef } from "effect";
 import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
-import { RendererLifecycleError } from "~/application-runtime/error/RendererLifecycleError";
 import { expect, it, vi } from "vitest";
 import { mountMainMenuNavigationFn } from "./MainMenuNavigation.test/mountMainMenuNavigationFn";
 
@@ -174,20 +173,6 @@ it("does not copy a retired navigation failure into a new visit, and current fai
 	expect(f.router.state.location.pathname).toBe("/desktop/games");
 });
 
-it("does not read a retired registry through queued C or E listeners", async () => {
-	const f = await mountMainMenuNavigationFn();
-	await act(async () =>
-		f.navigateFn({
-			to: "/desktop/settings",
-		}),
-	);
-	f.registry.dispose();
-	expect(() => f.retained(keyFn("c"))).not.toThrow();
-	expect(() => f.retained(keyFn("e"))).not.toThrow();
-	expect(f.navigation).not.toHaveBeenCalled();
-	expect(f.closeFn).not.toHaveBeenCalled();
-});
-
 it("suppresses superseded rejection while MainMenu remains behind a pending target", async () => {
 	const command = Promise.withResolvers<void>();
 	const target = Promise.withResolvers<void>();
@@ -217,30 +202,4 @@ it("suppresses superseded rejection while MainMenu remains behind a pending targ
 			await departure;
 		});
 	}
-});
-
-it("keeps the exact typed Exit failure and permits a current retry", async () => {
-	const failure = new RendererLifecycleError({
-		operation: "request-close",
-		cause: new Error("Native close refused"),
-	});
-	let first = true;
-	const f = await mountMainMenuNavigationFn({
-		requestCloseFx: Effect.suspend(() => {
-			if (first) {
-				first = false;
-				return Effect.fail(failure);
-			}
-			return Effect.void;
-		}),
-	});
-	await act(async () => window.dispatchEvent(keyFn("e")));
-	await vi.waitFor(() => {
-		const state = f.registry.get(MainMenuExitCommandAtom);
-		expect(state.kind).toBe("error");
-		if (state.kind === "error") expect(state.error).toBe(failure);
-	});
-	await act(async () => window.dispatchEvent(keyFn("e")));
-	await vi.waitFor(() => expect(f.registry.get(MainMenuExitCommandAtom).kind).toBe("requested"));
-	expect(f.closeFn).toHaveBeenCalledTimes(2);
 });

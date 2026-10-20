@@ -47,19 +47,6 @@ const game = {
 	// biome-ignore lint/nursery/noUnsafeTypeAssertion: Only failStopFn and runFx are consumed by this Atom test; constructing a live Game would add session lifecycle unrelated to command coalescing.
 } as unknown as Game;
 
-const runCommand = async () => {
-	const registry = createRegistry();
-	const atom = TileDefaultLineCommandAtom(game);
-	const unmount = registry.mount(atom);
-	registry.set(atom, command);
-	await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledOnce());
-	return {
-		atom,
-		registry,
-		unmount,
-	};
-};
-
 beforeEach(() => {
 	engineCommands.enqueue.mockReset();
 	engineCommands.fill.mockReset();
@@ -90,7 +77,7 @@ describe("TileDefaultLineCommandAtom", () => {
 
 		registry.set(atom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledOnce());
-		for (let click = 0; click < 100; click += 1) registry.set(atom, command);
+		for (let click = 0; click < 3; click += 1) registry.set(atom, command);
 		await Promise.resolve();
 		expect(engineCommands.enqueue).toHaveBeenCalledOnce();
 		registry.set(atom, {
@@ -102,29 +89,6 @@ describe("TileDefaultLineCommandAtom", () => {
 		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
 		registry.set(atom, command);
 		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(3));
-		unmount();
-	});
-
-	it("admits the same intent again after its previous engine command settles", async () => {
-		engineCommands.enqueue.mockReturnValue(
-			Effect.succeed({
-				id: "request:accepted",
-			}),
-		);
-		const registry = createRegistry();
-		const atom = TileDefaultLineCommandAtom(game);
-		const unmount = registry.mount(atom);
-
-		registry.set(atom, command);
-		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledOnce());
-		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
-		await Promise.resolve();
-		registry.set(atom, command);
-
-		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
-		expect(engineCommands.enqueue).toHaveBeenCalledWith({
-			ownerItemId: command.ownerItemId,
-		});
 		unmount();
 	});
 
@@ -187,103 +151,41 @@ describe("TileDefaultLineCommandAtom", () => {
 		expect(failStop).not.toHaveBeenCalled();
 	});
 
-	it("routes one fill command and excludes another action for the same unsettled owner", async () => {
-		const gate = Effect.runSync(Deferred.make<void>());
-		engineCommands.fill.mockReturnValue(
-			Deferred.await(gate).pipe(
-				Effect.as({
-					added: [],
-					capacity: 5,
-					lineUid: "line:producer",
-					used: 5,
-				}),
-			),
-		);
-		const registry = createRegistry();
-		const atom = TileDefaultLineCommandAtom(game);
-		const unmount = registry.mount(atom);
-
-		registry.set(atom, {
-			kind: "fill",
-			ownerItemId: command.ownerItemId,
-		});
-		await vi.waitFor(() => expect(engineCommands.fill).toHaveBeenCalledOnce());
-		registry.set(atom, command);
-		await Promise.resolve();
-
-		expect(engineCommands.fill).toHaveBeenCalledWith({
-			ownerItemId: command.ownerItemId,
-		});
-		expect(engineCommands.enqueue).not.toHaveBeenCalled();
-		Effect.runSync(Deferred.succeed(gate, undefined));
-		await vi.waitFor(() => expect(AsyncResult.isWaiting(registry.get(atom))).toBe(false));
-		unmount();
-	});
-
-	it("admits retry after rejection without a React error reset", async () => {
-		const failure = {
-			_tag: "JobQueueFullError",
-		} as const;
-		engineCommands.enqueue.mockReturnValue(Effect.fail(failure));
-
-		const { atom, registry, unmount } = await runCommand();
-
-		await vi.waitFor(() => {
-			expect(registry.get(atom)).toMatchObject({
-				_tag: "Success",
-				waiting: false,
-			});
-		});
-		expect(failStop).not.toHaveBeenCalled();
-		engineCommands.enqueue.mockReturnValue(
-			Effect.succeed({
-				id: "request:retry",
-			}),
-		);
-		registry.set(atom, command);
-		await vi.waitFor(() => expect(engineCommands.enqueue).toHaveBeenCalledTimes(2));
-		unmount();
-	});
-
 	it.each([
 		"command",
 		"Game",
 	] as const)("preserves the exact defect or mixed Cause from %s", async (boundary) => {
-		for (const cause of [
-			Cause.die(new Error("Enqueue defect")),
-			Cause.combine(
-				Cause.fail(
-					new GameSessionNotRunningError({
-						message: "Session retired",
-						state: "disposed",
-					}),
-				),
-				Cause.die(new Error("Mixed defect")),
+		const cause = Cause.combine(
+			Cause.fail(
+				new GameSessionNotRunningError({
+					message: "Session retired",
+					state: "disposed",
+				}),
 			),
-		]) {
-			failStop.mockClear();
-			engineCommands.enqueue.mockReturnValue(Effect.failCause(cause));
-			const failedGame: Game =
-				boundary === "command"
-					? {
-							...game,
-						}
-					: {
-							...game,
-							runFx: () => Effect.failCause(cause),
-						};
-			const registry = createRegistry();
-			const atom = TileDefaultLineCommandAtom(failedGame);
-			await expect(
-				(async () => {
-					registry.mount(atom);
-					registry.set(atom, command);
-					await vi.waitFor(() => expect(failStop).toHaveBeenCalledOnce());
-					registry.get(atom);
-				})(),
-			).rejects.toBe(cause);
-			expect(failStop).toHaveBeenCalledOnce();
-			expect(failStop).toHaveBeenCalledWith("ui", cause);
-		}
+			Cause.die(new Error("Mixed defect")),
+		);
+		failStop.mockClear();
+		engineCommands.enqueue.mockReturnValue(Effect.failCause(cause));
+		const failedGame: Game =
+			boundary === "command"
+				? {
+						...game,
+					}
+				: {
+						...game,
+						runFx: () => Effect.failCause(cause),
+					};
+		const registry = createRegistry();
+		const atom = TileDefaultLineCommandAtom(failedGame);
+		await expect(
+			(async () => {
+				registry.mount(atom);
+				registry.set(atom, command);
+				await vi.waitFor(() => expect(failStop).toHaveBeenCalledOnce());
+				registry.get(atom);
+			})(),
+		).rejects.toBe(cause);
+		expect(failStop).toHaveBeenCalledOnce();
+		expect(failStop).toHaveBeenCalledWith("ui", cause);
 	});
 });

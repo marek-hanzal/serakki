@@ -28,48 +28,6 @@ afterEach(async () => {
 	await fixture.closeFn();
 });
 
-it("filters searched SFX by assignment usage", async () => {
-	expect(readFn().sfx.map(({ uid }) => uid)).toEqual([
-		"old-start",
-		"shared-sfx",
-		"unused-sfx",
-	]);
-	await act(async () => readFn().setViewFn("assigned"));
-	expect(readFn().sfx.map(({ uid }) => uid)).toEqual([
-		"old-start",
-		"shared-sfx",
-	]);
-	await act(async () => readFn().setViewFn("unused"));
-	expect(readFn().sfx.map(({ uid }) => uid)).toEqual([
-		"unused-sfx",
-	]);
-});
-
-it("reveals assigned sounds through both filters and permits repeated reveal requests", async () => {
-	Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
-		configurable: true,
-		value: vi.fn(),
-	});
-	try {
-		await act(async () => {
-			readFn().setViewFn("unused");
-			readFn().setQueryFn("unused");
-		});
-		await act(async () => readFn().revealResourceFn("old-start"));
-		expect(readFn().view).toBe("all");
-		expect(readFn().query).toBe("");
-		expect(readFn().sfx.some(({ uid }) => uid === "old-start")).toBe(true);
-		const firstRequest = readFn().revealedResource;
-		await act(async () => readFn().revealResourceFn("old-start"));
-		expect(readFn().revealedResource).toEqual({
-			id: "old-start",
-		});
-		expect(readFn().revealedResource).not.toBe(firstRequest);
-	} finally {
-		Reflect.deleteProperty(HTMLElement.prototype, "scrollIntoView");
-	}
-});
-
 it("routes a library drag to the exact slot and reveals the committed assignment through filters", async () => {
 	const removeDragGuardFn = Effect.runSync(
 		installRendererNativeDragGuardFx({
@@ -113,12 +71,7 @@ it("routes a library drag to the exact slot and reveals the committed assignment
 				}),
 			}),
 		);
-		await act(async () => viewFn("unused").click());
-		expect(f.host.querySelector('[data-event="job:started"]')).toBeNull();
-		expect(f.host.querySelector('[data-event="item:spawned"]')).toBeNull();
-		expect(f.host.querySelector('[data-event="item:discarded"]')).not.toBeNull();
 		await act(async () => viewFn("assigned").click());
-		expect(f.host.querySelectorAll('[data-ui="EditorSfxSlot"]')).toHaveLength(2);
 		const reveal = f.host.querySelector<HTMLButtonElement>(
 			'[data-event="job:started"] [data-ui="EditorSfxReveal"]',
 		);

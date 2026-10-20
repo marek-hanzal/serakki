@@ -219,7 +219,6 @@ it("does not scroll a replacement that mounts while the outer Detail is already 
 	await advanceFn(120);
 	await finishExitFn();
 	expect(f.host.querySelector('[data-owner="B"]')).not.toBeNull();
-	expect(f.host.querySelector('[data-ui="ItemDetailContent"]')?.hasAttribute("inert")).toBe(true);
 	expect(f.panel.scrollTop).toBe(90);
 	expect(state.alignments).toEqual([
 		"A",

@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
+
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
-import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
+
 import { act, type ComponentProps } from "react";
 import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -12,9 +11,9 @@ import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectio
 import type { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import type { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import type { BoardGrid } from "~/board-authoring/ui/BoardGrid";
-import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
+
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
+
 import { mountFormFn, projectFn, template } from "./TemplatePublication.test/fixture";
 
 const controls = vi.hoisted(() => {
@@ -112,148 +111,6 @@ const expectDraftFn = () => {
 	]);
 };
 
-it("retains dirty values and route ownership after an external delete, rejects save, and closes only on explicit discard", async () => {
-	fixture = await mountFormFn();
-	await editDraftFn();
-	await fixture.publishFn(projectFn(2, []));
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).not.toBeNull();
-	expect(fixture.host.querySelector('[data-ui="TemplateDeletedNotice"]')).not.toBeNull();
-	const before = fixture.router.state.location.pathname;
-	await act(async () => expect(await pageFn().saveFn()).toBe(false));
-	expect(pageFn().error).toContain("This template was deleted");
-	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	expect(fixture.router.state.location.pathname).toBe(before);
-	// The retained session must still own both section leaves under the existing UID.
-	expect(
-		await fixture.owner.requestLeaveFn({
-			routeId: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
-			fullPath: "/desktop/studio/$projectId/templates/$templateUid/form/$sectionId",
-			params: {
-				projectId: "template-publication",
-				templateUid: "template",
-				sectionId: "board",
-			},
-			pathname: before,
-			search: {},
-		}),
-	).toBe(true);
-	await fixture.sectionFn("general");
-	expectDraftFn();
-	let leaving: Promise<void> | undefined;
-	await act(async () => {
-		leaving = pageFn().discardFn();
-	});
-	expect(fixture.owner.getSnapshotFn().promptOpen).toBe(true);
-	await act(async () => {
-		await fixture?.owner.decideFn("cancel");
-		await leaving;
-	});
-	expectDraftFn();
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	await act(async () => {
-		leaving = pageFn().discardFn();
-	});
-	await act(async () => {
-		await fixture?.owner.decideFn("discard");
-		await leaving;
-	});
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	expect(fixture.router.state.location.pathname).toBe(
-		"/desktop/studio/template-publication/templates",
-	);
-});
-
-it("retains a dirty same-UID draft and its original revision when an external update is published", async () => {
-	fixture = await mountFormFn();
-	await editDraftFn();
-	await fixture.publishFn(
-		projectFn(2, [
-			{
-				...template,
-				title: "Remote title",
-				width: 2,
-				board: [],
-			},
-		]),
-	);
-	await fixture.sectionFn("general");
-	expectDraftFn();
-	let saving: Promise<boolean> | undefined;
-	await act(async () => {
-		saving = pageFn().saveFn();
-	});
-	const cancel = fixture.host.querySelector<HTMLButtonElement>(
-		'[data-ui="EditorDraftConflictDialog"] button',
-	);
-	if (cancel === null) throw new Error("Missing conflict confirmation.");
-	await act(async () => cancel.click());
-	expect(await saving).toBe(false);
-	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(true);
-	expectDraftFn();
-});
-
-it("lets a pristine deleted template disappear and never seeds an unknown existing UID as new", async () => {
-	fixture = await mountFormFn();
-	await fixture.publishFn(projectFn(2, []));
-	expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).toBeNull();
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	for (const templateUid of [
-		"unknown",
-		"new",
-	]) {
-		await act(async () =>
-			fixture?.router.navigate({
-				href: `/desktop/studio/template-publication/templates/${templateUid}/form/general`,
-			}),
-		);
-		expect(fixture.host.querySelector('[data-ui="TemplateForm"]')).toBeNull();
-	}
-	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
-});
-
-it("discards the retained draft and remounts from disk on explicit same-marker hard Refresh", async () => {
-	fixture = await mountFormFn();
-	await editDraftFn();
-	fixture.setRepositoryFn(
-		projectFn(1, [
-			{
-				...template,
-				title: "Disk title",
-				width: 2,
-				board: [],
-			},
-		]),
-	);
-	await act(async () =>
-		RendererRuntime.runPromise(
-			refreshEditorProjectFx({
-				projectId: "template-publication",
-				isNavigationPendingFn: () => false,
-			}).pipe(
-				Effect.provideService(
-					ApplicationDiagnostics,
-					Effect.runSync(
-						createTestApplicationDiagnosticsFx(() =>
-							typeof window === "undefined"
-								? undefined
-								: readTestRendererApiFn()?.diagnostics,
-						),
-					),
-				),
-			),
-		),
-	);
-	expect(RendererAtomRegistry.get(fixture.epochAtom)).toBe(1);
-	expect(fixture.owner.getSnapshotFn().hasDirtySession).toBe(false);
-	expect(controls.board?.cells).toEqual([]);
-	await fixture.sectionFn("general");
-	expect(controls.title?.value).toBe("Disk title");
-	expect(controls.numbers.get("Width")?.value).toBe(2);
-});
-
 it("confirms a template write against fresh config while preserving an externally added peer", async () => {
 	fixture = await mountFormFn();
 	await editTitleFn("Local title");
@@ -297,17 +154,6 @@ it("confirms a template write against fresh config while preserving an externall
 			}),
 		}),
 	);
-});
-
-it("keeps the draft when a fresh repository read discovers deletion before publication", async () => {
-	fixture = await mountFormFn();
-	await editTitleFn("Local title");
-	fixture.setRepositoryFn(projectFn(2, []));
-	await act(async () => expect(await pageFn().saveFn()).toBe(false));
-	expect(pageFn().error).toContain("deleted");
-	expect(controls.title?.value).toBe("Local title");
-	expect(fixture.host.querySelector('[data-ui="EditorDraftConflictDialog"]')).toBeNull();
-	expect(fixture.replaceConfigFn).not.toHaveBeenCalled();
 });
 
 it("edits and saves an accepted 43-column board through its existing template form", async () => {

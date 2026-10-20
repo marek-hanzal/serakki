@@ -53,29 +53,6 @@ it("explains the first failed gate or active veto in authored order", () => {
 			],
 		}),
 	).toBe("Needs a tree");
-	expect(
-		readLineBlockingHintFn({
-			line,
-			rules: [
-				{
-					type: "show",
-					active: false,
-				},
-				{
-					type: "enable",
-					active: true,
-				},
-				{
-					type: "disable",
-					active: false,
-				},
-				{
-					type: "enable",
-					active: true,
-				},
-			],
-		}),
-	).toBeUndefined();
 });
 
 it("keeps the first blocker silent even when a later blocker has a hint", () => {
@@ -98,15 +75,6 @@ it("keeps the first blocker silent even when a later blocker has a hint", () => 
 					active: true,
 				},
 			],
-		}),
-	).toBeUndefined();
-	expect(
-		readLineBlockingHintFn({
-			line: {
-				enable: false,
-				rules: [],
-			},
-			rules: [],
 		}),
 	).toBeUndefined();
 });

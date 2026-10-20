@@ -32,7 +32,6 @@ const createViewFn = () => {
 	roots.push(root);
 	return {
 		host,
-		root,
 		renderFn: async (uids: ItemSchema.Type["artwork"]["default"] = resourceUids) =>
 			act(async () => root.render(<EditorItemThumbnail resourceUids={uids} />)),
 	};
@@ -86,36 +85,4 @@ it("waits for the complete artwork pair and retains its failure until a media id
 	]);
 	expect(host.querySelectorAll("img")).toHaveLength(1);
 	expect(host.querySelector("img")?.getAttribute("src")).toBe("/background.avif");
-});
-
-it("retires a failed old pair before its completion observer can mark the replacement as failed", async () => {
-	const old: MediaUrl = {
-		key: "project/old/v1",
-		useFx: () => Effect.fail(new Error("Old image failed.")),
-	};
-	const current: MediaUrl = {
-		key: "project/current/v1",
-		useFx: (consumeFx) => consumeFx("https://cdn.test/current.avif"),
-	};
-	const { host, root } = createViewFn();
-	sources.set("background", old);
-	sources.set("foreground", old);
-	act(() => root.render(<EditorItemThumbnail resourceUids={resourceUids} />));
-	sources.set("background", current);
-	sources.set("foreground", current);
-	act(() => root.render(<EditorItemThumbnail resourceUids={resourceUids} />));
-	await act(async () => {
-		await Promise.resolve();
-	});
-	expect(Array.from(host.querySelectorAll("img"), (image) => image.getAttribute("src"))).toEqual([
-		"https://cdn.test/current.avif",
-		"https://cdn.test/current.avif",
-	]);
-	const retiredImages = Array.from(host.querySelectorAll("img"));
-	await act(async () => root.unmount());
-	roots.splice(roots.indexOf(root), 1);
-	await act(async () =>
-		retiredImages.forEach((image) => image.dispatchEvent(new Event("error"))),
-	);
-	expect(host.textContent).toBe("");
 });

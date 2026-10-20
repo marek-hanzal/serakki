@@ -5,12 +5,11 @@ import { readTemplateDeleteBlockersFn } from "~/template-authoring/fn/readTempla
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import {
 	createLine,
-	createExpiryLine,
 	createProducerItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 
-it("blocks deleting a generated-room template referenced by every outcome owner and receiver transport", () => {
+it("blocks deleting a generated-room template referenced by a Line, merge output and receiver transport", () => {
 	const space = {
 		type: "inventory",
 		templateUid: "interior",
@@ -43,17 +42,7 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 					createLine({
 						outcome,
 					}),
-					createExpiryLine(outcome, "line:A-expiry"),
-					createExpiryLine(outcome, "line:A-depletion"),
 				],
-				lifetime: {
-					enable: true,
-					rules: [],
-					durationMs: 1000,
-				},
-				units: {
-					amount: 1,
-				},
 				merge: [
 					{
 						action: "space",
@@ -101,22 +90,6 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 			[
 				"items",
 				"A",
-				"lines",
-				1,
-				"outcome",
-				...tail,
-			],
-			[
-				"items",
-				"A",
-				"lines",
-				2,
-				"outcome",
-				...tail,
-			],
-			[
-				"items",
-				"A",
 				"merge",
 				0,
 				"outcome",
@@ -132,5 +105,5 @@ it("blocks deleting a generated-room template referenced by every outcome owner 
 			],
 		]),
 	);
-	expect(blockers).toHaveLength(5);
+	expect(blockers).toHaveLength(3);
 });

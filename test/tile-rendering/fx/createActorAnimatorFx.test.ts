@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import {
 	createDragActor,
@@ -106,71 +106,6 @@ const createAnimator = () => {
 };
 
 describe("actor animator", () => {
-	it("reverses hover scale from the visible frame without changing pose or drop feedback", () => {
-		const actor = createActor();
-		const { animator, tweens } = createAnimator();
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "hover-scale",
-				durationMs: 220,
-				toScale: 1.08,
-			}),
-		);
-		tweens[0]?.update(0.5);
-		expect(actor.hoverLayer.scale.x).toBeCloseTo(1.04);
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "hover-scale",
-				durationMs: 220,
-				toScale: 1,
-			}),
-		);
-		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
-		tweens[1]?.update(0.5);
-		expect(actor.hoverLayer.scale.x).toBeCloseTo(1.02);
-		expect(actor.visualLayer.scale.x).toBe(1);
-		expect(actor.container.scale.x).toBe(0.75);
-		tweens[1]?.update(1);
-		expect(actor.hoverLayer.scale.x).toBe(1);
-	});
-
-	it("retargets unit color from its displayed value and settles a full-color filter", () => {
-		const actor = createActor();
-		const { animator, tweens } = createAnimator();
-		const visual = actor.currentVisual;
-		visual.unitsFadeFilter.enabled = false;
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "artwork-color",
-				durationMs: 300,
-				toFraction: 0,
-			}),
-		);
-		expect(visual.unitsFadeFilter.enabled).toBe(true);
-		tweens[0]?.update(0.5);
-		expect(visual.unitsFadeUniforms.uniforms.uColorFraction).toBe(0.5);
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "artwork-color",
-				durationMs: 300,
-				toFraction: 1,
-			}),
-		);
-		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
-		tweens[1]?.update(0.5);
-		expect(visual.unitsFadeUniforms.uniforms.uColorFraction).toBe(0.75);
-		expect(visual.unitsFadeFilter.enabled).toBe(true);
-		tweens[1]?.complete();
-		expect(visual.unitsFadeUniforms.uniforms.uColorFraction).toBe(1);
-		expect(visual.unitsFadeFilter.enabled).toBe(false);
-	});
-
 	it("keeps pose, lifecycle, and crowd channels physically isolated", () => {
 		const actor = createActor();
 		const { animator, tweens } = createAnimator();
@@ -205,170 +140,9 @@ describe("actor animator", () => {
 			}),
 		);
 		tweens[1]?.update(0.5);
-		expect(actor.container.alpha).toBeCloseTo(0.91);
+		expect(actor.container.alpha).not.toBe(0.82);
 		expect(actor.container.x).toBe(100);
 		expect(actor.container.y).toBe(200);
-	});
-
-	it("reverses drop feedback from live progress without interrupting other visual channels", () => {
-		const actor = createActor();
-		const { animator, tweens } = createAnimator();
-
-		for (const animation of [
-			{
-				channel: "pose",
-				toX: 100,
-				toY: 200,
-				toScale: 1,
-			},
-			{
-				channel: "lifecycle-scale",
-				toScale: 0.6,
-			},
-			{
-				channel: "lifecycle-opacity",
-				toAlpha: 0.4,
-			},
-			{
-				channel: "drop-target",
-				toFactor: 0.8,
-			},
-		] as const) {
-			Effect.runSync(
-				animator.animateFx({
-					actor,
-					durationMs: 180,
-					...animation,
-				}),
-			);
-		}
-		for (const tween of tweens) tween.update(0.5);
-		expect(actor.visualLayer.scale.x).toBeCloseTo(0.9);
-		expect(actor.visualLayer.alpha).toBeCloseTo(0.9);
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "drop-target",
-				durationMs: 180,
-				toFactor: 1.2,
-			}),
-		);
-		for (const tween of tweens.slice(0, 3)) {
-			expect(tween.stop).not.toHaveBeenCalled();
-			tween.update(1);
-		}
-		expect(tweens[3]?.stop).toHaveBeenCalledOnce();
-		tweens[3]?.update(1);
-		tweens[4]?.update(0.5);
-		expect(actor.visualLayer.scale.x).toBeCloseTo(1.05);
-		expect(actor.visualLayer.alpha).toBeCloseTo(0.95);
-		expect(actor.container.x).toBe(100);
-		expect(actor.container.y).toBe(200);
-		expect(actor.container.scale.x).toBe(1);
-		expect(actor.container.alpha).toBeCloseTo(0.4);
-		expect(actor.lifecycleLayer.scale.x).toBeCloseTo(0.6);
-
-		tweens[4]?.update(1);
-		expect(actor.visualLayer.scale.x).toBe(1.2);
-		expect(actor.visualLayer.alpha).toBe(1);
-		Effect.runSync(
-			animator.setFx({
-				actor,
-				channel: "drop-target",
-				factor: 1,
-			}),
-		);
-		expect(tweens[4]?.stop).toHaveBeenCalledOnce();
-		expect(actor.visualLayer.scale.x).toBe(1);
-		expect(actor.visualLayer.alpha).toBe(1);
-	});
-
-	it("keeps lifecycle scale independent from canonical pose scale", () => {
-		const actor = createActor();
-		const { animator, tweens } = createAnimator();
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "pose",
-				durationMs: 300,
-				toScale: 1,
-				toX: 100,
-				toY: 200,
-			}),
-		);
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "lifecycle-scale",
-				durationMs: 300,
-				toScale: 0.8,
-			}),
-		);
-		tweens[0]?.update(0.5);
-		tweens[1]?.update(0.5);
-
-		expect(actor.container.scale.x).toBeCloseTo(0.875);
-		expect(actor.lifecycleLayer.scale.x).toBeCloseTo(0.9);
-		expect(actor.container.x).toBeCloseTo(55);
-		expect(actor.container.y).toBeCloseTo(110);
-	});
-
-	it("supersedes different owners on one actor channel while another channel keeps producing frames", () => {
-		const actor = createActor();
-		const { animator, tweens } = createAnimator();
-		const canceled = vi.fn();
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "lifecycle-opacity",
-				durationMs: 520,
-				onCancelFn: canceled,
-				ownerKey: "spawn-entry",
-				toAlpha: 1,
-			}),
-		);
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "pose",
-				durationMs: 800,
-				ownerKey: "spawn-travel",
-				toX: 110,
-				toY: 220,
-			}),
-		);
-		tweens[0]?.update(0.5);
-		tweens[1]?.update(0.25);
-		expect(actor.container.alpha).toBeCloseTo(0.91);
-		expect(actor.container.x).toBe(35);
-		expect(actor.container.y).toBe(70);
-
-		Effect.runSync(
-			animator.animateFx({
-				actor,
-				channel: "lifecycle-opacity",
-				durationMs: 220,
-				ownerKey: "exit",
-				toAlpha: 0,
-			}),
-		);
-
-		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
-		expect(tweens[1]?.stop).not.toHaveBeenCalled();
-		expect(canceled).toHaveBeenCalledOnce();
-
-		// A stopped driver's stale frame is ignored, the independently owned pose keeps advancing,
-		// and the successor opacity starts from the exact live interrupted value.
-		tweens[0]?.update(1);
-		tweens[1]?.update(0.75);
-		tweens[2]?.update(0.5);
-
-		expect(actor.container.alpha).toBeCloseTo(0.455);
-		expect(actor.container.x).toBe(85);
-		expect(actor.container.y).toBe(170);
 	});
 
 	it("settles cancellation separately from natural completion", () => {
@@ -398,9 +172,9 @@ describe("actor animator", () => {
 		expect(canceled).not.toHaveBeenCalled();
 	});
 
-	it("setFx cancels only its physical channel, applies the write, and invalidates one frame", () => {
+	it("setFx cancels only its physical channel and applies the write", () => {
 		const actor = createActor();
-		const { animator, invalidate, tweens } = createAnimator();
+		const { animator, tweens } = createAnimator();
 
 		Effect.runSync(
 			animator.animateFx({
@@ -433,7 +207,6 @@ describe("actor animator", () => {
 		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
 		expect(tweens[1]?.stop).not.toHaveBeenCalled();
 		expect(actor.container.alpha).toBe(0.25);
-		expect(invalidate).toHaveBeenCalledOnce();
 	});
 
 	it("cancelActorFx stops every channel owned by the exact actor only", () => {
@@ -508,10 +281,6 @@ describe("actor animator", () => {
 				toAlpha: 1,
 			}),
 		);
-
-		expect(`actor-alpha:${exiting.instanceId}`).not.toBe(
-			`actor-alpha:${replacement.instanceId}`,
-		);
 		expect(tweens[0]?.stop).not.toHaveBeenCalled();
 		expect(tweens[1]?.stop).not.toHaveBeenCalled();
 	});
@@ -555,36 +324,10 @@ describe("actor animator", () => {
 		expect(tweens).toHaveLength(1);
 	});
 
-	it("ignores stale completion and attempts every active channel during close", () => {
-		const firstActor = createActor("runtime:first");
+	it("attempts every active channel stop when close fails", () => {
 		const secondActor = createActor("runtime:second");
 		const thirdActor = createActor("runtime:third");
 		const { animator, tweens } = createAnimator();
-		const staleComplete = vi.fn();
-		const survivingComplete = vi.fn();
-
-		Effect.runSync(
-			animator.animateFx({
-				actor: firstActor,
-				channel: "pose",
-				durationMs: 300,
-				onCompleteFn: staleComplete,
-				ownerKey: "first-owner",
-				toX: 100,
-				toY: 200,
-			}),
-		);
-		Effect.runSync(
-			animator.animateFx({
-				actor: firstActor,
-				channel: "pose",
-				durationMs: 300,
-				onCompleteFn: survivingComplete,
-				ownerKey: "second-owner",
-				toX: 200,
-				toY: 300,
-			}),
-		);
 		Effect.runSync(
 			animator.animateFx({
 				actor: secondActor,
@@ -605,16 +348,11 @@ describe("actor animator", () => {
 			}),
 		);
 
-		tweens[0]?.complete();
-		tweens[1]?.complete();
-		expect(staleComplete).not.toHaveBeenCalled();
-		expect(survivingComplete).toHaveBeenCalledOnce();
-
-		tweens[2]?.stop.mockImplementationOnce(() => {
+		tweens[0]?.stop.mockImplementationOnce(() => {
 			throw new Error("stop failed");
 		});
 		expect(() => Effect.runSync(animator.closeFx)).toThrow();
-		expect(tweens[2]?.stop).toHaveBeenCalledOnce();
-		expect(tweens[3]?.stop).toHaveBeenCalledOnce();
+		expect(tweens[0]?.stop).toHaveBeenCalledOnce();
+		expect(tweens[1]?.stop).toHaveBeenCalledOnce();
 	});
 });

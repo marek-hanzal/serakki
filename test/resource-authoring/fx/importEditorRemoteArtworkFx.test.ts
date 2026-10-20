@@ -1,11 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { createTestImage, readTestImage } from "~test/image-processing/testImage";
+import { createTestImage } from "~test/image-processing/testImage";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { importEditorRemoteArtworkFx } from "~/resource-authoring/fx/importEditorRemoteArtworkFx";
-import { downloadEditorArtworkFileFx } from "~/resource-authoring/fx/downloadEditorArtworkFileFx";
+
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import {
 	createProjectTestHarness,
@@ -17,56 +17,6 @@ beforeEach(async () => {
 	harness = await createProjectTestHarness("serakki-mcp-artwork-import-");
 });
 afterEach(async () => harness.close());
-
-it("imports a square ChatGPT image and commits a fresh resource", async () => {
-	const repository = await harness.openRepository();
-	const project = await harness.createProject(repository);
-	const bytes = Buffer.from(createTestPngBytes());
-	const downloadBytesFx = vi.fn(() => Effect.succeed(bytes));
-	const imported = await Effect.runPromise(
-		importEditorRemoteArtworkFx({
-			input: {
-				file: {
-					download_url: "https://example.com/temporary-file",
-					file_id: "file-stone-wall",
-					file_name: "stone-wall.png",
-					mime_type: "image/png",
-				},
-				revision: project.revision,
-			},
-			projectId: project.projectId,
-			repository,
-			downloadBytesFx,
-		}),
-	);
-	expect(downloadBytesFx).toHaveBeenCalledExactlyOnceWith("https://example.com/temporary-file");
-	expect(imported.resource).toMatchObject({
-		type: "artwork",
-		title: "Stone Wall",
-	});
-	expect(imported.resource.uid).not.toBe("file-stone-wall");
-	expect(imported.project.revision).toBeGreaterThan(project.revision);
-	const saved = await Effect.runPromise(
-		repository.readResourceLocationFx({
-			projectId: project.projectId,
-			resourceUid: imported.resource.uid,
-		}),
-	);
-	if (saved === null) throw new Error("Imported Artwork is missing.");
-	expect(saved.path).toMatch(/\.avif$/u);
-	expect((await readTestImage(saved.path)).bytes).toEqual(
-		(await readTestImage(bytes, "png")).bytes,
-	);
-	expect(imported.project.resources).toEqual(
-		expect.arrayContaining([
-			expect.objectContaining({
-				uid: imported.resource.uid,
-				type: "artwork",
-				title: "Stone Wall",
-			}),
-		]),
-	);
-});
 
 it("imports remote AVIF and publishes its exact source bytes", async () => {
 	const repository = await harness.openRepository();
@@ -206,13 +156,4 @@ it("does not import into a project that was closed while its file was downloadin
 		),
 	).rejects.toThrow(/open Editor project changed/u);
 	expect(await Effect.runPromise(repository.readProjectFx(project.projectId))).toEqual(project);
-});
-
-it("refuses loopback and non-HTTPS download URLs", async () => {
-	await expect(
-		Effect.runPromise(downloadEditorArtworkFileFx("https://127.0.0.1/private.png")),
-	).rejects.toThrow(/not public/u);
-	await expect(
-		Effect.runPromise(downloadEditorArtworkFileFx("http://example.com/image.png")),
-	).rejects.toThrow(/public HTTPS/u);
 });

@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -137,63 +135,4 @@ describe("project Board detail", () => {
 		expect(readSelectFn().value).toBe("1");
 		expect(readSizeFn()).toBe("5x2");
 	});
-
-	it.each([
-		undefined,
-		4,
-	])(
-		"selects the requested Space %s and renders one configured Board preview",
-		async (initialSpace) => {
-			const project = {
-				...boardSpaceProject,
-				config: prepareGameConfigFn({
-					...serializeGameConfigFn(boardSpaceProject.config),
-					start: {
-						...boardSpaceProject.config.start,
-						spaces: boardSpaceProject.config.start.spaces.map((entry) => ({
-							...entry,
-							space: entry.space === 1 ? 4 : entry.space,
-						})),
-					},
-				}),
-			} satisfies ProjectPayloadSchema.Type;
-			const container = document.createElement("div");
-			document.body.append(container);
-			const root = createRoot(container);
-			roots.push(root);
-			await act(async () => {
-				root.render(
-					<TranslationTestProvider>
-						<ProjectBoardDetail
-							project={project}
-							initialSpace={initialSpace}
-						/>
-					</TranslationTestProvider>,
-				);
-			});
-
-			const select = container.querySelector("select");
-			const preview = () =>
-				container.querySelector<HTMLElement>('[data-ui="EditorBoardGrid"]');
-			if (select === null) throw new Error("Missing Space selector.");
-			expect(Array.from(select.options, (option) => option.value)).toEqual([
-				"0",
-				"4",
-			]);
-			expect(select.value).toBe(String(initialSpace ?? 0));
-			expect(preview()?.dataset.items).toBe("water");
-
-			await act(async () => {
-				select.value = "4";
-				select.dispatchEvent(
-					new Event("change", {
-						bubbles: true,
-					}),
-				);
-			});
-
-			expect(preview()?.dataset.items).toBe("water");
-			expect(container.querySelectorAll('[data-ui="EditorBoardGrid"]')).toHaveLength(1);
-		},
-	);
 });

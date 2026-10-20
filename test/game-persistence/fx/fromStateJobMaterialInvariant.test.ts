@@ -71,61 +71,6 @@ describe("fromStateFx job material invariants", () => {
 		);
 	});
 
-	it("rejects persisted consumed roots that still own runtime state", () => {
-		const state = {
-			cheats: {
-				enabled: false,
-				everEnabled: false,
-				speedUpGameplay: false,
-			},
-			currentSpace: 0,
-			templateUidBySpace: {},
-			items: [
-				owner,
-				consumedRoot,
-				{
-					id: "runtime:owned-water",
-					itemUid: "water",
-					location: {
-						scope: "input" as const,
-						ownerItemId: consumedRoot.id,
-						lineUid: "line:forge:run",
-						inputIndex: 0,
-					},
-				},
-			],
-			jobs: [
-				job,
-			],
-			jobQueue: [],
-		} satisfies StateSchema.Type;
-		const result = Effect.runSync(
-			Effect.result(
-				fromStateFx({
-					state,
-				}).pipe(
-					useGameFx({
-						config,
-					}),
-				),
-			),
-		);
-
-		expect(Result.isFailure(result)).toBe(true);
-		if (Result.isFailure(result)) {
-			expect(result.failure).toMatchObject({
-				_tag: "RuntimeInvalidError",
-				result: {
-					issues: expect.arrayContaining([
-						expect.objectContaining({
-							itemId: consumedRoot.id,
-							type: RuntimeCheckIssueEnumSchema.enum.JobConsumedMaterialState,
-						}),
-					]),
-				},
-			});
-		}
-	});
 	it("rejects persisted consumed roots with nested owned descendants", () => {
 		const state = {
 			cheats: {

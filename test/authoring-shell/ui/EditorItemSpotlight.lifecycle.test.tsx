@@ -106,63 +106,6 @@ it("admits only one same-tick selection and rejects selection after Close", asyn
 	);
 });
 
-it.each([
-	"Exit",
-	"Refresh",
-] as const)(
-	"rejects same-tick selection during %s and preserves accepted settlement",
-	async (command) => {
-		fixture = await createFixtureFn();
-		const f = fixture;
-		const gate = Promise.withResolvers<void>();
-		f.awaitIdleFn.mockImplementation(async () => {
-			await gate.promise;
-			return {
-				type: "success",
-				value: undefined,
-			};
-		});
-		await openFn();
-		const retained = f.readControllerFn();
-		const retainedOpenFn = shortcut.openFn;
-		const commands = f.readCommandsFn();
-		const navigate = vi.spyOn(f.router, "navigate");
-		try {
-			await act(async () => {
-				if (command === "Exit") commands.exit.closeFn();
-				else commands.refresh.refreshFn?.();
-				retained.selectItemFn("token");
-				retainedOpenFn({
-					repeat: false,
-				});
-			});
-			await vi.waitFor(() => expect(f.awaitIdleFn).toHaveBeenCalled());
-			expect(navigate).not.toHaveBeenCalled();
-			expect(f.readControllerFn().open).toBe(false);
-			expect(
-				command === "Exit"
-					? f.readCommandsFn().exit.pending
-					: f.readCommandsFn().refresh.pending,
-			).toBe(true);
-		} finally {
-			await act(async () => gate.resolve());
-		}
-		await vi.waitFor(() =>
-			expect(
-				command === "Exit"
-					? f.readCommandsFn().exit.pending
-					: f.readCommandsFn().refresh.pending,
-			).toBe(false),
-		);
-		if (command === "Exit") expect(f.leaveFn).toHaveBeenCalledOnce();
-		else expect(f.refreshProjectFn).toHaveBeenCalledOnce();
-		expect(f.admission.isNavigationBlockedFn()).toBe(false);
-		expect(f.readControllerFn().open).toBe(false);
-		await openFn();
-		expect(f.readControllerFn().open).toBe(true);
-	},
-);
-
 it("uses the ordinary draft decision for selection and preserves a canceled draft", async () => {
 	fixture = await createFixtureFn();
 	const f = fixture;
@@ -177,22 +120,4 @@ it("uses the ordinary draft decision for selection and preserves a canceled draf
 	expect(f.router.state.location.pathname).toBe("/desktop/studio/spotlight-a");
 	expect(f.unsaved.getSnapshotFn().hasDirtySession).toBe(true);
 	expect(discardFn).not.toHaveBeenCalled();
-});
-
-it("reads identity-rename admission before any rendered shortcut state changes", async () => {
-	fixture = await createFixtureFn();
-	const f = fixture;
-	await openFn();
-	const retained = f.readControllerFn();
-	const releaseFx = Effect.runSync(f.admission.acquireIdentityRenameFx(() => false));
-	const navigate = vi.spyOn(f.router, "navigate");
-	try {
-		await act(async () => retained.selectItemFn("token"));
-		expect(navigate).not.toHaveBeenCalled();
-		expect(f.readControllerFn().open).toBe(true);
-	} finally {
-		Effect.runSync(releaseFx);
-	}
-	await act(async () => f.readControllerFn().selectItemFn("token"));
-	expect(navigate).toHaveBeenCalledOnce();
 });

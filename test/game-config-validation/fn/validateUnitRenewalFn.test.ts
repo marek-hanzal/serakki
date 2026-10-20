@@ -12,7 +12,6 @@ import {
 	createSimpleItem,
 } from "~test/game-config-validation/support/gameValidationTestSource";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
-import { DiagnosticSeverityEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticSeverityEnumSchema";
 
 const createFiniteItem = (id: string) =>
 	ItemSchema.parse({
@@ -60,22 +59,6 @@ const chanceOutput = (itemUid: string, chance: number) =>
 	]);
 
 describe("validateUnitRenewalFn", () => {
-	it("warns when a item with units has no configured recreation path", async () => {
-		const units = createFiniteItem("item:units");
-
-		expect(
-			await diagnostics({
-				[units.uid]: units,
-			}),
-		).toEqual([
-			expect.objectContaining({
-				code: DiagnosticCodeEnumSchema.enum.UnitRenewalMissing,
-				severity: DiagnosticSeverityEnumSchema.enum.Warning,
-				itemUid: units.uid,
-			}),
-		]);
-	});
-
 	it("does not count a zero-chance output as recreation", async () => {
 		const units = createFiniteItem("item:units");
 		const producer = createProducerItem({

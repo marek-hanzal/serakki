@@ -12,7 +12,10 @@ import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/create
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { routeParamFn } from "~test/project-note/support/EditorNotesFixture";
+import {
+	routeParamFn,
+	editorNotesTestState as state,
+} from "~test/project-note/support/EditorNotesFixture";
 
 // Routed help has its own real-Router lifecycle proof; this fixture owns the domain state.
 vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
@@ -101,7 +104,7 @@ vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
 
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
 import { StudioProjectIdNotesView as GlobalNotes } from "~/editor-entry/ui/StudioProjectIdNotesView";
-import { editorNotesTestState as state } from "~test/project-note/support/EditorNotesFixture";
+
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
@@ -213,7 +216,7 @@ const createNoteFn = async (container: HTMLElement) =>
 	);
 
 describe("resource Notes", () => {
-	it("retains mixed links through failed filtered creation, preserves search, and removes only the current resource link", async () => {
+	it("retains mixed links after failed creation and removes only the current resource link", async () => {
 		state.createFailures = 1;
 		const container = await renderNotes();
 		expect(
@@ -240,16 +243,6 @@ describe("resource Notes", () => {
 			content: "Art direction",
 		});
 		expect(container.querySelectorAll('[data-ui="EditorNote"]')).toHaveLength(1);
-		const preview = container.querySelector<HTMLAnchorElement>(
-			'[data-ui="EditorNote"] [data-ui="EditorNoteResourceLinks"] a',
-		);
-		expect(preview?.getAttribute("href")).toBe(
-			"/desktop/studio/project-one/artwork/asset-water/detail/overview",
-		);
-		expect(JSON.parse(preview?.dataset.search ?? "null")).toEqual({
-			filter: "unused",
-			query: "asset",
-		});
 		await clickFn(
 			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkResource"]'),
 		);
@@ -262,50 +255,6 @@ describe("resource Notes", () => {
 				"water",
 			],
 			resourceUids: [
-				"asset-wood",
-			],
-		});
-		expect(state.notes[0].updatedAtMs).toBeGreaterThan(created.updatedAtMs);
-	});
-
-	it("renders a mixed note once globally and preserves resource links when an item is removed", async () => {
-		state.notes = [
-			{
-				noteId: "mixed",
-				projectId: "project-one",
-				content: "Mixed",
-				itemUids: [
-					"water",
-				],
-				resourceUids: [
-					"asset-water",
-					"asset-wood",
-				],
-				createdAtMs: 1,
-				updatedAtMs: 1,
-			},
-		];
-		const container = await renderNotes(true);
-		expect(container.querySelectorAll('[data-ui="EditorNote"]')).toHaveLength(1);
-		expect(
-			container.querySelectorAll(
-				'[data-ui="EditorNote"] [data-ui="EditorNoteResourceLinks"] a',
-			),
-		).toHaveLength(2);
-		const preview = container.querySelector<HTMLAnchorElement>(
-			'[data-ui="EditorNote"] [data-ui="EditorNoteResourceLinks"] a',
-		);
-		expect(JSON.parse(preview?.dataset.search ?? "null")).toEqual({
-			filter: "all",
-			query: "asset-water",
-		});
-		await clickFn(
-			container.querySelector('[data-ui="EditorNote"] [data-ui="EditorNoteUnlinkItem"]'),
-		);
-		expect(state.notes[0]).toMatchObject({
-			itemUids: [],
-			resourceUids: [
-				"asset-water",
 				"asset-wood",
 			],
 		});

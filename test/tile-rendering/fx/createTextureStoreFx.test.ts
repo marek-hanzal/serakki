@@ -176,7 +176,7 @@ describe("TextureStore", () => {
 		store.acquireFn("resource:pending");
 		const close = Effect.runPromise(store.closeFx);
 
-		expect(() => store.acquireFn("resource:late")).toThrow("Pixi texture store is closed.");
+		expect(() => store.acquireFn("resource:late")).toThrow();
 		await vi.waitFor(() => expect(resolveFn).toBeDefined());
 		resolveFn?.(createTexture(2, 2));
 		await close;

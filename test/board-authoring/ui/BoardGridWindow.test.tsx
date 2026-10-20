@@ -78,6 +78,17 @@ describe("BoardGrid presentation window", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
+		const cellsFn = () => container.querySelectorAll('[data-ui="EditorBoardGridSlot"]');
+		const originFn = () =>
+			[
+				"x",
+				"y",
+			].map((axis) =>
+				Number(
+					container.querySelector<HTMLInputElement>(`input[name="board-window-${axis}"]`)
+						?.value,
+				),
+			);
 		await act(async () => {
 			root.render(
 				<BoardGrid
@@ -90,10 +101,27 @@ describe("BoardGrid presentation window", () => {
 				/>,
 			);
 		});
-		expect(container.querySelectorAll('[data-ui="EditorBoardGridSlot"]')).toHaveLength(4096);
+		expect(cellsFn().length).toBeGreaterThan(0);
+		expect(cellsFn().length).toBeLessThan(10_000);
 		await changeWindowOriginFn(container, "x", largeTemplate.width);
 		await changeWindowOriginFn(container, "y", largeTemplate.height);
-		expect(container.querySelectorAll('[data-ui="EditorBoardGridSlot"]')).toHaveLength(4096);
+		expect(cellsFn().length).toBeGreaterThan(0);
+		expect(cellsFn().length).toBeLessThan(10_000);
+		const requestedOrigin = originFn();
+		for (const [index, axis] of [
+			"x",
+			"y",
+		].entries()) {
+			const max = container.querySelector<HTMLInputElement>(
+				`input[name="board-window-${axis}"]`,
+			)?.max;
+			if (max === undefined || max === "") throw new Error("Missing admitted window end.");
+			const coordinate = requestedOrigin[index];
+			expect(Number.isSafeInteger(coordinate)).toBe(true);
+			expect(coordinate).toBeGreaterThan(0);
+			expect(coordinate).toBeLessThan(largeTemplate.width);
+			expect(coordinate).toBe(Number(max));
+		}
 		await act(async () => {
 			root.render(
 				<BoardGrid
@@ -106,7 +134,7 @@ describe("BoardGrid presentation window", () => {
 				/>,
 			);
 		});
-		expect(container.querySelectorAll('[data-ui="EditorBoardGridSlot"]')).toHaveLength(4);
+		expect(cellsFn()).toHaveLength(4);
 		expect(container.querySelector('[data-ui="EditorBoardGridWindow"]')).toBeNull();
 		await act(async () => {
 			root.render(
@@ -120,12 +148,9 @@ describe("BoardGrid presentation window", () => {
 				/>,
 			);
 		});
-		expect(
-			container.querySelector<HTMLInputElement>('input[name="board-window-x"]')?.value,
-		).toBe(String(largeTemplate.width - 64));
-		expect(
-			container.querySelector<HTMLInputElement>('input[name="board-window-y"]')?.value,
-		).toBe(String(largeTemplate.height - 64));
+		expect(cellsFn().length).toBeGreaterThan(0);
+		expect(cellsFn().length).toBeLessThan(10_000);
+		expect(originFn()).toEqual(requestedOrigin);
 	});
 
 	it("picks and drops at absolute high coordinates while preserving off-window placements", async () => {

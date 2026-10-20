@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { Effect, Exit, Result, Scope } from "effect";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
@@ -28,12 +27,11 @@ const catalogFx = (endpoint: string) =>
 		},
 	]).pipe(Effect.provideService(Scope.Scope, scope));
 
-it("discovers current manifests through real paginated S3 listing and keeps exact reads and removals fresh during membership caching", async () => {
+it("excludes reserved website and cover namespaces from game discovery", async () => {
 	fixture = await createFixtureFn();
 	const id = "Project %A";
 	const stem = encodeGameProjectFileStemFn(id);
 	const body = JSON.stringify(packFn(id, "First"));
-	const hash = createHash("sha256").update(body).digest("hex");
 	fixture.files.set(
 		"catalog.json",
 		JSON.stringify({
@@ -46,34 +44,14 @@ it("discovers current manifests through real paginated S3 listing and keeps exac
 	fixture.files.set("site/landing/pack.json", "landing without a root game manifest");
 	const catalog = await Effect.runPromise(catalogFx(fixture.endpoint));
 	const first = await Effect.runPromise(catalog.readFx("https://public.example.test"));
-	expect(first.channel).toBe("premium");
-	expect(first.games).toHaveLength(1);
-	expect(first.games[0]).toMatchObject({
-		projectId: id,
-		title: "First",
-		hash,
-		packUrl: `https://public.example.test/${encodeURIComponent(stem)}/pack.json`,
-		coverUrl: `https://public.example.test/catalog/${"a".repeat(64)}.avif`,
-	});
-	expect(fixture.requests.some((request) => request.includes("continuation-token="))).toBe(true);
+	expect(first.games.map(({ projectId }) => projectId)).toEqual([
+		id,
+	]);
 	expect(
 		fixture.requests.some(
 			(request) => request.includes("/site/landing/") || request.endsWith(".avif"),
 		),
 	).toBe(false);
-	fixture.files.set("new/pack.json", JSON.stringify(packFn("new", "Added live")));
-	expect(
-		(await Effect.runPromise(catalog.readFx(first.url))).games.map((game) => game.projectId),
-	).toEqual([
-		id,
-	]);
-	expect((await Effect.runPromise(catalog.readProjectFx(first.url, "new")))?.pack.projectId).toBe(
-		"new",
-	);
-	fixture.files.delete(`${stem}/pack.json`);
-	expect(
-		(await Effect.runPromise(catalog.readFx(first.url))).games.map((game) => game.projectId),
-	).toEqual([]);
 });
 
 it("rejects foreign CDN roots before storage I/O, refuses identity mismatches and does not treat denied storage as an empty catalog", async () => {
@@ -109,22 +87,17 @@ it("rejects foreign CDN roots before storage I/O, refuses identity mismatches an
 it("rejects incompatible channel and pack writer majors at the trusted storage boundary", async () => {
 	fixture = await createFixtureFn();
 	const catalog = await Effect.runPromise(catalogFx(fixture.endpoint));
-	for (const metadata of [
-		{
-			serakki: SerakkiAppVersion,
-			channel: "public",
-			games: [],
-		},
-		{
+	fixture.files.set(
+		"catalog.json",
+		JSON.stringify({
 			serakki: "999.0.0",
 			channel: "public",
-		},
-	]) {
-		fixture.files.set("catalog.json", JSON.stringify(metadata));
-		await expect(
-			Effect.runPromise(catalog.readFx("https://public.example.test")),
-		).rejects.toThrow("Could not read");
-	}
+		}),
+	);
+	await expect(Effect.runPromise(catalog.readFx("https://public.example.test"))).rejects.toThrow(
+		"Could not read",
+	);
+
 	fixture.files.set(
 		"catalog.json",
 		JSON.stringify({

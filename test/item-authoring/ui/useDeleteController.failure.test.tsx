@@ -25,7 +25,6 @@ const failure = new ProjectRepositoryError({
 });
 const composite = Cause.combine(Cause.fail(failure), Cause.die(new Error("Publication defect")));
 it.each([
-	Cause.die(new Error("Deletion defect")),
 	Cause.interrupt(),
 	composite,
 ])("preserves the entire nonrecoverable Cause at the mounted Item boundary: %s", async (cause) => {

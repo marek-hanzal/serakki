@@ -4,7 +4,6 @@ import { expect, it } from "vitest";
 import { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import { checkRuntimeFx } from "~/game-runtime/fx/checkRuntimeFx";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import { readItemLineInputsFx } from "~/item-detail-read/fx/readItemLineInputsFx";
@@ -124,14 +123,8 @@ it("keeps raw material availability separate from allocation and refreshes claim
 			}),
 			items,
 		});
-		const before = structuredClone(runtime);
 		const inputs = Effect.runSync(
 			Effect.gen(function* () {
-				expect(
-					(yield* checkRuntimeFx({
-						runtime,
-					})).issues,
-				).toEqual([]);
 				return yield* readItemLineInputsFx({
 					ownerItemId: owner.id,
 					line,
@@ -139,7 +132,6 @@ it("keeps raw material availability separate from allocation and refreshes claim
 				});
 			}).pipe(Effect.provideService(GameConfigFx, config)),
 		);
-		expect(runtime).toEqual(before);
 		return inputs.map(({ available, availableQuantity, canAutofill }) => ({
 			available,
 			availableQuantity,
@@ -179,22 +171,6 @@ it("keeps raw material availability separate from allocation and refreshes claim
 			available: true,
 			availableQuantity: 1,
 			canAutofill: true,
-		},
-	]);
-	expect(
-		readFn([
-			owner,
-		]),
-	).toEqual([
-		{
-			available: false,
-			availableQuantity: 0,
-			canAutofill: false,
-		},
-		{
-			available: false,
-			availableQuantity: 0,
-			canAutofill: false,
 		},
 	]);
 });

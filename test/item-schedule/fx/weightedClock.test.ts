@@ -251,14 +251,14 @@ describe("weighted Clock admission", () => {
 		expect(result.resumed.items[0].schedule?.pulseSequence).toBe(20);
 	});
 
-	it("consumes an empty pool pulse and does not reroll a selected line rejected by admission", () => {
+	it("consumes an empty or rejected pulse without falling back to a runnable sibling", () => {
 		const result = Effect.runSync(
 			Effect.gen(function* () {
 				const owner = yield* spawnClockItemFx();
 				const runtime = yield* readRuntimeFx();
 				const selected = yield* selectTriggeredLineFx({
 					trigger: "clock-interval",
-					randomSeed: "initial-pulse",
+					randomSeed: `serakki:clock-interval:v1:${owner.id}:${owner.item.uid}:0`,
 					item: owner,
 					runtime,
 				});

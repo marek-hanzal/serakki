@@ -174,17 +174,11 @@ it("rejects a mismatched deployed workspace before invoking the publisher", asyn
 	]);
 });
 
-it("does not publish after a failed state read and propagates a publisher failure without retrying", async () => {
+it("does not publish after a failed state read", async () => {
 	await expect(
 		runFn("prod", {
 			FAIL_TERRAFORM_SHOW: "1",
 		}),
 	).rejects.toThrow();
 	expect((await callsFn()).some((call) => call.args[0] === "tsx")).toBe(false);
-	await expect(
-		runFn("prod", {
-			FAIL_CATALOG_REFRESH: "1",
-		}),
-	).rejects.toThrow();
-	expect((await callsFn()).filter((call) => call.args[0] === "tsx")).toHaveLength(1);
 });

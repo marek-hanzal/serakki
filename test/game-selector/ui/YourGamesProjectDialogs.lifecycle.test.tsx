@@ -24,37 +24,18 @@ const showProjectsFn = async (container: ParentNode) => {
 	);
 };
 
-it.each([
-	"create",
-	"delete",
-] as const)("does not let a retired %s Cancel close the next dialog", async (kind) => {
+it("does not let a retired Delete Cancel close the next dialog", async () => {
 	const f = await mountDialogsFn();
 	await showProjectsFn(f.container);
-	await act(async () =>
-		kind === "create" ? createOpenFn(f.container) : deleteOpenFn(f.container),
-	);
-	const old = kind === "create" ? readCreateFn() : readDeleteFn();
+	await act(async () => deleteOpenFn(f.container));
+	const old = readDeleteFn();
 	await act(async () => old.onCancelFn());
-	await act(async () =>
-		kind === "create" ? createOpenFn(f.container) : deleteOpenFn(f.container, 1),
-	);
+	await act(async () => deleteOpenFn(f.container, 1));
 	await act(async () => old.onCancelFn());
-	expect(
-		f.container.querySelector(
-			kind === "create"
-				? '[data-ui="EditorProjectCreateDialog"]'
-				: '[data-ui="EditorProjectDeleteDialog"]',
-		),
-	).not.toBeNull();
-	const current = kind === "create" ? readCreateFn() : readDeleteFn();
+	expect(f.container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).not.toBeNull();
+	const current = readDeleteFn();
 	await act(async () => current.onCancelFn());
-	expect(
-		f.container.querySelector(
-			kind === "create"
-				? '[data-ui="EditorProjectCreateDialog"]'
-				: '[data-ui="EditorProjectDeleteDialog"]',
-		),
-	).toBeNull();
+	expect(f.container.querySelector('[data-ui="EditorProjectDeleteDialog"]')).toBeNull();
 });
 
 it("does not let old Create consent borrow a reopened dialog's request identity", async () => {

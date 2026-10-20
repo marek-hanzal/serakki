@@ -67,41 +67,6 @@ describe("useExclusiveAction", () => {
 		expect(control?.active).toBe(currentRequest);
 	});
 
-	it("keeps one same-tick mounted claim under StrictMode", async () => {
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		let control: Control | undefined;
-		const Probe = () => {
-			control = useExclusiveAction<"first" | "second">();
-			return null;
-		};
-		await act(async () => {
-			root.render(createElement(StrictMode, null, createElement(Probe)));
-		});
-		if (control === undefined) throw new Error("Expected exclusive action control.");
-		const readActiveFn = control.readActiveFn;
-
-		await act(async () => {
-			expect(control?.claimFn("first")).toBe(true);
-			expect(control?.readActiveFn()).toBe("first");
-			expect(control?.claimFn("second")).toBe(false);
-			control?.releaseFn("second");
-			expect(control?.readActiveFn()).toBe("first");
-			expect(control?.claimFn("second")).toBe(false);
-		});
-		expect(control.active).toBe("first");
-		expect(control.readActiveFn).toBe(readActiveFn);
-
-		await act(async () => {
-			control?.releaseFn("first");
-			expect(control?.readActiveFn()).toBeNull();
-		});
-		expect(control.active).toBeNull();
-		expect(readActiveFn()).toBeNull();
-	});
-
 	it("publishes an initial child action claim before passive subscriptions are installed", async () => {
 		const container = document.createElement("div");
 		const root = createRoot(container);

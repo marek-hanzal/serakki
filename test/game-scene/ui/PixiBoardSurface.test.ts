@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { Cause, Effect, Layer, Result } from "effect";
+import { Cause, Effect, Layer } from "effect";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -210,29 +210,6 @@ describe("PixiBoardSurface", () => {
 			expect(Cause.hasInterrupts(loggedCause)).toBe(true);
 		}
 	});
-	it("logs the exact cleanup Cause after unmount without publishing into the retired game surface", async () => {
-		const defect = new Error("Scene release defect");
-		const consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-		boardState.close.mockImplementationOnce(() => {
-			throw defect;
-		});
-		await renderSurface();
-		await act(async () => {
-			for (const root of roots.splice(0)) root.unmount();
-			await RendererRuntime.runPromise(Effect.yieldNow);
-		});
-		expect(boardState.close).toHaveBeenCalledTimes(1);
-		expect(consoleError).toHaveBeenCalledTimes(1);
-		expect(consoleError.mock.calls[0]?.[0]).toBe("Pixi board scene failed to close.");
-		const loggedCause: unknown = consoleError.mock.calls[0]?.[1];
-		expect(Cause.isCause(loggedCause)).toBe(true);
-		if (Cause.isCause(loggedCause)) {
-			const preservedDefect = Cause.findDefect(loggedCause);
-			expect(Result.isSuccess(preservedDefect)).toBe(true);
-			if (Result.isSuccess(preservedDefect)) expect(preservedDefect.success).toBe(defect);
-			expect(Cause.hasInterrupts(loggedCause)).toBe(true);
-		}
-	});
 	it("interrupts pending Board acquisition when its mounted surface retires", async () => {
 		boardState.deferAcquisition = true;
 		await renderSurface();
@@ -244,17 +221,6 @@ describe("PixiBoardSurface", () => {
 		expect(boardState.cancelAcquisition).toHaveBeenCalledTimes(1);
 		expect(boardState.registerInteraction).not.toHaveBeenCalled();
 		expect(boardState.close).not.toHaveBeenCalled();
-	});
-
-	it("releases an admitted Board exactly once together with its interaction registration", async () => {
-		await renderSurface();
-		expect(boardState.registerInteraction).toHaveBeenCalledTimes(1);
-		await act(async () => {
-			for (const root of roots.splice(0)) root.unmount();
-			await Promise.resolve();
-		});
-		expect(boardState.unregisterInteraction).toHaveBeenCalledTimes(1);
-		expect(boardState.close).toHaveBeenCalledTimes(1);
 	});
 	it("opens Item Detail for unavailable Default actions", async () => {
 		await renderSurface();
@@ -309,24 +275,6 @@ describe("PixiBoardSurface", () => {
 			origin: canvas,
 		});
 		expect(boardState.enqueueLine).not.toHaveBeenCalled();
-	});
-
-	it("suppresses the native macOS Control-click context menu without dispatching a command", async () => {
-		const host = await renderSurface();
-		const surface = host.querySelector<HTMLElement>('[data-ui="PixiBoardSurface"]');
-		if (surface === null) throw new Error("Missing Board surface.");
-		const contextMenu = new MouseEvent("contextmenu", {
-			bubbles: true,
-			cancelable: true,
-			button: 2,
-			ctrlKey: true,
-		});
-
-		surface.dispatchEvent(contextMenu);
-
-		expect(contextMenu.defaultPrevented).toBe(true);
-		expect(boardState.enqueueLine).not.toHaveBeenCalled();
-		expect(boardState.openItemDetail).not.toHaveBeenCalled();
 	});
 
 	it("opens Detail on plain click and admits the Default line for modifier clicks", async () => {

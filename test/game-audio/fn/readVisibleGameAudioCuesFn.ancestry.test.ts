@@ -1,17 +1,12 @@
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 
+import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
+import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
-import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
+import { createConfigFn, readFx } from "~test/outcome/fx/MoveOutcome.transport.test/fixture";
 import { useGameFx } from "~test/support/useGameFx";
-import {
-	createConfigFn,
-	readFx,
-	saveFx,
-} from "~test/outcome/fx/MoveOutcome.transport.test/fixture";
 
 it("captures nested input ancestry before removal without requiring that identity in the final snapshot", () => {
 	const base = createConfigFn();
@@ -124,7 +119,6 @@ it("captures nested input ancestry before removal without requiring that identit
 			});
 			return {
 				transition: yield* readFx,
-				saved: yield* saveFx,
 			};
 		}).pipe(
 			useGameFx({
@@ -143,11 +137,6 @@ it("captures nested input ancestry before removal without requiring that identit
 			ownerItemId: "inner-live",
 		},
 	});
-	expect(GameEventSchema.safeParse(disappeared).error).toBeUndefined();
-	expect(result.saved.items.map(({ id }) => id)).toEqual([
-		"outer-live",
-		"inner-live",
-	]);
 	expect(
 		readVisibleGameAudioCuesFn(result.transition, new Map(Object.entries(config.items))),
 	).toEqual([

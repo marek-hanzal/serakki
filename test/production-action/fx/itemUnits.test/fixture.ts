@@ -424,20 +424,6 @@ export const unitsConfig = GameConfigSchema.parse({
 				amount: 1,
 			},
 		},
-		"units:messy": {
-			maxQueueSize: 1,
-			lines: [
-				terminationLineFn("line:messy:depletion", outcome("item:seed", "item:trash")),
-			],
-
-			...base({
-				id: "units:messy",
-			}),
-
-			units: {
-				amount: 1,
-			},
-		},
 		"item:gift": {
 			maxQueueSize: 1,
 			lines: [],
@@ -468,14 +454,6 @@ export const unitsConfig = GameConfigSchema.parse({
 
 			...base({
 				id: "item:seed",
-			}),
-		},
-		"item:trash": {
-			maxQueueSize: 1,
-			lines: [],
-
-			...base({
-				id: "item:trash",
 			}),
 		},
 		"item:blocker": {

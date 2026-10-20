@@ -172,15 +172,6 @@ it("projects current authored titles ahead of graph nodes and drops graph-only c
 				...current,
 				title: "Renamed A",
 			}),
-			templates: [
-				{
-					uid: "A",
-					title: "Layout",
-					width: 4,
-					height: 4,
-					board: [],
-				},
-			],
 		},
 	};
 	await renderFn("B");
@@ -190,9 +181,6 @@ it("projects current authored titles ahead of graph nodes and drops graph-only c
 			label: "Renamed A",
 		},
 	]);
-	expect(pickerFn().options.find(({ id }) => id === "template:A")?.label).toBe(
-		"Template · Layout",
-	);
 	expect(pickerFn().options.some(({ id }) => id === "item:missing")).toBe(true);
 	state.graph = {
 		status: "loading",

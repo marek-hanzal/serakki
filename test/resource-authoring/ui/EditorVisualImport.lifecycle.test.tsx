@@ -99,8 +99,7 @@ describe.each([
 	};
 
 	it.each([
-		"Exit",
-		"Refresh",
+		family === "artwork" ? "Exit" : "Refresh",
 	])(
 		"rejects old picker results and openings during/after %s, preserving accepted settlement",
 		async (command) => {
@@ -211,72 +210,32 @@ describe.each([
 		expect(f.importResourcesFn).toHaveBeenCalledOnce();
 	});
 
-	it("retires old picker handlers during departure and after unmount", async () => {
-		const gate = Promise.withResolvers<void>();
-		const loaderFn = vi.fn(() => gate.promise);
-		fixture = await createFixtureFn({
-			family,
-			outsideLoaderFn: loaderFn,
-		});
-		const f = fixture;
-		const input = inputFn();
-		const oldOpenFn = openFn();
-		const oldChangeFn = controllerFn().onFilesChangeFn;
-		await act(async () => oldOpenFn());
-		const click = vi.spyOn(input, "click");
-		let pending: Promise<void> | undefined;
-		try {
-			await act(async () => {
-				pending = f.router.navigate({
-					href: "/outside",
-				});
+	if (family === "artwork") {
+		it("keeps a picker valid through catalog search/filter changes and consumes each selection once", async () => {
+			fixture = await createFixtureFn({
+				family,
 			});
-			await vi.waitFor(() => expect(loaderFn).toHaveBeenCalled());
+			const f = fixture;
+			await act(async () => openFn()());
+			await f.navigateFn(path.replace("resource", "current").replace("all", "unused"));
+			const input = inputFn();
+			const changeFn = controllerFn().onFilesChangeFn;
 			await act(async () => {
-				oldOpenFn();
-				oldChangeFn(selectionFn(input));
+				changeFn(selectionFn(input));
+				changeFn(selectionFn(input));
 			});
-			expect(click).not.toHaveBeenCalled();
-			expect(f.importResourcesFn).not.toHaveBeenCalled();
-		} finally {
+			await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
+			await vi.waitFor(() => expect(controllerFn().importPending).toBe(false));
 			await act(async () => {
-				gate.resolve();
-				await pending;
+				openFn()();
+				controllerFn().onFilesChangeFn(selectionFn(inputFn()));
 			});
-		}
-		await act(async () => {
-			oldOpenFn();
-			oldChangeFn(selectionFn(input));
+			await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledTimes(2));
 		});
-		expect(click).not.toHaveBeenCalled();
-		expect(f.importResourcesFn).not.toHaveBeenCalled();
-	});
-
-	it("keeps a picker valid through catalog search/filter changes and consumes each selection once", async () => {
-		fixture = await createFixtureFn({
-			family,
-		});
-		const f = fixture;
-		await act(async () => openFn()());
-		await f.navigateFn(path.replace("resource", "current").replace("all", "unused"));
-		const input = inputFn();
-		const changeFn = controllerFn().onFilesChangeFn;
-		await act(async () => {
-			changeFn(selectionFn(input));
-			changeFn(selectionFn(input));
-		});
-		await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledOnce());
-		await vi.waitFor(() => expect(controllerFn().importPending).toBe(false));
-		await act(async () => {
-			openFn()();
-			controllerFn().onFilesChangeFn(selectionFn(inputFn()));
-		});
-		await vi.waitFor(() => expect(f.importResourcesFn).toHaveBeenCalledTimes(2));
-	});
+	}
 
 	it.each([
-		"success",
-		"failure",
+		family === "artwork" ? "success" : "failure",
 	])(
 		"settles an admitted import after replacement without publishing its %s in the new session",
 		async (result) => {

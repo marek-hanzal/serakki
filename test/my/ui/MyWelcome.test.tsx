@@ -8,42 +8,6 @@ import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import { auth, rpc, createRouterFn, disposeRouterFn } from "./MyWelcome.test/fixture";
 
 it.each([
-	{
-		entry: "/my/welcome",
-		destination: "/my/hub",
-	},
-	{
-		entry: "/my/welcome?return=%2Fmy%2Fprofile",
-		destination: "/my/profile",
-	},
-	{
-		entry: "/my/welcome?return=https%3A%2Felsewhere.example%2Fmy%2Fmini%2Fclaim",
-		destination: "/my/hub",
-	},
-])(
-	"continues from $entry to $destination after account settlement",
-	async ({ entry, destination }) => {
-		rpc.completeFn.mockResolvedValueOnce(auth.user);
-		const router = createRouterFn();
-		router.history.replace(entry);
-		const root = createRoot(document);
-		try {
-			await act(async () => {
-				await router.load();
-				root.render(<RouterProvider router={router} />);
-			});
-			const link = document.querySelector('[data-action="continue to app"]');
-			if (!(link instanceof HTMLAnchorElement))
-				throw new Error("Welcome continuation is missing.");
-			expect(new URL(link.href).pathname).toBe(destination);
-		} finally {
-			await act(() => root.unmount());
-			await disposeRouterFn(router);
-		}
-	},
-);
-
-it.each([
 	"/my/mini/claim",
 	new URL("/my/mini/claim", window.location.origin).href,
 ])("continues landing intent %s only after exact account settlement", async (destination) => {

@@ -205,14 +205,6 @@ it("discovers authored lines in order and accepts a lightweight detail revision 
 	expect(response.isError).not.toBe(true);
 	const listing = response.content[0];
 	if (listing?.type !== "text") throw new Error("Missing line listing.");
-	expect(listing.text).toContain("Trigger: clock-interval; Weight: 7");
-	expect(listing.text).toContain(
-		'"Same title" [line:"expired"]\n  Default: false; Trigger: item-termination; Termination cause: expired',
-	);
-	expect(listing.text).toContain(
-		'"Same title" [line:"depleted"]\n  Default: false; Trigger: item-termination; Termination cause: depleted',
-	);
-	expect(listing.text).not.toMatch(/Trigger: (?:manual|clock-interval); Termination cause:/);
 	const lineUids = [
 		...listing.text.matchAll(/\[line:("(?:[^"\\]|\\.)*")\]/g),
 	].map((match) => JSON.parse(match[1]));

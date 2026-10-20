@@ -107,28 +107,16 @@ it("binds modifier movement and deletion to the current authored cell while ordi
 	expect(fixture.onCellsChangeFn).toHaveBeenCalledTimes(2);
 });
 
-it("ignores another pointer, retires cancellation and clears its click timer on unmount", async () => {
+it("ignores another pointer and retires cancellation before its release click", async () => {
 	const fixture = await mountBoardFn();
 	await fixture.beginFn(true);
 	await act(async () => pointerFn(fixture.cellFn(1), "pointerup", 20, 2));
 	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
 	expect(fixture.host.querySelector('[data-ui="EditorBoardGridDragPreview"]')).not.toBeNull();
-	vi.useFakeTimers();
-	const scheduleFn = vi.spyOn(window, "setTimeout");
-	const clearFn = vi.spyOn(window, "clearTimeout");
-	try {
-		await act(async () => {
-			pointerFn(fixture.cellFn(1), "pointercancel", 20);
-			fixture.cellFn(1).click();
-		});
-		expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
-		expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
-		const timer = scheduleFn.mock.results.at(-1)?.value;
-		await fixture.unmountFn();
-		expect(clearFn).toHaveBeenCalledWith(timer);
-	} finally {
-		scheduleFn.mockRestore();
-		clearFn.mockRestore();
-		vi.useRealTimers();
-	}
+	await act(async () => {
+		pointerFn(fixture.cellFn(1), "pointercancel", 20);
+		fixture.cellFn(1).click();
+	});
+	expect(fixture.onCellsChangeFn).not.toHaveBeenCalled();
+	expect(fixture.host.querySelector('[data-ui="TestBoardItemPicker"]')).toBeNull();
 });

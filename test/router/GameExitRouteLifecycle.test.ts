@@ -159,6 +159,7 @@ describe("game exit action route", () => {
 			}),
 		);
 		const { rendererRuntime, router } = await createHarness(game);
+		const subscribeTransitionsFn = vi.spyOn(game, "subscribeTransitionsFn");
 		const loading = router.load();
 		const container = await renderRouter(router);
 
@@ -166,6 +167,7 @@ describe("game exit action route", () => {
 		expect(container.textContent).toContain("Saving and exiting Serakki…");
 		expect(container.querySelector('[data-ui="Board"]')).toBeNull();
 		expect(container.querySelector('[data-ui="GameMenu"]')).toBeNull();
+		expect(subscribeTransitionsFn).not.toHaveBeenCalled();
 
 		await act(async () => {
 			gate.resolve();

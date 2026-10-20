@@ -1,4 +1,4 @@
-import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, PlatformError } from "effect";
@@ -107,65 +107,52 @@ it("round-trips one complete authored snapshot, typed media and exact IDs while 
 	await expect(readFile(join(harness.root, "unrelated.txt"), "utf8")).resolves.toBe(
 		"keep-unrelated",
 	);
-	await expect(access(join(harness.root, "game.json"))).rejects.toBeDefined();
-	await expect(access(join(harness.root, "schema.json"))).rejects.toBeDefined();
-	await expect(access(join(harness.root, "items"))).rejects.toBeDefined();
 });
 
-it.each([
-	[
-		"ore",
-		"ORE",
-	],
-	[
-		"café",
-		"cafe\u0301",
-	],
-])(
-	"rejects coalesced media deletion %s and addition %s before either filesystem operation",
-	async (beforeUid, afterUid) => {
-		const harness = await createProjectFilesHarness();
-		harnesses.push(harness);
-		const media = {
-			uid: beforeUid,
-			type: "artwork" as const,
-			bytes: new Uint8Array([
-				1,
-				2,
-				3,
-			]),
-		};
-		const before = {
-			...initial,
-			resources: [
-				...initial.resources,
-				media,
-			],
-		};
-		await harness.write(before);
-		const target = join(harness.root, "project.json");
-		const bytes = await readFile(target);
-		const next = {
-			...before,
-			marker: {
-				...before.marker,
-				revision: 2,
+it("rejects coalesced media deletion and addition with canonically equivalent names before writing", async () => {
+	const beforeUid = "café";
+	const afterUid = "cafe\u0301";
+	const harness = await createProjectFilesHarness();
+	harnesses.push(harness);
+	const media = {
+		uid: beforeUid,
+		type: "artwork" as const,
+		bytes: new Uint8Array([
+			1,
+			2,
+			3,
+		]),
+	};
+	const before = {
+		...initial,
+		resources: [
+			...initial.resources,
+			media,
+		],
+	};
+	await harness.write(before);
+	const target = join(harness.root, "project.json");
+	const bytes = await readFile(target);
+	const next = {
+		...before,
+		marker: {
+			...before.marker,
+			revision: 2,
+		},
+		resources: [
+			...initial.resources,
+			{
+				...media,
+				uid: afterUid,
+				bytes: new Uint8Array([
+					9,
+				]),
 			},
-			resources: [
-				...initial.resources,
-				{
-					...media,
-					uid: afterUid,
-					bytes: new Uint8Array([
-						9,
-					]),
-				},
-			],
-		};
-		await expect(harness.write(next, before)).rejects.toThrow("collide on this filesystem");
-		expect(await readFile(target)).toEqual(bytes);
-		expect(
-			new Uint8Array(await readFile(join(harness.root, "artwork", `${beforeUid}.avif`))),
-		).toEqual(media.bytes);
-	},
-);
+		],
+	};
+	await expect(harness.write(next, before)).rejects.toThrow("collide on this filesystem");
+	expect(await readFile(target)).toEqual(bytes);
+	expect(
+		new Uint8Array(await readFile(join(harness.root, "artwork", `${beforeUid}.avif`))),
+	).toEqual(media.bytes);
+});

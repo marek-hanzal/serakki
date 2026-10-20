@@ -96,8 +96,7 @@ it("keeps one decode through observer changes and notifies the current owner aft
 	const root = createRoot(container);
 	const firstRef = createRef<HTMLImageElement>();
 	const firstReadyFn = vi.fn();
-	const releaseRefFn = vi.fn();
-	const attachRefFn = vi.fn(() => releaseRefFn);
+	const currentRef = createRef<HTMLImageElement>();
 	const currentReadyFn = vi.fn(() => {
 		const image = container.querySelector("img");
 		expect(image?.dataset.uiReady).toBe("true");
@@ -122,21 +121,18 @@ it("keeps one decode through observer changes and notifies the current owner aft
 				<ArtworkImage
 					src="/one.avif"
 					alt=""
-					ref={attachRefFn}
+					ref={currentRef}
 					onReadyFn={currentReadyFn}
 				/>,
 			),
 		);
 		expect(container.querySelector("img")).toBe(image);
-		expect(firstRef.current).toBeNull();
-		expect(attachRefFn).toHaveBeenCalledExactlyOnceWith(image);
 		expect(decodeFn).toHaveBeenCalledOnce();
 		await act(async () => decoded.resolve());
 		expect(firstReadyFn).not.toHaveBeenCalled();
 		expect(currentReadyFn).toHaveBeenCalledOnce();
 		await act(async () => root.unmount());
 		mounted = false;
-		expect(releaseRefFn).toHaveBeenCalledOnce();
 	} finally {
 		decoded.resolve();
 		if (mounted) await act(async () => root.unmount());

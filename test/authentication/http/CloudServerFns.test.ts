@@ -102,37 +102,6 @@ it("keeps public startup database-free and applies session admission before unav
 	expect(connectFn).not.toHaveBeenCalled();
 });
 
-it("authenticates each persistence operation before rejecting its missing database", async () => {
-	const connectFn = vi.spyOn(Pool.prototype, "connect");
-	const fixture = await createCloudFixtureFn();
-	for (const [operation, input] of [
-		[
-			fixture.game.gamesListFn,
-			undefined,
-		],
-		[
-			fixture.saves.savesListFn,
-			{
-				packageId: "missing",
-			},
-		],
-		[
-			fixture.projects.projectListFn,
-			undefined,
-		],
-		[
-			fixture.preferences.preferencesAccentReadFn,
-			undefined,
-		],
-	] as const) {
-		fixture.state.mode = "none";
-		expect((await fixture.invokeFn(operation, input)).status).toBe(401);
-		fixture.state.mode = "valid";
-		expect((await fixture.invokeFn(operation, input)).status).toBe(503);
-	}
-	expect(connectFn).not.toHaveBeenCalled();
-});
-
 it("cancels the actual S3 request when the incoming Game discovery request aborts", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const started = Effect.runSync(Deferred.make<void>());

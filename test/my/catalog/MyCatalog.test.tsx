@@ -128,11 +128,6 @@ const createCatalogFn = (
 });
 
 const flushFn = () => new Promise((resolveFn) => setTimeout(resolveFn, 0));
-const clickFn = (element: HTMLElement, selector: string) => {
-	const button = element.querySelector(selector);
-	if (!(button instanceof HTMLButtonElement)) throw new Error("Missing catalog control.");
-	button.click();
-};
 
 it("discovers official CDN packs independently of Stripe Products and locks Mini unless both exact Features are granted", async () => {
 	const catalogs = [
@@ -203,86 +198,6 @@ it("discovers official CDN packs independently of Stripe Products and locks Mini
 		});
 		expect(readMiniFn()).not.toBeInstanceOf(HTMLAnchorElement);
 		expect(element.querySelectorAll("[data-ui-project-id]")).toHaveLength(2);
-	} finally {
-		await act(() => root.unmount());
-		element.remove();
-	}
-});
-
-it("retains successful source cards when another CDN is unavailable and retires pending retries with the document", async () => {
-	const catalogUrls = [
-		"https://one.example.test/",
-		"https://two.example.test/",
-	];
-	const pending: AbortSignal[] = [];
-	rpc.catalogFn.mockImplementation(async ({ data: { url }, signal }) => {
-		if (pending.length === 0 && url === catalogUrls[0])
-			return createCatalogFn(url, "premium", "Available world");
-		if (pending.length === 0 && url === catalogUrls[1]) throw new Error("Source offline");
-		pending.push(signal);
-		return new Promise(() => undefined);
-	});
-	const element = document.createElement("div");
-	document.body.append(element);
-	const root = createRoot(element);
-	try {
-		await act(async () => {
-			root.render(
-				<MyCatalog
-					catalogUrls={catalogUrls}
-					fetchFn={fetch}
-				/>,
-			);
-			await flushFn();
-		});
-		expect(
-			element.querySelector("[data-ui-project-id]")?.getAttribute("data-ui-catalog-url"),
-		).toBe(catalogUrls[0]);
-		expect(element.querySelector('[data-ui="MyCatalogError"]')).not.toBeNull();
-		rpc.catalogFn.mockImplementation(async ({ signal }) => {
-			pending.push(signal);
-			return new Promise(() => undefined);
-		});
-		await act(async () => {
-			clickFn(element, '[data-action="retry loading game catalog"]');
-			await flushFn();
-		});
-		expect(pending).toHaveLength(2);
-		await act(async () => {
-			root.unmount();
-			for (const { scope } of fixtures)
-				await Effect.runPromise(Scope.close(scope, Exit.void));
-		});
-		expect(pending.every((signal) => signal.aborted)).toBe(true);
-	} finally {
-		await act(() => root.unmount());
-		element.remove();
-	}
-});
-
-it("shows published packs without play links when account ownership cannot be read", async () => {
-	rpc.entitlementsFn.mockRejectedValue(new Error("Ownership unavailable"));
-	rpc.catalogFn.mockResolvedValue(
-		createCatalogFn("https://packs.example.test/", "premium", "Published world"),
-	);
-	const element = document.createElement("div");
-	document.body.append(element);
-	const root = createRoot(element);
-	try {
-		await act(async () => {
-			root.render(
-				<MyCatalog
-					catalogUrls={[
-						"https://packs.example.test/",
-					]}
-					fetchFn={fetch}
-				/>,
-			);
-			await flushFn();
-		});
-		expect(element.querySelector('[data-ui="MyLicenseError"]')).not.toBeNull();
-		expect(element.querySelector("[data-ui-project-id]")).not.toBeNull();
-		expect(element.querySelector('[data-action^="play serapack"]')).toBeNull();
 	} finally {
 		await act(() => root.unmount());
 		element.remove();

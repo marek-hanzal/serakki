@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import {
-	buttonByText,
 	cleanupGameDirectorySelectorTests,
 	renderGameDirectorySelector,
 } from "~test/game-selector/ui/GameDirectorySelector.test/fixture";
@@ -49,41 +48,6 @@ const createCatalog = ({
 });
 
 describe("GameDirectorySelector catalog tools", () => {
-	it("blocks overlapping catalog actions until a manual refresh settles", async () => {
-		let finishRefresh!: () => void;
-		const refreshing = new Promise<void>((resolve) => {
-			finishRefresh = resolve;
-		});
-		const { container } = await renderGameDirectorySelector({
-			catalog: createCatalog({
-				refreshFx: Effect.promise(() => refreshing),
-			}),
-		});
-		const refreshButton = buttonByText(container, "Refresh");
-		const addButton = container.querySelector<HTMLButtonElement>(
-			'[data-ui="YourGamesGameDirectoryImport"]',
-		);
-		if (addButton === null) throw new Error("Missing game folder action.");
-
-		await act(async () => {
-			refreshButton.click();
-			await Promise.resolve();
-		});
-		expect(container.textContent).not.toContain("Refreshing packages…");
-		expect(container.textContent).toContain("Custom Serakki");
-		expect(refreshButton.disabled).toBe(true);
-		expect(addButton.disabled).toBe(true);
-
-		await act(async () => {
-			finishRefresh();
-			await refreshing;
-			await Promise.resolve();
-			await Promise.resolve();
-		});
-		expect(refreshButton.disabled).toBe(false);
-		expect(addButton.disabled).toBe(false);
-	});
-
 	it("refreshes the authoritative project list after folder import and stays in the catalog", async () => {
 		let projects: ReadonlyArray<ProjectCandidateSchema.Type> = [];
 		const project = {

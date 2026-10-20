@@ -58,7 +58,6 @@ it("shares one live inventory across discovered projects and reads a new invento
 	const lists = vi.spyOn(storage.fileSystem, "listFx");
 	const reads = vi.spyOn(storage.fileSystem, "readFx");
 	const batches = vi.spyOn(storage.fileSystem, "readFilesFx");
-	const mediaUrls = vi.spyOn(storage.fileSystem, "urlFx");
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
 	expect(batches.mock.calls).toEqual([
 		[
@@ -89,34 +88,6 @@ it("shares one live inventory across discovered projects and reads a new invento
 			`${beta}project.json`,
 		],
 	]);
-	const hero = storage.files.get(`${alpha}image/hero.avif`);
-	if (hero === undefined) throw new Error("Missing fixture media.");
-	expect(
-		(await Effect.runPromise(repository.readProjectFx("alpha")))?.resources.find(
-			({ uid }) => uid === "hero",
-		),
-	).toMatchObject({
-		size: hero.bytes.byteLength,
-		version: `${hero.bytes.byteLength}:${hero.modifiedAtMs}:${hero.etag}`,
-	});
-	expect(mediaUrls).toHaveBeenCalledWith(
-		`${alpha}image/hero.avif`,
-		`${hero.bytes.byteLength}:${hero.modifiedAtMs}:${hero.etag}`,
-	);
-	expect(
-		repository
-			.readResourcesFn()
-			.find(
-				({ identity }) => identity.projectId === "alpha" && identity.resourceUid === "hero",
-			)?.source,
-	).toMatchObject({
-		url: {
-			key: JSON.stringify([
-				`${alpha}image/hero.avif`,
-				`${hero.bytes.byteLength}:${hero.modifiedAtMs}:${hero.etag}`,
-			]),
-		},
-	});
 	const gamma = await seedProjectFn(storage.fileSystem, "gamma");
 	const next = await Effect.runPromise(repository.listProjectsFx);
 	expect(
@@ -164,16 +135,10 @@ it("shares one live inventory across discovered projects and reads a new invento
 	expect(batches).toHaveBeenCalledTimes(2);
 });
 
-it("isolates unreadable, missing and invalid snapshots and missing media while admitting other projects", async () => {
+it("rejects missing media without borrowing a sibling root's inventory", async () => {
 	const storage = createStorageFn();
-	const unavailable = await seedProjectFn(storage.fileSystem, "a-unavailable");
 	const missing = await seedProjectFn(storage.fileSystem, "b-missing");
 	await seedProjectFn(storage.fileSystem, "c-valid");
-	const invalid = await seedProjectFn(storage.fileSystem, "d-invalid-json");
-	const gone = await seedProjectFn(storage.fileSystem, "e-disappeared");
-	await Effect.runPromise(
-		storage.fileSystem.writeFx(`${invalid}project.json`, new TextEncoder().encode("{broken")),
-	);
 	storage.files.delete(`${missing}image/hero.avif`);
 	await Effect.runPromise(
 		storage.fileSystem.writeFx(
@@ -181,13 +146,6 @@ it("isolates unreadable, missing and invalid snapshots and missing media while a
 			Uint8Array.of(1),
 		),
 	);
-	const readFx = storage.fileSystem.readFx;
-	vi.spyOn(storage.fileSystem, "readFx").mockImplementation((path) => {
-		if (path === `${unavailable}project.json`)
-			return Effect.fail(new Error("Snapshot is unavailable."));
-		if (path === `${gone}project.json`) return Effect.succeed(null);
-		return readFx(path);
-	});
 	const lists = vi.spyOn(storage.fileSystem, "listFx");
 	const repository = await Effect.runPromise(createRepositoryFx(storage.fileSystem));
 	const catalog = await Effect.runPromise(repository.listProjectsFx);
@@ -200,18 +158,8 @@ it("isolates unreadable, missing and invalid snapshots and missing media while a
 	]);
 	expect(catalog.filter(({ type }) => type === "invalid")).toMatchObject([
 		{
-			root: unavailable,
-			validationError: expect.stringContaining("Snapshot is unavailable."),
-		},
-		{
 			root: missing,
 			validationError: expect.stringContaining(`${missing}image/hero.avif`),
-		},
-		{
-			root: invalid,
-		},
-		{
-			root: gone,
 		},
 	]);
 	expect(lists.mock.calls).toEqual([

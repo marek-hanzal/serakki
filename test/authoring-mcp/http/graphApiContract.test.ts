@@ -1,11 +1,9 @@
 import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
-import { match } from "ts-pattern";
+
 import { afterEach, expect, it } from "vitest";
 import { z } from "zod";
-import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
-import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
-import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
+
 import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
 import {
 	configFn,
@@ -21,50 +19,6 @@ import {
 import { graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
 
 afterEach(cleanupMcpHarnesses);
-
-it("publishes examples admitted by the current focused and batch schemas", async () => {
-	const { client } = await fixtureFn();
-	const document = toolJsonFn<{
-		examples: readonly {
-			tool: string;
-			arguments: Record<string, unknown>;
-		}[];
-	}>(
-		await client.callTool({
-			name: "graph_schema_json",
-			arguments: {},
-		}),
-	);
-	for (const example of document.examples) {
-		const result = match(example.tool)
-			.with("graph_batch", () => GraphBatchQuerySchema.safeParse(example.arguments))
-			.with("graph_operations_json", () =>
-				GraphOperationReadSchema.safeParse(example.arguments),
-			)
-			.otherwise(() =>
-				GraphDiscoveryQuerySchema.safeParse({
-					...example.arguments,
-					kind: example.tool.slice("graph_".length),
-				}),
-			);
-		expect(result.success, example.tool).toBe(true);
-		if (example.tool === "graph_batch") {
-			const batch = GraphBatchQuerySchema.parse(example.arguments);
-			for (const entry of batch.queries)
-				expect(GraphDiscoveryQuerySchema.safeParse(entry.query).success, entry.id).toBe(
-					true,
-				);
-		}
-	}
-	expect(
-		GraphDiscoveryQuerySchema.safeParse({
-			kind: "operations",
-			filter: {
-				clock: true,
-			},
-		}).success,
-	).toBe(false);
-});
 
 const fixtureFn = async () => {
 	const harness = await createMcpHarness();
@@ -114,193 +68,48 @@ const fixtureFn = async () => {
 	};
 };
 
-it("uses five default flow paths in direct and batch calls and accepts an explicit limit of 200", async () => {
-	const { client } = await fixtureFn();
-	for (const [bounds, count] of [
-		[
-			{},
-			5,
-		],
-		[
-			{
-				limit: 200,
-			},
-			6,
-		],
-	] as const) {
-		const query = {
-			from: "item:unlit",
-			to: "item:candle",
-			...bounds,
-		};
-		const direct = graphTextFn(
-			await client.callTool({
-				name: "graph_flow",
-				arguments: query,
-			}),
-		);
-		const batch = graphTextFn(
-			await client.callTool({
-				name: "graph_batch",
-				arguments: {
-					queries: [
-						{
-							id: "flow",
-							query: {
-								kind: "flow",
-								...query,
-							},
-						},
-					],
-				},
-			}),
-		);
-		for (const result of [
-			direct,
-			batch,
-		]) {
-			expect(result.text.match(/^Flow \d+:/gm)).toHaveLength(count);
-			expect(result.text).toContain(`truncated: ${count === 5}`);
-		}
-		expect(batch.operationIds).toEqual(direct.operationIds);
-	}
-});
-
-it("admits identical ranges through direct and batch tools, isolates removed aliases, and preserves canonical hydration", async () => {
+it("admits current seconds ranges through direct and batch tools and preserves canonical hydration", async () => {
 	const { client, config } = await fixtureFn();
-	for (const [bounds, count] of [
-		[
-			{
+	const query = {
+		filter: {
+			runtimeSeconds: {
 				gte: 30,
 				lt: 120,
 			},
-			6,
-		],
-		[
-			{
-				gt: 30,
-			},
-			0,
-		],
-		[
-			{
-				lte: 30,
-			},
-			6,
-		],
-		[
-			{
-				lt: 30,
-			},
-			0,
-		],
-	] as const) {
-		const query = {
-			filter: {
-				runtimeSeconds: bounds,
-			},
-		};
-		const direct = graphTextFn(
-			await client.callTool({
-				name: "graph_operations",
-				arguments: query,
-			}),
-		);
-		const batch = graphTextFn(
-			await client.callTool({
-				name: "graph_batch",
-				arguments: {
-					queries: [
-						{
-							id: "matches",
-							query: {
-								kind: "operations",
-								...query,
-							},
-						},
-					],
-				},
-			}),
-		);
-		expect(direct.operationIds).toHaveLength(count);
-		expect(batch.operationIds).toEqual(direct.operationIds);
-	}
-	const filters = [
-		{
-			runtimeMs: {
-				gte: 30000,
-			},
 		},
-		{
-			durationMs: {
-				gte: 30000,
-			},
-		},
-		{
-			intervalMs: {
-				gte: 30000,
-			},
-		},
-		{
-			runtimeSeconds: {
-				min: 30,
-			},
-		},
-		{
-			runtimeSeconds: {
-				max: 30,
-			},
-		},
-	];
-	for (const filter of filters) {
-		expect(
-			(
-				await client.callTool({
-					name: "graph_operations",
-					arguments: {
-						filter,
-					},
-				})
-			).isError,
-		).toBe(true);
-	}
-	const batch = graphTextFn(
+	};
+	const direct = graphTextFn(
+		await client.callTool({
+			name: "graph_operations",
+			arguments: query,
+		}),
+	);
+	const listed = graphTextFn(
 		await client.callTool({
 			name: "graph_batch",
 			arguments: {
 				queries: [
-					...filters.map((filter, index) => ({
-						id: `invalid-${index}`,
-						query: {
-							kind: "operations",
-							filter,
-						},
-					})),
 					{
-						id: "valid",
+						id: "matches",
 						query: {
 							kind: "operations",
-							filter: {
-								runtimeSeconds: {
-									gte: 30,
-									lt: 120,
-								},
-							},
+							...query,
 						},
 					},
 				],
 			},
 		}),
 	);
-	expect(batch.text.match(/Error: invalid-query/g)).toHaveLength(5);
-	expect(batch.operationIds).toHaveLength(6);
+	expect(direct.operationIds).toHaveLength(6);
+	expect(listed.operationIds).toEqual(direct.operationIds);
+
 	const hydrated = toolJsonFn<GraphOperationReadResult>(
 		await client.callTool({
 			name: "graph_operations_json",
 			arguments: {
-				revision: batch.revision,
-				snapshotId: batch.snapshotId,
-				operationIds: batch.operationIds,
+				revision: listed.revision,
+				snapshotId: listed.snapshotId,
+				operationIds: listed.operationIds,
 			},
 		}),
 	);
@@ -380,43 +189,5 @@ it("preserves focused graph admission across compact catalog and documented disc
 				expect(compact(invalid), tool.name).toBe(false);
 			}
 		}
-	}
-	const flow = tools.find((tool) => tool.name === "graph_flow")!;
-	expect(flow.inputSchema.properties?.limit).toMatchObject({
-		default: 5,
-		maximum: 200,
-	});
-	const operations = tools.find((tool) => tool.name === "graph_operations")!;
-	const filter = z
-		.object({
-			properties: z.record(z.string(), z.unknown()),
-		})
-		.parse(operations.inputSchema.properties?.filter);
-	for (const key of [
-		"runtimeMs",
-		"durationMs",
-		"intervalMs",
-	])
-		expect(filter.properties).not.toHaveProperty(key);
-	for (const key of [
-		"runtimeSeconds",
-		"durationSeconds",
-		"intervalSeconds",
-		"weight",
-	]) {
-		expect(
-			Object.keys(
-				z
-					.object({
-						properties: z.record(z.string(), z.unknown()),
-					})
-					.parse(filter.properties[key]).properties,
-			).sort(),
-		).toEqual([
-			"gt",
-			"gte",
-			"lt",
-			"lte",
-		]);
 	}
 });

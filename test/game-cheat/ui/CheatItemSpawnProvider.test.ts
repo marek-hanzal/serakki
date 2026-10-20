@@ -8,12 +8,12 @@ import { act, createElement, use } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Game } from "~/installed-game/type/Game";
-import type { GameSession } from "~/game-session/type/GameSession";
 import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
-import { createTestGameSession } from "~test/support/createTestGameSession";
+import type { GameSession } from "~/game-session/type/GameSession";
+import type { Game } from "~/installed-game/type/Game";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
+import { createTestGameSession } from "~test/support/createTestGameSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 
@@ -163,41 +163,6 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		await act(async () => root.unmount());
 		roots.splice(roots.indexOf(root), 1);
 		await Effect.runPromise(Deferred.await(pending.interrupted));
-	});
-
-	it("interrupts the actual session command when its Atom registry is disposed", async () => {
-		const session = await createTestGameSession({
-			config: prepareGameConfigFn(createJobTestConfig()),
-			tickIntervalMs: 60_000,
-		});
-		sessions.push(session);
-		const pending = makePendingCommand();
-		commandState.byItemUid.set("item:test", pending.commandFx);
-		const game = makeGame(session, "b");
-		const registry = makeRegistry();
-		const container = document.createElement("div");
-		document.body.append(container);
-		const root = createRoot(container);
-		roots.push(root);
-		let control: CheatItemSpawnContext.Control | undefined;
-
-		await act(async () => {
-			renderProvider({
-				game,
-				observe: (next) => {
-					control = next;
-				},
-				registry,
-				root,
-			});
-		});
-		control?.requestFn("item:test");
-		await Effect.runPromise(Deferred.await(pending.entered));
-
-		await act(async () => {
-			registry.dispose();
-			await Effect.runPromise(Deferred.await(pending.interrupted));
-		});
 	});
 
 	it("interrupts Game A and exposes a fresh result when the Provider moves to Game B", async () => {

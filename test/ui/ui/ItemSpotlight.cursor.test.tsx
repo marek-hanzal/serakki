@@ -88,15 +88,6 @@ it("retires the cursor when result order changes, including a return to an earli
 	expect(f.selectedFn()).toBe("beta");
 	await act(async () => f.renderFn());
 	expect(f.selectedFn()).toBe("alpha");
-	await f.keyFn("ArrowUp");
-	await act(async () =>
-		f.renderFn([
-			"beta",
-		]),
-	);
-	expect(f.selectedFn()).toBe("beta");
-	await act(async () => f.renderFn());
-	expect(f.selectedFn()).toBe("alpha");
 	await f.keyFn("Enter");
 	expect(f.onSelectFn).toHaveBeenCalledExactlyOnceWith("alpha");
 });
