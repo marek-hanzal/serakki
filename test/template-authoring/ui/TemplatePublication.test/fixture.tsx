@@ -11,7 +11,7 @@ import {
 	Outlet,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
 
@@ -74,9 +74,11 @@ export const projectFn = (
 });
 
 export const mountFormFn = async ({
+	children,
 	templateUid = template.uid,
 	project = projectFn(1),
 }: {
+	readonly children?: ReactNode;
 	readonly templateUid?: string;
 	readonly project?: ProjectPayloadSchema.Type;
 } = {}) => {
@@ -242,6 +244,7 @@ export const mountFormFn = async ({
 						}}
 					>
 						<RouterProvider router={router} />
+						{children}
 					</EditorHostNavigationProvider>
 				</TranslationTestProvider>
 			</RegistryContext.Provider>,

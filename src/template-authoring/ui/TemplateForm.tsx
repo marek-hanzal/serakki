@@ -9,6 +9,7 @@ import { EditorTextControl, EditorNumberControl } from "~/editor-control/ui/Edit
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";
+import { useTemplateFormFocus } from "~/template-authoring/ui/useTemplateFormFocus";
 
 interface TemplateFormProps extends useTemplateFormNavigation.Props {}
 
@@ -16,6 +17,9 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 	const studioEntry = useStudioEntry();
 
 	const translator = useTranslator();
+	const rootRef = useTemplateFormFocus({
+		section,
+	});
 	const { onSavedFn, discardFn } = useTemplateFormNavigation({
 		template,
 		section,
@@ -97,12 +101,13 @@ export const TemplateForm = ({ template, section }: TemplateFormProps) => {
 			<div
 				className="grid w-full gap-6"
 				data-ui="TemplateForm"
+				ref={rootRef}
 			>
 				<div className="grid min-w-0 gap-6">
 					{section === "general" ? (
 						<EditorFormCard>
 							<EditorTextControl
-								autoFocus
+								name="title"
 								label={translator.textFn("Title")}
 								value={value.title}
 								error={fieldErrorFn("title")}
