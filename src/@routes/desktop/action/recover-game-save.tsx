@@ -1,16 +1,12 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import {
-	createFileRoute,
-	redirect,
-	type ErrorComponentProps,
-	useRouter,
-} from "@tanstack/react-router";
+import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { useSaveRecoveryFailureController } from "~/installed-game/ui/useSaveRecoveryFailureController";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 
@@ -46,14 +42,15 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 		<ActionLoadingScreen label="Clearing failed save…" />
 	)),
 	errorComponent: createClientOnlyFn((props: ErrorComponentProps) => {
-		const router = useRouter();
+		const controller = useSaveRecoveryFailureController({
+			error: props.error,
+		});
 		return (
 			<ActionErrorPage
 				{...props}
 				description="Serakki could not delete the exact verified save. No other save was changed, and automatic Game loading will not resume."
-				resetFn={() => {
-					void router.invalidate().catch(() => undefined);
-				}}
+				resetDisabled={controller.blocked}
+				resetFn={controller.retryFn}
 				resetLabel="Retry cleanup"
 				title="Save recovery failed"
 			/>

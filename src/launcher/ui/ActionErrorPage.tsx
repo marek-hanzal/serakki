@@ -8,6 +8,7 @@ const actionPanelViewTransitionName = "serakki-action-panel";
 interface ActionErrorPageProps extends PropsWithChildren {
 	readonly error: unknown;
 	readonly resetFn?: () => void;
+	readonly resetDisabled?: boolean;
 	readonly resetLabel?: string;
 	readonly description: string;
 	readonly onBackFn?: () => void;
@@ -20,6 +21,7 @@ export const ActionErrorPage = ({
 	error,
 	onBackFn,
 	resetFn,
+	resetDisabled = false,
 	resetLabel = "Retry",
 	title,
 	children,
@@ -46,6 +48,7 @@ export const ActionErrorPage = ({
 					{resetFn === undefined ? null : (
 						<PrimaryButton
 							data-action={resetLabel.toLowerCase()}
+							disabled={resetDisabled}
 							onClick={resetFn}
 						>
 							{resetLabel}
