@@ -77,7 +77,7 @@ function readHomeMarkdownFn(origin?: string) {
 		homeProductFacts.agents.play,
 		homeProductFacts.agents.inspect,
 		"Desktop Studio includes agent connections and tools; playing and ordinary authoring do not require an agent. Artwork generation uses the connected agent's image tools; the Editor's MCP can import artwork, return actual artwork previews and capture Board screenshots.",
-		"MCP connections belong to the desktop Editor. The website's Editor preview uses a temporary in-memory project; it does not provide native project import, Build, filesystem access or an MCP server. The website's Boards are independent sessions; items cannot be transferred between them.",
+		"MCP runs only in local desktop Studio; Serakki does not provide a cloud MCP service. Browser Studio and the website's Editor preview do not host an MCP server. The preview uses a temporary in-memory project without native project import, Build or filesystem access. The website's Boards are independent sessions; items cannot be transferred between them.",
 		"## Return to your game",
 		`[My Games](${accountOrigin}/my/games) offers separate Mini and Serakki entries. Mini requires claiming the welcome gift; existing Serakki owners retain access independently of new-purchase availability. [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/games")}) if you already have an account. Playing is a desktop experience; you can register from any device.`,
 		"## Creator and community",

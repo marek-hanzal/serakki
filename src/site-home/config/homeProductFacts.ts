@@ -120,7 +120,7 @@ export const homeProductFacts = {
 		interlude: "One more thing…",
 		title: "You & your agent.",
 		tagline: "Build together.",
-		context: "Agent tools are built into Studio; the AI itself isn’t included.",
+		context: "Agent tools are built into desktop Studio; the AI itself isn’t included.",
 		example: {
 			label: "Codex",
 			href: "https://openai.com/codex/",
