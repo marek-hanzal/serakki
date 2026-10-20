@@ -3,14 +3,16 @@ import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrap
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { DangerButtonLink } from "~/ui/ui/DangerButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { useGameEngineErrorController } from "./useGameEngineErrorController";
 
-interface GameEngineErrorViewProps {
-	readonly error: unknown;
-	readonly packageId: string;
-}
+interface GameEngineErrorViewProps extends useGameEngineErrorController.Props {}
 
 /** Presents one bootstrap failure with an explicit safe exit instead of replaying the same load. */
 export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewProps) => {
+	const controller = useGameEngineErrorController({
+		error,
+		packageId,
+	});
 	if (error instanceof CriticalGameLifecycleError) throw error;
 	if (!(error instanceof GameSaveBootstrapError)) {
 		return (
@@ -21,6 +23,10 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 			>
 				<PrimaryButtonLink
 					data-action="exit to main menu"
+					disabled={controller.blocked}
+					onClick={(event) => {
+						if (!controller.canExitFn()) event.preventDefault();
+					}}
 					to="/desktop/action/discard-failed-game"
 					search={{
 						packageId,
@@ -42,6 +48,10 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 		>
 			<DangerButtonLink
 				data-action="clear failed save and exit"
+				disabled={controller.blocked}
+				onClick={(event) => {
+					if (!controller.canExitFn()) event.preventDefault();
+				}}
 				to="/desktop/action/recover-game-save"
 				search={{
 					packageId: error.saveKey.packageId,
