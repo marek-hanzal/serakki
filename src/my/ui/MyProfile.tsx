@@ -5,7 +5,7 @@ import { Canvas } from "~/ui/ui/Canvas";
 import { useMyAuth } from "./MyAuthContext";
 
 const gameRowClassName =
-	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
+	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
 
 /** Profile borrows the admitted identity and the same runtime-access projection as My Games. */
 export function MyProfile({

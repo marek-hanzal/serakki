@@ -69,10 +69,16 @@ export function MyCatalog({ controller }: { readonly controller: useMyCatalogCon
 									/>
 								)}
 								{playable ? (
-									<Play
-										className="absolute z-10 size-20 fill-current text-foreground/20 transition-colors group-hover:text-accent/60"
-										strokeWidth={1.25}
-									/>
+									<span className="pointer-events-none absolute z-10 size-20">
+										<Play
+											className="absolute inset-0 size-full translate-x-0.5 translate-y-0.5 fill-current text-foreground/20 transition-colors duration-180 group-hover:text-foreground"
+											strokeWidth={1.25}
+										/>
+										<Play
+											className="absolute inset-0 size-full fill-current text-accent/20 transition-colors duration-180 group-hover:text-accent"
+											strokeWidth={1.25}
+										/>
+									</span>
 								) : null}
 							</span>
 						),
