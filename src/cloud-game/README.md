@@ -16,6 +16,12 @@ owned by their Effect lifecycle.
 
 [`useCloudGameNavigation`](ui/useCloudGameNavigation.ts) supplies typed return
 navigation to `/my/mini/home` for the exact Mini package and `/my/serakki/home` for other packages directly to the cloud package view.
+[`useGameFailureController`](ui/useGameFailureController.ts) owns the failure
+screen's Return/Reload admission for its exact error, navigation capabilities and
+route visit. A pending return blocks both actions; the Router retains settlement.
+A replaced or departed failure cannot navigate, reload or publish a late error.
+Current navigation rejection stays visible and retryable with its complete Cause;
+accepted Reload keeps admission until the document leaves.
 [`useHostedGameController`](ui/useHostedGameController.ts) binds each keyed
 package view's waiter and continuation to its exact AbortSignal. Accepted reset,
 restore, recovery and release operations retain canonical Installed Game
