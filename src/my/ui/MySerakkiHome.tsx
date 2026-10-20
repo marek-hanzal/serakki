@@ -1,6 +1,7 @@
 import { DesktopDownloads } from "~/desktop-download/ui/DesktopDownloads";
 import type { MyCatalog as Catalog } from "../service/MyCatalog";
 import { MyCatalog } from "./MyCatalog";
+import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
 import { useMyCatalogController } from "./useMyCatalogController";
 
@@ -26,7 +27,9 @@ export function MySerakkiHome({ catalog }: { readonly catalog: Catalog }) {
 						Make some trouble.
 					</span>
 				</h1>
-				<MyCatalog controller={controller} />
+				<MyCatalog controller={controller}>
+					<MyDiscordCard />
+				</MyCatalog>
 				{hasDesktopAccess ? (
 					<section
 						className="mt-12 border-t border-line pt-8"

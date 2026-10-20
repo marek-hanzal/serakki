@@ -15,6 +15,7 @@ it.each([
 		const completion = Promise.withResolvers<unknown>();
 		rpc.completeFn.mockReturnValueOnce(completion.promise);
 		const router = createRouterFn();
+		router.history.replace("/my/welcome?return=%2Fmy%2Fmini%2Fclaim");
 		const documentNavigationFn = vi.fn();
 		const navigateFn = router.navigate;
 		vi.spyOn(router, "navigate").mockImplementation((options) => {

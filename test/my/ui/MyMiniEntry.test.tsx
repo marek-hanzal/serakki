@@ -294,6 +294,7 @@ it.each([
 	"/my/mini/claim",
 	"/my/mini/claim/welcome",
 	"/my/serakki/claim",
+	"/my/serakki/claim/welcome",
 	"/my/serakki/home",
 ])(
 	"keeps an unavailable read at %s as an error instead of suggesting a new claim",

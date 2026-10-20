@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { Effect } from "effect";
 import { lazy, Suspense } from "react";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyCheckoutSearchSchema } from "~/my/schema/MyCheckoutSearchSchema";
 import { reconcileMyCheckoutReturnFx } from "~/my/fx/reconcileMyCheckoutReturnFx";
+import { serakkiRouteAdmission } from "~/my/route/serakkiRouteAdmission";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 
@@ -19,23 +19,21 @@ const MySerakkiHome = lazy(
 export const Route = createFileRoute("/my/serakki/home")({
 	preload: false,
 	validateSearch: MyCheckoutSearchSchema,
-	beforeLoad: ({ context, abortController, search }) =>
+	beforeLoad: (input) =>
 		createClientOnlyFn(async () => {
-			const grants = await context.rendererRuntime.runPromise(
-				Effect.gen(function* () {
-					yield* reconcileMyCheckoutReturnFx(search.checkout);
-					const catalog = yield* MyCatalog;
-					return yield* catalog.readEntitlementsFx;
-				}),
+			await input.context.rendererRuntime.runPromise(
+				reconcileMyCheckoutReturnFx(input.search.checkout),
 				{
-					signal: abortController.signal,
+					signal: input.abortController.signal,
 				},
 			);
-			if (!grants.some(({ feature }) => feature === "serakki"))
+			const admitted = await serakkiRouteAdmission.beforeLoad(input);
+			if (input.search.checkout === "complete")
 				throw redirect({
-					to: "/my/serakki/claim",
+					to: "/my/serakki/claim/welcome",
 					replace: true,
 				});
+			return admitted;
 		})(),
 	head: () => ({
 		meta: [

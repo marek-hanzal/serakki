@@ -12,7 +12,7 @@ const MySerakkiClaim = lazy(
 	),
 );
 
-export const Route = createFileRoute("/my/serakki/claim")({
+export const Route = createFileRoute("/my/serakki/claim/")({
 	preload: false,
 	beforeLoad: ({ context, abortController }) =>
 		createClientOnlyFn(async () => {

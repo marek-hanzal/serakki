@@ -13,9 +13,27 @@ vi.mock("~/site-playground/config/websitePlayground", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 
-const paths = [
-	"/my/mini/claim/welcome",
-	"/my/mini/home",
+const entries = [
+	{
+		path: "/my/mini/claim/welcome",
+		feature: "mini",
+		claim: "/my/mini/claim",
+	},
+	{
+		path: "/my/mini/home",
+		feature: "mini",
+		claim: "/my/mini/claim",
+	},
+	{
+		path: "/my/serakki/claim/welcome",
+		feature: "serakki",
+		claim: "/my/serakki/claim",
+	},
+	{
+		path: "/my/serakki/home",
+		feature: "serakki",
+		claim: "/my/serakki/claim",
+	},
 ] as const;
 const grants: readonly EntitlementSchema.Type[] = [
 	{
@@ -36,10 +54,10 @@ const createRouterFn = async () => {
 	const scope = Scope.makeUnsafe();
 	const catalog: MyCatalog = {
 		readEntitlementsFx: Effect.suspend(readFn),
-		readFx: Effect.die("Mini admission must not read public catalogs."),
-		refreshFx: Effect.die("Mini admission must not reconcile purchases."),
+		readFx: Effect.die("Product admission must not read public catalogs."),
+		refreshFx: Effect.die("Ordinary product admission must not reconcile purchases."),
 		invalidateFx: Effect.void,
-		createCheckoutFx: () => Effect.die("Mini admission must not start Checkout."),
+		createCheckoutFx: () => Effect.die("Product admission must not start Checkout."),
 	};
 	const runtime = ManagedRuntime.make(Layer.succeed(MyCatalog, catalog));
 	const router = Effect.runSync(
@@ -49,7 +67,7 @@ const createRouterFn = async () => {
 		}),
 	);
 	router.routesById["/my"].options.beforeLoad = undefined;
-	// Profile is only the inert departure target in these Mini guard tests.
+	// Profile is only the inert departure target in these product guard tests.
 	router.routesById["/my/profile"].options.loader = undefined;
 	router.update({
 		context: router.options.context,
@@ -68,19 +86,39 @@ const createRouterFn = async () => {
 	return router;
 };
 
-it.each(paths)("admits %s from the exact document's Mini grant", async (path) => {
-	const router = await createRouterFn();
-	await router.navigate({
-		to: path,
-	});
-	expect(router.state.location.pathname).toBe(path);
-	expect(router.state.matches.at(-1)?.status).toBe("success");
-	expect(readFn).toHaveBeenCalledOnce();
-});
+it.each(entries)(
+	"admits $path from the exact document's $feature grant on repeat visits",
+	async ({ path, feature }) => {
+		readFn.mockReturnValue(
+			Effect.succeed([
+				{
+					product: "exact-product",
+					code: "bundle",
+					feature,
+				},
+			]),
+		);
+		const router = await createRouterFn();
+		await router.navigate({
+			to: path,
+		});
+		expect(router.state.location.pathname).toBe(path);
+		expect(router.state.matches.at(-1)?.status).toBe("success");
+		expect(readFn).toHaveBeenCalledOnce();
+		await router.navigate({
+			to: "/my/profile",
+		});
+		await router.navigate({
+			to: path,
+		});
+		expect(router.state.location.pathname).toBe(path);
+		expect(router.state.matches.at(-1)?.status).toBe("success");
+	},
+);
 
-it.each(paths)(
-	"replaces a denied %s entry with Claim without adding a history entry",
-	async (path) => {
+it.each(entries)(
+	"replaces a denied $path entry with Claim without adding a history entry",
+	async ({ path, claim }) => {
 		readFn.mockReturnValue(
 			Effect.succeed([
 				{
@@ -93,16 +131,16 @@ it.each(paths)(
 		await router.navigate({
 			to: path,
 		});
-		expect(router.state.location.pathname).toBe("/my/mini/claim");
+		expect(router.state.location.pathname).toBe(claim);
 		await router.history.back();
 		await router.load();
 		expect(router.state.location.pathname).toBe("/my/profile");
 	},
 );
 
-it.each(paths)(
-	"keeps failed reads at %s as errors rather than missing-access redirects",
-	async (path) => {
+it.each(entries)(
+	"keeps failed reads at $path as errors rather than missing-access redirects",
+	async ({ path }) => {
 		const router = await createRouterFn();
 		readFn.mockReturnValueOnce(
 			Effect.fail(
@@ -119,9 +157,9 @@ it.each(paths)(
 	},
 );
 
-it.each(paths)(
-	"keeps a defect at %s observable rather than interpreting it as an absent grant",
-	async (path) => {
+it.each(entries)(
+	"keeps a defect at $path observable rather than interpreting it as an absent grant",
+	async ({ path }) => {
 		const defect = new Error("Catalog owner failed.");
 		const router = await createRouterFn();
 		readFn.mockReturnValueOnce(Effect.die(defect));
@@ -134,9 +172,9 @@ it.each(paths)(
 	},
 );
 
-it.each(paths)(
-	"cancels %s's exact waiter and ignores a late denial after superseding navigation",
-	async (path) => {
+it.each(entries)(
+	"cancels $path's exact waiter and ignores a late denial after superseding navigation",
+	async ({ path }) => {
 		const response = Promise.withResolvers<readonly EntitlementSchema.Type[]>();
 		let signal: AbortSignal | undefined;
 		readFn.mockReturnValueOnce(

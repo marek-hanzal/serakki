@@ -92,7 +92,7 @@ async function mountClaimFn() {
 	// Warm only the real lazy views; the route and its completion callback stay unmodified.
 	await Promise.all([
 		import("~/my/ui/MyMiniClaim"),
-		import("~/my/ui/MyMiniWelcome"),
+		import("~/my/ui/MyGameWelcome"),
 		import("~/my/ui/MyGames"),
 	]);
 	const scope = Scope.makeUnsafe();
@@ -260,7 +260,7 @@ it("opens Welcome for the current claim after its exact account reconciliation",
 			expect(fixture.router.state.location.pathname).toBe("/my/mini/claim/welcome"),
 		);
 		await vi.waitFor(() =>
-			expect(fixture.container.querySelector('[data-ui="MyMiniWelcome"]')).not.toBeNull(),
+			expect(fixture.container.querySelector('[data-ui="MyGameWelcome"]')).not.toBeNull(),
 		);
 		expect(rpc.checkoutFn).toHaveBeenCalledOnce();
 		expect(rpc.confirmFn).toHaveBeenCalledOnce();

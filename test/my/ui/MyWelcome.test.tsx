@@ -13,8 +13,12 @@ it.each([
 		destination: "/my/games",
 	},
 	{
-		entry: "/my/welcome?return=%2Fmy%2Fmini%2Fclaim",
-		destination: "/my/mini/claim",
+		entry: "/my/welcome?return=%2Fmy%2Fprofile",
+		destination: "/my/profile",
+	},
+	{
+		entry: "/my/welcome?return=https%3A%2Felsewhere.example%2Fmy%2Fmini%2Fclaim",
+		destination: "/my/games",
 	},
 ])(
 	"continues from $entry to $destination after account settlement",
@@ -38,6 +42,31 @@ it.each([
 		}
 	},
 );
+
+it.each([
+	"/my/mini/claim",
+	new URL("/my/mini/claim", window.location.origin).href,
+])("continues landing intent %s only after exact account settlement", async (destination) => {
+	const completion = Promise.withResolvers<unknown>();
+	rpc.completeFn.mockReturnValueOnce(completion.promise);
+	const router = createRouterFn();
+	router.history.replace(`/my/welcome?return=${encodeURIComponent(destination)}`);
+	// This regression owns registration settlement; product admission has its own real-route suite.
+	router.routesById["/my/mini/claim/"].options.beforeLoad = undefined;
+	try {
+		const pending = router.load();
+		await vi.waitFor(() => expect(rpc.completeFn).toHaveBeenCalledOnce());
+		expect(router.state.location.pathname).toBe("/my/welcome");
+		completion.resolve(auth.user);
+		await pending;
+		expect(router.state.location.pathname).toBe("/my/mini/claim");
+		expect(router.state.matches.at(-1)?.status).toBe("success");
+		expect(rpc.completeFn).toHaveBeenCalledOnce();
+	} finally {
+		completion.resolve(auth.user);
+		await disposeRouterFn(router);
+	}
+});
 
 it("holds Welcome until exact account settlement, stays there and supports another document visit", async () => {
 	let settleFn: ((value: unknown) => void) | undefined;
@@ -150,6 +179,7 @@ it.each([
 
 it("reloads a changed account rather than presenting another identity in this document", async () => {
 	const changed = createRouterFn();
+	changed.history.replace("/my/welcome?return=%2Fmy%2Fmini%2Fclaim");
 	const reloadFn = vi.spyOn(changed, "navigate").mockResolvedValue();
 	rpc.completeFn.mockResolvedValueOnce({
 		...auth.user,
@@ -178,6 +208,7 @@ it("aborts completion on route departure and suppresses the detached response", 
 			}),
 	);
 	const router = createRouterFn();
+	router.history.replace("/my/welcome?return=%2Fmy%2Fmini%2Fclaim");
 	try {
 		const pending = router.load();
 		await vi.waitFor(() => expect(rpc.completeFn).toHaveBeenCalledOnce());

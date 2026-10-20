@@ -164,7 +164,7 @@ it("defers persisted preferences until product entry and shares them across real
 		expect(created).toHaveLength(1);
 		await act(async () => {
 			await router.navigate({
-				to: "/my/dashboard",
+				to: "/my/profile",
 			});
 		});
 		await waitForViewFn("MyProfile");

@@ -301,7 +301,7 @@ it.each([
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/dashboard",
+				"/my/profile",
 			],
 		}),
 	});
@@ -416,7 +416,7 @@ it("suppresses a late authentication redirect after the admitted cloud route has
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/dashboard",
+				"/my/profile",
 			],
 		}),
 	});
@@ -606,7 +606,7 @@ it("retains a public page after a late 401 and rejects cached cloud reentry with
 		context: router.options.context,
 		history: createMemoryHistory({
 			initialEntries: [
-				"/my/dashboard",
+				"/my/profile",
 			],
 		}),
 	});
@@ -631,11 +631,11 @@ it("retains a public page after a late 401 and rejects cached cloud reentry with
 		navigateFn.mockImplementation((options) =>
 			options.reloadDocument ? Promise.resolve() : originalNavigateFn(options),
 		);
-		router.history.replace("/my/dashboard");
+		router.history.replace("/my/profile");
 		await router.load();
 		expect(navigateFn).toHaveBeenCalledWith(
 			expect.objectContaining({
-				href: "/login?return=%2Fmy%2Fdashboard",
+				href: "/login?return=%2Fmy%2Fprofile",
 				reloadDocument: true,
 				replace: true,
 			}),

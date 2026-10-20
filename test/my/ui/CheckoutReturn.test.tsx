@@ -125,10 +125,15 @@ it.each([
 					releaseFn();
 				}
 				await loading;
-				expect(router.state.location.pathname).toBe(path);
-				expect(router.state.matches.at(-1)?.search).toMatchObject({
-					checkout,
-				});
+				if (path === "/my/serakki/home" && checkout === "complete") {
+					expect(router.state.location.pathname).toBe("/my/serakki/claim/welcome");
+					expect(router.state.location.search).toEqual({});
+				} else {
+					expect(router.state.location.pathname).toBe(path);
+					expect(router.state.matches.at(-1)?.search).toMatchObject({
+						checkout,
+					});
+				}
 				expect(rpc.syncFn).toHaveBeenCalledTimes(checkout === "complete" ? 1 : 0);
 				await Effect.runPromise(catalog.readFx);
 				await new Promise((resolveFn) => setTimeout(resolveFn, 0));

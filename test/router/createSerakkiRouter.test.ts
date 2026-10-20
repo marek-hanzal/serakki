@@ -95,7 +95,7 @@ describe("createSerakkiRouterFx", () => {
 			],
 			[
 				"/",
-				"/my/dashboard",
+				"/my/profile",
 			],
 			[
 				"/register",

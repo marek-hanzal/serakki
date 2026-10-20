@@ -58,6 +58,13 @@ export const Route = createFileRoute("/my/welcome")({
 					replace: true,
 					reloadDocument: true,
 				});
+			// Landing intent skips only the greeting, after exact account settlement and identity admission.
+			const miniClaimHref = new URL("/my/mini/claim", window.location.origin).href;
+			if (deps.return === "/my/mini/claim" || deps.return === miniClaimHref)
+				throw redirect({
+					to: "/my/mini/claim",
+					replace: true,
+				});
 		})(),
 	head: () => ({
 		meta: [

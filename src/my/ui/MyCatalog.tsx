@@ -1,4 +1,5 @@
 import { Gamepad2, LockKeyhole, Play } from "lucide-react";
+import type { PropsWithChildren } from "react";
 import { ArtworkCard } from "~/ui/ui/ArtworkCard";
 import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
@@ -6,7 +7,12 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import type { useMyCatalogController } from "./useMyCatalogController";
 
 /** CDN metadata owns each card; exact Features select navigation, never its visibility. */
-export function MyCatalog({ controller }: { readonly controller: useMyCatalogController.Output }) {
+export function MyCatalog({
+	controller,
+	children,
+}: PropsWithChildren<{
+	readonly controller: useMyCatalogController.Output;
+}>) {
 	return (
 		<div data-ui="MyGameCatalog">
 			{controller.ownership === "error" ? (
@@ -103,6 +109,7 @@ export function MyCatalog({ controller }: { readonly controller: useMyCatalogCon
 						/>
 					);
 				})}
+				{children}
 			</div>
 		</div>
 	);

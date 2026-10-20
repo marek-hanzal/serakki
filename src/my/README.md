@@ -26,7 +26,7 @@ Missing or malformed content retains the owner's shared default-snapshot policy.
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
 `/my/profile`, `/my/games` and `/my/studio/home`; its account
-rail owns sign-out. `/my/` and the dashboard index redirect to the canonical profile.
+rail owns sign-out. `/my/` redirects to the canonical profile; `/my/dashboard` is removed.
 `/my/studio` redirects to its Home index. That selection page reuses the Hub
 frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
 Create/Open/Refresh. Entry joins an accepted command before refreshing; typed listing
@@ -82,19 +82,21 @@ visit still owns the Router location. An accepted departure revokes that navigat
 even while the retained Checkout finishes confirmation and reconciliation. Missing access remains a
 refresh-only retry and never starts another purchase. Welcome independently checks
 the same account projection and redirects missing access to Claim. It displays
-[`MyMiniWelcome`](ui/MyMiniWelcome.tsx) and links to Mini Home.
+[`MyGameWelcome`](ui/MyGameWelcome.tsx) for Mini and links to Mini Home. Both product welcome pages remain available on repeat visits; existing ownership never redirects away from them.
 [`MyMiniHome`](ui/MyMiniHome.tsx) links its whole Mini card to the exact
 `serakki-mini` Game without preloading it. Its Serakki invitation projects the same
 entitlements accepted by Mini admission: runtime `serakki` links to the Serakki
 collection, and its absence links to the Serakki offer. No second ownership read
-or public catalog acquisition is added. The community card reuses the public site's
-Discord invitation. Mini desktop downloads reuse the shared
+or public catalog acquisition is added. Both product homes share
+[`MyDiscordCard`](ui/MyDiscordCard.tsx), the public site's Discord invitation;
+Serakki places it after the published packs in the same three-column grid.
+Mini desktop downloads reuse the shared
 platform matrix, artwork-card presentation and account-bound issuance; the same
 admitted snapshot's `desktop-mini` grant selects their visibility. A full Serakki
 Product alone includes Mini play, not Mini installers. No catalog read is needed.
 
-Handwritten `/my/serakki/claim` and `/my/serakki/home` borrow the same account
-projection. The offer redirects an existing runtime owner to the collection;
+Handwritten `/my/serakki/claim`, `/my/serakki/claim/welcome` and `/my/serakki/home` borrow the same account
+projection. Welcome and Home share [`serakkiRouteAdmission`](route/serakkiRouteAdmission.ts); Welcome displays the same product welcome composition with Serakki copy and a link to its Home. It admits only the Serakki runtime and redirects missing access to Claim. The offer redirects an existing runtime owner to the collection;
 the collection redirects missing runtime access to the offer. Failures stay route
 errors, and the exact navigation signal cancels its waiter. Admission loads no public catalogs or preferences; Serakki Home then mounts its CDN-backed collection. [`MySerakkiClaim`](ui/MySerakkiClaim.tsx) is a visual
 offer draft; its purchase controls are not connected to Checkout. Both purchase
@@ -166,7 +168,7 @@ SDK results cannot mount or refresh a successor. A failed post-confirmation refr
 retries only reconciliation, preserving payment settlement.
 Refresh callbacks belong to the exact command Atom and registry and retire before
 touching a replaced or disposed owner.
-[`reconcileMyCheckoutReturnFx`](fx/reconcileMyCheckoutReturnFx.ts) reconciles completed Checkout returns before either Home’s runtime guard and accepts the returned SQL projection to cover webhook latency. Mini Checkout returns to Mini Home; other offers return to Serakki Home.
+[`reconcileMyCheckoutReturnFx`](fx/reconcileMyCheckoutReturnFx.ts) reconciles completed Checkout returns before either Home’s runtime guard and accepts the returned SQL projection to cover webhook latency. Mini Checkout returns to Mini Home; a completed Serakki Home return opens the Serakki welcome only after reconciliation and runtime admission. Its query marker is consumed before Welcome, so continuing to Home does not repeat reconciliation or redirect back.
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
 
@@ -182,7 +184,7 @@ browser where the code was entered. Its cancellable loader calls registration co
 [`MyWelcome`](ui/MyWelcome.tsx); there is no effect-driven fetch in the view.
 Completion records the first verified Welcome time, grants the initial role and
 ensures the existing Stripe Customer binding. A complete account only reads its
-settlement on revisit, without writes. Completion sends no follow-up mail. Success stays on this
-URL; Continue opens `/my/games` by default or the validated requested return. An expired session returns to login with this Welcome URL as its destination;
+settlement on revisit, without writes. Completion sends no follow-up mail. Generic registration stays on this
+URL; Continue opens `/my/games` by default or the validated requested return. The landing’s exact same-origin Mini Claim intent skips this greeting after settlement and account-identity checks, using a typed route redirect. Other returns do not trigger automatic navigation. An expired session returns to login with this Welcome URL as its destination;
 setup failures leave My for the public retry document. No registration receipt, cookie, pending
 record, extra protocol route or new hosting rule is involved.
