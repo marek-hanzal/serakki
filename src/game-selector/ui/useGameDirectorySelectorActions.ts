@@ -1,5 +1,5 @@
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Effect, Fiber, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
@@ -26,6 +26,9 @@ export const useGameDirectorySelectorActions = ({
 	const canImport = AsyncResult.isSuccess(directorySelection) && directorySelection.value;
 	const navigateFn = useNavigate();
 	const router = useRouter();
+	const routePending = useRouterState({
+		select: (state) => state.status === "pending",
+	});
 	const mountedRef = useRef(false);
 	const importSequenceRef = useRef(0);
 	const [importCard, setImportCardFn] =
@@ -58,7 +61,9 @@ export const useGameDirectorySelectorActions = ({
 	}, []);
 
 	const readBlockedFn = useCallback(() => {
-		if (!mountedRef.current || externallyBlocked) return true;
+		// A card's accepted navigation closes catalog admission before React can disable its controls.
+		if (!mountedRef.current || externallyBlocked || router.state.status === "pending")
+			return true;
 		if (readExternallyBlockedFn?.() === true) return true;
 		const current = registry.get(commandAtom);
 		if (current.waiting) return true;
@@ -71,6 +76,7 @@ export const useGameDirectorySelectorActions = ({
 		readExternallyBlockedFn,
 		registry,
 		commandAtom,
+		router,
 	]);
 	const requestFn = useCallback(
 		(runFx: SelectorCommandFx) => {
@@ -181,7 +187,7 @@ export const useGameDirectorySelectorActions = ({
 		state,
 		canImport,
 		importCard,
-		blocked: externallyBlocked || result.waiting || state.type === "loading",
+		blocked: externallyBlocked || routePending || result.waiting || state.type === "loading",
 		readBlockedFn,
 		actionError,
 		uploadFn,

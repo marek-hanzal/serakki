@@ -31,7 +31,11 @@ vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => navigation.navigateFn,
 	useRouter: () => ({
 		invalidate: navigation.invalidateFn,
+		state: {
+			status: "idle",
+		},
 	}),
+	useRouterState: () => false,
 }));
 // Process retirement has its own suite; this fixture isolates the mounted command Scope.
 vi.mock("~/application-runtime/service/RendererRuntime", async (importOriginal) => {

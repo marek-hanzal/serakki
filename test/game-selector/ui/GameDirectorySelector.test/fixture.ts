@@ -91,6 +91,7 @@ export const renderGameDirectorySelector = async ({
 	projectRepository,
 	directoryStorage,
 	directorySelection,
+	beforeOpenFn,
 }: {
 	readonly catalog: GameDirectoryCatalog;
 	readonly selectImportFileFn?: () => Promise<string | null>;
@@ -99,6 +100,7 @@ export const renderGameDirectorySelector = async ({
 	readonly projectRepository?: ProjectRepositoryService;
 	readonly directoryStorage?: GameDirectoryStorage;
 	readonly directorySelection?: GameDirectorySelection;
+	readonly beforeOpenFn?: () => Promise<void>;
 }) => {
 	Object.defineProperty(window, "serakki", {
 		configurable: true,
@@ -210,6 +212,7 @@ export const renderGameDirectorySelector = async ({
 	const loadRoute = createRoute({
 		getParentRoute: () => rootRoute,
 		path: "/desktop/action/load-game/$packageId",
+		beforeLoad: beforeOpenFn,
 		params: {
 			parse: (params) => LoadGameRoute.options.params?.parse?.(params) ?? params,
 			stringify: (params) => LoadGameRoute.options.params?.stringify?.(params) ?? params,
@@ -228,9 +231,12 @@ export const renderGameDirectorySelector = async ({
 	const editorRoute = createRoute({
 		getParentRoute: () => editorProjectRoute,
 		path: "/editor/items/list",
+		beforeLoad: beforeOpenFn,
 		component: () => createElement("p", null, "Editor destination"),
 	});
 	const router = createRouter({
+		defaultPendingMs: 60_000,
+		defaultPendingMinMs: 0,
 		routeTree: rootRoute.addChildren([
 			selectorRoute,
 			mainMenuRoute,
