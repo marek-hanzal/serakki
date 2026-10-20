@@ -1,74 +1,19 @@
-import { ActionLoadingMinimumDurationMs } from "~/launcher/constant/ActionLoadingMinimumDurationMs";
-import { useEffect, useState } from "react";
-
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
+import { useActionLoadingProgress } from "~/launcher/ui/useActionLoadingProgress";
 
 const pendingProgressTransitionMs = 220;
 const actionProgressViewTransitionName = "serakki-action-progress";
-const initialProgress = 12;
-const pendingStages = [
-	{
-		at: 0.08,
-		progress: 28,
-	},
-	{
-		at: 0.2,
-		progress: 46,
-	},
-	{
-		at: 0.38,
-		progress: 64,
-	},
-	{
-		at: 0.6,
-		progress: 78,
-	},
-	{
-		at: 0.82,
-		progress: 87,
-	},
-	{
-		at: 0.94,
-		progress: 94,
-	},
-] as const;
 
-interface ActionLoadingScreenProps {
-	readonly completed?: boolean;
-	readonly durationMs?: number;
+interface ActionLoadingScreenProps extends useActionLoadingProgress.Props {
 	readonly label: string;
 }
 
-const useProgress = (completed: boolean, durationMs: number) => {
-	const [progress, setProgressFn] = useState(completed ? 100 : initialProgress);
-
-	useEffect(() => {
-		if (completed) {
-			setProgressFn(100);
-			return;
-		}
-		setProgressFn(initialProgress);
-		const timers = pendingStages.map((stage) =>
-			window.setTimeout(() => setProgressFn(stage.progress), durationMs * stage.at),
-		);
-		return () => {
-			for (const timer of timers) window.clearTimeout(timer);
-		};
-	}, [
+/** Presents one Action progress curve and keeps its terminal frame full until its owner settles. */
+export const ActionLoadingScreen = ({ completed, durationMs, label }: ActionLoadingScreenProps) => {
+	const progress = useActionLoadingProgress({
 		completed,
 		durationMs,
-	]);
-
-	return progress;
-};
-
-/** Presents one Action progress curve and keeps its terminal frame full until its owner settles. */
-export const ActionLoadingScreen = ({
-	completed = false,
-	durationMs = ActionLoadingMinimumDurationMs,
-	label,
-}: ActionLoadingScreenProps) => {
-	const progress = useProgress(completed, durationMs);
+	});
 	return (
 		<LauncherScene
 			compactHero
