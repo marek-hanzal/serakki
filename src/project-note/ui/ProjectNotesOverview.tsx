@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
 
@@ -6,7 +6,7 @@ import { EditorOverviewCard } from "~/authoring-shell/ui/EditorOverviewCard";
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tx } from "~/translation/ui/Tx";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Markdown } from "~/ui/ui/Markdown";
 
 const dateFormatter = new Intl.DateTimeFormat(undefined, {

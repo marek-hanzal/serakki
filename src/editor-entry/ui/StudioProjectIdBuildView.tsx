@@ -1,5 +1,5 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
@@ -16,7 +16,8 @@ import { EditorBuildValidation } from "~/editor-build/ui/EditorBuildValidation";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
-import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 

@@ -1,0 +1,44 @@
+import type { MergeSchema } from "~/item-merge/schema/MergeSchema";
+import type { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
+import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
+
+export type GraphDiscoveryOperation = {
+	readonly id: string;
+	readonly title: string;
+	readonly owner: string;
+	readonly hasOutcomes: boolean;
+} & (
+	| {
+			readonly kind: "line";
+			readonly lineUid: string;
+			readonly runtimeSeconds: number;
+			readonly default: boolean;
+			readonly trigger: LineTriggerEnumSchema.Type;
+			readonly terminationCause?: TerminationCauseSchema.Type;
+			readonly weight: number;
+			readonly show: boolean;
+			readonly enable: boolean;
+	  }
+	| {
+			readonly kind: "merge";
+			readonly action: MergeSchema.Type["action"];
+			readonly effect: MergeSchema.Type["effect"];
+			readonly ownership: "source" | "receiver";
+			readonly target?: string;
+			readonly replacement?: string;
+			readonly destination?: string;
+	  }
+	| {
+			readonly kind: "lifetime";
+			readonly durationSeconds: number;
+			readonly enable: boolean;
+	  }
+	| {
+			readonly kind: "interval";
+			readonly intervalSeconds: number;
+	  }
+	| {
+			readonly kind: "depletion";
+			readonly amount: number;
+	  }
+);

@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
-import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
 
 export namespace useItemDetailPresentation {
 	export interface Props {
-		readonly target: ItemDetailTarget;
+		readonly target: ItemDetailControl.Target;
 		readonly detail?: useItemDetailSceneController.Detail;
 		readonly stale: boolean;
 	}

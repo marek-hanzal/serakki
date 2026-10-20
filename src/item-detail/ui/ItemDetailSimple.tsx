@@ -10,7 +10,7 @@ import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetai
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
 

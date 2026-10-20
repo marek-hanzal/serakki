@@ -8,9 +8,9 @@ import {
 	useRef,
 	useState,
 } from "react";
-
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
-import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 
 interface BoardGridSnapshot {
 	readonly cells: ReadonlyArray<BoardGridCell>;

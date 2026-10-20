@@ -3,8 +3,8 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 
-import { GameLeaveDestinationSchema } from "~/@routes/desktop/action/-GameLeaveDestinationSchema";
-import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
+import { GameLeaveDestinationSchema } from "~/application-shell/schema/GameLeaveDestinationSchema";
+import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 

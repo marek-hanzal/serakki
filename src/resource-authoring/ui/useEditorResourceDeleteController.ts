@@ -10,9 +10,9 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { useEditorReturnNavigation } from "~/authoring-shell/ui/useEditorReturnNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { deleteEditorResourceFx } from "~/resource-authoring/fx/deleteEditorResourceFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 

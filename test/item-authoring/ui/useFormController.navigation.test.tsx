@@ -1,9 +1,7 @@
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
-// @vitest-environment jsdom
-
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -16,19 +14,19 @@ import {
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { useFormController } from "~/item-authoring/ui/useFormController";
-
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
 	editorTestConfig,
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
+
+// @vitest-environment jsdom
 
 const state = vi.hoisted(
 	(): {
@@ -304,7 +302,7 @@ vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
 }));
 
 // This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

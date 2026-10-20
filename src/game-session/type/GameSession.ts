@@ -1,11 +1,6 @@
 import type { Effect, Exit } from "effect";
-import type * as Atom from "effect/reactivity/Atom";
-
 import type { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
-import type {
-	GameSessionFatalError,
-	GameSessionFatalSource,
-} from "~/game-session/error/GameSessionFatalError";
+import type { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import type { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 import type { GameConfigFx } from "~/game-config/context/GameConfigFx";
 import type { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
@@ -17,16 +12,19 @@ import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSch
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { MergeRuntimeFx } from "~/item-merge/context/MergeRuntimeFx";
+import type * as Atom from "effect/reactivity/Atom";
 
-export type GameSessionServices =
-	| GameConfigFx
-	| RuntimeStoreFx
-	| RuntimeFx
-	| MergeRuntimeFx
-	| CommittedTransitionsFx
-	| TickFx
-	| GameLoopFx
-	| RuntimeSaveFx;
+export namespace GameSession {
+	export type Services =
+		| GameConfigFx
+		| RuntimeStoreFx
+		| RuntimeFx
+		| MergeRuntimeFx
+		| CommittedTransitionsFx
+		| TickFx
+		| GameLoopFx
+		| RuntimeSaveFx;
+}
 
 /**
  * Stable renderer-facing owner of one loaded game's Effect services and resources.
@@ -46,22 +44,25 @@ export interface GameSession {
 	/** The exact first background failure that permanently froze this session. */
 	readonly getFatalErrorFn: () => GameSessionFatalError | null;
 	/** Synchronously freezes this exact session on its first unrecoverable failure. */
-	readonly failStopFn: (source: GameSessionFatalSource, cause: unknown) => GameSessionFatalError;
+	readonly failStopFn: (
+		source: GameSessionFatalError.Source,
+		cause: unknown,
+	) => GameSessionFatalError;
 	/** Notifies once when this exact session first becomes fatally unusable. */
 	readonly subscribeFatalErrorFn: (listenerFn: () => void) => () => void;
 	/**
 	 * Executes one synchronous query inside this Game's existing session runtime.
 	 * Read and run are lifecycle modes, not type-level authority barriers.
 	 */
-	readonly readFn: <Result, Error, Requirements extends GameSessionServices>(
+	readonly readFn: <Result, Error, Requirements extends GameSession.Services>(
 		effect: Effect.Effect<Result, Error, Requirements>,
 	) => Exit.Exit<Result, Error | GameSessionNotRunningError>;
 	/** Runs one typed, interruptible command owned by this session's command scope. */
-	readonly runFx: <Result, Error, Requirements extends GameSessionServices>(
+	readonly runFx: <Result, Error, Requirements extends GameSession.Services>(
 		effect: Effect.Effect<Result, Error, Requirements>,
 	) => Effect.Effect<Result, Error | GameSessionNotRunningError, never>;
 	/** Promise edge retained for non-Effect callers; implemented by `runFx`. */
-	readonly runFn: <Result, Error, Requirements extends GameSessionServices>(
+	readonly runFn: <Result, Error, Requirements extends GameSession.Services>(
 		effect: Effect.Effect<Result, Error, Requirements>,
 	) => Promise<Result>;
 	readonly subscribeFn: (listenerFn: () => void | PromiseLike<void>) => () => void;

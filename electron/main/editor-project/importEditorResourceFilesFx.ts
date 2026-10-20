@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 
 /** Imports selected files without crossing IPC with their binary bodies. */
 export const importEditorResourceFilesFx = Effect.fn("importEditorResourceFilesFx")(function* ({

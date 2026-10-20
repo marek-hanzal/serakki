@@ -1,9 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import type { ProjectFormDestination } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
-import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import type { ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
+import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 
 export namespace useProjectFormNavigation {
 	export interface Props {

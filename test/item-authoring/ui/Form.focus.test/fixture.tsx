@@ -2,18 +2,19 @@ import { createFixtureFn } from "../ItemListView.shortcuts.test/fixture";
 import { useParams } from "@tanstack/react-router";
 import { act, useState } from "react";
 import { vi } from "vitest";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { FormSession } from "~/item-authoring/ui/FormSession";
 import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
 import type { useFormController } from "~/item-authoring/ui/useFormController";
 import { Overlay } from "~/ui/ui/Overlay";
 
 // Media capabilities are unrelated; native fields, routed Form, Shell and navigation stay real.
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
+}));
+vi.mock("~/authoring-session/ui/useResourceUrls", () => ({
 	useResourceUrls: () => new Map(),
 }));
 

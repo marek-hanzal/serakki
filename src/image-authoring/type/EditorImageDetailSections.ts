@@ -25,4 +25,6 @@ export const EditorImageDetailSections = [
 	},
 ] as const;
 
-export type EditorImageDetailSection = (typeof EditorImageDetailSections)[number];
+export namespace EditorImageDetailSections {
+	export type Section = (typeof EditorImageDetailSections)[number];
+}

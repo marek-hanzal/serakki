@@ -1,10 +1,12 @@
 import { Cause, Deferred, Effect, Exit, Option, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
-
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
-import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
-
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
+import {
+	createHarness,
+	makeResource,
+	runtimes,
+} from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 describe("GameEngineResourceFx / application session retirement", () => {
 	it.each([
 		"defect",

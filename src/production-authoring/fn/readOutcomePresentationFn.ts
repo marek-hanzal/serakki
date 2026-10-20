@@ -5,11 +5,13 @@ import { match } from "ts-pattern";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 
-export interface OutcomePresentation {
-	readonly outcome: ProductionDraft.Outcome;
-	readonly label: string;
-	readonly searchTerms: readonly string[];
-	readonly summary: string;
+export namespace readOutcomePresentationFn {
+	export interface Output {
+		readonly outcome: ProductionDraft.Outcome;
+		readonly label: string;
+		readonly searchTerms: readonly string[];
+		readonly summary: string;
+	}
 }
 
 /** Owns the Editor-facing identity, search and compact summary for one authored outcome. */
@@ -23,7 +25,7 @@ export const readOutcomePresentationFn = ({
 	readonly templates: readonly TemplateSchema.Type[] | undefined;
 	readonly readItemLabelFn: (itemUid: string, fallback: string) => string;
 	readonly translator: createTranslatorFn.Translator;
-}): OutcomePresentation => {
+}): readOutcomePresentationFn.Output => {
 	const ruleLabel =
 		outcome.rules.length === 1 ? translator.textFn("rule") : translator.textFn("rules");
 	const ruleSummary = outcome.rules.length === 0 ? "" : ` · ${outcome.rules.length} ${ruleLabel}`;

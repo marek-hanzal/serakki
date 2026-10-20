@@ -7,4 +7,6 @@ export const ImageCodecFiles = {
 	resize: "@jsquash/resize/lib/resize/pkg/squoosh_resize_bg.wasm",
 	jpeg: "@jsquash/jpeg/codec/enc/mozjpeg_enc.wasm",
 };
-export type ImageCodec = keyof typeof ImageCodecFiles;
+export namespace ImageCodecFiles {
+	export type Codec = keyof typeof ImageCodecFiles;
+}

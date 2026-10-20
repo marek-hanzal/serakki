@@ -4,10 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { ItemNotFoundError } from "~/item-resolution/error/ItemNotFoundError";
 import type { ItemNotOnBoardError } from "~/item-location/error/ItemNotOnBoardError";
 import type { LineNotFoundError } from "~/production-line/error/LineNotFoundError";
-import {
-	createLineAdmissionSnapshotFx,
-	readBoardItemLineFx,
-} from "~/production-line/fx/readBoardItemLineFx";
+import { createLineAdmissionSnapshotFx } from "~/production-line/fx/createLineAdmissionSnapshotFx";
+import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
 import {
 	board,
 	deliveryFn,

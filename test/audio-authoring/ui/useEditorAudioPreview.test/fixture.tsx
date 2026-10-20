@@ -6,7 +6,7 @@ import { Effect, Layer } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHttpProjectResourceUrlsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -18,9 +18,10 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
 
 import { AudioStub } from "./AudioStub";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
-import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectProvider, useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readProjectResourceUrlFn } from "~/project-resource/fn/readProjectResourceUrlFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 

@@ -1,5 +1,4 @@
-import { createContext, type PropsWithChildren, useContext, useMemo } from "react";
-
+import { type PropsWithChildren, useMemo } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorItemSpotlight } from "~/authoring-shell/ui/EditorItemSpotlight";
 import { EditorUnsavedChangesDialog } from "~/authoring-shell/ui/EditorUnsavedChangesDialog";
@@ -10,34 +9,8 @@ import { useEditorItemSpotlightController } from "~/authoring-shell/ui/useEditor
 import { useEditorShellCommands } from "~/authoring-shell/ui/useEditorShellCommands";
 import { useEditorWorkspaceShortcuts } from "~/authoring-shell/ui/useEditorWorkspaceShortcuts";
 
-const EditorShellExitContext = createContext<useEditorShellCommands.Output["exit"] | undefined>(
-	undefined,
-);
-
-export namespace useEditorShellNavigation {
-	export interface Output {
-		readonly enabled: boolean;
-		readonly canNavigateFn: () => boolean;
-	}
-}
-
-const EditorShellNavigationContext = createContext<useEditorShellNavigation.Output | undefined>(
-	undefined,
-);
-
-/** Routed shortcuts borrow the Shell's live command and popup admission. */
-export const useEditorShellNavigation = (): useEditorShellNavigation.Output => {
-	const navigation = useContext(EditorShellNavigationContext);
-	if (navigation === undefined) throw new Error("Editor shell navigation is not configured.");
-	return navigation;
-};
-
-/** Descendant outer Back controls borrow the shell's exact guarded exit and pending state. */
-export const useEditorShellExit = (): useEditorShellCommands.Output["exit"] => {
-	const exit = useContext(EditorShellExitContext);
-	if (exit === undefined) throw new Error("Editor shell exit is not configured.");
-	return exit;
-};
+import { EditorShellExitContext } from "~/authoring-shell/ui/EditorShellExitContext";
+import { EditorShellNavigationContext } from "~/authoring-shell/ui/EditorShellNavigationContext";
 
 /** Keeps editor-wide navigation stable while child tools replace only the content surface. */
 export const EditorShell = ({ children }: PropsWithChildren) => {

@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
+import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 /** Owns the common row behavior and destinations for one saved resource usage. */
 export const EditorResourceUsageRow = ({

@@ -13,7 +13,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { routeTree } from "~/_route";
 
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { createEditorBoardGameFx } from "~/editor-board/fx/createEditorBoardGameFx";
@@ -80,7 +80,7 @@ const createProject = (projectId: string, revision = 1): ProjectPayloadSchema.Ty
 const createRepository = (
 	projects: ReadonlyMap<string, ProjectPayloadSchema.Type>,
 	readRequests: string[],
-): ProjectRepositoryService => ({
+): ProjectRepository.Service => ({
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => Effect.die("Unexpected createProjectFx call."),

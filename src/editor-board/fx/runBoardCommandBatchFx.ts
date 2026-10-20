@@ -19,7 +19,7 @@ import { formatBoardLineStatusFn } from "~/editor-board/fn/formatBoardLineStatus
 import { spawnCheatItemFx } from "~/game-cheat/fx/spawnCheatItemFx";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { enqueueDefaultLineFx } from "~/production-job/fx/enqueueDefaultLineFx";

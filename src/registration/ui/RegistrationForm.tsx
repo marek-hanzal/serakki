@@ -1,14 +1,9 @@
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { useId, type ReactNode } from "react";
-import { useRegistrationController } from "./useRegistrationController";
+import { useRegistrationController } from "~/registration/ui/useRegistrationController";
 import { Link, useHydrated } from "@tanstack/react-router";
-
-export interface RegistrationFormProps extends useRegistrationController.Props {
-	readonly title?: ReactNode;
-}
-
-export function RegistrationForm(props: RegistrationFormProps) {
+export function RegistrationForm(props: RegistrationForm.Props) {
 	const id = useId();
 	const hydrated = useHydrated();
 	const { pending, submitFn } = useRegistrationController(props);
@@ -111,4 +106,10 @@ export function RegistrationForm(props: RegistrationFormProps) {
 			</p>
 		</form>
 	);
+}
+
+export namespace RegistrationForm {
+	export interface Props extends useRegistrationController.Props {
+		readonly title?: ReactNode;
+	}
 }

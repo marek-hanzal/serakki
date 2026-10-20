@@ -11,7 +11,6 @@ import {
 	MoveHorizontal,
 } from "lucide-react";
 import { match } from "ts-pattern";
-
 import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import type { RuleTypeSchema } from "~/production-line/schema/RuleTypeSchema";
@@ -21,16 +20,12 @@ import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { ConditionDistancePresentation } from "~/item-query/ui/QueryPresentation";
-import {
-	EditorNumberControl,
-	EditorSecondsControl,
-	EditorTextControl,
-} from "~/editor-control/ui/EditorValueControls";
-import {
-	useFormValidationFocus,
-	useFormValidationIssues,
-} from "~/item-authoring/ui/useFormValidationIssues";
+import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { EditorSecondsControl } from "~/editor-control/ui/EditorSecondsControl";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
 import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
@@ -42,7 +37,7 @@ import { formatConditionRangeFn } from "~/production-condition/fn/formatConditio
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
+import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
 
 const readConditionAddOptionsFn = (
 	translator: createTranslatorFn.Translator,

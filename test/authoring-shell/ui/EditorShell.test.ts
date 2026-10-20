@@ -3,8 +3,6 @@ import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
-// @vitest-environment jsdom
-
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -15,24 +13,26 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Effect, Exit } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import { EditorShell, useEditorShellExit } from "~/authoring-shell/ui/EditorShell";
+import { EditorShell } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellExit } from "~/authoring-shell/ui/useEditorShellExit";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { useEditorActiveWorkspace } from "~/authoring-shell/ui/useEditorActiveWorkspace";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+
+// @vitest-environment jsdom
+
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => ({
@@ -66,7 +66,7 @@ vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 	}),
 }));
 
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
+vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
 	EditorItemSearchThumbnail: () =>
 		createElement("span", {
 			"data-ui": "ItemThumbnailProbe",

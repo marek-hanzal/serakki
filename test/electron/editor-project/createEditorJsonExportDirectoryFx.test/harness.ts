@@ -1,7 +1,7 @@
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
 import { Effect, FileSystem, PlatformError } from "effect";
 
-import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
+import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { persistProjectFixtureFx } from "~test/project-authoring/filesystem/support/persistProjectFixtureFx";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";

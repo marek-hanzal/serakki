@@ -3,17 +3,11 @@ import { useLayoutEffect, useMemo, type RefObject } from "react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
-import {
-	EditorArtworkDetailSections,
-	type EditorArtworkDetailSection,
-} from "~/artwork-authoring/type/EditorArtworkDetailSections";
-import {
-	EditorImageDetailSections,
-	type EditorImageDetailSection,
-} from "~/image-authoring/type/EditorImageDetailSections";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { EditorArtworkDetailSections } from "~/artwork-authoring/type/EditorArtworkDetailSections";
+import { EditorImageDetailSections } from "~/image-authoring/type/EditorImageDetailSections";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
@@ -30,7 +24,9 @@ export namespace useEditorVisualDetailController {
 		readonly resource: ProjectResourceSchema.Type | undefined;
 		readonly canEdit: boolean;
 		readonly editActionRef: RefObject<HTMLAnchorElement | null>;
-		readonly sections: ReadonlyArray<EditorArtworkDetailSection | EditorImageDetailSection>;
+		readonly sections: ReadonlyArray<
+			EditorArtworkDetailSections.Section | EditorImageDetailSections.Section
+		>;
 	}
 }
 
@@ -66,8 +62,9 @@ export const useEditorVisualDetailController = ({
 	});
 	// Retain the Notes shell, while its controller blocks writes to a deleted scope.
 	const resource = canonicalResource ?? (notesActive ? retainedResource : undefined);
-	const sections: ReadonlyArray<EditorArtworkDetailSection | EditorImageDetailSection> =
-		type === "artwork" ? EditorArtworkDetailSections : EditorImageDetailSections;
+	const sections: ReadonlyArray<
+		EditorArtworkDetailSections.Section | EditorImageDetailSections.Section
+	> = type === "artwork" ? EditorArtworkDetailSections : EditorImageDetailSections;
 	const navigation = useEditorShellNavigation();
 	const admitted = canonicalResource !== undefined && navigation.enabled;
 	const owner = useMemo(
@@ -93,7 +90,7 @@ export const useEditorVisualDetailController = ({
 	}, [
 		owner,
 	]);
-	useSectionShortcuts<EditorArtworkDetailSection | EditorImageDetailSection>({
+	useSectionShortcuts<EditorArtworkDetailSections.Section | EditorImageDetailSections.Section>({
 		enabled: admitted,
 		options: sections,
 		onSelectFn: (section) => {

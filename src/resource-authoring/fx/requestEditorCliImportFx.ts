@@ -1,12 +1,8 @@
 import { EditorRuntimeMetadataSchema } from "~/application-runtime/schema/EditorRuntimeMetadataSchema";
 import { readFile } from "node:fs/promises";
 import { Effect } from "effect";
-
-import {
-	EditorCliImportResultSchema,
-	type EditorCliImportSchema,
-} from "~/resource-authoring/schema/EditorCliImportSchema";
-
+import { EditorCliImportResultSchema } from "~/resource-authoring/schema/EditorCliImportResultSchema";
+import { type EditorCliImportSchema } from "~/resource-authoring/schema/EditorCliImportSchema";
 const isMissingFileFn = (cause: unknown) =>
 	typeof cause === "object" && cause !== null && "code" in cause && cause.code === "ENOENT";
 

@@ -6,7 +6,7 @@ import {
 	cleanupMcpHarnesses,
 } from "~test/authoring-mcp/http/support/createMcpHarness";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
-import { projectCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectCreateFn } from "~/project-authoring/serverfn/projectCreateFn";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createApplicationApiTestHarnessFx } from "./createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import {

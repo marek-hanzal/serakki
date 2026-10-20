@@ -48,7 +48,7 @@ vi.mock("~/game-shell/ui/PlayableGameResources", async () => {
 		PlayableGameResources: Fragment,
 	};
 });
-vi.mock("~/game-presentation/ui/useGameEngine", () => {
+vi.mock("~/game-presentation/ui/usePackageGameEngine", () => {
 	const useGameEngine = () => state.game;
 	return {
 		useGameEngine,

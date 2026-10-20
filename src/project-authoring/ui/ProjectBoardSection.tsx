@@ -3,7 +3,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { TemplateSelector } from "~/template-authoring/ui/TemplateSelector";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { Status } from "~/ui/ui/Status";
 import { PanelsTopLeft } from "lucide-react";
 

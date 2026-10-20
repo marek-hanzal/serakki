@@ -1,5 +1,5 @@
 import * as cloning from "~/project-authoring/fn/cloneProjectFn";
-import * as serialization from "~/game-config/fn/serializeGameConfigFn";
+import * as encoding from "~/game-config/fn/encodeGameConfigJsonFn";
 import datascript from "datascript";
 import { Effect } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
@@ -56,7 +56,7 @@ it("refreshes graph results after writes and project switches, rejecting stale r
 		query: "item:water",
 	};
 	const clone = vi.spyOn(cloning, "cloneProjectFn");
-	const encode = vi.spyOn(serialization, "encodeGameConfigJsonFn");
+	const encode = vi.spyOn(encoding, "encodeGameConfigJsonFn");
 	const init = vi.spyOn(datascript, "init_db");
 	const warm = await Promise.all(
 		Array.from(

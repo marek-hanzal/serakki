@@ -7,7 +7,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { createTestAvifBytes } from "~test/game-directory-support/fn/createTestAvifBytes";
 import {

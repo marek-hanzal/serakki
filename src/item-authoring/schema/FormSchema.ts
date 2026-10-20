@@ -1,56 +1,10 @@
 import { z } from "zod";
-
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { bindSelfPaidUnitsInputsToOwnerFn } from "~/item-authoring/fn/bindSelfPaidUnitsInputsToOwnerFn";
 import { readItemSchemaIssuesFn } from "~/item-authoring/fn/readItemSchemaIssuesFn";
 
-/** Local presentation values owned only by one mounted item form. */
-export type FormValues = Omit<
-	ItemSchema.Type,
-	"artwork" | "description" | "keywords" | "merge" | "lines" | "maxQueueSize" | "lifetime"
-> & {
-	readonly artwork: {
-		readonly scale: number;
-		readonly effect?: ItemSchema.Type["artwork"]["effect"];
-		readonly default: [
-			string,
-			string,
-		];
-	};
-	readonly description: string;
-	readonly keywords: string;
-	readonly lines?: ProductionDraft.Line[];
-	readonly maxQueueSize?: number;
-	readonly merge?: ProductionDraft.Merge[];
-	readonly lifetime?: Omit<NonNullable<ItemSchema.Type["lifetime"]>, "rules"> & {
-		readonly rules: ProductionDraft.Rule<"enable" | "disable">[];
-	};
-};
-
-/** Removes empty optional artwork slots from the local form representation. */
-export const readCanonicalItemArtworkFn = (
-	artwork: FormValues["artwork"],
-): ItemSchema.Type["artwork"] => {
-	const overlay = artwork.default[1];
-	return {
-		scale: artwork.scale,
-		...(artwork.effect === undefined
-			? {}
-			: {
-					effect: artwork.effect,
-				}),
-		default:
-			overlay === ""
-				? [
-						artwork.default[0],
-					]
-				: [
-						artwork.default[0],
-						overlay,
-					],
-	};
-};
+import type { FormValues } from "~/item-authoring/type/FormValues";
+import { readCanonicalItemArtworkFn } from "~/item-authoring/fn/readCanonicalItemArtworkFn";
 
 /**
  * Validates the local item-form representation and emits one canonical item.

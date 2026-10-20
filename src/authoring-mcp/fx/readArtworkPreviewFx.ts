@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { ArtworkLimits } from "~/game-config-resource/constant/ArtworkLimits";
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 
 export namespace readArtworkPreviewFx {
 	export interface Props {

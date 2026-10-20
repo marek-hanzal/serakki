@@ -10,8 +10,8 @@ import {
 	type MouseEventHandler,
 	type RefObject,
 } from "react";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useCreateItemLinkController {

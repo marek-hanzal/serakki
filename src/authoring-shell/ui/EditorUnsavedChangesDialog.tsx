@@ -3,8 +3,9 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { Save, Trash2, X } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
+import { Button } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useEditorUnsavedChangesDialogController } from "./useEditorUnsavedChangesDialogController";
 

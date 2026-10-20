@@ -4,7 +4,7 @@ import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { Effect } from "effect";
 import { LinkButton } from "~/ui/ui/LinkButton";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Overlay } from "~/ui/ui/Overlay";
 import { useCheckoutController } from "./useCheckoutController";
 import { useCheckoutOfferController } from "./useCheckoutOfferController";

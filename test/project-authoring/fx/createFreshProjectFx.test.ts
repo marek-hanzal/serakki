@@ -7,16 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createFreshProjectFx } from "~/project-authoring/fx/createFreshProjectFx";
 import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
 
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+
 import { installTestAvifDecoder } from "~test/game-directory-support/fn/createTestAvifBytes";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
 const createRepository = (
-	createProjectFx: ProjectRepositoryService["createProjectFx"],
-): ProjectRepositoryService => ({
+	createProjectFx: ProjectRepository.Service["createProjectFx"],
+): ProjectRepository.Service => ({
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx,

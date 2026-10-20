@@ -13,11 +13,13 @@ const rpc = vi.hoisted(() => ({
 		}) => Promise<EntitlementSchema.Type[] | Response>
 	>(),
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.readFn,
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.svg",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({

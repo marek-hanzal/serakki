@@ -1,4 +1,4 @@
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 export function About() {
 	return (
 		<div

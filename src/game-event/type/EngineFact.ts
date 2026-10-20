@@ -5,23 +5,28 @@ import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { PlacementPlan } from "~/item-placement/type/PlacementPlan";
 
-/** Ordered outcome effects and their nested transition facts form one recursive contract. */
-export type AppliedOutcome = AppliedOutcome.Item | AppliedOutcome.Move | AppliedOutcome.Template;
-export namespace AppliedOutcome {
-	export interface Move {
-		readonly type: "move";
-		readonly facts: readonly EngineFact[];
-	}
-	export interface Item {
-		readonly type: "item";
-		readonly placement: PlacementPlan;
-		readonly facts?: readonly EngineFact[];
-	}
-	export interface Template {
-		readonly type: "template";
-		readonly space: number;
-		readonly templateUid: IdSchema.Type;
-		readonly removed: readonly RuntimeItemSchema.Type[];
+export namespace EngineFact {
+	/** Ordered outcome effects and their nested transition facts form one recursive contract. */
+	export type AppliedOutcome =
+		| EngineFact.AppliedOutcome.Item
+		| EngineFact.AppliedOutcome.Move
+		| EngineFact.AppliedOutcome.Template;
+	export namespace AppliedOutcome {
+		export interface Move {
+			readonly type: "move";
+			readonly facts: readonly EngineFact[];
+		}
+		export interface Item {
+			readonly type: "item";
+			readonly placement: PlacementPlan;
+			readonly facts?: readonly EngineFact[];
+		}
+		export interface Template {
+			readonly type: "template";
+			readonly space: number;
+			readonly templateUid: IdSchema.Type;
+			readonly removed: readonly RuntimeItemSchema.Type[];
+		}
 	}
 }
 
@@ -31,11 +36,11 @@ export type EngineFact =
 	| {
 			readonly type: "outcome:applied";
 			readonly originItemId: IdSchema.Type;
-			readonly effects: readonly AppliedOutcome[];
+			readonly effects: readonly EngineFact.AppliedOutcome[];
 	  }
 	| {
 			readonly type: "template:applied";
-			readonly effect: AppliedOutcome.Template;
+			readonly effect: EngineFact.AppliedOutcome.Template;
 	  }
 	| {
 			readonly type: "lifecycle:settled";

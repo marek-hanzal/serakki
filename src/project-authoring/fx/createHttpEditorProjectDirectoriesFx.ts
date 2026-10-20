@@ -1,4 +1,4 @@
-import { projectDismissFn } from "~/project-authoring/serverfn/ProjectServerFns";
+import { projectDismissFn } from "~/project-authoring/serverfn/projectDismissFn";
 import { Effect } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";

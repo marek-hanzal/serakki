@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorMcp as EditorMcpCapability } from "~/authoring-mcp/service/EditorMcp";
@@ -14,15 +14,15 @@ import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
-import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
-import { EditorMcpSections, type EditorMcpSectionId } from "./EditorMcpSections";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
+import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
+import { EditorMcpSections } from "./EditorMcpSections";
 import { EditorMcpServer } from "./EditorMcpServer";
 import { EditorMcpStatus } from "./EditorMcpStatus";
 import { useEditorMcpOverviewController } from "./useEditorMcpOverviewController";
 import { useEditorMcpControlsController } from "./useEditorMcpControlsController";
 
-const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId }) => {
+const EditorMcpContent = ({ section }: { readonly section: EditorMcpSections.Id }) => {
 	const studioEntry = useStudioEntry();
 
 	const translator = useTranslator();
@@ -126,7 +126,7 @@ const EditorMcpContent = ({ section }: { readonly section: EditorMcpSectionId })
 };
 
 /** Unsupported MCP never mounts its command or subscription surface. */
-export const EditorMcp = (props: { readonly section: EditorMcpSectionId }) =>
+export const EditorMcp = (props: { readonly section: EditorMcpSections.Id }) =>
 	Option.isNone(RendererRuntime.runSync(Effect.serviceOption(EditorMcpCapability))) ? null : (
 		<EditorMcpContent {...props} />
 	);

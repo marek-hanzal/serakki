@@ -2,9 +2,11 @@ import type { Container, Filter, Graphics, Sprite, Text, UniformGroup } from "pi
 
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 
-export interface VisualReadyListener {
-	readonly onCancelFn?: () => void;
-	readonly onReadyFn: () => void;
+export namespace ActorVisual {
+	export interface ReadyListener {
+		readonly onCancelFn?: () => void;
+		readonly onReadyFn: () => void;
+	}
 }
 
 /**
@@ -27,7 +29,7 @@ export interface ActorVisual {
 	}>;
 	readonly badge: Text;
 	readonly badgeBackground: Graphics;
-	readonly readyListeners: Set<VisualReadyListener>;
+	readonly readyListeners: Set<ActorVisual.ReadyListener>;
 	readonly releaseTexturesFn: () => void;
 	readonly reportCriticalFailureFn: (cause: unknown) => void;
 	item: TileActorItem;

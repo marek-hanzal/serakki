@@ -8,9 +8,9 @@ import { use, useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { renameProjectIdentityFx } from "~/project-authoring/fx/renameProjectIdentityFx";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";

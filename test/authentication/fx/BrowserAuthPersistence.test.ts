@@ -3,9 +3,11 @@ import { Deferred, Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authSessionFn", () => ({
 	authSessionFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) =>
 		(await fetchFn("/session")).json(),
+}));
+vi.mock("~/authentication/serverfn/authLogoutFn", () => ({
 	authLogoutFn: ({
 		fetch: fetchFn,
 		signal,

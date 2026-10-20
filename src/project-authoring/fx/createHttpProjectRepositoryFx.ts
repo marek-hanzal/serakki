@@ -1,33 +1,29 @@
-import { projectNotesUpdateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectItemsUpsertFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectResourcesReplaceFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectConfigFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectReadFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectNotesListFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectListFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectResourcesDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectResourcesMetadataFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectItemsDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectNotesDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectNotesCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectDeleteFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectCreateFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectIdleFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectPersistenceStatusFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectNotesUpdateFn } from "~/project-authoring/serverfn/projectNotesUpdateFn";
+import { projectItemsUpsertFn } from "~/project-authoring/serverfn/projectItemsUpsertFn";
+import { projectResourcesReplaceFn } from "~/project-authoring/serverfn/projectResourcesReplaceFn";
+import { projectConfigFn } from "~/project-authoring/serverfn/projectConfigFn";
+import { projectReadFn } from "~/project-authoring/serverfn/projectReadFn";
+import { projectNotesListFn } from "~/project-authoring/serverfn/projectNotesListFn";
+import { projectListFn } from "~/project-authoring/serverfn/projectListFn";
+import { projectResourcesDeleteFn } from "~/project-authoring/serverfn/projectResourcesDeleteFn";
+import { projectResourcesMetadataFn } from "~/project-authoring/serverfn/projectResourcesMetadataFn";
+import { projectItemsDeleteFn } from "~/project-authoring/serverfn/projectItemsDeleteFn";
+import { projectNotesDeleteFn } from "~/project-authoring/serverfn/projectNotesDeleteFn";
+import { projectNotesCreateFn } from "~/project-authoring/serverfn/projectNotesCreateFn";
+import { projectDeleteFn } from "~/project-authoring/serverfn/projectDeleteFn";
+import { projectCreateFn } from "~/project-authoring/serverfn/projectCreateFn";
+import { projectIdleFn } from "~/project-authoring/serverfn/projectIdleFn";
+import { projectPersistenceStatusFn } from "~/project-authoring/serverfn/projectPersistenceStatusFn";
 import { Effect } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import {
-	ProjectCommitPayloadSchema,
-	ProjectPayloadSchema,
-} from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
+import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
@@ -283,5 +279,5 @@ export const createHttpProjectRepositoryFx = Effect.gen(function* () {
 					},
 				),
 			),
-	} satisfies ProjectRepositoryService;
+	} satisfies ProjectRepository.Service;
 });

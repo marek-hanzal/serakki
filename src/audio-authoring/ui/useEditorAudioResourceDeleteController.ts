@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";

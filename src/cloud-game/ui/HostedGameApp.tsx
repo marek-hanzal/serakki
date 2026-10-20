@@ -1,17 +1,17 @@
-import { GameFailure } from "./GameFailure";
-import { useCloudGameNavigation } from "./useCloudGameNavigation";
-import type { GameDocumentNavigation } from "../type/GameDocumentNavigation";
+import { GameFailure } from "~/cloud-game/ui/GameFailure";
+import { useCloudGameNavigation } from "~/cloud-game/ui/useCloudGameNavigation";
+import { type GameDocumentNavigation } from "~/cloud-game/type/GameDocumentNavigation";
 import { CatchBoundary, Outlet, useParams, useSearch } from "@tanstack/react-router";
 import { match } from "ts-pattern";
-import { PackageGameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { PackageGameEngineProvider } from "~/game-presentation/ui/PackageGameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
 import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
-import { DangerButton, PrimaryButton } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Canvas } from "~/ui/ui/Canvas";
 import { LoadingScreen } from "~/ui/ui/LoadingScreen";
-import { HostedGameNavigationContext } from "./HostedGameContext";
-import { useHostedGameController } from "./useHostedGameController";
-
+import { HostedGameNavigationContext } from "~/cloud-game/ui/HostedGameNavigationContext";
+import { useHostedGameController } from "~/cloud-game/ui/useHostedGameController";
 /** The browser target composes installed Game presentation without importing desktop routes. */
 export const HostedGameApp = () => {
 	const { packageId } = useParams({

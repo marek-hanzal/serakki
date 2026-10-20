@@ -1,32 +1,26 @@
 import { TickFx } from "~/game-tick/service/TickFx";
 import { Clock, Effect, Exit } from "effect";
-
-import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { type DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import {
-	toDiagnosticValueFn,
-	toDiagnosticValueResultFn,
-} from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { type GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { GameIncidentStorage } from "~/installed-game/service/GameIncidentStorage";
 import { encodeSerakkiSaveFn } from "~/game-persistence/fn/encodeSerakkiSaveFn";
 import { fromRuntimeFn } from "~/game-persistence/fn/fromRuntimeFn";
-import type { GameConfig } from "~/game-config/type/GameConfig";
-import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GameDiagnosticHistoryLimit";
-import {
-	readGameDiagnosticHistoryEntryFn,
-	readGameDiagnosticRelatedItemsResultFn,
-	readGameDiagnosticTransitionSignatureFn,
-} from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
+import { type GameConfig } from "~/game-config/type/GameConfig";
+import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
+import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
+import { readGameDiagnosticRelatedItemsResultFn } from "~/game-incident/fn/readGameDiagnosticRelatedItemsResultFn";
+import { readGameDiagnosticTransitionSignatureFn } from "~/game-incident/fn/readGameDiagnosticTransitionSignatureFn";
 import { readGameDiagnosticRuntimeFn } from "~/game-incident/fn/readGameDiagnosticRuntimeFn";
 import { readGameDiagnosticRecordFn } from "~/game-incident/fn/readGameDiagnosticRecordFn";
-import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
-import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
-import type { GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
-import type { GameSession } from "~/game-session/type/GameSession";
+import { type GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
+import { type GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
+import { type GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
+import { type GameSession } from "~/game-session/type/GameSession";
 import { writeLastGameIncidentFx } from "~/installed-game/fx/writeLastGameIncidentFx";
-
 type GameDiagnosticsSession = Pick<
 	GameSession,
 	| "readFn"

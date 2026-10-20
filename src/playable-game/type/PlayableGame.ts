@@ -1,13 +1,7 @@
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-import type { GameSession } from "~/game-session/type/GameSession";
-import type { GameConfig } from "~/game-config/type/GameConfig";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-
-export interface PlayableResource {
-	readonly uid: string;
-	readonly type: ResourceTypeSchema.Type;
-}
-
+import { type MediaUrl } from "~/resource-delivery/type/MediaUrl";
+import { type GameSession } from "~/game-session/type/GameSession";
+import { type GameConfig } from "~/game-config/type/GameConfig";
+import { type PlayableResource } from "~/playable-game/type/PlayableResource";
 /** Package-independent live game consumed by shared gameplay presentation. */
 export interface PlayableGame extends GameSession {
 	/** Correlates renderer command diagnostics when this session installs them. */

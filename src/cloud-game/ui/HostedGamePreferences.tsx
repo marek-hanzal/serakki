@@ -1,10 +1,9 @@
-import { ModelProvider } from "~/application-settings/ui/ModelContext";
+import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { SettingsGame } from "~/application-settings/ui/SettingsGame";
 import { SettingsSound } from "~/application-settings/ui/SettingsSound";
 import { SettingsStatus } from "~/application-settings/ui/SettingsStatus";
 import { Button } from "~/ui/ui/Button";
-import { useHostedGameSettingsModel } from "./useHostedGameSettingsModel";
-
+import { useHostedGameSettingsModel } from "~/cloud-game/ui/useHostedGameSettingsModel";
 /** Browser navigation and frame surround the same settings model and preference bodies as desktop. */
 export const HostedGamePreferences = () => {
 	const model = useHostedGameSettingsModel();

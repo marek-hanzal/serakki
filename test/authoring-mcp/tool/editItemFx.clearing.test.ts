@@ -2,9 +2,9 @@ import { ProjectRepository } from "~/project-authoring/service/ProjectRepository
 import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
-import { EditItemInputSchema } from "~/authoring-mcp/tool/EditItemInputSchema";
-import { editItemFx } from "~/authoring-mcp/tool/editItemFx";
-import { parseToolInputJsonFx } from "~/authoring-mcp/tool/parseToolInputJsonFx";
+import { EditItemInputSchema } from "~/authoring-mcp/schema/EditItemInputSchema";
+import { editItemFx } from "~/authoring-mcp/fx/editItemFx";
+import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createTestOggOpusBytesFn } from "~test/game-config-resource/support/createTestOggOpusBytesFn";
 

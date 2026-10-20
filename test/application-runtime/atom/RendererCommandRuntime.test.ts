@@ -10,10 +10,7 @@ const state = {
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 
 Effect.runSync(
@@ -34,7 +31,7 @@ Effect.runSync(
 	),
 );
 
-const publishedAtom = Atom.make<ProjectRepositoryService | undefined>(undefined);
+const publishedAtom = Atom.make<ProjectRepository.Service | undefined>(undefined);
 const commandAtom = RendererCommandRuntime.fn(() =>
 	Effect.gen(function* () {
 		const repository = yield* ProjectRepository;
@@ -60,7 +57,7 @@ describe("Renderer command Context boundary", () => {
 		const second = AtomRegistry.make();
 		registries.push(first, second);
 		const unmounts = [];
-		let firstRepository: ProjectRepositoryService | undefined;
+		let firstRepository: ProjectRepository.Service | undefined;
 		for (const registry of registries) {
 			unmounts.push(registry.mount(commandAtom), registry.mount(publishedAtom));
 			registry.set(commandAtom, undefined);

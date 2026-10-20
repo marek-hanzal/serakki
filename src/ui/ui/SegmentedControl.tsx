@@ -1,7 +1,7 @@
 import { ChevronDown, Info } from "lucide-react";
 import { cloneElement, type ReactNode } from "react";
 
-import { segmentedControlClassName } from "~/ui/constant/SegmentedControlClassName";
+import { segmentedControlClassName } from "~/ui/constant/segmentedControlClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ActionMenu } from "~/ui/ui/ActionMenu";
 import type { ActionMenuOption } from "~/ui/type/ActionMenuOption";

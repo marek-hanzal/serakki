@@ -1,9 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 /** Links an authored board-template reference when its target still exists. */
 export const TemplateDetailReference = ({

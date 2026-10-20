@@ -1,13 +1,9 @@
 import { Context, Effect, Semaphore } from "effect";
 
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
-import type {
-	ProjectReplacementOperation,
-	ProjectWriteAdmissionService,
-} from "~/project-authoring/service/ProjectWriteAdmission";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
+import type { ProjectReplacementOperation } from "~/project-authoring/type/ProjectReplacementOperation";
+import type { ProjectWriteAdmissionService } from "~/project-authoring/type/ProjectWriteAdmissionService";
 
 const HeldWriteAdmissions = Context.Reference<ReadonlyMap<symbol, number>>(
 	"Serakki/ProjectWriteAdmission/Held",

@@ -1,4 +1,4 @@
-import type { EditorPageHelpContent } from "~/authoring-shell/ui/EditorPageHelp";
+import type { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 
@@ -23,4 +23,4 @@ export const EditorImageSectionHelp = {
 		title: <Tx label="Edit image" />,
 		content: <Mx label="Image editing help" />,
 	},
-} satisfies Record<string, EditorPageHelpContent>;
+} satisfies Record<string, EditorPageHelp.Content>;

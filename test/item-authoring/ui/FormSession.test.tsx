@@ -1,25 +1,39 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-
-// @vitest-environment jsdom
-
 import { detectPlatform } from "@tanstack/react-hotkeys";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { match } from "ts-pattern";
 import { afterAll, beforeAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Form } from "~/item-authoring/ui/Form";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
+import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
+import { TimerSection } from "~/item-authoring/ui/TimerSection";
+import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
+import { MergesSection } from "~/item-authoring/ui/MergesSection";
+import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+import type { SectionId } from "~/item-authoring/type/SectionId";
+import {
+	createLine,
+	createOutput,
+	createProducerItem,
+} from "~test/game-config-validation/support/gameValidationTestSource";
 
 type MockButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 	readonly cursorIntent?: string;
 };
 
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
@@ -50,6 +64,9 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 
 vi.mock("~/ui/ui/LinkButton", async (importOriginal) => ({
 	...(await importOriginal<typeof import("~/ui/ui/LinkButton")>()),
+}));
+vi.mock("~/ui/ui/LinkButtonLink", async (importOriginal) => ({
+	...(await importOriginal<typeof import("~/ui/ui/LinkButtonLink")>()),
 	LinkButtonLink: ({
 		children,
 		search,
@@ -76,6 +93,8 @@ vi.mock("~/ui/ui/Button", () => ({
 			},
 			children,
 		),
+}));
+vi.mock("~/ui/ui/PrimaryButton", () => ({
 	PrimaryButton: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
 		createElement(
 			"button",
@@ -124,6 +143,8 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	useEditorUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
 		state.unsavedSession = session;
 	},
+}));
+vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
 	useEditorUnsavedChangesOwner: () => ({
 		requestLeaveFn: async () => {
 			const allowed = await state.requestLeave();
@@ -152,6 +173,8 @@ const sectionRouter = {
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(state.project),
 }));
 
@@ -163,7 +186,7 @@ vi.mock("~/tile-rendering/ui/ArtworkPreview", () => ({
 	ArtworkPreview: () => null,
 }));
 
-vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
+vi.mock("~/authoring-form/ui/ResourceReferenceControl", () => ({
 	ResourceReferenceControl: ({
 		label,
 		value,
@@ -179,6 +202,8 @@ vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
 			onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
 				onChangeFn(event.target.value),
 		}),
+}));
+vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
 	ResourceAutocompleteField: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
 }));
@@ -186,6 +211,8 @@ vi.mock("~/authoring-form/ui/ResourceAutocompleteField", () => ({
 vi.mock("~/authoring-form/ui/EditorItemAutocompleteField", () => ({
 	EditorItemAutocompleteField: ({ label }: { readonly label: string }) =>
 		createElement("span", null, label),
+}));
+vi.mock("~/authoring-form/ui/EditorItemReferenceControl", () => ({
 	EditorItemReferenceControl: ({
 		error,
 		label,
@@ -203,22 +230,6 @@ vi.mock("~/authoring-form/ui/EditorItemAutocompleteField", () => ({
 			error === undefined ? null : createElement("span", null, error),
 		),
 }));
-import { Form } from "~/item-authoring/ui/Form";
-import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
-import { ArtworkSection } from "~/item-authoring/ui/ArtworkSection";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
-import { IdentitySection } from "~/item-authoring/ui/IdentitySection";
-import { TimerSection } from "~/item-authoring/ui/TimerSection";
-import { UnitsSection } from "~/item-authoring/ui/UnitsSection";
-
-import { MergesSection } from "~/item-authoring/ui/MergesSection";
-import { ProductionSection } from "~/item-authoring/ui/ProductionSection";
-import type { OptionalCapability, SectionId } from "~/item-authoring/type/Section";
-import {
-	createLine,
-	createOutput,
-	createProducerItem,
-} from "~test/game-config-validation/support/gameValidationTestSource";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

@@ -5,7 +5,7 @@ import { readLineAuthoringFn } from "./support/readLineAuthoringFn";
 import { Effect, Result } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { mutateItemLineFx } from "~/authoring-mcp/tool/mutateItemLineFx";
+import { mutateItemLineFx } from "~/authoring-mcp/fx/mutateItemLineFx";
 import { createJobTestConfig, jobTestResources } from "~test/production-job/support/jobTestConfig";
 import {
 	cleanupMcpHarnesses,

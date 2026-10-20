@@ -5,7 +5,7 @@ import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
+import type { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 
 const resultSchema = z
 	.object({
@@ -22,7 +22,7 @@ export const createTestEditorResourceFilesFx = Effect.fn("createTestEditorResour
 			readonly file: TestRendererApi.Api["file"];
 		},
 	) =>
-		Effect.succeed<EditorResourceFilesService>({
+		Effect.succeed<EditorResourceFiles.Service>({
 			types: [
 				"artwork",
 				"image",

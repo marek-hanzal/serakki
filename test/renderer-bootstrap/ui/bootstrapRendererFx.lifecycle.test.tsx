@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Deferred, Effect, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
@@ -9,7 +10,11 @@ const probes = vi.hoisted(() => ({
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
@@ -67,8 +72,8 @@ it.each([
 	"discard-defect",
 ] as const)("retires the replaced document after held Game retirement %s", async (mode) => {
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
-	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/ui/bootstrapRendererFx");
-	const { createSerakkiRouterFx } = await import("~/createSerakkiRouterFx");
+	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/fx/bootstrapRendererFx");
+	const { createSerakkiRouterFx } = await import("~/application-shell/fx/createSerakkiRouterFx");
 	const { GameEngineResourceFx } = await import("~/installed-game/service/GameEngineResourceFx");
 	const { createGameEngineResourceServiceFx } = await import(
 		"~/installed-game/fx/createGameEngineResourceServiceFx"
@@ -146,6 +151,7 @@ it.each([
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 		}),
 	);
@@ -197,8 +203,8 @@ it.each([
 	"failed-admission",
 ] as const)("retires readiness and native drag before host release after %s", async (mode) => {
 	const { RendererRuntime } = await import("~/application-runtime/service/RendererRuntime");
-	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/ui/bootstrapRendererFx");
-	const { createSerakkiRouterFx } = await import("~/createSerakkiRouterFx");
+	const { bootstrapRendererFx } = await import("~/renderer-bootstrap/fx/bootstrapRendererFx");
+	const { createSerakkiRouterFx } = await import("~/application-shell/fx/createSerakkiRouterFx");
 	const { EditorServiceStatusAtom } = await import(
 		"~/project-authoring/atom/EditorServiceStatusAtom"
 	);
@@ -246,6 +252,7 @@ it.each([
 	const before = RendererAtomRegistry.get(EditorServiceStatusAtom);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 		}),
 	);

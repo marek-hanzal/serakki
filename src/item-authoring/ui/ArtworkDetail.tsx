@@ -1,5 +1,5 @@
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { DetailFact } from "~/item-authoring/ui/DetailDefinition";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { EditorArtworkDetailLink } from "~/artwork-authoring/ui/EditorArtworkDetailLink";

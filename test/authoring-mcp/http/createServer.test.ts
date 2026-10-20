@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { match } from "ts-pattern";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {

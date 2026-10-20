@@ -1,16 +1,15 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useTemplatesController } from "~/template-authoring/ui/useTemplatesController";
 import { Plus, PanelsTopLeft, PanelTopDashed, SearchX, ArrowRight, Copy } from "lucide-react";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import {
-	EditorSectionBar,
-	EditorSectionShortcutNavigation,
-} from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { Mx } from "~/translation/ui/Mx";
-import { ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { SearchInput } from "~/ui/ui/SearchInput";
 import { Status } from "~/ui/ui/Status";

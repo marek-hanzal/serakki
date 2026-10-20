@@ -5,7 +5,7 @@ import { ArrowRight, Check, Sparkle, Sparkles } from "lucide-react";
 import { companion, kit, lantern, portal } from "virtual:registration-artwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { Canvas } from "~/ui/ui/Canvas";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import "~/site-artwork/style/artwork-image.css";
 
 /** Completion belongs to route admission; this hidden Hub page only welcomes the settled account. */

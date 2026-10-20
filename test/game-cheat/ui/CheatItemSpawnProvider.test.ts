@@ -10,10 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { Game } from "~/installed-game/type/Game";
 import type { GameSession } from "~/game-session/type/GameSession";
-import {
-	CheatItemSpawnContext,
-	type CheatItemSpawnControl,
-} from "~/game-cheat/context/CheatItemSpawnContext";
+import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 import { CheatItemSpawnProvider } from "~/game-cheat/ui/CheatItemSpawnProvider";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
@@ -93,7 +90,11 @@ const makePendingCommand = () => {
 	};
 };
 
-const Probe = ({ observe }: { readonly observe: (control: CheatItemSpawnControl) => void }) => {
+const Probe = ({
+	observe,
+}: {
+	readonly observe: (control: CheatItemSpawnContext.Control) => void;
+}) => {
 	const control = use(CheatItemSpawnContext);
 	if (control === null) throw new Error("CheatItemSpawnProvider is not mounted.");
 	observe(control);
@@ -107,7 +108,7 @@ const renderProvider = ({
 	root,
 }: {
 	readonly game: Game;
-	readonly observe: (control: CheatItemSpawnControl) => void;
+	readonly observe: (control: CheatItemSpawnContext.Control) => void;
 	readonly registry: AtomRegistry.AtomRegistry;
 	readonly root: ReturnType<typeof createRoot>;
 }) =>
@@ -144,7 +145,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		let control: CheatItemSpawnControl | undefined;
+		let control: CheatItemSpawnContext.Control | undefined;
 
 		await act(async () => {
 			renderProvider({
@@ -178,7 +179,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		let control: CheatItemSpawnControl | undefined;
+		let control: CheatItemSpawnContext.Control | undefined;
 
 		await act(async () => {
 			renderProvider({
@@ -219,8 +220,8 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		let control: CheatItemSpawnControl | undefined;
-		const observe = (next: CheatItemSpawnControl) => {
+		let control: CheatItemSpawnContext.Control | undefined;
+		const observe = (next: CheatItemSpawnContext.Control) => {
 			control = next;
 		};
 
@@ -294,7 +295,7 @@ describe("CheatItemSpawnProvider lifecycle", () => {
 		document.body.append(container);
 		const root = createRoot(container);
 		roots.push(root);
-		let control: CheatItemSpawnControl | undefined;
+		let control: CheatItemSpawnContext.Control | undefined;
 
 		await act(async () => {
 			renderProvider({
@@ -346,8 +347,8 @@ it("keeps an accepted spawn and its settlement across a same-session metadata wr
 	document.body.append(container);
 	const root = createRoot(container);
 	roots.push(root);
-	let control: CheatItemSpawnControl | undefined;
-	const observe = (next: CheatItemSpawnControl) => {
+	let control: CheatItemSpawnContext.Control | undefined;
+	const observe = (next: CheatItemSpawnContext.Control) => {
 		control = next;
 	};
 	await act(async () =>

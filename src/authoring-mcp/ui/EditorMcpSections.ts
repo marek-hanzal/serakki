@@ -10,4 +10,6 @@ export const EditorMcpSections = [
 	readonly shortcut: string;
 }>;
 
-export type EditorMcpSectionId = (typeof EditorMcpSections)[number]["id"];
+export namespace EditorMcpSections {
+	export type Id = (typeof EditorMcpSections)[number]["id"];
+}

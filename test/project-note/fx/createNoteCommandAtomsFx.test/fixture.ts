@@ -4,7 +4,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, expect, vi } from "vitest";
 import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAtomsFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
@@ -28,8 +28,8 @@ export const createFixtureFn = async (hostOverride?: EditorProjectHost.Service) 
 	let notes: ReadonlyArray<NoteSchema.Type> = [
 		note,
 	];
-	const listFn = vi.fn<ProjectRepositoryService["listNotesFx"]>(() => Effect.succeed(notes));
-	const createFn = vi.fn<ProjectRepositoryService["createNoteFx"]>(() =>
+	const listFn = vi.fn<ProjectRepository.Service["listNotesFx"]>(() => Effect.succeed(notes));
+	const createFn = vi.fn<ProjectRepository.Service["createNoteFx"]>(() =>
 		Effect.sync(() => {
 			const created = {
 				...note,

@@ -4,10 +4,11 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { applyBoardTemplateRuntimeFx } from "~/board-template/fx/applyBoardTemplateRuntimeFx";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";
-import { InventorySpaceMin, InventorySpaceMax } from "~/space/schema/InventorySpaceSchema";
+import { InventorySpaceMin } from "~/space/constant/InventorySpaceMin";
+import { InventorySpaceMax } from "~/space/constant/InventorySpaceMax";
 import { InventorySpaceUnavailableError } from "~/space/error/InventorySpaceUnavailableError";
 import { readPhysicalRootOriginFn } from "~/item-location/fn/readPhysicalRootOriginFn";
-import type { AppliedOutcome } from "~/game-event/type/EngineFact";
+import type { EngineFact } from "~/game-event/type/EngineFact";
 
 export namespace resolveInventoryFx {
 	export interface Props {
@@ -18,7 +19,7 @@ export namespace resolveInventoryFx {
 	export interface Result {
 		readonly space: number;
 		readonly runtime: RuntimeSchema.Type;
-		readonly initialization?: AppliedOutcome.Template;
+		readonly initialization?: EngineFact.AppliedOutcome.Template;
 	}
 }
 

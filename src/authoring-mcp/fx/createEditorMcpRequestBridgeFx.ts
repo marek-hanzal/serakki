@@ -1,7 +1,8 @@
 import { Effect } from "effect";
 import { randomUUID } from "node:crypto";
 
-import type { BackendClient, BackendClients } from "~/application-backend/service/BackendClients";
+import type { BackendClient } from "~/application-backend/type/BackendClient";
+import type { BackendClients } from "~/application-backend/service/BackendClients";
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { BoardCommandRequestFailureSchema } from "~/editor-board/schema/BoardCommandRequestFailureSchema";
@@ -10,18 +11,20 @@ import { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSch
 import type { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
 import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
 
-export interface EditorMcpRequestBridge {
-	readonly setOwnerFn: (sender: BackendClient, projectId: string) => void;
-	readonly clearOwnerFn: (sender: BackendClient, projectId: string) => void;
-	readonly runFx: (
-		projectId: string,
-		commands: BoardCommandSchema.Type["commands"],
-	) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
-	readonly refreshProjectFx: (
-		projectId: string,
-	) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
-	readonly respondFn: (client: BackendClient, candidate: unknown) => void;
-	readonly closeFn: () => void;
+export namespace createEditorMcpRequestBridgeFx {
+	export interface Output {
+		readonly setOwnerFn: (sender: BackendClient, projectId: string) => void;
+		readonly clearOwnerFn: (sender: BackendClient, projectId: string) => void;
+		readonly runFx: (
+			projectId: string,
+			commands: BoardCommandSchema.Type["commands"],
+		) => Effect.Effect<BoardCommandBatchResultSchema.Type, unknown, never>;
+		readonly refreshProjectFx: (
+			projectId: string,
+		) => Effect.Effect<ProjectRefreshResultSchema.Type, unknown, never>;
+		readonly respondFn: (client: BackendClient, candidate: unknown) => void;
+		readonly closeFn: () => void;
+	}
 }
 
 /** Correlates MCP requests with the exact connected client that owns the open project. */
@@ -36,7 +39,7 @@ export const createEditorMcpRequestBridgeFx = Effect.fn("createEditorMcpRequestB
 		) => Effect.Effect<void, unknown>;
 	}) {
 		const runPromiseFn = Effect.runPromiseWith(yield* Effect.context<never>());
-		return yield* Effect.sync((): EditorMcpRequestBridge => {
+		return yield* Effect.sync((): createEditorMcpRequestBridgeFx.Output => {
 			const recordFn = (
 				event: string,
 				requestId: string,

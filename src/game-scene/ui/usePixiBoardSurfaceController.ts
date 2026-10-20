@@ -12,10 +12,10 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { createMainRuntimeFx } from "~/game-scene/fx/createMainRuntimeFx";
 import { PointerDragThreshold } from "~/ui/constant/PointerDragThreshold";
-import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
+import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 import { writeDiagnosticRecordFx } from "~/application-diagnostics/fx/writeDiagnosticRecordFx";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 
 export namespace usePixiBoardSurfaceController {
 	export interface Props {

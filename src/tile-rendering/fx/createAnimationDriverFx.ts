@@ -7,11 +7,7 @@ import {
 	springValue,
 } from "motion";
 
-import type {
-	AnimationControl,
-	AnimationDriver,
-	AnimationSpring,
-} from "~/tile-rendering/service/AnimationDriver";
+import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 export namespace createAnimationDriverFx {
@@ -40,10 +36,10 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 				let closed = false;
 
 				const invalidateFn = () => runSyncFn(frames.invalidateFx);
-				const inactiveControl: AnimationControl = {
+				const inactiveControl: AnimationDriver.Control = {
 					stopFx: Effect.void,
 				};
-				const inactiveSpring: AnimationSpring = {
+				const inactiveSpring: AnimationDriver.Spring = {
 					closeFx: Effect.void,
 					setTargetFx: () => Effect.void,
 				};
@@ -62,7 +58,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 				return {
 					createSpringFx: Effect.fn("AnimationDriver.createSpringFx")(
 						({ initialValue, onUpdateFn, options }) =>
-							Effect.sync((): AnimationSpring => {
+							Effect.sync((): AnimationDriver.Spring => {
 								if (closed) return inactiveSpring;
 								const target = motionValue(initialValue);
 								let value: MotionValue<number>;
@@ -139,7 +135,7 @@ export const createAnimationDriverFx = Effect.fn("createAnimationDriverFx")(
 							repeat,
 							to,
 						}) =>
-							Effect.sync((): AnimationControl => {
+							Effect.sync((): AnimationDriver.Control => {
 								if (closed) return inactiveControl;
 								let controls: AnimationPlaybackControls | null = null;
 								let completionFrameId: number | null = null;

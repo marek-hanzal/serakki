@@ -1,11 +1,9 @@
 import { match } from "ts-pattern";
 import { Effect } from "effect";
 
-import type {
-	EditorUnsavedChangesService,
-	EditorUnsavedChangesSession,
-	EditorUnsavedChangesSnapshot,
-} from "~/authoring-session/service/EditorUnsavedChanges";
+import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
+import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
+import type { EditorUnsavedChangesSnapshot } from "~/authoring-session/type/EditorUnsavedChangesSnapshot";
 import type { BlockerLocation } from "~/tss/type/BlockerLocation";
 
 const idleSnapshot: EditorUnsavedChangesSnapshot = {

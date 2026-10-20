@@ -1,17 +1,20 @@
+import type { ReactNode } from "react";
+
+export namespace EditorPageHelp {
+	export interface Content {
+		readonly content: ReactNode;
+		readonly title: ReactNode;
+	}
+}
+
 import { CircleHelp, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useEditorPageHelpController } from "~/authoring-shell/ui/useEditorPageHelpController";
-
-export interface EditorPageHelpContent {
-	readonly content: ReactNode;
-	readonly title: ReactNode;
-}
 
 const EditorPageHelpTransition = {
 	duration: 0.18,
@@ -28,7 +31,7 @@ const EditorPageHelpDialog = ({
 	title,
 	onCloseFn,
 	restoreFocusFn,
-}: EditorPageHelpContent & {
+}: EditorPageHelp.Content & {
 	readonly onCloseFn: () => void;
 	readonly restoreFocusFn: () => void;
 }) => {
@@ -95,7 +98,7 @@ const EditorPageHelpDialog = ({
 };
 
 /** Presents optional page-owned guidance from the shared editor header. */
-export const EditorPageHelp = ({ content, title }: EditorPageHelpContent) => {
+export const EditorPageHelp = ({ content, title }: EditorPageHelp.Content) => {
 	const controller = useEditorPageHelpController();
 	const translator = useTranslator();
 	return (

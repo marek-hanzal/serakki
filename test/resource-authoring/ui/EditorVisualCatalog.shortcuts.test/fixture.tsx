@@ -19,9 +19,9 @@ import { afterAll, beforeAll, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
 import { EditorMusicManager } from "~/music-authoring/ui/EditorMusicManager";
 import { EditorSfxManager } from "~/sfx-authoring/ui/EditorSfxManager";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
@@ -52,6 +52,8 @@ const useFixtureProject = () => {
 };
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useFixtureProject(),
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(useFixtureProject()),
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({

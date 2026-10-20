@@ -2,7 +2,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { activateWebsiteDocumentFx } from "~/website-runtime/fx/activateWebsiteDocumentFx";
-import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
 import { lazy } from "react";
 const NativeBoard = lazy(
 	createClientOnlyFn(() =>

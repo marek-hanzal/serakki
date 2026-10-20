@@ -4,10 +4,8 @@ import { ArtworkCardLink } from "~/ui/ui/ArtworkCardLink";
 import { MyDiscordCard } from "./MyDiscordCard";
 import { MyGameLayout } from "./MyGameLayout";
 import { MyMiniGameCard } from "./MyMiniGameCard";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
+import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 /** The handwritten Mini entry selects its exact Game; downloads retain fresh server admission. */

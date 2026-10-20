@@ -11,11 +11,11 @@ import * as Atom from "effect/reactivity/Atom";
 
 import type { Game } from "~/installed-game/type/Game";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import type { GameMenuAction, GameMenuPhase } from "~/game-menu/type/GameMenuControl";
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { gameMenuCommandAtom } from "~/game-menu/atom/gameMenuCommandAtom";
 import { readGameMenuNoticeDeadlineFx } from "~/game-menu/fx/readGameMenuNoticeDeadlineFx";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 
@@ -90,7 +90,7 @@ export const useGameMenuActions = ({
 	navigation,
 }: {
 	readonly game: Game;
-	readonly phase: GameMenuPhase;
+	readonly phase: GameMenuControl.Phase;
 	readonly navigation: GameMenuNavigation;
 }): useGameMenuActions.Output => {
 	const menu = useGameMenuControl();
@@ -181,7 +181,7 @@ export const useGameMenuActions = ({
 		owner,
 	]);
 
-	const claimActionFn = (action: GameMenuAction) => {
+	const claimActionFn = (action: GameMenuControl.Action) => {
 		const lease = leaseRef.current;
 		if (lease?.owner !== owner || !menu.beginActionFn(action)) return;
 		const completeFn = () => {
@@ -221,7 +221,7 @@ export const useGameMenuActions = ({
 	};
 
 	const requestNavigationFn = (
-		action: Exclude<GameMenuAction, "save" | "save-and-exit">,
+		action: Exclude<GameMenuControl.Action, "save" | "save-and-exit">,
 		requestFn: (lease: MenuLease) => Promise<unknown>,
 	) => {
 		const claim = claimActionFn(action);

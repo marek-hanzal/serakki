@@ -1,5 +1,5 @@
 import { readBoardItemLineFx } from "~/production-line/fx/readBoardItemLineFx";
-import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/createLineAdmissionSnapshotFx";
 import type { lineRuleFx } from "~/production-line/fx/lineRuleFx";
 import { Effect } from "effect";
 

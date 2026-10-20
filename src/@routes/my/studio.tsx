@@ -1,11 +1,9 @@
 import { createFileRoute, Outlet, useRouter } from "@tanstack/react-router";
 import { useMemo } from "react";
-import {
-	EditorHostNavigationProvider,
-	type EditorHostNavigation,
-} from "~/authoring-shell/ui/EditorHostNavigation";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
-import { requireStudioFn } from "~/entitlement/serverfn/EntitlementServerFns";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
+import { requireStudioFn } from "~/entitlement/serverfn/requireStudioFn";
 function useCloudEditorNavigation(): EditorHostNavigation {
 	const router = useRouter();
 	return useMemo(

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { Effect, SubscriptionRef } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { beforeEach, expect, it, vi } from "vitest";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -15,12 +15,13 @@ import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProj
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
-import { bootstrapRendererFx } from "~/renderer-bootstrap/ui/bootstrapRendererFx";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { bootstrapRendererFx } from "~/renderer-bootstrap/fx/bootstrapRendererFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 const probes = vi.hoisted(() => ({
 	graphicsFx: vi.fn(),
@@ -30,7 +31,11 @@ const probes = vi.hoisted(() => ({
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
@@ -104,6 +109,7 @@ const runBootstrapFn = (
 		bootstrapRendererFx(
 			Effect.runSync(
 				createSerakkiRouterFx({
+					pendingComponent: LoadingScreen,
 					rendererRuntime: RendererRuntime,
 				}),
 			),

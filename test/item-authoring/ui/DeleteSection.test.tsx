@@ -1,12 +1,11 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
-
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -20,9 +19,8 @@ import {
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, afterEach, describe, expect, it, vi } from "vitest";
-
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -31,7 +29,6 @@ import { Detail } from "~/item-authoring/ui/Detail";
 import { DeleteSection } from "~/item-authoring/ui/DeleteSection";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
-
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 
@@ -40,8 +37,10 @@ const projectAtom = EditorProjectAtom(projectId);
 const itemPath = "/desktop/studio/project-one/editor/items/water/detail/delete";
 const listPath = "/desktop/studio/project-one/editor/items/list";
 
-vi.mock("~/authoring-session/ui/useEditorProject", () => ({
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(useAtomValue(projectAtom)),
+}));
+vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => {
 		const project = useAtomValue(projectAtom);
 		if (project === undefined) throw new Error("Missing test project.");

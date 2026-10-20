@@ -7,8 +7,8 @@ import type { ResourceSchema } from "~/game-config-resource/schema/ResourceSchem
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
-import { createProjectPathsFx } from "~/project-authoring/filesystem/createProjectPathsFx";
-import { persistFilesystemProjectSnapshotFx } from "~/project-authoring/filesystem/fx/persistFilesystemProjectSnapshotFx";
+import { createProjectPathsFx } from "~/project-authoring/fx/createProjectPathsFx";
+import { persistFilesystemProjectSnapshotFx } from "~/project-authoring/fx/persistFilesystemProjectSnapshotFx";
 
 export namespace persistProjectFixtureFx {
 	export interface Files {

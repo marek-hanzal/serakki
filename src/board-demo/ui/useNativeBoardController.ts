@@ -2,8 +2,8 @@ import { Cause, Effect, Exit } from "effect";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createDemoBoardFx } from "~/board-demo/fx/createDemoBoardFx";
-import type { DemoGame } from "~/demo-game/fx/createDemoGameFx";
-import type { WebsiteBoardSlot } from "~/site-playground/fn/readWebsiteTemplateFn";
+import type { DemoGame } from "~/demo-game/type/DemoGame";
+import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
 
 export namespace useNativeBoardController {
 	export interface Props {

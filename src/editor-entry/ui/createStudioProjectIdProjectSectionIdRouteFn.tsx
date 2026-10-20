@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { ProjectSectionIds } from "~/project-authoring/type/ProjectSections";
+import { ProjectSectionIds } from "~/project-authoring/constant/ProjectSectionIds";
 
 /** Native file routes share their tool behavior while owning distinct route instances. */
 export const createStudioProjectIdProjectSectionIdRouteFn = (

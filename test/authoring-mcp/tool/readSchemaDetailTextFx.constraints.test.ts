@@ -2,15 +2,14 @@ import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
 import { expect, it } from "vitest";
 import { z } from "zod";
-import { CompleteItemLineSchema } from "~/authoring-mcp/tool/CompleteItemLineSchema";
-import { CreateItemInputSchema } from "~/authoring-mcp/tool/CreateItemInputSchema";
-import {
-	McpCompleteItemLineSchema,
-	McpLineAuthoringSchema,
-} from "~/authoring-mcp/tool/McpLineSchema";
-import { readSchemaDetailTextFx } from "~/authoring-mcp/tool/readSchemaDetailTextFx";
+import { CompleteItemLineSchema } from "~/authoring-mcp/schema/CompleteItemLineSchema";
+import { CreateItemInputSchema } from "~/authoring-mcp/schema/CreateItemInputSchema";
+import { McpCompleteItemLineSchema } from "~/authoring-mcp/schema/McpCompleteItemLineSchema";
+import { McpLineAuthoringSchema } from "~/authoring-mcp/schema/McpLineAuthoringSchema";
+import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import { LineAuthoringSchema, LineSchema } from "~/production-line/schema/LineSchema";
+import { LineAuthoringSchema } from "~/production-line/schema/LineAuthoringSchema";
+import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const readValidatorFn = (id: string) => {
 	const schemas = z.toJSONSchema(z.globalRegistry, {

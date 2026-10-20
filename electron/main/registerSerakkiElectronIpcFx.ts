@@ -13,8 +13,8 @@ import {
 import { Effect } from "effect";
 import { SerakkiElectronApi } from "../contract/SerakkiElectronApi";
 import { ElectronMainRuntime } from "./ElectronMainRuntime";
-import type { FilesystemGameSaveFiles } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
-import type { SerakkiUserDataPaths } from "~/application-data/fn/createSerakkiUserDataPathsFn";
+import type { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
+import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
 import type { TrustedRenderer } from "./security/TrustedRenderer";
 import type { NativeClientAdmission } from "./security/NativeClientAdmission";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";

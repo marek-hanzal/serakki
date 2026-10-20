@@ -2,8 +2,8 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { type ParsedLocation, useRouter, useRouterState } from "@tanstack/react-router";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { useEditorReturnNavigation } from "~/authoring-shell/ui/useEditorReturnNavigation";
 
 export namespace useEditorFormNavigation {

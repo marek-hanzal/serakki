@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-// @vitest-environment jsdom
 
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
@@ -35,11 +35,29 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 		);
 	return {
 		useEditorProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					resources: [],
+					config: prepareGameConfigFn({
+						...editorTestConfig,
+						items: state.items,
+					}),
+				}) as const,
+			[
+				state.items,
+			],
+		);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
 	};
 });
 
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
+vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
 	EditorItemSearchThumbnail: () => null,
 }));
 

@@ -22,7 +22,7 @@ import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedT
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
-import type { GameAudioControl } from "~/game-audio/context/GameAudioContext";
+import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";

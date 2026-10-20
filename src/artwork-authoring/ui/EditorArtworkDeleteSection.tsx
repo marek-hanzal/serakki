@@ -6,7 +6,8 @@ import { Mx } from "~/translation/ui/Mx";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
 import type { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
-import { Button, DangerButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useEditorArtworkDeleteController } from "~/artwork-authoring/ui/useEditorArtworkDeleteController";
 import { EditorResourceUsageRow } from "~/resource-authoring/ui/EditorResourceUsageRow";

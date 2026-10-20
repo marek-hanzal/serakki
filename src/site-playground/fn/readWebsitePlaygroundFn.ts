@@ -3,15 +3,11 @@ import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import type { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
 import type { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
-import {
-	readWebsiteDiscoveryFn,
-	websiteDiscoverySlots,
-} from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { readWebsiteDiscoveryFn } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { readWebsiteLineBindingFn } from "~/site-playground/fn/readWebsiteLineBindingFn";
-import {
-	readWebsiteTemplateFn,
-	websiteBoardSlots,
-} from "~/site-playground/fn/readWebsiteTemplateFn";
+import { readWebsiteTemplateFn } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
 
 const readItemPreviewFn = (item: ItemSchema.Type) => ({
 	description: item.description,

@@ -1,13 +1,10 @@
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
-
-import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
+import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-
 describe("readGameDiagnosticHistoryEntryFn", () => {
 	it("marks bounded event detail and replaces raw item IDs with resolved identities", () => {
 		const config = createJobTestConfig();

@@ -1,9 +1,8 @@
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { useId } from "react";
-import { useLoginController } from "./useLoginController";
+import { useLoginController } from "~/authentication/ui/useLoginController";
 import { Link, useHydrated } from "@tanstack/react-router";
-
 export function LoginForm(props: useLoginController.Props) {
 	const id = useId();
 	const hydrated = useHydrated();

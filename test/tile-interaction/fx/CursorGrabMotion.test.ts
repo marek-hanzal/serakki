@@ -1,8 +1,8 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnimationDriver, type AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
-import { ActorAnimator, type PresentationWrite } from "~/tile-rendering/service/ActorAnimator";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { createCursorGrabMotionFx } from "~/tile-interaction/fx/createCursorGrabMotionFx";
 import { createDragActor, item } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
@@ -31,14 +31,14 @@ const createFixture = (failSpringAt: number | null = null) => {
 				return {
 					closeFx: Effect.sync(close),
 					setTargetFx: (value) => Effect.sync(() => setTarget(value)),
-				} satisfies AnimationSpring;
+				} satisfies AnimationDriver.Spring;
 			}),
 		startTweenFx: () =>
 			Effect.succeed({
 				stopFx: Effect.void,
 			}),
 	} satisfies AnimationDriver;
-	const presentationWrites: PresentationWrite[] = [];
+	const presentationWrites: ActorAnimator.Write[] = [];
 	const animator = {
 		animateFx: () => Effect.void,
 		cancelActorFx: () => Effect.void,

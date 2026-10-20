@@ -6,7 +6,7 @@ import type { GameLayerFx } from "~test/support/GameLayerFx";
 import { setLineSelectionFx } from "~/production-line/fx/setLineSelectionFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";

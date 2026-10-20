@@ -1,8 +1,8 @@
+// @vitest-environment jsdom
 import { resolvePath } from "@tanstack/react-router";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-// @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -25,6 +25,13 @@ vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	);
 	return {
 		useEditorProject: () => editorNotesTestProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", async () => {
+	const { editorNotesTestProject } = await import(
+		"~test/project-note/support/EditorNotesFixture"
+	);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(editorNotesTestProject),
 	};
 });
@@ -36,7 +43,7 @@ vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 		NoteCommandAtoms: EditorNotesTestCommandAtoms,
 	};
 });
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
 vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
@@ -44,6 +51,9 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 }));
 vi.mock("~/ui/ui/Button", async (importOriginalFn) => ({
 	...(await importOriginalFn<typeof import("~/ui/ui/Button")>()),
+}));
+vi.mock("~/ui/ui/ButtonLink", async (importOriginalFn) => ({
+	...(await importOriginalFn<typeof import("~/ui/ui/ButtonLink")>()),
 	ButtonLink: ({
 		children,
 		params,

@@ -1,23 +1,22 @@
 import Fuse from "fuse.js";
 import type { FuseResult, IFuseOptions } from "fuse.js";
 
-export interface FuzzySearchCandidate<Value> {
-	readonly terms: readonly string[];
-	readonly identityTerms?: readonly string[];
-	readonly descriptionTerms?: readonly string[];
-	readonly keywordTerms?: readonly string[];
-	readonly relatedTerms?: readonly string[];
-	readonly value: Value;
+export namespace createFuzzySearchFn {
+	export interface Candidate<Value> {
+		readonly terms: readonly string[];
+		readonly identityTerms?: readonly string[];
+		readonly descriptionTerms?: readonly string[];
+		readonly keywordTerms?: readonly string[];
+		readonly relatedTerms?: readonly string[];
+		readonly value: Value;
+	}
+
+	export type Options<Value> = Omit<IFuseOptions<Candidate<Value>>, "includeScore" | "keys">;
 }
 
-interface IndexedFuzzySearchCandidate<Value> extends FuzzySearchCandidate<Value> {
+interface IndexedFuzzySearchCandidate<Value> extends createFuzzySearchFn.Candidate<Value> {
 	readonly order: number;
 }
-
-export type FuzzySearchOptions<Value> = Omit<
-	IFuseOptions<FuzzySearchCandidate<Value>>,
-	"includeScore" | "keys"
->;
 
 const normalizeExactTermFn = (value: string) => value.trim().toLowerCase();
 
@@ -35,8 +34,8 @@ export const createFuzzySearchFn = <Value>({
 	candidates,
 	options,
 }: {
-	readonly candidates: readonly FuzzySearchCandidate<Value>[];
-	readonly options?: FuzzySearchOptions<Value>;
+	readonly candidates: readonly createFuzzySearchFn.Candidate<Value>[];
+	readonly options?: createFuzzySearchFn.Options<Value>;
 }) => {
 	const documents: readonly IndexedFuzzySearchCandidate<Value>[] = candidates.map(
 		(candidate, order) => ({

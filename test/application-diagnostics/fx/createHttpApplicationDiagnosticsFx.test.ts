@@ -4,13 +4,11 @@ import { Effect, Exit, Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { expect, it } from "@effect/vitest";
 import { afterEach, vi } from "vitest";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
-import {
-	DiagnosticBatchSchema,
-	diagnosticBatchByteLimit,
-	diagnosticBatchRecordLimit,
-} from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { diagnosticBatchByteLimit } from "~/application-diagnostics/constant/diagnosticBatchByteLimit";
+import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 
 const connectionFn = (fetchFn: typeof fetch): BackendConnection => ({
 	baseUrl: "https://data.serakki.test/api",

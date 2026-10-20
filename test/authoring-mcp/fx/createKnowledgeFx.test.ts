@@ -2,8 +2,8 @@ import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopic
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { createKnowledgeFx } from "~/authoring-mcp/fx/createKnowledgeFx";
-import { KnowledgeInputSchema } from "~/authoring-mcp/tool/KnowledgeInputSchema";
-import { KnowledgeSearchInputSchema } from "~/authoring-mcp/tool/KnowledgeSearchInputSchema";
+import { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
+import { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 
 const sources: Readonly<Record<KnowledgeTopicSchema.Type, string>> = {
 	overview: "# Handbook\n\nChoose a topic.\n",

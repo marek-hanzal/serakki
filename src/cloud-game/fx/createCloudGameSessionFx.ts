@@ -1,9 +1,8 @@
 import { Effect, Fiber } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { acquireHostedGameFx } from "./acquireHostedGameFx";
-
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
+import { type IdSchema } from "~/game-value/schema/IdSchema";
+import { acquireHostedGameFx } from "~/cloud-game/fx/acquireHostedGameFx";
 export namespace createCloudGameSessionFx {
 	export interface Output {
 		readonly acquireFx: (

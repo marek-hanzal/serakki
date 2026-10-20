@@ -1,9 +1,7 @@
-import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
-import {
-	readWebsiteResourceUrlFn,
-	websitePlayground,
-} from "~/site-playground/config/websitePlayground";
+import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
+import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 import { ArrowRight } from "lucide-react";
 

@@ -1,14 +1,14 @@
 import { Effect } from "effect";
 import { afterEach, beforeEach, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { InstalledGameEngineResource, Game } from "~/installed-game/type/Game";
-import type { GameSession } from "~/game-session/type/GameSession";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
+import { type Game } from "~/installed-game/type/Game";
+import { type GameSession } from "~/game-session/type/GameSession";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
-
 type CloseListener = () => Promise<void>;
 
 const sessions: GameSession[] = [];

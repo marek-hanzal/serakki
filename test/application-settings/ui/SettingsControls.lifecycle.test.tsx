@@ -10,9 +10,9 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { buttonByText, renderSettings } from "./Settings.test/fixture";
 
 let latest: useSettingsModel.Output | undefined;
-vi.mock("~/application-settings/ui/ModelContext", async (importOriginalFn) => {
+vi.mock("~/application-settings/ui/ModelProvider", async (importOriginalFn) => {
 	const original =
-		await importOriginalFn<typeof import("~/application-settings/ui/ModelContext")>();
+		await importOriginalFn<typeof import("~/application-settings/ui/ModelProvider")>();
 	return {
 		...original,
 		ModelProvider: (props: ComponentProps<typeof original.ModelProvider>) => {

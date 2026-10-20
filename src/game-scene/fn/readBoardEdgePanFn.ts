@@ -1,4 +1,4 @@
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 interface ReadBoardEdgePanProps {
 	readonly board: SurfaceLayout;

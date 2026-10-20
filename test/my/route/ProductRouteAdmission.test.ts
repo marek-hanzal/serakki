@@ -13,7 +13,11 @@ import {
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 

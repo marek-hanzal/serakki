@@ -1,19 +1,12 @@
+import type { DragMovementHold } from "~/tile-interaction/type/DragMovementHold";
 import { Cause, Effect, Fiber, Option } from "effect";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
 import { holdItemMovementFx } from "~/item-interaction/fx/holdItemMovementFx";
 import { releaseItemMovementFx } from "~/item-interaction/fx/releaseItemMovementFx";
-import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
-
-export interface DragMovementHold {
-	/** Acquisition owns failure reporting once; consumers only observe a usable hold or null. */
-	readonly readyFx: Effect.Effect<ItemMovementHold | null>;
-	/** Joins pending acquisition before releasing; concurrent cleanup joins one attempt. */
-	readonly releaseFx: Effect.Effect<void>;
-}
 
 /** Owns the asynchronous engine hold across pointer cancellation and drop handoff. */
 export const createDragMovementHoldFx = Effect.fn("createDragMovementHoldFx")(function* ({

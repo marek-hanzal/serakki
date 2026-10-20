@@ -1,5 +1,5 @@
 import type { SelectorSchema } from "~/item-definition/schema/SelectorSchema";
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemAutocompleteField";
+import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { ReactNode } from "react";
 import { useTranslator } from "~/translation/ui/useTranslator";

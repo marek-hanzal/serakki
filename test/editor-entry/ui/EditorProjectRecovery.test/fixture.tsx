@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { act } from "react";
+import { type ReactNode, act } from "react";
 import { createRoot } from "react-dom/client";
 import {
 	createMemoryHistory,
@@ -11,13 +10,10 @@ import {
 } from "@tanstack/react-router";
 import { Effect, Exit, Layer, Scope } from "effect";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-
 import type { RootContext } from "~/application-shell/context/RootContext";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import {
-	EditorHostNavigationProvider,
-	type EditorHostNavigation,
-} from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
 import { createStudioProjectIdViewFn } from "~/editor-entry/ui/createStudioProjectIdViewFn";
 import { Route as DesktopStudioRoute } from "~/@routes/desktop/studio";
 import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirectoryCatalogFx";

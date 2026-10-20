@@ -10,11 +10,7 @@ interface EditorValueLabelProps {
 	readonly required?: boolean;
 }
 
-export const EditorValueLabel = ({
-	description,
-	label,
-	required = false,
-}: EditorValueLabelProps) => (
+const EditorValueLabel = ({ description, label, required = false }: EditorValueLabelProps) => (
 	<span className="flex h-5 min-w-0 items-center gap-1 leading-5">
 		<span className="font-semibold text-foreground">{label}</span>
 		{required ? <span className="size-1.5 shrink-0 rounded-full bg-accent" /> : null}

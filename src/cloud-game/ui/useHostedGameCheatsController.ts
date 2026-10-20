@@ -3,7 +3,7 @@ import { Effect } from "effect";
 import { useCallback } from "react";
 import { useCheatsController } from "~/game-cheat/ui/useCheatsController";
 import type { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
-import { usePackageGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { usePackageGameEngine } from "~/game-presentation/ui/usePackageGameEngine";
 
 export namespace useHostedGameCheatsController {
 	export interface Output {

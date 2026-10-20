@@ -1,20 +1,9 @@
+import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
 import { Context, Effect } from "effect";
 
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import { AnimationDriver, type AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-
-export interface CursorGrabMotion {
-	readonly finishFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
-	readonly startFx: (
-		actor: PixiTileActor,
-		pointer: {
-			readonly x: number;
-			readonly y: number;
-		},
-	) => Effect.Effect<void, never, never>;
-	readonly closeFx: Effect.Effect<void, never, never>;
-}
 
 const cursorGrabSpring = {
 	type: "spring",
@@ -33,7 +22,7 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(()
 			const animationDriver = Context.get(context, AnimationDriver);
 			const animator = Context.get(context, ActorAnimator);
 			const runSyncFn = Effect.runSyncWith(context);
-			let springs: ReadonlyArray<AnimationSpring> = [];
+			let springs: ReadonlyArray<AnimationDriver.Spring> = [];
 			let closed = false;
 
 			const stopFn = () => {
@@ -111,7 +100,7 @@ export const createCursorGrabMotionFx = Effect.fn("createCursorGrabMotionFx")(()
 								options: cursorGrabSpring,
 							}),
 						);
-						let y: AnimationSpring;
+						let y: AnimationDriver.Spring;
 						try {
 							y = runSyncFn(
 								animationDriver.createSpringFx({

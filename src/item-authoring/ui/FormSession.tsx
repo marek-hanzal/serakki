@@ -1,13 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useItemSectionShortcuts } from "~/item-authoring/ui/useItemSectionShortcuts";
 import { ItemSectionDisableControl } from "~/item-authoring/ui/ItemSectionDisableControl";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
-import { readCanonicalItemArtworkFn } from "~/item-authoring/schema/FormSchema";
+import { readCanonicalItemArtworkFn } from "~/item-authoring/fn/readCanonicalItemArtworkFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useMemo, type PropsWithChildren } from "react";
 import { match } from "ts-pattern";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { useItemFormNavigation } from "~/item-authoring/ui/useItemFormNavigation";
@@ -15,9 +14,10 @@ import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";
-import { FormProvider } from "~/item-authoring/ui/FormContext";
+import { FormProvider } from "~/item-authoring/ui/FormProvider";
 import { SectionLink } from "~/item-authoring/ui/SectionLink";
-import type { OptionalCapability, SectionId } from "~/item-authoring/type/Section";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { useFormController } from "~/item-authoring/ui/useFormController";

@@ -9,7 +9,7 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import * as fuzzySearch from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { useEditorImageManagerController } from "~/image-authoring/ui/useEditorImageManagerController";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";

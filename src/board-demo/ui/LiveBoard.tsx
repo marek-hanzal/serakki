@@ -1,4 +1,4 @@
-import type { WebsiteBoardSlot } from "~/site-playground/fn/readWebsiteTemplateFn";
+import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
 
 /** The native Game viewport fills its frame; its web document owns control sizing. */
 export default function LiveBoard({ demo }: { readonly demo: WebsiteBoardSlot }) {

@@ -1,10 +1,8 @@
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import type { GraphOperationsQuerySchema } from "~/graph/schema/GraphOperationsQuerySchema";
-import type {
-	GraphDiscoveryOperation,
-	GraphOperationAggregation,
-} from "~/graph/type/GraphDiscoveryResult";
+import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
+import type { GraphOperationAggregation } from "~/graph/type/GraphOperationAggregation";
 import type { GraphResult } from "~/graph/type/GraphResult";
 
 const groupKeyFn = (

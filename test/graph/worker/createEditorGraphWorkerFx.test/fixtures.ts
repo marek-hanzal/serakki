@@ -2,7 +2,7 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, vi } from "vitest";
 import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
 import type { GraphResult } from "~/graph/type/GraphResult";
-import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerProtocol";
+import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerResponse";
 import { projectFn } from "../../fx/createProjectGraphFx.test/fixtures";
 
 vi.mock("~/graph/worker/projectGraph.worker.ts?worker&url", () => ({

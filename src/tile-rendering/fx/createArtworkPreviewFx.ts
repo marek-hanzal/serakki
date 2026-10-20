@@ -5,7 +5,8 @@ import { Container, Graphics, Sprite, Texture } from "pixi.js";
 
 import type { TileActorVisual } from "~/tile-presentation/type/TileActorVisual";
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
-import { createTextureStoreFx, type TextureLease } from "~/tile-rendering/fx/createTextureStoreFx";
+import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { updateArtworkEffectFx } from "~/tile-rendering/fx/updateArtworkEffectFx";
 import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 
@@ -57,7 +58,7 @@ export const createArtworkPreviewFx = Effect.fn("createArtworkPreviewFx")(functi
 		scale: 1,
 	};
 	let loadedKey: string | undefined;
-	let leases: readonly TextureLease[] = [];
+	let leases: readonly TextureStore.Lease[] = [];
 	let generation = 0;
 	let closed = false;
 	const layoutFx = Effect.gen(function* () {

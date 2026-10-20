@@ -1,10 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { PropsWithChildren } from "react";
 import { twMerge } from "tailwind-merge";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 /** Opens one artwork while preserving an Artwork-list search scoped to that resource. */
 export const EditorArtworkDetailLink = ({

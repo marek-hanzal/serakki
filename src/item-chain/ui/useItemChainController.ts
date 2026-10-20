@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import type { useEditorSelectController } from "~/editor-control/ui/useEditorSelectController";
 import { readItemChainQueryFn } from "~/graph/fn/readItemChainQueryFn";
-import { useEditorGraphQuery, type EditorGraphQueryState } from "~/graph/ui/useEditorGraphQuery";
+import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";
+import { type EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 export namespace useItemChainController {

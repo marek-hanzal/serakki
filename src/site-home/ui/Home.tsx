@@ -1,18 +1,14 @@
+import { LazyDesktopHome } from "./LazyDesktopHome";
+import { LazyMobileHome } from "./LazyMobileHome";
 import { Hydrate } from "@tanstack/react-start";
-import { lazyRouteComponent, useHydrated } from "@tanstack/react-router";
+import { useHydrated } from "@tanstack/react-router";
 import { media } from "@tanstack/react-start/hydration";
 import { useState } from "react";
 import { domAnimation, LazyMotion } from "motion/react";
 import { useHomeFragmentNavigation } from "~/site-home/ui/useHomeFragmentNavigation";
-import {
-	desktopMediaQuery,
-	mobileMediaQuery,
-	useDesktopViewport,
-} from "~/ui/ui/useDesktopViewport";
-
-// The route preloads the matching native lazy component before admitting a client navigation.
-export const LazyDesktopHome = lazyRouteComponent(() => import("./DesktopHome"), "DesktopHome");
-export const LazyMobileHome = lazyRouteComponent(() => import("./MobileHome"), "MobileHome");
+import { desktopMediaQuery } from "~/ui/constant/desktopMediaQuery";
+import { mobileMediaQuery } from "~/ui/constant/mobileMediaQuery";
+import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 
 /** CSS selects native HTML before first paint; matching media hydration loads its root. */
 export function Home(props: useHomeFragmentNavigation.Props) {

@@ -65,7 +65,7 @@ vi.mock("~/game-shell/ui/PlayableGameResources", () => {
 		),
 	};
 });
-vi.mock("~/game-shell/ui/GameShell", async () => {
+vi.mock("~/game-shell/ui/PlayableGameShell", async () => {
 	const { ItemDetailProvider } = await import("~/item-detail-frame/ui/ItemDetailProvider");
 	const { useGameEngine } = await import("~/game-presentation/ui/useGameEngine");
 	return {

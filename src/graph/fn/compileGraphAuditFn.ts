@@ -1,7 +1,8 @@
 import { match } from "ts-pattern";
 import type { GraphFacts } from "~/graph/type/GraphFacts";
 import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
-import type { GraphAuditFact, GraphAuditIndex } from "~/graph/type/GraphAudit";
+import type { GraphAuditFact } from "~/graph/type/GraphAuditFact";
+import type { GraphAuditIndex } from "~/graph/type/GraphAuditIndex";
 
 type OperationFactKind = Exclude<GraphAuditFact["kind"], "template">;
 

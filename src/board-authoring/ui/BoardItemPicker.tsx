@@ -1,5 +1,5 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemSearchThumbnail";
 import { useBoardItemPickerController } from "~/board-authoring/ui/useBoardItemPickerController";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 import { Tx } from "~/translation/ui/Tx";

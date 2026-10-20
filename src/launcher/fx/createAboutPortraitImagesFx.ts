@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
-import type { LoadedGameDirectoryResource } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
+import type { LoadedGameDirectoryResource } from "~/game-catalog/type/LoadedGameDirectoryResource";
 
 const avatarRoles = [
 	"avatar-01",

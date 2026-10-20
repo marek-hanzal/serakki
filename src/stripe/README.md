@@ -3,7 +3,7 @@
 Stripe owns product definitions and completed purchases; Terraform publishes
 the public offer snapshot. Terraform's
 [`infra/stripe.json`](../../infra/stripe.json) declares Products and explicit prices.
-[`configuredOffers`](config/configuredOffers.ts) is the sole application import of that
+[`configuredOfferDefinitions`](config/configuredOfferDefinitions.ts) is the sole application import of that
 authored file: it validates the public pricing fields and provides reusable, compiled
 offer presentation through `readConfiguredOfferFn`, defaulting to EUR. It selects only
 the configured named discount and shares Checkout's integer-cent rounding. Missing,
@@ -159,7 +159,7 @@ a separate claim. Desktop grants cover only their own
 edition. Assignment changes affect the next complete
 synchronization; deploying Features alone does not refresh existing accounts.
 
-[`stripeCheckoutFn`](serverfn/StripeServerFns.ts) creates one-time Checkout through
+[`stripeCheckoutFn`](serverfn/stripeCheckoutFn.ts) creates one-time Checkout through
 existing authenticated, rate-limited, `no-store` cloud admission. The strict request
 accepts only a Product code, EUR/USD and an opaque attempt UUID.
 SQL selects the admitted account's Customer. Terraform supplies the applied offer

@@ -1,9 +1,8 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { describe, expect, it } from "vitest";
-
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { FormValues } from "~/item-authoring/schema/FormSchema";
+import type { FormValues } from "~/item-authoring/type/FormValues";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import {

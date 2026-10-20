@@ -1,9 +1,6 @@
 import { expect, it, vi } from "vitest";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
-
+import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 const authored = vi.hoisted(() => {
 	const paid = {
 		name: "Configured game",
@@ -115,7 +112,7 @@ it.each([
 		},
 	}));
 	try {
-		await expect(import("~/stripe/config/configuredOffers")).rejects.toThrow(
+		await expect(import("~/stripe/config/configuredOfferDefinitions")).rejects.toThrow(
 			"A configured discount must select a named discount on a priced offer.",
 		);
 	} finally {

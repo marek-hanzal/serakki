@@ -1,6 +1,5 @@
 import { Pool } from "pg";
 import { expect, it, vi } from "vitest";
-
 it("keeps native Auth endpoints closed: product ServerFns alone own OTP and session transport", async () => {
 	vi.resetModules();
 	for (const [key, value] of Object.entries({
@@ -14,7 +13,7 @@ it("keeps native Auth endpoints closed: product ServerFns alone own OTP and sess
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const [{ default: app }, { cloudRuntime }] = await Promise.all([
 		import("~/server"),
-		import("~/application-backend/layer/CloudLayer"),
+		import("~/application-backend/runtime/cloudRuntime"),
 	]);
 	try {
 		for (const path of [

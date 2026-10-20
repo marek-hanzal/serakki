@@ -1,5 +1,5 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
-import { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/http/createMcpDiagnosticHandlerFx";
+import { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";

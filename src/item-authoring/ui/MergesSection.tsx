@@ -8,17 +8,16 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { Combine } from "lucide-react";
 import { useStore } from "@tanstack/react-form";
-
 import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import type { useEditorCollectionSelectorController } from "~/editor-control/ui/useEditorCollectionSelectorController";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { MergeField } from "~/item-authoring/ui/MergeField";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
 import type { GameConfig } from "~/game-config/type/GameConfig";
-import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationIssues";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
 
 const MergeFields = ({
 	currentItemUid,

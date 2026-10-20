@@ -2,7 +2,8 @@ import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
-import { EditorWorkspaceRoutes } from "~/authoring-shell/ui/useEditorActiveWorkspace";
+import { EditorWorkspaceRoutes } from "~/authoring-shell/constant/EditorWorkspaceRoutes";
+
 /** Navigation and shortcuts use the same actual session capabilities. */
 export const useEditorAvailableWorkspaces = () => {
 	const mcp = RendererRuntime.runSync(Effect.serviceOption(EditorMcp));

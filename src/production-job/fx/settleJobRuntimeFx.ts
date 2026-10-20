@@ -13,7 +13,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import type { AppliedOutcome } from "~/game-event/type/EngineFact";
+
 import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { releaseJobReservationsFx } from "./releaseJobReservationsFx";
@@ -69,7 +69,7 @@ export const settleJobRuntimeFx = Effect.fn("settleJobRuntimeFx")(function* (
 	const overflow = context.ownerExit?.overflow ?? context.overflow;
 	let draft = context.runtime;
 	let removalEvents: readonly GameEventSchema.Type[] = [];
-	let lineEffects: readonly AppliedOutcome[] = [];
+	let lineEffects: readonly EngineFact.AppliedOutcome[] = [];
 	let lineDiscarded: readonly planBestEffortDropPlacementFx.Discarded[] = [];
 
 	if (removeOwner) {

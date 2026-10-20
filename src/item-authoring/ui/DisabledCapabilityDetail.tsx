@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { LucideIcon } from "lucide-react";
-import type { OptionalCapability } from "~/item-authoring/type/Section";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { Status } from "~/ui/ui/Status";
 
 /** Opens the capability form with explicit enable intent, leaving persistence to Save. */

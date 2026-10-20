@@ -4,8 +4,7 @@ import { TestClock } from "effect/testing";
 import { vi } from "vitest";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
-
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 const decodeFn = (bytes: Uint8Array) =>
 	PreferencesSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));
 

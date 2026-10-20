@@ -2,10 +2,12 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 
-export interface GridLocationClaim {
-	readonly itemId: string;
-	readonly kind: "delivery-origin" | "occupant";
-	readonly location: BoardLocationSchema.Type;
+export namespace readGridLocationClaimsFn {
+	export interface Claim {
+		readonly itemId: string;
+		readonly kind: "delivery-origin" | "occupant";
+		readonly location: BoardLocationSchema.Type;
+	}
 }
 
 /**
@@ -15,7 +17,7 @@ export interface GridLocationClaim {
  * elsewhere or returns the item home. There are no placeholder runtime items.
  */
 export const readGridLocationClaimsFn = ({ runtime }: { readonly runtime: RuntimeSchema.Type }) => {
-	const claims: GridLocationClaim[] = [];
+	const claims: readGridLocationClaimsFn.Claim[] = [];
 	for (const item of runtime.items) {
 		if (item.location.scope === LocationScopeEnumSchema.enum.Board) {
 			claims.push({

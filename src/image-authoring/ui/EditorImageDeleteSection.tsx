@@ -6,7 +6,8 @@ import { EditorResourceUsageRow } from "~/resource-authoring/ui/EditorResourceUs
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { Button, DangerButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
 import { Overlay } from "~/ui/ui/Overlay";
 import { Status } from "~/ui/ui/Status";
 

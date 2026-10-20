@@ -17,7 +17,7 @@ import { createMainDragControllerFx } from "~/tile-interaction/fx/createMainDrag
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import { createApplicationOwnerFx } from "~/tile-rendering/fx/createApplicationOwnerFx";
-import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import { createMainReconcilerFx } from "~/game-scene/fx/createMainReconcilerFx";
 import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";

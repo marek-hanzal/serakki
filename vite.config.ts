@@ -90,7 +90,7 @@ export default defineConfig(({ command }) => {
 				},
 				spa: {
 					enabled: true,
-					maskPath: "/my/dashboard",
+					maskPath: "/app-shell",
 				},
 				sitemap: {
 					enabled: false,

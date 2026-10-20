@@ -3,11 +3,10 @@ import { match } from "ts-pattern";
 import { Rectangle } from "pixi.js";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 import { readBoardEdgePanFn } from "~/game-scene/fn/readBoardEdgePanFn";
-
-import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 
 interface Props {
 	readonly application: PixiApplicationOwner;
@@ -68,7 +67,7 @@ export const createBoardCameraFx = Effect.fn("createBoardCameraFx")(function* ({
 	let width = app.screen.width;
 	let height = app.screen.height;
 	let blocked = false;
-	let fitAnimation: AnimationControl | null = null;
+	let fitAnimation: AnimationDriver.Control | null = null;
 	let fitGeneration = 0;
 	const stopFitFx = Effect.suspend(() => {
 		fitGeneration += 1;

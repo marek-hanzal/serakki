@@ -1,19 +1,17 @@
 // @vitest-environment jsdom
-
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import type { PackageGameEngine } from "~/installed-game/type/Game";
+import { type PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
 
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({
 	RendererRuntime: {
 		runPromiseExit: (effect: Effect.Effect<unknown>) => Effect.runPromiseExit(effect),
 	},
 }));
-
-import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
 
 it("admits the scene only after Continue completes, and does not repeat the welcome on remount", async () => {
 	let acknowledged = false;

@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useRouter } from "@tanstack/react-router";
-import * as AtomRef from "effect/reactivity/AtomRef";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-
 import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import type { GameConfig } from "~/game-config/type/GameConfig";
+
+import * as AtomRef from "effect/reactivity/AtomRef";
 
 export namespace useEditorItemSpotlightController {
 	export interface Props {

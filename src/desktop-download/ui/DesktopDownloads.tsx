@@ -1,5 +1,6 @@
 import { ArrowRight, Download } from "lucide-react";
-import { ArtworkCardContent, artworkCardClassName } from "~/ui/ui/ArtworkCard";
+import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
+import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 import { readDesktopDownloadPlatformsFn } from "../fn/readDesktopDownloadPlatformsFn";
 import { DesktopDownloadButton } from "./DesktopDownloadButton";
 

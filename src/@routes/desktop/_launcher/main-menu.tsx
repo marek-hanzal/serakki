@@ -10,7 +10,9 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { useGames } from "~/game-selector/ui/useGames";
-import { Button, ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 import { useMainMenuNavigationController } from "~/launcher/ui/useMainMenuNavigationController";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";

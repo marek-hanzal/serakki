@@ -1,8 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { Tx } from "~/translation/ui/Tx";

@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
 import { createGraphDiscoveryFixtureFn, graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
-import type { GraphOperationReadResult } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
 
 afterEach(async () => {
 	vi.restoreAllMocks();

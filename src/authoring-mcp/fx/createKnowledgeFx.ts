@@ -2,8 +2,8 @@ import type { KnowledgeTopicSchema } from "~/authoring-mcp/schema/KnowledgeTopic
 import { Buffer } from "node:buffer";
 import { Effect } from "effect";
 import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
-import type { KnowledgeInputSchema } from "~/authoring-mcp/tool/KnowledgeInputSchema";
-import type { KnowledgeSearchInputSchema } from "~/authoring-mcp/tool/KnowledgeSearchInputSchema";
+import type { KnowledgeInputSchema } from "~/authoring-mcp/schema/KnowledgeInputSchema";
+import type { KnowledgeSearchInputSchema } from "~/authoring-mcp/schema/KnowledgeSearchInputSchema";
 
 const readByteLimit = 32 * 1024;
 const searchByteLimit = 8 * 1024;

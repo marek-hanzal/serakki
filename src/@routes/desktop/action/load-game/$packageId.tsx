@@ -6,7 +6,7 @@ import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/r
 
 import { z } from "zod";
 import { Cause, Effect, Exit, Option } from "effect";
-import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
+import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";

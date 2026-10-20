@@ -3,9 +3,9 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { CircleHelp } from "lucide-react";
 
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
+import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
 import { useTranslator } from "~/translation/ui/useTranslator";
 

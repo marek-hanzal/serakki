@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Tx } from "~/translation/ui/Tx";
 import { Link } from "@tanstack/react-router";
 import { Trash2 } from "lucide-react";

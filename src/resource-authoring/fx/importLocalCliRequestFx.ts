@@ -1,7 +1,6 @@
 import { Effect } from "effect";
 import { EditorCliImportSchema } from "~/resource-authoring/schema/EditorCliImportSchema";
-import { readLocalServerAdmissionFx } from "~/application-backend/service/LocalServerAdmission";
-
+import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
 /** Only the launch-local discovery token admits the CLI's native file paths. */
 export const importLocalCliRequestFx = Effect.fn("importLocalCliRequestFx")(function* (
 	request: Request,

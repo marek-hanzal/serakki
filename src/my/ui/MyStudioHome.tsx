@@ -5,8 +5,9 @@ import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { ProjectCreateDialog } from "~/project-authoring/ui/ProjectCreateDialog";
 import { useProjectCatalogActions } from "~/project-authoring/ui/useProjectCatalogActions";
 import { ArtworkCard } from "~/ui/ui/ArtworkCard";
-import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 import { useExclusiveAction } from "~/ui/ui/useExclusiveAction";
 

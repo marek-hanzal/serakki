@@ -4,8 +4,10 @@ import { Pool } from "pg";
 import { Deferred, Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import { appOrigin, createCloudFixtureFn } from "./CloudServerFns.test/fixture";
-
+import {
+	appOrigin,
+	createCloudFixtureFn,
+} from "~test/authentication/http/CloudServerFns.test/fixture";
 it("keeps public startup database-free and applies session admission before unavailable persistence", async () => {
 	const connectFn = vi.spyOn(Pool.prototype, "connect");
 	const fixture = await createCloudFixtureFn();
@@ -33,13 +35,13 @@ it("keeps public startup database-free and applies session admission before unav
 	expect(authRequestFn).not.toHaveBeenCalled();
 	connectFn.mockClear();
 	expect((await invokeFn(game.gamesListFn)).status).toBe(503);
-	const { EditorMediaHandler } = await import("~/resource-delivery/server/EditorMediaHandler");
-	expect((await EditorMediaHandler(new Request(`${appOrigin}/api/media/editor`))).status).toBe(
+	const { handleEditorMediaFn } = await import("~/resource-delivery/handler/handleEditorMediaFn");
+	expect((await handleEditorMediaFn(new Request(`${appOrigin}/api/media/editor`))).status).toBe(
 		401,
 	);
 	expect(
 		(
-			await EditorMediaHandler(
+			await handleEditorMediaFn(
 				new Request(
 					`${appOrigin}/api/media/editor?${new URLSearchParams({
 						projectId: JSON.stringify("missing"),

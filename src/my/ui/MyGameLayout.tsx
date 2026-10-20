@@ -2,9 +2,9 @@ import { ArrowLeft, UserRound } from "lucide-react";
 import type { PropsWithChildren } from "react";
 import { twMerge } from "tailwind-merge";
 import { Canvas } from "~/ui/ui/Canvas";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
-import { useMyAuth } from "./MyAuthContext";
+import { useMyAuth } from "~/my/ui/useMyAuth";
 
 /** Handwritten game zones share a frame and borrow the document account for header actions. */
 export function MyGameLayout({

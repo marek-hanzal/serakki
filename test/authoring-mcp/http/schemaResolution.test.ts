@@ -2,7 +2,7 @@ import Ajv2020 from "ajv/dist/2020";
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 import { z } from "zod";
-import { readSchemaDetailTextFx } from "~/authoring-mcp/tool/readSchemaDetailTextFx";
+import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,

@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { vi } from "vitest";
 
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 import {
 	editorTestResources,
 	editorTestPayload,

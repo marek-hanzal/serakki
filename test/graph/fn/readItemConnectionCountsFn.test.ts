@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { readItemConnectionCountsFn } from "~/graph/fn/readItemConnectionCountsFn";
-import type { GraphEdge } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
 
 it("counts parallel occurrences and both self-edge directions without doubling the all total", () => {
 	const relationships = [

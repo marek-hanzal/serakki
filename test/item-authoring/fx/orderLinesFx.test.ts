@@ -6,10 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { orderLinesFx } from "~/item-authoring/fx/orderLinesFx";
 
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 
@@ -54,7 +51,7 @@ const fixtureFn = () => {
 		}),
 	};
 	const { resources: _resources, ...commit } = project;
-	const upsertItemFx = vi.fn<ProjectRepositoryService["upsertItemFx"]>(({ item }) =>
+	const upsertItemFx = vi.fn<ProjectRepository.Service["upsertItemFx"]>(({ item }) =>
 		Effect.succeed({
 			...commit,
 			previousRevision: 7,
@@ -68,7 +65,7 @@ const fixtureFn = () => {
 			},
 		}),
 	);
-	const repository: ProjectRepositoryService = {
+	const repository: ProjectRepository.Service = {
 		...UnusedEditorProjectRepository,
 		awaitIdleFx: Effect.void,
 		createProjectFx: () => Effect.die("Unexpected create"),

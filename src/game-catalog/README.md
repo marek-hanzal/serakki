@@ -6,11 +6,11 @@ Game reads only compiled pack.json and its flat UID-named media; Editor projects
 | --- | --- |
 | [createFilesystemGameDirectoryCatalogFx](filesystem/fx/createFilesystemGameDirectoryCatalogFx.ts) | Admits bundled/external roots, serializes registration/removal, and captures resource paths for each client load. |
 | [createStorageGameDirectoryCatalogFx](fx/createStorageGameDirectoryCatalogFx.ts) | Reads fresh trusted S3 packs for cloud Game and rejects cross-source identity ambiguity. |
-| [GameServerFns](serverfn/GameServerFns.ts) | Exposes typed Start catalog operations and rejects stale client acquisitions without releasing successor sessions. |
+| [gamesReadFn](serverfn/gamesReadFn.ts) | Exposes typed Start catalog operations and rejects stale client acquisitions without releasing successor sessions. |
 | [createHttpGameDirectoryStorageFx](fx/createHttpGameDirectoryStorageFx.ts) | Provides the same Effect capability to desktop and browser clients. |
 | [createGameDirectoryCatalogFx](fx/createGameDirectoryCatalogFx.ts) | Owns the client catalog projection and mutation settlement. |
 | [loadGameDirectoryFx](fx/loadGameDirectoryFx.ts) | Retains an admitted resource URL session in its consumer Scope. |
-| [GameMediaHandler](../resource-delivery/server/GameMediaHandler.ts) | Resolves admitted Game paths and delegates streaming to [serveResourceFx](../resource-delivery/fx/serveResourceFx.ts). |
+| [handleGameMediaFn](../resource-delivery/handler/handleGameMediaFn.ts) | Resolves admitted Game paths and delegates streaming to [serveResourceFx](../resource-delivery/fx/serveResourceFx.ts). |
 | [GameDirectorySelection](service/GameDirectorySelection.ts) | Optional host directory picker, separate from catalog data transport. |
 
 These are behavior and lifecycle edges. Catalog descriptors are projections, not another source of filesystem identity.

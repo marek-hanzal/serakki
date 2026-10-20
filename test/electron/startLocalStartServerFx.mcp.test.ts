@@ -7,8 +7,8 @@ import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/cli
 import { toFetchHandler } from "srvx/node";
 import { afterEach, expect, it, vi } from "vitest";
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
-import { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
-import { handleMcpRequestFn } from "~/authoring-mcp/server/handleMcpRequestFn";
+import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
+import { handleMcpRequestFn } from "~/authoring-mcp/handler/handleMcpRequestFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { createTestPngBytes } from "~test/game-directory-support/fn/createTestPngBytes";
 import { createTestImage } from "~test/image-processing/testImage";
@@ -24,7 +24,7 @@ const mcpBackend = vi.hoisted(() => ({
 	fetchFn: vi.fn<(request: Request) => Response | Promise<Response>>(),
 }));
 
-vi.mock("~/application-backend/layer/LocalLayer", async () => ({
+vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => ({
 		mcpFetchFn: mcpBackend.fetchFn,
 	})),

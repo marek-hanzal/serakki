@@ -2,7 +2,7 @@ import { Buffer } from "node:buffer";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 
-import { readSchemaDetailTextFx } from "~/authoring-mcp/tool/readSchemaDetailTextFx";
+import { readSchemaDetailTextFx } from "~/authoring-mcp/fx/readSchemaDetailTextFx";
 
 it("admits exactly 64 KiB of UTF-8 JSON and rejects the next multibyte character", () => {
 	const limit = 64 * 1024;

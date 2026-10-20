@@ -3,9 +3,9 @@ import { useLayoutEffect, useRef } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
+import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
 
 interface BoardRuntime {
 	readonly cancelInteractionFx: Effect.Effect<void>;

@@ -5,16 +5,18 @@ import type { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/Editor
 import type { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
 
 /** Renderer MCP operations and subscriptions, independent of native transport. */
-export interface EditorMcpService {
-	readonly readOverviewFx: Effect.Effect<EditorMcpOverviewSchema.Type, unknown>;
-	readonly executeCommandFx: (
-		command: EditorMcpCommandSchema.Type,
-	) => Effect.Effect<EditorMcpCommandResultSchema.Type, unknown>;
-	readonly setProjectContextFx: (projectId: string) => Effect.Effect<void, unknown>;
-	readonly clearProjectContextFx: (projectId: string) => Effect.Effect<void, unknown>;
-	readonly subscribeOverviewFx: (
-		listenerFn: (overview: EditorMcpOverviewSchema.Type) => void,
-	) => Effect.Effect<void, unknown, Scope.Scope>;
+export namespace EditorMcp {
+	export interface Service {
+		readonly readOverviewFx: Effect.Effect<EditorMcpOverviewSchema.Type, unknown>;
+		readonly executeCommandFx: (
+			command: EditorMcpCommandSchema.Type,
+		) => Effect.Effect<EditorMcpCommandResultSchema.Type, unknown>;
+		readonly setProjectContextFx: (projectId: string) => Effect.Effect<void, unknown>;
+		readonly clearProjectContextFx: (projectId: string) => Effect.Effect<void, unknown>;
+		readonly subscribeOverviewFx: (
+			listenerFn: (overview: EditorMcpOverviewSchema.Type) => void,
+		) => Effect.Effect<void, unknown, Scope.Scope>;
+	}
 }
 
-export class EditorMcp extends Context.Service<EditorMcp, EditorMcpService>()("EditorMcp") {}
+export class EditorMcp extends Context.Service<EditorMcp, EditorMcp.Service>()("EditorMcp") {}

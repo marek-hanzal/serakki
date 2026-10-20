@@ -8,16 +8,10 @@ import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { resolveItemDetailTargetFn } from "~/item-detail-read/fn/resolveItemDetailTargetFn";
 import { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
 import { readItemDetailSuccessorFn } from "~/item-detail-read/fn/readItemDetailSuccessorFn";
-import type {
-	CloseItemDetailProps,
-	ItemDetailTarget,
-	OpenItemDefinitionDetailProps,
-	OpenItemDetailProps,
-} from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
-import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { useItemDetailMusic } from "~/item-detail-frame/ui/useItemDetailMusic";
@@ -91,7 +85,7 @@ export const useItemDetailController = ({
 		controller,
 	]);
 	const openTargetFx = useCallback(
-		(target: ItemDetailTarget) =>
+		(target: ItemDetailControl.Target) =>
 			Effect.gen(function* () {
 				if (!canOpenFn()) return false;
 				const phase = controller.getSnapshotFn().phase;
@@ -108,7 +102,7 @@ export const useItemDetailController = ({
 		],
 	);
 	const closeFx = useCallback(
-		(props?: CloseItemDetailProps) =>
+		(props?: ItemDetailControl.CloseProps) =>
 			Effect.suspend(() => {
 				if (!owner.active) return Effect.void;
 				const phase = controller.getSnapshotFn().phase;
@@ -125,9 +119,12 @@ export const useItemDetailController = ({
 	);
 	const closeAtom = useMemo(
 		() =>
-			RendererCommandRuntime.fn((props: CloseItemDetailProps | undefined) => closeFx(props), {
-				concurrent: true,
-			}).pipe(Atom.setIdleTTL(0)),
+			RendererCommandRuntime.fn(
+				(props: ItemDetailControl.CloseProps | undefined) => closeFx(props),
+				{
+					concurrent: true,
+				},
+			).pipe(Atom.setIdleTTL(0)),
 		[
 			closeFx,
 		],
@@ -222,7 +219,7 @@ export const useItemDetailController = ({
 	});
 
 	const openItemDetailFx = useCallback(
-		({ itemId, origin = null }: OpenItemDetailProps) =>
+		({ itemId, origin = null }: ItemDetailControl.OpenProps) =>
 			Effect.suspend(() => {
 				if (!canOpenFn()) return Effect.succeed(false);
 				const runtime = game.getSnapshotFn();
@@ -246,7 +243,7 @@ export const useItemDetailController = ({
 	);
 
 	const openItemDefinitionDetailFx = useCallback(
-		({ itemUid, origin = null }: OpenItemDefinitionDetailProps) =>
+		({ itemUid, origin = null }: ItemDetailControl.OpenDefinitionProps) =>
 			Effect.suspend(() => {
 				if (!canOpenFn()) return Effect.succeed(false);
 				const item = game.config.itemById.get(itemUid);

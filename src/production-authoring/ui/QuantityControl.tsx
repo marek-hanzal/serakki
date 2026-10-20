@@ -1,6 +1,6 @@
 import type { QuantitySchema } from "~/item-definition/schema/QuantitySchema";
 import type { ReactNode } from "react";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 interface QuantityControlProps {
@@ -16,7 +16,7 @@ interface QuantityControlProps {
 }
 
 /** Renders the reusable minimum and maximum quantity fields without imposing layout. */
-export const QuantityFields = ({
+const QuantityFields = ({
 	maximumError,
 	maximumDescription,
 	maximumLabel,

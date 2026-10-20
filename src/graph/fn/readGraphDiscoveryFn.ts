@@ -1,14 +1,13 @@
 import { match, P } from "ts-pattern";
-import type { GraphEdge, GraphNode } from "~/graph/type/GraphFacts";
-import type { GraphOperationParticipant } from "~/graph/type/GraphOperationIndex";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphOperationParticipant } from "~/graph/type/GraphOperationParticipant";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import { readGraphDiscoveryNodeFn } from "~/graph/fn/readGraphDiscoveryNodeFn";
-import type {
-	GraphDiscoveryEdge,
-	GraphDiscoveryOperation,
-	GraphDiscoveryMatch,
-	GraphDiscoveryResult,
-} from "~/graph/type/GraphDiscoveryResult";
+import type { GraphDiscoveryEdge } from "~/graph/type/GraphDiscoveryEdge";
+import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
+import type { GraphDiscoveryMatch } from "~/graph/type/GraphDiscoveryMatch";
+import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 
 const readEdgeFn = (edge: GraphEdge): GraphDiscoveryEdge => {
 	const annotations = edge.annotations;

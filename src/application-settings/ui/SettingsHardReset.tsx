@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
 import { useSettingsHardResetController } from "~/application-settings/ui/useSettingsHardResetController";
-import { DangerButton } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
 
 export const SettingsHardReset = () => {
 	const { armed, pending, error, requestResetFn } = useSettingsHardResetController();

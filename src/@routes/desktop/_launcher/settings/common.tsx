@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { useModelContext } from "~/application-settings/ui/ModelContext";
+import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { SegmentedControl } from "~/ui/ui/SegmentedControl";
 

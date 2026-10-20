@@ -1,16 +1,16 @@
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useAtomSet } from "@effect/atom-react";
 import { Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-import * as AtomRef from "effect/reactivity/AtomRef";
 import { useCallback, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import { useEditorHostNavigation } from "~/authoring-shell/ui/EditorHostNavigation";
+import { useEditorHostNavigation } from "~/authoring-shell/ui/useEditorHostNavigation";
+
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRef from "effect/reactivity/AtomRef";
 
 const waitForEditorProjectWritesCommandAtom = RendererCommandRuntime.fn(() =>
 	Effect.gen(function* () {

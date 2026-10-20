@@ -1,15 +1,7 @@
 import { readProjectSectionForPathFn } from "~/project-authoring/fn/readProjectSectionForPathFn";
-import {
-	ProjectAvatarKeys,
-	type ProjectFormSchema,
-} from "~/project-authoring/schema/ProjectFormSchema";
-import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
-
-export interface ProjectFormDestination {
-	readonly avatar?: number;
-	readonly space?: number;
-	readonly sectionId: ProjectSectionId;
-}
+import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
+import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
+import type { ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
 
 /** Resolves a failed draft's exact Images box or Board Space before routed presentation. */
 export const readProjectFormDestinationForPathFn = (

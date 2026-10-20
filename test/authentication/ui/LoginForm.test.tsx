@@ -31,10 +31,10 @@ const rpc = vi.hoisted(() => ({
 			}) => Promise<Response>
 		>(),
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: rpc.loginFn,
 }));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: vi.fn(),
 }));
 
@@ -140,7 +140,7 @@ it.each([
 				root.render(
 					<LoginForm
 						search={{
-							return: "/my/games",
+							return: "/my/hub",
 						}}
 					/>,
 				),
@@ -166,11 +166,11 @@ it.each([
 				search:
 					status === 404
 						? {
-								return: "/my/games",
+								return: "/my/hub",
 								email: prefill,
 							}
 						: {
-								return: "/my/games",
+								return: "/my/hub",
 							},
 			});
 			await act(() => {

@@ -2,13 +2,14 @@ import { EditorMusicSelection } from "~/music-authoring/ui/EditorMusicSelection"
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { CopyButton } from "~/ui/ui/CopyButton";
-import { Fact, FactList } from "~/ui/ui/FactList";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { ProductionSummaryDetail } from "~/item-authoring/ui/ProductionSummaryDetail";
 import { ArtworkDetail } from "~/item-authoring/ui/ArtworkDetail";
-import { MergesDetail } from "~/item-authoring/ui/CapabilityDetails";
+import { MergesDetail } from "~/item-authoring/ui/MergesDetail";
 import { ItemDetailSectionHeader } from "~/item-authoring/ui/ItemDetailSectionHeader";
-import { DetailFact } from "~/item-authoring/ui/DetailDefinition";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
 import { ConnectionsSummaryDetail } from "~/item-authoring/ui/ConnectionsSummaryDetail";
 import { Mx } from "~/translation/ui/Mx";
 

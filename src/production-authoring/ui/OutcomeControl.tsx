@@ -1,18 +1,16 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
-import type { OutcomePresentation } from "~/production-authoring/fn/readOutcomePresentationFn";
+import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { RollSetControl } from "~/production-authoring/ui/RollSetControl";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
-import {
-	useFormValidationFocus,
-	useFormValidationIssues,
-} from "~/item-authoring/ui/useFormValidationIssues";
+import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
@@ -28,7 +26,7 @@ const editOutcomeSetsFn = (
 /** Set headings preview only the first roll; search and thumbnails still cover every roll. */
 const readLeadingRollLabelFn = (
 	set: ProductionDraft.RollSet,
-	entries: readonly OutcomePresentation[],
+	entries: readonly readOutcomePresentationFn.Output[],
 ): string =>
 	entries
 		.slice(0, set.roll[0]?.outcome.length ?? 0)

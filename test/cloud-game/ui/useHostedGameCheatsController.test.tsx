@@ -9,7 +9,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { PackageGameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { PackageGameEngineProvider } from "~/game-presentation/ui/PackageGameEngineProvider";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import type { Game } from "~/installed-game/type/Game";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
@@ -18,7 +18,11 @@ import { getRouter } from "../../../src/router";
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({

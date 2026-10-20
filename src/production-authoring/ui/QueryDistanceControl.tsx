@@ -1,11 +1,9 @@
 import { LocateFixed, Focus, Scan, Radar, Telescope, Globe, Orbit } from "lucide-react";
 import type { QuerySchema } from "~/item-query/schema/QuerySchema";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorValueControls";
-import {
-	BoardDistancePresentation,
-	ConditionDistancePresentation,
-} from "~/item-query/ui/QueryPresentation";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
+import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 

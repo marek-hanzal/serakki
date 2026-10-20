@@ -14,10 +14,10 @@ import { expect, it, vi } from "vitest";
 import { RegistrationPage } from "~/registration/ui/RegistrationPage";
 import { RegistrationSearchSchema } from "~/registration/schema/RegistrationSearchSchema";
 
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: vi.fn(),
 }));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: vi.fn(),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

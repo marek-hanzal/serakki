@@ -1,11 +1,11 @@
-import { diagnosticsIncidentFn } from "~/application-backend/serverfn/DiagnosticsServerFns";
-vi.mock("~/application-backend/serverfn/DiagnosticsServerFns", () => ({
-	diagnosticsIncidentFn: vi.fn(),
-}));
+import { diagnosticsIncidentFn } from "~/application-backend/serverfn/diagnosticsIncidentFn";
 import { Cause, Effect, Exit, Option } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createHttpGameIncidentStorageFx } from "~/installed-game/fx/createHttpGameIncidentStorageFx";
-import type { GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
+import { type GameIncidentWriteSchema } from "~/game-incident/schema/GameIncidentWriteSchema";
+vi.mock("~/application-backend/serverfn/diagnosticsIncidentFn", () => ({
+	diagnosticsIncidentFn: vi.fn(),
+}));
 
 afterEach(() => vi.restoreAllMocks());
 const incident: GameIncidentWriteSchema.Type = {

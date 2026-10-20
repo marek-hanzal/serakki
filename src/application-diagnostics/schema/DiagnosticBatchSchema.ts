@@ -1,9 +1,8 @@
 import { z } from "zod";
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-
-export const diagnosticBatchRecordLimit = 512;
-export const diagnosticBatchByteLimit = 1024 * 1024;
+import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
+import { diagnosticBatchByteLimit } from "~/application-diagnostics/constant/diagnosticBatchByteLimit";
 
 /** Ordered best-effort telemetry; incident snapshots use their separate immediate transport. */
 export const DiagnosticBatchSchema = z
@@ -35,7 +34,9 @@ export const DiagnosticBatchSchema = z
 			message: "Diagnostic batch exceeds 1 MiB.",
 		},
 	);
+
 export type DiagnosticBatchSchema = typeof DiagnosticBatchSchema;
+
 export namespace DiagnosticBatchSchema {
 	export type Type = z.infer<DiagnosticBatchSchema>;
 }

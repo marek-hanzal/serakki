@@ -1,6 +1,6 @@
 import { Clock, Hourglass } from "lucide-react";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorValueControls";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { ProductionLinesSection } from "~/item-authoring/ui/ProductionLinesSection";
 import { EditorCapabilityStatus } from "~/editor-control/ui/EditorCapabilityStatus";

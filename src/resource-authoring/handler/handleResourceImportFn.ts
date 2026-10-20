@@ -1,0 +1,93 @@
+import { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
+import { Effect } from "effect";
+import { withEditorResourceUploadsFx } from "~/resource-authoring/fx/withEditorResourceUploadsFx";
+import { z } from "zod";
+import { IdSchema } from "~/game-value/schema/IdSchema";
+import { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { executeEditorProjectRepositoryFx } from "~/project-authoring/fx/executeEditorProjectRepositoryFx";
+import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
+import { type LocalBackend } from "~/application-backend/service/LocalBackend";
+import { BackendRequest } from "~/application-backend/service/BackendRequest";
+import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
+const importResourcesSchema = z
+	.string()
+	.transform((value, context) => {
+		try {
+			return JSON.parse(value);
+		} catch {
+			context.addIssue({
+				code: "custom",
+				message: "Invalid upload metadata.",
+			});
+			return z.NEVER;
+		}
+	})
+	.pipe(
+		z
+			.object({
+				projectId: IdSchema,
+				type: ResourceTypeSchema,
+			})
+			.strict(),
+	);
+
+export const handleResourceImportFn = async (admitted: {
+	readonly local: LocalBackend;
+	readonly request: Request;
+}) => {
+	const parsed = importResourcesSchema.safeParse(
+		new URL(admitted.request.url).searchParams.get("metadata"),
+	);
+	if (!parsed.success)
+		return new Response("Invalid resource import.", {
+			status: 400,
+		});
+	const data = parsed.data;
+	return Response.json(
+		await runLocalBackendFn(
+			admitted,
+			Effect.gen(function* () {
+				const backendRequest = yield* BackendRequest;
+				const backend = yield* ProjectBackend;
+				const request = data;
+				const result = yield* executeEditorProjectRepositoryFx(
+					"upsert-resource",
+					backend.ownership,
+					backend.diagnostics,
+					Effect.succeed(request),
+					(_repo, props) =>
+						backend.sourceTransfers.withPermits(1)(
+							withEditorResourceUploadsFx({
+								request: backendRequest.request,
+								operation: "upsert-resource",
+								useFx: (files) =>
+									backend
+										.importResourcesFx({
+											projectId: props.projectId,
+											type: props.type,
+											files,
+										})
+										.pipe(
+											Effect.map((result) => ({
+												...result,
+												project: serializeProjectFn(result.project),
+											})),
+										),
+							}),
+						),
+				);
+				if (result.type === "success")
+					backend.notifyProjectChangedFn(
+						request.projectId,
+						backendRequest.clientId,
+						backendRequest.clientGeneration,
+					);
+				return result;
+			}),
+			{
+				events: false,
+				settle: true,
+			},
+		),
+	);
+};

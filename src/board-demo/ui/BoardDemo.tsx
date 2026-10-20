@@ -2,7 +2,7 @@ import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "~/viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
 import { lazy, Suspense } from "react";
-import type { WebsiteBoardSlot } from "~/site-playground/fn/readWebsiteTemplateFn";
+import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 

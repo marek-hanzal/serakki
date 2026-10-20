@@ -1,9 +1,6 @@
 import { Context, Effect } from "effect";
 
-import type {
-	PresentationRuntime,
-	PresentationTarget,
-} from "~/game-scene/service/PresentationRuntime";
+import type { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { createRetargetablePoseSamplerFx } from "~/tile-rendering/fx/createRetargetablePoseSamplerFx";
@@ -140,11 +137,11 @@ export const createPresentationRuntimeFx = Effect.fn("createPresentationRuntimeF
 				readonly actor: PixiTileActor;
 				readonly onArriveFn: () => void;
 				readonly ownerKey: string;
-				readonly readTargetFn: () => PresentationTarget | null;
+				readonly readTargetFn: () => PresentationRuntime.Target | null;
 				readonly request: ActiveActorRequest;
-				readonly target: PresentationTarget;
+				readonly target: PresentationRuntime.Target;
 			}) {
-				const readPoseFn = (): PresentationTarget & {
+				const readPoseFn = (): PresentationRuntime.Target & {
 					readonly scale: number;
 				} => {
 					const latest = readTargetFn() ?? target;

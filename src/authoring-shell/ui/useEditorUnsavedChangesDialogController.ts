@@ -1,11 +1,9 @@
 import { useLayoutEffect, useMemo, type KeyboardEvent, type RefObject } from "react";
 import { match } from "ts-pattern";
 
-import type {
-	EditorUnsavedChangesService,
-	EditorUnsavedChangesSnapshot,
-} from "~/authoring-session/service/EditorUnsavedChanges";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
+import type { EditorUnsavedChangesSnapshot } from "~/authoring-session/type/EditorUnsavedChangesSnapshot";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
 import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import { useOverlayFocus } from "~/ui/ui/useOverlayFocus";

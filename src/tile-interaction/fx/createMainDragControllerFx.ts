@@ -1,3 +1,4 @@
+import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { Cause, Effect, Exit, Option } from "effect";
 import { match } from "ts-pattern";
 import type { FederatedPointerEvent } from "pixi.js";
@@ -10,49 +11,19 @@ import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import type { CursorGrabMotion } from "~/tile-interaction/fx/createCursorGrabMotionFx";
+import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
+import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
+import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
+import { createDragMovementHoldFx } from "~/tile-interaction/fx/createDragMovementHoldFx";
+import type { DragMovementHold } from "~/tile-interaction/type/DragMovementHold";
 import { createMainDragPreviewFx } from "~/tile-interaction/fx/createMainDragPreviewFx";
 import { createPointerFrameSamplerFx } from "~/tile-interaction/fx/createPointerFrameSamplerFx";
 import { readPointerOffsetFn } from "~/tile-interaction/fn/readPointerOffsetFn";
 import { setDraggedActorPoseFx } from "~/tile-interaction/fx/setDraggedActorPoseFx";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
-import type { DropSubmission } from "~/tile-interaction/fx/createDropSubmissionFx";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-import type {
-	MainInteractionSurface,
-	MainInteractionTargetFacts,
-} from "~/tile-interaction/type/MainInteractionSurface";
 import type { MainActivationIntent } from "~/tile-interaction/type/MainActivationIntent";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
-import {
-	createDragMovementHoldFx,
-	type DragMovementHold,
-} from "~/tile-interaction/fx/createDragMovementHoldFx";
-
-export interface MainDragController {
-	readonly attachActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
-	readonly cancelInteractionFx: Effect.Effect<void, never, never>;
-	readonly clearHoverFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
-	readonly detachActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
-	readonly settleOriginGhostFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
-	/** Coalesces canonical/layout invalidation onto the current drag frame slot. */
-	readonly requestRefreshFx: Effect.Effect<void, never, never>;
-	/** Rechecks the stationary pointer after a committed actor finishes traveling. */
-	readonly refreshHoverFx: Effect.Effect<void, never, never>;
-	/** Rechecks a DOM-owned pointer release that Pixi did not receive during camera pan. */
-	readonly refreshHoverAtFx: (pointer: {
-		readonly x: number;
-		readonly y: number;
-	}) => Effect.Effect<void, never, never>;
-	/** Reprojects a held pointer after a camera change without promoting a pressed gesture. */
-	readonly refreshPointerFx: (pointer: {
-		readonly pointerId?: number;
-		readonly x: number;
-		readonly y: number;
-	}) => Effect.Effect<void, never, never>;
-	readonly setInteractionBlockedFx: (blocked: boolean) => Effect.Effect<void, never, never>;
-	readonly closeFx: Effect.Effect<void, never, never>;
-}
 
 interface Props {
 	readonly application: PixiApplicationOwner;
@@ -168,7 +139,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 		}
 	};
 
-	const isTargetMovingFn = (facts: MainInteractionTargetFacts) => {
+	const isTargetMovingFn = (facts: MainInteractionSurface.TargetFacts) => {
 		if (facts.occupant === null) return false;
 		const actor = actorStore.actors.get(facts.occupant.id);
 		return actor !== undefined && isMovingFn(actor);
@@ -369,7 +340,7 @@ export const createMainDragControllerFx = Effect.fn("createMainDragControllerFx"
 			}),
 		);
 		const facts = runSyncFn(surface.readTargetFactsFx(sample.x, sample.y));
-		const targetFacts: MainInteractionTargetFacts = isTargetMovingFn(facts)
+		const targetFacts: MainInteractionSurface.TargetFacts = isTargetMovingFn(facts)
 			? {
 					commandTarget: {
 						kind: "unsupported",

@@ -6,20 +6,22 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { requestRendererCloseFx } from "~/application-runtime/fx/requestRendererCloseFx";
 
-export type MainMenuExitCommandState =
-	| {
-			readonly kind: "idle";
-	  }
-	| {
-			readonly kind: "pending";
-	  }
-	| {
-			readonly kind: "error";
-			readonly error: unknown;
-	  }
-	| {
-			readonly kind: "requested";
-	  };
+export namespace MainMenuExitCommandAtom {
+	export type State =
+		| {
+				readonly kind: "idle";
+		  }
+		| {
+				readonly kind: "pending";
+		  }
+		| {
+				readonly kind: "error";
+				readonly error: unknown;
+		  }
+		| {
+				readonly kind: "requested";
+		  };
+}
 
 const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn(
 	(_input: void) => requestRendererCloseFx,
@@ -30,7 +32,7 @@ const MainMenuExitCommandRunnerAtom = RendererCommandRuntime.fn(
  * Native exit pending/error state remains registry-owned across remounts.
  */
 export const MainMenuExitCommandAtom = Atom.writable(
-	(get): MainMenuExitCommandState => {
+	(get): MainMenuExitCommandAtom.State => {
 		const result = get(MainMenuExitCommandRunnerAtom);
 		if (
 			result.waiting ||

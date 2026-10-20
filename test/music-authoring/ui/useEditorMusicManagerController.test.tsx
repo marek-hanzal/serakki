@@ -1,8 +1,8 @@
+// @vitest-environment jsdom
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { createSimpleItem } from "~test/game-config-validation/support/gameValidationTestSource";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -19,7 +19,7 @@ import type * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { AudioStub } from "~test/audio-authoring/ui/useEditorAudioPreview.test/AudioStub";
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
@@ -47,7 +47,7 @@ vi.mock("@effect/atom-react", async (importOriginal) => {
 	};
 });
 
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
@@ -129,11 +129,64 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 		);
 	return {
 		useEditorProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() => ({
+				config: {
+					...prepareGameConfigFn(editorTestConfig),
+					itemById:
+						state.detailMusic === undefined
+							? new Map()
+							: new Map([
+									[
+										"tavern-uid",
+										{
+											...createSimpleItem("tavern-uid"),
+											uid: "tavern-uid",
+											title: "Tavern",
+											music: state.detailMusic,
+											lines: [],
+										},
+									],
+								]),
+					music: {
+						playlist: [
+							"opening-theme",
+						],
+					},
+				},
+				projectId: "project-one",
+				revision: 7,
+				resources: [
+					{
+						uid: "opening-theme",
+						title: "opening-theme",
+						size: 47,
+						type: "music" as const,
+						version: "1",
+					},
+					{
+						uid: "battle-march",
+						title: "battle-march",
+						size: 47,
+						type: "music" as const,
+						version: "1",
+					},
+				],
+			}),
+			[
+				state.detailMusic,
+			],
+		);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
 	};
 });
 
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrls", () => ({
 	useResourceUrls: () =>
 		new Map([
 			[

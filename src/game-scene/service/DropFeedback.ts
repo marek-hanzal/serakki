@@ -1,7 +1,7 @@
 import type { Effect } from "effect";
 import type { Container } from "pixi.js";
 
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 export interface DropFeedback {
 	readonly container: Container;

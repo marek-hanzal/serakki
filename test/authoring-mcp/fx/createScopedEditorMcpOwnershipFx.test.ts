@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 import {
 	cleanupMcpHarnesses,
 	connectMcpClient,

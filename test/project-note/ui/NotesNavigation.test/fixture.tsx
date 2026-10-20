@@ -22,6 +22,13 @@ vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	);
 	return {
 		useEditorProject: () => editorNotesTestProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", async () => {
+	const { editorNotesTestProject } = await import(
+		"~test/project-note/support/EditorNotesFixture"
+	);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(editorNotesTestProject),
 	};
 });
@@ -33,7 +40,7 @@ vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 		NoteCommandAtoms: EditorNotesTestCommandAtoms,
 	};
 });
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));
@@ -46,7 +53,7 @@ import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUn
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { createStudioProjectIdArtworkResourceUidDetailNotesViewFn } from "~/editor-entry/ui/createStudioProjectIdArtworkResourceUidDetailNotesViewFn";
 import { createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn } from "~/editor-entry/ui/createStudioProjectIdEditorItemsItemUidDetailSectionIdViewFn";
 import { StudioProjectIdNotesView as Notes } from "~/editor-entry/ui/StudioProjectIdNotesView";

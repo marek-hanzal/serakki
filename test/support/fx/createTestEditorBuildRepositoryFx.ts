@@ -2,7 +2,7 @@ import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 
-import type { EditorBuildRepositoryService } from "~/editor-build/service/EditorBuildRepository";
+import type { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
@@ -39,6 +39,6 @@ export const createTestEditorBuildRepositoryFx = Effect.fn("createTestEditorBuil
 						responseMessage: "The editor IPC response is invalid.",
 					}),
 				),
-		} satisfies EditorBuildRepositoryService;
+		} satisfies EditorBuildRepository.Service;
 	},
 );

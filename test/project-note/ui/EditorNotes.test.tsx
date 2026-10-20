@@ -26,10 +26,17 @@ vi.mock("~/authoring-session/ui/useEditorProject", async () => {
 	);
 	return {
 		useEditorProject: () => editorNotesTestProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", async () => {
+	const { editorNotesTestProject } = await import(
+		"~test/project-note/support/EditorNotesFixture"
+	);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(editorNotesTestProject),
 	};
 });
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
 vi.mock("@tanstack/react-router", async (importOriginalFn) => ({

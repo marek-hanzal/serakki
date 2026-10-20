@@ -12,16 +12,15 @@ import {
 	Replace,
 } from "lucide-react";
 import { useTranslator } from "~/translation/ui/useTranslator";
-
 import type { SpaceDestinationSchema } from "~/space/schema/SpaceDestinationSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { EditorFormSection } from "~/editor-control/ui/EditorFormSection";
-import { EditorChoiceControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemAutocompleteField";
+import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
 import { Mx } from "~/translation/ui/Mx";

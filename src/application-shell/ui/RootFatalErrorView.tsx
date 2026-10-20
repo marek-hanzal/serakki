@@ -2,7 +2,8 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { FileArchive, FolderOpen, LoaderCircle, OctagonAlert } from "lucide-react";
 
 import { useRootFatalErrorController } from "~/application-shell/ui/useRootFatalErrorController";
-import { Button, DangerButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
 import { Canvas } from "~/ui/ui/Canvas";
 import { Status } from "~/ui/ui/Status";
 

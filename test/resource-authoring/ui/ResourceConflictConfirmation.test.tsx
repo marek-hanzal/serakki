@@ -2,7 +2,7 @@
 import { act, type ComponentProps } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import type { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import type { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { mountResourceFn } from "./ResourceDraftPublication.test/fixture";
 
 const controls = vi.hoisted(() => {
@@ -11,7 +11,7 @@ const controls = vi.hoisted(() => {
 	} = {};
 	return state;
 });
-vi.mock("~/editor-control/ui/EditorValueControls", () => ({
+vi.mock("~/editor-control/ui/EditorTextControl", () => ({
 	EditorTextControl: (props: ComponentProps<typeof EditorTextControl>) => {
 		controls.title = props;
 		return (

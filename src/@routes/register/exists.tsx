@@ -1,6 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
 import { AccountNotice } from "~/registration/ui/AccountNotice";
 
 export const Route = createFileRoute("/register/exists")({

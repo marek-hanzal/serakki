@@ -1,8 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
-
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 
 /** One section mount may focus its unsubmitted Form; validation owns every later focus request. */
 export const useIdentitySectionFocus = () => {

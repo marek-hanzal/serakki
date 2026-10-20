@@ -4,7 +4,8 @@ import { Effect } from "effect";
 import { Assets, Texture, TextureSource } from "pixi.js";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { createTextureStoreFx, type TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 
 const url = "serakki://app/editor/resource?projectId=p&resourceUid=r&version=v";
 const stores: TextureStore[] = [];

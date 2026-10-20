@@ -1,7 +1,8 @@
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
-import { AccountNotice, accountNoticeTitle } from "~/registration/ui/AccountNotice";
+import { AccountNotice } from "~/registration/ui/AccountNotice";
+import { accountNoticeTitle } from "~/registration/ui/accountNoticeTitle";
 
 export const Route = createFileRoute("/register/unavailable")({
 	head: () => ({

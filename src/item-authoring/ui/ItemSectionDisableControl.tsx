@@ -1,9 +1,8 @@
 import { match } from "ts-pattern";
 import { useStore } from "@tanstack/react-form";
 import { PowerOff } from "lucide-react";
-
-import type { OptionalCapability } from "~/item-authoring/type/Section";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Tooltip } from "~/ui/ui/Tooltip";

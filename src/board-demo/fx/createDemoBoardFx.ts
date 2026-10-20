@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
-import type { WebsiteBoardSlot } from "~/site-playground/fn/readWebsiteTemplateFn";
+import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
 
 /** Acquires the canonical session; the shared Game shell owns Pixi and Item Detail. */
 export const createDemoBoardFx = Effect.fn("createDemoBoardFx")(

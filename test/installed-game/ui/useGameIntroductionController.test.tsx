@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-
 import { act, useLayoutEffect } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Cause, Deferred, Effect, Exit } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-
-import type { PackageGameEngine } from "~/installed-game/type/Game";
+import { type PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
 import { useGameIntroductionController } from "~/installed-game/ui/useGameIntroductionController";
 
 vi.mock("~/application-runtime/service/RendererRuntime", () => ({

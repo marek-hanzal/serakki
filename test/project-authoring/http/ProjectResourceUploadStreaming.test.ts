@@ -4,11 +4,9 @@ import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { Deferred, Effect, FileSystem } from "effect";
 import { expect, it, vi } from "vitest";
-import type { LocalBackend } from "~/application-backend/service/ApplicationBackend";
-import {
-	ResourceImportHandler,
-	ResourceReplaceHandler,
-} from "~/resource-authoring/server/ResourceUploadHandlers";
+import type { LocalBackend } from "~/application-backend/service/LocalBackend";
+import { handleResourceImportFn } from "~/resource-authoring/handler/handleResourceImportFn";
+import { handleResourceReplaceFn } from "~/resource-authoring/handler/handleResourceReplaceFn";
 import { createProjectApiFixtureFn } from "./ProjectApi.test/fixture";
 import { editorProjectIpcProject } from "~test/electron/editor-project/ipc/support/createEditorProjectIpcRepository";
 
@@ -149,7 +147,7 @@ it.each([
 		await Effect.runPromise(transfers.take(1));
 		let holdingPermit = true;
 		const admissionFn = vi.spyOn(transfers, "withPermits");
-		const uploading = (kind === "import" ? ResourceImportHandler : ResourceReplaceHandler)({
+		const uploading = (kind === "import" ? handleResourceImportFn : handleResourceReplaceFn)({
 			local: probe.local,
 			request,
 		});

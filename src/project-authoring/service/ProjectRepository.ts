@@ -1,15 +1,15 @@
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
-import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
-import { Context, type Effect } from "effect";
-
-import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
-import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
+import type { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
+import { type Effect } from "effect";
+import type { ProjectCreationSchema } from "~/project-authoring/schema/ProjectCreationSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
+import { Context } from "effect";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { ProjectPersistenceStatusSchema } from "~/project-authoring/schema/ProjectPersistenceStatusSchema";
 
 export namespace ProjectRepository {
 	export interface RefreshProjectOptions {
@@ -83,63 +83,69 @@ export namespace ProjectRepository {
 	}
 }
 
-export interface ProjectRepositoryService {
-	/** Joins every repository write admitted before this Effect acquires the write boundary. */
-	readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError, never>;
-	readonly createProjectFx: (
-		props: ProjectCreationSchema.Type,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly deleteProjectFx: (
-		projectId: string,
-	) => Effect.Effect<void, ProjectRepositoryError, never>;
-	readonly createNoteFx: (
-		props: ProjectRepository.CreateNoteProps,
-	) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
-	readonly deleteNoteFx: (
-		props: ProjectRepository.DeleteNoteProps,
-	) => Effect.Effect<void, ProjectRepositoryError, never>;
-	readonly deleteItemFx: (
-		props: ProjectRepository.DeleteItemProps,
-	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly saveResourceMetadataFx: (
-		props: ProjectRepository.SaveResourceMetadataProps,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly deleteResourceFx: (
-		props: ProjectRepository.DeleteResourceProps,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly listProjectsFx: Effect.Effect<
-		ReadonlyArray<ProjectCandidateSchema.Type>,
-		ProjectRepositoryError,
-		never
-	>;
-	readonly listNotesFx: (
-		projectId: string,
-	) => Effect.Effect<ReadonlyArray<NoteSchema.Type>, ProjectRepositoryError, never>;
-	readonly readProjectFx: (
-		projectId: string,
-	) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
-	/** Reads the host's autosave state without waiting for, or accessing, its storage target. */
-	readonly readPersistenceStatusFx?: (
-		projectId: string,
-	) => Effect.Effect<ProjectPersistenceStatusSchema.Type | null, ProjectRepositoryError, never>;
-	readonly replaceConfigFx: (
-		props: ProjectRepository.ReplaceConfigProps,
-	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly replaceResourceFx: (
-		props: ProjectRepository.ReplaceResourceProps,
-	) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly upsertItemFx: (
-		props: ProjectRepository.UpsertItemProps,
-	) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
-	readonly updateNoteFx: (
-		props: ProjectRepository.UpdateNoteProps,
-	) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
-}
-
 /** Sole canonical state and mutation authority for editor projects. */
 export class ProjectRepository extends Context.Service<
 	ProjectRepository,
-	ProjectRepositoryService
+	ProjectRepository.Service
 >()("EditorProjectRepository") {
 	//
+}
+
+export namespace ProjectRepository {
+	export interface Service {
+		/** Joins every repository write admitted before this Effect acquires the write boundary. */
+		readonly awaitIdleFx: Effect.Effect<void, ProjectRepositoryError, never>;
+		readonly createProjectFx: (
+			props: ProjectCreationSchema.Type,
+		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly deleteProjectFx: (
+			projectId: string,
+		) => Effect.Effect<void, ProjectRepositoryError, never>;
+		readonly createNoteFx: (
+			props: ProjectRepository.CreateNoteProps,
+		) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
+		readonly deleteNoteFx: (
+			props: ProjectRepository.DeleteNoteProps,
+		) => Effect.Effect<void, ProjectRepositoryError, never>;
+		readonly deleteItemFx: (
+			props: ProjectRepository.DeleteItemProps,
+		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly saveResourceMetadataFx: (
+			props: ProjectRepository.SaveResourceMetadataProps,
+		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly deleteResourceFx: (
+			props: ProjectRepository.DeleteResourceProps,
+		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly listProjectsFx: Effect.Effect<
+			ReadonlyArray<ProjectCandidateSchema.Type>,
+			ProjectRepositoryError,
+			never
+		>;
+		readonly listNotesFx: (
+			projectId: string,
+		) => Effect.Effect<ReadonlyArray<NoteSchema.Type>, ProjectRepositoryError, never>;
+		readonly readProjectFx: (
+			projectId: string,
+		) => Effect.Effect<ProjectPayloadSchema.Type | null, ProjectRepositoryError, never>;
+		/** Reads the host's autosave state without waiting for, or accessing, its storage target. */
+		readonly readPersistenceStatusFx?: (
+			projectId: string,
+		) => Effect.Effect<
+			ProjectPersistenceStatusSchema.Type | null,
+			ProjectRepositoryError,
+			never
+		>;
+		readonly replaceConfigFx: (
+			props: ProjectRepository.ReplaceConfigProps,
+		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly replaceResourceFx: (
+			props: ProjectRepository.ReplaceResourceProps,
+		) => Effect.Effect<ProjectPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly upsertItemFx: (
+			props: ProjectRepository.UpsertItemProps,
+		) => Effect.Effect<ProjectCommitPayloadSchema.Type, ProjectRepositoryError, never>;
+		readonly updateNoteFx: (
+			props: ProjectRepository.UpdateNoteProps,
+		) => Effect.Effect<NoteSchema.Type, ProjectRepositoryError, never>;
+	}
 }

@@ -1,14 +1,10 @@
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
+import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/type/EditorBuildMajorUpdateConfirmation";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import {
-	type EditorBuildFailure,
-	useEditorBuildArtifactController,
-} from "./useEditorBuildArtifactController";
+import { useEditorBuildArtifactController } from "./useEditorBuildArtifactController";
 import { useEditorBuildInstallController } from "./useEditorBuildInstallController";
 import { useEditorBuildSaveController } from "./useEditorBuildSaveController";
 import { use, useLayoutEffect, useMemo, useState } from "react";
@@ -28,7 +24,7 @@ export namespace useEditorBuildController {
 	export interface Output {
 		readonly artifact?: EditorProjectBuildSchema.Type;
 		readonly buildFn: () => void;
-		readonly buildFailure?: EditorBuildFailure;
+		readonly buildFailure?: useEditorBuildArtifactController.Failure;
 		readonly buildPending: boolean;
 		readonly buildStatus: EditorBuildStatus;
 		readonly canBuild: boolean;

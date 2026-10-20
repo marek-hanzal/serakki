@@ -2,7 +2,8 @@ import { Effect } from "effect";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import type { NonNegativeIntegerSchema } from "~/game-value/schema/NonNegativeIntegerSchema";
-import { assertInputRunItemFx, readInputRunItemFx } from "~/production-input/fx/readInputRunItemFx";
+import { assertInputRunItemFx } from "~/production-input/fx/assertInputRunItemFx";
+import { readInputRunItemFx } from "~/production-input/fx/readInputRunItemFx";
 import type { InputRun } from "~/production-input/type/InputRun";
 import type { ReservedLocationSchema } from "~/item-location/schema/ReservedLocationSchema";
 import { reviseRuntimeItemFx } from "~/game-runtime/fx/reviseRuntimeItemFx";

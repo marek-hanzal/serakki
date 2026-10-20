@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";

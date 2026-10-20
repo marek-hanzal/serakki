@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Layer, Scope } from "effect";
 import { beforeEach, expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 
@@ -20,7 +18,7 @@ const probes = vi.hoisted<{
 	authFx?: Effect.Effect<BrowserAuth, unknown>;
 	preferencesFx?: Effect.Effect<void>;
 	authCreateFn?: typeof import("~/authentication/fx/createBrowserAuthFx").createBrowserAuthFx;
-	repository?: ProjectRepositoryService;
+	repository?: ProjectRepository.Service;
 	retireRoutesFx?: Effect.Effect<void>;
 	requestLoginFn?: (props: { readonly returnToCurrent: boolean }) => void;
 	cloudFn: ReturnType<typeof vi.fn<() => void>>;
@@ -34,13 +32,17 @@ const probes = vi.hoisted<{
 	editorDemoFn: vi.fn(),
 	installFn: vi.fn(),
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
 	requireStudioFn: vi.fn(async () => null),
 }));
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
@@ -52,19 +54,19 @@ vi.mock("~/site-home/ui/Home", () => ({
 vi.mock("~/registration/ui/Registration", () => ({
 	Registration: () => null,
 }));
-vi.mock("~/renderer-bootstrap/ui/activateCloudDocumentFx", () => ({
+vi.mock("~/renderer-bootstrap/fx/activateCloudDocumentFx", () => ({
 	activateCloudDocumentFx: () => {
 		probes.cloudFn();
 		return probes.cloudFx ?? Effect.die("Cloud activation fixture missing.");
 	},
 }));
-vi.mock("~/renderer-bootstrap/ui/activateDesktopDocumentFx", () => ({
+vi.mock("~/renderer-bootstrap/fx/activateDesktopDocumentFx", () => ({
 	activateDesktopDocumentFx: () => {
 		probes.desktopFn();
 		return probes.desktopFx ?? Effect.die("Desktop activation fixture missing.");
 	},
 }));
-vi.mock("~/renderer-bootstrap/ui/activateEditorDemoDocumentFx", () => ({
+vi.mock("~/renderer-bootstrap/fx/activateEditorDemoDocumentFx", () => ({
 	activateEditorDemoDocumentFx: () => {
 		probes.editorDemoFn();
 		return probes.editorDemoFx ?? Effect.die("Demo activation fixture missing.");
@@ -76,11 +78,14 @@ vi.mock("~/cloud-game/fx/bootstrapHostedGameFx", () => ({
 vi.mock("~/application-runtime/fx/bootstrapRendererLifecycleFx", () => ({
 	bootstrapRendererLifecycleFx: () => Effect.void,
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authSessionFn", () => ({
 	authSessionFn: async ({ fetch: fetchFn }: { fetch: typeof fetch }) => {
 		const response = await fetchFn("/_serverFn/auth-session");
 		return response.ok ? response.json() : response;
 	},
+}));
+
+vi.mock("~/authentication/serverfn/authLogoutFn", () => ({
 	authLogoutFn: async ({ fetch: fetchFn }: { fetch: typeof fetch }) =>
 		fetchFn("/_serverFn/auth-logout"),
 }));
@@ -181,6 +186,7 @@ it.each([
 		probes.editorDemoFx = activationFx;
 		const router = Effect.runSync(
 			createSerakkiRouterFx({
+				pendingComponent: LoadingScreen,
 				rendererRuntime: RendererRuntime,
 				documentScope: scope,
 			}),
@@ -243,6 +249,7 @@ it("document retirement interrupts pending activation and never installs its lat
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
@@ -283,13 +290,14 @@ it.each([
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
 	);
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	probes.cloudFx = activateCloudDocumentFx({
 		context: router.options.context,
 		router,
@@ -372,13 +380,14 @@ it("document retirement interrupts the shared preference producer and suppresses
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
 	);
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	try {
 		const admitted = await Effect.runPromise(
 			activateCloudDocumentFx({
@@ -406,6 +415,7 @@ it("suppresses a late authentication redirect after the admitted cloud route has
 	probes.authFx = Deferred.await(ready);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
@@ -422,8 +432,8 @@ it("suppresses a late authentication redirect after the admitted cloud route has
 	});
 	await router.load();
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	const activation = Effect.runPromise(
 		activateCloudDocumentFx({
 			context: router.options.context,
@@ -456,6 +466,7 @@ it("preserves the Welcome continuation on runtime session expiry and treats deli
 	probes.authFx = Effect.succeed(auth);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
@@ -473,8 +484,8 @@ it("preserves the Welcome continuation on runtime session expiry and treats deli
 		}),
 	});
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	try {
 		await router.load();
 		await Effect.runPromise(
@@ -520,8 +531,8 @@ it("rejects an absent cloud session through the native parent redirect before an
 		typeof import("~/authentication/fx/createBrowserAuthFx")
 	>("~/authentication/fx/createBrowserAuthFx");
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	probes.authCreateFn = createBrowserAuthFx;
 	vi.stubGlobal(
 		"fetch",
@@ -534,6 +545,7 @@ it("rejects an absent cloud session through the native parent redirect before an
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
@@ -580,8 +592,8 @@ it("retains a public page after a late 401 and rejects cached cloud reentry with
 		typeof import("~/authentication/fx/createBrowserAuthFx")
 	>("~/authentication/fx/createBrowserAuthFx");
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	probes.authCreateFn = createBrowserAuthFx;
 	let lateResponseFn: ((response: Response) => void) | undefined;
 	const fetchFn = vi.fn<typeof fetch>((input) =>
@@ -594,6 +606,7 @@ it("retains a public page after a late 401 and rejects cached cloud reentry with
 	vi.stubGlobal("fetch", fetchFn);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),
@@ -656,8 +669,8 @@ it("retires cloud route producers and flushes accepted project changes before ab
 		typeof import("~/authentication/fx/createBrowserAuthFx")
 	>("~/authentication/fx/createBrowserAuthFx");
 	const { activateCloudDocumentFx } = await vi.importActual<
-		typeof import("~/renderer-bootstrap/ui/activateCloudDocumentFx")
-	>("~/renderer-bootstrap/ui/activateCloudDocumentFx");
+		typeof import("~/renderer-bootstrap/fx/activateCloudDocumentFx")
+	>("~/renderer-bootstrap/fx/activateCloudDocumentFx");
 	probes.authCreateFn = createBrowserAuthFx;
 	probes.retireRoutesFx = Effect.sync(() => {
 		events.push("routes");
@@ -690,6 +703,7 @@ it("retires cloud route producers and flushes accepted project changes before ab
 	};
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),

@@ -18,6 +18,8 @@ const audio = vi.hoisted(() => {
 let project: ProjectPayloadSchema.Type;
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => project,
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(project),
 }));
 vi.mock("~/audio-authoring/ui/useEditorAudioPreview", () => ({

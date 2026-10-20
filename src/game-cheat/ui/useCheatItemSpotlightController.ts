@@ -9,7 +9,7 @@ import { match, P } from "ts-pattern";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
 import { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { readCheatItemCatalogFx } from "~/game-cheat/fx/readCheatItemCatalogFx";
 import { PlacementUnavailableError } from "~/item-placement/error/PlacementUnavailableError";

@@ -7,7 +7,7 @@ import { runVisualReadinessFx } from "~/tile-rendering/fx/runVisualReadinessFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
-import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { ArtworkEffectLayers } from "~/tile-rendering/type/ArtworkEffectLayers";
 
 export namespace createActorVisualFx {

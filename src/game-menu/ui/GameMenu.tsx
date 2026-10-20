@@ -3,7 +3,7 @@ import { match } from "ts-pattern";
 
 import type { Game } from "~/installed-game/type/Game";
 import { GameMenuDialog } from "~/game-menu/ui/GameMenuDialog";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 
 /** Renders the active game overlay through one explicit enter/open/exit lifecycle. */

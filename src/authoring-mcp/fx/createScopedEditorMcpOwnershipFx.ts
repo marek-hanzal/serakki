@@ -1,13 +1,10 @@
 import type { EditorMcpProjectExecution } from "~/authoring-mcp/type/EditorMcpProjectExecution";
-import type { createMcpDiagnosticHandlerFx } from "../http/createMcpDiagnosticHandlerFx";
+import type { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { Effect, Exit, FiberSet, Scope } from "effect";
 
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import {
-	createEditorMcpOwnershipFx,
-	type ServerOwnership,
-} from "../http/createEditorMcpOwnershipFx";
+import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 
 export namespace createScopedEditorMcpOwnershipFx {
 	export interface Props extends EditorMcpProjectExecution {
@@ -48,7 +45,7 @@ export const createScopedEditorMcpOwnershipFx = Effect.fn("createScopedEditorMcp
 				refreshProjectFx,
 			});
 			const closeCallbacksFx = Scope.close(callbackScope, Exit.void);
-			const scopedOwnership: ServerOwnership = {
+			const scopedOwnership: createEditorMcpOwnershipFx.Output = {
 				...ownership,
 				closeFx: ownership.closeFx.pipe(Effect.ensuring(closeCallbacksFx)),
 				closeSyncFn: () => {

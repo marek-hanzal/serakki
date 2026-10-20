@@ -13,13 +13,12 @@ import { Effect } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail";
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
 import { releaseCurrentEditorBoardGameFx } from "~/editor-board/fx/releaseCurrentEditorBoardGameFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -43,6 +42,8 @@ const useFixtureProject = () => {
 };
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useFixtureProject(),
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(useFixtureProject()),
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({

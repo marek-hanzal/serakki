@@ -1,12 +1,10 @@
-import { diagnosticsBatchFn } from "~/application-backend/serverfn/DiagnosticsServerFns";
+import { diagnosticsBatchFn } from "~/application-backend/serverfn/diagnosticsBatchFn";
 import { Effect, Semaphore } from "effect";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
-import {
-	type DiagnosticBatchSchema,
-	diagnosticBatchByteLimit,
-	diagnosticBatchRecordLimit,
-} from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
+import { type DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { diagnosticBatchByteLimit } from "~/application-diagnostics/constant/diagnosticBatchByteLimit";
+import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 interface PendingRecord {
 	readonly value: DiagnosticBatchSchema.Type["records"][number];
 	readonly bytes: number;

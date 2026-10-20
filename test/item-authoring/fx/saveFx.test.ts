@@ -15,10 +15,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { saveFx } from "~/item-authoring/fx/saveFx";
 import {
 	editorTestResources,
@@ -63,7 +60,7 @@ const createFixture = () => {
 		scheduleTask,
 	});
 	registries.push(registry);
-	const upsertItemFx = vi.fn<ProjectRepositoryService["upsertItemFx"]>(({ item }) => {
+	const upsertItemFx = vi.fn<ProjectRepository.Service["upsertItemFx"]>(({ item }) => {
 		const { resources: _resources, ...commit } = createProject(1);
 		return Effect.succeed({
 			...commit,
@@ -77,7 +74,7 @@ const createFixture = () => {
 			}),
 		});
 	});
-	const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>(({ config }) => {
+	const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>(({ config }) => {
 		const { resources: _resources, ...commit } = createProject(1);
 		return Effect.succeed({
 			...commit,
@@ -85,7 +82,7 @@ const createFixture = () => {
 			config: prepareGameConfigFn(config),
 		});
 	});
-	const repository: ProjectRepositoryService = {
+	const repository: ProjectRepository.Service = {
 		...UnusedEditorProjectRepository,
 		awaitIdleFx: Effect.void,
 		createProjectFx: () => Effect.die("Unexpected create."),

@@ -1,9 +1,9 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Image as ImageIcon } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";

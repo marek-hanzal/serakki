@@ -1,21 +1,19 @@
-import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 // @vitest-environment jsdom
-
+import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Cause, Deferred, Effect, Exit, Option } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
-import * as Atom from "effect/reactivity/Atom";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-import {
-	applyCheatAvailabilityFx,
-	awaitCheatAvailabilityFx,
-} from "~/application-settings/fx/applyCheatAvailabilityFx";
+import { applyCheatAvailabilityFx } from "~/application-settings/fx/applyCheatAvailabilityFx";
+import { awaitCheatAvailabilityFx } from "~/application-settings/fx/awaitCheatAvailabilityFx";
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
+
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 // The command bridge borrows a process host, while native transport lookup remains late.
 vi.mock("~/application-runtime/service/RendererRuntime", async () => {

@@ -2,10 +2,8 @@ import { Effect } from "effect";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { DiagnosticCodeEnumSchema } from "~/game-config-diagnostic/schema/DiagnosticCodeEnumSchema";
 import { validateItemLineUidsFn } from "~/game-config-validation/fn/validateItemLineUidsFn";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 
 /** Identity collisions cannot enter a live Editor project, even while other gameplay facts are unfinished. */
 export const assertUniqueLineUidsFx = Effect.fn("assertUniqueLineUidsFx")(function* (

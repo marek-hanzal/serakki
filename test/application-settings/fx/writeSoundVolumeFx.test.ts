@@ -7,9 +7,11 @@ import type { SoundChannelSchema } from "~/application-settings/schema/SoundChan
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
 import { writeSoundVolumeFx } from "~/application-settings/fx/writeSoundVolumeFx";
 
-vi.mock("~/application-backend/serverfn/PreferenceServerFns", () => ({
+vi.mock("~/application-backend/serverfn/preferencesSoundReadFn", () => ({
 	preferencesSoundReadFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) =>
 		(await fetchFn("https://test.invalid/sound/read")).json(),
+}));
+vi.mock("~/application-backend/serverfn/preferencesSoundWriteFn", () => ({
 	preferencesSoundWriteFn: async ({
 		fetch: fetchFn,
 		data,

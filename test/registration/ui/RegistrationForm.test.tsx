@@ -4,8 +4,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
 	RegistrationForm as RegistrationFormView,
-	type RegistrationFormProps,
-} from "../../../src/registration/ui/RegistrationForm";
+	type RegistrationForm as RegistrationFormContract,
+} from "~/registration/ui/RegistrationForm";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -33,11 +33,13 @@ const rpc = vi.hoisted(() => ({
 			}>
 		>(),
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: vi.fn(),
 }));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: rpc.requestFn,
+}));
+vi.mock("~/registration/serverfn/registrationCompleteFn", () => ({
 	registrationCompleteFn: rpc.completeFn,
 }));
 
@@ -50,7 +52,7 @@ const router = createRouter({
 	routeTree: createRootRoute(),
 	history: createMemoryHistory(),
 });
-function RegistrationForm(props: RegistrationFormProps) {
+function RegistrationForm(props: RegistrationFormContract.Props) {
 	return (
 		<RouterContextProvider router={router}>
 			<RegistrationFormView {...props} />

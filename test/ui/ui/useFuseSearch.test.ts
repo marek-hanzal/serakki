@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { IFuseOptions } from "fuse.js";
 
-import type { FuseSearchCandidate } from "~/ui/ui/useFuseSearch";
 import { useFuseSearch } from "~/ui/ui/useFuseSearch";
 
 Object.assign(globalThis, {
@@ -36,7 +35,7 @@ const Harness = ({
 	query,
 	searchFn,
 }: {
-	readonly candidates: readonly FuseSearchCandidate<string>[];
+	readonly candidates: readonly useFuseSearch.Candidate<string>[];
 	readonly query: string;
 	readonly searchFn?: (query: string) => readonly string[];
 }) => {
@@ -64,7 +63,7 @@ describe("useFuseSearch", () => {
 		const searchFn = vi.fn((query: string) => [
 			query,
 		]);
-		const candidates: FuseSearchCandidate<string>[] = [
+		const candidates: useFuseSearch.Candidate<string>[] = [
 			{
 				identity: "local",
 				get terms(): readonly string[] {
@@ -97,7 +96,7 @@ describe("useFuseSearch", () => {
 		const root = createRoot(container);
 		roots.push(root);
 		const render = async (
-			candidates: readonly FuseSearchCandidate<string>[],
+			candidates: readonly useFuseSearch.Candidate<string>[],
 			query: string,
 		) => {
 			await act(async () => {
@@ -110,7 +109,7 @@ describe("useFuseSearch", () => {
 			});
 		};
 
-		const candidate: FuseSearchCandidate<string> = {
+		const candidate: useFuseSearch.Candidate<string> = {
 			identity: "item",
 			terms: [
 				"Copper",

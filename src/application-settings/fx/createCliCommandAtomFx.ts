@@ -3,29 +3,10 @@ import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
-
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import type { CliState } from "~/application-settings/type/CliState";
 
 type CliCommand = "read" | "install" | "replace" | "uninstall";
-
-export type CliState<Status> =
-	| {
-			readonly kind: "uninitialized" | "loading";
-	  }
-	| {
-			readonly kind: "ready";
-			readonly status: Status;
-	  }
-	| {
-			readonly kind: "pending";
-			readonly action: "install" | "replace" | "uninstall";
-			readonly status: Status;
-	  }
-	| {
-			readonly kind: "error";
-			readonly message: string;
-			readonly status?: Status;
-	  };
 
 type CliStatus =
 	| {

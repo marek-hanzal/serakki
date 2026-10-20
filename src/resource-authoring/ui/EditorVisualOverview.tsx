@@ -5,7 +5,8 @@ import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
-import { Fact, FactList } from "~/ui/ui/FactList";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
 
 interface EditorVisualOverviewProps extends useEditorVisualOverviewController.Props {
 	readonly dataUi: string;

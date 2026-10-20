@@ -1,5 +1,5 @@
 import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
-import { desktopMediaQuery } from "~/ui/ui/useDesktopViewport";
+import { desktopMediaQuery } from "~/ui/constant/desktopMediaQuery";
 import stylesheetUrl from "~/site-style/style/site.css?url";
 import { readPageHeadFn } from "~/site-head/fn/readPageHeadFn";
 import homeStylesheetUrl from "~/site-home/style/home-document.css?url";
@@ -11,10 +11,13 @@ export const Route = createFileRoute("/")({
 	codeSplitGroupings: [],
 	beforeLoad: async () => {
 		if (typeof window === "undefined") return;
-		const home = await import("~/site-home/ui/Home");
+		const [{ LazyDesktopHome }, { LazyMobileHome }] = await Promise.all([
+			import("~/site-home/ui/LazyDesktopHome"),
+			import("~/site-home/ui/LazyMobileHome"),
+		]);
 		const composition = window.matchMedia(desktopMediaQuery).matches
-			? home.LazyDesktopHome
-			: home.LazyMobileHome;
+			? LazyDesktopHome
+			: LazyMobileHome;
 		await composition.preload?.();
 	},
 	head: () => {

@@ -2,7 +2,7 @@ import { useBlocker } from "@tanstack/react-router";
 import { useSyncExternalStore } from "react";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 
 export namespace useEditorNavigationBlocker {

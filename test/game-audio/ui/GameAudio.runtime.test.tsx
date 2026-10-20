@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { GameAudioControl } from "~/game-audio/context/GameAudioContext";
+import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { PresentationSfxEventEnumSchema } from "~/sfx-event/schema/PresentationSfxEventEnumSchema";
 
 const HostAudio = Context.Service<object>("GameAudio.runtime-test.host");

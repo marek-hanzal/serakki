@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { Effect } from "effect";
-// @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -17,7 +17,7 @@ vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 		NoteCommandAtoms: EditorNotesTestCommandAtoms,
 	};
 });
-vi.mock("~/ui/ui/LinkButton", () => ({
+vi.mock("~/ui/ui/LinkButtonLink", () => ({
 	LinkButtonLink: ({
 		children,
 		params,

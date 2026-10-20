@@ -1,10 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useRouter } from "@tanstack/react-router";
 import { useCallback } from "react";
-
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 
 export namespace useItemFormNavigation {
 	export interface Props {

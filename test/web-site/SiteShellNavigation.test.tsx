@@ -15,7 +15,7 @@ import { HomePage } from "~/site-home/ui/HomePage";
 vi.mock("~/site-home/ui/Home", () => ({
 	Home: () => <section data-ui="Home" />,
 }));
-vi.mock("~/site-playground/config/websitePlayground", () => ({
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.avif",
 }));
 

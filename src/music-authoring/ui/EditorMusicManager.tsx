@@ -3,7 +3,7 @@ import { ListMusic, LoaderCircle } from "lucide-react";
 import { createClientOnlyFn } from "@tanstack/react-start";
 
 import { EditorAudioResourceManager } from "~/audio-authoring/ui/EditorAudioResourceManager";
-import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
 import { useEditorMusicManagerController } from "~/music-authoring/ui/useEditorMusicManagerController";
 
 import { useTranslator } from "~/translation/ui/useTranslator";

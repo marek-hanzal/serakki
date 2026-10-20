@@ -1,12 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { match } from "ts-pattern";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
-
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
@@ -17,7 +16,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
 import { NotFound } from "~/item-authoring/ui/NotFound";
 import { SectionLink } from "~/item-authoring/ui/SectionLink";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionsFn } from "~/item-authoring/fn/readSectionsFn";
 import { useItemByUid } from "~/item-authoring/ui/useItemByUid";
 import { ItemSectionHelp } from "~/item-authoring/ui/ItemSectionHelp";

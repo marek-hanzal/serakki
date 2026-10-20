@@ -1,18 +1,7 @@
 import { z } from "zod";
-
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { NoteTimestampSchema } from "~/project-note/schema/NoteTimestampSchema";
-
-export const NoteContentMaxLength = 20_000;
-
-export const NoteContentSchema = z.string().trim().min(1).max(NoteContentMaxLength).meta({
-	id: "NoteContentSchema",
-	description: "One non-empty project note written as Markdown.",
-});
-export type NoteContentSchema = typeof NoteContentSchema;
-export namespace NoteContentSchema {
-	export type Type = z.infer<NoteContentSchema>;
-}
+import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
 
 export const NoteSchema = z
 	.object({

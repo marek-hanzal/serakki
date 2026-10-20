@@ -1,8 +1,8 @@
-import { preferencesLastPlayedWriteFn } from "~/application-backend/serverfn/PreferenceServerFns";
-import { preferencesLastPlayedReadFn } from "~/application-backend/serverfn/PreferenceServerFns";
+import { preferencesLastPlayedWriteFn } from "~/application-backend/serverfn/preferencesLastPlayedWriteFn";
+import { preferencesLastPlayedReadFn } from "~/application-backend/serverfn/preferencesLastPlayedReadFn";
 import { Effect } from "effect";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type LastPlayedPackage } from "~/installed-game/service/LastPlayedPackage";
 import { LastPackageIdError } from "~/installed-game/error/LastPackageIdError";
 export const createHttpLastPlayedPackageFx = Effect.fn("createHttpLastPlayedPackageFx")(
 	(connection: BackendConnection) => {

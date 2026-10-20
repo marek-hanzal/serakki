@@ -1,18 +1,19 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { EditorPersistenceStatus } from "~/authoring-shell/ui/EditorPersistenceStatus";
 import { useEditorAvailableWorkspaces } from "~/authoring-shell/ui/useEditorAvailableWorkspaces";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
 import { LogOut, RefreshCw } from "lucide-react";
-
-import { type EditorWorkspaceId } from "~/authoring-shell/ui/useEditorActiveWorkspace";
-import { Button, ButtonLink } from "~/ui/ui/Button";
+import type { EditorWorkspaceRoutes } from "~/authoring-shell/constant/EditorWorkspaceRoutes";
+import { Button } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { WorkspaceNavigation, workspaceTabClassName } from "~/ui/ui/WorkspaceNavigation";
+import { WorkspaceNavigation } from "~/ui/ui/WorkspaceNavigation";
+import { workspaceTabClassName } from "~/ui/constant/workspaceTabClassName";
 
 interface EditorWorkspaceNavigationProps {
-	readonly activeWorkspace: EditorWorkspaceId | undefined;
+	readonly activeWorkspace: EditorWorkspaceRoutes.Id | undefined;
 	readonly exitDisabled: boolean;
 	readonly exitPending: boolean;
 	readonly onExitFn: () => void;
@@ -21,7 +22,7 @@ interface EditorWorkspaceNavigationProps {
 	readonly refreshDisabled: boolean;
 	readonly refreshPending: boolean;
 	readonly refreshTooltip: string;
-	readonly transitioningWorkspace: EditorWorkspaceId | undefined;
+	readonly transitioningWorkspace: EditorWorkspaceRoutes.Id | undefined;
 }
 
 /** Renders the stable workspace navigation and its two process commands. */

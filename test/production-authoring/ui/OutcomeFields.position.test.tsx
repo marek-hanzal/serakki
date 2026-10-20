@@ -24,7 +24,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		},
 	}),
 }));
-vi.mock("~/authoring-form/ui/EditorItemAutocompleteField", () => ({
+vi.mock("~/authoring-form/ui/EditorItemReferenceControl", () => ({
 	EditorItemReferenceControl: () => null,
 }));
 vi.mock("~/production-authoring/ui/QuantityControl", () => ({

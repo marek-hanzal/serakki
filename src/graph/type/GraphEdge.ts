@@ -1,0 +1,39 @@
+import type { GraphEdgeKindSchema } from "~/graph/schema/GraphEdgeKindSchema";
+import type { InputSchema } from "~/production-input/schema/InputSchema";
+import type { WhenSchema } from "~/production-condition/schema/WhenSchema";
+import type { OutcomeSchema } from "~/outcome/schema/OutcomeSchema";
+import type { RuleSchema } from "~/production-line/schema/RuleSchema";
+
+export interface GraphEdge {
+	readonly id: string;
+	readonly from: string;
+	readonly to: string;
+	readonly kind: GraphEdgeKindSchema.Type;
+	readonly operationId?: string;
+	/** Exact config path of the reference, including each distinct repeated occurrence. */
+	readonly source: readonly (string | number)[];
+	readonly annotations: {
+		readonly input?: InputSchema.Type;
+		readonly rule?: RuleSchema.Type;
+		readonly condition?: WhenSchema.Type;
+		readonly outcome?: OutcomeSchema.Type;
+		readonly setId?: string;
+		readonly setIndex?: number;
+		readonly setWeight?: number;
+		readonly alternative?: boolean;
+		readonly rollId?: string;
+		readonly rollIndex?: number;
+		readonly rollType?: "guaranteed" | "chance";
+		readonly chance?: number;
+		readonly outcomeIndex?: number;
+		readonly ruleIndex?: number;
+		readonly whenIndex?: number;
+		readonly inputIndex?: number;
+		readonly role?: "source" | "target" | "receiver" | "current" | "assignment";
+		readonly boardLocal?: boolean;
+		readonly position?: {
+			readonly x: number;
+			readonly y: number;
+		};
+	};
+}

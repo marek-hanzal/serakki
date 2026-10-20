@@ -1,19 +1,16 @@
-import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 // @vitest-environment jsdom
+import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 
 import { Deferred, Effect, SubscriptionRef } from "effect";
 import { act } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 
-import {
-	createClientEditorMcpRequestBridgeFx,
-	type EditorMcpRequestBridge,
-} from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
+import { createClientEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createClientEditorMcpRequestBridgeFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createFixture } from "./useEditorNavigationBlocker.test/fixture";
 
-const bridges: EditorMcpRequestBridge[] = [];
+const bridges: createClientEditorMcpRequestBridgeFx.Output[] = [];
 afterEach(async () => {
 	for (const bridge of bridges.splice(0)) await Effect.runPromise(bridge.shutdownFx);
 });

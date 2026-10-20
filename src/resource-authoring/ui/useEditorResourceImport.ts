@@ -13,8 +13,8 @@ import {
 
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";

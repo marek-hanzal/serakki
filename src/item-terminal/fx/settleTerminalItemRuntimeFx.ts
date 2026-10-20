@@ -5,7 +5,7 @@ import { Effect, Random } from "effect";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import { resolveOutcomeTableFx } from "~/outcome/fx/resolveOutcomeTableFx";
 import { applyOutcomeTableFx } from "~/outcome/fx/applyOutcomeTableFx";
-import type { AppliedOutcome } from "~/game-event/type/EngineFact";
+
 import { removeRuntimeItemIdentityFx } from "~/game-runtime/fx/removeRuntimeItemIdentityFx";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
@@ -69,7 +69,7 @@ export const settleTerminalItemRuntimeFx = Effect.fn("settleTerminalItemRuntimeF
 		draft = aborted.runtime;
 		abortedFacts = aborted.facts;
 	}
-	let outcomeEffects: readonly AppliedOutcome[] = [];
+	let outcomeEffects: readonly EngineFact.AppliedOutcome[] = [];
 	let outcomeDiscarded: readonly GameEventSchema.Type[] = [];
 	if (outcome !== undefined) {
 		const inheritedSeedFx = yield* MergeRandomSeedFx;

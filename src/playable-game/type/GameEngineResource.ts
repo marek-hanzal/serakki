@@ -1,10 +1,7 @@
-import type {
-	CriticalGameLifecycleError,
-	CriticalGameLifecycleOperation,
-} from "~/playable-game/error/CriticalGameLifecycleError";
-import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-
+import { type CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
+import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
+import { type GameEngine } from "~/playable-game/type/GameEngine";
+import { type PlayableGame } from "~/playable-game/type/PlayableGame";
 /** One exact Game plus its first-critical-failure guard. Lifecycle locking belongs to its owner. */
 export interface GameEngineResource<GameType extends PlayableGame = PlayableGame> {
 	readonly game: GameEngine<GameType>;

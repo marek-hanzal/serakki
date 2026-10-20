@@ -6,12 +6,10 @@ import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMe
 import { createProjectAutosaveFx } from "~/project-authoring/fx/createProjectAutosaveFx";
 import { readRemoteProjectFx } from "~/project-authoring/fx/readRemoteProjectFx";
 import { serializeProjectSnapshotFn } from "~/project-authoring/fn/serializeProjectSnapshotFn";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import type { MemoryProjectResource } from "~/project-resource/type/MemoryProjectResource";
 import type { RemoteFileSystem } from "~/remote-filesystem/service/RemoteFileSystem";
@@ -19,7 +17,7 @@ import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
 
 export namespace createRemoteProjectRepositoryFx {
 	export interface Repository
-		extends ProjectRepositoryService,
+		extends ProjectRepository.Service,
 			Pick<createMemoryProjectRepositoryFx.Repository, "upsertResourceSourcesFx"> {
 		readonly refreshProjectFx: (
 			projectId: string,

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { RegistryContext } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -11,7 +12,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { beforeEach, expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyAuthContext } from "~/my/ui/MyAuthContext";
@@ -24,11 +25,14 @@ const rpc = vi.hoisted(() => ({
 	checkoutFn: vi.fn(),
 	confirmFn: vi.fn(),
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.readFn,
+}));
+
+vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
 	syncEntitlementsFn: rpc.refreshFn,
 }));
-vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
+vi.mock("~/stripe/serverfn/stripeCheckoutFn", () => ({
 	stripeCheckoutFn: rpc.checkoutFn,
 }));
 vi.mock("@stripe/stripe-js/pure", () => ({
@@ -53,6 +57,8 @@ vi.mock("@stripe/stripe-js/pure", () => ({
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.svg",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
@@ -125,6 +131,7 @@ async function mountClaimFn() {
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: runtime,
 			documentScope: scope,
 		}),

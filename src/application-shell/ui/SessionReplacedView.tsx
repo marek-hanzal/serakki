@@ -1,4 +1,5 @@
-import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Canvas } from "~/ui/ui/Canvas";
 
 /** Remains usable after the replaced renderer's router and runtime have been disposed. */

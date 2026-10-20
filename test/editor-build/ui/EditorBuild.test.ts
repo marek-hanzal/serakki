@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { resolvePath } from "@tanstack/react-router";
 import {
 	createSimpleItem,
@@ -7,7 +8,6 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-// @vitest-environment jsdom
 
 import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -244,47 +244,51 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 vi.mock("~/ui/ui/LinkButton", () => ({
 	LinkButton: ({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) =>
 		createElement("button", props, children),
+}));
+vi.mock("~/ui/ui/LinkButtonLink", () => ({
 	LinkButtonLink: ({ children, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) =>
 		createElement("a", props, children),
 }));
 
-vi.mock("~/ui/ui/Button", () => {
-	const MockButtonLink = ({
+function MockButtonLink({ children, params, search, to, from, ...props }: MockButtonLinkProps) {
+	const pathname = Object.entries(params).reduce(
+		(path, [key, value]) => path.replace(`$${key}`, value),
+		resolvePath(from ?? "/", to),
+	);
+	const href =
+		search === undefined ? pathname : `${pathname}?${new URLSearchParams(search).toString()}`;
+	return createElement(
+		"a",
+		{
+			...props,
+			href,
+		},
 		children,
-		params,
-		search,
-		to,
-		from,
-		...props
-	}: MockButtonLinkProps) => {
-		const pathname = Object.entries(params).reduce(
-			(path, [key, value]) => path.replace(`$${key}`, value),
-			resolvePath(from ?? "/", to),
-		);
-		const href =
-			search === undefined
-				? pathname
-				: `${pathname}?${new URLSearchParams(search).toString()}`;
-		return createElement(
-			"a",
-			{
-				...props,
-				href,
-			},
-			children,
-		);
-	};
-	return {
-		Button: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
-			createElement("button", props, children),
-		PrimaryButton: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
-			createElement("button", props, children),
-		DangerButton: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
-			createElement("button", props, children),
-		ButtonLink: MockButtonLink,
-		PrimaryButtonLink: MockButtonLink,
-	};
-});
+	);
+}
+
+vi.mock("~/ui/ui/Button", () => ({
+	Button: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
+		createElement("button", props, children),
+}));
+
+vi.mock("~/ui/ui/PrimaryButton", () => ({
+	PrimaryButton: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
+		createElement("button", props, children),
+}));
+
+vi.mock("~/ui/ui/DangerButton", () => ({
+	DangerButton: ({ children, cursorIntent: _cursorIntent, ...props }: MockButtonProps) =>
+		createElement("button", props, children),
+}));
+
+vi.mock("~/ui/ui/ButtonLink", () => ({
+	ButtonLink: MockButtonLink,
+}));
+
+vi.mock("~/ui/ui/PrimaryButtonLink", () => ({
+	PrimaryButtonLink: MockButtonLink,
+}));
 
 import { StudioProjectIdBuildView as EditorBuild } from "~/editor-entry/ui/StudioProjectIdBuildView";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";

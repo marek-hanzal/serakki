@@ -19,7 +19,7 @@ const source = vi.hoisted<{
 	urls: new Map(),
 	requestedUids: [],
 }));
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: (uid: string | undefined) => {
 		source.requestedUids.push(uid);
 		return uid === undefined ? undefined : source.urls.get(uid);

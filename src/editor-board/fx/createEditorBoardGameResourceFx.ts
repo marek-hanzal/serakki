@@ -16,7 +16,7 @@ import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx
 import type { GameSession } from "~/game-session/type/GameSession";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 
 export namespace createEditorBoardGameResourceFx {

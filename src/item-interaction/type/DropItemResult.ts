@@ -4,33 +4,9 @@ import type { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema"
 import type { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
 import type { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 
-export const DropItemResultKind = {
-	Move: "move",
-	Swap: "swap",
-	Merge: "merge",
-	Ignored: "ignored",
-	Reject: "reject",
-} as const;
-
-export const DropItemIgnoredReason = {
-	SameLocation: "same-location",
-} as const;
-
-export type DropItemIgnoredReason =
-	(typeof DropItemIgnoredReason)[keyof typeof DropItemIgnoredReason];
-
-export const DropItemRejectedReason = {
-	UnsupportedTarget: "unsupported-target",
-	Occupied: "occupied",
-	Blocked: "blocked",
-	StaleSource: "stale-source",
-	StaleTarget: "stale-target",
-	InvalidSource: "invalid-source",
-	InvalidTarget: "invalid-target",
-} as const;
-
-export type DropItemRejectedReason =
-	(typeof DropItemRejectedReason)[keyof typeof DropItemRejectedReason];
+import type { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
+import type { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
+import type { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 
 interface DropActorState {
 	readonly itemId: IdSchema.Type;

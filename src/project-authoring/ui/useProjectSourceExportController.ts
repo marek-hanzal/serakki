@@ -10,8 +10,8 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";

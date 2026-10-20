@@ -2,7 +2,7 @@ import { match } from "ts-pattern";
 
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { makeDropRejectedResultFn } from "~/item-interaction/fn/makeDropRejectedResultFn";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 
 export namespace makeDropActorRejectedResultFn {
 	export interface Props {

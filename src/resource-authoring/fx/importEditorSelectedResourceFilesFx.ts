@@ -11,7 +11,7 @@ import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImpor
 import { readResourceImportTitleFn } from "~/resource-authoring/fn/readResourceImportTitleFn";
 import { prepareVisualResourceFileFx } from "~/game-config-resource/fx/prepareVisualResourceFileFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 
 const failFn = (message: string, cause?: unknown) =>
 	new ProjectRepositoryError({

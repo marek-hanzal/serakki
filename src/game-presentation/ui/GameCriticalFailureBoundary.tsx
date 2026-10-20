@@ -1,5 +1,5 @@
 import { type PropsWithChildren, useSyncExternalStore } from "react";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 
 /**
  * Delivers the exact mounted Game resource's first background failure to the

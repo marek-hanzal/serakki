@@ -1,7 +1,7 @@
 import { InstalledGameLayer } from "~/installed-game/layer/InstalledGameLayer";
 import { Effect, Layer, Option } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import { EditorSessionLayer } from "~/authoring-session/layer/EditorLayer";
+import { EditorSessionLayer } from "~/authoring-session/layer/EditorSessionLayer";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { createHttpProjectRepositoryFx } from "~/project-authoring/fx/createHttpProjectRepositoryFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";

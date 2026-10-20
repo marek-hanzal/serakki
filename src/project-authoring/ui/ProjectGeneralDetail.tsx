@@ -1,14 +1,17 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import type { ReactNode } from "react";
 
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { DetailFact, DetailFacts, DetailSection } from "~/item-authoring/ui/DetailDefinition";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
+import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
+import { DetailSection } from "~/item-authoring/ui/DetailSection";
 
-import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 import { ProjectOverview } from "~/project-authoring/ui/ProjectOverview";
-import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ProjectIdentityRenameDialog } from "~/project-authoring/ui/ProjectIdentityRenameDialog";
 import { useProjectIdentityRenameController } from "~/project-authoring/ui/useProjectIdentityRenameController";
 import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumbnail";

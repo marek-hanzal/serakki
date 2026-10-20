@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-// @vitest-environment jsdom
 
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -20,10 +20,8 @@ import { afterEach, vi } from "vitest";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
-import {
-	ProjectWriteAdmission,
-	type ProjectWriteAdmissionService,
-} from "~/project-authoring/service/ProjectWriteAdmission";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { type ProjectWriteAdmissionService } from "~/project-authoring/type/ProjectWriteAdmissionService";
 import {
 	editorTestResources,
 	editorTestPayload,

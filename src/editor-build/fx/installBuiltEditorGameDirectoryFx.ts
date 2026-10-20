@@ -1,7 +1,6 @@
 import { Effect, SubscriptionRef } from "effect";
-
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
+import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/type/EditorBuildMajorUpdateConfirmation";
 import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 

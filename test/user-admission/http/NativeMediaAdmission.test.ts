@@ -8,10 +8,10 @@ const state = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 	runCloudFn: vi.fn(),
 }));
-vi.mock("~/application-backend/layer/LocalLayer", async () => ({
+vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => state.readLocalFn()),
 }));
-vi.mock("~/application-backend/layer/CloudLayer", () => ({
+vi.mock("~/application-backend/runtime/cloudRuntime", () => ({
 	cloudRuntime: {
 		runPromise: state.runCloudFn,
 	},

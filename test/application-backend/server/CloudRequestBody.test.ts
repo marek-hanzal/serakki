@@ -10,7 +10,7 @@ const boundary = vi.hoisted(() => ({
 	local: false,
 	decodeFn: vi.fn(),
 }));
-vi.mock("~/application-backend/layer/LocalLayer", () => ({
+vi.mock("~/application-backend/fx/readLocalBackendFx", () => ({
 	readLocalBackendFx: Effect.sync(() => (boundary.local ? {} : undefined)),
 }));
 vi.mock("@tanstack/react-start/server", () => ({

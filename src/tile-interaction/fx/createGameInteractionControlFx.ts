@@ -1,10 +1,5 @@
+import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 import { Effect } from "effect";
-
-export interface GameInteractionControl {
-	readonly cancelFx: Effect.Effect<void, never, never>;
-	readonly registerFx: (cancelFn: () => void) => Effect.Effect<() => void, never, never>;
-	readonly closeFx: Effect.Effect<void, never, never>;
-}
 
 /** Owns the route-local cancellation edge into the currently mounted main Pixi scene. */
 export const createGameInteractionControlFx = Effect.fn("createGameInteractionControlFx")(() =>

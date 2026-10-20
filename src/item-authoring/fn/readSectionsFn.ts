@@ -1,4 +1,4 @@
-import type { SectionDescriptor } from "~/item-authoring/type/Section";
+import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor";
 
 const FormSections = [
 	{

@@ -3,11 +3,13 @@ import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authSessionFn", () => ({
 	authSessionFn: async ({ fetch: fetchFn }: { readonly fetch: typeof fetch }) => {
 		const response = await fetchFn("/_serverFn/auth-session");
 		return response.ok ? response.json() : response;
 	},
+}));
+vi.mock("~/authentication/serverfn/authLogoutFn", () => ({
 	authLogoutFn: ({
 		fetch: fetchFn,
 		signal,

@@ -1,7 +1,7 @@
-import { EditorProjectSizeMax } from "~/project-authoring/schema/ProjectFormSchema";
+import { EditorProjectSizeMax } from "~/project-authoring/constant/EditorProjectSizeMax";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { Mx } from "~/translation/ui/Mx";
 

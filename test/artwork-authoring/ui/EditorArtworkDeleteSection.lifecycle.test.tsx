@@ -1,10 +1,9 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
-
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -18,16 +17,14 @@ import { act } from "react";
 import { Effect } from "effect";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { EditorArtworkDeleteSection } from "~/artwork-authoring/ui/EditorArtworkDeleteSection";
 import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail";
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
-
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
 	editorTestPayload,
@@ -36,6 +33,8 @@ import {
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(EditorProjectAtom("artwork-delete-session")),
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () =>
 		useTestEditorProjectSearch(useAtomValue(EditorProjectAtom("artwork-delete-session"))),
 }));

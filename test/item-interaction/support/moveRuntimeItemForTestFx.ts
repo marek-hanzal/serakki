@@ -6,7 +6,7 @@ import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeIt
 import { readRuntimeItemByIdFx } from "~/game-runtime/fx/readRuntimeItemByIdFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 
 /** Uses the public drop command to arrange a successful grid move for another regression. */

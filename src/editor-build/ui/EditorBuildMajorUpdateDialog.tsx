@@ -1,9 +1,8 @@
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { PackageCheck, X } from "lucide-react";
-
-import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
-import { DangerButton } from "~/ui/ui/Button";
+import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/type/EditorBuildMajorUpdateConfirmation";
+import { DangerButton } from "~/ui/ui/DangerButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
 /** Warns before replacing an installed package across its save compatibility boundary. */

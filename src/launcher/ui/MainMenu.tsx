@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { type PropsWithChildren, type ReactNode } from "react";
 import { useMainMenuController } from "~/launcher/ui/useMainMenuController";
-import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
 export namespace MainMenu {
 	export interface GameLinkProps {

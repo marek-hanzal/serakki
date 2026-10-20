@@ -9,12 +9,10 @@ import { act, createElement, StrictMode, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeAll, afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-	ProjectResourceUrlProvider,
-	useResourceUrl,
-	useResourceUrls,
-} from "~/authoring-session/ui/ResourceUrlSession";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
+import { useResourceUrls } from "~/authoring-session/ui/useResourceUrls";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";

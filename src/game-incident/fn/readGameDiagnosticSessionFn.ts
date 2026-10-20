@@ -1,15 +1,10 @@
-import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GameDiagnosticHistoryLimit";
-import {
-	GameDiagnosticRuntimeCommittedDataSchema,
-	GameDiagnosticSessionFailedDataSchema,
-	GameDiagnosticSessionStartedDataSchema,
-} from "~/game-incident/schema/GameDiagnosticLogRecordSchema";
-import type { GameDiagnosticLogRecord } from "~/game-incident/type/GameDiagnosticLogRecord";
-import type {
-	GameDiagnosticSession,
-	GameDiagnosticSourceIssue,
-} from "~/game-incident/type/GameDiagnosticSession";
-
+import { GAME_DIAGNOSTIC_HISTORY_LIMIT } from "~/game-incident/constant/GAME_DIAGNOSTIC_HISTORY_LIMIT";
+import { GameDiagnosticRuntimeCommittedDataSchema } from "~/game-incident/schema/GameDiagnosticRuntimeCommittedDataSchema";
+import { GameDiagnosticSessionFailedDataSchema } from "~/game-incident/schema/GameDiagnosticSessionFailedDataSchema";
+import { GameDiagnosticSessionStartedDataSchema } from "~/game-incident/schema/GameDiagnosticSessionStartedDataSchema";
+import { type GameDiagnosticLogRecord } from "~/game-incident/type/GameDiagnosticLogRecord";
+import { type GameDiagnosticSession } from "~/game-incident/type/GameDiagnosticSession";
+import { type GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSourceIssue";
 const findLastRecordFn = (
 	records: readonly GameDiagnosticLogRecord[],
 	predicateFn: (record: GameDiagnosticLogRecord) => boolean,

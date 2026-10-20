@@ -2,7 +2,8 @@ import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectRe
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { useMemo } from "react";
 
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 

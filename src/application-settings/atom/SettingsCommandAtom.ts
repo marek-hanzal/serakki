@@ -2,13 +2,11 @@ import { Cause, Effect, Option } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { match } from "ts-pattern";
-
 import { setCheatAvailabilityAtom } from "~/application-settings/atom/setCheatAvailabilityAtom";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { setWindowModeAtom } from "~/window-mode/atom/setWindowModeAtom";
-
-type SettingsCommandAction = "cheat-tools" | "window-mode" | "exit";
+import type { SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
 
 type SettingsCommand =
 	| {
@@ -22,28 +20,6 @@ type SettingsCommand =
 	| {
 			readonly action: "exit";
 			readonly runFx: Effect.Effect<void, unknown, never>;
-	  };
-
-export type SettingsCommandState =
-	| {
-			readonly kind: "idle";
-	  }
-	| {
-			readonly kind: "pending";
-			readonly action: SettingsCommandAction;
-	  }
-	| {
-			readonly kind: "navigation-error";
-			readonly error: unknown;
-	  }
-	| {
-			readonly kind: "save-error";
-			readonly label: "Cheat tools" | "Window";
-			readonly error: unknown;
-	  }
-	| {
-			readonly kind: "saved";
-			readonly label: "Window";
 	  };
 
 const SettingsCommandRequestAtom = Atom.make<

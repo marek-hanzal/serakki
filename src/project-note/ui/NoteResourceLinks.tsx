@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
 import { Trash2 } from "lucide-react";
@@ -7,7 +7,8 @@ import { EditorResourceThumbnail } from "~/authoring-form/ui/EditorResourceThumb
 import { EditorArtworkDetailLink } from "~/artwork-authoring/ui/EditorArtworkDetailLink";
 import type { ArtworkCatalogFilterSchema } from "~/artwork-authoring/schema/ArtworkCatalogFilterSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { Button, ButtonLink } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 interface NoteResourceLinksProps {
 	readonly resourceUids: ReadonlyArray<string>;

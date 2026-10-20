@@ -1,6 +1,7 @@
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
-import { GameAudioContext, type GameAudioControl } from "~/game-audio/context/GameAudioContext";
-import { PlayableGameShell } from "~/game-shell/ui/GameShell";
+import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
+import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
+import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
 import { Canvas } from "~/ui/ui/Canvas";
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";

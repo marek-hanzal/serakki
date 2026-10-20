@@ -1,10 +1,8 @@
 import { Cache, Effect, Exit, Fiber, Option } from "effect";
 import { readHttpPackCatalogFx } from "~/pack-catalog/fx/readHttpPackCatalogFx";
 import { readHttpStripeCatalogFx } from "~/stripe/fx/readHttpStripeCatalogFx";
-import {
-	readHttpEntitlementsFx,
-	syncHttpEntitlementsFx,
-} from "~/entitlement/fx/readHttpEntitlementsFx";
+import { readHttpEntitlementsFx } from "~/entitlement/fx/readHttpEntitlementsFx";
+import { syncHttpEntitlementsFx } from "~/entitlement/fx/syncHttpEntitlementsFx";
 import { createHttpStripeCheckoutFx } from "~/stripe/fx/createHttpStripeCheckoutFx";
 import type { MyCatalog } from "../service/MyCatalog";
 

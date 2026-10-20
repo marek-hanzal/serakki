@@ -1,5 +1,5 @@
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
 import { act, useMemo } from "react";
@@ -28,6 +28,8 @@ const state = vi.hoisted(() => {
 });
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () =>
 		useMemo(() => {
 			if (state.project === undefined) throw new Error("Missing test project.");

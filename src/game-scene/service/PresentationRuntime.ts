@@ -2,10 +2,12 @@ import { Context, type Effect } from "effect";
 
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 
-export interface PresentationTarget {
-	readonly size: number;
-	readonly x: number;
-	readonly y: number;
+export namespace PresentationRuntime {
+	export interface Target {
+		readonly size: number;
+		readonly x: number;
+		readonly y: number;
+	}
 }
 
 /** Owns live gameplay feedback requests, never canonical gameplay or pointer gestures. */
@@ -14,9 +16,9 @@ export interface PresentationRuntime {
 	readonly isSettledFx: Effect.Effect<boolean, never, never>;
 	readonly arriveFromFx: (props: {
 		readonly actor: PixiTileActor;
-		readonly origin: PresentationTarget;
-		readonly readTargetFn: () => PresentationTarget | null;
-		readonly target: PresentationTarget;
+		readonly origin: PresentationRuntime.Target;
+		readonly readTargetFn: () => PresentationRuntime.Target | null;
+		readonly target: PresentationRuntime.Target;
 		readonly onCompleteFn?: () => void;
 	}) => Effect.Effect<void, never, never>;
 	readonly appearFx: (props: {
@@ -42,8 +44,8 @@ export interface PresentationRuntime {
 	readonly travelFx: (props: {
 		readonly actor: PixiTileActor;
 		readonly onCompleteFn?: () => void;
-		readonly readTargetFn: () => PresentationTarget | null;
-		readonly target: PresentationTarget;
+		readonly readTargetFn: () => PresentationRuntime.Target | null;
+		readonly target: PresentationRuntime.Target;
 	}) => Effect.Effect<void, never, never>;
 	readonly cancelActorFx: (actor: PixiTileActor) => Effect.Effect<void, never, never>;
 	readonly isTravelingFx: (actor: PixiTileActor) => Effect.Effect<boolean, never, never>;

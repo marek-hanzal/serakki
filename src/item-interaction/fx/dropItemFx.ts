@@ -7,7 +7,7 @@ import { commitSwapDropFx } from "~/item-interaction/fx/commitSwapDropFx";
 import { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 
 /**
  * Resolves one requested item drop through the authoritative runtime command path.

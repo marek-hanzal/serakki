@@ -5,7 +5,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { CheatItemSpotlight } from "~/game-cheat/ui/CheatItemSpotlight";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import { PixiBoardSurface } from "~/game-scene/ui/PixiBoardSurface";
-import { usePixiGameRuntime } from "~/game-scene/ui/PixiGameRuntime";
+import { usePixiGameRuntime } from "~/game-scene/ui/usePixiGameRuntime";
 import type { MainRuntime } from "~/game-scene/service/MainRuntime";
 
 /** Shared Board gameplay leaf with its exact cheat presentation. */

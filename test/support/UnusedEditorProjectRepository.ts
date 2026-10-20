@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 /** Explicitly unavailable repository domains for focused tests outside their ownership. */
 export const UnusedEditorProjectRepository = {
@@ -12,7 +12,7 @@ export const UnusedEditorProjectRepository = {
 	listNotesFx: () => Effect.die("Unexpected editor note list."),
 	updateNoteFx: () => Effect.die("Unexpected editor note update."),
 } satisfies Pick<
-	ProjectRepositoryService,
+	ProjectRepository.Service,
 	| "deleteProjectFx"
 	| "deleteResourceFx"
 	| "saveResourceMetadataFx"

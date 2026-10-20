@@ -1,9 +1,9 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -295,7 +295,7 @@ vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
 }));
 
 // This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

@@ -8,10 +8,8 @@ import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactC
 import { EditorProjectTransfer } from "~/project-authoring/service/EditorProjectTransfer";
 import { EditorProjectDirectoryHost } from "~/project-authoring/service/EditorProjectDirectoryHost";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
-import {
-	ProjectCatalogAtom,
-	ProjectCatalogRemovalsAtom,
-} from "~/project-authoring/atom/ProjectCatalogAtom";
+import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
+import { ProjectCatalogRemovalsAtom } from "~/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { ProjectCatalogCommandAtom } from "~/project-authoring/atom/ProjectCatalogCommandAtom";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 

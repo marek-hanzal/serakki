@@ -3,7 +3,7 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { z } from "zod";
 
-import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
+import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";

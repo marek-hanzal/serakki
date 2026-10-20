@@ -2,7 +2,7 @@ import { Info, type LucideIcon } from "lucide-react";
 
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { selectableClassName } from "~/ui/constant/SelectableStateClassName";
+import { selectableClassName } from "~/ui/constant/selectableClassName";
 import type { ReactNode } from "react";
 
 interface EditorBooleanToggleBadgeProps {

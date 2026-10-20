@@ -1,13 +1,8 @@
 import { describe, expect, it } from "vitest";
-
-import {
-	readGameDiagnosticHistoryEntryFn,
-	readGameDiagnosticRelatedItemsResultFn,
-} from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
-import {
-	readGameDiagnosticItemIndexFn,
-	readGameDiagnosticItemReferenceFn,
-} from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
+import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
+import { readGameDiagnosticRelatedItemsResultFn } from "~/game-incident/fn/readGameDiagnosticRelatedItemsResultFn";
+import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
+import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
 import {
 	board,
 	config,
@@ -21,8 +16,7 @@ import {
 	runtimeFn,
 	sourceConfig,
 	transitionFn,
-} from "./readGameDiagnosticHistoryEntryFn.boundaries.test/fixture";
-
+} from "~test/game-incident/fn/readGameDiagnosticHistoryEntryFn.boundaries.test/fixture";
 describe("diagnostic snapshot identity boundaries", () => {
 	it("skips accessors without executing them or losing readable related identities", () => {
 		let reads = 0;

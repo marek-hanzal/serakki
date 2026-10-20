@@ -1,10 +1,9 @@
-import { authLoginFn } from "~/authentication/serverfn/AuthServerFns";
-import { registrationRequestFn } from "~/registration/serverfn/RegistrationServerFns";
+import { authLoginFn } from "~/authentication/serverfn/authLoginFn";
+import { registrationRequestFn } from "~/registration/serverfn/registrationRequestFn";
 import { Effect } from "effect";
-import type { RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
-import { HostedAuthError } from "../error/HostedAuthError";
-import type { LoginRequestSchema } from "../schema/LoginRequestSchema";
-
+import { type RegistrationRequestSchema } from "~/registration/schema/RegistrationRequestSchema";
+import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { type LoginRequestSchema } from "~/authentication/schema/LoginRequestSchema";
 /** Code requests settle at headers; account completion owns its separate body lifetime. */
 export const requestBrowserAccountCodeFx = Effect.fn("requestBrowserAccountCodeFx")(function* ({
 	request,

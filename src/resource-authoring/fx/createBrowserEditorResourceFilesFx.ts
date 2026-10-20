@@ -3,13 +3,12 @@ import { Effect } from "effect";
 import { prepareVisualResourceFx } from "~/game-config-resource/fx/prepareVisualResourceFx";
 import { withBrowserImageProcessingFx } from "~/image-processing/fx/withBrowserImageProcessingFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
+import { type createRemoteProjectRepositoryFx } from "~/project-authoring/fx/createRemoteProjectRepositoryFx";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 import { readResourceImportTitleFn } from "~/resource-authoring/fn/readResourceImportTitleFn";
-import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { type EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
+import { type ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { hasOggOpusHeadersFn } from "~/game-config-resource/fn/hasOggOpusHeadersFn";
-
 const errorFn = (operation: "upsert-resource" | "replace-resource", cause: unknown) =>
 	cause instanceof ProjectRepositoryError
 		? cause
@@ -129,6 +128,6 @@ export const createBrowserEditorResourceFilesFx = Effect.fn("createBrowserEditor
 						})
 						.pipe(Effect.uninterruptible);
 				}).pipe(Effect.mapError((cause) => errorFn("replace-resource", cause))),
-		} satisfies EditorResourceFilesService;
+		} satisfies EditorResourceFiles.Service;
 	},
 );

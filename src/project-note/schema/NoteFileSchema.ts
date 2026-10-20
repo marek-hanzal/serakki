@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
+import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
+import { NoteSchema } from "~/project-note/schema/NoteSchema";
 
 /** Portable Note body whose identity is owned by its snapshot record key. */
 export const NoteFileSchema = z

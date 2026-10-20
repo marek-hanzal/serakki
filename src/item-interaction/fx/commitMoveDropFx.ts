@@ -21,9 +21,9 @@ import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceB
 import { readGridLocationClaimAtFn } from "~/item-location/fn/readGridLocationClaimAtFn";
 import { readGridLocationClaimsFn } from "~/item-location/fn/readGridLocationClaimsFn";
 import { isSameGridLocationFn } from "~/item-location/fn/isSameGridLocationFn";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 
 class LocationOccupiedError extends Data.TaggedError("LocationOccupiedError")<{
 	readonly itemId: IdSchema.Type;

@@ -6,9 +6,9 @@ import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSc
 import { mergeItemsFx } from "~/item-merge/fx/mergeItemsFx";
 import { makeDropActorRejectedResultFn } from "~/item-interaction/fn/makeDropActorRejectedResultFn";
 import { makeDropRejectedResultFn } from "~/item-interaction/fn/makeDropRejectedResultFn";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 
 interface DropTransferActor {
 	readonly id: string;

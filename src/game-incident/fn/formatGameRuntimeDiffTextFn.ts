@@ -1,12 +1,9 @@
-import {
-	formatGameDiagnosticItemPointerTextFn,
-	formatGameDiagnosticItemReferenceTextFn,
-	formatGameDiagnosticValueTextFn,
-} from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
-import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
-import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
-
+import { formatGameDiagnosticItemPointerTextFn } from "~/game-incident/fn/formatGameDiagnosticItemPointerTextFn";
+import { formatGameDiagnosticItemReferenceTextFn } from "~/game-incident/fn/formatGameDiagnosticItemReferenceTextFn";
+import { formatGameDiagnosticValueTextFn } from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
+import { type DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
+import { type GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticItemReferenceSchema";
+import { type GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
 const readItemReferenceIdFn = (reference: GameDiagnosticItemReferenceSchema.Type) =>
 	reference.runtimeItemId ?? reference.definition?.itemUid ?? "unresolved-item";
 

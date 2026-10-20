@@ -2,7 +2,7 @@ import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { Clock, Effect, Exit, Fiber } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createProjectGraphFx } from "~/graph/fx/createProjectGraphFx";
-import * as serialization from "~/game-config/fn/serializeGameConfigFn";
+import * as encoding from "~/game-config/fn/encodeGameConfigJsonFn";
 import { projectFn } from "./createProjectGraphFx.test/fixtures";
 import datascript from "datascript";
 
@@ -113,7 +113,7 @@ it("isolates captured revisions during overlapping requests and detaches result 
 });
 it("admits content once for bound reads, reuses rematerializations and detects same-marker replacements", async () => {
 	const init = vi.spyOn(datascript, "init_db");
-	const encode = vi.spyOn(serialization, "encodeGameConfigJsonFn");
+	const encode = vi.spyOn(encoding, "encodeGameConfigJsonFn");
 	const graph = await Effect.runPromise(createProjectGraphFx());
 	const first = projectFn([
 		[

@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { forwardRef, type ComponentPropsWithoutRef } from "react";
 import { twMerge } from "tailwind-merge";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 
 type BackButtonProps = ComponentPropsWithoutRef<typeof PrimaryButton>;
 

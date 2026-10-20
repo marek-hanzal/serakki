@@ -12,24 +12,16 @@ import { scheduleTask } from "@effect/atom-react";
 import { Effect, Layer, ManagedRuntime } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
-import {
-	EditorBuildRepository,
-	type EditorBuildRepositoryService,
-} from "~/editor-build/service/EditorBuildRepository";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import * as Atom from "effect/reactivity/Atom";
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -41,17 +33,11 @@ import { EditorProjectTransfer } from "~/project-authoring/service/EditorProject
 import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/createElectronEditorProjectTransferFx";
 import { EditorProjectDirectories } from "~/project-authoring/service/EditorProjectDirectories";
 import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
-import { EditorMcp, type EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
+import { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { createTestEditorMcpFx } from "~test/support/fx/createTestEditorMcpFx";
-import {
-	EditorResourceFiles,
-	type EditorResourceFilesService,
-} from "~/resource-authoring/service/EditorResourceFiles";
+import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { createTestEditorResourceFilesFx } from "~test/support/fx/createTestEditorResourceFilesFx";
-import {
-	EditorBuildExport,
-	type EditorBuildExportService,
-} from "~/editor-build/service/EditorBuildExport";
+import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import { createElectronEditorBuildExportFx } from "~/editor-build/fx/createElectronEditorBuildExportFx";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoardGameResourceOwnerAtom";
@@ -118,15 +104,15 @@ export interface TestRendererRuntimeProps {
 	readonly editorProjectTransfer?: EditorProjectTransfer.Service | null;
 	readonly editorProjectDirectories?: EditorProjectDirectories.Service | null;
 	readonly editorProjectDirectoryHost?: EditorProjectDirectoryHost;
-	readonly editorMcp?: EditorMcpService | null;
-	readonly editorResourceFiles?: EditorResourceFilesService | null;
-	readonly editorBuildExport?: EditorBuildExportService | null;
+	readonly editorMcp?: EditorMcp.Service | null;
+	readonly editorResourceFiles?: EditorResourceFiles.Service | null;
+	readonly editorBuildExport?: EditorBuildExport.Service | null;
 	readonly clearSaveFx?: Parameters<typeof GameEngineResourceLayer>[0]["clearSaveFx"];
 	readonly createResourceFx: (
 		packageId: string,
 	) => Effect.Effect<InstalledGameEngineResource, unknown>;
-	readonly editorBuildRepository?: EditorBuildRepositoryService | null;
-	readonly editorProjectRepository?: ProjectRepositoryService;
+	readonly editorBuildRepository?: EditorBuildRepository.Service | null;
+	readonly editorProjectRepository?: ProjectRepository.Service;
 }
 
 const unavailableEditorProjectRepositoryFx = (operation: ProjectRepositoryOperation) =>
@@ -138,7 +124,7 @@ const unavailableEditorProjectRepositoryFx = (operation: ProjectRepositoryOperat
 	);
 
 /** Fail-fast default for tests which do not exercise editor persistence. */
-export const UnavailableEditorProjectRepository: ProjectRepositoryService = {
+export const UnavailableEditorProjectRepository: ProjectRepository.Service = {
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => unavailableEditorProjectRepositoryFx("create-project"),
@@ -150,7 +136,7 @@ export const UnavailableEditorProjectRepository: ProjectRepositoryService = {
 	upsertItemFx: () => unavailableEditorProjectRepositoryFx("upsert-item"),
 };
 
-const UnavailableEditorBuildRepository: EditorBuildRepositoryService = {
+const UnavailableEditorBuildRepository: EditorBuildRepository.Service = {
 	buildProjectFx: () => Effect.die("This test did not provide an Editor Build repository."),
 	saveBuildVersionFx: () => Effect.die("This test did not provide an Editor Build repository."),
 };

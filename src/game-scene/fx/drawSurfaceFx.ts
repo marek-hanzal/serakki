@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import type { Graphics } from "pixi.js";
 
 import { readSurfaceRadiusFn } from "~/game-scene/fn/readSurfaceRadiusFn";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 interface DrawSurfaceProps {
 	readonly graphics: Graphics;

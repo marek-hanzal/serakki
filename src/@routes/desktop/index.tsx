@@ -5,7 +5,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { match } from "ts-pattern";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 import { LauncherSplashCompletedAtom } from "~/launcher/atom/LauncherSplashCompletedAtom";
 import { LauncherScene } from "~/launcher/ui/LauncherScene";

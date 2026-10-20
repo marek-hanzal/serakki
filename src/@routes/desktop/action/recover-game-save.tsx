@@ -9,7 +9,7 @@ import { Effect } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
-import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
+import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
 import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";

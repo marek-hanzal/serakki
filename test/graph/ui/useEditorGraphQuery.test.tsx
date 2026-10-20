@@ -9,7 +9,7 @@ import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vite
 
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
-import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
+import type { EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 
 const state = vi.hoisted<{
@@ -25,7 +25,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		return state.project;
 	},
 }));
-vi.mock("~/graph/ui/EditorGraphProvider", () => ({
+vi.mock("~/graph/ui/useEditorGraphSession", () => ({
 	useEditorGraphSession: () => session,
 }));
 import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";

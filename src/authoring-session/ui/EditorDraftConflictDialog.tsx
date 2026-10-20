@@ -2,7 +2,7 @@ import { Save, X } from "lucide-react";
 
 import type { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { Tx } from "~/translation/ui/Tx";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Overlay } from "~/ui/ui/Overlay";
 

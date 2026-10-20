@@ -1,12 +1,10 @@
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { Effect, Option } from "effect";
-import * as Atom from "effect/reactivity/Atom";
-
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
-import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
+import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/type/EditorBuildMajorUpdateConfirmation";
 import { installBuiltEditorGameDirectoryFx } from "~/editor-build/fx/installBuiltEditorGameDirectoryFx";
 import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
@@ -14,6 +12,8 @@ import { EditorBuildRepository } from "~/editor-build/service/EditorBuildReposit
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
+
+import * as Atom from "effect/reactivity/Atom";
 
 interface BuildRequest {
 	readonly version: VersionPartsSchema.Type;

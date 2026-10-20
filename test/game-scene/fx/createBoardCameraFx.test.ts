@@ -8,7 +8,7 @@ import { createBoardCameraFx } from "~/game-scene/fx/createBoardCameraFx";
 import { readCanvasPointFx } from "~/tile-rendering/fx/readCanvasPointFx";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 

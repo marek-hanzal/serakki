@@ -4,13 +4,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import {
-	EditorBuildExport,
-	type EditorBuildExportService,
-} from "~/editor-build/service/EditorBuildExport";
+import { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { useEditorBuildSaveController } from "~/editor-build/ui/useEditorBuildSaveController";
 import { useEditorBuildInstallController } from "~/editor-build/ui/useEditorBuildInstallController";
@@ -43,7 +39,7 @@ export const descriptorFn = (version = "1.0"): GameDirectoryDescriptor => ({
 
 /** Real command runtime, catalog and Atom registry; only host I/O is gated by tests. */
 export const createHostFn = async () => {
-	const saveFx = vi.fn<EditorBuildExportService["saveArtifactFx"]>();
+	const saveFx = vi.fn<EditorBuildExport.Service["saveArtifactFx"]>();
 	const installFx = vi.fn<NonNullable<GameDirectoryCatalog.Props["installFx"]>>();
 	let games: ReadonlyArray<GameDirectoryDescriptor> = [];
 	const catalog = Effect.runSync(

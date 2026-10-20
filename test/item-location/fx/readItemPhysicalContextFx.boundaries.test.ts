@@ -1,10 +1,8 @@
 import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
-import {
-	createItemPhysicalContextReaderFx,
-	readItemPhysicalContextFx,
-} from "~/item-location/fx/readItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
+import { readItemPhysicalContextFx } from "~/item-location/fx/readItemPhysicalContextFx";
 import {
 	boardFn,
 	inputFn,

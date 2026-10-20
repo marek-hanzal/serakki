@@ -4,7 +4,9 @@ import { motion } from "motion/react";
 
 import type { Game } from "~/installed-game/type/Game";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
-import { Button, DangerButton, PrimaryButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import type { useGameMenuActions } from "~/game-menu/ui/useGameMenuActions";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
 

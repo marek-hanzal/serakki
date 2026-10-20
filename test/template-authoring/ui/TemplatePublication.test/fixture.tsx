@@ -2,7 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { RegistryContext } from "@effect/atom-react";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import {
 	createMemoryHistory,
 	createRootRoute,
@@ -22,7 +22,7 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";

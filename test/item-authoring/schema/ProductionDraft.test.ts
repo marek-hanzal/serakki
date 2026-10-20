@@ -1,10 +1,9 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { expect, it } from "vitest";
-
 import { createDraftFn } from "~/item-authoring/fn/createDraftFn";
 import { prepareItemForSaveFn } from "~/item-authoring/fn/prepareItemForSaveFn";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
-import type { FormValues } from "~/item-authoring/schema/FormSchema";
+import type { FormValues } from "~/item-authoring/type/FormValues";
 import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";

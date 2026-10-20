@@ -11,7 +11,7 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";
 import { useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
-import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import {
 	close,
 	completeEnter,
@@ -60,7 +60,7 @@ it("retires retained and pre-created open, close and motion operations on Game r
 		state,
 	}: {
 		readonly state: Exclude<
-			ItemDetailState,
+			ItemDetailControl.State,
 			{
 				phase: "closed";
 			}
@@ -162,7 +162,7 @@ it("restores focus after an ordinary close but never from an unmounted Game's De
 		state,
 	}: {
 		readonly state: Exclude<
-			ItemDetailState,
+			ItemDetailControl.State,
 			{
 				phase: "closed";
 			}

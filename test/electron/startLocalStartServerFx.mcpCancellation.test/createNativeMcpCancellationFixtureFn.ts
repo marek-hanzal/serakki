@@ -8,7 +8,7 @@ import { toFetchHandler } from "srvx/node";
 
 import { startLocalStartServerFx } from "~electron/main/startLocalStartServerFx";
 import { createScopedEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createScopedEditorMcpOwnershipFx";
-import { handleMcpRequestFn } from "~/authoring-mcp/server/handleMcpRequestFn";
+import { handleMcpRequestFn } from "~/authoring-mcp/handler/handleMcpRequestFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import {
 	createProjectRepository,

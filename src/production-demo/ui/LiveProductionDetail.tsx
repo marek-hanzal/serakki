@@ -5,10 +5,8 @@ import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { useProductionDemoController } from "~/production-demo/ui/useProductionDemoController";
-import {
-	readWebsiteResourceUrlFn,
-	websitePlayground,
-} from "~/site-playground/config/websitePlayground";
+import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
+import { websitePlayground } from "~/site-playground/config/websitePlayground";
 
 const translator = createTranslatorFn({
 	translations: {},

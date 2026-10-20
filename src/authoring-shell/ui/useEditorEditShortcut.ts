@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 
 const isEditingTextFn = (target: EventTarget | null) =>

@@ -2,7 +2,8 @@ import { Cause, Effect, Exit, Option } from "effect";
 import { useEffect, useState } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { createDemoGameFx, type DemoGame } from "~/demo-game/fx/createDemoGameFx";
+import { createDemoGameFx } from "~/demo-game/fx/createDemoGameFx";
+import type { DemoGame } from "~/demo-game/type/DemoGame";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 
 export namespace useProductionDemoController {

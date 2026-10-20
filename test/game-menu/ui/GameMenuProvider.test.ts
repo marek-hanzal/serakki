@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

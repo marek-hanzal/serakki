@@ -11,20 +11,14 @@ import {
 	Scope,
 	Semaphore,
 } from "effect";
-
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-import {
-	GameEngineResourceFx,
-	type GameEngineLease,
-	type GameEngineResourceFxService,
-	makeGameEngineLeaseFn,
-} from "~/installed-game/service/GameEngineResourceFx";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { GameEngineLease } from "~/installed-game/service/GameEngineLease";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import type { acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
-
+import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { type acquireGameEngineResourceFx } from "~/installed-game/fx/acquireGameEngineResourceFx";
 interface AcquisitionOwner {
 	readonly packageId: string;
 	/** Native-close claims that keep provisional acquisition alive across navigation. */
@@ -368,7 +362,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					),
 			);
 
-			const releaseFx: GameEngineResourceFxService["releaseFx"] = Effect.fn(
+			const releaseFx: GameEngineResourceFx.Service["releaseFx"] = Effect.fn(
 				"GameEngineResourceFx.releaseFx",
 			)(({ allowAlreadyFinalized = false, resource }) =>
 				finalizeFx(
@@ -379,7 +373,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
-			const restoreFx: GameEngineResourceFxService["restoreFx"] = Effect.fn(
+			const restoreFx: GameEngineResourceFx.Service["restoreFx"] = Effect.fn(
 				"GameEngineResourceFx.restoreFx",
 			)(({ resource, slot }) =>
 				Effect.gen(function* () {
@@ -393,7 +387,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				}),
 			);
 
-			const resetFx: GameEngineResourceFxService["resetFx"] = Effect.fn(
+			const resetFx: GameEngineResourceFx.Service["resetFx"] = Effect.fn(
 				"GameEngineResourceFx.resetFx",
 			)(({ resource }) =>
 				finalizeFx(
@@ -744,13 +738,13 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			const makeLeaseFx = Effect.fn("GameEngineAcquisitionFx.makeLeaseFx")(
 				(resource: InstalledGameEngineResource, record: LeaseRecord) =>
 					Effect.sync(() => {
-						const lease = makeGameEngineLeaseFn(resource);
+						const lease = GameEngineLease.makeFn(resource);
 						leaseRecords.set(lease, record);
 						return lease;
 					}),
 			);
 
-			const acquireLeaseFx: GameEngineResourceFxService["acquireLeaseFx"] = Effect.fn(
+			const acquireLeaseFx: GameEngineResourceFx.Service["acquireLeaseFx"] = Effect.fn(
 				"GameEngineResourceFx.acquireLeaseFx",
 			)(({ packageId }) =>
 				Effect.suspend(() =>
@@ -962,7 +956,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
-			const adoptLeaseFx: GameEngineResourceFxService["adoptLeaseFx"] = Effect.fn(
+			const adoptLeaseFx: GameEngineResourceFx.Service["adoptLeaseFx"] = Effect.fn(
 				"GameEngineResourceFx.adoptLeaseFx",
 			)((lease) =>
 				withLifecycleLockFx(
@@ -1003,7 +997,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
-			const discardFailedFx: GameEngineResourceFxService["discardFailedFx"] = Effect.fn(
+			const discardFailedFx: GameEngineResourceFx.Service["discardFailedFx"] = Effect.fn(
 				"GameEngineResourceFx.discardFailedFx",
 			)((packageId) =>
 				withLifecycleLockFx(
@@ -1073,7 +1067,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
-			const recoverFailedSaveFx: GameEngineResourceFxService["recoverFailedSaveFx"] =
+			const recoverFailedSaveFx: GameEngineResourceFx.Service["recoverFailedSaveFx"] =
 				Effect.fn("GameEngineResourceFx.recoverFailedSaveFx")(({ packageId }) =>
 					Effect.uninterruptibleMask((restoreFx) =>
 						withLifecycleLockFx(
@@ -1184,7 +1178,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 			 * Native close must claim provisional ownership before navigation aborts
 			 * the loader that currently holds the last acquisition lease.
 			 */
-			const claimForCloseFx: GameEngineResourceFxService["claimForCloseFx"] = Effect.fn(
+			const claimForCloseFx: GameEngineResourceFx.Service["claimForCloseFx"] = Effect.fn(
 				"GameEngineResourceFx.claimForCloseFx",
 			)(() =>
 				Effect.suspend(() =>
@@ -1598,7 +1592,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				),
 			);
 
-			const prepareEditorHandoffFx: GameEngineResourceFxService["prepareEditorHandoffFx"] =
+			const prepareEditorHandoffFx: GameEngineResourceFx.Service["prepareEditorHandoffFx"] =
 				Effect.fn("GameEngineResourceFx.prepareEditorHandoffFx")(() =>
 					Effect.suspend(() => {
 						const retryAfterFx = (operationFx: Effect.Effect<void, unknown, never>) =>
@@ -1608,7 +1602,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 								Effect.map(
 									(
 										state,
-									): GameEngineResourceFxService["prepareEditorHandoffFx"] => {
+									): GameEngineResourceFx.Service["prepareEditorHandoffFx"] => {
 										return match(state)
 											.with(
 												{
@@ -1682,7 +1676,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 					}),
 				)();
 
-			const closeFx: GameEngineResourceFxService["closeFx"] = Effect.fn(
+			const closeFx: GameEngineResourceFx.Service["closeFx"] = Effect.fn(
 				"GameEngineResourceFx.closeFx",
 			)((resource) =>
 				Effect.exit(
@@ -1738,7 +1732,7 @@ export const createGameEngineResourceServiceFx = Effect.fn("createGameEngineReso
 				closeFx,
 				discardFailedFx,
 				recoverFailedSaveFx,
-			} satisfies GameEngineResourceFxService;
+			} satisfies GameEngineResourceFx.Service;
 
 			yield* Effect.addFinalizer(() =>
 				Effect.suspend(() => (retired ? service.retireFx : shutdownFx())).pipe(

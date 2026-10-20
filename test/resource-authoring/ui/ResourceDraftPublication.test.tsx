@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
-import type { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import type { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { mountResourceFn } from "./ResourceDraftPublication.test/fixture";
 
 const controls = vi.hoisted(() => {
@@ -26,7 +26,7 @@ vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
 		);
 	},
 }));
-vi.mock("~/editor-control/ui/EditorValueControls", () => ({
+vi.mock("~/editor-control/ui/EditorTextControl", () => ({
 	EditorTextControl: (props: ComponentProps<typeof EditorTextControl>) => {
 		controls.title = props;
 		return (
@@ -37,8 +37,10 @@ vi.mock("~/editor-control/ui/EditorValueControls", () => ({
 		);
 	},
 }));
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
+}));
+vi.mock("~/authoring-session/ui/useResourceUrls", () => ({
 	useResourceUrls: () => new Map(),
 }));
 

@@ -3,8 +3,8 @@ import { IdSchema } from "~/game-value/schema/IdSchema";
 import { DescriptionSchema } from "~/game-value/schema/DescriptionSchema";
 import { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
-import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
-import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
+import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 
 const itemPreviewSchema = z.strictObject({
 	description: DescriptionSchema.optional(),

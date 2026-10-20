@@ -1,7 +1,7 @@
-import { preferencesAccentReadFn } from "~/application-backend/serverfn/PreferenceServerFns";
+import { preferencesAccentReadFn } from "~/application-backend/serverfn/preferencesAccentReadFn";
 import { Effect } from "effect";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type AppearanceAccentPreferences } from "~/application-settings/service/AppearanceAccentPreferences";
 import { AppearanceAccentError } from "~/application-settings/error/AppearanceAccentError";
 export const createHttpAppearanceAccentPreferencesFx = Effect.fn(
 	"createHttpAppearanceAccentPreferencesFx",

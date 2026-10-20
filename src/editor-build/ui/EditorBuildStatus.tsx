@@ -3,17 +3,17 @@ import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LoaderCircle, PackageCheck, TriangleAlert } from "lucide-react";
-
-import type { EditorBuildFailure } from "~/editor-build/ui/useEditorBuildArtifactController";
+import type { useEditorBuildArtifactController } from "~/editor-build/ui/useEditorBuildArtifactController";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
-import { EditorNumberControl, EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import type { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 
 interface EditorBuildStatusProps {
-	readonly buildFailure: EditorBuildFailure | undefined;
+	readonly buildFailure: useEditorBuildArtifactController.Failure | undefined;
 	readonly canBuild: boolean;
 	readonly pending: boolean;
 	readonly stale: boolean;

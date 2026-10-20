@@ -2,7 +2,10 @@ import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinat
 import { match, P } from "ts-pattern";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-import type { GraphEdge, GraphFacts, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphFacts } from "~/graph/type/GraphFacts";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
 import type { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";
 

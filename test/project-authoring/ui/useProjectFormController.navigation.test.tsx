@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
-// @vitest-environment jsdom
 
 import { RegistryContext } from "@effect/atom-react";
 import {
@@ -45,7 +45,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 }));
 
 // The native Form/index redirect is the boundary here; actual Shell races have their own routed suite.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

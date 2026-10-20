@@ -1,7 +1,7 @@
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 
 type RejectedDropResult = Extract<
 	DropItemResult,

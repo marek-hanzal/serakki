@@ -1,9 +1,7 @@
 import { expect, it } from "vitest";
-import {
-	readGraphBatchTextFn,
-	readGraphDiscoveryTextFn,
-} from "~/authoring-mcp/tool/fn/readGraphDiscoveryTextFn";
-import type { GraphDiscoveryMatch, GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
+import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
+import type { GraphDiscoveryMatch } from "~/graph/type/GraphDiscoveryMatch";
+import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 
 const owner = 'item:puppy"\n]';
 const target = "item:fawn";
@@ -75,8 +73,12 @@ const readTokenFn = (text: string, name: string): unknown => {
 
 it("presents merge participants once and preserves exact opaque identities for hydration", () => {
 	const result = resultFn();
-	const text = readGraphDiscoveryTextFn(result, {
-		kind: "operations",
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result: result,
+		query: {
+			kind: "operations",
+		},
 	});
 	expect(text).toContain(
 		`Puppy [${JSON.stringify(owner)}] + Fawn [${target}] → Puppy with Fawn [${replacement}]`,
@@ -127,15 +129,17 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 	const query = {
 		kind: "operations" as const,
 	};
-	const rows = readGraphDiscoveryTextFn(
-		{
+	const rows = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
 			...result,
 			operations,
 		},
-		query,
-	).split("\n");
-	const text = readGraphDiscoveryTextFn(
-		{
+		query: query,
+	}).split("\n");
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
 			...result,
 			operations,
 			matches: [
@@ -151,8 +155,8 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 				},
 			],
 		},
-		query,
-	);
+		query: query,
+	});
 	expect(text.match(/operationId=op_[az]/g)).toEqual([
 		"operationId=op_z",
 		"operationId=op_a",
@@ -173,8 +177,9 @@ it("preserves operation relevance order and interleaved parallel evidence withou
 
 it("keeps reverse paths in traversal order while displaying authored edge direction", () => {
 	const result = resultFn();
-	const text = readGraphDiscoveryTextFn(
-		{
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
 			...result,
 			paths: [
 				{
@@ -188,11 +193,11 @@ it("keeps reverse paths in traversal order while displaying authored edge direct
 				},
 			],
 		},
-		{
+		query: {
 			kind: "path",
 			from: target,
 		},
-	);
+	});
 	expect(text).toContain(`Fawn [${target}] <--merge-target-- Puppy [${JSON.stringify(owner)}]`);
 	expect(text).toContain(`replacement=Puppy with Fawn [${replacement}]`);
 	expect(text).not.toContain("edgeId=");
@@ -207,8 +212,9 @@ it("retains line hydration identity without replaying operation details for ever
 		"line",
 		lineUid,
 	]);
-	const text = readGraphDiscoveryTextFn(
-		{
+	const text = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
 			...result,
 			operations: [
 				{
@@ -243,11 +249,11 @@ it("retains line hydration identity without replaying operation details for ever
 				},
 			})),
 		},
-		{
+		query: {
 			kind: "connections",
 			from: owner,
 		},
-	);
+	});
 	expect(readTokenFn(text, "lineUid")).toBe(lineUid);
 	expect(text.match(/lineUid=/g)).toHaveLength(1);
 	expect(text.match(/operationId=/g)).toHaveLength(1);
@@ -267,8 +273,9 @@ it("renders one batch snapshot and preserves per-query partial results, errors a
 		paths: [],
 		expansions: 1,
 	};
-	const text = readGraphBatchTextFn(
-		{
+	const text = readGraphDiscoveryTextFn({
+		type: "batch",
+		result: {
 			...result,
 			queries: [
 				{
@@ -294,7 +301,7 @@ it("renders one batch snapshot and preserves per-query partial results, errors a
 				},
 			],
 		},
-		[
+		queries: [
 			{
 				id: "merges",
 				query: {
@@ -308,7 +315,7 @@ it("renders one batch snapshot and preserves per-query partial results, errors a
 				},
 			},
 		],
-	);
+	});
 	expect(text.match(/^Project:/gm)).toHaveLength(1);
 	expect(text.match(/^Revision:/gm)).toHaveLength(1);
 	expect(text.match(/^Snapshot:/gm)).toHaveLength(1);
@@ -335,8 +342,9 @@ it("keeps participant evidence local to each batch query sharing the same operat
 		],
 		paths: [],
 	};
-	const text = readGraphBatchTextFn(
-		{
+	const text = readGraphDiscoveryTextFn({
+		type: "batch",
+		result: {
 			...result,
 			queries: [
 				{
@@ -404,7 +412,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 				},
 			],
 		},
-		[
+		queries: [
 			"inputs",
 			"outputs",
 			"references",
@@ -414,7 +422,7 @@ it("keeps participant evidence local to each batch query sharing the same operat
 				kind: "operations",
 			},
 		})),
-	);
+	});
 	const [inputs, outputs, references] = text.split("Query: ").slice(1);
 	expect(inputs).toContain(
 		"input: Fawn [item:fawn] ×1–2; line-material; mode=reserve; distance=far; unitCost=3",
@@ -444,15 +452,17 @@ it("dereferences batch edges in each query's order, regardless of shared-table i
 		kind: "traverse" as const,
 		from: owner,
 	};
-	const standalone = readGraphDiscoveryTextFn(
-		{
+	const standalone = readGraphDiscoveryTextFn({
+		type: "single",
+		result: {
 			...result,
 			edges,
 		},
-		query,
-	);
-	const batch = readGraphBatchTextFn(
-		{
+		query: query,
+	});
+	const batch = readGraphDiscoveryTextFn({
+		type: "batch",
+		result: {
 			...result,
 			edges: [
 				...edges,
@@ -471,13 +481,13 @@ it("dereferences batch edges in each query's order, regardless of shared-table i
 				},
 			],
 		},
-		[
+		queries: [
 			{
 				id: "ordered",
 				query,
 			},
 		],
-	);
+	});
 	expect(batch.split("Query: ordered\n")[1]).toBe(
 		standalone.slice(standalone.indexOf("Status:")),
 	);

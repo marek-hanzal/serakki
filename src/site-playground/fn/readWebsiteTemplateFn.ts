@@ -1,16 +1,10 @@
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-/** Exact authored names are the website's slots; ambiguous names admit no session. */
-export const websiteBoardSlots = [
-	"home-01",
-	"home-02",
-	"gameplay",
-] as const;
-export type WebsiteBoardSlot = (typeof websiteBoardSlots)[number];
+import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
 
 export const readWebsiteTemplateFn = (
 	config: GameConfigSchema.Type,
-	name: WebsiteBoardSlot | "line",
+	name: websiteBoardSlots | "line",
 ) => {
 	const templates = config.templates?.filter(({ title }) => title === name) ?? [];
 	return templates.length === 1 ? templates[0] : undefined;

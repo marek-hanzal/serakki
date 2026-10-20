@@ -1,7 +1,7 @@
 import { resolvePath } from "@tanstack/react-router";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
@@ -12,19 +12,18 @@ import { createLineFn } from "~/production-authoring/fn/createLineFn";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
 import { revalidateLogic, useStore } from "@tanstack/react-form";
-import * as Atom from "effect/reactivity/Atom";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { type FormValues } from "~/item-authoring/schema/FormSchema";
+import type { FormValues } from "~/item-authoring/type/FormValues";
 import { createFormSchema } from "~/item-authoring/schema/createFormSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { saveFx } from "~/item-authoring/fx/saveFx";
-import { useAppForm } from "~/authoring-form/ui/EditorForm";
+import { EditorForm } from "~/authoring-form/ui/EditorForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
-import type { OptionalCapability, SectionId } from "~/item-authoring/type/Section";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
 import { MergeDraftDefault } from "~/item-authoring/ui/MergeDraftDefault";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
@@ -32,6 +31,8 @@ import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useE
 import { readEditorFormValidationMessageFn as readSharedValidationMessageFn } from "~/editor-control/fn/readEditorFormValidationMessageFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
+
+import * as Atom from "effect/reactivity/Atom";
 
 const createSaveCommandAtomFn = (projectId: string) =>
 	RendererCommandRuntime.fn((props: Omit<saveFx.Props, "projectId">) =>
@@ -188,7 +189,7 @@ export const useFormController = ({
 	const saveItemFn = useAtomSet(saveItemAtom, {
 		mode: "promise",
 	});
-	const form = useAppForm({
+	const form = EditorForm.useAppForm({
 		formId,
 		defaultValues: formValues,
 		validationLogic: revalidateLogic({

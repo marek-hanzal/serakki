@@ -1,11 +1,11 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { describe, expect, it } from "vitest";
-import { readGraphDiscoveryTextFn } from "~/authoring-mcp/tool/fn/readGraphDiscoveryTextFn";
+import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryTextFn";
 import { compileGraphFactsFn } from "~/graph/fn/compileGraphFactsFn";
 import { compileGraphOperationIndexFn } from "~/graph/fn/compileGraphOperationIndexFn";
 import { readGraphDiscoveryFn as projectDiscoveryFn } from "~/graph/fn/readGraphDiscoveryFn";
 import { readGraphOperationSummaryFn } from "~/graph/fn/readGraphOperationSummaryFn";
-import type { GraphOperationParticipant } from "~/graph/type/GraphOperationIndex";
+import type { GraphOperationParticipant } from "~/graph/type/GraphOperationParticipant";
 import type { GraphFacts } from "~/graph/type/GraphFacts";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import {
@@ -403,8 +403,12 @@ it("attributes material quantity and selection distance to providers instead of 
 			distance: "far",
 		},
 	});
-	const inputRows = readGraphDiscoveryTextFn(result, {
-		kind: "operations",
+	const inputRows = readGraphDiscoveryTextFn({
+		type: "single",
+		result: result,
+		query: {
+			kind: "operations",
+		},
 	})
 		.split("\n")
 		.filter((row) => row.startsWith("  input:"));

@@ -4,7 +4,7 @@ import { Trash2, X } from "lucide-react";
 
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import type { ProjectOwnershipSchema } from "~/project-authoring/schema/ProjectOwnershipSchema";
-import { DangerButton } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 
 interface ProjectDeleteDialogProps {

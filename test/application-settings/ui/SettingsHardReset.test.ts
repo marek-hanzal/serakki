@@ -13,6 +13,9 @@ let currentClickFn: () => void;
 // Retain the exact DOM callback without reaching into React's private event storage.
 vi.mock("~/ui/ui/Button", async (importOriginal) => ({
 	...(await importOriginal<typeof import("~/ui/ui/Button")>()),
+}));
+vi.mock("~/ui/ui/DangerButton", async (importOriginal) => ({
+	...(await importOriginal<typeof import("~/ui/ui/DangerButton")>()),
 	DangerButton: (props: {
 		readonly onClick: () => void;
 		readonly disabled?: boolean;

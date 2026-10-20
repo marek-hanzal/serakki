@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import * as Atom from "effect/reactivity/Atom";
-import { RendererAtomRuntime } from "~/application-runtime/atom/RendererAtomRegistry";
+import { RendererAtomRuntime } from "~/application-runtime/atom/RendererAtomRuntime";
 import { LauncherHeroAtom } from "~/launcher/atom/LauncherHeroAtom";
 import { LauncherStartupAtom } from "~/launcher/atom/LauncherStartupAtom";
 

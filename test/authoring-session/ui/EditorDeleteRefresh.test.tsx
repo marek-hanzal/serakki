@@ -1,10 +1,10 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
@@ -26,7 +26,7 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { EditorArtworkDeleteSection } from "~/artwork-authoring/ui/EditorArtworkDeleteSection";
 import { EditorArtworkDetail } from "~/artwork-authoring/ui/EditorArtworkDetail";
 import { EditorArtworkSectionHelp } from "~/artwork-authoring/ui/EditorArtworkSectionHelp";
@@ -43,6 +43,8 @@ const projectId = "delete-refresh";
 const projectAtom = EditorProjectAtom(projectId);
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(projectAtom),
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(useAtomValue(projectAtom)),
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({

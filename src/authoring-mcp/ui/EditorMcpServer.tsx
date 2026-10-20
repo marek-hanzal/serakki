@@ -4,7 +4,7 @@ import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { Laptop } from "lucide-react";
 import type { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 import { CopyButton } from "~/ui/ui/CopyButton";
 import { useTranslator } from "~/translation/ui/useTranslator";

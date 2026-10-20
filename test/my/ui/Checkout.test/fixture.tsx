@@ -36,17 +36,20 @@ const rpcState = vi.hoisted(() => ({
 vi.mock("@stripe/stripe-js/pure", () => ({
 	loadStripe: sdkState.loadStripeFn,
 }));
-vi.mock("~/stripe/serverfn/StripeServerFns", () => ({
+vi.mock("~/stripe/serverfn/stripeCheckoutFn", () => ({
 	stripeCheckoutFn: rpcState.checkoutFn,
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
 	syncEntitlementsFn: rpcState.refreshFn,
+}));
+
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: async () => [],
 }));
 vi.mock("~/my/ui/MyGameLayout", () => ({
 	MyGameLayout: ({ children }: PropsWithChildren) => children,
 }));
-vi.mock("~/site-playground/config/websitePlayground", () => ({
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "/artwork.svg",
 }));
 

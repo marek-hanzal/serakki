@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import type { OptionalCapability } from "~/item-authoring/type/Section";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 
 export const createStudioProjectIdEditorItemsItemUidFormRouteFn = (
 	routeId:

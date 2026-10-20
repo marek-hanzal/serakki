@@ -15,10 +15,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { createTestEditorResourceReplacementFx } from "~test/support/fx/createTestEditorResourceReplacementFx";
@@ -46,9 +43,9 @@ const createProject = (revision = 3): ProjectPayloadSchema.Type => ({
 });
 
 const createRepository = (
-	replaceResourceFx: ProjectRepositoryService["replaceResourceFx"],
+	replaceResourceFx: ProjectRepository.Service["replaceResourceFx"],
 	project = createProject(),
-): ProjectRepositoryService => ({
+): ProjectRepository.Service => ({
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => Effect.die("Unexpected create."),
@@ -79,7 +76,7 @@ describe("Resource Authoring editEditorVisualFx: artwork", () => {
 				revision: project.revision - 1,
 			},
 		});
-		const replaceResourceFx = vi.fn<ProjectRepositoryService["replaceResourceFx"]>(
+		const replaceResourceFx = vi.fn<ProjectRepository.Service["replaceResourceFx"]>(
 			({ resource }) =>
 				Effect.succeed({
 					...project,
@@ -166,7 +163,7 @@ describe("Resource Authoring editEditorVisualFx: artwork", () => {
 		registry.set(projectAtom, {
 			project,
 		});
-		const replaceResourceFx = vi.fn<ProjectRepositoryService["replaceResourceFx"]>(() =>
+		const replaceResourceFx = vi.fn<ProjectRepository.Service["replaceResourceFx"]>(() =>
 			Effect.fail(
 				new ProjectRepositoryError({
 					operation: "replace-resource",

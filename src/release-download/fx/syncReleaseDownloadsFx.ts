@@ -7,8 +7,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { Effect } from "effect";
 import { z } from "zod";
-import type { ReleaseDownloadSchema } from "../schema/ReleaseDownloadsSchema";
-
+import { type ReleaseDownloadSchema } from "~/release-download/schema/ReleaseDownloadSchema";
 const storageFilesSchema = z.array(
 	z.object({
 		ObjectName: z.string(),

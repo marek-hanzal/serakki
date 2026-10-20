@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { createEditorProjectSearchFx } from "~/project-search/fx/createEditorProjectSearchFx";
 import { describe, expect, it } from "vitest";
 
-import { readItemCollectionTextFn } from "~/authoring-mcp/tool/fn/readItemCollectionTextFn";
+import { readItemCollectionTextFn } from "~/authoring-mcp/fn/readItemCollectionTextFn";
 import { createGraphProject } from "./support/createToolProject";
 
 describe("readItemCollectionTextFn", () => {

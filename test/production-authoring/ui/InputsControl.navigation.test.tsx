@@ -8,7 +8,7 @@ const navigation = vi.hoisted(() => ({
 	inputIndex: 1,
 	selfUnitsEnabled: false,
 }));
-vi.mock("~/item-authoring/ui/FormContext", () => ({
+vi.mock("~/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => ({
 		...navigation,
 		form: {
@@ -23,8 +23,10 @@ vi.mock("@tanstack/react-form", () => ({
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,
 }));
-vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
+vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
 	useFormValidationFocus: () => undefined,
+}));
+vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
@@ -34,7 +36,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		},
 	}),
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
+vi.mock("~/authoring-form/ui/useEditorItemOptionLabel", () => ({
 	useEditorItemOptionLabel: () => (id: string, fallback: string) => id || fallback,
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({

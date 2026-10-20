@@ -11,10 +11,8 @@ import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import {
-	EditorProjectProvider,
-	useEditorProjectSearch,
-} from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import * as fuzzySearch from "~/fuzzy-search/fn/createFuzzySearchFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";

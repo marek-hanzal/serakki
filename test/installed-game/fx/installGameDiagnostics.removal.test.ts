@@ -1,19 +1,16 @@
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect, Exit } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
-import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
+import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { readGameDiagnosticHistoryEntryFn } from "~/game-incident/fn/readGameDiagnosticHistoryEntryFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-
 import { createJobTestConfig } from "~test/production-job/support/jobTestConfig";
-
 const originalWindow = globalThis.window;
 afterEach(() =>
 	Object.defineProperty(globalThis, "window", {

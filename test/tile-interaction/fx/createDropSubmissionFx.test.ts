@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { ItemMovementHold } from "~/item-interaction/type/ItemMovementHold";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import type { DragMovementHold } from "~/tile-interaction/fx/createDragMovementHoldFx";
+import type { DragMovementHold } from "~/tile-interaction/type/DragMovementHold";
 import { flushMicrotasks, item, mountController } from "./MainDragController.test/fixture";
 
 const createHoldFx = Effect.gen(function* () {

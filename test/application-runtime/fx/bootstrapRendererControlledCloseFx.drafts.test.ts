@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import {
 	createTestRendererRuntime,
 	UnavailableEditorProjectRepository,
@@ -33,7 +33,7 @@ const createDraftCloseFn = ({
 	awaitIdleFx,
 	saveFn = () => Promise.resolve(),
 }: {
-	readonly awaitIdleFx: ProjectRepositoryService["awaitIdleFx"];
+	readonly awaitIdleFx: ProjectRepository.Service["awaitIdleFx"];
 	readonly saveFn?: () => Promise<void>;
 }) => {
 	const { rendererRuntime } = createTestRendererRuntime({

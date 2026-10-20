@@ -4,10 +4,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import {
-	ProjectCatalogAtom,
-	ProjectCatalogRemovalsAtom,
-} from "~/project-authoring/atom/ProjectCatalogAtom";
+import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
+import { ProjectCatalogRemovalsAtom } from "~/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
 import type { ProjectRepository as ProjectRepositoryContext } from "~/project-authoring/service/ProjectRepository";

@@ -52,7 +52,7 @@ vi.mock("~/item-authoring/ui/List", () => ({
 	List: Catalog,
 }));
 // These tests own query admission; the Item filter lifecycle has its real-Shell suite.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

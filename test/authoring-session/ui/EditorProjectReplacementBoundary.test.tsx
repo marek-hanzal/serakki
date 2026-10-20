@@ -20,7 +20,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
-import { EditorProjectProvider, useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import {
 	editorTestResources,

@@ -1,11 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
 import { ArrowRight, Pencil } from "lucide-react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import type { ReactNode } from "react";
 

@@ -1,6 +1,5 @@
 import { SoundLevelControl } from "~/application-settings/ui/SoundLevelControl";
-import { useModelContext } from "~/application-settings/ui/ModelContext";
-
+import { useModelContext } from "~/application-settings/ui/useModelContext";
 /** Shared sound preferences rendered from the canonical settings model. */
 export const SettingsSound = () => {
 	const model = useModelContext();

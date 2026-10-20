@@ -1,9 +1,9 @@
+// @vitest-environment jsdom
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
 	createMemoryHistory,
@@ -23,19 +23,22 @@ import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import {
 	editorTestPayload,
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
+
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useAtomValue(EditorProjectAtom("artwork-refresh-session")),
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () =>
 		useTestEditorProjectSearch(useAtomValue(EditorProjectAtom("artwork-refresh-session"))),
 }));
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({

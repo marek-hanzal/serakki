@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-// @vitest-environment jsdom
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -40,6 +40,35 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 		);
 	return {
 		useEditorProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					config: prepareGameConfigFn(editorTestConfig),
+					projectId: "project",
+					resources: [
+						{
+							uid: "track-a",
+							title: "Forest",
+							type: "music",
+							size: 1,
+							version: "1",
+						},
+						{
+							uid: "track-b",
+							title: "Tavern",
+							type: "music",
+							size: 1,
+							version: "1",
+						},
+					],
+				}) as const,
+			[],
+		);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
 	};
 });

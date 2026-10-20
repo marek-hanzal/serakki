@@ -1,5 +1,5 @@
 import type { RangeSchema } from "~/production-condition/schema/RangeSchema";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 /** Clears either count bound independently; canonical form admission rejects an empty range. */

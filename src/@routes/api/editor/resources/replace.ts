@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { localApplicationMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
-import { ResourceReplaceHandler } from "~/resource-authoring/server/ResourceUploadHandlers";
+import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
+import { handleResourceReplaceFn } from "~/resource-authoring/handler/handleResourceReplaceFn";
 
 export const Route = createFileRoute("/api/editor/resources/replace")({
 	server: {
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/api/editor/resources/replace")({
 					middleware: [
 						localApplicationMiddleware,
 					],
-					handler: ({ context }) => ResourceReplaceHandler(context.localRequest),
+					handler: ({ context }) => handleResourceReplaceFn(context.localRequest),
 				},
 			}),
 	},

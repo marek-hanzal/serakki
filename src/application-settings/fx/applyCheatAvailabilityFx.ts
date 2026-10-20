@@ -1,11 +1,7 @@
 import { Deferred, Effect } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import { CheatAvailabilityAtom } from "~/application-settings/atom/CheatAvailabilityAtom";
-
-const cheatAvailabilityReady = Deferred.makeUnsafe<void>();
-
-/** Waits until the initial cheat preference has been published. */
-export const awaitCheatAvailabilityFx = Deferred.await(cheatAvailabilityReady);
+import { cheatAvailabilityReady } from "~/application-settings/deferred/cheatAvailabilityReady";
+import * as Atom from "effect/reactivity/Atom";
 
 /** Publishes changed cheat availability and completes initial readiness once. */
 export const applyCheatAvailabilityFx = Effect.fn("applyCheatAvailabilityFx")(

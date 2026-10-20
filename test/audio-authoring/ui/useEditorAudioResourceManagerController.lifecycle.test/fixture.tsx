@@ -20,11 +20,11 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/useEditorAudioResourceManagerController";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
-import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 

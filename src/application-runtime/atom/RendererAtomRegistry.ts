@@ -1,6 +1,4 @@
 import { scheduleTask } from "@effect/atom-react";
-import { Layer } from "effect";
-import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 /**
@@ -13,9 +11,3 @@ export const RendererAtomRegistry = AtomRegistry.make({
 	defaultIdleTTL: 400,
 	scheduleTask,
 });
-
-/**
- * One process-lifetime zero-service Atom runtime for Effect-backed feature atoms.
- * Process-owned services remain in RendererRuntime.
- */
-export const RendererAtomRuntime: Atom.AtomRuntime<never> = Atom.runtime(Layer.empty);

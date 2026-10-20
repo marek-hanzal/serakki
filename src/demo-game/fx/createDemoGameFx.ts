@@ -1,3 +1,4 @@
+import type { DemoGame } from "~/demo-game/type/DemoGame";
 import { readHostedResourceUrlFn } from "~/hosted-publication/fn/readHostedResourceUrlFn";
 import { Effect, Exit, Scope } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
@@ -5,15 +6,9 @@ import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { readGamePackFx } from "~/game-pack/fx/readGamePackFx";
 import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { readPlaygroundConfigFn } from "~/site-playground/fn/readPlaygroundConfigFn";
-
-export interface DemoGame {
-	readonly game: GameEngine;
-	readonly closeFx: Effect.Effect<void>;
-}
 
 /** Manifest admission precedes canonical session acquisition; the caller owns that session scope. */
 export const createDemoGameFx = Effect.fn("createDemoGameFx")(

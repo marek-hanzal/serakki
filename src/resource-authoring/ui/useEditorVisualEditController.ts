@@ -1,6 +1,6 @@
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { resolvePath } from "@tanstack/react-router";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
@@ -19,7 +19,7 @@ import { RendererCommandRuntime } from "~/application-runtime/atom/RendererComma
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";

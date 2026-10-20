@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { DiagnosticValueSchema } from "./DiagnosticValueSchema";
-
-export const diagnosticRecordLengthLimit = 65_536;
+import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
+import { diagnosticRecordLengthLimit } from "~/application-diagnostics/constant/diagnosticRecordLengthLimit";
 
 export const DiagnosticRecordSchema = z
 	.object({
@@ -24,6 +23,7 @@ export const DiagnosticRecordSchema = z
 	});
 
 export type DiagnosticRecordSchema = typeof DiagnosticRecordSchema;
+
 export namespace DiagnosticRecordSchema {
 	export type Type = z.infer<DiagnosticRecordSchema>;
 }

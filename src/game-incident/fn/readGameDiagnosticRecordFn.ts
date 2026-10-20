@@ -1,9 +1,8 @@
-import { diagnosticRecordLengthLimit } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
+import { diagnosticRecordLengthLimit } from "~/application-diagnostics/constant/diagnosticRecordLengthLimit";
 import { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 import { type DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
-import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
-
+import { type GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
+import { type GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
 type CollectionBudget = {
 	remaining: number;
 	truncated: boolean;

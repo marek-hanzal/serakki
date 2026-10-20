@@ -1,17 +1,17 @@
 import { Effect } from "effect";
 import { Container, Graphics } from "pixi.js";
 
-import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import { readSurfaceRadiusFn } from "~/game-scene/fn/readSurfaceRadiusFn";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 
 interface CreateDropFeedbackProps {
 	readonly label: string;
 }
 
 interface FeedbackLayer {
-	control: AnimationControl | null;
+	control: AnimationDriver.Control | null;
 	generation: number;
 	readonly graphics: Graphics;
 }

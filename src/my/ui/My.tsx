@@ -5,7 +5,8 @@ import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { WorkspaceNavigation, workspaceTabClassName } from "~/ui/ui/WorkspaceNavigation";
+import { WorkspaceNavigation } from "~/ui/ui/WorkspaceNavigation";
+import { workspaceTabClassName } from "~/ui/constant/workspaceTabClassName";
 
 const pages = [
 	{

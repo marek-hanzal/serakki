@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import {
 	createTestRendererRuntime,
 	UnavailableEditorProjectRepository,
@@ -25,6 +26,7 @@ const createRouter = () => {
 	runtimes.push(rendererRuntime);
 	return Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime,
 		}),
 	);

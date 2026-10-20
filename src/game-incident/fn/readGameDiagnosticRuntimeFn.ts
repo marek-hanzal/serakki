@@ -1,12 +1,9 @@
 import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
-import type { GameConfig } from "~/game-config/type/GameConfig";
-import {
-	readGameDiagnosticItemIndexFn,
-	readGameDiagnosticItemReferenceFn,
-} from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
-import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-
+import { type GameConfig } from "~/game-config/type/GameConfig";
+import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
+import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
+import { type GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
+import { type RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 export const readGameDiagnosticRuntimeFn = ({
 	config,
 	runtime,

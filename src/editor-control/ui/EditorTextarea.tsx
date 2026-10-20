@@ -1,7 +1,6 @@
 import { forwardRef, type TextareaHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
-
-import { editorInputClassName } from "~/editor-control/constant/EditorInputClassName";
+import { EditorInputClassName } from "~/editor-control/constant/EditorInputClassName";
 
 interface EditorTextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "rows"> {
 	readonly minRows?: number;
@@ -18,7 +17,7 @@ export const EditorTextarea = forwardRef<HTMLTextAreaElement, EditorTextareaProp
 			<textarea
 				ref={ref}
 				className={twMerge(
-					editorInputClassName,
+					EditorInputClassName,
 					"resize-none overflow-y-auto leading-6",
 					className,
 				)}

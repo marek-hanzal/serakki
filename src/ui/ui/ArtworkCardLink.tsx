@@ -1,9 +1,11 @@
 import { createLink } from "@tanstack/react-router";
 import { forwardRef, type AnchorHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
-import { ArtworkCard, ArtworkCardContent, artworkCardClassName } from "./ArtworkCard";
+import type { ArtworkCardProps } from "~/ui/type/ArtworkCardProps";
+import { ArtworkCardContent } from "~/ui/ui/ArtworkCardContent";
+import { artworkCardClassName } from "~/ui/constant/artworkCardClassName";
 
-interface ArtworkCardLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, ArtworkCard.Props {
+interface ArtworkCardLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, ArtworkCardProps {
 	readonly "data-ui"?: string;
 }
 

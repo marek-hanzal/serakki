@@ -2,7 +2,8 @@ import { Clock, Effect } from "effect";
 import { match, P } from "ts-pattern";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
-import type { GraphFacts, GraphNode } from "~/graph/type/GraphFacts";
+import type { GraphFacts } from "~/graph/type/GraphFacts";
+import type { GraphNode } from "~/graph/type/GraphNode";
 import type { GraphResult } from "~/graph/type/GraphResult";
 
 interface StructurePath {

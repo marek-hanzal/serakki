@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
-
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-
 import { AudioProcessingError } from "~/audio-processing/error/AudioProcessingError";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { type ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { importEditorResourcesFx } from "~/resource-authoring/fx/importEditorResourcesFx";
-import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
+import { type EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { createTestRendererRuntime } from "~test/support/createTestRendererRuntime";
 
@@ -46,7 +44,7 @@ const fixtureFn = () => {
 			"prepared",
 		],
 	};
-	const importResourcesFx = vi.fn<EditorResourceFilesService["importResourcesFx"]>(() =>
+	const importResourcesFx = vi.fn<EditorResourceFiles.Service["importResourcesFx"]>(() =>
 		Effect.succeed(result),
 	);
 	return {

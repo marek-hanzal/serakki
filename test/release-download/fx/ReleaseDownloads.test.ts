@@ -3,8 +3,7 @@ import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readReleaseDownloadsFx } from "~/release-download/fx/readReleaseDownloadsFx";
 import { syncReleaseDownloadsFx } from "~/release-download/fx/syncReleaseDownloadsFx";
-import type { ReleaseDownloadSchema } from "~/release-download/schema/ReleaseDownloadsSchema";
-
+import { type ReleaseDownloadSchema } from "~/release-download/schema/ReleaseDownloadSchema";
 const storage = "https://storage.bunnycdn.com/test-public/download/";
 const bodies = [
 	"installer one",

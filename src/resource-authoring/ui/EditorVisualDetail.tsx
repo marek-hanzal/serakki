@@ -3,19 +3,19 @@ import { FileQuestion, Pencil } from "lucide-react";
 import type { PropsWithChildren, ReactNode } from "react";
 
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorPageHelp, type EditorPageHelpContent } from "~/authoring-shell/ui/EditorPageHelp";
+import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useEditorVisualDetailController } from "~/resource-authoring/ui/useEditorVisualDetailController";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { Status } from "~/ui/ui/Status";
 import { Tooltip } from "~/ui/ui/Tooltip";
@@ -24,7 +24,7 @@ export namespace EditorVisualDetail {
 	export interface Props extends useEditorVisualDetailController.Props {
 		readonly contentMode?: "scroll" | "viewport";
 		readonly extraActions?: ReactNode;
-		readonly help: EditorPageHelpContent;
+		readonly help: EditorPageHelp.Content;
 	}
 }
 

@@ -1,2 +1,2 @@
-import { createStudioResourceRoute } from "~/editor-entry/ui/StudioResourceRoute";
+import { createStudioResourceRoute } from "~/editor-entry/route/createStudioResourceRoute";
 export const Route = createStudioResourceRoute("/desktop/studio/$projectId/images/$resourceUid");

@@ -3,10 +3,8 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+
 import { readProjectFx as readCanonicalProjectFx } from "~/project-authoring/fx/readProjectFx";
 import {
 	editorTestResources,
@@ -29,8 +27,8 @@ const project: ProjectPayloadSchema.Type = {
 };
 
 const createRepository = (
-	readProjectFx: ProjectRepositoryService["readProjectFx"],
-): ProjectRepositoryService => ({
+	readProjectFx: ProjectRepository.Service["readProjectFx"],
+): ProjectRepository.Service => ({
 	...UnusedEditorProjectRepository,
 	awaitIdleFx: Effect.void,
 	createProjectFx: () => Effect.die("Unexpected project create."),
@@ -44,7 +42,7 @@ const createRepository = (
 
 const runWithRepository = <Value, Error>(
 	effect: Effect.Effect<Value, Error, ProjectRepository>,
-	repository: ProjectRepositoryService,
+	repository: ProjectRepository.Service,
 ) => Effect.runPromise(effect.pipe(Effect.provideService(ProjectRepository, repository)));
 
 describe("readProjectFx", () => {

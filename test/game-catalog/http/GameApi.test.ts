@@ -1,5 +1,4 @@
 import { createDataApiTestFn } from "~test/application-backend/serverfn/createDataApiTestFn";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,10 +6,12 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
 import { createHttpGameDirectoryStorageFx } from "~/game-catalog/fx/createHttpGameDirectoryStorageFx";
-import type { FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/service/FilesystemGameDirectoryCatalog";
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { writeTestGameDirectoryFx } from "~test/game-directory-support/fx/writeTestGameDirectoryFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+
 let root = "";
 beforeEach(async () => {
 	root = await realpath(await mkdtemp(join(tmpdir(), "serakki-game-http-")));

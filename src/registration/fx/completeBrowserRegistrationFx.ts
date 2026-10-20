@@ -1,8 +1,7 @@
-import { registrationCompleteFn } from "~/registration/serverfn/RegistrationServerFns";
+import { registrationCompleteFn } from "~/registration/serverfn/registrationCompleteFn";
 import { Effect } from "effect";
 import { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
-import { RegistrationError } from "../error/RegistrationError";
-
+import { RegistrationError } from "~/registration/error/RegistrationError";
 /** Only a decoded successful completion response admits the verified account into the page. */
 export const completeBrowserRegistrationFx = Effect.fn("completeBrowserRegistrationFx")(function* ({
 	fetchFn = fetch,

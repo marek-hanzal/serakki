@@ -1,10 +1,8 @@
 import { expect, it } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import {
-	encodeGameConfigJsonFn,
-	serializeGameConfigFn,
-} from "~/game-config/fn/serializeGameConfigFn";
+import { encodeGameConfigJsonFn } from "~/game-config/fn/encodeGameConfigJsonFn";
+import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 

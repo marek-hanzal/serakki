@@ -1,16 +1,5 @@
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
-import type { ReactNode } from "react";
-
-export const accountNoticeTitle = {
-	unavailable: (
-		<>
-			Let’s try
-			<br />
-			<em className="text-accent-paper not-italic">that again.</em>
-		</>
-	),
-} as const;
-
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
+import { type ReactNode } from "react";
 /** Every account outcome keeps the same paper frame and a reserved action area. */
 export function AccountNotice({
 	title,

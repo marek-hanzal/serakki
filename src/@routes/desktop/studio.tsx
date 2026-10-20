@@ -1,11 +1,9 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, Outlet, useRouter } from "@tanstack/react-router";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
 import { useMemo } from "react";
-import {
-	EditorHostNavigationProvider,
-	type EditorHostNavigation,
-} from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { Effect } from "effect";
 

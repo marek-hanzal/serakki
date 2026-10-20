@@ -11,7 +11,7 @@ import { expect, vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";
 import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";

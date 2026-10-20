@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
@@ -6,7 +7,6 @@ import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-// @vitest-environment jsdom
 
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -22,7 +22,7 @@ vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
 }));
 
 // Local draft/section wiring borrows open Shell admission; the actual-Shell suite owns command exclusion.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
@@ -39,6 +39,8 @@ vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	useEditorUnsavedChangesRegistration: (session: typeof state.unsavedSession) => {
 		state.unsavedSession = session;
 	},
+}));
+vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
 	useEditorUnsavedChangesOwner: () => ({
 		requestLeaveFn: async () => {
 			const allowed = await state.requestLeave();
@@ -92,6 +94,9 @@ vi.mock("@tanstack/react-router", async (importOriginal) => {
 
 vi.mock("~/ui/ui/LinkButton", async (importOriginal) => ({
 	...(await importOriginal<typeof import("~/ui/ui/LinkButton")>()),
+}));
+vi.mock("~/ui/ui/LinkButtonLink", async (importOriginal) => ({
+	...(await importOriginal<typeof import("~/ui/ui/LinkButtonLink")>()),
 	LinkButtonLink: ({ children }: { readonly children?: ReactNode }) =>
 		createElement("a", null, children),
 }));
@@ -111,6 +116,8 @@ vi.mock("~/ui/ui/Button", () => ({
 			},
 			children,
 		),
+}));
+vi.mock("~/ui/ui/PrimaryButton", () => ({
 	PrimaryButton: ({
 		children,
 		cursorIntent: _cursorIntent,
@@ -179,6 +186,8 @@ const sectionRouter = {
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(state.project),
 }));
 
@@ -239,7 +248,7 @@ import { StudioProjectIdProjectFormView } from "~/editor-entry/ui/StudioProjectI
 import { ProjectBoardSection } from "~/project-authoring/ui/ProjectBoardSection";
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import {
 	editorTestResources,

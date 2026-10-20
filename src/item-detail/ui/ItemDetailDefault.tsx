@@ -1,14 +1,14 @@
 import { ItemInfo } from "~/item-detail/ui/ItemInfo";
 import { ItemLines } from "~/item-detail/ui/ItemLines";
 import type { useItemDetailSceneController } from "~/item-detail/ui/useItemDetailSceneController";
-import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 interface ItemDetailDefaultProps {
 	readonly detail: useItemDetailSceneController.Detail;
 	readonly disabled: boolean;
 	readonly stale: boolean;
-	readonly target: ItemDetailTarget;
+	readonly target: ItemDetailControl.Target;
 }
 
 /** Half-growth spacers animate the free space without snapping to full centering. */

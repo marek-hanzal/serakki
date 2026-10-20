@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { Component, type PropsWithChildren } from "react";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";

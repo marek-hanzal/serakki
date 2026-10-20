@@ -1,5 +1,5 @@
 import type { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
-import type { ProjectRepositoryOperation } from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 
 /** Serializable backend envelopes and native source-transfer records; request/response inference comes directly from Start server functions. */

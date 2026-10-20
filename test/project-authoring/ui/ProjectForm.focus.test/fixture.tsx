@@ -2,7 +2,7 @@ import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.tes
 import { act, useState } from "react";
 import { vi } from "vitest";
 
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { ProjectFormSession } from "~/project-authoring/ui/ProjectFormSession";
 import { ProjectGeneralSection } from "~/project-authoring/ui/ProjectGeneralSection";
 import { ProjectIntroductionSection } from "~/project-authoring/ui/ProjectIntroductionSection";

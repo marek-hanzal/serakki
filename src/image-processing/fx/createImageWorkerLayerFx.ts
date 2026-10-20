@@ -1,10 +1,10 @@
 import { Effect, Semaphore } from "effect";
 import { createImageCodecFx } from "./createImageCodecFx";
-import type { ImageCodec } from "../worker/ImageCodecFiles";
+import type { ImageCodecFiles } from "../worker/ImageCodecFiles";
 import { ImageProcessingRpc } from "../worker/ImageProcessingRpc";
 
 export const createImageWorkerLayerFx = (
-	loadWasmFx: (codec: ImageCodec) => Effect.Effect<Uint8Array<ArrayBuffer>, Error>,
+	loadWasmFx: (codec: ImageCodecFiles.Codec) => Effect.Effect<Uint8Array<ArrayBuffer>, Error>,
 ) =>
 	ImageProcessingRpc.toLayer(
 		Effect.gen(function* () {

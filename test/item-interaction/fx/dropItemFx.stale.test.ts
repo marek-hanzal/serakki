@@ -3,9 +3,9 @@ import { Effect } from "effect";
 import { spawnItemFx } from "~test/support/spawnItemFx";
 import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
-import { DropItemIgnoredReason } from "~/item-interaction/type/DropItemResult";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
+import { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
 
 import { emptyLocation, occupiedLocation, run, sourceLocation } from "../support/dropItemFixture";
 

@@ -1,7 +1,8 @@
 import { Clock } from "lucide-react";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { DetailFact, DetailFacts } from "~/item-authoring/ui/DetailDefinition";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
+import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { ProductionDetail } from "~/item-authoring/ui/ProductionDetail";
 import { formatDurationFn } from "~/ui/fn/formatDurationFn";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";

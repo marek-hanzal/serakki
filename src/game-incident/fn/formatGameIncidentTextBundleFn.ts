@@ -1,17 +1,10 @@
-import {
-	formatGameDiagnosticFailureTextFn,
-	formatGameDiagnosticHistoryTextFn,
-} from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
-import {
-	formatGameDiagnosticItemPointerTextFn,
-	formatGameDiagnosticItemReferenceTextFn,
-	formatGameDiagnosticValueTextFn,
-} from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
-import type {
-	GameIncidentReport,
-	GameIncidentTextBundle,
-} from "~/game-incident/type/GameIncidentReport";
-
+import { formatGameDiagnosticFailureTextFn } from "~/game-incident/fn/formatGameDiagnosticFailureTextFn";
+import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
+import { formatGameDiagnosticItemPointerTextFn } from "~/game-incident/fn/formatGameDiagnosticItemPointerTextFn";
+import { formatGameDiagnosticItemReferenceTextFn } from "~/game-incident/fn/formatGameDiagnosticItemReferenceTextFn";
+import { formatGameDiagnosticValueTextFn } from "~/game-incident/fn/formatGameDiagnosticValueTextFn";
+import { type GameIncidentReport } from "~/game-incident/type/GameIncidentReport";
+import { type GameIncidentTextBundle } from "~/game-incident/type/GameIncidentTextBundle";
 const indentTextFn = (value: string) =>
 	value
 		.split("\n")

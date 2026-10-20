@@ -1,6 +1,5 @@
 import { z } from "zod";
-
-export const APPLICATION_LOG_BODY_MAX_LENGTH = 64 * 1_024;
+import { APPLICATION_LOG_BODY_MAX_LENGTH } from "~/application-diagnostics/constant/APPLICATION_LOG_BODY_MAX_LENGTH";
 
 export const ApplicationLogRecordSchema = z
 	.object({

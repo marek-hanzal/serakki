@@ -1,12 +1,11 @@
 import { readSpaceDestinationLabelFn } from "~/space/fn/readSpaceDestinationLabelFn";
 import { MergeOption } from "~/item-authoring/ui/MergeOption";
 import { Combine } from "lucide-react";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readCapabilityRelatedTermsFn } from "~/item-authoring/fn/readCapabilityRelatedTermsFn";
-import { MergeDetail } from "~/item-authoring/ui/CapabilityDetails";
+import { MergeDetail } from "~/item-authoring/ui/MergeDetail";
 import { DisabledCapabilityDetail } from "~/item-authoring/ui/DisabledCapabilityDetail";
 import { useTranslator } from "~/translation/ui/useTranslator";
 

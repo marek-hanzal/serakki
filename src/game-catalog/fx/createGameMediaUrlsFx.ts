@@ -1,8 +1,7 @@
 import { Effect } from "effect";
-import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import type { LoadedGameDirectory } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
-import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
-
+import { type GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
+import { type LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
+import { type MediaUrl } from "~/resource-delivery/type/MediaUrl";
 /** One loaded Game retains stable media identities and retires only its own consumer lifetime. */
 export const createGameMediaUrlsFx = Effect.fn("createGameMediaUrlsFx")(function* (
 	loaded: LoadedGameDirectory,

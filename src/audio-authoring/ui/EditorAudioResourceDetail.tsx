@@ -1,5 +1,5 @@
 import { useEditorAudioResourceDetailController } from "~/audio-authoring/ui/useEditorAudioResourceDetailController";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { match, P } from "ts-pattern";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
@@ -20,18 +20,22 @@ import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavig
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { formatByteSizeFn } from "~/ui/fn/formatByteSizeFn";
-import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
-import { Button, DangerButton, PrimaryButtonLink } from "~/ui/ui/Button";
-import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
+import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
+import { Button } from "~/ui/ui/Button";
+import { DangerButton } from "~/ui/ui/DangerButton";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Status } from "~/ui/ui/Status";
-import { Fact, FactList } from "~/ui/ui/FactList";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 

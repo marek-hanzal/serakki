@@ -8,7 +8,7 @@ import { createActorVisualFx } from "~/tile-rendering/fx/createActorVisualFx";
 import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { updateActorVisualFx } from "~/tile-rendering/fx/updateActorVisualFx";
 import type { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
-import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import { isSameTileActorArtworkFn } from "~/tile-rendering/fn/isSameTileActorArtworkFn";
 
 export namespace transitionActorVisualFx {

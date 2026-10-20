@@ -9,7 +9,7 @@ import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { applyItemOutcomeFx } from "./applyItemOutcomeFx";
 import { applyMoveOutcomeFx } from "./applyMoveOutcomeFx";
 import type { planBestEffortDropPlacementFx } from "~/item-placement/fx/planBestEffortDropPlacementFx";
-import type { AppliedOutcome } from "~/game-event/type/EngineFact";
+import type { EngineFact } from "~/game-event/type/EngineFact";
 
 export namespace applyOutcomeRollFx {
 	export interface Props {
@@ -22,7 +22,7 @@ export namespace applyOutcomeRollFx {
 	}
 	export interface Result {
 		readonly runtime: RuntimeSchema.Type;
-		readonly effects: readonly AppliedOutcome[];
+		readonly effects: readonly EngineFact.AppliedOutcome[];
 		readonly discarded: readonly planBestEffortDropPlacementFx.Discarded[];
 	}
 }
@@ -37,7 +37,7 @@ export const applyOutcomeRollFx = Effect.fn("applyOutcomeRollFx")(function* ({
 }: applyOutcomeRollFx.Props) {
 	const previousRuntime = yield* (yield* RuntimeFx).read;
 	let draft = runtime;
-	const effects: AppliedOutcome[] = [];
+	const effects: EngineFact.AppliedOutcome[] = [];
 	const discarded: planBestEffortDropPlacementFx.Discarded[] = [];
 	for (const outcome of roll.outcome) {
 		if (

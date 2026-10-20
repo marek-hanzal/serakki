@@ -1,19 +1,19 @@
 import { ArtworkTilePreview } from "~/item-authoring/ui/ArtworkTilePreview";
 import { Plus, Trash2 } from "lucide-react";
-
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import { EditorChoiceControl, EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
-import { editorInputClassName } from "~/editor-control/constant/EditorInputClassName";
+import { EditorInputClassName } from "~/editor-control/constant/EditorInputClassName";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Button } from "~/ui/ui/Button";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
-import { withFieldGroupFn } from "~/authoring-form/ui/EditorForm";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
-import type { FormValues } from "~/item-authoring/schema/FormSchema";
+import { EditorForm } from "~/authoring-form/ui/EditorForm";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import type { FormValues } from "~/item-authoring/type/FormValues";
 import { Mx } from "~/translation/ui/Mx";
 
 const defaultArtwork: FormValues["artwork"] = {
@@ -24,7 +24,7 @@ const defaultArtwork: FormValues["artwork"] = {
 	],
 };
 
-const ArtworkFields = withFieldGroupFn({
+const ArtworkFields = EditorForm.withFieldGroup({
 	defaultValues: defaultArtwork,
 	render: ({ group }) => {
 		const translator = useTranslator();
@@ -170,7 +170,7 @@ const ArtworkEffectFields = () => {
 												<input
 													type="text"
 													name={field.name}
-													className={`${editorInputClassName} min-w-0 font-mono uppercase`}
+													className={`${EditorInputClassName} min-w-0 font-mono uppercase`}
 													value={color}
 													onBlur={field.handleBlur}
 													onChange={(event) =>

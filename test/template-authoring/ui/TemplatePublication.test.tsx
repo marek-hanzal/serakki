@@ -1,18 +1,16 @@
+// @vitest-environment jsdom
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-// @vitest-environment jsdom
 import { act, type ComponentProps } from "react";
 import { afterAll, beforeAll, afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import type { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
-import type {
-	EditorTextControl,
-	EditorNumberControl,
-} from "~/editor-control/ui/EditorValueControls";
+import type { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
+import type { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import type { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -42,11 +40,14 @@ vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
 		);
 	},
 }));
-vi.mock("~/editor-control/ui/EditorValueControls", () => ({
+vi.mock("~/editor-control/ui/EditorTextControl", () => ({
 	EditorTextControl: (props: ComponentProps<typeof EditorTextControl>) => {
 		controls.title = props;
 		return null;
 	},
+}));
+
+vi.mock("~/editor-control/ui/EditorNumberControl", () => ({
 	EditorNumberControl: (props: ComponentProps<typeof EditorNumberControl>) => {
 		controls.numbers.set(props.label, props);
 		return null;

@@ -133,7 +133,7 @@ describe.skipIf(!process.env.SERAKKI_TEST_DATABASE_URL)("Hosted entitlement admi
 						Effect.promise(() => fixture.runtime.dispose()),
 					);
 					const { requireStudioFn } = yield* Effect.promise(
-						() => import("~/entitlement/serverfn/EntitlementServerFns"),
+						() => import("~/entitlement/serverfn/requireStudioFn"),
 					);
 					const { CloudBackend } = yield* Effect.promise(
 						() => import("~/application-backend/service/CloudBackend"),

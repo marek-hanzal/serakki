@@ -6,7 +6,7 @@ import { createLocalBackendFx } from "~/application-backend/fx/createLocalBacken
 import { createLocalTestApiFn } from "~test/application-backend/serverfn/createLocalTestApiFn";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
-import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -16,7 +16,7 @@ import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend"
 /** Unused capabilities fail if a request escapes its tested backend boundary. */
 export const createApplicationApiTestHarnessFx = Effect.fn("createApplicationApiTestHarnessFx")(
 	function* (
-		ownership: ServerOwnership,
+		ownership: createEditorMcpOwnershipFx.Output,
 		editorProjects: EditorProjectServiceOwnership,
 		provided: {
 			readonly clients?: BackendClients;

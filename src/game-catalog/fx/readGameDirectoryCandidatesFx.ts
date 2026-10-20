@@ -1,36 +1,14 @@
 import { BunnyDirectoryAccessSchema } from "~/resource-delivery/schema/BunnyDirectoryAccessSchema";
-import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
+import { type GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { admitGameRuntimeFx } from "~/game-directory/fx/admitGameRuntimeFx";
 import { GameRuntimeIncompatibleError } from "~/game-directory/error/GameRuntimeIncompatibleError";
 import { compareGameDirectorySourcesFn } from "~/game-catalog/fn/compareGameDirectorySourcesFn";
 import { Effect } from "effect";
-
 import { SerakkiVersionIncompatibleError } from "~/application-version/error/SerakkiVersionIncompatibleError";
 import { readGameDirectoryDescriptorFn } from "~/game-catalog/fn/readGameDirectoryDescriptorFn";
-import type { SerakkiVersionSchema } from "~/application-version/schema/SerakkiVersionSchema";
-import type { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import { type GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
-import type { VersionSchema as GameVersionSchema } from "~/game-version/schema/VersionSchema";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-
-export interface LoadedGameDirectoryResource {
-	readonly uid: string;
-	readonly type: ResourceTypeSchema.Type;
-	readonly url: string;
-}
-
-export interface LoadedGameDirectory {
-	readonly descriptor: GameDirectoryDescriptor;
-	readonly payload: {
-		readonly version: GameVersionSchema.Type;
-		readonly serakki: SerakkiVersionSchema.Type;
-		readonly config: GameConfigSchema.Type;
-		readonly resources: ReadonlyArray<LoadedGameDirectoryResource>;
-		readonly resourceAccess?: BunnyDirectoryAccessSchema.Type;
-	};
-}
-
+import { type LoadedGameDirectory } from "~/game-catalog/type/LoadedGameDirectory";
 /** Selects the first valid user-first installed candidate. */
 export const readGameDirectoryCandidatesFx = Effect.fn("readGameDirectoryCandidatesFx")(function* (
 	files: ReadonlyArray<GameDirectoryStorage.InstalledFile>,

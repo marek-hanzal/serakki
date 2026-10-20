@@ -15,7 +15,7 @@ const rpc = vi.hoisted(() => ({
 	verifyFn: vi.fn(),
 	navigateFn: vi.fn(async () => {}),
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authVerifyOtpFn", () => ({
 	authVerifyOtpFn: rpc.verifyFn,
 }));
 vi.mock("@tanstack/react-router", async (importOriginalFn) => ({

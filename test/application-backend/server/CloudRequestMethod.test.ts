@@ -1,9 +1,8 @@
 import { Effect } from "effect";
 import { z } from "zod";
 import { expect, it, vi } from "vitest";
-import type { HostedAuth } from "~/authentication/type/HostedAuth";
+import { type HostedAuth } from "~/authentication/type/HostedAuth";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
-
 // Native identity and SQL budgets have independent proofs; isolate actual HTTP method dispatch.
 vi.mock("~/entitlement/fx/readEntitlementsFx", () => ({
 	readEntitlementsFx: () =>
@@ -70,7 +69,7 @@ const createFixtureFn = async () => {
 	}));
 	const [{ default: app }, { cloudRuntime }] = await Promise.all([
 		import("~/server"),
-		import("~/application-backend/layer/CloudLayer"),
+		import("~/application-backend/runtime/cloudRuntime"),
 	]);
 	return {
 		app,

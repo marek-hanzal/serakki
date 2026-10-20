@@ -9,9 +9,9 @@ import { resolveMergeRuleFx } from "~/item-merge/fx/resolveMergeRuleFx";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeItemFn";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
-import { DropItemIgnoredReason } from "~/item-interaction/type/DropItemResult";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 
 export namespace readDropItemPreviewFx {
 	export type Result =

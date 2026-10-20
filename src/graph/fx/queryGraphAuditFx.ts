@@ -1,12 +1,10 @@
 import { Clock, Effect } from "effect";
 import { match } from "ts-pattern";
 import type { GraphAuditQuerySchema } from "~/graph/schema/GraphAuditQuerySchema";
-import type {
-	GraphAuditIndex,
-	GraphAuditItem,
-	GraphAuditMatch,
-	GraphAuditResult,
-} from "~/graph/type/GraphAudit";
+import type { GraphAuditIndex } from "~/graph/type/GraphAuditIndex";
+import type { GraphAuditItem } from "~/graph/type/GraphAuditItem";
+import type { GraphAuditMatch } from "~/graph/type/GraphAuditMatch";
+import type { GraphAuditResult } from "~/graph/type/GraphAuditResult";
 import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
 
 const staticMatchFn = (

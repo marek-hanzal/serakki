@@ -4,7 +4,7 @@ import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
 import { createItemDetailControllerFx } from "~/item-detail-frame/fx/createItemDetailControllerFx";
-import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 
 const runtimeTarget = ({
 	itemId = "runtime:first",
@@ -17,7 +17,7 @@ const runtimeTarget = ({
 		kind: "runtime",
 		itemId,
 		origin,
-	}) satisfies ItemDetailTarget;
+	}) satisfies ItemDetailControl.Target;
 
 describe("Item Detail frame controller", () => {
 	it("owns origin retention and generation-safe close settlement", async () => {

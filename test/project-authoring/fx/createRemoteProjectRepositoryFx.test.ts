@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { ProjectSchema } from "~/game-config-source/schema/ProjectSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
-import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
+import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
 	createRepositoryFx,

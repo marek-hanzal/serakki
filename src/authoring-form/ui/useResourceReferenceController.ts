@@ -2,7 +2,8 @@ import { useCallback, useMemo } from "react";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 
 export namespace useResourceReferenceController {
 	export interface Props {

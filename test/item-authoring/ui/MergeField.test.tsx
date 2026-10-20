@@ -41,7 +41,7 @@ vi.mock("~/production-authoring/ui/SelectorControl", () => ({
 	SelectorControl: () => createElement("span"),
 }));
 
-vi.mock("~/authoring-form/ui/EditorItemAutocompleteField", () => ({
+vi.mock("~/authoring-form/ui/EditorItemReferenceControl", () => ({
 	EditorItemReferenceControl: () => createElement("span"),
 }));
 

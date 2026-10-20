@@ -17,16 +17,6 @@ import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 
-export type EditorBuildFailure =
-	| {
-			readonly type: "validation";
-			readonly diagnostics: ReadonlyArray<GameDiagnosticSchema.Type>;
-	  }
-	| {
-			readonly type: "operational";
-			readonly detail?: string;
-	  };
-
 type EditorBuildStatus = "building" | "not-built" | "stale" | "valid";
 
 interface DismissedEditorBuildValidation {
@@ -39,9 +29,11 @@ const DismissedEditorBuildValidationAtom = Atom.family((_projectId: string) =>
 	Atom.make<DismissedEditorBuildValidation | undefined>(undefined).pipe(Atom.keepAlive),
 );
 
-const readEditorBuildFailureFn = (error: unknown): EditorBuildFailure | undefined =>
+const readEditorBuildFailureFn = (
+	error: unknown,
+): useEditorBuildArtifactController.Failure | undefined =>
 	match(error)
-		.returnType<EditorBuildFailure | undefined>()
+		.returnType<useEditorBuildArtifactController.Failure | undefined>()
 		.with(undefined, () => undefined)
 		.with(P.instanceOf(GameValidationError), (error) => ({
 			type: "validation",
@@ -63,6 +55,16 @@ const readEditorBuildFailureFn = (error: unknown): EditorBuildFailure | undefine
 		}));
 
 export namespace useEditorBuildArtifactController {
+	export type Failure =
+		| {
+				readonly type: "validation";
+				readonly diagnostics: ReadonlyArray<GameDiagnosticSchema.Type>;
+		  }
+		| {
+				readonly type: "operational";
+				readonly detail?: string;
+		  };
+
 	export interface Props {
 		readonly canBuild: boolean;
 		readonly version: VersionPartsSchema.Type;
@@ -72,7 +74,7 @@ export namespace useEditorBuildArtifactController {
 	export interface Output {
 		readonly artifact?: EditorProjectBuildSchema.Type;
 		readonly buildFn: () => void;
-		readonly buildFailure?: EditorBuildFailure;
+		readonly buildFailure?: useEditorBuildArtifactController.Failure;
 		readonly buildPending: boolean;
 		readonly buildStatus: EditorBuildStatus;
 		readonly dismissValidationFn: () => void;

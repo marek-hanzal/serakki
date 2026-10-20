@@ -1,20 +1,12 @@
-export type GameSessionFatalSource =
-	| "autosave"
-	| "presentation"
-	| "runtime"
-	| "subscription"
-	| "tick"
-	| "ui";
-
 /** The first unrecoverable background failure of one exact GameSession. */
 export class GameSessionFatalError extends Error {
-	readonly source: GameSessionFatalSource;
+	readonly source: GameSessionFatalError.Source;
 
 	constructor({
 		source,
 		cause,
 	}: {
-		readonly source: GameSessionFatalSource;
+		readonly source: GameSessionFatalError.Source;
 		readonly cause: unknown;
 	}) {
 		super(
@@ -28,4 +20,8 @@ export class GameSessionFatalError extends Error {
 		this.name = "GameSessionFatalError";
 		this.source = source;
 	}
+}
+
+export namespace GameSessionFatalError {
+	export type Source = "autosave" | "presentation" | "runtime" | "subscription" | "tick" | "ui";
 }

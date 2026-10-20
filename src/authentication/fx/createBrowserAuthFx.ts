@@ -1,13 +1,13 @@
-import { authSessionFn, authLogoutFn } from "~/authentication/serverfn/AuthServerFns";
+import { authSessionFn } from "~/authentication/serverfn/authSessionFn";
+import { authLogoutFn } from "~/authentication/serverfn/authLogoutFn";
 import { Effect, Exit, Fiber } from "effect";
 import { createBrowserRendererLifecycleFx } from "~/application-runtime/fx/createBrowserRendererLifecycleFx";
-import { HostedAuthError } from "../error/HostedAuthError";
-import { AuthenticatedUserSchema } from "../schema/AuthenticatedUserSchema";
-import type { BrowserAuth } from "../type/BrowserAuth";
+import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
+import { type BrowserAuth } from "~/authentication/type/BrowserAuth";
 import { createRateLimitRetryFetchFx } from "~/backend-connection/fx/createRateLimitRetryFetchFx";
-import { DocumentAccountHeader } from "../constant/DocumentAccountHeader";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-
+import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
+import { type IdSchema } from "~/game-value/schema/IdSchema";
 /** Admission precedes product acquisition; cookies stay at the API and never enter application state. */
 export const createBrowserAuthFx = Effect.fn("createBrowserAuthFx")(function* ({
 	fetchFn = fetch,

@@ -3,9 +3,9 @@
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
+import { MergesDetail } from "~/item-authoring/ui/MergesDetail";
 
 const project = {
 	config: editorTestConfig,
@@ -33,7 +33,7 @@ vi.mock("~/item-authoring/ui/OutcomeDetail", () => ({
 	OutcomeDetail: () => createElement("span"),
 }));
 
-vi.mock("~/ui/ui/Button", () => ({
+vi.mock("~/ui/ui/ButtonLink", () => ({
 	ButtonLink: ({
 		children,
 		params,
@@ -56,18 +56,18 @@ vi.mock("~/ui/ui/Button", () => ({
 			},
 			children,
 		),
+}));
+vi.mock("~/ui/ui/PrimaryButtonLink", () => ({
 	PrimaryButtonLink: ({ children }: { readonly children?: ReactNode }) =>
 		createElement("a", null, children),
 }));
 
-vi.mock("~/ui/ui/LinkButton", async () => {
-	const { ButtonLink } = await import("~/ui/ui/Button");
+vi.mock("~/ui/ui/LinkButtonLink", async () => {
+	const { ButtonLink } = await import("~/ui/ui/ButtonLink");
 	return {
 		LinkButtonLink: ButtonLink,
 	};
 });
-
-import { MergesDetail } from "~/item-authoring/ui/CapabilityDetails";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

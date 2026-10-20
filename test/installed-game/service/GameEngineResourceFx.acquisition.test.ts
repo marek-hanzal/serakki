@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { Cause, Deferred, Effect, Exit, Fiber, Scope, Tracer } from "effect";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { GameEngineLease } from "~/installed-game/service/GameEngineLease";
 import {
-	GameEngineResourceFx,
-	makeGameEngineLeaseFn,
-} from "~/installed-game/service/GameEngineResourceFx";
-
-import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
-
+	createHarness,
+	makeResource,
+	runtimes,
+} from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 describe("GameEngineResourceFx / acquisition and scopes", () => {
 	it("releases every consumer when interrupted between admission and scoped cleanup registration", async () => {
 		const discardFn = vi.fn();
@@ -89,7 +89,7 @@ describe("GameEngineResourceFx / acquisition and scopes", () => {
 		expect(secondLease.resource).toBe(resource);
 		expect(await harness.current()).toBeNull();
 
-		await expect(harness.adopt(makeGameEngineLeaseFn(resource))).rejects.toThrow(
+		await expect(harness.adopt(GameEngineLease.makeFn(resource))).rejects.toThrow(
 			"Unknown Game Engine lease",
 		);
 		await expect(harness.adopt(firstLease)).resolves.toBe(resource);

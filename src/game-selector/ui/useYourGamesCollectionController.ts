@@ -11,10 +11,8 @@ import {
 	useSyncExternalStore,
 } from "react";
 
-import {
-	ProjectCatalogAtom,
-	ProjectCatalogRemovalsAtom,
-} from "~/project-authoring/atom/ProjectCatalogAtom";
+import { ProjectCatalogAtom } from "~/project-authoring/atom/ProjectCatalogAtom";
+import { ProjectCatalogRemovalsAtom } from "~/project-authoring/atom/ProjectCatalogRemovalsAtom";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 
 export namespace useYourGamesCollectionController {

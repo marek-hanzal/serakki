@@ -1,6 +1,6 @@
+// @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
-// @vitest-environment jsdom
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
@@ -106,7 +106,7 @@ vi.mock("~/editor-control/ui/EditorSelect", () => ({
 		});
 	},
 }));
-vi.mock("~/ui/ui/Button", () => ({
+vi.mock("~/ui/ui/ButtonLink", () => ({
 	ButtonLink: ({
 		children,
 		params,
@@ -127,8 +127,8 @@ vi.mock("~/ui/ui/Button", () => ({
 			children,
 		),
 }));
-vi.mock("~/ui/ui/LinkButton", async () => ({
-	LinkButtonLink: (await import("~/ui/ui/Button")).ButtonLink,
+vi.mock("~/ui/ui/LinkButtonLink", async () => ({
+	LinkButtonLink: (await import("~/ui/ui/ButtonLink")).ButtonLink,
 }));
 
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
@@ -136,7 +136,7 @@ import { ConnectionsSection } from "~/item-authoring/ui/ConnectionsSection";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
 import { MergeSchema } from "~/item-merge/schema/MergeSchema";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
-import type { GraphEdge } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
 import { LineSchema } from "~/production-line/schema/LineSchema";
 
 const project = {

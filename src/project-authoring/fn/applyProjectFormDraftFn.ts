@@ -3,10 +3,8 @@ import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { createProjectConfigFn } from "~/project-authoring/fn/createProjectConfigFn";
 import { readProjectFormValuesFn } from "~/project-authoring/fn/readProjectFormValuesFn";
-import {
-	ProjectAvatarKeys,
-	type ProjectFormSchema,
-} from "~/project-authoring/schema/ProjectFormSchema";
+import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
+import { type ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 
 const equalTemplateBoardFn = (
 	left: TemplateSchema.Type["board"],

@@ -9,17 +9,15 @@ import {
 	RouterProvider,
 } from "@tanstack/react-router";
 import { Effect, Layer } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from "vitest";
-
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { useEditorShellCommands } from "~/authoring-shell/ui/useEditorShellCommands";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
@@ -33,6 +31,8 @@ import { createGameDirectoryCatalogFx } from "~/game-catalog/fx/createGameDirect
 import { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { GameDirectoryStorage } from "~/game-catalog/service/GameDirectoryStorage";
 import { UnusedGameDirectoryStorage } from "~test/support/UnusedGameDirectoryStorage";
+
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

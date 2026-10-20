@@ -1,19 +1,10 @@
+import type { PixiGameRuntimeContext } from "~/game-scene/context/PixiGameRuntimeContext";
 import { useEffect, useMemo, useRef } from "react";
 import { Cause, Effect, Exit } from "effect";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import {
-	createGameInteractionControlFx,
-	type GameInteractionControl,
-} from "~/tile-interaction/fx/createGameInteractionControlFx";
-import { createTextureStoreFx, type TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
-
-export namespace usePixiGameCapabilities {
-	export interface Output {
-		readonly interaction: GameInteractionControl;
-		readonly textures: TextureStore;
-	}
-}
+import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGameInteractionControlFx";
+import { createTextureStoreFx } from "~/tile-rendering/fx/createTextureStoreFx";
 
 /**
  * Owns route-local capabilities that must survive Board scene lifetime.
@@ -22,7 +13,7 @@ export namespace usePixiGameCapabilities {
  * cleanup prevents a React development remount from disposing capabilities that the surviving
  * provider generation still uses.
  */
-export const usePixiGameCapabilities = (): usePixiGameCapabilities.Output => {
+export const usePixiGameCapabilities = (): PixiGameRuntimeContext.Value => {
 	const interaction = useMemo(
 		() => RendererRuntime.runSync(createGameInteractionControlFx()),
 		[],

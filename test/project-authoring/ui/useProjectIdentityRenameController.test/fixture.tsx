@@ -24,7 +24,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
@@ -47,6 +47,8 @@ const useFixtureProject = () => {
 };
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => useFixtureProject(),
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(useFixtureProject()),
 }));
 

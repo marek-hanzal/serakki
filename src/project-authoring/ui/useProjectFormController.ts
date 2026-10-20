@@ -1,6 +1,6 @@
 import { resolvePath } from "@tanstack/react-router";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { isEditorWriteConflictFn } from "~/authoring-session/fn/isEditorWriteConflictFn";
@@ -21,13 +21,11 @@ import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ProjectOperationError } from "~/project-authoring/error/ProjectOperationError";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
-import { useAppForm } from "~/authoring-form/ui/EditorForm";
+import { EditorForm } from "~/authoring-form/ui/EditorForm";
 import { useAuthoringFormValidation } from "~/authoring-form/ui/useAuthoringFormValidation";
 import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
-import {
-	readProjectFormDestinationForPathFn,
-	type ProjectFormDestination,
-} from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
+import { readProjectFormDestinationForPathFn } from "~/project-authoring/fn/readProjectFormDestinationForPathFn";
+import { type ProjectFormDestination } from "~/project-authoring/type/ProjectFormDestination";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
 import { focusEditorFieldFx } from "~/editor-control/fx/focusEditorFieldFx";
@@ -151,7 +149,7 @@ export const useProjectFormController = ({
 	const saveConfigFn = useAtomSet(saveConfigAtom, {
 		mode: "promise",
 	});
-	const form = useAppForm({
+	const form = EditorForm.useAppForm({
 		formId,
 		defaultValues: baseline,
 		validationLogic: revalidateLogic({

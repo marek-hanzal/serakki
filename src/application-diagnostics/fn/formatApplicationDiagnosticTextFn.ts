@@ -1,12 +1,8 @@
-import {
-	APPLICATION_LOG_BODY_MAX_LENGTH,
-	type ApplicationLogRecordSchema,
-} from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
-
-import { formatDiagnosticValueTextFn } from "./formatDiagnosticValueTextFn";
-import { toDiagnosticValueResultFn } from "./toDiagnosticValueFn";
-import { redactDiagnosticPathsFn } from "./redactDiagnosticPathsFn";
-
+import { APPLICATION_LOG_BODY_MAX_LENGTH } from "~/application-diagnostics/constant/APPLICATION_LOG_BODY_MAX_LENGTH";
+import { type ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
+import { redactDiagnosticPathsFn } from "~/application-diagnostics/fn/redactDiagnosticPathsFn";
 const VALUE_TRUNCATION_MARKER = "... diagnostic value truncated during normalization";
 const TEXT_TRUNCATION_MARKER = "... diagnostic text truncated during formatting";
 

@@ -5,7 +5,8 @@ import type { useEditorSelectController } from "~/editor-control/ui/useEditorSel
 import { readItemConnectionCountsFn } from "~/graph/fn/readItemConnectionCountsFn";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import type { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
-import { useEditorGraphQuery, type EditorGraphQueryState } from "~/graph/ui/useEditorGraphQuery";
+import { useEditorGraphQuery } from "~/graph/ui/useEditorGraphQuery";
+import { type EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 

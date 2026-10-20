@@ -10,17 +10,15 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { describe, expect, it, vi } from "vitest";
 
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedChanges";
-import {
-	ProjectWriteAdmission,
-	type ProjectWriteAdmissionService,
-} from "~/project-authoring/service/ProjectWriteAdmission";
+import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
+import { type ProjectWriteAdmissionService } from "~/project-authoring/type/ProjectWriteAdmissionService";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
@@ -114,7 +112,7 @@ const runRefresh = async (
 			},
 		},
 	});
-	const repository: ProjectRepositoryService = {
+	const repository: ProjectRepository.Service = {
 		...UnusedEditorProjectRepository,
 		awaitIdleFx: Effect.sync(() => events.push("idle")),
 		createProjectFx: () => Effect.die("Unexpected project create."),

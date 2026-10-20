@@ -1,0 +1,26 @@
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
+
+/** Explicit scalar whitelist; authored documents belong to hydration readers. */
+export interface GraphDiscoveryEdge {
+	readonly id: string;
+	readonly from: string;
+	readonly to: string;
+	readonly kind: GraphEdge["kind"];
+	readonly operationId?: string;
+	readonly metadata: Pick<
+		GraphEdge["annotations"],
+		"alternative" | "chance" | "inputIndex" | "role" | "boardLocal"
+	> & {
+		readonly inputType?: "materials" | "units";
+		readonly mode?: "consume" | "reserve";
+		readonly distance?: ConditionQuerySchema.Type["distance"];
+		readonly quantityMin?: number;
+		readonly quantityMax?: number;
+		readonly unitCost?: number;
+		readonly unitFrom?: "self" | "target";
+		readonly adjustSeconds?: number;
+		readonly x?: number;
+		readonly y?: number;
+	};
+}

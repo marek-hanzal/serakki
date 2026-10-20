@@ -2,11 +2,9 @@ import { Cause, Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
 
 import { RuntimeFx } from "~/game-runtime/context/RuntimeFx";
-import {
-	createJobRunnableSnapshotFx,
-	resolveJobRunnableFx,
-	resolveJobsStepRunnableFx,
-} from "~/production-job/fx/resolveJobRunnableFx";
+import { createJobRunnableSnapshotFx } from "~/production-job/fx/createJobRunnableSnapshotFx";
+import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
 import {
 	board,

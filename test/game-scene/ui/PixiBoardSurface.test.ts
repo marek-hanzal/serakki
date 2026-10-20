@@ -68,7 +68,7 @@ vi.mock("~/tile-interaction/atom/TileDefaultLineCommandAtom", () => ({
 	TileDefaultLineCommandAtom: () => ({}),
 }));
 
-vi.mock("~/game-menu/ui/GameMenuProvider", () => ({
+vi.mock("~/game-menu/ui/useGameMenuControl", () => ({
 	useGameMenuControl: () => ({
 		phase: "closed",
 		readPhaseFn: () => "closed",
@@ -90,7 +90,7 @@ vi.mock("~/item-detail-frame/ui/useItemDetailControl", () => ({
 	}),
 }));
 
-vi.mock("~/game-scene/ui/PixiGameRuntime", () => ({
+vi.mock("~/game-scene/ui/usePixiGameRuntime", () => ({
 	usePixiGameRuntime: () => ({
 		interaction: {
 			registerFx: (cancel: () => void) =>

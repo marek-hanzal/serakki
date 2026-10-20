@@ -14,16 +14,10 @@ import {
 } from "effect";
 import * as Atom from "effect/reactivity/Atom";
 
-import type { GameSession, GameSessionServices } from "~/game-session/type/GameSession";
-import {
-	GameSessionFatalError,
-	type GameSessionFatalSource,
-} from "~/game-session/error/GameSessionFatalError";
+import type { GameSession } from "~/game-session/type/GameSession";
+import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
-import {
-	type GameSessionTransitionSubscriptionCleanup,
-	createGameSessionTransitionSubscriptionsFx,
-} from "~/game-session/fx/createGameSessionTransitionSubscriptionsFx";
+import { createGameSessionTransitionSubscriptionsFx } from "~/game-session/fx/createGameSessionTransitionSubscriptionsFx";
 import { RuntimeSaveFx } from "~/game-persistence/service/RuntimeSaveFx";
 import { RuntimeSaveLayerFx } from "~/game-persistence/layer/RuntimeSaveLayerFx";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
@@ -91,7 +85,7 @@ type CommandClaim<Result, Error> =
 interface GameSessionFatalSignal {
 	readonly getSnapshotFn: () => GameSessionFatalError | null;
 	readonly reportFn: (
-		source: GameSessionFatalSource,
+		source: GameSessionFatalError.Source,
 		cause: unknown,
 		beforePublishFn: () => void,
 	) => {
@@ -180,7 +174,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 				const fatalSignal = yield* createGameSessionFatalSignalFx();
 				let quiesceFatalSessionFn = () => undefined;
 				let fatalQuiesceStarted = false;
-				const failStopFn = (source: GameSessionFatalSource, cause: unknown) => {
+				const failStopFn = (source: GameSessionFatalError.Source, cause: unknown) => {
 					const publication = fatalSignal.reportFn(source, cause, () => {
 						if (MutableRef.get(lifecycle).type === "running") {
 							MutableRef.set(lifecycle, {
@@ -221,7 +215,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 
 				const initializeFx = Effect.gen(function* () {
 					const runManagedFx = <Result, Error>(
-						effect: Effect.Effect<Result, Error, GameSessionServices>,
+						effect: Effect.Effect<Result, Error, GameSession.Services>,
 					) =>
 						Effect.uninterruptibleMask((restoreFx) =>
 							Effect.sync(() => managed.runFork(effect)).pipe(
@@ -248,7 +242,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 					const committedTransitionAtom: Atom.Atom<CommittedTransitionSchema.Type> =
 						Atom.readable((get) => get(committedTransitionSubscriptionAtom));
 					const runCommandFn = yield* runManagedFx(
-						FiberSet.makeRuntime<GameSessionServices>().pipe(
+						FiberSet.makeRuntime<GameSession.Services>().pipe(
 							Scope.provide(commandScope),
 						),
 					);
@@ -382,7 +376,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 							}),
 						);
 
-					const runFx = <Result, CommandError, Requirements extends GameSessionServices>(
+					const runFx = <Result, CommandError, Requirements extends GameSession.Services>(
 						effect: Effect.Effect<Result, CommandError, Requirements>,
 					): Effect.Effect<Result, CommandError | GameSessionNotRunningError, never> =>
 						Effect.uninterruptibleMask((restoreFx) =>
@@ -426,7 +420,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 						);
 					const openSubscriptionFn = (
 						effect: Effect.Effect<
-							GameSessionTransitionSubscriptionCleanup,
+							createGameSessionTransitionSubscriptionsFx.Cleanup,
 							never,
 							never
 						>,
@@ -442,7 +436,7 @@ export const createGameSessionFx = Effect.fn("createGameSessionFx")(
 							managed.runSync(cleanup.close);
 						};
 					};
-					const readFn = <Result, ReadError, Requirements extends GameSessionServices>(
+					const readFn = <Result, ReadError, Requirements extends GameSession.Services>(
 						effect: Effect.Effect<Result, ReadError, Requirements>,
 					): Exit.Exit<Result, ReadError | GameSessionNotRunningError> => {
 						const current = MutableRef.get(lifecycle);

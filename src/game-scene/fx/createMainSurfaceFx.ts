@@ -4,10 +4,11 @@ import { Container, Graphics, RenderLayer } from "pixi.js";
 
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
+import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import { LocationScopeEnumSchema } from "~/item-location/schema/LocationScopeEnumSchema";
-import type { MainInteractionTargetFacts as TargetFacts } from "~/tile-interaction/type/MainInteractionSurface";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
 import type { DropFeedback } from "~/game-scene/service/DropFeedback";
@@ -15,7 +16,6 @@ import { drawMaskFx } from "~/game-scene/fx/drawMaskFx";
 import { drawSurfaceFx } from "~/game-scene/fx/drawSurfaceFx";
 import { readSlotFn } from "~/game-scene/fn/readSlotFn";
 import { readMainLayoutFn } from "~/game-scene/fn/readMainLayoutFn";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { MainSurface } from "~/game-scene/service/MainSurface";
 
@@ -137,7 +137,7 @@ export const createMainSurfaceFx = Effect.fn("createMainSurfaceFx")(
 
 			const readTargetFactsFromTargetFx = (
 				target: PixiSceneDropTarget | null,
-			): Effect.Effect<TargetFacts, never, never> =>
+			): Effect.Effect<MainInteractionSurface.TargetFacts, never, never> =>
 				Effect.gen(function* () {
 					if (target === null) {
 						return {

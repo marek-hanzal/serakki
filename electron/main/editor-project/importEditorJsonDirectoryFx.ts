@@ -3,7 +3,7 @@ import { Effect } from "effect";
 
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 
 export namespace importEditorJsonDirectoryFx {

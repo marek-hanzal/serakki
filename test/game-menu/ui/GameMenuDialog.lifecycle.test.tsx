@@ -6,8 +6,9 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import type { GameMenuControl, GameMenuPhase } from "~/game-menu/type/GameMenuControl";
-import { GameMenuProvider, useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
+import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useGameMenuDialogController } from "~/game-menu/ui/useGameMenuDialogController";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
@@ -42,7 +43,7 @@ const renderDialogFn = async () => {
 		phase,
 		game,
 	}: {
-		readonly phase: Exclude<GameMenuPhase, "closed">;
+		readonly phase: Exclude<GameMenuControl.Phase, "closed">;
 		readonly game: GameSession;
 	}) => {
 		const controller = useGameMenuDialogController({

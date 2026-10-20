@@ -5,8 +5,8 @@ import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import type { EditorSelect } from "~/editor-control/ui/EditorSelect";
-import type { EditorGraphQueryState } from "~/graph/ui/useEditorGraphQuery";
-import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
+import type { EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
+import type { EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
@@ -27,7 +27,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		return state.project;
 	},
 }));
-vi.mock("~/graph/ui/EditorGraphProvider", () => ({
+vi.mock("~/graph/ui/useEditorGraphSession", () => ({
 	useEditorGraphSession: () => session,
 }));
 vi.mock("~/editor-control/ui/EditorSelect", () => ({

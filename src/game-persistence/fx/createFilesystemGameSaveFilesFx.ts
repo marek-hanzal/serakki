@@ -4,9 +4,9 @@ import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemW
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import { isGameSaveCheckpointDueFn } from "~/game-persistence/fn/isGameSaveCheckpointDueFn";
-
+import { FilesystemGameSaveFiles } from "~/game-persistence/service/FilesystemGameSaveFiles";
 class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 	readonly operation: string;
 	readonly cause: unknown;
@@ -15,23 +15,10 @@ class GameSaveFilesError extends Data.TaggedError("GameSaveFilesError")<{
 		return `Game save filesystem operation failed: ${this.operation}`;
 	}
 }
+
 interface Props {
 	readonly root: string;
 	readonly fileSystem?: FileSystem.FileSystem;
-}
-
-export interface FilesystemGameSaveFiles extends GameSaveStorage {
-	readonly snapshotFx: (
-		key: GameSaveStorage.Key,
-	) => Effect.Effect<readonly FilesystemGameSaveFiles.Snapshot[], unknown, never>;
-}
-
-export namespace FilesystemGameSaveFiles {
-	export interface Snapshot {
-		readonly slot: GameSaveSlotSchema.Type;
-		readonly savedAt: number;
-		readonly bytes: Uint8Array;
-	}
 }
 
 /** All slots share one package lock; each timestamp is published atomically with its bytes. */

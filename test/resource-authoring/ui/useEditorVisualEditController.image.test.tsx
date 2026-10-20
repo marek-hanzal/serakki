@@ -1,8 +1,8 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 import { RegistryContext } from "@effect/atom-react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -46,7 +46,7 @@ vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project,
 }));
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => "blob:hero",
 }));
 import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";

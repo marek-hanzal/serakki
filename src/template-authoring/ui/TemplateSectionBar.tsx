@@ -1,12 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ReactNode } from "react";
 import { useTemplateSectionBarController } from "~/template-authoring/ui/useTemplateSectionBarController";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { Mx } from "~/translation/ui/Mx";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 
 type TemplateSectionBarProps = useTemplateSectionBarController.Props & {

@@ -8,8 +8,8 @@ import resize, { initResize } from "@jsquash/resize/index.js";
 import webpDecode, { init as initWebp } from "@jsquash/webp/decode.js";
 import { Effect } from "effect";
 import { match } from "ts-pattern";
-import type { ImageCodec } from "../worker/ImageCodecFiles";
-import type { ImageProcessingRequest } from "../worker/ImageProcessingRpc";
+import type { ImageCodecFiles } from "../worker/ImageCodecFiles";
+import type { ImageProcessingRequest } from "../schema/ImageProcessingRequest";
 
 const avifOptions = Object.freeze({
 	...defaultOptions,
@@ -90,7 +90,7 @@ const backgroundImageFn = (image: ImageData, request: ImageProcessingRequest): I
 
 /** One worker-local codec owner; every host uses these same decode, resize and encode decisions. */
 export const createImageCodecFx = Effect.fn("createImageCodecFx")(function* (
-	loadWasmFx: (codec: ImageCodec) => Effect.Effect<Uint8Array<ArrayBuffer>, Error>,
+	loadWasmFx: (codec: ImageCodecFiles.Codec) => Effect.Effect<Uint8Array<ArrayBuffer>, Error>,
 ) {
 	// wasm-bindgen constructs ImageData in Node as well; no canvas/color conversion participates.
 	if (typeof globalThis.ImageData === "undefined")
@@ -98,7 +98,7 @@ export const createImageCodecFx = Effect.fn("createImageCodecFx")(function* (
 			value: imageDataFn,
 			configurable: true,
 		});
-	const moduleFx = (codec: ImageCodec) =>
+	const moduleFx = (codec: ImageCodecFiles.Codec) =>
 		loadWasmFx(codec).pipe(Effect.map((bytes) => new WebAssembly.Module(bytes)));
 	const pngFx = yield* Effect.cached(
 		moduleFx("png").pipe(

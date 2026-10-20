@@ -1,6 +1,6 @@
 import { resolvePath } from "@tanstack/react-router";
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProjectSourceFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { Cause, Effect, Exit, Option } from "effect";

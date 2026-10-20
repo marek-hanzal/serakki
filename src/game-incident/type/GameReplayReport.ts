@@ -1,7 +1,6 @@
-import type { GameDiagnosticHistory } from "~/game-incident/schema/GameDiagnosticHistorySchema";
-import type { GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
-import type { GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
-
+import { type GameDiagnosticHistory } from "~/game-incident/type/GameDiagnosticHistory";
+import { type GameDiagnosticFailure } from "~/game-incident/type/GameDiagnosticFailure";
+import { type GameDiagnosticRuntime } from "~/game-incident/type/GameDiagnosticRuntime";
 export interface GameReplayReport {
 	readonly applicationVersion: string;
 	readonly packageId: string;

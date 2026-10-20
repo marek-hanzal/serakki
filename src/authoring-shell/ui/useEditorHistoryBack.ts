@@ -1,7 +1,6 @@
 import { useRouter, useRouterState } from "@tanstack/react-router";
 import { useCallback, useLayoutEffect, useMemo } from "react";
-
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 
 /** Uses the real browser entry and falls back only for a direct editor deep link. */
 export const useEditorHistoryBack = () => {

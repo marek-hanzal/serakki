@@ -1,4 +1,3 @@
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, Exit, FileSystem, Scope } from "effect";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -6,7 +5,8 @@ import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { createFilesystemPreferencesFx } from "~/application-settings/fx/createFilesystemPreferencesFx";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
+import * as NodeServices from "@effect/platform-node/NodeServices";
 
 it("preserves accepted memory and the stable file after failed atomic replacement, then persists the latest snapshot", async () => {
 	const root = await mkdtemp(join(tmpdir(), "serakki-preference-replace-"));

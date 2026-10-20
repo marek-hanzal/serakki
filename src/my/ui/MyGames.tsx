@@ -1,10 +1,8 @@
 import { ArrowRight, Sparkle, Sparkles } from "lucide-react";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { Canvas } from "~/ui/ui/Canvas";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
+import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 const entryActionClassName =

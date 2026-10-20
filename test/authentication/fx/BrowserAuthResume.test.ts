@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { createBrowserAuthFx } from "~/authentication/fx/createBrowserAuthFx";
 import { DocumentAccountHeader } from "~/authentication/constant/DocumentAccountHeader";
 
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authSessionFn", () => ({
 	authSessionFn: async ({
 		fetch: fetchFn,
 		signal,

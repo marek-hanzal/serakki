@@ -2,7 +2,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect, FileSystem, Path } from "effect";
 import { expect, it, vi } from "vitest";
 
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
+import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";

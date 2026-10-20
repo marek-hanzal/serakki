@@ -1,9 +1,8 @@
 import { Effect } from "effect";
-import { stripeCheckoutFn } from "../serverfn/StripeServerFns";
-import { CheckoutSchema } from "../schema/CheckoutSchema";
-import type { CheckoutRequestSchema } from "../schema/CheckoutRequestSchema";
-import { StripeError } from "../error/StripeError";
-
+import { stripeCheckoutFn } from "~/stripe/serverfn/stripeCheckoutFn";
+import { CheckoutSchema } from "~/stripe/schema/CheckoutSchema";
+import { type CheckoutRequestSchema } from "~/stripe/schema/CheckoutRequestSchema";
+import { StripeError } from "~/stripe/error/StripeError";
 export const createHttpStripeCheckoutFx = Effect.fn("createHttpStripeCheckoutFx")(
 	(fetchFn: typeof fetch, input: CheckoutRequestSchema.Type) =>
 		Effect.tryPromise({

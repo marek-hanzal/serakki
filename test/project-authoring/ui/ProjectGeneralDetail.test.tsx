@@ -1,6 +1,6 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -36,6 +36,8 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 	}: Record<string, unknown> & {
 		children?: ReactNode;
 	}) => createElement("button", props, children),
+}));
+vi.mock("~/ui/ui/LinkButtonLink", () => ({
 	LinkButtonLink: ({
 		children,
 		params,

@@ -1,4 +1,5 @@
-import { clientOpenFn, clientCloseFn } from "~/application-backend/serverfn/ClientServerFns";
+import { clientOpenFn } from "~/application-backend/serverfn/clientOpenFn";
+import { clientCloseFn } from "~/application-backend/serverfn/clientCloseFn";
 import { Deferred, Effect, Fiber } from "effect";
 import { EventSource } from "eventsource";
 import { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";

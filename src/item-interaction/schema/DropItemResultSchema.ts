@@ -4,10 +4,8 @@ import { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema"
 import { RevisionSchema } from "~/item-revision/schema/RevisionSchema";
 import { SourceActionSchema } from "~/item-merge/schema/SourceActionSchema";
 import { TargetEffectSchema } from "~/item-merge/schema/TargetEffectSchema";
-import {
-	DropItemRejectedReason,
-	type DropItemResult,
-} from "~/item-interaction/type/DropItemResult";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 const MovedActorSchema = z
 	.object({
 		itemId: IdSchema,

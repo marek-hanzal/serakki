@@ -1,10 +1,8 @@
 import { Effect, Result } from "effect";
 
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { GameDiagnosticsSchema } from "~/game-config-diagnostic/schema/GameDiagnosticsSchema";
 
 const parseEnvelopeFn = <Value>(

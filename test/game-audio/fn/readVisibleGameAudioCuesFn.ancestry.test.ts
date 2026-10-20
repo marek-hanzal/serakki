@@ -5,7 +5,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { StateSchema } from "~/game-persistence/schema/StateSchema";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { removeCheatItemFx } from "~/game-cheat/fx/removeCheatItemFx";
-import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
+import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
 import { useGameFx } from "~test/support/useGameFx";
 import {
 	createConfigFn,

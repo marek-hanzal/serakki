@@ -1,7 +1,7 @@
 import { match } from "ts-pattern";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
 import { ArrowRight, GitBranch, LoaderCircle, TriangleAlert } from "lucide-react";
-import type { EditorGraphQueryState } from "~/graph/ui/useEditorGraphQuery";
+import type { EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
 import { GraphEdgeRow } from "~/graph/ui/GraphEdgeRow";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Status } from "~/ui/ui/Status";

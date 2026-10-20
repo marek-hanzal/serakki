@@ -1,5 +1,5 @@
-import type { GraphNode } from "~/graph/type/GraphFacts";
-import type { GraphDiscoveryNode } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphDiscoveryNode } from "~/graph/type/GraphDiscoveryNode";
 
 /** Projects the same explicit node scalar whitelist for every discovery entry point. */
 export const readGraphDiscoveryNodeFn = (node: GraphNode): GraphDiscoveryNode => ({

@@ -1,17 +1,17 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Plus } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
-
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useEditorItemSearchOptions } from "~/authoring-form/ui/useEditorItemSearchOptions";
 import { BoardItemPicker } from "~/board-authoring/ui/BoardItemPicker";
-import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 import { useBoardGridEditController } from "~/board-authoring/ui/useBoardGridEditController";
 import { useBoardGridViewportController } from "~/board-authoring/ui/useBoardGridViewportController";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 interface BoardGridCommonProps extends useBoardGridViewportController.Props {}
 

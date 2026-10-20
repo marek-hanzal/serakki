@@ -2,8 +2,8 @@ import { connect } from "node:net";
 import { Effect } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as serverFactory from "~/authoring-mcp/tool/createServerFx";
-import { createEditorMcpOwnershipFx } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import * as serverFactory from "~/authoring-mcp/fx/createServerFx";
+import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 import {
 	cleanupMcpHarnesses,
 	createMcpHarness,

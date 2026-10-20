@@ -1,4 +1,4 @@
-import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/createLineAdmissionSnapshotFx";
 import { Effect } from "effect";
 
 import { resolveActionUnitFx } from "~/production-action/fx/resolveActionUnitFx";

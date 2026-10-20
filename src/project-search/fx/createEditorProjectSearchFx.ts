@@ -2,10 +2,7 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { Effect } from "effect";
 
-import {
-	createFuzzySearchFn,
-	type FuzzySearchCandidate,
-} from "~/fuzzy-search/fn/createFuzzySearchFn";
+import { createFuzzySearchFn } from "~/fuzzy-search/fn/createFuzzySearchFn";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 
@@ -14,7 +11,7 @@ import type { EditorProjectSearch } from "~/project-search/type/EditorProjectSea
 /** Empty queries need no index; the first real query acquires one for this catalog. */
 const createCatalogSearchFx = <Value>(
 	readValuesFn: () => readonly Value[],
-	readCandidateFn: (value: Value) => FuzzySearchCandidate<Value>,
+	readCandidateFn: (value: Value) => createFuzzySearchFn.Candidate<Value>,
 ) =>
 	Effect.sync(() => {
 		let values: readonly Value[] | undefined;

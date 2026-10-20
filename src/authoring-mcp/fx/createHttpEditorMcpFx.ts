@@ -1,9 +1,9 @@
-import { editorMcpCommandFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
-import { editorMcpOverviewFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
-import { editorMcpContextClearFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
-import { editorMcpContextSetFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+import { editorMcpCommandFn } from "~/authoring-mcp/serverfn/editorMcpCommandFn";
+import { editorMcpOverviewFn } from "~/authoring-mcp/serverfn/editorMcpOverviewFn";
+import { editorMcpContextClearFn } from "~/authoring-mcp/serverfn/editorMcpContextClearFn";
+import { editorMcpContextSetFn } from "~/authoring-mcp/serverfn/editorMcpContextSetFn";
 import { Effect, Semaphore, FiberSet } from "effect";
-import type { EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
+import type { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
 import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCommandResultSchema";
@@ -104,5 +104,5 @@ export const createHttpEditorMcpFx = Effect.fn("createHttpEditorMcpFx")(function
 				),
 				(unsubscribeFn) => Effect.sync(unsubscribeFn),
 			).pipe(Effect.asVoid),
-	} satisfies EditorMcpService;
+	} satisfies EditorMcp.Service;
 });

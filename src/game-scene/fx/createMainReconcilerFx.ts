@@ -11,12 +11,12 @@ import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import type { MainDragController } from "~/tile-interaction/fx/createMainDragControllerFx";
+import type { MainDragController } from "~/tile-interaction/type/MainDragController";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
+import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
-import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
 import { MainSurface } from "~/game-scene/service/MainSurface";
 import type { ActorPose } from "~/game-scene/type/ActorPose";
-import { PresentationRuntime, PresentationTarget } from "~/game-scene/service/PresentationRuntime";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
 import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
@@ -59,7 +59,7 @@ const readContactPoseFn = ({
 }: {
 	readonly moving: PixiTileActor | null;
 	readonly target: PixiTileActor | ActorPose;
-}): PresentationTarget => {
+}): PresentationRuntime.Target => {
 	const scale = "container" in target ? target.container.scale.x : 1;
 	const targetX = "container" in target ? target.container.x : target.x;
 	const targetY = "container" in target ? target.container.y : target.y;
@@ -146,7 +146,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 	}: {
 		readonly hidden: boolean;
 		readonly item: TileActorItem;
-		readonly origin?: PresentationTarget;
+		readonly origin?: PresentationRuntime.Target;
 		readonly pose: ActorPose;
 	}) {
 		const actor = yield* createTileActorFx({
@@ -353,7 +353,7 @@ export const createMainReconcilerFx = Effect.fn("createMainReconcilerFx")(functi
 			string,
 			{
 				readonly actor: PixiTileActor;
-				readonly pose: PresentationTarget;
+				readonly pose: PresentationRuntime.Target;
 			}
 		>();
 		const popAtDestination = new Set<string>();

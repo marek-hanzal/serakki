@@ -1,11 +1,9 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
-
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-
-import type { SectionDescriptor } from "~/item-authoring/type/Section";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor";
 
 export namespace useItemSectionShortcuts {
 	export interface Props {

@@ -27,7 +27,7 @@ vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
 }));
 
 // This scenario isolates live-Space/template wiring; real Shell admission has its own routed regression.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

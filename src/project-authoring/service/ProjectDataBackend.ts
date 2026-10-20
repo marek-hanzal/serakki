@@ -1,12 +1,9 @@
 import { Context } from "effect";
 import { Effect } from "effect";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import { type ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
-export interface ProjectDataRepository
-	extends ProjectRepositoryService,
-		Pick<OwnedEditorProjectRepository, "refreshProjectFx"> {}
+import type { ProjectDataRepository } from "~/project-authoring/type/ProjectDataRepository";
+
 export interface ProjectDataBackend {
 	readonly ownership:
 		| {
@@ -25,4 +22,5 @@ export interface ProjectDataBackend {
 		excludeGeneration?: string,
 	) => void;
 }
+
 export const ProjectDataBackend = Context.Service<ProjectDataBackend>("ProjectDataBackend");

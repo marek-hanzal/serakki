@@ -1,21 +1,20 @@
 import { OnlineInvitation } from "./OnlineInvitation";
 import { Link } from "@tanstack/react-router";
 import { RegistrationAction } from "./RegistrationAction";
-import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
-import {
-	readWebsiteImageSourceFn,
-	readWebsiteResourceUrlFn,
-	websitePlayground,
-} from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
+import { websitePlayground } from "~/site-playground/config/websitePlayground";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { MobileBear } from "~/site-home/ui/MobileBear";
 import { MobileExperienceCharacter } from "~/site-home/ui/MobileExperienceCharacter";
 import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtworkController";
-import { companionVariants, heroVariants } from "~/site-home/config/homeArtwork";
+import { companionVariants } from "~/site-home/config/companionVariants";
+import { heroVariants } from "~/site-home/config/heroVariants";
 import { useRef } from "react";
 import { match } from "ts-pattern";
 import { Gift, Sparkle } from "lucide-react";

@@ -13,7 +13,12 @@ const clientLifetime = vi.hoisted(() => ({
 	clientOpenFn: vi.fn(async () => undefined),
 	clientCloseFn: vi.fn(async () => undefined),
 }));
-vi.mock("~/application-backend/serverfn/ClientServerFns", () => clientLifetime);
+vi.mock("~/application-backend/serverfn/clientOpenFn", () => ({
+	clientOpenFn: clientLifetime.clientOpenFn,
+}));
+vi.mock("~/application-backend/serverfn/clientCloseFn", () => ({
+	clientCloseFn: clientLifetime.clientCloseFn,
+}));
 
 it("selects direct remote persistence while keeping authenticated app fetch out of Bunny CORS requests", async () => {
 	const files = new Map<string, Uint8Array>();

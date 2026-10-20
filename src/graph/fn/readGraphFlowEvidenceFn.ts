@@ -1,7 +1,9 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match, P } from "ts-pattern";
-import type { GraphEdge, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
-import type { GraphFlowStep } from "~/graph/type/GraphFlow";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
+import type { GraphFlowStep } from "~/graph/type/GraphFlowStep";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
 import type { MaterialQuantitySchema } from "~/production-input/schema/MaterialQuantitySchema";
 import type { RuleSchema } from "~/production-line/schema/RuleSchema";

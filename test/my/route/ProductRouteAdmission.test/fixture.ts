@@ -1,8 +1,9 @@
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { Effect, Exit, Layer, ManagedRuntime, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, beforeEach, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import type { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
 import { MyCatalog } from "~/my/service/MyCatalog";
 
@@ -63,6 +64,7 @@ export const createRouterFn = async () => {
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: runtime,
 			documentScope: scope,
 		}),

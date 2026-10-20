@@ -2,13 +2,13 @@ import { Effect } from "effect";
 import type { ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
 import type { ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import type { BackendClients } from "~/application-backend/service/BackendClients";
-import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 import type { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
 import { createApplicationApiTestHarnessFx } from "~test/application-backend/fx/createApplicationApiFx.test/createApplicationApiTestHarnessFx";
 import { createLocalTestApiFn } from "./createLocalTestApiFn";
 
 const unusedFx = Effect.die("Unexpected test host capability.");
-const ownership: ServerOwnership = {
+const ownership: createEditorMcpOwnershipFx.Output = {
 	handleRequestFn: () => false,
 	readLocalStatusFn: () => ({
 		type: "inactive",

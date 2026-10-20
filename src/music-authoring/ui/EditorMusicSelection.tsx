@@ -1,9 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Pause, Play, Trash2 } from "lucide-react";
 import { EditorAudioPreviewPlayer } from "~/audio-authoring/ui/EditorAudioPreviewPlayer";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
-import { Fact, FactList } from "~/ui/ui/FactList";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
+import { Fact } from "~/ui/ui/Fact";
+import { FactList } from "~/ui/ui/FactList";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";
 import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";

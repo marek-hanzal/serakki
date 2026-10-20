@@ -3,8 +3,7 @@ import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { act, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
-
-import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
 import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
 import { Overlay } from "~/ui/ui/Overlay";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";

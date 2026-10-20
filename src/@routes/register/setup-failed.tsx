@@ -1,4 +1,4 @@
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
 import { ArrowUpRight } from "lucide-react";
 import { createFileRoute, Link, useHydrated } from "@tanstack/react-router";
 import { AccountNotice } from "~/registration/ui/AccountNotice";

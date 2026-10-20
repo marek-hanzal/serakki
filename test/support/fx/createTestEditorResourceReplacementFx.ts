@@ -1,11 +1,11 @@
 import { Effect } from "effect";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import type { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 
 /** Maps a selected fixture File to the exact replacement owned by its test repository. */
 export const createTestEditorResourceReplacementFx = (
 	readPathFn: (file: File) => string,
-	replaceResourceFx: ProjectRepositoryService["replaceResourceFx"],
+	replaceResourceFx: ProjectRepository.Service["replaceResourceFx"],
 ) =>
 	Effect.succeed({
 		types: [
@@ -28,4 +28,4 @@ export const createTestEditorResourceReplacementFx = (
 					size: file.size,
 				},
 			}),
-	} satisfies EditorResourceFilesService);
+	} satisfies EditorResourceFiles.Service);

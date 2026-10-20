@@ -1,16 +1,13 @@
 import type { ReactNode } from "react";
 import { createFormHook } from "@tanstack/react-form";
 import type { LucideIcon } from "lucide-react";
-
 import { EditorBooleanToggleBadge } from "~/editor-control/ui/EditorBooleanToggleBadge";
-import { fieldContext, formContext, useFieldContext } from "~/editor-control/ui/EditorFormContexts";
-import {
-	EditorChoiceControl,
-	EditorNumberControl,
-	EditorSecondsControl,
-	EditorTextAreaControl,
-	EditorTextControl,
-} from "~/editor-control/ui/EditorValueControls";
+import { EditorFormContexts } from "~/editor-control/ui/EditorFormContexts";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
+import { EditorSecondsControl } from "~/editor-control/ui/EditorSecondsControl";
+import { EditorTextAreaControl } from "~/editor-control/ui/EditorTextAreaControl";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { EditorItemAutocompleteField } from "~/authoring-form/ui/EditorItemAutocompleteField";
 import { ResourceAutocompleteField } from "~/authoring-form/ui/ResourceAutocompleteField";
@@ -30,7 +27,7 @@ const EditorTextField = ({
 	placeholder,
 	readOnly = false,
 }: EditorTextFieldProps) => {
-	const field = useFieldContext<string>();
+	const field = EditorFormContexts.useFieldContext<string>();
 	const error = readEditorFieldErrorFn(field.state.meta.errors);
 	return (
 		<EditorTextControl
@@ -67,7 +64,7 @@ const EditorTextAreaField = ({
 	resizable = true,
 	rows = 4,
 }: EditorTextAreaFieldProps) => {
-	const field = useFieldContext<string>();
+	const field = EditorFormContexts.useFieldContext<string>();
 	const error = readEditorFieldErrorFn(field.state.meta.errors);
 	return (
 		<EditorTextAreaControl
@@ -108,7 +105,7 @@ const EditorNumberField = ({
 	optional = false,
 	step = 1,
 }: EditorNumberFieldProps) => {
-	const field = useFieldContext<number | undefined>();
+	const field = EditorFormContexts.useFieldContext<number | undefined>();
 	const error = readEditorFieldErrorFn(field.state.meta.errors);
 	const value = field.state.value;
 	return (
@@ -155,7 +152,7 @@ const EditorSecondsField = ({
 	optional = false,
 	step,
 }: EditorSecondsFieldProps) => {
-	const field = useFieldContext<number | undefined>();
+	const field = EditorFormContexts.useFieldContext<number | undefined>();
 	const error = readEditorFieldErrorFn(field.state.meta.errors);
 	const seconds = (field.state.value ?? Number.NaN) / 1_000;
 	return (
@@ -191,7 +188,7 @@ interface EditorChoiceFieldProps {
 }
 
 const EditorChoiceField = ({ description, label, options }: EditorChoiceFieldProps) => {
-	const field = useFieldContext<string>();
+	const field = EditorFormContexts.useFieldContext<string>();
 	const error = readEditorFieldErrorFn(field.state.meta.errors);
 	return (
 		<EditorChoiceControl
@@ -218,7 +215,7 @@ const EditorBoolToggle = ({
 	label,
 	uncheckedIcon,
 }: EditorBoolToggleProps) => {
-	const field = useFieldContext<boolean>();
+	const field = EditorFormContexts.useFieldContext<boolean>();
 	return (
 		<EditorBooleanToggleBadge
 			checked={field.state.value}
@@ -233,7 +230,7 @@ const EditorBoolToggle = ({
 
 // Keep the configured form API inferred by TanStack Form. If consumers are extracted
 // later, use the library's withForm helper instead of mirroring its generic API by hand.
-export const { useAppForm, withFieldGroup: withFieldGroupFn } = createFormHook({
+export const EditorForm = createFormHook({
 	fieldComponents: {
 		ResourceField: ResourceAutocompleteField,
 		BoolToggle: EditorBoolToggle,
@@ -245,6 +242,6 @@ export const { useAppForm, withFieldGroup: withFieldGroupFn } = createFormHook({
 		TextField: EditorTextField,
 	},
 	formComponents: {},
-	fieldContext,
-	formContext,
+	fieldContext: EditorFormContexts.fieldContext,
+	formContext: EditorFormContexts.formContext,
 });

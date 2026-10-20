@@ -4,7 +4,7 @@ import { Tx } from "~/translation/ui/Tx";
 import { Mx } from "~/translation/ui/Mx";
 import { EditorInfoTooltip } from "~/editor-control/ui/EditorInfoTooltip";
 import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySchema";
-import { ConditionDistancePresentation } from "~/item-query/ui/QueryPresentation";
+import { ConditionDistancePresentation } from "~/item-query/ui/ConditionDistancePresentation";
 import { SelectorDetail } from "~/item-authoring/ui/SelectorDetail";
 
 /** Presents one authored item query with its linked item and reach. */

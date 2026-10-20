@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 

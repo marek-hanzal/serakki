@@ -14,7 +14,7 @@ import type { useAccountOtpController } from "~/authentication/ui/useAccountOtpC
 const rpc = vi.hoisted(() => ({
 	verifyFn: vi.fn(),
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authVerifyOtpFn", () => ({
 	authVerifyOtpFn: rpc.verifyFn,
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

@@ -15,10 +15,8 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 import {
@@ -65,7 +63,7 @@ describe("saveProjectConfigFx", () => {
 				title: "Edited project",
 			},
 		};
-		const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>(
+		const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>(
 			({ config: committed }) => {
 				const { resources: _resources, ...commit } = createProject(1);
 				return Effect.succeed({
@@ -76,7 +74,7 @@ describe("saveProjectConfigFx", () => {
 				});
 			},
 		);
-		const repository: ProjectRepositoryService = {
+		const repository: ProjectRepository.Service = {
 			...UnusedEditorProjectRepository,
 			awaitIdleFx: Effect.void,
 			createProjectFx: () => Effect.die("Unexpected create."),
@@ -149,8 +147,8 @@ describe("saveProjectConfigFx", () => {
 		registry.set(projectAtom, {
 			project: createProject(1),
 		});
-		const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>();
-		const repository: ProjectRepositoryService = {
+		const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
+		const repository: ProjectRepository.Service = {
 			...UnusedEditorProjectRepository,
 			awaitIdleFx: Effect.void,
 			createProjectFx: () => Effect.die("Unexpected create."),
@@ -223,11 +221,11 @@ describe("saveProjectConfigFx", () => {
 			scheduleTask,
 		});
 		registries.push(registry);
-		const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>();
+		const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>();
 		const repository = {
 			...UnavailableEditorProjectRepository,
 			replaceConfigFx,
-		} satisfies ProjectRepositoryService;
+		} satisfies ProjectRepository.Service;
 		await expect(
 			Effect.runPromise(
 				saveProjectConfigFx({

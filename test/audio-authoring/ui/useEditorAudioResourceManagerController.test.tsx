@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-// @vitest-environment jsdom
 
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -13,7 +13,7 @@ afterAll(() => RendererRuntime.dispose());
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { AudioStub } from "~test/audio-authoring/ui/useEditorAudioPreview.test/AudioStub";
 import { act, useMemo } from "react";
 import { createRoot } from "react-dom/client";
@@ -61,11 +61,41 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 		);
 	return {
 		useEditorProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					config: prepareGameConfigFn(editorTestConfig),
+					projectId: "project-one",
+					revision: 7,
+					resources: [
+						{
+							uid: "opening-theme",
+							title: "opening-theme",
+							size: 47,
+							type: "music",
+							version: "1",
+						},
+						{
+							uid: "job-start",
+							title: "Gentle bell",
+							size: 23,
+							type: "sfx",
+							version: "1",
+						},
+					],
+				}) as const,
+			[],
+		);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
 	};
 });
 
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrls", () => ({
 	useResourceUrls: () =>
 		new Map([
 			[

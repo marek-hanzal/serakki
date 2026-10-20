@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 

@@ -1,10 +1,10 @@
-import type { SectionId } from "~/item-authoring/type/Section";
-import type { EditorPageHelpContent } from "~/authoring-shell/ui/EditorPageHelp";
+import type { SectionId } from "~/item-authoring/type/SectionId";
+import type { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 
 /** Shares each item's page-level explanation between detail and authoring. */
-export const ItemSectionHelp: Record<SectionId, EditorPageHelpContent> = {
+export const ItemSectionHelp: Record<SectionId, EditorPageHelp.Content> = {
 	identity: {
 		title: <Tx label="Item" />,
 		content: (

@@ -1,27 +1,7 @@
-import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-import type {
-	GameDiagnosticItemReferenceSchema,
-	GameDiagnosticJobReferenceSchema,
-	GameDiagnosticQueueReferenceSchema,
-} from "~/game-incident/schema/GameDiagnosticReferenceSchema";
-
-export interface GameDiagnosticRuntimeItem {
-	readonly item: GameDiagnosticItemReferenceSchema.Type;
-	readonly remainingUnits?: number;
-	readonly remainingDurationMs?: number;
-	readonly location: DiagnosticValueSchema.Type;
-}
-
-export interface GameDiagnosticRuntimeJob extends GameDiagnosticJobReferenceSchema.Type {
-	readonly durationMs: number;
-	readonly remainingMs: number;
-}
-
-export interface GameDiagnosticRuntimeDefaultLine {
-	readonly owner: GameDiagnosticItemReferenceSchema.Type;
-	readonly lineUid: string | null;
-}
-
+import { type GameDiagnosticQueueReferenceSchema } from "~/game-incident/schema/GameDiagnosticQueueReferenceSchema";
+import { type GameDiagnosticRuntimeItem } from "~/game-incident/type/GameDiagnosticRuntimeItem";
+import { type GameDiagnosticRuntimeJob } from "~/game-incident/type/GameDiagnosticRuntimeJob";
+import { type GameDiagnosticRuntimeDefaultLine } from "~/game-incident/type/GameDiagnosticRuntimeDefaultLine";
 export interface GameDiagnosticRuntime {
 	readonly currentSpace: number;
 	readonly previousSpace?: number;

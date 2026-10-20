@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
@@ -5,7 +6,6 @@ import { createHttpProjectResourceUrlsFx } from "~/project-resource/fx/createHtt
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect as EffectModule } from "effect";
@@ -18,13 +18,13 @@ import { ProjectRepositoryError } from "~/project-authoring/error/ProjectReposit
 
 import type {
 	ProjectRepository as ProjectRepositoryContext,
-	ProjectRepositoryService,
+	ProjectRepository,
 } from "~/project-authoring/service/ProjectRepository";
 import type { EditorBoardGameResource as EditorBoardGameResourceContext } from "~/editor-board/service/EditorBoardGameResource";
 import type { EditorResourceFiles as EditorResourceFilesContext } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
-import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
+import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -69,7 +69,7 @@ vi.mock("~/artwork-authoring/ui/useEditorArtworkByUid", () => ({
 		projectFn().resources.find(({ uid }) => uid === resourceUid),
 }));
 
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => "blob:resource",
 }));
 
@@ -133,7 +133,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 		...UnavailableEditorProjectRepository,
 		readProjectFx: () => Effect.succeed(projectFn()),
 		replaceResourceFx: (...args: ReadonlyArray<unknown>) => state.replaceResource(...args),
-	} satisfies ProjectRepositoryService;
+	} satisfies ProjectRepository.Service;
 	const provideRepositoryFn = (
 		effect: EffectModule.Effect<
 			unknown,

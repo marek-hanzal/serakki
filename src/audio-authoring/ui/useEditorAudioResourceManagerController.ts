@@ -2,7 +2,8 @@ import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectRe
 import { type ChangeEventHandler, type RefObject, useMemo, useState } from "react";
 
 import { useEditorAudioPreview } from "~/audio-authoring/ui/useEditorAudioPreview";
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import { useEditorResourceImport } from "~/resource-authoring/ui/useEditorResourceImport";
 
 export namespace useEditorAudioResourceManagerController {

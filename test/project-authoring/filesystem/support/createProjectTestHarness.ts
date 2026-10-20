@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { Effect, FileSystem } from "effect";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
 import { persistProjectFixtureFx } from "./persistProjectFixtureFx";
 import { GameProjectManifestSchema } from "~/game-config-source/schema/GameProjectManifestSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";

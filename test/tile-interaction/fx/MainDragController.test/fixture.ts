@@ -9,14 +9,10 @@ import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
 import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
-import {
-	type ActorAnimation,
-	ActorAnimator,
-	type PresentationWrite,
-} from "~/tile-rendering/service/ActorAnimator";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
+import type { MainDragController } from "~/tile-interaction/type/MainDragController";
 import { createMainDragControllerFx } from "~/tile-interaction/fx/createMainDragControllerFx";
-import type { CursorGrabMotion } from "~/tile-interaction/fx/createCursorGrabMotionFx";
-import type { MainDragController } from "~/tile-interaction/fx/createMainDragControllerFx";
 import { createDropPresentationFx } from "~/tile-interaction/fx/createDropPresentationFx";
 import { createDropSubmissionFx } from "~/tile-interaction/fx/createDropSubmissionFx";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
@@ -269,8 +265,8 @@ export const mountController = ({
 		scheduledFrameWork = null;
 		work?.();
 	};
-	const animations: ActorAnimation[] = [];
-	const presentationWrites: PresentationWrite[] = [];
+	const animations: ActorAnimator.Animation[] = [];
+	const presentationWrites: ActorAnimator.Write[] = [];
 	const dropTargetReads: Array<{
 		readonly x: number;
 		readonly y: number;
@@ -624,7 +620,7 @@ export const flushMicrotasks = async () => {
 	for (let index = 0; index < 12; index += 1) await Promise.resolve();
 };
 
-export const samplePoseAnimation = (animation: ActorAnimation, progress: number) => {
+export const samplePoseAnimation = (animation: ActorAnimator.Animation, progress: number) => {
 	if (animation.channel !== "pose" || animation.readPoseFn === undefined) {
 		throw new Error("Expected a semantic pose animation.");
 	}

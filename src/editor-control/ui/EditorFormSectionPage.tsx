@@ -1,4 +1,4 @@
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { EditorDraftConflictDialog } from "~/authoring-session/ui/EditorDraftConflictDialog";
 import type { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSession";
 import { useEditorSaveShortcut } from "~/editor-control/ui/useEditorSaveShortcut";
@@ -7,14 +7,11 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tx } from "~/translation/ui/Tx";
 import { Save, Trash2 } from "lucide-react";
 import type { PropsWithChildren, ReactNode, SyntheticEvent } from "react";
-
-import {
-	EditorSectionNavigation,
-	EditorSectionNavigationSeparator,
-} from "~/authoring-shell/ui/EditorSectionNavigation";
+import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
+import { EditorSectionNavigationSeparator } from "~/authoring-shell/ui/EditorSectionNavigationSeparator";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorPageHelp, type EditorPageHelpContent } from "~/authoring-shell/ui/EditorPageHelp";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { EditorFormContent } from "~/editor-control/ui/EditorFormContent";
 
@@ -83,7 +80,7 @@ export const EditorFormSectionPage = ({
 	readonly contentMode?: "scroll" | "viewport";
 	readonly discardFn: () => Promise<void>;
 	readonly error: unknown;
-	readonly help?: EditorPageHelpContent;
+	readonly help?: EditorPageHelp.Content;
 	readonly leading?: ReactNode;
 	readonly notice?: ReactNode;
 	readonly rootCard?: boolean;

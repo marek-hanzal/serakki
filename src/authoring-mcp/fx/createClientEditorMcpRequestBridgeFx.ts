@@ -4,8 +4,8 @@ import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/Edit
 import { match } from "ts-pattern";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 
-import type { EditorUnsavedChangesService } from "~/authoring-session/service/EditorUnsavedChanges";
-import type { ProjectWriteAdmissionService } from "~/project-authoring/service/ProjectWriteAdmission";
+import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
+import type { ProjectWriteAdmissionService } from "~/project-authoring/type/ProjectWriteAdmissionService";
 
 import { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import type { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
@@ -14,11 +14,6 @@ import type { ProjectRepository } from "~/project-authoring/service/ProjectRepos
 import { EditorMcpRequestSchema } from "~/authoring-mcp/schema/EditorMcpRequestSchema";
 import type { EditorMcpResultSchema } from "~/authoring-mcp/schema/EditorMcpResultSchema";
 import type { ProjectRefreshResultSchema } from "~/authoring-mcp/schema/ProjectRefreshResultSchema";
-
-/** Backend command producers must stop before their Editor Board authority shuts down. */
-export interface EditorMcpRequestBridge {
-	readonly shutdownFx: Effect.Effect<void>;
-}
 
 interface BoardRouter {
 	readonly state: {
@@ -39,6 +34,11 @@ interface BoardRouter {
 }
 
 export namespace createClientEditorMcpRequestBridgeFx {
+	/** Backend command producers must stop before their Editor Board authority shuts down. */
+	export interface Output {
+		readonly shutdownFx: Effect.Effect<void>;
+	}
+
 	export interface Props {
 		readonly api: EditorMcpRequestTransport;
 		readonly owner: Pick<EditorBoardGameResource, "state" | "runCommandsFx">;
@@ -307,6 +307,6 @@ export const createClientEditorMcpRequestBridgeFx = Effect.fn(
 			).pipe(Effect.onError(() => shutdownFx));
 			return {
 				shutdownFx,
-			} satisfies EditorMcpRequestBridge;
+			} satisfies createClientEditorMcpRequestBridgeFx.Output;
 		}),
 );

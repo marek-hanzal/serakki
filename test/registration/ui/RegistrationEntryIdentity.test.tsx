@@ -8,10 +8,10 @@ const rpc = vi.hoisted(() => ({
 	requestFn: vi.fn(),
 	navigateFn: vi.fn<(...args: unknown[]) => Promise<void>>(async () => {}),
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: vi.fn(),
 }));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: rpc.requestFn,
 }));
 vi.mock("@tanstack/react-router", () => ({

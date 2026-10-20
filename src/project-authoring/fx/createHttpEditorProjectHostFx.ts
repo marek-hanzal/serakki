@@ -1,5 +1,5 @@
-import { projectRefreshFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
-import { projectStatusFn } from "~/project-authoring/serverfn/ProjectDataServerFns";
+import { projectRefreshFn } from "~/project-authoring/serverfn/projectRefreshFn";
+import { projectStatusFn } from "~/project-authoring/serverfn/projectStatusFn";
 import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { Effect } from "effect";
 import { z } from "zod";

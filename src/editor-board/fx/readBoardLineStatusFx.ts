@@ -13,7 +13,7 @@ import { isLineAdmissionOpenFn } from "~/production-line/fn/isLineAdmissionOpenF
 import { resolveLineStartFx } from "~/production-job/fx/resolveLineStartFx";
 import { assertLineEnqueueConditionsFx } from "~/production-job/fx/assertLineEnqueueConditionsFx";
 import { resolveActiveJobStatusFx } from "~/production-job/fx/resolveActiveJobStatusFx";
-import { readJobRunBlockersFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { readJobRunBlockersFx } from "~/production-job/fx/readJobRunBlockersFx";
 
 /** Expected admission failures carry engine-owned reason/index; presentation never rechecks Units. */
 const readEnqueueRejectionBlockersFn = (

@@ -1,9 +1,8 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { authVerifyOtpFn } from "../serverfn/AuthServerFns";
-import { HostedAuthError } from "../error/HostedAuthError";
-import type { AccountOtpRequestSchema } from "../schema/AccountOtpRequestSchema";
-
+import { authVerifyOtpFn } from "~/authentication/serverfn/authVerifyOtpFn";
+import { HostedAuthError } from "~/authentication/error/HostedAuthError";
+import { type AccountOtpRequestSchema } from "~/authentication/schema/AccountOtpRequestSchema";
 /** Verification is never retried: native Auth may already have consumed the credential. */
 export const verifyBrowserAccountOtpFx = Effect.fn("verifyBrowserAccountOtpFx")(
 	(input: AccountOtpRequestSchema.Type) => {

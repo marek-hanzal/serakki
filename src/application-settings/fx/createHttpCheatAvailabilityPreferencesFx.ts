@@ -1,8 +1,8 @@
-import { preferencesCheatsWriteFn } from "~/application-backend/serverfn/PreferenceServerFns";
-import { preferencesCheatsReadFn } from "~/application-backend/serverfn/PreferenceServerFns";
+import { preferencesCheatsWriteFn } from "~/application-backend/serverfn/preferencesCheatsWriteFn";
+import { preferencesCheatsReadFn } from "~/application-backend/serverfn/preferencesCheatsReadFn";
 import { Effect, Semaphore } from "effect";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 /** Preference ordering belongs to this client rather than mounted settings controls. */
 export const createHttpCheatAvailabilityPreferencesFx = Effect.fn(
 	"createHttpCheatAvailabilityPreferencesFx",

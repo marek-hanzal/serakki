@@ -10,17 +10,14 @@ import {
 	Shuffle,
 	Sparkles,
 } from "lucide-react";
-
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
-import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemSearchThumbnail";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import {
-	useFormValidationFocus,
-	useFormValidationIssues,
-} from "~/item-authoring/ui/useFormValidationIssues";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 import { OutcomeFields } from "~/production-authoring/ui/OutcomeFields";

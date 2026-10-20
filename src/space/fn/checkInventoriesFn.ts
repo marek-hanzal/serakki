@@ -1,8 +1,9 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { InventoryIssueSchema } from "~/space/schema/InventoryIssueSchema";
-import { InventorySpaceMin, InventorySpaceMax } from "~/space/schema/InventorySpaceSchema";
-import { AuthoredSpaceMax } from "~/space/schema/AuthoredSpaceSchema";
+import { InventorySpaceMin } from "~/space/constant/InventorySpaceMin";
+import { InventorySpaceMax } from "~/space/constant/InventorySpaceMax";
+import { AuthoredSpaceMax } from "~/space/constant/AuthoredSpaceMax";
 import { match, P } from "ts-pattern";
 
 /** Every Inventory has one initialized owner; every live Space reference is world or owned Inventory. */

@@ -12,7 +12,7 @@ import { afterEach, vi } from "vitest";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 import type { useMainMenuController } from "~/launcher/ui/useMainMenuController";
 import { MainMenu } from "~/launcher/ui/MainMenu";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];

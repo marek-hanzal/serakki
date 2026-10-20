@@ -5,10 +5,7 @@ import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { editLinesFx } from "~/item-authoring/fx/editLinesFx";
 
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import {
 	createLine,
 	createProducerItem,
@@ -44,7 +41,7 @@ it("generates distinct batch create UIDs and preserves replacement identity thro
 			},
 		}),
 	};
-	const replaceConfigFx = vi.fn<ProjectRepositoryService["replaceConfigFx"]>(({ config }) =>
+	const replaceConfigFx = vi.fn<ProjectRepository.Service["replaceConfigFx"]>(({ config }) =>
 		Effect.succeed({
 			...project,
 			config: prepareGameConfigFn(config),

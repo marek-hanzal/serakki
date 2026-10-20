@@ -3,19 +3,15 @@ import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { WindowModePreferences } from "~/window-mode/service/WindowModePreferences";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo } from "react";
-
-import type { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
+import { type WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
 import { WindowModeAtom } from "~/window-mode/atom/WindowModeAtom";
 import { useCheatAvailability } from "~/application-settings/ui/useCheatAvailability";
-import {
-	SettingsCommandAtom,
-	type SettingsCommandState,
-} from "~/application-settings/atom/SettingsCommandAtom";
-import type { SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
-import type { SoundSettings } from "~/application-settings/type/SoundSettings";
+import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
+import { type SettingsCommandState } from "~/application-settings/type/SettingsCommandState";
+import { type SoundChannelSchema } from "~/application-settings/schema/SoundChannelSchema";
+import { type SoundSettings } from "~/application-settings/type/SoundSettings";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
-
 export namespace useSettingsModel {
 	export interface Output {
 		readonly blocked: boolean;

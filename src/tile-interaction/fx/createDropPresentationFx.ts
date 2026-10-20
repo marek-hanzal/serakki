@@ -1,11 +1,5 @@
+import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
 import { Effect } from "effect";
-
-export interface DropPresentation {
-	readonly beginFx: (sourceActorId: string) => Effect.Effect<number, never, never>;
-	readonly settleFx: (generation: number) => Effect.Effect<void, never, never>;
-	readonly isPendingActorFx: (actorId: string) => Effect.Effect<boolean, never, never>;
-	readonly closeFx: Effect.Effect<void, never, never>;
-}
 
 /** Each released command keeps only its source identity until that Promise settles. */
 export const createDropPresentationFx = Effect.fn("createDropPresentationFx")(() =>

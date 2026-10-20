@@ -1,5 +1,5 @@
-import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 // @vitest-environment jsdom
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 
 import { Effect } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
@@ -29,7 +29,7 @@ import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomReg
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProjectRefreshController } from "~/authoring-session/ui/useEditorProjectRefreshController";
 import { useEditorNavigationBlocker } from "~/authoring-shell/ui/useEditorNavigationBlocker";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 

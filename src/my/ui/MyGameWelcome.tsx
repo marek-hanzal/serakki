@@ -1,6 +1,6 @@
 import { ArrowRight, Check } from "lucide-react";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { MyGameLayout } from "./MyGameLayout";
 
 /** Product routes admit current access; this welcome remains available on repeat visits. */

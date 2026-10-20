@@ -1,11 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 import { resolvePath, useNavigate, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
 
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 
-import { ProjectSections } from "~/project-authoring/type/ProjectSections";
+import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 
 export namespace useProjectSectionShortcuts {
 	export interface Props {

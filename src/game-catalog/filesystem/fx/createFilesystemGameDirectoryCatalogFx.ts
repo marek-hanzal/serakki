@@ -1,37 +1,21 @@
-import type { GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
+import { type GameDirectoryFileSchema } from "~/game-catalog/schema/GameDirectoryFileSchema";
 import { randomUUID } from "node:crypto";
 import { basename, join } from "node:path";
 import { Effect, FileSystem, Path, Semaphore } from "effect";
 import { z } from "zod";
-
-import type { GameBackend } from "~/game-catalog/service/GameBackend";
-import type { GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
-import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
+import { type GameBackend } from "~/game-catalog/service/GameBackend";
+import { type GameRuntimeEnumSchema } from "~/game-config/schema/GameRuntimeEnumSchema";
 import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualThumbnailFx";
-import type { GameDirectory } from "~/game-directory/type/GameDirectory";
+import { type GameDirectory } from "~/game-directory/type/GameDirectory";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
-
+import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/service/FilesystemGameDirectoryCatalog";
+import { type FilesystemGameResourceLocation } from "~/game-catalog/filesystem/type/FilesystemGameResourceLocation";
 interface Candidate {
 	readonly root: string;
 	readonly source: "bundled" | "user";
 	readonly isDefault: boolean;
 	readonly directory: GameDirectory;
-}
-
-interface ResourceLocation {
-	readonly root: string;
-	readonly path: string;
-	readonly type: ResourceTypeSchema.Type;
-}
-
-export interface FilesystemGameDirectoryCatalog extends GameBackend {
-	readonly releaseConsumerFx: (consumerId: string) => Effect.Effect<void>;
-	readonly closeFx: Effect.Effect<void>;
-	readonly readResourceFn: (
-		sessionId: string,
-		resourceUid: string,
-	) => ResourceLocation | undefined;
 }
 
 export namespace createFilesystemGameDirectoryCatalogFx {
@@ -66,7 +50,7 @@ export const createFilesystemGameDirectoryCatalogFx = Effect.fn(
 		string,
 		{
 			readonly consumerId: string;
-			readonly resources: ReadonlyMap<string, ResourceLocation>;
+			readonly resources: ReadonlyMap<string, FilesystemGameResourceLocation>;
 		}
 	>();
 	const provideFx = <A, E>(effect: Effect.Effect<A, E, FileSystem.FileSystem | Path.Path>) =>

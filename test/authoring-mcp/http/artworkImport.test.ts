@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { afterEach, expect, it } from "vitest";
 
-import type { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/http/createMcpDiagnosticHandlerFx";
+import type { createMcpDiagnosticHandlerFx } from "~/authoring-mcp/fx/createMcpDiagnosticHandlerFx";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import {
 	cleanupMcpHarnesses,

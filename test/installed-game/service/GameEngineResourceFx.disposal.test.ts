@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { Cause, Deferred, Effect, Exit, Scope } from "effect";
-import type { Game } from "~/installed-game/type/Game";
+import { type Game } from "~/installed-game/type/Game";
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
-
-import { createHarness, makeResource, runtimes } from "./GameEngineResourceFx.test/fixture";
-
+import {
+	createHarness,
+	makeResource,
+	runtimes,
+} from "~test/installed-game/service/GameEngineResourceFx.test/fixture";
 describe("GameEngineResourceFx / reset and disposal", () => {
 	it.each([
 		"rejection",

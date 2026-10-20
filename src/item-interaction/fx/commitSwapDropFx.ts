@@ -16,10 +16,10 @@ import { narrowBoardRuntimeItemFn } from "~/game-runtime/fn/narrowBoardRuntimeIt
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { CrossSpaceBoardOperationError } from "~/item-location/error/CrossSpaceBoardOperationError";
-import { DropItemIgnoredReason } from "~/item-interaction/type/DropItemResult";
-import { DropItemRejectedReason } from "~/item-interaction/type/DropItemResult";
+import { DropItemIgnoredReason } from "~/item-interaction/constant/DropItemIgnoredReason";
+import { DropItemRejectedReason } from "~/item-interaction/constant/DropItemRejectedReason";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 import { makeDropActorRejectedResultFn } from "~/item-interaction/fn/makeDropActorRejectedResultFn";
 import { makeDropRejectedResultFn } from "~/item-interaction/fn/makeDropRejectedResultFn";
 

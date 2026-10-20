@@ -1,6 +1,6 @@
 import { readEntitlementsFx } from "~/entitlement/fx/readEntitlementsFx";
 import { syncStripeEntitlementsFx } from "~/stripe/fx/syncStripeEntitlementsFx";
-import { Context, Effect, Layer, ManagedRuntime } from "effect";
+import { Context, Effect, Layer } from "effect";
 import { Pool } from "pg";
 import { Kysely, PostgresDialect } from "kysely";
 import type { Database } from "~/database/type/Database";
@@ -296,5 +296,3 @@ export const CloudLayer = Layer.effectContext(
 		);
 	}),
 );
-
-export const cloudRuntime = ManagedRuntime.make(CloudLayer);

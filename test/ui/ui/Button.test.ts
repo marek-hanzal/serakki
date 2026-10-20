@@ -11,7 +11,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { ButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
 Object.assign(globalThis, {
 	IS_REACT_ACT_ENVIRONMENT: true,

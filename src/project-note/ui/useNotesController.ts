@@ -1,6 +1,6 @@
 import { resolvePath } from "@tanstack/react-router";
 import { useEditorFormNavigation } from "~/authoring-shell/ui/useEditorFormNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useState, useMemo, useLayoutEffect } from "react";
 
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
@@ -8,7 +8,8 @@ import { useEditorDraftSession } from "~/authoring-session/ui/useEditorDraftSess
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorUnsavedChangesRegistration } from "~/authoring-session/ui/useEditorUnsavedChangesRegistration";
-import { NoteContentMaxLength, type NoteSchema } from "~/project-note/schema/NoteSchema";
+import { NoteContentMaxLength } from "~/project-note/constant/NoteContentMaxLength";
+import { type NoteSchema } from "~/project-note/schema/NoteSchema";
 import type { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 
 const sameUidsFn = (left: ReadonlyArray<string>, right: ReadonlyArray<string>) =>

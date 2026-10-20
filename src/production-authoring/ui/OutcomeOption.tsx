@@ -1,14 +1,13 @@
 import { PanelsTopLeft } from "lucide-react";
 import { match } from "ts-pattern";
-
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { EditorCollectionOption } from "~/editor-control/ui/EditorCollectionOption";
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
-import type { OutcomePresentation } from "~/production-authoring/fn/readOutcomePresentationFn";
+import type { readOutcomePresentationFn } from "~/production-authoring/fn/readOutcomePresentationFn";
 
 /** Item thumbnails collapse repeated identities; navigation and template occurrences remain ordered. */
-const readOutcomePreviewsFn = (entries: readonly OutcomePresentation[]) => {
+const readOutcomePreviewsFn = (entries: readonly readOutcomePresentationFn.Output[]) => {
 	const itemUids = new Set<IdSchema.Type>();
 	const spaces: string[] = [];
 	const templates: string[] = [];
@@ -65,7 +64,7 @@ export const OutcomeOption = ({
 	summary,
 }: {
 	readonly label: string;
-	readonly entries: readonly OutcomePresentation[];
+	readonly entries: readonly readOutcomePresentationFn.Output[];
 	readonly items: GameConfig["itemById"];
 	readonly summary?: string;
 }) => {

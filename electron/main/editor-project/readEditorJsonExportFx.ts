@@ -1,7 +1,7 @@
 import { FileSystem } from "effect";
 import { Effect } from "effect";
 
-import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
+import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 
 /** Opens one complete portable Editor project with the production filesystem readers. */
 export const readEditorJsonExportFx = Effect.fn("readEditorJsonExportFx")(function* (root: string) {

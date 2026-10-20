@@ -1,30 +1,18 @@
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import { Effect, Exit, Fiber, ManagedRuntime, Scope } from "effect";
-
 import { afterEach } from "vitest";
-
-import type { Game } from "~/installed-game/type/Game";
+import { type Game } from "~/installed-game/type/Game";
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
-
 import { GameEngineResourceLayer } from "~/installed-game/layer/GameEngineResourceLayer";
-import type { createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
-
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
-
-import {
-	GameEngineResourceFx,
-	type GameEngineLease,
-} from "~/installed-game/service/GameEngineResourceFx";
-
+import { type createGameEngineResourceServiceFx } from "~/installed-game/fx/createGameEngineResourceServiceFx";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
+import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
+import { type GameEngineLease } from "~/installed-game/service/GameEngineLease";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
-
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
-
 import { makeTestGameTransitionFieldsFx } from "~test/support/makeTestGameTransitionFieldsFx";
-
 import { testGameRead } from "~test/support/testGameRead";
-
 export const runtimes: Array<ManagedRuntime.ManagedRuntime<GameEngineResourceFx, never>> = [];
 
 export const makeResource = ({

@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { ProjectSectionIds } from "~/project-authoring/type/ProjectSections";
+import { ProjectSectionIds } from "~/project-authoring/constant/ProjectSectionIds";
 
 export const createStudioProjectIdProjectFormSectionIdRouteFn = (
 	routeId:

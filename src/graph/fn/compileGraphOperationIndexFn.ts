@@ -1,11 +1,10 @@
 import { match } from "ts-pattern";
-import type { GraphEdge, GraphFacts } from "~/graph/type/GraphFacts";
-import type {
-	GraphOperationIndex,
-	GraphIndexedOperation,
-	GraphOperationParticipant,
-	GraphOperationSource,
-} from "~/graph/type/GraphOperationIndex";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphFacts } from "~/graph/type/GraphFacts";
+import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
+import type { GraphIndexedOperation } from "~/graph/type/GraphIndexedOperation";
+import type { GraphOperationParticipant } from "~/graph/type/GraphOperationParticipant";
+import type { GraphOperationSource } from "~/graph/type/GraphOperationSource";
 
 /** Indexes authored roles, including operations with no edges; guards never become outputs. */
 const participantsFn = (facts: GraphFacts): readonly GraphOperationParticipant[] => {

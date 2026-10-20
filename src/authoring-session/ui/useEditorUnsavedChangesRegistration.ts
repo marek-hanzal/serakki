@@ -1,14 +1,6 @@
-import { useAtomValue } from "@effect/atom-react";
 import { useLayoutEffect, useRef } from "react";
-
-import type { EditorUnsavedChangesSession } from "~/authoring-session/service/EditorUnsavedChanges";
-import { EditorUnsavedChangesOwnerAtom } from "~/authoring-session/atom/EditorUnsavedChangesOwnerAtom";
-
-export const useEditorUnsavedChangesOwner = () => {
-	const owner = useAtomValue(EditorUnsavedChangesOwnerAtom);
-	if (owner === undefined) throw new Error("Editor unsaved-changes owner is not configured.");
-	return owner;
-};
+import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
+import { useEditorUnsavedChangesOwner } from "~/authoring-session/ui/useEditorUnsavedChangesOwner";
 
 interface EditorUnsavedChangesRegistrationProps extends EditorUnsavedChangesSession {
 	readonly id: string;

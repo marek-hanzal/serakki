@@ -1,6 +1,6 @@
 import type { GameConfig } from "~/game-config/type/GameConfig";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 

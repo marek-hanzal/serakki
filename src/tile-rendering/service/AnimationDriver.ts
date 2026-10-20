@@ -1,14 +1,5 @@
 import { Context, type Effect } from "effect";
 
-export interface AnimationControl {
-	readonly stopFx: Effect.Effect<void, never, never>;
-}
-
-export interface AnimationSpring {
-	readonly closeFx: Effect.Effect<void, never, never>;
-	readonly setTargetFx: (value: number) => Effect.Effect<void, never, never>;
-}
-
 interface SpringOptions {
 	readonly damping: number;
 	readonly mass: number;
@@ -18,26 +9,37 @@ interface SpringOptions {
 	readonly velocity?: number;
 }
 
-export type AnimationCurve =
-	| {
-			readonly kind: "ease-in-out";
-	  }
-	| {
-			readonly kind: "linear";
-	  }
-	| {
-			readonly bounce: number;
-			readonly kind: "spring";
-	  };
+export namespace AnimationDriver {
+	export interface Control {
+		readonly stopFx: Effect.Effect<void, never, never>;
+	}
+
+	export interface Spring {
+		readonly closeFx: Effect.Effect<void, never, never>;
+		readonly setTargetFx: (value: number) => Effect.Effect<void, never, never>;
+	}
+
+	export type Curve =
+		| {
+				readonly kind: "ease-in-out";
+		  }
+		| {
+				readonly kind: "linear";
+		  }
+		| {
+				readonly bounce: number;
+				readonly kind: "spring";
+		  };
+}
 
 export interface AnimationDriver {
 	readonly createSpringFx: (props: {
 		readonly initialValue: number;
 		readonly onUpdateFn: (value: number) => void;
 		readonly options: SpringOptions;
-	}) => Effect.Effect<AnimationSpring, never, never>;
+	}) => Effect.Effect<AnimationDriver.Spring, never, never>;
 	readonly startTweenFx: (props: {
-		readonly curve?: AnimationCurve;
+		readonly curve?: AnimationDriver.Curve;
 		readonly delayMs?: number;
 		readonly durationMs: number;
 		readonly from: number;
@@ -45,7 +47,7 @@ export interface AnimationDriver {
 		readonly onUpdateFn: (value: number) => void;
 		readonly repeat?: number;
 		readonly to: number;
-	}) => Effect.Effect<AnimationControl, never, never>;
+	}) => Effect.Effect<AnimationDriver.Control, never, never>;
 	readonly closeFx: Effect.Effect<void, never, never>;
 }
 

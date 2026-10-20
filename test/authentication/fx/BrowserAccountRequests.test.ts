@@ -9,7 +9,7 @@ import { HostedAuthError } from "~/authentication/error/HostedAuthError";
 import type { UnknownAccountError } from "~/authentication/error/UnknownAccountError";
 import { RegistrationError } from "~/registration/error/RegistrationError";
 
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: ({
 		fetch: fetchFn,
 		signal,
@@ -21,7 +21,7 @@ vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
 			signal,
 		}),
 }));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: ({
 		fetch: fetchFn,
 		signal,
@@ -32,6 +32,8 @@ vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
 		fetchFn("/_serverFn/registration-request", {
 			signal,
 		}),
+}));
+vi.mock("~/registration/serverfn/registrationCompleteFn", () => ({
 	registrationCompleteFn: async ({
 		fetch: fetchFn,
 		signal,

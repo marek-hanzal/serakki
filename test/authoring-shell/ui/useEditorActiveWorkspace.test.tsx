@@ -12,11 +12,10 @@ import { Result } from "effect";
 import { act, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, it } from "vitest";
-
 import { decodeRouteIdFn } from "~/application-shell/fn/decodeRouteIdFn";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
 import { useEditorActiveWorkspace } from "~/authoring-shell/ui/useEditorActiveWorkspace";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const cleanups: Array<() => Promise<void>> = [];

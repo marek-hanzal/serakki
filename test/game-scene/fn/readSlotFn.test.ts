@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readSlotFn } from "~/game-scene/fn/readSlotFn";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 const surface = {
 	cellSize: 30,

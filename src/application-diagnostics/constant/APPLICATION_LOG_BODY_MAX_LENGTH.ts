@@ -1,0 +1,1 @@
+export const APPLICATION_LOG_BODY_MAX_LENGTH = 64 * 1_024;

@@ -2,7 +2,7 @@ import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { Effect } from "effect";
 
-import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
+import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { ActionLoadingScreen } from "~/launcher/ui/ActionLoadingScreen";
 

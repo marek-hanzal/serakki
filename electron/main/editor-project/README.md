@@ -8,21 +8,21 @@ Desktop runs one backend-process in-memory Project Repository shared by UI, MCP 
 | --- | --- |
 | Launcher catalog read and accepted mutation → reread settlement | [ProjectCatalogAtom](../../../src/project-authoring/atom/ProjectCatalogAtom.ts), [ProjectCatalogCommandAtom](../../../src/project-authoring/atom/ProjectCatalogCommandAtom.ts) |
 | Project operations, failures, and state | [ProjectRepository](../../../src/project-authoring/service/ProjectRepository.ts) |
-| Typed Start operations and serializable results | [ProjectDataServerFns](../../../src/project-authoring/serverfn/ProjectDataServerFns.ts), [ProjectServerFns](../../../src/project-authoring/serverfn/ProjectServerFns.ts), [EditorProjectTransport](../../../src/project-authoring/type/EditorProjectTransport.ts) |
+| Typed Start operations and serializable results | [projectReadFn](../../../src/project-authoring/serverfn/projectReadFn.ts), [projectBuildFn](../../../src/project-authoring/serverfn/projectBuildFn.ts), [EditorProjectTransport](../../../src/project-authoring/type/EditorProjectTransport.ts) |
 | Client repository and payload admission | [createHttpProjectRepositoryFx](../../../src/project-authoring/fx/createHttpProjectRepositoryFx.ts), [ProjectPayloadSchema](../../../src/project-authoring/schema/ProjectPayloadSchema.ts) |
 | Shared Electron/browser data composition | [HttpBackendLayer](../../../src/application-runtime/layer/HttpBackendLayer.ts) |
 | Cloud portable repository and direct file transport | [createRemoteProjectRepositoryFx](../../../src/project-authoring/fx/createRemoteProjectRepositoryFx.ts), [readRemoteProjectFx](../../../src/project-authoring/fx/readRemoteProjectFx.ts), [RemoteFileSystem](../../../src/remote-filesystem/service/RemoteFileSystem.ts) |
-| Physical desktop repository | [createFilesystemEditorProjectRepositoryFx](../../../src/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx.ts) |
-| Discovery and project lifecycle | [createLifecycleOperationsFx](../../../src/project-authoring/filesystem/fx/createLifecycleOperationsFx.ts) |
+| Physical desktop repository | [createFilesystemEditorProjectRepositoryFx](../../../src/project-authoring/fx/createFilesystemEditorProjectRepositoryFx.ts) |
+| Discovery and project lifecycle | [createLifecycleOperationsFx](../../../src/project-authoring/fx/createLifecycleOperationsFx.ts) |
 | Canonical config, Item, Resource and Notes mutations | [createMemoryProjectRepositoryFx](../../../src/project-authoring/fx/createMemoryProjectRepositoryFx.ts) |
-| Native media preparation | [createCommitOperationsFx](../../../src/project-authoring/filesystem/fx/createCommitOperationsFx.ts) |
+| Native media preparation | [createCommitOperationsFx](../../../src/project-authoring/fx/createCommitOperationsFx.ts) |
 | Coalesced single-target autosave | [createProjectAutosaveFx](../../../src/project-authoring/fx/createProjectAutosaveFx.ts), [persistSnapshotFx](../../../src/snapshot-persistence/fx/persistSnapshotFx.ts) |
-| Native target and atomic JSON publication | [persistFilesystemProjectSnapshotFx](../../../src/project-authoring/filesystem/fx/persistFilesystemProjectSnapshotFx.ts) |
+| Native target and atomic JSON publication | [persistFilesystemProjectSnapshotFx](../../../src/project-authoring/fx/persistFilesystemProjectSnapshotFx.ts) |
 | Projection, drafts, and replacement | [refreshEditorProjectFx](../../../src/authoring-session/fx/refreshEditorProjectFx.ts), [useEditorDraftSession](../../../src/authoring-session/ui/useEditorDraftSession.ts) |
 | Snapshot-local search | [createEditorProjectSearchFx](../../../src/project-search/fx/createEditorProjectSearchFx.ts) |
 | Upload and binary replacement | [EditorResourceFiles](../../../src/resource-authoring/service/EditorResourceFiles.ts), [withEditorResourceUploadsFx](../../../src/resource-authoring/fx/withEditorResourceUploadsFx.ts) |
-| Versioned image/audio delivery | [ProjectResourceUrls](../../../src/project-resource/service/ProjectResourceUrls.ts), [EditorMediaHandler](../../../src/resource-delivery/server/EditorMediaHandler.ts) |
-| Canonical resource URL projection and mounted presentation leases | [createProjectResourceUrlStoreFx](../../../src/authoring-session/fx/createProjectResourceUrlStoreFx.ts), [ResourceUrlSession](../../../src/authoring-session/ui/ResourceUrlSession.tsx) |
+| Versioned image/audio delivery | [ProjectResourceUrls](../../../src/project-resource/service/ProjectResourceUrls.ts), [handleEditorMediaFn](../../../src/resource-delivery/handler/handleEditorMediaFn.ts) |
+| Canonical resource URL projection and mounted presentation leases | [createProjectResourceUrlStoreFx](../../../src/authoring-session/fx/createProjectResourceUrlStoreFx.ts), [ProjectResourceUrlProvider](../../../src/authoring-session/ui/ProjectResourceUrlProvider.tsx) |
 | Native dialogs and local export | [registerEditorProjectIpcFx](ipc/registerEditorProjectIpcFx.ts), [EditorProjectTransfer](../../../src/project-authoring/service/EditorProjectTransfer.ts), [EditorProjectDirectoryHost](../../../src/project-authoring/service/EditorProjectDirectoryHost.ts), [EditorBuildExport](../../../src/editor-build/service/EditorBuildExport.ts) |
 
 These are behavior/lifecycle links. Prepared config and payload schemas are value contracts; HTTP types do not grant filesystem authority.

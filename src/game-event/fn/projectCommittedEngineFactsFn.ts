@@ -4,7 +4,6 @@ import { GameEventEnumSchema } from "~/game-event/schema/GameEventEnumSchema";
 import type { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import type { EngineFact } from "~/game-event/type/EngineFact";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { AppliedOutcome } from "~/game-event/type/EngineFact";
 
 type LifecycleFact = Extract<
 	EngineFact,
@@ -39,7 +38,9 @@ const expandOutcomeFactsFn = (facts: readonly EngineFact[]): EngineFact[] =>
 				}),
 	);
 
-const projectTemplateEventsFn = (effect: AppliedOutcome.Template): GameEventSchema.Type[] => [
+const projectTemplateEventsFn = (
+	effect: EngineFact.AppliedOutcome.Template,
+): GameEventSchema.Type[] => [
 	...effect.removed.map(
 		(snapshot): GameEventSchema.Type => ({
 			type: GameEventEnumSchema.enum.ItemRemoved,

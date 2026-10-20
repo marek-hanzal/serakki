@@ -1,14 +1,12 @@
 import { ArrowDown, ArrowRight, Clock3, Sparkles } from "lucide-react";
 import { useRef } from "react";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
+import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 import type { ProductStageSchema } from "~/stripe/schema/ProductStageSchema";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyGameLayout } from "./MyGameLayout";
 

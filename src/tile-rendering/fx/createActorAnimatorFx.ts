@@ -2,21 +2,16 @@ import { Context, Effect } from "effect";
 import { match } from "ts-pattern";
 
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
-import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
-import type {
-	ActorAnimation,
-	AnimationChannel,
-	ActorAnimator,
-	PresentationWrite,
-} from "~/tile-rendering/service/ActorAnimator";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 
 interface ActiveAnimation {
 	readonly actor: PixiTileActor;
-	readonly channel: AnimationChannel;
+	readonly channel: ActorAnimator.Channel;
 	readonly onCancelFn?: () => void;
 	readonly ownerKey: string;
-	control: AnimationControl | null;
+	control: AnimationDriver.Control | null;
 }
 
 /**
@@ -35,14 +30,14 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 			const animationsByOwner = new Map<string, ActiveAnimation>();
 			const channelsByActor = new WeakMap<
 				PixiTileActor,
-				Map<AnimationChannel, ActiveAnimation>
+				Map<ActorAnimator.Channel, ActiveAnimation>
 			>();
 			let closed = false;
 
 			const readActorChannelsFn = (actor: PixiTileActor) => {
 				const existing = channelsByActor.get(actor);
 				if (existing !== undefined) return existing;
-				const created = new Map<AnimationChannel, ActiveAnimation>();
+				const created = new Map<ActorAnimator.Channel, ActiveAnimation>();
 				channelsByActor.set(actor, created);
 				return created;
 			};
@@ -65,11 +60,11 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 				animation.onCancelFn?.();
 			};
 
-			const cancelChannelFn = (actor: PixiTileActor, channel: AnimationChannel) => {
+			const cancelChannelFn = (actor: PixiTileActor, channel: ActorAnimator.Channel) => {
 				cancelFn(channelsByActor.get(actor)?.get(channel));
 			};
 
-			const applyWriteFn = (write: PresentationWrite) => {
+			const applyWriteFn = (write: ActorAnimator.Write) => {
 				if (write.actor.container.destroyed) return;
 				match(write)
 					.with(
@@ -127,200 +122,209 @@ export const createActorAnimatorFx = Effect.fn("createActorAnimatorFx")(() =>
 					.exhaustive();
 			};
 
-			const animateFx = Effect.fn("ActorAnimator.animateFx")((animation: ActorAnimation) =>
-				Effect.sync(() => {
-					if (closed) return;
-					const { actor, channel } = animation;
-					if (actor.container.destroyed) return;
-					const ownerKey =
-						animation.ownerKey ?? `${actor.instanceId ?? actor.item.id}:${channel}`;
-					cancelChannelFn(actor, channel);
-					cancelFn(animationsByOwner.get(ownerKey));
-					// Cancellation callbacks are allowed to retire the actor synchronously. Pixi
-					// destroys its transform internals at that point, so even reading the old pose
-					// would be a use-after-destroy.
-					if (closed || actor.container.destroyed) return;
+			const animateFx = Effect.fn("ActorAnimator.animateFx")(
+				(animation: ActorAnimator.Animation) =>
+					Effect.sync(() => {
+						if (closed) return;
+						const { actor, channel } = animation;
+						if (actor.container.destroyed) return;
+						const ownerKey =
+							animation.ownerKey ?? `${actor.instanceId ?? actor.item.id}:${channel}`;
+						cancelChannelFn(actor, channel);
+						cancelFn(animationsByOwner.get(ownerKey));
+						// Cancellation callbacks are allowed to retire the actor synchronously. Pixi
+						// destroys its transform internals at that point, so even reading the old pose
+						// would be a use-after-destroy.
+						if (closed || actor.container.destroyed) return;
 
-					const fromX = actor.container.x;
-					const fromY = actor.container.y;
-					const fromScale = actor.container.scale.x;
-					const fromAlpha = actor.container.alpha;
-					const fromLifecycleScale = actor.lifecycleLayer.scale.x;
-					const fromHoverScale = actor.hoverLayer.scale.x;
-					const colorVisual = channel === "artwork-color" ? actor.currentVisual : null;
-					const fromColorFraction =
-						colorVisual?.unitsFadeUniforms.uniforms.uColorFraction ?? 1;
-					const artworkAlphas =
-						animation.channel === "artwork-opacity"
-							? [
-									...actor.visuals,
-								]
-									.filter((visual) => visual !== actor.pendingVisual)
-									.map((visual) => ({
-										visual,
-										from: visual.container.alpha,
-										to: visual === actor.currentVisual ? 1 : 0,
-									}))
-							: [];
-					const fromDropScale = channel === "drop-target" ? actor.visualLayer.scale.x : 1;
-					const fromDropAlpha = channel === "drop-target" ? actor.visualLayer.alpha : 1;
-					const active: ActiveAnimation = {
-						actor,
-						channel,
-						onCancelFn: animation.onCancelFn,
-						ownerKey,
-						control: null,
-					};
-					activeAnimations.add(active);
-					animationsByOwner.set(ownerKey, active);
-					readActorChannelsFn(actor).set(channel, active);
-					if (colorVisual !== null) colorVisual.unitsFadeFilter.enabled = true;
+						const fromX = actor.container.x;
+						const fromY = actor.container.y;
+						const fromScale = actor.container.scale.x;
+						const fromAlpha = actor.container.alpha;
+						const fromLifecycleScale = actor.lifecycleLayer.scale.x;
+						const fromHoverScale = actor.hoverLayer.scale.x;
+						const colorVisual =
+							channel === "artwork-color" ? actor.currentVisual : null;
+						const fromColorFraction =
+							colorVisual?.unitsFadeUniforms.uniforms.uColorFraction ?? 1;
+						const artworkAlphas =
+							animation.channel === "artwork-opacity"
+								? [
+										...actor.visuals,
+									]
+										.filter((visual) => visual !== actor.pendingVisual)
+										.map((visual) => ({
+											visual,
+											from: visual.container.alpha,
+											to: visual === actor.currentVisual ? 1 : 0,
+										}))
+								: [];
+						const fromDropScale =
+							channel === "drop-target" ? actor.visualLayer.scale.x : 1;
+						const fromDropAlpha =
+							channel === "drop-target" ? actor.visualLayer.alpha : 1;
+						const active: ActiveAnimation = {
+							actor,
+							channel,
+							onCancelFn: animation.onCancelFn,
+							ownerKey,
+							control: null,
+						};
+						activeAnimations.add(active);
+						animationsByOwner.set(ownerKey, active);
+						readActorChannelsFn(actor).set(channel, active);
+						if (colorVisual !== null) colorVisual.unitsFadeFilter.enabled = true;
 
-					try {
-						active.control = runSyncFn(
-							animationDriver.startTweenFx({
-								curve: animation.curve,
-								delayMs: animation.delayMs,
-								durationMs: animation.durationMs,
-								from: 0,
-								onUpdateFn: (progress) => {
-									if (closed || actor.container.destroyed) return;
-									match(animation)
-										.with(
-											{
-												channel: "artwork-color",
-											},
-											(animation) => {
-												if (
-													colorVisual === null ||
-													colorVisual.container.destroyed
-												)
-													return;
-												colorVisual.unitsFadeUniforms.uniforms.uColorFraction =
-													fromColorFraction +
-													(animation.toFraction - fromColorFraction) *
-														progress;
-											},
-										)
-										.with(
-											{
-												channel: "artwork-opacity",
-											},
-											() => {
-												for (const { visual, from, to } of artworkAlphas) {
-													if (!visual.container.destroyed)
-														visual.container.alpha =
-															from + (to - from) * progress;
-												}
-											},
-										)
-										.with(
-											{
-												channel: "drop-target",
-											},
-											(animation) => {
-												actor.visualLayer.scale.set(
-													fromDropScale +
-														(animation.toFactor - fromDropScale) *
-															progress,
-												);
-												actor.visualLayer.alpha =
-													fromDropAlpha +
-													(Math.min(1, animation.toFactor) -
-														fromDropAlpha) *
-														progress;
-											},
-										)
-										.with(
-											{
-												channel: "pose",
-											},
-											(animation) => {
-												const pose = animation.readPoseFn?.(progress);
-												actor.container.x =
-													pose?.x ??
-													fromX +
-														((animation.toX ?? fromX) - fromX) *
+						try {
+							active.control = runSyncFn(
+								animationDriver.startTweenFx({
+									curve: animation.curve,
+									delayMs: animation.delayMs,
+									durationMs: animation.durationMs,
+									from: 0,
+									onUpdateFn: (progress) => {
+										if (closed || actor.container.destroyed) return;
+										match(animation)
+											.with(
+												{
+													channel: "artwork-color",
+												},
+												(animation) => {
+													if (
+														colorVisual === null ||
+														colorVisual.container.destroyed
+													)
+														return;
+													colorVisual.unitsFadeUniforms.uniforms.uColorFraction =
+														fromColorFraction +
+														(animation.toFraction - fromColorFraction) *
 															progress;
-												actor.container.y =
-													pose?.y ??
-													fromY +
-														((animation.toY ?? fromY) - fromY) *
+												},
+											)
+											.with(
+												{
+													channel: "artwork-opacity",
+												},
+												() => {
+													for (const {
+														visual,
+														from,
+														to,
+													} of artworkAlphas) {
+														if (!visual.container.destroyed)
+															visual.container.alpha =
+																from + (to - from) * progress;
+													}
+												},
+											)
+											.with(
+												{
+													channel: "drop-target",
+												},
+												(animation) => {
+													actor.visualLayer.scale.set(
+														fromDropScale +
+															(animation.toFactor - fromDropScale) *
+																progress,
+													);
+													actor.visualLayer.alpha =
+														fromDropAlpha +
+														(Math.min(1, animation.toFactor) -
+															fromDropAlpha) *
 															progress;
-												const scale =
-													pose?.scale ??
-													fromScale +
-														((animation.toScale ?? fromScale) -
-															fromScale) *
-															progress;
-												actor.container.scale.set(scale);
-											},
-										)
-										.with(
-											{
-												channel: "hover-scale",
-											},
-											(animation) => {
-												actor.hoverLayer.scale.set(
-													fromHoverScale +
-														(animation.toScale - fromHoverScale) *
-															progress,
-												);
-											},
-										)
-										.with(
-											{
-												channel: "lifecycle-opacity",
-											},
-											(animation) => {
-												actor.container.alpha =
-													fromAlpha +
-													(animation.toAlpha - fromAlpha) * progress;
-											},
-										)
-										.with(
-											{
-												channel: "lifecycle-scale",
-											},
-											(animation) => {
-												actor.lifecycleLayer.scale.set(
-													fromLifecycleScale +
-														(animation.toScale - fromLifecycleScale) *
-															progress,
-												);
-											},
-										)
-										.exhaustive();
-								},
-								onCompleteFn: () => {
-									if (
-										channelsByActor.get(actor)?.get(channel) !== active ||
-										animationsByOwner.get(ownerKey) !== active
-									) {
-										return;
-									}
-									releaseFn(active);
-									if (
-										animation.channel === "artwork-color" &&
-										colorVisual !== null &&
-										!colorVisual.container.destroyed
-									) {
-										colorVisual.unitsFadeUniforms.uniforms.uColorFraction =
-											animation.toFraction;
-										colorVisual.unitsFadeFilter.enabled =
-											animation.toFraction < 1;
-									}
-									animation.onCompleteFn?.();
-								},
-								repeat: animation.repeat,
-								to: 1,
-							}),
-						);
-					} catch (cause) {
-						releaseFn(active);
-						throw cause;
-					}
-				}),
+												},
+											)
+											.with(
+												{
+													channel: "pose",
+												},
+												(animation) => {
+													const pose = animation.readPoseFn?.(progress);
+													actor.container.x =
+														pose?.x ??
+														fromX +
+															((animation.toX ?? fromX) - fromX) *
+																progress;
+													actor.container.y =
+														pose?.y ??
+														fromY +
+															((animation.toY ?? fromY) - fromY) *
+																progress;
+													const scale =
+														pose?.scale ??
+														fromScale +
+															((animation.toScale ?? fromScale) -
+																fromScale) *
+																progress;
+													actor.container.scale.set(scale);
+												},
+											)
+											.with(
+												{
+													channel: "hover-scale",
+												},
+												(animation) => {
+													actor.hoverLayer.scale.set(
+														fromHoverScale +
+															(animation.toScale - fromHoverScale) *
+																progress,
+													);
+												},
+											)
+											.with(
+												{
+													channel: "lifecycle-opacity",
+												},
+												(animation) => {
+													actor.container.alpha =
+														fromAlpha +
+														(animation.toAlpha - fromAlpha) * progress;
+												},
+											)
+											.with(
+												{
+													channel: "lifecycle-scale",
+												},
+												(animation) => {
+													actor.lifecycleLayer.scale.set(
+														fromLifecycleScale +
+															(animation.toScale -
+																fromLifecycleScale) *
+																progress,
+													);
+												},
+											)
+											.exhaustive();
+									},
+									onCompleteFn: () => {
+										if (
+											channelsByActor.get(actor)?.get(channel) !== active ||
+											animationsByOwner.get(ownerKey) !== active
+										) {
+											return;
+										}
+										releaseFn(active);
+										if (
+											animation.channel === "artwork-color" &&
+											colorVisual !== null &&
+											!colorVisual.container.destroyed
+										) {
+											colorVisual.unitsFadeUniforms.uniforms.uColorFraction =
+												animation.toFraction;
+											colorVisual.unitsFadeFilter.enabled =
+												animation.toFraction < 1;
+										}
+										animation.onCompleteFn?.();
+									},
+									repeat: animation.repeat,
+									to: 1,
+								}),
+							);
+						} catch (cause) {
+							releaseFn(active);
+							throw cause;
+						}
+					}),
 			);
 
 			return {

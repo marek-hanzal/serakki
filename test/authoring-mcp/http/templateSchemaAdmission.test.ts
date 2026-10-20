@@ -3,8 +3,8 @@ import { Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { CreateTemplateInputSchema } from "~/authoring-mcp/tool/CreateTemplateInputSchema";
-import { EditTemplateInputSchema } from "~/authoring-mcp/tool/EditTemplateInputSchema";
+import { CreateTemplateInputSchema } from "~/authoring-mcp/schema/CreateTemplateInputSchema";
+import { EditTemplateInputSchema } from "~/authoring-mcp/schema/EditTemplateInputSchema";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import {
 	cleanupMcpHarnesses,

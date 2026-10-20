@@ -1,8 +1,8 @@
 import { type RefObject, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import { match } from "ts-pattern";
 
-import type { GameMenuPhase } from "~/game-menu/type/GameMenuControl";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import type { GameSession } from "~/game-session/type/GameSession";
 import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
 
@@ -29,7 +29,7 @@ interface DialogLifetime {
 export namespace useGameMenuDialogController {
 	export interface Props {
 		readonly game: GameSession;
-		readonly phase: Exclude<GameMenuPhase, "closed">;
+		readonly phase: Exclude<GameMenuControl.Phase, "closed">;
 	}
 
 	export interface Output {

@@ -1,13 +1,11 @@
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom, useAtomValue } from "@effect/atom-react";
 import { useContext, useEffect, useLayoutEffect, useMemo } from "react";
-
-import type { CompletionStatus } from "~electron/contract/cli/CompletionStatus";
+import { type CompletionStatus } from "~electron/contract/cli/CompletionStatus";
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
-import type { CliState } from "~/application-settings/fx/createCliCommandAtomFx";
+import { type CliState } from "~/application-settings/type/CliState";
 import { CompletionCommandAtom } from "~/application-settings/atom/CompletionCommandAtom";
-
 const shellLabelFn = (status: CompletionStatus) =>
 	match(status)
 		.with(

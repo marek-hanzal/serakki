@@ -1,13 +1,12 @@
 import { Effect, Fiber, Semaphore } from "effect";
 import { PreferencesSchema } from "~/application-settings/schema/PreferencesSchema";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { PreferenceError } from "~/application-settings/error/PreferenceError";
-import type { AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
-import type { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
-import type { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import type { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
+import { type AppearancePreferences } from "~/application-settings/service/AppearancePreferences";
+import { type CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
+import { type SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { type LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
 import { persistSnapshotFx } from "~/snapshot-persistence/fx/persistSnapshotFx";
-
 export namespace createPreferencesFx {
 	export interface Props extends persistSnapshotFx.Target {
 		readonly readFx: Effect.Effect<Uint8Array | null, unknown>;

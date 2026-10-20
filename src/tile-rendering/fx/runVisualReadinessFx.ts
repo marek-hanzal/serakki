@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 
-import type { ActorVisual, VisualReadyListener } from "~/tile-rendering/type/ActorVisual";
+import type { ActorVisual } from "~/tile-rendering/type/ActorVisual";
 
 export namespace runVisualReadinessFx {
 	export type Action =
@@ -41,7 +41,7 @@ const invokeListenerFn = (visual: ActorVisual, callbackFn: () => void) => {
 
 const drainListenersFn = (
 	visual: ActorVisual,
-	selectFn: (listener: VisualReadyListener) => (() => void) | undefined,
+	selectFn: (listener: ActorVisual.ReadyListener) => (() => void) | undefined,
 ) => {
 	const listeners = [
 		...visual.readyListeners,

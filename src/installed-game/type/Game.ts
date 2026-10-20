@@ -1,12 +1,8 @@
-import type { Effect } from "effect";
-import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-
-import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
-
+import { type Effect } from "effect";
+import { type GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
+import { type PlayableGame } from "~/playable-game/type/PlayableGame";
+import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { type GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 /** One loaded game instance exclusively owned by its package route resource. */
 export interface Game extends PlayableGame {
 	/** Identifies this exact installed session across presentation reads and command diagnostics. */
@@ -27,9 +23,3 @@ export interface Game extends PlayableGame {
 		readonly continueFx: Effect.Effect<void, unknown, never>;
 	};
 }
-
-/** Installed-package resource used by routes and durable lifecycle operations. */
-export type InstalledGameEngineResource = GameEngineResource<Game>;
-
-/** Installed-package capability exposed to mounted Game presentation. */
-export type PackageGameEngine = GameEngine<Game>;

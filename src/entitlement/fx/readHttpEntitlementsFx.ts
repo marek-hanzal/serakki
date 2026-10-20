@@ -1,9 +1,8 @@
 import { Effect } from "effect";
 import { z } from "zod";
-import { readEntitlementsFn, syncEntitlementsFn } from "../serverfn/EntitlementServerFns";
-import { EntitlementSchema } from "../schema/EntitlementSchema";
-import { EntitlementError } from "../error/EntitlementError";
-
+import { readEntitlementsFn } from "~/entitlement/serverfn/readEntitlementsFn";
+import { EntitlementSchema } from "~/entitlement/schema/EntitlementSchema";
+import { EntitlementError } from "~/entitlement/error/EntitlementError";
 export const readHttpEntitlementsFx = (fetchFn: typeof fetch) =>
 	Effect.tryPromise({
 		try: async (signal) => {
@@ -17,28 +16,6 @@ export const readHttpEntitlementsFx = (fetchFn: typeof fetch) =>
 			if (value instanceof Response) {
 				await value.body?.cancel();
 				throw new Error("Entitlement request failed.");
-			}
-			return z.array(EntitlementSchema).parse(value);
-		},
-		catch: () =>
-			new EntitlementError({
-				reason: "unavailable",
-			}),
-	});
-
-export const syncHttpEntitlementsFx = (fetchFn: typeof fetch) =>
-	Effect.tryPromise({
-		try: async (signal) => {
-			const value = await syncEntitlementsFn({
-				fetch: fetchFn,
-				signal: AbortSignal.any([
-					signal,
-					AbortSignal.timeout(25_000),
-				]),
-			});
-			if (value instanceof Response) {
-				await value.body?.cancel();
-				throw new Error("Entitlement refresh failed.");
 			}
 			return z.array(EntitlementSchema).parse(value);
 		},

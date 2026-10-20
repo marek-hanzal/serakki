@@ -2,7 +2,7 @@
 
 import { Effect } from "effect";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { runActionRouteFx } from "~/@routes/desktop/action/-runActionRouteFx";
+import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 
 beforeEach(() => {
 	vi.useFakeTimers();

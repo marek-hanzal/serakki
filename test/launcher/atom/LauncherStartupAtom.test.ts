@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
-// @vitest-environment jsdom
 
 import { scheduleTask } from "@effect/atom-react";
 import { Cause, Effect, Exit, Layer, Scope, SubscriptionRef } from "effect";
@@ -34,7 +34,7 @@ import { LauncherStartupConfigAtom } from "~/launcher/atom/LauncherStartupConfig
 import { completeLauncherSplashAtom } from "~/launcher/atom/completeLauncherSplashAtom";
 import { retryLauncherStartupAtom } from "~/launcher/atom/retryLauncherStartupAtom";
 
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import * as soundReader from "~/application-settings/fx/readSoundSettingsFx";

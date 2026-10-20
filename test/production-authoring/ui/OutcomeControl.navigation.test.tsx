@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
-vi.mock("~/item-authoring/ui/FormContext", () => ({
+vi.mock("~/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => ({
 		outcomeSetIndex: 1,
 		outcomeRollIndex: 2,
@@ -16,10 +16,14 @@ vi.mock("~/item-authoring/ui/FormContext", () => ({
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,
+}));
+vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
 	EditorItemSearchThumbnail: () => null,
 }));
-vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
+vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
 	useFormValidationFocus: () => undefined,
+}));
+vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
@@ -38,8 +42,10 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		},
 	}),
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
+vi.mock("~/authoring-form/ui/useEditorItemOptionLabel", () => ({
 	useEditorItemOptionLabel: () => (id: string, fallback: string) => id || fallback,
+}));
+vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 	useEditorItemSearchOptions: () => ({
 		items: {},
 		options: [],

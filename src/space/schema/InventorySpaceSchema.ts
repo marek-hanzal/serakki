@@ -1,7 +1,6 @@
+import { InventorySpaceMax } from "~/space/constant/InventorySpaceMax";
+import { InventorySpaceMin } from "~/space/constant/InventorySpaceMin";
 import { z } from "zod";
-
-export const InventorySpaceMin = 20_000;
-export const InventorySpaceMax = 29_999;
 
 /** Allocated addresses belong exclusively to live item-owned rooms. */
 export const InventorySpaceSchema = z

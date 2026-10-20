@@ -1,10 +1,7 @@
-import {
-	formatGameDiagnosticFailureTextFn,
-	formatGameDiagnosticHistoryTextFn,
-} from "~/game-incident/fn/formatGameDiagnosticSessionTextFn";
+import { formatGameDiagnosticFailureTextFn } from "~/game-incident/fn/formatGameDiagnosticFailureTextFn";
+import { formatGameDiagnosticHistoryTextFn } from "~/game-incident/fn/formatGameDiagnosticHistoryTextFn";
 import { formatGameRuntimeDiffTextFn } from "~/game-incident/fn/formatGameRuntimeDiffTextFn";
-import type { GameReplayReport } from "~/game-incident/type/GameReplayReport";
-
+import { type GameReplayReport } from "~/game-incident/type/GameReplayReport";
 /** Formats a bounded production replay without dumping the complete runtime twice. */
 export const formatGameReplayTextFn = (report: GameReplayReport): string => {
 	const result =

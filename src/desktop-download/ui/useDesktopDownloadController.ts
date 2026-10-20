@@ -4,7 +4,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { Effect } from "effect";
 import { use, useLayoutEffect, useMemo, type MouseEventHandler } from "react";
 import { z } from "zod";
-import { useMyAuth } from "~/my/ui/MyAuthContext";
+import { useMyAuth } from "~/my/ui/useMyAuth";
 import type { DesktopDownloadSchema } from "../schema/DesktopDownloadSchema";
 
 const responseSchema = z.strictObject({

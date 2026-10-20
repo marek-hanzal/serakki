@@ -5,9 +5,9 @@ const state = vi.hoisted(() => ({
 export const setClientTestBaseUrlFn = (baseUrl: string) => {
 	state.baseUrl = baseUrl;
 };
-vi.mock("~/application-backend/serverfn/ClientServerFns", async (importOriginal) => {
+vi.mock("~/application-backend/serverfn/clientOpenFn", async (importOriginal) => {
 	const actual =
-		await importOriginal<typeof import("~/application-backend/serverfn/ClientServerFns")>();
+		await importOriginal<typeof import("~/application-backend/serverfn/clientOpenFn")>();
 	return {
 		clientOpenFn: async ({
 			fetch: fetchFn,
@@ -23,6 +23,13 @@ vi.mock("~/application-backend/serverfn/ClientServerFns", async (importOriginal)
 			});
 			if (!response.ok) throw new Error("The backend session could not be opened.");
 		},
+	};
+});
+
+vi.mock("~/application-backend/serverfn/clientCloseFn", async (importOriginal) => {
+	const actual =
+		await importOriginal<typeof import("~/application-backend/serverfn/clientCloseFn")>();
+	return {
 		clientCloseFn: async ({ fetch: fetchFn }: { readonly fetch?: typeof fetch }) => {
 			if (fetchFn === undefined) return actual.clientCloseFn();
 			await fetchFn(`${state.baseUrl}/client/close`, {

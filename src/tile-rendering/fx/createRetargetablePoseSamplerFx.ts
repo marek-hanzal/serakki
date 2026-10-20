@@ -1,15 +1,15 @@
 import { Effect } from "effect";
 
-import type { PresentedPose } from "~/tile-rendering/service/ActorAnimator";
+import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 
 export namespace createRetargetablePoseSamplerFx {
 	export interface Props {
-		readonly from: Required<PresentedPose>;
-		readonly readTargetFn: () => Required<PresentedPose>;
+		readonly from: Required<ActorAnimator.Pose>;
+		readonly readTargetFn: () => Required<ActorAnimator.Pose>;
 	}
 }
 
-const samePoseFn = (left: Required<PresentedPose>, right: Required<PresentedPose>) =>
+const samePoseFn = (left: Required<ActorAnimator.Pose>, right: Required<ActorAnimator.Pose>) =>
 	left.x === right.x && left.y === right.y && left.scale === right.scale;
 
 const mixFn = (from: number, to: number, progress: number) => from + (to - from) * progress;
@@ -22,7 +22,7 @@ export const createRetargetablePoseSamplerFx = Effect.fn("createRetargetablePose
 			let segmentStart = 0;
 			let target = readTargetFn();
 
-			return (progress: number): Required<PresentedPose> => {
+			return (progress: number): Required<ActorAnimator.Pose> => {
 				const nextTarget = readTargetFn();
 				const remainingProgress =
 					segmentStart >= 1 ? 0 : (progress - segmentStart) / (1 - segmentStart);

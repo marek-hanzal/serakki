@@ -1,11 +1,8 @@
 import { Effect } from "effect";
-import type {
-	LocalBackend,
-	ApplicationBackend,
-} from "~/application-backend/service/ApplicationBackend";
-import type { EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-
+import { type LocalBackend } from "~/application-backend/service/LocalBackend";
+import { type ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
+import { type EditorProjectServiceOwnership } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
 /** Electron composes native capabilities once; Start borrows their process lifetime. */
 export const createLocalBackendFx = Effect.fn("createLocalBackendFx")(
 	(input: {

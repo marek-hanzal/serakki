@@ -10,16 +10,14 @@ import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSe
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 import { InputControl } from "~/production-authoring/ui/InputControl";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { useStore } from "@tanstack/react-form";
-import {
-	useFormValidationFocus,
-	useFormValidationIssues,
-} from "~/item-authoring/ui/useFormValidationIssues";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readEditorFormValidationIssuesFn } from "~/editor-control/fn/readEditorFormValidationIssuesFn";
 import { Mx } from "~/translation/ui/Mx";
-import { BoardDistancePresentation } from "~/item-query/ui/QueryPresentation";
+import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 
 interface InputsControlProps {
 	readonly allowMaterials?: boolean;

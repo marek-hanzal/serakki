@@ -9,12 +9,10 @@ import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import {
-	ProjectResourceUrlProvider,
-	useResourceUrl,
-	useResourceUrls,
-} from "~/authoring-session/ui/ResourceUrlSession";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
+import { useResourceUrls } from "~/authoring-session/ui/useResourceUrls";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { createMemoryProjectResourceUrlsFx } from "~/project-resource/fx/createMemoryProjectResourceUrlsFx";

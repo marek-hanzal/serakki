@@ -10,7 +10,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { ItemArtwork } from "~/ui/ui/ItemArtwork";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { BoardDistancePresentation } from "~/item-query/ui/QueryPresentation";
+import { BoardDistancePresentation } from "~/item-query/ui/BoardDistancePresentation";
 
 interface ItemLineInputsProps extends useItemLineInputs.Props {
 	readonly idle: boolean;

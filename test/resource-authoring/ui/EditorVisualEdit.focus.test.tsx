@@ -7,8 +7,10 @@ import { afterEach, expect, it, vi } from "vitest";
 import { Overlay } from "~/ui/ui/Overlay";
 import { mountResourceFn } from "./ResourceDraftPublication.test/fixture";
 
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
+}));
+vi.mock("~/authoring-session/ui/useResourceUrls", () => ({
 	useResourceUrls: () => new Map(),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

@@ -1,11 +1,11 @@
 import type { AnyRouter, RegisteredRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
-
-import { ButtonLink, type ButtonLinkProps } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
+import type { ButtonLinkProps } from "~/ui/type/ButtonLinkProps";
 import { hasModifierKeyFn } from "~/ui/fn/hasModifierKeyFn";
 import { useEditorHistoryBack } from "~/authoring-shell/ui/useEditorHistoryBack";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 
 const editorBackLinkClassName =
 	"min-h-0 shrink-0 border-0 bg-transparent p-1 shadow-none hover:border-transparent hover:bg-transparent active:bg-transparent";

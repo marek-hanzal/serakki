@@ -1,11 +1,12 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { EditorDraftUnavailableNotice } from "~/authoring-session/ui/EditorDraftUnavailableNotice";
 import { TemplateSectionBar } from "~/template-authoring/ui/TemplateSectionBar";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { EditorTextControl, EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useTemplateFormNavigation } from "~/template-authoring/ui/useTemplateFormNavigation";
 import { useTemplateFormController } from "~/template-authoring/ui/useTemplateFormController";

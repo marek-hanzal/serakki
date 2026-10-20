@@ -1,7 +1,7 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
 
-import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemAutocompleteField";
-import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceAutocompleteField";
+import { EditorItemReferenceControl } from "~/authoring-form/ui/EditorItemReferenceControl";
+import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { useNoteLinkPickersController } from "~/project-note/ui/useNoteLinkPickersController";
 
 interface NoteLinkPickersProps extends useNoteLinkPickersController.Props {}

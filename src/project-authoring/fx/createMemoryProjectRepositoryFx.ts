@@ -23,13 +23,12 @@ import { prepareProjectResourceDeletionFx } from "~/project-authoring/fx/prepare
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ProjectResourceReplacementSchema } from "~/project-authoring/schema/ProjectResourceReplacementSchema";
 
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { NoteFileSchema } from "~/project-note/schema/NoteFileSchema";
-import { NoteContentSchema, NoteSchema } from "~/project-note/schema/NoteSchema";
+import { NoteContentSchema } from "~/project-note/schema/NoteContentSchema";
+import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { assertProjectNoteLinksFx } from "~/project-note/fx/assertProjectNoteLinksFx";
 import { reconcileProjectNotesFn } from "~/project-note/fn/reconcileProjectNotesFn";
 import { readNextNoteTimestampFn } from "~/project-note/fn/readNextNoteTimestampFn";
@@ -146,7 +145,7 @@ export namespace createMemoryProjectRepositoryFx {
 		) => Effect.Effect<void>;
 	}
 
-	export interface Repository extends ProjectRepositoryService {
+	export interface Repository extends ProjectRepository.Service {
 		readonly readSnapshotFx: (projectId: string) => Effect.Effect<Snapshot | null>;
 		readonly replaceProjectFx: (
 			snapshot: Snapshot,
@@ -444,7 +443,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 			return project;
 		});
 
-		const createProjectFx: ProjectRepositoryService["createProjectFx"] = (props) =>
+		const createProjectFx: ProjectRepository.Service["createProjectFx"] = (props) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
 					const admitted = yield* Effect.try({
@@ -520,7 +519,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const upsertItemFx: ProjectRepositoryService["upsertItemFx"] = ({
+		const upsertItemFx: ProjectRepository.Service["upsertItemFx"] = ({
 			projectId,
 			expectedRevision,
 			item: candidate,
@@ -543,7 +542,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const replaceConfigFx: ProjectRepositoryService["replaceConfigFx"] = ({
+		const replaceConfigFx: ProjectRepository.Service["replaceConfigFx"] = ({
 			projectId,
 			expectedRevision,
 			config: candidate,
@@ -581,7 +580,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const deleteItemFx: ProjectRepositoryService["deleteItemFx"] = ({
+		const deleteItemFx: ProjectRepository.Service["deleteItemFx"] = ({
 			projectId,
 			expectedRevision,
 			itemUid,
@@ -613,7 +612,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 					),
 				);
 
-		const saveResourceMetadataFx: ProjectRepositoryService["saveResourceMetadataFx"] = ({
+		const saveResourceMetadataFx: ProjectRepository.Service["saveResourceMetadataFx"] = ({
 			projectId,
 			expectedRevision,
 			resourceUid,
@@ -660,7 +659,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const replaceResourceFx: ProjectRepositoryService["replaceResourceFx"] = ({
+		const replaceResourceFx: ProjectRepository.Service["replaceResourceFx"] = ({
 			projectId,
 			expectedRevision,
 			resourceUid,
@@ -716,7 +715,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const deleteResourceFx: ProjectRepositoryService["deleteResourceFx"] = ({
+		const deleteResourceFx: ProjectRepository.Service["deleteResourceFx"] = ({
 			projectId,
 			expectedRevision,
 			resourceUid,
@@ -741,7 +740,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const createNoteFx: ProjectRepositoryService["createNoteFx"] = ({
+		const createNoteFx: ProjectRepository.Service["createNoteFx"] = ({
 			projectId,
 			content: candidate,
 			itemUids,
@@ -794,7 +793,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const updateNoteFx: ProjectRepositoryService["updateNoteFx"] = (props) =>
+		const updateNoteFx: ProjectRepository.Service["updateNoteFx"] = (props) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
 					const fields = yield* Effect.try({
@@ -857,7 +856,7 @@ export const createMemoryProjectRepositoryFx = Effect.fn("createMemoryProjectRep
 				}),
 			);
 
-		const deleteNoteFx: ProjectRepositoryService["deleteNoteFx"] = (props) =>
+		const deleteNoteFx: ProjectRepository.Service["deleteNoteFx"] = (props) =>
 			operations.withPermits(1)(
 				Effect.gen(function* () {
 					const key = yield* Effect.try({

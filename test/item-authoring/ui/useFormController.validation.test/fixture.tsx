@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { Effect } from "effect";
@@ -7,7 +7,6 @@ import { RegistryContext } from "@effect/atom-react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, vi } from "vitest";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
@@ -15,10 +14,9 @@ import { EditorUnsavedChanges } from "~/authoring-session/service/EditorUnsavedC
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import type { OptionalCapability } from "~/item-authoring/type/Section";
+import type { OptionalCapability } from "~/item-authoring/type/OptionalCapability";
 import { useFormController } from "~/item-authoring/ui/useFormController";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import {
 	editorTestConfig,
@@ -187,7 +185,7 @@ vi.mock("~/authoring-shell/ui/useEditorFormNavigation", () => ({
 }));
 
 // This lower draft suite leaves UI Shell admission to the routed lifecycle proofs.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

@@ -1,3 +1,4 @@
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import {
 	createMemoryHistory,
 	Outlet,
@@ -11,7 +12,7 @@ import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { MySerakkiHome } from "~/my/ui/MySerakkiHome";
 import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { Route as GamesRoute } from "~/@routes/my/games";
 import { Route as ProfileRoute } from "~/@routes/my/profile";
 import { MyGames } from "~/my/ui/MyGames";
@@ -72,6 +73,7 @@ export async function mountEntryFn(path = "/my/games") {
 	);
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: runtime,
 			documentScope: scope,
 		}),

@@ -20,10 +20,7 @@ import { createElectronEditorProjectTransferFx } from "~/project-authoring/fx/cr
 import { createTestEditorProjectDirectoriesFx } from "~test/support/fx/createTestEditorProjectDirectoriesFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import * as Atom from "effect/reactivity/Atom";
@@ -97,7 +94,7 @@ export const renderGameDirectorySelector = async ({
 	readonly selectImportFileFn?: () => Promise<string | null>;
 	readonly projects?: ReadonlyArray<ProjectCandidateSchema.Type>;
 	readonly loadProjectsFn?: () => ReadonlyArray<ProjectCandidateSchema.Type>;
-	readonly projectRepository?: ProjectRepositoryService;
+	readonly projectRepository?: ProjectRepository.Service;
 	readonly directoryStorage?: GameDirectoryStorage;
 	readonly directorySelection?: GameDirectorySelection;
 	readonly beforeOpenFn?: () => Promise<void>;

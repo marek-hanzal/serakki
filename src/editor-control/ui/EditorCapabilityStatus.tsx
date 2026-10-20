@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { Power } from "lucide-react";
 
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Status } from "~/ui/ui/Status";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 

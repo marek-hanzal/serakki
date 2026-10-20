@@ -27,31 +27,33 @@ interface AdvanceRuntimeElapsedProps {
 	readonly elapsedMs: number;
 }
 
-export type AdvanceRuntimeElapsedError =
-	| TemplateNotFoundError
-	| RuntimeInvalidError
-	| ItemNotFoundError
-	| ItemUnitsUnavailableError
-	| ItemNotOnBoardError
-	| ItemNotOnGridError
-	| ItemStatefulError
-	| PlacementPlanInvalidError
-	| PlacementUnavailableError
-	| LineNotFoundError
-	| ItemJobScopedError
-	| JobOwnerBusyError
-	| JobQueueFullError
-	| InputRunPlanInvalidError
-	| JobNotFoundError
-	| JobNotReadyError
-	| InventorySpaceUnavailableError;
+export namespace advanceRuntimeElapsedFx {
+	export type Error =
+		| TemplateNotFoundError
+		| RuntimeInvalidError
+		| ItemNotFoundError
+		| ItemUnitsUnavailableError
+		| ItemNotOnBoardError
+		| ItemNotOnGridError
+		| ItemStatefulError
+		| PlacementPlanInvalidError
+		| PlacementUnavailableError
+		| LineNotFoundError
+		| ItemJobScopedError
+		| JobOwnerBusyError
+		| JobQueueFullError
+		| InputRunPlanInvalidError
+		| JobNotFoundError
+		| JobNotReadyError
+		| InventorySpaceUnavailableError;
+}
 
 /** Replays one whole simulation-time budget inside one runtime transaction. */
 export const advanceRuntimeElapsedFx: (
 	props: AdvanceRuntimeElapsedProps,
 ) => Effect.Effect<
 	void,
-	AdvanceRuntimeElapsedError,
+	advanceRuntimeElapsedFx.Error,
 	RuntimeStoreFx | GameConfigFx | MergeRuntimeFx
 > = Effect.fn("advanceRuntimeElapsedFx")(function* ({ elapsedMs }: AdvanceRuntimeElapsedProps) {
 	yield* modifyRuntimeWithTransitionFx(

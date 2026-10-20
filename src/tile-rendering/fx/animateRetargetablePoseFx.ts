@@ -2,7 +2,7 @@ import { Effect } from "effect";
 
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
-import type { AnimationCurve } from "~/tile-rendering/service/AnimationDriver";
+import type { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { createRetargetablePoseSamplerFx } from "~/tile-rendering/fx/createRetargetablePoseSamplerFx";
 
 interface TargetPose {
@@ -23,7 +23,7 @@ export const animateRetargetablePoseFx = Effect.fn("animateRetargetablePoseFx")(
 }: {
 	readonly actor: PixiTileActor;
 	readonly animator: ActorAnimator;
-	readonly curve?: AnimationCurve;
+	readonly curve?: AnimationDriver.Curve;
 	readonly durationMs: number;
 	readonly onCompleteFn?: () => void;
 	readonly readSizeFn: () => number;

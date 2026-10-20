@@ -1,5 +1,5 @@
-import type { WebsiteBoardSlot } from "~/site-playground/fn/readWebsiteTemplateFn";
-import type { WebsiteDiscoverySlot } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import type { websiteBoardSlots as WebsiteBoardSlot } from "~/site-playground/constant/websiteBoardSlots";
+import type { websiteDiscoverySlots as WebsiteDiscoverySlot } from "~/site-playground/constant/websiteDiscoverySlots";
 import type { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
 
 /** A bad authored reference belongs to its page slot, not to a replacement gameplay seed. */

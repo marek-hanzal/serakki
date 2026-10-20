@@ -1,4 +1,6 @@
-import type { GraphEdge, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
 
 export interface GraphResult {
 	readonly projectId: string;

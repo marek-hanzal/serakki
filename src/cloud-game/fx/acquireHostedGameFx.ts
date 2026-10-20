@@ -1,8 +1,7 @@
 import { Effect } from "effect";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
-
 /** Provisional acquisition remains scoped until adoption; only confirmed reset may recover bad saves. */
 export const acquireHostedGameFx = Effect.fn("acquireHostedGameFx")(
 	(

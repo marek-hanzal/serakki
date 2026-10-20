@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Mail } from "lucide-react";
 import { SignOutButton } from "~/authentication/ui/SignOutButton";
 import { Canvas } from "~/ui/ui/Canvas";
-import { useMyAuth } from "./MyAuthContext";
+import { useMyAuth } from "~/my/ui/useMyAuth";
 
 const gameRowClassName =
 	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line px-4 py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";

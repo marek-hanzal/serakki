@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Pencil } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
@@ -14,8 +14,9 @@ import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcu
 import { ProjectSectionLink } from "~/project-authoring/ui/ProjectSectionLink";
 import { ProjectSourceExport } from "~/project-authoring/ui/ProjectSourceExport";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
-import { ProjectSections, type ProjectSectionId } from "~/project-authoring/type/ProjectSections";
-import { PrimaryButtonLink } from "~/ui/ui/Button";
+import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
+import { type ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
 export const ProjectDetail = ({
 	children,

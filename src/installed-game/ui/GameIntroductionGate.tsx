@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { PropsWithChildren } from "react";
 
 import { useGameIntroductionController } from "~/installed-game/ui/useGameIntroductionController";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { Markdown } from "~/ui/ui/Markdown";
 import { Overlay } from "~/ui/ui/Overlay";
 import { Tx } from "~/translation/ui/Tx";

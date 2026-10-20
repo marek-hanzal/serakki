@@ -1,31 +1,28 @@
 import { Cause, Deferred, Effect, Exit, Scope, Stream } from "effect";
-
 import type { GameEventBatchSchema } from "~/game-event/schema/GameEventBatchSchema";
-import {
-	CommittedTransitionsFx,
-	type CommittedTransitionsFxService,
-} from "~/game-runtime/context/CommittedTransitionsFx";
+import { CommittedTransitionsFx } from "~/game-runtime/context/CommittedTransitionsFx";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-
-export interface GameSessionTransitionSubscriptionCleanup {
-	readonly close: Effect.Effect<void, never, never>;
+export namespace createGameSessionTransitionSubscriptionsFx {
+	export interface Cleanup {
+		readonly close: Effect.Effect<void, never, never>;
+	}
 }
 
 interface GameSessionTransitionSubscriptions {
 	readonly subscribeFx: (
 		listenerFn: () => void | PromiseLike<void>,
-	) => Effect.Effect<GameSessionTransitionSubscriptionCleanup, never, never>;
+	) => Effect.Effect<createGameSessionTransitionSubscriptionsFx.Cleanup, never, never>;
 	readonly subscribeTransitionsFx: (
 		listenerFn: (transition: CommittedTransitionSchema.Type) => void | PromiseLike<void>,
-	) => Effect.Effect<GameSessionTransitionSubscriptionCleanup, never, never>;
+	) => Effect.Effect<createGameSessionTransitionSubscriptionsFx.Cleanup, never, never>;
 	readonly subscribeEventsFx: (
 		listenerFn: (batch: GameEventBatchSchema.Type) => void | PromiseLike<void>,
-	) => Effect.Effect<GameSessionTransitionSubscriptionCleanup, never, never>;
+	) => Effect.Effect<createGameSessionTransitionSubscriptionsFx.Cleanup, never, never>;
 }
 
 namespace openGameSessionTransitionSubscriptionFx {
 	export interface Props {
-		readonly committedTransitions: CommittedTransitionsFxService;
+		readonly committedTransitions: CommittedTransitionsFx.Service;
 		readonly deliveryFx: (
 			changes: Stream.Stream<CommittedTransitionSchema.Type>,
 		) => Effect.Effect<void, unknown, never>;
@@ -89,7 +86,7 @@ const openGameSessionTransitionSubscriptionFx = Effect.fn(
 
 	return {
 		close: Scope.close(listenerScope, Exit.void),
-	} satisfies GameSessionTransitionSubscriptionCleanup;
+	} satisfies createGameSessionTransitionSubscriptionsFx.Cleanup;
 });
 
 /**

@@ -27,7 +27,7 @@ vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 });
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { refreshEditorProjectFx } from "~/authoring-session/fx/refreshEditorProjectFx";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";

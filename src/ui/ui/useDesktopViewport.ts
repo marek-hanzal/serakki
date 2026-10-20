@@ -1,8 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// Public web compositions share this desktop boundary with CSS and hydration.
-export const desktopMediaQuery = "(min-width: 1280px)";
-export const mobileMediaQuery = "(max-width: 1279px)";
+import { desktopMediaQuery } from "~/ui/constant/desktopMediaQuery";
 
 const subscribeFn = (notifyFn: () => void) => {
 	const query = window.matchMedia(desktopMediaQuery);

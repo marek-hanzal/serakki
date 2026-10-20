@@ -10,6 +10,3 @@ const readCanonicalGameConfigFn = ({ itemById, ...fields }: GameConfig): GameCon
 /** Publishes a detached canonical DTO; the runtime catalog never crosses JSON or IPC. */
 export const serializeGameConfigFn = (config: GameConfig): GameConfigSchema.Type =>
 	structuredClone(readCanonicalGameConfigFn(config));
-
-export const encodeGameConfigJsonFn = (config: GameConfig): string =>
-	JSON.stringify(readCanonicalGameConfigFn(config));

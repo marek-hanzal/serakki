@@ -1,10 +1,10 @@
 import { ItemInterfaceField } from "~/item-authoring/ui/ItemInterfaceField";
-import { EditorChoiceControl, EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorChoiceControl } from "~/editor-control/ui/EditorChoiceControl";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-
 import { EditorMusicSelection } from "~/music-authoring/ui/EditorMusicSelection";
 import { Mx } from "~/translation/ui/Mx";
 import { useIdentitySectionFocus } from "~/item-authoring/ui/useIdentitySectionFocus";

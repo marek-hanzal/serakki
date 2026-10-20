@@ -8,7 +8,7 @@ import { editorTestPayload } from "~test/project-authoring/support/editorTestPay
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";
 import { createLine } from "~test/game-config-validation/support/gameValidationTestSource";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
-import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 
 const creation = {

@@ -1,6 +1,5 @@
-import { useModelContext } from "~/application-settings/ui/ModelContext";
+import { useModelContext } from "~/application-settings/ui/useModelContext";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-
 /** Shared game preferences rendered from the canonical settings model. */
 export const SettingsGame = () => {
 	const model = useModelContext();

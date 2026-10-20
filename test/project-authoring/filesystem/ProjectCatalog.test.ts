@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { Effect, FileSystem } from "effect";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { createProjectCatalogFx } from "~/project-authoring/filesystem/fx/createProjectCatalogFx";
+import { createProjectCatalogFx } from "~/project-authoring/fx/createProjectCatalogFx";
 
 const temporaryDirectories: Array<string> = [];
 

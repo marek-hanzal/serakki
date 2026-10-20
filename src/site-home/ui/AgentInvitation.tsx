@@ -1,6 +1,6 @@
 import { homeProductFacts } from "~/site-home/config/homeProductFacts";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 
 export function AgentInvitation() {
 	return (

@@ -1,0 +1,12 @@
+export interface GraphNode {
+	readonly id: string;
+	readonly kind: "item" | "template" | "space" | "start";
+	readonly title: string;
+	readonly missing: boolean;
+	readonly source: readonly (string | number)[];
+	/** Initialization recipe for an owner-specific Inventory destination, not a runtime room. */
+	readonly templateUid?: string;
+	/** Authored item scheduling, converted without rounding or evaluating rules. */
+	readonly lifetimeSeconds?: number;
+	readonly intervalSeconds?: number;
+}

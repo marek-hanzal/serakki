@@ -1,5 +1,5 @@
 import { MediaImage } from "~/resource-delivery/ui/MediaImage";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { Effect, Option } from "effect";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
@@ -15,7 +15,7 @@ import { useTranslator } from "~/translation/ui/useTranslator";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
 import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { useEditorVisualEditController } from "~/resource-authoring/ui/useEditorVisualEditController";
 import { Status } from "~/ui/ui/Status";
 import { ItemHeaderTitle } from "~/item-authoring/ui/ItemHeaderTitle";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { readArtworkCollectionTextFn } from "~/authoring-mcp/tool/fn/readArtworkCollectionTextFn";
+import { readArtworkCollectionTextFn } from "~/authoring-mcp/fn/readArtworkCollectionTextFn";
 import { createGraphProject } from "./support/createToolProject";
 
 describe("readArtworkCollectionTextFn", () => {

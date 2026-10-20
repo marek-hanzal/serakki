@@ -8,10 +8,8 @@ import { readEditorProjectSourceFx } from "~/authoring-session/fx/readEditorProj
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+
 import { UnusedEditorProjectRepository } from "~test/support/UnusedEditorProjectRepository";
 import {
 	editorTestPayload,
@@ -19,7 +17,7 @@ import {
 } from "~test/project-authoring/support/editorTestPayload";
 
 const source = {
-	readFx: vi.fn<ProjectRepositoryService["readProjectFx"]>(),
+	readFx: vi.fn<ProjectRepository.Service["readProjectFx"]>(),
 };
 
 const createProjectFn = (revision: number, major = 1): ProjectPayloadSchema.Type => ({

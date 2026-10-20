@@ -1,10 +1,10 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
 
 import { BoardGrid } from "~/board-authoring/ui/BoardGrid";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
 import { useProjectBoardDetailController } from "~/project-authoring/ui/useProjectBoardDetailController";
 

@@ -1,7 +1,5 @@
 import { createTestRootContextFn } from "~test/application-shell/fn/createTestRootContextFn";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-// @vitest-environment jsdom
-
 import {
 	createBrowserHistory,
 	RouterProvider,
@@ -9,15 +7,13 @@ import {
 	type RouterHistory,
 } from "@tanstack/react-router";
 import { Cause, Deferred, Effect, Exit, Layer, Result, Scope, SubscriptionRef } from "effect";
-import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { RegistryContext } from "@effect/atom-react";
 import { TranslationContext } from "~/translation/ui/TranslationContext";
 import { createEditorTestRouterFx } from "./EditorRouteSession.test/createEditorTestRouterFx";
-import type { EditorHostNavigation } from "~/authoring-shell/ui/EditorHostNavigation";
+import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
-
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { encodeRouteIdFn } from "~/application-shell/fn/encodeRouteIdFn";
@@ -27,7 +23,6 @@ import { EditorLayer } from "~/authoring-session/layer/EditorLayer";
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectResourceUrls } from "~/project-resource/service/ProjectResourceUrls";
-
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { bootstrapTranslationFx } from "~/translation/fx/bootstrapTranslationFx";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
@@ -35,6 +30,10 @@ import {
 	editorTestPayload,
 	editorTestResources,
 } from "~test/project-authoring/support/editorTestPayload";
+
+// @vitest-environment jsdom
+
+import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 const boardRelease = vi.hoisted(
 	(): {

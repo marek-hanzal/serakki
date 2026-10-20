@@ -1,12 +1,10 @@
 import { Effect, FileSystem } from "effect";
 import { join } from "node:path";
-
 import { parseGameDiagnosticLogLineFn } from "~/game-incident/fn/parseGameDiagnosticLogLineFn";
 import { readGameDiagnosticSessionFn } from "~/game-incident/fn/readGameDiagnosticSessionFn";
-import type { GameDiagnosticLogRecord } from "~/game-incident/type/GameDiagnosticLogRecord";
-import type { GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSession";
+import { type GameDiagnosticLogRecord } from "~/game-incident/type/GameDiagnosticLogRecord";
+import { type GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSourceIssue";
 import { DiagnosticLogFiles, DiagnosticLogMaxArchives } from "~shared/DiagnosticLogMetadata";
-
 const readDiagnosticLogPathsFx = Effect.fn("readDiagnosticLogPathsFx")(function* (input: string) {
 	const fileSystem = yield* FileSystem.FileSystem;
 	const info = yield* fileSystem

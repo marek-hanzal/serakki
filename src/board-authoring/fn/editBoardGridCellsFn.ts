@@ -1,6 +1,6 @@
 import { match } from "ts-pattern";
-
-import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 
 export namespace editBoardGridCellsFn {
 	export type Edit =

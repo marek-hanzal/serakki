@@ -5,14 +5,14 @@ import type { GameSession } from "~/game-session/type/GameSession";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { setCheatEnabledFx } from "~/game-cheat/fx/setCheatEnabledFx";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 import type { BoardCommandSchema } from "~/authoring-mcp/schema/BoardCommandSchema";
 import { runBoardCommandBatchFx } from "~/editor-board/fx/runBoardCommandBatchFx";
 
 /** Gives MCP HTTP tests a private manual Board without a renderer process. */
 export const createManualBoardHarnessFx = Effect.fn("createManualBoardHarnessFx")(
-	(repository: ProjectRepositoryService) =>
+	(repository: ProjectRepository.Service) =>
 		Effect.gen(function* () {
 			const gate = yield* Semaphore.make(1);
 			let current:

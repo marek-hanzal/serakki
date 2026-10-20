@@ -5,7 +5,7 @@ import { StrictMode, act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { PixiGameProvider } from "~/game-scene/ui/PixiGameRuntime";
+import { PixiGameProvider } from "~/game-scene/ui/PixiGameProvider";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 

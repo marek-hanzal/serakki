@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import { createEditorMcpRequestBridgeFx } from "~/authoring-mcp/fx/createEditorMcpRequestBridgeFx";
 import type { EditorMcpBackend } from "~/authoring-mcp/service/EditorMcpBackend";
-import type { ServerOwnership } from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
+import type { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
 
 it("rejects an old context body after reconnect without replacing or aborting the successor Board owner", async () => {
 	const clients = Effect.runSync(createBackendClientsFx());
@@ -17,7 +17,7 @@ it("rejects an old context body after reconnect without replacing or aborting th
 	const oldClient = clients.connectFn(crypto.randomUUID());
 	let projectContext: string | undefined;
 	const unusedFx = Effect.die("Unexpected MCP ownership operation.");
-	const ownership: ServerOwnership = {
+	const ownership: createEditorMcpOwnershipFx.Output = {
 		handleRequestFn: () => false,
 		readLocalStatusFn: () => ({
 			type: "inactive",

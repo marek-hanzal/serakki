@@ -7,7 +7,10 @@ import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { TestRendererLayer } from "~test/support/layer/TestRendererLayer";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameMenuProvider, useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
+import { createGameInteractionControlFx } from "~/tile-interaction/fx/createGameInteractionControlFx";
+import type { GameInteractionControl } from "~/tile-interaction/type/GameInteractionControl";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { useBoardRuntime } from "~/game-scene/ui/useBoardRuntime";
 import type { GameSession } from "~/game-session/type/GameSession";
@@ -16,10 +19,6 @@ import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailContro
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { createGameEngineResourceFx } from "~/playable-game/fx/createGameEngineResourceFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
-import {
-	createGameInteractionControlFx,
-	type GameInteractionControl,
-} from "~/tile-interaction/fx/createGameInteractionControlFx";
 import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGameDirectoryConfig";
 import { createTestGameSession } from "~test/support/createTestGameSession";
 
@@ -30,8 +29,8 @@ const observerState = vi.hoisted(() => ({
 }));
 export const observers = observerState;
 // Retain real owner notifications solely to replay an already-detached callback after retirement.
-vi.mock("~/game-menu/ui/GameMenuProvider", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/game-menu/ui/GameMenuProvider")>();
+vi.mock("~/game-menu/ui/useGameMenuControl", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/game-menu/ui/useGameMenuControl")>();
 	return {
 		...original,
 		useGameMenuControl: () => {
@@ -53,7 +52,7 @@ vi.mock("~/game-menu/ui/GameMenuProvider", async (importOriginal) => {
 	};
 });
 let interaction: GameInteractionControl;
-vi.mock("~/game-scene/ui/PixiGameRuntime", () => ({
+vi.mock("~/game-scene/ui/usePixiGameRuntime", () => ({
 	usePixiGameRuntime: () => ({
 		interaction,
 	}),

@@ -3,7 +3,7 @@ import { use, useCallback, useLayoutEffect, useMemo } from "react";
 
 import type { PlayableGame } from "~/playable-game/type/PlayableGame";
 import { CheatItemSpawnCommandAtom } from "~/game-cheat/atom/CheatItemSpawnCommandAtom";
-import type { CheatItemSpawnControl } from "~/game-cheat/context/CheatItemSpawnContext";
+import type { CheatItemSpawnContext } from "~/game-cheat/context/CheatItemSpawnContext";
 
 export namespace useCheatItemSpawnController {
 	export interface Props {
@@ -11,7 +11,7 @@ export namespace useCheatItemSpawnController {
 	}
 
 	export interface Output {
-		readonly control: CheatItemSpawnControl;
+		readonly control: CheatItemSpawnContext.Control;
 	}
 }
 
@@ -69,7 +69,7 @@ export const useCheatItemSpawnController = ({
 		runCommandFn,
 	]);
 
-	const control = useMemo<CheatItemSpawnControl>(
+	const control = useMemo<CheatItemSpawnContext.Control>(
 		() => ({
 			readStateFn,
 			requestFn,

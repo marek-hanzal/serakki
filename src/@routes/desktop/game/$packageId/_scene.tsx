@@ -1,7 +1,7 @@
 import { pauseDepartingGameFx } from "~/game-shell/fx/pauseDepartingGameFx";
 import { RoutedGameMenu } from "~/game-menu/ui/RoutedGameMenu";
 import { GameIntroductionGate } from "~/installed-game/ui/GameIntroductionGate";
-import { usePackageGameEngine } from "~/game-presentation/ui/useGameEngine";
+import { usePackageGameEngine } from "~/game-presentation/ui/usePackageGameEngine";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 

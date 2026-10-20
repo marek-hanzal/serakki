@@ -1,4 +1,4 @@
-import { editorMcpResultFn } from "~/authoring-mcp/serverfn/EditorMcpServerFns";
+import { editorMcpResultFn } from "~/authoring-mcp/serverfn/editorMcpResultFn";
 import { Effect } from "effect";
 import type { EditorMcpRequestTransport } from "~/authoring-mcp/service/EditorMcpRequestTransport";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";

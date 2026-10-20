@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ResourceTypeSchema } from "~/game-config-resource/schema/ResourceTypeSchema";
-import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceAutocompleteField";
+import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
@@ -33,6 +33,8 @@ let project = {
 };
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => project,
+}));
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => ({
 	useEditorProjectSearch: () => useTestEditorProjectSearch(project),
 }));
 vi.mock("~/authoring-form/ui/EditorResourceThumbnail", () => ({

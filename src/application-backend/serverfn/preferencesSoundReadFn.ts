@@ -1,0 +1,22 @@
+import { localApplicationMiddleware } from "~/application-backend/middleware/localApplicationMiddleware";
+import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
+import { Effect } from "effect";
+import { createServerFn } from "@tanstack/react-start";
+import { runLocalBackendFn } from "~/application-backend/runtime/runLocalBackendFn";
+export const preferencesSoundReadFn = createServerFn({
+	method: "POST",
+})
+	.middleware([
+		localApplicationMiddleware,
+	])
+	.handler(({ context }) =>
+		runLocalBackendFn(
+			context.localRequest,
+			Effect.gen(function* () {
+				return yield* (yield* SoundPreferences).readFx;
+			}),
+			{
+				settle: false,
+			},
+		),
+	);

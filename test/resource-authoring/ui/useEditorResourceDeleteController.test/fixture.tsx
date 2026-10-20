@@ -40,7 +40,7 @@ vi.mock("@effect/atom-react", async (originalFn) => {
 		}),
 	};
 });
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,

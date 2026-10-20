@@ -4,7 +4,7 @@ import { Button } from "~/ui/ui/Button";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import { workspaceTabClassName } from "~/ui/ui/WorkspaceNavigation";
+import { workspaceTabClassName } from "~/ui/constant/workspaceTabClassName";
 import { useSignOutController } from "./useSignOutController";
 
 /** Account actions keep the same owner while sign-out settles or offers a retry. */

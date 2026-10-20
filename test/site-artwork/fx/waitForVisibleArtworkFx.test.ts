@@ -2,7 +2,8 @@
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
 import { waitForVisibleArtworkFx } from "~/site-artwork/fx/waitForVisibleArtworkFx";
-import { decodeArtworkFx, watchArtworkDecodeFx } from "~/site-artwork/fx/decodeArtworkFx";
+import { decodeArtworkFx } from "~/site-artwork/fx/decodeArtworkFx";
+import { watchArtworkDecodeFx } from "~/site-artwork/fx/watchArtworkDecodeFx";
 
 it("delivers the reveal before acknowledging the transition's shared decode", async () => {
 	const image = document.createElement("img");

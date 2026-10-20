@@ -1,8 +1,8 @@
-import "~test/application-backend/serverfn/mockStartServerFunctions";
 import { Effect } from "effect";
 import { expect, it, vi } from "vitest";
-import { ResourceImportHandler } from "~/resource-authoring/server/ResourceUploadHandlers";
+import { handleResourceImportFn } from "~/resource-authoring/handler/handleResourceImportFn";
 import { createProjectApiFixtureFn } from "~test/project-authoring/http/ProjectApi.test/fixture";
+import "~test/application-backend/serverfn/mockStartServerFunctions";
 
 it("does not consume multipart bytes while the shared source-transfer permit is held", async () => {
 	const fixture = createProjectApiFixtureFn();
@@ -45,7 +45,7 @@ it("does not consume multipart bytes while the shared source-transfer permit is 
 	} satisfies RequestInit & {
 		duplex: "half";
 	};
-	const uploading = ResourceImportHandler({
+	const uploading = handleResourceImportFn({
 		local: fixture.app.backend,
 		request: new Request(url, init),
 	});

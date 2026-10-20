@@ -1,18 +1,9 @@
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { readMediaUrlKeyFn } from "~/resource-delivery/fn/readMediaUrlKeyFn";
 import { useMediaUrlFx } from "~/resource-delivery/fx/useMediaUrlFx";
 import { Effect } from "effect";
 import { Assets, type Texture } from "pixi.js";
-
-export interface TextureLease {
-	readonly textureFx: Effect.Effect<Texture, unknown, never>;
-	readonly releaseFn: () => void;
-}
-
-export interface TextureStore {
-	readonly acquireFn: (url: MediaUrl) => TextureLease;
-	readonly closeFx: Effect.Effect<void, unknown, never>;
-}
 
 interface SharedTextureEntry {
 	readonly load: Promise<Texture>;
@@ -140,7 +131,7 @@ export const createTextureStoreFx = Effect.fn("createTextureStoreFx")(
 				return entry;
 			};
 
-			const acquireFn = (source: MediaUrl): TextureLease => {
+			const acquireFn = (source: MediaUrl): TextureStore.Lease => {
 				const url = readMediaUrlKeyFn(source);
 				if (closed) throw new Error("Pixi texture store is closed.");
 				const entry = entries.get(url) ?? createEntryFn(source);

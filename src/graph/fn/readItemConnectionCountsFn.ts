@@ -1,6 +1,6 @@
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { ItemConnectionFilterSchema } from "~/graph/schema/ItemConnectionFilterSchema";
-import type { GraphEdge } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
 
 /** Counts occurrences from an all-directions connection result using the query presets. */
 export const readItemConnectionCountsFn = (

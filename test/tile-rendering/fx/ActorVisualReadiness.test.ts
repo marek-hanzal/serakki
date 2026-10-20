@@ -12,7 +12,7 @@ import { createTileActorFx } from "~/tile-rendering/fx/createTileActorFx";
 import { destroyActorVisualFx } from "~/tile-rendering/fx/destroyActorVisualFx";
 import { updateTileActorFx } from "~/tile-rendering/fx/updateTileActorFx";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 
 vi.mock("~/tile-rendering/fx/updateActorVisualFx", async () => {
 	const { Effect: EffectModule } = await import("effect");

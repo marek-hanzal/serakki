@@ -6,7 +6,7 @@ import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import type { EditorFormValidationIssue } from "~/editor-control/type/EditorFormValidationIssue";
 import type { ProjectFormSchema } from "~/project-authoring/schema/ProjectFormSchema";
 import { assignProjectSpaceTemplateFn } from "~/project-authoring/fn/assignProjectSpaceTemplateFn";
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 
 export namespace useProjectBoardController {

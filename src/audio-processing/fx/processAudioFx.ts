@@ -1,7 +1,7 @@
 import opus from "@audio/encode-opus";
 import { Effect } from "effect";
 import { readAudioTrimFn } from "../fn/readAudioTrimFn";
-import type { AudioProcessingRequest } from "../worker/AudioProcessingRpc";
+import type { AudioProcessingRequest } from "../schema/AudioProcessingRequest";
 
 /** Worker-local CPU work: the browser host must terminate the worker to interrupt a WASM call. */
 export const processAudioFx = Effect.fn("processAudioFx")(function* (

@@ -3,14 +3,13 @@ import { Cause, Effect, Exit, Option } from "effect";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
-import type { GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
+import { type GameMenuNavigation } from "~/game-menu/type/GameMenuNavigation";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-import { createCloudGameSessionFx } from "../fx/createCloudGameSessionFx";
-import { resolveHostedGameEntryFx } from "../fx/resolveHostedGameEntryFx";
-import type { IdSchema } from "~/game-value/schema/IdSchema";
-
+import { createCloudGameSessionFx } from "~/cloud-game/fx/createCloudGameSessionFx";
+import { resolveHostedGameEntryFx } from "~/cloud-game/fx/resolveHostedGameEntryFx";
+import { type IdSchema } from "~/game-value/schema/IdSchema";
 export namespace useHostedGameController {
 	export interface Props {
 		readonly packageId: IdSchema.Type;

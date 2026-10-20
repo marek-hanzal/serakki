@@ -4,14 +4,14 @@ import { useContext, useLayoutEffect, useMemo } from "react";
 
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
-import { EditorMcpSections, type EditorMcpSectionId } from "./EditorMcpSections";
+import { EditorMcpSections } from "./EditorMcpSections";
 
 export namespace useEditorMcpControlsController {
 	export interface Props {
-		readonly section: EditorMcpSectionId;
+		readonly section: EditorMcpSections.Id;
 		readonly startLocalFn: () => void;
 		readonly stopLocalFn: () => void;
 	}

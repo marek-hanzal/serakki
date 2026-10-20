@@ -1,15 +1,16 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-import * as AtomRef from "effect/reactivity/AtomRef";
 import { EditorGraphProvider } from "~/graph/ui/EditorGraphProvider";
 import { Tx } from "~/translation/ui/Tx";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { Button } from "~/ui/ui/Button";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { useEditorHostNavigation } from "~/authoring-shell/ui/EditorHostNavigation";
-import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ResourceUrlSession";
+import { useEditorHostNavigation } from "~/authoring-shell/ui/useEditorHostNavigation";
+import { ProjectResourceUrlProvider } from "~/authoring-session/ui/ProjectResourceUrlProvider";
+
+import * as AtomRef from "effect/reactivity/AtomRef";
 
 export const createStudioProjectIdViewFn = createClientOnlyFn(
 	(

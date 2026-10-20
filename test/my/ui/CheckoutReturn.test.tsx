@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { Context, Effect, Exit, Layer, ManagedRuntime, Scope } from "effect";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import { expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { MyCatalogAtom } from "~/my/atom/MyCatalogAtom";
@@ -13,13 +14,20 @@ const rpc = vi.hoisted(() => ({
 	entitlementsFn: vi.fn<() => Promise<EntitlementSchema.Type[]>>(),
 	syncFn: vi.fn<() => Promise<EntitlementSchema.Type[]>>(),
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
 	syncEntitlementsFn: rpc.syncFn,
+}));
+
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.entitlementsFn,
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
@@ -65,6 +73,7 @@ it.each([
 			] as const) {
 				const router = Effect.runSync(
 					createSerakkiRouterFx({
+						pendingComponent: LoadingScreen,
 						rendererRuntime: runtime,
 						documentScope: scope,
 					}),

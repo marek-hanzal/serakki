@@ -1,19 +1,17 @@
+// @vitest-environment jsdom
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { editorTestConfig } from "~test/project-authoring/support/editorTestPayload";
 import { useTestEditorProjectSearch } from "~test/authoring-session/support/useTestEditorProjectSearch";
-// @vitest-environment jsdom
-
 import { act, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-
-import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceAutocompleteField";
+import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
 const state = vi.hoisted(() => ({
 	useResourceUrlFn: vi.fn((_resourceUid?: string) => undefined),
 }));
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: state.useResourceUrlFn,
 }));
 vi.mock("~/authoring-session/ui/useEditorProject", () => {
@@ -43,6 +41,34 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => {
 		);
 	return {
 		useEditorProject,
+	};
+});
+vi.mock("~/authoring-session/ui/useEditorProjectSearch", () => {
+	const useEditorProject = () =>
+		useMemo(
+			() =>
+				({
+					config: prepareGameConfigFn(editorTestConfig),
+					resources: [
+						{
+							uid: "track-one",
+							type: "music",
+							title: "Evening",
+							size: 12,
+							version: "v1",
+						},
+						{
+							uid: "track-two",
+							type: "music",
+							title: "Evening",
+							size: 12,
+							version: "v2",
+						},
+					],
+				}) as const,
+			[],
+		);
+	return {
 		useEditorProjectSearch: () => useTestEditorProjectSearch(useEditorProject()),
 	};
 });

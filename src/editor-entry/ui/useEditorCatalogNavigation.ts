@@ -2,8 +2,7 @@ import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/EditorProjectReplacementEpochAtom";
 import { type ParsedLocation, useRouter } from "@tanstack/react-router";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
-
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 
 export namespace useEditorCatalogNavigation {
 	export interface Props {

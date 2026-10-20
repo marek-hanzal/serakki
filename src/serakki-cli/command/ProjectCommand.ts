@@ -2,7 +2,7 @@ import { Console, Effect } from "effect";
 import { CliError, Command } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
+import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
 
 const listProjectsFx = Effect.scoped(
 	Effect.gen(function* () {

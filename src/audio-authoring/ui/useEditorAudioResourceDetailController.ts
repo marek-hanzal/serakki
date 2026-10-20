@@ -2,9 +2,9 @@ import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo, type RefObject } from "react";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useEditorRetainedSource } from "~/authoring-session/ui/useEditorRetainedSource";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { useEditorEditShortcut } from "~/authoring-shell/ui/useEditorEditShortcut";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 

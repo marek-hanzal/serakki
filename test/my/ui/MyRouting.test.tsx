@@ -28,14 +28,21 @@ vi.mock("~/registration/style/registration.css?url", () => ({
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authLoginFn", () => ({
 	authLoginFn: rpc.loginFn,
 }));
-vi.mock("~/registration/serverfn/RegistrationServerFns", () => ({
+vi.mock("~/registration/serverfn/registrationCompleteFn", () => ({
 	registrationCompleteFn: rpc.completeFn,
+}));
+
+vi.mock("~/registration/serverfn/registrationRequestFn", () => ({
 	registrationRequestFn: vi.fn(),
 }));
 // Account routing owns search and hydration; illustration/source media have their own build proofs.

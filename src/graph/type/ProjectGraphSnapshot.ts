@@ -1,11 +1,9 @@
 import type { Effect } from "effect";
 import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQueryError } from "~/graph/error/GraphQueryError";
-import type {
-	GraphDiscoveryResult,
-	GraphBatchResult,
-	GraphOperationReadResult,
-} from "~/graph/type/GraphDiscoveryResult";
+import type { GraphDiscoveryResult } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphBatchResult } from "~/graph/type/GraphBatchResult";
+import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
 
 /** Read capability bound to one detached publication, including in-flight reads after replacement. */
 export interface ProjectGraphSnapshot

@@ -1,11 +1,11 @@
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { BoardDemo } from "~/board-demo/ui/BoardDemo";
-import {
-	readWebsiteImageSourceFn,
-	readWebsiteResourceUrlFn,
-} from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
+import { readWebsiteResourceUrlFn } from "~/site-playground/fn/readWebsiteResourceUrlFn";
 import { ScrollArtwork } from "~/scroll-artwork/ui/ScrollArtwork";
-import { buildingVariants, companionVariants, cropVariants } from "~/site-home/config/homeArtwork";
+import { buildingVariants } from "~/site-home/config/buildingVariants";
+import { companionVariants } from "~/site-home/config/companionVariants";
+import { cropVariants } from "~/site-home/config/cropVariants";
 import { SceneEdges } from "~/site-home/ui/SceneEdges";
 import { HomeStory } from "~/site-home/ui/HomeStory";
 import { useRef } from "react";

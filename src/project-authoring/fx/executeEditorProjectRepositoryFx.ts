@@ -2,13 +2,11 @@ import { Effect } from "effect";
 
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import type { DiagnosticLog } from "~/application-diagnostics/service/DiagnosticLog";
 
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 
 type EditorProjectOperationPhase =
 	| "request validation"
@@ -130,7 +128,7 @@ export const executeEditorProjectRepositoryFx = <
 	Request,
 	Value,
 	Requirements,
-	Repository extends ProjectRepositoryService,
+	Repository extends ProjectRepository.Service,
 >(
 	operation: ProjectRepositoryOperation,
 	ownership:

@@ -2,10 +2,8 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { equalProjectValueFn } from "~/project-authoring/fn/equalProjectValueFn";
 import type { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
-import {
-	EditorProjectSizeSchema,
-	ProjectAvatarKeys,
-} from "~/project-authoring/schema/ProjectFormSchema";
+import { EditorProjectSizeSchema } from "~/project-authoring/schema/EditorProjectSizeSchema";
+import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 
 export namespace prepareProjectConfigFn {
 	export interface Issue {

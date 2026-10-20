@@ -95,9 +95,13 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 			const rootRoute = createRootRoute({
 				component: Root,
 			});
-			const indexRoute = createRoute({
+			const desktopRoute = createRoute({
 				getParentRoute: () => rootRoute,
-				path: "/desktop",
+				path: "desktop",
+			});
+			const indexRoute = createRoute({
+				getParentRoute: () => desktopRoute,
+				path: "/",
 				component: StartupSplash,
 				...(onFailureFn === undefined
 					? {}
@@ -109,15 +113,23 @@ export const renderStartupSplashFx = Effect.fn("renderStartupSplashFx")(
 								}),
 						}),
 			});
+			const launcherRoute = createRoute({
+				getParentRoute: () => desktopRoute,
+				id: "_launcher",
+			});
 			const mainMenuRoute = createRoute({
-				getParentRoute: () => rootRoute,
-				path: "/desktop/main-menu",
+				getParentRoute: () => launcherRoute,
+				path: "main-menu",
 				component: () => createElement("div", null, "Main menu route"),
 			});
 			const router = createRouter({
 				routeTree: rootRoute.addChildren([
-					indexRoute,
-					mainMenuRoute,
+					desktopRoute.addChildren([
+						indexRoute,
+						launcherRoute.addChildren([
+							mainMenuRoute,
+						]),
+					]),
 				]),
 				history: createMemoryHistory({
 					initialEntries: [

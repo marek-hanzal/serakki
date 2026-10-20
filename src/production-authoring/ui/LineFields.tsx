@@ -1,12 +1,12 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { Star, Eye, Power, Trash2 } from "lucide-react";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
-import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { readEditorFieldErrorFn } from "~/editor-control/fn/readEditorFieldErrorFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { LineTriggerEnumSchema } from "~/production-line/schema/LineTriggerEnumSchema";
-import { withFieldGroupFn } from "~/authoring-form/ui/EditorForm";
+import { EditorForm } from "~/authoring-form/ui/EditorForm";
 import { EditorValueField } from "~/editor-control/ui/EditorValueField";
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
@@ -15,7 +15,7 @@ import { InputsControl } from "~/production-authoring/ui/InputsControl";
 import { OutcomeControl } from "~/production-authoring/ui/OutcomeControl";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";
 import { EditorBooleanToggleGroup } from "~/editor-control/ui/EditorBooleanToggleGroup";
-import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceAutocompleteField";
+import { ResourceReferenceControl } from "~/authoring-form/ui/ResourceReferenceControl";
 import { EditorIconButton } from "~/editor-control/ui/EditorIconButton";
 
 const defaultLine: ProductionDraft.Line = {
@@ -42,7 +42,7 @@ const defaultLineFieldsProps: {
 };
 
 /** Edits one line through registered leaf fields while preserving authored rules. */
-export const LineFields = withFieldGroupFn({
+export const LineFields = EditorForm.withFieldGroup({
 	defaultValues: defaultLine,
 	props: defaultLineFieldsProps,
 	render: ({ group, label, onMarkerChangeFn }) => {

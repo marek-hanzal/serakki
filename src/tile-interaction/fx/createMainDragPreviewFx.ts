@@ -1,7 +1,8 @@
 import { Effect } from "effect";
 import { match } from "ts-pattern";
 
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
+import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { readDropItemPreviewFx } from "~/item-interaction/fx/readDropItemPreviewFx";
@@ -11,10 +12,6 @@ import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import { readTileDropPreviewFx } from "~/tile-interaction/fx/readTileDropPreviewFx";
-import type {
-	MainInteractionSurface,
-	MainInteractionTargetFacts as TargetFacts,
-} from "~/tile-interaction/type/MainInteractionSurface";
 
 export namespace createMainDragPreviewFx {
 	export interface State {
@@ -22,7 +19,7 @@ export namespace createMainDragPreviewFx {
 		readonly sourceItem: TileActorItem;
 		previewKind: readDropItemPreviewFx.Result["kind"] | null;
 		previewSource: Pick<TileActorItem, "id" | "location" | "revision"> | null;
-		target: NonNullable<TargetFacts["target"]> | null;
+		target: NonNullable<MainInteractionSurface.TargetFacts["target"]> | null;
 		targetKey: string;
 		targetItem: TileActorItem | null;
 	}
@@ -33,14 +30,14 @@ export namespace createMainDragPreviewFx {
 		readonly previewTargetFx: (props: {
 			readonly drag: State;
 			readonly force?: boolean;
-			readonly targetFacts: TargetFacts;
+			readonly targetFacts: MainInteractionSurface.TargetFacts;
 		}) => Effect.Effect<TileActorItem | null, never, never>;
 		readonly readCurrentSourceFx: (
 			drag: State,
 		) => Effect.Effect<TileActorItem | null, never, never>;
 		readonly readPreviewKindFx: (props: {
 			readonly sourceItem: TileActorItem;
-			readonly targetFacts: TargetFacts;
+			readonly targetFacts: MainInteractionSurface.TargetFacts;
 		}) => Effect.Effect<readDropItemPreviewFx.Result["kind"], never, never>;
 	}
 }
@@ -136,7 +133,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 			targetFacts,
 		}: {
 			readonly sourceItem: TileActorItem;
-			readonly targetFacts: TargetFacts;
+			readonly targetFacts: MainInteractionSurface.TargetFacts;
 		}) =>
 			readTileDropPreviewFx({
 				game,
@@ -154,7 +151,7 @@ export const createMainDragPreviewFx = Effect.fn("createMainDragPreviewFx")(func
 	}: {
 		readonly drag: createMainDragPreviewFx.State;
 		readonly force?: boolean;
-		readonly targetFacts: TargetFacts;
+		readonly targetFacts: MainInteractionSurface.TargetFacts;
 	}) {
 		const sourceItem = yield* readCurrentSourceFx(drag);
 		if (sourceItem === null) {

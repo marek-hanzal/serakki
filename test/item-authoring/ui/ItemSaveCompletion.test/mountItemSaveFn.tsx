@@ -10,7 +10,7 @@ import { EditorProjectReplacementEpochAtom } from "~/authoring-session/atom/Edit
 import { EditorBoardGameResource } from "~/editor-board/service/EditorBoardGameResource";
 import { readSectionIdFn } from "~/item-authoring/fn/readSectionIdFn";
 import { Form } from "~/item-authoring/ui/Form";
-import { useFormSession } from "~/item-authoring/ui/FormContext";
+import { useFormSession } from "~/item-authoring/ui/useFormSession";
 import { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { projectCommitFn } from "~/project-authoring/fn/projectCommitFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";

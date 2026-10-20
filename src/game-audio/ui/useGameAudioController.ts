@@ -6,8 +6,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom";
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
-import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
-import type { GameAudioControl } from "~/game-audio/context/GameAudioContext";
+import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
+import type { GameAudioControl } from "~/game-audio/type/GameAudioControl";
 import { RendererCommandRuntime } from "~/application-runtime/atom/RendererCommandRuntime";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
 import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";

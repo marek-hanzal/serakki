@@ -22,7 +22,7 @@ const readGameFn = () => {
 	return selected;
 };
 
-vi.mock("~/game-presentation/ui/useGameEngine", () => ({
+vi.mock("~/game-presentation/ui/usePackageGameEngine", () => ({
 	usePackageGameEngine: () => readGameFn(),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

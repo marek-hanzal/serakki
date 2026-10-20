@@ -4,7 +4,7 @@ import { Effect } from "effect";
 
 import { withNodeImageProcessingFx } from "~/image-processing/fx/withNodeImageProcessingFx";
 import { ImageProcessing } from "~/image-processing/service/ImageProcessing";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 import { ArtworkAtlasFontUrl } from "../constant/ArtworkAtlasFontUrl";
 import { ArtworkAtlasInputSchema } from "../schema/ArtworkAtlasInputSchema";
 import { readArtworkPreviewFx } from "./readArtworkPreviewFx";

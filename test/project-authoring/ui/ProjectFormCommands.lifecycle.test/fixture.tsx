@@ -2,13 +2,13 @@
 import { mountIdentityRenameFn } from "../useProjectIdentityRenameController.test/fixture";
 import { act, useState } from "react";
 import { vi } from "vitest";
-import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormContext";
+import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormProvider";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import { useProjectFormNavigation } from "~/project-authoring/ui/useProjectFormNavigation";
 import { useProjectBoardController } from "~/project-authoring/ui/useProjectBoardController";
 import { ProjectImagesSection } from "~/project-authoring/ui/ProjectImagesSection";
-import { ProjectSections } from "~/project-authoring/type/ProjectSections";
-import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
+import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 
 interface AvatarPickerRequest {
 	readonly canRestoreFocusFn?: () => boolean;

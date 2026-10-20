@@ -1,5 +1,5 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -60,6 +60,9 @@ vi.mock("~/authoring-shell/ui/EditorSectionPage", () => ({
 }));
 vi.mock("~/authoring-shell/ui/EditorSectionBar", () => ({
 	EditorSectionBar: ({ children }: { children: ReactNode }) => children,
+}));
+
+vi.mock("~/authoring-shell/ui/EditorSectionShortcutNavigation", () => ({
 	EditorSectionShortcutNavigation: ({
 		options,
 		onChangeFn,
@@ -81,7 +84,7 @@ vi.mock("~/authoring-shell/ui/EditorSectionBar", () => ({
 			),
 		),
 }));
-vi.mock("~/ui/ui/Button", () => ({
+vi.mock("~/ui/ui/ButtonLink", () => ({
 	ButtonLink: ({ children, to, params }: { children: ReactNode; to: string; params: unknown }) =>
 		createElement(
 			"a",
@@ -94,6 +97,8 @@ vi.mock("~/ui/ui/Button", () => ({
 			},
 			children,
 		),
+}));
+vi.mock("~/ui/ui/PrimaryButtonLink", () => ({
 	PrimaryButtonLink: ({ children }: { children: ReactNode }) =>
 		createElement("a", null, children),
 }));

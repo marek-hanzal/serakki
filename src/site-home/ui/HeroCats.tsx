@@ -1,4 +1,4 @@
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import { useRef } from "react";
 import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtworkController";

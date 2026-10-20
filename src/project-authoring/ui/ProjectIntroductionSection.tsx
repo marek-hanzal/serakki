@@ -1,6 +1,6 @@
 import { EditorFormCard } from "~/editor-control/ui/EditorFormCard";
 import { EditorTextarea } from "~/editor-control/ui/EditorTextarea";
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { useTranslator } from "~/translation/ui/useTranslator";
 
 export const ProjectIntroductionSection = () => {

@@ -41,10 +41,23 @@ export const runtime = SerakkiBuild.mode;`,
 			);
 			const output = join(root, "compiled");
 			await writeFile(join(root, "package.json"), '{"type":"module"}');
+			await writeFile(join(root, "_shell.html"), "<!doctype html><html><body></body></html>");
 			await writeFile(
 				join(root, "vite.config.ts"),
 				`export default ${JSON.stringify({
 					logLevel: "silent",
+					builder: {},
+					environments: {
+						client: {
+							build: {
+								ssr: false,
+								outDir: join(root, "client"),
+								rolldownOptions: {
+									input: join(root, "_shell.html"),
+								},
+							},
+						},
+					},
 					ssr: {
 						noExternal: true,
 					},

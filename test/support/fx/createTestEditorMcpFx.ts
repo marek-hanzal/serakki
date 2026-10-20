@@ -5,7 +5,7 @@ import { EditorMcpCommandResultSchema } from "~/authoring-mcp/schema/EditorMcpCo
 import { EditorMcpCommandSchema } from "~/authoring-mcp/schema/EditorMcpCommandSchema";
 import { EditorMcpOverviewSchema } from "~/authoring-mcp/schema/EditorMcpOverviewSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import type { EditorMcpService } from "~/authoring-mcp/service/EditorMcp";
+import type { EditorMcp } from "~/authoring-mcp/service/EditorMcp";
 
 type NativeApi = Pick<
 	TestRendererApi.Api["editorMcp"],
@@ -19,7 +19,7 @@ type NativeApi = Pick<
 /** Native lookup belongs to execution, so constructing renderer services never requires preload. */
 export const createTestEditorMcpFx = Effect.fn("createTestEditorMcpFx")(
 	(readApiFn: () => NativeApi) =>
-		Effect.succeed<EditorMcpService>({
+		Effect.succeed<EditorMcp.Service>({
 			readOverviewFx: Effect.tryPromise({
 				try: async () => EditorMcpOverviewSchema.parse(await readApiFn().readOverviewFn()),
 				catch: (cause) => cause,

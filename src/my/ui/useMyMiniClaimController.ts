@@ -5,10 +5,8 @@ import { type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 
 import { EntitlementError } from "~/entitlement/error/EntitlementError";
 import type { MyCatalog } from "~/my/service/MyCatalog";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
+import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 

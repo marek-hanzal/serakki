@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import type { GraphOperationReadResult } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
 import { cleanupMcpHarnesses } from "./support/createMcpHarness";
 import { createGraphDiscoveryFixtureFn, graphTextFn, toolJsonFn } from "./graphQuery.test/fixture";
 

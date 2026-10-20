@@ -5,7 +5,7 @@ import { Cause, Effect, Layer } from "effect";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useProductionDemoController } from "~/production-demo/ui/useProductionDemoController";
-import type { DemoGame } from "~/demo-game/fx/createDemoGameFx";
+import type { DemoGame } from "~/demo-game/type/DemoGame";
 
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {

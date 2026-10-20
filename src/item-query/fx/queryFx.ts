@@ -6,7 +6,7 @@ import type { ConditionQuerySchema } from "~/item-query/schema/ConditionQuerySch
 import type { BoardLocationSchema } from "~/item-location/schema/BoardLocationSchema";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { matchesItemSelectorFn } from "~/item-definition/fn/matchesItemSelectorFn";
-import { createItemPhysicalContextReaderFx } from "~/item-location/fx/readItemPhysicalContextFx";
+import { createItemPhysicalContextReaderFx } from "~/item-location/fx/createItemPhysicalContextReaderFx";
 import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
 
 type Props = {

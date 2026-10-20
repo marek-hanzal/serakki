@@ -1,12 +1,10 @@
-import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 // @vitest-environment jsdom
+import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { Effect } from "effect";
 import { RuntimeIdentityFx } from "~/runtime-identity/context/RuntimeIdentityFx";
 import { createEditorUnsavedChangesOwnerFx } from "~/authoring-session/fx/createEditorUnsavedChangesOwnerFx";
-import type {
-	EditorUnsavedChangesService,
-	EditorUnsavedChangesSession,
-} from "~/authoring-session/service/EditorUnsavedChanges";
+import type { EditorUnsavedChangesService } from "~/authoring-session/type/EditorUnsavedChangesService";
+import type { EditorUnsavedChangesSession } from "~/authoring-session/type/EditorUnsavedChangesSession";
 import { TemplateForm } from "~/template-authoring/ui/TemplateForm";
 import { act, createElement, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -77,7 +75,7 @@ const state = vi.hoisted(() => {
 		navigate: vi.fn().mockResolvedValue(undefined),
 	};
 });
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
@@ -86,6 +84,8 @@ vi.mock("~/authoring-shell/ui/EditorShell", () => ({
 
 vi.mock("~/ui/ui/LinkButton", () => ({
 	LinkButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
+}));
+vi.mock("~/ui/ui/LinkButtonLink", () => ({
 	LinkButtonLink: ({ children }: { children: ReactNode }) =>
 		createElement("span", null, children),
 }));
@@ -96,8 +96,10 @@ vi.mock("~/template-authoring/ui/TemplateSectionBar", () => ({
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	useEditorProject: () => state.project.current,
 }));
-vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
+vi.mock("~/authoring-session/ui/useEditorUnsavedChangesOwner", () => ({
 	useEditorUnsavedChangesOwner: () => state.owner,
+}));
+vi.mock("~/authoring-session/ui/useEditorUnsavedChangesRegistration", () => ({
 	useEditorUnsavedChangesRegistration: (session: EditorUnsavedChangesSession | undefined) => {
 		state.unsaved.current = session;
 		if (session) state.owner.registerFn("template", session);
@@ -146,6 +148,8 @@ vi.mock("~/authoring-shell/ui/EditorHistoryBackButton", () => ({
 }));
 vi.mock("~/ui/ui/Button", () => ({
 	Button: (props: ButtonHTMLAttributes<HTMLButtonElement>) => createElement("button", props),
+}));
+vi.mock("~/ui/ui/ButtonLink", () => ({
 	ButtonLink: ({ children, ...destination }: { children: ReactNode }) =>
 		createElement(
 			"a",
@@ -154,8 +158,12 @@ vi.mock("~/ui/ui/Button", () => ({
 			},
 			children,
 		),
+}));
+vi.mock("~/ui/ui/DangerButton", () => ({
 	DangerButton: (props: ButtonHTMLAttributes<HTMLButtonElement>) =>
 		createElement("button", props),
+}));
+vi.mock("~/ui/ui/PrimaryButtonLink", () => ({
 	PrimaryButtonLink: ({
 		children,
 		ref,
@@ -184,7 +192,7 @@ vi.mock("~/editor-control/ui/EditorFormSectionPage", () => ({
 		return props.children;
 	},
 }));
-vi.mock("~/editor-control/ui/EditorValueControls", () => ({
+vi.mock("~/editor-control/ui/EditorTextControl", () => ({
 	EditorTextControl: ({
 		error,
 		onChangeFn,
@@ -198,6 +206,9 @@ vi.mock("~/editor-control/ui/EditorValueControls", () => ({
 		};
 		return null;
 	},
+}));
+
+vi.mock("~/editor-control/ui/EditorNumberControl", () => ({
 	EditorNumberControl: ({
 		label,
 		onChangeFn,

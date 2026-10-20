@@ -1,182 +1,13 @@
-import type { CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
-import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
-import type { GameConfig } from "~/game-config/type/GameConfig";
-import {
-	readGameDiagnosticItemIndexFn,
-	readGameDiagnosticItemReferenceFn,
-} from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
-import type { GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistorySchema";
-import type { GameDiagnosticItemReferenceSchema } from "~/game-incident/schema/GameDiagnosticReferenceSchema";
-
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
-import type { RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
-import { IdSchema } from "~/game-value/schema/IdSchema";
-
-const diagnosticCollectionLimit = 100;
-const relatedItemDepthLimit = 32;
-const relatedItemEntryLimit = 10_000;
-
-type RelatedItemIds = {
-	readonly runtimeIds: Set<string>;
-	readonly itemUids: Set<string>;
-	remaining: number;
-	truncated: boolean;
-};
-
-const readRelatedItemIdsFn = (
-	value: unknown,
-	result: RelatedItemIds,
-	depth = 0,
-	seen = new WeakSet<object>(),
-) => {
-	if (value === null || typeof value !== "object" || seen.has(value)) return;
-	if (depth >= relatedItemDepthLimit || result.remaining === 0) {
-		result.truncated = true;
-		return;
-	}
-	seen.add(value);
-	try {
-		const readPropertyFn = (key: PropertyKey, identify: boolean, enumerableOnly = false) => {
-			if (result.remaining === 0) {
-				result.truncated = true;
-				return false;
-			}
-			result.remaining -= 1;
-			const descriptor = Object.getOwnPropertyDescriptor(value, key);
-			if (descriptor === undefined) return true;
-			if (typeof key !== "string" || (enumerableOnly && !descriptor.enumerable)) return true;
-			if (!("value" in descriptor)) {
-				result.truncated = true;
-				return true;
-			}
-			const entry: unknown = descriptor.value;
-			if (identify && typeof entry === "string") {
-				const isRuntimeId = key === "itemId" || key.endsWith("ItemId");
-				const isItemUid = key === "itemUid" || key.endsWith("ItemUid");
-				if (isRuntimeId || isItemUid) {
-					const identity = IdSchema.safeParse(entry);
-					if (!identity.success) result.truncated = true;
-					else if (isRuntimeId) result.runtimeIds.add(identity.data);
-					else result.itemUids.add(identity.data);
-				}
-			}
-			readRelatedItemIdsFn(entry, result, depth + 1, seen);
-			return true;
-		};
-		// Error links are normally non-enumerable and precede custom fields. Reading
-		// descriptors avoids executing unknown accessors while retaining complete IDs.
-		if (value instanceof Error) readPropertyFn("cause", false);
-		if (value instanceof AggregateError) readPropertyFn("errors", false);
-		if (Array.isArray(value)) {
-			const length: unknown = Object.getOwnPropertyDescriptor(value, "length")?.value;
-			if (typeof length !== "number") {
-				result.truncated = true;
-				return;
-			}
-			for (let index = 0; index < length; index += 1) {
-				if (!readPropertyFn(String(index), false)) break;
-			}
-			return;
-		}
-		for (const key of Reflect.ownKeys(value)) {
-			if (!readPropertyFn(key, true, true)) break;
-		}
-	} catch {
-		// Proxy reflection can fail too; diagnostic evidence must not replace fatal truth.
-		result.truncated = true;
-	}
-};
-
-const readRelatedItemsResultFn = ({
-	config,
-	runtimeItemsById,
-	value,
-}: {
-	readonly config: GameConfig;
-	readonly runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>;
-	readonly value: unknown;
-}): {
-	readonly items: GameDiagnosticItemReferenceSchema.Type[];
-	readonly truncated: boolean;
-} => {
-	const identities: RelatedItemIds = {
-		runtimeIds: new Set<string>(),
-		itemUids: new Set<string>(),
-		remaining: relatedItemEntryLimit,
-		truncated: false,
-	};
-	readRelatedItemIdsFn(value, identities);
-	const references: GameDiagnosticItemReferenceSchema.Type[] = [];
-	for (const runtimeItemId of identities.runtimeIds) {
-		if (references.length === diagnosticCollectionLimit) {
-			return {
-				items: references,
-				truncated: true,
-			};
-		}
-		references.push(
-			readGameDiagnosticItemReferenceFn({
-				config,
-				runtimeItemId,
-				runtimeItemsById,
-			}),
-		);
-	}
-	const referencedDefinitions = new Set(
-		references.flatMap(({ definition }) =>
-			definition === null
-				? []
-				: [
-						definition.itemUid,
-					],
-		),
-	);
-	for (const itemUid of identities.itemUids) {
-		if (referencedDefinitions.has(itemUid)) continue;
-		if (references.length === diagnosticCollectionLimit) {
-			return {
-				items: references,
-				truncated: true,
-			};
-		}
-		references.push(
-			readGameDiagnosticItemReferenceFn({
-				config,
-				itemUid,
-				runtimeItemId: null,
-				runtimeItemsById,
-			}),
-		);
-	}
-	return {
-		items: references,
-		truncated: identities.truncated,
-	};
-};
-
-/** Standalone failures and Replay use the same call-local identity rules as history events. */
-export const readGameDiagnosticRelatedItemsResultFn = ({
-	config,
-	transition,
-	value,
-}: {
-	readonly config: GameConfig;
-	readonly transition: CommittedTransitionSchema.Type;
-	readonly value: unknown;
-}) =>
-	readRelatedItemsResultFn({
-		config,
-		runtimeItemsById: readGameDiagnosticItemIndexFn([
-			transition.runtime,
-			...(transition.previousRuntime === null
-				? []
-				: [
-						transition.previousRuntime,
-					]),
-		]),
-		value,
-	});
-
+import { type CommittedTransitionSchema } from "~/game-runtime/schema/CommittedTransitionSchema";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
+import { type GameConfig } from "~/game-config/type/GameConfig";
+import { readGameDiagnosticItemIndexFn } from "~/game-incident/fn/readGameDiagnosticItemIndexFn";
+import { readGameDiagnosticItemReferenceFn } from "~/game-incident/fn/readGameDiagnosticItemReferenceFn";
+import { type GameDiagnosticHistoryEntrySchema } from "~/game-incident/schema/GameDiagnosticHistoryEntrySchema";
+import { type RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import { type RuntimeItemSchema } from "~/game-runtime/schema/RuntimeItemSchema";
+import { GameDiagnosticCollectionLimit } from "~/game-incident/constant/GameDiagnosticCollectionLimit";
+import { readGameDiagnosticRelatedItemsResultFn } from "~/game-incident/fn/readGameDiagnosticRelatedItemsResultFn";
 const omitResolvedItemIdsFn = (
 	details: Readonly<Record<string, unknown>>,
 	hasRelatedItems: boolean,
@@ -198,7 +29,7 @@ const readJobsFn = (
 	jobs: RuntimeSchema.Type["jobs"],
 	runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>,
 ) =>
-	jobs.slice(0, diagnosticCollectionLimit).map((job) => ({
+	jobs.slice(0, GameDiagnosticCollectionLimit).map((job) => ({
 		jobId: job.id,
 		lineUid: job.lineUid,
 		owner: readGameDiagnosticItemReferenceFn({
@@ -213,7 +44,7 @@ const readQueueFn = (
 	queue: RuntimeSchema.Type["jobQueue"],
 	runtimeItemsById: ReadonlyMap<string, RuntimeItemSchema.Type>,
 ) =>
-	queue.slice(0, diagnosticCollectionLimit).map((request) => ({
+	queue.slice(0, GameDiagnosticCollectionLimit).map((request) => ({
 		requestId: request.id,
 		lineUid: request.lineUid,
 		owner: readGameDiagnosticItemReferenceFn({
@@ -222,37 +53,6 @@ const readQueueFn = (
 			runtimeItemsById,
 		}),
 	}));
-
-export const readGameDiagnosticTransitionSignatureFn = (
-	transition: CommittedTransitionSchema.Type,
-) =>
-	JSON.stringify({
-		deliveries: transition.runtime.items.flatMap((item) =>
-			item.location.scope === "delivery"
-				? [
-						{
-							itemId: item.id,
-							generation: item.location.generation,
-							phase: item.location.phase,
-							origin: item.location.origin,
-							endpoint:
-								item.location.phase === "outbound"
-									? item.location.target
-									: item.location.returnFrom,
-						},
-					]
-				: [],
-		),
-		jobs: transition.runtime.jobs.map(({ id, lineUid, ownerItemId }) => ({
-			id,
-			lineUid,
-			ownerItemId,
-		})),
-		queue: transition.runtime.jobQueue,
-		defaultLines: Object.entries(transition.runtime.defaultLineByOwnerItemId).sort(
-			([left], [right]) => left.localeCompare(right),
-		),
-	});
 
 export const readGameDiagnosticHistoryEntryFn = ({
 	config,
@@ -308,7 +108,7 @@ export const readGameDiagnosticHistoryEntryFn = ({
 				]),
 	]);
 	const defaultLinesChanged = defaultLineChanges
-		.slice(0, diagnosticCollectionLimit)
+		.slice(0, GameDiagnosticCollectionLimit)
 		.map(({ runtimeItemId, previousLineUid, lineUid }) => ({
 			owner: readGameDiagnosticItemReferenceFn({
 				config,
@@ -318,33 +118,35 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			previousLineUid,
 			lineUid,
 		}));
-	const deliveryResults = deliveryItems.slice(0, diagnosticCollectionLimit).flatMap((item) => {
-		const location = item.location;
-		if (location.scope !== "delivery") return [];
-		const origin = toDiagnosticValueResultFn(location.origin);
-		const endpoint = toDiagnosticValueResultFn(
-			location.phase === "outbound" ? location.target : location.returnFrom,
-		);
-		return [
-			{
-				delivery: {
-					item: readGameDiagnosticItemReferenceFn({
-						config,
-						runtimeItemId: item.id,
-						runtimeItemsById,
-					}),
-					generation: location.generation,
-					phase: location.phase,
-					origin: origin.value,
-					endpoint: endpoint.value,
+	const deliveryResults = deliveryItems
+		.slice(0, GameDiagnosticCollectionLimit)
+		.flatMap((item) => {
+			const location = item.location;
+			if (location.scope !== "delivery") return [];
+			const origin = toDiagnosticValueResultFn(location.origin);
+			const endpoint = toDiagnosticValueResultFn(
+				location.phase === "outbound" ? location.target : location.returnFrom,
+			);
+			return [
+				{
+					delivery: {
+						item: readGameDiagnosticItemReferenceFn({
+							config,
+							runtimeItemId: item.id,
+							runtimeItemsById,
+						}),
+						generation: location.generation,
+						phase: location.phase,
+						origin: origin.value,
+						endpoint: endpoint.value,
+					},
+					truncated: origin.truncated || endpoint.truncated,
 				},
-				truncated: origin.truncated || endpoint.truncated,
-			},
-		];
-	});
-	const eventResults = transition.events.slice(0, diagnosticCollectionLimit).map((event) => {
+			];
+		});
+	const eventResults = transition.events.slice(0, GameDiagnosticCollectionLimit).map((event) => {
 		const { type, ...rawDetails } = event;
-		const related = readRelatedItemsResultFn({
+		const related = readGameDiagnosticRelatedItemsResultFn.withIndexFn({
 			config,
 			runtimeItemsById,
 			value: event,
@@ -373,7 +175,7 @@ export const readGameDiagnosticHistoryEntryFn = ({
 			queueRemoved,
 			defaultLineChanges,
 			deliveryItems,
-		].some((collection) => collection.length > diagnosticCollectionLimit) ||
+		].some((collection) => collection.length > GameDiagnosticCollectionLimit) ||
 		eventResults.some((result) => result.truncated) ||
 		deliveryResults.some((result) => result.truncated);
 	return {

@@ -5,11 +5,13 @@ import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { OutcomeTableSchema } from "~/outcome/schema/OutcomeTableSchema";
 
-vi.mock("~/item-authoring/ui/FormContext", () => ({
+vi.mock("~/item-authoring/ui/useFormSession", () => ({
 	useFormSession: () => ({}),
 }));
-vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
+vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
 	useFormValidationFocus: () => undefined,
+}));
+vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({
@@ -49,7 +51,7 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 		},
 	}),
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
+vi.mock("~/authoring-form/ui/useEditorItemOptionLabel", () => ({
 	useEditorItemOptionLabel: () => (id: string, fallback: string) => id || fallback,
 }));
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
@@ -57,6 +59,8 @@ vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 		createElement("i", {
 			"data-artwork": resourceUids.join(","),
 		}),
+}));
+vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
 	EditorItemSearchThumbnail: () => null,
 }));
 vi.mock("~/editor-control/ui/EditorCollectionSelector", () => ({

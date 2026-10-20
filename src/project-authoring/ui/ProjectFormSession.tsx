@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useProjectSectionShortcuts } from "~/project-authoring/ui/useProjectSectionShortcuts";
 import type { PropsWithChildren } from "react";
 
@@ -8,9 +8,10 @@ import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackB
 import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { EditorFormSectionPage } from "~/editor-control/ui/EditorFormSectionPage";
-import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormContext";
+import { ProjectFormProvider } from "~/project-authoring/ui/ProjectFormProvider";
 import { ProjectSectionLink } from "~/project-authoring/ui/ProjectSectionLink";
-import { ProjectSections, type ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
+import { type ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 import { useProjectFormController } from "~/project-authoring/ui/useProjectFormController";
 import { ProjectSectionHelp } from "~/project-authoring/ui/ProjectSectionHelp";
 

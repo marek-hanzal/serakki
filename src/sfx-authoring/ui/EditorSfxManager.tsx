@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import { EditorAudioResourceManager } from "~/audio-authoring/ui/EditorAudioResourceManager";
-import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
 
 import { SfxEventPresentation } from "~/sfx-authoring/constant/SfxEventPresentation";

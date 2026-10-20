@@ -9,10 +9,8 @@ import { Cause, Effect } from "effect";
 import { act, Component, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
-import type {
-	EditorGraphWorker,
-	EditorGraphSnapshot,
-} from "~/graph/worker/createEditorGraphWorkerFx";
+import type { EditorGraphWorker } from "~/graph/type/EditorGraphWorker";
+import type { EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
 
 vi.mock("~/authoring-session/ui/useEditorProject", () => ({
@@ -53,7 +51,8 @@ vi.mock("~/graph/worker/createEditorGraphWorkerFx", () => ({
 }));
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import type { GraphResult } from "~/graph/type/GraphResult";
-import { EditorGraphProvider, useEditorGraphSession } from "~/graph/ui/EditorGraphProvider";
+import { EditorGraphProvider } from "~/graph/ui/EditorGraphProvider";
+import { useEditorGraphSession } from "~/graph/ui/useEditorGraphSession";
 
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 const observed: EditorGraphSnapshot[] = [];

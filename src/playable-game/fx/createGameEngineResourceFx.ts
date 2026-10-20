@@ -1,17 +1,13 @@
 import { Effect, Exit, Option } from "effect";
 import { match, P } from "ts-pattern";
-
-import {
-	CriticalGameLifecycleError,
-	type CriticalGameLifecycleOperation,
-} from "~/playable-game/error/CriticalGameLifecycleError";
-import type { GameEngine } from "~/playable-game/type/GameEngine";
-import type { GameEngineResource } from "~/playable-game/type/GameEngineResource";
-import type { GameSessionServices } from "~/game-session/type/GameSession";
-import type { PlayableGame } from "~/playable-game/type/PlayableGame";
-import type { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
+import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
+import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
+import { type GameEngine } from "~/playable-game/type/GameEngine";
+import { type GameEngineResource } from "~/playable-game/type/GameEngineResource";
+import type { GameSession } from "~/game-session/type/GameSession";
+import { type PlayableGame } from "~/playable-game/type/PlayableGame";
+import { type GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
-
 /** Wraps one exact playable session in a presentation fail-stop guard. */
 export const createGameEngineResourceFx = Effect.fn("createGameEngineResourceFx")(
 	<GameType extends PlayableGame>(game: GameType) =>
@@ -75,7 +71,7 @@ export const createGameEngineResourceFx = Effect.fn("createGameEngineResourceFx"
 				}
 				markCriticalFailureFn(operation, fatal);
 			};
-			const readOrThrowFn = <Result, Error, Requirements extends GameSessionServices>(
+			const readOrThrowFn = <Result, Error, Requirements extends GameSession.Services>(
 				effect: Effect.Effect<Result, Error, Requirements>,
 			): Result => {
 				assertUsableFn();

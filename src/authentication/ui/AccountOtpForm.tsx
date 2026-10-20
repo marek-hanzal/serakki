@@ -1,11 +1,10 @@
 import { useId } from "react";
 import { Link, useHydrated } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
-import { accountControlClassName } from "~/registration/constant/AccountControlClassName";
-import { EmailOtp } from "../constant/EmailOtp";
-import { useAccountOtpController } from "./useAccountOtpController";
-import { useAccountOtpInput } from "./useAccountOtpInput";
-
+import { accountControlClassName } from "~/registration/constant/accountControlClassName";
+import { EmailOtp } from "~/authentication/constant/EmailOtp";
+import { useAccountOtpController } from "~/authentication/ui/useAccountOtpController";
+import { useAccountOtpInput } from "~/authentication/ui/useAccountOtpInput";
 export function AccountOtpForm(props: useAccountOtpController.Props) {
 	const id = useId();
 	const hydrated = useHydrated();

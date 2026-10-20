@@ -1,6 +1,5 @@
 import { expect, it } from "@effect/vitest";
 import { Deferred, Effect, Layer } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { TestClock } from "effect/testing";
 import { vi } from "vitest";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
@@ -10,7 +9,8 @@ import { SoundSettingsAtom } from "~/application-settings/atom/SoundSettingsAtom
 import { setSoundVolumeAtom } from "~/application-settings/atom/setSoundVolumeAtom";
 import { createPreferencesFx } from "~/application-settings/fx/createPreferencesFx";
 import { SoundPreferences } from "~/application-settings/service/SoundPreferences";
-import { defaultSoundSettings } from "~/application-settings/type/SoundSettings";
+import { defaultSoundSettings } from "~/application-settings/constant/defaultSoundSettings";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 it.effect(
 	"projects only accepted sound changes, retains them through failed persistence and settles retired slider intents",

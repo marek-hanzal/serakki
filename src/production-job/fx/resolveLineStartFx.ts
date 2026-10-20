@@ -1,4 +1,4 @@
-import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/createLineAdmissionSnapshotFx";
 import { isExpiredLineInputFn } from "~/production-input/fn/isExpiredLineInputFn";
 import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect } from "effect";

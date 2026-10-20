@@ -6,7 +6,7 @@ import { afterEach, expect, it } from "vitest";
 
 import { SerakkiAppVersion } from "~shared/SerakkiAppMetadata";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
+import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { editorTestPayload } from "~test/project-authoring/support/editorTestPayload";
 import { createProjectFilesHarness } from "./ProjectFiles.test/harness";
 

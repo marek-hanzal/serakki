@@ -1,10 +1,9 @@
 import { Cause, Exit } from "effect";
+import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
+import { type PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
-import { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from "react";
-
-import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { PackageGameEngine } from "~/installed-game/type/Game";
 
 export namespace useGameIntroductionController {
 	export interface Props {

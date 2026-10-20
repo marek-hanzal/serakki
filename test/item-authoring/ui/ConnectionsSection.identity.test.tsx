@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { EditorSearchCombobox } from "~/editor-control/ui/EditorSearchCombobox";
-import type { EditorGraphQueryState } from "~/graph/ui/useEditorGraphQuery";
+import type { EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
 import { projectFn } from "../../graph/fx/createProjectGraphFx.test/fixtures";
 import { createTranslatorFn } from "~/translation/fn/createTranslatorFn";

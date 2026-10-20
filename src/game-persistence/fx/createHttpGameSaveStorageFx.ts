@@ -1,15 +1,12 @@
-import type { GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
+import { type GameSaveSlotSchema } from "~/game-persistence/schema/GameSaveSlotSchema";
 import { Data, Effect } from "effect";
-import type { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import {
-	savesReadFn,
-	savesWriteFn,
-	savesRestoreFn,
-	savesListFn,
-	savesClearFn,
-} from "~/game-persistence/serverfn/SaveServerFns";
-
+import { type BackendConnection } from "~/backend-connection/service/BackendConnection";
+import { type GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
+import { savesReadFn } from "~/game-persistence/serverfn/savesReadFn";
+import { savesWriteFn } from "~/game-persistence/serverfn/savesWriteFn";
+import { savesRestoreFn } from "~/game-persistence/serverfn/savesRestoreFn";
+import { savesListFn } from "~/game-persistence/serverfn/savesListFn";
+import { savesClearFn } from "~/game-persistence/serverfn/savesClearFn";
 class HttpGameSaveStorageError extends Data.TaggedError("HttpGameSaveStorageError")<{
 	readonly operation: "read" | "write" | "clear" | "list" | "restore";
 	readonly cause: unknown;

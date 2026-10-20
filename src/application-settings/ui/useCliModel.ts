@@ -1,12 +1,10 @@
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtom } from "@effect/atom-react";
 import { useContext, useEffect, useLayoutEffect, useMemo } from "react";
-
-import type { InstallationStatus } from "~electron/contract/cli/InstallationStatus";
+import { type InstallationStatus } from "~electron/contract/cli/InstallationStatus";
 import { CliCommandAtom } from "~/application-settings/atom/CliCommandAtom";
 import { SettingsCommandAtom } from "~/application-settings/atom/SettingsCommandAtom";
-import type { CliState } from "~/application-settings/fx/createCliCommandAtomFx";
-
+import { type CliState } from "~/application-settings/type/CliState";
 export namespace useCliModel {
 	export interface Output {
 		readonly installationStatus: CliState<InstallationStatus>;
@@ -94,12 +92,7 @@ export const useCliModel = (): useCliModel.Output => {
 				match(status.type)
 					.with("installed", () => "uninstall" as const)
 					.with("conflict", () => "replace" as const)
-					.with(
-						"repairable",
-						"not-installed",
-						"unavailable",
-						() => "install" as const,
-					)
+					.with("repairable", "not-installed", "unavailable", () => "install" as const)
 					.exhaustive(),
 			);
 		},

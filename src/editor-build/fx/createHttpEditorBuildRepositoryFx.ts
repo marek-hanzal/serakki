@@ -1,12 +1,13 @@
-import { projectBuildFn } from "~/project-authoring/serverfn/ProjectServerFns";
-import { projectBuildVersionFn } from "~/project-authoring/serverfn/ProjectServerFns";
+import { projectBuildFn } from "~/project-authoring/serverfn/projectBuildFn";
+import { projectBuildVersionFn } from "~/project-authoring/serverfn/projectBuildVersionFn";
 import { VersionPartsSchema } from "~/game-version/schema/VersionPartsSchema";
 import { Effect } from "effect";
 import { BackendConnection } from "~/backend-connection/service/BackendConnection";
-import type { EditorBuildRepositoryService } from "~/editor-build/service/EditorBuildRepository";
+import type { EditorBuildRepository } from "~/editor-build/service/EditorBuildRepository";
 import { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
+
 /** Creates the HTTP capability for exact revision-pinned Editor Build operations. */
 export const createHttpEditorBuildRepositoryFx = Effect.gen(function* () {
 	const connection = yield* BackendConnection;
@@ -44,5 +45,5 @@ export const createHttpEditorBuildRepositoryFx = Effect.gen(function* () {
 					responseMessage: "The editor HTTP response is invalid.",
 				}),
 			),
-	} satisfies EditorBuildRepositoryService;
+	} satisfies EditorBuildRepository.Service;
 });

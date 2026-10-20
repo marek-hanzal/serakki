@@ -6,7 +6,7 @@ import { z } from "zod";
 import { GraphBatchQuerySchema } from "~/graph/schema/GraphBatchQuerySchema";
 import { GraphDiscoveryQuerySchema } from "~/graph/schema/GraphDiscoveryQuerySchema";
 import { GraphOperationReadSchema } from "~/graph/schema/GraphOperationReadSchema";
-import type { GraphOperationReadResult } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphOperationReadResult } from "~/graph/type/GraphOperationReadResult";
 import {
 	configFn,
 	itemFn,

@@ -5,9 +5,9 @@ import { Effect } from "effect";
 import { useMemo } from "react";
 
 import { BackButton } from "~/ui/ui/BackButton";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { LauncherPageLayout } from "~/launcher/ui/LauncherPageLayout";
-import { ModelProvider } from "~/application-settings/ui/ModelContext";
+import { ModelProvider } from "~/application-settings/ui/ModelProvider";
 import { useSettingsModel } from "~/application-settings/ui/useSettingsModel";
 
 const sections = [

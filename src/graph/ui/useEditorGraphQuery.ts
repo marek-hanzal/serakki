@@ -1,26 +1,13 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { EditorGraphSnapshot } from "~/graph/worker/createEditorGraphWorkerFx";
+import type { EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
 import { Cause, Exit, Option } from "effect";
 import { useEffect, useState } from "react";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorGraphSession } from "~/graph/ui/EditorGraphProvider";
+import { useEditorGraphSession } from "~/graph/ui/useEditorGraphSession";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
-import type { GraphResult } from "~/graph/type/GraphResult";
-
-export type EditorGraphQueryState =
-	| {
-			readonly status: "loading";
-	  }
-	| {
-			readonly status: "error";
-			readonly message: string;
-	  }
-	| {
-			readonly status: "ready";
-			readonly result: GraphResult;
-	  };
+import type { EditorGraphQueryState } from "~/graph/type/EditorGraphQueryState";
 
 /** Cancels obsolete requests and never renders a result against another live revision or query. */
 export const useEditorGraphQuery = (query: GraphQuerySchema.Type): EditorGraphQueryState => {

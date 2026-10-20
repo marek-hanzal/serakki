@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { EditorMediaHandler } from "~/resource-delivery/server/EditorMediaHandler";
-import { applicationRateLimitMiddleware } from "~/application-backend/middleware/applicationRequestMiddleware";
+import { handleEditorMediaFn } from "~/resource-delivery/handler/handleEditorMediaFn";
+import { applicationRateLimitMiddleware } from "~/application-backend/middleware/applicationRateLimitMiddleware";
 export const Route = createFileRoute("/api/media/editor")({
 	server: {
 		middleware: [
@@ -15,8 +15,9 @@ export const Route = createFileRoute("/api/media/editor")({
 						Allow: "GET, HEAD",
 					},
 				}),
-			GET: ({ request, context }) => EditorMediaHandler(request, context.applicationRequest),
-			HEAD: ({ request, context }) => EditorMediaHandler(request, context.applicationRequest),
+			GET: ({ request, context }) => handleEditorMediaFn(request, context.applicationRequest),
+			HEAD: ({ request, context }) =>
+				handleEditorMediaFn(request, context.applicationRequest),
 		},
 	},
 });

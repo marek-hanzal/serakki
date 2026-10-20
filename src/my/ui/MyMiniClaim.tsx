@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowRight, MousePointer2, Sparkle, Sparkles } from "lucide-react";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { MyMiniClaimProgress } from "./MyMiniClaimProgress";
 import { MyGameLayout } from "./MyGameLayout";

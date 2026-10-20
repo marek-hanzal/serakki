@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { describe, expect, it, vi } from "vitest";
 
-import { AnimationDriver, type AnimationSpring } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import { createActorAnimatorFx } from "~/tile-rendering/fx/createActorAnimatorFx";
 import { DemandFrameLoop } from "~/tile-rendering/service/DemandFrameLoop";
 import {
@@ -26,7 +26,7 @@ const createAnimationDriver = () => {
 			Effect.succeed({
 				closeFx: Effect.void,
 				setTargetFx: () => Effect.void,
-			} satisfies AnimationSpring),
+			} satisfies AnimationDriver.Spring),
 		startTweenFx: (props) =>
 			Effect.sync(() => {
 				let active = true;

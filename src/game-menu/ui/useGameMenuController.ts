@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import * as AtomRef from "effect/reactivity/AtomRef";
 
-import type {
-	GameMenuAction,
-	GameMenuControl,
-	GameMenuPhase,
-} from "~/game-menu/type/GameMenuControl";
+import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 
 interface GameMenuState {
-	readonly phase: GameMenuPhase;
-	readonly activeAction: GameMenuAction | null;
+	readonly phase: GameMenuControl.Phase;
+	readonly activeAction: GameMenuControl.Action | null;
 	readonly transition: object;
 }
 
@@ -118,7 +114,7 @@ export const useGameMenuController = ({
 		publishFn,
 	]);
 	const beginActionFn = useCallback(
-		(action: GameMenuAction) => {
+		(action: GameMenuControl.Action) => {
 			const current = owner.value;
 			if (current.activeAction !== null) return false;
 			if (
@@ -138,7 +134,7 @@ export const useGameMenuController = ({
 		],
 	);
 	const completeActionFn = useCallback(
-		(action: GameMenuAction) => {
+		(action: GameMenuControl.Action) => {
 			const current = owner.value;
 			if (current.activeAction !== action) return;
 			publishFn({

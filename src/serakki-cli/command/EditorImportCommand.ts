@@ -4,7 +4,7 @@ import { Argument, CliError, Command, Flag } from "effect/cli";
 
 import { resolveSerakkiUserDataPathsFx } from "~/application-data/fx/resolveSerakkiUserDataPathsFx";
 import { IdSchema } from "~/game-value/schema/IdSchema";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
+import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";

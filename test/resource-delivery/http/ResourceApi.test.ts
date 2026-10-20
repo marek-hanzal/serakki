@@ -3,18 +3,17 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { EditorMediaHandler } from "~/resource-delivery/server/EditorMediaHandler";
-import { GameMediaHandler } from "~/resource-delivery/server/GameMediaHandler";
-
+import { handleEditorMediaFn } from "~/resource-delivery/handler/handleEditorMediaFn";
+import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
 const backendState = vi.hoisted(() => ({
 	readLocalFn: vi.fn(),
 	runCloudFn: vi.fn(),
 }));
 
-vi.mock("~/application-backend/layer/LocalLayer", async () => ({
+vi.mock("~/application-backend/fx/readLocalBackendFx", async () => ({
 	readLocalBackendFx: (await import("effect")).Effect.sync(() => backendState.readLocalFn()),
 }));
-vi.mock("~/application-backend/layer/CloudLayer", () => ({
+vi.mock("~/application-backend/runtime/cloudRuntime", () => ({
 	cloudRuntime: {
 		runPromise: backendState.runCloudFn,
 	},
@@ -71,7 +70,7 @@ it("serves exact project and resource identities, invalidates stale versions and
 		resourceUid: JSON.stringify(resourceUid),
 		version,
 	})}`;
-	const response = await EditorMediaHandler(
+	const response = await handleEditorMediaFn(
 		new Request(url, {
 			headers: {
 				Range: "bytes=2-3",
@@ -89,7 +88,7 @@ it("serves exact project and resource identities, invalidates stale versions and
 	expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
 	expect(response.headers.get("Content-Range")).toBe("bytes 2-3/6");
 	expect(await response.text()).toBe("cd");
-	const head = await EditorMediaHandler(
+	const head = await handleEditorMediaFn(
 		new Request(url, {
 			method: "HEAD",
 		}),
@@ -97,10 +96,10 @@ it("serves exact project and resource identities, invalidates stale versions and
 	expect(head.headers.get("Content-Length")).toBe("6");
 	expect(await head.text()).toBe("");
 	version = "v2";
-	expect((await EditorMediaHandler(new Request(url))).status).toBe(409);
+	expect((await handleEditorMediaFn(new Request(url))).status).toBe(409);
 	const unknown = new URL(url);
 	unknown.searchParams.set("projectId", JSON.stringify("project:\ufffd"));
-	expect((await EditorMediaHandler(new Request(unknown))).status).toBe(404);
+	expect((await handleEditorMediaFn(new Request(unknown))).status).toBe(404);
 	expect(backendState.runCloudFn).not.toHaveBeenCalled();
 });
 
@@ -128,12 +127,12 @@ it("resolves every Game media request against its current session grant and reje
 		sessionId,
 		resourceUid: JSON.stringify(resourceUid),
 	}).toString();
-	const response = await GameMediaHandler(new Request(url));
+	const response = await handleGameMediaFn(new Request(url));
 	expect(readResourceFn).toHaveBeenLastCalledWith(sessionId, resourceUid);
 	expect(response.status).toBe(200);
 	expect(response.headers.get("Content-Type")).toBe("image/avif");
 	expect(await response.text()).toBe("tree");
 	readResourceFn.mockReturnValue(undefined);
-	expect((await GameMediaHandler(new Request(url))).status).toBe(404);
+	expect((await handleGameMediaFn(new Request(url))).status).toBe(404);
 	expect(backendState.runCloudFn).not.toHaveBeenCalled();
 });

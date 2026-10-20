@@ -3,7 +3,7 @@ import { dialog, type BrowserWindow } from "electron";
 import { Effect, Exit, FileSystem, Path } from "effect";
 
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { copyGameDirectoryFx } from "~/game-directory/fx/copyGameDirectoryFx";

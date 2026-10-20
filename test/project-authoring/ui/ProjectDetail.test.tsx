@@ -14,7 +14,7 @@ vi.mock("~/authoring-shell/ui/EditorPageHelp", () => ({
 }));
 
 // The mounted Edit action borrows open Shell admission; command exclusion has an actual-Shell suite.
-vi.mock("~/authoring-shell/ui/EditorShell", () => ({
+vi.mock("~/authoring-shell/ui/useEditorShellNavigation", () => ({
 	useEditorShellNavigation: () => ({
 		enabled: true,
 		canNavigateFn: () => true,
@@ -50,7 +50,7 @@ vi.mock("~/project-authoring/ui/ProjectSectionLink", () => ({
 	}) => createElement("span", null, section.label),
 }));
 
-vi.mock("~/ui/ui/Button", () => ({
+vi.mock("~/ui/ui/PrimaryButtonLink", () => ({
 	PrimaryButtonLink: forwardRef<
 		HTMLAnchorElement,
 		{

@@ -1,5 +1,5 @@
 import { match } from "ts-pattern";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 

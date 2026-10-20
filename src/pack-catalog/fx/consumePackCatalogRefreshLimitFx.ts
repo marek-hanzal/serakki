@@ -1,10 +1,8 @@
 import { Effect } from "effect";
 import { sql, type Kysely } from "kysely";
-import type { Database } from "~/database/type/Database";
-import { PackCatalogError } from "../error/PackCatalogError";
-
-export const packCatalogRefreshIntervalSeconds = 300;
-
+import { type Database } from "~/database/type/Database";
+import { PackCatalogError } from "~/pack-catalog/error/PackCatalogError";
+import { packCatalogRefreshIntervalSeconds } from "~/pack-catalog/constant/packCatalogRefreshIntervalSeconds";
 /** One fixed pre-auth budget is shared by all callers and API instances; rejection never extends it. */
 export const consumePackCatalogRefreshLimitFx = (database: Kysely<Database>) =>
 	Effect.tryPromise({

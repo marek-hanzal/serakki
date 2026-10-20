@@ -1,11 +1,15 @@
-import {
-	editorMcpContextSetFn,
-	editorMcpContextClearFn,
-} from "~/authoring-mcp/serverfn/EditorMcpServerFns";
-vi.mock("~/authoring-mcp/serverfn/EditorMcpServerFns", () => ({
+import { editorMcpContextSetFn } from "~/authoring-mcp/serverfn/editorMcpContextSetFn";
+import { editorMcpContextClearFn } from "~/authoring-mcp/serverfn/editorMcpContextClearFn";
+vi.mock("~/authoring-mcp/serverfn/editorMcpContextSetFn", () => ({
 	editorMcpContextSetFn: vi.fn(),
+}));
+vi.mock("~/authoring-mcp/serverfn/editorMcpContextClearFn", () => ({
 	editorMcpContextClearFn: vi.fn(),
+}));
+vi.mock("~/authoring-mcp/serverfn/editorMcpOverviewFn", () => ({
 	editorMcpOverviewFn: vi.fn(),
+}));
+vi.mock("~/authoring-mcp/serverfn/editorMcpCommandFn", () => ({
 	editorMcpCommandFn: vi.fn(),
 }));
 import { Effect, Exit, Scope } from "effect";

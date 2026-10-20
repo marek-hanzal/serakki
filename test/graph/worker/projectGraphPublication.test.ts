@@ -2,7 +2,7 @@ import { Worker as NodeWorker } from "node:worker_threads";
 import { Effect, Exit, Scope } from "effect";
 import { expect, it, vi } from "vitest";
 import { createEditorGraphWorkerFx } from "~/graph/worker/createEditorGraphWorkerFx";
-import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerProtocol";
+import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerRequest";
 import { readItemConnectionQueryFn } from "~/graph/fn/readItemConnectionQueryFn";
 import { projectFn } from "../fx/createProjectGraphFx.test/fixtures";
 import { requireConfigItem } from "~test/game-config/support/requireConfigItem";

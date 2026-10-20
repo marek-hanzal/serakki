@@ -11,8 +11,8 @@ import { useEditorAudioResourceManagerController } from "~/audio-authoring/ui/us
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { SfxSchema } from "~/game-config/schema/SfxSchema";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { saveProjectConfigFx } from "~/project-authoring/fx/saveProjectConfigFx";
 
 import type { SfxEventEnumSchema } from "~/sfx-event/schema/SfxEventEnumSchema";

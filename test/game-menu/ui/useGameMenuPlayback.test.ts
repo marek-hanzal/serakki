@@ -11,7 +11,8 @@ import { RendererLifecycle } from "~/application-runtime/service/RendererLifecyc
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { createRendererLifecycleFx } from "~/application-runtime/fx/createRendererLifecycleFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-import { GameMenuProvider, useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { GameMenuProvider } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { useGameMenuPlayback } from "~/game-menu/ui/useGameMenuPlayback";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";

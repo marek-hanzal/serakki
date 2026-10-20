@@ -1,11 +1,11 @@
 import { FilePlus2, Pencil, X } from "lucide-react";
 
-import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import { useProjectIdDialogFormController } from "~/project-authoring/ui/useProjectIdDialogFormController";
 import { Mx } from "~/translation/ui/Mx";
 import { Tx } from "~/translation/ui/Tx";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { PrimaryButton } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { Overlay } from "~/ui/ui/Overlay";
 

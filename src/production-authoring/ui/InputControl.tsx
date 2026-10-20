@@ -6,7 +6,7 @@ import { match, P } from "ts-pattern";
 import { QueryDistanceControl } from "~/production-authoring/ui/QueryDistanceControl";
 import { SelectorControl } from "~/production-authoring/ui/SelectorControl";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import type { EditorFormValidationIssue } from "~/editor-control/type/EditorFormValidationIssue";

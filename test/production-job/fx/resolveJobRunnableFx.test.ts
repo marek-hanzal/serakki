@@ -6,10 +6,8 @@ import { spawnItemFx } from "~test/support/spawnItemFx";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { readRuntimeFx } from "~/game-runtime/fx/readRuntimeFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import {
-	resolveJobRunnableFx,
-	resolveJobsStepRunnableFx,
-} from "~/production-job/fx/resolveJobRunnableFx";
+import { resolveJobRunnableFx } from "~/production-job/fx/resolveJobRunnableFx";
+import { resolveJobsStepRunnableFx } from "~/production-job/fx/resolveJobsStepRunnableFx";
 import { selectTriggeredLineFx } from "~/line-trigger/fx/selectTriggeredLineFx";
 import { whenFx } from "~/production-condition/fx/whenFx";
 

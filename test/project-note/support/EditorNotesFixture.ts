@@ -50,7 +50,7 @@ import { createNoteCommandAtomsFx } from "~/project-note/fx/createNoteCommandAto
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
+
 import type { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { EditorProjectHost } from "~/project-authoring/service/EditorProjectHost";
 import { createTestEditorProjectHostFx } from "~test/support/fx/createTestEditorProjectHostFx";
@@ -92,7 +92,7 @@ export const editorNotesTestState: EditorNotesTestState = {
 };
 
 const repository: Pick<
-	ProjectRepositoryService,
+	ProjectRepository.Service,
 	"listNotesFx" | "createNoteFx" | "updateNoteFx" | "deleteNoteFx"
 > = {
 	listNotesFx: () =>

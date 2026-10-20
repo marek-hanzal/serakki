@@ -6,7 +6,7 @@ import { verifyBrowserAccountOtpFx } from "~/authentication/fx/verifyBrowserAcco
 const rpc = vi.hoisted(() => ({
 	verifyFn: vi.fn(),
 }));
-vi.mock("~/authentication/serverfn/AuthServerFns", () => ({
+vi.mock("~/authentication/serverfn/authVerifyOtpFn", () => ({
 	authVerifyOtpFn: rpc.verifyFn,
 }));
 

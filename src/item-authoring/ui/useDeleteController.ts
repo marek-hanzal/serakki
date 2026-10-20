@@ -2,21 +2,22 @@ import { use, useCallback, useMemo } from "react";
 import { RegistryContext, useAtomRef } from "@effect/atom-react";
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Cause, Effect, Exit, Option } from "effect";
-import * as AtomRef from "effect/reactivity/AtomRef";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { useEditorReturnNavigation } from "~/authoring-shell/ui/useEditorReturnNavigation";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { deleteEditorItemFx } from "~/item-authoring/fx/deleteEditorItemFx";
 import { forceDeleteFx } from "~/item-authoring/fx/forceDeleteFx";
 import { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
+
+import * as AtomRef from "effect/reactivity/AtomRef";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 export namespace useDeleteController {
 	export interface Props {

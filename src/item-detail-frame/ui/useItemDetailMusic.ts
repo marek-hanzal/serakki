@@ -3,13 +3,13 @@ import { useEffect, useMemo } from "react";
 
 import { useGameAudioControl } from "~/game-audio/ui/useGameAudioControl";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 
 export namespace useItemDetailMusic {
 	export interface Props {
 		readonly game: GameEngine;
-		readonly readStateFn: () => ItemDetailState;
+		readonly readStateFn: () => ItemDetailControl.State;
 		readonly subscribeFn: (notifyFn: () => void) => () => void;
 		readonly isCurrentFn: () => boolean;
 	}

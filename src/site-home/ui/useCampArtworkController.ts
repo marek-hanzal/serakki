@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { animate, useMotionValue, type MotionValue } from "motion/react";
 import { Cause, Effect, Exit } from "effect";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { watchCampLightingFx } from "~/site-home/fx/watchCampLightingFx";
 
 export namespace useCampArtworkController {

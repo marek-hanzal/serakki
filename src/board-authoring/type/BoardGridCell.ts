@@ -3,8 +3,3 @@ export interface BoardGridCell {
 	readonly x: number;
 	readonly y: number;
 }
-
-export interface BoardGridPosition {
-	readonly x: number;
-	readonly y: number;
-}

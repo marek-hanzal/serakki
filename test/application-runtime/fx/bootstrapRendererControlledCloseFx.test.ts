@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-
 import { Deferred, Effect, Exit, Scope } from "effect";
 import { describe, expect, it, vi } from "vitest";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import type { InstalledGameEngineResource } from "~/installed-game/type/Game";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { type InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { bootstrapRendererControlledCloseFx } from "~/application-runtime/fx/bootstrapRendererControlledCloseFx";
 import {
@@ -16,7 +15,7 @@ import {
 	createLifecycle,
 	frameHarness,
 	runtimes,
-} from "./bootstrapRendererControlledCloseFx.test/fixture";
+} from "~test/application-runtime/fx/bootstrapRendererControlledCloseFx.test/fixture";
 
 const createRouter = () => {
 	const navigate = vi.fn(() => Promise.resolve());
@@ -135,7 +134,7 @@ describe("bootstrapRendererControlledCloseFx", () => {
 	it("waits for admitted editor operations before selecting an active Game exit route", async () => {
 		const idle = Effect.runSync(Deferred.make<void>());
 		const resource = await createResource("package:editor-idle");
-		const repository: ProjectRepositoryService = {
+		const repository: ProjectRepository.Service = {
 			...UnusedEditorProjectRepository,
 			awaitIdleFx: Deferred.await(idle),
 			createProjectFx: () => Effect.die("Unexpected create."),

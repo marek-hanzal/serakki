@@ -1,5 +1,6 @@
 import type { PropsWithChildren } from "react";
-import { Button, PrimaryButton } from "~/ui/ui/Button";
+import { Button } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
 import { LauncherScene } from "~/launcher/ui/LauncherScene";
 
 const actionPanelViewTransitionName = "serakki-action-panel";

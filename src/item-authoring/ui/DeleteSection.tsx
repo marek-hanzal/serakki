@@ -1,15 +1,14 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight, ShieldAlert, ShieldCheck } from "lucide-react";
-
 import type { readDeleteBlockersFn } from "~/item-authoring/fn/readDeleteBlockersFn";
-
-import { ButtonLink, DangerButton } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
+import { DangerButton } from "~/ui/ui/DangerButton";
 import { Status } from "~/ui/ui/Status";
 import { DeleteDialog } from "~/item-authoring/ui/DeleteDialog";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 import { useDeleteController } from "~/item-authoring/ui/useDeleteController";
-import { ProjectSections } from "~/project-authoring/type/ProjectSections";
+import { ProjectSections } from "~/project-authoring/constant/ProjectSections";
 import { readProjectSectionForPathFn } from "~/project-authoring/fn/readProjectSectionForPathFn";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Mx } from "~/translation/ui/Mx";

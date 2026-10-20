@@ -1,16 +1,15 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { match } from "ts-pattern";
 import { Tx } from "~/translation/ui/Tx";
-
 import { readGameDiagnosticPresentationFn } from "~/game-config-diagnostic/fn/readGameDiagnosticPresentationFn";
 import type { GameDiagnosticSchema } from "~/game-config-diagnostic/schema/GameDiagnosticSchema";
-import type { SectionId } from "~/item-authoring/type/Section";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 import { readSectionForPathFn } from "~/item-authoring/fn/readSectionForPathFn";
-import type { ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import type { ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 import { readProjectSectionForPathFn } from "~/project-authoring/fn/readProjectSectionForPathFn";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
 type EditorDiagnosticTarget =

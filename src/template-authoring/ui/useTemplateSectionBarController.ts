@@ -1,8 +1,8 @@
 import { resolvePath, useRouter } from "@tanstack/react-router";
 import { useLayoutEffect, useMemo } from "react";
 import { match } from "ts-pattern";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { useSectionShortcuts } from "~/ui/ui/useSectionShortcuts";
 

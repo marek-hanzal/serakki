@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readBoardEdgePanFn } from "~/game-scene/fn/readBoardEdgePanFn";
-import type { SurfaceLayout } from "~/game-scene/type/SceneLayout";
+import type { SurfaceLayout } from "~/game-scene/type/SurfaceLayout";
 
 const board = {
 	cellSize: 100,

@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
-import type { GameSession, GameSessionServices } from "~/game-session/type/GameSession";
+import type { GameSession } from "~/game-session/type/GameSession";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { GameSessionFatalError } from "~/game-session/error/GameSessionFatalError";
 import { RuntimeInvalidError } from "~/game-runtime/error/RuntimeInvalidError";
@@ -102,7 +102,7 @@ describe("Game diagnostics", () => {
 					fatalListener = undefined;
 				};
 			},
-			readFn: <Value, Error, Requirements extends GameSessionServices>(
+			readFn: <Value, Error, Requirements extends GameSession.Services>(
 				effect: Effect.Effect<Value, Error, Requirements>,
 			) => {
 				const withTick = effect.pipe(

@@ -3,7 +3,7 @@ import { useCallback, useLayoutEffect } from "react";
 
 import { RendererLifecycle } from "~/application-runtime/service/RendererLifecycle";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
 import { GameLoopFx } from "~/game-tick/service/GameLoopFx";
 import type { GameSession } from "~/game-session/type/GameSession";
 

@@ -1,6 +1,5 @@
 import { match } from "ts-pattern";
-import { useModelContext } from "~/application-settings/ui/ModelContext";
-
+import { useModelContext } from "~/application-settings/ui/useModelContext";
 const errorMessageFn = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 /** Presents the canonical settings command settlement in either host frame. */

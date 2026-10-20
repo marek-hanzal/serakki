@@ -1,13 +1,13 @@
 import { type RefObject, useEffect, useLayoutEffect, useRef } from "react";
 
-import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 import { overlayFocusableSelector } from "~/ui/constant/overlayFocusableSelector";
 
 export namespace useItemDetailFocus {
 	export interface Props {
 		readonly phase: Exclude<
-			ItemDetailState,
+			ItemDetailControl.State,
 			{
 				readonly phase: "closed";
 			}

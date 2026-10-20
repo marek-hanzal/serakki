@@ -7,10 +7,10 @@ import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { writeHostedPackFx } from "~/hosted-publication/fx/writeHostedPackFx";
 import { WebsitePlaygroundSchema } from "~/site-playground/schema/WebsitePlaygroundSchema";
 import { readWebsitePlaygroundFn } from "~/site-playground/fn/readWebsitePlaygroundFn";
-import { websiteBoardSlots } from "~/site-playground/fn/readWebsiteTemplateFn";
+import { websiteBoardSlots } from "~/site-playground/constant/websiteBoardSlots";
 import { readWebsiteBindingIssueFn } from "~/site-playground/fn/readWebsiteBindingIssueFn";
 import { WebsiteImagesSchema } from "~/site-playground/schema/WebsiteImagesSchema";
-import { websiteDiscoverySlots } from "~/site-playground/fn/readWebsiteDiscoveryFn";
+import { websiteDiscoverySlots } from "~/site-playground/constant/websiteDiscoverySlots";
 import { writeWebsiteMediaFx } from "./writeWebsiteMediaFx";
 import { writeWebsiteAgentDocumentsFx } from "./writeWebsiteAgentDocumentsFx";
 

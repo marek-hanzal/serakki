@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { serializeGameConfigFn } from "~/game-config/fn/serializeGameConfigFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -9,7 +9,7 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("~/ui/ui/LinkButton", () => ({
+vi.mock("~/ui/ui/LinkButtonLink", () => ({
 	LinkButtonLink: ({ children }: { children: import("react").ReactNode }) =>
 		createElement("span", null, children),
 }));

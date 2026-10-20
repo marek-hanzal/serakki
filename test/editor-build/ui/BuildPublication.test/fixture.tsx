@@ -8,19 +8,17 @@ import {
 } from "@tanstack/react-router";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { EditorShell } from "~/authoring-shell/ui/EditorShell";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 import { RegistryContext } from "@effect/atom-react";
 import { Cause, Effect } from "effect";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { act, createContext, use } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, vi } from "vitest";
-
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { EditorProjectProvider } from "~/authoring-session/ui/useEditorProject";
+import { EditorProjectProvider } from "~/authoring-session/ui/EditorProjectProvider";
 import { EditorProjectReplacementBoundary } from "~/authoring-session/ui/EditorProjectReplacementBoundary";
 import { useEditorBuildController } from "~/editor-build/ui/useEditorBuildController";
 import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
@@ -33,6 +31,8 @@ import { formatVersionFn } from "~/game-version/fn/formatVersionFn";
 import { serializeProjectFn } from "~/project-authoring/fn/serializeProjectFn";
 import { createProjectTestHarness } from "~test/project-authoring/filesystem/support/createProjectTestHarness";
 import type { TestEditorProjectTransport } from "~test/support/type/TestEditorProjectTransport";
+
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 /** Real native metadata/persistence; synthetic Build transport isolates renderer settlement from compilation. */
 export const createFixtureFn = async (projectId: string) => {

@@ -1,9 +1,8 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { PropsWithChildren } from "react";
-
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
-import { ButtonLink } from "~/ui/ui/Button";
-import type { SectionId } from "~/item-authoring/type/Section";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
+import type { SectionId } from "~/item-authoring/type/SectionId";
 
 /** Opens the form section that owns the selected authored line. */
 export const LineEditLink = ({

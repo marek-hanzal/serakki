@@ -4,15 +4,15 @@ const { renewal } = vi.hoisted(() => ({
 	renewal: "renewed=session; Path=/; HttpOnly; Secure",
 }));
 
-vi.mock("~/authentication/middleware/cloudAccountMiddleware", async (importOriginal) => {
+vi.mock("~/authentication/middleware/cloudUserRequestMiddleware", async (importOriginal) => {
 	const actual =
-		await importOriginal<typeof import("~/authentication/middleware/cloudAccountMiddleware")>();
+		await importOriginal<
+			typeof import("~/authentication/middleware/cloudUserRequestMiddleware")
+		>();
 	const { createMiddleware } = await import("@tanstack/react-start");
 	const { setResponseHeader } = await import("@tanstack/react-start/server");
 	return {
 		...actual,
-		// Session and budget admission have separate public-boundary proofs. Keep
-		// native route dispatch and event finalization for this redirect regression.
 		cloudUserRequestMiddleware: createMiddleware().server(({ next: nextFn }) => {
 			setResponseHeader("Cache-Control", "no-store");
 			setResponseHeader("Referrer-Policy", "no-referrer");
@@ -37,7 +37,7 @@ vi.mock("~/user-data/fx/requireUserFileEntitlementsFx", async () => {
 	};
 });
 
-vi.mock("~/application-backend/layer/CloudLayer", async () => {
+vi.mock("~/application-backend/runtime/cloudRuntime", async () => {
 	const { ManagedRuntime, Layer } = await import("effect");
 	const { S3Client } = await import("@aws-sdk/client-s3");
 	const { createUserDataFileSignerFx } = await import(
@@ -66,7 +66,7 @@ vi.mock("~/application-backend/layer/CloudLayer", async () => {
 	};
 });
 
-import { cloudRuntime } from "~/application-backend/layer/CloudLayer";
+import { cloudRuntime } from "~/application-backend/runtime/cloudRuntime";
 
 afterAll(() => cloudRuntime.dispose());
 

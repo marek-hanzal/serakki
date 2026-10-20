@@ -9,10 +9,10 @@ import {
 	type RefObject,
 } from "react";
 
-import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
-import { ProjectAvatarKeys } from "~/project-authoring/schema/ProjectFormSchema";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
+import { ProjectAvatarKeys } from "~/project-authoring/constant/ProjectAvatarKeys";
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
-import { useProjectFormSession } from "~/project-authoring/ui/ProjectFormContext";
+import { useProjectFormSession } from "~/project-authoring/ui/useProjectFormSession";
 import { readTopOverlayFx } from "~/ui/fx/readTopOverlayFx";
 
 type ProjectAvatarSlot = (typeof ProjectAvatarKeys)[number];

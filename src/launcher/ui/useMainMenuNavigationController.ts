@@ -11,10 +11,7 @@ import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiag
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
-import {
-	MainMenuExitCommandAtom,
-	type MainMenuExitCommandState,
-} from "~/launcher/atom/MainMenuExitCommandAtom";
+import { MainMenuExitCommandAtom } from "~/launcher/atom/MainMenuExitCommandAtom";
 
 export namespace useMainMenuNavigationController {
 	export interface Props {
@@ -23,7 +20,7 @@ export namespace useMainMenuNavigationController {
 	}
 	export interface Output {
 		readonly canExit: boolean;
-		readonly exitState: MainMenuExitCommandState;
+		readonly exitState: MainMenuExitCommandAtom.State;
 		readonly blocked: boolean;
 		readonly error: string | undefined;
 		readonly canNavigateFn: () => boolean;

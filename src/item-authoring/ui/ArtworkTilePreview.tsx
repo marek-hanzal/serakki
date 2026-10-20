@@ -4,7 +4,7 @@ import { ImageOff } from "lucide-react";
 
 import type { ArtworkSchema } from "~/item-definition/schema/ArtworkSchema";
 import { ArtworkEffectSchema } from "~/item-definition/schema/ArtworkEffectSchema";
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { ArtworkPreview } from "~/tile-rendering/ui/ArtworkPreview";
 
 /** Compares the authored artwork canvas with its unchanged full tile bounds. */

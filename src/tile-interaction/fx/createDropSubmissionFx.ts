@@ -1,4 +1,7 @@
-import type { DragMovementHold } from "~/tile-interaction/fx/createDragMovementHoldFx";
+import type { DropSubmission } from "~/tile-interaction/type/DropSubmission";
+import { DropItemResultKind } from "~/item-interaction/constant/DropItemResultKind";
+import type { CursorGrabMotion } from "~/tile-interaction/type/CursorGrabMotion";
+import type { DropPresentation } from "~/tile-interaction/type/DropPresentation";
 import { Cause, Effect, Exit, Option } from "effect";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { GameSessionNotRunningError } from "~/game-session/error/GameSessionNotRunningError";
@@ -7,7 +10,6 @@ import { dropItemFx } from "~/item-interaction/fx/dropItemFx";
 import type { GameEngine } from "~/playable-game/type/GameEngine";
 import type { DropItemCommand } from "~/item-interaction/type/DropItemCommand";
 import type { DropItemResult } from "~/item-interaction/type/DropItemResult";
-import { DropItemResultKind } from "~/item-interaction/type/DropItemResult";
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { TileActorItem } from "~/tile-presentation/type/TileActorItem";
@@ -15,21 +17,7 @@ import { readActorCursorFn } from "~/tile-rendering/fn/readActorCursorFn";
 import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
 import { settleDraggedActorFx } from "~/tile-interaction/fx/settleDraggedActorFx";
 import { isSameTileActorLocationFn } from "~/tile-rendering/fn/isSameTileActorLocationFn";
-import type { CursorGrabMotion } from "~/tile-interaction/fx/createCursorGrabMotionFx";
-import type { DropPresentation } from "~/tile-interaction/fx/createDropPresentationFx";
 import type { MainInteractionSurface } from "~/tile-interaction/type/MainInteractionSurface";
-
-export interface DropSubmission {
-	readonly isPendingActorFx: (actorId: string) => Effect.Effect<boolean, never, never>;
-	readonly submitFx: (request: {
-		readonly actor: PixiTileActor;
-		readonly movementHold?: DragMovementHold;
-		readonly commandTarget: DropItemCommand["target"];
-		readonly onReturnSettledFn: () => void;
-		readonly sourceItem: TileActorItem;
-	}) => Effect.Effect<void, never, never>;
-	readonly closeFx: Effect.Effect<void, never, never>;
-}
 
 interface Props {
 	readonly cursorGrab: CursorGrabMotion;

@@ -1,4 +1,5 @@
-import { ProjectSectionIds, type ProjectSectionId } from "~/project-authoring/type/ProjectSections";
+import { ProjectSectionIds } from "~/project-authoring/constant/ProjectSectionIds";
+import { type ProjectSectionId } from "~/project-authoring/type/ProjectSectionId";
 
 /** Resolves an untrusted route segment to a Project section. */
 export const readProjectSectionIdFn = (value: unknown): ProjectSectionId =>

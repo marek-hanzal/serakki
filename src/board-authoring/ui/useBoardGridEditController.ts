@@ -1,5 +1,4 @@
 import { useAtomRef } from "@effect/atom-react";
-import * as AtomRef from "effect/reactivity/AtomRef";
 import {
 	useCallback,
 	useLayoutEffect,
@@ -11,10 +10,11 @@ import {
 	type RefObject,
 } from "react";
 import { match } from "ts-pattern";
-
 import { editBoardGridCellsFn } from "~/board-authoring/fn/editBoardGridCellsFn";
-import type { BoardGridCell, BoardGridPosition } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridCell } from "~/board-authoring/type/BoardGridCell";
+import type { BoardGridPosition } from "~/board-authoring/type/BoardGridPosition";
 import { useBoardGridDrag } from "~/board-authoring/ui/useBoardGridDrag";
+import * as AtomRef from "effect/reactivity/AtomRef";
 
 interface PickerRequest {
 	readonly position: BoardGridPosition;

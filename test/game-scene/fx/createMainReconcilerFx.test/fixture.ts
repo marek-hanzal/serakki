@@ -15,14 +15,9 @@ import { destroyTileActorFx } from "~/tile-rendering/fx/destroyTileActorFx";
 
 import { MainActorStore } from "~/tile-rendering/service/MainActorStore";
 
-import {
-	type ActorAnimation,
-	type AnimationChannel,
-	ActorAnimator,
-	type PresentationWrite,
-} from "~/tile-rendering/service/ActorAnimator";
-
-import type { MainDragController } from "~/tile-interaction/fx/createMainDragControllerFx";
+import { ActorAnimator } from "~/tile-rendering/service/ActorAnimator";
+import type { MainDragController } from "~/tile-interaction/type/MainDragController";
+import type { TextureStore } from "~/tile-rendering/type/TextureStore";
 
 import { MainSurface } from "~/game-scene/service/MainSurface";
 
@@ -38,7 +33,6 @@ import { PresentationRuntime } from "~/game-scene/service/PresentationRuntime";
 
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { PixiScenePalette } from "~/tile-rendering/type/PixiScenePalette";
-import type { TextureStore } from "~/tile-rendering/fx/createTextureStoreFx";
 import { createDragActor } from "~test/tile-interaction/fx/MainDragController.test/actors";
 
 const projectionState = vi.hoisted(
@@ -272,16 +266,16 @@ export const createActorStore = (actor: PixiTileActor) => {
 };
 
 export const createAnimator = () => {
-	const animations: ActorAnimation[] = [];
-	const activeChannels = new WeakMap<PixiTileActor, Map<AnimationChannel, symbol>>();
+	const animations: ActorAnimator.Animation[] = [];
+	const activeChannels = new WeakMap<PixiTileActor, Map<ActorAnimator.Channel, symbol>>();
 	const canceledActors: PixiTileActor[] = [];
 	const canceledChannels: Array<{
 		readonly actor: PixiTileActor;
-		readonly channel: AnimationChannel;
+		readonly channel: ActorAnimator.Channel;
 	}> = [];
 	const canceledOwners: string[] = [];
-	const writes: PresentationWrite[] = [];
-	const clearChannel = (actor: PixiTileActor, channel: AnimationChannel, token?: symbol) => {
+	const writes: ActorAnimator.Write[] = [];
+	const clearChannel = (actor: PixiTileActor, channel: ActorAnimator.Channel, token?: symbol) => {
 		const channels = activeChannels.get(actor);
 		if (channels === undefined) return;
 		if (token !== undefined && channels.get(channel) !== token) return;
@@ -299,7 +293,8 @@ export const createAnimator = () => {
 				Effect.sync(() => {
 					const token = Symbol();
 					const channels =
-						activeChannels.get(animation.actor) ?? new Map<AnimationChannel, symbol>();
+						activeChannels.get(animation.actor) ??
+						new Map<ActorAnimator.Channel, symbol>();
 					channels.set(animation.channel, token);
 					activeChannels.set(animation.actor, channels);
 					animations.push({

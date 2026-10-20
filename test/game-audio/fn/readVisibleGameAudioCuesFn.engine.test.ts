@@ -12,7 +12,7 @@ import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { GameEventSchema } from "~/game-event/schema/GameEventSchema";
 import { enqueueLineFx } from "~/production-job/fx/enqueueLineFx";
 import { advanceRuntimeElapsedFx } from "~/game-tick/fx/advanceRuntimeElapsedFx";
-import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readGameAudioCuesFn";
+import { readVisibleGameAudioCuesFn } from "~/game-audio/fn/readVisibleGameAudioCuesFn";
 
 it.each([
 	{

@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useItemNotFoundDiagnostic } from "~/item-authoring/ui/useItemNotFoundDiagnostic";
 import { EditorRootCard } from "~/authoring-shell/ui/EditorRootCard";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";

@@ -1,6 +1,7 @@
 import { Context, type Effect } from "effect";
 import type { ImageProcessingError } from "../error/ImageProcessingError";
-import type { ImageProcessingOutput, ImageProcessingRequest } from "../worker/ImageProcessingRpc";
+import type { ImageProcessingOutput } from "../schema/ImageProcessingOutput";
+import type { ImageProcessingRequest } from "../schema/ImageProcessingRequest";
 
 export namespace ImageProcessing {
 	export interface Request extends Omit<ImageProcessingRequest, "bytes"> {

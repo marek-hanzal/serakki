@@ -1,11 +1,7 @@
 import { Deferred, Effect } from "effect";
 import { match, P } from "ts-pattern";
 
-import type {
-	CloseItemDetailProps,
-	ItemDetailState,
-	ItemDetailTarget,
-} from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 
 interface ExitCompletion {
 	readonly generation: number;
@@ -13,11 +9,13 @@ interface ExitCompletion {
 }
 
 interface ItemDetailController {
-	readonly getSnapshotFn: () => ItemDetailState;
+	readonly getSnapshotFn: () => ItemDetailControl.State;
 	readonly subscribeFn: (listenerFn: () => void) => () => void;
 	readonly readOriginFn: (origin: HTMLElement | null) => HTMLElement | null;
-	readonly openTargetFx: (target: ItemDetailTarget) => Effect.Effect<boolean, never, never>;
-	readonly closeFx: (props?: CloseItemDetailProps) => Effect.Effect<void, never, never>;
+	readonly openTargetFx: (
+		target: ItemDetailControl.Target,
+	) => Effect.Effect<boolean, never, never>;
+	readonly closeFx: (props?: ItemDetailControl.CloseProps) => Effect.Effect<void, never, never>;
 	readonly completeEnterFx: (generation: number) => Effect.Effect<void, never, never>;
 	readonly completeExitFx: (generation: number) => Effect.Effect<void, never, never>;
 	readonly resetFx: Effect.Effect<void, never, never>;
@@ -25,9 +23,9 @@ interface ItemDetailController {
 
 const closedState = {
 	phase: "closed",
-} as const satisfies ItemDetailState;
+} as const satisfies ItemDetailControl.State;
 
-const sameTargetFn = (left: ItemDetailTarget, right: ItemDetailTarget) =>
+const sameTargetFn = (left: ItemDetailControl.Target, right: ItemDetailControl.Target) =>
 	left.kind === "runtime"
 		? right.kind === "runtime" && left.itemId === right.itemId && left.removal === right.removal
 		: right.kind === "definition" && left.itemUid === right.itemUid;
@@ -44,11 +42,11 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 	never
 > {
 	const listeners = new Set<() => void>();
-	let state: ItemDetailState = closedState;
+	let state: ItemDetailControl.State = closedState;
 	let nextGeneration = 0;
 	let exitCompletion: ExitCompletion | undefined;
 
-	const publishFn = (next: ItemDetailState) => {
+	const publishFn = (next: ItemDetailControl.State) => {
 		state = next;
 		for (const listenerFn of Array.from(listeners)) listenerFn();
 	};
@@ -68,7 +66,7 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 			}),
 	);
 
-	const enterFn = (target: ItemDetailTarget) => {
+	const enterFn = (target: ItemDetailControl.Target) => {
 		publishFn({
 			phase: "entering",
 			target,
@@ -78,7 +76,7 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 	};
 
 	const openTargetFx = Effect.fn("ItemDetailController.openTargetFx")(
-		(target: ItemDetailTarget) =>
+		(target: ItemDetailControl.Target) =>
 			Effect.gen(function* () {
 				const current = state;
 				return yield* match(current)
@@ -118,7 +116,7 @@ export const createItemDetailControllerFx = Effect.fnUntraced(function* (): Gene
 	);
 
 	const closeFx = Effect.fn("ItemDetailController.closeFx")(
-		({ restoreFocus = true, exitDelayMs = 0 }: CloseItemDetailProps = {}) =>
+		({ restoreFocus = true, exitDelayMs = 0 }: ItemDetailControl.CloseProps = {}) =>
 			Effect.gen(function* () {
 				const current = state;
 				return yield* match(current)

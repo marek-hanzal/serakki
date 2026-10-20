@@ -9,7 +9,7 @@ import type { MediaUrl } from "~/resource-delivery/type/MediaUrl";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
 
 const sources = vi.hoisted(() => new Map<string, MediaUrl>());
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: (uid: string | undefined) => (uid === undefined ? undefined : sources.get(uid)),
 }));
 Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);

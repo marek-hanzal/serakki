@@ -16,10 +16,7 @@ import { EditorResourceFiles } from "~/resource-authoring/service/EditorResource
 import { createTestEditorResourceReplacementFx } from "~test/support/fx/createTestEditorResourceReplacementFx";
 import { editEditorVisualFx } from "~/resource-authoring/fx/editEditorVisualFx";
 import { createProjectWriteAdmissionFx } from "~/project-authoring/fx/createProjectWriteAdmissionFx";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
 import {
 	editorTestConfig,
@@ -66,13 +63,13 @@ it("commits an Image title and native-aspect PNG together while preserving the c
 			type: "image/png",
 		},
 	);
-	const replaceResourceFx = vi.fn<ProjectRepositoryService["replaceResourceFx"]>(() =>
+	const replaceResourceFx = vi.fn<ProjectRepository.Service["replaceResourceFx"]>(() =>
 		Effect.succeed({
 			...project,
 			revision: 4,
 		}),
 	);
-	const repository: ProjectRepositoryService = {
+	const repository: ProjectRepository.Service = {
 		...UnusedEditorProjectRepository,
 		awaitIdleFx: Effect.void,
 		createProjectFx: () => Effect.die("Unexpected create."),

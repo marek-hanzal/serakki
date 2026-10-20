@@ -1,24 +1,6 @@
 import { join } from "node:path";
 import { DiagnosticLogFiles } from "~shared/DiagnosticLogMetadata";
-
-/** Canonical filesystem paths below the selected Serakki data root. */
-export interface SerakkiUserDataPaths {
-	readonly root: string;
-	readonly diagnostics: string;
-	readonly game: {
-		readonly root: string;
-		readonly games: string;
-		readonly incidents: string;
-		readonly preferences: string;
-		readonly saves: string;
-	};
-	readonly editor: {
-		readonly root: string;
-		readonly catalog: string;
-		readonly projects: string;
-		readonly runtime: string;
-	};
-}
+import type { SerakkiUserDataPaths } from "~/application-data/type/SerakkiUserDataPaths";
 
 /** Resolves every Serakki-owned namespace directly below the supplied data root. */
 export const createSerakkiUserDataPathsFn = (root: string): SerakkiUserDataPaths => {

@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { Container, Matrix, RenderTexture, Sprite } from "pixi.js";
 
-import { type AnimationControl, AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
+import { AnimationDriver } from "~/tile-rendering/service/AnimationDriver";
 import type { PixiApplicationOwner } from "~/tile-rendering/service/PixiApplicationOwner";
 import type { PixiTileActor } from "~/tile-rendering/type/PixiTileActor";
 import type { DragOriginGhosts } from "~/tile-interaction/type/DragOriginGhosts";
@@ -16,8 +16,8 @@ interface Ghost {
 	readonly container: Container;
 	readonly stopRefreshingFn: () => void;
 	readonly texture: RenderTexture;
-	entrance: AnimationControl | null;
-	exit: AnimationControl | null;
+	entrance: AnimationDriver.Control | null;
+	exit: AnimationDriver.Control | null;
 }
 
 const entranceDurationMs = 130;

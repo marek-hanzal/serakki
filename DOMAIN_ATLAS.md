@@ -130,7 +130,7 @@ The Atlas deliberately does not duplicate exhaustive `used by` lists. A mirrored
 | `project-authoring` | Canonical in-memory project repository, snapshot autosave and catalog workflows | [`src/project-authoring/service/ProjectRepository.ts`](src/project-authoring/service/ProjectRepository.ts) |
 | `snapshot-persistence` | JSON serialization and confirmed write to one explicit target | [`src/snapshot-persistence/fx/persistSnapshotFx.ts`](src/snapshot-persistence/fx/persistSnapshotFx.ts) |
 | `authoring-session` | Mounted project projection, replacement, draft lifetime/freshness, unsaved guard and shared Editor lifetime composition | [`src/authoring-session/ui/useEditorProject.ts`](src/authoring-session/ui/useEditorProject.ts) |
-| `editor-entry` | Shared native Editor route options, lazy views and memory host assembly | [`src/editor-entry/ui/StudioEntry.tsx`](src/editor-entry/ui/StudioEntry.tsx) |
+| `editor-entry` | Shared native Editor route options, lazy views and memory host assembly | [`src/editor-entry/route/createStudioProjectRoute.ts`](src/editor-entry/route/createStudioProjectRoute.ts) |
 | `authoring-shell` | Host-directed guarded Editor shell and navigation | [`src/authoring-shell/ui/EditorShell.tsx`](src/authoring-shell/ui/EditorShell.tsx) |
 | `authoring-form` | Shared form registry and reference controls | [`src/authoring-form/ui/EditorForm.tsx`](src/authoring-form/ui/EditorForm.tsx) |
 | `editor-control` | Reusable Editor fields, sections, selection and search | [`src/editor-control/ui/EditorFormSection.tsx`](src/editor-control/ui/EditorFormSection.tsx) |
@@ -181,8 +181,8 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `application-diagnostics` | Shared failure extraction, bounded formatting and transport | [`src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts`](src/application-diagnostics/fn/formatApplicationDiagnosticTextFn.ts) |
 | `application-runtime` | Renderer ManagedRuntime, Atom bridge and native lifecycle | [`src/application-runtime/service/RendererRuntime.ts`](src/application-runtime/service/RendererRuntime.ts) |
 | `application-settings` | Shared preferences snapshot, serialized field changes and Settings | [`src/application-settings/fx/createPreferencesFx.ts`](src/application-settings/fx/createPreferencesFx.ts) |
-| `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`createDocumentRouteSessionFx`](src/application-shell/fx/createDocumentRouteSessionFx.ts), [`src/createSerakkiRouterFx.tsx`](src/createSerakkiRouterFx.tsx) |
-| `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/ui/bootstrapRendererFx.tsx`](src/renderer-bootstrap/ui/bootstrapRendererFx.tsx) |
+| `application-shell` | Root route context, fatal surface and product transitions | [`RootContext`](src/application-shell/context/RootContext.ts), [`createDocumentRouteSessionFx`](src/application-shell/fx/createDocumentRouteSessionFx.ts), [`src/application-shell/fx/createSerakkiRouterFx.tsx`](src/application-shell/fx/createSerakkiRouterFx.tsx) |
+| `renderer-bootstrap` | Document-scoped cloud/native/demo admission and ordered native startup | [`src/renderer-bootstrap/fx/bootstrapRendererFx.ts`](src/renderer-bootstrap/fx/bootstrapRendererFx.ts) |
 | `launcher` | Session startup, Hero/About resources and shell surfaces | [`src/launcher/ui/LauncherScene.tsx`](src/launcher/ui/LauncherScene.tsx) |
 | `window-mode` | Saved window-mode preference and native synchronization | [`src/window-mode/fx/bootstrapWindowModeSyncFx.ts`](src/window-mode/fx/bootstrapWindowModeSyncFx.ts) |
 | `translation` | Locale catalogs, negotiation, translator and Markdown | [`src/translation/fx/bootstrapTranslationFx.ts`](src/translation/fx/bootstrapTranslationFx.ts) |
@@ -190,7 +190,7 @@ The filesystem Project Repository and HTTP/SSE composition are mapped in [`elect
 | `ui` | Cross-product presentation primitives only | [`src/ui/ui`](src/ui/ui) |
 | `application-backend` | Process-selected Layers, native Start admission and connected-client generations | [`applicationRequestMiddleware`](src/application-backend/middleware/applicationRequestMiddleware.ts), [`LocalLayer`](src/application-backend/layer/LocalLayer.ts), [`CloudLayer`](src/application-backend/layer/CloudLayer.ts) |
 | `backend-connection` | Shared desktop/browser HTTP connection and scoped EventSource | [`src/backend-connection/fx/createBackendConnectionFx.ts`](src/backend-connection/fx/createBackendConnectionFx.ts) |
-| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Editor media | [`serveResourceFx`](src/resource-delivery/fx/serveResourceFx.ts), [`GameMediaHandler`](src/resource-delivery/server/GameMediaHandler.ts), [`EditorMediaHandler`](src/resource-delivery/server/EditorMediaHandler.ts) |
+| `resource-delivery` | Native Request/Response streaming for admitted Game and versioned Editor media | [`serveResourceFx`](src/resource-delivery/fx/serveResourceFx.ts), [`handleGameMediaFn`](src/resource-delivery/handler/handleGameMediaFn.ts), [`handleEditorMediaFn`](src/resource-delivery/handler/handleEditorMediaFn.ts) |
 | `signed-access` | Account/consumer-owned expiring grant cache, shared renewal and transfer admission; no file or gameplay data cache | [`src/signed-access/README.md`](src/signed-access/README.md) |
 | `tss` | Documented TanStack Router/Start API gaps and missing public types | [`src/tss/README.md`](src/tss/README.md) |
 | `@routes` | Route registration, loaders, actions and leaf composition | [`src/@routes`](src/@routes) |

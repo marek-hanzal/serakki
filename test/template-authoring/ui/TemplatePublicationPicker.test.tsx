@@ -9,6 +9,9 @@ import { mountFormFn, projectFn, template } from "./TemplatePublication.test/fix
 
 vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
 	EditorItemThumbnail: () => null,
+}));
+
+vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
 	EditorItemSearchThumbnail: () => null,
 }));
 

@@ -1,4 +1,4 @@
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { create } from "motion/react-m";
 import { useBearArtworkController } from "~/site-home/ui/useBearArtworkController";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";

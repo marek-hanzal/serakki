@@ -4,7 +4,17 @@ import { X } from "lucide-react";
 import { useCloseItemDetail } from "~/item-detail-frame/ui/useCloseItemDetail";
 import { ItemDetailScene } from "~/item-detail/ui/ItemDetailScene";
 import { useItemDetailFocus } from "~/item-detail/ui/useItemDetailFocus";
-import { itemDetailTransition, useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
+import { useItemDetailMotion } from "~/item-detail/ui/useItemDetailMotion";
+
+const itemDetailTransition = {
+	duration: 0.22,
+	ease: [
+		0.22,
+		1,
+		0.36,
+		1,
+	] as const,
+};
 
 export const ItemDetailDialog = ({ state }: useItemDetailMotion.Props) => {
 	const closeItemDetailFn = useCloseItemDetail();

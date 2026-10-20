@@ -4,7 +4,7 @@ import { BackendConnection } from "~/backend-connection/service/BackendConnectio
 import { IdSchema } from "~/game-value/schema/IdSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import type { EditorResourceFilesService } from "~/resource-authoring/service/EditorResourceFiles";
+import { type EditorResourceFiles } from "~/resource-authoring/service/EditorResourceFiles";
 import { ResourceImportLimit } from "~/resource-authoring/constant/ResourceImportLimit";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 const resultSchema = z
@@ -87,5 +87,5 @@ export const createHttpEditorResourceFilesFx = Effect.gen(function* () {
 				requestMessage: "The replacement resource could not be uploaded.",
 				responseMessage: "The replacement resource response is invalid.",
 			}),
-	} satisfies EditorResourceFilesService;
+	} satisfies EditorResourceFiles.Service;
 });

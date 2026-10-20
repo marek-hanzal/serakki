@@ -29,8 +29,11 @@ const rpc = vi.hoisted(() => ({
 			}) => Promise<PackCatalogSchema.Type>
 		>(),
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/syncEntitlementsFn", () => ({
 	syncEntitlementsFn: async () => [],
+}));
+
+vi.mock("~/entitlement/serverfn/readEntitlementsFn", () => ({
 	readEntitlementsFn: rpc.entitlementsFn,
 }));
 

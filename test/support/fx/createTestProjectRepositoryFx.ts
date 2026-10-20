@@ -3,16 +3,12 @@ import { Effect } from "effect";
 import type { TestRendererApi } from "~test/support/type/TestRendererApi";
 import type { EditorProjectTransport } from "~/project-authoring/type/EditorProjectTransport";
 import { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectCandidateSchema";
-import type { ProjectRepositoryService } from "~/project-authoring/service/ProjectRepository";
-import {
-	ProjectRepositoryError,
-	type ProjectRepositoryOperation,
-} from "~/project-authoring/error/ProjectRepositoryError";
+import type { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
+import { type ProjectRepositoryOperation } from "~/project-authoring/type/ProjectRepositoryOperation";
 import { ProjectWriteAdmission } from "~/project-authoring/service/ProjectWriteAdmission";
-import {
-	ProjectCommitPayloadSchema,
-	ProjectPayloadSchema,
-} from "~/project-authoring/schema/ProjectPayloadSchema";
+import { ProjectCommitPayloadSchema } from "~/project-authoring/schema/ProjectCommitPayloadSchema";
+import { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { NoteSchema } from "~/project-note/schema/NoteSchema";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 
@@ -200,5 +196,5 @@ export const createTestProjectRepositoryFx = (
 						},
 					),
 				),
-		} satisfies ProjectRepositoryService;
+		} satisfies ProjectRepository.Service;
 	});

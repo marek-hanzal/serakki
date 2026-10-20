@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vitest";
-
-import {
-	APPLICATION_LOG_BODY_MAX_LENGTH,
-	ApplicationLogRecordSchema,
-} from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
+import { APPLICATION_LOG_BODY_MAX_LENGTH } from "~/application-diagnostics/constant/APPLICATION_LOG_BODY_MAX_LENGTH";
+import { ApplicationLogRecordSchema } from "~/application-diagnostics/schema/ApplicationLogRecordSchema";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
 import { formatDiagnosticValueTextFn } from "~/application-diagnostics/fn/formatDiagnosticValueTextFn";
-
 describe("formatDiagnosticValueTextFn", () => {
 	it("renders explicit unredacted intermediate values before the persistence boundary", () => {
 		const path = "/Users/developer/Project/serakki/editor/project.json";

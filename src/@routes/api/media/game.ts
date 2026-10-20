@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { GameMediaHandler } from "~/resource-delivery/server/GameMediaHandler";
+import { handleGameMediaFn } from "~/resource-delivery/handler/handleGameMediaFn";
 export const Route = createFileRoute("/api/media/game")({
 	server: {
 		handlers: {
@@ -11,8 +11,8 @@ export const Route = createFileRoute("/api/media/game")({
 						Allow: "GET, HEAD",
 					},
 				}),
-			GET: ({ request }) => GameMediaHandler(request),
-			HEAD: ({ request }) => GameMediaHandler(request),
+			GET: ({ request }) => handleGameMediaFn(request),
+			HEAD: ({ request }) => handleGameMediaFn(request),
 		},
 	},
 });

@@ -2,7 +2,7 @@ import { useCallback } from "react";
 import { match } from "ts-pattern";
 
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
-import type { ItemDetailState } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
 
 const visibleDialog = {
@@ -13,20 +13,10 @@ const exitingDialog = {
 	opacity: 0,
 };
 
-export const itemDetailTransition = {
-	duration: 0.22,
-	ease: [
-		0.22,
-		1,
-		0.36,
-		1,
-	] as const,
-};
-
 export namespace useItemDetailMotion {
 	export interface Props {
 		readonly state: Exclude<
-			ItemDetailState,
+			ItemDetailControl.State,
 			{
 				readonly phase: "closed";
 			}

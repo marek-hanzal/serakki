@@ -1,7 +1,7 @@
 import { SiteHeader } from "./SiteHeader";
 import { SiteFooter } from "./SiteFooter";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import "~/site-shell/style/home-footer.css";
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
 import type { ReactNode } from "react";

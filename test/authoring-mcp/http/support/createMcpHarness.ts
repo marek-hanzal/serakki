@@ -13,12 +13,9 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { Effect } from "effect";
 import { toFetchHandler, toNodeHandler } from "srvx/node";
 
-import {
-	createEditorMcpOwnershipFx,
-	type ServerOwnership,
-} from "~/authoring-mcp/http/createEditorMcpOwnershipFx";
-import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/filesystem/fx/createFilesystemEditorProjectRepositoryFx";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
+import { createEditorMcpOwnershipFx } from "~/authoring-mcp/fx/createEditorMcpOwnershipFx";
+import { createFilesystemEditorProjectRepositoryFx } from "~/project-authoring/fx/createFilesystemEditorProjectRepositoryFx";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
 
 const cleanups: Array<() => Promise<void> | void> = [];
 
@@ -71,7 +68,7 @@ export const reserveReleasedPort = () =>
 export const createMcpHost = async (
 	registerCleanup: (cleanup: () => Promise<void> | void) => void = registerMcpCleanup,
 ) => {
-	let ownership: ServerOwnership | undefined;
+	let ownership: createEditorMcpOwnershipFx.Output | undefined;
 	const fetchHandlerFn = toFetchHandler((request: IncomingMessage, response: ServerResponse) => {
 		if (ownership?.handleRequestFn(request, response)) return;
 		response.writeHead(404).end();
@@ -101,7 +98,7 @@ export const createMcpHost = async (
 	return {
 		port,
 		server,
-		attachFn: (candidate: ServerOwnership) => {
+		attachFn: (candidate: createEditorMcpOwnershipFx.Output) => {
 			ownership = candidate;
 		},
 	};
@@ -130,7 +127,7 @@ export const connectMcpClient = async (port: number) => {
 
 export interface McpHarness {
 	readonly server: Server;
-	readonly ownership: ServerOwnership;
+	readonly ownership: createEditorMcpOwnershipFx.Output;
 	readonly port: number;
 	readonly repository: OwnedEditorProjectRepository;
 }

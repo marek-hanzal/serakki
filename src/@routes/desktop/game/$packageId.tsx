@@ -6,9 +6,10 @@ import { createFileRoute, Outlet, redirect, useMatch } from "@tanstack/react-rou
 import { Effect } from "effect";
 
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
-import { PackageGameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
+import { PackageGameEngineProvider } from "~/game-presentation/ui/PackageGameEngineProvider";
 import { GameCriticalFailureBoundary } from "~/game-presentation/ui/GameCriticalFailureBoundary";
-import type { PackageGameEngine, InstalledGameEngineResource } from "~/installed-game/type/Game";
+import type { PackageGameEngine } from "~/installed-game/type/PackageGameEngine";
+import type { InstalledGameEngineResource } from "~/installed-game/type/InstalledGameEngineResource";
 
 /**
  * Publishes one exact Game resource to all descendants and rejects stale package

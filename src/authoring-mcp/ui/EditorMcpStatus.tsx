@@ -1,6 +1,6 @@
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 
-export type EditorMcpStatusTone = "danger" | "muted" | "success";
+type EditorMcpStatusTone = "danger" | "muted" | "success";
 
 export const EditorMcpStatus = ({
 	message,

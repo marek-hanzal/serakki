@@ -19,10 +19,7 @@ import { MyStudioHome } from "~/my/ui/MyStudioHome";
 import { createMemoryProjectRepositoryFx } from "~/project-authoring/fx/createMemoryProjectRepositoryFx";
 import { loadProjectCatalogFx } from "~/project-authoring/fx/loadProjectCatalogFx";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
-import {
-	ProjectRepository,
-	type ProjectRepositoryService,
-} from "~/project-authoring/service/ProjectRepository";
+import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
 
@@ -36,7 +33,7 @@ let rejectListing = false;
 let rejectAfterCreate = true;
 const reads = vi.fn();
 const creates = vi.fn();
-const repository: ProjectRepositoryService = {
+const repository: ProjectRepository.Service = {
 	...UnavailableEditorProjectRepository,
 	listProjectsFx: Effect.suspend(() => {
 		reads();

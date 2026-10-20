@@ -1,8 +1,6 @@
 import { match } from "ts-pattern";
-import {
-	readConfiguredOfferFn,
-	readConfiguredProductStageFn,
-} from "~/stripe/config/configuredOffers";
+import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
+import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 
 const serakkiStage = readConfiguredProductStageFn("serakki");

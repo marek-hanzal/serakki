@@ -12,8 +12,10 @@ vi.mock("~/authoring-session/ui/useEditorProject", () => ({
 	}),
 }));
 
-vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
+vi.mock("~/item-authoring/ui/useFormValidationFocus", () => ({
 	useFormValidationFocus: () => undefined,
+}));
+vi.mock("~/item-authoring/ui/useFormValidationIssues", () => ({
 	useFormValidationIssues: () => [],
 }));
 vi.mock("~/translation/ui/useTranslator", () => ({
@@ -24,7 +26,7 @@ vi.mock("~/translation/ui/useTranslator", () => ({
 vi.mock("~/translation/ui/Mx", () => ({
 	Mx: ({ label }: { label: string }) => createElement("span", null, label),
 }));
-vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
+vi.mock("~/authoring-form/ui/useEditorItemOptionLabel", () => ({
 	useEditorItemOptionLabel: () => (itemUid: string, fallback: string) => itemUid || fallback,
 }));
 vi.mock("~/production-authoring/ui/SelectorControl", () => ({

@@ -1,4 +1,4 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { ArrowRight } from "lucide-react";
 
@@ -6,7 +6,7 @@ import { EditorOverviewCard } from "~/authoring-shell/ui/EditorOverviewCard";
 
 import { ProjectNotesOverview } from "~/project-note/ui/ProjectNotesOverview";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 /** Presents project-wide content and artwork summaries. */
 export const ProjectOverview = ({ project }: { readonly project: ProjectPayloadSchema.Type }) => {

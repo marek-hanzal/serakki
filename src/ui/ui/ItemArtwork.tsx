@@ -14,17 +14,19 @@ const artworkSizeClassName = {
 	xl: "size-36",
 } as const;
 
-export interface ItemArtworkProps {
-	readonly className?: string;
-	readonly compositeUrl?: MediaUrl;
-	readonly dataUi?: string;
-	readonly imageClassName?: string;
-	readonly onImageErrorFn?: () => void;
-	readonly size?: keyof typeof artworkSizeClassName;
-	readonly sourceUrl: MediaUrl;
-	readonly loading?: ComponentProps<"img">["loading"];
-	/** Fraction of the artwork revealed in color from the bottom, with a feathered boundary. */
-	readonly colorFraction?: number;
+export namespace ItemArtwork {
+	export interface Props {
+		readonly className?: string;
+		readonly compositeUrl?: MediaUrl;
+		readonly dataUi?: string;
+		readonly imageClassName?: string;
+		readonly onImageErrorFn?: () => void;
+		readonly size?: keyof typeof artworkSizeClassName;
+		readonly sourceUrl: MediaUrl;
+		readonly loading?: ComponentProps<"img">["loading"];
+		/** Fraction of the artwork revealed in color from the bottom, with a feathered boundary. */
+		readonly colorFraction?: number;
+	}
 }
 
 /** Renders the canonical single or top-left-to-bottom-right composite item artwork. */
@@ -38,7 +40,7 @@ export const ItemArtwork = ({
 	sourceUrl,
 	loading,
 	colorFraction,
-}: ItemArtworkProps) => {
+}: ItemArtwork.Props) => {
 	const layered = compositeUrl !== undefined;
 	const depleted = 1 - Math.max(0, Math.min(1, colorFraction ?? 1));
 	const boundary = match(depleted)

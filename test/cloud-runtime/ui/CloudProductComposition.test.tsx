@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
+import { LoadingScreen } from "~/ui/ui/LoadingScreen";
 import { RegistryContext } from "@effect/atom-react";
 import { createMemoryHistory, RouterProvider } from "@tanstack/react-router";
 import { Effect, Scope } from "effect";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
-import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
+import { createSerakkiRouterFx } from "~/application-shell/fx/createSerakkiRouterFx";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { RendererAtomRegistry } from "~/application-runtime/atom/RendererAtomRegistry";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
@@ -23,7 +24,7 @@ const probes = vi.hoisted<{
 	hostFn: vi.fn(),
 	authFn: vi.fn(),
 }));
-vi.mock("~/entitlement/serverfn/EntitlementServerFns", () => ({
+vi.mock("~/entitlement/serverfn/requireStudioFn", () => ({
 	requireStudioFn: vi.fn(async () => null),
 }));
 
@@ -43,7 +44,11 @@ vi.mock("~/authentication/fx/createBrowserAuthFx", () => ({
 }));
 vi.mock("~/site-playground/config/websitePlayground", () => ({
 	websitePlayground: {},
+}));
+vi.mock("~/site-playground/fn/readWebsiteImageSourceFn", () => ({
 	readWebsiteImageSourceFn: () => "",
+}));
+vi.mock("~/site-playground/fn/readWebsiteResourceUrlFn", () => ({
 	readWebsiteResourceUrlFn: () => "",
 }));
 vi.mock("~/site-shell/ui/SiteShell", () => ({
@@ -95,6 +100,7 @@ it("defers persisted preferences until product entry and shares them across real
 	probes.hostLayer = hostLayer;
 	const router = Effect.runSync(
 		createSerakkiRouterFx({
+			pendingComponent: LoadingScreen,
 			rendererRuntime: RendererRuntime,
 			documentScope: scope,
 		}),

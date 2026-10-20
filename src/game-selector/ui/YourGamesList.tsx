@@ -22,7 +22,8 @@ import type { ProjectCandidateSchema } from "~/project-authoring/schema/ProjectC
 import type { GameDirectoryDescriptor } from "~/game-catalog/type/GameDirectoryDescriptor";
 import type { GameDirectoryCatalog } from "~/game-catalog/service/GameDirectoryCatalog";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { LinkButton, LinkButtonLink } from "~/ui/ui/LinkButton";
+import { LinkButton } from "~/ui/ui/LinkButton";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 
 const formatter = new Intl.DateTimeFormat(undefined, {
 	dateStyle: "medium",

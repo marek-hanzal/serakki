@@ -1,10 +1,13 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match, P } from "ts-pattern";
 import { ArrowRight } from "lucide-react";
-import type { GraphEdge, GraphNode, GraphOperation } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphNode } from "~/graph/type/GraphNode";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { GraphNodeReference } from "~/graph/ui/GraphNodeReference";
 import { GraphOriginLink } from "~/graph/ui/GraphOriginLink";
-import { DetailFact, DetailFacts } from "~/item-authoring/ui/DetailDefinition";
+import { DetailFact } from "~/item-authoring/ui/DetailFact";
+import { DetailFacts } from "~/item-authoring/ui/DetailFacts";
 import { RulesDetail } from "~/item-authoring/ui/RulesDetail";
 import { QueryDetail } from "~/item-authoring/ui/QueryDetail";
 import { useTranslator } from "~/translation/ui/useTranslator";

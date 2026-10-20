@@ -1,6 +1,4 @@
-import type { DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
-import type { GameDiagnosticSourceIssue } from "~/game-incident/type/GameDiagnosticSession";
-
+import { type DiagnosticValueSchema } from "~/application-diagnostics/schema/DiagnosticValueSchema";
 export interface GameDiagnosticLogRecord {
 	readonly file: number;
 	readonly line: number;
@@ -9,13 +7,3 @@ export interface GameDiagnosticLogRecord {
 	readonly sessionId: string | null;
 	readonly data: Readonly<Record<string, DiagnosticValueSchema.Type>>;
 }
-
-export type GameDiagnosticLogLineResult =
-	| {
-			readonly ok: true;
-			readonly record: GameDiagnosticLogRecord;
-	  }
-	| {
-			readonly ok: false;
-			readonly issue: GameDiagnosticSourceIssue;
-	  };

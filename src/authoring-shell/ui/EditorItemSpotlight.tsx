@@ -1,6 +1,6 @@
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { Tx } from "~/translation/ui/Tx";
-import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
+import { EditorItemSearchThumbnail } from "~/authoring-form/ui/EditorItemSearchThumbnail";
 import type { useEditorItemSpotlightController } from "~/authoring-shell/ui/useEditorItemSpotlightController";
 import { ItemSpotlight } from "~/ui/ui/ItemSpotlight";
 

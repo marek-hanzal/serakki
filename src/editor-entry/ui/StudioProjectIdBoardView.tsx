@@ -12,7 +12,7 @@ import type { GameEngineResource } from "~/playable-game/type/GameEngineResource
 import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 import { EditorBoardToolbar } from "~/editor-board/ui/EditorBoardToolbar";
-import { PlayableGameShell } from "~/game-shell/ui/GameShell";
+import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 
 type EditorGameResource = GameEngineResource<EditorBoardGame>;

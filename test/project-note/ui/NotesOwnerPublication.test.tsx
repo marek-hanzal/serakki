@@ -11,7 +11,7 @@ vi.mock("~/project-note/atom/NoteCommandAtoms", async () => {
 		NoteCommandAtoms: EditorNotesTestCommandAtoms,
 	};
 });
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => undefined,
 }));
 vi.mock("motion/react", async () => import("~test/ui/support/motionReactMock"));

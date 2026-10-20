@@ -4,10 +4,8 @@ import { routeTree } from "~/_route";
 import { Route as DesktopRoute } from "~/@routes/desktop";
 import { Route as StudioRoute } from "~/@routes/desktop/studio";
 import type { RootContext } from "~/application-shell/context/RootContext";
-import {
-	EditorHostNavigationProvider,
-	type EditorHostNavigation,
-} from "~/authoring-shell/ui/EditorHostNavigation";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import type { EditorHostNavigation } from "~/authoring-shell/type/EditorHostNavigation";
 import { Canvas } from "~/ui/ui/Canvas";
 import { createDocumentRouteSessionFx } from "~/application-shell/fx/createDocumentRouteSessionFx";
 

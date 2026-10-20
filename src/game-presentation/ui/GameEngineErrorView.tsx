@@ -1,7 +1,8 @@
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { DangerButtonLink, PrimaryButtonLink } from "~/ui/ui/Button";
+import { DangerButtonLink } from "~/ui/ui/DangerButtonLink";
+import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 
 interface GameEngineErrorViewProps {
 	readonly error: unknown;

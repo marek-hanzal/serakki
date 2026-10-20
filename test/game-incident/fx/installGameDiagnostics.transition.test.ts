@@ -3,17 +3,15 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { Clock, Effect } from "effect";
 import { afterEach, expect, it, vi } from "vitest";
-
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
-import { GameDiagnosticRuntimeCommittedDataSchema } from "~/game-incident/schema/GameDiagnosticLogRecordSchema";
+import { GameDiagnosticRuntimeCommittedDataSchema } from "~/game-incident/schema/GameDiagnosticRuntimeCommittedDataSchema";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startFx } from "~/game-start/fx/startFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
-
 afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();

@@ -1,7 +1,8 @@
 import type { ProjectResourceSchema } from "~/project-authoring/schema/ProjectResourceSchema";
 import { type ChangeEventHandler, type RefObject, useMemo } from "react";
 
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import { readGameResourceUsagesFn } from "~/game-config-resource/fn/readGameResourceUsagesFn";
 import { useEditorResourceImport } from "~/resource-authoring/ui/useEditorResourceImport";
 import type { ImageCatalogFilterSchema } from "~/image-authoring/schema/ImageCatalogFilterSchema";

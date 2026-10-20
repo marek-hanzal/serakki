@@ -5,8 +5,8 @@ import { Effect, type Semaphore } from "effect";
 import { ProjectRepositoryError } from "~/project-authoring/error/ProjectRepositoryError";
 import { encodeGameProjectFileStemFn } from "~/game-config-source/fn/encodeGameProjectFileStemFn";
 import { createEditorJsonExportDirectoryFx } from "./createEditorJsonExportDirectoryFx";
-import type { OwnedEditorProjectRepository } from "~/project-authoring/service/EditorProjectServiceOwnership";
-import { withProjectLockFx } from "~/project-authoring/filesystem/fx/withProjectLockFx";
+import type { OwnedEditorProjectRepository } from "~/project-authoring/type/OwnedEditorProjectRepository";
+import { withProjectLockFx } from "~/project-authoring/fx/withProjectLockFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 import type { NativeClientAdmission } from "~electron/main/security/NativeClientAdmission";
 

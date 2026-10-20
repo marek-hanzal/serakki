@@ -17,7 +17,7 @@ vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", () => ({
 	}),
 }));
 
-vi.mock("~/ui/ui/Button", () => ({
+vi.mock("~/ui/ui/ButtonLink", () => ({
 	ButtonLink: ({
 		children,
 		params,

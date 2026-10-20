@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { loadGameDirectoryFx } from "~/game-catalog/fx/loadGameDirectoryFx";
 import { readLastPackageIdFx } from "~/installed-game/fx/readLastPackageIdFx";
 import { preloadLauncherHeroFx } from "~/launcher/fx/preloadLauncherHeroFx";
-import type { LoadedGameDirectoryResource } from "~/game-catalog/fx/readGameDirectoryCandidatesFx";
+import type { LoadedGameDirectoryResource } from "~/game-catalog/type/LoadedGameDirectoryResource";
 
 interface PrepareLauncherHeroProps {
 	readonly fallbackUrl: string;

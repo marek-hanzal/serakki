@@ -1,4 +1,4 @@
-import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/readBoardItemLineFx";
+import type { createLineAdmissionSnapshotFx } from "~/production-line/fx/createLineAdmissionSnapshotFx";
 import type { readJobQueueIndexFn } from "~/production-job/fn/readJobQueueIndexFn";
 import { Effect, Option, Result } from "effect";
 

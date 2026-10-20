@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-
 import { DiagnosticRecordSchema } from "~/application-diagnostics/schema/DiagnosticRecordSchema";
-import {
-	toDiagnosticValueFn,
-	toDiagnosticValueResultFn,
-} from "~/application-diagnostics/fn/toDiagnosticValueFn";
-
+import { toDiagnosticValueFn } from "~/application-diagnostics/fn/toDiagnosticValueFn";
+import { toDiagnosticValueResultFn } from "~/application-diagnostics/fn/toDiagnosticValueResultFn";
 describe("toDiagnosticValueFn", () => {
 	it("honors a smaller record-owned serialization budget", () => {
 		const result = toDiagnosticValueResultFn(

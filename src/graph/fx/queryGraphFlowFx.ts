@@ -3,9 +3,12 @@ import { match } from "ts-pattern";
 import { readGraphFlowEvidenceFn } from "~/graph/fn/readGraphFlowEvidenceFn";
 import { GraphQueryError } from "~/graph/error/GraphQueryError";
 import type { GraphFlowQuerySchema } from "~/graph/schema/GraphFlowQuerySchema";
-import type { GraphFlow, GraphFlowResult } from "~/graph/type/GraphFlow";
-import type { GraphEdge, GraphOperation } from "~/graph/type/GraphFacts";
-import type { GraphIndexedOperation, GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
+import type { GraphFlow } from "~/graph/type/GraphFlow";
+import type { GraphFlowResult } from "~/graph/type/GraphFlowResult";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
+import type { GraphIndexedOperation } from "~/graph/type/GraphIndexedOperation";
+import type { GraphOperationIndex } from "~/graph/type/GraphOperationIndex";
 import type { TerminationCauseSchema } from "~/item-terminal/schema/TerminationCauseSchema";
 
 interface FlowPath {

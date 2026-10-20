@@ -2,21 +2,11 @@ import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPay
 import { Effect } from "effect";
 import projectGraphWorkerUrl from "~/graph/worker/projectGraph.worker.ts?worker&url";
 import { GraphWorkerError } from "~/graph/error/GraphWorkerError";
-import type { GraphResult } from "~/graph/type/GraphResult";
 import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
-import type { GraphWorkerRequest, GraphWorkerResponse } from "./GraphWorkerProtocol";
-
-export interface EditorGraphSnapshot {
-	readonly queryFx: (
-		query: GraphQuerySchema.Type,
-	) => Effect.Effect<GraphResult, GraphWorkerError>;
-}
-
-export interface EditorGraphWorker {
-	readonly publishFx: (
-		project: ProjectPayloadSchema.Type,
-	) => Effect.Effect<EditorGraphSnapshot, GraphWorkerError>;
-}
+import type { GraphWorkerRequest } from "~/graph/worker/GraphWorkerRequest";
+import type { GraphWorkerResponse } from "~/graph/worker/GraphWorkerResponse";
+import type { EditorGraphSnapshot } from "~/graph/type/EditorGraphSnapshot";
+import type { EditorGraphWorker } from "~/graph/type/EditorGraphWorker";
 
 /** Scoped worker owner; cancelling compilation retires its generation, cancelling a query does not. */
 export const createEditorGraphWorkerFx = Effect.fn("createEditorGraphWorkerFx")(function* (

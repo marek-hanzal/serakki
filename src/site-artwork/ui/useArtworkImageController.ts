@@ -3,7 +3,8 @@ import { Effect } from "effect";
 import { useCallback, useEffectEvent, useRef, useState, type Ref, type RefCallback } from "react";
 import { flushSync } from "react-dom";
 
-import { decodeArtworkFx, watchArtworkDecodeFx } from "~/site-artwork/fx/decodeArtworkFx";
+import { decodeArtworkFx } from "~/site-artwork/fx/decodeArtworkFx";
+import { watchArtworkDecodeFx } from "~/site-artwork/fx/watchArtworkDecodeFx";
 
 export namespace useArtworkImageController {
 	export interface Props {

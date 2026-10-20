@@ -14,11 +14,11 @@ import { testGameDirectoryConfig } from "~test/game-directory-support/fx/testGam
 import type { GameSession } from "~/game-session/type/GameSession";
 import { GameAudioContext } from "~/game-audio/context/GameAudioContext";
 import type { GameMenuControl } from "~/game-menu/type/GameMenuControl";
-import { useGameMenuControl } from "~/game-menu/ui/GameMenuProvider";
+import { useGameMenuControl } from "~/game-menu/ui/useGameMenuControl";
+import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
 import { GameEngineContext } from "~/game-presentation/context/GameEngineContext";
 import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useItemDetailControl } from "~/item-detail-frame/ui/useItemDetailControl";
-import { PlayableGameShell } from "~/game-shell/ui/GameShell";
 
 vi.mock("~/item-detail-read/fn/resolveItemDetailTargetFn", () => ({
 	resolveItemDetailTargetFn: ({ itemId }: { readonly itemId: string }) => ({
@@ -27,7 +27,7 @@ vi.mock("~/item-detail-read/fn/resolveItemDetailTargetFn", () => ({
 	}),
 }));
 
-vi.mock("~/game-scene/ui/PixiGameRuntime", () => ({
+vi.mock("~/game-scene/ui/PixiGameProvider", () => ({
 	PixiGameProvider: ({ children }: { readonly children?: ReactNode }) => children,
 }));
 

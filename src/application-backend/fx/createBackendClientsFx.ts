@@ -1,7 +1,7 @@
 import { Effect, Queue, Semaphore } from "effect";
-import type { BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
-import type { BackendClient, BackendClients } from "~/application-backend/service/BackendClients";
-
+import { type BackendEventSchema } from "~/application-backend/schema/BackendEventSchema";
+import { type BackendClient } from "~/application-backend/type/BackendClient";
+import { type BackendClients } from "~/application-backend/service/BackendClients";
 /** One app identity owns data operations; SSE generations only reconnect its notification transport. */
 export const createBackendClientsFx = Effect.fn("createBackendClientsFx")(function* () {
 	const operations = yield* Semaphore.make(1);

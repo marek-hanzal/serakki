@@ -1,7 +1,7 @@
 import { readGraphSpaceDestinationIdFn } from "~/graph/fn/readGraphSpaceDestinationIdFn";
 import { match } from "ts-pattern";
-import type { GraphOperation } from "~/graph/type/GraphFacts";
-import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryResult";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
+import type { GraphDiscoveryOperation } from "~/graph/type/GraphDiscoveryOperation";
 
 /** Bounded operation semantics shared by discovery and snapshot filter indexes. */
 export const readGraphOperationSummaryFn = (

@@ -2,16 +2,13 @@ import type { ProductionDraft } from "~/production-authoring/type/ProductionDraf
 import { editEditorCollectionFn } from "~/editor-control/fn/editEditorCollectionFn";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { CircleCheck, Dice5 } from "lucide-react";
-
-import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemSearchOptions";
+import { useEditorItemOptionLabel } from "~/authoring-form/ui/useEditorItemOptionLabel";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { readRequiredEditorCollectionErrorFn } from "~/editor-control/fn/readRequiredEditorCollectionErrorFn";
 import { EditorCollectionSelector } from "~/editor-control/ui/EditorCollectionSelector";
 import { EditorFormSectionDivider } from "~/editor-control/ui/EditorFormSectionDivider";
-import {
-	useFormValidationFocus,
-	useFormValidationIssues,
-} from "~/item-authoring/ui/useFormValidationIssues";
+import { useFormValidationFocus } from "~/item-authoring/ui/useFormValidationFocus";
+import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { readOutcomeCollectionSummaryFn } from "~/production-authoring/fn/readOutcomeCollectionSummaryFn";
 import { DraftDefaults } from "~/production-authoring/ui/DraftDefaults";
 import { OutcomeOption } from "~/production-authoring/ui/OutcomeOption";

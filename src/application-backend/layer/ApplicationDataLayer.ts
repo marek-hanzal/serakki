@@ -9,16 +9,6 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { LauncherPreferences } from "~/installed-game/service/LauncherPreferences";
 import { DiagnosticDelivery } from "~/application-diagnostics/service/DiagnosticDelivery";
 
-export type ApplicationServices =
-	| GameBackend
-	| GameSaveStorage
-	| ProjectDataBackend
-	| AppearancePreferences
-	| CheatAvailabilityPreferences
-	| SoundPreferences
-	| LauncherPreferences
-	| DiagnosticDelivery;
-
 export const ApplicationDataLayer = (backend: ApplicationBackend) =>
 	Layer.succeedContext(
 		Context.make(GameBackend, backend.games).pipe(

@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { parseVersionFn } from "~/game-version/fn/parseVersionFn";
-// @vitest-environment jsdom
 
 import { act, createElement, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -23,6 +23,8 @@ vi.mock("~/ui/ui/LinkButton", () => ({
 	}: Record<string, unknown> & {
 		children?: ReactNode;
 	}) => createElement("button", props, children),
+}));
+vi.mock("~/ui/ui/LinkButtonLink", () => ({
 	LinkButtonLink: ({
 		children,
 		params,

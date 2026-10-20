@@ -1,4 +1,4 @@
-import { useResourceUrl } from "~/authoring-session/ui/ResourceUrlSession";
+import { useResourceUrl } from "~/authoring-session/ui/useResourceUrl";
 import { useEditorArtworkByUid } from "~/artwork-authoring/ui/useEditorArtworkByUid";
 import { EditorVisualOverview } from "~/resource-authoring/ui/EditorVisualOverview";
 

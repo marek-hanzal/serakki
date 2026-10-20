@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigation";
-import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntry";
+import { EditorHostNavigationProvider } from "~/authoring-shell/ui/EditorHostNavigationProvider";
+import { StudioEntryProvider } from "~/editor-entry/ui/StudioEntryProvider";
 const navigation = {
 	leaveFn: async () => window.location.reload(),
 };

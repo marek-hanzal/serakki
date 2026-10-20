@@ -1,5 +1,5 @@
 import { ArtworkImage } from "~/site-artwork/ui/ArtworkImage";
-import { readWebsiteImageSourceFn } from "~/site-playground/config/websitePlayground";
+import { readWebsiteImageSourceFn } from "~/site-playground/fn/readWebsiteImageSourceFn";
 import { useScrollArtworkController } from "~/scroll-artwork/ui/useScrollArtworkController";
 
 const initialSource = readWebsiteImageSourceFn("world-unicorn");

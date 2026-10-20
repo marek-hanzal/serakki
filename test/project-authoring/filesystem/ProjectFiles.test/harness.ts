@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect } from "effect";
 
-import { readProjectFilesFx } from "~/project-authoring/filesystem/fx/readProjectFilesFx";
+import { readProjectFilesFx } from "~/project-authoring/fx/readProjectFilesFx";
 import { persistProjectFixtureFx } from "../support/persistProjectFixtureFx";
 
 export const createProjectFilesHarness = async () => {

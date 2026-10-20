@@ -5,28 +5,28 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Exit, Scope } from "effect";
 import { TestClock } from "effect/testing";
-import * as NodeServices from "@effect/platform-node/NodeServices";
 import { expect, it } from "@effect/vitest";
 import { vi } from "vitest";
 import { createHttpApplicationDiagnosticsFx } from "~/application-diagnostics/fx/createHttpApplicationDiagnosticsFx";
 import { formatApplicationDiagnosticTextFn } from "~/application-diagnostics/fn/formatApplicationDiagnosticTextFn";
-import {
-	DiagnosticBatchSchema,
-	diagnosticBatchRecordLimit,
-} from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { DiagnosticBatchSchema } from "~/application-diagnostics/schema/DiagnosticBatchSchema";
+import { diagnosticBatchRecordLimit } from "~/application-diagnostics/constant/diagnosticBatchRecordLimit";
 import { ApplicationDiagnostics } from "~/application-diagnostics/service/ApplicationDiagnostics";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
 import { installGameDiagnosticsFx } from "~/game-incident/fx/installGameDiagnosticsFx";
 import { readGameDiagnosticLogSessionFx } from "~/game-incident/fx/readGameDiagnosticLogSessionFx";
 import { createGameSessionFx } from "~/game-session/fx/createGameSessionFx";
 import { startTestConfig } from "~test/game-start/support/startTestConfig";
+import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+
 vi.mock("electron", () => ({
 	app: {
 		isPackaged: false,
 	},
 	shell: {},
 }));
-import { createDiagnosticLogFx } from "~electron/main/diagnostics/createDiagnosticLogFx";
+
 it.effect(
 	"sends the root fatal application record before the timer while disposal still drops ordinary queued logs",
 	() =>

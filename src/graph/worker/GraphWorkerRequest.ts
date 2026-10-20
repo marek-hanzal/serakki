@@ -1,0 +1,19 @@
+import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
+import type { GraphQuerySchema } from "~/graph/schema/GraphQuerySchema";
+
+export type GraphWorkerRequest =
+	| {
+			readonly kind: "publish";
+			readonly requestId: number;
+			readonly project: ProjectPayloadSchema.Type;
+	  }
+	| {
+			readonly kind: "query";
+			readonly requestId: number;
+			readonly publicationId: number;
+			readonly query: GraphQuerySchema.Type;
+	  }
+	| {
+			readonly kind: "cancel";
+			readonly requestId: number;
+	  };

@@ -1,10 +1,10 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { match, P } from "ts-pattern";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";
-import type { GraphNode } from "~/graph/type/GraphFacts";
+import type { GraphNode } from "~/graph/type/GraphNode";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 
 /** Navigates canonical entities; missing references and spaces remain visible graph nodes. */
 export const GraphNodeReference = ({

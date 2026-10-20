@@ -3,7 +3,7 @@ const activeCodeAndTestsPattern = "^(?:src|electron|shared|test)(?:/|$)";
 const repositoryToolingPattern =
 	"^src/(?:serakki-utils|translation-tooling|database-migration|web-deployment|release-download|site-build|authentication-mail-build|application-build/(?:plugin|config|script))(?:/|$)|^src/hosted-publication/fx/(?:prepareHostedPublicationFx|writeHostedPackFx)[.]ts$";
 const applicationEntrypointPattern =
-	"^src/(?:client|router|server|start|createSerakkiRouterFx|_route)[.]tsx?$";
+	"^src/(?:client|router|server|start|_route)[.]tsx?$|^src/application-shell/fx/createSerakkiRouterFx[.]tsx$";
 const fnOperationPattern = "^src/[^\\n]*(?:/fn/|Fn[.]tsx?$)";
 const fxOperationPattern = "^src/[^\\n]*(?:/fx/|Fx[.]tsx?$)";
 const uiModulePattern = "^src/[^\\n]*/ui(?:/|$)";
@@ -349,7 +349,7 @@ module.exports = {
 				path: activeCodePattern,
 				pathNot: [
 					rendererBootstrapPattern,
-					"^src/createSerakkiRouterFx[.]tsx$",
+					"^src/application-shell/fx/createSerakkiRouterFx[.]tsx$",
 				],
 			},
 			to: {
@@ -375,6 +375,43 @@ module.exports = {
 			severity: "error",
 			from: {
 				path: fnOperationPattern,
+				// CODE_GRAMMAR separates these reviewed native declarations/callbacks from total Fn operations.
+				pathNot: [
+					"^src/application-backend/handler/handleBackendEventsFn[.]ts$",
+					"^src/authentication/serverfn/authLoginFn[.]ts$",
+					"^src/authentication/serverfn/authSessionFn[.]ts$",
+					"^src/authentication/serverfn/authVerifyOtpFn[.]ts$",
+					"^src/authoring-mcp/handler/handleMcpRequestFn[.]ts$",
+					"^src/authoring-mcp/serverfn/editorMcpContextClearFn[.]ts$",
+					"^src/authoring-mcp/serverfn/editorMcpContextSetFn[.]ts$",
+					"^src/authoring-mcp/serverfn/editorMcpResultFn[.]ts$",
+					"^src/entitlement/serverfn/requireStudioFn[.]ts$",
+					"^src/project-authoring/serverfn/projectBuildFn[.]ts$",
+					"^src/project-authoring/serverfn/projectBuildVersionFn[.]ts$",
+					"^src/project-authoring/serverfn/projectConfigFn[.]ts$",
+					"^src/project-authoring/serverfn/projectCreateFn[.]ts$",
+					"^src/project-authoring/serverfn/projectDeleteFn[.]ts$",
+					"^src/project-authoring/serverfn/projectDismissFn[.]ts$",
+					"^src/project-authoring/serverfn/projectItemsDeleteFn[.]ts$",
+					"^src/project-authoring/serverfn/projectItemsUpsertFn[.]ts$",
+					"^src/project-authoring/serverfn/projectListFn[.]ts$",
+					"^src/project-authoring/serverfn/projectNotesCreateFn[.]ts$",
+					"^src/project-authoring/serverfn/projectNotesDeleteFn[.]ts$",
+					"^src/project-authoring/serverfn/projectNotesListFn[.]ts$",
+					"^src/project-authoring/serverfn/projectNotesUpdateFn[.]ts$",
+					"^src/project-authoring/serverfn/projectPersistenceStatusFn[.]ts$",
+					"^src/project-authoring/serverfn/projectReadFn[.]ts$",
+					"^src/project-authoring/serverfn/projectRefreshFn[.]ts$",
+					"^src/project-authoring/serverfn/projectResourcesDeleteFn[.]ts$",
+					"^src/project-authoring/serverfn/projectResourcesMetadataFn[.]ts$",
+					"^src/project-authoring/serverfn/projectResourcesReplaceFn[.]ts$",
+					"^src/registration/serverfn/registrationCompleteFn[.]ts$",
+					"^src/registration/serverfn/registrationRequestFn[.]ts$",
+					"^src/resource-authoring/handler/handleResourceImportFn[.]ts$",
+					"^src/resource-authoring/handler/handleResourceReplaceFn[.]ts$",
+					"^src/resource-delivery/handler/handleEditorMediaFn[.]ts$",
+					"^src/resource-delivery/handler/handleGameMediaFn[.]ts$",
+				],
 			},
 			to: {
 				path: fxOperationPattern,

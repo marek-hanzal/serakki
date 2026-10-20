@@ -1,21 +1,19 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { EditorPageHelp } from "~/authoring-shell/ui/EditorPageHelp";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-import {
-	EditorSectionBar,
-	EditorSectionShortcutNavigation,
-} from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionBar } from "~/authoring-shell/ui/EditorSectionBar";
+import { EditorSectionShortcutNavigation } from "~/authoring-shell/ui/EditorSectionShortcutNavigation";
 import { Mx } from "~/translation/ui/Mx";
 import { ArrowDownAZ, NotebookPen, PackageOpen, Plus, SearchX } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { EditorVirtualCollection } from "~/editor-control/ui/EditorVirtualCollection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
-
 import { useProjectNotes } from "~/project-note/ui/useProjectNotes";
 import { selectItemCollectionFn } from "~/item-authoring/fn/selectItemCollectionFn";
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import { EditorHistoryBackButton } from "~/authoring-shell/ui/EditorHistoryBackButton";
-import { useEditorShellExit } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellExit } from "~/authoring-shell/ui/useEditorShellExit";
 import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
 import { CreateItemLink } from "~/item-authoring/ui/CreateItemLink";
 import { EditorItemThumbnail } from "~/authoring-form/ui/EditorItemThumbnail";

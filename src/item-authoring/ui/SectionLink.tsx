@@ -1,12 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { ShortcutLabel } from "~/ui/ui/ShortcutLabel";
 import { formatForDisplay } from "@tanstack/react-hotkeys";
-
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { sectionLinkClassName } from "~/ui/constant/SectionLinkClassName";
-import { LinkButtonLink } from "~/ui/ui/LinkButton";
+import { sectionLinkClassName } from "~/ui/constant/sectionLinkClassName";
+import { LinkButtonLink } from "~/ui/ui/LinkButtonLink";
 import { Tooltip } from "~/ui/ui/Tooltip";
-import type { SectionDescriptor } from "~/item-authoring/type/Section";
+import type { SectionDescriptor } from "~/item-authoring/type/SectionDescriptor";
 
 const activeProps = {
 	"data-ui-selected": true,

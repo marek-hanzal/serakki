@@ -1,3 +1,5 @@
+import { stat } from "node:fs/promises";
+import { resolve } from "node:path";
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import { Effect } from "effect";
 import { z } from "zod";
@@ -30,6 +32,11 @@ Effect.gen(function* () {
 			const { createBuilder } = await import("vite");
 			const builder = await createBuilder(config, null);
 			await builder.buildApp();
+			const client = builder.environments.client;
+			if (client === undefined) throw new Error("Missing Vite client build environment.");
+			const shell = resolve(client.config.root, client.config.build.outDir, "_shell.html");
+			if (!(await stat(shell)).isFile())
+				throw new Error(`Expected a regular SPA shell file: ${shell}`);
 			return;
 		}
 		const { build, createServer } = await import("electron-vite");

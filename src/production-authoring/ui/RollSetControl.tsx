@@ -1,6 +1,6 @@
 import type { ProductionDraft } from "~/production-authoring/type/ProductionDraft";
 import { readEditorFormValidationErrorFn } from "~/editor-control/fn/readEditorFormValidationErrorFn";
-import { EditorNumberControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorNumberControl } from "~/editor-control/ui/EditorNumberControl";
 import { useFormValidationIssues } from "~/item-authoring/ui/useFormValidationIssues";
 import { RollList } from "~/production-authoring/ui/RollList";
 import { RulesControl } from "~/production-authoring/ui/RulesControl";

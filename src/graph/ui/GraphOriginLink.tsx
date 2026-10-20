@@ -1,10 +1,11 @@
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { ArrowUpRight } from "lucide-react";
 import { match } from "ts-pattern";
-import type { GraphEdge, GraphOperation } from "~/graph/type/GraphFacts";
+import type { GraphEdge } from "~/graph/type/GraphEdge";
+import type { GraphOperation } from "~/graph/type/GraphOperation";
 import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
 import { useTranslator } from "~/translation/ui/useTranslator";
-import { ButtonLink } from "~/ui/ui/Button";
+import { ButtonLink } from "~/ui/ui/ButtonLink";
 import { readLineSectionFn } from "~/item-authoring/fn/readLineSectionFn";
 
 /** Authored occurrence coordinates become an Editor destination, never a printed config path. */

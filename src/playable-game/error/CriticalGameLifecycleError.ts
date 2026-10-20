@@ -1,13 +1,4 @@
-export type CriticalGameLifecycleOperation =
-	| "engine-ownership"
-	| "game-read"
-	| "game-leave"
-	| "game-reset"
-	| "game-restore"
-	| "game-runtime"
-	| "game-save"
-	| "game-presentation";
-
+import { type CriticalGameLifecycleOperation } from "~/playable-game/type/CriticalGameLifecycleOperation";
 /** Ends the current renderer run after one critical Game Engine ownership failure. */
 export class CriticalGameLifecycleError extends Error {
 	readonly operation: CriticalGameLifecycleOperation;

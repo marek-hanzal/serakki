@@ -1,14 +1,13 @@
 import { Effect } from "effect";
 import { z } from "zod";
-
 import type { SerakkiElectronApi } from "~electron/contract/SerakkiElectronApi";
-import type { EditorBuildExportService } from "~/editor-build/service/EditorBuildExport";
+import type { EditorBuildExport } from "~/editor-build/service/EditorBuildExport";
 import { invokeProjectTransportFx } from "~/project-authoring/fx/invokeProjectTransportFx";
 
 /** Binds the privileged save dialog to an explicit, late-resolved native transport. */
 export const createElectronEditorBuildExportFx = Effect.fn("createElectronEditorBuildExportFx")(
 	(readApiFn: () => Pick<SerakkiElectronApi.Api["editor"], "saveProjectBuildFn">) =>
-		Effect.succeed<EditorBuildExportService>({
+		Effect.succeed<EditorBuildExport.Service>({
 			saveArtifactFx: (artifact) =>
 				invokeProjectTransportFx({
 					callFn: () =>

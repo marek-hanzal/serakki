@@ -1,7 +1,8 @@
 import { readItemSearchTermsFn } from "~/item-definition/fn/readItemSearchTermsFn";
 import { useCallback, useMemo } from "react";
 
-import { useEditorProject, useEditorProjectSearch } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProject } from "~/authoring-session/ui/useEditorProject";
+import { useEditorProjectSearch } from "~/authoring-session/ui/useEditorProjectSearch";
 import type { EditorSearchOption } from "~/editor-control/type/EditorSearchOption";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 
@@ -43,20 +44,4 @@ export const useEditorItemSearchOptions = (
 		options,
 		searchFn,
 	};
-};
-
-/** Resolves one canonical item reference into compact select-option copy. */
-export const useEditorItemOptionLabel = () => {
-	const project = useEditorProject();
-	const items = project.config.itemById;
-	return useCallback(
-		(itemUid: string, fallback: string) => {
-			if (itemUid.length === 0) return fallback;
-			const title = items.get(itemUid)?.title;
-			return title === undefined || title.length === 0 ? fallback : title;
-		},
-		[
-			items,
-		],
-	);
 };

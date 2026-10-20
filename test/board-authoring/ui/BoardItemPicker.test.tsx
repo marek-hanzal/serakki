@@ -28,7 +28,7 @@ vi.mock("~/authoring-form/ui/useEditorItemSearchOptions", async () => {
 	};
 });
 
-vi.mock("~/authoring-form/ui/EditorItemThumbnail", () => ({
+vi.mock("~/authoring-form/ui/EditorItemSearchThumbnail", () => ({
 	EditorItemSearchThumbnail: ({
 		item,
 	}: {

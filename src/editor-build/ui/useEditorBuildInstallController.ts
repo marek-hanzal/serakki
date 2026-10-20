@@ -1,18 +1,16 @@
 import { match, P } from "ts-pattern";
 import { RegistryContext, useAtomSet, useAtomValue } from "@effect/atom-react";
-import * as AtomRef from "effect/reactivity/AtomRef";
-import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { use, useLayoutEffect, useMemo, useSyncExternalStore } from "react";
-
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
-import {
-	type EditorBuildMajorUpdateConfirmation,
-	readEditorBuildInstallPlanFn,
-} from "~/editor-build/fn/readEditorBuildInstallPlanFn";
+import type { EditorBuildMajorUpdateConfirmation } from "~/editor-build/type/EditorBuildMajorUpdateConfirmation";
+import { readEditorBuildInstallPlanFn } from "~/editor-build/fn/readEditorBuildInstallPlanFn";
 import type { EditorProjectBuildSchema } from "~/editor-build/schema/EditorProjectBuildSchema";
 import { RendererRuntime } from "~/application-runtime/service/RendererRuntime";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { BuildCommandAtoms } from "~/editor-build/atom/BuildCommandAtoms";
+
+import * as AtomRef from "effect/reactivity/AtomRef";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 const readErrorMessageFn = (error: unknown) =>
 	match(error)

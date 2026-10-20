@@ -3,7 +3,7 @@ import { Effect, Equal, Exit, Result } from "effect";
 import { useCallback } from "react";
 
 import type { readItemDetailRemovalFn } from "~/item-detail-read/fn/readItemDetailRemovalFn";
-import type { ItemDetailTarget } from "~/item-detail-frame/type/ItemDetailControl";
+import type { ItemDetailControl } from "~/item-detail-frame/type/ItemDetailControl";
 import { useRetainedItemDetailProjection } from "~/item-detail-frame/ui/useRetainedItemDetailProjection";
 import type { ItemSchema } from "~/item-definition/schema/ItemSchema";
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
@@ -27,7 +27,7 @@ import type { LineSchema } from "~/production-line/schema/LineSchema";
 
 export namespace useItemDetailSceneController {
 	export interface Props {
-		readonly target: ItemDetailTarget;
+		readonly target: ItemDetailControl.Target;
 	}
 	export interface Detail extends Pick<ItemSchema.Type, "description" | "lines" | "ui"> {
 		readonly itemUid: string;

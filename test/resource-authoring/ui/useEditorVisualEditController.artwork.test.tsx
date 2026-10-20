@@ -1,7 +1,7 @@
+// @vitest-environment jsdom
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
 import { readTestRendererApiFn } from "~test/support/readTestRendererApiFn";
 import { prepareGameConfigFn } from "~/game-config/fn/prepareGameConfigFn";
-// @vitest-environment jsdom
 
 import { RegistryContext, scheduleTask } from "@effect/atom-react";
 import { Effect as EffectModule } from "effect";
@@ -12,12 +12,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type {
 	ProjectRepository as ProjectRepositoryContext,
-	ProjectRepositoryService,
+	ProjectRepository,
 } from "~/project-authoring/service/ProjectRepository";
 import type { EditorResourceFiles as EditorResourceFilesContext } from "~/resource-authoring/service/EditorResourceFiles";
 import type { ProjectWriteAdmission as ProjectWriteAdmissionContext } from "~/project-authoring/service/ProjectWriteAdmission";
 import { UnavailableEditorProjectRepository } from "~test/support/createTestRendererRuntime";
-import { EditorTextControl } from "~/editor-control/ui/EditorValueControls";
+import { EditorTextControl } from "~/editor-control/ui/EditorTextControl";
 import {
 	editorTestResources,
 	editorTestPayload,
@@ -60,7 +60,7 @@ vi.mock("~/artwork-authoring/ui/useEditorArtworkByUid", () => ({
 		state.project?.resources.find(({ uid }) => uid === resourceUid),
 }));
 
-vi.mock("~/authoring-session/ui/ResourceUrlSession", () => ({
+vi.mock("~/authoring-session/ui/useResourceUrl", () => ({
 	useResourceUrl: () => "blob:resource",
 }));
 
@@ -93,7 +93,7 @@ vi.mock("~/application-runtime/service/RendererRuntime", async () => {
 	const repository = {
 		...UnavailableEditorProjectRepository,
 		replaceResourceFx: (...args: ReadonlyArray<unknown>) => state.replaceResource(...args),
-	} satisfies ProjectRepositoryService;
+	} satisfies ProjectRepository.Service;
 	const provideRepositoryFn = (
 		effect: EffectModule.Effect<
 			unknown,

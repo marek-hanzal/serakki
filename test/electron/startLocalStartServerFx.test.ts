@@ -12,7 +12,7 @@ import {
 } from "~electron/main/startLocalStartServerFx";
 import { requestEditorCliImportFx } from "~/resource-authoring/fx/requestEditorCliImportFx";
 import { importLocalCliRequestFx } from "~/resource-authoring/fx/importLocalCliRequestFx";
-import { readLocalServerAdmissionFx } from "~/application-backend/service/LocalServerAdmission";
+import { readLocalServerAdmissionFx } from "~/application-backend/fx/readLocalServerAdmissionFx";
 import { EditorRuntimeMetadataSchema } from "~/application-runtime/schema/EditorRuntimeMetadataSchema";
 import { importEditorSelectedResourceFilesFx } from "~/resource-authoring/fx/importEditorSelectedResourceFilesFx";
 import {

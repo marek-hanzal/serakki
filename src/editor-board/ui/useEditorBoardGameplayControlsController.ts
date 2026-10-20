@@ -3,7 +3,7 @@ import { resolvePath, useRouter } from "@tanstack/react-router";
 import { Effect } from "effect";
 import { use, useCallback, useLayoutEffect, useMemo } from "react";
 import { EditorProjectAtom } from "~/authoring-session/atom/EditorProjectAtom";
-import { useEditorShellNavigation } from "~/authoring-shell/ui/EditorShell";
+import { useEditorShellNavigation } from "~/authoring-shell/ui/useEditorShellNavigation";
 import { applyBoardTemplateFx } from "~/board-template/fx/applyBoardTemplateFx";
 import type { TemplateSchema } from "~/board-template/schema/TemplateSchema";
 import { EditorBoardGameAtom } from "~/editor-board/atom/EditorBoardGameAtom";
@@ -11,7 +11,7 @@ import { EditorBoardGameResourceOwnerAtom } from "~/editor-board/atom/EditorBoar
 import { EditorBoardManualModeAtom } from "~/editor-board/atom/EditorBoardManualModeAtom";
 import type { EditorBoardModeSchema } from "~/editor-board/schema/EditorBoardModeSchema";
 import type { EditorBoardGame } from "~/editor-board/type/EditorBoardGame";
-import { useStudioEntry } from "~/editor-entry/ui/StudioEntry";
+import { useStudioEntry } from "~/editor-entry/ui/useStudioEntry";
 import { useCheatsModel } from "~/game-cheat/ui/useCheatsModel";
 import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
 import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
