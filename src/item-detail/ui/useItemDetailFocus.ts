@@ -43,12 +43,16 @@ export const useItemDetailFocus = ({
 
 	useEffect(() => {
 		const overlay = overlayRef.current;
+		if (overlay === null) return;
+		const document = overlay.ownerDocument;
 		// Focus must not scroll a scaled embedded viewport or its parent document.
-		overlay?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus({
+		overlay.querySelector<HTMLElement>(overlayFocusableSelector)?.focus({
 			preventScroll: true,
 		});
 		return () => {
 			if (!isCurrentFn() || !restoreFocusRef.current) return;
+			const current = document.activeElement;
+			if (current !== document.body && !overlay.contains(current)) return;
 			const latestOrigin = originRef.current;
 			// biome-ignore-start lint/plugin/review-long-condition: Restore the previous Board target only while it remains connected, interactive, and visible after Detail closes.
 			if (
@@ -78,7 +82,12 @@ export const useItemDetailFocus = ({
 	useEffect(() => {
 		if (phase !== "open") return;
 		const overlay = overlayRef.current;
-		overlay?.querySelector<HTMLElement>(overlayFocusableSelector)?.focus({
+		if (overlay === null) return;
+		const document = overlay.ownerDocument;
+		// A live Item replacement or enter completion cannot take focus from a foreground picker.
+		if (document.activeElement !== document.body && !overlay.contains(document.activeElement))
+			return;
+		overlay.querySelector<HTMLElement>(overlayFocusableSelector)?.focus({
 			preventScroll: true,
 		});
 	}, [

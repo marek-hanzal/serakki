@@ -269,15 +269,17 @@ export const useItemDetailController = ({
 		const onKeyDownFn = (event: KeyboardEvent) => {
 			if (!owner.active) return;
 			const current = controller.getSnapshotFn();
-			if (event.key !== "Escape" || current.phase === "closed") return;
+			if (event.key !== "Escape" || event.defaultPrevented || current.phase === "closed")
+				return;
 			event.preventDefault();
 			event.stopPropagation();
 			if (current.phase !== "exiting") {
 				closeFn(undefined);
 			}
 		};
-		window.addEventListener("keydown", onKeyDownFn, true);
-		return () => window.removeEventListener("keydown", onKeyDownFn, true);
+		// Foreground pickers consume Escape before this underlying modal sees it.
+		window.addEventListener("keydown", onKeyDownFn);
+		return () => window.removeEventListener("keydown", onKeyDownFn);
 	}, [
 		controller,
 		owner,
