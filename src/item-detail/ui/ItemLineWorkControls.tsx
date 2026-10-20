@@ -1,10 +1,7 @@
 import { Clock, ListX, PackageSearch, Trash2 } from "lucide-react";
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { useCallback, type ReactNode } from "react";
-import { formatDurationFn } from "~/ui/fn/formatDurationFn";
-import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
+import type { ReactNode } from "react";
+import { useItemLineCountdown } from "~/item-detail/ui/useItemLineCountdown";
 import { useItemLineWorkController } from "~/item-detail/ui/useItemLineWorkController";
 import { useTranslator } from "~/translation/ui/useTranslator";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
@@ -51,17 +48,7 @@ const WorkGroup = ({ children }: { readonly children: ReactNode }) => {
 
 /** Scopes live countdown updates to the displayed job. */
 const ItemLineCountdown = ({ jobId }: Pick<useItemLineWorkController.Props, "jobId">) => {
-	const game = useGameEngine();
-	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			const job = runtime.jobs.find((job) => job.id === jobId);
-			return formatDurationFn(job?.remainingMs ?? 0, "countdown");
-		},
-		[
-			jobId,
-		],
-	);
-	const remaining = useRuntimeSelector(game, selectorFn);
+	const remaining = useItemLineCountdown(jobId);
 	return (
 		<span
 			className="inline-block shrink-0 text-right tabular-nums"

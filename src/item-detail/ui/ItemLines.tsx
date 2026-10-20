@@ -1,12 +1,8 @@
 import { AnimatePresence, motion, useIsPresent } from "motion/react";
-import { Equal } from "effect";
 import { SectionEnd } from "~/ui/ui/SectionEnd";
 import { Info, Star } from "lucide-react";
-import { useCallback } from "react";
 
 import { useGameEngine } from "~/game-presentation/ui/useGameEngine";
-import { useRuntimeSelector } from "~/game-presentation/ui/useRuntimeSelector";
-import type { RuntimeSchema } from "~/game-runtime/schema/RuntimeSchema";
 import type { LineSchema } from "~/production-line/schema/LineSchema";
 import type { IdSchema } from "~/game-value/schema/IdSchema";
 import { useItemLineMakeController } from "~/item-detail/ui/useItemLineMakeController";
@@ -21,6 +17,7 @@ import { Tooltip } from "~/ui/ui/Tooltip";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { ItemLineWorkControls } from "~/item-detail/ui/ItemLineWorkControls";
 import { ItemProductionRow } from "~/item-detail/ui/ItemProductionRow";
+import { useItemLineProgress } from "~/item-detail/ui/useItemLineProgress";
 
 const linePresenceMotion = {
 	initial: {
@@ -51,6 +48,13 @@ interface ItemLineProps extends useItemLineMakeController.Props {
 	readonly status?: readItemLineStatusesFn.Status;
 }
 
+interface ItemLineProgressBackdropProps extends useItemLineProgress.Props {
+	readonly artworkId: IdSchema.Type;
+	readonly colorAvailable: boolean;
+	readonly ruleDisabled: boolean;
+	readonly playCue: boolean;
+}
+
 /** Keeps ticking progress separate from the line's work identity and availability. */
 const ItemLineProgressBackdrop = ({
 	ownerItemId,
@@ -59,36 +63,12 @@ const ItemLineProgressBackdrop = ({
 	colorAvailable,
 	ruleDisabled,
 	playCue,
-}: {
-	readonly ownerItemId?: IdSchema.Type;
-	readonly lineUid: IdSchema.Type;
-	readonly artworkId: IdSchema.Type;
-	readonly colorAvailable: boolean;
-	readonly ruleDisabled: boolean;
-	readonly playCue: boolean;
-}) => {
+}: ItemLineProgressBackdropProps) => {
 	const game = useGameEngine();
-	const selectorFn = useCallback(
-		(runtime: RuntimeSchema.Type) => {
-			const job = runtime.jobs.find(
-				(job) => job.ownerItemId === ownerItemId && job.lineUid === lineUid,
-			);
-			let progress: number | undefined;
-			if (job !== undefined)
-				progress = job.durationMs === 0 ? 1 : 1 - job.remainingMs / job.durationMs;
-			return {
-				progress,
-				queued: runtime.jobQueue.some(
-					(request) => request.ownerItemId === ownerItemId && request.lineUid === lineUid,
-				),
-			};
-		},
-		[
-			ownerItemId,
-			lineUid,
-		],
-	);
-	const { progress, queued } = useRuntimeSelector(game, selectorFn, Equal.equals);
+	const { progress, queued } = useItemLineProgress({
+		ownerItemId,
+		lineUid,
+	});
 	return (
 		<ItemLineBackdrop
 			sourceUrl={game.getResourceUrlFn(artworkId)}
