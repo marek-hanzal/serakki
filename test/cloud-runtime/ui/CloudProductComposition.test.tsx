@@ -167,7 +167,7 @@ it("defers persisted preferences until product entry and shares them across real
 				to: "/my/dashboard",
 			});
 		});
-		await waitForViewFn("My");
+		await waitForViewFn("MyProfile");
 		expect(router.state.location.pathname).toBe("/my/profile");
 		await vi.waitFor(() => expect(savedFn).toHaveBeenCalledOnce());
 		await act(async () => {

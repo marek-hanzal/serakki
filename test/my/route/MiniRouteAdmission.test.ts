@@ -49,6 +49,8 @@ const createRouterFn = async () => {
 		}),
 	);
 	router.routesById["/my"].options.beforeLoad = undefined;
+	// Profile is only the inert departure target in these Mini guard tests.
+	router.routesById["/my/profile"].options.loader = undefined;
 	router.update({
 		context: router.options.context,
 		history: createMemoryHistory({

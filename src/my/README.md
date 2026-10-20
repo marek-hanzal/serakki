@@ -26,14 +26,22 @@ Missing or malformed content retains the owner's shared default-snapshot policy.
 [`MyDocument`](ui/MyDocument.tsx) borrows that admitted account and lazily loads
 the fixed desktop dashboard. [`My`](ui/My.tsx) composes typed navigation to
 `/my/profile`, `/my/games`, `/my/serapacks`, `/my/downloads` and `/my/studio/home`; its account
-rail owns sign-out. `/my/` and the dashboard index redirect to the canonical profile;
-the profile borrows the same Hub frame and admitted account. `/my/studio` redirects to its Home index. That selection page reuses the Hub
+rail owns sign-out. `/my/` and the dashboard index redirect to the canonical profile.
+`/my/studio` redirects to its Home index. That selection page reuses the Hub
 frame, ProjectCatalogAtom, existing Create dialog and project commands for fresh listing,
 Create/Open/Refresh. Entry joins an accepted command before refreshing; typed listing
 failures remain visible without replaying a creation. No new API or data cache is involved.
 Cloud Game and opened Studio projects retain their own settlement and guarded
 return navigation rather than mounting the dashboard rail around their sessions. Studio exit
 returns to `/my/studio/home`; existing project URLs stay under `/my/studio/$projectId`.
+
+[`MyProfile`](ui/MyProfile.tsx) is a standalone fixed desktop page in the handwritten
+account style, without the Editor dashboard rail. It displays only the admitted
+email, sign-out and two whole-row Mini/Serakki links. Its cancellable loader shares
+[`readMyGameAccessFx`](fx/readMyGameAccessFx.ts) with My Games: exact runtime grants
+select each collection; absent grants select its claim page. Failed ownership reads
+remain route errors. Links do not preload, and no public catalogs, preferences or
+product runtime are acquired.
 
 [`MyGames`](ui/MyGames.tsx) at `/my/games` borrows the admitted account context
 and owns its standalone canvas without the dashboard rail or section header.

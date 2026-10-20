@@ -20,6 +20,7 @@ import { SoundPreferences } from "~/application-settings/service/SoundPreference
 import { CheatAvailabilityPreferences } from "~/application-settings/service/CheatAvailabilityPreferences";
 import { TickClockFx } from "~/game-tick/context/TickClockFx";
 import type { BrowserAuth } from "~/authentication/type/BrowserAuth";
+import { MyCatalog } from "~/my/service/MyCatalog";
 
 export const createCloudHostFixtureFn = () => {
 	const lifecycle = Effect.runSync(createBrowserRendererLifecycleFx);
@@ -55,6 +56,13 @@ export const createCloudHostFixtureFn = () => {
 		signOutFx: Effect.void,
 	};
 	const dataLayer = Layer.mergeAll(
+		Layer.succeed(MyCatalog, {
+			readEntitlementsFx: Effect.succeed([]),
+			readFx: Effect.die("Account entry must not read public catalogs."),
+			refreshFx: Effect.die("Account entry must not reconcile purchases."),
+			invalidateFx: Effect.void,
+			createCheckoutFx: () => Effect.die("Account entry must not start Checkout."),
+		}),
 		Layer.succeed(RendererLifecycle, lifecycle),
 		Layer.succeed(
 			TickClockFx,

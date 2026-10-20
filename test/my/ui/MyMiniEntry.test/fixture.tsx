@@ -10,7 +10,9 @@ import { createRoot } from "react-dom/client";
 import { vi } from "vitest";
 import { createSerakkiRouterFx } from "~/createSerakkiRouterFx";
 import { Route as GamesRoute } from "~/@routes/my/games";
+import { Route as ProfileRoute } from "~/@routes/my/profile";
 import { MyGames } from "~/my/ui/MyGames";
+import { MyProfile } from "~/my/ui/MyProfile";
 import { MyAuthContext } from "~/my/ui/MyAuthContext";
 import { MyCatalog } from "~/my/service/MyCatalog";
 import { createMyCatalogFx } from "~/my/fx/createMyCatalogFx";
@@ -83,7 +85,15 @@ export async function mountEntryFn(path = "/my/games") {
 		},
 	});
 	router.routesById["/my/profile"].update({
-		component: () => null,
+		component: () => {
+			const { hasMini, hasSerakki } = ProfileRoute.useLoaderData();
+			return (
+				<MyProfile
+					hasMini={hasMini}
+					hasSerakki={hasSerakki}
+				/>
+			);
+		},
 	});
 	router.update({
 		context: {

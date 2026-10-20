@@ -1,51 +1,121 @@
-import { UserRound } from "lucide-react";
-import type { AuthenticatedUserSchema } from "~/authentication/schema/AuthenticatedUserSchema";
-import { EditorSectionPage } from "~/authoring-shell/ui/EditorSectionPage";
-import { EditorSectionNavigation } from "~/authoring-shell/ui/EditorSectionNavigation";
-import { EditorOverviewCard } from "~/authoring-shell/ui/EditorOverviewCard";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Mail } from "lucide-react";
+import { SignOutButton } from "~/authentication/ui/SignOutButton";
+import { Canvas } from "~/ui/ui/Canvas";
+import { useMyAuth } from "./MyAuthContext";
 
-/** Profile renders only the verified identity admitted for this document. */
-export const MyProfile = ({ user }: { readonly user: AuthenticatedUserSchema.Type }) => (
-	<EditorSectionPage
-		contentClassName="data-[ui-content-mode=scroll]:pb-3"
-		header={
-			<EditorSectionNavigation title={<h1 className="text-base font-semibold">Profile</h1>} />
-		}
-	>
-		<div
-			className="grid max-w-208 gap-8 px-4 py-5"
-			data-ui="MyProfile"
-		>
-			<div className="flex items-center gap-4">
-				<div className="grid size-14 shrink-0 place-items-center rounded-3xl border border-accent/30 bg-accent/8 text-accent">
-					<UserRound className="size-7" />
-				</div>
-				<div>
-					<h2 className="text-[1.375rem] font-semibold">Your Serakki Hub</h2>
-					<p className="mt-[0.35rem] text-sm leading-[1.5] text-muted">
-						Your account, games and discoveries.
-					</p>
-				</div>
-			</div>
-			<EditorOverviewCard
-				title="Account"
-				action={null}
-				dataUi="MyAccount"
-				body={
-					<dl className="grid gap-5 py-3">
-						<div className="grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-4">
-							<dt className="text-[0.8125rem] text-muted">Email</dt>
-							<dd className="wrap-anywhere">{user.email}</dd>
+const gameRowClassName =
+	"group grid grid-cols-[1fr_auto] items-center gap-8 border-t border-line py-8 text-foreground transition-colors hover:bg-accent/5 hover:text-accent";
+
+/** Profile borrows the admitted identity and the same runtime-access projection as My Games. */
+export function MyProfile({
+	hasMini,
+	hasSerakki,
+}: {
+	readonly hasMini: boolean;
+	readonly hasSerakki: boolean;
+}) {
+	const auth = useMyAuth();
+	return (
+		<Canvas>
+			<main
+				className="flex size-full flex-col overflow-auto bg-[var(--ak-editor-background)] font-[Avenir_Next,Avenir,Segoe_UI,sans-serif]"
+				data-ui="MyProfile"
+			>
+				<div className="mx-auto flex min-h-full w-264 shrink-0 flex-col px-12 py-8">
+					<header className="flex items-center justify-between border-b border-line pb-6">
+						<Link
+							className="text-xl font-bold tracking-[-0.055em]"
+							data-action="return to my games"
+							to="/my/games"
+							preload={false}
+						>
+							Serakki<span className="text-accent">.</span>
+						</Link>
+						<SignOutButton
+							signOutFx={auth.signOutFx}
+							appearance="plain"
+						/>
+					</header>
+					<div className="mx-auto flex w-176 flex-1 flex-col justify-center py-16">
+						<h1 className="text-5xl font-bold tracking-tight">
+							Your <span className="italic text-accent">profile.</span>
+						</h1>
+						<p className="mt-4 text-lg leading-relaxed text-muted">
+							No bio to write. Just your email.
+						</p>
+						<div
+							className="my-10 flex items-center gap-4"
+							data-ui="MyAccount"
+						>
+							<div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-accent/10 text-accent">
+								<Mail className="size-6" />
+							</div>
+							<div className="min-w-0">
+								<p className="text-sm text-muted">Your email</p>
+								<p className="mt-1 wrap-anywhere text-xl font-semibold">
+									{auth.user.email}
+								</p>
+							</div>
 						</div>
-						<div className="grid grid-cols-[8rem_minmax(0,1fr)] items-baseline gap-4">
-							<dt className="text-[0.8125rem] text-muted">Player ID</dt>
-							<dd className="wrap-anywhere font-mono text-xs leading-[1.5]">
-								{user.id}
-							</dd>
-						</div>
-					</dl>
-				}
-			/>
-		</div>
-	</EditorSectionPage>
-);
+						<nav
+							className="border-b border-line"
+							data-ui="MyProfileGames"
+						>
+							<Link
+								className={gameRowClassName}
+								data-action={hasMini ? "open mini serapacks" : "get mini"}
+								to={hasMini ? "/my/mini/serapacks" : "/my/mini/claim"}
+								preload={false}
+							>
+								<div>
+									<h2 className="text-3xl font-bold tracking-[-0.055em]">
+										Serakki{" "}
+										<span className="italic text-accent transition-colors group-hover:text-foreground">
+											Mini.
+										</span>
+									</h2>
+									<p className="mt-2 text-base font-normal text-muted">
+										{hasMini
+											? "Your next discovery is waiting."
+											: "Your welcome adventure, ready to claim."}
+									</p>
+								</div>
+								<span className="flex items-center gap-4 text-base font-semibold text-accent">
+									{hasMini ? "My games" : "Claim Mini"}
+									<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+								</span>
+							</Link>
+							<Link
+								className={gameRowClassName}
+								data-action={
+									hasSerakki ? "open serakki serapacks" : "discover serakki"
+								}
+								to={hasSerakki ? "/my/serakki/serapacks" : "/my/serakki/claim"}
+								preload={false}
+							>
+								<div>
+									<h2 className="text-3xl font-bold tracking-[-0.055em]">
+										Serakki
+										<span className="text-accent transition-colors group-hover:text-foreground">
+											.
+										</span>
+									</h2>
+									<p className="mt-2 text-base font-normal text-muted">
+										{hasSerakki
+											? "Your worlds. Your rules."
+											: "See what’s taking shape."}
+									</p>
+								</div>
+								<span className="flex items-center gap-4 text-base font-semibold text-accent">
+									{hasSerakki ? "My games" : "Discover"}
+									<ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+								</span>
+							</Link>
+						</nav>
+					</div>
+				</div>
+			</main>
+		</Canvas>
+	);
+}

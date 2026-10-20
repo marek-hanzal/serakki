@@ -1,6 +1,31 @@
 import { expect, it } from "vitest";
 import { createCloudFixtureFn, appOrigin } from "./CloudServerFns.test/fixture";
 
+it("lands a verified sign-in on My Games while retaining an explicit product return", async () => {
+	const fixture = await createCloudFixtureFn({
+		registrationRegistered: true,
+	});
+	const input = {
+		intent: "login",
+		email: "player@example.test",
+		otp: "012345",
+	};
+	const response = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, input);
+	expect(response.status).toBe(200);
+	expect(await response.json()).toEqual({
+		destination: `${appOrigin}/my/games`,
+	});
+	const returnTo = "/my/studio/example/editor/items/list";
+	const resumed = await fixture.invokeFn(fixture.auth.authVerifyOtpFn, {
+		...input,
+		return: returnTo,
+	});
+	expect(resumed.status).toBe(200);
+	expect(await resumed.json()).toEqual({
+		destination: `${appOrigin}${returnTo}`,
+	});
+});
+
 it("forwards only session cookies and preserves Mini's claim through registration welcome after native OTP verification", async () => {
 	const fixture = await createCloudFixtureFn();
 	fixture.state.sendCookies = [

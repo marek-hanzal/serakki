@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { lazy } from "react";
-import { useMyAuth } from "~/my/ui/MyAuthContext";
-import { MyDocument } from "~/my/ui/MyDocument";
+import { readMyGameAccessFx } from "~/my/fx/readMyGameAccessFx";
 
 const MyProfile = lazy(
 	createClientOnlyFn(() =>
@@ -13,6 +12,7 @@ const MyProfile = lazy(
 );
 
 export const Route = createFileRoute("/my/profile")({
+	preload: false,
 	head: () => ({
 		meta: [
 			{
@@ -20,13 +20,21 @@ export const Route = createFileRoute("/my/profile")({
 			},
 		],
 	}),
+	loader: ({ context, abortController }) =>
+		createClientOnlyFn(() =>
+			context.rendererRuntime.runPromise(readMyGameAccessFx, {
+				signal: abortController.signal,
+			}),
+		)(),
 	component: createClientOnlyFn(ProfilePage),
 });
 
 function ProfilePage() {
+	const { hasMini, hasSerakki } = Route.useLoaderData();
 	return (
-		<MyDocument>
-			<MyProfile user={useMyAuth().user} />
-		</MyDocument>
+		<MyProfile
+			hasMini={hasMini}
+			hasSerakki={hasSerakki}
+		/>
 	);
 }

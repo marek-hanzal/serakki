@@ -334,7 +334,7 @@ it.each([
 		let signal: AbortSignal | undefined;
 		try {
 			await Effect.runPromise(fixture.catalog.invalidateFx);
-			rpc.readFn.mockImplementation((input) => {
+			rpc.readFn.mockImplementationOnce((input) => {
 				signal = input.signal;
 				return new Promise((resolveFn) => {
 					releaseFn = resolveFn;
@@ -366,7 +366,7 @@ it.each([
 				);
 			});
 			expect(fixture.router.state.location.pathname).toBe("/my/profile");
-			expect(rpc.readFn).toHaveBeenCalledTimes(2);
+			expect(rpc.readFn).toHaveBeenCalledTimes(3);
 		} finally {
 			await fixture.closeFn();
 		}
