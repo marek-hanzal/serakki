@@ -44,6 +44,8 @@ export const createAuthOptionsFn = ({
 			},
 		},
 		session: {
+			expiresIn: 60 * 60 * 24 * 7,
+			updateAge: 0,
 			cookieCache: {
 				enabled: true,
 				maxAge: 300,

@@ -568,8 +568,9 @@ Our product ServerFns own OTP requests, verification, Terms and account completi
 No raw Better Auth endpoint is published. Six-digit codes are hashed, single-use,
 expire after 15 minutes and allow three wrong attempts. The native Admin plugin
 owns `root`/`user` roles and bans. Signed session cookies cache verified identity
-for five minutes; expiry reads PostgreSQL again. Protected admission checks the
-live ban in its SQL budget statement. Sign-out durably revokes the exact session
+for five minutes; the next PostgreSQL check renews an unexpired session and its
+cookie to seven days from that request. Cache hits skip renewal. Protected
+admission checks the live ban in its SQL budget statement. Sign-out durably revokes the exact session
 before clearing cookies. Existing S3/CDN grants keep their independent expiry.
 A database email budget permits five send attempts per 15-minute window without
 extending the window on rejection.
