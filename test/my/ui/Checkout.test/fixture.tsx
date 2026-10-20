@@ -114,6 +114,7 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 			fetchFn,
 		}).pipe(Effect.provideService(Scope.Scope, scope)),
 	);
+	let currentCatalog = catalog;
 	const element = document.createElement("div");
 	document.body.append(element);
 	const root = createRoot(element);
@@ -132,12 +133,12 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 			<RegistryContext value={registry}>
 				{product === "mini-claim" ? (
 					<MyMiniClaim
-						catalog={catalog}
+						catalog={currentCatalog}
 						onClaimedFn={onClaimedFn}
 					/>
 				) : (
 					<Checkout
-						catalog={catalog}
+						catalog={currentCatalog}
 						product={product}
 					/>
 				)}
@@ -156,6 +157,17 @@ export const mountFn = async (product: ProductSchema.Type | "mini-claim") => {
 		claimedFn,
 		unmountFn,
 		updateProductFn: (product: ProductSchema.Type) => act(() => renderFn(product)),
+		replaceCatalogFn: async (product: ProductSchema.Type) => {
+			const fetchFn = vi.fn<typeof fetch>();
+			currentCatalog = Effect.runSync(
+				createMyCatalogFx({
+					catalogUrls: [],
+					fetchFn,
+				}).pipe(Effect.provideService(Scope.Scope, scope)),
+			);
+			await act(() => renderFn(product));
+			return fetchFn;
+		},
 		updateClaimedFn: (onClaimedFn: () => void) =>
 			act(() => renderFn("mini-claim", onClaimedFn)),
 		buttonFn: (action: string) => {

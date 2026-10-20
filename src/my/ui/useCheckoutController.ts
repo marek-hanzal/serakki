@@ -48,16 +48,6 @@ export const useCheckoutController = ({
 		],
 	);
 	const stage = useAtomValue(stageAtom);
-	const admission = useMemo(
-		() => ({
-			active: false,
-		}),
-		[
-			catalog,
-			license,
-			currency,
-		],
-	);
 	const atom = useMemo(
 		() =>
 			Atom.fn((command: "checkout" | "refresh") =>
@@ -92,6 +82,15 @@ export const useCheckoutController = ({
 			registry,
 			onCompleteFx,
 			stageAtom,
+		],
+	);
+	const admission = useMemo(
+		() => ({
+			active: false,
+		}),
+		[
+			atom,
+			registry,
 		],
 	);
 	const [result, submitFn] = useAtom(atom);

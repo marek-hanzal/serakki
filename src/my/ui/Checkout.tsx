@@ -1,17 +1,13 @@
-import { useState } from "react";
 import { match } from "ts-pattern";
 import { readPriceAmountFn } from "~/stripe/fn/readPriceAmountFn";
-import { canCheckoutFn } from "~/stripe/fn/canCheckoutFn";
 import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
-import type { PriceSchema } from "~/stripe/schema/PriceSchema";
-import type { ProductSchema } from "~/stripe/schema/ProductSchema";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { Effect } from "effect";
 import { LinkButton } from "~/ui/ui/LinkButton";
 import { PrimaryButton } from "~/ui/ui/Button";
 import { Overlay } from "~/ui/ui/Overlay";
-import type { MyCatalog } from "../service/MyCatalog";
 import { useCheckoutController } from "./useCheckoutController";
+import { useCheckoutOfferController } from "./useCheckoutOfferController";
 
 const CheckoutDialog = ({
 	name,
@@ -93,18 +89,11 @@ const CheckoutDialog = ({
 };
 
 /** Explicit catalogue offers select currency; neither form accepts client-supplied prices or billing identities. */
-export const Checkout = ({
-	catalog,
-	product,
-}: {
-	readonly catalog: MyCatalog;
-	readonly product: ProductSchema.Type;
-}) => {
-	const [currency, setCurrencyFn] = useState<PriceSchema.Type["currency"]>("eur");
-	const [selection, setSelectionFn] = useState<PriceSchema.Type>();
-	const price = product.prices.find((price) => price.currency === currency);
-	const available = canCheckoutFn(product.stage);
-	if (price === undefined && available) return null;
+export const Checkout = (props: useCheckoutOfferController.Props) => {
+	const { catalog, product } = props;
+	const { currency, price, available, selection, selectCurrencyFn, checkoutFn, closeFn } =
+		useCheckoutOfferController(props);
+	if (price === undefined && available && selection === undefined) return null;
 	const amount = price === undefined ? undefined : readPriceAmountFn(price, product.discount);
 	const formatted =
 		amount === undefined
@@ -113,7 +102,10 @@ export const Checkout = ({
 					style: "currency",
 					currency,
 				}).format(amount / 100);
-	const purchaseLabel = amount === 0 ? "Get for free" : `Buy for ${formatted} + tax`;
+	const purchaseLabel = match(amount)
+		.with(undefined, () => "Currently unavailable")
+		.with(0, () => "Get for free")
+		.otherwise(() => `Buy for ${formatted} + tax`);
 	return (
 		<div
 			data-ui="Checkout"
@@ -126,7 +118,7 @@ export const Checkout = ({
 							key={price.currency}
 							data-action={`select ${price.currency} price`}
 							disabled={selection !== undefined || currency === price.currency}
-							onClick={() => setCurrencyFn(price.currency)}
+							onClick={() => selectCurrencyFn(price.currency)}
 						>
 							{price.currency.toUpperCase()}
 						</LinkButton>
@@ -146,9 +138,7 @@ export const Checkout = ({
 			<PrimaryButton
 				data-action={`get ${product.license}`}
 				disabled={!available || selection !== undefined || price === undefined}
-				onClick={() => {
-					if (available && price !== undefined) setSelectionFn(price);
-				}}
+				onClick={checkoutFn}
 			>
 				{available ? purchaseLabel : readProductStageLabelFn(product.stage)}
 			</PrimaryButton>
@@ -157,9 +147,9 @@ export const Checkout = ({
 					catalog={catalog}
 					license={product.license}
 					currency={selection.currency}
-					name={product.name}
-					free={readPriceAmountFn(selection, product.discount) === 0}
-					onCloseFn={() => setSelectionFn(undefined)}
+					name={selection.name}
+					free={selection.free}
+					onCloseFn={closeFn}
 				/>
 			)}
 		</div>

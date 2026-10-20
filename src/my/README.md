@@ -144,12 +144,20 @@ ownership evidence. [`Checkout`](ui/Checkout.tsx) offers explicit EUR/USD prices
 The applied Product stage gates new actions: development disables Checkout and
 hides prices/discounts; early-access remains purchasable with its own label;
 released uses the normal offer. Owned Play and Downloads remain entitlement-driven.
+[`useCheckoutOfferController`](ui/useCheckoutOfferController.ts) owns currency and
+explicit consent for the exact catalog capability, Product ID and license. Replacing
+that identity requires a fresh click and starts currency at EUR. Same-Product
+publication preserves accepted dialog terms, even if the current offer becomes
+unpriced. Close retires the dialog before a freshly rendered offer can accept another
+purchase; retired offer controls and an old dialog's Close cannot admit or close a successor.
 Changing stage does not retire an already mounted checkout or interrupt completion.
 One click confirms final-zero offers through Elements without a billing form or
 redirect. Paid offers mount native embedded Checkout in a Hub dialog. The mounted
 Atom owns creation, confirmation and access refresh; closing retires it and late
 SDK results cannot mount or refresh a successor. A failed post-confirmation refresh
 retries only reconciliation, preserving payment settlement.
+Refresh callbacks belong to the exact command Atom and registry and retire before
+touching a replaced or disposed owner.
 Completed Checkout returns reconcile and accept the returned SQL projection to cover webhook latency.
 Cancelled returns only invalidate presentation. Both refresh the exact document's
 [`MyCatalogAtom`](atom/MyCatalogAtom.ts); the query marker itself proves no payment. This projection grants no Game, Studio or media access.
