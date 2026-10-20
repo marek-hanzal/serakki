@@ -3,99 +3,9 @@
 import { Effect, Random } from "effect";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { makeFixedRandomFx } from "~test/support/makeFixedRandomFx";
+import { createGameAudioHarnessFn } from "./createGameAudioRuntimeFx.test/fixture";
 
 import { createGameAudioRuntimeFx } from "~/game-audio/fx/createGameAudioRuntimeFx";
-
-class AudioHarness extends EventTarget {
-	preload = "";
-	crossOrigin: string | null = null;
-	src = "";
-	currentTime = 0;
-	duration = 120;
-	paused = true;
-	readyState = 1;
-	readonly load = vi.fn();
-	readonly play = vi.fn(async () => {
-		this.paused = false;
-		this.dispatchEvent(new Event("play"));
-	});
-	readonly pause = vi.fn(() => {
-		this.paused = true;
-		this.dispatchEvent(new Event("pause"));
-	});
-	readonly removeAttribute = vi.fn((name: string) => {
-		if (name === "src") this.src = "";
-	});
-}
-
-const gainNodeFn = () => ({
-	connect: vi.fn(),
-	disconnect: vi.fn(),
-	gain: {
-		value: 1,
-		cancelScheduledValues: vi.fn(),
-		linearRampToValueAtTime: vi.fn(),
-		setValueAtTime: vi.fn(function (
-			this: {
-				value: number;
-			},
-			value: number,
-		) {
-			this.value = value;
-		}),
-	},
-});
-
-const createHarness = () => {
-	const audios: AudioHarness[] = [];
-	const gains: Array<ReturnType<typeof gainNodeFn>> = [];
-	let state: AudioContextState = "suspended";
-	const resume = vi.fn(async () => {
-		state = "running";
-	});
-	const close = vi.fn(async () => {
-		state = "closed";
-	});
-	const context = {
-		get state() {
-			return state;
-		},
-		currentTime: 2,
-		destination: {},
-		createGain: vi.fn(() => {
-			const gain = gainNodeFn();
-			gains.push(gain);
-			return gain;
-		}),
-		createMediaElementSource: vi.fn(() => ({
-			connect: vi.fn(),
-		})),
-		resume,
-		close,
-	};
-	const createContext = vi.fn(() => context);
-	vi.stubGlobal(
-		"Audio",
-		vi.fn(function AudioMock() {
-			const audio = new AudioHarness();
-			audios.push(audio);
-			return audio;
-		}),
-	);
-	vi.stubGlobal(
-		"AudioContext",
-		vi.fn(function AudioContextMock() {
-			return createContext();
-		}),
-	);
-	return {
-		audios,
-		close,
-		createContext,
-		gains,
-		resume,
-	};
-};
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -105,7 +15,7 @@ afterEach(() => {
 
 describe("createGameAudioRuntimeFx", () => {
 	it("streams Music only after unlock and applies the three mixer gains", async () => {
-		const harness = createHarness();
+		const harness = createGameAudioHarnessFn();
 		const runtime = Effect.runSync(
 			createGameAudioRuntimeFx({
 				game: {
@@ -177,7 +87,7 @@ describe("createGameAudioRuntimeFx", () => {
 	] as const)(
 		"skips muted %s SFX without restarting music or replaying skipped cues",
 		async (channel) => {
-			const harness = createHarness();
+			const harness = createGameAudioHarnessFn();
 			const getResourceUrlFn = vi.fn((id: string) => `serakki://resource/${id}`);
 			const sound = {
 				master: 100,
@@ -258,7 +168,7 @@ describe("createGameAudioRuntimeFx", () => {
 	);
 
 	it("streams packaged SFX through a fixed voice pool", async () => {
-		const harness = createHarness();
+		const harness = createGameAudioHarnessFn();
 		const runtime = Effect.runSync(
 			createGameAudioRuntimeFx({
 				game: {
@@ -328,7 +238,7 @@ describe("createGameAudioRuntimeFx", () => {
 	});
 
 	it("continues the random playlist when an incoming track ends during its crossfade", async () => {
-		const harness = createHarness();
+		const harness = createGameAudioHarnessFn();
 		const runtime = Effect.runSync(
 			createGameAudioRuntimeFx({
 				game: {
@@ -385,7 +295,7 @@ describe("createGameAudioRuntimeFx", () => {
 		"ignores an old global play %s after native errors reuse its Music slot",
 		async (settlement) => {
 			vi.useFakeTimers();
-			const harness = createHarness();
+			const harness = createGameAudioHarnessFn();
 			const playlist = [
 				"theme-a",
 				"theme-b",
@@ -457,7 +367,7 @@ describe("createGameAudioRuntimeFx", () => {
 describe("item detail music", () => {
 	const setupFn = async () => {
 		vi.useFakeTimers();
-		const harness = createHarness();
+		const harness = createGameAudioHarnessFn();
 		const runtime = Effect.runSync(
 			createGameAudioRuntimeFx({
 				game: {
