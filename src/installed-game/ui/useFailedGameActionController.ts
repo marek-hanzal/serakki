@@ -1,6 +1,7 @@
 import { useAtomRef } from "@effect/atom-react";
 import { useMatch, useRouter, useRouterState } from "@tanstack/react-router";
 import { Cause } from "effect";
+import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import * as AtomRef from "effect/reactivity/AtomRef";
 import { useLayoutEffect, useMemo } from "react";
 
@@ -55,6 +56,7 @@ export const useFailedGameActionController = ({
 	]);
 	// A controller/render failure cannot become another failed-Game action offer.
 	if (match.error !== error) throw error;
+	if (error instanceof CriticalGameLifecycleError || Cause.isCause(error)) throw error;
 	if (failure !== undefined) throw failure;
 	const reportRejectionFn = (rejection: unknown) => {
 		if (!owner.active || router.state.location !== location) return;

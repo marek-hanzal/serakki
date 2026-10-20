@@ -1,9 +1,10 @@
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { createFileRoute, redirect, type ErrorComponentProps } from "@tanstack/react-router";
-import { Effect } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { z } from "zod";
 import { IdSchema } from "~/game-value/schema/IdSchema";
 
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { runActionRouteFx } from "~/application-shell/fx/runActionRouteFx";
 import { GameEngineResourceFx } from "~/installed-game/service/GameEngineResourceFx";
 import { useFailedGameActionController } from "~/installed-game/ui/useFailedGameActionController";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 	validateSearch: GameSaveRecoverySearchSchema,
 	loaderDeps: ({ search }) => search,
 	loader: async ({ context, deps }) => {
-		await context.rendererRuntime.runPromise(
+		const completed = await context.rendererRuntime.runPromiseExit(
 			runActionRouteFx(
 				GameEngineResourceFx.pipe(
 					Effect.flatMap((service) =>
@@ -31,6 +32,11 @@ export const Route = createFileRoute("/desktop/action/recover-game-save")({
 				),
 			),
 		);
+		if (Exit.isFailure(completed)) {
+			const failure = readExactCauseFailureFn(completed.cause);
+			if (Option.isSome(failure)) throw failure.value;
+			throw completed.cause;
+		}
 		throw redirect({
 			to: "/desktop/main-menu",
 			replace: true,
