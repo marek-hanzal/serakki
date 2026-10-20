@@ -25,6 +25,7 @@ import { ApplicationDiagnostics } from "~/application-diagnostics/service/Applic
 import { createTestApplicationDiagnosticsFx } from "~test/support/fx/createTestApplicationDiagnosticsFx";
 import { DiagnosticsFiles } from "~/application-diagnostics/service/DiagnosticsFiles";
 import { TranslationTestProvider } from "~test/support/TranslationTestProvider";
+import * as NavigationController from "~/launcher/ui/useMainMenuNavigationController";
 
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
@@ -36,10 +37,21 @@ Reflect.set(globalThis, "IS_REACT_ACT_ENVIRONMENT", true);
 export const mountMainMenuNavigationFn = async ({
 	beforeLoadFn = () => Promise.resolve(),
 	requestCloseFx = Effect.void,
+	diagnosticsExportFx,
 }: {
 	readonly beforeLoadFn?: () => Promise<void>;
 	readonly requestCloseFx?: Effect.Effect<void, RendererLifecycleError>;
+	readonly diagnosticsExportFx?: Effect.Effect<boolean, unknown>;
 } = {}) => {
+	const useController = NavigationController.useMainMenuNavigationController;
+	let controller: NavigationController.useMainMenuNavigationController.Output | undefined;
+	vi.spyOn(NavigationController, "useMainMenuNavigationController").mockImplementation(
+		(props) => {
+			controller = useController(props);
+			return controller;
+		},
+	);
+	const exportFn = vi.fn();
 	const listener = vi.spyOn(window, "addEventListener");
 	const data = vi.spyOn(MainMenuRoute, "useLoaderData").mockReturnValue({
 		packageId: "alpha",
@@ -89,7 +101,16 @@ export const mountMainMenuNavigationFn = async ({
 				RendererCommandRuntime.layer,
 				Layer.mergeAll(
 					Layer.succeed(RendererLifecycle, lifecycle),
-					Layer.succeed(DiagnosticsFiles, {}),
+					Layer.succeed(
+						DiagnosticsFiles,
+						diagnosticsExportFx === undefined
+							? {}
+							: {
+									exportFx: Effect.sync(exportFn).pipe(
+										Effect.andThen(diagnosticsExportFx),
+									),
+								},
+					),
 					Layer.effect(
 						ApplicationDiagnostics,
 						createTestApplicationDiagnosticsFx(() => undefined),
@@ -204,5 +225,10 @@ export const mountMainMenuNavigationFn = async ({
 		lifecycle,
 		renderFn,
 		retained,
+		exportFn,
+		readControllerFn: () => {
+			if (!controller) throw new Error("Missing Main Menu controller.");
+			return controller;
+		},
 	};
 };

@@ -1,6 +1,6 @@
 import { Tx } from "~/translation/ui/Tx";
 import { match } from "ts-pattern";
-import { useAtom, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClientOnlyFn } from "@tanstack/react-start";
 import { LoaderCircle } from "lucide-react";
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 			AsyncResult.isSuccess(diagnosticsFiles) && diagnosticsFiles.value.canExport;
 		const { packageId, saves } = Route.useLoaderData();
 		const { state: catalogState } = useGames();
-		const [diagnosticsExportState, exportDiagnosticsFn] = useAtom(ExportDiagnosticsAtom);
+		const diagnosticsExportState = useAtomValue(ExportDiagnosticsAtom);
 		const diagnosticsExportPending = diagnosticsExportState.kind === "pending";
 		const defaultPackageAvailable =
 			packageId !== null &&
@@ -219,8 +219,8 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 								type="button"
 								className="inline-flex cursor-pointer items-center gap-2 text-xs font-normal text-foreground underline-offset-4 transition-colors hover:text-accent hover:underline disabled:cursor-progress disabled:opacity-70"
 								data-ui="ExportDiagnostics"
-								disabled={diagnosticsExportPending}
-								onClick={() => exportDiagnosticsFn(undefined)}
+								disabled={diagnosticsExportPending || navigation.blocked}
+								onClick={navigation.requestDiagnosticsExportFn}
 							>
 								{diagnosticsExportPending ? (
 									<LoaderCircle className="size-4 animate-spin" />

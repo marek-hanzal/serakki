@@ -6,6 +6,8 @@ import * as AtomRef from "effect/reactivity/AtomRef";
 import { use, useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { match } from "ts-pattern";
 import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
+import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
+import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
 import { RendererLifecycleOwnerAtom } from "~/application-runtime/atom/RendererLifecycleOwnerAtom";
 import { CatalogAtom } from "~/game-catalog/atom/CatalogAtom";
 import type { GameSaveStorage } from "~/game-persistence/service/GameSaveStorage";
@@ -26,6 +28,7 @@ export namespace useMainMenuNavigationController {
 		readonly error: string | undefined;
 		readonly canNavigateFn: () => boolean;
 		readonly requestExitFn: () => boolean;
+		readonly requestDiagnosticsExportFn: () => void;
 	}
 }
 
@@ -37,7 +40,7 @@ const errorMessageFn = (error: unknown): string => {
 	}
 };
 
-/** Owns one menu visit's navigation admission; Router and the native Exit Atom retain settlement. */
+/** Owns one menu visit's admission; Router, Exit and diagnostics Atoms retain accepted settlement. */
 export const useMainMenuNavigationController = ({
 	packageId,
 	saves,
@@ -98,6 +101,20 @@ export const useMainMenuNavigationController = ({
 	}, [
 		canNavigateFn,
 		lifecycle,
+		registry,
+	]);
+	const requestDiagnosticsExportFn = useCallback(() => {
+		if (!canNavigateFn()) return;
+		const availability = registry.get(DiagnosticsFilesAvailabilityAtom);
+		if (
+			!AsyncResult.isSuccess(availability) ||
+			availability.waiting ||
+			!availability.value.canExport
+		)
+			return;
+		registry.set(ExportDiagnosticsAtom, undefined);
+	}, [
+		canNavigateFn,
 		registry,
 	]);
 	const startNavigationFn = useCallback(
@@ -203,5 +220,6 @@ export const useMainMenuNavigationController = ({
 			: undefined,
 		canNavigateFn,
 		requestExitFn,
+		requestDiagnosticsExportFn,
 	};
 };
