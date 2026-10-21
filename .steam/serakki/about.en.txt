@@ -1,0 +1,32 @@
+[h2]A world to play. Rules to play with.[/h2]
+Objects, animals, strange creatures: pick them up, move them around and try them together. Explore dungeons, put the world's resources to work and see what happens when a handful of discoveries becomes a working economy.
+
+Serakki: Choose the Path is an adventure and economy sandbox where curiosity has consequences. Some mistakes are reversible. Some are expensive. Some are funny enough to try twice.
+
+[h2]Choose the Path.[/h2]
+During the game, choose your path among three civilizations. This choice is part of the base game, alongside exploring its world and building your economy.
+
+[h2]Follow more than a recipe.[/h2]
+Discover how objects and inhabitants react to one another. Tools have uses. Resources can be wasted. Creatures can need help. Dropping the wrong thing onto the wrong neighbour may be an educational experience.
+
+Experiment, observe and remember. Similar things often behave in similar ways. Sometimes they absolutely don't.
+
+[h2]Get things moving.[/h2]
+Connect resources and production into working chains. One discovery feeds the next, and the things you make open up new possibilities. Keep an eye on what your workshops need and what the world is doing around them.
+
+Not every interaction starts with you. Creatures wander, react to one another and get themselves into trouble while you play. Step in, or watch what happens next.
+
+[h2]Then change the rules.[/h2]
+Studio, the world editor, comes with Serakki. Create items and creatures, decide what reacts to what, add art and music, and try your ideas on the live Board as you build.
+
+Make a useful tool. Invent an inconvenient animal. Give the two a reason to meet. Share your creations with other players, and play community-made worlds in the full game.
+
+Playing and ordinary authoring do not require an AI service. Desktop Studio also includes tools for connecting an external agent to your local project; the AI service itself is not included.
+
+[list]
+[*]Explore a living world of creatures, dungeons and unexpected interactions.
+[*]Choose a path among three civilizations as part of the base game.
+[*]Build an economy through resources, crafting and production chains.
+[*]Create and test your own worlds with the included Studio.
+[*]Play and share community-made worlds.
+[/list]

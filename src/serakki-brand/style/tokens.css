@@ -2,7 +2,7 @@
 
 /* Public Serakki pages share their palette and type, independently of product chrome. */
 @theme static {
-	--color-canvas: #1c1223;
+	--color-canvas: var(--serakki-plum);
 	--color-ink: var(--serakki-ink);
 	--color-paper: var(--serakki-paper);
 	--color-paper-tint: color-mix(in srgb, var(--color-paper) 85%, var(--color-accent));

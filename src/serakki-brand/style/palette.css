@@ -2,6 +2,11 @@
 :root {
 	--serakki-accent: #f05bb8;
 	--serakki-canvas: #090711;
+	--serakki-plum: #1c1223;
+	--serakki-failure-surface: #24192d;
+	--serakki-failure-muted: #c5b8ce;
+	--serakki-failure-line: color-mix(in srgb, var(--serakki-paper) 6%, transparent);
+	--serakki-failure-glow: #ac65a00b;
 	--serakki-paper: #f7f0e4;
 	--serakki-ink: #28192e;
 	--serakki-muted-paper: #685969;

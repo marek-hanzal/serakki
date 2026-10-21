@@ -1,10 +1,19 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { Effect, FileSystem, PlatformError } from "effect";
+import { Cause, Effect, Exit, FileSystem, PlatformError } from "effect";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { lock as acquireLock } from "proper-lockfile";
 import { createFilesystemWindowPreferencesFx } from "~electron/main/window/createFilesystemWindowPreferencesFx";
+
+vi.mock("proper-lockfile", async (importOriginal) => {
+	const original = await importOriginal<typeof import("proper-lockfile")>();
+	return {
+		...original,
+		lock: vi.fn(original.lock),
+	};
+});
 
 let root = "";
 const preferenceDirectory = () => join(root, "serakki", "game", "preferences");
@@ -40,12 +49,28 @@ describe("createFilesystemWindowPreferencesFx", () => {
 			method: "readFileString",
 		});
 		let rejectRead = false;
+		let mixedRead = false;
+		const mixed = Cause.combine(
+			Cause.combine(
+				Cause.fail(
+					PlatformError.systemError({
+						_tag: "NotFound",
+						module: "FileSystem",
+						method: "readFileString",
+					}),
+				),
+				Cause.die(new Error("Read finalizer defect")),
+			),
+			Cause.interrupt(),
+		);
 		const preferences = await createPreferences({
 			...native,
 			readFileString: (path, options) =>
-				Effect.suspend(() =>
-					rejectRead ? Effect.fail(failure) : native.readFileString(path, options),
-				),
+				Effect.suspend(() => {
+					if (mixedRead) return Effect.failCause(mixed);
+					if (rejectRead) return Effect.fail(failure);
+					return native.readFileString(path, options);
+				}),
 		});
 		expect(await Effect.runPromise(preferences.readModeFx)).toBe("default");
 		await mkdir(preferenceDirectory(), {
@@ -65,6 +90,21 @@ describe("createFilesystemWindowPreferencesFx", () => {
 			operation: "read the window mode preference",
 			cause: failure,
 		});
+		mixedRead = true;
+		const exit = await Effect.runPromiseExit(preferences.readModeFx);
+		expect(Exit.isFailure(exit)).toBe(true);
+		if (!Exit.isFailure(exit)) throw new Error("Mixed NotFound became a successful fallback");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Mixed read Cause was flattened");
+		expect(fatal.defect.reasons).toMatchObject(
+			mixed.reasons.map(({ annotations: _, ...reason }) => reason),
+		);
+		mixedRead = false;
+		rejectRead = false;
+		await writeFile(modePath(), '"fullscreen"');
+		expect(await Effect.runPromise(preferences.readModeFx)).toBe("fullscreen");
 	});
 
 	it("validates before storage and uses the supplied filesystem under the window lock with failures intact", async () => {
@@ -115,5 +155,46 @@ describe("createFilesystemWindowPreferencesFx", () => {
 			true,
 		]);
 		expect(await readFile(modePath(), "utf8")).toBe('"fullscreen"');
+		const releaseFailure = new Error("Lock release failed");
+		const original = await vi.importActual<typeof import("proper-lockfile")>("proper-lockfile");
+		vi.mocked(acquireLock).mockImplementationOnce(async (lock, options) => {
+			const release = await original.lock(lock, options);
+			return async () => {
+				await release();
+				throw releaseFailure;
+			};
+		});
+		const exit = await Effect.runPromiseExit(preferences.writeModeFx("bordered"));
+		expect(Exit.isFailure(exit)).toBe(true);
+		if (!Exit.isFailure(exit)) throw new Error("Failed native write was accepted");
+		expect(exit.cause.reasons).toHaveLength(1);
+		const fatal = exit.cause.reasons[0];
+		if (!Cause.isDieReason(fatal) || !Cause.isCause(fatal.defect))
+			throw new Error("Write and release Causes were flattened");
+		expect(fatal.defect.reasons).toMatchObject([
+			{
+				_tag: "Fail",
+				error: {
+					_tag: "FilesystemWriteError",
+					cause: failure,
+				},
+			},
+			{
+				_tag: "Fail",
+				error: {
+					_tag: "FilesystemWriteError",
+					cause: releaseFailure,
+				},
+			},
+		]);
+		expect(await readFile(modePath(), "utf8")).toBe('"fullscreen"');
+		expect(
+			await native
+				.exists(join(preferenceDirectory(), ".window-mode.lock"))
+				.pipe(Effect.runPromise),
+		).toBe(false);
+		rejectWrite = false;
+		await Effect.runPromise(preferences.writeModeFx("bordered"));
+		expect(await readFile(modePath(), "utf8")).toBe('"bordered"');
 	});
 });

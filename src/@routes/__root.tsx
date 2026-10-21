@@ -1,6 +1,8 @@
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { RootContext } from "~/application-shell/context/RootContext";
+import { FailureScreen } from "~/ui/ui/FailureScreen";
+import stylesheetUrl from "~/main.css?url";
 import { NavigationProgress } from "~/application-shell/ui/NavigationProgress";
 
 function RootDocument({ children }: { readonly children: ReactNode }) {
@@ -47,11 +49,19 @@ export const Route = createRootRouteWithContext<RootContext>()({
 	}),
 	shellComponent: RootDocument,
 	component: Outlet,
-	errorComponent: ({ error }) => (
-		<main data-ui="ApplicationFailure">
-			<h1>Serakki could not open.</h1>
-			<p>{error instanceof Error ? error.message : String(error)}</p>
-		</main>
+	errorComponent: () => (
+		<>
+			<link
+				rel="stylesheet"
+				href={stylesheetUrl}
+			/>
+			<FailureScreen
+				dataUi="ApplicationFailure"
+				viewport
+				title="Serakki could not open"
+				description="Something went wrong while opening this page. Reload Serakki to try again."
+			/>
+		</>
 	),
 	notFoundComponent: () => (
 		<main data-ui="PageNotFound">

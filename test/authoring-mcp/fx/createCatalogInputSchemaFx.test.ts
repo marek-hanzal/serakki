@@ -4,9 +4,10 @@ import {
 	McpServer,
 	type StandardSchemaWithJSON,
 } from "@modelcontextprotocol/server";
-import { expect, expectTypeOf, it } from "vitest";
+import { expect, expectTypeOf, it, vi } from "vitest";
+import { Effect } from "effect";
 import { z } from "zod";
-import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
+import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 
 it("keeps canonical admission and literal payloads when publishing compact input documentation", async () => {
 	const canonical = z
@@ -55,7 +56,7 @@ it("keeps canonical admission and literal payloads when publishing compact input
 				"Amount cannot equal four.",
 			],
 		});
-	const catalog = createCatalogInputSchemaFn(canonical);
+	const catalog = Effect.runSync(createCatalogInputSchemaFx(canonical));
 	expectTypeOf<StandardSchemaWithJSON.InferInput<typeof catalog>>().toEqualTypeOf<
 		z.input<typeof canonical>
 	>();
@@ -205,4 +206,16 @@ it("keeps canonical admission and literal payloads when publishing compact input
 		await client.close();
 		await server.close();
 	}
+});
+
+it("does not touch the canonical schema until catalog preparation executes", () => {
+	const canonical = z.object({
+		value: z.string(),
+	});
+	const readStandardFn = vi.spyOn(canonical, "~standard", "get");
+	const prepare = createCatalogInputSchemaFx(canonical);
+	expect(readStandardFn).not.toHaveBeenCalled();
+	const catalog = Effect.runSync(prepare);
+	expect(readStandardFn).toHaveBeenCalled();
+	expect(catalog["~standard"].validate).toBe(canonical["~standard"].validate);
 });

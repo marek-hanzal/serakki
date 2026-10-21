@@ -2,9 +2,6 @@ import { ArrowRight, Sparkle, Sparkles } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Canvas } from "~/ui/ui/Canvas";
 import { readDataUiFn } from "~/ui/fn/readDataUiFn";
-import { readConfiguredOfferFn } from "~/stripe/fn/readConfiguredOfferFn";
-import { readConfiguredProductStageFn } from "~/stripe/fn/readConfiguredProductStageFn";
-import { readProductStageLabelFn } from "~/stripe/fn/readProductStageLabelFn";
 import { MyStudioArtwork } from "./MyStudioArtwork";
 import { PlaytestNotice } from "~/playtest/ui/PlaytestNotice";
 
@@ -26,14 +23,6 @@ export function MyGames({
 	readonly hasSerakki: boolean;
 	readonly hasStudio: boolean;
 }) {
-	const offer = readConfiguredOfferFn("serakki");
-	const stage = readConfiguredProductStageFn("serakki");
-	const offeredStage = stage === "development" ? stage : offer?.stage;
-	const stageLabel =
-		offeredStage === undefined
-			? "Currently unavailable"
-			: readProductStageLabelFn(offeredStage);
-	const offerCaption = offer?.stage === "released" ? "Bring your own coins" : stageLabel;
 	return (
 		<Canvas>
 			<main
@@ -89,7 +78,6 @@ export function MyGames({
 										{hasMini ? "Explore Mini" : "Make it yours"}
 										<ArrowRight className="size-6 shrink-0" />
 									</span>
-									<p className="mt-5 text-sm text-subtle">Your welcome gift</p>
 								</Link>
 							</section>
 							<section
@@ -126,9 +114,6 @@ export function MyGames({
 										{hasSerakki ? "Explore Serakki" : "Discover"}
 										<ArrowRight className="size-6 shrink-0" />
 									</span>
-									<p className="mt-5 text-sm text-subtle">
-										{hasSerakki ? "Your next world is ready" : offerCaption}
-									</p>
 								</Link>
 							</section>
 							{hasStudio ? (
@@ -153,9 +138,6 @@ export function MyGames({
 										<span className={entryActionClassName}>
 											Open Studio <ArrowRight className="size-6 shrink-0" />
 										</span>
-										<p className="mt-5 text-sm text-subtle">
-											Your workshop is ready
-										</p>
 									</Link>
 								</section>
 							) : null}

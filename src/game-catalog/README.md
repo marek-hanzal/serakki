@@ -4,7 +4,7 @@ Game reads only compiled pack.json and its flat UID-named media; Studio projects
 
 | Owner | Responsibility |
 | --- | --- |
-| [createFilesystemGameDirectoryCatalogFx](filesystem/fx/createFilesystemGameDirectoryCatalogFx.ts) | Admits bundled/external roots, serializes registration/removal, and captures resource paths for each client load. |
+| [createFilesystemGameDirectoryCatalogFx](fx/createFilesystemGameDirectoryCatalogFx.ts) | Admits bundled/external roots, serializes registration/removal, and captures resource paths for each client load. |
 | [createStorageGameDirectoryCatalogFx](fx/createStorageGameDirectoryCatalogFx.ts) | Reads fresh trusted S3 packs for cloud Game and rejects cross-source identity ambiguity. |
 | [gamesReadFn](serverfn/gamesReadFn.ts) | Exposes typed Start catalog operations and rejects stale client acquisitions without releasing successor sessions. |
 | [createHttpGameDirectoryStorageFx](fx/createHttpGameDirectoryStorageFx.ts) | Provides the same Effect capability to desktop and browser clients. |

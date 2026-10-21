@@ -1,7 +1,6 @@
 import { CriticalGameLifecycleError } from "~/playable-game/error/CriticalGameLifecycleError";
 import { GameSaveBootstrapError } from "~/installed-game/error/GameSaveBootstrapError";
 import { ActionErrorPage } from "~/launcher/ui/ActionErrorPage";
-import { DangerButtonLink } from "~/ui/ui/DangerButtonLink";
 import { PrimaryButtonLink } from "~/ui/ui/PrimaryButtonLink";
 import { useGameEngineErrorController } from "./useGameEngineErrorController";
 
@@ -46,7 +45,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 			error={error.cause}
 			title="Saved game could not be restored"
 		>
-			<DangerButtonLink
+			<PrimaryButtonLink
 				data-action="clear failed save and exit"
 				disabled={controller.blocked}
 				onClick={(event) => {
@@ -60,7 +59,7 @@ export const GameEngineErrorView = ({ error, packageId }: GameEngineErrorViewPro
 				replace
 			>
 				Clean &amp; Exit
-			</DangerButtonLink>
+			</PrimaryButtonLink>
 		</ActionErrorPage>
 	);
 };

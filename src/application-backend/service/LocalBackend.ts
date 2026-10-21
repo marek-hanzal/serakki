@@ -2,7 +2,7 @@ import { Context, type Effect, type FileSystem, type Path } from "effect";
 import { type ProjectBackend } from "~/project-authoring/service/ProjectBackend";
 import { type StudioMcpBackend } from "~/authoring-mcp/service/StudioMcpBackend";
 import { type BackendClients } from "~/application-backend/service/BackendClients";
-import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/service/FilesystemGameDirectoryCatalog";
+import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
 import { type ApplicationBackend } from "~/application-backend/service/ApplicationBackend";
 /** Native capabilities exist only in the process installed by Electron main. */
 export interface LocalBackend {

@@ -4,7 +4,7 @@ import type { readPreferredLanguagesFn } from "~electron/contract/localization/r
 import { TranslationPreferencesReadError } from "~/translation/error/TranslationPreferencesReadError";
 import type { createTranslatorFn } from "~/translation/fn/createTranslatorFn";
 import { loadTranslatorFx } from "~/translation/fx/loadTranslatorFx";
-import { setTranslatorFx, translator } from "~/translation/service/translator";
+import { translator } from "~/translation/service/translator";
 
 export namespace bootstrapTranslationFx {
 	export interface Props {
@@ -31,9 +31,10 @@ export const bootstrapTranslationFx = Effect.fn("bootstrapTranslationFx")(functi
 	const selected = yield* loadTranslatorFx({
 		preferredLocales,
 	});
-	yield* setTranslatorFx(selected.translator);
-	return {
+	yield* translator.installFx(selected.translator);
+	const result: bootstrapTranslationFx.Result = {
 		locale: selected.locale,
 		translator,
-	} satisfies bootstrapTranslationFx.Result;
+	};
+	return result;
 });

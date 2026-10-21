@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
+import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { AuthoredSpaceSchema } from "~/space/schema/AuthoredSpaceSchema";
 import { AudioCollectionInputSchema } from "~/authoring-mcp/schema/AudioCollectionInputSchema";
 import { readAudioCollectionTextFn } from "~/authoring-mcp/fn/readAudioCollectionTextFn";
@@ -22,7 +22,7 @@ import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { readItemDeleteImpactFx } from "~/authoring-mcp/fx/readItemDeleteImpactFx";
 import { readProjectValidationTextFx } from "~/authoring-mcp/fx/readProjectValidationTextFx";
 import { renameItemFx } from "~/authoring-mcp/fx/renameItemFx";
-import { resolveSchemaId } from "~/authoring-mcp/tool/resolveSchemaId";
+import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 import { updateStartSpaceFx } from "~/authoring-mcp/fx/updateStartSpaceFx";
 
 const McpProjectRevisionSchema = z.number().int().nonnegative().meta({
@@ -172,6 +172,7 @@ const readItemDeleteImpactTextFx = Effect.fn("readItemDeleteImpactTextFx")(funct
 });
 
 /** Registers the project lifecycle and destructive gameplay-design tools as one coherent surface. */
+// Schema preparation must not split the previously synchronous registration segment.
 export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readProjectFx,
@@ -191,14 +192,14 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 	) => Promise<CallToolResult>;
 	readonly server: McpServer;
 }) {
-	const editProjectInputSchemaId = resolveSchemaId(EditProjectInputSchema);
+	const editProjectInputSchemaId = yield* resolveSchemaIdFx(EditProjectInputSchema);
 	server.registerTool(
 		"audio_collection",
 		{
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Find audio resource UIDs and titles with fuzzy search and pagination. Required type: music or sfx.",
-			inputSchema: createCatalogInputSchemaFn(AudioCollectionInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(AudioCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
@@ -213,7 +214,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Read complete non-item project config and revision as JSON; use item_read (format json) or template_read (format json) for focused documents.",
-			inputSchema: createCatalogInputSchemaFn(ProjectConfigInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(ProjectConfigInputSchema),
 		},
 		async () => runToolFn(readProjectFx().pipe(Effect.map(readProjectConfigTextFn))),
 	);
@@ -222,7 +223,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 		{
 			annotations: StudioToolAnnotations.replace,
 			description: `Replace supplied non-item sections; omitted sections stay unchanged, null clears Music/SFX. Read project_json and preserve unchanged values within replaced sections. Required revision; immutable meta.id. Input schema: ${JSON.stringify(editProjectInputSchemaId)}.`,
-			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
@@ -248,7 +249,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Change fallback/new-template dimensions at revision from project_json; existing Templates retain their dimensions.",
-			inputSchema: createCatalogInputSchemaFn(EditProjectLayoutInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(EditProjectLayoutInputSchema),
 		},
 		async ({ board, revision }) =>
 			runToolFn(
@@ -271,7 +272,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Assign an existing Template to an initial Space at revision from template_collection or project_json.",
-			inputSchema: createCatalogInputSchemaFn(SetStartSpaceInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(SetStartSpaceInputSchema),
 		},
 		async ({ templateUid, space, revision }) =>
 			runToolFn(
@@ -298,7 +299,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Remove one initial Space assignment at revision from project_json. Template remains; the Space starts empty with fallback dimensions.",
-			inputSchema: createCatalogInputSchemaFn(RemoveStartSpaceInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(RemoveStartSpaceInputSchema),
 		},
 		async ({ space, revision }) =>
 			runToolFn(
@@ -324,7 +325,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Validate saved gameplay semantics and resource references; returns text diagnostics. Does not re-decode AVIF bytes.",
-			inputSchema: createCatalogInputSchemaFn(ValidateProjectInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(ValidateProjectInputSchema),
 		},
 		async ({ includeWarnings }) =>
 			runToolFn(
@@ -341,7 +342,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.replace,
 			description:
 				"Rename an Item title, preserving UID. Optional revision rejects a stale preceding read.",
-			inputSchema: createCatalogInputSchemaFn(RenameItemInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(RenameItemInputSchema),
 		},
 		async ({ itemUid, title, revision }) =>
 			runToolFn(
@@ -365,7 +366,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Preview safe-deletion blockers and force cleanup. Read immediately before delete_item and copy its revision.",
-			inputSchema: createCatalogInputSchemaFn(ItemDeleteImpactInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(ItemDeleteImpactInputSchema),
 		},
 		async ({ itemUid }) =>
 			runToolFn(
@@ -380,7 +381,7 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Delete at revision from item_delete_impact. Safe mode rejects references; force removes the previewed referencing structures in one best-effort project write.",
-			inputSchema: createCatalogInputSchemaFn(DeleteItemInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(DeleteItemInputSchema),
 		},
 		async ({ force, itemUid, revision }) =>
 			runToolFn(
@@ -398,4 +399,4 @@ export const registerGameplayDesignToolsFx = Effect.fn("registerGameplayDesignTo
 				),
 			),
 	);
-});
+}, Effect.uninterruptible);

@@ -4,7 +4,8 @@ import { StudioGraphProvider } from "~/graph/ui/StudioGraphProvider";
 import { Tx } from "~/translation/ui/Tx";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { StudioProjectProvider } from "~/authoring-session/ui/StudioProjectProvider";
-import { Button } from "~/ui/ui/Button";
+import { PrimaryButton } from "~/ui/ui/PrimaryButton";
+import { FailureScreen } from "~/ui/ui/FailureScreen";
 import { StudioProjectReplacementBoundary } from "~/authoring-session/ui/StudioProjectReplacementBoundary";
 import { StudioShell } from "~/authoring-shell/ui/StudioShell";
 import { useStudioHostNavigation } from "~/authoring-shell/ui/useStudioHostNavigation";
@@ -65,32 +66,24 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 				pending,
 			};
 		};
-		const StudioProjectErrorPage = ({ error }: { readonly error: unknown }) => {
+		const StudioProjectErrorPage = () => {
 			const navigation = useStudioRecoveryNavigation();
 			return (
-				<main
-					className="grid h-full place-items-center bg-canvas p-[var(--ak-viewport-padding)] text-foreground"
-					data-ui="StudioProjectErrorPage"
-				>
-					<section className="w-full max-w-xl rounded-2xl border border-danger/40 bg-surface p-6 shadow-2xl">
-						<h1 className="text-2xl font-semibold">
-							<Tx label="Studio project could not be opened" />
-						</h1>
-						<p className="mt-3 break-words text-sm leading-6 text-danger">
-							{error instanceof Error ? error.message : String(error)}
-						</p>
-						<div className="mt-6 flex flex-wrap gap-3">
-							<Button
-								data-action="go back"
-								disabled={navigation.pending}
-								cursorIntent={navigation.pending ? "progress" : undefined}
-								onClick={navigation.backFn}
-							>
-								<Tx label="Back" />
-							</Button>
-						</div>
-					</section>
-				</main>
+				<FailureScreen
+					dataUi="StudioProjectErrorPage"
+					title={<Tx label="Studio project could not be opened" />}
+					description="Something went wrong while opening this project. Return to your workshop and try again."
+					action={
+						<PrimaryButton
+							data-action="go back"
+							disabled={navigation.pending}
+							cursorIntent={navigation.pending ? "progress" : undefined}
+							onClick={navigation.backFn}
+						>
+							<Tx label="Back" />
+						</PrimaryButton>
+					}
+				/>
 			);
 		};
 		return {
@@ -110,9 +103,7 @@ export const createStudioProjectIdViewFn = createClientOnlyFn(
 					</StudioProjectProvider>
 				);
 			},
-			errorComponent: ({ error }: { readonly error: unknown }) => (
-				<StudioProjectErrorPage error={error} />
-			),
+			errorComponent: StudioProjectErrorPage,
 		};
 	},
 );

@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
+import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -17,7 +17,7 @@ import { EditTemplateCellsInputSchema } from "~/authoring-mcp/schema/EditTemplat
 import { JsonToolInputSchema } from "~/authoring-mcp/schema/JsonToolInputSchema";
 import { parseToolInputJsonFx } from "~/authoring-mcp/fx/parseToolInputJsonFx";
 import { mutateTemplateFx } from "~/authoring-mcp/fx/mutateTemplateFx";
-import { resolveSchemaId } from "~/authoring-mcp/tool/resolveSchemaId";
+import { resolveSchemaIdFx } from "~/authoring-mcp/fx/resolveSchemaIdFx";
 
 const TemplateCollectionInputSchema = z
 	.object({
@@ -198,6 +198,7 @@ const readDetailTextFx = Effect.fn("readTemplateDetailTextFx")(function* (
 });
 
 /** One discoverable template surface; reads share a snapshot and writes use the Studio repository. */
+// Schema preparation must not split the previously synchronous registration segment.
 export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(function* ({
 	server,
 	readProjectFx,
@@ -234,7 +235,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Find Template UIDs, titles, dimensions, placement counts and revision. Cells/blockers: template_read (format text); complete JSON: template_read (format json).",
-			inputSchema: createCatalogInputSchemaFn(TemplateCollectionInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(TemplateCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
@@ -247,7 +248,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Read one Template and revision: text map, placements and deletion blockers; json for complete {revision,template}. Large maps are omitted; placements remain. Prefer edit_template_cells for local changes.",
-			inputSchema: createCatalogInputSchemaFn(TemplateReadInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(TemplateReadInputSchema),
 		},
 		async ({ templateUid, format }) =>
 			runToolFn(
@@ -271,8 +272,8 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 		"create_template",
 		{
 			annotations: StudioToolAnnotations.guardedCreate,
-			description: `Create a Template with generated UID at current revision. Omitted dimensions use fallback; omitted board is empty. Input schema: ${JSON.stringify(resolveSchemaId(CreateTemplateInputSchema))}.`,
-			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
+			description: `Create a Template with generated UID at current revision. Omitted dimensions use fallback; omitted board is empty. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(CreateTemplateInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
@@ -290,8 +291,8 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 		"edit_template",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Patch a Template at revision from template_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(resolveSchemaId(EditTemplateInputSchema))}.`,
-			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
+			description: `Patch a Template at revision from template_read (format json); board replaces all cells, omitted fields stay unchanged. Shrinking rejects stranded cells. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditTemplateInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
@@ -309,8 +310,8 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 		"edit_template_cells",
 		{
 			annotations: StudioToolAnnotations.guardedReplace,
-			description: `Apply ordered zero-based cell changes at current revision; all validate before one best-effort commit. Input schema: ${JSON.stringify(resolveSchemaId(EditTemplateCellsInputSchema))}.`,
-			inputSchema: createCatalogInputSchemaFn(JsonToolInputSchema),
+			description: `Apply ordered zero-based cell changes at current revision; all validate before one best-effort commit. Input schema: ${JSON.stringify(yield* resolveSchemaIdFx(EditTemplateCellsInputSchema))}.`,
+			inputSchema: yield* createCatalogInputSchemaFx(JsonToolInputSchema),
 		},
 		async ({ input }) =>
 			runToolFn(
@@ -330,7 +331,7 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Delete an unreferenced Template at revision from template_read (format text). Start assignments, Template outcomes and Inventory destinations block deletion; no cascade or reassignment.",
-			inputSchema: createCatalogInputSchemaFn(DeleteTemplateInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(DeleteTemplateInputSchema),
 		},
 		async (input) =>
 			runToolFn(
@@ -340,4 +341,4 @@ export const registerTemplateToolsFx = Effect.fn("registerTemplateToolsFx")(func
 				}),
 			),
 	);
-});
+}, Effect.uninterruptible);

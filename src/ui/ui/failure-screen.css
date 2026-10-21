@@ -1,0 +1,38 @@
+/* Failure screens share one palette and control geometry across public and product themes. */
+[data-ui="FailureScreen"] {
+	--ak-canvas: var(--serakki-plum);
+	--ak-surface: var(--serakki-failure-surface);
+	--ak-foreground: var(--serakki-paper);
+	--ak-muted: var(--serakki-failure-muted);
+	--ak-line: var(--serakki-failure-line);
+	--ak-accent: var(--serakki-accent);
+	--ak-accent-hover: color-mix(in srgb, var(--serakki-accent) 80%, white);
+	--ak-primary-action-foreground: var(--serakki-paper);
+	--ak-primary-action-text-shadow: 1px 2px 0 var(--serakki-ink);
+	--ak-primary-action-font-weight: 700;
+	--ak-control-min-height: 2.75rem;
+	--ak-control-padding-inline: 1.25rem;
+	--ak-control-padding-block: 0.625rem;
+	--ak-control-font-size: 0.875rem;
+	--ak-panel-padding: 2rem;
+	--ak-radius-lg: 0.25rem;
+	--ak-radius-2xl: 0.5rem;
+	--radius-lg: var(--ak-radius-lg);
+	--radius-2xl: var(--ak-radius-2xl);
+	--color-surface: var(--ak-surface);
+	--color-foreground: var(--ak-foreground);
+	--color-muted: var(--ak-muted);
+	--color-line: var(--ak-line);
+	--color-accent: var(--ak-accent);
+	--color-accent-hover: var(--ak-accent-hover);
+	--color-primary-action-foreground: var(--ak-primary-action-foreground);
+	--text-shadow-primary-action: var(--ak-primary-action-text-shadow);
+	font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+	line-height: 1.5;
+}
+
+[data-ui="FailureScreen"] :is(h1, h2) {
+	font-family: inherit;
+	letter-spacing: normal;
+	line-height: 1.3;
+}

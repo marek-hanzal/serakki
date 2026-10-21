@@ -16,7 +16,7 @@ beforeEach(async () => {
 afterEach(async () => harness.close());
 
 describe("resource write admission", () => {
-it("rejects a cross-type import before replacing source bytes or references", async () => {
+	it("rejects a cross-type import before replacing source bytes or references", async () => {
 		const repository = await harness.openRepository();
 		const project = await harness.createProject(repository);
 		const root = await Effect.runPromise(repository.readProjectRootFx(project.projectId));

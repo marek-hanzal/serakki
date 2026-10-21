@@ -1,4 +1,4 @@
-import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
+import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -18,6 +18,7 @@ import { readGraphDiscoveryTextFn } from "~/authoring-mcp/fn/readGraphDiscoveryT
 import { readGraphSchemaTextFn } from "~/authoring-mcp/fn/readGraphSchemaTextFn";
 
 /** MCP exposes compact discovery and selective hydration over one graph capability. */
+// Schema preparation must not split the previously synchronous registration segment.
 export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* ({
 	server,
 	readGraphFx,
@@ -32,7 +33,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Read graph contracts as JSON without an open project. Optional RFC 6901 pointer selects a value, e.g. /semantics/flow; omitted/empty reads all. Lookup never follows $ref. Fragments omit parent constraints: read /admission and the relevant full schema for admission.",
-			inputSchema: createCatalogInputSchemaFn(
+			inputSchema: yield* createCatalogInputSchemaFx(
 				z
 					.object({
 						pointer: z
@@ -73,7 +74,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Audit authored Item facts, not gameplay or design correctness. Returns counts and exact evidence references; interrupted counts are lower bounds. Continue with unchanged audit/mode/itemUids, cursor and returned revision/snapshotId. Definitions: graph_schema_json pointer /semantics/audit.",
-			inputSchema: createCatalogInputSchemaFn(GraphAuditQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphAuditQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -100,7 +101,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Find titled graph node IDs by exact identity or Studio fuzzy search, including Item descriptions/aliases. Reuse returned IDs in focused graph tools.",
-			inputSchema: createCatalogInputSchemaFn(GraphSearchQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphSearchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -127,7 +128,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Read direct authored relationships and operation references. Continue with unchanged filters, cursor and returned revision/snapshotId.",
-			inputSchema: createCatalogInputSchemaFn(GraphConnectionsQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphConnectionsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -154,7 +155,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"List, count or group authored operations without a root node. Move output participation is not production; time filters use seconds. Interrupted counts are lower bounds. Continue with unchanged filters/aggregate, cursor and returned revision/snapshotId.",
-			inputSchema: createCatalogInputSchemaFn(GraphOperationsQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationsQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -181,7 +182,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Find structural paths between exact nodes; shared-owner paths do not prove production or gameplay feasibility. Use graph_flow for directed operation paths. Truncated absence is unknown.",
-			inputSchema: createCatalogInputSchemaFn(GraphPathQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphPathQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -208,7 +209,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Find shortest-first directed paths through authored operations, with scoped rules and stochastic facts. Does not evaluate gameplay feasibility; disabled/zero-chance branches count. No continuation; truncated absence is unknown.",
-			inputSchema: createCatalogInputSchemaFn(GraphFlowQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphFlowQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -235,7 +236,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Explore a structural neighborhood, not operation flow or gameplay feasibility. Depth above one requires explicit nonempty kinds. Prefer graph_connections for one hop.",
-			inputSchema: createCatalogInputSchemaFn(GraphTraverseQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphTraverseQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) => {
@@ -262,7 +263,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Run 1–8 uniquely named focused queries on one snapshot. Each result has independent status, truncation, errors and reusable identities; stale batch pins reject all queries. Entry shape and semantics: graph_schema_json /semantics/inputs and /semantics/batch.",
-			inputSchema: createCatalogInputSchemaFn(GraphBatchQuerySchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphBatchQuerySchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
@@ -284,7 +285,7 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 		{
 			description:
 				"Hydrate 1–20 selected operations as canonical JSON. Pass opaque discovery references unchanged in operationIds with returned revision and snapshotId; stale pins fail.",
-			inputSchema: createCatalogInputSchemaFn(GraphOperationReadSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(GraphOperationReadSchema),
 			annotations: StudioToolAnnotations.readOnly,
 		},
 		async (input) =>
@@ -295,4 +296,4 @@ export const registerGraphToolsFx = Effect.fn("registerGraphToolsFx")(function* 
 				),
 			),
 	);
-});
+}, Effect.uninterruptible);

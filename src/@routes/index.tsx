@@ -21,7 +21,11 @@ export const Route = createFileRoute("/")({
 		await composition.preload?.();
 	},
 	head: () => {
-		const pageHead = readPageHeadFn("/", homeProductFacts.homeTitle, homeProductFacts.description);
+		const pageHead = readPageHeadFn(
+			"/",
+			homeProductFacts.homeTitle,
+			homeProductFacts.description,
+		);
 		return {
 			...pageHead,
 			meta: [

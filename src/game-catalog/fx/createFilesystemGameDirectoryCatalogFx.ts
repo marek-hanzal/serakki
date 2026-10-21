@@ -9,8 +9,8 @@ import { createVisualThumbnailFx } from "~/game-config-resource/fx/createVisualT
 import { type GameDirectory } from "~/game-directory/type/GameDirectory";
 import { readGameDirectoryFx } from "~/game-directory/fx/readGameDirectoryFx";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
-import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/filesystem/service/FilesystemGameDirectoryCatalog";
-import { type FilesystemGameResourceLocation } from "~/game-catalog/filesystem/type/FilesystemGameResourceLocation";
+import { type FilesystemGameDirectoryCatalog } from "~/game-catalog/service/FilesystemGameDirectoryCatalog";
+import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 interface Candidate {
 	readonly root: string;
 	readonly source: "bundled" | "user";

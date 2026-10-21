@@ -1,5 +1,5 @@
 import type { ProjectPayloadSchema } from "~/project-authoring/schema/ProjectPayloadSchema";
-import { createCatalogInputSchemaFn } from "~/authoring-mcp/tool/createCatalogInputSchemaFn";
+import { createCatalogInputSchemaFx } from "~/authoring-mcp/fx/createCatalogInputSchemaFx";
 import { StudioToolAnnotations } from "~/authoring-mcp/constant/StudioToolAnnotations";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import { Effect } from "effect";
@@ -222,6 +222,7 @@ export namespace registerNoteToolsFx {
 }
 
 /** Registers project-scoped note discovery and freshness-guarded mutation tools. */
+// Schema preparation must not split the previously synchronous registration segment.
 export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 	notifyProjectChangedFn,
 	readProjectFx,
@@ -235,7 +236,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Find Notes newest first with previews, IDs and timestamps. Link filters intersect with content search before pagination. Full text: note_detail.",
-			inputSchema: createCatalogInputSchemaFn(NoteCollectionInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(NoteCollectionInputSchema),
 		},
 		async (input) =>
 			runToolFn(
@@ -258,7 +259,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			annotations: StudioToolAnnotations.readOnly,
 			description:
 				"Read complete Markdown, links and timestamps as text. Copy Updated at ms into expectedUpdatedAtMs for Note mutations.",
-			inputSchema: createCatalogInputSchemaFn(NoteDetailInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(NoteDetailInputSchema),
 		},
 		async ({ noteId }) =>
 			runToolFn(
@@ -277,7 +278,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			annotations: StudioToolAnnotations.create,
 			description:
 				"Create a Markdown Note with Item/resource links. Notes stay outside Games.",
-			inputSchema: createCatalogInputSchemaFn(CreateNoteInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(CreateNoteInputSchema),
 		},
 		async ({ content, itemUids, resourceUids }) =>
 			runToolFn(
@@ -309,7 +310,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Replace content and both complete link lists; omitted previous UIDs unlink. Requires expectedUpdatedAtMs from note_detail or note_collection.",
-			inputSchema: createCatalogInputSchemaFn(EditNoteInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(EditNoteInputSchema),
 		},
 		async ({ content, expectedUpdatedAtMs, itemUids, resourceUids, noteId }) =>
 			runToolFn(
@@ -343,7 +344,7 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 			annotations: StudioToolAnnotations.guardedReplace,
 			description:
 				"Delete one Note using expectedUpdatedAtMs from note_detail or note_collection; stale timestamps reject.",
-			inputSchema: createCatalogInputSchemaFn(DeleteNoteInputSchema),
+			inputSchema: yield* createCatalogInputSchemaFx(DeleteNoteInputSchema),
 		},
 		async ({ expectedUpdatedAtMs, noteId }) =>
 			runToolFn(
@@ -368,4 +369,4 @@ export const registerNoteToolsFx = Effect.fn("registerNoteToolsFx")(function* ({
 				),
 			),
 	);
-});
+}, Effect.uninterruptible);

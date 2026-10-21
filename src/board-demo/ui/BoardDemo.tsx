@@ -1,3 +1,4 @@
+import { FailureScreen } from "~/ui/ui/FailureScreen";
 import { useDesktopViewport } from "~/ui/ui/useDesktopViewport";
 import { useNearViewportAdmission } from "~/viewport/ui/useNearViewportAdmission";
 import { CatchBoundary } from "@tanstack/react-router";
@@ -11,15 +12,14 @@ const LiveBoard = lazy(() => import("~/board-demo/ui/LiveBoard"));
 function BoardFailure() {
 	return (
 		<div
-			className="relative h-full overflow-hidden"
-			data-ui="BoardFailure"
+			className="absolute inset-0"
+			data-nosnippet=""
 		>
-			<div
-				className="absolute inset-0 grid place-content-center bg-media text-paper"
-				data-nosnippet=""
-			>
-				This world hit a snag. Reload the page to try again.
-			</div>
+			<FailureScreen
+				dataUi="BoardFailure"
+				title="This world could not continue"
+				description="The preview stopped after an unexpected error. Reload the page to try again."
+			/>
 		</div>
 	);
 }
@@ -48,15 +48,14 @@ export function BoardDemo({
 	if (issue !== undefined)
 		content = (
 			<div
-				className="relative h-full overflow-hidden"
-				data-ui="WebsiteBindingIssue"
+				className="absolute inset-0"
+				data-nosnippet=""
 			>
-				<div
-					className="absolute inset-0 grid place-content-center bg-media text-paper"
-					data-nosnippet=""
-				>
-					{issue}
-				</div>
+				<FailureScreen
+					dataUi="WebsiteBindingIssue"
+					title="This world could not open"
+					description="The preview could not be prepared. Please try again later."
+				/>
 			</div>
 		);
 	else if (admitted && desktop)

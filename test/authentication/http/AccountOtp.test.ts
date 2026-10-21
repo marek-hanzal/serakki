@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { createCloudFixtureFn, appOrigin } from "./CloudServerFns.test/fixture";
 
-it("lands a verified sign-in on My Games while retaining an explicit product return", async () => {
+it("lands a verified sign-in on Hub while retaining an explicit product return", async () => {
 	const fixture = await createCloudFixtureFn({
 		registrationRegistered: true,
 	});

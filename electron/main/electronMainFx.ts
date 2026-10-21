@@ -3,7 +3,7 @@ import { writeLatestGameIncidentFx } from "~/game-incident/fx/writeLatestGameInc
 import { createBackendClientsFx } from "~/application-backend/fx/createBackendClientsFx";
 import type { BackendClient } from "~/application-backend/type/BackendClient";
 import { createLocalBackendFx } from "~/application-backend/fx/createLocalBackendFx";
-import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/filesystem/fx/createFilesystemGameDirectoryCatalogFx";
+import { createFilesystemGameDirectoryCatalogFx } from "~/game-catalog/fx/createFilesystemGameDirectoryCatalogFx";
 import { createFilesystemGameSaveFilesFx } from "~/game-persistence/fx/createFilesystemGameSaveFilesFx";
 import { SerakkiBuild } from "~/application-build/constant/SerakkiBuild";
 import { importStudioResourceFilesFx } from "./studio-project/importStudioResourceFilesFx";

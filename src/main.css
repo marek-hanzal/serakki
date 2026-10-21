@@ -5,6 +5,7 @@
 @import "./ui/ui/platform.css";
 @import "./authoring-shell/ui/studio-workspace.css";
 @import "./ui/ui/shared-primitives.css";
+@import "./ui/ui/failure-screen.css";
 @import "./game-shell/ui/game-shell.css";
 @import "./application-shell/ui/route-transitions.css";
 @import "./my/style/my-pages.css";

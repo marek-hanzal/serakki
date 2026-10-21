@@ -28,18 +28,18 @@ const captured = vi.hoisted(
 		backFn?: () => void;
 	} => ({}),
 );
-// Capture the public Button callback so a retired event can be invoked without React internals.
-vi.mock("~/ui/ui/Button", async (importOriginal) => {
-	const original = await importOriginal<typeof import("~/ui/ui/Button")>();
+// Capture the public PrimaryButton callback so a retired event can be invoked without React internals.
+vi.mock("~/ui/ui/PrimaryButton", async (importOriginal) => {
+	const original = await importOriginal<typeof import("~/ui/ui/PrimaryButton")>();
 	return {
 		...original,
-		Button: (props: {
+		PrimaryButton: (props: {
 			readonly children?: ReactNode;
 			readonly disabled?: boolean;
 			readonly onClick: () => void;
 		}) => {
 			captured.backFn = props.onClick;
-			return <original.Button {...props} />;
+			return <original.PrimaryButton {...props} />;
 		},
 	};
 });

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import { type GameBackend } from "~/game-catalog/service/GameBackend";
-import { type FilesystemGameResourceLocation } from "~/game-catalog/filesystem/type/FilesystemGameResourceLocation";
+import { type FilesystemGameResourceLocation } from "~/game-catalog/type/FilesystemGameResourceLocation";
 export interface FilesystemGameDirectoryCatalog extends GameBackend {
 	readonly releaseConsumerFx: (consumerId: string) => Effect.Effect<void>;
 	readonly closeFx: Effect.Effect<void>;

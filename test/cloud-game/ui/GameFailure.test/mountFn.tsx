@@ -14,19 +14,19 @@ import { GameFailure } from "~/cloud-game/ui/GameFailure";
 import { useCloudGameNavigation } from "~/cloud-game/ui/useCloudGameNavigation";
 
 const handlers = vi.hoisted(() => new Map<string, () => unknown>());
-vi.mock("~/ui/ui/Button", async (importOriginalFn) => {
-	const actual = await importOriginalFn<typeof import("~/ui/ui/Button")>();
+vi.mock("~/ui/ui/PrimaryButton", async (importOriginalFn) => {
+	const actual = await importOriginalFn<typeof import("~/ui/ui/PrimaryButton")>();
 	return {
 		...actual,
-		Button: (
-			props: ComponentProps<typeof actual.Button> & {
+		PrimaryButton: (
+			props: ComponentProps<typeof actual.PrimaryButton> & {
 				"data-action": string;
 			},
 		) => {
 			const onClickFn = props.onClick;
 			if (onClickFn)
 				handlers.set(props["data-action"], () => Reflect.apply(onClickFn, null, []));
-			return <actual.Button {...props} />;
+			return <actual.PrimaryButton {...props} />;
 		},
 	};
 });

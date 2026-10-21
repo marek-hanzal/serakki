@@ -1,9 +1,6 @@
 import type { PropsWithChildren } from "react";
-import { Button } from "~/ui/ui/Button";
 import { PrimaryButton } from "~/ui/ui/PrimaryButton";
-import { LauncherScene } from "~/launcher/ui/LauncherScene";
-
-const actionPanelViewTransitionName = "serakki-action-panel";
+import { FailureScreen } from "~/ui/ui/FailureScreen";
 
 interface ActionErrorPageProps extends PropsWithChildren {
 	readonly error: unknown;
@@ -18,7 +15,6 @@ interface ActionErrorPageProps extends PropsWithChildren {
 /** Keeps one route-action failure visible with only its explicitly supplied actions. */
 export const ActionErrorPage = ({
 	description,
-	error,
 	onBackFn,
 	resetFn,
 	resetDisabled = false,
@@ -26,24 +22,14 @@ export const ActionErrorPage = ({
 	title,
 	children,
 }: ActionErrorPageProps) => {
-	const errorMessage = error instanceof Error ? error.message : String(error);
 	return (
-		<LauncherScene
-			compactHero
+		<FailureScreen
 			dataUi="ActionErrorPage"
-			layout="fixed-hero"
-		>
-			<section
-				className="grid max-w-lg gap-4 rounded-2xl border border-danger/35 bg-surface p-[var(--ak-panel-padding)] text-center shadow-2xl"
-				data-ui="ActionErrorPanel"
-				style={{
-					viewTransitionName: actionPanelViewTransitionName,
-				}}
-			>
-				<h1 className="text-lg font-semibold text-danger">{title}</h1>
-				<p className="text-sm text-muted">{description}</p>
-				<p className="text-xs text-danger">{errorMessage}</p>
-				<div className="flex flex-wrap justify-center gap-2">
+			panelDataUi="ActionErrorPanel"
+			title={title}
+			description={description}
+			action={
+				<div className="flex flex-wrap justify-center gap-3">
 					{children}
 					{resetFn === undefined ? null : (
 						<PrimaryButton
@@ -55,15 +41,15 @@ export const ActionErrorPage = ({
 						</PrimaryButton>
 					)}
 					{onBackFn === undefined ? null : (
-						<Button
+						<PrimaryButton
 							data-action="go back"
 							onClick={onBackFn}
 						>
 							Back
-						</Button>
+						</PrimaryButton>
 					)}
 				</div>
-			</section>
-		</LauncherScene>
+			}
+		/>
 	);
 };

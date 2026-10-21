@@ -13,6 +13,7 @@ import { GameEngineProvider } from "~/game-presentation/ui/GameEngineProvider";
 import { PlayableGameResources } from "~/game-shell/ui/PlayableGameResources";
 import { StudioBoardToolbar } from "~/studio-board/ui/StudioBoardToolbar";
 import { PlayableGameShell } from "~/game-shell/ui/PlayableGameShell";
+import { FailureScreen } from "~/ui/ui/FailureScreen";
 import { StudioSectionPage } from "~/authoring-shell/ui/StudioSectionPage";
 
 type StudioGameResource = GameEngineResource<StudioBoardGame>;
@@ -41,8 +42,9 @@ const StudioBoardReady = ({ resource }: { readonly resource: StudioGameResource 
 	);
 	if (failure !== null) {
 		return (
-			<StudioBoardStatus
-				detail={failure.message}
+			<FailureScreen
+				dataUi="StudioBoardStatus"
+				description="An unexpected error stopped the Board. Your project is still open, but this game session cannot continue."
 				title={<Tx label="Studio game stopped" />}
 			/>
 		);
@@ -104,9 +106,10 @@ export const StudioProjectIdBoardView = {
 								projectId: project.projectId,
 								projectRevision: project.revision,
 							},
-							(state) => (
-								<StudioBoardStatus
-									detail={String(state.error)}
+							() => (
+								<FailureScreen
+									dataUi="StudioBoardStatus"
+									description="This project could not be prepared for the Board. Review your changes before trying again."
 									title={<Tx label="Studio game could not synchronize" />}
 								/>
 							),

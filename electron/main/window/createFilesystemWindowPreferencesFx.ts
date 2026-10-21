@@ -1,7 +1,9 @@
-import { Effect, FileSystem } from "effect";
+import { Effect, FileSystem, Option } from "effect";
 import { join } from "node:path";
 import { WindowModeSchema } from "~electron/contract/window/WindowModeSchema";
-import { PreferenceError } from "~/application-settings/error/PreferenceError";
+import type { PreferenceError } from "~/application-settings/error/PreferenceError";
+import { failPreferenceFx } from "~/application-settings/fx/failPreferenceFx";
+import { readExactCauseFailureFn } from "~/application-diagnostics/fn/readExactCauseFailureFn";
 import { createFilesystemWriteFx } from "~/filesystem-write/fx/createFilesystemWriteFx";
 
 const encoder = new TextEncoder();
@@ -45,12 +47,8 @@ export const createFilesystemWindowPreferencesFx = Effect.fn("createFilesystemWi
 							bytes: encoder.encode(serialized),
 						}),
 					),
-					Effect.mapError(
-						(cause) =>
-							new PreferenceError({
-								operation: "persist the window mode preference",
-								cause,
-							}),
+					Effect.catchCause((cause) =>
+						failPreferenceFx("persist the window mode preference", cause),
 					),
 				),
 		);
@@ -64,17 +62,12 @@ export const createFilesystemWindowPreferencesFx = Effect.fn("createFilesystemWi
 						return "default" as const;
 					}
 				}),
-				Effect.catchIf(
-					(cause) => cause.reason._tag === "NotFound",
-					() => Effect.succeed("default" as const),
-				),
-				Effect.mapError(
-					(cause) =>
-						new PreferenceError({
-							operation: "read the window mode preference",
-							cause,
-						}),
-				),
+				Effect.catchCause((cause) => {
+					const failure = readExactCauseFailureFn(cause);
+					return Option.isSome(failure) && failure.value.reason._tag === "NotFound"
+						? Effect.succeed("default" as const)
+						: failPreferenceFx("read the window mode preference", cause);
+				}),
 			),
 			writeModeFx,
 		} satisfies WindowPreferences;
