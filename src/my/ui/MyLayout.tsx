@@ -21,7 +21,7 @@ export function MyLayout({ auth }: { readonly auth: BrowserAuth }) {
 							available: viewport.available,
 						},
 					})}
-					className="group/my relative size-full min-h-0 min-w-0 overflow-hidden [--ak-primary-action-font-weight:800] [--ak-primary-action-foreground:var(--ak-foreground)] [--ak-primary-action-text-shadow:var(--text-shadow-raised-action)]"
+					className="group/my relative size-full min-h-0 min-w-0 overflow-hidden"
 				>
 					<div
 						className="size-full group-data-[ui-available=false]/my:invisible"

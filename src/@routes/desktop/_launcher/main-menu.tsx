@@ -20,6 +20,7 @@ import { MainMenu } from "~/launcher/ui/MainMenu";
 import { DiagnosticsFilesAvailabilityAtom } from "~/application-diagnostics/atom/DiagnosticsFilesAvailabilityAtom";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ExportDiagnosticsAtom } from "~/application-diagnostics/atom/ExportDiagnosticsAtom";
+import { serakkiIdentity } from "~/serakki-brand/constant/serakkiIdentity";
 
 export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 	staleTime: 0,
@@ -76,7 +77,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 					>
 						<a
 							data-action="open youtube"
-							href="https://www.youtube.com/@Serakki-Game"
+							href={serakkiIdentity.youtube}
 							target="_blank"
 							rel="noreferrer"
 							className="flex size-12 items-center justify-center text-accent transition-transform duration-200 ease-out hover:scale-110"
@@ -95,7 +96,7 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 
 						<a
 							data-action="open discord"
-							href="https://discord.gg/XtjRQgbdrK"
+							href={serakkiIdentity.discord}
 							target="_blank"
 							rel="noreferrer"
 							className="flex size-12 items-center justify-center text-accent transition-transform duration-200 ease-out hover:scale-110"
@@ -106,6 +107,21 @@ export const Route = createFileRoute("/desktop/_launcher/main-menu")({
 								fill="currentColor"
 							>
 								<path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52l-.6 1.23a18.3 18.3 0 0 0-5.66 0l-.6-1.23a19.8 19.8 0 0 0-4.89 1.52C.59 8.96-.25 13.44.17 17.85a19.9 19.9 0 0 0 6 3.03l1.23-2a12.9 12.9 0 0 1-1.93-.93l.47-.37a14.2 14.2 0 0 0 12.12 0l.47.37c-.62.36-1.27.67-1.93.93l1.23 2a19.9 19.9 0 0 0 6-3.03c.49-5.11-.84-9.55-3.51-13.48ZM8.02 15.13c-1.18 0-2.15-1.08-2.15-2.41s.95-2.42 2.15-2.42c1.2 0 2.17 1.09 2.15 2.42 0 1.33-.95 2.41-2.15 2.41Zm7.96 0c-1.18 0-2.15-1.08-2.15-2.41s.95-2.42 2.15-2.42c1.2 0 2.17 1.09 2.15 2.42 0 1.33-.95 2.41-2.15 2.41Z" />
+							</svg>
+						</a>
+						<a
+							data-action="open x"
+							href={serakkiIdentity.x}
+							target="_blank"
+							rel="noreferrer"
+							className="flex size-12 items-center justify-center text-accent transition-transform duration-200 ease-out hover:scale-110"
+						>
+							<svg
+								viewBox="0 0 24 24"
+								className="size-10"
+								fill="currentColor"
+							>
+								<path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.64 7.584H.47l8.6-9.835L0 1.154h7.594l5.243 6.932 6.064-6.933Zm-1.29 19.49h2.039L6.487 3.24H4.3l13.31 17.403Z" />
 							</svg>
 						</a>
 					</div>

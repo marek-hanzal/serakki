@@ -110,6 +110,7 @@ export default defineConfig(({ command }) => {
 					"/legal/terms",
 					"/legal/privacy",
 					"/credits",
+					"/timeline",
 					"/login/check-email",
 					"/login/unavailable",
 					"/register/check-email",

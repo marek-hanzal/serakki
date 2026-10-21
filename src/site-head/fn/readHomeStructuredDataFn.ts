@@ -60,6 +60,7 @@ export function readHomeStructuredDataFn() {
 				],
 				sameAs: [
 					serakkiIdentity.youtube,
+					serakkiIdentity.x,
 				],
 			},
 			{

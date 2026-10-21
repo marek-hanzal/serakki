@@ -56,8 +56,9 @@ it("opens creation as a route, admits only one write and retries only listing af
 		await act(async () => refresh.click());
 		await vi.waitFor(() =>
 			expect(
-				fixture.container.querySelector('[data-action="open project new-workshop"]'),
-			).not.toBeNull(),
+				fixture.container.querySelector('[data-action="open project new-workshop"]')
+					?.textContent,
+			).toBe("new-workshop"),
 		);
 		expect(fixture.creates).toHaveBeenCalledOnce();
 	} finally {
@@ -65,7 +66,7 @@ it("opens creation as a route, admits only one write and retries only listing af
 	}
 });
 
-it("retains a rejected identity for correction and admits a fresh attempt after a collision", async () => {
+it("retains rejected identities for correction without poisoning later creation", async () => {
 	const fixture = await mountStudioFn();
 	try {
 		await Effect.runPromise(
@@ -73,6 +74,11 @@ it("retains a rejected identity for correction and admits a fresh attempt after 
 				Effect.provideService(ProjectRepository, fixture.memory),
 			),
 		);
+		await fixture.fillProjectIdFn("   ");
+		await act(async () => fixture.readFormFn().requestSubmit());
+		await vi.waitFor(() => expect(fixture.readInputFn().disabled).toBe(false));
+		expect(fixture.readInputFn().value).toBe("   ");
+		expect(fixture.creates).not.toHaveBeenCalled();
 		await fixture.fillProjectIdFn("existing-workshop");
 		await act(async () => fixture.readFormFn().requestSubmit());
 		await vi.waitFor(() => expect(fixture.readInputFn().dataset.uiInvalid).toBe("true"));

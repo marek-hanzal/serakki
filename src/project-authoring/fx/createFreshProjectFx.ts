@@ -4,6 +4,7 @@ import { Effect } from "effect";
 import { ProjectRepository } from "~/project-authoring/service/ProjectRepository";
 import type { ProjectDescriptorSchema } from "~/project-authoring/schema/ProjectDescriptorSchema";
 import { IdSchema } from "~/game-value/schema/IdSchema";
+import { TitleSchema } from "~/game-value/schema/TitleSchema";
 import { GameConfigSchema } from "~/game-config/schema/GameConfigSchema";
 
 const placeholderHeroBytes = Uint8Array.from(
@@ -13,7 +14,7 @@ const placeholderHeroBytes = Uint8Array.from(
 	(character) => character.charCodeAt(0),
 );
 
-/** Creates one schema-valid empty project through the canonical editor repository. */
+/** Creates an empty project whose submitted identity also supplies its initial title. */
 export const createFreshProjectFx = Effect.fn("createFreshEditorProjectFx")(function* (
 	projectIdCandidate: string,
 ) {
@@ -24,11 +25,18 @@ export const createFreshProjectFx = Effect.fn("createFreshEditorProjectFx")(func
 				cause,
 			}),
 	});
+	const title = yield* Effect.try({
+		try: () => TitleSchema.parse(projectId),
+		catch: (cause) =>
+			new Error("The new Editor project title is invalid.", {
+				cause,
+			}),
+	});
 	const heroUid = createId();
 	const config = GameConfigSchema.parse({
 		meta: {
 			id: projectId,
-			title: "Untitled project",
+			title,
 			runtime: "mini",
 			board: {
 				width: 15,

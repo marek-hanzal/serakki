@@ -1,4 +1,4 @@
-import { ArrowRight, FilePlus2, FolderKanban, RefreshCw } from "lucide-react";
+import { ArrowRight, FolderKanban, Plus, RefreshCw } from "lucide-react";
 import { Option } from "effect";
 import { useMemo } from "react";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -15,6 +15,20 @@ import { readDataUiFn } from "~/ui/fn/readDataUiFn";
 import { readSettledAsyncResultErrorFx } from "~/ui/fx/readSettledAsyncResultErrorFx";
 import { createMyStudioProjectIconAtomFn } from "../atom/createMyStudioProjectIconAtomFn";
 import { MyGameLayout } from "./MyGameLayout";
+
+function NewProjectArtwork() {
+	return (
+		<span className="grid h-48 w-full place-items-center">
+			<span className="relative size-28 transition-transform group-hover:scale-105">
+				<Plus
+					className="absolute inset-0 size-full translate-x-0.5 translate-y-0.5 text-foreground/80"
+					strokeWidth={2.5}
+				/>
+				<Plus className="relative size-full text-accent" strokeWidth={2.5} />
+			</span>
+		</span>
+	);
+}
 
 function ProjectArtwork({ candidate }: { readonly candidate: ProjectCandidateSchema.Type }) {
 	const iconAtom = useMemo(
@@ -94,20 +108,12 @@ export const MyStudioHome = () => {
 						})}
 						to="/my/studio/new"
 						preload={false}
-						className="hover:border-accent data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
+						className="border-accent hover:bg-accent/10 data-[ui-disabled=true]:cursor-not-allowed data-[ui-disabled=true]:opacity-60"
 						onClick={(event) => {
 							if (actions.readBlockedFn()) event.preventDefault();
 						}}
 						label="New project"
-						artwork={
-							<span className="relative isolate grid h-48 w-full place-items-center text-muted group-hover:text-accent">
-								<span className="pointer-events-none absolute inset-8 -z-1 rounded-full bg-accent/8 blur-2xl" />
-								<FilePlus2
-									className="size-20"
-									strokeWidth={1.25}
-								/>
-							</span>
-						}
+						artwork={<NewProjectArtwork />}
 						details={<ArrowRight className="mb-1 size-5 shrink-0 text-accent" />}
 					/>
 					{actions.projects.map((candidate) =>

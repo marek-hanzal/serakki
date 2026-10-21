@@ -1,18 +1,16 @@
-/* Repaint one viewport-anchored light wash on opaque route surfaces, below content and Pixi. */
+/* Account pages opt into web presentation; mounted Game and Editor retain product styling. */
 [data-ui="MyLayout"]
 :is(
-	[data-ui="Canvas"],
 	[data-ui="MyGameLayout"],
 	[data-ui="MyGames"],
 	[data-ui="MyProfile"],
-	[data-ui="MyViewportNotice"],
-	[data-ui="LoadingScreen"],
-	[data-ui="EditorContent"],
-	[data-ui="EditorNavigation"],
-	[data-ui="GameSceneBackdrop"],
-	[data-ui="HostedGameFailure"],
-	[data-ui="HostedGameNewConfirmation"]
+	[data-ui="MyWelcome"],
+	[data-ui="MyViewportNotice"]
 ) {
+	--ak-primary-action-font-weight: 800;
+	--ak-primary-action-foreground: var(--ak-foreground);
+	--ak-primary-action-text-shadow: var(--text-shadow-raised-action);
+
 	background-image:
 		radial-gradient(
 			ellipse 75vw 85vh at 0% 0%,

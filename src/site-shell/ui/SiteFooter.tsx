@@ -19,6 +19,7 @@ export function SiteFooter() {
 				</Link>
 				<Link to="/register">Create an account</Link>
 				<Link to="/login">Sign in</Link>
+				<Link to="/timeline">Timeline</Link>
 				<Link to="/legal/license">License</Link>
 				<Link to="/legal/terms">Terms of Service</Link>
 				<Link to="/legal/privacy">Privacy Policy</Link>
@@ -29,6 +30,10 @@ export function SiteFooter() {
 				</a>
 				<a href={serakkiIdentity.discord}>
 					Discord{" "}
+					<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
+				</a>
+				<a href={serakkiIdentity.x}>
+					X{" "}
 					<ArrowUpRight className="ml-[0.25em] inline-block size-[1.15em] shrink-0 align-[-0.2em]" />
 				</a>
 				<a

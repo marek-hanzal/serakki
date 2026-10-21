@@ -8,4 +8,5 @@ export const serakkiIdentity = {
 	contact: "mailto:support@serakki.dev",
 	discord: "https://discord.gg/XtjRQgbdrK",
 	youtube: "https://www.youtube.com/@Serakki-Game",
+	x: "https://x.com/SerakkiGame",
 };

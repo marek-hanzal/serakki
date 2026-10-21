@@ -56,6 +56,7 @@ const isPublicDocumentFn = (matches: ReadonlyArray<MakeRouteMatchUnion>) =>
 				"/legal/terms",
 				"/legal/privacy",
 				"/credits",
+				"/timeline",
 				() => true,
 			)
 			.otherwise(() => false),

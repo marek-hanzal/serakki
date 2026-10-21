@@ -22,6 +22,7 @@ import { Route as MyRouteImport } from "./@routes/my"
 import { Route as ProductionDemoRouteImport } from "./@routes/production-demo"
 import { Route as RegisterRouteImport } from "./@routes/register"
 import { Route as SessionReplacedRouteImport } from "./@routes/session-replaced"
+import { Route as TimelineRouteImport } from "./@routes/timeline"
 import { Route as DotwellKnownSplatRouteImport } from "./@routes/[.]well-known/$"
 import { Route as ApiSplatRouteImport } from "./@routes/api/$"
 import { Route as ApiEventsRouteImport } from "./@routes/api/events"
@@ -350,6 +351,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const SessionReplacedRoute = SessionReplacedRouteImport.update({
   id: "/session-replaced",
   path: "/session-replaced",
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TimelineRoute = TimelineRouteImport.update({
+  id: "/timeline",
+  path: "/timeline",
   getParentRoute: () => rootRouteImport,
 } as any)
 const DotwellKnownSplatRoute = DotwellKnownSplatRouteImport.update({
@@ -1888,6 +1894,7 @@ export interface FileRoutesByFullPath {
   "/production-demo": typeof ProductionDemoRoute
   "/register": typeof RegisterRouteWithChildren
   "/session-replaced": typeof SessionReplacedRoute
+  "/timeline": typeof TimelineRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -2160,6 +2167,7 @@ export interface FileRoutesByTo {
   "/legal": typeof LegalRouteWithChildren
   "/production-demo": typeof ProductionDemoRoute
   "/session-replaced": typeof SessionReplacedRoute
+  "/timeline": typeof TimelineRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -2389,6 +2397,7 @@ export interface FileRoutesById {
   "/production-demo": typeof ProductionDemoRoute
   "/register": typeof RegisterRouteWithChildren
   "/session-replaced": typeof SessionReplacedRoute
+  "/timeline": typeof TimelineRoute
   "/.well-known/$": typeof DotwellKnownSplatRoute
   "/api/$": typeof ApiSplatRoute
   "/api/events": typeof ApiEventsRoute
@@ -2670,6 +2679,7 @@ export interface FileRouteTypes {
     | "/production-demo"
     | "/register"
     | "/session-replaced"
+    | "/timeline"
     | "/.well-known/$"
     | "/api/$"
     | "/api/events"
@@ -2942,6 +2952,7 @@ export interface FileRouteTypes {
     | "/legal"
     | "/production-demo"
     | "/session-replaced"
+    | "/timeline"
     | "/.well-known/$"
     | "/api/$"
     | "/api/events"
@@ -3170,6 +3181,7 @@ export interface FileRouteTypes {
     | "/production-demo"
     | "/register"
     | "/session-replaced"
+    | "/timeline"
     | "/.well-known/$"
     | "/api/$"
     | "/api/events"
@@ -3450,6 +3462,7 @@ export interface RootRouteChildren {
   ProductionDemoRoute: typeof ProductionDemoRoute
   RegisterRoute: typeof RegisterRouteWithChildren
   SessionReplacedRoute: typeof SessionReplacedRoute
+  TimelineRoute: typeof TimelineRoute
   DotwellKnownSplatRoute: typeof DotwellKnownSplatRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiEventsRoute: typeof ApiEventsRoute
@@ -3559,6 +3572,13 @@ declare module "@tanstack/react-router" {
       path: "/session-replaced"
       fullPath: "/session-replaced"
       preLoaderRoute: typeof SessionReplacedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    "/timeline": {
+      id: "/timeline"
+      path: "/timeline"
+      fullPath: "/timeline"
+      preLoaderRoute: typeof TimelineRouteImport
       parentRoute: typeof rootRouteImport
     }
     "/.well-known/$": {
@@ -7007,6 +7027,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductionDemoRoute: ProductionDemoRoute,
   RegisterRoute: RegisterRouteWithChildren,
   SessionReplacedRoute: SessionReplacedRoute,
+  TimelineRoute: TimelineRoute,
   DotwellKnownSplatRoute: DotwellKnownSplatRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiEventsRoute: ApiEventsRoute,

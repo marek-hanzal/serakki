@@ -1,0 +1,51 @@
+/** Handwritten public entries, newest first; planned dates remain explicitly tentative. */
+export const projectTimeline = [
+	{
+		date: "2026-11",
+		label: "Early November 2026 · Planned",
+		phase: "planned",
+		kind: "playtest",
+		title: "A public playtest.",
+		story: "I’m aiming to open the public playtest in early November. Come play, share discoveries and help shape what comes next.",
+	},
+	{
+		date: "2026-10-21",
+		label: "21 October 2026 · Right now",
+		phase: "current",
+		kind: "development",
+		title: "Making the first steps feel right.",
+		story: "I’m polishing the browser adventure, the account pages and the Studio workflow. Less getting lost in menus, more finding out what happens.",
+	},
+	{
+		date: "2026-10",
+		label: "October 2026",
+		phase: "past",
+		kind: "release",
+		title: "Mini finds its feet.",
+		story: "Mini became its own complete adventure. Its creatures, discoveries and story now have a world of their own.",
+	},
+	{
+		date: "2026-09",
+		label: "September 2026",
+		phase: "past",
+		kind: "announcement",
+		title: "Hello, Serakki.",
+		story: "The project found its name and its first public home.",
+	},
+	{
+		date: "2026-07",
+		label: "July 2026",
+		phase: "past",
+		kind: "release",
+		title: "A workshop opens.",
+		story: "The Editor arrived: a place to make items, connect rules and try ideas on a real, playable Board.",
+	},
+	{
+		date: "2026-06-11",
+		label: "11 June 2026",
+		phase: "past",
+		kind: "start",
+		title: "The project begins.",
+		story: "The first commit started the project as Arkini, the prototype that would become Serakki.",
+	},
+] as const;

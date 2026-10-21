@@ -126,6 +126,15 @@
 	--ak-radius-3xl: 0.75rem;
 	--ak-radius-4xl: 1rem;
 
+	/* Product controls also render outside Canvas, including overlays portalled to body. */
+	--ak-viewport-padding: clamp(0.625rem, 4cqmin, 3rem);
+	--ak-viewport-gap: clamp(0.5rem, 2.75cqmin, 2rem);
+	--ak-panel-padding: clamp(0.75rem, 3cqmin, 1.5rem);
+	--ak-control-min-height: clamp(2.25rem, 7cqh, 2.75rem);
+	--ak-control-padding-inline: clamp(0.75rem, 3cqw, 1.25rem);
+	--ak-control-padding-block: clamp(0.375rem, 1.5cqh, 0.625rem);
+	--ak-control-font-size: clamp(0.8125rem, 2.4cqmin, 1rem);
+
 	--ak-scrollbar-size: 0.625rem;
 	--ak-scrollbar-track: color-mix(in srgb, var(--ak-canvas) 72%, transparent);
 	--ak-scrollbar-thumb: color-mix(in srgb, var(--ak-muted) 58%, var(--ak-surface));

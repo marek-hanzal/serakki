@@ -82,7 +82,7 @@ function readHomeMarkdownFn(origin?: string) {
 		`[Hub](${accountOrigin}/my/hub) offers separate Mini and Serakki entries. Mini requires claiming the welcome gift; existing Serakki owners retain access independently of new-purchase availability. [Sign in](${accountOrigin}/login?return=${encodeURIComponent("/my/hub")}) if you already have an account. Playing is a desktop experience; you can register from any device.`,
 		"## Creator and community",
 		`[${serakkiIdentity.madeIn.label}](${serakkiIdentity.madeIn.href}).`,
-		`Created by ${serakkiIdentity.author}.\n\n- [Discord](${serakkiIdentity.discord})\n- [YouTube](${serakkiIdentity.youtube})\n- [Contact support](${serakkiIdentity.contact})`,
+		`Created by ${serakkiIdentity.author}.\n\n- [Discord](${serakkiIdentity.discord})\n- [YouTube](${serakkiIdentity.youtube})\n- [X](${serakkiIdentity.x})\n- [Contact support](${serakkiIdentity.contact})`,
 		`[Credits](${serakkiIdentity.origin}/credits): Tools and resources used to make Serakki.`,
 		"## Legal pages",
 		`- [License](${serakkiIdentity.origin}/legal/license): Application end user license agreement.\n- [Terms of Service](${serakkiIdentity.origin}/legal/terms)\n- [Privacy Policy](${serakkiIdentity.origin}/legal/privacy)`,

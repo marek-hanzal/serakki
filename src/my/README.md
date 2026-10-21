@@ -11,13 +11,12 @@ capability through React Context and never enters serialized route data.
 Dashboard, Game and Studio share that identity during same-document navigation.
 Retirement interrupts pending requests and discards their late results.
 
-MyLayout scopes primary action typography to bold light text with the shared dark
-offset, including product-entry action spans. Public documents and native desktop
-controls retain their default primary typography.
-[`my-atmosphere.css`](style/my-atmosphere.css) paints one static, viewport-anchored
-rose and violet wash on opaque page backgrounds throughout My, including cloud
-Game and Studio. It stays below content and Pixi; public and native surfaces are
-outside its MyLayout scope.
+[`my-pages.css`](style/my-pages.css) scopes bold light primary action text, its dark
+offset and a static rose/violet background wash to the explicit account-page roots:
+Hub, Profile, Welcome, MyGameLayout and the width notice. Mounted Game and Editor,
+including their dialogs and portals, retain the same product styling as desktop.
+The product's root tokens supply control geometry even outside Canvas, so cloud
+Editor and body-portalled controls do not depend on account-page presentation.
 
 Route pending presentation waits one second while NavigationProgress reports
 foreground work. My route components use Router's `lazyRouteComponent`, so their
